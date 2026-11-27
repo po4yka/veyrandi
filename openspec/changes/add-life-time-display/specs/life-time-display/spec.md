@@ -1,0 +1,176 @@
+## ADDED Requirements
+
+### Requirement: Life-time wording
+
+The app SHALL name the work time of a cost as life time that the person spent, for example "6 hours of your life". The app SHALL NOT state or imply that a purchase shortens life, that it changes the time of death, or that saving extends life.
+
+#### Scenario: Wording of a cost
+
+- **WHEN** the app shows the work time of a cost in English or in Russian
+- **THEN** the text names it as hours or days of the person's life
+- **AND** the text contains no statement that the purchase reduces the length of life
+
+### Requirement: Default earning basis
+
+The app SHALL let the person select one default earning basis for a space: one job, or one entered rate for each eligible hour. Each life-time value outside a saved work-time comparison SHALL use this basis. When no default earning basis is selected, the earning basis SHALL be unavailable for these values.
+
+#### Scenario: Select a rate
+
+- **WHEN** a person enters a default rate of 20 for each eligible hour
+- **THEN** a cost of 120 shows 6 hours of life in the life-time unit
+
+#### Scenario: No default basis
+
+- **WHEN** a person has selected no default earning basis
+- **THEN** each cost row shows the amount with no life time
+
+#### Scenario: Saved comparison keeps its inputs
+
+- **WHEN** a person changes the default earning basis
+- **THEN** a saved work-time comparison shows the same result as before the change
+
+### Requirement: Life time in cost views
+
+When the earning basis is available and the display unit is life time, the app SHALL show the life time in place of the amount in each cost row and in each period summary. The cost detail SHALL show the amount and the life time in both units. One day of life SHALL be 24 hours of work time. These values SHALL need no life-time profile.
+
+#### Scenario: Period total
+
+- **WHEN** the display unit is life time, the costs of a month are 4,800, and the earning basis is 20 for each eligible hour
+- **THEN** the period summary shows 10 days of life
+
+#### Scenario: Cost row in the money unit
+
+- **WHEN** the display unit is money
+- **THEN** the cost row shows the amount and no life time
+
+#### Scenario: Cost row without an earning basis
+
+- **WHEN** the earning basis is unavailable
+- **THEN** the cost row shows the amount with no life time
+
+### Requirement: Display unit switch
+
+The Overview lead SHALL have one switch between the money unit and the life-time unit. The selected unit SHALL apply on every screen to each amount that the app shows in the reporting currency: costs, income, and balances. It SHALL stay selected across launches on the device. While the life-time unit is selected, each root screen SHALL show the switch, so that one action returns to the money unit. An amount entry field SHALL always use money.
+
+#### Scenario: Select the life-time unit
+
+- **WHEN** a person selects the life-time unit on Overview and opens Transactions
+- **THEN** each cost row shows its life time
+- **AND** the switch is on the Transactions screen
+
+#### Scenario: Return in one action
+
+- **WHEN** the life-time unit is selected and a person uses the switch on any root screen
+- **THEN** each amount shows money again
+
+#### Scenario: Switch without a default earning basis
+
+- **WHEN** a person uses the switch and no default earning basis is selected
+- **THEN** the app opens the selection of the default earning basis
+- **AND** the unit stays money until a basis is selected
+
+### Requirement: Life time for income and balances
+
+In the life-time unit an income amount SHALL be named as time that the person worked, and a balance SHALL be named as time that the person has stored. Each value SHALL be the amount divided by the default earning basis, with one day as 24 hours. A negative balance SHALL keep its sign.
+
+#### Scenario: Balance
+
+- **WHEN** the display unit is life time, a balance is 9,600, and the earning basis is 20 for each eligible hour
+- **THEN** the balance shows 20 days
+
+#### Scenario: Income
+
+- **WHEN** the display unit is life time, an income is 2,400, and the earning basis is 20 for each eligible hour
+- **THEN** the income shows 5 days
+
+#### Scenario: Negative balance
+
+- **WHEN** the display unit is life time, a balance is -480, and the earning basis is 20 for each eligible hour
+- **THEN** the balance shows -1 day
+
+### Requirement: Money widgets keep the money unit
+
+A widget that shows amounts SHALL show money in each display unit. Only the day-count widget SHALL show life-time values, under its own opt-in.
+
+#### Scenario: Life-time unit with a cash flow widget
+
+- **WHEN** the life-time unit is selected in the app
+- **THEN** the cash flow widget shows its amounts in money
+
+### Requirement: Unit switch transition
+
+A change of the display unit SHALL start one effect of light at the switch that covers the whole screen, and each amount SHALL change its unit as the effect passes it. While the life-time unit is selected, the light behind each root screen SHALL have its own mood, and each value SHALL carry its unit, so that the state is clear with no color.
+
+#### Scenario: State with no color
+
+- **WHEN** the life-time unit is selected and the light is at its lowest strength for Increase Contrast
+- **THEN** each cost value shows a time unit and the switch shows the life-time state
+
+### Requirement: Unit switch fallbacks
+
+With Reduce Motion the values and the light SHALL change with a cross-fade and no moving effect. With Hide amounts the values SHALL stay hidden and the light SHALL stay neutral.
+
+#### Scenario: Reduce Motion
+
+- **WHEN** Reduce Motion is on and a person changes the display unit
+- **THEN** the values and the light change with a cross-fade
+- **AND** no effect moves across the screen
+
+#### Scenario: Hide amounts in the life-time unit
+
+- **WHEN** the life-time unit is selected and a person turns on Hide amounts
+- **THEN** each cost value is hidden and the light has the neutral mood
+
+### Requirement: Hide amounts in life-time views
+
+Hide amounts SHALL take priority over every financial display rule in this change. Before rendering a screen, preview or accessibility element, the app SHALL suppress work hours and days, period totals, cost shares, money and time rates, conversion results, and financial independence figures. The active amount field SHALL use the existing entry privacy rule. The underlying calculation SHALL retain its inputs.
+
+#### Scenario: Hidden purchase with a known hourly rate
+
+- **WHEN** a cost is 120, the earning basis is 20 per hour, and the person turns on Hide amounts
+- **THEN** no cost row, detail, period summary, or planned-cost check displays or speaks the six hours or any equivalent in days or percent
+- **AND** this protection applies with or without a life-time profile
+
+#### Scenario: Reveal the period total
+
+- **WHEN** the display unit is life time and the person shows amounts again for a period with costs of 4,800 and an earning basis of 20 per hour
+- **THEN** the summary displays and speaks 10 days for that period
+
+### Requirement: Life time before a planned cost
+
+When a person checks a planned cost and the earning basis is available, the app SHALL show the life time that the cost represents, in each display unit. The check SHALL show no question and no recommendation about the cost.
+
+#### Scenario: Check a planned cost
+
+- **WHEN** a person checks a planned cost of 1,440 with an earning basis of 20 for each eligible hour
+- **THEN** the app shows 3 days of life with no question
+- **AND** the person can continue or cancel with no further step
+
+### Requirement: Reflection question
+
+The app SHALL show one question that asks whether the time was worth it only in these places: the period total on Overview, the life-time page of the month review, and the detail of a cost of more than one day of life. The question SHALL follow the life time that it refers to. The app SHALL show no such question in the purchase check, in a widget, or in a reminder.
+
+#### Scenario: Cost of more than one day
+
+- **WHEN** a cost is 600 and the earning basis is 20 for each eligible hour
+- **THEN** the cost detail shows 30 hours of life and the question
+
+#### Scenario: Cost of less than one day
+
+- **WHEN** a cost is 120 and the earning basis is 20 for each eligible hour
+- **THEN** the cost detail shows 6 hours of life and no question
+
+### Requirement: Money and time rate
+
+When the earning basis is available, the app SHALL show the rate between money and work time in both directions: the work time for one unit of the earning currency, and the amount for one hour of work time. The app SHALL convert an entered amount to work time and an entered work time to an amount with this rate. When the earning basis is unavailable, the rate SHALL be unavailable.
+
+#### Scenario: Rate in both directions
+
+- **WHEN** the earning basis is 20 for each eligible hour
+- **THEN** the app shows 3 minutes for one currency unit
+- **AND** the app shows 20 for one hour
+
+#### Scenario: Convert time to an amount
+
+- **WHEN** the earning basis is 20 for each eligible hour and a person enters 90 minutes
+- **THEN** the app shows 30
