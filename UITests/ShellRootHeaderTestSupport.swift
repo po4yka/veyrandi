@@ -664,7 +664,7 @@ extension XCTestCase {
         guard first.waitForExistence(timeout: shellTimeout) else { return item }
         ShellMoreMenu.anchor = first.frame
         for _ in 0..<30 {
-            guard !isInRootMoreMenu(item, in: app) else { break }
+            guard !isInRootMoreMenu(item, in: app), hasRootMoreRowBelow(in: app) else { break }
             guard dragRootMoreMenu(by: 24 - ShellMoreMenu.anchor.height, from: 1, in: app) else {
                 XCTFail("The More menu must stay open while it scrolls; a drag would move the root list instead.")
                 break
@@ -687,6 +687,18 @@ extension XCTestCase {
             forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)),
             withVelocity: .slow, thenHoldForDuration: 0.2)
         return true
+    }
+
+    private func hasRootMoreRowBelow(in app: XCUIApplication) -> Bool {
+        let window = app.windows.firstMatch.frame
+        guard let menu = try? app.collectionViews.containing(ShellMoreMenu.rows).firstMatch.snapshot() else {
+            return false
+        }
+        let bottom = menu.frame.intersection(window).maxY
+        return NativeAXNode(menu).all(.button).contains { row in
+            (row.identifier.hasPrefix("native.") || row.identifier.hasPrefix("shell.more."))
+                && row.frame.maxY > bottom + 1
+        }
     }
 
     private func isInRootMoreMenu(_ row: XCUIElement, in app: XCUIApplication) -> Bool {

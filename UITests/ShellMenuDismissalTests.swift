@@ -10,6 +10,24 @@ final class ShellMenuDismissalTests: XCTestCase {
         await assertDismissalOnEveryRoot(ShellLaunch.english + ShellLaunch.largestText)
     }
 
+    func testAbsentMoreItemEndsAtTheMenuEndWithoutChoosingARow() async {
+        for (arguments, root) in [
+            (ShellLaunch.english, ShellRoot.analytics), (ShellLaunch.english + ShellLaunch.largestText, .planning),
+        ] {
+            let app = await launchAcceptedShell(arguments)
+            selectShellRoot(root, in: app)
+            XCTAssertFalse(
+                rootMoreItemExists("native.absent", root: root, in: app),
+                "An absent More item must not be found on \(root).")
+            XCTAssertTrue(shellTabButton(root, in: app).isSelected, "Looking for an absent item must keep \(root).")
+            let amounts = openShellMoreMenu(root: root, in: app)
+            XCTAssertEqual(
+                amounts.label, "Hide amounts", "Looking for an absent item must choose no row on \(root).")
+            dismissShellMenu(amounts, root: root, in: app)
+            app.terminate()
+        }
+    }
+
     private func assertDismissalOnEveryRoot(_ arguments: [String]) async {
         let app = await launchAcceptedShell(arguments)
         for root in ShellRoot.allCases {
