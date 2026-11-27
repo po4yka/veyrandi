@@ -37,18 +37,6 @@ final class ShellPrivacyTests: XCTestCase {
             name: "Settings Hide amounts footer")
     }
 
-    func testMoreMenuKeepsPrivacyFirstAndOnlyOverviewAddsCustomization() async {
-        let app = await launchAcceptedShell(ShellLaunch.english)
-
-        for root in ShellRoot.allCases {
-            selectShellRoot(root, in: app)
-            let amounts = openShellMoreMenu(root: root, in: app)
-            XCTAssertEqual(amounts.label, "Hide amounts", "The first item must be Hide amounts on \(root).")
-            assertMoreMenuItems(root: root, in: app)
-            dismissShellMenu(amounts, root: root, in: app)
-        }
-    }
-
     private func assertMoreMenuItems(root: ShellRoot, in app: XCUIApplication) {
         let menu = app.collectionViews.containing(.button, identifier: "shell.more.amounts").firstMatch
         let privacy = menu.buttons["shell.more.amounts"].label
@@ -104,8 +92,16 @@ final class ShellPrivacyTests: XCTestCase {
         }
     }
 
-    func testChoosingHideAmountsInMoreClosesTheMenuAndFlipsTheItemOnEveryRoot() async {
+    func testMoreMenuKeepsPrivacyFirstAndHideAmountsFlipsTheItemOnEveryRoot() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
+
+        for root in ShellRoot.allCases {
+            selectShellRoot(root, in: app)
+            let amounts = openShellMoreMenu(root: root, in: app)
+            XCTAssertEqual(amounts.label, "Hide amounts", "The first item must be Hide amounts on \(root).")
+            assertMoreMenuItems(root: root, in: app)
+            dismissShellMenu(amounts, root: root, in: app)
+        }
 
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)
@@ -139,7 +135,7 @@ final class ShellPrivacyTests: XCTestCase {
         flipAmountsItem(root: .capital, from: "Hide amounts", to: "Show amounts", in: app)
     }
 
-    func testSettingsSwitchFollowsMoreAndTurnsAmountsOffAgain() async {
+    func testSettingsSwitchFollowsMoreTurnsAmountsOffAndOnAgain() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
 
         let item = openShellMoreMenu(root: .overview, in: app)
@@ -158,22 +154,17 @@ final class ShellPrivacyTests: XCTestCase {
         let planning = openShellMoreMenu(root: .planning, in: app)
         XCTAssertEqual(planning.label, "Hide amounts", "Turning the switch off must show amounts again.")
         dismissShellMenu(planning, root: .planning, in: app)
-    }
-
-    func testSettingsSwitchOnFromTheDefaultStateReachesPlanning() async {
-        let app = await launchAcceptedShell(ShellLaunch.english)
 
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        let toggle = app.shellElement("shell.settings.amounts")
         XCTAssertTrue(toggle.waitForExistence(timeout: shellTimeout), "The Settings switch must exist.")
         XCTAssertEqual(toggle.value as? String, "0", "Amounts must be shown at the start.")
         setShellSwitch(toggle, to: "1")
         closeShellSheet(in: app)
 
         selectShellRoot(.planning, in: app)
-        let planning = openShellMoreMenu(root: .planning, in: app)
-        XCTAssertEqual(planning.label, "Show amounts", "The Settings switch must hide amounts on Planning.")
-        dismissShellMenu(planning, root: .planning, in: app)
+        let hidden = openShellMoreMenu(root: .planning, in: app)
+        XCTAssertEqual(hidden.label, "Show amounts", "The Settings switch must hide amounts on Planning.")
+        dismissShellMenu(hidden, root: .planning, in: app)
     }
 
     func testRussianHideAndShowAmountsLabels() async {
