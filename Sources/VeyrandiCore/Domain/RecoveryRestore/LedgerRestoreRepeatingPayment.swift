@@ -34,7 +34,10 @@ extension LedgerRestoreMapper {
             coverage: value.coverage.map {
                 try .init(
                     id: id($0.id), metadata: metadata($0.metadata), obligation: reference($0.obligation),
-                    actualComponent: reference($0.actualComponent), amounts: $0.amounts)
+                    actualComponent: reference($0.actualComponent),
+                    amounts: .init(
+                        obligationMoney: $0.amounts.obligationMoney, actualMoney: $0.amounts.actualMoney,
+                        exchangeRate: $0.amounts.exchangeRate.map(rate)))
             })
     }
 
