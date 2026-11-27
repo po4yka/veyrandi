@@ -91,3 +91,34 @@ final class NativeActionReadinessObservation {
         }
     }
 }
+
+struct NativeAXNode {
+    let type: XCUIElement.ElementType
+    let identifier: String
+    let label: String
+    let frame: CGRect
+    let children: [NativeAXNode]
+
+    init(_ snapshot: any XCUIElementSnapshot) {
+        type = snapshot.elementType
+        identifier = snapshot.identifier
+        label = snapshot.label
+        frame = snapshot.frame
+        children = snapshot.children.map(NativeAXNode.init)
+    }
+
+    var descendants: [NativeAXNode] { children.flatMap { [$0] + $0.descendants } }
+
+    func all(_ type: XCUIElement.ElementType? = nil, _ identifier: String? = nil) -> [NativeAXNode] {
+        descendants.filter { (type == nil || $0.type == type) && (identifier == nil || $0.identifier == identifier) }
+    }
+
+    func contains(_ type: XCUIElement.ElementType? = nil, _ identifier: String) -> Bool {
+        !all(type, identifier).isEmpty
+    }
+}
+
+@MainActor
+extension XCUIApplication {
+    var accessibilityTree: NativeAXNode? { (try? snapshot()).map(NativeAXNode.init) }
+}
