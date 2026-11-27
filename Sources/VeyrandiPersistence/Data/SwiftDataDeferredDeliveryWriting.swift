@@ -41,14 +41,14 @@ extension SwiftDataDeferredDeliveryStore {
                     throw DomainValidationError.conflict
                 }
                 row.contextBytes = try NativeDeferredDeliveryDisk.encode(NativeDeliveryContextWire(saved.context))
-                row.sealedBytes = sealed; row.payloadDigest = digest
+                row.sealedBytes = sealed; row.payloadDigest = digest; row.completed = saved.state == .completed
             } else {
                 guard expectedRevision == nil else { throw DomainValidationError.conflict }
                 context.insert(
                     StoredNativeDeferredDelivery(
                         artifactID: saved.prepared.id,
                         context: try NativeDeferredDeliveryDisk.encode(NativeDeliveryContextWire(saved.context)),
-                        sealed: sealed, digest: digest))
+                        sealed: sealed, digest: digest, completed: saved.state == .completed))
             }
             do { try Task.checkCancellation(); try observer?(.beforeSave); try context.save() } catch {
                 context.rollback(); throw error
@@ -76,7 +76,7 @@ extension SwiftDataDeferredDeliveryStore {
                 StoredNativeDeferredDelivery(
                     artifactID: value.prepared.id,
                     context: try NativeDeferredDeliveryDisk.encode(NativeDeliveryContextWire(value.context)),
-                    sealed: nil, digest: digest))
+                    sealed: nil, digest: digest, completed: false))
             do { try Task.checkCancellation(); try disk.save() } catch { disk.rollback(); throw error }
         }
     }

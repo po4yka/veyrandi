@@ -56,6 +56,32 @@ import VeyrandiPersistence
             #expect(retained.prepared == original.prepared)
         }
 
+        @Test func pendingSkipsFinishedDeliveriesAndThoseOfADeletedBookWithoutOpeningThem() async throws {
+            let fixture = try await DeferredDiskFixture.make()
+            defer { fixture.dispose() }
+            let basis = try await fixture.registry.read().basis
+            let counting = CountingProtection(actual: fixture.crypto)
+            let store = SwiftDataDeferredDeliveryStore(
+                rootURL: fixture.actual.root, owner: fixture.owner, protection: counting)
+            let original = try await store.save(
+                .init(prepared: fixture.prepared, registry: basis), expectedRevision: nil)
+            #expect(try await store.pending().map(\.prepared.id) == [original.prepared.id])
+            _ = try await store.save(
+                .init(
+                    prepared: original.prepared, registry: original.registry, revision: original.revision,
+                    state: .completed), expectedRevision: original.revision)
+            let opened = await counting.counter.opens
+            #expect(try await store.pending().isEmpty)
+            #expect(await counting.counter.opens == opened)
+
+            let next = try fixture.actual.preparation.prepare(fixture.actual.archive, format: .protectedBackup)
+            _ = try await store.save(.init(prepared: next, registry: basis), expectedRevision: nil)
+            let source = try #require(fixture.actual.archive.books.first?.source)
+            _ = try await fixture.registry.delete(
+                fixture.registry.prepareDeletion(source: source.basis, replacementSpaceID: nil), at: Date())
+            #expect(try await store.pending().isEmpty)
+        }
+
         @Test func retiredArtifactCannotCreateAKeyFromAnotherStoreActor() async throws {
             let keychain = try DeferredTestKeychain()
             defer { keychain.remove() }
@@ -72,6 +98,24 @@ import VeyrandiPersistence
                     Data("Synthetic late creator".utf8), context: context)
             }
             #expect(try await operationalKeyExists(second, context: context) == false)
+        }
+    }
+    private actor OpenCounter {
+        var opens = 0
+        func add() { opens += 1 }
+    }
+    private struct CountingProtection: NativeDataOperationalProtection {
+        let actual: CryptoKitDataOperationalProtection
+        let counter = OpenCounter()
+        func seal(_ plaintext: Data, context: NativeDataOperationalContext) async throws -> Data {
+            try await actual.seal(plaintext, context: context)
+        }
+        func open(_ ciphertext: Data, context: NativeDataOperationalContext) async throws -> Data {
+            await counter.add()
+            return try await actual.open(ciphertext, context: context)
+        }
+        func removeKey(context: NativeDataOperationalContext) async throws {
+            try await actual.removeKey(context: context)
         }
     }
     private func operationalKeyExists(
