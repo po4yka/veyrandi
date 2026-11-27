@@ -55,6 +55,18 @@ final class MacLedger {
         await reloadStatus()
     }
 
+    var agentRoot: URL? { store?.root }
+
+    func reload() async {
+        guard !busy, let repository, let space = read?.ledger.spaceID else { return }
+        do {
+            read = try await repository.read(spaceID: space)
+        } catch {
+            record(error)
+        }
+        await sync()
+    }
+
     private func reloadStatus() async {
         guard let engine else { return }
         do { status = try await engine.status() } catch { record(error) }

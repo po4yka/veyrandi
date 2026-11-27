@@ -152,6 +152,17 @@ use two disk stores, production encryption and an in-memory transport. With eith
 the origin, each expense arrived once after offline entry, replay and reopening the stores.
 Run this check with `build-gate -- swift test --jobs 4 --filter PersonalBookRoundTripTests`.
 
+[MacAgentAccessTests](../MacUITests/MacAgentAccessTests.swift) type digits only, because
+a UI test that types Latin letters under a different keyboard layout sends Command
+shortcuts. Its handoff test runs only with `TEST_RUNNER_VEYRANDI_AGENT_HANDOFF=1` in the
+environment of `xcodebuild`; a build-setting argument does not reach the runner. The
+runner is sandboxed and cannot start agent mode, so a process outside the sandbox does:
+read the line `VEYRANDI_AGENT_HANDOFF book=<id> token=<token>` from the test output, then
+run `Veyrandi.app/Contents/MacOS/Veyrandi mcp` with `VEYRANDI_MAC_TEST_BOOK=<id>` and
+`VEYRANDI_AGENT_TOKEN=<token>`, and add an expense with the note `Agent expense` within
+120 seconds. The test then revokes the grant; the same command must then fail with
+`token-revoked`. Remove the token from the saved log.
+
 Live Mac–iPhone delivery through iCloud remains unverified.
 For a live check, sign both apps for
 the same CloudKit environment and use a test Apple Account. Create a EUR 500 account on

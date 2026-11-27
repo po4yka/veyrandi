@@ -1,6 +1,17 @@
 import SwiftUI
 
 @main
+enum VeyrandiMacMain {
+    @MainActor static func main() {
+        guard CommandLine.arguments.dropFirst().first == "mcp" else { return VeyrandiMacApp.main() }
+        Task.detached {
+            await MacAgentMode.run()
+            exit(0)
+        }
+        dispatchMain()
+    }
+}
+
 struct VeyrandiMacApp: App {
     @FocusedValue(\.macExpenseEntry) private var expenseEntry
     @State private var ledger = MacLedger()

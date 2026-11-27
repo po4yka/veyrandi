@@ -16,11 +16,12 @@ struct MacLedgerWindow: View {
 
     @State private var entryInput = MacEntryInput()
     @State private var showingSync = false
+    @State private var showingAgents = false
     @State private var selectedUnit: EntityID<AccountUnit>?
 
     var body: some View {
         ZStack {
-            if !showingSync {
+            if !showingSync && !showingAgents {
                 content
                     .opacity(covered ? 0 : 1)
                     .accessibilityHidden(covered)
@@ -28,6 +29,14 @@ struct MacLedgerWindow: View {
             }
             if showingSync {
                 MacBookSyncView(ledger: ledger) { showingSync = false }
+                    .id(ledger.read?.ledger.spaceID)
+                    .background(.background)
+                    .opacity(covered ? 0 : 1)
+                    .accessibilityHidden(covered)
+                    .disabled(covered)
+            }
+            if showingAgents {
+                MacAgentAccessView(ledger: ledger) { showingAgents = false }
                     .id(ledger.read?.ledger.spaceID)
                     .background(.background)
                     .opacity(covered ? 0 : 1)
@@ -52,8 +61,9 @@ struct MacLedgerWindow: View {
                     Button("New expense", systemImage: "plus") { enteringExpense = true }
                         .disabled(!canEnterExpense)
                 }
-                if ledger.read != nil && !showingSync && !enteringExpense {
+                if ledger.read != nil && !showingSync && !showingAgents && !enteringExpense {
                     Button("iCloud sync", systemImage: "icloud") { showingSync = true }
+                    Button("Agent access", systemImage: "terminal") { showingAgents = true }
                 }
                 Button("Hide book", systemImage: "eye.slash") { hidden = true }
             }
@@ -73,6 +83,7 @@ struct MacLedgerWindow: View {
         }
         .onChange(of: enteringExpense) { _, _ in entryInput = MacEntryInput() }
         .task { await ledger.open() }
+        .task { for await _ in MacAgentSignal.changes() { await ledger.reload() } }
         .task(id: active && ledger.status.enabled) {
             guard active, ledger.status.enabled else { return }
             while !Task.isCancelled {
@@ -87,7 +98,7 @@ struct MacLedgerWindow: View {
     }
 
     private var canEnterExpense: Bool {
-        !covered && !showingSync && !enteringExpense && !ledger.busy && !entryUnits.isEmpty
+        !covered && !showingSync && !showingAgents && !enteringExpense && !ledger.busy && !entryUnits.isEmpty
     }
 
     private var entryUnits: [AccountUnit] {
