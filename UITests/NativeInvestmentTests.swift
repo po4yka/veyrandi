@@ -163,9 +163,7 @@ final class NativeInvestmentTests: XCTestCase {
         for _ in 0..<12 {
             if target.exists && target.isHittable && viewport.contains(target.frame) { break }
             let moveDown = target.exists && target.frame.minY < viewport.minY
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            let end = start.withOffset(CGVector(dx: 0, dy: moveDown ? 150 : -150))
-            start.press(forDuration: 0.05, thenDragTo: end)
+            dragInvestmentForm(toward: target, viewport: viewport, absentStep: 150, down: moveDown, in: app)
         }
         XCTAssertTrue(target.exists); XCTAssertTrue(target.isHittable)
     }

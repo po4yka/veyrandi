@@ -242,9 +242,7 @@ extension NativeInvestmentRecoveryTests {
             let viewport = clearArea(in: app)
             if target.exists && target.isHittable && viewport.contains(target.frame) { break }
             let moveDown = target.exists ? target.frame.minY < viewport.minY : step >= 24
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            let end = start.withOffset(CGVector(dx: 0, dy: moveDown ? 250 : -250))
-            start.press(forDuration: 0.05, thenDragTo: end)
+            dragInvestmentForm(toward: target, viewport: viewport, absentStep: 400, down: moveDown, in: app)
         }
         XCTAssertTrue(target.exists, "\(target) must exist.")
         XCTAssertTrue(target.isHittable, "\(target) must be hittable.")

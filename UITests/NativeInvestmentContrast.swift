@@ -59,9 +59,7 @@ extension NativeInvestmentTests {
         for _ in 0..<16 {
             if element.exists && viewport.contains(element.frame) { break }
             let moveDown = element.exists && element.frame.minY < viewport.minY
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            start.press(
-                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: moveDown ? 120 : -120)))
+            dragInvestmentForm(toward: element, viewport: viewport, absentStep: 120, down: moveDown, in: app)
         }
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(

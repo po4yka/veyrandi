@@ -789,3 +789,18 @@ extension XCTestCase {
         hierarchy.name = name; hierarchy.lifetime = .keepAlways; add(hierarchy)
     }
 }
+
+@MainActor
+func dragInvestmentForm(
+    toward target: XCUIElement, viewport: CGRect, absentStep: CGFloat, down: Bool, in app: XCUIApplication
+) {
+    let room = viewport.isNull || viewport.isEmpty ? 2 * absentStep : viewport.height * 0.6
+    var distance = absentStep
+    if target.exists, !viewport.isNull, !viewport.isEmpty {
+        let frame = target.frame
+        let overflow = down ? viewport.minY - frame.minY : frame.maxY - viewport.maxY
+        distance = min(room, max(60, overflow + 24))
+    }
+    let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+    start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: down ? distance : -distance)))
+}
