@@ -406,32 +406,42 @@ extension XCTestCase {
         let scroll = app.scrollViews["native.accounts"].firstMatch
         XCTAssertTrue(scroll.waitForExistence(timeout: shellTimeout), file: file, line: line)
         var positions: [String] = []
+        let window = app.windows.firstMatch
+        let viewport = scroll.frame.intersection(window.frame.insetBy(dx: 0, dy: 100))
+        let bounds = window.frame
+        var previous: Data?
         for attempt in 0..<32 {
-            let viewport = scroll.frame.intersection(app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100))
-            let exists = element.exists
-            let hittable = exists && element.isHittable
-            let target = exists ? element.frame : .null
-            positions.append("attempt: \(attempt); viewport: \(viewport); target: \(target); hittable: \(hittable)")
-            if exists && hittable && viewport.contains(target) { return }
-            guard exists else { scroll.swipeUp(); continue }
-            guard !viewport.isNull, !viewport.isEmpty, !target.isEmpty, target.height <= viewport.height else {
-                break
+            let target = (try? element.snapshot())?.frame
+            let hittable = target.map { !$0.isEmpty && viewport.contains($0) && element.isHittable } ?? false
+            positions.append(
+                "attempt: \(attempt); viewport: \(viewport); target: \(target ?? .null); hittable: \(hittable)")
+            if hittable { return }
+            guard !viewport.isNull, !viewport.isEmpty else { break }
+            let distance: CGFloat
+            let moveUp: Bool
+            if let target, !target.isEmpty, target.minY < viewport.maxY {
+                guard target.height <= viewport.height else { break }
+                let above = max(0, viewport.minY - target.minY)
+                let below = max(0, target.maxY - viewport.maxY)
+                guard above > 0 || below > 0 else { break }
+                moveUp = below > 0
+                distance = min(viewport.height * 0.35, max(44, (moveUp ? below : above) + 4))
+            } else {
+                let screen = window.screenshot().pngRepresentation
+                if screen == previous { break }
+                previous = screen
+                moveUp = true
+                distance = viewport.height * 0.65
             }
-            let above = max(0, viewport.minY - target.minY)
-            let below = max(0, target.maxY - viewport.maxY)
-            guard above > 0 || below > 0 else { break }
-            let moveUp = below > 0
-            let distance = min(viewport.height * 0.35, max(44, (moveUp ? below : above) + 4))
-            let window = app.windows.firstMatch
+            let fast = distance > viewport.height * 0.35
             let origin = window.coordinate(withNormalizedOffset: .zero)
-            let dragX = min(viewport.minX + 8, viewport.midX) - window.frame.minX
-            let start = origin.withOffset(
-                CGVector(dx: dragX, dy: viewport.midY - window.frame.minY))
-            let end = origin.withOffset(
-                CGVector(
-                    dx: dragX,
-                    dy: viewport.midY - window.frame.minY + (moveUp ? -distance : distance)))
-            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+            let dragX = min(viewport.minX + 8, viewport.midX) - bounds.minX
+            let startY = (fast ? viewport.maxY - 8 : viewport.midY) - bounds.minY
+            let start = origin.withOffset(CGVector(dx: dragX, dy: startY))
+            let end = origin.withOffset(CGVector(dx: dragX, dy: startY + (moveUp ? -distance : distance)))
+            start.press(
+                forDuration: fast ? 0.05 : 0.1, thenDragTo: end, withVelocity: fast ? .fast : .slow,
+                thenHoldForDuration: 0.1)
         }
         let frames = positions.joined(separator: "\n")
         let diagnostics = frames + "\n" + app.debugDescription
