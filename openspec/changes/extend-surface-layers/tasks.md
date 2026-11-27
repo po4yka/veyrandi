@@ -35,7 +35,7 @@ Slice order: the contrast gate and the design system first, then the screens in 
 
 ## 6. Edge bars
 
-- [ ] 6.1 Move the four edge bars from the system bar material to the floating glass surface, inset from the edges; verify that their text, actions, and identifiers do not change
+- [x] 6.1 Move the four edge bars from the system bar material to the floating glass surface, inset from the edges; verify that their text, actions, and identifiers do not change
 
 ## 7. iPad
 
