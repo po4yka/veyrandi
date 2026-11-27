@@ -692,7 +692,11 @@ the divider, from y 125 to 1200 pt in portrait: 15 in light, 29 in dark, 11 with
 Increase Contrast, 39 with Increase Contrast in dark appearance. With the panel layers hidden at runtime (LLDB,
 test only), the step is 3 or less. So the panel is the only edge between the columns. Removing it needs a
 replacement of the native split view with a custom two-pane layout, or the owner accepts the system glass of
-the list column. Task 7.1 stays open for this item.
+the list column.
+
+**Owner decision (2026-11-27):** the system glass of the list column stays; the native split view is not
+replaced. With this decision each acceptance item of 7.1 is met, and task 7.1 is marked done. The decision is
+in DESIGN.md section 9 (iPad) and in the decision log.
 
 ### Checks
 

@@ -147,8 +147,9 @@ An iPad window SHALL show one light that does not break between its columns. The
 #### Scenario: Two columns
 
 - **WHEN** an iPad window shows a list column and a detail pane
-- **THEN** one aurora continues behind both columns with no edge between them
+- **THEN** one aurora continues behind both columns, and no column draws an aurora of its own
 - **AND** the content of both columns is on the veil
+- **AND** the system glass of the split view behind the list column stays, also where it makes a soft edge at the column divider
 
 #### Scenario: Navigation sidebar
 
