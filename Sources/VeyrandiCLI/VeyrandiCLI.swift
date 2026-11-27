@@ -91,7 +91,8 @@ struct Book: Codable {
     var spaceID: SpaceID { SpaceID(space) }
 
     static func open(_ folder: URL) throws -> (SwiftDataLedgerRepository, Book) {
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(
+            at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         let identityURL = folder.appending(path: "identity.json")
         var failure: NSError?
         var identity: Result<Book, any Error>?
@@ -105,6 +106,7 @@ struct Book: Codable {
                 }
                 let book = Book(space: UUID(), owner: UUID())
                 try JSONEncoder().encode(book).write(to: url, options: .atomic)
+                try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
                 return book
             }
         }
