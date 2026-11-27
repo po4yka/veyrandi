@@ -162,12 +162,51 @@ The owner decided on 2026-11-27 to change the positioning: the app reminds the p
 
 Evidence limits, from the research: no study tested a price shown as life time; the effect of mortality reminders on spending did not replicate (Many Labs 4); no study measured distress from a personal remaining-life number. The effect of this positioning on behaviour and on wellbeing is therefore unknown.
 
+### 14. Interface placement
+
+No new root destination. Each value appears in a screen that exists. The placement was planned from the current code on 2026-11-27; the layouts were read by file and by screen text, not in full, and no SwiftUI prototype exists yet.
+
+Default earning basis. Today a work-time comparison takes its own price, net earnings, and paid hours, or one job from Life tools (`NativeOverviewWorkInsightEditor`). A life time at each cost needs one basis for the whole space. The person selects one job or enters one rate; the choice is in Personal facts and in the first-launch offer. Each existing comparison keeps its own inputs.
+
+| Screen | Addition | Existing anchor |
+| --- | --- | --- |
+| Transactions list | The life time under the amount of an expense, in the short form "6 h" or "1.5 d" | `NativeTransactionRow` has a secondary caption line; `DESIGN.md` section 1 keeps a secondary line that carries a value |
+| Transaction detail | One row with the life time and, from 0.01%, the share; the row opens the calculation | The detail page |
+| Overview lead | The period total as an inline chip of the summary sentence | Section 1: at most one summary sentence for each screen, with optional chips |
+| Overview dashboard | One block with the day count, the range, and the status word Estimate | The modular dashboard: add, hide, reorder |
+| Overview work comparison | The existing block with the life-time wording; its hours bar shows the share | `NativeOverviewInsightSection`, `NativeOverviewHoursBar` |
+| Analytics | The category report with a unit switch between money and life time | `NativeAnalyticsCategoriesPage` |
+| Month review story | One page with the life time of the month | Story pages (F-049), section 7 |
+| Purchase check | The hours line becomes the life-time line with the question; the financial independence delay is one more line | "Before you buy" in `NativePurchaseCheckLines` has lines for hours, months of saving, and a goal delay |
+| Converter | Time as one more unit: money to time and time to money | `NativeConverterSheet` |
+| Settings › Privacy › Personal facts | The default earning basis, the profile, the estimate detail with sources, the financial independence inputs, and the output switches | `NativePersonalFactsHub` |
+| First launch | One optional step: country, birth year, life-table choice, earning basis | After "Start with my data" in `NativeFirstLaunchView` |
+| Widget | The day count, in the small family and in the Lock Screen families | `DESIGN.md` section 16 |
+| Notifications | One reminder type with the day count and the period total | `NativeNotificationSettings` |
+
+Rules from `DESIGN.md` that shape these additions:
+
+- No explaining caption. The block shows the status word Estimate; "a group, not a forecast" is in the detail. Section 1 keeps a status word and moves rule notes to the detail.
+- An estimated figure carries "≈" (section 7). The spec asks for the word "about"; the open question below selects one.
+- One question for each block and one scope for each screen (section 1). The day-count block answers only "how much time probably remains".
+- Hide amounts covers each value, as decision 13 states.
+
+Order of work, so that each stage is usable alone:
+
+1. Default earning basis, and the life-time wording in the rows, the detail, the purchase check, and the converter. This stage needs no profile.
+2. The profile, the estimate, the day-count block, and the share.
+3. The category report in life time and the month story page.
+4. The widget and the reminder.
+5. The financial independence delay and healthy years.
+
+Not planned yet: the iPad and Mac layouts of these additions, and the exact visual form of the day-count block and of the row value. Those need a SwiftUI comparison under `.agents/skills/ios-ui-prototype/SKILL.md`.
+
 ## Risks / Trade-offs
 
 - [The number looks more exact than it is] → Show a range first, whole years only, with the "group, not you" statement on the same screen.
 - [Distress from a remaining-life counter, a reminder, or life-time wording at each cost] → The profile, the widget, and the reminder are each opt-in; a saved “Show day count in Personal facts” switch controls the in-app count independently of widget and reminder choices; one action deletes the profile. The owner accepts this risk as part of the positioning. The research found no evidence in either direction.
 - [A widget or a notification shows a remaining-life number on the lock screen to other people] → Both outputs start off. Hide amounts and the app lock revoke the published values. The app removes its snapshots and notification requests, clears delivered life-time reminders, and requests a widget reload. A previous render can remain until the system refreshes it. The app cannot recall a value that a person has already seen.
-- [Life-time wording at each cost becomes noise] → Small costs show hours only; the question appears only in the purchase check.
+- [Life-time wording at each cost becomes noise] → Small costs show hours only; the question appears only in the purchase check. A third value in a row can still crowd it; the fallback is one unit switch between money and life time for the list, selected by a SwiftUI comparison.
 - [Health data law can apply even on device] → The owner decided on 2026-11-27 that the app needs no legal review or approval: it is open and gives no medical recommendation. The profile inputs stay on the device. The creation screen explains storage, and each system output explains its display scope at opt-in. The privacy manifest and the App privacy answers are still reviewed, as `AGENTS.md` requires for collected data. The research did not confirm the legal status of on-device-only processing; this risk is accepted.
 - [The UN table for China, India, and other countries with incomplete death registration is a model estimate] → The estimate detail states it; the range is shown first.
 - [The licence notice was read in one WPP data file, not in the life table file itself] → Task 2.4 reads the notice in the life table file before the table is bundled. CC BY 3.0 IGO requires attribution and a statement that the data were adapted.
@@ -197,3 +236,7 @@ Open:
 
 - This change now has six parts. Does the owner want one change, or separate changes for the rate, the delay, and healthy years? The tasks are grouped so that each part can be split out.
 - Which ages does Eurostat `hlth_hlye` give, and is a healthy-years value possible for other ages? Task 2.7 answers this.
+- `DESIGN.md` section 1 sets the tone as "curious and lively" and says that an insight "uses no judging word"; section 2 says that copy does not present an estimate as certainty. The positioning of decision 13 conflicts with the tone rule. Which text replaces it?
+- The question before a planned cost ("is it worth this time?") is close to a judging sentence. Does the owner keep the question, or state only the life time with the two actions?
+- Does the counter show "≈" as section 7 requires for an estimated figure, or the word "about" as the spec states now?
+- Does the row show the amount and the life time together, or does one unit switch change the whole list?

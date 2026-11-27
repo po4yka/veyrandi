@@ -49,6 +49,12 @@
 - [ ] 5.7 Add the counter to the Personal facts hub and the opt-in widget. Check: tests cover each switch independently, the opt-in disclosure, protected rendering, the accessibility label, snapshot removal and a timeline reload.
 - [ ] 5.8 Add the opt-in local reminder. Update the design rules for this reminder and widget. Check: inspect two weekly delivery dates, refresh after a change, and removal of owned pending and delivered notifications on opt-out, Hide amounts, app lock and profile deletion.
 
+- [ ] 5.9 Get the owner's answers to the four interface questions in `design.md` (tone rule, the question before a cost, "≈" or "about", row value or unit switch) and update `DESIGN.md` sections 1, 2, 7, and 16 for the answers. Check: each question has a recorded answer; the screen text test of section 1 passes for the changed rules.
+- [ ] 5.10 Compare SwiftUI variants for the row value and for the day-count block with `.agents/skills/ios-ui-prototype/SKILL.md`, on iPhone and iPad. Check: the selected variant of each is recorded in `design.md` decision 14.
+- [ ] 5.11 Stage 1: add the default earning basis to Personal facts and to the first-launch offer, and show the life time in the transaction row, the transaction detail, the purchase check lines, and the converter. Check: Swift Testing cases for "Default earning basis"; UI tests for a row with and without a basis; the Mac ledger row shows the same value.
+- [ ] 5.12 Stage 2: add the day-count block to the Overview dashboard and the period chip to the Overview lead. Check: the block can be added, hidden, and reordered; with no profile the block is not offered; a UI test shows the chip for a period with costs.
+- [ ] 5.13 Stage 3: add the unit switch to the category report and the life-time page to the month review story. Check: tests for "Life time by category" (5 days) and "Life time in the month review" (10 days) pass.
+
 ## 6. Verification
 
 - [ ] 6.1 Run `./tools/check.sh` and the selected iOS lanes under `docs/testing.md`. Check: commands, revision, exit codes, and log paths are in `evidence.md`.

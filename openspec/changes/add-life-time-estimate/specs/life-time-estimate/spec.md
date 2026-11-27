@@ -298,6 +298,25 @@ Personal facts SHALL show the day count by default when a new profile has an est
 - **AND** the widget and reminder each follow their own setting
 - **AND** turning the switch on shows the count for today from the original calculation date
 
+### Requirement: Default earning basis
+
+The app SHALL let the person select one default earning basis for a space: one job, or one entered rate for each eligible hour. Each life-time value outside a saved work-time comparison SHALL use this basis. When no default earning basis is selected, the earning basis SHALL be unavailable for these values.
+
+#### Scenario: Select a rate
+
+- **WHEN** a person enters a default rate of 20 for each eligible hour
+- **THEN** a cost of 120 shows 6 hours of life
+
+#### Scenario: No default basis
+
+- **WHEN** a person has selected no default earning basis
+- **THEN** each cost row shows the amount with no life time
+
+#### Scenario: Saved comparison keeps its inputs
+
+- **WHEN** a person changes the default earning basis
+- **THEN** a saved work-time comparison shows the same result as before the change
+
 ### Requirement: Life time in cost views
 
 When the earning basis is available, the app SHALL show the life time spent next to the amount in each cost row and cost detail, and as a total for each period summary. One day of life SHALL be 24 hours of work time. These values SHALL need no life-time profile.
@@ -447,3 +466,26 @@ The app SHALL show the estimated remaining healthy years, and the life-time shar
 - **WHEN** no approved source gives healthy life years for the profile country
 - **THEN** the healthy years are unavailable with a stated reason
 - **AND** the remaining life time and the life-time share are still shown
+
+### Requirement: Life time by category
+
+When the default earning basis is available, the category report SHALL offer a unit switch between money and life time. In life time the report SHALL show the same categories, period, and order of calculation as in money, and each value SHALL be the category total divided by the earning basis.
+
+#### Scenario: Switch the unit
+
+- **WHEN** a category total for a month is 2,400 and the earning basis is 20 for each eligible hour
+- **THEN** the category shows 5 days of life in the life-time unit
+
+#### Scenario: No earning basis
+
+- **WHEN** the earning basis is unavailable
+- **THEN** the report offers no unit switch
+
+### Requirement: Life time in the month review
+
+When the default earning basis is available, the month review story SHALL have one page that states the life time of the costs of that month. The page SHALL follow the story rules: it opens only on a person's action and it states its period.
+
+#### Scenario: Month page
+
+- **WHEN** the costs of the reviewed month are 4,800 and the earning basis is 20 for each eligible hour
+- **THEN** the page states 10 days of life for that month
