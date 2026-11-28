@@ -104,7 +104,7 @@
             guard plan.isComplete, let average = plan.averageMonth, let planCurrency = plan.currency else {
                 return try .init(plan: plan, share: nil)
             }
-            let share = try? NativeSubscriptionMonthShare.calculate(
+            let share = NativeSubscriptionMonthShare.calculateIfAvailable(
                 read: read, today: today, currency: planCurrency, rates: rates, averageMonth: average)
             return try .init(plan: plan, share: share)
         }

@@ -270,7 +270,7 @@
             unitID = units.first?.id
             if let seed { apply(seed) }
             guard let original, let book = ledger.book,
-                let input = try? NativeOccurrenceCommands.editInput(original, in: book),
+                let input = NativeOccurrenceCommands.editInputIfAvailable(original, in: book),
                 let first = NativeFinancialDay.display(input.start)
             else { return }
             name = input.name
@@ -314,7 +314,8 @@
             case .blocked: return
             case .cleared: break
             }
-            guard let prepared = prepare() else { invalid = true; return }
+            let prepared: NativeOccurrencePrepared
+            do { prepared = try prepare() } catch { invalid = true; return }
             invalid = false
             if await submission.submit(prepared, at: Date()) {
                 onSaved()
@@ -322,12 +323,12 @@
             }
         }
 
-        private func prepare() -> NativeOccurrencePrepared? {
+        private func prepare() throws -> NativeOccurrencePrepared {
             let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty, let read = ledger.financialRead, let startDay, let currency, let unitID,
                 let schedule = frequency.schedule(keeping: loadedSchedule, start: startDay),
                 let amount = LocalizedMoneyInput.amount(amountText, currency: currency, locale: locale)
-            else { return nil }
+            else { throw NativeOccurrenceInputError.missing }
             let space = ledger.spaceID
             var input = NativeRepeatingPaymentInput(
                 spaceID: space, name: trimmed, amount: amount, isEstimate: isEstimate,
@@ -339,9 +340,9 @@
                 operationID: UUID(), deviceID: ledger.deviceID, instant: Date())
             if let original {
                 input.id = original
-                return try? NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: stamp)
+                return try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: stamp)
             }
-            return try? NativeOccurrenceCommands.save(input, read: read, stamp: stamp)
+            return try NativeOccurrenceCommands.save(input, read: read, stamp: stamp)
         }
     }
 #endif
