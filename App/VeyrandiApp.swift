@@ -24,6 +24,8 @@ struct VeyrandiApp: App {
                 #if DEBUG
                     if ProcessInfo.processInfo.arguments.contains("-show-thinking-orbs") {
                         ThinkingOrbGallery()
+                    } else if ProcessInfo.processInfo.arguments.contains("-show-light-optics") {
+                        LumenOpticsGallery()
                     } else {
                         NativeFirstLaunchView()
                             #if targetEnvironment(simulator)

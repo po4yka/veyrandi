@@ -263,6 +263,33 @@ xcrun devicectl device process launch --device <device-udid> --terminate-existin
 
 To run tests on the device, use the same `xcodebuild` arguments with `-only-testing:VeyrandiUITests/<Class>` and `test`. `tools/test-ios.sh` does not support a physical device: it signs ad hoc and stages fixtures for the Simulator only, so tests that need the staged files or photo fail on a device.
 
+To capture the screen of the device, launch the app and save a PNG in `.local-output/`:
+
+```sh
+xcrun devicectl list devices
+xcrun devicectl device capture screenshot --device <device-udid> --destination "$PWD/.local-output/<name>.png"
+```
+
+`devicectl` launches the app and captures the screen; it does not tap, scroll, or change the appearance. A device interaction session of the Xcode MCP server with no workspace offered Simulators only on 2026-11-28. To reach another screen or state on the device, run a UI test on it, or ask the owner to set the state. The motion of the light is visible in captures some seconds apart. For the light and the veil the owner allows the connected iPhone 17 Pro Max ([agent guide](../AGENTS.md#apple-and-data-boundaries)).
+
+The light optics prototype is a gallery in a Debug build. Launch it with `-show-light-optics`; `devicectl` needs `--` before the arguments of the app:
+
+```sh
+xcrun devicectl device process launch --device <device-udid> --terminate-existing dev.po4yka.veyrandi -- -show-light-optics -light-optics-variant 2 -light-optics-dark 1
+```
+
+| Argument | Value |
+| --- | --- |
+| `-light-optics-variant` | `0` the current light and veil, `1` Rays, `2` Curtain |
+| `-light-optics-mood` | `0` surplus, `1` deficit, `2` neutral |
+| `-light-optics-lines` | `1` uses the aurora line colors |
+| `-light-optics-dark` | `1` forces dark appearance |
+| `-light-optics-scroll` | The scroll offset in points at launch |
+| `-light-optics-bare` | `1` hides the selector |
+| `-light-optics-strength` | The strength of the light, from 0 to 1 |
+
+A launch stops the app that is open on the device, so make sure that no person and no other session uses the device. Each launch has a new pattern of the light.
+
 ### Inspect the running app
 
 AXe (pinned in `.mise.toml`, guided by the
