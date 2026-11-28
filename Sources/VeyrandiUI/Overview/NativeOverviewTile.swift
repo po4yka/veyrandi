@@ -10,11 +10,11 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
-        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+        @Environment(\.dynamicTypeSize) var dynamicTypeSize
         @Environment(\.nativePalette) private var palette
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @Environment(\.layoutDirection) private var layoutDirection
-        @State private var pressed = false
+        @Environment(\.accessibilityReduceMotion) var reduceMotion
+        @Environment(\.layoutDirection) var layoutDirection
+        @State var pressed = false
         private var goal: NativeOverviewGoal? {
             snapshot.firstGoal
         }
@@ -220,7 +220,7 @@
             }
         }
 
-        private var hue: Color {
+        var hue: Color {
             switch kind {
             case .topSpending: snapshot.week.categories.first.map(OverviewColors.category) ?? Lumen.tint(palette)
             case .netWorth: Lumen.income
@@ -253,7 +253,7 @@
             }
         }
 
-        private var title: String {
+        var title: String {
             kind == .goals && !hidden
                 ? goal?.name ?? Localizer(locale: locale)("Savings goals")
                 : Localizer(locale: locale)(String.LocalizationValue(kind.overviewKey))
@@ -284,7 +284,7 @@
         }
     }
 
-    private extension NativeOverviewTile {
+    extension NativeOverviewTile {
         @ViewBuilder func delta(
             _ label: LocalizedStringKey, money: Money?, estimated: Bool = false, upIsGood: Bool = true
         ) -> some View {
@@ -341,56 +341,6 @@
             return sentence.fixedSize(horizontal: false, vertical: true)
                 .font(.body).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
                 .accessibilityLabel(Text(verbatim: spoken))
-        }
-    }
-
-    private extension NativeOverviewTile {
-        @ViewBuilder var heading: some View {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        LumenBadge(symbol: kind.overviewSymbol, hue: hue)
-                        Spacer(minLength: 0)
-                        chevron
-                    }
-                    Text(verbatim: title).font(.subheadline.weight(.semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } else {
-                HStack(spacing: 8) {
-                    LumenBadge(symbol: kind.overviewSymbol, hue: hue)
-                    Text(verbatim: title).font(.subheadline.weight(.semibold))
-                    Spacer(minLength: 0)
-                    chevron
-                }
-            }
-        }
-
-        private var chevron: some View {
-            Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
-                .foregroundStyle(OverviewColors.secondaryLabel)
-                .offset(x: pressed && !reduceMotion ? (layoutDirection == .rightToLeft ? -2 : 2) : 0)
-                .animation(Motion.settle(Motion.fast), value: pressed)
-        }
-    }
-
-    struct NativeOverviewEmptyOwner: View {
-        let kind: DashboardBlockKind
-        @Environment(ShellState.self) private var shell
-        var body: some View {
-            LumenList {
-                Text.shell("Add source data to see this block.")
-                Button {
-                    shell.selection = destination
-                } label: {
-                    Text.shell("Open section")
-                }.buttonStyle(.actionCapsule)
-            }
-            .navigationTitle(Text.shell(LocalizedStringKey(kind.overviewKey)))
-        }
-
-        private var destination: RootDestination {
-            [.capital, .assets, .liabilities, .debt, .netWorth].contains(kind) ? .capital : .planning
         }
     }
 #endif
