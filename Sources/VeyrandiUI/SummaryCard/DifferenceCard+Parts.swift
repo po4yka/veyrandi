@@ -141,6 +141,7 @@ extension DifferenceSentence {
         case .lifeTie: "lifeTie"
         case .lifeTieCount: "lifeTieCount"
         case .reflection: "reflection"
+        case .lifeSide(_, let income, let estimated): "lifeSide-\(income)-\(estimated)"
         case .earned(let side): "earned-\(side.isEstimated)"
         case .spent(let side): "spent-\(side.isEstimated)"
         case .incomplete(let missing): "incomplete-\(missing.side)"

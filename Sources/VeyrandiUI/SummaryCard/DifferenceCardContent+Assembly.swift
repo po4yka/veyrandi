@@ -103,18 +103,18 @@ extension DifferenceCardContent {
         private mutating func lifeValues(_ life: DifferenceTotals.Life, totals: DifferenceTotals, text: Localizer) {
             let complete =
                 (totals.income == nil || life.income != nil) && (totals.expense == nil || life.expense != nil)
-            guard complete, let difference = life.difference else {
+            if complete, let difference = life.difference {
+                hero = .time(difference)
+                sentences = [
+                    .lifeFlow(
+                        income: totals.income == nil ? nil : life.income,
+                        expense: totals.expense == nil ? nil : life.expense,
+                        estimated: [totals.income?.isEstimated == true, totals.expense?.isEstimated == true])
+                ]
+            } else {
                 hero = .word(text("Unavailable"))
-                sentences = [.flow(income: totals.income, expense: totals.expense)]
-                return
+                sentences = Self.sideSentences(income: totals.income, expense: totals.expense, life: life)
             }
-            hero = .time(difference)
-            sentences = [
-                .lifeFlow(
-                    income: totals.income == nil ? nil : life.income,
-                    expense: totals.expense == nil ? nil : life.expense,
-                    estimated: [totals.income?.isEstimated == true, totals.expense?.isEstimated == true])
-            ]
             if let first = life.largest.first, totals.expense != nil {
                 switch life.largest.count {
                 case 1:
@@ -124,7 +124,21 @@ extension DifferenceCardContent {
                 default: sentences.append(.lifeTieCount(life.largest.count, first.value))
                 }
             }
-            if totals.expense != nil { sentences.append(.reflection) }
+            if totals.expense != nil, life.expense?.hours.isPositive == true { sentences.append(.reflection) }
+        }
+
+        private static func sideSentences(
+            income: DifferenceTotals.Side?, expense: DifferenceTotals.Side?, life: DifferenceTotals.Life?
+        ) -> [DifferenceSentence] {
+            let earned = income.map { side in
+                life?.income.map { DifferenceSentence.lifeSide($0, income: true, estimated: side.isEstimated) }
+                    ?? .earned(side)
+            }
+            let spent = expense.map { side in
+                life?.expense.map { DifferenceSentence.lifeSide($0, income: false, estimated: side.isEstimated) }
+                    ?? .spent(side)
+            }
+            return [earned, spent].compactMap { $0 }
         }
 
         private mutating func incomplete(
@@ -136,7 +150,7 @@ extension DifferenceCardContent {
             state = .incomplete
             hero = .word(text("Incomplete"))
             status = estimated ? .estimate : inProgress ? .inProgress : nil
-            sentences = [income.map { .earned($0) }, expense.map { .spent($0) }, .incomplete(missing)].compactMap { $0 }
+            sentences = Self.sideSentences(income: income, expense: expense, life: totals.life) + [.incomplete(missing)]
             action = Action(intent: .addRate, title: text("Add rate"), glyph: .system("plus"))
         }
 

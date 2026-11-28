@@ -63058,6 +63058,40 @@
         }
       }
     },
+    "You earned the equivalent of %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You earned the equivalent of %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доход в пересчёте на время — %@."
+          }
+        }
+      }
+    },
+    "You earned the equivalent of an estimated %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You earned the equivalent of an estimated %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доход в пересчёте на время — около %@."
+          }
+        }
+      }
+    },
     "You earned the equivalent of %@ and spent %@ of your life." : {
       "extractionState" : "manual",
       "localizations" : {

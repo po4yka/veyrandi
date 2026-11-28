@@ -24,6 +24,7 @@ public enum DifferenceSentence: Hashable, Sendable {
     case lifeTie(String, String, NativeLifeTimeValue)
     case lifeTieCount(Int, NativeLifeTimeValue)
     case reflection
+    case lifeSide(NativeLifeTimeValue, income: Bool, estimated: Bool)
     case earned(DifferenceTotals.Side)
     case spent(DifferenceTotals.Side)
     case incomplete(DifferenceTotals.MissingRates)

@@ -63,13 +63,24 @@ struct DifferenceLifeTimeTests {
         #expect(content.accessibilityLabel.hasPrefix("Difference, 0 hours, "))
     }
 
-    @Test("A missing time equivalent shows an unavailable hero and keeps the money summary")
+    @Test("A missing expense equivalent preserves the available income time and the complete expense amount")
     func unavailable() throws {
         let life = DifferenceTotals.Life(income: try time("10"), expense: nil, difference: nil)
         let content = try content(totals(income: "200.00", expense: "100.00", life: life))
         #expect(content.hero == .word("Unavailable"))
-        #expect(content.text.contains("€200.00"))
+        #expect(content.text == "You earned the equivalent of 10 hours. You spent €100.00.")
         #expect(!content.text.contains("Was it worth"))
+    }
+
+    @Test("An unavailable income equivalent keeps the expense time and its category")
+    func knownExpense() throws {
+        let life = try DifferenceTotals.Life(
+            income: nil, expense: time("5"), difference: nil,
+            largest: [.init(chip: Fixture.housing, value: time("4"))])
+        let summary = try content(totals(income: "200.00", expense: "100.00", life: life))
+        #expect(summary.hero == .word("Unavailable"))
+        #expect(summary.text.contains("You spent 5 hours of your life."))
+        #expect(summary.chip == Fixture.housing)
     }
 
     @Test("An estimated expense and a missing side use their forms")

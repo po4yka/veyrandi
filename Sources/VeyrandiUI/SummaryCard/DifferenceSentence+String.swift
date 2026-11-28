@@ -13,6 +13,8 @@ extension DifferenceSentence {
             text("\(first) and \(second) share the largest amount, \(text.money(amount)) each.")
         case .tieCount(let count, let amount):
             text("\(text("\(count) categories")) share the largest amount, \(text.money(amount)) each.")
+        case .lifeSide(let value, let income, let estimated):
+            lifeSide(text, value, income: income, estimated: estimated)
         case .earned(let side), .spent(let side):
             complete(text, side)
         case .incomplete(let missing):
@@ -35,6 +37,17 @@ extension DifferenceSentence {
         default:
             lifeString(text)
         }
+    }
+
+    func lifeSide(_ text: Localizer, _ value: NativeLifeTimeValue, income: Bool, estimated: Bool) -> String {
+        if income {
+            let hours = text.lifeTimeLong(value)
+            return estimated
+                ? text("You earned the equivalent of an estimated \(hours).")
+                : text("You earned the equivalent of \(hours).")
+        }
+        let spent = text.lifeOfYours(value)
+        return estimated ? text("You spent an estimated \(spent).") : text("You spent \(spent).")
     }
 
     private func complete(_ text: Localizer, _ side: DifferenceTotals.Side) -> String {

@@ -23,6 +23,8 @@ extension DifferenceSentence {
                 bundle: .module)
         case .tieCount(let count, let amount):
             tieCount(spans, count: count, amount: amount)
+        case .lifeSide(let value, let income, let estimated):
+            Text(verbatim: lifeSide(spans.text, value, income: income, estimated: estimated))
         case .earned(let side), .spent(let side):
             complete(spans, side)
         case .incomplete(let missing):
