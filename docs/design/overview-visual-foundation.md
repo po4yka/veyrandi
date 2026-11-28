@@ -262,10 +262,14 @@ shows it on the device and the owner accepts it.
   cannot emit light. In light appearance the effect comes from the edges of
   the surfaces: refraction, a dispersion fringe, a rim, a highlight, and a
   caustic. The prototype showed that a color above white is only darker, so
-  the light there must add brightness. Its proposal: a color that is brighter
-  than white on a display with a high dynamic range, above a page that is a
-  little darker than white. The owner has not selected it. Dark appearance is
-  the aurora in the night
+  the light there must add brightness. **Owner decision (2026-11-28):** in
+  light appearance the light has a color that is brighter than white on a
+  display with a high dynamic range, and the page is a little darker than
+  white, so that a white card stands above it. The shaders give the form of
+  the light as a mask, and the color fills it. A display with no range left
+  (full brightness, Low Power Mode) shows a weak tint in its place. The start
+  values are in the [research record](light-optics-research.md). Dark
+  appearance is the aurora in the night
   ([section 9](spec/09-visual-system.md#surfaces-glass-and-light)), and it
   shows the curtain itself.
 - **A lamp above the page (owner decision 2026-11-28).** The curtain is a

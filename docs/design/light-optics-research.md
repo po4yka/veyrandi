@@ -275,6 +275,8 @@ The values of the responses in the list above ("Checks of the fixed build") are 
 - In Both, a tilt of 0.1 and 0.2 radians changes the first card by 1.9 (99th percentile 13) in a capture.
 - Limits: a display at its full brightness and Low Power Mode leave no range, and then the light is the weak tint. More range uses more energy; this is not measured. The hem of the curtain is a visible edge between white and gray behind the hero figure. Dark appearance has no bright layer, because light text on a brighter ground has less contrast. The lint passed; no reviewer saw these options, and no test covers them.
 
+**Selection (2026-11-28).** The owner looked at the options on the device and selected Both for light appearance. The gallery opens with it. The options Clean, Paper, and Bright stay in the gallery for a comparison until the owner asks to remove them. Not selected yet: the form of the light and the look of dark appearance.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.
