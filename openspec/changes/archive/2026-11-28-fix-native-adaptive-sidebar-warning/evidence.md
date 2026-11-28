@@ -60,9 +60,14 @@ The final check stays open; no product code was changed in this check.
 
 ## Final check after the fixes (2026-11-28)
 
-Source: branch `fix-ui-test-defects` from `origin/main` at `7d6edf548` with commits `e2ac3ebcc`
-(the Lumen cover probe reports its state after the view update) and `853e81800` (the root-control
-positioning helper accepts one physical pixel at the navigation bar edge). Destination: dedicated
+Source: `origin/main` at `7d6edf548` with the fixes that landed as `752215421` (the Lumen cover
+probe reports its state after the view update) and `1c27c340e` (the root-control positioning helper
+accepts one physical pixel at the navigation bar edge), and the review follow-up of the next commit
+(the page light waits for the probe's sheet reading; the start check accepts the same pixel). The
+follow-up passed the same commands and `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/ShellSnapshotTests`
+(10 of 10) on that base. The rebased branch could not build its test targets because
+`Tests/VeyrandiCoreTests/FinancialCalculations/FinancialMonthlyReportsTests.swift` on `origin/main`
+does not compile; that failure is not part of these changes. Destination: dedicated
 iPhone 17 `4DFB4625-6326-4A49-B044-F951F4781E1F`, iOS 27.0 (24A434).
 
 - Cause of the runtime warning: `LumenCoverProbe` in `Sources/VeyrandiUI/DesignSystem/LumenLight.swift`
