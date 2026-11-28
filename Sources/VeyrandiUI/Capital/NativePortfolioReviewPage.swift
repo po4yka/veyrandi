@@ -9,10 +9,7 @@
             (fraction.decimalValue * 100).formatted(.number.locale(locale).precision(.fractionLength(0...4))) + "%"
         }
         static func percent(_ fraction: ExactRational, locale: Locale) -> String {
-            guard
-                let value = try? fraction.multiplied(by: ExactRational(ExactDecimal("100")))
-                    .quantized(using: .init(scale: 1)).value
-            else { return "—" }
+            guard let value = NativePercentFraction.roundedPercent(fraction) else { return "—" }
             return value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...1))) + "%"
         }
     }
@@ -30,12 +27,13 @@
             let day = referenceDate ?? Date()
             guard let currency = currency?.value?.reportingCurrency,
                 let period = OverviewPresentation.month(containing: day), let today = NativeFinancialDay.from(day),
-                let query = try? NativeOverviewQuery(
+                let query = NativeOverviewQuery.value(
                     period: period, today: today,
                     firstWeekday: referenceDate == nil ? (locale.calendar.firstWeekday + 5) % 7 + 1 : 1,
                     reportingCurrency: currency,
-                    rates: self.currency?.value?.activeRates ?? [], valuationInstant: valuationInstant ?? day,
-                    timeZone: .current)
+                    valuation: .init(
+                        rates: self.currency?.value?.activeRates ?? [], instant: valuationInstant ?? day,
+                        timeZone: .current))
             else { return nil }
             return query
         }
@@ -43,7 +41,7 @@
         var body: some View {
             let query = query
             let review = query.flatMap { query in
-                ledger.financialRead.flatMap { try? NativePortfolioReview.read($0, query: query) }
+                ledger.financialRead.flatMap { NativePortfolioReview.value($0, query: query) }
             }
             LumenList {
                 if let review, !review.lines.isEmpty {
@@ -231,7 +229,7 @@
                 guard
                     let percent = NativeLocalizedDecimalInput.value(
                         text, maximumFractionDigits: 4, localeIdentifier: locale.identifier),
-                    let fraction = try? ExactDecimal("\(percent.decimalValue / 100)"), fraction <= .one
+                    let fraction = NativePercentFraction.value(percent: percent), fraction <= .one
                 else { return nil }
                 result.updateValue(fraction, forKey: line.asset)
             }

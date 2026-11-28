@@ -29,9 +29,11 @@ public final class NativeAutomaticBackupSession {
     public func runIfDue() async {
         guard !busy else { return }
         busy = true
-        _ = try? await service.runIfDue(at: Date(), calendar: .current)
+        var worked = true
+        do { _ = try await service.runIfDue(at: Date(), calendar: .current) } catch { worked = false }
         busy = false
         await load()
+        if !worked { failed = true }
     }
 
     public func backUpNow() async {
@@ -43,7 +45,12 @@ public final class NativeAutomaticBackupSession {
     }
 
     public func recoveryCode(for backup: NativeAutomaticBackup) async -> NativeBackupRecoveryCode? {
-        try? await service.recoveryCode(for: backup)
+        do {
+            return try await service.recoveryCode(for: backup)
+        } catch {
+            failed = true
+            return nil
+        }
     }
 
     private func run(_ work: () async throws -> Void) async -> Bool? {

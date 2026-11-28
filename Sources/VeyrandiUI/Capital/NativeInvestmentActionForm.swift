@@ -232,7 +232,17 @@
             }
         }
 
-        // swiftlint:disable:next cyclomatic_complexity
+        private static func refusal(for error: DomainValidationError) -> Refusal {
+            switch error {
+            case .investmentActionEndlessRatio: .endlessRatio
+            case .investmentActionNoChange: .noChange
+            case .investmentActionBeforeLaterHistory: .laterHistory
+            case .investmentActionNothingHeld: .nothingHeld
+            case .outOfRange("asset quantity precision"): .precision
+            default: .unavailable
+            }
+        }
+
         private func advance() async {
             guard !busy, !ledger.isSaving, !ledger.isLoading else { return }
             busy = true; defer { busy = false }
@@ -245,14 +255,7 @@
                         at: NativeFinancialDay.instant(referenceDate))
                     focused = false
                 } catch let error as DomainValidationError {
-                    switch error {
-                    case .investmentActionEndlessRatio: refusal = .endlessRatio
-                    case .investmentActionNoChange: refusal = .noChange
-                    case .investmentActionBeforeLaterHistory: refusal = .laterHistory
-                    case .investmentActionNothingHeld: refusal = .nothingHeld
-                    case .outOfRange("asset quantity precision"): refusal = .precision
-                    default: refusal = .unavailable
-                    }
+                    refusal = Self.refusal(for: error)
                     return
                 } catch {
                     failed = true; return
@@ -319,7 +322,7 @@
                 set: { if let day = NativeFinancialDay.from($0) { input.date = day } })
         }
         private var dateRange: ClosedRange<Date> {
-            let lower = (try? input.source.position.basis.asOf.adding(days: 1)).flatMap(NativeFinancialDay.display)
+            let lower = input.earliestDate.flatMap(NativeFinancialDay.display)
             let upper = NativeFinancialDay.display(input.cutoff) ?? Date()
             return min(lower ?? upper, upper)...upper
         }

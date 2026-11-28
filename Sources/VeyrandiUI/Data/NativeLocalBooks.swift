@@ -76,10 +76,10 @@
         private func selection(_ review: NativeReviewedLocalBookSelection) -> some View {
             Section {
                 if let target = review.registry.books.first(where: { $0.spaceID == review.target.spaceID }) {
-                    let labels = try? NativeLocalBookLabels(fullRegistryBooks: review.registry.books)
+                    let labels = NativeLocalBookLabels(validating: review.registry.books)
                     LabeledContent {
                         Text(
-                            verbatim: (try? labels?.label(for: target, hidden: hidden, locale: locale))
+                            verbatim: labels?.listedLabel(for: target, hidden: hidden, locale: locale)
                                 ?? Localizer(locale: locale)("Unavailable")
                         )
                         .accessibilityIdentifier(
@@ -126,14 +126,14 @@
                 NativeDataRestoreLink()
                 NativeDataDeletionPendingCopies()
                 if let value = session.value {
-                    let labels = try? NativeLocalBookLabels(fullRegistryBooks: value.books)
+                    let labels = NativeLocalBookLabels(validating: value.books)
                     ForEach(value.books, id: \.spaceID) { book in
                         Button {
                             Task { await session.prepare(spaceID: book.spaceID) }
                         } label: {
                             HStack {
                                 Text(
-                                    verbatim: (try? labels?.label(for: book, hidden: hidden, locale: locale))
+                                    verbatim: labels?.listedLabel(for: book, hidden: hidden, locale: locale)
                                         ?? Localizer(locale: locale)("Unavailable"))
                                 Spacer()
                                 if value.selectedSpaceID == book.spaceID { Image(systemName: "checkmark") }

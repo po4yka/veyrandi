@@ -9,6 +9,7 @@ public struct NativeCapitalGrowthInput: Hashable, Sendable {
     public var annualFeePercent: ExactDecimal = .zero
     public var taxPercent: ExactDecimal = .zero
     public var years = 10
+    public var withdraws = false
 
     public init(start: Money) {
         self.start = start
@@ -34,6 +35,7 @@ public enum NativeCapitalGrowthProjection {
     ) throws -> NativeCapitalGrowthResult {
         let currency = input.start.currency
         try input.monthlyContribution.require(currency: currency)
+        let contribution = input.withdraws ? try input.monthlyContribution.negated() : input.monthlyContribution
         let hundred = ExactDecimal(integer: 100)
         let signed = ExactDecimal(integer: -100)...hundred
         guard years.contains(input.years), !input.start.isNegative,
@@ -44,7 +46,7 @@ public enum NativeCapitalGrowthProjection {
             try ExactRational(numerator: percent, denominator: ExactDecimal(integer: 1200))
         }
         let zero = Money(.zero, currency: currency)
-        let flows = try CapitalGrowthFlows(beginning: input.monthlyContribution, ending: zero)
+        let flows = try CapitalGrowthFlows(beginning: contribution, ending: zero)
         let costs = try CapitalGrowthCosts(
             fixedFee: zero, feeRate: monthly(input.annualFeePercent),
             taxRateOnPositiveGain: ExactRational(numerator: input.taxPercent, denominator: hundred))
@@ -64,7 +66,7 @@ public enum NativeCapitalGrowthProjection {
         let sum = { (values: [ExactQuantity]) in
             try values.reduce(ExactQuantity(value: .zero, unit: unit)) { try $0.adding($1) }
         }
-        let added = try ExactRational(input.monthlyContribution.amount)
+        let added = try ExactRational(contribution.amount)
             .multiplied(by: ExactRational(ExactDecimal(integer: Int64(scenario.path.count))))
         return .init(
             scenario: scenario, nominal: scenario.path.last?.nominal ?? start,

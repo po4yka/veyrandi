@@ -196,7 +196,7 @@
         private func rebuildReview() {
             guard let source = ledger.book?.capital.assets.first(where: { $0.asset.id == input.source.asset.id }),
                 let cutoff = NativeFinancialDay.current(referenceDate),
-                var fresh = try? NativeInvestmentPriceInput(
+                var fresh = NativeInvestmentPriceInput.value(
                     source: source, cutoff: cutoff, editing: source.quotes.first { $0.id == input.quoteID })
             else { failed = true; return }
             fresh.currency = input.currency; fresh.date = input.date; input = fresh
