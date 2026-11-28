@@ -1,0 +1,84 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeEarningBasisPage: View {
+        let session: NativePurchaseSession
+        var onSaved: () -> Void = {}
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
+        @Environment(\.nativeLifeSession) private var life
+        @Environment(\.nativeCurrencySession) private var currencySession
+        @State private var pay = ""
+        @State private var job: EntityID<Job>?
+        @State private var invalid = false
+
+        private var jobs: [NativeJob] { life?.book?.jobs.filter { !$0.archived } ?? [] }
+
+        private var currency: Currency? {
+            session.book.settings.payPerHour?.currency ?? currencySession?.value?.reportingCurrency
+                ?? ledger.book?.units.first(where: { $0.metadata.state.isActive })?.currency
+        }
+
+        private var canSave: Bool { job != nil || !pay.trimmingCharacters(in: .whitespaces).isEmpty }
+
+        var body: some View {
+            LumenForm {
+                Section {
+                    if !jobs.isEmpty {
+                        Picker(selection: $job) {
+                            Text.shell("Typed rate").tag(EntityID<Job>?.none)
+                            ForEach(jobs) { Text(verbatim: $0.name).tag(Optional($0.id)) }
+                        } label: {
+                            Text.shell("Pay basis")
+                        }
+                        .accessibilityIdentifier("native.earningBasis.job")
+                    }
+                    LabeledContent {
+                        Text(verbatim: currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
+                    } label: {
+                        TextField(text: $pay) { Text.shell("Net pay an hour") }
+                            .keyboardType(.decimalPad)
+                            .accessibilityIdentifier("native.earningBasis.rate")
+                    }
+                } footer: {
+                    if invalid { Text.shell("Enter a valid amount.").foregroundStyle(Lumen.secondaryInk) }
+                }
+            }
+            .accessibilityIdentifier("native.earningBasis")
+            .navigationTitle(Text.shell("Earning basis")).toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        Task { await save() }
+                    } label: {
+                        Text.shell("Save")
+                    }
+                    .disabled(!canSave)
+                    .accessibilityIdentifier("native.earningBasis.save")
+                }
+            }
+            .onAppear {
+                pay = session.book.settings.payPerHour.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
+                job = session.book.settings.payJob
+            }
+        }
+
+        private func save() async {
+            let setting = NativePurchaseAmountInput.setting(pay, currency: currency, locale: locale)
+            invalid = setting == .invalid
+            guard !invalid else { return }
+            var value: Money?
+            if case .value(let money) = setting { value = money }
+            let selected = job
+            guard
+                await session.update({
+                    $0.settings.payPerHour = value
+                    $0.settings.payJob = selected
+                })
+            else { return }
+            onSaved()
+        }
+    }
+#endif

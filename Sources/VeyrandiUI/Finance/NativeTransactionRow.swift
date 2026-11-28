@@ -24,6 +24,8 @@
         var showsAccount = true
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
+        @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.verticalSizeClass) private var verticalSizeClass
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
 
@@ -101,11 +103,23 @@
                     .accessibilityLabel(Text.shell("Amounts are hidden"))
             } else {
                 let shown = signed(component)
-                Text(verbatim: Localizer(locale: locale).money(shown.value, signed: shown.signed))
+                let time = lifeText(component, shown.value)
+                let money = Localizer(locale: locale).money(shown.value, signed: shown.signed)
+                Text(verbatim: time?.shown ?? money)
+                    .accessibilityLabel(Text(verbatim: time?.spoken ?? money))
                     .monospacedDigit()
                     .foregroundStyle(
                         component.purpose == .income ? Color("OverviewPositive", bundle: .module) : Color.primary)
             }
+        }
+
+        private func lifeText(_ component: EventComponent, _ shown: Money) -> (shown: String, spoken: String)? {
+            let cost = component.purpose == .expense || component.purpose == .fee
+            guard lifeTimeUnit, cost || [.income, .refund, .interest].contains(component.purpose),
+                let value = lifeTime?.value(of: shown, on: event.dates.financialDate)
+            else { return nil }
+            return Localizer(locale: locale).lifeTimeRow(
+                value, cost: cost, equivalent: component.purpose == .income || component.purpose == .interest)
         }
 
         private func signed(_ component: EventComponent) -> (value: Money, signed: Bool) {

@@ -14,6 +14,17 @@ struct MotionTokenTests {
         #expect(Motion.menuFrom == 0.92)
     }
 
+    @Test("The settle time for a progress is the inverse of the settle curve")
+    func settleTime() {
+        #expect(Motion.settleTime(reaching: 0) < 0.001)
+        #expect(Motion.settleTime(reaching: 1) > 0.999)
+        #expect(Motion.settleTime(reaching: -1) < 0.001)
+        let half = Motion.settleTime(reaching: 0.5)
+        #expect(half > 0.15 && half < 0.35)
+        let steps = stride(from: 0.0, through: 1.0, by: 0.1).map { Motion.settleTime(reaching: $0) }
+        #expect(steps == steps.sorted())
+    }
+
     @Test("The settle curve has no overshoot and the select spring has the small bounce")
     func curves() {
         #expect(Motion.settleCurve == MotionCurve(0.22, 0.61, 0.36, 1))

@@ -1,4 +1,5 @@
 import SwiftUI
+import VeyrandiApplication
 import VeyrandiCore
 
 extension DifferenceCardContent {
@@ -7,6 +8,8 @@ extension DifferenceCardContent {
         case .value(let money):
             let sign = money.amount.isNegative ? "minus" : money.amount.isZero ? "zero" : "plus"
             return "\(state)-\(money.currency.code)-\(sign)"
+        case .time(let value):
+            return "\(state)-time-\(value.hours.isNegative ? "minus" : value.hours.isZero ? "zero" : "plus")"
         case .hidden(let currency): return "\(state)-hidden-\(currency.code)"
         case .word(let word): return "\(state)-\(word)"
         case .placeholder: return "\(state)"
@@ -54,6 +57,12 @@ struct DifferenceCardHero: View {
             switch content.hero {
             case .value(let money):
                 HeroFigure(.amount(money), size: large ? .lead : .card)
+            case .time(let value):
+                Text(verbatim: Localizer(locale: content.locale).lifeTime(value, signed: true))
+                    .font(VeyrandiTypography.font(large ? .heroLead : .hero)).monospacedDigit()
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.3)
             case .hidden(let currency):
                 HeroFigure(.hidden(currency), size: large ? .lead : .card)
             case .word(let word):
@@ -126,6 +135,12 @@ extension DifferenceSentence {
         case .largest(let chip, _): "largest-\(chip.name)"
         case .tie: "tie"
         case .tieCount: "tieCount"
+        case .lifeFlow(let income, let expense, let estimated):
+            "lifeFlow-\(income != nil)-\(expense != nil)-\(estimated)"
+        case .lifeLargest(let chip, _): "lifeLargest-\(chip.name)"
+        case .lifeTie: "lifeTie"
+        case .lifeTieCount: "lifeTieCount"
+        case .reflection: "reflection"
         case .earned(let side): "earned-\(side.isEstimated)"
         case .spent(let side): "spent-\(side.isEstimated)"
         case .incomplete(let missing): "incomplete-\(missing.side)"

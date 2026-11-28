@@ -9,7 +9,14 @@
         let cutoff: FinancialDate?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
+        @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.dynamicTypeSize) private var textSize
+
+        private var stored: NativeLifeTimeValue? {
+            guard lifeTimeUnit, let balance, let cutoff else { return nil }
+            return lifeTime?.value(of: balance, on: cutoff)
+        }
 
         private var account: Account? { book.accounts.first { $0.id == unit.account.id } }
 
@@ -49,7 +56,13 @@
         @ViewBuilder private var balanceText: some View {
             let text = LumenMoneyText(money: balance, currency: unit.currency, size: .row)
                 .accessibilityLabel(Text(verbatim: amountLabel))
-            if !hidden, balance != nil {
+            if let stored {
+                let localizer = Localizer(locale: locale)
+                Text(verbatim: localizer("\(localizer.lifeTime(stored)) stored"))
+                    .font(Lumen.figureFont(17, weight: .semibold, relativeTo: .body))
+                    .accessibilityLabel(Text(verbatim: localizer("\(localizer.lifeTimeLong(stored)) stored")))
+                    .accessibilityIdentifier("native.account.balance")
+            } else if !hidden, balance != nil {
                 text.accessibilityIdentifier("native.account.balance")
             } else {
                 text

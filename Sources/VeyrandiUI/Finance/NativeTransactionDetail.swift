@@ -60,6 +60,7 @@
                             .modifier(NativeRecordAuthorLoad(event: event.id))
                         NativeRecordAuthorRow(event: event.id)
                     }
+                    NativeRecordLifeTimeSection(event: event)
                     recordContext(event)
                     NativeRecordPurchaseSection(event: event, reviewing: $reviewing)
                     NativeRecordOccurrencesSection(event: event.id)

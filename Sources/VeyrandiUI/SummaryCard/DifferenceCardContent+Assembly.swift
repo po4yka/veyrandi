@@ -1,4 +1,5 @@
 import Foundation
+import VeyrandiApplication
 import VeyrandiCore
 
 extension DifferenceCardContent {
@@ -37,7 +38,7 @@ extension DifferenceCardContent {
                     noFigure(.empty, word: text("No records"), sentence: .empty(period: period))
                     action = Action(intent: .addTransaction, title: text("Add transaction"), glyph: .system("plus"))
                 } else {
-                    values(totals, inProgress: timing == .inProgress)
+                    values(totals, inProgress: timing == .inProgress, text: text)
                 }
             }
             if summary.isHidden { hide(summary.currency) }
@@ -50,12 +51,16 @@ extension DifferenceCardContent {
 
         private func trailingPunctuation(_ text: Localizer) -> String {
             let marker = "\u{FFFC}"
-            guard let chip,
-                case .largest(_, let amount)? = sentences.first(where: { if case .largest = $0 { true } else { false } }
-                )
-            else { return "" }
+            guard let chip else { return "" }
             let probe = SummaryChip(kind: chip.kind, name: marker, glyph: chip.glyph)
-            let resolved = DifferenceSentence.largest(probe, amount).string(text)
+            let named = sentences.compactMap { sentence -> DifferenceSentence? in
+                switch sentence {
+                case .largest(_, let amount): .largest(probe, amount)
+                case .lifeLargest(_, let value): .lifeLargest(probe, value)
+                default: nil
+                }
+            }
+            guard let resolved = named.first?.string(text) else { return "" }
             guard let name = resolved.range(of: marker) else { return "" }
             return String(resolved[name.upperBound...].prefix { ".,:;!?".contains($0) })
         }
@@ -79,16 +84,47 @@ extension DifferenceCardContent {
             sentences = [sentence]
         }
 
-        private mutating func values(_ totals: DifferenceTotals, inProgress: Bool) {
+        private mutating func values(_ totals: DifferenceTotals, inProgress: Bool, text: Localizer) {
             let estimated = totals.income?.isEstimated == true || totals.expense?.isEstimated == true
             state = estimated ? .estimate : .values
             hero = .value(totals.difference)
             status = estimated ? .estimate : inProgress ? .inProgress : nil
+            if let life = totals.life {
+                lifeValues(life, totals: totals, text: text)
+                return
+            }
             sentences = [.flow(income: totals.income, expense: totals.expense)]
             if totals.expense != nil, let share = Self.largestSentence(totals.largest) {
                 sentences.append(share)
                 if case .largest(let named, _) = share { chip = named }
             }
+        }
+
+        private mutating func lifeValues(_ life: DifferenceTotals.Life, totals: DifferenceTotals, text: Localizer) {
+            let complete =
+                (totals.income == nil || life.income != nil) && (totals.expense == nil || life.expense != nil)
+            guard complete, let difference = life.difference else {
+                hero = .word(text("Unavailable"))
+                sentences = [.flow(income: totals.income, expense: totals.expense)]
+                return
+            }
+            hero = .time(difference)
+            sentences = [
+                .lifeFlow(
+                    income: totals.income == nil ? nil : life.income,
+                    expense: totals.expense == nil ? nil : life.expense,
+                    estimated: [totals.income?.isEstimated == true, totals.expense?.isEstimated == true])
+            ]
+            if let first = life.largest.first, totals.expense != nil {
+                switch life.largest.count {
+                case 1:
+                    sentences.append(.lifeLargest(first.chip, first.value))
+                    chip = first.chip
+                case 2: sentences.append(.lifeTie(first.chip.name, life.largest[1].chip.name, first.value))
+                default: sentences.append(.lifeTieCount(life.largest.count, first.value))
+                }
+            }
+            if totals.expense != nil { sentences.append(.reflection) }
         }
 
         private mutating func incomplete(
@@ -130,6 +166,7 @@ extension DifferenceCardContent {
             let figure: String
             switch hero {
             case .value(let value): figure = String(HeroFigure.parts(for: .amount(value), locale: locale).characters)
+            case .time(let value): figure = text.lifeTimeLong(value, signed: true)
             case .word(let word): figure = word
             case .hidden, .placeholder:
                 guard let status = statusText(text) else {

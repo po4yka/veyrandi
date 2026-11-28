@@ -23,6 +23,8 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
+        @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativePalette) private var palette
@@ -36,7 +38,8 @@
         }
 
         private var summary: DifferenceSummary? {
-            try? snapshot.differenceSummary(hidden: hidden, locale: locale)
+            try? snapshot.differenceSummary(
+                hidden: hidden, locale: locale, lifeTime: lifeTimeUnit ? lifeTime : nil, book: ledger.book)
         }
 
         var body: some View {

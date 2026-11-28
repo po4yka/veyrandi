@@ -49,6 +49,15 @@ enum NativePurchaseComposition {
             store: store, inbox: inbox, spaceID: spaceID,
             reminders: isExample ? nil : UserNotificationsPurchaseReminderCenter(locale: locale))
         await session.load()
+        #if DEBUG
+            let arguments = ProcessInfo.processInfo.arguments
+            if namespace != nil, let index = arguments.firstIndex(of: "-native-test-pay-rate"),
+                arguments.indices.contains(index + 2), let currency = try? Currency(code: arguments[index + 2]),
+                let rate = try? Money(arguments[index + 1], currency: currency)
+            {
+                await session.update { $0.settings.payPerHour = rate }
+            }
+        #endif
         await session.receiveWalletPayments()
         return session
     }

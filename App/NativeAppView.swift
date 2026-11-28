@@ -267,6 +267,7 @@ extension NativeAppView {
         otherSpaces = .init(registry: registry, configuration: configuration, mounted: book.spaceID)
         let hidden = shell.amountsHidden
         shell = ShellState(space: acceptedSpace); shell.setAmountsHidden(hidden)
+        NativeDisplayUnitPreference.attach(to: shell, namespace: configuration.isolatedNamespace)
         emptyLocalRegistry = false
         await loadLocalBooks(registry: registry, ledger: ledger, configuration: configuration)
     }

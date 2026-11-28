@@ -1,3 +1,4 @@
+public import CoreGraphics
 public import Foundation
 public import Observation
 public import VeyrandiCore
@@ -62,6 +63,13 @@ public final class ShellState {
     public var overviewMonth: Date
     public var transactions: TransactionsPresentation
     public private(set) var amountsHidden: Bool
+    public var lifeTimeUnit = false {
+        didSet { if lifeTimeUnit != oldValue { lifeTimeUnitDidChange?(lifeTimeUnit) } }
+    }
+    @ObservationIgnored public var lifeTimeUnitDidChange: (@MainActor (Bool) -> Void)?
+    @ObservationIgnored public var unitRingOrigin: CGPoint?
+    @ObservationIgnored public var unitRingStarted: Date?
+    @ObservationIgnored public var unitRingFrame = CGRect.zero
     private var originalSpace: ShellSpace
     public var space: ShellSpace { originalSpace.projected(hidden: amountsHidden) }
     public var capturedSpace: ShellSpace { originalSpace }

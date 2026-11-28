@@ -207,15 +207,18 @@
                     veil { if query == NativeTransactionQuery() { draftsBlock } }
                     if results.days.isEmpty { Group { noResults }.lumenOpenRows() }
                     if !results.days.isEmpty {
-                        NativeTransactionSummary(count: results.count, totals: results.totals).lumenOpenRows()
+                        NativeTransactionSummary(count: results.count, totals: results.totals, days: results.days)
+                            .lumenUnitPhase()
+                            .lumenOpenRows()
                     }
                     ForEach(results.days) { day in
                         Section {
                             ForEach(Array(day.records.enumerated()), id: \.element.id) { index, event in
                                 recordRow(event, book: book, place: .init(index: index, count: day.records.count))
+                                    .lumenUnitPhase()
                             }
                         } header: {
-                            NativeTransactionDayHeader(day: day, today: today)
+                            NativeTransactionDayHeader(day: day, today: today).lumenUnitPhase()
                         }
                     }
                 }

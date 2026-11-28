@@ -37,6 +37,21 @@ enum Motion {
     static let lumenDuration = Duration.milliseconds(900)
     static let lumen = settle(lumenDuration)
 
+    static func settleTime(reaching progress: Double) -> Double {
+        let target = min(max(progress, 0), 1)
+        func point(_ step: Double, _ first: Double, _ second: Double) -> Double {
+            let rest = 1 - step
+            return 3 * rest * rest * step * first + 3 * rest * step * step * second + step * step * step
+        }
+        var low = 0.0
+        var high = 1.0
+        for _ in 0..<24 {
+            let middle = (low + high) / 2
+            if point(middle, settleCurve.firstY, settleCurve.secondY) < target { low = middle } else { high = middle }
+        }
+        return point((low + high) / 2, settleCurve.firstX, settleCurve.secondX)
+    }
+
     static func calmSpring(_ duration: Duration = medium) -> Spring {
         Spring(duration: seconds(duration), bounce: 0)
     }

@@ -102,7 +102,12 @@
         }
 
         private func showsAmounts(_ content: DifferenceCardContent) -> Bool {
-            !content.sentences.contains { if case .flow = $0 { true } else { false } }
+            !content.sentences.contains {
+                switch $0 {
+                case .flow, .lifeFlow: true
+                default: false
+                }
+            }
         }
 
         private func summaryButton(
@@ -176,6 +181,9 @@
                 LumenMoneyText(
                     money: money, size: surface == .lead ? .hero : .card, signed: true,
                     estimated: content.state == .estimate)
+            case .time(let value):
+                LumenTimeText(
+                    value: value, size: surface == .lead ? .hero : .card, estimated: content.state == .estimate)
             case .hidden(let currency):
                 LumenMoneyText(money: nil, currency: currency, size: surface == .lead ? .hero : .card)
             case .word(let word):
@@ -218,7 +226,11 @@
             }
         }
 
-        private var flow: NativeOverviewHeroTotals? { Self.flow(of: snapshot, hidden: hidden) }
+        private var flow: NativeOverviewHeroTotals? {
+            var totals = Self.flow(of: snapshot, hidden: hidden)
+            if case .loaded(let loaded) = summary.phase { totals?.life = loaded.life }
+            return totals
+        }
 
         static func showsFlow(of snapshot: NativeOverviewSnapshot, hidden: Bool) -> Bool {
             flow(of: snapshot, hidden: hidden) != nil

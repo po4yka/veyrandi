@@ -1,4 +1,5 @@
 public import Foundation
+public import VeyrandiApplication
 public import VeyrandiCore
 
 public enum DifferenceCardIntent: Hashable, Sendable {
@@ -18,6 +19,11 @@ public enum DifferenceSentence: Hashable, Sendable {
     case largest(SummaryChip, Money)
     case tie(String, String, Money)
     case tieCount(Int, Money)
+    case lifeFlow(income: NativeLifeTimeValue?, expense: NativeLifeTimeValue?, estimated: [Bool])
+    case lifeLargest(SummaryChip, NativeLifeTimeValue)
+    case lifeTie(String, String, NativeLifeTimeValue)
+    case lifeTieCount(Int, NativeLifeTimeValue)
+    case reflection
     case earned(DifferenceTotals.Side)
     case spent(DifferenceTotals.Side)
     case incomplete(DifferenceTotals.MissingRates)
@@ -32,6 +38,7 @@ public struct DifferenceCardContent: Hashable, Sendable {
 
     public enum Hero: Hashable, Sendable {
         case value(Money)
+        case time(NativeLifeTimeValue)
         case hidden(Currency)
         case word(String)
         case placeholder
