@@ -38,8 +38,13 @@
         }
 
         private var summary: DifferenceSummary? {
-            try? snapshot.differenceSummary(
-                hidden: hidden, locale: locale, lifeTime: lifeTimeUnit ? lifeTime : nil)
+            do {
+                return try snapshot.differenceSummary(
+                    hidden: hidden, locale: locale, lifeTime: lifeTimeUnit ? lifeTime : nil)
+            } catch {
+                NativeFailureLog.record("overview difference summary", error)
+                return nil
+            }
         }
 
         private var showsHeroFlow: Bool {

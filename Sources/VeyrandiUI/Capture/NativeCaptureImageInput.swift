@@ -104,11 +104,15 @@
         @ViewBuilder private var dock: some View {
             if imageData != nil {
                 NativeCaptureDock(enabled: !session.busy, identifier: "native.capture.image.use") {
-                    guard let imageData,
-                        let area = try? NativeCaptureCrop(
+                    guard let imageData else { return }
+                    do {
+                        let area = try NativeCaptureCrop(
                             left: crop.minX, top: crop.minY, width: crop.width, height: crop.height)
-                    else { return }
-                    session.readImage(imageData, crop: area, today: today, locale: locale)
+                        session.readImage(imageData, crop: area, today: today, locale: locale)
+                    } catch {
+                        NativeFailureLog.record("capture image crop", error)
+                        inputFailure = .unreadable
+                    }
                 } label: {
                     Text.shell("Use this area")
                 }
@@ -119,7 +123,13 @@
             guard let item else { return }
             inputFailure = nil
             Task {
-                let data = try? await item.loadTransferable(type: Data.self)
+                let data: Data?
+                do {
+                    data = try await item.loadTransferable(type: Data.self)
+                } catch {
+                    NativeFailureLog.record("capture image load", error)
+                    data = nil
+                }
                 guard self.item == item else { return }
                 if let data {
                     imageData = data; crop = CGRect(x: 0, y: 0, width: 1, height: 1)

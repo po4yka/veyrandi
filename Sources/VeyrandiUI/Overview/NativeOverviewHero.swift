@@ -256,7 +256,7 @@
             } else {
                 incomeWeight = OverviewPresentation.geometry(income)
                 spendingWeight = OverviewPresentation.geometry(spending)
-                let categories = (try? NativeOverviewProjection.chartCategories(snapshot.categories)) ?? []
+                let categories = OverviewPresentation.chartCategories(snapshot.categories) ?? []
                 parts =
                     categories.allSatisfy { $0.percent != nil }
                     ? categories.map { LumenHeroPart(fraction: $0.fraction, color: OverviewColors.category($0)) } : []

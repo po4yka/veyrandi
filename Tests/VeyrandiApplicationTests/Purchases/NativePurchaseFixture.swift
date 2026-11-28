@@ -91,7 +91,7 @@ struct NativePurchaseFixture {
             switch row.purpose {
             case .retainedDeposit: Money(.zero, currency: row.currency)
             case .income, .refund: money
-            default: try money.negated()
+            default: money.negated()
             }
         let movement = try AccountMovement(
             metadata: metadata, component: reference, unit: unit(row.currency), amount: movementAmount)

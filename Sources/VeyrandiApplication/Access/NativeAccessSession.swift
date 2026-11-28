@@ -61,8 +61,8 @@ public final class NativeAccessSession {
         startedRead += 1
         let readID = startedRead
         let ids = catalog.productIDs
-        async let offerRead = try? store.offers(productIDs: ids)
-        async let transactionRead = try? store.transactions(productIDs: ids)
+        async let offerRead = loadOffers(ids)
+        async let transactionRead = loadTransactions(ids)
         let (loadedOffers, loadedTransactions) = await (offerRead, transactionRead)
         guard !Task.isCancelled else { return nil }
         let rights = loadedTransactions.map { NativeAccessEvaluation.access($0, owner: owner, at: now()) }
@@ -72,6 +72,24 @@ public final class NativeAccessSession {
         if let loadedOffers { offers = ids.compactMap { id in loadedOffers.first { $0.id == id } } }
         phase = offers.isEmpty && loadedOffers == nil ? .unavailable : .ready
         return rights
+    }
+
+    private func loadOffers(_ ids: [String]) async -> [NativeAccessOffer]? {
+        do {
+            return try await store.offers(productIDs: ids)
+        } catch {
+            NativeFailureLog.record("Access offers loading", error)
+            return nil
+        }
+    }
+
+    private func loadTransactions(_ ids: [String]) async -> [NativeAccessTransaction]? {
+        do {
+            return try await store.transactions(productIDs: ids)
+        } catch {
+            NativeFailureLog.record("Access transactions loading", error)
+            return nil
+        }
     }
 
     public func purchase(_ offer: NativeAccessOffer) async {

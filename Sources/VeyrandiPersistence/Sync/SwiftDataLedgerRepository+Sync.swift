@@ -252,9 +252,15 @@ extension SwiftDataLedgerRepository {
     static func orders(_ stored: Data?, journal: [LedgerCommandRecord]) throws -> [UUID: UInt64] {
         var known: [String: UInt64] = [:]
         if let stored, !stored.isEmpty {
-            guard let decoded = try? JSONDecoder().decode([String: UInt64].self, from: stored),
-                decoded.values.allSatisfy({ $0 <= NativeSyncCommand.maximumOrder })
-            else { throw LedgerPersistenceError.invalidArchive }
+            let decoded: [String: UInt64]
+            do {
+                decoded = try JSONDecoder().decode([String: UInt64].self, from: stored)
+            } catch {
+                throw LedgerPersistenceError.invalidArchive
+            }
+            guard decoded.values.allSatisfy({ $0 <= NativeSyncCommand.maximumOrder }) else {
+                throw LedgerPersistenceError.invalidArchive
+            }
             known = decoded
         }
         var orders: [UUID: UInt64] = [:]

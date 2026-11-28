@@ -258,7 +258,7 @@
                     selection: Binding<String?>(
                         get: { input.currency?.code },
                         set: { code in
-                            input.currency = code.flatMap { try? Currency(code: $0) }
+                            input.currency = code.flatMap { Currency(isoCode: $0) }
                         })
                 ) {
                     Text.shell("Choose currency").tag(Optional<String>.none)
@@ -314,7 +314,12 @@
         }
 
         private var minimums: [EntityID<BudgetRule>: Money] {
-            (try? NativeBudgetPreparation.envelopeMinimums(checkInput)) ?? [:]
+            do {
+                return try NativeBudgetPreparation.envelopeMinimums(checkInput)
+            } catch {
+                NativeFailureLog.record("budget form envelope minimums", error)
+                return [:]
+            }
         }
 
         private var saveReasons: [EntityID<BudgetRule>: NativeBudgetFormAmounts.ReasonText] {
@@ -356,7 +361,14 @@
         }
 
         private func reviewAgain() async {
-            guard let fresh = try? input.startingFreshReview() else { invalid = true; return }
+            let fresh: NativeBudgetInput
+            do {
+                fresh = try input.startingFreshReview()
+            } catch {
+                NativeFailureLog.record("budget form fresh review", error)
+                invalid = true
+                return
+            }
             if let submission, !(await submission.reviewAgain()) { return }
             guard await recovery?.discard() == true else { return }
             input = fresh; invalid = false
@@ -407,7 +419,7 @@
                 set: { value in
                     let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: value)
                     guard let year = parts.year, let month = parts.month, let day = parts.day else { return }
-                    guard let date = try? FinancialDate(year: year, month: month, day: day) else { return }
+                    guard let date = FinancialDate(checkedYear: year, month: month, day: day) else { return }
                     input[keyPath: path] = date
                 })
         }

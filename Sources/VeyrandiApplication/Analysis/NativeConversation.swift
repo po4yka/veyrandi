@@ -222,7 +222,14 @@ public struct NativeConversationInput: Hashable, Sendable {
             schemaName: "conversation_reply", schema: Self.schema, credentialHandle: credentialHandle)
     }
 
-    public var estimateBytes: Int? { try? request().estimateBytes }
+    public var estimateBytes: Int? {
+        do {
+            return try request().estimateBytes
+        } catch {
+            NativeFailureLog.record("conversation input estimate", error)
+            return nil
+        }
+    }
 
     public func prompt() throws -> Data {
         func text(_ day: FinancialDate) -> String { String(format: "%04d-%02d-%02d", day.year, day.month, day.day) }
@@ -282,14 +289,22 @@ public extension NativeAnalysisPrepared {
         for fact in facts {
             if case .anchored(let amount) = fact.balance { add(.balance, fact.accountName, amount) }
         }
-        if let current = try? spending.current, let previous = try? spending.previous {
+        do {
+            let current = try spending.current
+            let previous = try spending.previous
             add(.totalCurrent, "", current)
             add(.totalPrevious, "", previous)
+        } catch {
+            NativeFailureLog.record("conversation spending totals", error)
         }
         for fact in spending.offered {
             add(.spendingCurrent, fact.name, fact.current, fact.events)
             add(.spendingPrevious, fact.name, fact.previous, fact.events)
-            if let change = try? fact.change { add(.spendingChange, fact.name, change, fact.events) }
+            do {
+                add(.spendingChange, fact.name, try fact.change, fact.events)
+            } catch {
+                NativeFailureLog.record("conversation spending change", error)
+            }
         }
         for budget in conversation.budgets {
             add(.budgetLimit, budget.name, budget.limit, item: budget.id)
@@ -369,13 +384,6 @@ public extension NativeAnalysisPrepared {
         default:
             throw NativeAnalysisFailure.invalidOutput
         }
-    }
-}
-
-public extension NativeAnalysisRecord {
-    var answer: NativeConversationAnswer? {
-        guard state == .validated, let reply = selection?.reply else { return nil }
-        return try? prepared.answer(reply)
     }
 }
 

@@ -10,10 +10,19 @@
         var body: some View {
             if let today = NativeFinancialDay.current(referenceDate) {
                 let current = NativeStoryMonth(containing: today)
-                if let previous = try? current.previous() {
+                if let previous = previousMonth(of: current) {
                     row(previous, key: "story", identifier: "last")
                 }
                 row(current, key: "storySoFar", identifier: "current")
+            }
+        }
+
+        private func previousMonth(of month: NativeStoryMonth) -> NativeStoryMonth? {
+            do {
+                return try month.previous()
+            } catch {
+                NativeFailureLog.record("Find previous story month", error)
+                return nil
             }
         }
 

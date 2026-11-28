@@ -27,8 +27,8 @@ struct FXNormalization {
         nominal: @autoclosure () throws -> String = "1"
     ) throws -> FXQuote? {
         guard code != base else { return nil }
-        guard (try? Currency(code: code)) != nil,
-            (try? Currency(code: base)) != nil
+        guard (Currency(isoCode: code)) != nil,
+            (Currency(isoCode: base)) != nil
         else { return nil }
         return try FXQuote(
             base: base, quote: code,

@@ -85,9 +85,20 @@
             let access = folder.startAccessingSecurityScopedResource()
             defer { if access { folder.stopAccessingSecurityScopedResource() } }
             let copy = FileManager.default.temporaryDirectory.appending(path: NativeFileSync.fileName)
-            try? FileManager.default.removeItem(at: copy)
-            guard (try? FileManager.default.copyItem(at: url, to: copy)) != nil else { return nil }
-            return copy
+            do {
+                try FileManager.default.removeItem(at: copy)
+            } catch {
+                if (error as? CocoaError)?.code != .fileNoSuchFile {
+                    NativeFailureLog.record("Remove earlier file sync copy", error)
+                }
+            }
+            do {
+                try FileManager.default.copyItem(at: url, to: copy)
+                return copy
+            } catch {
+                NativeFailureLog.record("Copy file sync file", error)
+                return nil
+            }
         }
 
         private var replaceable: NativeLocalBook? {

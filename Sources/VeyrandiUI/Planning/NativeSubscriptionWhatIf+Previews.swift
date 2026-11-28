@@ -3,6 +3,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    private typealias Fixture = NativeSubscriptionCostPreviewFixture
+
     private struct WhatIfPreviewHost: View {
         let plan: NativeSubscriptionPlan?
         @State var excluded: Set<EntityID<Subscription>>
@@ -14,7 +16,10 @@
         }
 
         var body: some View {
-            if let plan, let result = try? NativeSubscriptionWhatIf.make(plan: plan, excluding: excluded) {
+            if let plan,
+                let result = Fixture.built(
+                    "what-if", { try NativeSubscriptionWhatIf.make(plan: plan, excluding: excluded) })
+            {
                 List {
                     Section {
                         NativeSubscriptionWhatIfResult(result: result)

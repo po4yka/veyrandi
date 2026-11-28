@@ -18,9 +18,9 @@ enum ChatGPTPlanIdentity {
         case values([String])
         init(from decoder: any Decoder) throws {
             let container = try decoder.singleValueContainer()
-            if let value = try? container.decode(String.self) {
-                self = .values([value])
-            } else {
+            do {
+                self = .values([try container.decode(String.self)])
+            } catch DecodingError.typeMismatch {
                 self = .values(try container.decode([String].self))
             }
         }
@@ -45,8 +45,15 @@ enum ChatGPTPlanIdentity {
         let parts = token.components(separatedBy: ".")
         let decoder = JSONDecoder()
         guard parts.count == 3, let headerData = decode(parts[0]), let payload = decode(parts[1]),
-            let signature = decode(parts[2]), let header = try? decoder.decode(Header.self, from: headerData),
-            header.alg == "RS256", !header.kid.isEmpty,
+            let signature = decode(parts[2])
+        else { throw NativeAIFailure.signInFailed }
+        let header: Header
+        do {
+            header = try decoder.decode(Header.self, from: headerData)
+        } catch {
+            throw NativeAIFailure.signInFailed
+        }
+        guard header.alg == "RS256", !header.kid.isEmpty,
             let key = try decoder.decode(SetOfKeys.self, from: keys).keys.first(where: { $0.kid == header.kid }),
             key.kty == "RSA", key.use == nil || key.use == "sig", key.alg == nil || key.alg == "RS256",
             let modulus = key.modulus.flatMap(decode), modulus.count >= 256,

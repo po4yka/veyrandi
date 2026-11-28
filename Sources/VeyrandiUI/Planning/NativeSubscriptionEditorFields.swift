@@ -22,7 +22,7 @@
                 Picker(
                     selection: Binding<String?>(
                         get: { fields.currency?.code },
-                        set: { fields.currency = $0.flatMap { try? Currency(code: $0) } })
+                        set: { fields.currency = $0.flatMap { Currency(isoCode: $0) } })
                 ) {
                     Text.shell("Choose currency").tag(Optional<String>.none)
                     NativeCurrencyOptions(identifier: "native.subscription.currency")

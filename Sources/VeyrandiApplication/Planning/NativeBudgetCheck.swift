@@ -24,22 +24,42 @@ public enum NativeBudgetCheck {
     ) -> [NativeBudgetWarning] {
         guard let currency = input.currency, input.spaceID == read.ledger.spaceID else { return [] }
         let rates = rates.filter { $0.provenance.date <= today }
-        let limits = amounts.flatMap { try? total(input, amounts: $0, currency: currency) }
-        let spending = try? periodSpending(input, read: read, rates: rates, currency: currency, today: today)
+        do {
+            let basis = Basis(read: read, rates: rates, today: today)
+            return try check(input, amounts: amounts, basis: basis, currency: currency)
+        } catch {
+            NativeFailureLog.record("budget check", error)
+            return []
+        }
+    }
+
+    private struct Basis {
+        let read: FinancialEngineRead
+        let rates: [ExchangeRateBasis]
+        let today: FinancialDate
+    }
+
+    private static func check(
+        _ input: NativeBudgetInput, amounts: NativeBudgetAmounts?, basis: Basis, currency: Currency
+    ) throws -> [NativeBudgetWarning] {
+        let (read, rates, today) = (basis.read, basis.rates, basis.today)
+        let limits = try amounts.map { try total(input, amounts: $0, currency: currency) }
+        let spending = try periodSpending(input, read: read, rates: rates, currency: currency, today: today)
         var result: [NativeBudgetWarning] = []
         if let limits, let spending, let income = spending.income {
             if limits.isPositive, !income.value.isPositive {
                 result.append(.init(kind: .noIncome(limits: limits)))
-            } else if let shown = try? display(income), (try? exceeds(limits, income)) == true {
-                result.append(.init(kind: .overIncome(limits: limits, income: shown)))
+            } else if try exceeds(limits, income) {
+                result.append(.init(kind: .overIncome(limits: limits, income: try display(income))))
             }
         }
-        let cash = try? eligibleCash(read: read, rates: rates, currency: currency, today: today)
-        if let limits, let cash, (try? exceeds(limits, cash)) == true, let shown = try? display(cash) {
-            result.append(.init(kind: .overCash(limits: limits, cash: shown)))
+        if let limits, let cash = try eligibleCash(read: read, rates: rates, currency: currency, today: today),
+            try exceeds(limits, cash)
+        {
+            result.append(.init(kind: .overCash(limits: limits, cash: try display(cash))))
         }
         if let spending, !input.envelopes.isEmpty {
-            result += (try? envelopeWarnings(input, amounts: amounts, spending: spending, read: read)) ?? []
+            result += try envelopeWarnings(input, amounts: amounts, spending: spending, read: read)
         }
         return result
     }

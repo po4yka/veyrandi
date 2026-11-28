@@ -51,9 +51,14 @@ public struct SystemSurfaceDueReminder: Hashable, Sendable {
         guard let content else { return [] }
         let due = content.upcoming.items.compactMap { item -> SystemSurfaceDueReminder? in
             let isRenewal = item.kind == .subscription
-            guard isRenewal ? plan.renewals : plan.upcoming, item.date > day,
-                let leadDay = try? item.date.adding(days: -(isRenewal ? renewalLeadDays : plan.leadDays))
-            else { return nil }
+            guard isRenewal ? plan.renewals : plan.upcoming, item.date > day else { return nil }
+            let leadDay: FinancialDate
+            do {
+                leadDay = try item.date.adding(days: -(isRenewal ? renewalLeadDays : plan.leadDays))
+            } catch {
+                NativeFailureLog.record("system surface due reminder lead day", error)
+                return nil
+            }
             let fireDay = max(leadDay, day)
             let disclosure: Disclosure =
                 appLocked || !showAmounts
@@ -72,7 +77,7 @@ public struct SystemSurfaceDueReminder: Hashable, Sendable {
     private static func monthlyReviews(day: FinancialDate, hour: Int, spaceID: UUID) -> [SystemSurfaceDueReminder] {
         let upcoming = (0..<6).compactMap { offset -> FinancialDate? in
             let months = day.year * 12 + day.month + offset
-            return try? FinancialDate(year: months / 12, month: months % 12 + 1, day: 1)
+            return FinancialDate(checkedYear: months / 12, month: months % 12 + 1, day: 1)
         }
         return ((day.day == 1 ? [day] : []) + upcoming).map { first in
             .init(

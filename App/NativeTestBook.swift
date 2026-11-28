@@ -68,8 +68,15 @@
         }
 
         var launchArguments: [String] {
-            let json = (try? JSONEncoder().encode(self)).flatMap { String(bytes: $0, encoding: .utf8) }
-            return [Self.argument, json ?? ""]
+            do {
+                let data: Data = try JSONEncoder().encode(self)
+                guard let text = String(bytes: data, encoding: .utf8) else {
+                    preconditionFailure("fixture: not UTF-8")
+                }
+                return [Self.argument, text]
+            } catch {
+                preconditionFailure("fixture: \(error)")
+            }
         }
 
         func account(

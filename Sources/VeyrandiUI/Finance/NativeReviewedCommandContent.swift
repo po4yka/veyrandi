@@ -325,11 +325,15 @@
 
         private var recoveredOpening: NativeInvestmentOpeningPrepared? {
             guard let read = ledger.financialRead else { return nil }
-            return try? NativeInvestmentRetainedPreparation.opening(review, read: read)
+            return NativeRecordedRead.value("reviewed opening preparation") {
+                try NativeInvestmentRetainedPreparation.opening(review, read: read)
+            }
         }
         private var recoveredTrade: NativeInvestmentTradePrepared? {
             guard let read = ledger.financialRead else { return nil }
-            return try? NativeInvestmentRetainedPreparation.trade(review, read: read)
+            return NativeRecordedRead.value("reviewed trade preparation") {
+                try NativeInvestmentRetainedPreparation.trade(review, read: read)
+            }
         }
         @ViewBuilder private func opening() -> some View {
             if let value = recoveredOpening {
@@ -344,14 +348,20 @@
         }
         private var recoveredReversal: NativeInvestmentReversalPrepared? {
             guard let read = ledger.financialRead else { return nil }
-            return try? NativeInvestmentReversalPreparation.retained(review, read: read)
+            return NativeRecordedRead.value("reviewed reversal preparation") {
+                try NativeInvestmentReversalPreparation.retained(review, read: read)
+            }
         }
         @ViewBuilder private func investmentAction(_ operation: LedgerCommandOperation) -> some View {
             if case .reviewedInvestmentActionReversal = operation { actionReversal() } else { recordedAction() }
         }
         @ViewBuilder private func recordedAction() -> some View {
             if let read = ledger.financialRead,
-                let value = try? NativeInvestmentActionPreparation.retained(review, read: read)
+                let value = NativeRecordedRead.value(
+                    "reviewed action preparation",
+                    {
+                        try NativeInvestmentActionPreparation.retained(review, read: read)
+                    })
             {
                 NativeInvestmentActionFacts(value: value, locale: locale)
             } else {
@@ -360,7 +370,11 @@
         }
         @ViewBuilder private func actionReversal() -> some View {
             if let read = ledger.financialRead,
-                let value = try? NativeActionReversalPreparation.retained(review, read: read)
+                let value = NativeRecordedRead.value(
+                    "reviewed action reversal preparation",
+                    {
+                        try NativeActionReversalPreparation.retained(review, read: read)
+                    })
             {
                 NativeActionReversalFacts(value: value, locale: locale)
             } else {
@@ -390,15 +404,17 @@
                     Text.shell("Original subscription")
                     NativeSubscriptionFacts(
                         plan: original, scope: "native.subscription.original",
-                        calculation: try? NativeSubscriptionPreparation.evaluate(
-                            original, read: read, cutoff: value.cutoff))
+                        calculation: NativeRecordedRead.value("reviewed original subscription cost") {
+                            try NativeSubscriptionPreparation.evaluate(original, read: read, cutoff: value.cutoff)
+                        })
                 }
                 NativeSubscriptionReviewClock(review: value)
                 Text.shell("Proposed subscription")
                 NativeSubscriptionFacts(
                     plan: value.plan, scope: "native.subscription.proposed",
-                    calculation: try? NativeSubscriptionPreparation.evaluate(
-                        value.plan, read: read, cutoff: value.cutoff))
+                    calculation: NativeRecordedRead.value("reviewed proposed subscription cost") {
+                        try NativeSubscriptionPreparation.evaluate(value.plan, read: read, cutoff: value.cutoff)
+                    })
             }
         }
     }

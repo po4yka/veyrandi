@@ -49,9 +49,17 @@
             } header: {
                 Text.shell("Details")
             } footer: {
-                if (try? SubscriptionProfile.website(from: fields.website)) == nil {
+                if !hasValidWebsite {
                     Text.shell("Use a secure website address, such as example.com.")
                 }
+            }
+        }
+
+        private var hasValidWebsite: Bool {
+            do {
+                return try SubscriptionProfile.website(from: fields.website) != nil
+            } catch {
+                return false
             }
         }
 

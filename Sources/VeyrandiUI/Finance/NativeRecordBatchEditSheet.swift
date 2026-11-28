@@ -183,11 +183,17 @@
         @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
-            if let book = ledger.book,
-                let name = try? NativeAccountUnitLabel.text(
+            if let name { Text(verbatim: name) }
+        }
+
+        private var name: String? {
+            guard let book = ledger.book else { return nil }
+            do {
+                return try NativeAccountUnitLabel.text(
                     for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale)
-            {
-                Text(verbatim: name)
+            } catch {
+                NativeFailureLog.record("batch edit account label", error)
+                return nil
             }
         }
     }

@@ -73,7 +73,7 @@ public enum NativePurchaseRefund {
         of expense: LedgerEvent, earlier: [EntityID<LedgerEvent>] = [], in book: LedgerBook
     ) throws -> Money? {
         guard let left = try remaining(of: expense, earlier: earlier, in: book), left.isNegative else { return nil }
-        return try left.negated()
+        return left.negated()
     }
 
     public static func prepare(  // swiftlint:disable:this function_parameter_count

@@ -53,14 +53,21 @@
         }
 
         private func remove(_ offsets: IndexSet) async {
-            guard let shared = try? sharing.removingMembers(at: offsets) else { return }
-            _ = await save(shared)
+            do {
+                _ = await save(try sharing.removingMembers(at: offsets))
+            } catch {
+                NativeFailureLog.record("overview trip member removal", error)
+            }
         }
 
         private func save(members next: [String], payers: [UUID: Int]) async -> Bool {
-            guard let shared = try? NativeTripSharing(members: next, payers: payers, settlements: sharing.settlements)
-            else { failed = true; return false }
-            return await save(shared)
+            do {
+                return await save(
+                    try NativeTripSharing(members: next, payers: payers, settlements: sharing.settlements))
+            } catch {
+                failed = true
+                return false
+            }
         }
 
         private func save(_ shared: NativeTripSharing) async -> Bool {
@@ -113,10 +120,15 @@
                     let sharing = trip.extras.sharing
                     var payers = sharing.payers
                     payers[id] = member == 0 ? nil : member
-                    guard
-                        let next = try? NativeTripSharing(
+                    let next: NativeTripSharing
+                    do {
+                        next = try NativeTripSharing(
                             members: sharing.members, payers: payers, settlements: sharing.settlements)
-                    else { failed = true; return }
+                    } catch {
+                        NativeFailureLog.record("overview trip payer change", error)
+                        failed = true
+                        return
+                    }
                     let extras = NativeTripExtras(
                         travelCurrency: trip.extras.travelCurrency, sharing: next,
                         categoryPlan: trip.extras.categoryPlan)

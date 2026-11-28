@@ -5,7 +5,15 @@ public struct NativeTripCategorySpending: Hashable, Sendable {
         public let category: EntityID<VeyrandiCore.Category>
         public let planned: Money
         public let spent: Money?
-        public var remaining: Money? { spent.flatMap { try? planned.subtracting($0) } }
+        public var remaining: Money? {
+            guard let spent else { return nil }
+            do {
+                return try planned.subtracting(spent)
+            } catch {
+                NativeFailureLog.record("trip category remaining", error)
+                return nil
+            }
+        }
         public var id: EntityID<VeyrandiCore.Category> { category }
     }
 

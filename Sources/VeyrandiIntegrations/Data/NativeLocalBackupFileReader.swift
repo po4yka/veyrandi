@@ -9,7 +9,9 @@ public struct NativeLocalBackupFileReader: NativeBackupFileReading {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         let handle = try FileHandle(forReadingFrom: url)
-        defer { try? handle.close() }
+        defer {
+            do { try handle.close() } catch { NativeFailureLog.record("backup reader close", error) }
+        }
         let limit = CryptoKitNativeBackupProtection.maximumEnvelopeBytes
         let length = try handle.seekToEnd()
         guard length <= UInt64(limit) else { throw NativeBackupProtectionError.tooLarge }

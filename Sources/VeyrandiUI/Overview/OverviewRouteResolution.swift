@@ -14,7 +14,14 @@ enum OverviewRouteResolution {
         let matches: (NativeOverviewCategory) -> Bool = {
             $0.categoryID?.rawValue == selector.categoryID && $0.isOther == selector.isOther
         }
-        let grouped = selector.isOther ? (try? NativeOverviewProjection.chartCategories(categories)) : nil
+        var grouped: [NativeOverviewCategory]?
+        if selector.isOther {
+            do {
+                grouped = try NativeOverviewProjection.chartCategories(categories)
+            } catch {
+                NativeFailureLog.record("overview route chart categories", error)
+            }
+        }
         let match = categories.first(where: matches) ?? grouped?.first(where: matches)
         return match.map { Set($0.eventIDs) }
     }

@@ -37,16 +37,15 @@
         let currentID: EntityID<BudgetPeriod>?
 
         init(latest: (month: Int, day: Int)?) {
-            guard let plan = NativeBudgetPreviewFixture.plan(),
-                let today = try? NativeBudgetPreviewFixture.day(11, 10),
-                let earliest = try? NativeBudgetPreviewFixture.day(9, 2)
-            else {
+            let today = NativeBudgetPreviewFixture.day(11, 10)
+            let earliest = NativeBudgetPreviewFixture.day(9, 2)
+            guard let plan = NativeBudgetPreviewFixture.plan() else {
                 periods = []
                 bounds = nil
                 currentID = nil
                 return
             }
-            let last = latest.flatMap { try? NativeBudgetPreviewFixture.day($0.month, $0.day) }
+            let last = latest.map { NativeBudgetPreviewFixture.day($0.month, $0.day) }
             periods = plan.periods
             bounds = NativeBudgetPace.bounds(in: plan, earliest: earliest, latest: last, today: today)
             currentID = NativeBudgetPace.currentPeriod(in: plan, today: today)?.id

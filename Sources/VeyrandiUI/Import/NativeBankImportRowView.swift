@@ -40,8 +40,9 @@
         @ViewBuilder private var amount: some View {
             if hidden {
                 Text.shell("Amounts are hidden")
-            } else if let money = row.amount, let signed = row.isIncome ? money : try? money.negated() {
-                Text(verbatim: Localizer(locale: locale).money(signed, signed: true)).monospacedDigit()
+            } else if let money = row.amount {
+                Text(verbatim: Localizer(locale: locale).money(row.isIncome ? money : money.negated(), signed: true))
+                    .monospacedDigit()
             }
         }
 

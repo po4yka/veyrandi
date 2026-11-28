@@ -25,7 +25,10 @@ public struct CloudCaptureExtractor: NativeCaptureExtractor {
         struct Answer: Decodable { let passages: [NativeCaptureProposal] }
         do {
             let response = try await service.generate(try request(input), provider: provider)
-            guard let answer = try? JSONDecoder().decode(Answer.self, from: response.json) else {
+            let answer: Answer
+            do {
+                answer = try JSONDecoder().decode(Answer.self, from: response.json)
+            } catch {
                 throw NativeCaptureFailure.cloudRefused
             }
             var result = NativeCaptureProposals.merge(
@@ -80,7 +83,10 @@ extension CloudAnalysisModel {
                 } else {
                     try await service.generate(request, provider: provider)
                 }
-            guard let answer = try? JSONDecoder().decode(Answer.self, from: response.json) else {
+            let answer: Answer
+            do {
+                answer = try JSONDecoder().decode(Answer.self, from: response.json)
+            } catch {
                 throw NativeAnalysisFailure.invalidOutput
             }
             return .init(
@@ -133,7 +139,23 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         self.preferences = preferences; self.service = service; self.onDevice = onDevice; self.now = now
     }
 
-    private func read() async -> NativeAIPreferences { (try? await preferences.read()) ?? NativeAIPreferences() }
+    private func read() async -> NativeAIPreferences {
+        do {
+            return try await preferences.read()
+        } catch {
+            NativeFailureLog.record("ai preferences read", error)
+            return NativeAIPreferences()
+        }
+    }
+
+    private func storedCatalog(_ provider: NativeAIProvider, handle: UUID?) async -> NativeAIModelCatalog? {
+        do {
+            return try await preferences.catalog(for: provider, matching: handle)
+        } catch {
+            NativeFailureLog.record("ai catalog read", error)
+            return nil
+        }
+    }
 
     public func analysisIsOff() async -> Bool { await read().route == .off }
 
@@ -170,7 +192,7 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
     private func currentCatalog(
         _ provider: NativeAIProvider, handle: UUID
     ) async throws(NativeAnalysisFailure) -> NativeAIModelCatalog {
-        if let stored = try? await preferences.catalog(for: provider, matching: handle), !stored.isStale(at: now()) {
+        if let stored = await storedCatalog(provider, handle: handle), !stored.isStale(at: now()) {
             return stored
         }
         do {
@@ -221,7 +243,7 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
     public func pricing(model: String, provider: NativeAIProvider) async -> NativeAIPricing? {
         let handle = await read().credentials[provider]?.handle
         return NativeAIPriceList.pricing(
-            provider: provider, model: model, catalog: try? await preferences.catalog(for: provider, matching: handle))
+            provider: provider, model: model, catalog: await storedCatalog(provider, handle: handle))
     }
 
     public func current() async -> NativeCaptureCloudRoute? {
@@ -229,10 +251,14 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
         guard value.route != .off else { return nil }
         let candidates = value.route.provider.map { [$0] } ?? NativeAIProvider.allCases
         for provider in candidates where provider != .chatGPTPlan {
-            guard let model = value.models[provider], let credential = value.credentials[provider],
-                let checked = try? await checkedModel(
+            guard let model = value.models[provider], let credential = value.credentials[provider] else { continue }
+            let checked: (model: NativeAIModelDescriptor, catalog: NativeAIModelCatalog)
+            do {
+                checked = try await checkedModel(
                     .init(provider: provider, model: model, credential: credential), limit: value.monthlyLimitUSD)
-            else { continue }
+            } catch {
+                continue
+            }
             return captureRoute(
                 value, provider: provider, model: checked.model, credential: credential, catalog: checked.catalog)
         }

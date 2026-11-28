@@ -15,10 +15,13 @@
 
         private var name: String {
             guard hidden else { return account?.name ?? unit.currency.code }
-            return
-                (try? NativeAccountUnitLabel.text(
-                    for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale))
-                ?? Localizer(locale: locale)("Unavailable")
+            do {
+                return try NativeAccountUnitLabel.text(
+                    for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale)
+            } catch {
+                NativeFailureLog.record("account unit label", error)
+                return Localizer(locale: locale)("Unavailable")
+            }
         }
 
         var body: some View {
@@ -113,6 +116,7 @@
                 guard case .anchored(let money) = read.basis else { return nil }
                 return money
             } catch {
+                NativeFailureLog.record("account row balance", error)
                 return nil
             }
         }

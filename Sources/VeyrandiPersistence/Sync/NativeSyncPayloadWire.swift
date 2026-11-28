@@ -28,9 +28,24 @@ struct NativeSyncPayloadWire: Codable {
                 throw NativeSyncError.operationConflict
             }
             if first.payload == command.payload { continue }
-            let firstCommand = try? decode(first.payload, known: [])
-            let nextCommand = try? decode(command.payload, known: [])
-            guard let firstCommand, firstCommand == nextCommand else { throw NativeSyncError.operationConflict }
+            let firstCommand: LedgerCommand
+            let nextCommand: LedgerCommand
+            do {
+                firstCommand = try decode(first.payload, known: [])
+                nextCommand = try decode(command.payload, known: [])
+            } catch {
+                throw NativeSyncError.operationConflict
+            }
+            guard firstCommand == nextCommand else { throw NativeSyncError.operationConflict }
+        }
+    }
+
+    static func decodeHeld(_ data: Data, known: [AccountUnit]) -> LedgerCommand? {
+        do {
+            return try decode(data, known: known)
+        } catch {
+            NativeFailureLog.record("Decode a held sync command", error)
+            return nil
         }
     }
 

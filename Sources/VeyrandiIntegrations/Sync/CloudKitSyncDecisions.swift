@@ -70,7 +70,7 @@
                     let changes = try await page(current)
                     for (id, outcome) in changes.records {
                         guard let object = UUID(uuidString: id.recordName) else { continue }
-                        guard let record = try? outcome.get() else { throw NativeSyncError.transport }
+                        let record = try outcome.get()
                         guard record.recordType == envelopeType else { continue }
                         envelopes.append(try await envelope(record, object))
                     }
@@ -122,10 +122,12 @@
             } else {
                 ciphertext = nil
             }
-            guard let sealed = ciphertext,
-                let envelope = try? NativeSyncEnvelope(header: header, sealed: sealed, creator: creator, writer: writer)
-            else { return .unreadable(header: header) }
-            return envelope
+            guard let sealed = ciphertext else { return .unreadable(header: header) }
+            do {
+                return try NativeSyncEnvelope(header: header, sealed: sealed, creator: creator, writer: writer)
+            } catch {
+                return .unreadable(header: header)
+            }
         }
     }
 

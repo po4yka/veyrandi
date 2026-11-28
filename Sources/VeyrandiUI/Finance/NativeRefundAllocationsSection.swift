@@ -100,9 +100,18 @@
 
         private var remainder: Money? {
             guard let received else { return nil }
-            return try? purchases.reduce(received) {
-                try $0.subtracting(LocalizedMoneyInput.parse($1.received, currency: currency, locale: locale))
+            var left: Money = received
+            for purchase in purchases {
+                guard let entered = LocalizedMoneyInput.money(purchase.received, currency: currency, locale: locale)
+                else { return nil }
+                do {
+                    left = try left.subtracting(entered)
+                } catch {
+                    NativeFailureLog.record("refund allocations remainder", error)
+                    return nil
+                }
             }
+            return left
         }
 
         private func amount(_ binding: Binding<String>, currency: Currency, id: String) -> some View {

@@ -42,7 +42,13 @@
             _ id: UUID, life: NativeLifeSession?, ledger: NativeLedgerSession, referenceDate: Date?,
             _ edit: (inout NativePurchaseWait) throws -> Void
         ) async -> Bool {
-            guard var wait = book.waits.first(where: { $0.id == id }), (try? edit(&wait)) != nil else { return false }
+            guard var wait = book.waits.first(where: { $0.id == id }) else { return false }
+            do {
+                try edit(&wait)
+            } catch {
+                NativeFailureLog.record("purchase decision edit", error)
+                return false
+            }
             return await save(wait, life: life, ledger: ledger, referenceDate: referenceDate)
         }
     }

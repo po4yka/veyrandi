@@ -8,11 +8,11 @@
             .compactMap { day($0.0, $0.1) }
 
         static func day(_ month: Int, _ day: Int) -> FinancialDate? {
-            try? FinancialDate(year: 2026, month: month, day: day)
+            FinancialDate(checkedYear: 2026, month: month, day: day)
         }
 
         static func money(_ amount: String?) -> Money? {
-            amount.flatMap { try? Money($0, currency: .eur) }
+            amount.flatMap { Money(exactly: $0, currency: .eur) }
         }
 
         static func history(amounts: [String?], changes: [String?]) -> NativeNetWorthHistory {

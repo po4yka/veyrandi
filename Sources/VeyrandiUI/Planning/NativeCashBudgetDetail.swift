@@ -24,13 +24,18 @@
                 let categoryReference = plan.rules.first?.selection.categories.first,
                 let category = book.catalog.categories.first(where: { $0.id == categoryReference.id })
             else { return nil }
-            return try? .init(plan: plan, target: target, category: category)
+            return NativeCashBudgetSource.checked(plan: plan, target: target, category: category)
         }
         private var evaluation: NativeBudgetEvaluation? {
             guard let source, let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate)
             else { return nil }
-            return try? NativeBudgetAnalysis.evaluate(
-                source.plan, read: read, cutoff: day, rates: rateSession?.value?.activeRates ?? [])
+            do {
+                return try NativeBudgetAnalysis.evaluate(
+                    source.plan, read: read, cutoff: day, rates: rateSession?.value?.activeRates ?? [])
+            } catch {
+                NativeFailureLog.record("cash budget detail evaluation", error)
+                return nil
+            }
         }
 
     }
@@ -52,7 +57,7 @@
             .navigationTitle(Text(verbatim: ownerName))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
-                if let source, let input = try? NativeCashBudgetInput(editing: source) {
+                if let source, let input = editInput(source) {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
                             editor = .init(input: input)
@@ -108,7 +113,7 @@
                 }
             }
             if let funding, let book = ledger.book,
-                let pool = try? NativeCashBudgetPool.make(run: funding, book: book)
+                let pool = fundingPool(funding, book: book)
             {
                 poolSources(pool)
             }
@@ -272,7 +277,7 @@
         private func quantity(
             _ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String = ""
         ) -> some View {
-            let projection = value.flatMap { try? NativeBudgetAnalysis.displayAmount($0) }
+            let projection = value.flatMap { NativeBudgetAnalysis.recordedDisplayAmount($0) }
             return money(
                 title, projection?.money, rounded: projection?.quantization.wasRounded == true, identifier: identifier)
         }
@@ -296,9 +301,7 @@
     extension NativeCashBudgetDetail {
         @ViewBuilder private var fundAction: some View {
             if let source, let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate),
-                let input = try? NativeCashBudgetProposalInput(
-                    currency: source.plan.budget.definition.currency, read: read, cutoff: day,
-                    timeZoneIdentifier: TimeZone.current.identifier), !input.lines.isEmpty
+                let input = proposalInput(source, read: read, day: day), !input.lines.isEmpty
             {
                 Button {
                     proposal = .init(input: input)
@@ -316,8 +319,44 @@
         }
 
         private func remaining(_ allocation: FundingAllocation) -> Money? {
-            try? allocation.remaining(
-                after: ledger.book?.planning.uses.filter { $0.allocation.id == allocation.id } ?? [])
+            do {
+                return try allocation.remaining(
+                    after: ledger.book?.planning.uses.filter { $0.allocation.id == allocation.id } ?? [])
+            } catch {
+                NativeFailureLog.record("cash budget detail remaining", error)
+                return nil
+            }
+        }
+
+        private func editInput(_ source: NativeCashBudgetSource) -> NativeCashBudgetInput? {
+            do {
+                return try NativeCashBudgetInput(editing: source)
+            } catch {
+                NativeFailureLog.record("cash budget detail editor", error)
+                return nil
+            }
+        }
+
+        private func fundingPool(_ funding: FundingRun, book: LedgerBook) -> NativeCashBudgetPool? {
+            do {
+                return try NativeCashBudgetPool.make(run: funding, book: book)
+            } catch {
+                NativeFailureLog.record("cash budget detail pool", error)
+                return nil
+            }
+        }
+
+        private func proposalInput(
+            _ source: NativeCashBudgetSource, read: FinancialEngineRead, day: FinancialDate
+        ) -> NativeCashBudgetProposalInput? {
+            do {
+                return try NativeCashBudgetProposalInput(
+                    currency: source.plan.budget.definition.currency, read: read, cutoff: day,
+                    timeZoneIdentifier: TimeZone.current.identifier)
+            } catch {
+                NativeFailureLog.record("cash budget detail proposal", error)
+                return nil
+            }
         }
 
         private func allocationLabel(_ allocation: FundingAllocation, release: Bool = false) -> some View {
@@ -326,9 +365,14 @@
                 if hidden {
                     Text.shell("Amounts are hidden").font(.caption)
                 } else {
-                    let left = remaining(allocation) ?? allocation.assignment.money
-                    Text(verbatim: Localizer(locale: locale).money(left))
-                        .font(.caption).monospacedDigit()
+                    Group {
+                        if let left = remaining(allocation) {
+                            Text(verbatim: Localizer(locale: locale).money(left)).monospacedDigit()
+                        } else {
+                            Text.shell("Unavailable")
+                        }
+                    }
+                    .font(.caption)
                 }
                 NativeFundingSourceLabel(source: allocation.assignment.source, book: ledger.book).font(.caption)
             }

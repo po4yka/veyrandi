@@ -85,7 +85,7 @@
 
         private func decimal(_ text: String, digits: Int = 4) -> ExactDecimal? {
             guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return .zero }
-            return try? NativeLocalizedDecimalInput.parse(
+            return NativeLocalizedDecimalInput.value(
                 text, maximumFractionDigits: digits, localeIdentifier: locale.identifier)
         }
 
@@ -98,11 +98,16 @@
             else { return nil }
             var input = NativeCapitalGrowthInput(start: Money(start, currency: currency))
             let flowMoney = Money(flow, currency: currency)
-            guard let signed = withdraws ? try? flowMoney.negated() : flowMoney else { return nil }
+            let signed = withdraws ? flowMoney.negated() : flowMoney
             input.monthlyContribution = signed
             input.annualReturnPercent = rate; input.annualInflationPercent = inflation
             input.annualFeePercent = fee; input.taxPercent = tax; input.years = years
-            return try? NativeCapitalGrowthProjection.calculate(input, read: read, today: today)
+            do {
+                return try NativeCapitalGrowthProjection.calculate(input, read: read, today: today)
+            } catch {
+                NativeFailureLog.record("capital growth projection", error)
+                return nil
+            }
         }
     }
 

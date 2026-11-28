@@ -157,11 +157,14 @@
         }
 
         private func share(_ spent: Money, scale: Int) -> Decimal? {
-            guard trip.definition.budget.isPositive,
-                let share = try? ExactRational(spent.amount).divided(by: ExactRational(trip.definition.budget.amount)),
-                let value = try? share.quantized(using: .init(scale: scale))
-            else { return nil }
-            return value.value.decimalValue
+            guard trip.definition.budget.isPositive else { return nil }
+            do {
+                let share = try ExactRational(spent.amount).divided(by: ExactRational(trip.definition.budget.amount))
+                return try share.quantized(using: .init(scale: scale)).value.decimalValue
+            } catch {
+                NativeFailureLog.record("overview trip budget share", error)
+                return nil
+            }
         }
 
         private static func fraction(_ share: Decimal) -> Double {

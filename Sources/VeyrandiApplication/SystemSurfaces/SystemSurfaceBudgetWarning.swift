@@ -21,7 +21,7 @@ public struct SystemSurfaceBudgetWarning: Hashable, Sendable {
                 let period = "\(start.year)-\(start.month)-\(start.day)"
                 let id = "warn.\(budget.budgetID.uuidString).\(envelope.id.uuidString).\(period)"
                 var disclosure = Disclosure.generic
-                if !appLocked, showAmounts, let over = envelope.remaining.flatMap({ try? $0.money.negated() }) {
+                if !appLocked, showAmounts, let over = envelope.remaining.map({ $0.money.negated() }) {
                     disclosure = .shown(envelope: envelope.name, over: over)
                 }
                 return .init(

@@ -52,7 +52,7 @@ public enum NativeCurrencyConverter {
         let currencies = Set(rates.flatMap { [$0.pair.source.code, $0.pair.destination.code] })
         var best: (route: NativeConversionRoute, date: FinancialDate)?
         for code in currencies.sorted() where code != source.code && code != target.code {
-            guard let via = try? Currency(code: code), let first = leg(source, via, rates),
+            guard let via = Currency(isoCode: code), let first = leg(source, via, rates),
                 let second = leg(via, target, rates)
             else { continue }
             let date = min(first.rate.provenance.date, second.rate.provenance.date)

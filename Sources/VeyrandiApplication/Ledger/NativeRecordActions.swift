@@ -62,7 +62,7 @@ public enum NativeRecordActions {
     }
 
     public static func canEdit(_ event: LedgerEvent) -> Bool {
-        (try? NativeEntryReviewSupport.requireSimple(event)) != nil
+        event.isEditableInEntryForm
     }
 
     private static func categoriesWithParents(

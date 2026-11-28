@@ -58,10 +58,14 @@
             return book.planning.goals.compactMap { goal in
                 guard goal.metadata.state.isActive,
                     let target = book.planning.targets.first(where: { $0.id == goal.target.id }),
-                    target.definition.target?.currency == wait.price.currency,
-                    let source = try? NativeGoalSource(goal: goal, target: target)
+                    target.definition.target?.currency == wait.price.currency
                 else { return nil }
-                return (goal, source, target.name)
+                do {
+                    return (goal, try NativeGoalSource(goal: goal, target: target), target.name)
+                } catch {
+                    NativeFailureLog.record("move to goal source", error)
+                    return nil
+                }
             }
         }
 

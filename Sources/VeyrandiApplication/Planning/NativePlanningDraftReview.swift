@@ -85,19 +85,28 @@ extension NativePlanningDraftContent {
         else { return false }
         return command.operations.allSatisfy {
             switch $0 {
-            case .fundingTarget(let target):
-                guard let currency = input.currency else { return false }
-                return target.id == input.targetID
-                    && (try? input.rule.definition(currency: currency)) == target.definition
-            case .budget(let plan):
-                return plan.budget.id == input.budgetID && plan.budget.definition.mode == .cashAssignment
-                    && plan.budget.definition.currency == input.currency && plan.fundingTarget?.id == input.targetID
-                    && plan.rules.count == 1 && plan.rules.first?.id == input.ruleID
+            case .fundingTarget(let target): return cashTargetMatches(input, target: target)
+            case .budget(let plan): return cashPlanMatches(input, plan: plan)
             case .category(let category): return createsCategory && category.id == input.categoryID
             default: return false
             }
         } && command.operations.contains { if case .fundingTarget = $0 { true } else { false } }
             && command.operations.contains { if case .budget = $0 { true } else { false } }
+    }
+
+    private func cashTargetMatches(_ input: NativeCashBudgetInput, target: FundingTarget) -> Bool {
+        guard let currency = input.currency, target.id == input.targetID else { return false }
+        do {
+            return try input.rule.definition(currency: currency) == target.definition
+        } catch {
+            return false
+        }
+    }
+
+    private func cashPlanMatches(_ input: NativeCashBudgetInput, plan: BudgetPlan) -> Bool {
+        plan.budget.id == input.budgetID && plan.budget.definition.mode == .cashAssignment
+            && plan.budget.definition.currency == input.currency && plan.fundingTarget?.id == input.targetID
+            && plan.rules.count == 1 && plan.rules.first?.id == input.ruleID
     }
 
     private func hasCashOwnerKinds(_ operations: [LedgerCommandOperation], createsCategory: Bool) -> Bool {

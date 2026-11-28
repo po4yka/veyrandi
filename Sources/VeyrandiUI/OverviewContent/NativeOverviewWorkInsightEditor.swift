@@ -179,9 +179,16 @@
             noShifts = false
             guard let chosen = jobs.first(where: { $0.id == job }), let read = ledger.financialRead,
                 let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end),
-                let period = try? FinancialDateRange(start: first, end: last),
-                let earnings = try? NativeWorkComparison.earnings(job: chosen, period: period, read: read)
+                let period = FinancialDateRange(checkedStart: first, end: last)
             else { noShifts = true; return }
+            let earnings: NativeWorkComparison.Earnings
+            do {
+                earnings = try NativeWorkComparison.earnings(job: chosen, period: period, read: read)
+            } catch {
+                NativeFailureLog.record("overview work pay lookup", error)
+                noShifts = true
+                return
+            }
             switch earnings {
             case .value(let netPay, let paidHours, _):
                 payCurrencyCode = netPay.currency.code

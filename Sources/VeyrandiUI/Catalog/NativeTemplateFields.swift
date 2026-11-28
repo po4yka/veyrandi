@@ -81,9 +81,8 @@
                 title: "Account", placeholder: "Choose when used",
                 selection: Binding(get: { input.account }, set: { input.selectAccount($0, in: book) }), units: units,
                 unitLabel: { unit in
-                    (try? NativeAccountUnitLabel.text(
-                        for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: false, locale: locale))
-                        ?? Localizer(locale: locale)("Unavailable")
+                    NativeAccountUnitLabel.displayText(
+                        for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: false, locale: locale)
                 }
             )
             .accessibilityIdentifier("native.templates.account")
@@ -113,7 +112,7 @@
                 selection: Binding(
                     get: { input.currency?.code },
                     set: { code in
-                        let value = code.flatMap { try? Currency(code: $0) }
+                        let value = code.flatMap { Currency(isoCode: $0) }
                         input.selectCurrency(value)
                         if let unit = units.first(where: { $0.id == input.account?.id }), unit.currency != value {
                             input.account = nil

@@ -220,10 +220,14 @@
                 }
             }
             .task(id: item.id) {
-                guard item.isImage, let data = try? await store.content(of: item.id),
-                    let image = await NativeAttachmentImage.thumbnail(data, pixels: 132)
-                else { return }
-                preview = UIImage(cgImage: image)
+                guard item.isImage else { return }
+                do {
+                    let data = try await store.content(of: item.id)
+                    guard let image = await NativeAttachmentImage.thumbnail(data, pixels: 132) else { return }
+                    preview = UIImage(cgImage: image)
+                } catch {
+                    NativeFailureLog.record("Read attachment thumbnail", error)
+                }
             }
         }
     }

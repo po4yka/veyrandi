@@ -127,7 +127,7 @@
             guard let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end) else {
                 return nil
             }
-            return try? .init(start: first, end: last)
+            return FinancialDateRange(checkedStart: first, end: last)
         }
 
         var body: some View {

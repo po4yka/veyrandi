@@ -27,7 +27,10 @@
         private var text: NativeRepeatingPaymentText { .init(locale: locale, hidden: hidden) }
         private var occurrence: NativeOccurrence? {
             guard let book = ledger.book, let today else { return nil }
-            return try? NativeOccurrenceAgenda.occurrence(plan: plan, slot: slot, in: book, asOf: today)
+            let found = NativeRecordedRead.value("occurrence sheet occurrence") {
+                try NativeOccurrenceAgenda.occurrence(plan: plan, slot: slot, in: book, asOf: today)
+            }
+            return found ?? nil
         }
         private var isBusy: Bool { submission?.isSubmitting != false || submission?.pending != nil }
 
@@ -247,14 +250,23 @@
 
         private func run(_ prepare: (FinancialEngineRead) throws -> NativeOccurrencePrepared) async {
             guard let read = ledger.financialRead, let submission else { return }
-            guard let prepared = try? prepare(read) else { notPrepared = true; return }
-            notPrepared = false
-            await submission.submit(prepared, at: Date())
+            do {
+                let prepared = try prepare(read)
+                notPrepared = false
+                await submission.submit(prepared, at: Date())
+            } catch {
+                NativeFailureLog.record("occurrence command prepare", error)
+                notPrepared = true
+            }
         }
 
         private func approve() async {
             guard let occurrence, let read = ledger.financialRead, let submission else { return }
-            guard let prepared = try? NativeOccurrenceCommands.approve(occurrence, read: read, stamp: stamp()) else {
+            let prepared: NativeOccurrencePrepared
+            do {
+                prepared = try NativeOccurrenceCommands.approve(occurrence, read: read, stamp: stamp())
+            } catch {
+                NativeFailureLog.record("occurrence approve prepare", error)
                 notPrepared = true
                 return
             }
@@ -264,12 +276,15 @@
         }
 
         private func postApproval() {
-            guard let sent = approving, let after = ledger.financialRead,
-                let receipt = try? NativeOccurrenceApproval.receipt(
+            guard let sent = approving, let after = ledger.financialRead else { return }
+            do {
+                let receipt = try NativeOccurrenceApproval.receipt(
                     of: sent.prepared, before: sent.before, after: after)
-            else { return }
-            approving = nil
-            undoNotice?.postApproval(receipt)
+                approving = nil
+                undoNotice?.postApproval(receipt)
+            } catch {
+                NativeFailureLog.record("occurrence approval receipt", error)
+            }
         }
 
         private func skip(_ occurrence: NativeOccurrence) async {

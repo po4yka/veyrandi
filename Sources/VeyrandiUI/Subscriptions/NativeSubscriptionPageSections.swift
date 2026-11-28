@@ -78,7 +78,7 @@
                 }
                 .accessibilityElement(children: .combine)
             }
-            let items = (try? NativeSubscriptionStatus.comingUp(plan, on: today)) ?? []
+            let items = comingUp()
             if !items.isEmpty {
                 Section {
                     ForEach(Array(items.enumerated()), id: \.offset) { _, item in row(item) }
@@ -87,8 +87,7 @@
                 }
             }
             if let read = ledger.financialRead {
-                let paid = try? NativeSubscriptionStatus.paidThisYear(
-                    plan, read: read, on: today, rates: currency?.value?.activeRates ?? [])
+                let paid = paidThisYear(read: read)
                 Section {
                     LabeledContent {
                         if let paid {
@@ -108,6 +107,25 @@
                     }
                     .accessibilityIdentifier("native.subscription.payments")
                 }
+            }
+        }
+
+        private func comingUp() -> [NativeSubscriptionComingUp] {
+            do {
+                return try NativeSubscriptionStatus.comingUp(plan, on: today)
+            } catch {
+                NativeFailureLog.record("List coming up subscription charges", error)
+                return []
+            }
+        }
+
+        private func paidThisYear(read: FinancialEngineRead) -> Money? {
+            do {
+                return try NativeSubscriptionStatus.paidThisYear(
+                    plan, read: read, on: today, rates: currency?.value?.activeRates ?? [])
+            } catch {
+                NativeFailureLog.record("Total subscription paid this year", error)
+                return nil
             }
         }
 
@@ -323,10 +341,15 @@
             saving = true
             defer { saving = false }
             let instant = NativeFinancialDay.instant(referenceDate)
-            guard
-                let edited = try? original.changingChargeLink(
+            let edited: SubscriptionPlan
+            do {
+                edited = try original.changingChargeLink(
                     component, linked: linked, book: book, on: today, at: instant)
-            else { failed = true; return }
+            } catch {
+                NativeFailureLog.record("Change subscription charge link", error)
+                failed = true
+                return
+            }
             failed = await !NativeSubscriptionQuickSave.save(
                 edited, original: original, ledger: ledger, today: today, at: instant)
         }

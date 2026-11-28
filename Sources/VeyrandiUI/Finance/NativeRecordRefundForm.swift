@@ -10,9 +10,18 @@
         @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
+        private func remaining(in book: LedgerBook) -> Money? {
+            do {
+                return try NativePurchaseRefund.remaining(of: purchase, in: book)
+            } catch {
+                NativeFailureLog.record("refund remaining amount", error)
+                return nil
+            }
+        }
+
         var body: some View {
             NavigationStack {
-                if let book = ledger.book, let money = try? NativePurchaseRefund.remaining(of: purchase, in: book) {
+                if let book = ledger.book, let money = remaining(in: book) {
                     NativeRecordRefundForm(
                         purchase: purchase, remaining: money,
                         creditCurrency: NativePurchaseRefund.creditCurrency(of: purchase, in: book), locale: locale,
@@ -55,16 +64,21 @@
         }
 
         private var money: Money? {
-            try? LocalizedMoneyInput.parse(amount, currency: remaining.currency, locale: locale)
+            LocalizedMoneyInput.money(amount, currency: remaining.currency, locale: locale)
         }
         private var creditedMoney: Money? {
-            creditCurrency.flatMap { try? LocalizedMoneyInput.parse(credited, currency: $0, locale: locale) }
+            creditCurrency.flatMap { LocalizedMoneyInput.money(credited, currency: $0, locale: locale) }
         }
         private var shares: [NativePurchaseRefund.CategoryShare] {
             guard NativeRecordSplit.isSplit(purchase), let money, money.isPositive, let book = ledger.book else {
                 return []
             }
-            return (try? NativePurchaseRefund.shares(of: purchase, amount: money, in: book, categories: chosen)) ?? []
+            do {
+                return try NativePurchaseRefund.shares(of: purchase, amount: money, in: book, categories: chosen)
+            } catch {
+                NativeFailureLog.record("refund category shares", error)
+                return []
+            }
         }
 
         var body: some View {
@@ -110,13 +124,22 @@
             .toolbar { toolbar }
         }
 
+        private func rateDifference(_ money: Money, credited: Money, in book: LedgerBook) -> Money? {
+            do {
+                return try NativePurchaseRefund.rateDifference(
+                    of: purchase, amount: money, credited: credited, in: book)
+            } catch {
+                NativeFailureLog.record("refund rate difference", error)
+                return nil
+            }
+        }
+
         @ViewBuilder private var footer: some View {
             if commit.rejected {
                 Text.shell("Check the amounts assigned to the purchases and the refund date.")
             } else if let currency = creditCurrency {
                 if !hidden, let money, let creditedMoney, let book = ledger.book,
-                    let difference = try? NativePurchaseRefund.rateDifference(
-                        of: purchase, amount: money, credited: creditedMoney, in: book)
+                    let difference = rateDifference(money, credited: creditedMoney, in: book)
                 {
                     let value = Localizer(locale: locale).money(difference)
                     Group {

@@ -44,14 +44,25 @@
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
                 let period = OverviewPresentation.month(containing: shell.overviewMonth),
                 let today = NativeFinancialDay.from(referenceDate ?? shell.now),
-                let query = try? NativeOverviewQuery(
+                let query = overviewQuery(period: period, today: today, currency: currency)
+            else { return nil }
+            return .init(read: read, query: query)
+        }
+
+        private func overviewQuery(
+            period: FinancialDateRange, today: FinancialDate, currency: Currency
+        ) -> NativeOverviewQuery? {
+            do {
+                return try NativeOverviewQuery(
                     period: period, today: today,
                     firstWeekday: referenceDate == nil ? (locale.calendar.firstWeekday + 5) % 7 + 1 : 1,
                     reportingCurrency: currency, rates: self.currency?.value?.activeRates ?? [],
                     valuationInstant: valuationInstant ?? shell.now, timeZone: .current
                 )
-            else { return nil }
-            return .init(read: read, query: query)
+            } catch {
+                NativeFailureLog.record("overview query", error)
+                return nil
+            }
         }
 
         private var current: NativeOverviewSnapshot? {
@@ -318,7 +329,7 @@
 
         var mood: LumenMood {
             guard let snapshot = current,
-                let summary = try? snapshot.differenceSummary(hidden: amountsHidden, locale: locale)
+                let summary = snapshot.overviewDifferenceSummary(hidden: amountsHidden, locale: locale)
             else { return .neutral }
             return DifferenceCardContent(summary: summary, locale: locale).lumenMood
         }

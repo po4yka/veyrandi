@@ -114,25 +114,30 @@
         }
 
         private func lifeText(_ component: EventComponent, _ shown: Money) -> (shown: String, spoken: String)? {
-            guard lifeTimeUnit, let lifeTime,
-                let flow = try? ReportFlow.kind(component: component, movements: event.movements),
-                flow.income || flow.expense || flow.refund
-            else { return nil }
-            let result: NativeLifeTimeValue?
-            if flow.refund {
-                guard let refunds = ledger?.lifeTimeRefunds else { return nil }
-                result = try? lifeTime.refundValue(
-                    component: component, on: event.dates.financialDate, refunds: refunds
-                ).get()
-            } else {
-                result = lifeTime.value(of: shown, on: event.dates.financialDate)
+            guard lifeTimeUnit, let lifeTime else { return nil }
+            do {
+                let flow = try ReportFlow.kind(component: component, movements: event.movements)
+                guard flow.income || flow.expense || flow.refund else { return nil }
+                let result: NativeLifeTimeValue?
+                if flow.refund {
+                    guard let refunds = ledger?.lifeTimeRefunds,
+                        case .success(let value) = try lifeTime.refundValue(
+                            component: component, on: event.dates.financialDate, refunds: refunds)
+                    else { return nil }
+                    result = value
+                } else {
+                    result = lifeTime.value(of: shown, on: event.dates.financialDate)
+                }
+                guard let result else { return nil }
+                return Localizer(locale: locale).lifeTimeRow(result, cost: flow.expense, equivalent: flow.income)
+            } catch {
+                NativeFailureLog.record("transaction row time", error)
+                return nil
             }
-            guard let result else { return nil }
-            return Localizer(locale: locale).lifeTimeRow(result, cost: flow.expense, equivalent: flow.income)
         }
 
         private func signed(_ component: EventComponent) -> (value: Money, signed: Bool) {
-            let outflow = component.amount.shownNegated ?? component.amount
+            let outflow = component.amount.negated()
             switch component.purpose {
             case .expense, .fee: return (outflow, true)
             case .income, .refund, .depositReturn: return (component.amount, true)

@@ -26,7 +26,35 @@
 
         private func matches(_ session: NativePurchaseSession) -> [NativePurchaseWait] {
             guard let book = ledger.book else { return [] }
-            return (try? NativeWaitDecisions.matches(for: event.id, book: session.book, ledger: book)) ?? []
+            do {
+                return try NativeWaitDecisions.matches(for: event.id, book: session.book, ledger: book)
+            } catch {
+                NativeFailureLog.record("purchase wait matches", error)
+                return []
+            }
+        }
+
+        private func variance(_ wait: NativePurchaseWait, actual: Money) -> Money? {
+            do {
+                return try NativeWaitDecisions.variance(wait, actual: actual)
+            } catch {
+                NativeFailureLog.record("purchase wait variance", error)
+                return nil
+            }
+        }
+
+        private func eligiblePurchase(
+            _ session: NativePurchaseSession, ledgerBook: LedgerBook, today: FinancialDate
+        ) -> NativeReviewablePurchase? {
+            do {
+                return try NativePurchaseReviews.eligible(
+                    ledger: ledgerBook, book: session.book, reportingCurrency: currency?.value?.reportingCurrency,
+                    rates: currency?.value?.activeRates ?? [], today: today
+                ).first(where: { $0.event == event.id })
+            } catch {
+                NativeFailureLog.record("purchase review eligibility", error)
+                return nil
+            }
         }
 
         private func match(_ session: NativePurchaseSession, _ wait: NativePurchaseWait) -> some View {
@@ -64,7 +92,7 @@
                 Section {
                     LabeledContent {
                         if !hidden, let actual = event.components.first?.amount,
-                            let variance = try? NativeWaitDecisions.variance(wait, actual: actual)
+                            let variance = variance(wait, actual: actual)
                         {
                             Text(verbatim: text.signed(variance)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                         }
@@ -80,10 +108,7 @@
 
         @ViewBuilder private func review(_ session: NativePurchaseSession) -> some View {
             if let book = ledger.book, let today = NativeFinancialDay.current(referenceDate),
-                let purchase = try? NativePurchaseReviews.eligible(
-                    ledger: book, book: session.book, reportingCurrency: currency?.value?.reportingCurrency,
-                    rates: currency?.value?.activeRates ?? [], today: today
-                ).first(where: { $0.event == event.id })
+                let purchase = eligiblePurchase(session, ledgerBook: book, today: today)
             {
                 let stored = session.book.review(for: event.id)
                 Section {

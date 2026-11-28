@@ -33,6 +33,17 @@
         }
     }
 
+    extension NativeFinancialDay {
+        static func shifted(_ day: FinancialDate, by days: Int) -> FinancialDate? {
+            do {
+                return try day.adding(days: days)
+            } catch {
+                NativeFailureLog.record("chart day shift", error)
+                return nil
+            }
+        }
+    }
+
     struct NativeChargeStreamShape {
         static let plotPadding: CGFloat = 6
         static let spanLevel = 0.28
@@ -45,7 +56,8 @@
 
         init(stream: NativeSubscriptionStream) {
             let first = NativeFinancialDay.display(stream.window.start) ?? Date.distantPast
-            let after = (try? stream.window.end.adding(days: 1)).flatMap(NativeFinancialDay.display) ?? first
+            let after =
+                NativeFinancialDay.shifted(stream.window.end, by: 1).flatMap(NativeFinancialDay.display) ?? first
             domain = first...max(after, first.addingTimeInterval(86400))
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = .current
@@ -132,7 +144,7 @@
 
         private var spanDates: (Date, Date)? {
             guard let first = NativeFinancialDay.display(row.first),
-                let last = (try? row.last.adding(days: 1)).flatMap(NativeFinancialDay.display)
+                let last = NativeFinancialDay.shifted(row.last, by: 1).flatMap(NativeFinancialDay.display)
             else { return nil }
             return (first, last)
         }
@@ -196,7 +208,7 @@
             let xAxis = AXNumericDataAxisDescriptor(
                 title: text.localized("Date"), range: 0...(offsets.max() ?? 0), gridlinePositions: []
             ) { offset in
-                let day = try? row.first.adding(days: Int(offset.rounded(.down)))
+                let day = NativeFinancialDay.shifted(row.first, by: Int(offset.rounded(.down)))
                 return day.flatMap { NativeFinancialDay.display($0) }?
                     .formatted(.dateTime.day().month().year().locale(locale)) ?? ""
             }

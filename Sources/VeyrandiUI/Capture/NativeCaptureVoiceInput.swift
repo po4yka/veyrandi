@@ -208,8 +208,13 @@
 
         private var savesTo: String? {
             guard let unit = session.unit, let book = session.ledger.book else { return nil }
-            return try? NativeAccountUnitLabel.text(
-                for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale)
+            do {
+                return try NativeAccountUnitLabel.text(
+                    for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale)
+            } catch {
+                NativeFailureLog.record("capture voice account label", error)
+                return nil
+            }
         }
 
         @ViewBuilder private var readinessText: some View {

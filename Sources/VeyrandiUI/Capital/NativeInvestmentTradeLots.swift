@@ -41,21 +41,28 @@
             for lot in inventory {
                 guard let text = lotQuantities[lot.lot.id], !text.isEmpty else { continue }
                 guard
-                    let quantity = try? NativeLocalizedDecimalInput.parse(
+                    let quantity = NativeLocalizedDecimalInput.value(
                         text, maximumFractionDigits: 38, localeIdentifier: locale.identifier)
                 else { return nil }
                 if quantity.isZero { continue }
-                guard let value = try? SpecificLotQuantity(lot: lot.lot, quantity: quantity) else { return nil }
-                selected.append(value)
+                do {
+                    selected.append(try SpecificLotQuantity(lot: lot.lot, quantity: quantity))
+                } catch {
+                    return nil
+                }
             }
             return selected
         }
         private var inventory: [CostInventoryLot] {
-            guard let read = ledger.financialRead,
-                let calculation = try? InvestmentEngine.evaluate(
+            guard let read = ledger.financialRead else { return [] }
+            do {
+                let calculation = try InvestmentEngine.evaluate(
                     input.source, read: read, cutoff: input.date, at: Date())
-            else { return [] }
-            return calculation.cost.value?.inventory.lots ?? []
+                return calculation.cost.value?.inventory.lots ?? []
+            } catch {
+                NativeFailureLog.record("investment trade lots", error)
+                return []
+            }
         }
         private func lotBinding(_ lot: CostInventoryLot) -> Binding<String> {
             let id = lot.lot.id.rawValue.uuidString

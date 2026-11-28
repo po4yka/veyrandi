@@ -6,6 +6,7 @@
 
     struct NativeSetupView: View {
         enum Purpose { case firstAccount, additionalAccount }
+        private enum SetupField: Hashable { case account, opening }
         let purpose: Purpose
         let onAccepted: () -> Void
         @Environment(NativeLedgerSession.self) private var ledger
@@ -21,7 +22,9 @@
         @State private var opening = ""
         @State private var date = Date()
         @State private var accountType = AccountType.bank
+        @FocusState private var focus: SetupField?
         @State private var identity = NativeAccountSetup()
+        @State private var commandFailed = false
         @State private var pending: LedgerCommand?
         @State private var saveInstant: Date?
         @State private var pendingBasis: CalculationReadBasis?
@@ -99,7 +102,7 @@
         private func currencyRows(_ codes: [String]) -> some View {
             ForEach(codes, id: \.self) { code in
                 Button {
-                    currency = try? Currency(code: code)
+                    currency = Currency(isoCode: code)
                 } label: {
                     HStack {
                         Text(verbatim: code)
@@ -116,15 +119,11 @@
             }
         }
 
-        private var parsedOpening: Money? {
-            guard let currency else { return nil }
-            return try? LocalizedMoneyInput.parse(opening, currency: currency, locale: locale)
-        }
-
         private var accountForm: some View {
             LumenForm {
                 Section {
                     TextField(text: $name) { Text.shell("Account name").foregroundStyle(Lumen.secondaryInk) }
+                        .focused($focus, equals: .account).lumenRowID(SetupField.account)
                         .accessibilityIdentifier("native.setup.account")
                     Picker(selection: $accountType) {
                         ForEach(AccountType.allCases, id: \.self) { type in
@@ -141,6 +140,7 @@
                     DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Balance date") }
                     TextField(text: $opening) { balanceLabel.foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.numbersAndPunctuation)
+                        .focused($focus, equals: .opening).lumenRowID(SetupField.opening)
                         .accessibilityIdentifier("native.setup.opening")
                 } header: {
                     Text.shell("Personal")
@@ -151,7 +151,9 @@
                 }
                 failureRecovery
             }
+            .lumenRevealsFocus(focus)
             .navigationTitle(Text.shell(purpose == .firstAccount ? "First account" : "New account"))
+            .toolbarTitleDisplayMode(focus == nil ? .automatic : .inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
@@ -198,16 +200,26 @@
                     .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.setup.lookup")
                 }
+            } else if commandFailed {
+                Section {
+                    Text.shell("Setup was not saved. Your entries remain available.")
+                        .accessibilityIdentifier("native.setup.commandFailed")
+                }
             }
+        }
+    }
+
+    extension NativeSetupView {
+        private var parsedOpening: Money? {
+            guard let currency else { return nil }
+            return LocalizedMoneyInput.money(opening, currency: currency, locale: locale)
         }
 
         private var canSave: Bool {
             !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && parsedOpening != nil
                 && !ledger.isSaving && ledger.failure != .unknownOutcome
         }
-    }
 
-    extension NativeSetupView {
         private func primary(
             _ key: LocalizedStringKey, identifier: String, enabled: Bool, reason: LocalizedStringKey? = nil,
             action: @escaping () -> Void,
@@ -285,12 +297,19 @@
                 calendar.timeZone = .current
                 let parts = calendar.dateComponents([.year, .month, .day], from: date)
                 guard let year = parts.year, let month = parts.month, let day = parts.day,
-                    let financialDate = try? FinancialDate(year: year, month: month, day: day)
+                    let financialDate = FinancialDate(checkedYear: year, month: month, day: day)
                 else { return }
-                pending = try? identity.command(
-                    .init(name: name, type: accountType, opening: opening, date: financialDate),
-                    spaceID: ledger.spaceID, deviceID: ledger.deviceID, instant: instant,
-                )
+                do {
+                    pending = try identity.command(
+                        .init(name: name, type: accountType, opening: opening, date: financialDate),
+                        spaceID: ledger.spaceID, deviceID: ledger.deviceID, instant: instant,
+                    )
+                    commandFailed = false
+                } catch {
+                    NativeFailureLog.record("setup account command", error)
+                    pending = nil
+                    commandFailed = true
+                }
                 saveInstant = instant
                 pendingBasis = basis
             }

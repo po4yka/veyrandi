@@ -115,12 +115,14 @@ public enum NativeConversationApply {
         }
         guard event.metadata.revision == change.expectedRevision else { return .conflict }
         if case .category = change.edit { return nil }
-        let applies =
-            (try? NativeRecordEdit.prepare(
+        do {
+            _ = try NativeRecordEdit.prepare(
                 recordEdit(change.edit, category: nil), records: [change.record], book: book, deviceID: UUID(),
-                operationID: UUID(), at: Date()
-            ).command) != nil
-        return applies ? nil : .notApplicable
+                operationID: UUID(), at: Date())
+            return nil
+        } catch {
+            return .notApplicable
+        }
     }
 
     private enum Review {

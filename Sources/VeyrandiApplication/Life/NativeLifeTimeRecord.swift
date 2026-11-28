@@ -37,7 +37,7 @@ public struct NativeLifeTimeRecord: Sendable {
             }
             lines.append(
                 .init(
-                    id: part.id, amount: flow.expense ? try part.amount.negated() : part.amount,
+                    id: part.id, amount: flow.expense ? part.amount.negated() : part.amount,
                     expense: flow.expense, income: flow.income, time: result))
         }
         self.lines = lines

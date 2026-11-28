@@ -18,10 +18,10 @@ public struct NativeLifeTimeValue: Hashable, Sendable {
         let rounded = try hours.quantized(using: DecimalQuantization(scale: 1)).value
         let limit = ExactDecimal(integer: 48)
         self.hours = hours
-        if !hours.isZero, minutes < sixty, try minutes > sixty.negated() {
+        if !hours.isZero, minutes < sixty, minutes > sixty.negated() {
             unit = .minutes
             number = minutes
-        } else if rounded < limit, try rounded > limit.negated() {
+        } else if rounded < limit, rounded > limit.negated() {
             unit = .hours
             number = rounded
         } else {
@@ -32,7 +32,10 @@ public struct NativeLifeTimeValue: Hashable, Sendable {
 
     public static func shown(_ hours: ExactRational?) -> NativeLifeTimeValue? {
         guard let hours else { return nil }
-        do { return try NativeLifeTimeValue(hours: hours) } catch { return nil }
+        do { return try NativeLifeTimeValue(hours: hours) } catch {
+            NativeFailureLog.record("life time display", error)
+            return nil
+        }
     }
 
     public var isMoreThanOneDay: Bool {
@@ -68,7 +71,10 @@ public struct NativeLifeTime: Hashable, Sendable {
         do {
             guard case .success(let rate) = try LifeTimeEngine.rate(basis, on: date) else { return nil }
             return rate
-        } catch { return nil }
+        } catch {
+            NativeFailureLog.record("life time hourly rate", error)
+            return nil
+        }
     }
 
     public func outcome(of amount: Money, on date: FinancialDate) -> Result<NativeLifeTimeValue, LifeTimeGap>? {
@@ -77,7 +83,10 @@ public struct NativeLifeTime: Hashable, Sendable {
             case .success(let equivalent): return .success(try NativeLifeTimeValue(hours: equivalent.hours))
             case .failure(let gap): return .failure(gap)
             }
-        } catch { return nil }
+        } catch {
+            NativeFailureLog.record("life time equivalent", error)
+            return nil
+        }
     }
 
     public func value(of amount: Money, on date: FinancialDate) -> NativeLifeTimeValue? {
@@ -90,14 +99,20 @@ public struct NativeLifeTime: Hashable, Sendable {
             let unit = try equivalent(of: Money(.one, currency: currency), on: date)
             guard case .success(let equivalent) = unit else { return nil }
             return try equivalent.hours.multiplied(by: value)
-        } catch { return nil }
+        } catch {
+            NativeFailureLog.record("life time hours", error)
+            return nil
+        }
     }
 
     public func total(_ amounts: [(amount: Money, date: FinancialDate)]) -> NativeLifeTimeValue? {
         do {
             let parts = try amounts.map { try equivalent(of: $0.amount, on: $0.date) }
             return NativeLifeTimeValue.shown(try LifeTimeEngine.total(parts))
-        } catch { return nil }
+        } catch {
+            NativeFailureLog.record("life time total", error)
+            return nil
+        }
     }
 
     public func flow(_ parts: [NativeLifeTimePart]) -> NativeLifeTimeFlow {
@@ -120,12 +135,18 @@ public struct NativeLifeTime: Hashable, Sendable {
 
     public static func sum(_ total: ExactRational?, _ part: ExactRational?) -> ExactRational? {
         guard let total, let part else { return nil }
-        do { return try total.adding(part) } catch { return nil }
+        do { return try total.adding(part) } catch {
+            NativeFailureLog.record("life time addition", error)
+            return nil
+        }
     }
 
     public static func difference(_ total: ExactRational?, _ part: ExactRational?) -> ExactRational? {
         guard let total, let part else { return nil }
-        do { return try total.subtracting(part) } catch { return nil }
+        do { return try total.subtracting(part) } catch {
+            NativeFailureLog.record("life time difference", error)
+            return nil
+        }
     }
 }
 
@@ -158,11 +179,14 @@ public struct NativeLifeTimePart: Hashable, Sendable {
         category: EntityID<VeyrandiCore.Category>? = nil
     ) {
         do {
-            let size = original.isNegative ? try original.negated() : original
+            let size = original.isNegative ? original.negated() : original
             self.init(
                 kind: kind, amount: try ExactRational(size.amount).multiplied(by: share), currency: original.currency,
                 date: date, category: category)
-        } catch { return nil }
+        } catch {
+            NativeFailureLog.record("life time report share", error)
+            return nil
+        }
     }
 }
 
@@ -187,31 +211,29 @@ public struct NativeLifeTimeFlow: Hashable, Sendable {
 
 extension MoneyTimeRate {
     public func shownTime(for amount: Money) -> NativeLifeTimeValue? {
-        do { return try NativeLifeTimeValue(hours: hours(for: amount)) } catch { return nil }
+        do { return try NativeLifeTimeValue(hours: hours(for: amount)) } catch {
+            NativeFailureLog.record("life time converter hours", error)
+            return nil
+        }
     }
 
     public func shownMoney(forHours hours: ExactRational) -> Money? {
         do {
             let scale = try DecimalQuantization(scale: currency.minorUnits)
             return try MoneyCalculations.quantize(amount(forHours: hours), using: scale).money
-        } catch { return nil }
+        } catch {
+            NativeFailureLog.record("life time converter amount", error)
+            return nil
+        }
     }
 
     public func shownMoney(forMinutes minutes: ExactDecimal) -> Money? {
         do {
             let sixty = ExactRational(ExactDecimal(integer: 60))
             return shownMoney(forHours: try ExactRational(minutes).divided(by: sixty))
-        } catch { return nil }
-    }
-}
-
-extension Money {
-    public static func shownSum(_ parts: [Money]) -> Money? {
-        guard let first = parts.first, parts.allSatisfy({ $0.currency == first.currency }) else { return nil }
-        do { return try parts.dropFirst().reduce(first) { try $0.adding($1) } } catch { return nil }
-    }
-
-    public var shownNegated: Money? {
-        do { return try negated() } catch { return nil }
+        } catch {
+            NativeFailureLog.record("life time converter minutes", error)
+            return nil
+        }
     }
 }

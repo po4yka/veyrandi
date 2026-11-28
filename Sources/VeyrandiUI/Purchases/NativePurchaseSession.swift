@@ -31,12 +31,17 @@ public final class NativePurchaseSession {
     public func reschedule(
         ledger: LedgerBook, currency: NativeCurrencyPreferences?, today: FinancialDate
     ) async {
-        guard loaded, let reminders,
-            let requests = try? NativePurchaseReminders.requests(
+        guard loaded, let reminders else { return }
+        let requests: [NativePurchaseReminderRequest]
+        do {
+            requests = try NativePurchaseReminders.requests(
                 ledger: ledger, book: book, reportingCurrency: currency?.reportingCurrency,
-                rates: currency?.activeRates ?? [], today: today),
-            requests != scheduled
-        else { return }
+                rates: currency?.activeRates ?? [], today: today)
+        } catch {
+            NativeFailureLog.record("purchase reminder requests", error)
+            return
+        }
+        guard requests != scheduled else { return }
         scheduled = await reminders.replace(requests) ? requests : nil
     }
 
@@ -76,7 +81,7 @@ public final class NativePurchaseSession {
     }
 
     public func receiveWalletPayments() async {
-        guard let inbox, loaded, !holding, let entries = try? inbox.read(), !entries.isEmpty else { return }
+        guard let inbox, loaded, !holding, let entries = readInbox(inbox), !entries.isEmpty else { return }
         let mine = entries.filter { NativeWalletInbox.belongs($0, to: spaceID) }
         guard !mine.isEmpty else { return }
         var added = 0
@@ -85,8 +90,39 @@ public final class NativePurchaseSession {
             added = NativeWalletInbox.merge(mine, into: &book)
             merged = true
         }
-        guard saved || (merged && added == 0), let current = try? inbox.read() else { return }
-        try? inbox.keep(current.filter { !mine.contains($0) })
+        guard saved || (merged && added == 0), let current = readInbox(inbox) else { return }
+        do {
+            try inbox.keep(current.filter { !mine.contains($0) })
+        } catch {
+            NativeFailureLog.record("wallet inbox keep", error)
+        }
+    }
+
+    private func readInbox(_ inbox: NativeWalletInbox) -> [NativeWalletInboxEntry]? {
+        do {
+            return try inbox.read()
+        } catch {
+            NativeFailureLog.record("wallet inbox read", error)
+            return nil
+        }
+    }
+
+    func notSpentTotals() -> [Money]? {
+        do {
+            return try NativeWaitDecisions.notSpent(book.waits)
+        } catch {
+            NativeFailureLog.record("purchase not spent totals", error)
+            return nil
+        }
+    }
+
+    func movedTotals(ledger: LedgerBook) -> [Money]? {
+        do {
+            return try NativePurchaseReminders.moved(book.waits, ledger: ledger)
+        } catch {
+            NativeFailureLog.record("purchase moved totals", error)
+            return nil
+        }
     }
 }
 

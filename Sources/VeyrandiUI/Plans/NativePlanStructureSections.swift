@@ -145,9 +145,17 @@
             return parts.joined(separator: " · ")
         }
 
+        private var stageTotal: Money? {
+            do {
+                return try plan.stages.dropFirst().reduce(plan.stages.first?.amount, { try $0?.adding($1.amount) })
+            } catch {
+                NativeFailureLog.record("Plan stage total", error)
+                return nil
+            }
+        }
+
         @ViewBuilder private func stageNotes(_ figures: NativePlanFigures) -> some View {
-            if let total = try? plan.stages.dropFirst().reduce(
-                plan.stages.first?.amount, { try $0?.adding($1.amount) }),
+            if let total = stageTotal,
                 let cash = figures.cost.cash, total.currency == cash.currency
             {
                 if total.amount > cash.amount {

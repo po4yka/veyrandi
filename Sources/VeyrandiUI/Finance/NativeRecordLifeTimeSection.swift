@@ -13,7 +13,7 @@
 
         var body: some View {
             if !hidden, let lifeTime,
-                let record = try? NativeLifeTimeRecord(event: event, time: lifeTime, refunds: ledger.lifeTimeRefunds),
+                let record = record(using: lifeTime),
                 !record.lines.isEmpty
             {
                 Section {
@@ -53,6 +53,15 @@
                     case nil: EmptyView()
                     }
                 }
+            }
+        }
+
+        private func record(using time: NativeLifeTime) -> NativeLifeTimeRecord? {
+            do {
+                return try NativeLifeTimeRecord(event: event, time: time, refunds: ledger.lifeTimeRefunds)
+            } catch {
+                NativeFailureLog.record("transaction detail time", error)
+                return nil
             }
         }
 

@@ -975,3 +975,67 @@ analysis lane did not complete inside the 45-minute slot. The change is not arch
 | --- | --- | --- |
 | `./tools/openspec.sh validate extend-surface-layers --strict --no-interactive` | 0 | Valid |
 | `npm run spec:check` | 0 | 0 blocking issues |
+
+## Slice 10: keyboard focus defect and the final analysis (2026-11-28)
+
+Revision: commits `acf3a1702`, `534520253`, `26edbdc6f`, `7e36555d4` on `3339c4bd8`. Simulators, created for this
+slice and deleted after it: iPhone 17, iPhone 17e (the smallest current iPhone type of iOS 27.0), iPad Pro 11-inch
+(M5).
+
+### Cause and correction
+
+The keyboard focus error is a defect of the setup form, not of `lumenPrimaryAction()` (a button style only). With
+the name field focused on an iPhone 17, the docked "Create account" strip moves up with the keyboard and covers
+the balance field, so a tap on that field goes to the strip.
+
+- `lumenRevealsFocus(_:)` (design system): after a focus change, the focused row scrolls to the top of the visible
+  area, also after the keyboard changes the bottom content inset. The reveal stops at the first user scroll,
+  because a drag moves the keyboard interactively and the reveal must not undo the drag.
+- `lumenRowID(_:)`: `lumenListRows` builds each row again, and a plain `.id` on a row is lost for
+  `ScrollViewReader` (a run with `.id` did not scroll). The row id is the identity of the rebuilt row.
+- The setup form uses both, and shows its title inline while a field is focused: the half-collapsed large
+  title stayed under the Back button and took about 50 points on an iPhone 17e.
+- Tried and removed: the same reveal in the debt, goal, and cash budget forms. In the debt form it moved the
+  rate field under the keyboard (`NativeDebtInterestTests` failed with it and passed without it).
+- New `NativeSetupKeyboardTests`: the balance field stays above the docked action while the name is focused,
+  and the focused name stays above it at the largest text size. Captures: `surface-close/captures/`.
+
+### Checks
+
+| Check | Revision | Exit | Load | Result |
+| --- | --- | --- | --- | --- |
+| `NativeAccountRowIdentityTests` and `NativeBackupTests/testDeletingAManagedBackupRequiresConfirmationForItsFile`, iPhone 17, each alone two times | `acf3a1702` | 0 (4 runs) | 7.6 to 14.9 | Passed |
+| The same with `NativeSetupKeyboardTests`, iPhone 17, two times | `26edbdc6f` | 0, 0 | 60, 29 | Passed |
+| The same, iPhone 17e | `26edbdc6f` | 0 | 23 | Passed |
+| `NativeSetupKeyboardTests`, iPhone 17 two times and iPhone 17e | `534520253` | 0 | 9 to 128 | Passed |
+| `NativeSystemLabelContrastTests` light case alone, three times | `26edbdc6f` | 0 | 8 to 21 | Passed |
+| `tools/test-ios.sh ipad` | `534520253` | 0 | 9.1 | 16 of 16 |
+| `./tools/lint.sh` | `7e36555d4` | 0 | | No finding |
+| `VEYRANDI_SLOT_LIMIT=14400 ./tools/analyze.sh --changed-since refs/heads/main` | `26edbdc6f` | 1 | 10.1 start, 274 end | 2 h 43 min, all 2834 files; 30 `unused_import` findings, none in a file of this change |
+
+Analysis findings (outside this change; the files and the modules are not changed here):
+`App/NativeStoreLog.swift`, `Sources/VeyrandiApplication/Data/NativeDataEventRetention.swift`, 27 files of
+`Sources/VeyrandiPersistence`, and `Tests/VeyrandiPersistenceTests/Agent/NativeAgentReportToolsTests.swift`.
+
+UI classes of the changed screens on the iPhone 17:
+
+| Batch | Revision | Exit | Load | Result |
+| --- | --- | --- | --- | --- |
+| Round 2: NativeAccountRowIdentityTests, NativeCatalogTests, NativeDebtTests, NativeSystemLabelContrastTests, NativeRecordPageTests | `acf3a1702` | 1 | 7.1 | 14 passed; the light contrast case failed (1.72:1, scroll edge) |
+| Round 2: NativeBackupTests | `acf3a1702` | 0 | 31.8 | 11 of 11 |
+| Round 2: NativeEntryTests, two batches | `acf3a1702` | 1, 1 | 7.6, 6.9 | 57 passed; 4 failure feedback cases (known on `main`); `testRussianLargestFocusedEntryActionsAcrossRotation` (then 2 of 2 alone) |
+| Round 2: NativeBudgetInputTests, NativePlanningContrastTests | `acf3a1702` | 1 | 8.9 | 8 passed; both rotation cases (known on `main`) |
+| Round 8: the same classes and NativeDebtInterestTests, goal and cash classes | `26edbdc6f` | 1 | 26 to 316 | 89 passed, 15 failed (below) |
+
+Round 8 failures (15): 2 failure feedback cases and `testDoneDismissesLimitKeyboardAcrossRotation`, which fail on
+`main` (`602829c0f`); 7 largest-text cases that failed in the setup helper ("The complete setup control must be
+visible …"), because the reveal undid the helper's drag (corrected in `7e36555d4`); the light budget contrast
+(1.06:1) and the monthly limit reading (1.69:1) at loads above 230; two backup discard cases and
+`testQuestionShowsACheckedAnswerEvidenceAndADurableHistory` (`XCTAssertTrue failed`), which passed in round 2
+and were not classified.
+
+### Accepted gaps (owner decision of 2026-11-28)
+
+The owner accepted the result above and closed the change. Not verified: `7e36555d4` on the UI classes (a run at
+load 887 failed, and the next run waited more than an hour for a slot), the analysis of `7e36555d4`, and the three
+unclassified cases of round 8. The e2e and snapshot lanes were not run.
