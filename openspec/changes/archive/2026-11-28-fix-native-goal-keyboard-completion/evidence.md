@@ -669,9 +669,8 @@ The final check stays open; no product code was changed in this check.
 
 ## Final check after the fixes (2026-11-28)
 
-Source: `origin/main` at `7d6edf548` with the fixes that landed as `752215421` (the Lumen cover
-probe reports its state after the view update) and `1c27c340e` (the root-control positioning helper
-accepts one physical pixel at the navigation bar edge), and the review follow-up of the next commit
+Source: `origin/main` at `7d6edf548` with the fixes `fix(design-system): report the page cover after the view
+update` and `test(ui): accept a root control at the navigation bar pixel edge`, and the review follow-up of the next commit
 (the page light waits for the probe's sheet reading; the start check accepts the same pixel). The
 follow-up passed the same commands and `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/ShellSnapshotTests`
 (10 of 10) on that base. The rebased branch could not build its test targets because
