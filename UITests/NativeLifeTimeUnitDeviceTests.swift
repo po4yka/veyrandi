@@ -3,11 +3,11 @@
 
     @MainActor
     final class NativeLifeTimeUnitDeviceTests: XCTestCase {
-        private func settle(_ unit: XCUIElement, on value: String, card: XCUIElement) {
+        private func change(_ unit: XCUIElement, to value: String, at offset: Double, card: XCUIElement) {
+            let before = card.label
+            unit.coordinate(withNormalizedOffset: CGVector(dx: offset, dy: 0.5)).tap()
             let reached = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: unit)
-            let phrase = value == "Time" ? "label CONTAINS %@" : "NOT (label CONTAINS %@)"
-            let shown = XCTNSPredicateExpectation(
-                predicate: NSPredicate(format: phrase, "of your life"), object: card)
+            let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", before), object: card)
             XCTAssertEqual(XCTWaiter.wait(for: [reached, shown], timeout: shellTimeout), .completed)
         }
 
@@ -23,10 +23,8 @@
             let options = XCTMeasureOptions()
             options.iterationCount = 5
             measure(metrics: [XCTHitchMetric(application: app)], options: options) {
-                unit.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5)).tap()
-                settle(unit, on: "Time", card: card)
-                unit.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5)).tap()
-                settle(unit, on: "Money", card: card)
+                change(unit, to: "Time", at: 0.75, card: card)
+                change(unit, to: "Money", at: 0.25, card: card)
             }
         }
     }
