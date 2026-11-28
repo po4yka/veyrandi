@@ -51,8 +51,8 @@
                 let date = try FinancialDate(year: 2026, month: 10, day: day)
                 return .init(
                     source: identity == nil ? .subscription(.init()) : .payment(plan: .init(), slot: date),
-                    name: name, date: date, amount: try Money(amount, currency: Currency.eur), isEstimate: false, status: nil,
-                    identity: identity)
+                    name: name, date: date, amount: try Money(amount, currency: Currency.eur), isEstimate: false,
+                    status: nil, identity: identity)
             }
             let days = try [
                 NativePlannedDay(date: .init(year: 2026, month: 10, day: 1), items: []),
@@ -69,8 +69,18 @@
         }
     }
 
-    #Preview("Marks") { NativePreviewFixture { try NativeMarkGallery.fixture() } content: { $0 } }
+    #Preview("Marks") {
+        NativePreviewFixture {
+            try NativeMarkGallery.fixture()
+        } content: {
+            $0
+        }
+    }
     #Preview("Marks dark") {
-        NativePreviewFixture { try NativeMarkGallery.fixture() } content: { $0.preferredColorScheme(.dark) }
+        NativePreviewFixture {
+            try NativeMarkGallery.fixture()
+        } content: {
+            $0.preferredColorScheme(.dark)
+        }
     }
 #endif
