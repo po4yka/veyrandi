@@ -57,7 +57,7 @@
                     do {
                         let covered = try refunds.parts(
                             component: row.component.id, original: row.original, date: row.date,
-                            share: row.share, category: row.category?.id)
+                            share: row.share, category: row.category?.id, split: row.split?.id)
                         parts.append(contentsOf: covered)
                     } catch {
                         completeExpense = false
