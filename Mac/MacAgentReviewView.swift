@@ -13,10 +13,11 @@ struct MacAgentReviewView: View {
 
     var body: some View {
         Group {
-            if proposals.isEmpty {
+            if proposals.isEmpty && !ledger.proposalsUnread {
                 ContentUnavailableView("No changes to review", systemImage: "checklist")
             } else {
                 List {
+                    if ledger.proposalsUnread { Text("The proposals could not be read.") }
                     if failed { Text("The change could not be saved.") }
                     ForEach(proposals) { proposal in
                         Section { rows(proposal) }

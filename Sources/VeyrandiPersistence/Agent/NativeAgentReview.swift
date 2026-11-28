@@ -43,11 +43,15 @@ extension NativeAgentProposalReview {
     public static func review(_ proposal: NativeAgentProposal, in book: LedgerBook, at instant: Date)
         -> NativeAgentReview
     {
-        guard let application = try? preview(proposal, in: book, at: instant), !application.replayed,
-            case .committed(let targets) = application.result.outcome,
-            let changes = try? changes(targets, from: book, to: application.book)
-        else { return NativeAgentReview(changes: [], outdated: true) }
-        return NativeAgentReview(changes: changes, outdated: false)
+        do {
+            let application = try preview(proposal, in: book, at: instant)
+            guard !application.replayed, case .committed(let targets) = application.result.outcome else {
+                return NativeAgentReview(changes: [], outdated: true)
+            }
+            return NativeAgentReview(changes: try changes(targets, from: book, to: application.book), outdated: false)
+        } catch {
+            return NativeAgentReview(changes: [], outdated: true)
+        }
     }
 
     private static func changes(_ targets: [LedgerEntityReference], from before: LedgerBook, to after: LedgerBook)

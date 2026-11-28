@@ -18,6 +18,7 @@ final class MacLedger {
     private(set) var syncing = false { didSet { resumePendingReload() } }
     private var agentRefresh = MacLedgerRefresh()
     private(set) var proposals: [NativeAgentProposal] = []
+    private(set) var proposalsUnread = false
     @ObservationIgnored private var reviews: (basis: CalculationReadBasis?, items: [UUID: NativeAgentReview]) = (
         nil, [:]
     )
@@ -232,10 +233,14 @@ extension MacLedger {
             proposals = []
             return
         }
-        guard let all = try? await MacAgentFiles.proposals(root: root).all(at: Date()),
-            read?.ledger.spaceID == space
-        else { return }
-        proposals = all.filter { $0.book == space.rawValue }
+        do {
+            let all = try await MacAgentFiles.proposals(root: root).all(at: Date())
+            guard read?.ledger.spaceID == space else { return }
+            proposals = all.filter { $0.book == space.rawValue }
+            proposalsUnread = false
+        } catch {
+            proposalsUnread = true
+        }
     }
 
     func approve(_ proposal: NativeAgentProposal) async throws {

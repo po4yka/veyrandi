@@ -891,6 +891,16 @@
         }
       }
     },
+    "The proposals could not be read.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать предложения."
+          }
+        }
+      }
+    },
     "This book cannot be rebuilt from its command history.": {
       "localizations": {
         "ru": {
