@@ -100,8 +100,7 @@
             LumenForm {
                 Section {
                     TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
-                        .focused($focused, equals: "native.debt.name").lumenRowID("native.debt.name")
-                        .accessibilityIdentifier("native.debt.name")
+                        .focused($focused, equals: "native.debt.name").accessibilityIdentifier("native.debt.name")
                     Picker(selection: direction) {
                         Text.shell("Choose direction").tag(Optional<DebtDirection>.none)
                         Text.shell("Money I owe").tag(Optional(DebtDirection.owed))
@@ -132,13 +131,14 @@
                     Text.shell("Saving a debt does not change account cash.").font(.footnote)
                 }
                 .disabled(busy || pending != nil)
-                NativeDebtTermFields(
-                    input: $input, draft: $terms, focused: $focused, linkableUnits: linkableUnits, settled: settled
-                )
+                Group {
+                    NativeDebtTermFields(
+                        input: $input, draft: $terms, focused: $focused, linkableUnits: linkableUnits,
+                        settled: settled)
+                }
                 .disabled(busy || pending != nil)
                 if failed { failureRows }
             }
-            .lumenRevealsFocus(focused)
             .accessibilityIdentifier("native.debt.form")
             .safeAreaBar(edge: .bottom) {
                 Button {
@@ -181,9 +181,7 @@
                         }
                     )
                 ) { Text.shell(hidden ? "Amounts are hidden" : "Principal").foregroundStyle(Lumen.secondaryInk) }
-                .keyboardType(.decimalPad).focused($focused, equals: "native.debt.principal").lumenRowID(
-                    "native.debt.principal"
-                ).accessibilityIdentifier(
+                .keyboardType(.decimalPad).focused($focused, equals: "native.debt.principal").accessibilityIdentifier(
                     "native.debt.principal")
             } label: {
                 Text.shell("Principal")
