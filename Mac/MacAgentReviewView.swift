@@ -76,17 +76,20 @@ struct MacAgentReviewView: View {
 
     @ViewBuilder private func change(_ change: NativeAgentReviewChange) -> some View {
         switch change.subject {
-        case .record(let before, let after):
+        case .record(let before, let after, let fields):
             if let before, let after {
                 if before.active && !after.active {
                     record("Removed", before)
                 } else if !before.active && after.active {
                     record("Restored", after)
-                } else if before == after {
-                    record("Changed", after)
                 } else {
-                    record("Before", before)
-                    record("After", after)
+                    if before == after {
+                        record("Changed", after)
+                    } else {
+                        record("Before", before)
+                        record("After", after)
+                    }
+                    lines(fields)
                 }
             } else if let after {
                 record("New", after)
@@ -95,12 +98,7 @@ struct MacAgentReviewView: View {
             }
         case .entity(let kind, let name, let fields):
             LabeledContent {
-                VStack(alignment: .trailing, spacing: 2) {
-                    ForEach(fields, id: \.path) { field in
-                        Text(verbatim: "\(field.path): \(field.before ?? "—") → \(field.after ?? "—")")
-                            .font(.callout.monospaced())
-                    }
-                }
+                lines(fields)
             } label: {
                 Text(label(of: kind))
                 if let name { Text(verbatim: name) }
@@ -120,9 +118,11 @@ struct MacAgentReviewView: View {
                     {
                         Text(date, format: .dateTime.day().month().year())
                     }
-                    ForEach(Array((record.categories + record.tags).enumerated()), id: \.offset) { _, name in
+                    let names = record.categories + record.tags + record.counterparties
+                    ForEach(Array(names.enumerated()), id: \.offset) { _, name in
                         Text(verbatim: name)
                     }
+                    if record.excluded { Text("Excluded from reports") }
                 }
                 .font(.callout).foregroundStyle(.secondary)
             }
@@ -140,6 +140,16 @@ struct MacAgentReviewView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("reviewRecord")
+    }
+
+    private func lines(_ fields: [NativeAgentReviewField]) -> some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            ForEach(fields, id: \.path) { field in
+                Text(verbatim: "\(field.path): \(field.before ?? "—") → \(field.after ?? "—")")
+                    .font(.callout.monospaced())
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     private func label(of kind: String) -> LocalizedStringKey {

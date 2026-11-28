@@ -12,6 +12,8 @@ public struct NativeAgentReviewRecord: Hashable, Sendable {
     public let amounts: [Amount]
     public let categories: [String]
     public let tags: [String]
+    public let counterparties: [String]
+    public let excluded: Bool
     public let active: Bool
 }
 
@@ -23,7 +25,8 @@ public struct NativeAgentReviewField: Hashable, Sendable {
 
 public struct NativeAgentReviewChange: Identifiable, Hashable, Sendable {
     public enum Subject: Hashable, Sendable {
-        case record(before: NativeAgentReviewRecord?, after: NativeAgentReviewRecord?)
+        case record(
+            before: NativeAgentReviewRecord?, after: NativeAgentReviewRecord?, fields: [NativeAgentReviewField])
         case entity(kind: String, name: String?, fields: [NativeAgentReviewField])
     }
 
@@ -51,7 +54,16 @@ extension NativeAgentProposalReview {
         throws -> [NativeAgentReviewChange]
     {
         let rows = (before: NativeAgentRecordRows(before), after: NativeAgentRecordRows(after))
-        var canonical: (before: NativeAgentJSON, after: NativeAgentJSON)?
+        let canonical = (
+            before: try NativeAgentReadTools.canonical(before), after: try NativeAgentReadTools.canonical(after)
+        )
+        func states(_ id: UUID, _ section: String) -> (before: NativeAgentJSON?, after: NativeAgentJSON?) {
+            let value = NativeAgentValue.id(id)
+            return (
+                entity(value, in: canonical.before[section], nested: section == "debts"),
+                entity(value, in: canonical.after[section], nested: section == "debts")
+            )
+        }
         var seen: Set<UUID> = []
         var result: [NativeAgentReviewChange] = []
         for target in targets {
@@ -59,7 +71,10 @@ extension NativeAgentProposalReview {
                 guard seen.insert(reference.id.rawValue).inserted else { continue }
                 let old = before.events.first { $0.id == reference.id }.map(rows.before.review)
                 let new = after.events.first { $0.id == reference.id }.map(rows.after.review)
-                result.append(.init(id: reference.id.rawValue, subject: .record(before: old, after: new)))
+                let stored = states(reference.id.rawValue, "events")
+                let changed = old == nil || new == nil ? [] : fields(from: stored.before, to: stored.after)
+                result.append(
+                    .init(id: reference.id.rawValue, subject: .record(before: old, after: new, fields: changed)))
                 continue
             }
             let wire = LedgerWireEntityReference(target)
@@ -70,17 +85,13 @@ extension NativeAgentProposalReview {
                     .init(id: wire.reference.id, subject: .entity(kind: wire.kind.rawValue, name: nil, fields: [])))
                 continue
             }
-            if canonical == nil {
-                canonical = (try NativeAgentReadTools.canonical(before), try NativeAgentReadTools.canonical(after))
-            }
-            let id = NativeAgentValue.id(wire.reference.id)
-            let old = canonical.flatMap { entity(id, in: $0.before[section], nested: section == "debts") }
-            let new = canonical.flatMap { entity(id, in: $0.after[section], nested: section == "debts") }
+            let stored = states(wire.reference.id, section)
             result.append(
                 .init(
                     id: wire.reference.id,
                     subject: .entity(
-                        kind: section, name: (new ?? old)?["name"]?.text, fields: fields(from: old, to: new))))
+                        kind: section, name: (stored.after ?? stored.before)?["name"]?.text,
+                        fields: fields(from: stored.before, to: stored.after))))
         }
         return result
     }

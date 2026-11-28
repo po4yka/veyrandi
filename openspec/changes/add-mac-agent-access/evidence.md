@@ -509,3 +509,9 @@ Checks of task 9.3 that are from the source and the strings only, because the ru
 - `ios-localization`: 19 new keys with an English and a Russian value, no placeholder, no exclamation mark. The Russian page was not rendered.
 
 Still open for the page: a review of the rendered page by a person or with a screenshot, VoiceOver speech, larger text, and the Russian layout.
+
+Before the publication (2026-11-28):
+
+- The three commits moved onto `main` at `5f9c24400` with no conflict. `main` changed no file under `Mac`, `MacUITests`, `Sources/VeyrandiPersistence/Agent`, or `tools/test-mac.py` in between. On the new base the package test target built with warnings as errors, the 82 agent tests passed, and the Mac target built (`pr3-build.log`, `pr3-tests.log`, `pr3-mac-build.log`).
+- A check of the first commit found that the review of a changed record showed only its summary fields, so a change of a different field, such as the counterparty or the exclusion from reports, was not visible before an approval. A changed record now lists the changed fields of its canonical form, and the summary shows the counterparty and the exclusion from reports. One expectation in `NativeAgentReviewTests` checks that a category change holds the new category identifier as a changed field.
+- After that fix: the package test target built with warnings as errors, the 82 agent tests passed, and the Mac target built (`pr3-build-2.log`, `pr3-tests-2.log`, `pr3-mac-build-2.log`). The Mac runner did not run again; its last run is run 7, before the move onto the new base and before this fix.

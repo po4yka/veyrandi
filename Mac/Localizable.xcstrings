@@ -311,6 +311,16 @@
         }
       }
     },
+    "Excluded from reports": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не входит в отчёты"
+          }
+        }
+      }
+    },
     "Expense": {
       "localizations": {
         "ru": {

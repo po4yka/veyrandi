@@ -12,7 +12,7 @@ struct NativeAgentReviewTests {
 
     private static func records(_ review: NativeAgentReview) -> [(NativeAgentReviewRecord?, NativeAgentReviewRecord?)] {
         review.changes.compactMap { change in
-            if case .record(let before, let after) = change.subject { (before, after) } else { nil }
+            if case .record(let before, let after, _) = change.subject { (before, after) } else { nil }
         }
     }
 
@@ -59,6 +59,12 @@ struct NativeAgentReviewTests {
         #expect(states.0?.note == "Market")
         #expect(states.0?.categories == [])
         #expect(states.1?.categories == ["Groceries"])
+        guard case .record(_, _, let fields) = try #require(first.changes.first).subject else {
+            Issue.record("The change is not a record change")
+            return
+        }
+        let identifier = category.id.rawValue.uuidString.lowercased()
+        #expect(fields.contains { $0.before == nil && $0.after?.lowercased() == identifier })
         try await fixture.expense("5", day: 3, unit: unit)
         let unrelated = try await Self.review(fixture)
         #expect(!unrelated.outdated)
