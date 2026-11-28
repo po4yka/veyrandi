@@ -84,6 +84,37 @@ class CodeTests(unittest.TestCase):
         found = rules.occurrences(masked({"Sources/VeyrandiUI/A.swift": text}), "unused-private")
         self.assertEqual(found, [("Sources/VeyrandiUI/A.swift", 2), ("Sources/VeyrandiUI/A.swift", 7)])
 
+    def test_unused_private_skips_names_the_compiler_or_runtime_reads(self):
+        text = (
+            "struct Body: Encodable {\n"
+            "    private let schemaVersion = 1\n"
+            "    private let observation = center.addObserver(forName: name, object: nil, queue: nil) { _ in }\n"
+            "    @MainActor private let cancellable = publisher.sink { _ in }\n"
+            "    @UIApplicationDelegateAdaptor(D.self)\n"
+            "    private var delegate\n"
+            "    private var _storage = [Int]()\n"
+            "    func add() { _storage.append(1) }\n"
+            "    @Environment(\\.dismiss)\n"
+            "    private var dismiss\n"
+            "    private var shown: Int {\n"
+            "        1\n"
+            "    }\n"
+            "    @State private var route: Route?\n"
+            "    private struct Route {}\n"
+            "}\n"
+        )
+        found = rules.occurrences(masked({"Sources/VeyrandiUI/A.swift": text}), "unused-private")
+        self.assertEqual(found, [("Sources/VeyrandiUI/A.swift", 10), ("Sources/VeyrandiUI/A.swift", 11),
+                                 ("Sources/VeyrandiUI/A.swift", 14)])
+
+    def test_money_double_reads_the_last_word_of_the_name(self):
+        text = (
+            "let amount: Double\nlet totalAmount: [Double]\nlet monthly_spent: Float\n"
+            "let totalDuration: Double\nlet feedbackWeight: Double\nlet remainingSeconds: CGFloat\nlet share: Double\n"
+        )
+        found = rules.occurrences(masked({"Sources/VeyrandiCore/A.swift": text}), "money-double")
+        self.assertEqual([line for _, line in found], [1, 2, 3])
+
     def test_production_rules_skip_tests(self):
         found = rules.counts(masked({"Tests/VeyrandiCoreTests/A.swift": "let x = try? f()\nTask.detached { }\n"}))
         self.assertEqual(found["try-optional"], {})
