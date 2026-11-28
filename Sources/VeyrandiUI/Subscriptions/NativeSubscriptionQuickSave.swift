@@ -11,7 +11,7 @@
         ) async -> Bool {
             guard let read = ledger.financialRead else { return false }
             guard
-                let review = try? NativeSubscriptionPreparation.prepare(
+                let review = NativeSubscriptionPreparation.prepareIfAvailable(
                     .init(
                         proposed: proposed, original: original, operationID: UUID(), cutoff: today,
                         timeZoneIdentifier: TimeZone.current.identifier),
@@ -27,8 +27,8 @@
             _ plan: SubscriptionPlan, inUse: Bool, ledger: NativeLedgerSession, today: FinancialDate, at instant: Date
         ) async -> Bool {
             guard
-                let profile = try? plan.subscription.profile.with(usage: .some(.init(inUse: inUse, day: today))),
-                let proposed = try? NativeSubscriptionEditing.profile(plan, profile: profile, at: instant)
+                let proposed = NativeSubscriptionEditing.answeringUsageIfAvailable(
+                    plan, inUse: inUse, today: today, at: instant)
             else { return false }
             return await save(proposed, original: plan, ledger: ledger, today: today, at: instant)
         }
