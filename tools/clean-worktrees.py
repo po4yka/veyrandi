@@ -70,7 +70,8 @@ def main() -> int:
             continue
         if git(["merge-base", "--is-ancestor", commit, BASE], root).returncode != 0:
             continue
-        dirty = bool(git(["status", "--porcelain"], path).stdout.strip())
+        probe = git(["--no-optional-locks", "status", "--porcelain", "--untracked-files=normal"], path)
+        dirty = probe.returncode != 0 or bool(probe.stdout.strip())
         merged.append((path, branch, commit, dirty, size(path)))
 
     if not merged:
@@ -92,6 +93,10 @@ def main() -> int:
             print(f"Kept {path.name}: it has uncommitted changes.", file=sys.stderr)
             status = 1
             continue
+        if git(["rev-parse", "HEAD"], path).stdout.strip() != commit:
+            print(f"Kept {path.name}: it has new commits since the scan.", file=sys.stderr)
+            status = 1
+            continue
         removed = git(["worktree", "remove", str(path)], root)
         if removed.returncode != 0:
             print(f"Kept {path.name}: {removed.stderr.strip()}", file=sys.stderr)
@@ -99,7 +104,7 @@ def main() -> int:
             continue
         print(f"Removed {path.name}.")
         if branch:
-            deleted = git(["branch", "-D", branch], root)
+            deleted = git(["update-ref", "-d", f"refs/heads/{branch}", commit], root)
             print(f"Deleted the branch {branch}." if deleted.returncode == 0 else deleted.stderr.strip())
             status = status or deleted.returncode
     return status
