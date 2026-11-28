@@ -365,12 +365,14 @@
                 if hidden {
                     Text.shell("Amounts are hidden").font(.caption)
                 } else {
-                    if let left = remaining(allocation) {
-                        Text(verbatim: Localizer(locale: locale).money(left))
-                            .font(.caption).monospacedDigit()
-                    } else {
-                        Text.shell("Unavailable").font(.caption)
+                    Group {
+                        if let left = remaining(allocation) {
+                            Text(verbatim: Localizer(locale: locale).money(left)).monospacedDigit()
+                        } else {
+                            Text.shell("Unavailable")
+                        }
                     }
+                    .font(.caption)
                 }
                 NativeFundingSourceLabel(source: allocation.assignment.source, book: ledger.book).font(.caption)
             }

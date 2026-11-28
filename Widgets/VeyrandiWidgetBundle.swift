@@ -4,6 +4,10 @@ import WidgetKit
 
 @main
 struct VeyrandiWidgetBundle: WidgetBundle {
+    init() {
+        NativeFailureLogSink.install()
+    }
+
     var body: some Widget {
         CashFlowWidget()
         BudgetWidget()

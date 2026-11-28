@@ -7,6 +7,7 @@ import VeyrandiApplication
 final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
+        NativeFailureLogSink.install()
         Task { await receive() }
     }
 

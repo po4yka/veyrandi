@@ -9,6 +9,7 @@ struct VeyrandiApp: App {
     @Environment(\.scenePhase) private var phase
 
     init() {
+        NativeFailureLogSink.install()
         #if DEBUG
             NativeAutomationTesting.submitThenEnd()
             if ProcessInfo.processInfo.arguments.contains("-native-test-no-animation") {

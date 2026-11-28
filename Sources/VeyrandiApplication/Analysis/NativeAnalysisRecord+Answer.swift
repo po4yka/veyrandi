@@ -1,5 +1,5 @@
-public import Foundation
-public import VeyrandiCore
+import Foundation
+import VeyrandiCore
 
 public extension NativeAnalysisRecord {
     var answer: NativeConversationAnswer? {
