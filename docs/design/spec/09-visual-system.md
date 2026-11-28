@@ -441,7 +441,10 @@ The three layers came in two stages.
   The order of the work:
   1. A SwiftUI prototype of the light and the optical veil on the Overview root,
      in two or three variants, on the owner's iPhone 17 Pro Max. The owner
-     selects a variant.
+     selects a variant. The prototype exists since 2026-11-28 as the Debug
+     gallery `LumenOpticsGallery` ([launch arguments](../../testing.md#physical-device),
+     [results](../light-optics-research.md#prototype-results)); the owner has
+     not selected a variant.
   2. The one light function with its Swift copy, the new mood colors, and the
      contrast test.
   3. The optical veil for a card and a list section.

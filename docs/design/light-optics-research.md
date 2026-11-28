@@ -96,6 +96,33 @@ In about 10 seconds the top of the screen changed from mint to blue-lavender. No
 | Synchronised Metal layer that also draws the cards | Metal report | Reject | A separate layer can be one frame behind the SwiftUI content during a scroll; a shader on the card has no lag |
 | MetalFX, ray tracing, mesh shaders, machine learning in a shader | Metal report | Not necessary | No use in a two-dimensional light |
 
+## Prototype results
+
+The Debug gallery `LumenOpticsGallery` shows an Overview-like page with three states: Today (the current light and veil, as the control), Rays, and Curtain. The two variants have the same optical card and differ in the form of the light: Rays has light from the top with a soft lower end, and Curtain has a hem with a decay above it. A switch selects the mood and the aurora line colors. `LumenOptics.metal` holds the one light function, the page shader, and the card shader. The prototype has no response to tilt, touch, or scroll speed; the lamp direction is fixed.
+
+Measured on the iPhone 17 Pro Max on 2026-11-28:
+
+| Measure | Today | Rays | Curtain |
+| --- | --- | --- | --- |
+| Mean change of the top 30 % of the screen between captures about 4 seconds apart, of 255 levels | 3.6 to 10.3 | 0.6 to 0.7 | 0.4 to 0.5 |
+| Mean distance of the strip under the status bar from the page color, light appearance, of 255 levels | 34.6 | 14.7 | 7.6 |
+| The same in dark appearance | 63.1 | 31.2 | 22.5 |
+| Contrast of the "Difference" caption against the brightest pixel behind it, light and dark (reviewer estimate) | 4.77:1 and 6.98:1 | 5.1:1 and 7.33:1 | 5.13:1 and 7.13:1 |
+
+The strength values are from the build before the review fixes. A 12 second Animation Hitches trace of Curtain in dark appearance at rest gave no hitch, a render time of 4.1 ms median and 6.1 ms maximum, a GPU time of 0.6 ms median and 7.1 ms at the 95th percentile, and a nominal thermal state.
+
+An independent design review of the first build found a soft pillow edge in light appearance, a bright outline with a second border in dark appearance, a colored glow border, and a light with too little form in light appearance. The build after it removes the shade, puts a hairline of the label color at each edge, keeps the mirror line on the edges that face the lamp only, limits the color in the rim and lets it fade with the distance from the curtain, and gives the rays more contrast.
+
+Not done in the prototype, for the production stages:
+
+- The corners of the card shader are circular; the design asks for continuous corners.
+- Each card has its own 30 Hz loop, and only Reduce Motion stops it. Production needs one loop with the stop conditions of the Lumen foundation.
+- A card reads the light in window coordinates. A page in a push transition or an iPad detail pane needs the coordinate space of its backdrop.
+- The share of the card color is a constant, not the `veilAlpha` token.
+- The gain of the light in the bevel can pass the contrast limit of text. Text stays off the bevel today because the card padding is larger than the bevel.
+- The dark appearance after the review fixes was not captured, and no trace exists during a scroll. A scroll runs the card shader at the display rate, and 7 ms of GPU time is near the 8.3 ms frame of a 120 Hz display.
+- The dispersion fringe is not visible in the captures at the tested values.
+
 ## Limits of this evidence
 
 - The device evidence is one screen: the Overview root in light appearance. Dark appearance, the other roots, and a scroll were not seen. `devicectl` can launch the app and capture the screen; it cannot tap.
