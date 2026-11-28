@@ -457,7 +457,7 @@
     "foundation-models": {
       "files_sha256": {
         "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
-        "SKILL.md": "11898e2643f48f807538a21548e8062b81ebaddc678ad6b385923e0398b0ca0c",
+        "SKILL.md": "618d631dc33c30e7f6c4ae244c945fc09b9e6bef547f0391d0e08da17109c469",
         "models-and-agents.md": "12e576ca72583079d28763feb95ae4e05d6cb87f41763d7a69ab119d54e06b85",
         "safety-and-guardrails.md": "7f5fc8e18e0f39c608b1e2600dbc9f88706b8f3b68eb4213da8c0b12844d2689",
         "utilities-package.md": "195173ee3474bdd0244a448ea151f425e4ff5632eb24b342228dbb4c5367f9c4"
@@ -469,7 +469,7 @@
         "revision": "9ffb83138209057875698dd11c1720c657c47a92",
         "type": "github"
       },
-      "tree_sha256": "752e546104093ad85294c3f6ddbc4ba74c9c7b348d1a185e9da091bdf526ea8d"
+      "tree_sha256": "2099ee76acc42157339cd32248486c32282bd02f9e2c23b1c9ee10f3ba701953"
     },
     "widget-generator": {
       "files_sha256": {
@@ -688,7 +688,7 @@
     "ponytail-review": {
       "files_sha256": {
         "LICENSE": "fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab",
-        "SKILL.md": "29a63988b828bf48a2c1e7889d1b9276a09d52c67663790993b88856f8fff487"
+        "SKILL.md": "679efdfd789627030ef82321e4afb9a1f0e893805b2feaf719cf52582e790212"
       },
       "license": "MIT",
       "source": {
@@ -697,7 +697,7 @@
         "revision": "09c434ab73ca43761c5d8b0c5d341926c2fba710",
         "type": "github"
       },
-      "tree_sha256": "d3282f9fb4f4f7768b20979f4499e65faa16d9920bc8f951aa2fd2eaa6b49156"
+      "tree_sha256": "3b39d1179a721ae7de2f5c802afa8ba109f27b9798730cbc46541d10e3d81997"
     },
     "ponytail-audit": {
       "files_sha256": {
@@ -767,7 +767,7 @@
     "appllama-usage": {
       "files_sha256": {
         "LICENSE": "14cffee850f5c761273dfc49798cddc96786b4520c23f3ed1da727c334f07476",
-        "SKILL.md": "2d0c706a5c43aba26a6f5e0b833f3aa45f5c0fe05a519e04065a7c0a0b1f492d",
+        "SKILL.md": "b09bdb6f97d9764a66373bc553917deab43848ceda38dbc905a3c54708b5681e",
         "agents/openai.yaml": "58b6f6bb21d6f37d808fdaf1100ff6933eaa6e350dee160d11a511fcac688efa",
         "references/build-from-scratch.md": "ec11a7112e1f7988e294a3b90a94820f55f98ee0ad396e0028bb74fd67227983",
         "references/improve-a-screen.md": "51e2086b676541893f3a174ac7263f80ca92d1c77ae6b0b65f89e91f6e5f3707",
@@ -780,7 +780,7 @@
         "revision": "dd5caaec3d5d50ad7fc0324da238119c6b7c3707",
         "type": "github"
       },
-      "tree_sha256": "29b571e0c8f2bbf1af9482fd8d6473ce96f392ea991aeda8070efbd64b48aff5"
+      "tree_sha256": "2236ca0731fc6233daf4077b040b6fc2155178ff4ee82975a2afc77a6d5513d0"
     },
     "delete-comment": {
       "files_sha256": {

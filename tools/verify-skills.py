@@ -17,6 +17,7 @@ NEIGHBORS = {
     "design-review": ("ios-motion-review", "swiftui-pro"),
     "ios-motion-design": ("ios-motion-review",),
     "ios-motion-review": ("ios-motion-design",),
+    "ponytail-review": ("swiftui-pro", "design-review", "ios-motion-review"),
     "swiftui-expert-skill": ("swiftui-pro",),
     "swiftui-pro": ("swiftui-expert-skill",),
 }

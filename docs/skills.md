@@ -400,6 +400,12 @@ the result here.
 
 - `app-intents`: the availability rule gates iOS 26.4 APIs for the iOS 26.0
   deployment target.
+- `appllama-usage`: the description starts the skill for reference research with
+  the MCP, not for each screen task while the MCP is connected.
+- `foundation-models`: the description limits the skill to the Apple on-device
+  model and points other providers to the project note.
+- `ponytail-review`: the description sends a SwiftUI checklist review, a screen
+  design review, and a motion review to their skills.
 - `axe`: a project note states the installation, Simulator, `axe agent`, and
   output rules; step 1 installs with `mise install`; step 2 uses the dedicated
   Simulator; the description limits physical devices to an explicit request.
@@ -567,7 +573,7 @@ or run Instruments recording. It also checks these limits:
   "Use after", or "Use on" clause, and `SKILL.md` or a file that it reaches names
   each `references/*.md` file.
 - Neighbors: the confusable pairs in the verifier (the motion pair, the SwiftUI
-  pair, and `design-review`) send the neighbor's
+  pair, `design-review`, and `ponytail-review`) send the neighbor's
   task to the neighbor with "use <name>".
 - Routing: each skill folder is in the first column of a skill table in this
   file or in the OpenSpec list, each such entry names a folder, each link to
