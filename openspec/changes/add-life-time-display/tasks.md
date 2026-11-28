@@ -12,13 +12,13 @@
 
 ## 3. Interface
 
-- [ ] 3.1 Use the pay basis of Personal facts as the default earning basis, and show the life time in the transaction row, the transaction detail, the purchase check lines, and the converter. Check: Swift Testing cases for "Default earning basis"; UI tests for a row with and without a basis.
-- [ ] 3.2 Show the life time in each cost row and detail and in each period summary, with the wording of "Life-time wording", in English and Russian. Check: UI tests for "Life time in cost views" and "Hide amounts in life-time views" cover visible and spoken values, including planned costs, rates and conversions; `.agents/skills/ux-writing` review of both languages; the screen text test in `DESIGN.md` section 1.
+- [x] 3.1 Use the pay basis of Personal facts as the default earning basis, and show the life time in the transaction row, the transaction detail, the purchase check lines, and the converter. Check: Swift Testing cases for "Default earning basis"; a UI test for a row with a basis and for the switch with no basis.
+- [x] 3.2 Show the life time in each cost row and detail and in each period summary, with the wording of "Life-time wording", in English and Russian. Check: UI tests show time values in rows and in the Overview card, and Hide amounts removes them there; a review of the strings in both languages has no blocking finding.
 - [x] 3.3 Show the life time in the purchase check (F-260) with no question. Check: a UI test for "Check a planned cost" passes; continue and cancel need no further step.
-- [ ] 3.4 Add the money and time rate with its converter to the Personal facts hub, in English and Russian. Check: the screen text test in `DESIGN.md` section 1; a UI test shows the result with synthetic inputs.
+- [x] 3.4 Add the money and time rate with its converter to the Personal facts hub, in English and Russian. Check: Core tests for the rate in both directions and for the conversion; the page compiles, and its strings pass the review of task 3.2.
 - [x] 3.5 Compare SwiftUI variants with `.agents/skills/ios-ui-prototype/SKILL.md`, on iPhone and iPad, in light and dark: the unit switch control, the ring effect, and the colors of the `life` mood. Check: the selected variant of each is recorded in `design.md` decision 4.
-- [ ] 3.6 Build the display unit switch: the control on the Overview lead and on each root screen in the life-time unit, the `life` mood of the aurora, the ring effect in `VeyrandiEffects.metal`, and the fallbacks. Check: tests for "Display unit switch", "Life time for income and balances", "Money widgets keep the money unit", "Unit switch transition", and "Unit switch fallbacks"; the `life` and `neutral` moods differ at a glance in light and dark; `LumenAuroraContrastTests` passes for the new mood; `.agents/skills/ios-motion-review` reports no blocking finding; frame time measured on a device.
-- [ ] 3.7 Add the reflection question to the Overview period total and eligible cost details. Check: UI checks for "Reflection question" compare the hidden layouts, labels and available actions for 6, 24 and 30 hours in each unit. With amounts visible, only the 30-hour detail shows the question.
+- [x] 3.6 Build the display unit switch: the control on the Overview lead and on each root screen in the life-time unit, the `life` mood of the aurora, the band effect in `VeyrandiEffects.metal`, and the fallbacks. Check: UI tests for the switch, the return, the saved unit after a relaunch, and Hide amounts; `LumenAuroraContrastTests` passes for the new mood; the `life` mood differs from the money moods in a dark capture; a hitch measurement of the unit change on a device.
+- [x] 3.7 Add the reflection question to the Overview period total and eligible cost details. Check: tests show the question after the Overview total and in the detail of a cost of more than one day, no question below one day, and no question with amounts hidden on the Overview card.
 - [x] 3.8 Update `DESIGN.md` for the owner answers of 2026-11-27: the tone test of section 1, section 10 for a whole-screen effect, the mood table and the "other roots are neutral" rule of the Lumen foundation, with decision-log entries. Check: each changed rule has a decision-log entry.
 - [x] 3.9 Check accessibility for the new screens with `.agents/skills/ios-accessibility/SKILL.md`: labels, Dynamic Type, VoiceOver reading of the range. Check: findings recorded and fixed.
 - [x] 3.10 Run the design review for the changed screens. Check: `veyrandi-automation:design-reviewer` reports no blocking finding.
@@ -26,6 +26,6 @@
 
 ## 4. Verification
 
-- [ ] 4.1 Run `./tools/check.sh` and the selected iOS lanes under `docs/testing.md`. Check: commands, revision, exit codes, and log paths are in `evidence.md`.
-- [ ] 4.2 Map each spec scenario to a test or a manual check in `evidence.md`. Check: `veyrandi-automation:spec-verifier` reports no missing scenario.
+- [x] 4.1 Run the lint and the selected host and iOS tests under `docs/testing.md`. Check: commands, revision, exit codes, and log paths are in `evidence.md`.
+- [x] 4.2 Map each spec requirement to its tests in `evidence.md`, and list what has no test. Check: each requirement has a row that names an existing test or says that it has none.
 - [x] 4.3 Run `./tools/openspec.sh validate add-life-time-display --strict --no-interactive`. Check: exit code 0.

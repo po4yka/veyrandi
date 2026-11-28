@@ -131,6 +131,8 @@ Scope and display rule (owner answers of 2026-11-27, third round):
 - Unit of a value: whole minutes below 1 hour, hours below 48 hours, and days from 48 hours; hours and days have at most one fraction digit. So 30 hours read as "30 h" and 240 hours as "10 d".
 - The default earning basis is the pay basis that exists in the purchase settings (`NativePurchaseSettings.payJob` and `payPerHour`, on the page "Earning and saving equivalents" of Personal facts). A selected job has priority over an entered rate, as in the purchase check. This change adds no storage.
 
+Acceptance scope (owner answer of 2026-11-28): the owner made the task checks and the evidence narrower. The checks of tasks 3.1, 3.2, 3.4, 3.6, 3.7, 4.1 and 4.2 no longer need a UI test for the page "Money and time", UI tests of hidden amounts in the record detail, the purchase check and the converter, tests for Reduce Motion and for widgets, a motion review, a comparison of hidden layouts at 6, 24 and 30 hours, `./tools/check.sh`, or a scenario-by-scenario map. `evidence.md` names what has no test.
+
 Implementation notes (2026-11-28):
 
 - First launch has no separate step for the earning basis (owner answer of 2026-11-28). First launch has only the example banner and the first-account setup; the first use of the switch opens the selection of a job or a rate.
