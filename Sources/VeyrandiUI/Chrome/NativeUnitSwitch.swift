@@ -155,7 +155,11 @@
             .task(id: started) {
                 guard let started else { return }
                 let remaining = Motion.seconds(Motion.lumenDuration) - Date().timeIntervalSince(started)
-                if remaining > 0 { try? await Task.sleep(for: .seconds(remaining)) }
+                do {
+                    if remaining > 0 { try await Task.sleep(for: .seconds(remaining)) }
+                } catch {
+                    return
+                }
                 if !Task.isCancelled, state.unitRingStarted == started { state.unitRingStarted = nil }
             }
         }

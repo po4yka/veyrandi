@@ -142,6 +142,7 @@
         let state: ShellState
         @Environment(\.nativePalette) private var palette
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.unitRingShaderAvailable) private var shaderAvailable
         @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         @Environment(\.nativePurchases) private var purchases
         @Environment(\.nativeLifeSession) private var life
@@ -158,7 +159,7 @@
                 .environment(\.lifeTimeUnit, state.lifeTimeUnit && time != nil && !state.amountsHidden)
                 .environment(
                     \.animatesUnitRing,
-                    !reduceMotion && !lowPower && !state.amountsHidden && NativeShaderLibrary.isAvailable
+                    !reduceMotion && !lowPower && !state.amountsHidden && shaderAvailable
                 )
                 .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
                     lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled

@@ -1,4 +1,5 @@
 import Foundation
+import Metal
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
@@ -8,6 +9,7 @@ import VeyrandiUI
 
 @MainActor
 struct NativeAppView: View {
+    private static let unitRingShaderAvailable = MTLCreateSystemDefaultDevice() != nil
     private let configurationOverride: NativeStoreConfiguration?
     private let demoAction: (() async throws -> Void)?
     private let resetExample: (() async -> Void)?
@@ -76,6 +78,7 @@ struct NativeAppView: View {
             }
         }
         .disabled(leavingExample)
+        .environment(\.unitRingShaderAvailable, Self.unitRingShaderAvailable)
         .environment(\.nativeOverviewReferenceDate, usesExampleReference ? inheritedReferenceDate : nil)
         .environment(\.nativeOverviewValuationInstant, usesExampleReference ? inheritedValuationInstant : nil)
         .environment(\.nativeRootHeader, demoAction.map { _ in AnyView(exampleBanner) })

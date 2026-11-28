@@ -108,9 +108,13 @@
 
         private func balance(on day: FinancialDate) -> Money? {
             let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
-            guard let read = try? book.balance(for: reference, asOf: day), case .anchored(let money) = read.basis
-            else { return nil }
-            return money
+            do {
+                let read = try book.balance(for: reference, asOf: day)
+                guard case .anchored(let money) = read.basis else { return nil }
+                return money
+            } catch {
+                return nil
+            }
         }
     }
 #endif

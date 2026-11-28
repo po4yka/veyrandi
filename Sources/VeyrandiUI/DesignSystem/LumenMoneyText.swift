@@ -60,6 +60,14 @@ public enum LumenFigureParts {
 }
 
 #if os(iOS)
+    private extension Text {
+        func fittedLumenFigure() -> some View {
+            lineLimit(1)
+                .minimumScaleFactor(0.3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     struct LumenTimeText: View {
         let value: NativeLifeTimeValue
         var size: LumenMoneyText.Size = .card
@@ -76,9 +84,7 @@ public enum LumenFigureParts {
         private var figure: some View {
             let text = Localizer(locale: locale)
             return Text(styled(text.lifeTime(value, signed: signed)))
-                .lineLimit(1)
-                .minimumScaleFactor(0.3)
-                .fixedSize(horizontal: false, vertical: true)
+                .fittedLumenFigure()
                 .contentTransition(reduceMotion ? .identity : .numericText())
                 .accessibilityLabel(Text(verbatim: spoken(text)))
         }
@@ -131,9 +137,7 @@ public enum LumenFigureParts {
                     money, currency: currency, hidden: hidden, signed: signed, locale: locale)
                 let parts = estimated && !hidden ? LumenFigureParts.estimate(figure) : figure
                 Text(styled(parts))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.3)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .fittedLumenFigure()
                     .contentTransition(roll)
                     .accessibilityLabel(accessibilityText(currency))
             } else {

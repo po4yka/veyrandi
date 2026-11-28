@@ -52,7 +52,11 @@
                     let wait =
                         Motion.seconds(Motion.lumenDuration) * Motion.settleTime(reaching: unit ? part : 1 - part)
                         - elapsed
-                    if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+                    do {
+                        if wait > 0 { try await Task.sleep(for: .seconds(wait)) }
+                    } catch {
+                        return
+                    }
                     guard !Task.isCancelled else { return }
                     withAnimation(Motion.settle(Motion.short)) { shown = unit }
                 }
