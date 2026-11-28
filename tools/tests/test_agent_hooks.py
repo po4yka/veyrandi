@@ -275,6 +275,14 @@ class StopTests(HookTestCase):
         self.assertNotIn("owned note", reason)
         self.assertIsNone(self.output(self.checkout.stop()))
 
+    def test_new_finding_is_reported_without_the_earlier_ones(self):
+        self.checkout.edit("SnapshotTests/CardTests.swift", "struct CardTests {\n    let mode = Mode(record: .all)\n}\n")
+        self.assertIn("record: .all", self.reason(self.checkout.stop()))
+        self.checkout.edit("docs/notes.md", "Notes  \n")
+        reason = self.reason(self.checkout.stop())
+        self.assertIn("trailing whitespace", reason)
+        self.assertNotIn("record: .all", reason)
+
     def test_new_untracked_file_with_disabled_test_is_reported(self):
         self.checkout.edit("Tests/NewTests.swift", "@Test(.disabled(\"flaky\")) func sample() {}\n")
         self.assertIn(".disabled(", self.reason(self.checkout.stop()))

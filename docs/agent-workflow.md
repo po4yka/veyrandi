@@ -66,7 +66,8 @@ writes a duplicate skill into `.claude/commands`, which competes with the real o
 
 `tools/agent-hooks.py` serves both clients. Command tests live in
 `tools/tests/test_agent_hooks.py`. Hooks report feedback and never deny a tool
-call. Stop feedback appears once for each distinct finding set.
+call. When the stop hook has a new finding, it blocks the end of the turn one
+time and names only the findings that it did not report before.
 
 | Event | Feedback |
 | --- | --- |

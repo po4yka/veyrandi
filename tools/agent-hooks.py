@@ -96,7 +96,8 @@ def locked_state(path):
             saved = {}
         if not isinstance(saved, dict):
             saved = {}
-        state = {"paths": list(saved.get("paths", [])), "reported": saved.get("reported", "")}
+        reported = saved.get("reported")
+        state = {"paths": list(saved.get("paths", [])), "reported": list(reported) if isinstance(reported, list) else []}
         before = json.dumps(state)
         yield state
         if json.dumps(state) != before:
@@ -271,14 +272,13 @@ def stop(root, data):
             code, output = run(["git", "diff", "HEAD", "--check", "--", *tracked_paths], root)
             if code and output:
                 findings.append(f"git diff --check:\n{output}")
-        if not findings:
+        digests = {finding: hashlib.sha256(finding.encode()).hexdigest() for finding in findings}
+        fresh = [finding for finding in findings if digests[finding] not in state["reported"]]
+        if not fresh:
             return
-        digest = hashlib.sha256("\n".join(findings).encode()).hexdigest()
-        if digest == state["reported"]:
-            return
-        state["reported"] = digest
+        state["reported"].extend(digests[finding] for finding in fresh)
     emit({"decision": "block", "reason": "Review the files that this session edited before you finish. "
-          "Fix each item, or state why it is intended:\n" + "\n".join(findings)})
+          "Fix each item, or state why it is intended:\n" + "\n".join(fresh)})
 
 
 def main():
