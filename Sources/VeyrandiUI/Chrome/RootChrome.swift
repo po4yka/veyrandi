@@ -20,7 +20,9 @@
                         Section {
                             EmptyView()
                         } header: {
-                            measured(period).listRowInsets(EdgeInsets())
+                            measured(period)
+                                .accessibilityElement(children: .contain)
+                                .listRowInsets(EdgeInsets())
                         }
                         .listSectionSpacing(.custom(12))
                     } else {
@@ -36,8 +38,11 @@
             guard showsUnitSwitch || shell?.lifeTimeUnit == true else { return visiblePeriod }
             return AnyView(
                 VStack(alignment: .leading, spacing: 8) {
-                    NativeUnitSwitch().padding(.horizontal, placement == .list ? 0 : 16)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    HStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        NativeUnitSwitch()
+                    }
+                    .padding(.horizontal, placement == .list ? 0 : 16)
                     if let visiblePeriod { visiblePeriod }
                 })
         }
