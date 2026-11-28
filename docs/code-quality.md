@@ -122,14 +122,17 @@ when a budget is exceeded. Do not scatter code across arbitrary extensions or
 increase a global limit to hide a finding. For a real framework constraint, use
 one named `swiftlint:disable:next <rule>`, and give the concrete reason in the
 commit message. Keep the suppression local and review it with the change's test evidence.
+The `swiftlint-disable` rule of the [source rules](#source-rules) keeps the number of
+suppressions from growing.
 A SwiftLint suppression does not disable compiler or formatter safety checks.
 
 ## Source rules
 
 `tools/swift_rules.py check` runs in `tools/lint.sh`. It reads the production
-Swift files in `Sources`, `App`, `Mac`, `Widgets` and `Share`. Comments and string
-literals do not count; the code of a string interpolation counts. Each finding
-names the file or area and the next step.
+Swift files in `Sources`, `App`, `Mac`, `Widgets` and `Share`, and the test folders
+for the suppression rule. Comments other than tool directives and string literals
+do not count; the code of a string interpolation counts. Each finding names the
+file or area and the next step.
 
 **Module imports.** [config/module-imports.json](../config/module-imports.json)
 lists the modules and frameworks that each `Sources` module can import, under the
@@ -147,7 +150,7 @@ Change the policy only with the module contract, in the same change.
 records how often each pattern occurs in each area (`Sources/<module>` or a
 top-level folder). A count above the baseline fails. A count below the baseline
 also fails until `python3 tools/swift_rules.py update` shrinks the baseline; the
-command refuses to raise a count.
+command refuses to raise a count. A new rule enters the baseline with its current counts.
 
 | Rule | Finds | Use instead |
 | --- | --- | --- |
@@ -155,6 +158,7 @@ command refuses to raise a count.
 | `unchecked-sendable` | `@unchecked Sendable` | An actor, a `Mutex`, or a `Sendable` value |
 | `nonisolated-unsafe` | `nonisolated(unsafe)` | An actor, a `Mutex`, or a `Sendable` value |
 | `try-optional` | `try?`, except `try? Task.sleep` | Handle or throw the error |
+| `swiftlint-disable` | Each `swiftlint:disable` directive, also in tests | Code inside the budget; see the suppression rule above |
 
 `python3 tools/swift_rules.py list <rule> [path]` prints each occurrence. Counts are
 per area, so a rename inside an area keeps its count. When code moves to another

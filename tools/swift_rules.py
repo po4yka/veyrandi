@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Check the module import policy and ratchet unsafe patterns in production Swift code.
+"""Check the module import policy and ratchet unsafe patterns in Swift code.
 
 config/module-imports.json names the modules that each Sources module can import
 (docs/architecture/module-contracts.md). tools/swift-rules-baseline.json records how
 often each ratcheted pattern occurs in each area; a count can go down, never up.
-The checks read code only: comments and string literals do not count.
+The checks read code and tool directives: other comments and string literals do not count.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ import json
 import re
 import sys
 from collections import defaultdict
+from dataclasses import dataclass
 
 import swift_comments
 
@@ -21,27 +22,45 @@ ROOT = swift_comments.ROOT
 POLICY = ROOT / "config" / "module-imports.json"
 BASELINE = ROOT / "tools" / "swift-rules-baseline.json"
 SCOPE = ("Sources", "App", "Mac", "Widgets", "Share")
+TESTS = ("Tests", "UITests", "E2ETests", "SnapshotTests", "MacUITests")
 IMPORT = re.compile(
     r"(?:^|;)[ \t]*(?:@\w+(?:\([^)\n]*\))?\s+)*(?:(?:public|package|internal|fileprivate|private)\s+)?"
     r"import\s+(?:(?:typealias|struct|class|enum|protocol|let|var|func)\s+)?`?(\w+)",
     re.MULTILINE,
 )
-RULES: dict[str, tuple[re.Pattern[str], str]] = {
-    "task-detached": (
+
+
+@dataclass(frozen=True)
+class Rule:
+    pattern: re.Pattern[str]
+    advice: str
+    paths: tuple[str, ...] = SCOPE
+
+    def applies(self, path: str) -> bool:
+        return any(path == prefix or path.startswith(prefix + "/") for prefix in self.paths)
+
+
+RULES: dict[str, Rule] = {
+    "task-detached": Rule(
         re.compile(r"\bTask\s*(?:<[^>\n]*>)?\s*\.\s*detached\b|(?<![\w.])\.detached\s*[({]"),
         "Use structured work or an @concurrent function (docs/architecture/module-contracts.md).",
     ),
-    "unchecked-sendable": (
+    "unchecked-sendable": Rule(
         re.compile(r"@unchecked\s+(?:@\w+\s+)*(?:Swift\s*\.\s*)?Sendable\b"),
         "Use an actor, a Mutex, or a Sendable value.",
     ),
-    "nonisolated-unsafe": (
+    "nonisolated-unsafe": Rule(
         re.compile(r"\bnonisolated\s*\(\s*unsafe\s*\)"),
         "Use an actor, a Mutex, or a Sendable value.",
     ),
-    "try-optional": (
+    "try-optional": Rule(
         re.compile(r"\btry\?(?!\s*(?:await\s+)?Task\.sleep\b)"),
         "Handle or throw the error; try? discards it. try? Task.sleep does not count.",
+    ),
+    "swiftlint-disable": Rule(
+        re.compile(r"\bswiftlint:disable\b"),
+        "Fix the code inside the budget (docs/code-quality.md, Size and complexity budgets).",
+        SCOPE + TESTS,
     ),
 }
 Counts = dict[str, dict[str, int]]
@@ -49,7 +68,8 @@ Counts = dict[str, dict[str, int]]
 
 def code(source: str) -> str:
     strings: list[tuple[int, int]] = []
-    spans = [(c.start, c.end) for c in swift_comments.scan(source, strings)] + strings
+    comments = [(c.start, c.end) for c in swift_comments.scan(source, strings) if not c.directive]
+    spans = comments + strings
     chars = list(source)
     for start, end in spans:
         chars[start:end] = re.sub(r"[^\n]", " ", source[start:end])
@@ -61,7 +81,7 @@ def sources() -> dict[str, str]:
     return {
         path: code(file.read_text(encoding="utf-8"))
         for path, file in sorted(found.items())
-        if path.split("/")[0] in SCOPE
+        if path.split("/")[0] in SCOPE + TESTS
     }
 
 
@@ -120,11 +140,12 @@ def import_errors(code_by_path: dict[str, str], policy: dict) -> list[str]:
 
 
 def occurrences(code_by_path: dict[str, str], rule: str) -> list[tuple[str, int]]:
-    pattern = RULES[rule][0]
+    selected = RULES[rule]
     return [
         (path, line_of(text, match.start()))
         for path, text in code_by_path.items()
-        for match in pattern.finditer(text)
+        if selected.applies(path)
+        for match in selected.pattern.finditer(text)
     ]
 
 
@@ -143,7 +164,8 @@ def compare(baseline: Counts, actual: Counts) -> tuple[list[str], list[str]]:
     shrank: list[str] = []
     for rule in sorted(set(baseline) - set(RULES)):
         grew.append(f"{BASELINE.name}: unknown rule {rule}. Remove it.")
-    for rule, (_, advice) in RULES.items():
+    for rule, selected in RULES.items():
+        advice = selected.advice
         old, new = baseline.get(rule, {}), actual.get(rule, {})
         for name in sorted(set(old) | set(new)):
             before, after = old.get(name, 0), new.get(name, 0)
@@ -182,7 +204,7 @@ def command_update(args: argparse.Namespace) -> int:
         return 1
     actual = counts(sources())
     known = {rule: per_area for rule, per_area in read_baseline().items() if rule in RULES}
-    grew, _ = compare(known, actual)
+    grew, _ = compare(known, {rule: per_area for rule, per_area in actual.items() if rule in known})
     if grew and BASELINE.exists():
         print("The baseline cannot grow.", *grew, sep="\n  ")
         return 1

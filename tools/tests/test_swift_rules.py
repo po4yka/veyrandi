@@ -44,6 +44,19 @@ class CodeTests(unittest.TestCase):
         self.assertEqual(rules.occurrences({"App/A.swift": text}, "try-optional"), [("App/A.swift", 1)])
         self.assertEqual(rules.occurrences({"App/A.swift": text}, "task-detached"), [("App/A.swift", 1)])
 
+    def test_suppressions_count_in_production_and_tests(self):
+        found = rules.counts(masked({
+            "App/A.swift": "// swiftlint:disable:next force_unwrapping\nlet a = b!\n// swiftlint:enable force_try\n",
+            "Tests/VeyrandiCoreTests/B.swift": "let c = try! d()  // swiftlint:disable:this force_try\n",
+            "Sources/VeyrandiUI/C.swift": 'let s = "// swiftlint:disable all"\n// note swiftlint:disable\n',
+        }))
+        self.assertEqual(found["swiftlint-disable"], {"App": 1, "Tests": 1})
+
+    def test_production_rules_skip_tests(self):
+        found = rules.counts(masked({"Tests/VeyrandiCoreTests/A.swift": "let x = try? f()\nTask.detached { }\n"}))
+        self.assertEqual(found["try-optional"], {})
+        self.assertEqual(found["task-detached"], {})
+
     def test_less_common_forms_count(self):
         found = rules.counts(masked({
             "App/A.swift": (
@@ -184,6 +197,12 @@ class RatchetTests(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertNotIn("old-rule", stored)
         self.assertEqual(stored["try-optional"], {"App": 1})
+
+    def test_update_adds_a_new_rule_with_its_current_counts(self):
+        baseline = {name: {} for name in rules.RULES if name != "swiftlint-disable"}
+        status, _, stored = self.run_update(baseline, {"App/A.swift": "// swiftlint:disable:next force_try\n"})
+        self.assertEqual(status, 0)
+        self.assertEqual(stored["swiftlint-disable"], {"App": 1})
 
     def test_list_accepts_an_area_or_a_file(self):
         paths = masked({"App/A.swift": "try? f()\n", "App/AB.swift": "try? g()\n", "Mac/C.swift": "try? h()\n"})

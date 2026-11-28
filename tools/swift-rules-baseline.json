@@ -2,6 +2,15 @@
   "nonisolated-unsafe": {
     "App": 1
   },
+  "swiftlint-disable": {
+    "App": 5,
+    "Sources/VeyrandiApplication": 56,
+    "Sources/VeyrandiCore": 6,
+    "Sources/VeyrandiPersistence": 8,
+    "Sources/VeyrandiUI": 20,
+    "Tests": 9,
+    "Widgets": 1
+  },
   "task-detached": {},
   "try-optional": {
     "App": 67,
