@@ -122,6 +122,12 @@ class SessionStartTests(HookTestCase):
         merged = text.split("Worktrees whose branch is merged: ")[1].split(".")[0].split(", ")
         self.assertEqual(sorted(merged), ["detached", "merged-work"])
 
+    def test_simulator_from_mise_local_settings(self):
+        self.checkout.fake_tool("bin/mise", "#!/bin/sh\necho '{\"VEYRANDI_SIMULATOR_ID\": \"mise-device\"}'\n")
+        path = str(self.checkout.root / "bin") + os.pathsep + os.environ["PATH"]
+        text = self.context(self.checkout.run("session-start", {"session_id": "s1"}, {"PATH": path}))
+        self.assertIn("VEYRANDI_SIMULATOR_ID comes from .mise.local.toml", text)
+
     def test_names_changes_with_every_task_done(self):
         self.checkout.write("openspec/changes/alpha/tasks.md", "- [x] 1.1 One\n- [ ] 1.2 Two\n")
         self.checkout.write("openspec/changes/beta/tasks.md", "- [x] 1.1 One\n  - [x] 1.2 Two\n")

@@ -153,6 +153,19 @@ def merged_worktrees(root):
     return names
 
 
+def mise_simulator(root):
+    """Return the Simulator UDID that the [env] of .mise.local.toml gives, as tools/test-ios.sh reads it."""
+    if shutil.which("mise") is None:
+        return ""
+    try:
+        result = subprocess.run(["mise", "env", "--json"], cwd=root, capture_output=True, text=True, timeout=10,
+                                check=False)
+        value = json.loads(result.stdout).get("VEYRANDI_SIMULATOR_ID", "") if result.returncode == 0 else ""
+    except (OSError, subprocess.TimeoutExpired, ValueError, AttributeError):
+        return ""
+    return value if isinstance(value, str) else ""
+
+
 def session_start(root, data):
     lines = []
     changes = root / "openspec" / "changes"
@@ -165,8 +178,11 @@ def session_start(root, data):
                              "(docs/development-workflow.md#3-verify-and-archive).", LINE_LIMIT * 2))
     if os.environ.get("VEYRANDI_SIMULATOR_ID"):
         lines.append("VEYRANDI_SIMULATOR_ID is set; ./tools/test-ios.sh uses that dedicated Simulator.")
+    elif mise_simulator(root):
+        lines.append("VEYRANDI_SIMULATOR_ID comes from .mise.local.toml; ./tools/test-ios.sh uses that dedicated Simulator.")
     else:
-        lines.append("VEYRANDI_SIMULATOR_ID is not set; set it to a dedicated Simulator before ./tools/test-ios.sh.")
+        lines.append("VEYRANDI_SIMULATOR_ID is not set. Write it one time in the ignored .mise.local.toml of the "
+                     "main checkout (docs/testing.md#run-tests).")
     missing = [tool for tool in ("xcodegen", "swiftlint", "actionlint", "zizmor", "gitleaks")
                if shutil.which(tool) is None]
     if missing:
