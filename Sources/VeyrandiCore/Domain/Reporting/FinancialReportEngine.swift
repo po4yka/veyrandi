@@ -21,7 +21,7 @@ public enum FinancialReportEngine {
         }
     }
 
-    public struct MonthlyReports {
+    public struct MonthlyReports: Sendable {
         private let source: FinancialLedgerRead
         private let index: ReportIndex
         private let events: [Month: [LedgerEvent]]
