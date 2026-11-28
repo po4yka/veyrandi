@@ -95,7 +95,7 @@ custom_rules:
   native_gradient:
     name: Native gradient
     regex: '(?<!\.mask\b[^\n]{0,40}\s{0,60})(?:\b(?:Linear|Radial|Angular|Elliptical|Mesh|Any)Gradient\b|\.(?:linear|radial|angular|elliptical|conic)Gradient\(|\bGradient\(|\.gradient\b)'
-    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    included: '/(App|Mac|Share|Sources/VeyrandiUI|Widgets)/'
     # The Lumen foundation (docs/design/overview-visual-foundation.md) owns the one light and the card depth.
     excluded: '/Sources/VeyrandiUI/DesignSystem/'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
@@ -103,32 +103,32 @@ custom_rules:
   native_color_literal:
     name: Native color literal
     regex: '\bColor\((?:\.sRGB|\.displayP3|red:|hue:|white:|hex:)|\bUIColor\((?:red:|hue:|white:|displayP3Red:)|#colorLiteral'
-    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    included: '/(App|Mac|Share|Sources/VeyrandiUI|Widgets)/'
     excluded: '\+Previews\.swift$'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 9, Palette and appearance: read a color from Colors.xcassets (tools/color_tokens.py) or a system color.'
   native_fixed_text_size:
     name: Native fixed text size
     regex: '\.font\(\s*\.system\(\s*size:\s*[0-9]'
-    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    included: '/(App|Mac|Share|Sources/VeyrandiUI|Widgets)/'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 11, Dynamic Type: use a text style, or a @ScaledMetric size for a symbol.'
   native_spacing_scale:
     name: Native spacing scale
     regex: '\.padding\(\s*(?:\.[A-Za-z]+\s*,\s*)?(?:[1-35-79]|1[013-5])\s*\)'
-    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    included: '/(App|Mac|Share|Sources/VeyrandiUI|Widgets)/'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 9: spacing uses the scale 4, 8, 12, 16, 20, 24, 28, 32.'
   native_system_red:
     name: Native system red
     regex: '\.(?:foregroundStyle|foregroundColor|tint)\(\s*(?:Color)?\.red\s*\)|\bColor\.red\b'
-    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    included: '/(App|Mac|Share|Sources/VeyrandiUI|Widgets)/'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 9: an error uses the negative token, Color("OverviewNegative", bundle: .module).'
   native_shadow:
     name: Native shadow
     regex: '\.shadow\('
-    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    included: '/(App|Mac|Share|Sources/VeyrandiUI|Widgets)/'
     # The Lumen foundation (docs/design/overview-visual-foundation.md) owns the one light and the card depth.
     excluded: '/Sources/VeyrandiUI/DesignSystem/'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
@@ -136,7 +136,8 @@ custom_rules:
   native_surface_material:
     name: Native surface material
     regex: '\.glassEffect\(|\.(?:ultraThin|thin|regular|thick|ultraThick)Material\b|\bMaterial\.(?:ultraThin|thin|regular|thick|ultraThick|bar)\b|\(\s*\.bar\b|\.(?:background|fill|listRowBackground|presentationBackground|containerBackground)\s*(?:\(\s*(?:\)|in:)|[({]\s*(?:Color\((?:uiColor:\s*)?(?:UIColor)?|UIColor)?\.(?:background\b(?!\.opacity\()|(?:system|secondarySystem|tertiarySystem)(?:Grouped)?Background\b))|\bbackgroundColor\s*=\s*(?:UIColor)?\.(?:system|secondarySystem|tertiarySystem)(?:Grouped)?Background\b|\.buttonStyle\(\s*\.glassProminent\b|\bGlassProminentButtonStyle\b'
-    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    # Mac does not link VeyrandiUI, so its desktop windows use the native window background (docs/code-quality.md).
+    included: '/(App|Share|Sources/VeyrandiUI|Widgets)/'
     # The design system owns the veil and the floating glass surface. The privacy cover, the lock view, and the widget background stay opaque (docs/code-quality.md).
     excluded: '/Sources/VeyrandiUI/(?:DesignSystem/|Privacy/(?:PrivacyCover|NativeLockView)\.swift$)|/Widgets/SurfaceChrome\.swift$'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
@@ -144,19 +145,19 @@ custom_rules:
   native_repeat_forever:
     name: Native endless animation
     regex: '\.repeatForever\('
-    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    included: '/(App|Mac|Share|Sources/VeyrandiUI|Widgets)/'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 10: a loop runs only while its workflow is active. Tie the animation to the workflow state instead of repeatForever.'
   native_bare_scale_transition:
     name: Native bare scale transition
     regex: '(?:\.transition\((?:(?:[^()\n]|\([^()\n]*\))*[?:])?\s*|combined\(with:\s*|(?:insertion|removal):\s*|\bAnyTransition(?:\s*=\s*)?)\.scale\b(?!\s*\(\s*(?:scale:\s*)?Motion\.)|\bScaleTransition\((?!\s*(?:scale:\s*)?Motion\.)'
-    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    included: '/(App|Mac|Share|Sources/VeyrandiUI|Widgets)/'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 10, Motion tokens: start from .scale(Motion.menuFrom) combined with .opacity.'
   native_ease_in:
     name: Native ease-in curve
     regex: '\.(?:easeIn|curveEaseIn)\b'
-    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    included: '/(App|Mac|Share|Sources/VeyrandiUI|Widgets)/'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 10, Motion tokens: use Motion.settle or Motion.fade.'
   # Modifier position only: .animation( after ), }, ] or at the start of a modifier line. Transition,
@@ -164,13 +165,13 @@ custom_rules:
   native_animation_without_value:
     name: Native animation without value
     regex: '(?:(?<=[)}\]])|^[ \t]*)(?<![(,:=?{]\s{0,40}(?:AnyTransition)?\.\w{1,30}(?:\((?:[^()\n]|\([^()\n]{0,40}\)){0,100}\))?)(?<!\.(?:combined|asymmetric)\((?:[^()\n]|\([^()\n]{0,40}\)){0,100}\))\.animation\((?!(?:[^()]|\((?:[^()]|\([^()]*\))*\))*(?:\b(?:value|body):|\)\s*\{))'
-    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    included: '/(App|Mac|Share|Sources/VeyrandiUI|Widgets)/'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 10: tie .animation to the state it animates with value:.'
   native_motion_literal:
     name: Native motion literal
     regex: '(?<!(?:interpolationMethod\(|progressViewStyle\(|\btype:)[^\n()]{0,60})(?<!ScaleType)(?<!ScaleType\s{0,2}=\s{0,2})\.(?:easeOut|easeInOut|linear|curveEaseOut|curveEaseInOut|curveLinear|spring|interactiveSpring|interpolatingSpring|snappy|bouncy|smooth|timingCurve)\b|\bSpring\(|\b(?:withAnimation|animation)\((?:[^()\n]|\([^()\n]*\))*?(?<![\w)\]])\.default\b|\bAnimation\.default\b|\bwithAnimation\s*\{|\b(?:duration|withDuration|springDuration|delay|response|dampingFraction|bounce|blendDuration|extraBounce):\s*[0-9.]|\.(?:delay|speed)\(\s*[0-9.]'
-    included: '/(App|Sources/VeyrandiUI|Widgets)/'
+    included: '/(App|Mac|Share|Sources/VeyrandiUI|Widgets)/'
     excluded: '/Sources/VeyrandiUI/Motion/Motion\.swift$'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 10, Motion tokens: read the duration and curve from Motion.'

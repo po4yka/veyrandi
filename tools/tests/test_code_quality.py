@@ -239,9 +239,11 @@ class NativeDesignRuleTests(unittest.TestCase):
         return {(item["rule_id"], item["line"]) for item in violations if item["rule_id"].startswith("native_")}
 
     def test_each_rule_hits_view_code(self):
-        for directory in ("Sources/VeyrandiUI", "App", "Widgets"):
+        for directory in ("Sources/VeyrandiUI", "App", "Mac", "Share", "Widgets"):
             lines, expected = [], set()
             for rule, cases in self.HITS.items():
+                if directory == "Mac" and rule == "native_surface_material":
+                    continue
                 for case in cases:
                     lines.append(case)
                     expected.add((rule, len(lines)))
@@ -273,6 +275,7 @@ class NativeDesignRuleTests(unittest.TestCase):
         ):
             with self.subTest(path=path):
                 self.assertEqual(self.native_hits(surfaces, path), set())
+        self.assertEqual(self.native_hits(surfaces, "Mac/QualityCase.swift"), set())
         other = self.native_hits(surfaces, "Sources/VeyrandiUI/Privacy/PrivacySettings.swift")
         self.assertEqual(len(other), len(surfaces))
 

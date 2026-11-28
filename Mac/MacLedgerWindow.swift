@@ -226,7 +226,7 @@ extension MacLedgerWindow {
                             MacMoneyText(money: movement.amount)
                         }
                     }
-                    .padding(.vertical, 6)
+                    .padding(.vertical, 4)
                 }
             }
         }
