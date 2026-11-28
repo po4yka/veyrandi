@@ -2,6 +2,7 @@
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -57,6 +58,24 @@ class VerifyProjectTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("Usage", result.stderr)
         self.assertEqual(stale, (self.checkout / PROJECT).read_bytes())
+
+
+class VerifyProjectFailureTests(unittest.TestCase):
+    def test_xcodegen_failure_prints_its_error(self):
+        with tempfile.TemporaryDirectory(prefix="verify-project-") as directory:
+            checkout = pathlib.Path(directory)
+            (checkout / "tools").mkdir()
+            shutil.copy2(ROOT / "tools/verify-project.py", checkout / "tools")
+            (checkout / "project.yml").write_text("name: Veyrandi\ntargets:\n  App:\n    type: unknown-type\n")
+            (checkout / "Package.swift").write_text("")
+            for name in ("App", "Sources", "Tests", "UITests", "E2ETests", "SnapshotTests", "Widgets", "Share", "Mac",
+                         "MacUITests", "config"):
+                (checkout / name).mkdir()
+            result = subprocess.run([sys.executable, str(checkout / "tools/verify-project.py")],
+                                    capture_output=True, text=True, timeout=120, check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("xcodegen generate failed:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
 
 if __name__ == "__main__":
