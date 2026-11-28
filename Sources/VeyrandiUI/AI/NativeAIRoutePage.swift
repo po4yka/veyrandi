@@ -129,13 +129,7 @@
 
         var signIn: some View {
             Button {
-                Task {
-                    let url = session.beginOpenRouterSignIn()
-                    let callback = try? await webAuthentication.authenticate(
-                        using: url, callback: .customScheme(NativeOpenRouterSignIn.callbackScheme),
-                        preferredBrowserSession: .ephemeral, additionalHeaderFields: [:])
-                    await session.finishOpenRouterSignIn(callback: callback)
-                }
+                Task { await signInWithOpenRouter() }
             } label: {
                 Label {
                     Text.shell("Sign in with OpenRouter")
@@ -208,6 +202,20 @@
                 case .limitUnchecked: NativeAIFailureText(failure: .limitUnchecked)
                 default: Text.shell("You pay the provider with your own account.")
                 }
+            }
+        }
+    }
+
+    extension NativeAIRoutePage {
+        fileprivate func signInWithOpenRouter() async {
+            let url = session.beginOpenRouterSignIn()
+            do {
+                let callback = try await webAuthentication.authenticate(
+                    using: url, callback: .customScheme(NativeOpenRouterSignIn.callbackScheme),
+                    preferredBrowserSession: .ephemeral, additionalHeaderFields: [:])
+                await session.finishOpenRouterSignIn(callback: callback)
+            } catch {
+                session.failOpenRouterSignIn()
             }
         }
     }

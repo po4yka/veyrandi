@@ -31,7 +31,7 @@
                 let reporting = current.options.lazy.flatMap(\.costs).compactMap(\.price).first?.currency
                     ?? current.currency ?? currencySession?.value?.reportingCurrency
             else { return nil }
-            return try? NativePlanComparison.compare(
+            return NativePlanComparison.result(
                 current, read: read, cutoff: today, rates: currencySession?.value?.activeRates ?? [],
                 reporting: reporting)
         }

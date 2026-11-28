@@ -38,10 +38,17 @@ public final class NativeFileSyncSession {
         guard !loaded else { await refresh(); return }
         let version = folderVersion
         let data = preferences.value(Data.self, forKey: Self.folderKey)
-        let resolved = await Self.resolve(data)
+        var resolved: URL?
+        var unresolved = false
+        do {
+            resolved = try await Self.resolve(data)
+        } catch {
+            unresolved = true
+        }
         guard !Task.isCancelled, folderVersion == version else { return }
         loaded = true
         folder = resolved
+        if unresolved { folderFailed = true }
         state = preferences.value(NativeFileSyncState.self, forKey: Self.stateKey)
         await refresh()
     }
@@ -121,10 +128,10 @@ public final class NativeFileSyncSession {
     }
 
     @concurrent
-    private static func resolve(_ bookmark: Data?) async -> URL? {
+    private static func resolve(_ bookmark: Data?) async throws -> URL? {
         guard let bookmark else { return nil }
         var stale = false
-        return try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale)
+        return try URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale)
     }
 
     @concurrent
@@ -144,5 +151,12 @@ public final class NativeFileSyncSession {
         return try NativeFileSync.upload(sealed, to: folder, after: previous, at: Date(), replacing: replacing)
     }
 
-    public func code() async -> NativeBackupRecoveryCode? { try? await services.code() }
+    public func code() async -> NativeBackupRecoveryCode? {
+        do {
+            return try await services.code()
+        } catch {
+            failed = true
+            return nil
+        }
+    }
 }

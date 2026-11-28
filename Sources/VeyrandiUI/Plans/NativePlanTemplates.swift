@@ -143,7 +143,7 @@
         private func actions(_ template: NativePlanTemplate) -> some View {
             Section {
                 Button {
-                    if let plan = try? NativePlanTemplates.plan(from: template, at: Date()) {
+                    if let plan = NativePlanTemplates.created(from: template, at: Date()) {
                         dismiss()
                         use(plan)
                     }

@@ -86,7 +86,7 @@
                 let actual = ledger.book?.events.first(where: { $0.id == event })?.components
                     .first(where: { $0.purpose == .expense })?.amount
             else { return nil }
-            return try? NativeWaitDecisions.variance(wait, actual: actual)
+            return NativeWaitDecisions.varianceAmount(wait, actual: actual)
         }
     }
 
