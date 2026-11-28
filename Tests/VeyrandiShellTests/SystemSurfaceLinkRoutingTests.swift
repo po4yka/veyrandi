@@ -76,6 +76,15 @@ struct SystemSurfaceLinkRoutingTests {
         #expect(missing == SystemSurfaceLinkTarget.none)
     }
 
+    @Test func aLinkInTheMountedSpaceResolvesAtOnce() {
+        let mounted = SystemSurfaceLink.budget(spaceID: space, budgetID: item)
+        let direct = SystemSurfaceLinkTarget.resolve(mounted, mountedSpaceID: space)
+        #expect(
+            SystemSurfaceLinkTarget.resolveWhenReady(
+                mounted, mountedSpaceID: space, otherSpaces: nil, canLeaveSpace: false) == direct)
+        #expect(direct != .none)
+    }
+
     @Test("An Overview link with a month returns to the root of Overview in that month")
     func overviewMonth() throws {
         let state = makeShellState()

@@ -275,6 +275,21 @@ struct NativeBankImportSessionTests {
         #expect(await harness.repository.commands.count == commands, "A second undo writes nothing")
     }
 
+    @Test func undoSavesAtOnceAndReportsAnImportThatIsAlreadyGone() async throws {
+        let harness = try await harness()
+        defer { try? FileManager.default.removeItem(at: harness.folder) }
+        let session = NativeBankImportSession(ledger: harness.ledger)
+        await session.open(try harness.file())
+        await session.commit()
+        await session.undo()
+        #expect(session.undone)
+        #expect(!session.undoPrepareFailed)
+        session.undoSubmission = nil
+        await session.undo()
+        #expect(session.undoPrepareFailed)
+        #expect(session.undoSubmission == nil)
+    }
+
     @Test func theResultKeepsTheBalanceLinesOfTheReview() async throws {
         let harness = try await harness()
         defer { try? FileManager.default.removeItem(at: harness.folder) }

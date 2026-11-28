@@ -431,6 +431,32 @@ struct NativeCaptureSessionFlowTests {
         #expect(await harness.cloud.inputs.count == 1)
     }
 
+    @Test func extractorReportingAChangedCredentialOpensTheDataReviewAgain() async throws {
+        let harness = try harness(
+            cloud: .init(isDefault: true),
+            cloudOutcomes: [.failure(NativeCaptureFailure.cloudCredentialChanged)])
+        await harness.session.loadDefaults()
+        await review(harness.session)
+        let shown = try #require(harness.session.envelope)
+        harness.session.send(shown)
+        await settle { harness.session.failure == .capture(.cloudCredentialChanged) }
+        #expect(harness.session.envelope?.input == shown.input)
+        #expect(harness.session.phase == .input)
+        #expect(harness.session.tokenCount == nil)
+    }
+
+    @Test func countReportingAChangedCredentialOpensTheDataReviewAgain() async throws {
+        let harness = try harness(
+            cloud: .init(isDefault: true, count: { _ in throw NativeCaptureFailure.cloudCredentialChanged }))
+        await harness.session.loadDefaults()
+        await review(harness.session)
+        let shown = try #require(harness.session.envelope)
+        harness.session.countTokens(shown)
+        await settle { harness.session.failure == .capture(.cloudCredentialChanged) }
+        #expect(harness.session.envelope?.input == shown.input)
+        #expect(harness.session.tokenCount == nil)
+    }
+
     @Test func closingTheDataReviewDropsACountThatIsStillRunning() async throws {
         let gate = CountGate()
         let harness = try harness(cloud: .init(isDefault: true, count: { await gate.count($0) }))
@@ -714,6 +740,7 @@ extension NativeCaptureSessionFlowTests {
         await review(harness.session)
         await harness.session.save(today: today, locale: locale)
         #expect(harness.session.savedCount == 2)
+        #expect(harness.session.savedRecordCount == 2 - harness.session.savedPlanCount)
         #expect(!harness.session.tripLinkPending)
         #expect(harness.session.phase == .saved)
         #expect(await harness.drafts.values.isEmpty)

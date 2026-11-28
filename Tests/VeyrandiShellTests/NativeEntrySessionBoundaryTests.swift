@@ -2,7 +2,8 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiUI
+
+@testable import VeyrandiUI
 
 @MainActor
 @Suite("Entry form boundaries: adopted drafts, storage failures, edits, and accepted receipts")
@@ -434,5 +435,9 @@ struct NativeAutomationEntryReviewTests {
         busy.openEntryReview(draftID: id)
         #expect(busy.sheet == .settings)
         #expect(busy.reviewDraftID == id)
+
+        closed.clearEntryReview()
+        #expect(closed.reviewDraftID == nil)
+        #expect(closed.sheet == .add)
     }
 }
