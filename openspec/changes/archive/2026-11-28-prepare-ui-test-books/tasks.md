@@ -10,9 +10,9 @@
 ## 2. Complete lane on clones
 
 - [x] 2.1 Default the complete local `ui` lane to four workers; keep one device for filtered runs and other lanes; cover it in `tools/tests/test_test_lanes.py`.
-- [ ] 2.2 Update `docs/testing.md` and the ADRs.
+- [x] 2.2 Update `docs/testing.md` and the ADRs. Done: `docs/testing.md` (prepared books, four clones), `docs/adr/0006-app.md`, `docs/adr/0057-uitests.md`.
 
 ## 3. Evidence
 
-- [ ] 3.1 Record the time split of representative slow tests before the change, and before and after times for the converted tests, in `evidence.md`.
-- [ ] 3.2 Run the Shell and Launch classes and `./tools/lint.sh` on the final commit.
+- [x] 3.1 Record the time split of representative slow tests before the change, and before and after times for the converted tests, in `evidence.md`. Done: `evidence.md` sections "Time split before the change" and "After the change".
+- [x] 3.2 Run the Shell and Launch classes and `./tools/lint.sh` on the final commit. Observed: 74/74 Shell and Launch tests passed on four clones at 78e9d238 (`evidence.md`); `./tools/lint.sh` exit 0 on the merged main at 2a9ccb0e9.

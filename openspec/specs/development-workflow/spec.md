@@ -956,28 +956,6 @@ evidence is missing.
 - **WHEN** the selected analyzer reports an unused import or compiler diagnostic
 - **THEN** the gate fails without suppressing, filtering or skipping the diagnostic
 
-### Requirement: Accepted shell launch fixtures establish native setup
-
-A shell UI fixture that requires an accepted account SHALL use a fresh per-case test-store namespace and SHALL establish the account through the real native first-account controls. It SHALL retain that namespace across application relaunches in the same case. The raw launch fixture SHALL remain available for tests that inspect setup itself.
-
-#### Scenario: English shell starts after a real zero-balance account save
-
-- **WHEN** the English launch case starts in a fresh namespace
-- **THEN** the fixture selects EUR and saves a synthetic account with a zero opening balance through native setup
-- **AND** the existing five-tab order, selected Overview, and Overview title assertions execute unchanged
-
-#### Scenario: Russian shell retains its complete localized assertions
-
-- **WHEN** the Russian launch case starts in its own fresh namespace
-- **THEN** the fixture completes the same native first-account save
-- **AND** the existing tab, Add, avatar, space menu, and Close copy assertions execute unchanged
-
-#### Scenario: Raw setup and relaunch contracts remain available
-
-- **WHEN** a test uses the raw launch helper or relaunches the accepted-shell application
-- **THEN** the raw helper still passes only its supplied arguments
-- **AND** the accepted-shell application retains its per-case namespace in its launch arguments
-
 ### Requirement: Installed-shell navigation assertions follow current native routes
 
 The shell navigation tests SHALL establish an accepted account and SHALL inspect the real Ask AI account-context page and current root content. They SHALL retain their checks for native Back navigation, independent tab stacks, rotation, Add sheet selection, localized page copy, absence of in-app alerts, and absence of root-only toolbars on the pushed page.
@@ -1061,3 +1039,30 @@ Veyrandi screens SHALL be designed, reviewed, and accepted in SwiftUI code. The 
 - **WHEN** the repository check runs
 - **THEN** no screen mockup exists under `docs/design/` and no check or test reads one
 - **AND** the image review pages under `artwork/` and `docs/brand-research/` stay, because they are not screen mockups
+
+### Requirement: Accepted shell launch fixtures open a prepared book
+
+A shell UI fixture that requires an accepted account SHALL use a fresh per-case test-store namespace and SHALL open a prepared accepted book that the DEBUG app writes into that store through the application commands of the first-account setup. It SHALL retain that namespace across application relaunches in the same case. The raw launch fixture SHALL remain available for tests that inspect setup itself, and the e2e bundle SHALL keep the real native first-account setup.
+
+#### Scenario: English shell starts in a prepared zero-balance account
+
+- **WHEN** the English launch case starts in a fresh namespace
+- **THEN** the fixture opens a prepared book with EUR and one synthetic account with a zero opening balance
+- **AND** the existing five-tab order, selected Overview, and Overview title assertions execute unchanged
+
+#### Scenario: Russian shell retains its complete localized assertions
+
+- **WHEN** the Russian launch case starts in its own fresh namespace
+- **THEN** the fixture opens the same prepared book
+- **AND** the existing tab, Add, avatar, space menu, and Close copy assertions execute unchanged
+
+#### Scenario: Raw setup and relaunch contracts remain available
+
+- **WHEN** a test uses the raw launch helper or relaunches the accepted-shell application
+- **THEN** the raw helper still passes only its supplied arguments
+- **AND** the accepted-shell application retains its per-case namespace in its launch arguments
+
+#### Scenario: Real setup stays covered
+
+- **WHEN** the e2e lane or a UI test that checks the first-account setup runs
+- **THEN** it saves its first account through the native first-account controls
