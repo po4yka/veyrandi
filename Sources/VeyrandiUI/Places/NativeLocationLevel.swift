@@ -216,7 +216,12 @@
             currentPlaceFailed = false
             locating = true
             resolving = Task {
-                let value = try? await NativeCurrentPlace.resolve()
+                let value: NativeRecordPlaceResult?
+                do {
+                    value = try await NativeCurrentPlace.resolve()
+                } catch {
+                    value = nil
+                }
                 guard !Task.isCancelled else { return }
                 locating = false
                 guard let value else {
