@@ -37,20 +37,25 @@ Reuse it while unchanged. Keep project rules here;
 do not copy Ponytail into another guide. A requested audit or review reports
 findings; an explicit implementation request also authorizes scoped fixes.
 
-Commit only on request, stage explicit paths, and inspect the staged diff. Use
-Conventional Commits without attribution. Use purpose-based Git metadata; omit
-`codex` (case-insensitive) from branches, commits, tags, and PR/MR text.
-Pushes, PRs, destructive operations, history rewrites, external writes, purchases,
-account changes, signing, and deployment need explicit authorization. Explain a
-new production dependency's purpose and impact, then ask for approval.
+The owner explicitly authorizes all Git and GitHub CLI work. This includes
+commits, branches, merges, pushes, pull requests, `gh` API calls, and local
+destructive Git commands. They need no separate request, and the permission
+rules run them with no prompt. Subagents have the same authority. Stage explicit paths and inspect the
+staged diff. Before a destructive command such as `reset --hard`, `clean`, or a
+branch deletion, inspect its target and keep the work of other sessions in the
+checkout. A force push or another rewrite of published history needs an explicit
+request. Use Conventional Commits without attribution. Use purpose-based Git
+metadata; omit `codex` (case-insensitive) from branches, commits, tags, and
+PR/MR text. Other external writes, purchases, account changes, signing, and
+deployment need explicit authorization. Explain a new production dependency's
+purpose and impact, then ask for approval.
 
-Keep logical commits and checkpoints local. When publication is authorized,
-finish the agreed reviewable batch and appropriate local checks, then push once.
-One owner publishes each branch; subagents return local results and never push
-independently. Batch later fixes and review responses before the next push.
-A commit, worker completion or session end does not trigger publication.
-Earlier authorized publication needs a concrete collaboration or remote-only
-validation reason. Reuse current CI results; rerun only for changed inputs,
+Commit each finished logical change. Finish a reviewable batch and its local
+checks, then push it once. Each branch has one publisher at a time; a subagent
+pushes only a branch that it owns. Batch later fixes and review responses before
+the next push. A commit, worker completion or session end alone does not trigger
+publication. Push an incomplete batch only for a concrete collaboration or
+remote-only validation reason. Reuse current CI results; rerun only for changed inputs,
 a concrete failure reason or a required gate. Keep final-revision checks;
 use no blanket CI-skip marker or shared-history rewrite to reduce runs.
 
@@ -139,14 +144,17 @@ distribution need an explicit request and access.
 
 Batch related edits, then select checks and reuse passed results under
 `docs/testing.md`. `check.sh` already includes package tests.
-Run Simulator tests by name: `./tools/test-ios.sh ui VeyrandiUITests/Class[/method]`
-for the classes that cover the changed behavior (also `unit`, `e2e`, `snapshot`).
-One UI test takes 1 to 10 minutes, and the complete `ui` lane takes hours, so run
-a lane with no filter, or `all`, only when the owner asks or for release validation.
+Targeted tests come first: `./tools/test-ios.sh ui VeyrandiUITests/Class[/method]`
+for the classes that cover the changed behavior (also `unit`, `large-text`,
+`e2e`, `snapshot`). The script refuses a lane without test filters. One UI test
+takes 1 to 10 minutes, and the complete `ui` lane takes hours, so give `--full`
+(`./tools/test-ios.sh --full ui`, also for `ipad` and `all`) only when the owner
+asks or for release validation.
 The `ui` lane leaves out the tests at the largest text size; the `large-text` lane runs them.
 Analysis already supplies compilation evidence for the affected targets.
-List Simulators before installation/tests and use a dedicated destination;
-ask before a device action that can affect unrelated work or personal data.
+List Simulators before installation/tests and use a dedicated destination. The
+owner allows each Simulator action, including create, erase, and delete, with no
+question.
 
 Review the final diff. Report changes, exact checks and outcomes, and material
 gaps. A build proves compilation, not UI behavior, signing, or store readiness.

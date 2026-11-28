@@ -53,11 +53,7 @@ prefix_rule(pattern = ["swift", ["build", "test"]], decision = "allow", justific
 prefix_rule(pattern = ["swift", "run", "veyrandi"], decision = "allow", justification = "Business logic CLI in a local book")
 prefix_rule(pattern = [["xcodegen", "swiftlint", "actionlint", "zizmor"]], decision = "allow")
 prefix_rule(pattern = ["xcrun", ["swift-format", "xcresulttool"]], decision = "allow")
-# simctl erase and delete keep the normal prompt: AGENTS.md asks first for device actions that affect other work.
-prefix_rule(
-    pattern = ["xcrun", "simctl", ["list", "boot", "bootstatus", "shutdown", "install", "launch", "terminate", "io", "spawn", "getenv", "openurl"]],
-    decision = "allow",
-)
+prefix_rule(pattern = ["xcrun", "simctl"], decision = "allow", justification = "The owner allows each Simulator action")
 prefix_rule(pattern = ["plutil", "-lint"], decision = "allow")
 prefix_rule(pattern = ["mise", "install"], decision = "allow")
 prefix_rule(pattern = ["npm", ["ci", "run"]], decision = "allow")

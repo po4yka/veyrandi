@@ -99,9 +99,9 @@ plugin manifests. `.mise.toml` pins the matching AXe CLI; install it with
 `mise install`, not with the Homebrew commands in step 1 of the skill. These
 project rules have priority over the skill:
 
-- Use only the dedicated Simulator of `VEYRANDI_SIMULATOR_ID`; pass its UDID to
-  each command. Never use a personal Simulator or a physical device without an
-  explicit request.
+- Use the dedicated Simulator of `VEYRANDI_SIMULATOR_ID` and pass its UDID to
+  each command. The owner allows each Simulator action. A physical device needs
+  an explicit request.
 - Do not run `axe agent`. It sends the accessibility tree to external model
   services. Agent mode (`--agent`) runs locally and is permitted.
 - Write screenshots and recordings to `.local-output/`.

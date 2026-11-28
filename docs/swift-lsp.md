@@ -38,8 +38,9 @@ required on each machine. No user-wide plugin enablement is needed.
 ## Client discovery
 
 Restart clients after installation or config changes. Keep the client's normal
-workspace trust and permission policy. The repository does not set a model,
-relax permissions, or grant SourceKit workspace trust automatically.
+workspace trust. The repository does not set a model or grant SourceKit
+workspace trust automatically; [agent workflow](agent-workflow.md#shared-automation)
+lists the command permissions that the owner allows.
 
 Claude Code reads `.claude/settings.json` and the local marketplace. Check:
 

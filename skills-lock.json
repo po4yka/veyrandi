@@ -21,7 +21,7 @@
     },
     "ios-build-test": {
       "files_sha256": {
-        "SKILL.md": "a135e3d990c8ab7bbd879009dfb031436af8a5bdb2870e36b2f2d10366d96ba8",
+        "SKILL.md": "b5263e2cce4e409af65c8306435a8aa3003942b1af14908a392c23b0aa750d1b",
         "references/native-ui-quality.md": "75101ad33509ff09b8ed06df8ed33f553c4e5f5fe05757d28a81ccc4b9f1bade",
         "references/swift-boundaries.md": "d566c8a7cbed1f86252a64975ab3f14e5c6d7ca7574e1072a95c7b53e9b69b84"
       },
@@ -30,7 +30,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "0951e11b24ef6173fb60b46e03f73e775dea8762665e3bd5e0e44a9e28e83729"
+      "tree_sha256": "16f7d031242708572d800ae2717915f3477b6dd36c1ffe90c52bb78ab877682b"
     },
     "ios-motion-design": {
       "files_sha256": {
@@ -662,14 +662,14 @@
       "files_sha256": {
         "SKILL.md": "4cf7fe950db207bf4fc056fc8ce399d1e52ec9dd9e1d741c2adb1bc9aaa486c2",
         "references/capture-ui.md": "e172fcf6c5d5cde300a3666fd35f1b57106b716c6f3a75aae602b1fad52fe9c9",
-        "references/recognition.md": "5c27cef5150fa80597390ec68c0e9272219ece6b164386ac097165b024c34c62"
+        "references/recognition.md": "e5dba4e42b27cb851f41921344cfacb7d1c5f27b9e8ae4174e2775a6231a7a3b"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "cae29b362d7cc3fb04d9eabbed1428718c48ef3ba6d001692cfb16d76a5157d3"
+      "tree_sha256": "ca8b89578548119537af603f83b7fceefd3977a1c237a2ab482b3a689f935486"
     },
     "ponytail": {
       "files_sha256": {

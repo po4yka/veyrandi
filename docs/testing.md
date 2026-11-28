@@ -3,7 +3,7 @@
 Veyrandi has four test layers. Select local checks for the changed
 boundary and risk. Focused validation can complete a bounded change, including
 its merge; release validation and the nightly CI run use the full Simulator gate.
-The local full Simulator gate is `./tools/test-ios.sh all` (the default lane) on a
+The local full Simulator gate is `./tools/test-ios.sh --full all` on a
 dedicated supported Simulator: all eleven test targets with snapshot comparison.
 The nightly and manual CI runs verify the same complete compiled target inventory through eight
 class-atomic UI batches and complete unit/e2e/snapshot lanes, plus the ten-case
@@ -189,14 +189,14 @@ The registered Xcode 27.0 profiles remain available with their original toolchai
 Duo display and pose acceptance uses a separate iPhone Duo with iOS 27.1
 (`24A94425`). That runtime supports only Duo; keep reference phone and iPad tests
 on their exact iOS 27.0 runtime.
-Keep personal and unrelated Simulators out of this lane. For example, after
-selecting the UI lane:
+Keep personal and unrelated Simulators out of this lane. For example, for the
+UI classes that cover a change:
 
 ```sh
 xcrun simctl list devices available
 xcrun simctl list runtimes
 export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
-./tools/test-ios.sh ui
+./tools/test-ios.sh ui VeyrandiUITests/<Class>
 ```
 
 The complete local `ui` and `large-text` lanes are each one command with one build. Xcode runs their test
@@ -273,10 +273,14 @@ import error, or a worker without a result fails the command and names the test
 or module. For one module, run
 `python3 -m unittest discover -s tools/tests -p 'test_name.py'`.
 
-`test-ios.sh` accepts an optional lane: `all`, `unit`, `ui`, `large-text`, `ipad`, `e2e`, or
-`snapshot`. After `unit`, `ui`, `large-text`, `e2e`, or `snapshot`, optional `Target/Class[/method]`
-filters (Swift Testing names end with `()`) replace the lane selection; each filter must name a target of that lane. The `ipad` lane rejects a phone before building and runs the sixteen adaptive, workspace, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
-or device action. A focused pass proves its tested boundary. Release
+`test-ios.sh` runs targeted tests by default. After `unit`, `ui`, `large-text`, `e2e`, or
+`snapshot`, give one or more `Target/Class[/method]` filters (Swift Testing names end with `()`);
+each filter must name a target and a class of that lane. A complete lane needs `--full <lane>`,
+where the lane is `all`, `unit`, `ui`, `large-text`, `ipad`, `e2e`, or `snapshot`; `--full` takes
+no filters. Give `--full` only when the owner asks or for release validation. The `ipad` lane
+rejects a phone before it builds. It runs the sixteen adaptive, workspace, rendered-text/ink, and
+Portrait-cleanup cases in the existing UI target. A missing lane, a lane without filters or
+`--full`, and an unknown lane fail before a build or device action. A focused pass proves its tested boundary. Release
 acceptance requires the full Simulator gate; the nightly CI run verifies its complete compiled
 inventory in bounded children. `VEYRANDI_DERIVED_DATA` selects the local build
 directory; the default is `.local-output/DerivedData`. `VEYRANDI_TEST_OUTPUT_ROOT`
@@ -305,12 +309,12 @@ shared build slot can look idle. For a run that can take more than an hour, set
 `.local-output`, for example under `~/Library/Caches`.
 
 ```sh
-./tools/test-ios.sh unit
-./tools/test-ios.sh ui
-./tools/test-ios.sh ipad
-./tools/test-ios.sh e2e
-./tools/test-ios.sh snapshot
-./tools/test-ios.sh all
+./tools/test-ios.sh unit VeyrandiCoreTests/<Suite>
+./tools/test-ios.sh ui VeyrandiUITests/<Class>/<testMethod>
+./tools/test-ios.sh e2e VeyrandiE2ETests/<Class>
+./tools/test-ios.sh snapshot VeyrandiSnapshotTests/<Class>
+./tools/test-ios.sh --full ipad
+./tools/test-ios.sh --full all
 ```
 
 `swift test` is the fast host lane for shared unit behavior. It does not prove
@@ -583,7 +587,8 @@ references. The nightly and manual runs use comparison mode.
    spacing, light/dark appearance, large text, and both tablet dimensions.
 2. Compare intentional changes with the specification and existing references.
 3. Accept only the reviewed profile images through the normal Git workflow.
-4. Run `./tools/test-ios.sh snapshot` in comparison mode for that profile.
+4. Run `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/<Class>` in comparison mode for the
+   recorded classes of that profile.
 5. Run the relevant local checks. Use the full Simulator gate for full app validation.
 
 Keep baseline changes separate from unexplained rendering drift. A toolchain

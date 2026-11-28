@@ -64,9 +64,30 @@ class TestLaneCommandTests(unittest.TestCase):
             ["bash", str(ROOT / "tools/test-ios.sh"), "unknown"],
             env=environment, capture_output=True, text=True, check=False,
         )
-        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.returncode, 2)
         self.assertIn("Unknown test lane", result.stderr)
         self.assertNotIn("VEYRANDI_SIMULATOR_ID", result.stderr)
+
+    def test_complete_lane_needs_the_full_flag_before_device_selection(self):
+        environment = os.environ.copy()
+        environment.pop("VEYRANDI_SIMULATOR_ID", None)
+        for arguments, message in (
+            ((), "Usage"),
+            (("ui",), "needs --full"),
+            (("ipad",), "needs --full"),
+            (("all",), "needs --full"),
+            (("ui", "VeyrandiUITests"), "Test filters need"),
+            (("--full", "ui", "VeyrandiUITests/SampleTests"), "takes no test filters"),
+            (("ui", "VeyrandiUITests/SampleTests", "--full"), "takes no test filters"),
+        ):
+            with self.subTest(arguments=arguments):
+                result = subprocess.run(
+                    ["bash", str(ROOT / "tools/test-ios.sh"), *arguments],
+                    env=environment, capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn(message, result.stderr)
+                self.assertNotIn("VEYRANDI_SIMULATOR_ID", result.stderr)
 
 
 class AdaptiveLaneCommandTests(unittest.TestCase):
@@ -161,8 +182,9 @@ fi
             "udid": "dedicated-device", "isAvailable": available,
             "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType." + device_type,
         }]}})
+        selection = [lane, *filters] if filters else [lane, "--full"]
         return subprocess.run(
-            ["bash", str(self.root / "tools/test-ios.sh"), lane, *filters],
+            ["bash", str(self.root / "tools/test-ios.sh"), *selection],
             env=environment, capture_output=True, text=True, check=False,
         )
 

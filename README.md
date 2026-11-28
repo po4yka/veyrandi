@@ -105,7 +105,7 @@ Screenshot profiles require the exact Xcode builds in
 
 ```sh
 xcrun simctl list devices available
-VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh
+VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh ui VeyrandiUITests/<Class>
 ```
 
 The tools use `.local-output/` for build logs and results. They do not publish or
@@ -168,9 +168,11 @@ Codex reads the same hooks, agents, command rules, and Xcode MCP bridge from
 
 `swift run veyrandi` exercises the ledger and the capture parser from the terminal in a
 local book folder, with JSON in and out; see [the CLI skill](.agents/skills/veyrandi-cli/SKILL.md).
-`./tools/test-ios.sh` runs the iOS and iPadOS lanes. Its optional argument selects `unit`, `ui`,
-`large-text` (the UI tests at the largest text size), `ipad`, `e2e`, or `snapshot` for focused validation of bounded changes. The `ipad`
-lane runs twelve adaptive, rendered-text/ink, and Portrait-cleanup cases on a dedicated iPad Simulator. Normal screenshot
+`./tools/test-ios.sh` runs the iOS and iPadOS lanes. By default it runs targeted tests: a lane
+(`unit`, `ui`, `large-text` for the UI tests at the largest text size, `e2e`, or `snapshot`) and
+the `Target/Class[/method]` filters that cover the change. `--full <lane>` runs a complete lane,
+also `ipad` or `all`, when the owner asks or for release validation. The `ipad`
+lane runs sixteen adaptive, rendered-text/ink, and Portrait-cleanup cases on a dedicated iPad Simulator. Normal screenshot
 tests use exact comparison and never record references. `./tools/record-snapshots.sh` creates candidates for
 manual review. Set `VEYRANDI_TEST_OUTPUT_ROOT` to put test artifacts and unique
 run logs on a volume with enough free space. See [testing commands and baseline review](docs/testing.md) and

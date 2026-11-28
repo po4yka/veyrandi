@@ -1,14 +1,32 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-lane="${1:-all}"
+usage="Usage: tools/test-ios.sh <unit|ui|large-text|e2e|snapshot> Target/Class[/method] ...
+       tools/test-ios.sh --full <all|unit|ui|large-text|ipad|e2e|snapshot>"
+full=0
+arguments=()
+for argument in "$@"; do
+    if [ "$argument" = --full ]; then full=1; else arguments+=("$argument"); fi
+done
+set -- ${arguments[@]+"${arguments[@]}"}
+lane="${1:-}"
 case "$lane" in
     all|unit|ui|large-text|ipad|e2e|snapshot) ;;
+    "") echo "$usage" >&2; exit 2 ;;
     *) echo "Unknown test lane: $lane. Use all, unit, ui, large-text, ipad, e2e, or snapshot." >&2; exit 2 ;;
 esac
-[ "$#" -gt 0 ] && shift
-# Optional Target/Class[/method] filters replace the lane selection for a targeted local run.
+shift
+# Target/Class[/method] filters select a targeted run; --full runs the complete lane on request.
 filters=("$@")
+if [ "$full" = 1 ] && [ "${#filters[@]}" -gt 0 ]; then
+    echo "--full runs the complete lane and takes no test filters." >&2
+    exit 2
+fi
+if [ "$full" = 0 ] && [ "${#filters[@]}" -eq 0 ]; then
+    echo "$usage" >&2
+    echo "Run the test classes that cover the change. A complete lane needs --full: the owner asks for it, or release validation needs it." >&2
+    exit 2
+fi
 case "$lane" in
     unit) targets=" VeyrandiCoreTests VeyrandiMotionTests VeyrandiTypographyTests VeyrandiCardTests VeyrandiShellTests VeyrandiApplicationTests VeyrandiIntegrationsTests VeyrandiPersistenceTests " ;;
     ui|large-text) targets=" VeyrandiUITests " ;;
@@ -18,10 +36,10 @@ case "$lane" in
 esac
 for filter in ${filters[@]+"${filters[@]}"}; do
     # Swift Testing names end with "()" and can sit in nested suites.
-    if [[ ! "$filter" =~ ^[A-Za-z][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*(\(\))?){0,3}$ ]] \
+    if [[ ! "$filter" =~ ^[A-Za-z][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*(\(\))?){1,3}$ ]] \
         || [[ "$targets" != *" ${filter%%/*} "* ]]; then
-        echo "Usage: tools/test-ios.sh [all|unit|ui|large-text|ipad|e2e|snapshot] [Target/Class[/method] ...]" >&2
-        echo "Test filters need the unit, ui, large-text, e2e, or snapshot lane and one of its targets; ipad and all keep their exact inventory." >&2
+        echo "$usage" >&2
+        echo "Test filters need the unit, ui, large-text, e2e, or snapshot lane and a Target/Class of that lane; ipad and all keep their exact inventory." >&2
         exit 2
     fi
 done

@@ -14,7 +14,8 @@ suite reports import errors that are not defects of the change.
 Uncommitted files of another session in a shared checkout also fail the CI cache
 guard tests (`test_ci_ios`); run the suite in a clean worktree.
 Publication follows the [shared Git policy](../AGENTS.md#work-and-authority):
-one branch owner publishes an authorized complete batch; local checkpoints stay local.
+the owner authorizes Git and GitHub work, and the publisher of a branch pushes
+each complete batch once.
 
 Both clients load one tracked skill tree:
 
@@ -94,9 +95,11 @@ The plugin's `agents/` directory owns `simulator-runner`, `ci-triager`,
 `.codex/agents/*.toml` files refer to those same files. Assign a subagent only
 when authorized; the parent owns combined verification.
 
-`.claude/settings.json` and `.codex/rules/veyrandi.rules` permit repository
-commands without changing Git or device authority. Rules have no globs; add
-new tool scripts explicitly. Check a rule with
+The owner explicitly allows all Git, GitHub CLI, and Simulator commands with no
+prompt, for the main session and for subagents; [AGENTS.md](../AGENTS.md#work-and-authority)
+records this authority. `.claude/settings.json` and `.codex/rules/veyrandi.rules`
+allow `git`, `gh`, `xcrun simctl`, and the repository tools. Codex rules have no
+globs; add new tool scripts there explicitly. Check a rule with
 `codex execpolicy check --rules .codex/rules/veyrandi.rules -- <command>`.
 
 ## Language and Xcode tools

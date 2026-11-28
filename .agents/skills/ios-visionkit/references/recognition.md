@@ -130,7 +130,7 @@ Simulator and the Mac host have no camera. Test with fixture images.
   text, no real receipts, no personal data. Assert structure and tolerances (a table
   exists, the total is among the candidates), not exact confidence. The macOS host
   result does not prove iOS output; run the same fixtures in an iOS test target with
-  `./tools/test-ios.sh unit` on a dedicated Simulator before you rely on them.
+  `./tools/test-ios.sh unit <Target>/<Suite>` on a dedicated Simulator before you rely on them.
 - **Flow (XCUITest).** Inject a recognition stub through a launch argument. Test the
   review: unresolved fields, editing, Save, Cancel, denial of the camera, unreadable
   input, and the attachment switch.
