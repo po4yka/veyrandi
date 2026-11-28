@@ -64,9 +64,15 @@ codex mcp get swift-lsp --json
 In a new client session, check `/mcp` or its MCP tool catalog. `swift-lsp` starts
 the local npm package without downloads. Its wrapper selects the checkout root
 and rejects missing or mismatched index state before serving tools.
-`.lsp-mcp.json` declares Swift and uses `buildServer.json` as the root marker.
-Both launch routes use `xcrun sourcekit-lsp --default-workspace-type buildServer`.
-This selects iOS compiler settings instead of the root SwiftPM host settings.
+Two files declare the server. Claude Code reads
+`.claude/plugins/swift-lsp/.lsp.json`. The MCP bridge (`lsp-mcp-server`, started by
+`tools/swift-lsp-mcp.sh`) reads `.lsp-mcp.json` from the checkout root. Its root
+markers are `buildServer.json` first and `project.yml` second: the bridge uses the
+nearest folder with the first marker that it finds. Both files launch
+`xcrun sourcekit-lsp --default-workspace-type buildServer`. This selects iOS
+compiler settings instead of the root SwiftPM host settings.
+`tools/verify-swift-lsp.py` stops when the two launch commands differ, and
+`tools.tests.test_swift_lsp` runs that check in the repository gate.
 
 The configured MCP tools are inspection only:
 

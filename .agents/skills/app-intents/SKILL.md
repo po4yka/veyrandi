@@ -12,6 +12,7 @@ os_version: iOS 27 / macOS 27
 > **Veyrandi override.** `App/SystemSurfaces/Intents/` holds the current intents.
 > An intent that exposes a financial value sets an authentication policy and follows hidden mode (`docs/design/spec/12-setup-spaces-and-privacy.md`) and `../ios-privacy/SKILL.md`.
 > Strings go to the catalogs `App/SystemSurfaces/AppIntents.xcstrings` and `App/SystemSurfaces/AppShortcuts.xcstrings`.
+> The snippets in this skill have comments. Remove each comment when you copy a snippet into Swift code (`docs/adr/0001-no-code-comments.md`).
 
 Build intents that expose your app's functionality to Siri, Shortcuts, Spotlight, and Apple Intelligence. Covers the full App Intents framework from basic actions through advanced features like interactive snippets, intent modes, visual intelligence integration, and Spotlight entity indexing.
 
@@ -166,9 +167,8 @@ Apply patterns from the reference files. Check for common mistakes (see Top Mist
 
 ### 4. Cross-Reference
 
-- For **Visual Intelligence camera search**, see `apple-intelligence/visual-intelligence/`
-- For **Foundation Models on-device LLM**, see `apple-intelligence/foundation-models/`
-- For **deep linking from intents**, see `generators/deep-linking/` skill
+- For **Visual Intelligence camera search**, see the Visual Intelligence section of `advanced-features.md`
+- For **Foundation Models on-device LLM**, see `../foundation-models/SKILL.md`
 
 ## Top Mistakes
 

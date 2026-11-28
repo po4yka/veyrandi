@@ -550,6 +550,24 @@ The local skills had the same audit:
   content and links to section 9. The Places report reference states that its
   mockup test is retired.
 
+Local corrections on 2026-11-28. An audit of the agent harness found these debts:
+
+- `app-intents`: the Visual Intelligence pointers go to the section in
+  `advanced-features.md` and to the Apple documentation, the Foundation Models
+  pointer goes to `../foundation-models/SKILL.md`, and the pointer to the
+  uninstalled deep-linking skill is removed. The project block tells agents to
+  remove the comments when they copy a snippet (ADR 0001). The snippets keep their
+  comments, because the Good and Wrong labels and the WWDC rules in them are the
+  content of the reference.
+- `widget-generator`: `templates.md` has no comments in its snippets, because
+  agents copy the templates whole. The provider call order, the multiple-entry
+  timeline, the bundle rule, and the tap-target rule are prose before the
+  snippets; the Good and Bad labels are prose between them.
+  `veyrandi-live-activity.md` no longer names the retired handoff or its Python
+  tests, and the mockup fixture audit of 2026-10-11 is removed.
+- `ios-mapkit`: the Places report reference no longer names the retired handoff,
+  the root mockup, or the retired mockup test; it keeps the native tests.
+
 ## Integrity and updates
 
 `skills-lock.json` records full GitHub commit revisions, source paths, licenses,
