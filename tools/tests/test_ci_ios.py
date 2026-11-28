@@ -255,7 +255,7 @@ class MetadataInspectionTests(unittest.TestCase):
         ]:
             with self.subTest(command=command):
                 expected = base | {command: value}
-                def metadata(arguments, **kwargs):
+                def metadata(arguments, *, expected=expected, **kwargs):
                     self.assertIn(tuple(arguments), expected, "A mismatch must fail before further work.")
                     return expected[tuple(arguments)]
                 with patch.dict(os.environ, {"GITHUB_REPOSITORY": "po4yka/veyrandi", "GITHUB_REPOSITORY_ID": "123",
@@ -1114,7 +1114,7 @@ class AdmittedPhaseTests(unittest.TestCase):
                      "wrong-pid", "wrong-group", "unknown-state", "denied", "timeout"):
             with self.subTest(kind=kind):
                 proofs = []
-                def metadata(command, **kwargs):
+                def metadata(command, *, kind=kind, proofs=proofs, **kwargs):
                     if command[:2] != ["ps", "-p"]:
                         return original(command, **kwargs)
                     proofs.append(command)
@@ -1150,17 +1150,17 @@ class AdmittedPhaseTests(unittest.TestCase):
         for boundary in ("deadline", "signal"):
             with self.subTest(boundary=boundary):
                 children = []; proofs = []; initial_arms = []
-                def spawn(*args, **kwargs):
+                def spawn(*args, children=children, **kwargs):
                     child = original_spawn(*args, **kwargs)
                     if kwargs.get("start_new_session"): children.append(child)
                     return child
-                def timer(which, seconds, *args):
+                def timer(which, seconds, *args, initial_arms=initial_arms):
                     # Arm at the proof boundary; process creation must not consume the test's 30 ms.
                     if which == signal.ITIMER_REAL and seconds > 0 and not initial_arms:
                         initial_arms.append((which, seconds, args))
                         return (0.0, 0.0)
                     return original_timer(which, seconds, *args)
-                def metadata(command, **kwargs):
+                def metadata(command, *, proofs=proofs, boundary=boundary, **kwargs):
                     if command[:2] == ["ps", "-p"]:
                         proofs.append(command)
                         if boundary == "deadline": original_timer(signal.ITIMER_REAL, self.module.PHASE_SECONDS["native"])
@@ -1222,7 +1222,7 @@ class AdmittedPhaseTests(unittest.TestCase):
         for case in cases:
             with self.subTest(event=case):
                 proofs = []
-                def metadata(command, **kwargs):
+                def metadata(command, *, proofs=proofs, **kwargs):
                     if command[:2] == ["ps", "-p"]: proofs.append(command)
                     return original(command, **kwargs)
                 with patch.object(self.module.select, "kqueue", return_value=self.observation_error_queue(**case)), \
@@ -1234,11 +1234,11 @@ class AdmittedPhaseTests(unittest.TestCase):
                 self.assertEqual(proofs, [])
 
     def test_completed_commands_do_not_signal_a_reaped_or_zombie_only_group(self):
+        original = self.module.subprocess.Popen
         for code in (0, 7):
             with self.subTest(code=code):
-                original = self.module.subprocess.Popen
                 children = []
-                def spawn(*args, **kwargs):
+                def spawn(*args, children=children, **kwargs):
                     child = original(*args, **kwargs)
                     children.append(child)
                     return child
@@ -1271,7 +1271,7 @@ class AdmittedPhaseTests(unittest.TestCase):
                         child = original_spawn(*args, **kwargs)
                         if kwargs.get("start_new_session"): children.append(child)
                         return child
-                    def narrow_only(command, **kwargs):
+                    def narrow_only(command, *, queries=queries, **kwargs):
                         expected = ["ps", "-g", str(children[-1].pid), "-o", "pid=,pgid=,uid=,stat="]
                         if command != expected or kwargs.get("env", {}).get("COMMAND_MODE") != "unix2003":
                             raise subprocess.TimeoutExpired(command, kwargs.get("timeout"), output="Broad metadata refused")
@@ -1397,15 +1397,15 @@ class AdmittedPhaseTests(unittest.TestCase):
                 child.wait(timeout=3)
 
     def test_unknown_or_foreign_group_metadata_fails_closed_and_reaps_the_child(self):
+        original = self.module.subprocess.Popen
         for kind in ("malformed", "missing", "foreign", "unknown-state", "other-group"):
             with self.subTest(kind=kind):
                 children = []
-                original = self.module.subprocess.Popen
-                def spawn(*args, **kwargs):
+                def spawn(*args, children=children, **kwargs):
                     child = original(*args, **kwargs)
                     if kwargs.get("start_new_session"): children.append(child)
                     return child
-                def metadata(*args, **kwargs):
+                def metadata(*args, kind=kind, children=children, **kwargs):
                     pid = children[0].pid
                     rows = {"malformed": "not process metadata", "missing": "",
                             "foreign": f"{pid} {pid} {os.geteuid()+1} Z",
@@ -1546,7 +1546,7 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp()
         for number in (signal.SIGTERM, signal.SIGINT):
             with self.subTest(signal=number), tempfile.TemporaryDirectory() as directory:
                 receipt = pathlib.Path(directory) / "owned-descendant"
-                def cancel_and_deny(group, operation):
+                def cancel_and_deny(group, operation, *, number=number):
                     os.kill(os.getpid(), number)
                     raise PermissionError("controlled cleanup denial after cancellation")
                 previous = {value: signal.signal(value, self.module.cancel) for value in (signal.SIGINT, signal.SIGTERM)}
@@ -1625,14 +1625,14 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp()
                     seen = []
                     identities = []
                     previous = signal.getsignal(signal.SIGALRM)
-                    def current_identity():
+                    def current_identity(*, phase=phase, previous=previous, identities=identities):
                         identities.append(os.getpid())
                         self.assertEqual(self.module._active_deadline["phase"], phase)
                         self.assertEqual(self.module._active_deadline["seconds"], 0.03)
-                        timer.assert_called_once_with(signal.ITIMER_REAL, 0.03)
+                        self.module.signal.setitimer.assert_called_once_with(signal.ITIMER_REAL, 0.03)
                         self.assertIsNot(signal.getsignal(signal.SIGALRM), previous)
                         return {}
-                    def work(*args):
+                    def work(*args, seen=seen, identities=identities):
                         seen.append(os.getpid())
                         self.assertEqual(identities, [os.getpid()])
                         signal.getsignal(signal.SIGALRM)(signal.SIGALRM, None)
@@ -1661,11 +1661,11 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp()
                     if command == "execute": arguments += ["--lane", "ui-0"]
                     seen = []
                     previous = signal.getsignal(signal.SIGALRM)
-                    def expire_identity():
+                    def expire_identity(*, seen=seen, phase=phase, previous=previous):
                         seen.append(os.getpid())
                         self.assertEqual(self.module._active_deadline["phase"], phase)
                         self.assertEqual(self.module._active_deadline["seconds"], 0.03)
-                        timer.assert_called_once_with(signal.ITIMER_REAL, 0.03)
+                        self.module.signal.setitimer.assert_called_once_with(signal.ITIMER_REAL, 0.03)
                         self.assertIsNot(signal.getsignal(signal.SIGALRM), previous)
                         signal.getsignal(signal.SIGALRM)(signal.SIGALRM, None)
                         self.fail("The installed handler must expire identity validation.")
@@ -1703,7 +1703,7 @@ class WorkflowContractTests(unittest.TestCase):
     def jobs(self):
         text = (ROOT / ".github/workflows/ci.yml").read_text()
         chunks = re.split(r"^  ([a-z][a-z0-9-]*):\n", text.split("\njobs:\n", 1)[1], flags=re.MULTILINE)
-        return dict(zip(chunks[1::2], chunks[2::2]))
+        return dict(zip(chunks[1::2], chunks[2::2], strict=True))
 
     def test_normal_workflow_has_twelve_serial_children_and_separate_source_analysis(self):
         jobs = self.jobs()
@@ -1910,7 +1910,7 @@ class ExecutionSelectionTests(unittest.TestCase):
         for lane, staged, code in (("ui-0", True, 0), ("ui-0", True, 1), ("unit", False, 0)):
             commands = []
 
-            def record(command, _path, _environment=None):
+            def record(command, _path, _environment=None, *, commands=commands, code=code):
                 commands.append(command)
                 if len(commands) == 1 and code:
                     return code

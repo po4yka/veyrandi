@@ -21,7 +21,7 @@ def verify_launch_commands(root=ROOT):
     try:
         mcp_command, plugin_command = launch_commands(root)
     except (OSError, ValueError, KeyError, TypeError, StopIteration) as error:
-        raise SystemExit(f"Swift LSP launch configuration is invalid ({error!r}).")
+        raise SystemExit(f"Swift LSP launch configuration is invalid ({error!r}).") from error
     if mcp_command != plugin_command:
         raise SystemExit(
             f"Swift LSP launch commands differ: {MCP_CONFIG} {mcp_command}, {PLUGIN_CONFIG} {plugin_command}."
@@ -45,7 +45,7 @@ def verify():
         if not index.is_dir() or not database.is_file() or not database.stat().st_size:
             raise ValueError("index store or compiler database is missing")
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
-        raise SystemExit(f"Swift LSP state is invalid ({error}). Run ./tools/prepare-swift-lsp.sh.")
+        raise SystemExit(f"Swift LSP state is invalid ({error}). Run ./tools/prepare-swift-lsp.sh.") from error
 
 
 if __name__ == "__main__":

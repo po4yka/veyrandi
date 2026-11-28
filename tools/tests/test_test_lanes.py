@@ -694,7 +694,7 @@ class PackageCheckCommandTests(unittest.TestCase):
                                "Share/PrivacyInfo.xcprivacy"], invocations, "checks after the failed ones still run")
                 # Each failed check prints its own log in one block, apart from the other checks.
                 blocks = re.split(r"^(" + "|".join(probes) + r") failed:\n", result.stderr, flags=re.M)[1:]
-                reported = dict(zip(blocks[::2], blocks[1::2]))
+                reported = dict(zip(blocks[::2], blocks[1::2], strict=True))
                 self.assertEqual(sorted(reported), sorted(failing_probes))
                 for probe in failing_probes:
                     self.assertEqual(sorted(reported[probe].splitlines()), sorted([
