@@ -15,7 +15,7 @@
 
         var body: some View {
             Group {
-                if !isSearchPresented, let period = lead {
+                if let period = lead {
                     if placement == .list {
                         Section {
                             EmptyView()
@@ -32,12 +32,13 @@
         }
 
         private var lead: AnyView? {
-            guard showsUnitSwitch || shell?.lifeTimeUnit == true else { return period }
+            let visiblePeriod = isSearchPresented ? nil : period
+            guard showsUnitSwitch || shell?.lifeTimeUnit == true else { return visiblePeriod }
             return AnyView(
                 VStack(alignment: .leading, spacing: 8) {
                     NativeUnitSwitch().padding(.horizontal, placement == .list ? 0 : 16)
                         .frame(maxWidth: .infinity, alignment: .trailing)
-                    if let period { period }
+                    if let visiblePeriod { visiblePeriod }
                 })
         }
 
