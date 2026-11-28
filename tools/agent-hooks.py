@@ -2,7 +2,7 @@
 """Veyrandi agent hooks for Claude Code and Codex. Track edits and report context, migration reminders, and stop findings.
 
 Usage: agent-hooks.py session-start|post-edit|stop   (hook JSON on stdin)
-The checkout root is CLAUDE_PROJECT_DIR (Claude Code), else the Git top level of the hook directory (Codex).
+The checkout root is the Git top level of the session directory, else CLAUDE_PROJECT_DIR when it contains that directory.
 A Claude Code edit names one file; a Codex apply_patch edit names its files in the patch text.
 The script uses only the standard library and runs on Python 3.9, the macOS system version,
 because Claude Code can start a hook without the mise environment. Edit hooks do not run validators.
@@ -22,8 +22,9 @@ from pathlib import Path
 from typing import Optional
 
 EVENTS = ("session-start", "post-edit", "stop")
-LINT_ROOTS = ("App/", "Sources/", "Tests/", "UITests/", "E2ETests/", "SnapshotTests/", "Widgets/", "Share/")
-TEST_ROOTS = ("Tests/", "UITests/", "E2ETests/", "SnapshotTests/")
+LINT_ROOTS = ("App/", "Mac/", "Sources/", "Tests/", "UITests/", "MacUITests/", "E2ETests/", "SnapshotTests/",
+              "Widgets/", "Share/")
+TEST_ROOTS = ("Tests/", "UITests/", "MacUITests/", "E2ETests/", "SnapshotTests/")
 MIGRATION_API = re.compile(
     r"\b(SchemaMigrationPlan|VersionedSchema|MigrationStage|NSMigrationManager|NSMappingModel|"
     r"NSEntityMigrationPolicy|shouldMigrateStoreAutomatically|shouldInferMappingModelAutomatically)\b"
@@ -45,13 +46,16 @@ def session_directory(data):
 
 def project_root(data):
     directory = session_directory(data)
+    # A session worktree under .claude/worktrees/ is inside the main checkout, so the Git top level of the
+    # session directory comes first. A process started from a Claude Code hook can inherit the variable
+    # for another checkout; trust it only when the session directory is inside it.
+    status, output = run(["git", "rev-parse", "--show-toplevel"], directory)
+    if status == 0 and output:
+        return Path(output).resolve()
     declared = os.environ.get("CLAUDE_PROJECT_DIR")
-    # A process started from a Claude Code hook can inherit the variable for another checkout; trust it
-    # only when the session directory is inside it.
     if declared and (directory == Path(declared).resolve() or Path(declared).resolve() in directory.parents):
         return Path(declared).resolve()
-    status, output = run(["git", "rev-parse", "--show-toplevel"], directory)
-    return Path(output if status == 0 and output else directory).resolve()
+    return directory
 
 
 def emit(payload):

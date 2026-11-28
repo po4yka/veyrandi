@@ -354,8 +354,8 @@ class StopScopeTests(HookTestCase):
         self.assertIn("docs/notes.md", reason)
         self.assertIn("docs/new.md", reason)
         calls = [json.loads(line) for line in (self.checkout.root / "git-calls.jsonl").read_text().splitlines()]
-        # One HEAD check, one classification per path, and both whitespace checks.
-        self.assertLessEqual(len(calls), 5, calls)
+        # One root check, one HEAD check, one classification per path, and both whitespace checks.
+        self.assertLessEqual(len(calls), 6, calls)
 
     def test_parallel_edits_keep_every_path(self):
         names = [f"docs/parallel-{index}.md" for index in range(16)]
@@ -507,6 +507,23 @@ class RootDetectionTests(HookTestCase):
         result = self.checkout.run("session-start", {"session_id": "s1", "cwd": str(subdirectory)},
                                    project_variable=False, cwd=subdirectory)
         self.assertIn("Active OpenSpec changes: 1.", self.context(result))
+
+    def test_nested_session_worktree_is_its_own_root(self):
+        self.checkout.write("openspec/changes/alpha/tasks.md", "- [ ] 1.1 One\n")
+        worktree = self.checkout.root / ".claude/worktrees/feature"
+        (worktree / "openspec/changes/beta").mkdir(parents=True)
+        (worktree / "openspec/changes/gamma").mkdir()
+        subprocess.run(["git", "init", "-q"], cwd=worktree, check=True)
+        result = self.checkout.run("session-start", {"session_id": "s1", "cwd": str(worktree)}, cwd=worktree)
+        self.assertIn("Active OpenSpec changes: 2.", self.context(result))
+
+
+class MacScopeTests(HookTestCase):
+    def test_mac_source_gets_the_owner_check(self):
+        self.checkout.write("Mac/MacLedger.swift", "struct MacLedger {\n}\n")
+        self.checkout.commit()
+        self.checkout.edit("Mac/MacLedger.swift", f"struct MacLedger {{\n    // {MARKER} sort rows\n}}\n")
+        self.assertIn("without an owner", self.reason(self.checkout.stop()))
 
 
 class UsageTests(unittest.TestCase):
