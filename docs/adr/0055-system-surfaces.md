@@ -82,3 +82,8 @@ the decisions here. Each entry names the file that holds the code.
 
 - Payment, renewal, and month reminders are off by default. Turning one on asks for notification permission only when the person has not answered the system request yet. (`Sources/VeyrandiUI/SystemSurfaces/NativeSystemSurfaceSettings.swift`)
 - The widget extension reads palette colors by name from the asset catalog of this module, because it has only the palette of its snapshot. (`Sources/VeyrandiUI/SystemSurfaces/SystemSurfacePaletteAsset.swift`)
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`widget-file-write`](../rules.md#source-rules).

@@ -64,6 +64,17 @@ RULES += (
     ("greeting", "greets the person; name the screen, the period, or the fact (taste review A11)",
      words((re.escape(p) for lang in WORDS["greeting"].values() for p in lang), start="^")),
 )
+# English punctuation (docs/design/spec/02-native-foundation-and-identity.md). Russian text keeps its dash.
+ENGLISH_RULES = (
+    ("exclamation-mark", "has an exclamation mark; end with a period (docs/design/spec/02-native-foundation-and-identity.md)", re.compile(r"!")),
+    ("em-dash", "has an em dash; use a period, a colon, a comma, or a separator dot (docs/design/spec/02-native-foundation-and-identity.md)",
+     re.compile("\u2014")),
+)
+# Emoji presentation characters, and any symbol that asks for it with U+FE0F. Text dingbats such as a check mark pass.
+EMOJI = re.compile("[\U0001F000-\U0001FAFF\u231A\u231B\u23E9-\u23EC\u23F0\u23F3\u25FD\u25FE\u2614\u2615"
+                   "\u2648-\u2653\u267F\u2693\u26A1\u26AA\u26AB\u26BD\u26BE\u26C4\u26C5\u26CE\u26D4\u26EA"
+                   "\u26F2\u26F3\u26F5\u26FA\u26FD\u2705\u270A\u270B\u2728\u274C\u274E\u2753-\u2755\u2757"
+                   "\u2795-\u2797\u27B0\u27BF\u2B1B\u2B1C\u2B50\u2B55\u3030\u303D\u3297\u3299]|.\uFE0F")
 # A signed percent is a delta: it names its comparison period (DESIGN.md section 5). An amount is not a delta.
 DELTA = re.compile(r"(?<![^\W_])[+\u2212-]\s?\d+(?:[.,]\d+)?\s?%")
 COMPARATOR = words(re.escape(p) for lang in WORDS["comparator"].values() for p in lang)
@@ -86,6 +97,10 @@ class Finding(NamedTuple):
 def check_text(text: str) -> List[tuple]:
     """Return (rule, message) for each rule that the text breaks."""
     found = [(name, message) for name, message, pattern in RULES if pattern.search(text)]
+    if not CYRILLIC.search(text):
+        found += [(name, message) for name, message, pattern in ENGLISH_RULES if pattern.search(text)]
+    if EMOJI.search(text):
+        found.append(("emoji", "has an emoji; screen text uses words and SF Symbols (docs/design/spec/02-native-foundation-and-identity.md)"))
     if any(not COMPARATOR.search(" ".join(text[:m.start()].split()[-4:] + text[m.end():].split()[:4]))
            for m in DELTA.finditer(text)):
         found.append(("delta-no-comparator", "is a signed percent with no comparison period; write "

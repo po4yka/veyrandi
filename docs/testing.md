@@ -6,7 +6,7 @@ its merge; release validation and the nightly CI run use the full Simulator gate
 The local full Simulator gate is `./tools/test-ios.sh --full all` on a
 dedicated supported Simulator: all eleven test targets with snapshot comparison.
 The nightly and manual CI runs verify the same complete compiled target inventory through eight
-class-atomic UI batches and complete unit/e2e/snapshot lanes, plus the ten-case
+class-atomic UI batches and complete unit/e2e/snapshot lanes, plus the sixteen-case
 iPad lane. Its final gate requires the exact discovered passed union. See
 [CI execution and cache rules](ci.md#shared-host-coordination).
 It does not include `./tools/check.sh`, `./tools/build.sh`, or
@@ -711,3 +711,8 @@ Status snapshots cover English and Russian at accessibility text size. They use
 `isActive: false` to select the same initial frame without a test-only clock
 in the production view. Motion itself needs live Simulator inspection; still
 images do not establish pause/resume, VoiceOver speech, or device energy use.
+
+## Checks
+
+[Rules and their checks](rules.md) maps the rules of this document to these checks:
+[`test-api-in-production`](rules.md#source-rules), [`xctest-in-unit-tests`](rules.md#source-rules), [`swift-testing-in-ui-tests`](rules.md#source-rules), [`fixed-sleep`](rules.md#source-rules), [`debug-only-file`](rules.md#source-rules), [`gate-scripts`](rules.md#repository-rules).

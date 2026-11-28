@@ -31,7 +31,8 @@ These commands do not record images or execute UI tests.
 - **SwiftLint analyze:** type-checked `unused_import` checks from a fresh compiler
   log. Syntax lint alone does not execute analyzer rules.
 
-Lint and format include `App`, `Sources`, every test layer and `Package.swift`.
+Lint and format include `App`, `Mac`, `Widgets`, `Share`, `Sources`, every test layer and
+`Package.swift`.
 Generated project files, vendored skills, dependencies and build output are out
 of scope. SwiftLint refuses an empty source inventory. The commands fail on
 warnings and errors; no baseline suppresses existing findings. They do not edit
@@ -48,18 +49,8 @@ The `custom_rules` of `.swiftlint.yml` keep view code on the DESIGN.md decisions
 `Sources/VeyrandiUI` and `Widgets`, and they skip comments and strings. Each message names the DESIGN.md
 section and the token to use.
 
-| Rule | Finds | Exemption |
-| --- | --- | --- |
-| `native_gradient` | A SwiftUI gradient type, `Gradient(`, `.conicGradient(` or `.gradient` | A gradient directly in `.mask`: the alpha masks of the 2026-10-12 and 2026-10-17 owner decisions |
-| `native_color_literal` | `Color(red:`, `Color(.sRGB`, `Color(hex:`, `UIColor(red:`, `#colorLiteral` | `*+Previews.swift` sample data |
-| `native_shadow` | `.shadow(` | None; the sticker modifier gets an exemption when it exists |
-| `native_surface_material` | `.glassEffect(`, a system material fill such as `.regularMaterial` or `Material.thin`, `.bar` as the first argument of a call, such as `.background(.bar)`, an opaque surface fill (the `.background` style or a system background color in `.background`, `.fill`, `.listRowBackground`, `.presentationBackground`, `.containerBackground`, or a UIKit `backgroundColor`), and the prominent glass button style (`.buttonStyle(.glassProminent)`, `GlassProminentButtonStyle`) (DESIGN.md section 9, Surfaces, glass, and light). The neutral `.glass` button style of a control stays allowed. The rule reads one file and cannot see two glass actions in one sheet; the design review finds that case | `Sources/VeyrandiUI/DesignSystem`, which owns the veil, the floating glass surface, and `lumenPrimaryAction()` for the one docked action; `Privacy/PrivacyCover.swift` and `Privacy/NativeLockView.swift`, which stay opaque to hide the content; `Widgets/SurfaceChrome.swift`, whose system widget background is outside the surface layers (DESIGN.md section 16); `Mac/`, which does not link `VeyrandiUI` and uses the native desktop window background |
-| `native_repeat_forever` | `.repeatForever(` | None; a loop that a workflow state starts and stops uses `phaseAnimator` or a `TimelineView` |
-| `native_spacing_scale` | `.padding(` with a value outside the scale 4, 8, 12, 16, 20, 24, 28, 32 (DESIGN.md section 9) | An inset that follows a stroke or mark size, with a `swiftlint:disable:next` suppression |
-| `native_bare_scale_transition` | A scale transition that does not start from a `Motion` value, also in a ternary, an `AnyTransition` value or `ScaleTransition(` | None |
-| `native_ease_in` | `.easeIn` or `.curveEaseIn` as a whole token | None |
-| `native_animation_without_value` | A modifier `.animation(` with no `value:` and no `body` closure | `TimelineView(.animation(...))`; a binding (`$flag.animation(`) and a transition (`.opacity.animation(`), which take no `value:` |
-| `native_motion_literal` | A curve name, `.default` in an animation, a bare `withAnimation {`, `Spring(`, or a number after `duration:`, `withDuration:`, `delay:`, `bounce:` and similar labels | `Motion.swift`; `.interpolationMethod(.linear)`; `.progressViewStyle(.linear)`; a chart scale `type: .linear` |
+[Rules and their checks](rules.md#native-design-rules) lists each rule with what it finds
+and its exemption.
 
 Asset catalogs hold the generated colors, so no Swift file needs a color
 exemption. `SwiftUI.AnyTransition.scale` starts at a scale of 1e-5 in the iOS 27
@@ -130,8 +121,9 @@ A SwiftLint suppression does not disable compiler or formatter safety checks.
 
 `tools/swift_rules.py check` runs in `tools/lint.sh`. It reads the production
 Swift files in `Sources`, `App`, `Mac`, `Widgets` and `Share`, and the test folders
-for the suppression rule. Comments other than tool directives and string literals
-do not count; the code of a string interpolation counts. Each finding names the
+for the suppression rule and the test rules. Comments other than tool directives and
+string literals do not count; the code of a string interpolation counts. A rule that
+looks for a string, such as a symbol name, reads the string literals. Each finding names the
 file or area and the next step.
 
 **Module imports.** [config/module-imports.json](../config/module-imports.json)
@@ -152,16 +144,7 @@ top-level folder). A count above the baseline fails. A count below the baseline
 also fails until `python3 tools/swift_rules.py update` shrinks the baseline; the
 command refuses to raise a count. A new rule enters the baseline with its current counts.
 
-| Rule | Finds | Use instead |
-| --- | --- | --- |
-| `task-detached` | `Task.detached` | Structured work, or an `@concurrent` function |
-| `unchecked-sendable` | `@unchecked Sendable` | An actor, a `Mutex`, or a `Sendable` value |
-| `nonisolated-unsafe` | `nonisolated(unsafe)` | An actor, a `Mutex`, or a `Sendable` value |
-| `try-optional` | `try?`, except `try? Task.sleep` | Handle or throw the error |
-| `decimal-to-double` | `.doubleValue`, `.floatValue`, `Double(truncating:`, and `Double(` of a `canonicalString` | Exact arithmetic; for chart geometry, an existing `plotted` value |
-| `money-double` | A name whose last word is amount, balance, price, total, cost, fee, spent, remaining or money, such as `totalAmount`, with a `Double`, `Float` or `CGFloat` type, in Core, Application, Persistence, Integrations and CLI; `totalDuration` does not count | `Money` or `ExactDecimal` |
-| `unused-private` | A `private` or `fileprivate` function, type, computed property or SwiftUI property-wrapper value whose name no other line of its file uses. A stored property without a wrapper does not count, because synthesized `Codable` or a kept observer can use it; `CodingKeys` and an application delegate adaptor do not count | Delete the declaration |
-| `swiftlint-disable` | Each `swiftlint:disable` directive, also in tests | Code inside the budget; see the suppression rule above |
+[Rules and their checks](rules.md#source-rules) lists each rule with its home document.
 
 `python3 tools/swift_rules.py list <rule> [path]` prints each occurrence. Counts are
 per area, so a rename inside an area keeps its count. The two amount rules apply
@@ -253,3 +236,8 @@ Primary references checked on 2026-10-03:
 [rule directory](https://realm.github.io/SwiftLint/rule-directory.html),
 [unused import](https://realm.github.io/SwiftLint/unused_import.html),
 [Swift formatter](https://github.com/swiftlang/swift-format).
+
+## Checks
+
+[Rules and their checks](rules.md) maps the rules of this document to these checks:
+[`try-optional`](rules.md#source-rules), [`unused-private`](rules.md#source-rules), [`swiftlint-disable`](rules.md#source-rules), [`test-lint-config`](rules.md#repository-rules), [`swiftlint-analyzer`](rules.md#repository-rules).

@@ -31,6 +31,9 @@ flowchart TD
     Integrations --> Application
     Integrations --> Core
     Application --> Core
+    CLI[CLI] --> Application
+    CLI --> Persistence
+    CLI --> Core
 ```
 
 An arrow means an allowed compile dependency. Runtime calls through an injected
@@ -38,8 +41,8 @@ interface do not add a reverse compile dependency. Application declares the seam
 that Persistence and Integrations satisfy. UI cannot import those concrete
 adapters. Persistence and Integrations do not import each other. No module imports
 App. This keeps the graph free of cycles. The [source rules](../code-quality.md#source-rules)
-check the imports of each module, frameworks included, and ratchet detached tasks,
-unchecked isolation and `try?`.
+check the imports of each module, frameworks included, and the
+[module-graph](../rules.md#repository-rules) check keeps this diagram equal to `Package.swift`.
 
 Add a module only when an authorized vertical slice needs it. Platform
 declarations alone do not prove another app exists.
@@ -53,6 +56,7 @@ declarations alone do not prove another app exists.
 | Persistence | Local store adapter, record loading/commit, attachments and approved durable queues | Financial policy, remote provider SDKs, navigation, UI state |
 | Integrations | Platform and remote adapters, authorization, source capture, normalized external evidence | Direct ledger mutation, domain totals, presentation state, authorization bypass |
 | UI | Native presentation, scoped observable state, navigation, drafts and review controls | Authoritative balances, database writes, secret storage, raw provider calls |
+| CLI | The `veyrandi` command: JSON commands over a local book folder | Views, network, provider calls |
 | App targets | Concrete construction, dependency injection, scene and lifecycle wiring, capability composition | Finance calculations and duplicated use-case orchestration |
 
 A module can contain several cohesive implementations behind a small interface.
@@ -157,3 +161,8 @@ isolated synthetic data. Use [testing guidance](../testing.md) and
 TDD applies when the approved slice changes behavior. Until confirmed App Store
 publication, use fresh development/test stores with the current model; add no
 migrations or backward compatibility for unreleased data.
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`task-detached`](../rules.md#source-rules), [`unchecked-sendable`](../rules.md#source-rules), [`nonisolated-unsafe`](../rules.md#source-rules), [`static-shared`](../rules.md#source-rules), [`integrations-ledger-write`](../rules.md#source-rules), [`mac-ui-import`](../rules.md#source-rules), [`module-graph`](../rules.md#repository-rules), [`package-tests`](../rules.md#repository-rules).

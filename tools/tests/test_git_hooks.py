@@ -131,6 +131,8 @@ class CommitMessageHookTests(unittest.TestCase):
             "fixup! Add the row\n": "type(scope): subject",
             f"feat: add the row\n\nPorted from {WORD.upper()} notes.\n": 'line 3 contains the forbidden word',
             "feat: add the row\n\nCo-Authored-By: Someone <someone@example.invalid>\n": "line 3 is a Co-Authored-By",
+            "docs: fix a typo [skip ci]\n": "line 1 skips CI",
+            "docs: fix a typo\n\nskip-checks: true\n": "line 3 skips CI",
         }
         for message, reason in cases.items():
             with self.subTest(message=message):

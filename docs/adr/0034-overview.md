@@ -128,3 +128,8 @@ the decisions here. Each entry names the file that holds the code.
 - A tap selects a day. A press and hold, then a drag, scrubs between due days. A plain vertical drag still scrolls the page. (`Sources/VeyrandiUI/Overview/NativeOverviewRunway.swift`)
 - NativeRunwayWeights gives layout hints only; no figure comes from the Double. Only items in the most frequent currency have a weight, because amounts in two currencies do not compare. (`Sources/VeyrandiUI/Overview/NativeOverviewRunway.swift`)
 - The currency code breaks a tie between currencies of equal count. The bar heights then stay the same from launch to launch. (`Sources/VeyrandiUI/Overview/NativeOverviewRunway.swift`)
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`overview-install-owner`](../rules.md#source-rules), [`accessibility-unhide`](../rules.md#source-rules).

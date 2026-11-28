@@ -88,3 +88,8 @@ the decisions here. Each entry names the file that holds the code.
 
 - The test cloud copies iCloud: the account that is signed in now writes the record, and the first writer stays its creator. (`Tests/VeyrandiIntegrationsTests/Sync/NativeSyncFixture.swift`)
 - The unsigned test host has no iCloud entitlement. Any use of the CloudKit container in a test would fail. (`Tests/VeyrandiIntegrationsTests/Sync/NativeSyncKeychainRoundTripTests.swift`)
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`live-ai-flag`](../rules.md#source-rules).

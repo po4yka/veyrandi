@@ -18,3 +18,8 @@ the decisions here. Each entry names the file that holds the code.
 
 - register counts a face that is already registered as available. A missing or failing face does not stop the others. (`Sources/VeyrandiUI/VeyrandiTypography.swift`)
 - Tracking is the em value times the size times the Dynamic Type scale of the text style. It is 0 when Geist is missing, because the system font keeps its own tracking. (`Sources/VeyrandiUI/VeyrandiTypography.swift`)
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`ui-bundle-module`](../rules.md#source-rules).

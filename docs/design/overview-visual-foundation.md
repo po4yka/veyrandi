@@ -309,3 +309,8 @@ Upcoming); `LumenCategoryStrip`, `LumenCategoryBar` (Categories);
 `LumenInsightSegments`, `LumenPhrase` (Trips and Insight).
 
 A new screen uses these and adds no local color, radius, or shadow.
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`corner-radius-literal`](../rules.md#source-rules), [`lumen-names`](../rules.md#repository-rules).

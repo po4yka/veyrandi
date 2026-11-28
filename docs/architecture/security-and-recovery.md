@@ -330,3 +330,8 @@ and cloud access for acceptance. A source review and this document prove plannin
 only. No paid account, entitlement, service registration or external action is
 authorized by documentation. Change current pre-release formats directly; do not
 add migrations or compatibility paths for earlier unreleased stores.
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`insecure-crypto`](../rules.md#source-rules).

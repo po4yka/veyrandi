@@ -41,3 +41,8 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiCore: Time zones
 
 - TimeZone(identifier:) alone accepts legacy abbreviations such as EST, PST or IST, which name different offsets in different places. DomainTimeZone accepts only canonical identifiers. Foundation omits UTC from its known list, so the code adds it. (`Sources/VeyrandiCore/Domain/Primitives/DomainTimeZone.swift`)
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`time-zone-identifier`](../rules.md#source-rules), [`runtime-type-name`](../rules.md#source-rules).

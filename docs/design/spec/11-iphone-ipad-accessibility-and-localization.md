@@ -119,3 +119,8 @@ size for layout changes. Select VoiceOver, contrast settings, input, and motion
 checks when those behaviors change. Use the [accessibility skill](../../../.agents/skills/ios-accessibility/SKILL.md)
 for the available checks, without an exhaustive combination matrix.
 Menu actions have a reachable visible route; custom actions have meaningful labels.
+
+## Checks
+
+[Rules and their checks](../../rules.md) maps the rules of this document to these checks:
+[`device-idiom`](../../rules.md#source-rules), [`minimum-scale-factor`](../../rules.md#source-rules), [`tap-gesture`](../../rules.md#source-rules), [`ad-hoc-formatter`](../../rules.md#source-rules), [`locale-current`](../../rules.md#source-rules), [`catalog-russian`](../../rules.md#repository-rules).

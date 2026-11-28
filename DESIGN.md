@@ -1,7 +1,7 @@
 # Veyrandi design
 
-Status: design baseline from the owner's interview on 2026-10-03, with dated owner
-decisions through 2026-11-22.
+Status: design baseline from the owner's interview on 2026-10-03, with the dated owner
+decisions of the [decision log](docs/design/decision-log.md).
 First release: iPhone and iPad. Visual direction: current native Apple design,
 with iOS 27 and iPadOS 27 as the design reference.
 The [native Mac ledger](docs/features/experience/f-087-mac-companion.md) uses a desktop
@@ -166,3 +166,5 @@ every UI task. Then read only the files whose trigger matches the change. A cita
 | 14 | Implementation acceptance flows | [spec/14-implementation-acceptance-flows.md](docs/design/spec/14-implementation-acceptance-flows.md) | you plan or check an acceptance flow |
 | 15 | Remaining implementation decisions | [spec/15-remaining-implementation-decisions.md](docs/design/spec/15-remaining-implementation-decisions.md) | you look for an open implementation decision |
 | 16 | Widgets | [spec/16-widgets.md](docs/design/spec/16-widgets.md) | a change adds or edits a widget, a Live Activity, or Lock Screen output |
+
+[Rules and their checks](docs/rules.md) maps the design rules to their checks, for example [`spacing-scale`](docs/rules.md#source-rules).

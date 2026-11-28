@@ -159,3 +159,6 @@ Review the final diff. Report changes, exact checks and outcomes, and material
 gaps. A build proves compilation, not UI behavior, signing, or store readiness.
 Shared skills live in `.agents/skills`; `.claude/skills` links to that directory.
 Read matching skills on demand and retain one source for each instruction.
+
+[Rules and their checks](docs/rules.md) maps the checkable rules of this guide to their
+checks: `data-migration`, `obsolete-availability`, `console-log`, `log-public-value`, `dev-warning`, `deployment-target`, `signing-local`, `openspec-wrapper`, `privacy-reasons`. It also lists the rules that only a review checks.

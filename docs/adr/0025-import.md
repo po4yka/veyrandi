@@ -90,3 +90,8 @@ the decisions here. Each entry names the file that holds the code.
 - Choosing, mapping and reviewing create nothing. Only the import button commits. (`Sources/VeyrandiUI/Import/NativeBankImportSession.swift`)
 - A map choice that changed during the check has its own evaluation. The person reviews the rows of that evaluation. (`Sources/VeyrandiUI/Import/NativeBankImportSession.swift`)
 - The commit writes only what the person reviewed. A changed book shows the new rows first. (`Sources/VeyrandiUI/Import/NativeBankImportSession.swift`)
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`xml-external-entities`](../rules.md#source-rules).

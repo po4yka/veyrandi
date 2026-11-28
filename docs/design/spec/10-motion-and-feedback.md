@@ -147,5 +147,10 @@ once and tunes them on the device.
 | Reduced | 0.1 s | The one crossfade left when Reduce Motion is on |
 | Stagger | 0.018 s per item | The delay between the Over time columns when they rise (section 5) |
 | Settle curve | cubic-bezier(0.22, 0.61, 0.36, 1) | Every move without overshoot |
-| Select curve | cubic-bezier(0.3, 1.2, 0.5, 1) | A selection indicator only; a peak overshoot of about 1% of the travel (the small bounce above) |
+| Select curve | spring, bounce 0.1 over Medium | A selection indicator only; the small bounce above |
 | Menu start scale | 0.92 | The scale a menu grows from |
+
+## Checks
+
+[Rules and their checks](../../rules.md) maps the rules of this document to these checks:
+[`direct-haptic`](../../rules.md#source-rules), [`ai-sparkle-symbol`](../../rules.md#source-rules), [`motion-tokens`](../../rules.md#repository-rules).

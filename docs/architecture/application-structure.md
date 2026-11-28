@@ -107,7 +107,7 @@ state owns its draft, validation, progress, and recoverable errors.
 
 Do not use one global observable object for the full ledger, every screen, and
 every provider session. Consume scoped Application results through the
-[planned module contracts](module-contracts.md). Finance calculations, storage,
+[module contracts](module-contracts.md). Finance calculations, storage,
 networking, and processing execute through their owning modules.
 
 Use structured asynchronous work. Cancel obsolete queries and bind each response

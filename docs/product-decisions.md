@@ -3,7 +3,7 @@
 Status: approved planning scope and selected design defaults, 2026-10-03.
 The owner approved documentation of the full catalog and delegated the remaining
 product choices. This document does not claim implemented behavior, production
-access, provider approval, or publication. All 200 features and 150 journeys
+access, provider approval, or publication. All 199 features and 149 journeys
 remain Planned. Implementation proceeds through bounded OpenSpec changes.
 
 ## Authority and document ownership
@@ -221,3 +221,8 @@ The native Mac development app supports account setup, balances and an expense j
 It can join a personal iPhone book through opt-in encrypted iCloud sync. The first
 release still targets iPhone and iPad. Mac distribution and watchOS are future work. See [delivery plan](architecture/delivery-plan.md)
 for the local-first sequence and observed acceptance gates.
+
+## Checks
+
+[Rules and their checks](rules.md) maps the rules of this document to these checks:
+[`catalog-count`](rules.md#repository-rules).
