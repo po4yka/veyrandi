@@ -4,8 +4,7 @@ import XCTest
 @MainActor
 extension NativeEntryTests {
     func testForeignExpenseKeepsExactValuesAcrossRelaunch() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         openShellSheet(from: "shell.toolbar.add", in: app)
         app.shellElement("native.entry.manual").tap()
         chooseAccount(app)
@@ -30,7 +29,10 @@ extension NativeEntryTests {
         app.terminate(); app.launch()
         openShellSheet(from: "shell.toolbar.add", in: app)
         let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
-        for _ in 0..<3 where !drafts.firstMatch.exists { app.swipeUp() }
+        for _ in 0..<3 {
+            guard !drafts.firstMatch.exists else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(drafts.firstMatch.waitForExistence(timeout: shellTimeout))
         drafts.firstMatch.tap()
         XCTAssertTrue(app.shellElement("native.entry.accountAmount").waitForExistence(timeout: shellTimeout))
@@ -41,8 +43,7 @@ extension NativeEntryTests {
     }
 
     func testTransactionsSummaryNamesEachCurrencyOfTheMonth() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         for (amount, foreign) in [("20.00", false), ("12.34", true)] {
             openShellSheet(from: "shell.toolbar.add", in: app)
             app.shellElement("native.entry.manual").tap()
@@ -83,8 +84,7 @@ extension NativeEntryTests {
 
     func testPlannedPaymentTypeKeepsItsValuesAfterAFailedSave() async {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args + ["-native-test-review-save-failure"])
-        await createFirstAccount(app)
+        let app = launchEntryShell(args + ["-native-test-review-save-failure"])
         openPlannedForm(amount: "80.25", in: app)
         let name = app.textFields["native.repeating.name"]
         name.tap(); name.typeText("Dentist")
@@ -102,8 +102,7 @@ extension NativeEntryTests {
 
     func testPlannedPaymentTypeHasOneDateAndSurvivesRelaunch() async {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createFirstAccount(app)
+        let app = launchEntryShell(args)
         openPlannedForm(amount: "80.25", in: app)
         let name = app.textFields["native.repeating.name"]
         name.tap(); name.typeText("Dentist")
@@ -135,7 +134,10 @@ extension NativeEntryTests {
     }
 
     private func checkPlannedRow(_ row: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeUp() }
+        for _ in 0..<6 {
+            guard !row.exists || !row.isHittable else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(row.label.contains("Dentist"), row.label)
         XCTAssertTrue(row.label.contains("€80.25"), row.label)
@@ -151,8 +153,7 @@ extension NativeEntryTests {
     }
 
     func testRefundIsSavedAndStaysOutOfDuplicateAndTemplate() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await saveManualRecord(kind: "Refund", in: app)
         let rows = openTransactionRows(in: app)
         XCTAssertEqual(rows.count, 1)
@@ -167,8 +168,7 @@ extension NativeEntryTests {
     }
 
     func testDuplicateAndTrashUndoAreReachableFromTheApp() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await saveManualRecord(kind: nil, in: app)
         let rows = openTransactionRows(in: app)
         XCTAssertEqual(rows.count, 1)
@@ -225,8 +225,7 @@ extension NativeEntryTests {
     }
 
     func testSaveAsTemplateKeepsTheDraftAndTemplateIsUsable() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         openShellSheet(from: "shell.toolbar.add", in: app)
         app.shellElement("native.entry.manual").tap()
         chooseAccount(app)

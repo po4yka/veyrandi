@@ -2,16 +2,20 @@ import XCTest
 
 @MainActor
 final class NativeRecordPageTests: XCTestCase {
+    var store = ""
     var args: [String] = []
 
     override func setUp() async throws {
-        args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        store = UUID().uuidString
+        args = ShellLaunch.english + ["-native-test-store", store]
+    }
+
+    func launchRecordBook(_ book: NativeTestBook = .recordSource) -> XCUIApplication {
+        launchPreparedShell(book, store: store, ShellLaunch.english)
     }
 
     func testLocationIsSetShownAndRemovedAcrossRelaunch() async {
-        let app = launchShell(args)
-        await createAccount(app)
-        await createExpense("60", in: app)
+        let app = launchRecordBook(.recordSource.expense("60"))
         openFirstRecord(app)
 
         let row = app.buttons["native.transaction.location"]
@@ -49,14 +53,7 @@ final class NativeRecordPageTests: XCTestCase {
     }
 
     func testTagsRowSavesAndSurvivesRelaunch() async {
-        let app = launchShell(args)
-        await createAccount(app)
-        openShellSheet(from: "shell.toolbar.avatar", in: app)
-        openSettingsPage("catalog", in: app)
-        await createCoreCatalogItem("Work", button: "native.catalog.tag.new", in: app)
-        app.navigationBars.buttons.firstMatch.tap()
-        closeShellSheet(in: app)
-        await createExpense("60", in: app)
+        let app = launchRecordBook(.recordSource.tag("Work").expense("60"))
         openFirstRecord(app)
 
         let row = app.buttons["native.transaction.tags"]
@@ -84,11 +81,7 @@ final class NativeRecordPageTests: XCTestCase {
     }
 
     func testSplitInPlaceCategoryAndUndoSurviveRelaunch() async {
-        let app = launchShell(args)
-        await createAccount(app)
-        await createCategory("Food", in: app)
-        await createCategory("Home", in: app)
-        await createExpense("60", in: app)
+        let app = launchRecordBook(.recordSource.category("Food").category("Home").expense("60"))
         openFirstRecord(app)
 
         let category = app.buttons["native.transaction.category"]
@@ -134,9 +127,7 @@ final class NativeRecordPageTests: XCTestCase {
     }
 
     func testPartNoteShowsAndHiddenAmountsKeepSplitAndRefund() async {
-        let app = launchShell(args)
-        await createAccount(app)
-        await createExpense("60", in: app)
+        let app = launchRecordBook(.recordSource.expense("60"))
         openFirstRecord(app)
 
         openMore(app, action: "native.transaction.split.open")
@@ -185,9 +176,7 @@ final class NativeRecordPageTests: XCTestCase {
     }
 
     func testRefundListsNetAndTrashMovesItWithThePurchase() async {
-        let app = launchShell(args)
-        await createAccount(app)
-        await createExpense("60", in: app)
+        let app = launchRecordBook(.recordSource.expense("60"))
         openFirstRecord(app)
 
         openMore(app, action: "native.transaction.refund")
@@ -231,11 +220,7 @@ final class NativeRecordPageTests: XCTestCase {
     }
 
     func testRowMenuSelectsAndBatchEditWritesEveryRecordOnce() async {
-        let app = launchShell(args)
-        await createAccount(app)
-        await createCategory("Food", in: app)
-        await createExpense("10", in: app)
-        await createExpense("20", in: app)
+        let app = launchRecordBook(.recordSource.category("Food").expense("10").expense("20"))
         app.shellRootControl(.transactions).tap()
         let rows = app.buttons.matching(
             NSPredicate(format: "identifier MATCHES %@", "native\\.transaction\\.[0-9A-F-]+"))
@@ -259,7 +244,10 @@ final class NativeRecordPageTests: XCTestCase {
         XCTAssertEqual(selected.value as? String, "Selected")
         let second = app.descendants(matching: .any)[identities[1]]
         XCTAssertTrue(second.waitForExistence(timeout: shellTimeout))
-        for _ in 0..<4 where second.frame.maxY >= app.tabBars.firstMatch.frame.minY { app.swipeUp() }
+        for _ in 0..<4 {
+            guard second.frame.maxY >= app.tabBars.firstMatch.frame.minY else { break }
+            app.swipeUp()
+        }
         second.tap()
         XCTAssertEqual(second.value as? String, "Selected")
         let edit = app.buttons["native.transactions.editSelection"]
@@ -327,96 +315,16 @@ final class NativeRecordPageTests: XCTestCase {
         }
     }
 
-    func createAccount(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.buttons["native.setup.continue"].tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Record source")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-    }
-
-    func createSecondAccount(_ name: String, in app: XCUIApplication) async {
-        let create = app.buttons["native.accounts.add"]
-        revealNativeOverview(create, in: app)
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
-        create.tap()
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let field = app.textFields["native.setup.account"]
-        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
-        field.tap(); field.typeText(name)
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("100")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); save.tap()
-        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
-    }
-
     func attach(_ app: XCUIApplication, _ name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)
     }
+}
 
-    private func createCategory(_ name: String, in app: XCUIApplication) async {
-        openShellSheet(from: "shell.toolbar.avatar", in: app)
-        openSettingsPage("catalog", in: app)
-        await createCoreCatalogItem(name, button: "native.catalog.category.new", in: app)
-        app.navigationBars.buttons.firstMatch.tap()
-        closeShellSheet(in: app)
-    }
-
-    func createExpense(
-        _ value: String, in app: XCUIApplication, currency: String? = nil, rate: String? = nil
-    ) async {
-        app.shellElement("shell.toolbar.add").tap()
-        XCTAssertTrue(app.buttons["native.entry.manual"].waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.manual"].tap()
-        app.shellElement("native.entry.account").tap()
-        app.buttons["Record source · EUR"].tap()
-        let amount = app.textFields["native.entry.amount"]
-        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
-        amount.tap(); amount.typeText(value)
-        let inputDone = app.buttons["native.entry.inputDone"]
-        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
-        inputDone.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
-        if let currency, let rate {
-            app.shellElement("native.entry.currency").tap()
-            let choice = app.shellElement("native.entry.currency.\(currency)")
-            XCTAssertTrue(choice.waitForExistence(timeout: shellTimeout))
-            choice.tap()
-            app.shellElement("native.entry.rateLevel").tap()
-            let field = app.textFields["native.entry.rate"]
-            XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
-            field.tap(); field.typeText(rate)
-            app.navigationBars.buttons.element(boundBy: 0).tap()
-            XCTAssertTrue(app.shellElement("native.entry.accountAmount").waitForExistence(timeout: shellTimeout))
-        }
-        let save = app.shellElement("native.entry.save")
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready)
-        save.tap()
-        let done = app.buttons["native.entry.done"]
-        if !done.waitForExistence(timeout: shellTimeout) { attach(app, "Entry after Save") }
-        XCTAssertTrue(done.exists)
-        done.tap()
-    }
+extension NativeTestBook {
+    static let recordSource = NativeTestBook(currency: "EUR").account("Record source", opening: "500")
 }
 
 extension NativeRecordPageTests {

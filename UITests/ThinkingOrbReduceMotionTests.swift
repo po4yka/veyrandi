@@ -55,7 +55,8 @@ final class ThinkingOrbReduceMotionTests: XCTestCase {
         let control = settings.switches["Reduce Motion"].firstMatch
         if control.waitForExistence(timeout: 2) { return control }
         let accessibility = settings.buttons["com.apple.settings.accessibility"].firstMatch
-        for _ in 0..<6 where !accessibility.isHittable {
+        for _ in 0..<6 {
+            guard !accessibility.isHittable else { break }
             settings.swipeUp()
         }
         XCTAssertTrue(accessibility.waitForExistence(timeout: 5), settings.debugDescription)

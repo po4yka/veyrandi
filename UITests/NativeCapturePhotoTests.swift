@@ -78,7 +78,8 @@ extension NativeEntryTests {
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
             .firstMatch
         XCTAssertTrue(app.buttons["native.transactions.month"].waitForExistence(timeout: shellTimeout))
-        for index in 0..<24 where !row.exists {
+        for index in 0..<24 {
+            guard !row.exists else { break }
             guard movePeriod("native.transactions.month", .earlier(fromIndex: index), in: app) else { break }
         }
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))

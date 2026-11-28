@@ -3,13 +3,12 @@ import XCTest
 
 extension NativeEntryTests {
     private func openAskByVoice(_ extra: [String]) async -> XCUIApplication {
-        let app = launchShell(
+        let app = launchEntryShell(
             ShellLaunch.english
                 + [
                     "-native-test-store", UUID().uuidString, "-native-test-analysis", "ready", "-native-test-voice",
                     "How much is left",
                 ] + extra)
-        await createFirstAccount(app)
         app.shellRootControl(.analytics).tap()
         app.shellElement("shell.toolbar.askAI").tap()
         XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))

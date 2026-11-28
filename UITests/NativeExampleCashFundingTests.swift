@@ -158,7 +158,10 @@ final class NativeExampleCashFundingTests: XCTestCase {
             let rule = app.shellElement("native.budget.cash.rule")
             let bar = app.buttons["native.budget.cash.save"]
             lifeReveal(rule, in: app, inSheet: true)
-            for _ in 0..<4 where rule.frame.maxY > bar.frame.minY { app.swipeUp() }
+            for _ in 0..<4 {
+                guard rule.frame.maxY > bar.frame.minY else { break }
+                app.swipeUp()
+            }
             lifeChoose(rule, option: NSPredicate(format: "label == %@", "Refill target"), in: app)
             lifeType(refillTarget, into: app.textFields["native.budget.cash.rule.target"], in: app)
             if done.exists { done.tap() }

@@ -201,17 +201,19 @@ extension XCTestCase {
 
     private func corePressBlockers(in app: XCUIApplication, viewport: CGRect) -> [CGRect]? {
         let containers = app.collectionViews.allElementsBoundByIndex + app.scrollViews.allElementsBoundByIndex
-        let candidates = containers.filter { container in
-            container.frame.intersects(viewport)
-                && (container.isHittable
-                    || (container.buttons.allElementsBoundByIndex + container.switches.allElementsBoundByIndex
-                        + container.cells.allElementsBoundByIndex)
-                        .contains { $0.frame.intersects(viewport) && $0.isHittable })
+        let ranked = containers.enumerated().map { (index: $0.offset, element: $0.element, frame: $0.element.frame) }
+            .filter { $0.frame.intersects(viewport) }
+            .sorted {
+                let left = $0.frame.intersection(viewport).height, right = $1.frame.intersection(viewport).height
+                return left != right ? left > right : $0.index > $1.index
+            }
+        func takesTouches(_ container: XCUIElement) -> Bool {
+            container.isHittable
+                || (container.buttons.allElementsBoundByIndex + container.switches.allElementsBoundByIndex
+                    + container.cells.allElementsBoundByIndex)
+                    .contains { $0.frame.intersects(viewport) && $0.isHittable }
         }
-        guard
-            let container = candidates.max(by: {
-                $0.frame.intersection(viewport).height < $1.frame.intersection(viewport).height
-            }),
+        guard let container = ranked.first(where: { takesTouches($0.element) })?.element,
             let snapshot = try? container.snapshot()
         else { return nil }
         let interactive: Set<XCUIElement.ElementType> = [
