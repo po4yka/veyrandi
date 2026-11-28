@@ -97,6 +97,14 @@ struct NativeAgentRecordRows {
         ]
     }
 
+    func review(_ event: LedgerEvent) -> NativeAgentReviewRecord {
+        NativeAgentReviewRecord(
+            note: event.content.note, date: event.dates.financialDate,
+            amounts: event.movements.map { .init(account: accounts[$0.accountUnit.id]?.name, money: $0.amount) },
+            categories: event.content.classifications.compactMap { $0.category.flatMap { categories[$0.id] } },
+            tags: event.content.tagLinks.compactMap { tags[$0.tag.id] }, active: event.metadata.state.isActive)
+    }
+
     private func movement(_ movement: AccountMovement) -> NativeAgentJSON {
         let account = accounts[movement.accountUnit.id]
         return [

@@ -145,6 +145,7 @@ public struct NativeAgentProposalStore: Sendable {
             let read = try await repository.read(spaceID: SpaceID(proposal.book))
             let command = try NativeAgentProposalReview.command(of: proposal, in: read.ledger)
             let accepted = try await repository.commit(command, expectedBasis: read.basis, at: instant)
+            guard case .committed = accepted.application.result.outcome else { throw DomainValidationError.conflict }
             try resolve(proposal, as: .approved, at: instant)
             return accepted
         }
