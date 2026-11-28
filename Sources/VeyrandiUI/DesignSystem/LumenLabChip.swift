@@ -3,13 +3,16 @@
     import VeyrandiCore
 
     enum LumenLabChipLook: String, CaseIterable, Sendable {
-        case pool, crescent, open
+        case pool, crescent, open, slab, share, thread
 
         var title: String {
             switch self {
             case .pool: "A. Pool in the capsule"
             case .crescent: "B. Pool and crescent"
             case .open: "C. Open pool, no capsule"
+            case .slab: "D. Cast light"
+            case .share: "E. Track and share"
+            case .thread: "F. Gem on a thread"
             }
         }
     }
@@ -28,6 +31,9 @@
         static let drop: CGFloat = 0.22
         static let reach: CGFloat = 2.6
         static let squash: CGFloat = 0.5
+        static let shearLimit: CGFloat = 0.5
+        static let slabCorner: CGFloat = 0.2
+        static let threadDrop: CGFloat = 0.25
 
         let capsule: CGRect
         let gem: CGRect
@@ -39,11 +45,33 @@
 
         var side: CGFloat { gem.width }
         var turn: Angle { .degrees(Self.tilt * direction) }
+        var trail: CGFloat { direction > 0 ? capsule.maxX : capsule.minX }
+        var shift: CGFloat {
+            let shear = min(max(light.dx / max(light.dy, 0.1), -Self.shearLimit), Self.shearLimit)
+            return shear * capsule.height / 2
+        }
 
-        init(glyph: CGRect, runs: CGRect, baseline: CGFloat, unit: CGFloat, light: CGVector) {
+        var slab: Path {
+            let start = gem.midX
+            let end = trail + direction * 2
+            let corners = [
+                CGPoint(x: start - shift, y: capsule.minY), CGPoint(x: end - shift, y: capsule.minY),
+                CGPoint(x: end + shift, y: capsule.maxY), CGPoint(x: start + shift, y: capsule.maxY),
+            ]
+            let radius = capsule.height * Self.slabCorner
+            var path = Path()
+            path.move(to: CGPoint(x: (corners[0].x + corners[1].x) / 2, y: capsule.minY))
+            for index in 1...4 {
+                path.addArc(tangent1End: corners[index % 4], tangent2End: corners[(index + 1) % 4], radius: radius)
+            }
+            path.closeSubpath()
+            return path
+        }
+
+        init(glyph: CGRect, runs: CGRect, baseline: CGFloat, unit: CGFloat, light: CGVector, inset: CGFloat) {
             let cap = unit * Self.capHeight
-            let height = cap + 2 * unit * Self.pad
-            let top = baseline - cap - unit * Self.pad
+            let height = cap + 2 * unit * inset
+            let top = baseline - cap - unit * inset
             let direction: CGFloat = runs.midX >= glyph.midX ? 1 : -1
             let side = height * Self.gemSide
             let lead = glyph.midX - direction * height / 2
@@ -66,12 +94,19 @@
         let body: Color
         let lit: Color?
         let pixel: CGFloat
+        var share = 0.53
 
         private var peak: Double { dark ? 0.52 : 0.62 }
         private var floor: Double { dark ? 0.14 : 0.2 }
 
         func ground(_ plan: LumenLabChipPlan, in context: GraphicsContext) {
             let capsule = Path(roundedRect: plan.capsule, cornerRadius: plan.capsule.height / 2, style: .continuous)
+            switch look {
+            case .slab: return slab(plan, in: context)
+            case .share: return track(plan, capsule: capsule, in: context)
+            case .thread: return thread(plan, in: context)
+            case .pool, .crescent, .open: break
+            }
             guard let lit else {
                 if look != .open { context.fill(capsule, with: .style(.fill.tertiary)) }
                 return
@@ -94,6 +129,57 @@
                 Path(ellipseIn: CGRect(x: -span, y: -span, width: 2 * span, height: 2 * span)),
                 with: .radialGradient(Gradient(stops: stops), center: .zero, startRadius: 0, endRadius: reach))
             if look == .crescent { crescent(plan, lit: lit, in: context) }
+        }
+
+        private func slab(_ plan: LumenLabChipPlan, in context: GraphicsContext) {
+            var soft = context
+            soft.addFilter(.blur(radius: 0.25))
+            guard let lit else { return soft.fill(plan.slab, with: .style(.fill.tertiary)) }
+            let length = max(abs(plan.trail - plan.gem.midX), 1)
+            let stops: [Gradient.Stop] = [
+                .init(color: lit.opacity(0), location: 0),
+                .init(color: lit.opacity(peak), location: min(plan.side * 0.5 / length, 0.4)),
+                .init(color: lit.opacity(peak * 0.5), location: 1),
+            ]
+            soft.fill(
+                plan.slab,
+                with: .linearGradient(
+                    Gradient(stops: stops), startPoint: CGPoint(x: plan.gem.midX, y: plan.capsule.midY),
+                    endPoint: CGPoint(x: plan.trail, y: plan.capsule.midY)))
+        }
+
+        private func track(_ plan: LumenLabChipPlan, capsule: Path, in context: GraphicsContext) {
+            context.fill(capsule, with: .color(.primary.opacity(dark ? 0.14 : 0.08)))
+            guard let lit else { return }
+            let rect = plan.capsule
+            let width = max(rect.height, rect.width * share)
+            let filled = CGRect(
+                x: plan.direction > 0 ? rect.minX : rect.maxX - width, y: rect.minY, width: width, height: rect.height)
+            context.fill(
+                Path(roundedRect: filled, cornerRadius: rect.height / 2, style: .continuous),
+                with: .color(lit.opacity(peak)))
+        }
+
+        private func thread(_ plan: LumenLabChipPlan, in context: GraphicsContext) {
+            let level = plan.baseline + plan.unit * LumenLabChipPlan.threadDrop
+            let weight = 1.4 * plan.unit / 19
+            let start = CGPoint(x: plan.gem.midX + plan.direction * plan.side * 0.62, y: level)
+            let end = CGPoint(x: plan.trail - plan.direction * 3, y: level)
+            var line = Path()
+            line.move(to: start)
+            line.addLine(to: end)
+            let head = Path(
+                ellipseIn: CGRect(
+                    x: end.x - weight * 1.4, y: end.y - weight * 1.4, width: weight * 2.8, height: weight * 2.8))
+            let ink = dark ? (lit ?? body) : body
+            if dark, lit != nil {
+                var glow = context
+                glow.blendMode = .plusLighter
+                glow.addFilter(.blur(radius: weight * 2.8))
+                glow.fill(head, with: .color(ink.opacity(0.9)))
+            }
+            context.stroke(line, with: .color(ink), style: StrokeStyle(lineWidth: weight, lineCap: .round))
+            context.fill(head, with: .color(ink))
         }
 
         private func crescent(_ plan: LumenLabChipPlan, lit: Color, in context: GraphicsContext) {
@@ -169,6 +255,7 @@
         let paint: LumenLabChipPaint
         let light: CGVector
         let unit: CGFloat
+        var inset = LumenLabChipPlan.pad
 
         var displayPadding: EdgeInsets { .init(top: 8, leading: 8, bottom: 8, trailing: 8) }
 
@@ -184,8 +271,7 @@
                 }
                 let plan = LumenLabChipPlan(
                     glyph: glyph.typographicBounds.rect, runs: union, baseline: glyph.typographicBounds.origin.y,
-                    unit: unit,
-                    light: light)
+                    unit: unit, light: light, inset: inset)
                 paint.ground(plan, in: context)
                 for run in line where run[ChipGlyphMark.self] == nil { context.draw(run) }
                 paint.gem(plan, glyph: glyph, in: context)
@@ -199,10 +285,12 @@
         let light: CGVector
         let lead: String
         let amount: String
+        var full = false
         @Environment(\.self) private var environment
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.displayScale) private var displayScale
-        @ScaledMetric(relativeTo: .title2) private var unit: CGFloat = 19
+        @ScaledMetric(relativeTo: .title2) private var small: CGFloat = 19
+        @ScaledMetric(relativeTo: .title2) private var large: CGFloat = 22
         @ScaledMetric(relativeTo: .title2) private var scale: CGFloat = 1
 
         var body: some View {
@@ -213,7 +301,8 @@
             let name = Text(verbatim: SummaryChip.capsuleName(chip.name)).foregroundStyle(Color.primary)
             let gap = Text(verbatim: "\u{00A0}").kerning(-1.5 * scale)
             let edge = Text(verbatim: "\u{00A0}").kerning(1.4 * scale)
-            let capsule = Text("\(glyph)\(gap)\(name)\(edge)").tracking(0).font(VeyrandiTypography.font(.summaryChip))
+            let capsule = Text("\(glyph)\(gap)\(name)\(edge)").tracking(0)
+                .font(VeyrandiTypography.font(full ? .summary : .summaryChip))
                 .customAttribute(ChipMark(tone: chip.style.tone))
             let money = Text(verbatim: amount).foregroundStyle(Color.primary).monospacedDigit()
             Text("\(Text(verbatim: lead)) \(capsule) \(money).")
@@ -226,7 +315,7 @@
                     LumenLabChipRenderer(
                         paint: LumenLabChipPaint(
                             look: look, dark: colorScheme == .dark, body: tile, lit: lit, pixel: 1 / displayScale),
-                        light: light, unit: unit))
+                        light: light, unit: full ? large : small, inset: full ? 0.2 : LumenLabChipPlan.pad))
         }
 
         private var tile: Color {
@@ -241,79 +330,6 @@
             var night = environment
             night.colorScheme = .dark
             return Color(color.resolve(in: night))
-        }
-    }
-
-    struct LumenLabChipPage: View {
-        let light: CGVector
-
-        private static let lead = "The largest share went to"
-        private static let amount = "752,50\u{00A0}€"
-
-        var body: some View {
-            VStack(alignment: .leading, spacing: 22) {
-                row("Today: the sticker") { today(.sticker) }
-                row("Today: the gem prototype") { today(.gem) }
-                ForEach(LumenLabChipLook.allCases, id: \.self) { look in
-                    row(look.title) { sentence(look, chip(.housing, "Housing", "house"), light) }
-                }
-                row("B. Tilt to the leading side") {
-                    sentence(.crescent, chip(.housing, "Housing", "house"), Self.vector(-1))
-                }
-                row("B. Tilt to the trailing side") {
-                    sentence(.crescent, chip(.housing, "Housing", "house"), Self.vector(1))
-                }
-                row("B. Other hues") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        sentence(.crescent, chip(.eating, "Eating out", "utensils"), light)
-                        sentence(.crescent, chip(.transport, "Transport", "bus"), light)
-                        sentence(.crescent, chip(.groceries, "Groceries", "shopping-basket"), light)
-                    }
-                }
-                row("B. Label tone: an account") {
-                    LumenLabChipSentence(
-                        chip: SummaryChip(kind: .account, name: "Main card"), look: .crescent, light: light,
-                        lead: "Paid from", amount: Self.amount)
-                }
-                row("B. Right-to-left") {
-                    LumenLabChipSentence(
-                        chip: chip(.housing, "السكن", "house"), look: .crescent, light: light,
-                        lead: "أكبر حصة ذهبت إلى",
-                        amount: Self.amount
-                    )
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .environment(\.layoutDirection, .rightToLeft)
-                }
-            }
-        }
-
-        static func vector(_ tilt: Double) -> CGVector {
-            let turn = (15 + 20 * tilt) * Double.pi / 180
-            return CGVector(dx: sin(turn), dy: cos(turn))
-        }
-
-        private func chip(_ color: CategoryColor, _ name: String, _ glyph: String) -> SummaryChip {
-            SummaryChip(kind: .category(EntityID(), color: OverviewColors.category(color)), name: name, glyph: glyph)
-        }
-
-        private func sentence(_ look: LumenLabChipLook, _ chip: SummaryChip, _ light: CGVector) -> some View {
-            LumenLabChipSentence(chip: chip, look: look, light: light, lead: Self.lead, amount: Self.amount)
-        }
-
-        private func today(_ treatment: SummaryChipTreatment) -> some View {
-            SummarySentence(chip: chip(.housing, "Housing", "house"), trailing: "") { chip in
-                let money = Text(verbatim: Self.amount).foregroundStyle(.primary).monospacedDigit()
-                return Text("\(Text(verbatim: Self.lead)) \(chip) \(money).")
-            }
-            .environment(\.summaryChipTreatment, treatment)
-            .environment(\.lumenLight, light)
-        }
-
-        private func row(_ title: String, @ViewBuilder content: () -> some View) -> some View {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: title).font(.caption).foregroundStyle(Lumen.secondaryInk)
-                content()
-            }
         }
     }
 #endif
