@@ -40,3 +40,20 @@ The fresh 17-case producer closed normally with exit 1: 15 passed and separate B
 Both complete example/Search methods passed native 0 / strict exact-one verification, without failures or skips (English body 459.748 s; largest Russian 519.342 s). The original three iPad methods also passed. The explicit sidebar test completed five complete native rows, order, Analytics selection and Capital activation/content in both orientations (body 493.162 s). Original portrait `case-6-attachments/627423BF-1510-44ED-904E-52CD917942DD.png` shows the native overlay; landscape `8AF6B817-6734-4494-9F09-05B3C58F5AEE.png` shows the native side-by-side layout. The parent and independent reviewer inspected both originals without an affected-scope finding.
 
 The separate source coordinator returned 0 for `./tools/check.sh`, `./tools/analyze.sh --changed-since 745ab578d9908e59536decc826e58feabeb2c56b` and `./tools/build.sh`; all before/after source seals matched. Outcome SHA-256: `a950d26c73a80e0647b205d4d2ea04d316681191d423913508eb24e34bdef4a8`. These observations qualify the warning and positive sidebar boundaries. They do not convert the aggregate native run to a pass, prove continuous example Search across rotation, or replace the remaining full composed Simulator/iPad gates.
+
+## Final check (2026-11-28)
+
+Source: branch `claude/close-stalled-changes-bc2d49` at `1cb37ccc7`. Destination: dedicated
+iPhone 17 `54BE9129-5CD3-4539-9E81-A63BF92CA2E2`, iOS 27.0 (24A434), Xcode 27.2 (27B52).
+Logs are in `.local-output/close-stalled/`.
+
+- `./tools/lint.sh`: exit 0.
+- `build-gate -- ./tools/test-ios.sh ui` with the classes of eleven stalled changes (result `.local-output/tests-ui-20261128T090842Z-46334.xcresult`): exit 1; 26 of 33 tests passed. `ShellIPadTests/testEveryNativeDestinationAndItsChromeSurviveRotation` (2 min 13 s), the two other `ShellIPadTests` methods and `ShellDemoHeaderTests/testEnglishExampleHeaderAndSearchPreserveTheExistingExit` (5 min 46 s) passed. `ShellDemoHeaderTests/testRussianLargestExampleHeaderAndSearchPreserveTheExistingExit` failed: "The complete root control must be reachable within twelve native scroll movements."
+- `build-gate -- ./tools/test-ios.sh large-text VeyrandiUITests/NativeGoalFundingTests/testLargestGoalInputsKeepRawAmountsAndActionsAcrossRotation VeyrandiUITests/ShellDemoHeaderTests/testRussianLargestExampleHeaderAndSearchPreserveTheExistingExit` (result `.local-output/tests-large-text-20261128T112711Z-88212.xcresult`): exit 1; 0 of 2 passed. The Russian Search case failed again with the same message (4 min 42 s).
+
+Result: failed.
+- The requirement needs real account acceptance and submitted Search without a SwiftUI state-update runtime warning. The SDK summary of the first run lists `Modifying state during view update, this will cause undefined behavior.` for each of its 33 tests, including both `ShellDemoHeaderTests` methods, all `ShellIPadTests` methods and `LaunchTests`. `AppShell` still uses `.tabViewStyle(.sidebarAdaptable)`.
+- The largest-Russian submitted Search case fails in two runs.
+- The dedicated iPad lane was not run.
+
+The final check stays open; no product code was changed in this check.
