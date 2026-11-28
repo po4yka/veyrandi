@@ -123,3 +123,15 @@ The Apple-only mini-project changed exactly `.sheet(isPresented:)` to `.fullScre
 Parent and independent review inspected original before `E6671B2B-57A7-4FAE-912F-136AB5AE2C85.png` and after `75D1E467-DA8E-4413-B2C0-C41C8991D1B9.png`, plus their AX trees. The two PNGs are pixel-identical: Add covers the full window; Personal, Manual, Add and Close are readable with no new clipping. The window is `(0,0,1032,1376)`; Personal is `(20,121,992,52)`, Manual `(20,208,992,52)` and Close `(14,36,36,36)`. Underlying root rows remain in AX, so this is not proof that background accessibility was removed.
 
 This control establishes presentation-dependent audit results in the mini-project, without identifying the offending text or proving the cause in Veyrandi. It does not qualify Veyrandi Add, iPhone behavior, entry/draft interaction or other sheets. The owner approved full-screen Add on iPhone and iPad on 2026-10-19. The current Veyrandi implementation still uses its earlier sheet presentation; no full-screen product behavior or audit waiver is integrated by this diagnostic. Original Add qualification stays open until the approved implementation passes the real Veyrandi journeys. TDD applies to the diagnostic counterfactual only, not to a completed production red/green slice.
+
+## Final check (2026-11-28)
+
+Source: branch `claude/close-stalled-changes-bc2d49` at `1cb37ccc7`. Destination: dedicated
+iPhone 17 `54BE9129-5CD3-4539-9E81-A63BF92CA2E2`, iOS 27.0 (24A434), Xcode 27.2 (27B52).
+Logs are in `.local-output/close-stalled/`.
+
+- `./tools/lint.sh`: exit 0.
+- `build-gate -- swift test --jobs 4 --filter 'NativeSpokenMoneyTests|ShellFrameContainmentTests|ShellCatalogTests|NativeNotification|ShellMenuGeometryTests|NativeInvestmentPriceOriginLabelTests'`: exit 0; 104 tests in 17 suites passed. `ShellMenuGeometryTests` passed.
+- `build-gate -- ./tools/test-ios.sh ui` with the classes of eleven stalled changes (result `.local-output/tests-ui-20261128T090842Z-46334.xcresult`): exit 1; 26 of 33 tests passed. `ShellIPadTests/testAnalyticsStackSurvivesNativeNavigationRotationAndSheets` (24 s) and the menu journeys of `ShellPrivacyTests` passed: `testMoreMenuKeepsPrivacyFirstAndHideAmountsFlipsTheItemOnEveryRoot` (1 min 26 s), `testSettingsSwitchFollowsMoreTurnsAmountsOffAndOnAgain`, `testContextItemShowsTheNextActionWithAnotherSymbol`, `testRussianHideAndShowAmountsLabels`, `testHideAmountsFooterMeetsNativeLightContrastFloor` and `testSettingsScopesUseRussianAtLargestTextSize`.
+
+Gap: `ShellPrivacyTests/testAuthenticationExplanationMeetsNativeLightContrastFloor` failed on a Settings caption contrast measurement (1.09:1). It opens no menu and does not use the outside-tap fixture. The dedicated iPad lane was not run.
