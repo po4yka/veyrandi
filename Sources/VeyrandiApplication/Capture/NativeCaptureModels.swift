@@ -76,9 +76,13 @@ public struct NativeCaptureInput: Hashable, Sendable {
 
 extension NativeCaptureInput {
     public var withoutDocumentName: Self {
-        (try? Self(
-            source: source, text: text, today: today, localeIdentifier: localeIdentifier,
-            categoryNames: categoryNames, pageCount: pageCount)) ?? self
+        do {
+            return try Self(
+                source: source, text: text, today: today, localeIdentifier: localeIdentifier,
+                categoryNames: categoryNames, pageCount: pageCount)
+        } catch {
+            return self
+        }
     }
 }
 

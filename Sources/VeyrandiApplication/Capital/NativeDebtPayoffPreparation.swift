@@ -88,7 +88,7 @@ public enum NativeDebtPayoffDates {
     private static func clamped(year: Int, month: Int, day: Int) throws -> FinancialDate {
         var day = day
         while day > 28 {
-            if let date = try? FinancialDate(year: year, month: month, day: day) { return date }
+            if let date = FinancialDate(checkedYear: year, month: month, day: day) { return date }
             day -= 1
         }
         return try FinancialDate(year: year, month: month, day: day)
@@ -206,7 +206,11 @@ public enum NativeDebtPayoffPreparation {
     public static func isCurrent(
         _ payoff: RetainedDebtPayoff, read: FinancialEngineRead, cutoff: FinancialDate
     ) -> Bool {
-        (try? sourceDigest(read: read, currency: payoff.budget.currency, cutoff: cutoff)) == payoff.sourceDigest
+        do {
+            return try sourceDigest(read: read, currency: payoff.budget.currency, cutoff: cutoff) == payoff.sourceDigest
+        } catch {
+            return false
+        }
     }
 
     private static func openDebts(

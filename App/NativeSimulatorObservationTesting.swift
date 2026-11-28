@@ -165,7 +165,11 @@
                     throw exists ? Failure.staleResponse : Failure.storageIO
                 }
             } catch {
-                try? file.close()
+                do {
+                    try file.close()
+                } catch {
+                    NativeStoreLog.failure("observation file close", error)
+                }
                 try FileManager.default.removeItem(at: temporary)
                 throw error
             }
@@ -182,7 +186,13 @@
             let descriptor = url.path.withCString { open($0, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK) }
             guard descriptor >= 0 else { throw Failure.storageIO }
             let file = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
-            defer { try? file.close() }
+            defer {
+                do {
+                    try file.close()
+                } catch {
+                    NativeStoreLog.failure("observation file close", error)
+                }
+            }
             var status = stat()
             guard fstat(descriptor, &status) == 0, status.st_mode & S_IFMT == S_IFREG,
                 status.st_uid == getuid(), status.st_size > 0, status.st_size <= byteLimit,

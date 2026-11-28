@@ -43,14 +43,15 @@
         }
 
         private var value: Money? {
-            guard let currencyCode, let currency = try? Currency(code: currencyCode) else { return nil }
-            return try? LocalizedMoneyInput.parse(valueText, currency: currency, locale: locale)
+            guard let currencyCode, let currency = Currency(isoCode: currencyCode) else { return nil }
+            return LocalizedMoneyInput.money(valueText, currency: currency, locale: locale)
         }
         private var ownership: ExactDecimal? {
             guard
-                let percent = try? NativeLocalizedDecimalInput.parse(
+                let percent = NativeLocalizedDecimalInput.value(
                     ownershipText, maximumFractionDigits: 4, localeIdentifier: locale.identifier),
-                let fraction = try? ExactDecimal("\(percent.decimalValue / 100)"), fraction.isPositive, fraction <= .one
+                let fraction = ExactDecimal(exactly: "\(percent.decimalValue / 100)"), fraction.isPositive,
+                fraction <= .one
             else { return nil }
             return fraction
         }

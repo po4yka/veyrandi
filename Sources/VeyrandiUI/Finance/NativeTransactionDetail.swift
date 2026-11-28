@@ -357,7 +357,13 @@
         }
 
         private func templateSeed(_ event: LedgerEvent) -> EntryTemplate? {
-            ledger.book.flatMap { try? NativeTemplateSeed.template(from: event, in: $0, at: Date()) }
+            guard let book = ledger.book else { return nil }
+            do {
+                return try NativeTemplateSeed.template(from: event, in: book, at: Date())
+            } catch {
+                NativeFailureLog.record("transaction template seed", error)
+                return nil
+            }
         }
     }
 
@@ -387,36 +393,6 @@
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("native.transaction.tags")
-            }
-        }
-    }
-
-    private struct NativeTransactionMovement: View {
-        let movement: AccountMovement
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.locale) private var locale
-        @Environment(\.amountsHidden) private var hidden
-
-        private var accountName: String {
-            guard let book = ledger.book else { return Localizer(locale: locale)("Unavailable") }
-            return
-                (try? NativeAccountUnitLabel.text(
-                    for: movement.accountUnit, in: book, hidden: hidden, locale: locale))
-                ?? Localizer(locale: locale)("Unavailable")
-        }
-
-        var body: some View {
-            LabeledContent {
-                if hidden {
-                    Text(HeroFigure.parts(for: .hidden(movement.amount.currency), locale: locale))
-                        .foregroundStyle(Lumen.secondaryInk)
-                        .accessibilityLabel(Text.shell("Amounts are hidden"))
-                } else {
-                    Text(verbatim: Localizer(locale: locale).money(movement.amount, signed: true)).monospacedDigit()
-                        .foregroundStyle(Lumen.secondaryInk)
-                }
-            } label: {
-                Text(verbatim: accountName)
             }
         }
     }

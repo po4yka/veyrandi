@@ -3,6 +3,8 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    private typealias Fixture = NativeSubscriptionCostPreviewFixture
+
     private enum SubscriptionCostsPreview {
         static let space = SpaceID()
 
@@ -44,36 +46,36 @@
             ]
         }
 
-        static func make(_ plans: [SubscriptionPlan]) -> NativeSubscriptionPlan? {
-            guard let today = try? day(2026, 9, 24) else { return nil }
-            return try? NativeSubscriptionPlan.make(plans: plans, today: today, reportingCurrency: .eur)
+        static func make(_ plans: [SubscriptionPlan]) -> NativeSubscriptionPlan {
+            Fixture.built("subscription plan") {
+                try NativeSubscriptionPlan.make(plans: plans, today: day(2026, 9, 24), reportingCurrency: .eur)
+            }
         }
 
-        static var loaded: NativeSubscriptionPlan? { (try? three()).flatMap(make) }
-
-        static var twoSubscriptions: NativeSubscriptionPlan? {
-            (try? Array(three().prefix(2))).flatMap(make)
-        }
-
-        static var otherCurrency: NativeSubscriptionPlan? {
-            guard
-                let hosting = try? plan(
-                    "Hosting", .monthly(every: 1, day: 7), anchor: day(2026, 10, 7), amount: "5.00", currency: .usd),
-                let plans = try? three()
-            else { return nil }
-            return make(plans + [hosting])
-        }
-
-        static var onlyAnotherCurrency: NativeSubscriptionPlan? {
-            guard
-                let hosting = try? plan(
+        static func hosting() -> SubscriptionPlan {
+            Fixture.built("hosting") {
+                try plan(
                     "Hosting", .monthly(every: 1, day: 7), anchor: day(2026, 10, 7), amount: "5.00", currency: .usd)
-            else { return nil }
-            return make([hosting])
+            }
         }
 
-        static var incomplete: NativeSubscriptionPlan? { (try? three(missingPrice: true)).flatMap(make) }
-        static var empty: NativeSubscriptionPlan? { make([]) }
+        static var loaded: NativeSubscriptionPlan { make(Fixture.built("plans") { try three() }) }
+
+        static var twoSubscriptions: NativeSubscriptionPlan {
+            make(Fixture.built("plans") { Array(try three().prefix(2)) })
+        }
+
+        static var otherCurrency: NativeSubscriptionPlan {
+            make(Fixture.built("plans") { try three() } + [hosting()])
+        }
+
+        static var onlyAnotherCurrency: NativeSubscriptionPlan { make([hosting()]) }
+
+        static var incomplete: NativeSubscriptionPlan {
+            make(Fixture.built("plans") { try three(missingPrice: true) })
+        }
+
+        static var empty: NativeSubscriptionPlan { make([]) }
     }
 
     private struct SubscriptionCostsPreviewHost: View {
@@ -90,7 +92,8 @@
 
         var body: some View {
             NavigationStack {
-                if let plan, let data = try? NativeSubscriptionCostsData(plan: plan, share: nil) {
+                if let plan {
+                    let data = Fixture.built("costs data") { try NativeSubscriptionCostsData(plan: plan, share: nil) }
                     NativeSubscriptionCostsContent(
                         data: data, scope: .init(root: .planning, spaceID: SubscriptionCostsPreview.space.rawValue),
                         mode: mode, month: month, subscription: subscription

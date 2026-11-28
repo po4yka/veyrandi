@@ -189,13 +189,13 @@
         }
         private var principal: Money? {
             guard let currency = input.currency else { return nil }
-            return try? LocalizedMoneyInput.parse(principalText, currency: currency, locale: locale)
+            return LocalizedMoneyInput.money(principalText, currency: currency, locale: locale)
         }
         private var direction: Binding<DebtDirection?> {
             .init(get: { hidden ? nil : input.direction }, set: { input.direction = $0 })
         }
         private var currency: Binding<String?> {
-            .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap { try? Currency(code: $0) } })
+            .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap { Currency(isoCode: $0) } })
         }
         private var accrual: Binding<DebtAccrualPolicy?> {
             .init(
@@ -281,7 +281,7 @@
                 let current = old.original.map { plan in
                     ledger.book?.capital.debts.first { $0.debt.id == plan.debt.id } ?? plan
                 }
-                if let original = current, var fresh = try? NativeDebtInput(editing: original) {
+                if let original = current, var fresh = editInput(original) {
                     fresh.name = old.name; fresh.direction = old.direction; fresh.currency = old.currency
                     fresh.opened = old.opened; fresh.policy = old.policy; fresh.annualRate = old.annualRate
                     fresh.repayment = old.repayment; fresh.linkedUnit = old.linkedUnit; input = fresh
@@ -291,6 +291,15 @@
                     fresh.policy = old.policy; fresh.annualRate = old.annualRate
                     fresh.repayment = old.repayment; fresh.linkedUnit = old.linkedUnit; input = fresh
                 }
+            }
+        }
+
+        private func editInput(_ plan: DebtPlan) -> NativeDebtInput? {
+            do {
+                return try NativeDebtInput(editing: plan)
+            } catch {
+                NativeFailureLog.record("debt form refresh", error)
+                return nil
             }
         }
     }

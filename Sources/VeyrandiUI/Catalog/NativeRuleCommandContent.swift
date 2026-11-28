@@ -83,9 +83,8 @@
                     LabeledContent {
                         if let book = ledger.book {
                             Text(
-                                verbatim: (try? NativeAccountUnitLabel.text(
-                                    for: reference, in: book, hidden: false, locale: locale))
-                                    ?? Localizer(locale: locale)("Unavailable")
+                                verbatim: NativeAccountUnitLabel.displayText(
+                                    for: reference, in: book, hidden: false, locale: locale)
                             ).foregroundStyle(.primary)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .accessibilityIdentifier("native.rules.review.accountName")

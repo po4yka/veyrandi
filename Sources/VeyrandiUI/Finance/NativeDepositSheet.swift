@@ -15,12 +15,20 @@
             ledger.book?.events.first { $0.id == depositID && $0.metadata.state.isActive }
         }
 
+        private func state(of deposit: LedgerEvent) -> NativeDepositState? {
+            guard let book = ledger.book else { return nil }
+            do {
+                return try NativeDeposit.state(of: deposit, in: book)
+            } catch {
+                NativeFailureLog.record("deposit state", error)
+                return nil
+            }
+        }
+
         var body: some View {
             NavigationStack {
                 LumenList {
-                    if let deposit, let book = ledger.book,
-                        let state = try? NativeDeposit.state(of: deposit, in: book)
-                    {
+                    if let deposit, let state = state(of: deposit) {
                         Section {
                             line("Paid", state.paid, id: "paid")
                             line("Returned", state.returned, id: "returned")

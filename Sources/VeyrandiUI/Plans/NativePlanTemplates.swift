@@ -143,9 +143,12 @@
         private func actions(_ template: NativePlanTemplate) -> some View {
             Section {
                 Button {
-                    if let plan = try? NativePlanTemplates.plan(from: template, at: Date()) {
+                    do {
+                        let plan = try NativePlanTemplates.plan(from: template, at: Date())
                         dismiss()
                         use(plan)
+                    } catch {
+                        NativeFailureLog.record("Plan from template", error)
                     }
                 } label: {
                     Text.shell("Use")

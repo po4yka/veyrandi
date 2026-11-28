@@ -175,10 +175,7 @@
         }
 
         init(_ title: LocalizedStringKey, exact value: ExactQuantity?, id: String = "") {
-            let projected = value.flatMap { quantity -> QuantizedMoney? in
-                guard case .money(let currency) = quantity.unit else { return nil }
-                return try? MoneyCalculations.quantize(quantity, using: .init(scale: currency.minorUnits))
-            }
+            let projected = value.flatMap { NativeMoneyProjection.quantized($0, stage: "debt review amount") }
             self.init(title, projected?.money, approximate: projected?.quantization.wasRounded ?? false, id: id)
         }
 

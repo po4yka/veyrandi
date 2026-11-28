@@ -69,7 +69,11 @@ final class NativeBankImportSession {
         else { return }
         isReading = true
         defer { isReading = false }
-        guard let opened = try? await Self.read(bytes, name: current.name, encoding: encoding) else { return }
+        let opened: NativeImportFile
+        do { opened = try await Self.read(bytes, name: current.name, encoding: encoding) } catch {
+            NativeFailureLog.record("Read bank import file with encoding", error)
+            return
+        }
         file = opened
         var suggested = NativeImportSettings.suggested(for: opened, target: settings.target)
         suggested.currency = settings.currency
@@ -93,10 +97,17 @@ final class NativeBankImportSession {
         isEvaluating = true
         let settings = settings
         evaluation = Task { [weak self] in
-            let result = try? await Self.evaluated(file, settings: settings, book: book)
-            guard let self, let result, !Task.isCancelled else { return }
-            preview = result
-            isEvaluating = false
+            do {
+                let result = try await Self.evaluated(file, settings: settings, book: book)
+                guard let self, !Task.isCancelled else { return }
+                preview = result
+                isEvaluating = false
+            } catch {
+                guard let self, !Task.isCancelled, !(error is CancellationError) else { return }
+                NativeFailureLog.record("Evaluate bank import", error)
+                preview = nil
+                isEvaluating = false
+            }
         }
     }
 
@@ -113,7 +124,14 @@ final class NativeBankImportSession {
         guard let read = ledger.financialRead else { return }
         let instant = Date()
         let settings = settings, shown = preview
-        guard let current = try? await Self.evaluated(file, settings: settings, book: read.ledger) else { return }
+        let current: NativeImportPreview
+        do { current = try await Self.evaluated(file, settings: settings, book: read.ledger) } catch {
+            if !(error is CancellationError) {
+                NativeFailureLog.record("Evaluate bank import before commit", error)
+                prepareFailed = true
+            }
+            return
+        }
         guard settings == self.settings, shown == preview, submission == nil else { return }
         guard current == shown else {
             preview = current
@@ -194,7 +212,9 @@ final class NativeBankImportSession {
             step = .done
         }
     }
+}
 
+extension NativeBankImportSession {
     @concurrent
     private static func load(_ url: URL) async throws -> Data {
         let scoped = url.startAccessingSecurityScopedResource()

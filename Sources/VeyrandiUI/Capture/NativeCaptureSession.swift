@@ -90,7 +90,13 @@ public final class NativeCaptureSession {
         }
         if ledger.book == nil { await ledger.load() }
         guard unitID == nil else { return }
-        let defaults = try? await ledger.entryDefaultsStore.read()
+        let defaults: NativeEntryDefaults?
+        do {
+            defaults = try await ledger.entryDefaultsStore.read()
+        } catch {
+            NativeFailureLog.record("capture entry defaults", error)
+            defaults = nil
+        }
         if let book = ledger.book, case .available(let unit) = defaults?.selection(in: book) {
             unitID = unit.id
         } else {
@@ -178,20 +184,6 @@ public final class NativeCaptureSession {
         }
     }
 
-    public func send(_ review: NativeCaptureEnvelope?) {
-        guard let review, review == envelope, let cloud else { return }
-        let input = review.input
-        envelope = nil; pendingInput = nil; resetTokenCount()
-        run(cloud.extractor, input, reviewed: cloud)
-    }
-
-    public func keepOnDevice(run now: Bool) {
-        guard envelope != nil else { return }
-        let input = pendingInput
-        envelope = nil; pendingInput = nil; route = .onDevice; resetTokenCount()
-        if now, let input { run(services.onDevice, input) }
-    }
-
     private func run(
         _ extractor: any NativeCaptureExtractor, _ input: NativeCaptureInput, reviewed: NativeCaptureCloudRoute? = nil
     ) {
@@ -223,6 +215,28 @@ public final class NativeCaptureSession {
 }
 
 extension NativeCaptureSession {
+    public var canCountTokens: Bool { envelope != nil && cloud?.countTokens != nil }
+
+    public func countTokens(_ review: NativeCaptureEnvelope?) {
+        guard let review, review == envelope, let cloud, let count = cloud.countTokens else { return }
+        let input = review.input
+        countTask?.cancel()
+        tokenCount = .counting
+        countTask = Task {
+            do {
+                guard try await self.checkRoute(cloud, input: input) else { return }
+                let value = try await count(input)
+                try Task.checkCancellation()
+                self.tokenCount = value.map { .counted($0) } ?? .failed
+            } catch NativeCaptureFailure.cloudCredentialChanged {
+                let current = await self.services.cloud?.current()
+                if !Task.isCancelled { self.applyChangedRoute(input, current: current) }
+            } catch {
+                if !Task.isCancelled { self.tokenCount = .failed }
+            }
+        }
+    }
+
     private func start(_ phase: Phase, _ work: @escaping @MainActor () async throws -> Void) {
         task?.cancel()
         generation += 1
@@ -336,8 +350,18 @@ extension NativeCaptureSession {
         return true
     }
 
+    private func resetTokenCount() {
+        countTask?.cancel(); countTask = nil; tokenCount = nil
+    }
+}
+
+extension NativeCaptureSession {
     private func reviewChangedRoute(_ input: NativeCaptureInput, current: NativeCaptureCloudRoute?) throws {
         try Task.checkCancellation()
+        applyChangedRoute(input, current: current)
+    }
+
+    private func applyChangedRoute(_ input: NativeCaptureInput, current: NativeCaptureCloudRoute?) {
         resetTokenCount()
         cloud = current
         pendingInput = current == nil ? nil : input
@@ -346,29 +370,20 @@ extension NativeCaptureSession {
         phase = .input
         if current == nil { route = .onDevice; resolvedCloud = false }
     }
+}
 
-    public var canCountTokens: Bool { envelope != nil && cloud?.countTokens != nil }
-
-    public func countTokens(_ review: NativeCaptureEnvelope?) {
-        guard let review, review == envelope, let cloud, let count = cloud.countTokens else { return }
+extension NativeCaptureSession {
+    public func send(_ review: NativeCaptureEnvelope?) {
+        guard let review, review == envelope, let cloud else { return }
         let input = review.input
-        countTask?.cancel()
-        tokenCount = .counting
-        countTask = Task {
-            do {
-                guard try await self.checkRoute(cloud, input: input) else { return }
-                let value = try await count(input)
-                try Task.checkCancellation()
-                self.tokenCount = value.map { .counted($0) } ?? .failed
-            } catch NativeCaptureFailure.cloudCredentialChanged {
-                try? await self.reviewChangedRoute(input, current: self.services.cloud?.current())
-            } catch {
-                if !Task.isCancelled { self.tokenCount = .failed }
-            }
-        }
+        envelope = nil; pendingInput = nil; resetTokenCount()
+        run(cloud.extractor, input, reviewed: cloud)
     }
 
-    private func resetTokenCount() {
-        countTask?.cancel(); countTask = nil; tokenCount = nil
+    public func keepOnDevice(run now: Bool) {
+        guard envelope != nil else { return }
+        let input = pendingInput
+        envelope = nil; pendingInput = nil; route = .onDevice; resetTokenCount()
+        if now, let input { run(services.onDevice, input) }
     }
 }

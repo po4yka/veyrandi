@@ -7,7 +7,14 @@ public struct NativeBudgetFigure: Hashable, Sendable {
     public let exact: ExactQuantity
 
     public init?(_ quantity: ExactQuantity?) {
-        guard let quantity, let shown = try? NativeBudgetAnalysis.displayAmount(quantity) else { return nil }
+        guard let quantity else { return nil }
+        let shown: QuantizedMoney
+        do {
+            shown = try NativeBudgetAnalysis.displayAmount(quantity)
+        } catch {
+            NativeFailureLog.record("budget figure display", error)
+            return nil
+        }
         money = shown.money
         isEstimated = shown.quantization.wasRounded
         exact = quantity
@@ -324,8 +331,13 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
         var result: [EntityID<Budget>: NativeBudgetBarShares] = [:]
         for plan in read.ledger.planning.budgets
         where plan.budget.definition.mode == .expenseLimit && plan.budget.metadata.state.isActive {
-            let calculations = (try? NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today, rates: rates))?
-                .calculation.value
+            var calculations: [BudgetPeriodCalculation]?
+            do {
+                calculations = try NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today, rates: rates)
+                    .calculation.value
+            } catch {
+                NativeFailureLog.record("budget bar evaluation", error)
+            }
             let period = NativeBudgetPace.currentPeriod(in: plan, today: today)
             result[plan.budget.id] = make(
                 plan: plan, calculation: calculations?.first { $0.period == period?.id }, catalog: read.ledger.catalog)

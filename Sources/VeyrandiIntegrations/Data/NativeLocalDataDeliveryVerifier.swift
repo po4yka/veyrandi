@@ -12,7 +12,9 @@ public struct NativeLocalDataDeliveryVerifier: NativeDataDeliveryVerifying {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do {
             let handle = try FileHandle(forReadingFrom: url)
-            defer { try? handle.close() }
+            defer {
+                do { try handle.close() } catch { NativeFailureLog.record("delivery verifier close", error) }
+            }
             let length = try handle.seekToEnd()
             guard length <= UInt64(maximumBytes) else { return .oversized }
             guard length == UInt64(bytes.count) else { return .mismatch }

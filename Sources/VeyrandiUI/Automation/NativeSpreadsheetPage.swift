@@ -18,7 +18,12 @@
         private var folder: URL? {
             var stale = false
             guard !bookmark.isEmpty else { return nil }
-            return try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale)
+            do {
+                return try URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale)
+            } catch {
+                NativeFailureLog.record("spreadsheet folder bookmark resolve", error)
+                return nil
+            }
         }
 
         var body: some View {
@@ -69,7 +74,12 @@
                 guard case .success(let url) = result else { return }
                 let access = url.startAccessingSecurityScopedResource()
                 defer { if access { url.stopAccessingSecurityScopedResource() } }
-                bookmark = (try? url.bookmarkData()) ?? Data()
+                do {
+                    bookmark = try url.bookmarkData()
+                } catch {
+                    NativeFailureLog.record("spreadsheet folder bookmark", error)
+                    bookmark = Data()
+                }
             }
         }
 
@@ -93,7 +103,7 @@
         private func deliver() async {
             guard let folder, let book = ledger.book,
                 let today = SystemSurfaceDisplay.financialDay(Date(), timeZone: .current),
-                let start = try? FinancialDate(year: today.year, month: today.month, day: 1)
+                let start = FinancialDate(checkedYear: today.year, month: today.month, day: 1)
             else { failed = true; return }
             busy = true
             defer { busy = false }

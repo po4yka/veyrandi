@@ -8,7 +8,12 @@
         var size: LumenMoneyText.Size = .row
         var scope: LocalizedStringKey?
         private var totals: [Money]? {
-            try? NativeOverviewProjection.upcomingTotals(items)
+            do {
+                return try NativeOverviewProjection.upcomingTotals(items)
+            } catch {
+                NativeFailureLog.record("overview upcoming totals", error)
+                return nil
+            }
         }
 
         var body: some View {

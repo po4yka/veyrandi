@@ -192,10 +192,13 @@
         }
 
         private func monthTotal(_ data: NativePlannedCalendarData, text: NativePlannedText) -> String? {
-            guard let first = try? data.month.month.first,
-                let all = try? NativePlannedDay(date: first, items: data.items)
-            else { return nil }
-            return text.total(all)
+            do {
+                let all = try NativePlannedDay(date: data.month.month.first, items: data.items)
+                return text.total(all)
+            } catch {
+                NativeFailureLog.record("calendar month total", error)
+                return nil
+            }
         }
 
         private func plannedFigure(
@@ -224,8 +227,12 @@
 
         private func move(_ step: Int) {
             guard let shownMonth else { return }
-            month = try? step < 0 ? shownMonth.previous() : shownMonth.next()
-            selected = nil
+            do {
+                month = try step < 0 ? shownMonth.previous() : shownMonth.next()
+                selected = nil
+            } catch {
+                NativeFailureLog.record("calendar month step", error)
+            }
         }
 
         private func load() async {
@@ -233,11 +240,16 @@
             guard let input, let shownMonth else { model = nil; return }
             let report = await input.report()
             guard !Task.isCancelled else { return }
-            guard let report,
-                let built = try? NativeCalendarCalculation.make(
+            guard let report else { model = nil; failed = true; return }
+            do {
+                model = try NativeCalendarCalculation.make(
                     report: report, month: shownMonth, today: input.today, firstWeekday: firstWeekday)
-            else { model = nil; failed = true; return }
-            model = built
+            } catch {
+                NativeFailureLog.record("calendar month calculation", error)
+                model = nil
+                failed = true
+                return
+            }
             if selected == nil, shownMonth == NativeStoryMonth(containing: input.today) { selected = input.today }
         }
 

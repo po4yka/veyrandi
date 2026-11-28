@@ -31,9 +31,14 @@
                 let reporting = current.options.lazy.flatMap(\.costs).compactMap(\.price).first?.currency
                     ?? current.currency ?? currencySession?.value?.reportingCurrency
             else { return nil }
-            return try? NativePlanComparison.compare(
-                current, read: read, cutoff: today, rates: currencySession?.value?.activeRates ?? [],
-                reporting: reporting)
+            do {
+                return try NativePlanComparison.compare(
+                    current, read: read, cutoff: today, rates: currencySession?.value?.activeRates ?? [],
+                    reporting: reporting)
+            } catch {
+                NativeFailureLog.record("Plan comparison", error)
+                return nil
+            }
         }
 
         var body: some View {
@@ -189,7 +194,7 @@
         private var draft: NativePlanScenario? {
             guard let reporting else { return nil }
             let money =
-                (try? LocalizedMoneyInput.parse(floor, currency: reporting, locale: locale))
+                (LocalizedMoneyInput.money(floor, currency: reporting, locale: locale))
                 ?? Money(.zero, currency: reporting)
             return .init(
                 id: scenario?.id ?? .init(), name: name.isEmpty ? plan.name : name, horizonMonths: months, floor: money,
@@ -200,10 +205,15 @@
             guard let draft, let reporting, let read = ledger.financialRead,
                 let today = NativeFinancialDay.current(referenceDate)
             else { return nil }
-            return try? NativePlanScenarioRun.evaluate(
-                draft, plan: plan, plans: life?.book?.plans ?? [plan], read: read,
-                market: .init(
-                    cutoff: today, rates: currencySession?.value?.activeRates ?? [], reporting: reporting))
+            do {
+                return try NativePlanScenarioRun.evaluate(
+                    draft, plan: plan, plans: life?.book?.plans ?? [plan], read: read,
+                    market: .init(
+                        cutoff: today, rates: currencySession?.value?.activeRates ?? [], reporting: reporting))
+            } catch {
+                NativeFailureLog.record("Plan scenario", error)
+                return nil
+            }
         }
 
         var body: some View {
@@ -304,7 +314,7 @@
 
         private func addReceipt() {
             guard let reporting, let trimmed = NativeLifeFormat.name(receiptName),
-                let money = try? LocalizedMoneyInput.parse(receiptAmount, currency: reporting, locale: locale),
+                let money = LocalizedMoneyInput.money(receiptAmount, currency: reporting, locale: locale),
                 money.amount > .zero
             else {
                 message = "Enter a valid amount."
@@ -319,7 +329,7 @@
 
         private func parsedFloor() -> Bool {
             guard let reporting else { return false }
-            return (try? LocalizedMoneyInput.parse(floor, currency: reporting, locale: locale)) != nil
+            return (LocalizedMoneyInput.money(floor, currency: reporting, locale: locale)) != nil
         }
 
         private func save() async -> Bool {

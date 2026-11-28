@@ -29,7 +29,7 @@ extension NativeCaptureSession {
             }
             await keepImage(for: draft)
             if await finishTripLink(draft) {
-                try? await ledger.draftStore.remove(id: draft.id, spaceID: draft.spaceID)
+                await removeSavedDraft(draft)
             }
             remove(card); savedCount += 1
         }
@@ -41,13 +41,19 @@ extension NativeCaptureSession {
         if let retained = plans[card.id] {
             prepared = retained
         } else {
-            guard let read = ledger.financialRead,
-                let input = try? NativeCaptureReview.plan(
-                    card, unit: unit, timeZoneIdentifier: TimeZone.current.identifier),
-                let made = try? NativeOccurrenceCommands.save(
+            guard let read = ledger.financialRead else { failure = .unsaved; return false }
+            let made: NativeOccurrencePrepared
+            do {
+                let input = try NativeCaptureReview.plan(
+                    card, unit: unit, timeZoneIdentifier: TimeZone.current.identifier)
+                made = try NativeOccurrenceCommands.save(
                     input, read: read,
                     stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: Date()))
-            else { failure = .unsaved; return false }
+            } catch {
+                NativeFailureLog.record("capture plan save", error)
+                failure = .unsaved
+                return false
+            }
             plans[card.id] = made
             prepared = made
         }
@@ -113,13 +119,24 @@ extension NativeCaptureSession {
 
     private func keepImage(for draft: NativeEntryDraft) async {
         guard keepsImage, let image, let attachments else { return }
-        guard let jpeg = await NativeAttachmentImage.photo(image, crop: imageCrop),
-            (try? await attachments.add(
-                jpeg, contentType: NativeAttachmentContent.jpeg, to: .event(draft.eventID), at: Date()))
-                != nil
-        else {
+        guard let jpeg = await NativeAttachmentImage.photo(image, crop: imageCrop) else {
             imageNotKept = true
             return
+        }
+        do {
+            _ = try await attachments.add(
+                jpeg, contentType: NativeAttachmentContent.jpeg, to: .event(draft.eventID), at: Date())
+        } catch {
+            NativeFailureLog.record("capture image attach", error)
+            imageNotKept = true
+        }
+    }
+
+    private func removeSavedDraft(_ draft: NativeEntryDraft) async {
+        do {
+            try await ledger.draftStore.remove(id: draft.id, spaceID: draft.spaceID)
+        } catch {
+            NativeFailureLog.record("capture draft cleanup", error)
         }
     }
 

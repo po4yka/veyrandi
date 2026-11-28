@@ -16,7 +16,7 @@ enum CapitalArithmetic {
         ).money
     }
     static func monthEnd(_ date: FinancialDate) -> Bool {
-        (try? FinancialDate(year: date.year, month: date.month, day: date.day + 1)) == nil
+        FinancialDate(checkedYear: date.year, month: date.month, day: date.day + 1) == nil
     }
     static func inputs(_ events: [LedgerEvent]) throws -> [CalculationInputRevision] {
         try events.flatMap { event in

@@ -48,8 +48,13 @@
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
                 return nil
             }
-            return try? NativeTripCategorySpending.read(
-                trip: trip, read: read, today: today, rates: currency?.value?.activeRates ?? [])
+            do {
+                return try NativeTripCategorySpending.read(
+                    trip: trip, read: read, today: today, rates: currency?.value?.activeRates ?? [])
+            } catch {
+                NativeFailureLog.record("overview trip category spending", error)
+                return nil
+            }
         }
 
         private func text(spent: Money?, planned: Money) -> String {
@@ -138,10 +143,16 @@
                 }
             for id in order {
                 guard let text = amounts[id].flatMap(NativeLifeFormat.optionalText) else { continue }
-                guard let money = try? LocalizedMoneyInput.parse(text, currency: currency, locale: locale),
-                    let row = try? NativeTripCategoryBudget(category: id, planned: money)
-                else { failed = true; return }
-                plan.append(row)
+                guard let money = LocalizedMoneyInput.money(text, currency: currency, locale: locale) else {
+                    failed = true
+                    return
+                }
+                do {
+                    plan.append(try NativeTripCategoryBudget(category: id, planned: money))
+                } catch {
+                    failed = true
+                    return
+                }
             }
             let extras = NativeTripExtras(
                 travelCurrency: trip.extras.travelCurrency, sharing: trip.extras.sharing, categoryPlan: plan)

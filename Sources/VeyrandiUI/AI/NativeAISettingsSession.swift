@@ -33,12 +33,18 @@ public final class NativeAISettingsSession {
                 let handle = preferences.credentials[provider]?.handle
                 let catalog = try await store.catalog(for: provider, matching: handle)
                 if preferences.credentials[provider]?.handle == handle { catalogs[provider] = catalog }
-                guard let stored = try? await service.storedHandles(provider) else { continue }
+                let stored: Set<UUID>
+                do {
+                    stored = try await service.storedHandles(provider)
+                } catch {
+                    NativeFailureLog.record("ai stored key handles", error)
+                    continue
+                }
                 let candidates = stored.subtracting(Self.connectingHandles)
                 if !candidates.isEmpty {
                     let active = try await store.read().credentials[provider]?.handle
                     for handle in candidates where handle != active {
-                        try? await service.removeKey(provider, handle: handle)
+                        await removeSupersededKey(provider, handle: handle)
                     }
                 }
             }
@@ -75,26 +81,6 @@ public final class NativeAISettingsSession {
     }
 
     @discardableResult
-    public func saveReview(_ review: NativeAIReviewPolicy) async -> Bool {
-        await update { value in
-            if let index = value.reviews.firstIndex(where: { $0.id == review.id }) {
-                value.reviews[index] = review
-            } else {
-                value.reviews.append(review)
-            }
-        }
-    }
-
-    @discardableResult
-    public func deleteReview(_ id: UUID) async -> Bool {
-        await update { $0.reviews.removeAll { $0.id == id } }
-    }
-
-    public func setReviewsBeforeSending(_ value: Bool) async {
-        await update { $0.reviewsBeforeSending = value }
-    }
-
-    @discardableResult
     public func chooseModel(_ id: String, for provider: NativeAIProvider) async -> Bool {
         guard let handle = preferences.credentials[provider]?.handle else { return false }
         return await update(
@@ -107,7 +93,12 @@ public final class NativeAISettingsSession {
     }
 
     public func refreshUsage(_ provider: NativeAIProvider) async {
-        totals[provider] = try? await store.usageTotal(for: provider, month: NativeAIUsageMonth(now()))
+        do {
+            totals[provider] = try await store.usageTotal(for: provider, month: NativeAIUsageMonth(now()))
+        } catch {
+            NativeFailureLog.record("ai usage total", error)
+            totals[provider] = nil
+        }
     }
 
     public func refreshAccount(_ provider: NativeAIProvider) async {
@@ -159,7 +150,7 @@ public final class NativeAISettingsSession {
             throw storeUnavailable ? NativeAIFailure.keyStoreUnavailable : .routeChanged
         }
         accounts[provider] = facts
-        if let previous { try? await service.removeKey(provider, handle: previous) }
+        if let previous { await removeSupersededKey(provider, handle: previous) }
         catalogs[provider] = nil
         do {
             try await loadCatalog(provider)
@@ -176,14 +167,6 @@ public final class NativeAISettingsSession {
                     && self.blocker(provider, model: model) == nil
             },
             { $0.models[provider] = model })
-    }
-
-    private func loadCatalog(_ provider: NativeAIProvider) async throws {
-        guard let handle = preferences.credentials[provider]?.handle else { throw NativeAIFailure.missingKey }
-        let catalog = try await service.catalog(provider, handle: handle, at: now())
-        let accepted = try await store.saveCatalog(catalog)
-        guard preferences.credentials[provider]?.handle == handle else { throw NativeAIFailure.routeChanged }
-        catalogs[provider] = accepted
     }
 
     @discardableResult
@@ -213,8 +196,12 @@ public final class NativeAISettingsSession {
                 storeUnavailable = false
                 return true
             } catch {
-                guard let current = try? await store.read() else { break }
-                preferences = current
+                do {
+                    preferences = try await store.read()
+                } catch {
+                    NativeFailureLog.record("ai preferences reread", error)
+                    break
+                }
                 storeUnavailable = false
             }
         }
@@ -224,6 +211,14 @@ public final class NativeAISettingsSession {
 }
 
 extension NativeAISettingsSession {
+    private func loadCatalog(_ provider: NativeAIProvider) async throws {
+        guard let handle = preferences.credentials[provider]?.handle else { throw NativeAIFailure.missingKey }
+        let catalog = try await service.catalog(provider, handle: handle, at: now())
+        let accepted = try await store.saveCatalog(catalog)
+        guard preferences.credentials[provider]?.handle == handle else { throw NativeAIFailure.routeChanged }
+        catalogs[provider] = accepted
+    }
+
     public func loadPlanAccount() async {
         guard let connection = service as? any ChatGPTPlanConnecting else { return }
         do { planAccount = try await connection.account() } catch { failure = .keyStoreUnavailable }
@@ -311,5 +306,37 @@ extension NativeAISettingsSession {
             self.accounts[provider] = nil
             try await self.service.removeKey(provider, handle: handle)
         }
+    }
+}
+
+extension NativeAISettingsSession {
+    fileprivate func removeSupersededKey(_ provider: NativeAIProvider, handle: UUID) async {
+        do {
+            try await service.removeKey(provider, handle: handle)
+        } catch {
+            NativeFailureLog.record("ai superseded key removal", error)
+        }
+    }
+}
+
+extension NativeAISettingsSession {
+    @discardableResult
+    public func saveReview(_ review: NativeAIReviewPolicy) async -> Bool {
+        await update { value in
+            if let index = value.reviews.firstIndex(where: { $0.id == review.id }) {
+                value.reviews[index] = review
+            } else {
+                value.reviews.append(review)
+            }
+        }
+    }
+
+    @discardableResult
+    public func deleteReview(_ id: UUID) async -> Bool {
+        await update { $0.reviews.removeAll { $0.id == id } }
+    }
+
+    public func setReviewsBeforeSending(_ value: Bool) async {
+        await update { $0.reviewsBeforeSending = value }
     }
 }

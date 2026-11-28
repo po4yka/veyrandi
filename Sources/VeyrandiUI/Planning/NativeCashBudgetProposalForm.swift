@@ -29,11 +29,21 @@
 
         private var rows: [NativeCashBudgetProposalRow]? {
             guard let read = ledger.financialRead else { return nil }
-            return try? NativeCashBudgetProposalPreparation.preview(input, read: read)
+            do {
+                return try NativeCashBudgetProposalPreparation.preview(input, read: read)
+            } catch {
+                NativeFailureLog.record("cash budget proposal preview", error)
+                return nil
+            }
         }
         private var run: FundingRun? {
             guard let read = ledger.financialRead else { return nil }
-            return try? NativeCashBudgetFunding.run(currency: input.currency, read: read, cutoff: input.cutoff)
+            do {
+                return try NativeCashBudgetFunding.run(currency: input.currency, read: read, cutoff: input.cutoff)
+            } catch {
+                NativeFailureLog.record("cash budget proposal funding run", error)
+                return nil
+            }
         }
         private var canConfirm: Bool { rows?.contains { $0.suggested.isPositive } == true }
 
@@ -215,9 +225,7 @@
 
         private func reviewAgain() async {
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
-                var fresh = try? NativeCashBudgetProposalInput(
-                    currency: input.currency, read: read, cutoff: today,
-                    timeZoneIdentifier: TimeZone.current.identifier)
+                var fresh = freshInput(read: read, today: today)
             else { invalid = true; return }
             fresh.selected = input.selected.intersection(fresh.lines.map(\.id)); fresh.allowPartial = input.allowPartial
             if let submission, !(await submission.reviewAgain()) { return }
@@ -226,6 +234,17 @@
             let model = NativePlanningDraftSession(ledger: ledger)
             recovery = model
             await model.start(content: .cashProposal(fresh), locale: inputLocale)
+        }
+
+        private func freshInput(read: FinancialEngineRead, today: FinancialDate) -> NativeCashBudgetProposalInput? {
+            do {
+                return try NativeCashBudgetProposalInput(
+                    currency: input.currency, read: read, cutoff: today,
+                    timeZoneIdentifier: TimeZone.current.identifier)
+            } catch {
+                NativeFailureLog.record("cash budget proposal fresh review", error)
+                return nil
+            }
         }
 
         private var clock: Date { NativeFinancialDay.instant(referenceDate) }

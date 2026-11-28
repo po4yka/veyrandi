@@ -75,7 +75,7 @@ public enum NativeCaptureParser {
             let assumed = repeatRule == .yearly && dates.isEmpty
             let date =
                 dates.first?.date
-                ?? (assumed ? (try? FinancialDate(year: input.today.year, month: 12, day: 31)) : nil) ?? input.today
+                ?? (assumed ? (FinancialDate(checkedYear: input.today.year, month: 12, day: 31)) : nil) ?? input.today
             var issues: [NativeCaptureIssue] = amounts.count > 1 ? [.severalAmounts] : []
             if repeatRule != nil { issues.append(.repeats) } else if date > input.today { issues.append(.futureDate) }
             if assumed { issues.append(.assumedDate) }
@@ -102,8 +102,9 @@ public enum NativeCaptureParser {
         for (words, rule) in patterns {
             let slash = rule == .monthly ? #"|/\s*month(?!\p{L})"# : ""
             let pattern = #"(?<!\p{L})(?:"# + words + #")(?!\p{L})"# + slash
-            guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
-                let match = regex.firstMatch(in: quote, range: NSRange(quote.startIndex..., in: quote)),
+            guard
+                let match = regex(pattern, caseInsensitive: true).firstMatch(
+                    in: quote, range: NSRange(quote.startIndex..., in: quote)),
                 let range = Range(match.range, in: quote)
             else { continue }
             return (quote.replacingCharacters(in: range, with: " "), rule)
@@ -114,9 +115,7 @@ public enum NativeCaptureParser {
     static func segments(of text: String) -> [Range<String.Index>] {
         let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
         let pattern = #"\n|;|,(?=\s)"# + inDate + #"|(?<=\s)(?:and|then|plus|и|потом|плюс)(?=\s)"#
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
-            return [text.startIndex..<text.endIndex]
-        }
+        let regex = regex(pattern, caseInsensitive: true)
         var result: [Range<String.Index>] = []
         var start = text.startIndex
         for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
@@ -193,8 +192,9 @@ public enum NativeCaptureParser {
 
     static func balanceStart(in text: String) -> String.Index? {
         let pattern = #"(?<!\p{L})(balance|available|остаток|баланс|доступно)(?!\p{L})"#
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
-            let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text))
+        guard
+            let match = regex(pattern, caseInsensitive: true).firstMatch(
+                in: text, range: NSRange(text.startIndex..., in: text))
         else { return nil }
         return Range(match.range, in: text)?.lowerBound
     }
@@ -227,14 +227,14 @@ extension NativeCaptureParser {
         let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате):)"#
         let before = #"(?:(?<![\p{L}\d.,:/*•])|(?<=\p{Lu}{3})|"# + afterTotal + ")"
         let pattern = before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%])"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        let regex = regex(pattern)
         var result: [AmountMatch] = []
         var weights: [Int] = []
         for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
             guard let range = Range(match.range, in: text),
                 !excluded.contains(where: { $0.overlaps(range) }),
                 let canonical = canonicalNumber(String(text[range]), decimalSeparator: reading.decimalSeparator),
-                let value = try? ExactDecimal(canonical)
+                let value = ExactDecimal(exactly: canonical)
             else { continue }
             if isWeight(after: range.upperBound, in: text) { continue }
             let suffix = currencyAfter(range.upperBound, in: text, home: reading.homeCurrency)
@@ -380,17 +380,22 @@ extension NativeCaptureParser {
         let filler =
             #"(?<!\p{L})(for|on|at|spent|paid|pay|bought|cost|costs|about|"#
             + #"за|на|потратил\p{L}?|заплатил\p{L}?|купил\p{L}?|стоил\p{L}?|около)(?!\p{L})"#
-        if let regex = try? NSRegularExpression(pattern: filler, options: [.caseInsensitive]) {
-            value = regex.stringByReplacingMatches(
-                in: value, range: NSRange(value.startIndex..., in: value), withTemplate: " ")
-        }
+        value = regex(filler, caseInsensitive: true).stringByReplacingMatches(
+            in: value, range: NSRange(value.startIndex..., in: value), withTemplate: " ")
         let words = value.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         return words.trimmingCharacters(in: .punctuationCharacters.union(.whitespaces).union(.symbols))
     }
 
     static func matches(_ pattern: String, in text: String) -> Bool {
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return false }
-        return regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+        regex(pattern, caseInsensitive: true).firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+    }
+
+    static func regex(_ pattern: String, caseInsensitive: Bool = false) -> NSRegularExpression {
+        do {
+            return try NSRegularExpression(pattern: pattern, options: caseInsensitive ? [.caseInsensitive] : [])
+        } catch {
+            preconditionFailure("capture pattern: \(error)")
+        }
     }
 }
 

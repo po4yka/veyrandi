@@ -12,9 +12,14 @@
         let category: EntityID<VeyrandiCore.Category>?
 
         init?(_ plan: NativePlan, figures: NativePlanFigures, book: LedgerBook?, hidden: Bool) {
-            guard let unpaid = try? NativePlanRecords.firstUnpaid(plan, paidByStage: figures.paidByStage),
-                Self.unit(unpaid.left.currency, book: book) != nil
-            else { return nil }
+            let unpaid: NativePlanRecords.UnpaidStage?
+            do {
+                unpaid = try NativePlanRecords.firstUnpaid(plan, paidByStage: figures.paidByStage)
+            } catch {
+                NativeFailureLog.record("Plan first unpaid stage", error)
+                return nil
+            }
+            guard let unpaid, Self.unit(unpaid.left.currency, book: book) != nil else { return nil }
             payment = .init(plan: plan.id, stage: unpaid.stage.id, refundable: unpaid.stage.refundable)
             amount = hidden ? nil : unpaid.left
             currency = unpaid.left.currency
@@ -82,10 +87,14 @@
             let instant = NativeFinancialDay.instant(referenceDate)
             let context = NativePlanFundingContext(
                 cutoff: today, timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID, at: instant)
-            guard
-                let link = try? NativePlanRecords.linkNewRecord(
+            let link: NativePlanRecords.Link
+            do {
+                link = try NativePlanRecords.linkNewRecord(
                     value.eventID, payment: payment, plans: plans, read: read, context: context)
-            else { return false }
+            } catch {
+                NativeFailureLog.record("Plan payment link", error)
+                return false
+            }
             guard await life.updatePlan(payment.plan, { $0.payments = link.plan.payments }) else { return false }
             if let command = link.command {
                 guard await ledger.commitOnce(command, expectedBasis: read.basis, at: instant) else { return false }

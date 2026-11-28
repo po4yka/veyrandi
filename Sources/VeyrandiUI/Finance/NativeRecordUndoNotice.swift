@@ -116,20 +116,26 @@ public final class NativeRecordUndoNotice {
         guard let read = ledger.financialRead, let reversal else { return nil }
         let book = read.ledger
         let command: LedgerCommand?
-        switch reversal {
-        case .trash(let records):
-            command = NativeRecordUndo.trashGroup(of: records, in: book).flatMap {
-                try? NativeRecordActions.restore(
-                    $0, book: book, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
-            }
-        case .edit(let prior, let edited):
-            command = try? NativeRecordActions.revert(
-                (edited: edited, prior: prior), book: book, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
-        case .approval(let approval):
-            command =
-                (try? NativeOccurrenceCommands.undoApproval(
+        do {
+            switch reversal {
+            case .trash(let records):
+                command = try NativeRecordUndo.trashGroup(of: records, in: book).map {
+                    try NativeRecordActions.restore(
+                        $0, book: book, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
+                }
+            case .edit(let prior, let edited):
+                command = try NativeRecordActions.revert(
+                    (edited: edited, prior: prior), book: book, deviceID: ledger.deviceID, operationID: UUID(),
+                    at: instant)
+            case .approval(let approval):
+                command = try NativeOccurrenceCommands.undoApproval(
                     approval, read: read,
-                    stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: instant)))?.command
+                    stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: instant)
+                ).command
+            }
+        } catch {
+            NativeFailureLog.record("record undo preparation", error)
+            return nil
         }
         return command.map { .init(command: $0, basis: read.basis, instant: instant, ledger: ledger) }
     }

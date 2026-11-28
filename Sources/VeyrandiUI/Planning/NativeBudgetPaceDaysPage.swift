@@ -14,9 +14,14 @@
             rates: [ExchangeRateBasis]
         ) -> NativeBudgetPaceOutcome {
             guard let held = NativeBudgetPace.resolve(budget: budget, period: period, in: read) else { return .absent }
-            let made = try? NativeBudgetPace.make(
-                plan: held.plan, period: held.period, read: read, today: today, rates: rates)
-            return made.map(Self.pace) ?? .failed
+            do {
+                return .pace(
+                    try NativeBudgetPace.make(
+                        plan: held.plan, period: held.period, read: read, today: today, rates: rates))
+            } catch {
+                NativeFailureLog.record("budget pace days page", error)
+                return .failed
+            }
         }
     }
 

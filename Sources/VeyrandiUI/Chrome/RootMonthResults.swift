@@ -26,22 +26,35 @@
             }
 
             func captions() -> [NativeStoryMonth: String] {
-                guard !Task.isCancelled, !months.isEmpty,
-                    let context = try? FinancialCalculationContext(
-                        basis: read.basis, cutoff: today, reportingCurrency: reportingCurrency, rates: rates),
-                    let reports = try? FinancialReportEngine.MonthlyReports(
+                guard !Task.isCancelled, !months.isEmpty else { return [:] }
+                let reports: FinancialReportEngine.MonthlyReports
+                do {
+                    let context = try FinancialCalculationContext(
+                        basis: read.basis, cutoff: today, reportingCurrency: reportingCurrency, rates: rates)
+                    reports = try FinancialReportEngine.MonthlyReports(
                         source: .init(context: context, ledger: read.ledger))
-                else { return [:] }
+                } catch {
+                    NativeFailureLog.record("root month captions context", error)
+                    return [:]
+                }
                 let localizer = Localizer(locale: locale)
                 var captions: [NativeStoryMonth: String] = [:]
                 for month in months {
                     if Task.isCancelled { return [:] }
-                    guard let period = try? month.period,
-                        let report = try? reports.report(in: period),
-                        let summary = try? NativeDifferenceProjection.summary(report, hidden: false),
-                        case .loaded(let totals) = summary.phase, totals.missingRates == nil,
+                    captions[month] = caption(for: month, reports: reports, localizer: localizer)
+                }
+                return captions
+            }
+
+            private func caption(
+                for month: NativeStoryMonth, reports: FinancialReportEngine.MonthlyReports, localizer: Localizer
+            ) -> String? {
+                do {
+                    guard let report = try reports.report(in: try month.period) else { return nil }
+                    let summary = try NativeDifferenceProjection.summary(report, hidden: false)
+                    guard case .loaded(let totals) = summary.phase, totals.missingRates == nil,
                         totals.income != nil || totals.expense != nil
-                    else { continue }
+                    else { return nil }
                     let rows = report.value?.rows ?? []
                     let incomeEstimated =
                         totals.income.map { side in
@@ -60,11 +73,12 @@
                     let estimated = incomeEstimated || expenseEstimated
                     let result =
                         (estimated ? "\u{2248}\u{00A0}" : "") + localizer.money(totals.difference, signed: true)
-                    captions[month] =
-                        month == NativeStoryMonth(containing: today)
+                    return month == NativeStoryMonth(containing: today)
                         ? result + " · " + localizer("in progress") : result
+                } catch {
+                    NativeFailureLog.record("root month caption", error)
+                    return nil
                 }
-                return captions
             }
         }
     }

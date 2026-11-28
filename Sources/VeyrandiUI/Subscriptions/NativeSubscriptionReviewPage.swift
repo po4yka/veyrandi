@@ -52,7 +52,12 @@
             .toolbarTitleDisplayMode(.inline)
             .task(id: Inputs(generation: ledger.book?.generation, today: today)) {
                 guard let book = ledger.book, let today else { model = nil; return }
-                model = try? NativeSubscriptionReviewModel(book: book, today: today)
+                do {
+                    model = try NativeSubscriptionReviewModel(book: book, today: today)
+                } catch {
+                    NativeFailureLog.record("Build subscription review", error)
+                    model = nil
+                }
             }
         }
 

@@ -143,7 +143,7 @@
                 set: { value in
                     let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: value)
                     guard let year = parts.year, let month = parts.month, let day = parts.day else { return }
-                    draft[keyPath: path] = try? FinancialDate(year: year, month: month, day: day)
+                    draft[keyPath: path] = FinancialDate(checkedYear: year, month: month, day: day)
                 })
         }
     }
@@ -222,7 +222,7 @@
         fileprivate func bound(_ text: String) -> Money? {
             let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !value.isEmpty, let amountCurrency,
-                let money = try? LocalizedMoneyInput.parse(value, currency: amountCurrency, locale: locale),
+                let money = LocalizedMoneyInput.money(value, currency: amountCurrency, locale: locale),
                 !money.isNegative
             else { return nil }
             return money

@@ -31,8 +31,13 @@
             let first = Self.earlier(selected, lower) ? selected : lower
             var month = Self.earlier(upper, selected) ? selected : upper
             var list = [month]
-            while month != first, list.count < 1_200, let previous = try? month.previous() {
-                month = previous
+            while month != first, list.count < 1_200 {
+                do {
+                    month = try month.previous()
+                } catch {
+                    NativeFailureLog.record("root month list", error)
+                    break
+                }
                 list.append(month)
             }
             return list

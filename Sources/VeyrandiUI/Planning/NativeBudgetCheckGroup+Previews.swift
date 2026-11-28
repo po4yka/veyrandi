@@ -5,7 +5,7 @@
 
     private enum NativeBudgetCheckPreviewData {
         static func money(_ amount: String) -> Money {
-            (try? Money(amount, currency: .eur)) ?? Money(.zero, currency: .eur)
+            (Money(exactly: amount, currency: .eur)) ?? Money(.zero, currency: .eur)
         }
 
         static var warnings: [NativeBudgetWarning] {

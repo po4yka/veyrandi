@@ -81,10 +81,14 @@
 
         func figure(_ items: [NativePlannedItem], on date: FinancialDate) -> String {
             let count = localizer("\(items.count) planned items")
-            guard let day = try? NativePlannedDay(date: date, items: items), let total = total(day) else {
+            do {
+                let day = try NativePlannedDay(date: date, items: items)
+                guard let total = total(day) else { return count }
+                return "\(total) · \(count)"
+            } catch {
+                NativeFailureLog.record("calendar planned figure", error)
                 return count
             }
-            return "\(total) · \(count)"
         }
     }
 #endif

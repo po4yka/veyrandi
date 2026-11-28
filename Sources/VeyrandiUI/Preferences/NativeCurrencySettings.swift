@@ -96,7 +96,7 @@
                 selection: Binding<String?>(
                     get: { session.value?.reportingCurrency?.code },
                     set: { code in
-                        guard let code, let currency = try? Currency(code: code) else { return }
+                        guard let code, let currency = Currency(isoCode: code) else { return }
                         Task { await session.chooseReportingCurrency(currency) }
                     })
             ) {

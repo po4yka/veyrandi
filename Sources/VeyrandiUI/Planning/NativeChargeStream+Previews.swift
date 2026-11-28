@@ -2,11 +2,15 @@
     import SwiftUI
     import VeyrandiApplication
 
+    private typealias Fixture = NativeSubscriptionCostPreviewFixture
+
     private struct ChargeStreamPreviewHost: View {
         let plan: NativeSubscriptionPlan?
 
         var body: some View {
-            if let plan, let stream = try? NativeSubscriptionStream.make(plan: plan) {
+            if let plan,
+                let stream = Fixture.built("stream", { try NativeSubscriptionStream.make(plan: plan) })
+            {
                 List {
                     Section {
                         NativeChargeStream(stream: stream)

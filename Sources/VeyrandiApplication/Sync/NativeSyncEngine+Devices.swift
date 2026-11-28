@@ -16,10 +16,14 @@ extension NativeSyncEngine {
     }
 
     func announceNow() async {
-        guard let state = try? await services.state.read(spaceID: spaceID), let ring = try? await keyRing(),
-            let announced = try? await announce(state, ring: ring, at: Date())
-        else { return }
-        try? await saveWhileEnabled(announced)
+        do {
+            guard let state = try await services.state.read(spaceID: spaceID) else { return }
+            let ring = try await keyRing()
+            let announced = try await announce(state, ring: ring, at: Date())
+            try await saveWhileEnabled(announced)
+        } catch {
+            NativeFailureLog.record("Device announcement", error)
+        }
     }
 
     func announce(_ current: NativeSyncState, ring: [Int: NativeSyncKey], at instant: Date) async throws
@@ -114,9 +118,13 @@ extension NativeSyncEngine {
     private func open<Value: Decodable>(
         _ type: Value.Type, _ envelope: NativeSyncEnvelope, ring: [Int: NativeSyncKey]
     ) -> Value? {
-        guard envelope.header.spaceID == spaceID, let key = ring[envelope.header.epoch],
-            let plaintext = try? services.crypto.open(envelope, key: key)
-        else { return nil }
-        return try? JSONDecoder().decode(type, from: plaintext)
+        guard envelope.header.spaceID == spaceID, let key = ring[envelope.header.epoch] else { return nil }
+        do {
+            let plaintext = try services.crypto.open(envelope, key: key)
+            return try JSONDecoder().decode(type, from: plaintext)
+        } catch {
+            NativeFailureLog.record("Device record opening", error)
+            return nil
+        }
     }
 }

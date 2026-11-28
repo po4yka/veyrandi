@@ -90,7 +90,7 @@ public enum NativeTripBalance {
             let signed: ExactDecimal? =
                 switch component.purpose {
                 case .expense, .fee, .retainedDeposit: component.amount.amount
-                case .refund: try component.amount.amount.negated()
+                case .refund: component.amount.amount.negated()
                 default: nil
                 }
             guard let signed else { continue }
@@ -122,7 +122,7 @@ public enum NativeTripBalance {
         var result: [NativeTripTransfer] = []
         while let pair = nextPair(values) {
             let (debtor, creditor) = pair
-            let owed = try values[debtor].negated()
+            let owed = values[debtor].negated()
             let amount = min(owed, values[creditor])
             result.append(try .init(from: debtor, recipient: creditor, amount: Money(amount, currency: currency)))
             values[debtor] = try values[debtor].adding(amount)

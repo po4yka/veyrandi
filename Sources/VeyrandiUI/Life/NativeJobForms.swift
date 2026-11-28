@@ -129,7 +129,7 @@
         }
 
         private func definition() -> (PayDefinition, ExactDecimal?)? {
-            guard let money = try? LocalizedMoneyInput.parse(amount, currency: job.currency, locale: locale),
+            guard let money = LocalizedMoneyInput.money(amount, currency: job.currency, locale: locale),
                 money.isPositive
             else {
                 error = "Enter an amount."
@@ -137,11 +137,17 @@
             }
             guard let multiplier = NativeLifeFormat.parseDecimal(overtime, locale: locale, empty: .one),
                 let percent = NativeLifeFormat.parseDecimal(deduction, locale: locale, empty: .zero),
-                let rate = NativeLifeFormat.scaled(percent, over: 100),
-                let adjustments = try? PayAdjustments(
-                    overtimeMultiplier: kind == .hourly ? multiplier : .one, userDeductionRate: rate)
+                let rate = NativeLifeFormat.scaled(percent, over: 100)
             else {
                 error = "Enter a deduction from 0 to 100 and an overtime multiplier of at least 1."
+                return nil
+            }
+            let adjustments: PayAdjustments
+            do {
+                adjustments = try PayAdjustments(
+                    overtimeMultiplier: kind == .hourly ? multiplier : .one, userDeductionRate: rate)
+            } catch {
+                self.error = "Enter a deduction from 0 to 100 and an overtime multiplier of at least 1."
                 return nil
             }
             let basis: PayBasis
@@ -156,13 +162,17 @@
                 basis = .piece(money, unitName: name)
             }
             guard let hours = NativeLifeFormat.parseOptionalDecimal(referenceHours, locale: locale),
-                hours?.isPositive ?? true,
-                let made = try? PayDefinition(basis: basis, adjustments: adjustments)
+                hours?.isPositive ?? true
             else {
                 error = "Enter hours of more than zero."
                 return nil
             }
-            return (made, kind == .hourly ? nil : hours)
+            do {
+                return (try PayDefinition(basis: basis, adjustments: adjustments), kind == .hourly ? nil : hours)
+            } catch {
+                self.error = "Enter hours of more than zero."
+                return nil
+            }
         }
 
         private func save() async {
@@ -174,8 +184,10 @@
             trial.terms.removeAll { $0.id == terms.id }
             trial.terms.append(terms)
             trial.terms.sort { $0.starts < $1.starts }
-            guard (try? NativeLifeBook(jobs: [trial]).validate()) != nil else {
-                error = "Existing shifts do not fit these terms."
+            do {
+                try NativeLifeBook(jobs: [trial]).validate()
+            } catch {
+                self.error = "Existing shifts do not fit these terms."
                 return
             }
             let saved = await session.update { try $0.saveTerms(terms, jobID: job.id) }

@@ -28,7 +28,7 @@ actor NativeSyncSpaceQueue {
             try Task.checkCancellation()
             return try await work()
         }
-        tail = Task { _ = try? await task.value }
+        tail = Task { _ = await task.result }
         return try await withTaskCancellationHandler {
             try await task.value
         } onCancel: {

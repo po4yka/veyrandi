@@ -29,9 +29,14 @@
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
                 let reporting = plan.currency ?? currencySession?.value?.reportingCurrency
             else { return nil }
-            return try? NativePlanAnalysis.evaluate(
-                plan, read: read, cutoff: today, rates: currencySession?.value?.activeRates ?? [],
-                reporting: reporting)
+            do {
+                return try NativePlanAnalysis.evaluate(
+                    plan, read: read, cutoff: today, rates: currencySession?.value?.activeRates ?? [],
+                    reporting: reporting)
+            } catch {
+                NativeFailureLog.record("Plan figures", error)
+                return nil
+            }
         }
 
         var body: some View {
@@ -229,8 +234,12 @@
         private func duplicate(_ plan: NativePlan) {
             let localizer = Localizer(locale: locale)
             let name = String(localizer("Copy of \(plan.name)").prefix(80)).trimmingCharacters(in: .whitespaces)
-            guard let copy = try? NativePlanTemplates.duplicate(plan, name: name, at: Date()) else { return }
-            form = .init(original: nil, purchase: plan.kind == .purchase, copy: copy)
+            do {
+                let copy = try NativePlanTemplates.duplicate(plan, name: name, at: Date())
+                form = .init(original: nil, purchase: plan.kind == .purchase, copy: copy)
+            } catch {
+                NativeFailureLog.record("Plan duplicate", error)
+            }
         }
     }
 

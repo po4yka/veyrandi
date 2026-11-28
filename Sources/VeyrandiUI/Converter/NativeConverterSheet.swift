@@ -91,23 +91,35 @@
 
         private var outcome: Outcome {
             guard !amount.trimmingCharacters(in: .whitespaces).isEmpty else { return .empty }
-            guard let source, let target, source != target, let from = try? Currency(code: source),
-                let targetCurrency = try? Currency(code: target),
-                let money = try? LocalizedMoneyInput.parse(amount, currency: from, locale: locale)
+            guard let source, let target, source != target, let from = Currency(isoCode: source),
+                let targetCurrency = Currency(isoCode: target),
+                let money = LocalizedMoneyInput.money(amount, currency: from, locale: locale)
             else { return .invalid }
             if !enteredRate.trimmingCharacters(in: .whitespaces).isEmpty {
-                guard let rate = try? NativeEntryRateInput.parse(enteredRate, locale: locale),
-                    let value = try? NativeCurrencyConverter.convert(money, to: targetCurrency, enteredRate: rate)
-                else { return .invalid }
-                return .value(value)
+                do {
+                    let rate = try NativeEntryRateInput.parse(enteredRate, locale: locale)
+                    return .value(try NativeCurrencyConverter.convert(money, to: targetCurrency, enteredRate: rate))
+                } catch is DomainValidationError {
+                    return .invalid
+                } catch {
+                    NativeFailureLog.record("converter entered rate", error)
+                    return .invalid
+                }
             }
             guard let rates = session?.value?.activeRates else {
                 return session?.isLoading == true ? .ratesLoading : .ratesUnreadable
             }
-            guard let today = NativeFinancialDay.current(referenceDate),
-                let value = try? NativeCurrencyConverter.convert(money, to: targetCurrency, rates: rates, today: today)
-            else { return .unavailable }
-            return .value(value)
+            guard let today = NativeFinancialDay.current(referenceDate) else { return .unavailable }
+            do {
+                guard
+                    let value = try NativeCurrencyConverter.convert(
+                        money, to: targetCurrency, rates: rates, today: today)
+                else { return .unavailable }
+                return .value(value)
+            } catch {
+                NativeFailureLog.record("converter saved rates", error)
+                return .unavailable
+            }
         }
 
         @ViewBuilder private var result: some View {
@@ -192,8 +204,14 @@
         }
 
         private var rateText: String {
-            let policy = try? DecimalQuantization(scale: 6)
-            let decimal = policy.flatMap { try? value.rate.quantized(using: $0).value.canonicalString } ?? "?"
+            let decimal: String
+            do {
+                let policy = try DecimalQuantization(scale: 6)
+                decimal = try value.rate.quantized(using: policy).value.canonicalString
+            } catch {
+                NativeFailureLog.record("converter rate text", error)
+                decimal = "?"
+            }
             return decimal.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
         }
     }

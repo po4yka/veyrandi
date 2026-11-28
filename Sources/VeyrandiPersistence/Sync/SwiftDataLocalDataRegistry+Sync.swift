@@ -13,10 +13,15 @@ public extension SwiftDataLocalDataRegistry {
             let review = try await prepareSyncedCreation(spaceID: kit.spaceID, name: "iCloud")
             return try await create(review, at: Date()).registry
         } catch {
-            if let current = try? await read() {
-                if current.books.contains(where: { $0.spaceID == kit.spaceID }) { return current }
-                try await engine.disable()
+            let current: NativeLocalRegistryRead
+            do {
+                current = try await read()
+            } catch let readError {
+                NativeFailureLog.record("Read the registry after a failed join", readError)
+                throw error
             }
+            if current.books.contains(where: { $0.spaceID == kit.spaceID }) { return current }
+            try await engine.disable()
             throw error
         }
     }

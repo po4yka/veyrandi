@@ -42,9 +42,7 @@ public final class NativeFileSyncSession {
         guard !Task.isCancelled, folderVersion == version else { return }
         loaded = true
         folder = resolved
-        state = defaults.data(forKey: Self.stateKey).flatMap {
-            try? JSONDecoder().decode(NativeFileSyncState.self, from: $0)
-        }
+        state = storedState()
         await refresh()
     }
 
@@ -102,7 +100,7 @@ public final class NativeFileSyncSession {
             defer { writing = false }
             let next = try await Self.write(sealed, to: folder, previous: state, replacing: replacing)
             state = next
-            defaults.set(try? JSONEncoder().encode(next), forKey: Self.stateKey)
+            defaults.set(try JSONEncoder().encode(next), forKey: Self.stateKey)
             failed = false
         } catch NativeFileSyncError.changedElsewhere {
             failed = false
@@ -126,7 +124,10 @@ public final class NativeFileSyncSession {
     private static func resolve(_ bookmark: Data?) async -> URL? {
         guard let bookmark else { return nil }
         var stale = false
-        return try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale)
+        do { return try URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale) } catch {
+            NativeFailureLog.record("Resolve file sync folder", error)
+            return nil
+        }
     }
 
     @concurrent
@@ -146,5 +147,19 @@ public final class NativeFileSyncSession {
         return try NativeFileSync.upload(sealed, to: folder, after: previous, at: Date(), replacing: replacing)
     }
 
-    public func code() async -> NativeBackupRecoveryCode? { try? await services.code() }
+    public func code() async -> NativeBackupRecoveryCode? {
+        do { return try await services.code() } catch {
+            NativeFailureLog.record("Read file sync recovery code", error)
+            failed = true
+            return nil
+        }
+    }
+
+    private func storedState() -> NativeFileSyncState? {
+        guard let data = defaults.data(forKey: Self.stateKey) else { return nil }
+        do { return try JSONDecoder().decode(NativeFileSyncState.self, from: data) } catch {
+            NativeFailureLog.record("Read file sync state", error)
+            return nil
+        }
+    }
 }

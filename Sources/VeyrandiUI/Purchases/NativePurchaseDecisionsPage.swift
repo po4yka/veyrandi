@@ -71,11 +71,16 @@
             case .wait(let id):
                 if let wait = purchases.book.waits.first(where: { $0.id == id }) { sheet = .decide(wait) }
             case .review(let event):
-                let eligible = try? NativePurchaseReviews.eligible(
-                    ledger: book, book: purchases.book, reportingCurrency: currency?.value?.reportingCurrency,
-                    rates: currency?.value?.activeRates ?? [], today: today)
-                let purchase = eligible?.first { $0.event.rawValue == event }
-                if let purchase { sheet = .review(purchase) }
+                do {
+                    let eligible = try NativePurchaseReviews.eligible(
+                        ledger: book, book: purchases.book, reportingCurrency: currency?.value?.reportingCurrency,
+                        rates: currency?.value?.activeRates ?? [], today: today)
+                    if let purchase = eligible.first(where: { $0.event.rawValue == event }) {
+                        sheet = .review(purchase)
+                    }
+                } catch {
+                    NativeFailureLog.record("purchase review focus", error)
+                }
             }
         }
 

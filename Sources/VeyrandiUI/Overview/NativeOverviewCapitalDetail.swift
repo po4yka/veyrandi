@@ -182,11 +182,20 @@
             .accessibilityIdentifier("native.overview.new." + kind.overviewID)
         }
 
+        private func budgetHorizonEnd(from day: FinancialDate) -> FinancialDate? {
+            do {
+                return try day.adding(days: 365)
+            } catch {
+                NativeFailureLog.record("overview budget horizon", error)
+                return nil
+            }
+        }
+
         @ViewBuilder private var creationEditor: some View {
             let day = snapshot.query.today
             switch kind {
             case .budget:
-                if let end = try? day.adding(days: 365) {
+                if let end = budgetHorizonEnd(from: day) {
                     NativeBudgetForm(
                         input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end),
                         locale: locale, draft: nil)

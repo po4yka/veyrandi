@@ -44,7 +44,7 @@ public enum SystemSurfaceDisplay {
         calendar.timeZone = timeZone
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
-        return try? FinancialDate(year: year, month: month, day: day)
+        return FinancialDate(checkedYear: year, month: month, day: day)
     }
 
     public static func items(_ upcoming: SystemSurfaceUpcoming, on day: FinancialDate) -> [SystemSurfaceUpcoming.Item] {
@@ -54,8 +54,13 @@ public enum SystemSurfaceDisplay {
     public static func itemsThisWeek(
         _ upcoming: SystemSurfaceUpcoming, on day: FinancialDate, firstWeekday: Int
     ) -> [SystemSurfaceUpcoming.Item] {
-        guard let start = try? weekStart(of: day, firstWeekday: firstWeekday), let end = try? start.adding(days: 6)
-        else { return [] }
+        let end: FinancialDate
+        do {
+            end = try weekStart(of: day, firstWeekday: firstWeekday).adding(days: 6)
+        } catch {
+            NativeFailureLog.record("system surface week range", error)
+            return []
+        }
         return items(upcoming, on: day).filter { $0.date <= end }
     }
 

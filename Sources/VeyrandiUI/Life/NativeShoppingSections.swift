@@ -7,8 +7,17 @@
     struct NativeShoppingEstimateSection: View {
         let list: NativeShoppingList
 
+        private static func estimate(_ list: NativeShoppingList) -> NativeShoppingEstimate? {
+            do {
+                return try NativeShoppingEstimate(list)
+            } catch {
+                NativeFailureLog.record("Shopping list estimate", error)
+                return nil
+            }
+        }
+
         var body: some View {
-            let estimate = try? NativeShoppingEstimate(list)
+            let estimate = Self.estimate(list)
             Section {
                 NativeLifeMoneyRow(
                     title: "Basket estimate", value: estimate?.total, missing: "Estimate incomplete",

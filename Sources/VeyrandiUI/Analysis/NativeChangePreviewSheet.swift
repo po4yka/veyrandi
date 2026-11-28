@@ -207,7 +207,12 @@
 
         private var effects: [NativeBalanceEffect] {
             guard let book = ledger.book else { return [] }
-            return (try? NativeConversationApply.balanceEffects(of: row.change, record: record, book: book)) ?? []
+            do {
+                return try NativeConversationApply.balanceEffects(of: row.change, record: record, book: book)
+            } catch {
+                NativeFailureLog.record("change preview balance effects", error)
+                return []
+            }
         }
 
         private func name(_ reference: ScopedReference<VeyrandiCore.Category>?) -> String? {

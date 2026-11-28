@@ -48,9 +48,7 @@
         }
 
         private func summarySection(_ job: NativeJob, today: FinancialDate) -> some View {
-            let summary = ledger.financialRead.flatMap {
-                try? NativeWorkRecords.summary(job, read: $0, cutoff: today)
-            }
+            let summary = ledger.financialRead.flatMap { NativeWorkText.summary(job, read: $0, cutoff: today) }
             return Section {
                 NativeLifeMoneyRow(
                     title: "Net pay", value: summary?.net, identifier: "native.life.job.net", estimated: true)
@@ -183,7 +181,7 @@
         }
 
         private func enteredPrice(_ job: NativeJob) -> Money? {
-            guard let money = try? LocalizedMoneyInput.parse(price, currency: job.currency, locale: locale) else {
+            guard let money = LocalizedMoneyInput.money(price, currency: job.currency, locale: locale) else {
                 return nil
             }
             return money.isPositive ? money : nil
@@ -235,8 +233,17 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
 
+        private var purchaseHours: NativeWorkRecords.PurchaseHours? {
+            do {
+                return try NativeWorkRecords.purchaseHours(for: price, job: job, on: day)
+            } catch {
+                NativeFailureLog.record("Work hours of a purchase", error)
+                return nil
+            }
+        }
+
         var body: some View {
-            switch try? NativeWorkRecords.purchaseHours(for: price, job: job, on: day) {
+            switch purchaseHours {
             case .hours(let hours, let net, _):
                 VStack(alignment: .leading, spacing: 2) {
                     Text.shell("\("≈\u{00A0}" + NativeLifeFormat.hours(hours, locale: locale)) h")
@@ -294,12 +301,27 @@
             return parts.filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
         }
 
+        static func summary(
+            _ job: NativeJob, read: FinancialEngineRead, cutoff: FinancialDate
+        ) -> NativeWorkRecords.Summary? {
+            do {
+                return try NativeWorkRecords.summary(job, read: read, cutoff: cutoff)
+            } catch {
+                NativeFailureLog.record("Job pay summary", error)
+                return nil
+            }
+        }
+
         static func rate(_ net: ExactQuantity, locale: Locale) -> String? {
-            guard case .money(let currency) = net.unit,
-                let policy = try? DecimalQuantization(scale: currency.minorUnits),
-                let money = try? MoneyCalculations.quantize(net, using: policy).money
-            else { return nil }
-            return Localizer(locale: locale).money(money)
+            guard case .money(let currency) = net.unit else { return nil }
+            do {
+                let policy = try DecimalQuantization(scale: currency.minorUnits)
+                let money = try MoneyCalculations.quantize(net, using: policy).money
+                return Localizer(locale: locale).money(money)
+            } catch {
+                NativeFailureLog.record("Net pay rate", error)
+                return nil
+            }
         }
     }
 #endif

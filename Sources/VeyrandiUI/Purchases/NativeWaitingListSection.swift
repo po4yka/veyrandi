@@ -20,7 +20,7 @@
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.wait.add").nativeWriteControl()
                 ForEach(open) { wait in row(wait) }
-                if !hidden, let totals = try? NativeWaitDecisions.notSpent(session.book.waits), !totals.isEmpty {
+                if !hidden, let totals = session.notSpentTotals(), !totals.isEmpty {
                     LabeledContent {
                         Text(verbatim: totals.map(text.money).formatted(.list(type: .and))).monospacedDigit()
                             .foregroundStyle(Lumen.secondaryInk)
@@ -47,7 +47,7 @@
 
         private var movedToGoals: [Money]? {
             guard !hidden, let book = ledger.book,
-                let moved = try? NativePurchaseReminders.moved(session.book.waits, ledger: book), !moved.isEmpty
+                let moved = session.movedTotals(ledger: book), !moved.isEmpty
             else { return nil }
             return moved
         }

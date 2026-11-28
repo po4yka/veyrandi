@@ -89,15 +89,15 @@ struct SystemSurfaceContentParts {
         let positions = overview.capital.assets.map { ($0, false) } + overview.capital.liabilities.map { ($0, true) }
         let balances = try read.balances(asOf: today)
         let active = book.units.filter { $0.metadata.state.isActive }
-        let rows = try active.compactMap { unit -> SystemSurfaceAccounts.Row? in
+        let rows = active.compactMap { unit -> SystemSurfaceAccounts.Row? in
             guard let match = positions.first(where: { $0.0.accountUnitID == unit.id }) else { return nil }
             let (position, liability) = match
             var original: SystemSurfaceAmount?
             if case .anchored(let money) = balances[.init(spaceID: book.spaceID, id: unit.id)] {
                 original = .init(money)
             }
-            let converted = try position.amount.map {
-                SystemSurfaceAmount(try liability ? $0.negated() : $0, isEstimated: position.isEstimated)
+            let converted = position.amount.map {
+                SystemSurfaceAmount(liability ? $0.negated() : $0, isEstimated: position.isEstimated)
             }
             return SystemSurfaceAccounts.Row(
                 unitID: unit.id.rawValue,
@@ -124,13 +124,8 @@ struct SystemSurfaceContentParts {
             var units: Set<EntityID<AccountUnit>> = []
             if let id = item.eventID {
                 guard let event = book.events.first(where: { $0.id == id }) else { return nil }
-                let spending = event.components.filter {
-                    (try? ReportFlow.kind(component: $0, movements: event.movements))?.expense == true
-                }
-                guard let first = spending.first else { return nil }
-                amount =
-                    spending.allSatisfy { $0.amount.currency == first.amount.currency }
-                    ? try? spending.dropFirst().reduce(first.amount) { try $0.adding($1.amount) } : nil
+                guard let spending = Self.spendingAmount(of: event) else { return nil }
+                amount = spending.amount
                 units = Set(event.movements.map(\.accountUnit.id))
             }
             let accountName = units.count == 1 ? units.first.flatMap(accountName(unit:)) : nil
@@ -210,5 +205,34 @@ struct SystemSurfaceContentParts {
     static func sum(_ amounts: [SystemSurfaceAmount], currency: Currency) throws -> SystemSurfaceAmount {
         let money = try amounts.reduce(Money(.zero, currency: currency)) { try $0.adding($1.money) }
         return .init(money, isEstimated: amounts.contains(where: \.isEstimated))
+    }
+}
+
+extension SystemSurfaceContentParts {
+    fileprivate struct Spending { let amount: Money? }
+
+    fileprivate static func spendingAmount(of event: LedgerEvent) -> Spending? {
+        var spending: [EventComponent] = []
+        var incomplete = false
+        for component in event.components {
+            do {
+                if try ReportFlow.kind(component: component, movements: event.movements).expense {
+                    spending.append(component)
+                }
+            } catch {
+                NativeFailureLog.record("system surface upcoming flow", error)
+                incomplete = true
+            }
+        }
+        guard let first = spending.first else { return nil }
+        guard !incomplete, spending.allSatisfy({ $0.amount.currency == first.amount.currency }) else {
+            return .init(amount: nil)
+        }
+        do {
+            return .init(amount: try spending.dropFirst().reduce(first.amount) { try $0.adding($1.amount) })
+        } catch {
+            NativeFailureLog.record("system surface upcoming amount", error)
+            return .init(amount: nil)
+        }
     }
 }

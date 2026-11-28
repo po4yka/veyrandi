@@ -58,13 +58,23 @@
             _ challenge: NativeSpendingChallenge, book: LedgerBook, today: FinancialDate
         ) -> some View {
             let captures = session.book.captures
-            let result = try? NativeChallenges.days(challenge, ledger: book, captures: captures, today: today)
-            if let states = result {
+            if let states = challengeDays(challenge, book: book, captures: captures, today: today) {
                 let avoided = states.filter { $0.state == .avoided }.count
                 let consumed = states.filter { $0.state == .consumed }.count
                 Text.shell("Days without spending: \(avoided). Days with spending: \(consumed).")
                     .font(.footnote).foregroundStyle(Lumen.secondaryInk)
             }
+        }
+    }
+
+    func challengeDays(
+        _ challenge: NativeSpendingChallenge, book: LedgerBook, captures: [NativeWalletCapture], today: FinancialDate
+    ) -> [(day: FinancialDate, state: NativeChallengeDay)]? {
+        do {
+            return try NativeChallenges.days(challenge, ledger: book, captures: captures, today: today)
+        } catch {
+            NativeFailureLog.record("challenge days", error)
+            return nil
         }
     }
 
@@ -79,10 +89,18 @@
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
 
+        private var status: NativeChallengeStatus? {
+            do {
+                return try NativeChallenges.status(
+                    challenge, read: read, rates: currency?.value?.activeRates, captures: session.book.captures,
+                    today: today)
+            } catch {
+                NativeFailureLog.record("challenge status", error)
+                return nil
+            }
+        }
+
         var body: some View {
-            let status = try? NativeChallenges.status(
-                challenge, read: read, rates: currency?.value?.activeRates, captures: session.book.captures,
-                today: today)
             switch status {
             case .over(let spent, let records)?:
                 Text.shell("Over · records: \(records.count)").font(.subheadline)
@@ -239,7 +257,7 @@
 
         private func save() async {
             guard let currency, let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end),
-                let money = try? LocalizedMoneyInput.parse(allowance, currency: currency, locale: locale)
+                let money = LocalizedMoneyInput.money(allowance, currency: currency, locale: locale)
             else { failed = true; return }
             let saved = await session.update { book in
                 let challenge = try NativeSpendingChallenge(

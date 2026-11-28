@@ -77,7 +77,7 @@ public actor NativeRelatedSyncDisk: NativeRelatedSync {
         let bytes = try local.value.bytes
         let digest = NativeRelatedCipher.digest(bytes)
         var remote = try await transport.version(object, in: cipher.space)
-        let changed = anchor.map { $0.digest != digest } ?? !local.value.isEmpty
+        let changed = try anchor.map { $0.digest != digest } ?? !local.value.isEmpty
         if let current = remote, current.tag != anchor?.tag {
             let sealed = try await cipher.read(object, version: current)
             let document = try JSONDecoder().decode(Document.self, from: sealed)
@@ -107,7 +107,7 @@ public actor NativeRelatedSyncDisk: NativeRelatedSync {
             }
         }
         let rotate = remote.map { $0.epoch != cipher.keys.keys.max() } ?? false
-        guard writable, changed || rotate || (remote == nil && !local.value.isEmpty) else { return }
+        guard writable, try changed || rotate || (remote == nil && !local.value.isEmpty) else { return }
         let payload = Document(
             operations: operations(documents.read.ledger).sorted { $0.uuidString < $1.uuidString }, contents: bytes)
         let (version, published) = try await publish(
