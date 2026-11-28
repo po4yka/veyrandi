@@ -55,9 +55,7 @@
             for row in report.rows where row.income || row.expense || row.refund {
                 if row.refund {
                     do {
-                        let covered = try refunds.parts(
-                            component: row.component.id, original: row.original, date: row.date,
-                            share: row.share, category: row.category?.id, split: row.split?.id)
+                        let covered = try refunds.parts(for: row)
                         parts.append(contentsOf: covered)
                     } catch {
                         completeExpense = false
