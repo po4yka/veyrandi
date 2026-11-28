@@ -11,7 +11,7 @@
 
         func save(_ trip: NativeOverviewTrip, extras: NativeTripExtras) async -> Bool {
             guard let content, let read, let revision = content.value?.revision,
-                let proposed = try? trip.with(extras: extras)
+                let proposed = trip.replacingExtrasIfAvailable(extras)
             else { return false }
             return await content.saveTrip(proposed, read: read, expectedRevision: revision)
         }
@@ -62,7 +62,7 @@
 
         private func conversion(to target: Currency) -> NativeConversion? {
             guard let today = NativeFinancialDay.from(Date()) else { return nil }
-            return try? NativeCurrencyConverter.convert(
+            return NativeCurrencyConverter.conversionIfAvailable(
                 spent, to: target, rates: currency?.value?.activeRates ?? [], today: today)
         }
     }

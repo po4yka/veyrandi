@@ -107,7 +107,7 @@ public final class NativeOverviewContentSession {
             read.ledger.journal.contains(where: { $0.command == prepared.command }),
             read.ledger.events.contains(where: { $0.id == draft.eventID && $0.metadata.state.isActive })
         else { return false }
-        if trip.linkedEventIDs.contains(draft.eventID.rawValue) { return (try? scope.require(read)) != nil }
+        if trip.linkedEventIDs.contains(draft.eventID.rawValue) { return scope.accepts(read) }
         do {
             let proposed = try trip.with(linkedEventIDs: trip.linkedEventIDs.union([draft.eventID.rawValue]))
             return await saveTrip(proposed, read: read)
