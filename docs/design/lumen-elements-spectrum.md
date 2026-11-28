@@ -1,6 +1,6 @@
 # Lumen elements: the spectrum (2026-11-28)
 
-Status: a dated design record and a proposal, not a rule. It is the audit of the spectrum prototype of the [Lumen elements plan](lumen-elements-plan.md) and a plan to build the element again from zero. The owner put the element in the group "refactor" on 2026-11-28. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes, and the plan owns the grammar and the owner decisions. This record changes none of them. Each number is a start value until the owner sees it on a device.
+Status: a dated design record and a proposal, not a rule. It is the audit of the spectrum prototype of the [Lumen elements plan](lumen-elements-plan.md) and a plan to build the element again from zero. The owner put the element in the group "refactor" on 2026-11-28. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes, and the plan owns the grammar and the owner decisions. This record changes none of them. Each number is a start value until the owner sees it on a device. The owner looked at the first renders on 2026-11-28 and found the threads too harsh; [Part 4](#part-4-owner-review-the-threads-and-the-ui-2026-11-28) has the fix, and Part 2 has the values after that review.
 
 ## Question
 
@@ -18,10 +18,11 @@ What is wrong with the spectrum prototype, and what must a developer build in it
 
 1. The idea is correct and the drawing is not. A whole that goes through a prism and divides into its parts is the correct picture for Analytics, and the rows at the ends of the groups are the best part of the prototype. The prototype fails in its geometry, its color, its light, and six of its states.
 2. The largest defects are these. The lead bundle is a gray block that has no data and uses one quarter of the width. The wedge is a needle outline, and the colors start inside it. The group colors are at 70 % with no glow and no head. The running lights of the fan are solid pieces with no fade. The percents add up to 101. A category of 60 % or more goes out of the canvas. The hidden state shows the real shares and the category names. A row is 32 pt high.
-3. The plan gives three target forms. This record recommends **form A, the prism fan**: a short lead that fades in, a glass wedge with a body, straight rays with soft shoulders that keep their pitch, one head for each group, and a two-line label at each head. Form B puts a wide, shallow fan above its rows. Form C is form A with no prism.
+3. The plan gives three target forms. This record recommends **form A, the prism fan**: a short lead that fades in, a glass slab that leans with the light, straight rays with soft shoulders that keep their pitch, one head for each group, and a two-line label at each head. Form B puts a wide, shallow fan above its rows. Form C is form A with no prism.
 4. The geometry of the three forms is in tests: no thread comes nearer to the next thread than one pitch in 165 layouts, each group stays in the mark, and the slope stays below 45 degrees on a phone.
-5. Only the light moves, so the threads are drawn one time and only the lights are drawn 30 times each second. The tilt band becomes one composited gradient with no canvas redraw. On the Simulator the variant is not cheaper than the prototype, so the cost gate is open: the build of the loop starts with a profile.
-6. Eight points need an owner answer. They are in [Questions for the owner](#questions-for-the-owner). One of them is a decision of section 3.5 that does not work on this mark: the highlight band at 15 % is not visible.
+5. The owner found the threads too harsh in each form. The cause is a grating: parallel lines at full strength with the bare page between them. The fix keeps the thread and lowers its contrast to one third to one half: a body under each group, a strength that grows along the thread, and strong threads at the two edges of a group only ([Part 4](#part-4-owner-review-the-threads-and-the-ui-2026-11-28)).
+6. Only the light moves, so the threads are drawn one time. The light is one soft front for each group, white before the prism and in the group color after it. With that light the variant costs 9.7 % to 12.5 % of one core on the Simulator against 11.9 % to 18.0 % for the prototype. No device measured it.
+7. Nine points need an owner answer. They are in [Questions for the owner](#questions-for-the-owner). One of them is a decision of section 3.5 that does not work on this mark: the highlight band at 15 % is not visible.
 
 ## Part 1. The audit
 
@@ -176,9 +177,9 @@ The three forms use the same threads, the same colors, the same light, and the s
 | | Form A: the prism fan | Form B: the wide fan | Form C: the open fan |
 | --- | --- | --- | --- |
 | Rows | Beside the fan. Each group ends at the head of its label | Below the fan, as a list. A short label is at each group end | As form A |
-| Prism | A glass wedge with a body | As form A | None. Each thread changes from the ink to its color in a zone of 24 pt |
+| Prism | A glass slab that leans with the light | As form A | None. Each thread changes from the ink to its color in a zone of 24 pt |
 | Height for five groups | 220 pt | 132 pt and 220 pt of rows | 220 pt |
-| Largest slope at 350 pt | 0.69 | 0.28, near the 0.34 of the current | 0.70 |
+| Largest slope at 350 pt | 0.74 | 0.29, near the 0.34 of the current | 0.70 |
 | Gives | One object: the mark is its own legend. It is the most compact form | The proportions of the hero current. The mark and its rows are two objects, as the share strip and its rows are today | The most simple drawing |
 | Costs | The fan is as steep as the prototype. The pitch that stays and the straight rays make it clean, not flat | 132 pt more on the root. The name and the percent show two times | The color has no source. Analytics has no mark of its own: it is the Flow chart in threads |
 | Owner decisions | Keeps each decision | Keeps each decision | The decision "the dispersion at the wedge is the only color from optics on this mark" has no object |
@@ -197,7 +198,7 @@ All values are in points, for a mark of width W. The largest W is 520: on a wide
 
 **Threads and counts.**
 
-- 24 threads at a pitch of 2.3. The stroke is the thread of the stroke set: 1.4, scaled with the text size, and 2.0 with Increase Contrast.
+- 24 threads at a pitch of 2.3. The stroke is the thread of the stroke set: 1.4, scaled with the text size. With Increase Contrast a group is a solid band with no threads ([4.3](#43-the-fix-a-soft-thread)).
 - The count of a group is its share of 24 by the largest remainder, as `LumenHeroThreads.split` gives it. Then each group with an amount above zero gets one thread or more: a group with no thread takes one thread from the largest group. The sample gives 13, 5, 3, 2, 1. Shares of 61, 25, 9, 4, and 1 give 14, 6, 2, 1, 1.
 - The order is the order of the rows: the largest group has the top threads, and Other has the last threads.
 
@@ -206,8 +207,8 @@ All values are in points, for a mark of width W. The largest W is 520: on a wide
 | Zone | Rule | At W = 350 | At W = 400 |
 | --- | --- | --- | --- |
 | Lead | From 0 to the entry face at E = 0.10 W, held from 28 to 48 | 0 to 35 | 0 to 40 |
-| Wedge | From E to E + 22 at its base | 35 to 57 | 40 to 62 |
-| Fan | From the start of a group to the heads at F | 59 to 216 | 64 to 248 |
+| Prism | From E to E + 31: a slab 12 thick that leans 15 degrees | 35 to 66 | 40 to 71 |
+| Fan | From the start of a group to the heads at F | 68 to 216 | 73 to 248 |
 | Text | T = 0.36 W, held from 118 to 160. F = W - T - 8 | 224 to 350 | 256 to 400 |
 
 Form B: T = 0.28 W, held from 96 to 120.
@@ -219,16 +220,16 @@ Form B: T = 0.28 W, held from 96 to 120.
 - The bundle is at the vertical center of the mark.
 - Form B: the least row height is 24 and the span has 8 added. The sample gives 132.
 
-**The lead.** 24 level threads from x = 0 to the far face of the wedge. The opacity goes from 0 at x = 0 to its full value at 0.6 E, as the threads of the current fade in. The lead is short because it has no data: it shows that the total comes in as one bundle, and no more.
+**The lead.** 24 level threads from x = 0 to the far face of the prism. The opacity goes from 0 at x = 0 to its full value at 0.6 E, as the threads of the current fade in. The lead is short because it has no data: it shows that the total comes in as one bundle, and no more.
 
-**The wedge.** A right triangle with a body. Its entry face is vertical at x = E, from 8 above the bundle to 8 below it (71 high). Its base is at the bottom, 22 wide. Its far face goes from the top of the entry face to the far end of the base. A thread gets its color exactly on the far face, so the color front is the face, and no color shows inside the body.
+**The prism.** A glass slab: a parallelogram 12 thick, from 8 above the bundle to 8 below it (71 high). Its two faces are parallel and lean 15 degrees from the vertical, with the top at the leading side. This is the lean of the light vector, so the light falls along the faces. The entry face starts at x = E at its top. A thread gets its color exactly on the far face, so the color front is the face, and no color shows inside the slab. The first drawing was a right triangle with a gray body; in the renders it read as a small sail ([3.2](#32-renders)).
 
 **The ray of a group.** Each group has one center line. Its threads are that line moved along its normal by a multiple of the pitch, so the distance between two threads is the pitch at each point.
 
 - The center line is level to its start x, then it goes to the center of its row, and it ends level at the head.
 - The form of the travel is a straight ray with two soft shoulders. With u from 0 to 1 along the travel and a shoulder of a = 0.3: the slope is `ramp(min(u, 1 - u) / a) / (1 - a)`, with `ramp(t) = t²(3 - 2t)`. The middle 40 % of the ray is a straight line. The curvature is zero at the two ends, so the bend has no visible start. The largest slope is 1.43 times the mean slope; a quintic ease gives 1.88 times.
-- The start x of a group is the far end of the wedge plus 2, plus 8 for each group on the same side that has a longer travel. Thus the outer groups leave first and the fan opens as a comb, as the lifted threads of the current do.
-- The largest slope is 0.69 at W = 350 and 0.59 at W = 400 for the sample, and 0.76 and 0.64 for a category of 84 %. When the largest slope is 1 or more, the mark does not fit: use the ranked list ([2.6](#26-states-and-fallbacks)).
+- The start x of a group is the far end of the prism plus 2, plus 8 for each group on the same side that has a longer travel. Thus the outer groups leave first and the fan opens as a comb, as the lifted threads of the current do.
+- The largest slope is 0.74 at W = 350 and 0.62 at W = 400 for the sample, and 0.80 and 0.68 for a category of 84 %. When the largest slope is 1 or more, the mark does not fit: use the ranked list ([2.6](#26-states-and-fallbacks)).
 
 **The head of a group.** Each group ends in one head: a capsule in the group color, 3.6 wide (2.6 times the thread), as high as the thread span of the group. The head of a group of one thread is the dot of the grammar. The threads end at the center of the head, so no thread end shows.
 
@@ -240,38 +241,44 @@ Form B: T = 0.28 W, held from 96 to 120.
 
 | Part | Light appearance | Dark appearance |
 | --- | --- | --- |
-| Lead threads | The chart ink at 50 %, with the fade from the edge | The chart ink at 80 %: the white light that comes in |
-| Group threads | The category color at 85 % | The category color at 85 % |
-| Group Other | The neutral chart color at the same strength | The same |
+| Lead threads | The chart ink at 35 %, with the fade from the edge, on a body of the ink that rises to 12 % | The chart ink at 56 %: the white light that comes in |
+| Group body | The category color at 24 %, flat, between the first and the last thread of the group | The same |
+| Inner threads of a group | The category color: 30 % at the prism to 65 % at the head | The same |
+| The two edge threads of a group | The category color: 55 % at the prism to 100 % at the head | The same |
+| Group Other | The neutral chart color with the same values | The same |
 | Head | The category color, solid | The category color, solid, with a glow of its color with a radius equal to its width |
-| Glow layer | None: a light page cannot emit | The group threads again, 2.6 times as wide, in the group color at 50 %, with a blur of 7 pt |
-| Wedge body | The chart ink at 10 % | The chart ink at 16 % |
-| Wedge rim | A line of 1 pt on the entry face: white at 90 % | White at 50 % |
-| Dispersion | The far face of the wedge has a line of 2 pt. Each part of the line has the color of the group that leaves there | The same |
+| Glow layer | None: a light page cannot emit | The group threads again, 2.6 times as wide, in the group color at 30 %, with a blur of 7 pt |
+| Prism body | White at 40 %: a facet that is brighter than the page | White at 10 % |
+| Prism rim | A line of 1 pt on the entry face: white at 90 % | White at 50 % |
+| Dispersion | The far face of the prism has a line of 2 pt. Each part of the line has the color of the group that leaves there | The same |
 | A group that is not selected | 30 % of its strength; 45 % with Increase Contrast | The same |
+
+[4.3](#43-the-fix-a-soft-thread) gives the reason for the body and for the two thread strengths.
 
 Rules:
 
 - **The dispersion is the data.** The colors on the far face are the category colors, in the order and with the lengths of the groups. The mark has no rainbow and no hue that is not a category. This is the one color from optics on the mark, as the owner decided.
-- **The wedge is a clear gem.** This record proposes one addition to the materials of Part 1.3: a gem with no identity has a body in the track strength of the ink. It keeps the rim on the lit side. Its caustic is the fan.
+- **The prism is a clear gem.** This record proposes one addition to the materials of Part 1.3: a gem with no identity has a white body, so it is a facet that is brighter than its page. It keeps the rim on the lit side. Its caustic is the fan.
 - **The source of each color is the far face.** No color shows before it.
 - **Contrast.** The text of a label is the primary and the secondary ink on the open page, as each row of a list is. A category color on a thread is a mark, not text; section 5 asks 3:1 for a mark against its surface, and the category colors of today are in use on the same page in the strip.
 
 ### 2.4 Motion
 
-**The loop.** One light for each thread, from the leading edge through the wedge to the head. The motion shows the direction from the whole to its parts. The thread, the head, and the label do not move.
+**The loop.** One front of light for each group. A white front comes in along the lead, reaches the prism, and leaves it as one front in each group, in the color of that group. The motion shows the direction from the whole to its parts, and it shows the division at the prism. The thread, the head, and the label do not move.
 
-- The light is the light of the hero current: a gradient along the thread that rises to its strongest value at 80 % of its length and falls to zero at its front, 22 % of the thread long, with flat caps, 0.8 wider than the thread. The strength rises in the first 14 % of the turn.
-- The position is the length along the whole thread, so the speed is the same before the wedge, in it, and after it, and the light does not jump.
-- Each thread has its own period, from 5.6 s to 8.3 s, and its own start, as in the current. The speed is fixed: the spectrum has no pace.
-- A group that is not selected has no light.
+- A front is a soft window, 25 % of the path long. Its strength rises to its strongest value at 75 % of its length and falls to zero at its front edge. In the window the body of the group and its threads get stronger; no line gets wider.
+- The position is the length along the middle thread of the group, so the front is across the ray and not a vertical line. The outer groups have longer paths, so they leave the prism a moment before the inner groups.
+- One cycle is 6.4 s: the front moves for 5.1 s, and then the mark is at rest for 1.3 s. The speed is fixed: the spectrum has no pace.
+- A group that is not selected has no front.
 
-| | Before the wedge | After the wedge |
+| | Before the prism | After the prism |
 | --- | --- | --- |
-| Dark appearance | White at 60 % | The group color mixed with white by 55 %, at 90 %: a light of that color |
-| Light appearance | No light | The group color at full strength on the thread at 85 %: a pulse of saturation, which is the answer of the current |
+| Dark appearance | White: the body of the lead at 18 %, its threads at 60 % | The group color mixed with white by 60 %: the body at 30 %, the threads at 85 % |
+| Light appearance | No front | The group color: the body gets 30 % more, the threads go to 85 % |
 
-**Light appearance (finding 4.4.1).** A light page cannot emit, and a darker piece of the ink reads as a smudge. The hero current never puts a light on a neutral thread: in the neutral mood it has no light. Thus in light appearance the light starts at the far face of the wedge, in the group color. The direction still shows, because each light leaves the wedge and goes out to its head. This is the split of the direction itself: optics in light appearance, emission in dark appearance.
+**Light appearance (finding 4.4.1).** A light page cannot emit. The front is thus not a brighter piece: it is a window of deeper color, on a group that is soft at rest. No front runs on the neutral lead, because a darker piece of the ink reads as a smudge. The direction still shows, because each front leaves the prism and goes out to its head. This is the split of the direction itself: optics in light appearance, emission in dark appearance.
+
+The first form of the loop was one light for each thread, as in the hero current. On the soft threads those 24 lights read as dark strokes in light appearance, and they cost more to draw than the prototype ([3.3](#33-the-meter-on-the-simulator)).
 
 **Stop conditions.** Those of the current, with the thermal state that the plan adds: the loop draws at 30 frames each second only while the mark is on screen, the scene is active, Reduce Motion is off, Low Power Mode is off, and the thermal state is below serious.
 
@@ -279,7 +286,7 @@ Rules:
 
 **Tilt.** Two responses, and the two stop with the Tilt effects switch.
 
-- The rim of the wedge follows the light vector: its strength goes from 50 % to 100 % of its value with the turn of the vector.
+- The rim of the prism follows the light vector: its strength goes from 50 % to 100 % of its value with the turn of the vector.
 - The highlight band crosses the threads from x = 0 to the heads, not the full width. It follows `LumenLabBand`: 15 % at most, and a Gaussian with a width of 14 % of the thread zone. [2.8](#28-drawing-and-cost) gives its drawing. At 15 % it is not visible on this mark ([question 1](#questions-for-the-owner)).
 
 **A period change.** The threads move between the groups with no pass through zero.
@@ -308,19 +315,19 @@ Rules:
 | State | Form |
 | --- | --- |
 | Two to five groups | The full mark |
-| One category | One group of 24 threads. It goes level through the wedge, gets its color on the far face, and ends at one head and one label. Height 73. No fan |
+| One category | One group of 24 threads. It goes level through the prism, gets its color on the far face, and ends at one head and one label. Height 73. No fan |
 | More than five categories | The grouping of section 5: the four largest and Other. A single leftover category stays its own group. The spectrum takes its groups from the function that the strip and the Flow chart use ([2.7](#27-agreement-with-the-other-marks)) |
 | Uncategorized | Its own group with its color, as in the Flow chart |
 | A small category | One thread at least. The row gives the exact amount and percent |
 | A category of 85 % or more | Its row grows to its thread span plus 14. The small groups keep rows of 44 |
-| A negative category | No fan and no wedge light: the share strip rule of section 5. The lead threads are tracks. The rows stay as a ranked list with signed amounts and no percent. A caption gives the reason |
+| A negative category | No fan and no prism light: the share strip rule of section 5. The lead threads are tracks. The rows stay as a ranked list with signed amounts and no percent. A caption gives the reason |
 | An incomplete total | No fan. The lead threads are dashed tracks (`NativeChartStyle.dash`), the rows show the amounts that are known and no percent, and the caption has the word Incomplete |
-| Hidden amounts | The lead threads at the track strength, the wedge body, no fan, no heads, no names. In the place of each label: one neutral capsule track of one size. The caption states only that amounts are hidden. The geometry does not use the amounts, and a test holds this. The render shows a large empty area between the wedge and the tracks ([question 8](#questions-for-the-owner)) |
+| Hidden amounts | The lead threads at the track strength, the prism body, no fan, no heads, no names. In the place of each label: one neutral capsule track of one size. The caption states only that amounts are hidden. The geometry does not use the amounts, and a test holds this. The render shows a large empty area between the wedge and the tracks ([question 8](#questions-for-the-owner)) |
 | An empty period | The hidden form with no row tracks, and the one action of the empty root. This is "the hero with no light" of plan 2.1 |
 | Loading | The placeholder of the lead. No loop |
 | Light and dark appearance | [2.3](#23-color) and [2.4](#24-motion) |
-| Increase Contrast | The thread is 2.0 with flat caps. No glow and no rim. The wedge gets the plain hairline of 2 pt. The gap between two groups at the heads is 14 or more by the row rule; the plan asks for 2 or more. The selected head gets an outline. The fade is 45 % |
-| Reduce Transparency | No change: the mark is ink. The wedge body is a flat fill, not a material |
+| Increase Contrast | A group is a solid band in its color with no threads: a pattern of lines with more contrast is the wrong answer to this setting. No glow and no rim. The prism gets the plain hairline of 2 pt. The gap between two groups at the heads is 14 or more by the row rule; the plan asks for 2 or more. The selected band and its head get an outline. The fade is 45 % |
+| Reduce Transparency | No change: the mark is ink. The prism body is a flat fill, not a material |
 | Differentiate Without Color | No change: each group ends at its name, and the order is the rank |
 | Reduce Motion, Low Power Mode, a thermal state of serious or more | No light and no tilt response. The static form |
 | Tilt effects off | No band, and a still rim |
@@ -344,19 +351,18 @@ The prototype draws 72 paths in each frame. In this mark only the light moves, s
 | Layer | Content | Draws |
 | --- | --- | --- |
 | Glow | The group threads with a blur, in dark appearance only | When the data, the size, the appearance, or the selection changes |
-| Threads | The lead, the group threads, the heads, the wedge, the dispersion line | The same |
-| Light | As many as 24 short gradient strokes | 30 times each second, with `rendersAsynchronously` |
+| Threads | The lead, the group bodies, the group threads, the heads, the prism, the dispersion line | The same |
+| Light | One fill and one stroke for each group and for the lead: 12 at most | 30 times each second, with `rendersAsynchronously` |
 
 Rules:
 
-- The geometry is a value with no view: the points of each thread and the length to each point. It is made one time for a size and a set of counts. A light is a part of that list between two lengths; it uses no `trimmedPath`.
+- The geometry is a value with no view: the points of each thread, the length to each point, and the paths of each group. It is made one time for a size and a set of counts. A front is one gradient between two points of the middle thread; the loop builds no path.
 - The view that owns the three layers does not read the tilt and does not read the clock. Thus a tilt or a tick does not make the static layers draw again.
 - **The tilt band is one composited gradient.** The threads layer is in a compositing group with one gradient above it in the destination-out blend mode. In light appearance the gradient removes `0.15 × gain` of the opacity. In dark appearance the threads are drawn at 1.15 times their strength, and the gradient removes `0.15 × (1 − gain) / 1.15`. The two results are the values of `LumenLabBand.strength`. A tilt changes only the stops of one gradient view, so no canvas draws again.
 
 Cost against the prototype (10.2 % to 12.5 % of one core, plan 4.2):
 
-- The loop strokes as many as 48 short paths in a frame, and it builds no path of a full thread. The first estimate of this record was a cost below the prototype. **The Simulator meter does not confirm it:** the throwaway variant is not cheaper than the prototype, and in dark appearance it is more expensive ([3.3](#33-the-meter-on-the-simulator)). Step 6 of [2.10](#210-order-of-the-steps) thus starts with a time profile, not with a tuning of values.
-- The first things to test: the size of the light canvas (limit it to the fan zone, or draw it at a lower scale), the lights before the wedge in dark appearance, and a threads layer and a glow layer that the system keeps as one image.
+- With one light for each thread the variant was not cheaper than the prototype ([3.3](#33-the-meter-on-the-simulator)). With one front for each group it is: 9.7 % to 12.5 % against 11.9 % to 18.0 % on the Simulator, where the light field alone is 8.5 % to 10.7 % ([4.6](#46-evidence-of-the-review)). The ranges of the two meet at their ends, and a Simulator is not a device, so the gate below still needs a device trace.
 - The glow layer has a blur. It draws only on a change, so it has no cost in the loop.
 - The band has no canvas cost. Its cost is one composite of the threads layer on the GPU for each tilt value. The plan measured the loss of one third of the frames for the band of the prototype; the same trace must run for this drawing before the band ships.
 - The gate: the new mark must show a CPU share that is not above the prototype in the in-app meter on the check device, with the loop on, and must keep 58 to 60 displayed frames with a tilt that changes 60 times each second.
@@ -389,11 +395,11 @@ Other tests:
 | # | Step | Result | Needs |
 | --- | --- | --- | --- |
 | 1 | The geometry value and the counts, with the host tests | The numbers of 2.2 are in tests | Nothing. The throwaway variant has a first version |
-| 2 | The static form: threads, heads, wedge, labels, in light and dark appearance | The owner can judge the form on the device | Step 1; the owner answers of questions 2 and 3 |
+| 2 | The static form: bodies, threads, heads, prism, labels, in light and dark appearance | The owner can judge the form on the device | Step 1; the owner answers of questions 2 and 3 |
 | 3 | The states: one category, a large category, hidden, incomplete, negative, empty, the ranked list | Each state of 2.6 has a snapshot | Step 2 |
 | 4 | Selection, the scrub, the chevron, VoiceOver, the pointer | The mark is usable | Step 2; question 4 |
 | 5 | The period change | The threads move between groups | Step 2 |
-| 6 | The loop, with its stop conditions. Start with a time profile of the variant, because it does not pass the cost gate on the Simulator | A device trace against 10 % to 12.5 % | Step 2; question 6 |
+| 6 | The loop as one front for each group, with its stop conditions | A device trace against 10 % to 12.5 % | Step 2; question 6 |
 | 7 | The tilt band and the rim | A device trace with the tilt | Step 6; point 4 of the direction; question 1 |
 | 8 | The mark in `NativeAnalyticsLead`, with the shared grouping | The Analytics root shows it | Steps 3 to 5; the contract changes of plan 3.4 |
 | 9 | Remove `LumenLabSpectrum.swift`, the throwaway variant, and its gallery pages | No dead prototype | Step 8 |
@@ -404,32 +410,34 @@ Steps 1 to 5 need no shader work and no point of the direction.
 
 | Risk | Answer |
 | --- | --- |
-| The loop of the variant is not cheaper than the prototype on the Simulator, and a new mark must not cost more | Profile first ([2.8](#28-drawing-and-cost)). If the canvas size is the cause, form B has a canvas of 132 pt against the 160 pt of the prototype |
-| Form A is as steep as the prototype (0.69 at 350 pt). The pitch that stays and the straight rays can still read as crowded | The owner compares form A and form B on the device before step 3. Form B has a slope of 0.28 |
-| The wedge can still not read as a prism. It is a thin right triangle, because the bundle is 55 pt high and a wide prism is a large empty form | Step 2 shows it on the device. The base width (22) is the value to tune. The body, the rim, and the color line on the far face are its three cues |
+| One front in each cycle can read as a scan or as a loading mark | The front is soft, it follows each ray, and the mark is at rest for 1.3 s in each cycle. The owner must see it in motion. The other choice is a front for each group with its own start time |
+| Form A is steeper than the prototype (0.74 against 0.69 at 350 pt). The pitch that stays and the straight rays can still read as crowded | The owner compares form A and form B on the device before step 3. Form B has a slope of 0.29 |
+| The prism can still not read as a prism. It is a thin slab, because the bundle is 55 pt high and a wide prism is a large empty form. In light appearance it can read as a strip of paper | Step 2 shows it on the device. The thickness (12) and the white of the body (40 %) are the values to tune. The body, the rim, and the color line on the far face are its three cues |
 | The mark is 220 pt high: twice the hero current | It is also the legend of five rows, so the root needs no category list below it. Form B is higher in total |
 | A long category name, for example in Russian, is cut at 118 pt to 160 pt | One line with a tail cut. The category page has the full name. The text zone can take 0.40 W if step 2 shows many cut names |
 | The category colors at 85 % on the light page can be below 3:1 for a pale color | Measure each category color on the light field in step 2. The thread is a mark, and the label carries the name |
-| The light in light appearance is a pulse of saturation on a thread at 85 %. It can be too weak to show | Step 6 shows it. The value to tune is the strength of the thread at rest, not a darker light |
+| The front in light appearance is a window of deeper color. It can be too weak to show in motion | Step 6 shows it. The values to tune are the 30 % of the body and the strength of the group at rest, not a darker light |
 | The band composite can cost frames on the GPU | Step 7 measures it. The fallback is the band on the glow layer only, in dark appearance only |
-| The compositing group changes how the heads and the wedge take the band | They are in the same layer and get the same 15 %. This is acceptable for a neutral band |
+| The compositing group changes how the bodies, the heads, and the prism take the band | They are in the same layer and get the same 15 %. This is acceptable for a neutral band |
 | Close to the Flow chart of the cash flow detail | One grouping and one curve ([2.7](#27-agreement-with-the-other-marks)). The prism and the labels make the root mark different |
 | The thread count can mislead (4.2 % for each thread) | The label always has the amount and the percent. The mark states the form, not the value ([R8](#reading)) |
 
 ## Part 3. The throwaway variant and the evidence
 
-The variant is DEBUG code in two new files, with one new case in the gallery. It is for the choice of a form. It is not the production code.
+The variant is DEBUG code in four new files, with one new case in the gallery. It is for the choice of a form. It is not the production code. Sections 3.2 and 3.3 are the evidence of the first round, before the owner review; [4.6](#46-evidence-of-the-review) has the second round.
 
 | File | Content |
 | --- | --- |
 | `Sources/VeyrandiUI/DesignSystem/LumenLabFanMath.swift` | The counts, the percents, and the layout of the three forms. No view, so a host test can reach it |
-| `Sources/VeyrandiUI/DesignSystem/LumenLabFan.swift` | The three layers, the band, the labels, the selection, and a page with a form control, a data control, and the hidden switch |
+| `Sources/VeyrandiUI/DesignSystem/LumenLabFanPaint.swift` | The paths, the thread treatments, the prism, the heads, and the light |
+| `Sources/VeyrandiUI/DesignSystem/LumenLabFan.swift` | The three layers, the band, the labels, and the selection |
+| `Sources/VeyrandiUI/DesignSystem/LumenLabFanPage.swift` | The page with a form control, a thread control, a data control, and the hidden switch |
 | `Tests/VeyrandiMotionTests/LumenLabFanMathTests.swift` | The first seven tests of [2.9](#29-tests) |
 | `LumenLabGallery.swift` | One case, `fan` |
 
-Open it with `-lumen-lab fan`. The argument `-lumen-lab-state` takes words with a hyphen between them: a form (`prism`, `open`, `wide`), a data set (`sample`, `one`, `dominant`, `even`, `tail`), `hidden`, and `s` with a group index for a selection, for example `-lumen-lab-state wide-dominant-s1`.
+Open it with `-lumen-lab fan`. The argument `-lumen-lab-state` takes words with a hyphen between them: a form (`prism`, `open`, `wide`), a thread treatment (`lines`, `soft`, `dense`; `soft` with no word), a data set (`sample`, `one`, `dominant`, `even`, `tail`), `hidden`, and `s` with a group index for a selection, for example `-lumen-lab-state wide-dominant-s1`.
 
-The variant does not have: the period change, the incomplete and the negative state, the ranked list for an accessibility text size, the ring, the pointer hover, the category page, the VoiceOver labels of 2.6, and the rim that follows the tilt. It does not limit its width to 520. In dark appearance its band layer lowers the lead, the heads, and the wedge by 13 % with the threads, so their strength is below the values of [2.3](#23-color).
+The variant does not have: the solid band of Increase Contrast, the one action for a group, the period change, the incomplete and the negative state, the ranked list for an accessibility text size, the ring, the pointer hover, the category page, the VoiceOver labels of 2.6, and the rim that follows the tilt. It does not limit its width to 520. In dark appearance its band layer lowers the lead, the bodies, the heads, and the prism by 13 % with the threads, so their strength is below the values of [2.3](#23-color).
 
 ### 3.1 Checks
 
@@ -482,27 +490,128 @@ What the values state:
 - **Possible causes, none verified:** the canvas of the light is 220 pt high against 160 pt, which is 37 % more pixels in each frame; the glow layer and the compositing group can be composited again in each frame; dark appearance adds 24 white lights before the wedge. A run of form B, whose canvas is 132 pt high, and a run with the loop stopped could separate these causes. They were not done: the hem session needed the Simulator.
 
 
+## Part 4. Owner review: the threads and the UI (2026-11-28)
+
+The owner looked at the three forms of [Part 3](#part-3-the-throwaway-variant-and-the-evidence) and said that the threads are too harsh on the eye in each form. The owner asked for a fix and for a general improvement of the element. Part 2 has the values after this review. This part records the cause, the choice, and the evidence.
+
+### 4.1 Why the threads are harsh
+
+The defect is a grating: a field of parallel lines with a high contrast.
+
+| Cause | In the first variant |
+| --- | --- |
+| Full contrast between a line and its gap | A line is the category color at 85 %, and the gap is the bare page. The line is 1.4 pt in a period of 2.3 pt |
+| One strength along the whole thread | 13 lines of Housing keep 85 % for 160 pt, and the 24 lines are nearest to each other at the prism |
+| No hierarchy in a group | Each thread has the same strength, so the eye has no edge and no rest |
+| A slope of 36 degrees | The steps of the screen pixels on each line add a second pattern |
+| Dark appearance is less harsh | The glow layer puts color in the gaps |
+
+The hero current does not have the defect, for three reasons: its threads are between 40 % and 90 % and change along their length, a blurred layer under its lit threads puts color in the gaps, and its slope is 0.34. Finding 4.4.2 of the plan is the same defect in the reserve: 24 threads at 85 % read as a block.
+
+The measure of this part is the **modulation**: the difference between the color in a line and the color in its gap, as a part of their sum. A value of 1.0 is the largest contrast of a grating.
+
+### 4.2 Three treatments
+
+The variant has three treatments with one geometry (`lines`, `soft`, `dense` in `-lumen-lab-state`).
+
+| | Lines (the first variant) | Soft | Dense |
+| --- | --- | --- | --- |
+| Body under the group | None | The group color at 24 % | The group color at 42 % |
+| Inner threads | 85 % | 30 % at the prism to 65 % at the head | 45 % to 80 % |
+| The two edge threads | 85 % | 55 % to 100 % | 80 % to 100 % |
+| Modulation | 1.0 | 0.32 at the prism to 0.51 at the head | 0.24 to 0.36 |
+| In the renders | A grating in light appearance | A soft band with a fine texture and a clean edge | The most color; the threads are hard to count |
+
+**Recommendation: soft.** It lowers the modulation to one third at the place where the lines are nearest, it keeps each thread visible, and its color mass is larger than that of the lines. The body strength is the one value to tune: from 18 % (more thread) to 42 % (more color).
+
+### 4.3 The fix: a soft thread
+
+1. **A body.** Each group with two threads or more has a flat body in its color between its first and its last thread. The gap between two threads is then the body, not the page. The body is also the reason that the fan now agrees with the Flow chart: a band, with threads in it.
+2. **The strength grows along the thread.** A thread is weakest at the prism, where the 24 threads are nearest, and strongest at its head, next to its label. This is the head rule of the grammar: the lit end of a mark.
+3. **Two strong threads for each group.** Only the first and the last thread of a group are strong. They draw the form of the group, and the inner threads are its texture. A group of one thread is an edge thread, so a small category does not get weaker.
+4. **The lead** has the same treatment in the ink: a body that rises to 12 % and threads at 35 % (56 % in dark appearance).
+5. **Dark appearance.** The glow layer goes from 50 % to 30 %, because the body now carries the color.
+6. **The heads** stay solid. They are the strongest ink of the mark, and they are at the labels.
+7. **Increase Contrast.** A group is a solid band with no threads and with an outline when it is selected. A pattern of lines with more contrast makes the defect worse.
+8. **The count stays.** A person can still count 13 threads in the Housing group. The owner decision "one thread is the stroke of the hero" holds.
+
+### 4.4 The light as one front
+
+The soft threads showed a second form of the same defect. With one light for each thread, a light at 100 % on a thread at 30 % is a dark stroke, and 24 of them are a busy pattern. The loop is now one soft front for each group ([2.4](#24-motion)). It is calmer, it shows the division at the prism, and it draws 12 marks in a frame in place of 48.
+
+### 4.5 Other improvements of the element
+
+| # | Improvement | Reason | Status |
+| --- | --- | --- | --- |
+| 1 | **One action for a group.** A tap on a group, its head, or its label opens the category page. During the press the other groups fade. A touch and hold, then a drag, moves the focus from group to group with the scrub haptic, and the mark goes back to rest when the finger lifts. The mark has no selection that stays, no chevron, and no second tap | The label always shows the amount and the percent, so a selection adds a state and a tap and no value. Section 5 states: "Selecting a period, category, or context opens the relevant breakdown" | Proposed ([question 9](#questions-for-the-owner)). The variant still has the selection of [2.5](#25-selection-and-readout) |
+| 2 | **The text zone fits its labels.** Its width is the width of the widest label, from 96 pt to 0.42 W, in place of a fixed 0.36 W. The fan takes the other part | The labels of the sample need 110 pt of 126 pt. With 16 pt more, the slope of form A goes from 0.74 to about 0.67 | Proposed |
+| 3 | **The numbers of a label are never cut.** The name is cut first, with a tail | A cut amount is a wrong amount | Proposed |
+| 4 | **The prism is a glass slab** that leans with the light vector, with a white body | The gray triangle read as a sail ([3.2](#32-renders)) | Built |
+| 5 | **One front of light** for each group | [4.4](#44-the-light-as-one-front) | Built |
+| 6 | **A spoken summary.** The mark has one label for VoiceOver before its rows: the total and the largest group with its percent | Section 5 asks a text summary for each chart | Proposed |
+| 7 | **The hidden form is a neutral fan** of equal groups | The form of plan 2.5 has a large empty area ([question 8](#questions-for-the-owner)) | Proposed |
+| 8 | **The change from the period before.** During the scrub, line two of the label in focus shows the difference from the period before, with its arrow and its sign | The root is the analysis, and a composition alone states no change. It needs the data of two periods and a rule in section 5 | An idea for a later step, not for the first build |
+
+### 4.6 Evidence of the review
+
+Checks: `xcodebuild … build` for the Simulator succeeded for the two rounds; `swift test --build-system native --filter LumenLabFanMathTests`: 7 tests, exit 0; `mise exec -- ./tools/lint.sh`: exit 0.
+
+Renders, Simulator iPhone 17e, Debug build, local only in `.local-output/lumen-spectrum/` of this worktree. `round2/` has the three treatments with one light for each thread. `round3/` has the final values with one front for each group.
+
+| Sheet in `round3/` | Shows |
+| --- | --- |
+| `sheet-threads.png` | Lines, soft, and dense, in light and dark appearance |
+| `sheet-loop.png` | Five frames of the front, 1.2 s apart, in light and dark appearance |
+| `sheet-soft-forms.png` | Form C and a selection with the soft threads |
+| `sheet-soft-states.png` | One category, a category of 84 %, a small tail, five equal parts |
+| `sheet-soft-wide.png` | Form B with the soft threads |
+
+What the renders show:
+
+1. **The grating is gone in the soft treatment.** A group reads as a soft band with a fine texture and two clean edges, in the two appearances. The lines treatment next to it shows the grating that the owner named.
+2. **The dense treatment has the most color.** Its threads are at the limit of what a person can count.
+3. **The slab reads as glass in dark appearance.** In light appearance it is a white strip that leans; it no longer reads as a sail, and it can read as a strip of paper.
+4. **The front.** In dark appearance one bright front leaves the prism in each group at the same time and goes to the heads. In light appearance it is a window of deeper color in each band. It has no stroke and no hard edge.
+5. **The states hold** with the soft threads: one category, a category of 84 %, groups of one thread, and five equal parts.
+
+The meter on the Simulator, 12 seconds for each run, two runs for each case, with no other build on the Mac. These are relative values, not device evidence.
+
+| Case | CPU share of one core, two runs |
+| --- | --- |
+| The light field only | 10.7 %, 8.5 % |
+| The prototype, dark appearance | 18.0 %, 13.4 % |
+| The prototype, light appearance | 15.9 %, 11.9 % |
+| Form A with the soft threads and the front, dark appearance | 12.5 %, 9.7 % |
+| Form A with the soft threads and the front, light appearance | 10.9 %, 12.2 % |
+| Form B with the soft threads and the front, dark appearance | 13.6 %, 11.1 % |
+| Form A with each loop stopped, dark appearance | 3.3 %, 3.5 % |
+
+Each run kept 59.8 to 60 frames each second. The variant is at the cost of the light field alone, and below the prototype in three of the four pairs; the ranges meet at 11.9 % to 12.5 %. The values of [3.3](#33-the-meter-on-the-simulator) are higher for the same prototype, because other sessions built the app during those runs: only the values of one table can be compared.
+
+Not verified in this review: the owner did not see the soft threads or the front; no device measured them; the solid band of Increase Contrast, the one action for a group, and the fitted text zone are not built; the highlight band was not rendered on the soft threads; no contrast was measured for a label next to a body.
+
 ## Questions for the owner
 
 1. **The highlight band at 15 % is not visible on this mark.** This is owner decision 18 of section 3.5, and this record keeps it. The plan found the same in its screenshots (finding 4.3.3). On the spectrum a thread at 85 % goes to 98 % or to 72 %, on a line of 1.4 pt. The new drawing removes the cost of the band, not its weakness. The choice: keep 15 % as a response below the level of notice, or permit a stronger band on the glow layer in dark appearance only, where it changes no thread.
-2. **The prism.** Form A keeps it as a glass wedge with a body. Form C removes it. This record recommends form A.
-3. **The place of the rows.** Form A has the rows beside the fan and is steep (0.69). Form B has a shallow fan (0.28) above its rows and is higher. This record recommends form A, and form B if the fan of form A reads as crowded on the device.
+2. **The prism.** Form A keeps it as a glass slab. Form C removes it. This record recommends form A.
+3. **The place of the rows.** Form A has the rows beside the fan and is steep (0.74). Form B has a shallow fan (0.29) above its rows and is higher. This record recommends form A, and form B if the fan of form A reads as crowded on the device.
 4. **The hero figure with a selection.** This record keeps the total in the figure and puts the readout in the row. The prototype replaced the figure with the amount of the group.
 5. **The percent in the label.** The percent rules of section 4 give a full view of Analytics two decimals. The label of the hero is a secondary line, so this record uses whole percents that add up to 100. The owner of section 4 must confirm it.
-6. **The loop in light appearance.** No light runs on the neutral lead; each light starts at the prism in its group color. In dark appearance the light also runs on the lead in white.
+6. **The loop.** One front for each group in each cycle, in place of one light for each thread. In light appearance no front runs on the neutral lead; each front starts at the prism in its group color. In dark appearance a white front also runs on the lead.
 7. **The least count of one thread.** A group below 2.1 % gets one thread, so its picture is larger than its share. The other choice is a row with no group. This record recommends the one thread.
 8. **The hidden form.** Plan 2.5 shows no fan in hidden mode, and the render of that form is a wedge, five tracks, and an empty area of 160 pt by 220 pt. The other choice is a neutral fan of equal groups (5, 5, 5, 5, and 4 threads) to the tracks: it shows the count of the groups and no share. The hidden Flow chart of section 5 shows its equal tracks in the same way.
+9. **One action for a group.** A tap on a group, its head, or its label opens the category page, and the mark has no selection that stays ([4.5](#45-other-improvements-of-the-element)). The picture of plan 2.5 has a selection and a chevron.
 
 ## Not verified
 
-- **The cost.** No device measured the variant. The Simulator meter shows that it is not cheaper than the prototype ([3.3](#33-the-meter-on-the-simulator)). The cause is not known.
+- **The cost.** No device measured the variant. On the Simulator the variant with one front for each group is at or below the prototype ([4.6](#46-evidence-of-the-review)); with one light for each thread it was above it ([3.3](#33-the-meter-on-the-simulator)).
 - **The motion.** No person saw the loop, the selection, or the scrub in motion on a device. The screenshots show still frames of the loop.
 - **The tilt.** The composited band was rendered at one still value. No trace shows that it removes the frame loss of plan 4.2. The device attitude was not used.
 - **The gestures.** No tap and no scrub was operated on the Simulator: the selection in the screenshots comes from a launch argument. The haptic was not felt.
 - **The states that the variant does not have:** the period change, the incomplete total, the negative category, the ranked list, the pointer, VoiceOver, the ring.
 - **The appearances and settings that were not rendered:** Increase Contrast, Reduce Motion, Reduce Transparency, a right-to-left layout, an accessibility text size, a wide pane, and form C in dark appearance.
 - **Contrast.** No category color was measured against the light page or the dark page.
-- **The owner.** The owner saw none of the three forms. Each reading claim ("reads as a prism", "reads as one object") is the assessment of this record from still frames.
+- **The owner.** The owner saw the still frames of the first round and found the threads too harsh. The owner did not see the soft threads, the slab, or the front. Each reading claim ("reads as a prism", "reads as one object") is the assessment of this record from still frames.
 - **References.** This record ran no new reference research. The plan viewed 12 screens of 10 finance apps and found no thread mark.
 - **The audit values** come from the constants of the prototype and from its renders. The prototype was rendered again on the iPhone 17e Simulator for a comparison on one device; it was not measured on a device in this session.
 
