@@ -1,4 +1,5 @@
 public import Foundation
+import Synchronization
 
 public enum SecureHTTPError: Error, Equatable, Sendable {
     case invalidRequest, transport, timedOut, offline, responseTooLarge, invalidResponse
@@ -118,20 +119,22 @@ public final class SecureURLSessionTransport: SecureHTTPTransport, Sendable {
     }
 }
 
-final class SecureBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+final class SecureBodyCollector: NSObject, URLSessionDataDelegate, Sendable {
     private enum State {
         case idle
         case waiting(CheckedContinuation<SecureHTTPResponse, any Error>)
         case finished(Result<SecureHTTPResponse, any Error>)
     }
 
-    private let maximumBytes: Int
-    private let lock = NSLock()
-    private var state = State.idle
-    private var response: HTTPURLResponse?
-    private var body = Data()
-    private var failure: SecureHTTPError?
+    private struct Progress {
+        var state = State.idle
+        var response: HTTPURLResponse?
+        var body = Data()
+        var failure: SecureHTTPError?
+    }
 
+    private let maximumBytes: Int
+    private let progress = Mutex(Progress())
     private let received: (@Sendable (Data) -> Void)?
 
     init(maximumBytes: Int, received: (@Sendable (Data) -> Void)? = nil) {
@@ -139,36 +142,35 @@ final class SecureBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Se
     }
 
     func start(_ continuation: CheckedContinuation<SecureHTTPResponse, any Error>) {
-        lock.lock()
-        switch state {
-        case .idle:
-            state = .waiting(continuation)
-            lock.unlock()
-        case .finished(let result):
-            lock.unlock()
-            continuation.resume(with: result)
-        case .waiting:
-            lock.unlock()
-            preconditionFailure("SecureBodyCollector.start ran twice")
+        let finished = progress.withLock { progress -> Result<SecureHTTPResponse, any Error>? in
+            switch progress.state {
+            case .idle:
+                progress.state = .waiting(continuation)
+                return nil
+            case .finished(let result):
+                return result
+            case .waiting:
+                preconditionFailure("SecureBodyCollector.start ran twice")
+            }
         }
+        if let finished { continuation.resume(with: finished) }
     }
 
     func cancel() { finish(.failure(CancellationError())) }
 
     private func finish(_ result: Result<SecureHTTPResponse, any Error>) {
-        lock.lock()
-        let waiting: CheckedContinuation<SecureHTTPResponse, any Error>?
-        switch state {
-        case .idle:
-            state = .finished(result)
-            waiting = nil
-        case .waiting(let continuation):
-            state = .finished(result)
-            waiting = continuation
-        case .finished:
-            waiting = nil
+        let waiting = progress.withLock { progress -> CheckedContinuation<SecureHTTPResponse, any Error>? in
+            switch progress.state {
+            case .idle:
+                progress.state = .finished(result)
+                return nil
+            case .waiting(let continuation):
+                progress.state = .finished(result)
+                return continuation
+            case .finished:
+                return nil
+            }
         }
-        lock.unlock()
         waiting?.resume(with: result)
     }
 
@@ -184,25 +186,31 @@ final class SecureBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Se
         completionHandler: @escaping (URLSession.ResponseDisposition) -> Void
     ) {
         guard let response = response as? HTTPURLResponse else {
-            failure = .invalidResponse; completionHandler(.cancel); return
+            progress.withLock { $0.failure = .invalidResponse }; completionHandler(.cancel); return
         }
         guard response.expectedContentLength <= Int64(maximumBytes) else {
-            failure = .responseTooLarge; completionHandler(.cancel); return
+            progress.withLock { $0.failure = .responseTooLarge }; completionHandler(.cancel); return
         }
-        self.response = response
+        progress.withLock { $0.response = response }
         completionHandler(.allow)
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        guard failure == nil else { return }
-        guard body.count + data.count <= maximumBytes else {
-            failure = .responseTooLarge; dataTask.cancel(); return
+        let accepted = progress.withLock { progress in
+            guard progress.failure == nil else { return false }
+            guard progress.body.count + data.count <= maximumBytes else {
+                progress.failure = .responseTooLarge
+                return false
+            }
+            progress.body.append(data)
+            return true
         }
-        body.append(data)
+        guard accepted else { dataTask.cancel(); return }
         received?(data)
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
+        let (failure, response, body) = progress.withLock { ($0.failure, $0.response, $0.body) }
         if let failure {
             finish(.failure(failure))
         } else if let error {

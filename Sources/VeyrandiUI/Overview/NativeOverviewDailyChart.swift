@@ -238,13 +238,8 @@
                 return
             }
             let query = snapshot.query
-            let task = Task.detached(priority: .userInitiated) {
+            let result = try? await offMainActor {
                 try NativeOverviewProjection.categories(on: selection, read: read, query: query)
-            }
-            let result = try? await withTaskCancellationHandler {
-                try await task.value
-            } onCancel: {
-                task.cancel()
             }
             if !Task.isCancelled, displayedDay == selection, ledger.financialRead?.basis == read.basis {
                 parts = result ?? []

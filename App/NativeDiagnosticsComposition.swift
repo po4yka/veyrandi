@@ -1,7 +1,7 @@
 import MetricKit
 import VeyrandiApplication
 
-final class NativeDiagnosticsSubscriber: NSObject, MXMetricManagerSubscriber, @unchecked Sendable {
+final class NativeDiagnosticsSubscriber: NSObject, MXMetricManagerSubscriber, Sendable {
     static let shared = NativeDiagnosticsSubscriber()
 
     func start() { MXMetricManager.shared.add(self) }

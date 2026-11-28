@@ -403,16 +403,11 @@
             }
             let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
             let locale = key.locale
-            let task = Task.detached(priority: .userInitiated) { () -> NativeBalanceHistoryLoad in
+            let result = await offMainActor { () -> NativeBalanceHistoryLoad in
                 guard let history = try? NativeBalanceHistory.make(book: book, unit: reference, today: today) else {
                     return .unavailable
                 }
                 return .loaded(history, NativeBalanceHistoryPlot.make(history, locale: locale))
-            }
-            let result = await withTaskCancellationHandler {
-                await task.value
-            } onCancel: {
-                task.cancel()
             }
             guard !Task.isCancelled, ledger.financialRead?.basis == key.basis else { return }
             balanceHistory = result

@@ -27,14 +27,9 @@
             let narrowed = NativeAnalyticsInput(
                 read: input.read, scope: input.scope, today: input.today, reportingCurrency: input.reportingCurrency,
                 rates: input.rates, filter: filter)
-            let calculation = Task.detached(priority: .userInitiated) {
-                try NativePlacesProjection.calculate(narrowed, places: narrowed.read.ledger.catalog.places)
-            }
             do {
-                let next = try await withTaskCancellationHandler {
-                    try await calculation.value
-                } onCancel: {
-                    calculation.cancel()
+                let next = try await offMainActor {
+                    try NativePlacesProjection.calculate(narrowed, places: narrowed.read.ledger.catalog.places)
                 }
                 try Task.checkCancellation()
                 report = next

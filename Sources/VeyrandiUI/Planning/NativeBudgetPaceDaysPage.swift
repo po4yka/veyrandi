@@ -71,14 +71,9 @@
             let budgetID = budgetID
             let periodID = periodID
             let rates = currency?.value?.activeRates ?? []
-            let task = Task.detached(priority: .userInitiated) {
+            let outcome = await offMainActor {
                 NativeBudgetPaceOutcome.load(
                     budget: budgetID, period: periodID, read: read, today: today, rates: rates)
-            }
-            let outcome = await withTaskCancellationHandler {
-                await task.value
-            } onCancel: {
-                task.cancel()
             }
             guard !Task.isCancelled, ledger.financialRead?.basis == read.basis else { return }
             switch outcome {

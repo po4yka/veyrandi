@@ -50,13 +50,8 @@
                 state = .unavailable
                 return
             }
-            let task = Task.detached(priority: .userInitiated) { try request.calculate() }
             do {
-                let data = try await withTaskCancellationHandler {
-                    try await task.value
-                } onCancel: {
-                    task.cancel()
-                }
+                let data = try await offMainActor { try request.calculate() }
                 guard !Task.isCancelled else { return }
                 state = .loaded(data)
             } catch {

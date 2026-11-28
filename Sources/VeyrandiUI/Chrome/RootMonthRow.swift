@@ -88,17 +88,12 @@
                     }
                 }
             )
-            .task(id: input) {
+            .task(id: input, priority: .utility) {
                 guard let input else {
                     read = nil
                     return
                 }
-                let calculation = Task.detached(priority: .utility) { input.captions() }
-                let captions = await withTaskCancellationHandler {
-                    await calculation.value
-                } onCancel: {
-                    calculation.cancel()
-                }
+                let captions = await offMainActor { input.captions() }
                 if !Task.isCancelled { read = (input, captions) }
             }
         }

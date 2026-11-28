@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import VeyrandiApplication
 import VeyrandiIntegrations
 import VeyrandiPersistence
@@ -58,17 +59,17 @@ enum NativeAIComposition {
         }
     }
 
-    private final class NativeAITestUsage: @unchecked Sendable {
-        private let lock = NSLock()
-        private var reads = 0
+    private final class NativeAITestUsage: Sendable {
+        private let reads = Mutex(0)
         func next() -> NSDecimalNumber {
-            lock.lock()
-            defer { lock.unlock() }
-            reads += 1
+            let count = reads.withLock { reads in
+                reads += 1
+                return reads
+            }
             let posix = Locale(identifier: "en_US_POSIX")
             let start = Decimal(string: "1.25", locale: posix) ?? 0
             let step = Decimal(string: "0.0375", locale: posix) ?? 0
-            return NSDecimalNumber(decimal: start + step * Decimal(reads - 1))
+            return NSDecimalNumber(decimal: start + step * Decimal(count - 1))
         }
     }
 

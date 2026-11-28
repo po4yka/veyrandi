@@ -295,14 +295,12 @@
             }
             defer { hold.cancel() }
             do {
-                let calculation = Task.detached(priority: .userInitiated) {
-                    try Task.checkCancellation()
-                    return try NativeOverviewProjection.calculate(read: input.read, query: input.query)
-                }
                 let result = try await withTaskCancellationHandler {
-                    try await calculation.value
+                    try await offMainActor {
+                        try Task.checkCancellation()
+                        return try NativeOverviewProjection.calculate(read: input.read, query: input.query)
+                    }
                 } onCancel: {
-                    calculation.cancel()
                     hold.cancel()
                 }
                 try Task.checkCancellation()

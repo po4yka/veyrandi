@@ -234,7 +234,7 @@
             guard let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else {
                 throw NativeCaptureFailure.audio
             }
-            nonisolated(unsafe) var consumed = false
+            var consumed = false
             var error: NSError?
             let status = converter.convert(to: output, error: &error) { _, inputStatus in
                 if consumed {

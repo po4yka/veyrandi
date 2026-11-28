@@ -142,15 +142,6 @@
             let result = await offMainActor { NativeBudgetPace.bounds(in: plan, read: read, today: today) }
             if !Task.isCancelled, ledger.financialRead?.basis == read.basis { bounds = result }
         }
-
-        private func offMainActor<Result: Sendable>(_ work: @escaping @Sendable () -> Result) async -> Result {
-            let task = Task.detached(priority: .userInitiated, operation: work)
-            return await withTaskCancellationHandler {
-                await task.value
-            } onCancel: {
-                task.cancel()
-            }
-        }
     }
 
     struct NativeBudgetPaceDaysList: View {
