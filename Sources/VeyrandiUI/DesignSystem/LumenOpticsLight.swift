@@ -32,6 +32,7 @@
         var guide: Double
         var guideLength: Double
         var pool: Double
+        var gloss: Double
 
         static func look(_ variant: LumenOpticsVariant, dark: Bool) -> LumenOpticsLook? {
             switch variant {
@@ -40,12 +41,12 @@
                 LumenOpticsLook(
                     edge: 0.35, decay: 0.3, strength: dark ? 0.9 : 1, bevel: 11, thickness: 14, index: 1.5,
                     gain: 2, frost: 0.15, dispersion: 0.08, rim: 0.8, hairline: dark ? 0.16 : 0.1,
-                    guide: 4, guideLength: 150, pool: 0.6)
+                    guide: 4, guideLength: 150, pool: 0.6, gloss: 1.5)
             case .curtain:
                 LumenOpticsLook(
                     edge: 0.15, decay: 1.4, strength: 1, bevel: 11, thickness: 14, index: 1.5,
                     gain: 2, frost: 0.15, dispersion: 0.08, rim: 0.8, hairline: dark ? 0.16 : 0.1,
-                    guide: 4, guideLength: 150, pool: 0.6)
+                    guide: 4, guideLength: 150, pool: 0.6, gloss: 1.5)
             }
         }
     }
@@ -79,13 +80,24 @@
         var still: Bool
 
         static let reach = 420.0
+        static let frame = 1.0 / 30.0
         static let spill = 12.0
         static let sheen = 0.35
         static let plainLine = 0.3
+        static let parallax = 6.0
         private static let epoch = Date()
-        private static let seed = (x: Double.random(in: 0...64), y: Double.random(in: 0...64))
+        private static let seed: (x: Double, y: Double) = {
+            guard let fixed = UserDefaults.standard.string(forKey: "light-optics-seed").flatMap(Double.init) else {
+                return (Double.random(in: 0...64), Double.random(in: 0...64))
+            }
+            return (fixed, fixed * 0.37)
+        }()
 
-        func arguments(at date: Date) -> [Shader.Argument] {
+        func page(at date: Date, tilt: SIMD2<Double>) -> [Shader.Argument] {
+            arguments(at: date) + [.float4(tilt.x, tilt.y, Self.parallax, 0)]
+        }
+
+        private func arguments(at date: Date) -> [Shader.Argument] {
             let time = still ? 0 : date.timeIntervalSince(Self.epoch)
             let light: [Shader.Argument] = [
                 .float4(time, Self.seed.x, Self.seed.y, scale),
@@ -95,7 +107,7 @@
             return light + stops.map(Self.float4)
         }
 
-        func pane(frame: CGRect, radius: Double, at date: Date) -> [Shader.Argument] {
+        func pane(frame: CGRect, radius: Double, at date: Date, tilt: SIMD2<Double>) -> [Shader.Argument] {
             let place: [Shader.Argument] = [.float4(frame.minX, frame.minY, frame.width, frame.height)]
             let glass: [Shader.Argument] = [
                 Self.float4(page), Self.float4(card),
@@ -103,6 +115,7 @@
                 .float4(veil, look.gain, look.frost, look.dispersion),
                 .float4(Self.sheen, Self.plainLine, look.rim, look.hairline),
                 .float4(look.guide, look.guideLength, look.pool, Self.spill),
+                .float4(tilt.x, tilt.y, Self.parallax, look.gloss),
             ]
             return place + arguments(at: date) + glass
         }
@@ -115,16 +128,18 @@
 
     extension EnvironmentValues {
         @Entry var lumenOpticsLight: LumenOpticsLight?
+        @Entry var lumenOpticsTilt: LumenOpticsTilt?
     }
 
     struct LumenOpticsBackdrop: View {
         let light: LumenOpticsLight
+        @Environment(\.lumenOpticsTilt) private var tilt
 
         var body: some View {
             let function = NativeShaderLibrary.library.lumenOpticsPage
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: light.still)) { context in
-                Rectangle().fill(.white)
-                    .colorEffect(Shader(function: function, arguments: light.arguments(at: context.date)))
+            TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.still)) { context in
+                let arguments = light.page(at: context.date, tilt: tilt?.value ?? .zero)
+                Rectangle().fill(.white).colorEffect(Shader(function: function, arguments: arguments))
             }
             .ignoresSafeArea()
             .allowsHitTesting(false)
@@ -134,19 +149,22 @@
 
     private struct LumenOpticsPane: View {
         let light: LumenOpticsLight
+        @Environment(\.lumenOpticsTilt) private var tilt
 
         var body: some View {
             let function = NativeShaderLibrary.library.lumenOpticsPane
             let radius = Double(Lumen.cardRadius)
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: light.still)) { context in
+            TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.still)) { context in
                 let date = context.date
+                let lean = tilt?.value ?? .zero
                 Rectangle().fill(.white)
                     .padding(.bottom, -LumenOpticsLight.spill)
                     .visualEffect { [light] view, proxy in
                         view.colorEffect(
                             Shader(
                                 function: function,
-                                arguments: light.pane(frame: proxy.frame(in: .global), radius: radius, at: date)))
+                                arguments: light.pane(
+                                    frame: proxy.frame(in: .global), radius: radius, at: date, tilt: lean)))
                     }
             }
             .accessibilityHidden(true)

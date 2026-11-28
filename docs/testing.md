@@ -287,6 +287,9 @@ xcrun devicectl device process launch --device <device-udid> --terminate-existin
 | `-light-optics-scroll` | The scroll offset in points at launch |
 | `-light-optics-bare` | `1` hides the selector |
 | `-light-optics-strength` | The strength of the light, from 0 to 1 |
+| `-light-optics-seed` | A number that fixes the pattern of the light, for captures that you compare |
+| `-light-optics-tilt` | `0` turns off the response to the tilt of the device |
+| `-light-optics-tilt-x`, `-light-optics-tilt-y` | A fixed tilt in parts of gravity, in place of the motion sensor, for a capture; for example `0.15` |
 
 A launch stops the app that is open on the device, so make sure that no person and no other session uses the device. Each launch has a new pattern of the light.
 

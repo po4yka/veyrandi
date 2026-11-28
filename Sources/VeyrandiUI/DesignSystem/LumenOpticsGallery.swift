@@ -3,11 +3,15 @@
     import VeyrandiCore
 
     public struct LumenOpticsGallery: View {
-        public init() {}
+        public init(motion: (any LumenOpticsMotion)? = nil) {
+            _tilt = State(initialValue: LumenOpticsTilt(motion: motion))
+        }
 
         @State private var variant = LumenOpticsVariant(rawValue: Int(Self.argument("variant") ?? 1)) ?? .rays
         @State private var mood = Self.moods[min(max(Int(Self.argument("mood") ?? 0), 0), 2)]
         @State private var lines = Self.argument("lines") == 1
+        @State private var tilts = Self.argument("tilt") != 0
+        @State private var tilt: LumenOpticsTilt
         @State private var position = ScrollPosition()
         @Environment(\.self) private var environment
         @Environment(\.colorScheme) private var colorScheme
@@ -38,6 +42,7 @@
                     .scrollPosition($position)
                 }
                 .environment(\.lumenOpticsLight, light)
+                .environment(\.lumenOpticsTilt, moves ? tilt : nil)
             }
             .safeAreaInset(edge: .bottom) {
                 if Self.argument("bare") != 1 { controls }
@@ -46,6 +51,25 @@
             .onAppear {
                 if let offset = Self.argument("scroll") { position.scrollTo(y: offset) }
             }
+            .onChange(of: moves, initial: true) { _, moves in
+                if !moves {
+                    tilt.stop()
+                } else if let held = Self.heldTilt {
+                    tilt.hold(held)
+                } else {
+                    tilt.start()
+                }
+            }
+            .onDisappear { tilt.stop() }
+        }
+
+        private var moves: Bool {
+            tilts && !reduceMotion && !ProcessInfo.processInfo.isLowPowerModeEnabled
+        }
+
+        private static var heldTilt: SIMD2<Double>? {
+            guard argument("tilt-x") != nil || argument("tilt-y") != nil else { return nil }
+            return SIMD2(argument("tilt-x") ?? 0, argument("tilt-y") ?? 0)
         }
 
         private var controls: some View {
@@ -68,6 +92,11 @@
                         .frame(minHeight: 44)
                         .accessibilityLabel(Text(verbatim: "Aurora line colors"))
                         .accessibilityIdentifier("optics.lines")
+                    Toggle(isOn: $tilts) { Text(verbatim: "Tilt") }
+                        .toggleStyle(.button)
+                        .frame(minHeight: 44)
+                        .accessibilityLabel(Text(verbatim: "Response to the tilt of the device"))
+                        .accessibilityIdentifier("optics.tilt")
                 }
             }
             .pickerStyle(.segmented)
