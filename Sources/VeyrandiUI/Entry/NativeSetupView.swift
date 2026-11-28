@@ -287,7 +287,7 @@
                 guard let year = parts.year, let month = parts.month, let day = parts.day,
                     let financialDate = FinancialDate.ifValid(year: year, month: month, day: day)
                 else { return }
-                pending = try? identity.command(
+                pending = identity.commandIfAvailable(
                     .init(name: name, type: accountType, opening: opening, date: financialDate),
                     spaceID: ledger.spaceID, deviceID: ledger.deviceID, instant: instant,
                 )

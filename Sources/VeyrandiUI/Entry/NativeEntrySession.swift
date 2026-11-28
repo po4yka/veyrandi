@@ -259,8 +259,12 @@ extension NativeEntrySession {
     }
 
     private func removeAttachments(of event: EntityID<LedgerEvent>) async {
-        guard let attachments, let items = try? await attachments.attachments(for: .event(event)) else { return }
-        for item in items { try? await attachments.remove(item.id) }
+        guard let attachments else { return }
+        do {
+            for item in try await attachments.attachments(for: .event(event)) {
+                try await attachments.remove(item.id)
+            }
+        } catch { failure = .draftStorage }
     }
 }
 
@@ -312,7 +316,7 @@ extension NativeEntrySession {
     public func finishOverviewLink(accepted: NativeOverviewState) async -> Bool {
         guard !busy, saved, let value = draft else { return false }
         guard let tripID = value.overviewTripID else { return true }
-        guard let read = ledger.financialRead, (try? accepted.scope.require(read)) != nil,
+        guard let read = ledger.financialRead, accepted.scope.accepts(read),
             accepted.trips.contains(where: { $0.id == tripID && $0.linkedEventIDs.contains(value.eventID.rawValue) })
         else { return false }
         return await abandonOverviewLink()

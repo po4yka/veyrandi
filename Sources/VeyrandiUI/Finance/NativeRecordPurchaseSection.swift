@@ -26,7 +26,7 @@
 
         private func matches(_ session: NativePurchaseSession) -> [NativePurchaseWait] {
             guard let book = ledger.book else { return [] }
-            return (try? NativeWaitDecisions.matches(for: event.id, book: session.book, ledger: book)) ?? []
+            return NativeWaitDecisions.matchesIfAvailable(for: event.id, book: session.book, ledger: book)
         }
 
         private func match(_ session: NativePurchaseSession, _ wait: NativePurchaseWait) -> some View {
@@ -64,7 +64,7 @@
                 Section {
                     LabeledContent {
                         if !hidden, let actual = event.components.first?.amount,
-                            let variance = try? NativeWaitDecisions.variance(wait, actual: actual)
+                            let variance = NativeWaitDecisions.varianceIfAvailable(wait, actual: actual)
                         {
                             Text(verbatim: text.signed(variance)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                         }
@@ -80,10 +80,10 @@
 
         @ViewBuilder private func review(_ session: NativePurchaseSession) -> some View {
             if let book = ledger.book, let today = NativeFinancialDay.current(referenceDate),
-                let purchase = try? NativePurchaseReviews.eligible(
-                    ledger: book, book: session.book, reportingCurrency: currency?.value?.reportingCurrency,
+                let purchase = NativePurchaseReviews.eligiblePurchaseIfAvailable(
+                    event.id, ledger: book, book: session.book, reportingCurrency: currency?.value?.reportingCurrency,
                     rates: currency?.value?.activeRates ?? [], today: today
-                ).first(where: { $0.event == event.id })
+                )
             {
                 let stored = session.book.review(for: event.id)
                 Section {

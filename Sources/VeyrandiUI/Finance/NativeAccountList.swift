@@ -175,9 +175,7 @@
         private var balance: Money? {
             guard let day = cutoff else { return nil }
             let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
-            guard let read = try? book.balance(for: reference, asOf: day) else { return nil }
-            if case .anchored(let money) = read.basis { return money }
-            return nil
+            return book.anchoredBalanceIfAvailable(for: reference, asOf: day)
         }
     }
 
@@ -342,8 +340,9 @@
 
         private func deficit(book: LedgerBook, unit: AccountUnit) -> Money? {
             guard let today = NativeFinancialDay.current(referenceDate),
-                let balance = try? book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: today),
-                case .anchored(let value) = balance.basis, value.isNegative
+                let value = book.anchoredBalanceIfAvailable(
+                    for: .init(spaceID: book.spaceID, id: unit.id), asOf: today),
+                value.isNegative
             else { return nil }
             return value.negatedIfRepresentable
         }
@@ -404,7 +403,8 @@
             let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
             let locale = key.locale
             let result = await offMainActor { () -> NativeBalanceHistoryLoad in
-                guard let history = try? NativeBalanceHistory.make(book: book, unit: reference, today: today) else {
+                guard let history = NativeBalanceHistory.makeIfAvailable(book: book, unit: reference, today: today)
+                else {
                     return .unavailable
                 }
                 return .loaded(history, NativeBalanceHistoryPlot.make(history, locale: locale))

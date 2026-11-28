@@ -357,7 +357,7 @@
         }
 
         private func templateSeed(_ event: LedgerEvent) -> EntryTemplate? {
-            ledger.book.flatMap { try? NativeTemplateSeed.template(from: event, in: $0, at: Date()) }
+            ledger.book.flatMap { NativeTemplateSeed.templateIfAvailable(from: event, in: $0, at: Date()) }
         }
     }
 

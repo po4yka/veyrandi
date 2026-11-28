@@ -108,9 +108,14 @@
 
         private var remainder: Money? {
             guard let received else { return nil }
-            return try? purchases.reduce(received) {
-                try $0.subtracting(LocalizedMoneyInput.parse($1.received, currency: currency, locale: locale))
+            var left = received
+            for part in purchases {
+                guard let amount = LocalizedMoneyInput.amount(part.received, currency: currency, locale: locale),
+                    let next = left.subtractingIfAvailable(amount)
+                else { return nil }
+                left = next
             }
+            return left
         }
 
         private func amount(_ binding: Binding<String>, currency: Currency, id: String) -> some View {

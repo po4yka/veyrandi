@@ -180,7 +180,7 @@
             guard let book = ledger.book, let day = NativeFinancialDay.from(date),
                 let statement = LocalizedMoneyInput.amount(statementText, currency: unit.currency, locale: locale)
             else { return nil }
-            return try? book.reconcile(
+            return book.reconcileIfAvailable(
                 unit: reference, asOf: day, statement: statement, at: NativeFinancialDay.instant(referenceDate))
         }
 
@@ -188,7 +188,7 @@
             NavigationStack {
                 LumenForm {
                     inputSection
-                    if let check, let difference = try? check.difference, !hidden {
+                    if let check, let difference = check.differenceIfAvailable, !hidden {
                         checkSection(balance: check.ledger, difference: difference)
                     }
                     if let book = ledger.book, !hidden {
@@ -216,7 +216,7 @@
                         Button {
                             Task { await save() }
                         } label: {
-                            if (try? check?.difference.isZero) != false {
+                            if check?.differenceIfAvailable?.isZero ?? true {
                                 Text.shell("Done")
                             } else {
                                 Text.shell("Record adjustment")
