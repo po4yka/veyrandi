@@ -12,7 +12,6 @@
         @Environment(\.nativeCurrencySession) private var currencySession
         @State private var pay = ""
         @State private var job: EntityID<Job>?
-        @State private var invalid = false
 
         private var jobs: [NativeJob] { life?.book?.jobs.filter { !$0.archived } ?? [] }
 
@@ -21,7 +20,11 @@
                 ?? ledger.book?.units.first(where: { $0.metadata.state.isActive })?.currency
         }
 
-        private var canSave: Bool { job != nil || !pay.trimmingCharacters(in: .whitespaces).isEmpty }
+        private var typedRate: Money? {
+            guard case .value(let rate) = NativePurchaseAmountInput.setting(pay, currency: currency, locale: locale)
+            else { return nil }
+            return rate
+        }
 
         var body: some View {
             LumenForm {
@@ -35,15 +38,19 @@
                         }
                         .accessibilityIdentifier("native.earningBasis.job")
                     }
-                    LabeledContent {
-                        Text(verbatim: currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        TextField(text: $pay) { Text.shell("Net pay an hour") }
-                            .keyboardType(.decimalPad)
-                            .accessibilityIdentifier("native.earningBasis.rate")
+                    if job == nil {
+                        LabeledContent {
+                            Text(verbatim: currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
+                        } label: {
+                            TextField(text: $pay) { Text.shell("Net pay an hour") }
+                                .keyboardType(.decimalPad)
+                                .accessibilityIdentifier("native.earningBasis.rate")
+                        }
                     }
                 } footer: {
-                    if invalid { Text.shell("Enter a valid amount.").foregroundStyle(Lumen.secondaryInk) }
+                    if job == nil, !pay.isEmpty, typedRate == nil {
+                        Text.shell("Enter a valid amount.").foregroundStyle(Lumen.secondaryInk)
+                    }
                 }
             }
             .accessibilityIdentifier("native.earningBasis")
@@ -55,23 +62,20 @@
                     } label: {
                         Text.shell("Save")
                     }
-                    .disabled(!canSave)
+                    .disabled(job == nil && typedRate == nil)
                     .accessibilityIdentifier("native.earningBasis.save")
                 }
             }
             .onAppear {
                 pay = session.book.settings.payPerHour.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
-                job = session.book.settings.payJob
+                job = jobs.first { $0.id == session.book.settings.payJob }?.id
             }
         }
 
         private func save() async {
-            let setting = NativePurchaseAmountInput.setting(pay, currency: currency, locale: locale)
-            invalid = setting == .invalid
-            guard !invalid else { return }
-            var value: Money?
-            if case .value(let money) = setting { value = money }
             let selected = job
+            let value = selected == nil ? typedRate : session.book.settings.payPerHour
+            guard selected != nil || value != nil else { return }
             guard
                 await session.update({
                     $0.settings.payPerHour = value
