@@ -1,0 +1,157 @@
+#if DEBUG
+    import Foundation
+    import Testing
+    @testable import VeyrandiUI
+
+    @Suite("Lumen lab hem math (docs/design/lumen-elements-hem.md)")
+    struct LumenLabHemMathTests {
+        static let growth = zip(
+            [21.0, 21.8, 23.1, 22.4, 24.9, 26.2, 27.0, 28.8, 30.1, 31.4, 33.0, 34.6],
+            [9.0, 8.8, 8.6, 8.9, 8.2, 8.0, 7.7, 7.5, 7.2, 7.0, 6.8, 6.5]
+        ).map { LumenLabSnapshot(assets: $0 * 1000, liabilities: $1 * 1000) }
+        static let negative = zip([3.2, 3.4, 3.1, 3.8, 4.1, 4.4], [9.4, 9.1, 8.9, 8.6, 8.2, 7.9])
+            .map { LumenLabSnapshot(assets: $0 * 1000, liabilities: $1 * 1000) }
+
+        static func layout(
+            _ snapshots: [LumenLabSnapshot?], _ variant: LumenLabHemVariant = .sheet, width: Double = 362
+        ) -> LumenLabHemLayout {
+            LumenLabHemLayout(
+                snapshots: snapshots, spread: variant.spread, owedBelow: variant.owedBelow, width: width, height: 164)
+        }
+
+        static func near(_ left: Double, _ right: Double) -> Bool { abs(left - right) < 1e-6 }
+
+        @Test("Each snapshot has its true lengths on one scale", arguments: [LumenLabHemVariant.sheet, .beams])
+        func trueLengths(variant: LumenLabHemVariant) {
+            for snapshots in [Self.growth, Self.negative] {
+                let layout = Self.layout(snapshots, variant)
+                #expect(layout.unit > 0)
+                for snapshot in snapshots {
+                    #expect(Self.near(layout.zero - layout.level(snapshot.assets), snapshot.assets * layout.unit))
+                    #expect(
+                        Self.near(layout.level(-snapshot.liabilities) - layout.zero, snapshot.liabilities * layout.unit)
+                    )
+                    #expect(layout.level(snapshot.assets) >= LumenLabHemLayout.pad - 1e-6)
+                    #expect(layout.level(-snapshot.liabilities) <= layout.height - LumenLabHemLayout.pad + 1e-6)
+                    #expect(layout.level(snapshot.net) <= layout.height - LumenLabHemLayout.pad + 1e-6)
+                }
+            }
+        }
+
+        @Test("The part with no light has one length above the hem and below the zero line")
+        func offsetParts() throws {
+            for snapshots in [Self.growth, Self.negative] {
+                let layout = Self.layout(snapshots)
+                for snapshot in snapshots {
+                    let above = try #require(layout.up(snapshot))
+                    let under = try #require(layout.down(snapshot))
+                    let offset = min(snapshot.assets, snapshot.liabilities)
+                    #expect(Self.near(above.upperBound - above.lowerBound, offset))
+                    #expect(Self.near(under.upperBound - under.lowerBound, offset))
+                    #expect(above.lowerBound == max(snapshot.net, 0))
+                    #expect(under.upperBound == min(snapshot.net, 0))
+                }
+            }
+        }
+
+        @Test("A ray is a snapshot, and a thread between two rays follows the hem")
+        func threads() {
+            let layout = Self.layout(Self.growth)
+            let threads = layout.threads
+            let rays = threads.filter { $0.ray != nil }
+            #expect(rays.count == Self.growth.count)
+            for thread in rays {
+                let index = thread.ray ?? 0
+                #expect(thread.fold == 1)
+                #expect(thread.place == layout.place(index))
+                #expect(thread.value == Self.growth[index].net)
+            }
+            #expect(threads.allSatisfy { $0.fold > 0 && $0.fold <= 1 })
+            #expect(threads.allSatisfy { $0.place >= 0 && $0.place <= layout.width })
+            #expect(zip(threads, threads.dropFirst()).allSatisfy { $0.place < $1.place })
+            let nets = Self.growth.map(\.net)
+            let (least, most) = (nets.min() ?? 0, nets.max() ?? 0)
+            #expect(threads.allSatisfy { $0.value >= least && $0.value <= most })
+            let middle = threads.filter { $0.ray == nil }.map(\.fold).min() ?? 0
+            #expect(middle < LumenLabHemLayout.base + 0.05)
+        }
+
+        @Test("The beams keep the rays and leave the page between them empty")
+        func beams() {
+            let sheet = Self.layout(Self.growth).threads
+            let beams = Self.layout(Self.growth, .beams).threads
+            #expect(beams.filter { $0.ray != nil }.count == Self.growth.count)
+            #expect(beams.count < sheet.count)
+            #expect(beams.count == Self.growth.count * (1 + LumenLabHemLayout.beamReach * 2))
+        }
+
+        @Test("The stack puts the owed part on the ray and gives the height to the assets")
+        func stack() {
+            let below = Self.layout(Self.growth)
+            let stack = Self.layout(Self.growth, .stack)
+            #expect(Self.near(stack.zero, stack.height - LumenLabHemLayout.pad))
+            #expect(stack.unit > below.unit)
+            for snapshot in Self.growth {
+                #expect(stack.down(snapshot) == nil)
+                let above = stack.up(snapshot)
+                #expect(Self.near((above?.upperBound ?? 0) - (above?.lowerBound ?? 0), snapshot.liabilities))
+            }
+            let deficit = Self.layout(Self.negative, .stack)
+            #expect(deficit.zero < deficit.height - LumenLabHemLayout.pad)
+            for snapshot in Self.negative {
+                #expect(deficit.level(snapshot.net) <= deficit.height - LumenLabHemLayout.pad + 1e-6)
+            }
+        }
+
+        @Test("An incomplete snapshot breaks the hem and gets no thread")
+        func gap() {
+            var snapshots: [LumenLabSnapshot?] = Self.growth
+            snapshots[5] = nil
+            let layout = Self.layout(snapshots)
+            #expect(layout.runs == [[0, 1, 2, 3, 4], [6, 7, 8, 9, 10, 11]])
+            let open = (layout.place(4) + 1e-6)...(layout.place(6) - 1e-6)
+            #expect(layout.threads.allSatisfy { !open.contains($0.place) })
+            #expect(layout.threads.filter { $0.ray != nil }.count == 11)
+        }
+
+        @Test("One snapshot, a small liability, and 60 snapshots keep a form")
+        func edges() throws {
+            let single = Self.layout([LumenLabSnapshot(assets: 21000, liabilities: 9000)])
+            #expect(single.runs == [[0]])
+            #expect(single.threads.count == 1)
+            let pair = Self.layout(Array(Self.growth.prefix(2)))
+            #expect(pair.threads.count == 2)
+            #expect(Self.layout(Array(Self.growth.prefix(3))).threads.count > 3)
+            #expect(Self.layout([Self.growth[0]], .beams).threads.count == 1 + LumenLabHemLayout.beamReach * 2)
+            #expect(abs(single.place(0) - single.width / 2) < 0.5)
+            #expect(single.step * 3 == (single.step * 3).rounded())
+            let small = LumenLabSnapshot(assets: 34600, liabilities: 200)
+            let layout = Self.layout([LumenLabSnapshot(assets: 21000, liabilities: 500), small])
+            let under = try #require(layout.down(small))
+            #expect((under.upperBound - under.lowerBound) * layout.unit >= LumenLabHemLayout.least - 1e-6)
+            let long = (0..<60).map {
+                LumenLabSnapshot(assets: 9000 + 420 * Double($0), liabilities: 14000 - 160 * Double($0))
+            }
+            let many = Self.layout(long).threads
+            #expect(many.filter { $0.ray != nil }.count == 60)
+            #expect(many.count < 220)
+            #expect(Self.layout([]).threads.isEmpty)
+            #expect(Self.layout([]).unit == 0)
+        }
+
+        @Test("The light goes one time from the oldest snapshot to the newest and then rests")
+        func light() {
+            #expect(LumenLabHemLight.turn(time: 3, speed: 0) == nil)
+            let turns = stride(from: 0.0, through: 20, by: 0.1).compactMap { LumenLabHemLight.turn(time: $0, speed: 1) }
+            #expect(turns.allSatisfy { $0 >= 0 && $0 < 1 })
+            let fronts = stride(from: 0.0, through: 1, by: 0.01).map { LumenLabHemLight.front(turn: $0) }
+            #expect(fronts.first == 0)
+            #expect(zip(fronts, fronts.dropFirst()).allSatisfy { $0 <= $1 })
+            #expect(LumenLabHemLight.front(turn: LumenLabHemLight.travel) == 1 + LumenLabHemLight.window)
+            #expect(LumenLabHemLight.front(turn: 1) == 1 + LumenLabHemLight.window)
+            let slow = LumenLabHemLight.turn(time: 1, speed: 0.5) ?? 0
+            let fast = LumenLabHemLight.turn(time: 1, speed: 2) ?? 0
+            #expect(slow < fast)
+        }
+    }
+#endif

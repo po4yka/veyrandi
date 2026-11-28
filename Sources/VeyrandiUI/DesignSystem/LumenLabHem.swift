@@ -5,8 +5,16 @@
         let snapshots: [LumenLabSnapshot]
         var hidden = false
         var selection: Int?
+        var missing: Set<Int> = []
 
         var nets: [Double] { snapshots.map(\.net) }
+        var complete: [LumenLabSnapshot] { snapshots.indices.filter { !missing.contains($0) }.map { snapshots[$0] } }
+
+        var resting: LumenLabHemPlan {
+            var plan = self
+            plan.selection = nil
+            return plan
+        }
     }
 
     enum LumenLabHemMetrics {
@@ -113,6 +121,10 @@
         case negative
         case single
         case hidden
+        case pair
+        case gap
+        case smallDebt
+        case long
 
         var title: String {
             switch self {
@@ -121,12 +133,16 @@
             case .negative: "Negative net worth"
             case .single: "One snapshot"
             case .hidden: "Hidden amounts"
+            case .pair: "Two snapshots"
+            case .gap: "Incomplete snapshot"
+            case .smallDebt: "Small liabilities"
+            case .long: "60 snapshots"
             }
         }
 
         var snapshots: [LumenLabSnapshot] {
             switch self {
-            case .growth, .hidden:
+            case .growth, .hidden, .gap:
                 zip(
                     [21.0, 21.8, 23.1, 22.4, 24.9, 26.2, 27.0, 28.8, 30.1, 31.4, 33.0, 34.6],
                     [9.0, 8.8, 8.6, 8.9, 8.2, 8.0, 7.7, 7.5, 7.2, 7.0, 6.8, 6.5]
@@ -141,8 +157,25 @@
                     .map { LumenLabSnapshot(assets: $0 * 1000, liabilities: $1 * 1000) }
             case .single:
                 [LumenLabSnapshot(assets: 21000, liabilities: 9000)]
+            case .pair:
+                [
+                    LumenLabSnapshot(assets: 21000, liabilities: 9000),
+                    LumenLabSnapshot(assets: 23400, liabilities: 8600),
+                ]
+            case .smallDebt:
+                zip([21.0, 22.4, 24.9, 27.0, 30.1, 34.6], [0.5, 0.4, 0.4, 0.3, 0.3, 0.2])
+                    .map { LumenLabSnapshot(assets: $0 * 1000, liabilities: $1 * 1000) }
+            case .long:
+                (0..<60).map { month in
+                    let step = Double(month)
+                    return LumenLabSnapshot(
+                        assets: (9 + 0.42 * step + 1.6 * sin(step * 0.45)) * 1000,
+                        liabilities: (14 - 0.16 * step) * 1000)
+                }
             }
         }
+
+        var missing: Set<Int> { self == .gap ? [5] : [] }
 
         var mood: LumenLabMood {
             self == .hidden ? .neutral : LumenLabHem.mood(net: snapshots.last?.net)
@@ -150,6 +183,32 @@
     }
 
     struct LumenLabHemHero: View {
+        let preset: LumenLabHemPreset
+        @State private var variant =
+            LumenLabHemVariant(rawValue: LumenLabLaunch.value("-lumen-lab-hem") ?? "") ?? .sheet
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 20) {
+                Group {
+                    if variant == .prototype {
+                        LumenLabHemFirst(preset: preset)
+                    } else {
+                        LumenLabHemLead(preset: preset, variant: variant)
+                    }
+                }
+                .id(preset)
+                Picker(selection: $variant) {
+                    ForEach(LumenLabHemVariant.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
+                } label: {
+                    Text(verbatim: "Variant")
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("lumenLab.hem.variant")
+            }
+        }
+    }
+
+    struct LumenLabHemFirst: View {
         let preset: LumenLabHemPreset
         @State private var selection: Int?
 
@@ -167,16 +226,78 @@
                 .lumenLabScrub(count: snapshots.count, selection: $selection)
                 .padding(.top, 12)
                 HStack {
-                    Text(verbatim: preset == .hidden ? "Assets" : "Assets \(amount(shown?.assets))")
+                    Text(verbatim: preset == .hidden ? "Assets" : "Assets \(LumenLabHemLead.amount(shown?.assets))")
                     Spacer()
-                    Text(verbatim: preset == .hidden ? "Liabilities" : "Liabilities \(amount(shown?.liabilities))")
+                    Text(
+                        verbatim: preset == .hidden
+                            ? "Liabilities" : "Liabilities \(LumenLabHemLead.amount(shown?.liabilities))")
                 }
                 .font(.caption).foregroundStyle(Lumen.secondaryInk)
             }
         }
+    }
 
-        private func amount(_ value: Double?) -> String {
+    struct LumenLabHemLead: View {
+        let preset: LumenLabHemPreset
+        let variant: LumenLabHemVariant
+        @State private var selection: Int?
+
+        private var hidden: Bool { preset == .hidden }
+
+        static func amount(_ value: Double?) -> String {
             (value ?? 0).formatted(.currency(code: "EUR").precision(.fractionLength(0)))
+        }
+
+        private func shown(_ plan: LumenLabHemPlan) -> LumenLabSnapshot? {
+            if let selection, plan.snapshots.indices.contains(selection), !plan.missing.contains(selection) {
+                return plan.snapshots[selection]
+            }
+            return plan.complete.last
+        }
+
+        var body: some View {
+            let plan = LumenLabHemPlan(
+                snapshots: preset.snapshots, hidden: hidden, selection: selection, missing: preset.missing)
+            let shown = shown(plan)
+            let assets = "Assets \(Self.amount(shown?.assets))"
+            let liabilities = "Liabilities \(Self.amount(shown?.liabilities))"
+            VStack(alignment: .leading, spacing: 4) {
+                Text(
+                    verbatim: selection.map { "Net worth · review \($0 + 1) of \(plan.snapshots.count)" } ?? "Net worth"
+                )
+                .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                LumenMoneyText(money: LumenLabText.money(shown?.net ?? 0), size: .hero)
+                    .environment(\.amountsHidden, hidden)
+                Group {
+                    if !hidden {
+                        Text(verbatim: variant.owedBelow ? assets : "\(assets) · \(liabilities)")
+                            .padding(.top, 8)
+                    }
+                    LumenLabHemCurtain(plan: plan, variant: variant)
+                        .lumenLabScrub(count: plan.snapshots.count, selection: $selection)
+                        .accessibilityElement()
+                        .accessibilityLabel(Text(verbatim: "Net worth history"))
+                        .accessibilityValue(Text(verbatim: spoken(plan, shown)))
+                        .accessibilityAdjustableAction { step(plan, $0) }
+                    if variant.owedBelow, !hidden { Text(verbatim: liabilities) }
+                }
+                .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+
+        private func spoken(_ plan: LumenLabHemPlan, _ shown: LumenLabSnapshot?) -> String {
+            guard !hidden, let shown else { return hidden ? "Amounts hidden" : "No snapshot" }
+            let place = selection ?? plan.snapshots.count - 1
+            return "Review \(place + 1) of \(plan.snapshots.count): net worth \(Self.amount(shown.net)), "
+                + "assets \(Self.amount(shown.assets)), liabilities \(Self.amount(shown.liabilities))"
+        }
+
+        private func step(_ plan: LumenLabHemPlan, _ direction: AccessibilityAdjustmentDirection) {
+            let last = plan.snapshots.count - 1
+            guard last >= 0 else { return }
+            let place = selection ?? last
+            selection = min(max(place + (direction == .increment ? 1 : -1), 0), last)
         }
     }
 #endif
