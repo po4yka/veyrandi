@@ -20,29 +20,30 @@
     struct LumenOpticsLook: Equatable, Sendable {
         var edge: Double
         var decay: Double
-        var strength: Double
+        var strength = 1.0
+        var rays: Double
         var bevel = 11.0
         var thickness = 14.0
         var index = 1.5
-        var gain = 2.0
+        var gain = 0.5
         var frost = 0.15
-        var rim = 0.8
+        var rim: Double
         var hairline: Double
         var guide = 4.0
         var guideLength = 150.0
-        var pool: Double
+        var white: Double
         var gloss = 1.5
 
         static func look(_ variant: LumenOpticsVariant, dark: Bool) -> LumenOpticsLook? {
-            let hairline = dark ? 0.16 : 0.1
-            let pool = dark ? 0.6 : 0
+            let hairline = dark ? 0.08 : 0.1
+            let white = dark ? 0 : 0.55
+            let rim = dark ? 0.55 : 0.8
             switch variant {
             case .today: return nil
             case .rays:
-                return LumenOpticsLook(
-                    edge: 0.35, decay: 0.3, strength: 1, hairline: hairline, pool: pool)
+                return LumenOpticsLook(edge: 0.5, decay: 0.2, rays: 1, rim: rim, hairline: hairline, white: white)
             case .curtain:
-                return LumenOpticsLook(edge: 0.15, decay: 1.4, strength: 1, hairline: hairline, pool: pool)
+                return LumenOpticsLook(edge: 0.1, decay: 2.6, rays: 0.25, rim: rim, hairline: hairline, white: white)
             }
         }
     }
@@ -80,7 +81,6 @@
         static let space = "lumenOptics"
         static let reach = 420.0
         static let frame = 1.0 / 30.0
-        static let spill = 12.0
         static let sheen = 0.35
         static let plainLine = 0.3
         static let parallax = 6.0
@@ -108,7 +108,7 @@
                 .float4(radius, look.bevel, look.thickness, look.index),
                 .float4(veil, look.gain, look.frost, textLimit),
                 .float4(Self.sheen, Self.plainLine, look.rim, look.hairline),
-                .float4(look.guide, look.guideLength, look.pool, Self.spill),
+                .float4(look.guide, look.guideLength, look.white, 0),
             ]
             return place + arguments(at: date) + glass + moves(moment)
         }
@@ -118,7 +118,7 @@
             let light: [Shader.Argument] = [
                 .float4(time, Self.seed.x, Self.seed.y, scale),
                 .float4(inset.y, Self.reach, look.edge, look.decay),
-                .float(look.strength),
+                .float2(look.strength, look.rays),
             ]
             return light + stops.map(Self.float4)
         }
@@ -140,7 +140,15 @@
             stops: [Color.Resolved], page: Color.Resolved, card: Color.Resolved, veil: Double, inks: [Color.Resolved]
         ) -> Double {
             let middle = plain(page) * (1 - veil) + plain(card) * veil
-            return margin * LumenOpticsContrast.limit(inks: inks.map(ink), tints: stops.map(plain), grounds: [middle])
+            var tints = stops.map(plain)
+            for first in stops.indices {
+                for second in stops.indices where second > first {
+                    for part in [0.25, 0.5, 0.75] {
+                        tints.append(plain(stops[first]) * part + plain(stops[second]) * (1 - part))
+                    }
+                }
+            }
+            return margin * LumenOpticsContrast.limit(inks: inks.map(ink), tints: tints, grounds: [middle])
         }
 
         static func pageLimit(
@@ -193,7 +201,6 @@
                 let date = context.date
                 let moment = responses?.moment(at: date) ?? LumenOpticsMoment()
                 Rectangle().fill(.white)
-                    .padding(.bottom, -LumenOpticsLight.spill)
                     .visualEffect { [light] view, proxy in
                         view.colorEffect(
                             Shader(

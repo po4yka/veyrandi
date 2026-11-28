@@ -235,6 +235,30 @@ The audit read the code again, compared the prototype with the direction, and ch
   The prototype loses up to 10 of 60 frames in a second during a scroll, and the current light loses up to 2. The app draws at 60 Hz in these traces; a 120 Hz scroll is not measured.
 - Reference research ran on AppLlama with two searches by meaning (finance screens with frosted cards above a light, and dark screens with panels lit from the top). The results are static screens of other products; none shows light in a slab or a tilt response, so they changed no variant. The 60fps server, which has motion, needs an authorization.
 
+**Second independent review and its fixes (2026-11-28).** The design reviewer judged the fixed build not ready for a selection. Its findings and the changes:
+
+| Finding | Change | Measured after the change |
+| --- | --- | --- |
+| In light appearance the tint makes the card darker than its page; it looks like dirt and like a pressed surface | The tint and the reflection have a part of white (0.55) on a light page | The card body is 241 to 243, 245, 249 against the page 241, 242, 246. The effect in the card is near the limit of what a person can see |
+| The hard limit made a flat area and a line where the bevel ends | A soft limit: `room * (1 - exp(-a / room))` | In dark appearance the body goes from 16, 29, 44 under the lip to 16, 26, 41 at 60 pt lower |
+| In dark appearance a bright outline and a glowing top lip look like Liquid Glass | A weaker hairline (0.08), a weaker gain at the bevel (0.5), a weaker rim (0.55) | The edge line is 94 to 104 against 131 to 138 before and 61 for the current card; the lip is 26 to 30 against 36 before |
+| The light in the card showed the rays as vertical stripes | The frost removes the rays in 25 pt | — |
+| The tilt reflection showed the rays of the page, so the card looked transparent; it was also present with no tilt | One wide band of the curtain color that moves from corner to corner; none with no tilt | A tilt of 0.1 and 0.2 radians changes the first card by 4.0 in dark appearance (99th percentile 13) and by 0.7 in light appearance |
+| The ring did not look like a ring | The ring acts on the light in the slab under the soft limit and on each edge | A touch changes the first card by 4.1 in dark appearance (99th percentile 13) and by 0.7 in light appearance |
+| The pool under a card was 1 to 3 levels | Removed, with its extra height of the view | — |
+| The limit tested only the pure colors; a mix of two colors can be darker | The pair mixes at 0.25, 0.5, and 0.75 are in the calculation | The budget changes by 0.002 at most |
+| A touch could make the top bevel the solid color for a moment | The bevel has a limit of twice the budget | — |
+| Two reads of the light for the lamp direction of the rim | Removed; the sheen leans only with the tilt | — |
+| Rays and Curtain look the same | Curtain has a sharper hem and a quarter of the rays | The frames still differ by 2.1 levels in light appearance and 3.4 in dark appearance: the two variants are not a real choice |
+
+The values of the responses in the list above ("Checks of the fixed build") are from before these changes. The frames during a scroll were not measured again, and the reviewer did not see the changed build. `LumenAuroraContrastTests` did not run again after the pair mixes; the budget moved by 0.002 at most in a calculation from the token values, and the lowest budget is 0.29 against the 0.2 that the test needs.
+
+**Conclusions of the audit and the two reviews.**
+
+- In light appearance the light in a card cannot be clean and clear at the same time, because a color on white is only darker. The strong effect of this direction is in dark appearance. In light appearance the difference from the current look is a quiet page and a clean card.
+- Rays and Curtain are one variant in practice.
+- The responses to tilt and touch are clear in dark appearance and under the limit of what a person can see in light appearance.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.

@@ -30,13 +30,14 @@ static float opticsNoise(float2 point, uint seed) {
 
 /// The values that make one light. `clock` is time in seconds, the two seeds, and the pixels in a point.
 /// `shape` is the top line in points, the reach in points, the softness of the lower edge, and the decay
-/// above it. The colors are premultiplied with the strongest alpha that the text contrast permits. `shift` moves
+/// above it. `form` is the strength of the light and the part of the rays in it: 1 gives clear rays, 0 gives a
+/// curtain with folds only. The colors are premultiplied with the strongest alpha that the text contrast permits. `shift` moves
 /// the whole light by some points when the device tilts. `sway` from -1 to 1 is the speed of a scroll; it makes
 /// the rays lean.
 struct OpticsLight {
     float4 clock;
     float4 shape;
-    float strength;
+    float2 form;
     float4 first;
     float4 second;
     float4 third;
@@ -70,7 +71,7 @@ static float2 opticsCurtain(float2 point, OpticsLight light, float depth, float 
     // 0.28 is the mean of the squared rays, so the light with no rays has the same amount.
     rays = mix(0.28, rays * rays, detail);
     float folds = 0.4 + 0.6 * smoothstep(0.25, 0.75, opticsNoise(float2(x * 2.2 - t * 0.015, 7.0), seed + 37u));
-    return float2(body * (0.25 + 0.75 * rays) * folds, h);
+    return float2(body * mix(0.62, 0.25 + 0.75 * rays, light.form.y) * folds, h);
 }
 
 /// The light at a point of the screen, as a premultiplied tint. Two curtains and a weak tint under the bars.
@@ -91,7 +92,7 @@ static float4 opticsLight(float2 point, OpticsLight light, float detail) {
     }
     float fall = 1.0 - smoothstep(0.0, 1.0, max(point.y - light.shape.x, 0.0) / max(light.shape.y * 1.6, 1.0));
     sum += light.second * (0.1 * fall);
-    return sum * clamp(light.strength, 0.0, 1.0);
+    return sum * clamp(light.form.x, 0.0, 1.0);
 }
 
 /// A ring that goes out from a touch and fades. `touch` is the point of the screen, the seconds since the touch,
@@ -118,10 +119,10 @@ static float opticsDither(float2 position, float scale) {
 /// point of the screen. The ring of a touch makes the light stronger for a part of a second; its alpha stays
 /// under the largest alpha of the three colors.
 [[ stitchable ]] half4 lumenOpticsPage(
-    float2 position, half4 color, float4 clock, float4 shape, float strength,
+    float2 position, half4 color, float4 clock, float4 shape, float2 form,
     float4 first, float4 second, float4 third, float4 motion, float4 touch, float sway
 ) {
-    OpticsLight light = { clock, shape, strength, first, second, third, opticsShift(motion), sway };
+    OpticsLight light = { clock, shape, form, first, second, third, opticsShift(motion), sway };
     float4 tint = opticsLight(position, light, 1.0);
     float most = max(first.a, max(second.a, third.a));
     tint *= min(1.0 + 1.5 * opticsRing(position, touch), max(most / max(tint.a, 0.001), 1.0));
@@ -131,15 +132,13 @@ static float opticsDither(float2 position, float scale) {
 
 /// Optical veil: an opaque card that shows the page light through a slab of frosted glass.
 ///
-/// `frame` is the origin and the size of the view on the screen; the view is `guide.w` points taller than the
-/// card, and the pool of light under the card is in that part. `glass` is the corner radius, the width of the
+/// `frame` is the origin and the size of the card on the screen. `glass` is the corner radius, the width of the
 /// bevel, the thickness of the slab (all in points), and the index of refraction. `look` is the share of the
 /// card color in the middle, the gain of the light at the edge, the detail of the light in the middle, and the
 /// largest alpha of a tint under text. `rim` is the weight of the sheen, the part of the top line that does
 /// not depend on the light, the strength of the rim, and the alpha of the hairline. `guide` is the gain of the
-/// light that enters the top edge, the length in points over which it fades in the slab, the strength of the
-/// pool under the card, and the height of the pool in points. `motion` is the tilt; `touch` is the last touch;
-/// `sway` is the speed of a scroll.
+/// light that enters the top edge, the length in points over which it fades in the slab, and the part of white
+/// in that light. `motion` is the tilt; `touch` is the last touch; `sway` is the speed of a scroll.
 ///
 /// The light reaches a card in four ways.
 /// 1. Through the slab. The bevel is a quarter circle. Its normal bends a ray that goes down into the slab
@@ -147,56 +146,49 @@ static float opticsDither(float2 position, float scale) {
 ///    is flat: it shows the light with no rays and no shift. This needs the light behind the card.
 /// 2. Into the top edge. The curtain is a lamp above the page. Its light enters the top edge, travels in the
 ///    slab, and the frost shows it: a tint that is strongest under the top edge and fades with the depth. The
-///    rays of the curtain continue in the card and get softer with the depth. A card that is nearer to the
-///    curtain gets more light. The slab collects light along its edge, so this tint can be stronger than the
-///    light on the open page. The light that is left at the bottom edge falls on the page.
-/// 3. On the rim. The lamp is the curtain, so the top line of the card is bright where the curtain above it
-///    is bright, and the sheen leans to the brighter side and to the side of a tilt.
-/// 4. On the front. The front of the slab is polished and reflects the sky in front of the screen, which holds
-///    the same curtain. A tilt of the device moves the reflection across the card, and a larger tilt makes
-///    it stronger, as a surface reflects more at a low angle.
+///    frost removes the rays in a short distance. A card that is nearer to the curtain gets more light. On a
+///    light page a color can only make a white card darker, so there the tint has a part of white: the card
+///    stays as light as its page and takes the hue of the light.
+/// 3. On the rim. The top line of the card is bright where the curtain above it is bright, and the sheen leans
+///    to the side of a tilt. The ring of a touch makes the light in the slab and each edge brighter when it
+///    passes; the soft limit holds in the text area.
+/// 4. On the front. The front of the slab is polished. A tilt of the device makes one wide band of the color of
+///    the curtain move across the card; with no tilt the card has no reflection.
 ///
 /// In the area with text, the light behind the card, the tint in the slab, and the reflection together stay
-/// under `look.w`, which Swift calculates from the text colors. The bevel has no text and no such limit. A touch bends the light under the finger and sends a ring through the light.
+/// under `look.w`, which Swift calculates from the text colors. The limit is soft, so the fade with the depth
+/// stays visible under it. The bevel has no text; its limit is twice as large. A touch bends the light under
+/// the finger for a part of a second.
 ///
 /// The prototype had a different index for each color channel. The channels moved apart by 1.8 points at most,
-/// but the light has no detail of that size, so no capture showed a color fringe. One ray is enough.
+/// but the light has no detail of that size, so no capture showed a color fringe. One ray is enough. It also had
+/// a pool of light under the card; in dark appearance it was 1 to 3 levels and no capture showed it.
 [[ stitchable ]] half4 lumenOpticsPane(
-    float2 position, half4 color, float4 frame, float4 clock, float4 shape, float strength,
+    float2 position, half4 color, float4 frame, float4 clock, float4 shape, float2 form,
     float4 first, float4 second, float4 third, float4 page, float4 card,
     float4 glass, float4 look, float4 rim, float4 guide, float4 motion, float4 touch, float sway
 ) {
-    OpticsLight light = { clock, shape, strength, first, second, third, opticsShift(motion), sway };
-    float2 size = frame.zw - float2(0.0, guide.w);
-    float2 halfSize = size * 0.5;
+    OpticsLight light = { clock, shape, form, first, second, third, opticsShift(motion), sway };
+    float2 halfSize = frame.zw * 0.5;
     float2 p = position - halfSize;
     float radius = min(glass.x, min(halfSize.x, halfSize.y));
     float2 q = abs(p) - (halfSize - radius);
     float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
     float cover = clamp(0.5 - d * max(clock.w, 1.0), 0.0, 1.0);
+    if (cover <= 0.0) { return half4(0.0h); }
     float2 world = frame.xy + position;
 
     // A touch is a lens for a part of a second: each read of the light moves to the point of the touch.
     float2 away = world - touch.xy;
     float bulge = touch.w * exp(-touch.z / 0.35) * exp(-dot(away, away) / 4900.0);
-    float2 lensed = world - away * (0.45 * bulge);
+    float2 lensed = world - away * (0.25 * bulge);
 
     // The light that enters the top edge above this pixel, and the part of it that this card gets.
     float source = shape.x + 0.3 * shape.y;
     float depth = max(position.y, 0.0);
-    float4 entry = opticsLight(float2(lensed.x, source), light, exp(-depth / 70.0));
+    float4 entry = opticsLight(float2(lensed.x, source), light, exp(-depth / 25.0));
     float near = 1.0 / (1.0 + max(frame.y - source, 0.0) / 300.0);
     float taken = near * smoothstep(-120.0, 40.0, frame.y - source);
-    float fade = max(guide.y, 1.0);
-
-    if (cover <= 0.0) {
-        float below = position.y - size.y;
-        float span = smoothstep(0.0, 16.0, halfSize.x - 0.5 * radius - abs(p.x));
-        if (below <= 0.0 || guide.w <= 0.0) { return half4(0.0h); }
-        float left = min(guide.x * taken * exp(-size.y / fade), 1.0);
-        float pool = guide.z * left * span * exp(-below / max(0.35 * guide.w, 1.0));
-        return half4(entry * pool) * color.a;
-    }
 
     float2 side = float2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
     float2 outward = (q.x > 0.0 && q.y > 0.0) ? normalize(q) * side
@@ -208,36 +200,40 @@ static float opticsDither(float2 position, float scale) {
     float slope = (1.0 - t) / max(sqrt(t * (2.0 - t)), 0.3);
     float3 normal = normalize(float3(outward * slope, 1.0));
 
-    float detail = mix(1.0, look.z, smoothstep(0.5, 1.0, t));
-    float gain = 1.0 + look.y * pow(1.0 - t, 1.5);
+    // Way 1: the light behind the card.
     float2 shift = float2(0.0);
     if (t < 1.0) {
         float3 ray = refract(float3(0.0, 0.0, -1.0), normal, 1.0 / glass.w);
         shift = ray.xy / max(-ray.z, 0.25) * glass.z * (1.0 + 0.8 * abs(sway));
     }
-    float4 through = opticsLight(lensed + shift, light, detail);
-    through *= min(gain, 1.0 / max(through.a, 0.001));
+    float4 through = opticsLight(lensed + shift, light, mix(1.0, look.z, smoothstep(0.5, 1.0, t)));
+    through *= min(1.0 + look.y * pow(1.0 - t, 1.5), 1.0 / max(through.a, 0.001));
     float3 back = page.rgb * (1.0 - through.a) + through.rgb;
+    float share = look.x * (0.4 + 0.6 * t);
+    float3 body = mix(back, card.rgb, share);
 
-    float3 body = mix(back, card.rgb, look.x * (0.4 + 0.6 * t));
+    // Way 2: the light in the slab.
+    float ring = opticsRing(world, touch);
+    float want = guide.x * taken * exp(-depth / max(guide.y, 1.0)) * (1.0 + 2.0 * ring);
+    float4 inside = entry * min(want, 1.0 / max(entry.a, 0.001));
 
-    // Way 2: the light in the slab. The top bevel is where it enters, so it is stronger there.
-    float up = clamp(-outward.y, 0.0, 1.0);
-    float want = guide.x * taken * exp(-depth / fade) * (1.0 + 1.5 * opticsRing(world, touch));
-    float4 inside = entry * min(want * (1.0 + up * (1.0 - t)), 1.0 / max(entry.a, 0.001));
-
-    // Way 4: the reflection on the front. The bevel leans, so it reflects another part of the sky.
+    // Way 4: the reflection on the front, one wide band that a tilt moves from corner to corner.
     float4 gloss = float4(0.0);
-    if (motion.w > 0.0) {
-        float2 sky = float2(lensed.x + motion.x * 900.0, lensed.y - 160.0 - motion.y * 1400.0);
-        float4 seen = opticsLight(sky + outward * slope * 60.0, light, 0.8);
-        float low = 0.15 + 0.85 * clamp(length(motion.xy) * 4.0, 0.0, 1.0);
-        gloss = seen * min(motion.w * low, 1.0 / max(seen.a, 0.001));
+    float lean = clamp(length(motion.xy) * 4.0, 0.0, 1.0);
+    if (motion.w > 0.0 && lean > 0.0) {
+        float across = (position.x + position.y) / max(frame.z + frame.w, 1.0);
+        float band = (across - 0.5 - 1.2 * (motion.x - motion.y)) / 0.18;
+        float4 seen = opticsLight(float2(lensed.x + motion.x * 900.0, source), light, 0.0);
+        gloss = seen * min(motion.w * lean * exp(-band * band), 1.0 / max(seen.a, 0.001));
     }
-    // The light behind the card takes its part of the limit first: the veil lets a part of it through.
-    float under = through.a * (1.0 - look.x * (0.4 + 0.6 * t));
-    float room = max(look.w - under, 0.0);
-    float fit = mix(1.0, min(1.0, room / max(inside.a + gloss.a, 0.001)), smoothstep(0.0, 1.0, t));
+
+    inside.rgb = mix(inside.rgb, float3(inside.a), guide.z);
+    gloss.rgb = mix(gloss.rgb, float3(gloss.a), guide.z);
+
+    // The soft limit: the light behind the card takes its part first, and the veil lets a part of it through.
+    float room = mix(2.0 * look.w, max(look.w - through.a * (1.0 - share), 0.0), smoothstep(0.0, 1.0, t));
+    float sum = inside.a + gloss.a;
+    float fit = sum > 0.0001 ? room * (1.0 - exp(-sum / max(room, 0.0001))) / sum : 1.0;
     inside *= fit;
     gloss *= fit;
     body = body * (1.0 - inside.a) + inside.rgb;
@@ -248,16 +244,13 @@ static float opticsDither(float2 position, float scale) {
     float3 ink = float3(page.r > 0.5 ? 0.0 : 1.0);
     body = mix(body, ink, rim.w * edge);
 
-    // Way 3: the rim. Only the bevel needs the lamp, so the two more reads of the light are here.
+    // Way 3: the rim.
     if (t < 1.0) {
-        float left = opticsLight(float2(world.x - 120.0, source), light, 0.3).a;
-        float right = opticsLight(float2(world.x + 120.0, source), light, 0.3).a;
-        float2 lamp = normalize(float2(0.6 * (right - left) / max(right + left, 0.02) + 1.5 * motion.x, -1.0));
+        float2 lamp = normalize(float2(1.5 * motion.x, -1.0));
         float facing = clamp(dot(outward, lamp), 0.0, 1.0);
         float lit = clamp(entry.a * 5.0, 0.0, 1.0);
-        float tinted = clamp(entry.a * 4.0, 0.0, 0.6) * taken;
-        float3 mirror = mix(float3(1.0), entry.rgb / max(entry.a, 0.001), tinted);
-        float line = edge * pow(facing, 1.5) * (rim.y + (1.0 - rim.y) * lit);
+        float3 mirror = mix(float3(1.0), entry.rgb / max(entry.a, 0.001), clamp(entry.a * 4.0, 0.0, 0.6) * taken);
+        float line = edge * (pow(facing, 1.5) * (rim.y + (1.0 - rim.y) * lit) + ring);
         float3 halfway = normalize(float3(lamp * 1.2, 1.0));
         float glint = pow(clamp(dot(normal, halfway), 0.0, 1.0), 10.0) * (0.4 + 0.6 * lit);
         body = mix(body, mirror, clamp(rim.z * (line + rim.x * glint), 0.0, 1.0));
