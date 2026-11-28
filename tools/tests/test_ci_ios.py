@@ -1746,17 +1746,21 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertEqual(set(jobs), {"source", "prepare", "native", "finalize", "record"})
         for name, job in jobs.items():
             with self.subTest(name=name):
-                if name in ("prepare", "native", "finalize"):
-                    # Native jobs never run for pull requests, so no fork or bot PR reaches the private Mac.
-                    self.assertIn("(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')", job)
+                if name in ("prepare", "native", "finalize", "record"):
+                    # Native and recording jobs never run for pull requests, so no fork or bot PR reaches the private Mac.
+                    trigger = (
+                        "github.event_name == 'workflow_dispatch' && inputs.record_snapshots"
+                        if name == "record"
+                        else "(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')"
+                    )
+                    self.assertIn(trigger, job)
                     condition = re.search(r"(?m)^    if: (.+)$", job)[1]
                     self.assertNotIn("pull_request", condition)
                     self.assertNotIn("'push'", condition)
                 else:
                     self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", job)
-                    if name != "record":
-                        self.assertTrue("!github.event.pull_request.draft" in job,
-                                        f"{name} must defer heavy draft-PR execution")
+                    self.assertTrue("!github.event.pull_request.draft" in job,
+                                    f"{name} must defer heavy draft-PR execution")
                     self.assertIn("dependabot[bot]", job)
                     self.assertIn("renovate[bot]", job)
                 self.assertIn("runs-on: xcode-27", job)
