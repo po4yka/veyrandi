@@ -255,3 +255,9 @@ owner's iPhone 17 Pro Max ([light optics research](light-optics-research.md)).
 - The owner's iPhone 17 Pro Max is the check device for this work.
 
 The owner also decided that each screen supports a right-to-left layout and long text before a language needs it, so that languages such as Arabic, Japanese, and Chinese can enter later with their translation only (section 11).
+
+The owner answered three open questions of the life-time display review (2026-11-28).
+
+- With Hide amounts in the life-time unit, the mask stays the currency mask ("€••••"). A hidden screen does not show which unit is selected.
+- In the record detail, the question "Was it worth the time?" is the footer of the time section, in secondary ink. It is not a row, because a row with no value reads as a field.
+- In the money unit, the unit switch shows on Overview only. In the life-time unit, each root shows it. This stays.
