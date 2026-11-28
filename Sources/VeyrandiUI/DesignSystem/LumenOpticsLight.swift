@@ -52,7 +52,7 @@
             case (.surplus, true): [0x2ADF7C, 0x18C9A0, 0x6B4BFF]
             case (.deficit, false): [0xFF9C8F, 0xF58FA8, 0xFFC27A]
             case (.deficit, true): [0xFF4D3D, 0xE0355A, 0xFF9F1C]
-            case (.neutral, _): nil
+            case (.neutral, _), (.life, _): nil
             }
         }
 
