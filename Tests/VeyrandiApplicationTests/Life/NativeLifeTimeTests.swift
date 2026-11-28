@@ -165,6 +165,14 @@ struct NativeLifeTimeTests {
         #expect(try time.flow(shopping).expense == ExactRational(ExactDecimal("-4")))
         #expect(try time.flow(food).expense == ExactRational(ExactDecimal("-2")))
         #expect(try time.flow(unassigned).expense == ExactRational(ExactDecimal("-0.5")))
+        let lateQuote = try #require(
+            NativeLifeTime(
+                settings: .init(payJob: job.id), jobs: [job], rates: [fixture.rate(.eur, .usd, "1.5", on: march)]))
+        let refundEvent = try #require(updated.events.first { $0.components.contains(refund) })
+        let detail = try NativeLifeTimeRecord(event: refundEvent, time: lateQuote, refunds: refunds)
+        let line = try #require(detail.lines.first)
+        #expect(line.time == .failure(.missingQuote(.init(source: .eur, destination: .usd), date: february)))
+        #expect(detail.cost == nil)
     }
 
     @Test func differentRatesCanChangeTheLargestCategory() throws {
@@ -232,5 +240,70 @@ struct NativeLifeTimeTests {
         #expect(cost.unit == .hours)
         #expect(try cost.number == ExactDecimal("30"))
         #expect(cost.isMoreThanOneDay)
+    }
+}
+
+extension NativeLifeTimeTests {
+    @Test func aConverterRoundsOnlyWhenItReturnsMoneyInTheEarningCurrency() throws {
+        let time = try #require(NativeLifeTime(settings: .init(payPerHour: eur("25")), jobs: [], rates: nil))
+        let rate = try #require(time.rate(on: day))
+        let displayed = try #require(rate.shownTime(for: eur("10")))
+        #expect(displayed.unit == .minutes)
+        #expect(try displayed.number == ExactDecimal("24"))
+        #expect(try rate.shownMoney(forMinutes: displayed.number) == eur("10"))
+        #expect(try rate.shownMoney(forMinutes: ExactDecimal("1.5")) == eur("0.62"))
+        #expect(try rate.shownMoney(forMinutes: ExactDecimal("4.5")) == eur("1.88"))
+    }
+
+    @Test func anUnlinkedRefundUsesItsOwnDateEvenWhenTheJobHasNoEarlierTerms() throws {
+        let fixture = try NativePurchaseFixture()
+        let job = try job("20")
+        let time = try #require(NativeLifeTime(settings: .init(payJob: job.id), jobs: [job], rates: nil))
+        let first = try fixture.event(
+            .init(amount: "60", day: FinancialDate(year: 2025, month: 12, day: 31), purpose: .refund))
+        let second = try fixture.event(.init(amount: "60", day: day, purpose: .refund))
+        let refunds = NativeLifeTimeRefunds(events: [first, second])
+        let before = try NativeLifeTimeRecord(event: first, time: time, refunds: refunds)
+        let after = try NativeLifeTimeRecord(event: second, time: time, refunds: refunds)
+        #expect(before.lines.first?.time == .failure(.noTerms))
+        let line = try #require(after.lines.first)
+        #expect(try line.time.get().hours == ExactRational(ExactDecimal("3")))
+        #expect(after.cost == nil)
+        #expect(!line.expense && !line.income)
+    }
+
+    @Test func reclassifiedRefundSplitsCanCrossPurchaseRates() throws {
+        let fixture = try NativePurchaseFixture()
+        let january = try fixture.day(1, 15)
+        let february = try fixture.day(2, 15)
+        let march = try fixture.day(3, 15)
+        let (book, ids) = try fixture.book([
+            .init(amount: "40", day: january, category: fixture.shopping),
+            .init(amount: "60", day: february, category: fixture.eatingOut),
+        ])
+        let first = try #require(book.events.first { $0.id == ids[0] })
+        let command = try NativePurchaseRefund.prepare(
+            of: first, amount: eur("100"),
+            parts: [
+                .init(amount: eur("70"), category: .init(spaceID: fixture.space, id: fixture.shopping.id)),
+                .init(amount: eur("30"), category: .init(spaceID: fixture.space, id: fixture.eatingOut.id)),
+            ],
+            on: march, read: fixture.entry.read(book), stamp: (fixture.entry.device, fixture.entry.instant),
+            allocations: [
+                try .init(purchase: ids[0], received: eur("40"), coveredAmount: eur("40"), on: march),
+                try .init(purchase: ids[1], received: eur("60"), coveredAmount: eur("60"), on: march),
+            ])
+        let updated = try book.applying(command, at: fixture.entry.instant).book
+        let refund = try #require(updated.events.flatMap(\.components).first { $0.purpose == .refund })
+        let index = NativeLifeTimeRefunds(events: updated.events)
+        let shopping = try index.parts(
+            component: refund.id, original: eur("70"), date: march, category: fixture.shopping.id)
+        let food = try index.parts(
+            component: refund.id, original: eur("30"), date: march, category: fixture.eatingOut.id)
+        let job = try raisedJob()
+        let time = try #require(NativeLifeTime(settings: .init(payJob: job.id), jobs: [job], rates: nil))
+        #expect(try time.flow(shopping).expense == ExactRational(ExactDecimal("-5.5")))
+        #expect(try time.flow(food).expense == ExactRational(ExactDecimal("-1.5")))
+        #expect(try time.flow(shopping + food).expense == ExactRational(ExactDecimal("-7")))
     }
 }
