@@ -273,9 +273,13 @@ shows it on the device and the owner accepts it.
     removed, with no blur. A card shows this while it is over the light.
   - Into the top edge. The light of the curtain enters the top edge, travels
     in the slab, and the frost shows it as a tint that fades with the depth.
-    The rays of the curtain continue in the card. A card nearer to the
+    The frost removes the rays in a short distance. A card nearer to the
     curtain gets more light, so each card on a screen shows the light, and a
-    card gets brighter as it scrolls to the curtain.
+    card gets brighter as it scrolls to the curtain. On a light page a color
+    can only make a white card darker, which looks like dirt, so there the
+    tint has a part of white: the card stays as light as its page and takes
+    the hue of the light. The effect in a card is small in light appearance
+    for this reason.
   - On the rim. The top line of a card is bright where the curtain above it
     is bright. No highlight has a fixed direction.
   - On the front, with a tilt (Responses, below).
@@ -288,16 +292,20 @@ shows it on the device and the owner accepts it.
   (`LumenOpticsContrast`): the largest alpha of each color on the page, and
   one budget for the text area of a card. The light behind the card, the
   tint in the slab, and the reflection share that budget, so each text color
-  keeps 4.5:1. The bevel has no text and no limit.
+  keeps 4.5:1. The limit is soft, so the fade with the depth stays visible.
+  The bevel has no text; its limit is twice as large.
 - **Responses.** One small state on the CPU goes to each shader.
-  - Tilt: the front of a card reflects a sky that holds the same curtain. A
-    tilt moves the reflection across the card, and a larger tilt makes it
-    stronger. The sheen of the rim leans to the side of the tilt, and the
+  - Tilt: the front of a card is polished. A tilt moves one wide band of
+    the color of the curtain across the card, and a larger tilt makes it
+    stronger; with no tilt a card has no reflection. A reflection with the
+    rays of the page made the card look transparent. The sheen of the rim
+    leans to the side of the tilt, and the
     light of the page shifts by 6 pt at most. Each way to hold the device
     becomes the neutral position in some seconds, and a filter removes the
     shake of the hand.
-  - Touch: a ring that fades goes through the light from the finger, the
-    card bends the light under the finger, and one haptic plays.
+  - Touch: a ring that fades goes through the light of the page, the light
+    in each slab, and each edge; the card bends the light under the finger,
+    and one haptic plays.
   - Scroll: the speed of the scroll makes the rays lean and makes the
     refraction at the edges longer.
   Reduce Motion and Low Power Mode stop each response. The stop conditions of
