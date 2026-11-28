@@ -254,6 +254,17 @@ owner's iPhone 17 Pro Max ([light optics research](light-optics-research.md)).
   values are open until the owner selects a prototype variant (section 9, stage 3; section 15).
 - The owner's iPhone 17 Pro Max is the check device for this work.
 
+The owner selected the light of light appearance from the prototype on that device (option "Both" of the gallery).
+
+- In light appearance the light adds brightness and not color: it has a color that is brighter than white on a display
+  with a high dynamic range, and the page is a little darker than white, so a white card stands above it. A color above
+  white is only darker; the first builds of the prototype showed that as a card that looks dirty or as a light that a
+  person cannot see.
+- The values of the prototype are the start values: a page 4.5 % darker than the page token, a card with 85 % of the
+  card color, and a light of 1.2 stops above white. They become token values in the production stage.
+- Open after this selection: the form of the light (Rays and Curtain differ by 2 to 3 levels), dark appearance, and the
+  points of section 15. The [Lumen foundation](overview-visual-foundation.md#light-optics) holds the rule.
+
 The owner also decided that each screen supports a right-to-left layout and long text before a language needs it, so that languages such as Arabic, Japanese, and Chinese can enter later with their translation only (section 11).
 
 The owner answered three open questions of the life-time display review (2026-11-28).

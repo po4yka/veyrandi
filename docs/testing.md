@@ -284,7 +284,7 @@ xcrun devicectl device process launch --device <device-udid> --terminate-existin
 | `-light-optics-mood` | `0` surplus, `1` deficit, `2` neutral |
 | `-light-optics-lines` | `1` uses the aurora line colors |
 | `-light-optics-dark` | `1` forces dark appearance |
-| `-light-optics-day` | The light in light appearance: `0` clean, `1` paper, `2` bright (a color brighter than white), `3` both |
+| `-light-optics-day` | The light in light appearance: `0` clean, `1` paper, `2` bright (a color brighter than white), `3` both (the default, the owner's selection) |
 | `-light-optics-scroll` | The scroll offset in points at launch |
 | `-light-optics-bare` | `1` hides the selector |
 | `-light-optics-strength` | The strength of the light, from 0 to 1 |

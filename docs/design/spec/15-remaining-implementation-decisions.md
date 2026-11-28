@@ -47,7 +47,10 @@ open rows. Each row closes with evidence from the owner's device.
 
 | Decision | Section | State |
 | --- | --- | --- |
-| Variant of the light and the optical veil | 9, Lumen | Open since 2026-11-28: the owner selects it from a prototype on the device |
+| Light of light appearance | 9, Lumen | Closed on 2026-11-28: a color brighter than white above a page that is a little darker than white (Lumen foundation) |
+| Form of the light: Rays or Curtain | 9, Lumen | Open since 2026-11-28: the two forms differ by 2 to 3 levels in the prototype, so they are not a real choice yet |
+| Page and veil token values for the paper | 9, Lumen | Open since 2026-11-28: the prototype has start values; the token source does not have them |
+| Energy use of the bright light | Lumen | Open since 2026-11-28: not measured |
 | Mood color values from the aurora lines | 9, Lumen | Open since 2026-11-28: the values and their contrast limits are not selected |
 | Separate Metal layer for the light | Lumen | Open since 2026-11-28: decided by a frame time measurement on the device |
 | Device motion read for the tilt response | 10 | Open since 2026-11-28: needs the privacy review before it ships |

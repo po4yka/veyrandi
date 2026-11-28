@@ -12,7 +12,7 @@
         @State private var mood = Self.moods[min(max(Int(Self.argument("mood") ?? 0), 0), 2)]
         @State private var lines = Self.argument("lines") == 1
         @State private var tilts = Self.argument("tilt") != 0
-        @State private var day = LumenOpticsDay(rawValue: Int(Self.argument("day") ?? 0)) ?? .clean
+        @State private var day = LumenOpticsDay(rawValue: Int(Self.argument("day") ?? 3)) ?? .both
         @State private var responses: LumenOpticsResponses
         @State private var position = ScrollPosition()
         @State private var onScreen = false
