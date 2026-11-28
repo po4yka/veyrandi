@@ -8,16 +8,17 @@
         let spending: Money
         let incomeEstimated: Bool
         let spendingEstimated: Bool
-        var spent: [LumenHeroPart] = []
-        var life: DifferenceTotals.Life?
+        let spent: [LumenHeroPart]
+        let life: DifferenceTotals.Life?
+        let incomeWeight: Double
+        let spendingWeight: Double
+
         var pace: Double {
-            let income = OverviewPresentation.geometry(income)
-            let spending = OverviewPresentation.geometry(spending)
-            return income > 0 ? spending / income : (spending > 0 ? 1.5 : 0)
+            incomeWeight > 0 ? spendingWeight / incomeWeight : (spendingWeight > 0 ? 1.5 : 0)
         }
+
         var litThreads: Int {
-            LumenHeroThreads.lit(
-                income: OverviewPresentation.geometry(income), spending: OverviewPresentation.geometry(spending))
+            LumenHeroThreads.lit(income: incomeWeight, spending: spendingWeight)
         }
     }
 

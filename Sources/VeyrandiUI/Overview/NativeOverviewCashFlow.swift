@@ -42,6 +42,11 @@
                 hidden: hidden, locale: locale, lifeTime: lifeTimeUnit ? lifeTime : nil)
         }
 
+        private var showsHeroFlow: Bool {
+            guard case let .loaded(totals)? = summary?.phase else { return false }
+            return NativeOverviewHero.showsFlow(of: snapshot, hidden: hidden, life: totals.life)
+        }
+
         var body: some View {
             VStack(alignment: .leading, spacing: lead ? Lumen.cardGap : 20) {
                 if showSummary, let summary {
@@ -245,7 +250,7 @@
                             }
                         }
                     }
-                } else if !showSummary || !NativeOverviewHero.showsFlow(of: snapshot, hidden: hidden) {
+                } else if !showSummary || !showsHeroFlow {
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .firstTextBaseline, spacing: 14) { monthParts }
                         VStack(alignment: .leading, spacing: 4) { monthParts }

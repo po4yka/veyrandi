@@ -69,15 +69,17 @@ public struct DifferenceTotals: Hashable, Sendable {
         public let expense: NativeLifeTimeValue?
         public let difference: NativeLifeTimeValue?
         public let largest: [LifeShare]
+        let categoryHours: [EntityID<VeyrandiCore.Category>?: ExactRational]
 
         public init(
             income: NativeLifeTimeValue?, expense: NativeLifeTimeValue?, difference: NativeLifeTimeValue?,
-            largest: [LifeShare] = []
+            largest: [LifeShare] = [], categoryHours: [EntityID<VeyrandiCore.Category>?: ExactRational] = [:]
         ) {
             self.income = income
             self.expense = expense
             self.difference = difference
             self.largest = largest
+            self.categoryHours = categoryHours
         }
     }
 

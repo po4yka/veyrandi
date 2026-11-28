@@ -227,32 +227,63 @@
         }
 
         private var flow: NativeOverviewHeroTotals? {
-            var totals = Self.flow(of: snapshot, hidden: hidden)
-            if case .loaded(let loaded) = summary.phase { totals?.life = loaded.life }
-            return totals
+            guard case let .loaded(totals) = summary.phase else { return nil }
+            return Self.flow(of: snapshot, hidden: hidden, life: totals.life)
         }
 
-        static func showsFlow(of snapshot: NativeOverviewSnapshot, hidden: Bool) -> Bool {
-            flow(of: snapshot, hidden: hidden) != nil
+        static func showsFlow(of snapshot: NativeOverviewSnapshot, hidden: Bool, life: DifferenceTotals.Life?) -> Bool {
+            flow(of: snapshot, hidden: hidden, life: life) != nil
         }
 
-        private static func flow(
-            of snapshot: NativeOverviewSnapshot, hidden: Bool
+        static func flow(
+            of snapshot: NativeOverviewSnapshot, hidden: Bool, life: DifferenceTotals.Life?
         ) -> NativeOverviewHeroTotals? {
             guard !hidden, let report = snapshot.report.value, report.flowTotalsComplete,
                 let income = OverviewPresentation.money(report.totals.income),
-                let spending = OverviewPresentation.money(report.totals.netSpending),
-                !(income.amount.isZero && spending.amount.isZero),
-                !spending.amount.isNegative
+                let spending = OverviewPresentation.money(report.totals.netSpending)
             else { return nil }
-            let parts = (try? NativeOverviewProjection.chartCategories(snapshot.categories)) ?? []
-            let known = parts.allSatisfy { $0.percent != nil }
+            let incomeWeight: Double
+            let spendingWeight: Double
+            let parts: [LumenHeroPart]
+            if let life {
+                guard life.difference != nil, let earned = life.income, let spent = life.expense,
+                    let earnedWeight = OverviewChartGeometry.number(earned.hours),
+                    let spentWeight = OverviewChartGeometry.number(spent.hours)
+                else { return nil }
+                incomeWeight = earnedWeight
+                spendingWeight = spentWeight
+                parts = timeParts(life, categories: snapshot.categories)
+            } else {
+                incomeWeight = OverviewPresentation.geometry(income)
+                spendingWeight = OverviewPresentation.geometry(spending)
+                let categories = (try? NativeOverviewProjection.chartCategories(snapshot.categories)) ?? []
+                parts =
+                    categories.allSatisfy { $0.percent != nil }
+                    ? categories.map { LumenHeroPart(fraction: $0.fraction, color: OverviewColors.category($0)) } : []
+            }
+            guard spendingWeight >= 0, incomeWeight > 0 || spendingWeight > 0 else { return nil }
             return NativeOverviewHeroTotals(
                 income: income, spending: spending,
                 incomeEstimated: snapshot.overviewEstimate(report.totals.income),
                 spendingEstimated: snapshot.overviewEstimate(report.totals.netSpending),
-                spent: known
-                    ? parts.map { LumenHeroPart(fraction: $0.fraction, color: OverviewColors.category($0)) } : [])
+                spent: parts, life: life, incomeWeight: incomeWeight, spendingWeight: spendingWeight)
+        }
+
+        private static func timeParts(
+            _ life: DifferenceTotals.Life, categories: [NativeOverviewCategory]
+        ) -> [LumenHeroPart] {
+            guard let expense = life.expense?.hours, expense.isPositive else { return [] }
+            var parts: [LumenHeroPart] = []
+            for category in categories {
+                guard let hours = life.categoryHours[category.categoryID], !hours.isNegative,
+                    let ratio = try? hours.divided(by: expense), let share = OverviewChartGeometry.number(ratio)
+                else { return [] }
+                parts.append(.init(fraction: share, color: OverviewColors.category(category)))
+            }
+            parts.sort { $0.fraction > $1.fraction }
+            guard parts.count > 5 else { return parts }
+            let other = parts.dropFirst(4).reduce(0) { $0 + $1.fraction }
+            return Array(parts.prefix(4)) + [.init(fraction: other, color: OverviewColors.category(nil))]
         }
     }
 

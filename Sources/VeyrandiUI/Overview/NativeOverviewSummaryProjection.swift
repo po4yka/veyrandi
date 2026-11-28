@@ -45,20 +45,24 @@
             )
         }
 
-        private func lifeTotals(_ time: NativeLifeTime, report: FinancialReport, locale: Locale) -> DifferenceTotals.Life {
+        private func lifeTotals(_ time: NativeLifeTime, report: FinancialReport, locale: Locale)
+            -> DifferenceTotals.Life
+        {
             let refunds = NativeLifeTimeRefunds(events: report.read.source.ledger.events)
             var parts: [NativeLifeTimePart] = []
             for row in report.rows where row.income || row.expense || row.refund {
                 if row.refund {
-                    guard let covered = try? refunds.parts(
-                        component: row.component.id, original: row.original, date: row.date, share: row.share,
-                        category: row.category?.id)
+                    guard
+                        let covered = try? refunds.parts(
+                            component: row.component.id, original: row.original, date: row.date, share: row.share,
+                            category: row.category?.id)
                     else { return .init(income: nil, expense: nil, difference: nil) }
                     parts.append(contentsOf: covered)
                 } else {
-                    guard let part = NativeLifeTimePart(
-                        kind: row.income ? .income : .expense, original: row.original, share: row.share,
-                        date: row.date, category: row.category?.id)
+                    guard
+                        let part = NativeLifeTimePart(
+                            kind: row.income ? .income : .expense, original: row.original, share: row.share,
+                            date: row.date, category: row.category?.id)
                     else { return .init(income: nil, expense: nil, difference: nil) }
                     parts.append(part)
                 }
@@ -66,7 +70,7 @@
             let flow = time.flow(parts)
             return .init(
                 income: value(flow.income), expense: value(flow.expense), difference: value(flow.difference),
-                largest: lifeShares(flow, locale: locale))
+                largest: lifeShares(flow, locale: locale), categoryHours: flow.categories)
         }
 
         private func value(_ hours: ExactRational?) -> NativeLifeTimeValue? {
