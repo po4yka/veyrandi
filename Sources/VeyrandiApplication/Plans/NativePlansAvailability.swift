@@ -124,16 +124,6 @@ extension NativePlanScenarioRun {
     }
 }
 
-extension NativeWaitDecisions {
-    public static func varianceAmount(_ wait: NativePurchaseWait, actual: Money) -> Money? {
-        do {
-            return try variance(wait, actual: actual)
-        } catch {
-            return nil
-        }
-    }
-}
-
 extension NativePlanTemplates {
     public static func duplicated(_ plan: NativePlan, name: String, at instant: Date) -> NativePlan? {
         do {

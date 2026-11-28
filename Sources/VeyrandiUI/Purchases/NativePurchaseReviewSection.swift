@@ -78,7 +78,7 @@
             guard let book = ledger.book, let today else { return [] }
             return NativePurchaseReviews.dueIfAvailable(
                 ledger: book, book: session.book, reportingCurrency: currency?.value?.reportingCurrency,
-                rates: currency?.value?.activeRates ?? [], today: today)
+                rates: currency?.value?.activeRates ?? [], today: today) ?? []
         }
 
         private var returns: [NativeReturnReminder] {

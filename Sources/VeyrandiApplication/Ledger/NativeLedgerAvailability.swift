@@ -86,18 +86,6 @@ extension NativeWaitDecisions {
     }
 }
 
-extension NativePurchaseReviews {
-    public static func eligibleIfAvailable(
-        ledger: LedgerBook, book: NativePurchaseBook, reportingCurrency: Currency?, rates: [ExchangeRateBasis],
-        today: FinancialDate
-    ) -> [NativeReviewablePurchase]? {
-        do {
-            return try eligible(
-                ledger: ledger, book: book, reportingCurrency: reportingCurrency, rates: rates, today: today)
-        } catch { return nil }
-    }
-}
-
 extension NativeRecordSplit {
     public static func remainderIfAvailable(of event: LedgerEvent, amounts: [Money]) -> Money? {
         do { return try remainder(of: event, amounts: amounts) } catch { return nil }

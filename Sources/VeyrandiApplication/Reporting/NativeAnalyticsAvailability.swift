@@ -33,15 +33,3 @@ extension NativeSubscriptionPlan {
         do { return try make(plans: plans, today: today, reportingCurrency: reportingCurrency) } catch { return nil }
     }
 }
-
-extension NativePurchaseReviews {
-    public static func dueIfAvailable(
-        ledger: LedgerBook, book: NativePurchaseBook, reportingCurrency: Currency?, rates: [ExchangeRateBasis],
-        today: FinancialDate
-    ) -> [NativeReviewablePurchase]? {
-        do {
-            return try due(
-                ledger: ledger, book: book, reportingCurrency: reportingCurrency, rates: rates, today: today)
-        } catch { return nil }
-    }
-}

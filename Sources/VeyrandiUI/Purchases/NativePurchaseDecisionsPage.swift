@@ -74,7 +74,7 @@
                 let eligible = NativePurchaseReviews.eligibleIfAvailable(
                     ledger: book, book: purchases.book, reportingCurrency: currency?.value?.reportingCurrency,
                     rates: currency?.value?.activeRates ?? [], today: today)
-                let purchase = eligible.first { $0.event.rawValue == event }
+                let purchase = eligible?.first { $0.event.rawValue == event }
                 if let purchase { sheet = .review(purchase) }
             }
         }
