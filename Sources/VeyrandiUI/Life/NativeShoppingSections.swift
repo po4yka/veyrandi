@@ -8,7 +8,7 @@
         let list: NativeShoppingList
 
         var body: some View {
-            let estimate = try? NativeShoppingEstimate(list)
+            let estimate = NativeShoppingEstimate.ifAvailable(list)
             Section {
                 NativeLifeMoneyRow(
                     title: "Basket estimate", value: estimate?.total, missing: "Estimate incomplete",

@@ -107,8 +107,7 @@
                 return localizer("Expense did not change from \(first) to \(second).")
             }
             let rose = comparison.change.value.isPositive
-            let magnitude = try? ExactQuantity(value: .zero, unit: comparison.change.unit).subtracting(
-                comparison.change)
+            let magnitude = comparison.change.negatedIfRepresentable
             let money = OverviewPresentation.money(rose ? comparison.change : magnitude)
             let amount =
                 (comparison.isEstimated ? "≈\u{00A0}" : "") + (money.map { localizer.money($0, signed: false) } ?? "")
@@ -129,7 +128,7 @@
 
         private var bounds: NativeAnalyticsBounds? {
             guard let read = ledger.financialRead, let today else { return nil }
-            return try? .init(read: read, today: today)
+            return NativeAnalyticsBounds.ifAvailable(read: read, today: today)
         }
 
         var body: some View {
@@ -163,7 +162,7 @@
 
         private var menuScopes: [NativeAnalyticsScope] {
             let firstWeekday = NativeAnalyticsSession.firstWeekday(referenceDate: referenceDate, locale: locale)
-            return (try? bounds?.scopes(range: session.range, firstWeekday: firstWeekday)) ?? []
+            return bounds?.scopesIfAvailable(range: session.range, firstWeekday: firstWeekday) ?? []
         }
     }
 
@@ -174,7 +173,7 @@
 
         func scope(today: FinancialDate?, referenceDate: Date?, locale: Locale) -> NativeAnalyticsScope? {
             guard let today else { return nil }
-            return try? .init(
+            return NativeAnalyticsScope.ifValid(
                 range: range, containing: anchor ?? today,
                 firstWeekday: Self.firstWeekday(referenceDate: referenceDate, locale: locale)
             )

@@ -117,11 +117,14 @@
                 let chosen = period.period(start: periodStart), case .available(let model) = session?.readiness
             else { throw NativeAnalysisFailure.invalidScope }
             let preferences = currencySession?.value
-            return try NativeAnalysisConsent.request(
-                read: read, units: units, cutoff: cutoff, language: language, model: model,
+            let choices = NativeAnalysisConsentChoices(
+                units: units, cutoff: cutoff, language: language, model: model,
                 spending: .init(
                     period: chosen, currency: preferences?.reportingCurrency, rates: preferences?.activeRates ?? []),
-                conversation: .init(question: question), thread: thread, review: review, domains: domains)
+                domains: domains)
+            return try NativeAnalysisConsent.request(
+                read: read, choices: choices, conversation: .init(question: question), thread: thread,
+                review: review)
         }
 
         func retry(retrying: Bool) {

@@ -107,7 +107,7 @@
 
         private func warrantySection(_ item: NativeOwnedItem, today: FinancialDate) -> some View {
             let summary = ledger.financialRead.flatMap {
-                try? NativeOwnedItems.warrantySummary(item, read: $0, cutoff: today)
+                NativeOwnedItems.warrantySummaryIfAvailable(item, read: $0, cutoff: today)
             }
             return Section {
                 if let warranty = item.warranty {
