@@ -32,7 +32,7 @@ public final class NativePurchaseSession {
         ledger: LedgerBook, currency: NativeCurrencyPreferences?, today: FinancialDate
     ) async {
         guard loaded, let reminders,
-            let requests = try? NativePurchaseReminders.requests(
+            let requests = NativePurchaseReminders.requestsIfAvailable(
                 ledger: ledger, book: book, reportingCurrency: currency?.reportingCurrency,
                 rates: currency?.activeRates ?? [], today: today),
             requests != scheduled
@@ -76,17 +76,23 @@ public final class NativePurchaseSession {
     }
 
     public func receiveWalletPayments() async {
-        guard let inbox, loaded, !holding, let entries = try? inbox.read(), !entries.isEmpty else { return }
-        let mine = entries.filter { NativeWalletInbox.belongs($0, to: spaceID) }
-        guard !mine.isEmpty else { return }
-        var added = 0
-        var merged = false
-        let saved = await update { book in
-            added = NativeWalletInbox.merge(mine, into: &book)
-            merged = true
+        guard let inbox, loaded, !holding else { return }
+        do {
+            let entries = try inbox.read()
+            let mine = entries.filter { NativeWalletInbox.belongs($0, to: spaceID) }
+            guard !mine.isEmpty else { return }
+            var added = 0
+            var merged = false
+            let saved = await update { book in
+                added = NativeWalletInbox.merge(mine, into: &book)
+                merged = true
+            }
+            guard saved || (merged && added == 0) else { return }
+            let current = try inbox.read()
+            try inbox.keep(current.filter { !mine.contains($0) })
+        } catch {
+            failed = true
         }
-        guard saved || (merged && added == 0), let current = try? inbox.read() else { return }
-        try? inbox.keep(current.filter { !mine.contains($0) })
     }
 }
 

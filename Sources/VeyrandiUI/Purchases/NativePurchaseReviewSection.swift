@@ -76,15 +76,14 @@
 
         private var due: [NativeReviewablePurchase] {
             guard let book = ledger.book, let today else { return [] }
-            let due = try? NativePurchaseReviews.due(
+            return NativePurchaseReviews.dueIfAvailable(
                 ledger: book, book: session.book, reportingCurrency: currency?.value?.reportingCurrency,
                 rates: currency?.value?.activeRates ?? [], today: today)
-            return due ?? []
         }
 
         private var returns: [NativeReturnReminder] {
             guard let book = ledger.book, let today else { return [] }
-            return (try? NativePurchaseReviews.returnReminders(ledger: book, book: session.book, today: today)) ?? []
+            return NativePurchaseReviews.returnRemindersIfAvailable(ledger: book, book: session.book, today: today)
         }
 
         private func answer(_ event: EntityID<LedgerEvent>, _ answer: NativeWorthAnswer) async {
@@ -188,7 +187,7 @@
             guard let book = ledger.book, let event = book.events.first(where: { $0.id == purchase.event }) else {
                 return nil
             }
-            return try? NativePurchaseRefund.overRefund(
+            return NativePurchaseRefund.overRefundIfAvailable(
                 of: event, earlier: session.book.review(for: purchase.event).refunds, in: book)
         }
 

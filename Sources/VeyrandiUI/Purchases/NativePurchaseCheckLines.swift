@@ -16,7 +16,7 @@
                 text.trimmingCharacters(in: .whitespaces).isEmpty
                     ? nil : LocalizedMoneyInput.amount(text, currency: currency, locale: locale)
             }
-            return try? NativePayInParts(
+            return NativePayInParts.ifValid(
                 count: count, firstPayment: day, fees: money(fees), interest: money(interest), every: every)
         }
     }
@@ -129,7 +129,7 @@
             case .value(let value):
                 if hidden {
                     Text.shell("Amounts are hidden")
-                } else if value.after.isNegative, let over = try? value.after.negated() {
+                } else if value.after.isNegative, let over = value.after.negatedIfRepresentable {
                     Text.shell("Over by \(text.money(over))")
                 } else {
                     Text.shell("\(text.money(value.after)) left in \(value.envelope.name)")

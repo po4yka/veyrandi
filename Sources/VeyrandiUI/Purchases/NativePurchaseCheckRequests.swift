@@ -67,9 +67,11 @@
                     price: price, category: request.category,
                     payees: NativePurchaseEnvelopes.payees(named: request.name, in: read.ledger),
                     reportingCurrency: currency?.value?.reportingCurrency)
-                let check = try? NativePurchaseChecks.evaluate(
-                    input, read: read, rates: currency?.value?.activeRates, book: purchases.book, today: today,
-                    commitments: Date())
+                let check = NativePurchaseChecks.evaluateIfAvailable(
+                    input,
+                    context: .init(
+                        read: read, rates: currency?.value?.activeRates, book: purchases.book, today: today,
+                        now: Date()))
                 return .init(check, amountsHidden: hidden)
             }
         }
