@@ -17,6 +17,10 @@ final class MacLedger {
     private(set) var syncFailure: NativeSyncError?
     private(set) var syncing = false { didSet { resumePendingReload() } }
     private var agentRefresh = MacLedgerRefresh()
+    private(set) var proposals: [NativeAgentProposal] = []
+    @ObservationIgnored private var reviews: (basis: CalculationReadBasis?, items: [UUID: NativeAgentReview]) = (
+        nil, [:]
+    )
     private var syncAfterSave = false
 
     var cloudAvailable: Bool { engine != nil }
@@ -49,6 +53,7 @@ final class MacLedger {
             self.repository = repository
             engine = store.engine(for: book.spaceID, repository: repository)
             read = current
+            await refreshProposals()
         } catch {
             openFailed = true
             throw error
@@ -67,6 +72,7 @@ final class MacLedger {
         } catch {
             record(error)
         }
+        await refreshProposals()
         busy = false
         await sync()
     }
@@ -206,5 +212,51 @@ final class MacLedger {
             syncAfterSave = true
             Task { await sync() }
         }
+    }
+}
+
+extension MacLedger {
+    var waitingProposals: Int { proposals.count { $0.state == .waiting } }
+
+    func review(of proposal: NativeAgentProposal) -> NativeAgentReview? {
+        guard let read else { return nil }
+        if reviews.basis != read.basis { reviews = (read.basis, [:]) }
+        if let known = reviews.items[proposal.id] { return known }
+        let review = NativeAgentProposalReview.review(proposal, in: read.ledger, at: Date())
+        reviews.items[proposal.id] = review
+        return review
+    }
+
+    func refreshProposals() async {
+        guard let root = store?.root, let space = read?.ledger.spaceID else {
+            proposals = []
+            return
+        }
+        guard let all = try? await MacAgentFiles.proposals(root: root).all(at: Date()),
+            read?.ledger.spaceID == space
+        else { return }
+        proposals = all.filter { $0.book == space.rawValue }
+    }
+
+    func approve(_ proposal: NativeAgentProposal) async throws {
+        guard !changingBook, let repository, let root = store?.root,
+            proposal.book == read?.ledger.spaceID.rawValue
+        else { throw DomainValidationError.conflict }
+        busy = true
+        defer { busy = false }
+        let accepted = try await NativeAgentProposalReview.approve(
+            proposal, store: MacAgentFiles.proposals(root: root), repository: repository, at: Date())
+        read = accepted.read
+        await refreshProposals()
+        if status.enabled {
+            syncAfterSave = true
+            Task { await sync() }
+        }
+    }
+
+    func reject(_ proposal: NativeAgentProposal) async throws {
+        guard !changingBook, let root = store?.root else { throw DomainValidationError.conflict }
+        try await MacAgentFiles.proposals(root: root).reject(proposal.id, at: Date())
+        await refreshProposals()
     }
 }

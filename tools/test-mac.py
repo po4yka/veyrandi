@@ -31,7 +31,7 @@ def request(executable, env, tool, arguments):
     return json.loads(result.stdout)
 
 
-def add_expense(executable, book, fifo):
+def handoff_env(book, fifo):
     fd = os.open(fifo, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
     with os.fdopen(fd) as stream:
         info = os.fstat(fd)
@@ -40,15 +40,39 @@ def add_expense(executable, book, fifo):
         token = stream.readline().strip()
     if not re.fullmatch(r"vyr_[a-zA-Z0-9_-]{43}", token):
         raise RuntimeError("Missing grant in handoff")
-    env = dict(os.environ, VEYRANDI_AGENT_TOKEN=token, VEYRANDI_MAC_TEST_BOOK=str(uuid.UUID(book)))
+    return dict(os.environ, VEYRANDI_AGENT_TOKEN=token, VEYRANDI_MAC_TEST_BOOK=str(uuid.UUID(book)))
+
+
+def add_records(executable, env, reason, notes, status):
     overview = request(executable, env, "overview", {})["result"]["structuredContent"]
-    row = {"kind": "expense", "date": overview["today"], "account": overview["accounts"][0]["id"],
-           "amount": "1.00", "note": "Agent expense"}
+    rows = [{"kind": "expense", "date": overview["today"], "account": overview["accounts"][0]["id"],
+             "amount": f"{index}.00", "note": note} for index, note in enumerate(notes, start=1)]
     result = request(executable, env, "add_records", {
-        "operationId": str(uuid.uuid4()), "reason": "Mac UI test", "records": [row],
+        "operationId": str(uuid.uuid4()), "reason": reason, "records": rows,
     })
-    if result["result"].get("structuredContent", {}).get("status") != "committed":
-        raise RuntimeError("The agent expense did not commit")
+    if result["result"].get("structuredContent", {}).get("status") != status:
+        raise RuntimeError(f"The agent records did not get the status {status}")
+
+
+def add_expense(executable, book, fifo):
+    env = handoff_env(book, fifo)
+    add_records(executable, env, "Mac UI test", ["Agent expense"], "committed")
+    return env
+
+
+def propose_records(executable, book, fifo):
+    env = handoff_env(book, fifo)
+    add_records(executable, env, "Three lunches", ["Lunch 1", "Lunch 2", "Lunch 3"], "proposed")
+    add_records(executable, env, "One taxi", ["Taxi"], "proposed")
+    add_records(executable, env, "One coffee", ["Coffee"], "proposed")
+    record = request(executable, env, "search_records", {})["result"]["structuredContent"]["records"][0]
+    for reason in ("Remove an expense", "Remove it again"):
+        result = request(executable, env, "trash_records", {
+            "operationId": str(uuid.uuid4()), "reason": reason,
+            "records": [{"id": record["id"], "revision": record["revision"]}],
+        })
+        if result["result"].get("structuredContent", {}).get("status") != "proposed":
+            raise RuntimeError("The agent removal did not get the status proposed")
     return env
 
 
@@ -68,13 +92,14 @@ def grant_tests(plan, results, command, selection):
         bundle = Path(private_results) / "grants.xcresult"
         arguments = ["-xctestrun", private_run.name, "-only-testing:" + selection,
                      "-collect-test-diagnostics", "never", "-resultBundlePath", str(bundle)]
-        granted = None
+        granted = []
+        agents = {"HANDOFF": add_expense, "PROPOSAL": propose_records}
         with subprocess.Popen(command + arguments, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as build:
             for line in build.stdout:
                 print(re.sub(r"vyr_[a-zA-Z0-9_-]{43}", "[redacted]", line), end="", flush=True)
-                handoff = re.search(r"VEYRANDI_AGENT_HANDOFF book=([a-fA-F0-9-]+) fifo=(.+)", line)
+                handoff = re.search(r"VEYRANDI_AGENT_(HANDOFF|PROPOSAL) book=([a-fA-F0-9-]+) fifo=(.+)", line)
                 if handoff:
-                    granted = add_expense(executable, handoff[1], handoff[2].strip())
+                    granted.append(agents[handoff[1]](executable, handoff[2], handoff[3].strip()))
             status = build.wait()
         if bundle.exists():
             summary = json.loads(subprocess.check_output(
@@ -83,12 +108,13 @@ def grant_tests(plan, results, command, selection):
             (results / "grants.json").write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8")
         if status:
             return status
-        if not granted:
-            raise RuntimeError("The test did not hand off a grant")
-        reply = request(executable, granted, "overview", {})
-        if reply.get("error", {}).get("data", {}).get("reason") != "token-revoked":
-            raise RuntimeError("The agent accepted the revoked grant")
-        print("The agent committed the expense and refused the revoked grant.")
+        if len(granted) != len(agents):
+            raise RuntimeError("The tests did not hand off each grant")
+        for env in granted:
+            reply = request(executable, env, "overview", {})
+            if reply.get("error", {}).get("data", {}).get("reason") != "token-revoked":
+                raise RuntimeError("The agent accepted a revoked grant")
+        print("The agent committed the expense, made the proposals, and was refused after each revocation.")
         return 0
 
 

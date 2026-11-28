@@ -51,6 +51,16 @@
         }
       }
     },
+    "After": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стало"
+          }
+        }
+      }
+    },
     "Agent access": {
       "localizations": {
         "ru": {
@@ -71,12 +81,42 @@
         }
       }
     },
+    "Approve": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрить"
+          }
+        }
+      }
+    },
+    "Approved": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрено"
+          }
+        }
+      }
+    },
     "Balance unavailable": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Остаток недоступен"
+          }
+        }
+      }
+    },
+    "Before": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Было"
           }
         }
       }
@@ -97,6 +137,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отмена"
+          }
+        }
+      }
+    },
+    "Category": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Категория"
+          }
+        }
+      }
+    },
+    "Changed": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменено"
           }
         }
       }
@@ -311,6 +371,16 @@
         }
       }
     },
+    "Item": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Элемент"
+          }
+        }
+      }
+    },
     "Join book": {
       "localizations": {
         "ru": {
@@ -391,12 +461,32 @@
         }
       }
     },
+    "New": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавлено"
+          }
+        }
+      }
+    },
     "New expense": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Новый расход"
+          }
+        }
+      }
+    },
+    "No changes to review": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет изменений для проверки"
           }
         }
       }
@@ -441,6 +531,16 @@
         }
       }
     },
+    "Outdated": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Устарело"
+          }
+        }
+      }
+    },
     "Overview": {
       "localizations": {
         "ru": {
@@ -481,6 +581,16 @@
         }
       }
     },
+    "Record": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запись"
+          }
+        }
+      }
+    },
     "Recovery kit from the other device": {
       "localizations": {
         "ru": {
@@ -491,12 +601,62 @@
         }
       }
     },
+    "Reject": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отклонить"
+          }
+        }
+      }
+    },
+    "Rejected": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отклонено"
+          }
+        }
+      }
+    },
+    "Removed": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалено"
+          }
+        }
+      }
+    },
+    "Restored": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановлено"
+          }
+        }
+      }
+    },
     "Retry": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Повторить"
+          }
+        }
+      }
+    },
+    "Review": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверка"
           }
         }
       }
@@ -631,6 +791,16 @@
         }
       }
     },
+    "Tag": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тег"
+          }
+        }
+      }
+    },
     "The agent loses access at its next request. Its changes that wait for review are rejected.": {
       "localizations": {
         "ru": {
@@ -661,12 +831,32 @@
         }
       }
     },
+    "The book no longer accepts this change, so it cannot be approved.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Книга больше не принимает это изменение, поэтому одобрить его нельзя."
+          }
+        }
+      }
+    },
     "The book could not be found in iCloud.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось найти книгу в iCloud."
+          }
+        }
+      }
+    },
+    "The change could not be saved.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить изменение."
           }
         }
       }

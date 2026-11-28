@@ -175,5 +175,6 @@ struct MacAgentAccessView: View {
             failed = true
         }
         load()
+        await ledger.refreshProposals()
     }
 }

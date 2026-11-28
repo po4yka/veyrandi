@@ -4,7 +4,7 @@ import VeyrandiApplication
 import VeyrandiCore
 
 private enum MacPage: Hashable {
-    case overview, journal
+    case overview, journal, review
 }
 
 struct MacLedgerWindow: View {
@@ -119,11 +119,13 @@ struct MacLedgerWindow: View {
                     List(selection: $page) {
                         Label("Overview", systemImage: "chart.bar").tag(MacPage.overview)
                         Label("Journal", systemImage: "list.bullet").tag(MacPage.journal)
+                        Label("Review", systemImage: "checklist").badge(ledger.waitingProposals)
+                            .tag(MacPage.review)
                     }
                     .navigationSplitViewColumnWidth(min: 150, ideal: 180, max: 260)
                 } detail: {
                     VStack(spacing: 0) {
-                        if units.count > 1 && (page != .journal || enteringExpense) {
+                        if units.count > 1 && (page == .overview || enteringExpense) {
                             Picker("Account", selection: Binding(get: { unit.id }, set: { selectedUnit = $0 })) {
                                 ForEach(units, id: \.id) { item in
                                     let name = book.accounts.first { $0.id == item.account.id }?.name ?? ""
@@ -139,6 +141,8 @@ struct MacLedgerWindow: View {
                             }
                         } else if page == .journal {
                             journal(book)
+                        } else if page == .review {
+                            MacAgentReviewView(ledger: ledger)
                         } else {
                             overview(book, unit: unit, account: account)
                         }
@@ -234,7 +238,7 @@ extension MacLedgerWindow {
     }
 }
 
-private struct MacMoneyText: View {
+struct MacMoneyText: View {
     let money: Money
     @Environment(\.locale) private var locale
 
