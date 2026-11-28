@@ -38,13 +38,17 @@ findings; an explicit implementation request also authorizes scoped fixes.
 The owner explicitly authorizes all Git and GitHub CLI work. This includes
 commits, branches, merges, pushes, pull requests, `gh` API calls, and local
 destructive Git commands. They need no separate request, and the permission
-rules run them with no prompt. Subagents have the same authority. Stage explicit paths and inspect the
-staged diff. Before a destructive command such as `reset --hard`, `clean`, or a
-branch deletion, inspect its target and keep the work of other sessions in the
-checkout. A force push or another rewrite of published history needs an explicit
-request. Use Conventional Commits without attribution. Use purpose-based Git
-metadata; omit `codex` (case-insensitive) from branches, commits, tags, and
-PR/MR text. Other external writes, purchases, account changes, signing, and
+rules run them with no prompt. Subagents have the same authority. Stage
+explicit paths and inspect the staged diff. Before a destructive command such
+as `reset --hard`, `clean`, or a branch deletion, inspect its target and keep
+the work of other sessions in the checkout. A force push or another rewrite of
+published history needs an explicit request. Use Conventional Commits without
+attribution, also for merge commits: a merge of a session branch gets a message
+that states its purpose, for example
+`git merge --no-ff -m "test(ui): merge the faster planning tests" <branch>`,
+because generated `claude/<name>` branch names carry no purpose. Use
+purpose-based Git metadata; omit `codex` (case-insensitive) from branches,
+commits, tags, and PR/MR text. Other external writes, purchases, account changes, signing, and
 deployment need explicit authorization. Explain a new production dependency's
 purpose and impact, then ask for approval.
 
