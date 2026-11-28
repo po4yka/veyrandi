@@ -149,8 +149,7 @@
         private func animateRemoval(of coverWindow: UIWindow, duration: TimeInterval) {
             generation &+= 1
             let expectedGeneration = generation
-            // swiftlint:disable:next native_motion_literal
-            let removal = UIViewPropertyAnimator(duration: duration, curve: .easeOut) {
+            let removal = Motion.fadeOutAnimator(duration: duration) {
                 coverWindow.alpha = 0
             }
             removal.addCompletion { [weak self, weak coverWindow] _ in

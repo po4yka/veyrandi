@@ -22,14 +22,12 @@
             }
         }
 
-        // swiftlint:disable:next cyclomatic_complexity
         static func failure(_ failure: NativeSharingError) -> LocalizedStringKey {
             switch failure {
             case .syncRequired: "Turn on iCloud sync to invite someone."
             case .notAllowed: "Your role does not allow this."
             case .contactNotFound: "iCloud found no account for this email or phone number."
             case .alreadyOnShare: "This person is already on this space. Change their role on the Members page."
-            case .directoryChanged: "iCloud is not available. Nothing changed. Try again."
             case .invalidContact: "Enter an email address or a phone number."
             case .invalidLink: "This is not a Veyrandi invitation link."
             case .expired: "This invitation has expired."
@@ -37,7 +35,7 @@
             case .alreadyJoined: "You already joined this space."
             case .mismatch: "This invitation does not match what iCloud grants. Nothing changed."
             case .accountUnavailable: "Sign in to iCloud to continue."
-            case .transport: "iCloud is not available. Nothing changed. Try again."
+            case .directoryChanged, .transport: "iCloud is not available. Nothing changed. Try again."
             }
         }
     }
