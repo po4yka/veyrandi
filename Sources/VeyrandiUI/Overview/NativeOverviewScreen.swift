@@ -63,7 +63,7 @@
             return snapshot
         }
 
-        private var blocks: [DashboardBlock] {
+        var blocks: [DashboardBlock] {
             content?.value?.blocks ?? NativeOverviewState.defaultBlocks
         }
 
@@ -241,40 +241,6 @@
             .layoutValue(key: NativeOverviewBlockSpans.self, value: lead)
         }
     }
-
-    nonisolated private struct NativeOverviewBlockSpans: LayoutValueKey {
-        static let defaultValue = false
-    }
-
-    private struct NativeOverviewBlockLayout: Layout {
-        let minimumColumn: CGFloat
-        let spacing: CGFloat
-
-        private func flow(width: CGFloat, subviews: Subviews) -> (frames: [CGRect?], height: CGFloat) {
-            NativeBlockFlow.frames(
-                width: width, minimumColumn: minimumColumn, spacing: spacing,
-                blocks: subviews.map { subview in
-                    .init(spans: subview[NativeOverviewBlockSpans.self]) { width in
-                        subview.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
-                    }
-                })
-        }
-
-        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-            let width = proposal.replacingUnspecifiedDimensions().width
-            return CGSize(width: width, height: flow(width: width, subviews: subviews).height)
-        }
-
-        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-            for (subview, frame) in zip(subviews, flow(width: bounds.width, subviews: subviews).frames) {
-                guard let frame else { continue }
-                subview.place(
-                    at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
-                    anchor: .topLeading, proposal: ProposedViewSize(frame.size))
-            }
-        }
-    }
-
     private extension NativeOverviewScreen {
         var recovery: some View {
             VStack(alignment: .leading) {
