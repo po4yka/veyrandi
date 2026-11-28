@@ -20,7 +20,10 @@ expenses, income, investments, subscriptions, planning, and AI-supported analysi
 The tone is curious and lively. Clear data, interesting comparisons, expressive
 graphics, and responsive motion work together. Test for the tone of copy: an insight
 names one specific fact with its period and basis. It uses no judging word and
-follows the copy rules of section 2.
+follows the copy rules of section 2. Life-time text names the work time of a
+cost as life that the person spent ("6 hours of your life"). No text says or
+implies that a purchase shortens life, changes the time of death, or that saving
+extends life (2026-11-27).
 
 | Area | Owner decision |
 | --- | --- |

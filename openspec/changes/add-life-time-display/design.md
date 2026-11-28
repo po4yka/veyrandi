@@ -48,7 +48,7 @@ Evidence limits, from the research: no study tested a price shown as life time; 
 
 No new root destination. Each value appears in a screen that exists. The placement was planned from the current code on 2026-11-27; the layouts were read by file and by screen text, not in full, and no SwiftUI prototype exists yet.
 
-Default earning basis. Today a work-time comparison takes its own price, net earnings, and paid hours, or one job from Life tools (`NativeOverviewWorkInsightEditor`). A life time at each cost needs one basis for the whole space. The person selects one job or enters one rate; the choice is in Personal facts and in the first-launch offer. Each existing comparison keeps its own inputs.
+Default earning basis. Today a work-time comparison takes its own price, net earnings, and paid hours, or one job from Life tools (`NativeOverviewWorkInsightEditor`). A life time at each cost needs one basis for the whole space. The person selects one job or enters one rate; the choice is in Personal facts, and the unit switch opens it when no basis is selected. Each existing comparison keeps its own inputs.
 
 For a selected job, use the effective terms and net hourly rate rules of `NativeWorkRecords.purchaseHours`, including reference hours for fixed and piece pay. Use the financial date of the row, the valuation date of a balance, or the calculation date of a planned cost or converter. A later pay change applies from its effective date. A correction to historical terms recalculates the affected rows. An entered rate applies directly to all dates while selected.
 
@@ -56,7 +56,7 @@ A cost or income total adds the exact time equivalents of its included records. 
 
 | Screen | Addition | Existing anchor |
 | --- | --- | --- |
-| Transactions list | In the life-time unit, the life time in place of the amount of an expense, in the short form "6 h" or "1.5 d" | `NativeTransactionRow`; the row keeps one value |
+| Transactions list | In the life-time unit, the life time in place of the amount of an expense, in the short form "6 h" or "2.5 d" | `NativeTransactionRow`; the row keeps one value |
 | Transaction detail | One row with the life time and, from 0.01%, the share; the row opens the calculation | The detail page |
 | Overview lead | The signed Difference in the hero and the expense time in the summary sentence. Stage 2 styles that expense value as the period chip. The category chip still names its entity | Section 1: at most one summary sentence for each screen, with optional chips |
 | Overview dashboard | One block with the day count, the range, and the status word Estimate | The modular dashboard: add, hide, reorder |
@@ -116,6 +116,38 @@ Limits and fallbacks:
 - The `life` mood is dusk (owner answer of 2026-11-27): indigo, deep purple, and cool silver. It is close to the `neutral` mood (azure, violet, sky), so the values must make the two moods different at a glance; the SwiftUI comparison of task 3.5 checks this in light and dark. The colors must pass `LumenAuroraContrastTests`; `color-tokens.json` owns the values.
 
 What changes unit (owner answer of 2026-11-27): each amount in the reporting currency. A cost is life that the person spent, income is an equivalent at the selected earning rate, and a balance is time that the person has stored, for example "4 months on the accounts". A negative balance keeps its sign. This is one rule for the whole app: time behaves as one more display currency. An amount in an original currency next to it stays in that currency. Amount entry always uses money. Widgets that show amounts stay in money in each unit; only the day-count widget shows life-time values. The unit is display state on the device; it is not synced and it does not change a record, an export, or an AI request.
+
+Selection of task 3.5 (owner answer of 2026-11-27, after the SwiftUI comparison in `NativeLifeTimeUnitVariants+Previews.swift`):
+
+- Control: two glyphs in one glass capsule, the currency sign and the hourglass, with a thumb on the selected unit. It shows both units, so the state is clear with no color. Not selected: one glyph that changes, and one glyph with a colored fill.
+- Ring: a band of light in the first color of the `life` mood, with no refraction of the content. A SwiftUI layer effect does not draw a `ScrollView` or a `List`, so a refraction ring cannot cover a root screen that has a list. Not selected: the refraction ring, and a soft front with no ring.
+- Colors of the `life` mood: Plum. Light: `#B48CFF`, `#E08CE6`, `#C9CCD8`. Dark: `#6A35C8`, `#A03A9E`, `#9097AD`. The Increase Contrast values and the strength limits are set in task 3.6 against `LumenAuroraContrastTests`. Not selected: Indigo and Steel.
+- Known limit: with the text contrast floor of 4.5:1, the `life` mood in light appearance is a pale lavender-grey. It differs from `neutral` (azure), but it is weak. The unit on each value and the control carry the state.
+- Evidence: static renders on iPhone 18 Pro in light and dark and one render on iPad Air 11-inch, in `.local-output/life-time/shots/`. The motion was not observed before the selection.
+
+Scope and display rule (owner answers of 2026-11-27, third round):
+
+- Scope of this stage: the transaction rows and detail, the Overview Difference card and period summaries, account balances, the purchase check, and the converter. The Mac app stays in money (owner answer of 2026-11-28): it has no purchase settings, rates, or unit switch, and a later change adds them. The app formats amounts at about 300 call sites in 136 files and has no shared change point, so budgets, goals, debts, investments, charts, planning, and AI answers stay in money. A later change gives them the life-time unit.
+- Unit of a value: whole minutes below 1 hour, hours below 48 hours, and days from 48 hours; hours and days have at most one fraction digit. So 30 hours read as "30 h" and 240 hours as "10 d".
+- The default earning basis is the pay basis that exists in the purchase settings (`NativePurchaseSettings.payJob` and `payPerHour`, on the page "Earning and saving equivalents" of Personal facts). A selected job has priority over an entered rate, as in the purchase check. This change adds no storage.
+
+Implementation notes (2026-11-28):
+
+- First launch has no separate step for the earning basis (owner answer of 2026-11-28). First launch has only the example banner and the first-account setup; the first use of the switch opens the selection of a job or a rate.
+- The comparison files and the refraction shader were removed after the selection (owner answer of 2026-11-28). The stills stay in `.local-output/life-time/shots/`.
+- The switch is above the period row of each root, at the trailing edge. The period row of Overview is a full-width month strip, so the switch cannot sit in the same line.
+- A value is rounded first, and then the unit is selected. So 47.96 hours read as "2 d" and 59.6 minutes as "1 h".
+- An income or interest row reads "equivalent of +12 h". An account balance reads "20 d stored". VoiceOver reads the full words ("12 hours", "20 days").
+- The switch has two segments, and each segment selects its unit. With no basis, the hourglass segment opens the sheet "Earning basis" (a job picker and a rate field in the reporting currency); a saved basis selects the life-time unit.
+- The record detail shows one row for the unit that the header does not show: "Amount" in the life-time unit and "Time" in the money unit.
+- In the life-time unit the Transactions summary and each day header show one time total for all currencies, because time has no currency. When a part has no equivalent, they show money.
+- The largest category reads "Most of the time went to Housing: 4 hours."
+- A time figure reads Hide amounts itself, so it leaves the screen at once and does not stay through a transition.
+- The row label is "Time" ("Время"); the value has "of your life". The Russian "Время жизни" means the length of life and is not used.
+- The question is "Was it worth the time?" ("Это стоило потраченного времени?").
+- Each block of values changes its unit when the band reaches it (owner answer of 2026-11-28): the Overview card, each transaction row, each day header, the Transactions summary, and each account row wait for the time that the settle curve needs to reach their distance from the switch. On the return the far blocks change first. A block is one unit of change; the values inside one block change together. Other values in scope (the record detail, the purchase check, the converter) change at once.
+- The aurora changes mood with a cross-fade under the band; it has no reveal edge.
+- The band does not refract the content.
 
 Rules of `DESIGN.md` that this decision changes, each with a decision-log entry: the tone test of section 1 for life-time text; "the other four roots show the neutral mood" in the Lumen foundation; the mood table; and section 10 for a whole-screen effect.
 

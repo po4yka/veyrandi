@@ -161,7 +161,8 @@ Use an approved threshold bracket, range, or unavailable result when the source
 cannot support precision. Preserve snapshot, personal input, formula, rounding,
 coverage and uncertainty with each fact. [Calculation rules](../insights/calculation-rules.md)
 own percentile ties, population counts and monetary equivalents. Work, income
-and saving time are monetary comparisons, not biological life lost.
+and saving time are monetary comparisons. The interface names work time as
+spent life; no fact says that a purchase changes the length of life.
 
 ## Retrieval, revisions and acceptance
 

@@ -21,7 +21,7 @@ A synthetic purchase costs 120. Selected jobs earned net amounts of 80 over two 
 
 ## Result
 
-Each amount and denominator is traceable. The result describes an earnings equivalent, not life lost, actual extra work, or calendar time. Local calculations remain usable without a comparison country, network, or public dataset.
+Each amount and denominator is traceable. The result describes an earnings equivalent, named as life time that the person spent at work. It is not actual extra work, calendar time, or a change to the length of life. Local calculations remain usable without a comparison country, network, or public dataset.
 
 ## Recovery and alternatives
 

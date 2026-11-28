@@ -212,3 +212,12 @@ The owner answered the open item of the iPad slice of `extend-surface-layers` (s
 - On iOS 27, `NavigationSplitView` puts a system glass panel behind the list column. The owner accepts it: the
   native split view stays, and the one light of the window shows through that glass. The soft edge at the column
   divider is not a defect.
+
+The owner changed the positioning of work-time values and added the display unit (OpenSpec change `add-life-time-display`).
+
+- Section 1, tone test: life-time text names the work time of a cost as life that the person spent ("6 hours of your life"). No text says or implies that a purchase shortens life, changes the time of death, or that saving extends life. The question "Was it worth this time?" shows only after the fact.
+- Lumen foundation, moods: a fourth mood `life` (violet, orchid, cool silver; Plum in the SwiftUI comparison) shows on each of the five roots while the life-time unit is selected and amounts are visible. This changes "the other four roots show the neutral mood". Hidden amounts keep the neutral mood.
+- Lumen foundation, light appearance: with the 4.5:1 text floor the `life` mood is a pale lavender-grey. The unit on each value and the unit switch carry the state.
+- Section 10: the display unit change is the one effect that covers the whole screen: a band of light from the unit switch, with a cross-fade for Reduce Motion and Low Power Mode. The band does not refract the content, because a SwiftUI layer effect does not draw a `ScrollView` or a `List`.
+- The unit switch is a glass capsule with two glyphs, the currency sign and the hourglass, above the period row of Overview. While the life-time unit is selected, each root shows it in the same place.
+- A life-time value shows whole minutes below 1 hour, hours below 48 hours, and days from 48 hours.
