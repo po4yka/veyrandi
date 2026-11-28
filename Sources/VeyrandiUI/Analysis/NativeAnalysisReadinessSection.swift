@@ -177,7 +177,6 @@
             }
         }
 
-        // swiftlint:disable:next cyclomatic_complexity
         static func key(_ failure: NativeAnalysisFailure) -> LocalizedStringKey? {
             switch failure {
             case .keyRejected: "Key rejected. Replace the key in Settings > AI analysis."
@@ -185,6 +184,12 @@
             case .rateLimited: "Too many requests. Try again in a minute."
             case .timedOut: "The provider did not answer. The request may have been charged."
             case .offline: "No connection. Nothing was sent."
+            default: providerKey(failure)
+            }
+        }
+
+        private static func providerKey(_ failure: NativeAnalysisFailure) -> LocalizedStringKey? {
+            switch failure {
             case .modelUnavailable: "This model is not available to your account. Choose another model in Settings."
             case .providerFailed: "The provider could not finish the request."
             case .routeChanged: "The AI route changed after the review. Review the request again."

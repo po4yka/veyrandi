@@ -178,7 +178,7 @@
 
         private func save() async {
             guard let start = NativeFinancialDay.from(from), let end = NativeFinancialDay.from(through),
-                let range = try? FinancialDateRange(start: start, end: end)
+                let range = FinancialDateRange.ifValid(start: start, end: end)
             else {
                 error = "The end must be after the start."
                 return

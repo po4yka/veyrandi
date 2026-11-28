@@ -138,7 +138,7 @@
             guard let multiplier = NativeLifeFormat.parseDecimal(overtime, locale: locale, empty: .one),
                 let percent = NativeLifeFormat.parseDecimal(deduction, locale: locale, empty: .zero),
                 let rate = NativeLifeFormat.scaled(percent, over: 100),
-                let adjustments = try? PayAdjustments(
+                let adjustments = PayAdjustments.ifValid(
                     overtimeMultiplier: kind == .hourly ? multiplier : .one, userDeductionRate: rate)
             else {
                 error = "Enter a deduction from 0 to 100 and an overtime multiplier of at least 1."
@@ -157,7 +157,7 @@
             }
             guard let hours = NativeLifeFormat.parseOptionalDecimal(referenceHours, locale: locale),
                 hours?.isPositive ?? true,
-                let made = try? PayDefinition(basis: basis, adjustments: adjustments)
+                let made = PayDefinition.ifValid(basis: basis, adjustments: adjustments)
             else {
                 error = "Enter hours of more than zero."
                 return nil
@@ -174,7 +174,7 @@
             trial.terms.removeAll { $0.id == terms.id }
             trial.terms.append(terms)
             trial.terms.sort { $0.starts < $1.starts }
-            guard (try? NativeLifeBook(jobs: [trial]).validate()) != nil else {
+            guard NativeLifeBook.acceptsJobs([trial]) else {
                 error = "Existing shifts do not fit these terms."
                 return
             }

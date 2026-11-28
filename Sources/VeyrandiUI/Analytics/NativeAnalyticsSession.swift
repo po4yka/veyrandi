@@ -78,7 +78,7 @@
         private var input: NativeAnalyticsInput? {
             guard let read = ledger?.financialRead, let preferences = currency?.value,
                 let reporting = preferences.reportingCurrency, let today,
-                let scope = try? NativeAnalyticsScope(
+                let scope = NativeAnalyticsScope.ifValid(
                     range: session.range, containing: session.anchor ?? today, firstWeekday: firstWeekday)
             else { return nil }
             return .init(
