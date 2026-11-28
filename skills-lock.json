@@ -21,7 +21,7 @@
     },
     "ios-build-test": {
       "files_sha256": {
-        "SKILL.md": "b5263e2cce4e409af65c8306435a8aa3003942b1af14908a392c23b0aa750d1b",
+        "SKILL.md": "3c22b9ac6cb3081044e27af94b05fb788c8a3ab8256d84fdf86d159e55835f49",
         "references/native-ui-quality.md": "75101ad33509ff09b8ed06df8ed33f553c4e5f5fe05757d28a81ccc4b9f1bade",
         "references/swift-boundaries.md": "d566c8a7cbed1f86252a64975ab3f14e5c6d7ca7574e1072a95c7b53e9b69b84"
       },
@@ -30,7 +30,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "16f7d031242708572d800ae2717915f3477b6dd36c1ffe90c52bb78ab877682b"
+      "tree_sha256": "42412f7f5c6490d240e65702439a780b12eec171a9509474cf4a1cfb19a7ea08"
     },
     "ios-motion-design": {
       "files_sha256": {

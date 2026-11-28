@@ -7,9 +7,7 @@
 test value, check selection, result reuse and stopping. Follow those sources
 instead of maintaining a second task checklist.
 
-Publication follows the [shared Git policy](../AGENTS.md#work-and-authority):
-the owner authorizes Git and GitHub work, and the publisher of a branch pushes
-each complete batch once.
+Git authority and publication follow the [shared Git policy](../AGENTS.md#work-and-authority).
 
 Both clients load one tracked skill tree:
 

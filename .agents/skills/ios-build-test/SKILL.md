@@ -22,8 +22,8 @@ For launch, memory, networking, or code speed measurements, use
 | `./tools/lint.sh` | SwiftLint and swift-format only (also part of `check.sh`) |
 | `./tools/analyze.sh` | Fresh compiler logs and semantic checks; select through [local acceptance](../../../docs/testing.md#select-local-checks) and [code quality](../../../docs/code-quality.md#semantic-analysis) |
 | `./tools/build.sh` | Ad-hoc signed iOS Simulator app build that can launch |
-| `./tools/test-ios.sh <lane> Target/Class[/method] ...` | Targeted Simulator tests, the default: `unit`, `ui`, `large-text` (the UI tests at the largest text size, which `ui` leaves out), `e2e`, or `snapshot` with the classes or methods that cover the change. The script refuses a lane without filters |
-| `./tools/test-ios.sh --full <lane>` | A complete lane: `all` (the full Simulator gate), `unit`, `ui`, `large-text`, `ipad`, `e2e`, or `snapshot`. The complete `ui` lane takes hours, so give `--full` only on the owner's request or for release validation |
+| `./tools/test-ios.sh <lane> Target/Class[/method] ...` | Targeted Simulator tests, the default; [Run tests](../../../docs/testing.md#run-tests) owns the lanes |
+| `./tools/test-ios.sh --full <lane>` | A complete lane, only on the owner's request or for release validation |
 | `./tools/record-snapshots.sh` | Explicit screenshot recording; creates review candidates, never a test pass |
 
 `project.yml` owns the

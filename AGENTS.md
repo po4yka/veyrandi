@@ -16,13 +16,11 @@ Watch is a future target. Implement the current request only.
 ## Simplicity standard
 
 Aim for the finish of Linear's website and Apple Notes: a simple purpose,
-architecture, design, and implementation. Three readers open every screen and
-file: the user (UX), the developer (DX), and the agent that edits it next (AX).
-Make each decision better for all three at once and break no current behavior;
-a change that helps one reader at the cost of another is incomplete.
-Each word on a screen carries content. A label that only explains the layout is
-a defect: fix the layout and remove the label. Apply the screen text test in
-`DESIGN.md` section 1 to each screen that a change adds or touches.
+architecture, design, and implementation. Make each decision better at once for
+the user (UX), the developer (DX), and the agent that edits it next (AX), and
+break no current behavior. The [simplicity standard](DESIGN.md#simplicity-standard)
+in `DESIGN.md` section 1 owns this rule and its screen text test; apply the test
+to each screen that a change adds or touches.
 
 ## Work and authority
 
@@ -145,14 +143,10 @@ distribution need an explicit request and access.
 Batch related edits, then select checks and reuse passed results under
 `docs/testing.md`. `check.sh` already includes package tests.
 Targeted tests come first: `./tools/test-ios.sh ui VeyrandiUITests/Class[/method]`
-for the classes that cover the changed behavior (also `unit`, `large-text`,
-`e2e`, `snapshot`). The script refuses a lane without test filters. One UI test
-takes 1 to 10 minutes, and the complete `ui` lane takes hours, so give `--full`
-(`./tools/test-ios.sh --full ui`, also for `ipad` and `all`) only when the owner
-asks or for release validation.
-The `ui` lane leaves out the tests at the largest text size; the `large-text` lane runs them.
-Analysis already supplies compilation evidence for the affected targets.
-List Simulators before installation/tests and use a dedicated destination. The
+runs the classes that cover the changed behavior, and the script refuses a lane
+without test filters. The complete `ui` lane takes hours, so give `--full` only
+when the owner asks or for release validation; [testing](docs/testing.md#run-tests)
+owns the lanes. List Simulators before installation/tests and use a dedicated destination. The
 owner allows each Simulator action, including create, erase, and delete, with no
 question.
 
