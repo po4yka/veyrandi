@@ -144,9 +144,9 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         check.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
         lifeType("Headphones", into: app.textFields["native.purchases.check.name"], in: app)
         lifeType("1440", into: app.textFields["native.purchases.check.price"], in: app)
-        let line = text("3 days of your life", in: app)
-        lifeReveal(line, in: app, inSheet: true)
-        XCTAssertTrue(line.waitForExistence(timeout: shellTimeout))
+        let result = app.staticTexts["3 days of your life"]
+        XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(result.label, "3 days of your life")
         XCTAssertFalse(text("Was it worth the time?", in: app).exists)
         attach("Purchase check, life time", app)
     }
