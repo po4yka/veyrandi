@@ -17,7 +17,8 @@ Swift code has no comments. This includes `//`, `/* */`, `///` doc comments, and
 - A non-obvious decision goes into an ADR in this folder. Area ADRs
   (`NNNN-<area>.md`) collect the decisions of one feature folder, such as
   `Planning`, from all modules; one heading for each module and topic. Test
-  targets, `App`, `Widgets`, and `UITests` each have one area ADR.
+  targets, `App`, `Widgets`, and `UITests` each have at most one area ADR; an
+  area with no decision has none.
 - A shortcut or known defect goes into an issue. It does not go into a comment.
 - The reason for a change goes into the commit message.
 

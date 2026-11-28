@@ -147,3 +147,8 @@ CLI and `--tools claude,codex --profile core`. Copy the generated shared skills
 and the `.openspec-target` marker, retain their MIT licenses, and update `skills-lock.json` hashes
 and provenance. Preserve the Claude directory link, existing skills, root guides,
 and project context. Validate the regenerated instructions and run the gates.
+
+## Checks
+
+[Rules and their checks](rules.md) maps the rules of this document to these checks:
+[`archived-tasks-done`](rules.md#repository-rules), [`no-html-design`](rules.md#repository-rules).

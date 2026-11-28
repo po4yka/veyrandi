@@ -5,14 +5,19 @@ extension FoundationModelsAnalysisModel {
     static func failure(_ error: any Error) -> NativeAnalysisFailure {
         if error is CancellationError { return .cancelled }
         if let error = error as? NativeAnalysisFailure { return error }
-        if #available(iOS 27.0, macOS 27.0, visionOS 27.0, *), let error = error as? LanguageModelError {
+        if #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) {
+            guard let error = error as? LanguageModelError else { return .generationFailed }
             return currentFailure(error)
+        } else {
+            #if os(iOS)
+                return .generationFailed
+            #else
+                return platform26Failure(error)
+            #endif
         }
-        if #available(iOS 27.0, macOS 27.0, visionOS 27.0, *) { return .generationFailed }
-        return platform26Failure(error)
     }
 
-    @available(iOS, introduced: 26.0, obsoleted: 27.0)
+    @available(iOS, unavailable)
     @available(macOS, introduced: 26.0, obsoleted: 27.0)
     @available(visionOS, introduced: 26.0, obsoleted: 27.0)
     private static func platform26Failure(_ error: any Error) -> NativeAnalysisFailure {

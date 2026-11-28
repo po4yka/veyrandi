@@ -167,26 +167,22 @@ final class NativeLockTests: XCTestCase {
         XCTAssertFalse(name.exists)
         XCTAssertFalse(amount.exists)
         try app.performAccessibilityAudit(for: [.elementDetection, .hitRegion, .sufficientElementDescription, .trait])
-        if #available(iOS 27, *) {
-            let voiceOver = XCUIDevice.shared.voiceOverService
-            let wasEnabled = voiceOver.isEnabled
-            if !wasEnabled { try voiceOver.enable() }
-            defer {
-                if !wasEnabled {
-                    do { try voiceOver.disable() } catch { XCTFail("VoiceOver cleanup failed: \(error)") }
-                }
+        let voiceOver = XCUIDevice.shared.voiceOverService
+        let wasEnabled = voiceOver.isEnabled
+        if !wasEnabled { try voiceOver.enable() }
+        defer {
+            if !wasEnabled {
+                do { try voiceOver.disable() } catch { XCTFail("VoiceOver cleanup failed: \(error)") }
             }
-            let spoken = try (0..<4).map { _ in try voiceOver.moveForward().utterance }.joined(separator: "\n")
-            let attachment = XCTAttachment(string: spoken)
-            attachment.name = "Locked draft VoiceOver speech"
-            attachment.lifetime = .keepAlways
-            add(attachment)
-            XCTAssertTrue(spoken.contains("Unlock"))
-            XCTAssertFalse(spoken.contains("Unsaved reserve"))
-            XCTAssertFalse(spoken.contains("123.45"))
-        } else {
-            XCTAssertEqual(app.shellElement("native.lock.unlock").label, "Unlock")
         }
+        let spoken = try (0..<4).map { _ in try voiceOver.moveForward().utterance }.joined(separator: "\n")
+        let attachment = XCTAttachment(string: spoken)
+        attachment.name = "Locked draft VoiceOver speech"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        XCTAssertTrue(spoken.contains("Unlock"))
+        XCTAssertFalse(spoken.contains("Unsaved reserve"))
+        XCTAssertFalse(spoken.contains("123.45"))
         unlock(app)
         XCTAssertEqual(name.value as? String, "Unsaved reserve")
         XCTAssertEqual(amount.value as? String, "123.45")

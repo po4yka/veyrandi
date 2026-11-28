@@ -23,7 +23,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `swiftui-pro` | SwiftUI code review: deprecated API, data flow, navigation, accessibility, localization, performance | [twostraws/SwiftUI-Agent-Skill 2.0.0](https://github.com/twostraws/SwiftUI-Agent-Skill/tree/f9800713b24580bc444931949aad4519128605e8/swiftui-pro), MIT |
 | `swiftdata-pro` | SwiftData review: autosave, relationships, delete rules, predicates, CloudKit limits, indexes | [twostraws/SwiftData-Agent-Skill 1.0](https://github.com/twostraws/SwiftData-Agent-Skill/tree/922d989473a9914210b41529a1ac5636aff4b8c1/swiftdata-pro), MIT |
 | `core-data-expert` | Core Data stack, contexts, saving and rollback, fetching, persistent history, constraints | [AvdLee/Core-Data-Agent-Skill 1.0.0](https://github.com/AvdLee/Core-Data-Agent-Skill/tree/855ca7d0df50e82b00c12881dd9cd23c19ef5f49/core-data-expert), MIT |
-| `axe` | Read, operate, and capture the running app on the dedicated Simulator with the AXe CLI | [cameroncooke/AXe 2.0.4](https://github.com/cameroncooke/AXe/tree/3e4100f6805b78a2b457935afa086e95d1c8cf7d/agent-plugin/skills/axe), MIT |
+| `axe` | Read, operate, and capture the running app on the dedicated Simulator with the AXe CLI | [cameroncooke/AXe 2.2.0](https://github.com/cameroncooke/AXe/tree/581c5b78960cd3f088f4f99a4e9fe12d4fb960fb/agent-plugin/skills/axe), GPL-3.0 |
 | `ux-writing` | Interface text: labels, alerts, empty states, errors, feature names | [Apple platform skills](#apple-platform-skills), MIT |
 | `typography` | Text styles, Dynamic Type, San Francisco and custom font scaling | [Apple platform skills](#apple-platform-skills), MIT |
 | `sf-symbols` | Symbol selection, rendering modes, custom symbols, symbol animation | [Apple platform skills](#apple-platform-skills), MIT |
@@ -65,7 +65,7 @@ second `SKILL.md` and a symbolic link to the references. The project does not co
 it: one `SKILL.md` and one reference set avoid a duplicate skill name and drift. Use `swiftui-pro` to review SwiftUI
 code against its checklist, and use `swiftui-expert-skill` to write or restructure
 SwiftUI code. The skill states that iOS 27 is the default deployment target. For
-Veyrandi, the deployment target is iOS 26.0, so gate iOS 27 APIs as described below.
+Veyrandi, the deployment target is iOS 27.0, so gate only APIs newer than 27.0.
 
 Veyrandi supports Dynamic Type from the start. Cloud skills can be selected
 after a concrete synchronization contract exists.
@@ -95,18 +95,20 @@ rule to prefer lightweight or staged migration do not apply before the first App
 Store publication. Do not use its `cloudkit-integration.md` reference: the storage
 document forbids automatic sync of plaintext financial models.
 
-`axe` is the upstream `agent-plugin/skills/axe` folder at the v2.0.4 commit, with
-a copy of the upstream root license. The project does not copy the upstream
-plugin manifests. `.mise.toml` pins the matching AXe CLI. The project note at
-the top of the skill holds the project rules, because an agent that loads the
-skill does not load this document: `mise install` instead of Homebrew, the
-dedicated Simulator of `VEYRANDI_SIMULATOR_ID`, no `axe agent`, and output in
-`.local-output/`.
+`axe` is the upstream `agent-plugin/skills/axe` folder at the v2.2.0 commit, with
+a copy of the upstream root license. From AXe 2.1.0 that license is GPL-3.0, not
+MIT; it applies to this folder only, and the rest of the repository keeps its PolyForm Noncommercial
+1.0.0 license. The project does not copy the upstream plugin manifests.
+`.mise.toml` pins the matching AXe CLI. The project note at the top of the skill
+holds the project rules, because an agent that loads the skill does not load this
+document: `mise install` instead of Homebrew, the dedicated Simulator of
+`VEYRANDI_SIMULATOR_ID`, no `axe agent`, `axe remote` only on explicit request,
+and output in `.local-output/`.
 
 SwiftUI 5.2.1 replaced the setup pin 4.2.0 on user request. It adds guidance
 for resizable layouts, safe areas, display scale, toolbars, and soft deprecation.
 Some references describe iOS 27 and iOS 27.1 APIs. The deployment target is
-iOS 26.0. Verify each API against the installed SDK and gate it with
+iOS 27.0. Verify each API against the installed SDK and gate it with
 `#available` before use. The iOS 27.1 APIs (iPhone Duo layouts and vertical bars)
 need the Xcode 27.1 SDK or later; with Xcode 27.0 they do not compile, even under
 `#available`. The project pins Xcode 27.2, whose SDK declares them: gate each use
@@ -247,7 +249,7 @@ The project documents own the decisions. Use each skill for API and technique on
 The skills also name upstream skills that are not installed, for example
 `design/animation-patterns` or `foundation/attributed-string`. Use the project
 routes above and `swiftui-expert-skill` instead. Some text states that iOS 27 is
-the default deployment target. For Veyrandi, the target is iOS 26.0: verify each
+the default deployment target. For Veyrandi, the target is iOS 27.0: verify each
 API against the installed SDK and gate it with `#available`.
 
 ## User-level Apple references
@@ -399,17 +401,18 @@ revision by these corrections, in addition to the SDK 27 corrections. After an
 upstream update, keep a correction only when upstream has not fixed it, and record
 the result here.
 
-- `app-intents`: the availability rule gates iOS 26.4 APIs for the iOS 26.0
-  deployment target.
+- `app-intents`: the availability rule gates only APIs newer than the iOS 27.0
+  deployment target on iOS, and macOS 26.4 or later APIs on macOS.
 - `appllama-usage`: the description starts the skill for reference research with
   the MCP, not for each screen task while the MCP is connected.
 - `foundation-models`: the description limits the skill to the Apple on-device
   model and points other providers to the project note.
 - `ponytail-review`: the description sends a SwiftUI checklist review, a screen
   design review, and a motion review to their skills.
-- `axe`: a project note states the installation, Simulator, `axe agent`, and
-  output rules; step 1 installs with `mise install`; step 2 uses the dedicated
-  Simulator; the description limits physical devices to an explicit request.
+- `axe`: a project note states the installation, Simulator, `axe agent`,
+  `axe remote`, and output rules; step 1 installs with `mise install`; step 2
+  uses the dedicated Simulator; the description limits physical devices and
+  `axe remote` to an explicit request.
 - `core-data-expert`: a project override block; the description limits the skill to
   Core Data behavior under the SwiftData adapter and a selected Core Data adapter;
   the migration and CloudKit rules
@@ -461,7 +464,7 @@ regeneration, apply a correction again only when the source has not fixed it.
   `openspec-apply-change` marks a task only after its check passed.
   `openspec-propose` validates the change with `--strict`. `openspec-sync-specs`
   uses `npm run spec:check`.
-- `swiftui-expert-skill`: `#available` only for APIs newer than iOS 26.0; no gates
+- `swiftui-expert-skill`: `#available` only for APIs newer than iOS 27.0; no gates
   or fallbacks in the Liquid Glass, chart, and layout references. The Liquid Glass
   reference keeps glass on the control layer and on floating elements (DESIGN.md
   section 9) and uses system toolbars and button
@@ -521,8 +524,8 @@ vendored skills below differ from their source by these corrections also.
 - `swiftui-expert-skill`: a project block at the top of `SKILL.md` states that the
   surface examples of the references are generic, that a screen uses the
   design-system surfaces, that only the one prominent action has tinted glass, and
-  that iOS 26.0 APIs need no gate. `references/charts-accessibility.md` has no
-  `#available` gate or fallback chart for iOS 26.0 APIs. The material, list
+  that iOS 27.0 APIs need no gate. `references/charts-accessibility.md` has no
+  `#available` gate or fallback chart for iOS 27.0 APIs. The material, list
   background, plot background, and sheet background examples are unchanged.
 - `swiftui-pro`: a project block at the top of `SKILL.md` with the same surface rule;
   the material card example in `references/performance.md` is unchanged.

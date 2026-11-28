@@ -59,7 +59,7 @@ enum NativeAgentWritePreview {
         return .array(items)
     }
 
-    private static let sections: [LedgerWireEntityReference.Kind: String] = [
+    static let sections: [LedgerWireEntityReference.Kind: String] = [
         .account: "accounts", .unit: "units", .opening: "openings", .event: "events", .category: "categories",
         .tag: "tags", .place: "places", .rule: "rules", .template: "templates", .counterparty: "counterparties",
         .reconciliation: "reconciliations", .budget: "budgets", .repeatingPayment: "repeatingPayments",

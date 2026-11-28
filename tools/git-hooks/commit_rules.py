@@ -9,6 +9,7 @@ CONVENTIONAL = re.compile(r"(?:" + "|".join(TYPES) + r")(?:\([^()\s]+\))?!?: \S"
 AUTOSQUASH = re.compile(r"(?:fixup|squash|amend)! ")
 FORBIDDEN_WORD = re.compile("codex", re.IGNORECASE)
 CO_AUTHOR = re.compile(r"\s*co-authored-by:", re.IGNORECASE)
+CI_SKIP = re.compile(r"\[(?:skip ci|ci skip|no ci|skip actions|actions skip)\]|^\s*skip-checks\s*:\s*true", re.IGNORECASE)
 MERGE_EXAMPLE = 'git merge --no-ff -m "test(ui): merge the faster planning tests" <branch>'
 
 
@@ -38,4 +39,6 @@ def problems(message: str, allow_autosquash: bool) -> list[str]:
             found.append(f'line {number} contains the forbidden word "codex"')
         if CO_AUTHOR.match(line):
             found.append(f"line {number} is a Co-Authored-By trailer; remove it")
+        if CI_SKIP.search(line):
+            found.append(f"line {number} skips CI; remove the marker (AGENTS.md, Work and authority)")
     return found

@@ -188,7 +188,7 @@ def partition(entries):
     if len(classes) < BATCH_COUNT:
         raise ValueError("Eight nonempty class-atomic UI batches require at least eight discovered classes.")
     batches = [{"id": f"ui-{index}", "inventory": []} for index in range(BATCH_COUNT)]
-    for name, cases in sorted(classes.items(), key=lambda pair: (-len(pair[1]), pair[0])):
+    for _name, cases in sorted(classes.items(), key=lambda pair: (-len(pair[1]), pair[0])):
         batch = min(batches, key=lambda item: (len(item["inventory"]), item["id"]))
         batch["inventory"].extend(cases)
     for batch in batches:

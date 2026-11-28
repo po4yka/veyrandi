@@ -138,22 +138,17 @@
         @State private var trailingShown = false
 
         func body(content: Content) -> some View {
-            let row = content.lumenListRow(place, separate: separate || leadingShown || trailingShown)
-            if #available(iOS 27, *) {
-                row
-                    .swipeActions(edge: .trailing) {
-                        trailing
-                    } onPresentationChanged: {
-                        trailingShown = $0
-                    }
-                    .swipeActions(edge: .leading) {
-                        leading
-                    } onPresentationChanged: {
-                        leadingShown = $0
-                    }
-            } else {
-                row.swipeActions(edge: .trailing) { trailing }.swipeActions(edge: .leading) { leading }
-            }
+            content.lumenListRow(place, separate: separate || leadingShown || trailingShown)
+                .swipeActions(edge: .trailing) {
+                    trailing
+                } onPresentationChanged: {
+                    trailingShown = $0
+                }
+                .swipeActions(edge: .leading) {
+                    leading
+                } onPresentationChanged: {
+                    leadingShown = $0
+                }
         }
     }
 

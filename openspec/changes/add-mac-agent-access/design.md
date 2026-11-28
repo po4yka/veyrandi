@@ -92,17 +92,19 @@ Each tool sets the open-world annotation to false. `apply` takes no trash or res
 
 The command `reason` is `Agent <grant name>: <agent reason>`. It is book data: it syncs with the encrypted journal and follows journal retention.
 
-Tool failures are tool results with `isError` and a `code`: `forbidden`, `invalid`, `unsupported`, `conflict`, `duplicate`, `rate`. Each names the item, the field, and the permitted values or the current revision, in at most 2,000 characters. Protocol failures use `-32602`, `-32601`, and `-32022`. An authorization failure is a JSON-RPC error with `data.reason`.
+Tool failures are tool results with `isError` and a `code`: `forbidden`, `invalid`, `unsupported`, `conflict`, `duplicate`, `rate`, `unavailable`. Each names the item, the field, and the permitted values or the current revision, in at most 2,000 characters. Protocol failures use `-32602`, `-32601`, and `-32022`. An authorization failure is a JSON-RPC error with `data.reason`.
 
 The write rate comes from the journal and the proposal store: the commands and proposals of the grant in the last 60 seconds. No counter file is needed.
 
 ### Proposals and the review queue
 
-A proposal is one JSON file for each operation identifier in a `Proposals` folder beside the grant file, with complete file protection, outside backup and sync. It holds the grant identifier and name, the reason, the creation time, the input digest, the command in the canonical form, and the state: waiting, approved, rejected. Creation, approval and revocation use the same file lock across processes. Creation and approval check the stored grant under the lock. Reading the queue recovers pending rejections and removes resolved proposals after seven days. When the person revokes a grant, the app rewrites its waiting proposals as rejected. Outdated is not a stored state; the page derives it from the current book.
+Each proposal has one protected JSON file in the local `Proposals` folder beside the grant file. The file is excluded from backup and sync. It holds the operation identifier, grant identifier and name, reason, creation time, input digest, complete command and state. Creation, review decisions and revocation use one cross-process lock. Creation and approval check the stored grant under the lock. A review decision must match the complete stored proposal, including its creation time.
 
-The review store for reviewed commands is not used: its commands count as reviewed, the app recovers them, and the archive holds them.
+Before approval commits the command, the store records that approval started. On the next queue read, it checks interrupted approvals against the journal of each proposal's book. If the journal contains the same committed command, the store marks the proposal approved at the time of the commit. Without a commit, the proposal still needs a decision. Recovery never submits a command. It removes an interrupted proposal if the operation was purged or its book was removed. If it cannot read the book, it reports the failure and keeps the file for a later attempt.
 
-The Mac window gets a Review page in the sidebar with the count of waiting proposals. For each proposal the page decodes the command against the current book and runs `LedgerBook.applying`: the result gives the values before and after for the page, and a conflict marks the proposal as outdated. Approve commits the command through the Mac ledger, which then starts its sync cycle as after a save in the window. The cover that hides the book also covers this page.
+After recovery, the store marks waiting proposals rejected when their grant expires or is revoked. It removes resolved proposals seven days after resolution. Unapproved commands stay in local proposal files and outside the archive.
+
+The Mac sidebar shows Review and its waiting count even before the book has an account. Review applies each waiting command to the current book and shows each affected entity with its values before and after, including its position when the command changes the order. It derives the outdated state from the current book. When the app cannot read the book or the queue, the page shows a retry action. Approval commits through the Mac ledger and starts the same sync cycle as a save in the window. The cover that hides the book also covers Review.
 
 ### Grant model
 
@@ -184,7 +186,7 @@ After a commit or a new proposal, the agent process posts a Darwin notification 
 ### Public test boundaries
 
 - `NativeAgentServer`: JSON-RPC text in, JSON-RPC text out, with a `SwiftDataLedgerRepository` on a temporary store. This boundary covers the protocol, grant, read, write, proposal, limit, and guidance scenarios.
-- `NativePersonalAPIStore` and the proposal store: the new levels, the book identifier, and the one-writer rule.
+- Tests of `NativePersonalAPIStore` and the proposal store cover the new grant levels, book identity, concurrent decisions, decisions from stale windows, grant expiry and interruption before or after the approval commit.
 - `veyrandi mcp`: process tests for stdin, stdout, stderr, end of input, and two processes.
 - Mac UI tests: the grant page, the Review page, the import review, the setup offer, and the window reload.
 - `VeyrandiCoreTests` and `VeyrandiApplicationTests`: the origin, the balance before and after history, the report option and its statement, the import evaluation of agent rows, the transfer row, and the removal.

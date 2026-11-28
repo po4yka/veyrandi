@@ -6,7 +6,7 @@ its merge; release validation and the nightly CI run use the full Simulator gate
 The local full Simulator gate is `./tools/test-ios.sh --full all` on a
 dedicated supported Simulator: all eleven test targets with snapshot comparison.
 The nightly and manual CI runs verify the same complete compiled target inventory through eight
-class-atomic UI batches and complete unit/e2e/snapshot lanes, plus the ten-case
+class-atomic UI batches and complete unit/e2e/snapshot lanes, plus the sixteen-case
 iPad lane. Its final gate requires the exact discovered passed union. See
 [CI execution and cache rules](ci.md#shared-host-coordination).
 It does not include `./tools/check.sh`, `./tools/build.sh`, or
@@ -163,9 +163,18 @@ a UI test that types Latin letters under a different keyboard layout sends Comma
 shortcuts. The runner runs this group with a private test configuration.
 A direct test action skips the grant tests to protect the token.
 
-The runner starts the app in agent mode outside the test sandbox. It reads the
-grant from a temporary owner-only FIFO, adds an expense, and checks that the
-app refuses the revoked grant. The window tests keep their result bundle.
+The runner starts the app in agent mode outside the test sandbox. It reads each
+grant from a temporary owner-only FIFO. For the edit grant it adds an expense.
+One grant proposes three additions and two removals of one expense. The test
+checks the privacy cover, saves an expense in the window, rejects
+one proposal, approves an addition and one removal, sees the other removal as
+outdated, revokes the grant with proposals waiting, and reads the Journal. A
+separate test starts with an empty book. Its grant proposes the first account, a
+EUR unit and an opening balance of 15.00. The runner adds an unreadable proposal
+to that test book. The test checks that Review hides the pending change and
+its actions. After the runner removes the unreadable file, the test uses Retry,
+approves the proposal, checks the balance in Overview and revokes the grant. The runner checks
+that the app refuses each revoked grant. The window tests keep their result bundle.
 The grant tests use a temporary result bundle because XCTest can attach a
 view hierarchy on failure. The runner saves only the test status and counts
 in `grants.json` and deletes the temporary bundle. The handoff line holds the
@@ -241,6 +250,19 @@ its On My iPhone storage, and adds the synthetic receipt to its photo library on
 time. The file and photo capture tests open them with the system pickers.
 `tools/ci-ios.py` runs the same step on the fresh device of each UI batch.
 
+### Physical device
+
+A physical iPhone needs a paid Apple Developer Program team. Put its Team ID in the ignored `config/Local.xcconfig` (copy `config/Local.xcconfig.example`). `config/Signing.xcconfig` applies to every target of the project, so the app, its extensions, and the test bundles use the same team. With `-allowProvisioningUpdates`, Xcode registers the device and creates the identifiers, the App Group, the iCloud container, and the development profiles. Enable Developer Mode on the device, and find its identifier with `xcrun devicectl list devices`.
+
+```sh
+xcodebuild -project Veyrandi.xcodeproj -scheme Veyrandi -destination "platform=iOS,id=<device-udid>" \
+  -derivedDataPath .local-output/device-dd -allowProvisioningUpdates build
+xcrun devicectl device install app --device <device-udid> .local-output/device-dd/Build/Products/Debug-iphoneos/Veyrandi.app
+xcrun devicectl device process launch --device <device-udid> --terminate-existing dev.po4yka.veyrandi
+```
+
+To run tests on the device, use the same `xcodebuild` arguments with `-only-testing:VeyrandiUITests/<Class>` and `test`. `tools/test-ios.sh` does not support a physical device: it signs ad hoc and stages fixtures for the Simulator only, so tests that need the staged files or photo fail on a device.
+
 ### Inspect the running app
 
 AXe (pinned in `.mise.toml`, guided by the
@@ -256,7 +278,9 @@ axe screenshot --udid "$VEYRANDI_SIMULATOR_ID" --output .local-output/axe/state.
 ```
 
 Use only the dedicated Simulator, and do not run `axe agent`, which sends the
-screen to external model services. Restore each setting that you change. AXe
+screen to external model services. Run `axe remote` only on the user's explicit
+request: it streams the Simulator to the user's device and can use an external
+relay. Restore each setting that you change. AXe
 results do not replace a test: tests, lanes, and CI use XCTest, and an AXe
 observation proves only the state that it captured.
 
@@ -700,3 +724,8 @@ Status snapshots cover English and Russian at accessibility text size. They use
 `isActive: false` to select the same initial frame without a test-only clock
 in the production view. Motion itself needs live Simulator inspection; still
 images do not establish pause/resume, VoiceOver speech, or device energy use.
+
+## Checks
+
+[Rules and their checks](rules.md) maps the rules of this document to these checks:
+[`test-api-in-production`](rules.md#source-rules), [`xctest-in-unit-tests`](rules.md#source-rules), [`swift-testing-in-ui-tests`](rules.md#source-rules), [`fixed-sleep`](rules.md#source-rules), [`debug-only-file`](rules.md#source-rules), [`gate-scripts`](rules.md#repository-rules).

@@ -150,7 +150,7 @@ each worktree runs the hooks of its own checkout. Tests live in
 
 | Hook | Rejects or runs |
 | --- | --- |
-| `commit-msg` | A subject that is not `type(scope): subject` with a type from `feat`, `fix`, `docs`, `test`, `build`, `chore`, `refactor`, `perf`, `ci`, `style`, or `revert`; the default `Merge branch` and `Revert "..."` subjects; a line that contains `codex` in any case; a `Co-Authored-By` trailer |
+| `commit-msg` | A subject that is not `type(scope): subject` with a type from `feat`, `fix`, `docs`, `test`, `build`, `chore`, `refactor`, `perf`, `ci`, `style`, or `revert`; the default `Merge branch` and `Revert "..."` subjects; a line that contains `codex` in any case; a `Co-Authored-By` trailer; a CI-skip marker such as `[skip ci]` or `skip-checks: true` |
 | `pre-push` | The same message rules for each commit that no remote-tracking ref has, and a branch or tag name that contains `codex`; then `./tools/lint.sh` when Swift files or lint settings changed, and `python3 tools/verify-project.py` when `project.yml` or the Xcode project changed |
 
 The commit hook accepts a `fixup!`, `squash!`, or `amend!` subject on a

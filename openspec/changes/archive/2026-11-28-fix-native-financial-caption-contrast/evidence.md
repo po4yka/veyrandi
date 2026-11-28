@@ -40,3 +40,15 @@ No compiler/SDK/native rendering was run by B. Root must run existing actual Ove
 Root ran a fresh build-for-testing successfully, then the unchanged iOS 26.5 native Overview and Capital diagnostics passed in `current-main-native-eight.xcresult`. Overview: exact Difference, EUR ISO and complete balance-date footer glyph checks passed; Root inspected the full screen and all caption geometry remained intact. Capital: accepted EUR100 debt and the original remaining, interest, fees and credit value checks passed. Their source values and controls were unchanged.
 
 The same run passed the Goal value/caption diagnostic. Budget exact original limit, caption and date glyphs also passed in the separate `current-main-budget-2.xcresult`, but its full system contrast audit remains red at Edit. No audit issue was suppressed. This does not establish the full appearance matrix: dark/increased contrast, Russian, largest text and iPad remain unverified, so task7 stays open. Full repository and semantic checks are recorded separately by Root.
+
+## Final check (2026-11-28)
+
+Source: branch `claude/close-stalled-changes-bc2d49` at `1cb37ccc7`. Destination: dedicated
+iPhone 17 `54BE9129-5CD3-4539-9E81-A63BF92CA2E2`, iOS 27.0 (24A434), Xcode 27.2 (27B52).
+Logs are in `.local-output/close-stalled/`.
+
+- `./tools/lint.sh`: exit 0.
+- `PYTHONPATH=tools/tests python3 -m unittest test_color_tokens test_color_asset_parity`: exit 0; 29 tests passed.
+- `build-gate -- ./tools/test-ios.sh ui` with the classes of eleven stalled changes (result `.local-output/tests-ui-20261128T090842Z-46334.xcresult`): exit 1; 26 of 33 tests passed. Both methods of `NativeFinancialCaptionContrastTests` passed: `testOverviewRegularCaptionsMeetLightContrastFloor` (37 s) and `testCapitalDebtRegularValuesMeetLightContrastFloor` (41 s).
+
+Gap: three Settings caption contrast methods failed in the same run (`ShellPrivacyTests/testAuthenticationExplanationMeetsNativeLightContrastFloor`, `NativeCurrencyTests/testDailyLoggingExplanationMeetsLightContrastFloor`, `NativeCurrencyTests/testReportingExplanationMeetsLightContrastFloor`, measured near 1.1:1). They cover Settings explanations, not the financial caption leaves of this change.

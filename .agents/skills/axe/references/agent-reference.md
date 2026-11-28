@@ -18,6 +18,7 @@
 - [Double-tap a control](#double-tap-a-control)
 - [Pinch inside an area](#pinch-inside-an-area)
 - [Run a small ordered agent batch](#run-a-small-ordered-agent-batch)
+- [Web pages](#web-pages)
 
 ## Output format
 
@@ -160,7 +161,7 @@ Gesture and path guards have their own typed codes (for example `swipeHitChanged
 4. Type and scroll:
    - Already focused field: `type <TEXT>` with its current `typeText` ref.
    - Current tap-capable TextField: `type <TEXT> --agent --focus --snapshot-id <UUID> --ref <REF>` focuses and types in one command. Inspect both phase receipts and use the replacement capture.
-   - Typing does not clear existing text. US keyboard mapping, 256-byte bound and per-key focus checks apply.
+   - Typing does not clear existing text. The keys come from the simulator's keyboard layout (`type --layout`, `auto` by default); the 256-byte bound and per-key focus checks apply.
    - Scroll area: `swipe --agent --udid <UDID> --snapshot-id <UUID> --ref <REF> --direction up --distance 0.5`. Direction is finger movement. Agent swipes (ref or coordinates) slow to rest before lift-off, so the content moves about that distance without a fling; the reply carries the settled screen.
 5. After input, use the replacement capture or read again.
    - Treat changed UI, boot, PID, display, hinge, rotation or geometry as stale, including changes made outside AXe; refresh and resolve again.
@@ -176,6 +177,7 @@ Gesture and path guards have their own typed codes (for example `swipeHitChanged
 - Never replay completed, partial or uncertain input. Nothing is replayed or rolled back automatically.
 - Boot, display, hinge, rotation and geometry checks run during input; owned touches and keys are released when input is interrupted.
 - A ref, identity or hit failure never falls back to coordinates, semantic selectors or AXPress.
+- AXPress is sent only when asked: `tap --agent --semantic-press` with one `--ref` (and its snapshot) or one exact `--id`, on a simulator. The control needs a unique accessibility ID (`pressNeedsID` otherwise) and a native Button or CheckBox role. The reply's action is `press` with `buttonPressAccepted` or `switchValueChangedObserved`, zero HID events and the replacement capture.
 - Reads and input are separate OS operations: there is no atomic recipient guarantee.
 - Only `tap` and `type` run inside `batch`; every other agent action rejects batch use.
 
@@ -281,7 +283,7 @@ Opaque (native identity) input:
 - A displayed frame or path never substitutes for native identity.
 - Does not authorize slider adjustments, AXPress or pinch. Scrolling needs an advertised scroll ref with fresh hit/ancestry checks.
 - Native-ID batch steps need real app IDs, never object UIDs.
-- Typing: an anonymous focused field can use its unique native object; a present duplicated or malformed field ID keeps its refusal. Before each key DOWN, AXe reads the exact current field and checks focus. No implicit focus is added. `--focus-id` is exact-ID only.
+- Typing: an anonymous focused field can use its unique native object; a present duplicated or malformed field ID keeps its refusal. AXe reads the exact current field and checks focus before the first key DOWN, before the key after any key that can move focus (Return, Tab, Escape, arrows, a key pressed with Command, Control or Option) or after a delay, and every 16th key otherwise. A focus change in the middle of plain text stops within 16 keys; the returned capture shows what the field holds. No implicit focus is added. `--focus-id` is exact-ID only.
 
 Opaque `tap --tap-style physical`:
 
@@ -439,17 +441,42 @@ Use on a current tap-capable native TextField with a unique typed field ID or co
 - One guarded physical focus tap, a read of the same field's actual focus and new value/frame baseline, then typing.
 - The keyboard can take a second or two to report focus after the tap (seen with a search field in a sheet). A typing phase refused for that sent no key; AXe reads and sends it again up to three more times before failing.
 - Can open the keyboard and move the insertion point. Does not clear or replace text, and does not promise to append.
-- Before the tap: all text is checked (US mapping, 1...256 UTF-8 bytes, a complete bounded key sequence), plus the snapshot, owner, display, pose, fresh target and point-hit guards.
+- Before the tap: all text is checked (a key for every character on the simulator's keyboard layout, 1...256 UTF-8 bytes, a complete bounded key sequence), plus the snapshot, owner, display, pose, fresh target and point-hit guards.
 - The field's frame may change when the keyboard appears; the new frame must be finite, positive and inside the same display. The tap may change value or selection; the actual post-focus value becomes the exact typing baseline.
 - Sibling index and parent-container changes do not change field identity; parent paths and container object IDs are not typing-recipient authority. Still bound: the chosen field authority (semantic or opaque, kept by the broker), observed field object ID/PID, type, actual focus, uniqueness, full display context and other identity/state facts.
 - No label or coordinate fallback, no typing through a tap-only alias. Duplicated or malformed field IDs refuse.
-- Native object ID/PID evidence is kept across the pre-tap and post-focus (full rebaseline) reads when available. Later semantic per-key reads check the exact typed ID, owner, focus and context but not the incidental object ID; anonymous fields keep native per-key identity checks.
+- Native object ID/PID evidence is kept across the pre-tap and post-focus (full rebaseline) reads when available. Later semantic focus reads check the exact typed ID, owner, focus and context but not the incidental object ID; anonymous fields keep native identity checks. The first key accepts the field at a new frame (the keyboard scrolls it into place) but not a new value.
+- Advanced, not for normal use: `--focus-check-interval <1...256>` sets how many keys pass between focus reads (default 16). Lower it only when text went to another field partway through; `1` reads before every key and makes long text several times slower.
 - One broker reservation spans the command; native input leases are per phase.
 - Reply: the batch receipt shape with two phases, tap then type. Check both and the replacement capture. If typing failed after focus, the focus tap is still an input effect. A failed final observation keeps completed receipts and requires a refresh. Never resubmit either phase. Key cleanup and quarantine apply as usual.
 
+## Web pages
+
+```bash
+axe describe-ui --agent --web --udid <UDID>
+axe tap --agent --udid <UDID> --snapshot-id <UUID> --ref w3
+axe type 'ada@example.com' --agent --focus --udid <UDID> --snapshot-id <UUID> --ref w2
+```
+
+A web page (WKWebView in any app, Safari, SFSafariViewController, an ASWebAuthenticationSession sign-in sheet) runs in its own process, so a capture shows it as one area. `--web` also lists the page's controls as `w` rows, after the app's own rows and before keyboard keys, for example `w2|typeText|text-field|Email|`.
+
+- Listed: links (`link`, including a link WebKit reports as a heading, such as a news site's story headline), buttons and pop-up buttons (`button`), text fields, text areas and search fields (`text-field`, action `typeText`), checkboxes and switches (`switch`, value `0` or `1`), sliders, and ARIA options such as search suggestions (`button`). Page text is not listed; read it from a screenshot. Text that only has a click handler (a `div` with `onclick`) looks like any text to accessibility and has no row; tap it by coordinates from a screenshot.
+- Pop-up buttons: tapping one (`<select>`) opens its options, which the returned capture lists as `w` rows; tap one to choose it.
+- Safari sheets (SFSafariViewController, ASWebAuthenticationSession): the bottom toolbar's Back, Forward, Share, Reload and Open in Safari, and the Previous, Next and Done bar above the keyboard, are `w` rows. Disabled ones (Back on the first page) have no row. The top bar's Close and page menu are not listed; tap Close by coordinates from a screenshot. Safari's own toolbar has `e` rows. Keyboard keys are never `w` rows.
+- Only controls a tap would reach now: AXe hit-tests each control's centre and keeps it only when the hit is that control or its own text. A control scrolled out of its web view, under the keyboard or under another view has no row.
+- A web view the app hides works with or without `isInspectable`.
+- In the full view (`--view full`), `capture.webContent` is present on a `--web` capture: `controls` is the number of `w` rows, `failure` says why there are none (`unsupportedRotation`: portrait only; `readFailed`).
+- Every later action on that snapshot, app refs included, reads web content again, so its capture keeps `w` rows. A capture without `--web` drops them.
+- `w` refs take `tap`, `type --focus`, `key`, `key-combo` and `key-sequence` only. Scroll with the web view's own `swipe` row (an `e` ref), then use the `w` rows of the returned capture. The swipe may start on the page. Batches do not accept `w` refs.
+- Tap: AXe reads the screen again, finds the control (the same element, or the one control with that role and label), and reads the element at its centre once more just before touch down. Something else there refuses with `targetCovered`.
+- Type: web fields report focus whether or not they have it, so typing always taps first and needs `--focus`; plain `type --ref wN` refuses with `unsupportedReference`. The tap lands near the right end of the field's visible part, left of any control drawn over it (a Clear button), so the caret follows the text in a one-line field whose text fits; in a text area or an overflowing field it may not. AXe waits for the software keyboard and refuses with `targetChanged` if none appears. Before each key the field must still be at the centre of its visible part; once the keyboard covers the field, each key checks only that the same app is in front. Typing does not clear text.
+- Keys: `key`, `key-combo` and `key-sequence` on a `w` text field tap it first and wait for the keyboard, as `type --focus` does, then send the keys with the same check before each key down. In a one-line field whose text fits, the caret is at the end of the text, so `key-sequence` with one 42 (Backspace) per character of the row's value clears it; check other fields in a screenshot first. A selection made by one command (`key-combo --modifiers 227 --key 4`, Command+A) is lost when the next command taps the field.
+- After typing, a field that shows its value is read back. When it does not show the text, `nextSteps` says so; check a screenshot rather than typing again.
+- Cost: a `--web` capture took about 0.29 s against 0.13 s without on an iPhone 18 Pro simulator (release build), and a capture of BBC News about 0.45 s; a web tap about 0.8 s and a web type about 2 to 2.5 s including the returned capture.
+
 ## Keys on a focused field
 
-All three commands take a current `typeText` ref for an already focused, enabled, visible native TextField and do not focus it. Keycodes are HID codes in 0...255, not Unicode characters ([common keycodes](cli-quick-reference.md#common-keycodes)).
+All three commands take a current `typeText` ref for an already focused, enabled, visible native TextField and do not focus it. A web field ref (`wN`) is the exception: AXe taps it first, see [Web pages](#web-pages). Keycodes are HID codes in 0...255, not Unicode characters ([common keycodes](cli-quick-reference.md#common-keycodes)).
 
 ```bash
 axe key 42 --agent --udid <UDID> --snapshot-id <UUID> --ref <REF>                        # Backspace
@@ -592,7 +619,7 @@ Type steps in the ref form:
 - Optional positive `--expected-pid` asserts the same captured owner for either form.
 - Each step has exactly one `id` or `ref`. Ref documents require `snapshotID`; ID documents reject it. Mixed forms and unknown JSON fields reject.
 - `type` requires literal `text` and accepts optional Boolean `focus`; `tap` rejects both.
-- Type text: US mapping, 1...256 UTF-8 bytes, keyboard limits as for `type`.
+- Type text: typed on the simulator's own keyboard layout (batch steps take no `--layout`), 1...256 UTF-8 bytes, keyboard limits as for `type`.
 - Unsupported: coordinates, arbitrary selectors, retained input, device actions, nested batches, text file or stdin, delays, continuing after errors.
 
 ### Retries, stops and recovery

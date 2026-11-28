@@ -43,3 +43,15 @@ The full `./tools/check.sh` returned 0 on exact Main `7e38b1eb8f9381b1668d43a3b8
 The frozen original `640cf59d` base (the import patch is now unchanged as Main `5ae9d8bc`) plus the three reviewed example/Search helper and contract overlays completed with exit 0. The source manifest is `d9507262fb37da1ba8433c635ebdae0be0e1448d1469aec65afade021fa83b58`. Public `./tools/analyze.sh` selected all 1,449 first-party Swift files and passed in 6,573.884 seconds, within its unchanged 7,200-second bound. Fresh compiler evidence covers 1,438 iOS files and eleven host files. All eight semantic groups reported zero violations: iOS 360/360/359/359 and host 3/3/3/2. The dependent public `./tools/build.sh` passed in 200.555 seconds within its unchanged 1,200-second bound. All 5,106 source inputs and HEAD matched before analysis, after analysis, after the unsigned build and at completion.
 
 The actual outcome is `.local-output/source-640cf59d-semantic-preparation-20261017/source/.local-output/full-semantic-composed-run-1/outcome.json`, SHA-256 `9e5fa31cdb9869acb8b1b6677d2cf4a1b45af0586bc0a14d56cb6dcea43ed102`. No analyzer warning was reported. The fresh test build and final unsigned build retain twelve and one SDK AppIntents metadata-extraction notices respectively; the host log retains its verbose manifest invocation prefix. This is compiler and semantic acceptance of the exact recorded composition. It does not qualify later LFS/runtime/mockup changes, the shared working checkout, native runtime warnings or the pending example/Search journey. Task 2.1 remains open for final composed acceptance.
+
+## Final check (2026-11-28)
+
+Source: branch `claude/close-stalled-changes-bc2d49` at `1cb37ccc7`. Destination: dedicated
+iPhone 17 `54BE9129-5CD3-4539-9E81-A63BF92CA2E2`, iOS 27.0 (24A434), Xcode 27.2 (27B52).
+Logs are in `.local-output/close-stalled/`.
+
+- `./tools/lint.sh`: exit 0.
+- `build-gate -- swift test --jobs 4 --filter 'NativeSpokenMoneyTests|ShellFrameContainmentTests|ShellCatalogTests|NativeNotification|ShellMenuGeometryTests|NativeInvestmentPriceOriginLabelTests'`: exit 0; 104 tests in 17 suites passed. `ShellCatalogTests` passed, including `transactionSelectionActionsResolveInBothLanguages`.
+- `build-gate -- ./tools/test-ios.sh ui` with the classes of eleven stalled changes (result `.local-output/tests-ui-20261128T090842Z-46334.xcresult`): exit 1; 26 of 33 tests passed. All three `ShellIPadTests` methods passed on the phone, including the English rotation flow `testEveryNativeDestinationAndItsChromeSurviveRotation` (2 min 13 s) and the largest-Russian flow `testNativeChromeAndSheetsAtLargestRussianTextSize` (2 min 15 s); both call `assertNativeSelectionActions`.
+
+Gap: the dedicated iPad lane was not run.

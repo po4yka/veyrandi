@@ -85,3 +85,15 @@ G5 exact ordinary GoalFunding and H6's three remaining methods now pass with unc
 The target journey creates300, accepts correction400, relaunches twice and retains the exact positive400.00euros target, funded0 and original cash500. Near-complete uses exact5,000.00/3,000.00 before editing, then accepts3,001.00/3,000.00/1.00 and shows an open99% ring; its screenshot is inspected, not substituted for the public AX assertions. Light Goal retains exact300.00euros/0.00euros and its full meaningful caption on actual median255 canvas, then passes the original unhandled SDK contrast audit. The complete original images, attached AX/readiness facts, exact source hashes and limits are recorded in fix-native-goal-keyboard-completion/evidence.md. No separate final owner AX attachment or numerical contrast ratio is invented.
 
 These observations qualify the four affected ordinary M5 methods across the G5 and H6 receipts at matching Goal source inputs, plus the separately recorded G5 largest method. They do not qualify current phone, normal public-all, full current combined check/analysis or aggregate integration; task1.4 remains open. No fixture or production bytes changed for this evidence update.
+
+## Final check (2026-11-28)
+
+Source: branch `claude/close-stalled-changes-bc2d49` at `1cb37ccc7`. Destination: dedicated
+iPhone 17 `54BE9129-5CD3-4539-9E81-A63BF92CA2E2`, iOS 27.0 (24A434), Xcode 27.2 (27B52).
+Logs are in `.local-output/close-stalled/`.
+
+- `./tools/lint.sh`: exit 0.
+- `build-gate -- ./tools/test-ios.sh ui` with the classes of eleven stalled changes (result `.local-output/tests-ui-20261128T090842Z-46334.xcresult`): exit 1; 26 of 33 tests passed. The four methods of this fixture correction passed: `NativeGoalTests/testGoalTargetCanBeCreatedCorrectedAndReopenedWithoutChangingCash` (2 min 8 s), `NativeGoalFundingTests/testExplicitGoalAssignmentIsRetainedAndDoesNotMoveCash` (2 min 16 s), `NativeOverviewRecoveryTests/testNearCompleteGoalKeepsExactOwnerValuesAndOpenRing` (1 min 17 s) and `NativePlanningContrastTests/testLightGoalRegularValuesAndMeaningfulCaptionContrast` (2 min 28 s).
+- `build-gate -- ./tools/test-ios.sh large-text VeyrandiUITests/NativeGoalFundingTests/testLargestGoalInputsKeepRawAmountsAndActionsAcrossRotation VeyrandiUITests/ShellDemoHeaderTests/testRussianLargestExampleHeaderAndSearchPreserveTheExistingExit` (result `.local-output/tests-large-text-20261128T112711Z-88212.xcresult`): exit 1; 0 of 2 passed.
+
+Gap: `NativeGoalFundingTests/testLargestGoalInputsKeepRawAmountsAndActionsAcrossRotation` failed in both runs with "The complete focused amount and its separate caption must be visible and clear." That is a keyboard layout assertion of fix-native-goal-keyboard-completion, not a spoken-amount fixture of this change. Each UI test reported the shared SDK warning `Modifying state during view update`; this change has no runtime-warning requirement.

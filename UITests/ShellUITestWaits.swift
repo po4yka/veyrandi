@@ -69,16 +69,17 @@ extension XCTestCase {
         }
         let key = element.description
         var above = ShellLazyRows.lastAbove[key] ?? false
-        var previous: Data?
+        var previous: String?
         for _ in 0..<24 {
             if element.waitForExistence(timeout: 0.3), clear() { return true }
             if element.exists {
                 above = element.frame.midY < window.frame.midY
                 ShellLazyRows.lastAbove[key] = above
             } else {
-                let screen = window.screenshot().pngRepresentation
-                if screen == previous { above.toggle() }
-                previous = screen
+                let layout = window.debugDescription.replacingOccurrences(
+                    of: "0x[0-9a-f]+", with: "", options: .regularExpression)
+                if layout == previous { above.toggle() }
+                previous = layout
             }
             let (start, end): (CGFloat, CGFloat) = above ? (0.4, 0.7) : (0.7, 0.4)
             window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start)).press(

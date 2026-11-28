@@ -3,7 +3,6 @@ import XCTest
 
 @MainActor
 extension ShellAccessibilityTests {
-    @available(iOS 27, *)
     func observeSettingsBaselineVoiceOver(in app: XCUIApplication) async throws {
         let baseline = try settingsVoiceOverBaseline(in: app)
         retainSettingsVoiceOver(in: app, checkpoint: "original baseline", facts: baseline.description)
@@ -41,7 +40,6 @@ extension ShellAccessibilityTests {
         if let firstSpeechError { throw firstSpeechError }
     }
 
-    @available(iOS 27, *)
     private func prepareSettingsVoiceOver(in app: XCUIApplication) throws {
         let voiceOver = XCUIDevice.shared.voiceOverService
         let wasEnabled = voiceOver.isEnabled
@@ -116,7 +114,6 @@ extension ShellAccessibilityTests {
         return SettingsVoiceOverBaseline(pid: pid, frames: frames, leaves: leaves, title: title, amounts: amounts)
     }
 
-    @available(iOS 27, *)
     private func readSettingsVoiceOver(
         _ label: String, in app: XCUIApplication, checkpoint: String, after sentinel: String? = nil
     ) async throws -> String {
@@ -227,10 +224,6 @@ extension ShellAccessibilityTests {
         ]
         guard !conflicts.contains(where: { environment[$0] == "1" }) else {
             XCTFail("The baseline VoiceOver diagnostic must not share another diagnostic flag.")
-            throw NSError(domain: "VeyrandiUITests.SettingsVoiceOver", code: 1)
-        }
-        guard #available(iOS 27, *) else {
-            XCTFail("The explicit baseline VoiceOver diagnostic requires the public iOS 27 service.")
             throw NSError(domain: "VeyrandiUITests.SettingsVoiceOver", code: 1)
         }
         let app = await launchAcceptedShell(ShellLaunch.english + ShellLaunch.largestText)

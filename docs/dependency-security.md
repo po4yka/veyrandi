@@ -161,3 +161,8 @@ zod 4.6.7, the version that OpenSpec and the MCP SDK already use. The bridge
 uses only zod object, enum, describe, strict, and issues; it writes its MCP
 input schemas by hand. Remove the override when an `lsp-mcp-server` release
 accepts zod 4. After each bridge upgrade, run `node tools/test-swift-lsp.mjs`.
+
+## Checks
+
+[Rules and their checks](rules.md) maps the rules of this document to these checks:
+[`dependency-updates`](rules.md#repository-rules), [`exact-versions`](rules.md#repository-rules), [`tool-versions`](rules.md#repository-rules).

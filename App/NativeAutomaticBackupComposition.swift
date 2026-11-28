@@ -82,32 +82,20 @@ enum NativeAutomaticBackupComposition {
             spaceIDs: books.map(\.spaceID), at: instant, format: .protectedBackup)
     }
 
-    static func register() {
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: taskIdentifier, using: nil) { task in
-            nonisolated(unsafe) let task = task
-            let work = Task {
-                let finished = await runIfDue()
-                schedule()
-                task.setTaskCompleted(success: finished)
-            }
-            task.expirationHandler = { work.cancel() }
-        }
-    }
-
-    static func schedule() {
+    @concurrent static func schedule() async {
         guard let configuration = try? NativeStoreConfiguration.current(), configuration.isolatedNamespace == nil else {
             return
         }
         let request = BGProcessingTaskRequest(identifier: taskIdentifier)
         request.earliestBeginDate = NativeAutomaticBackupSchedule.nextRun(after: Date(), calendar: .current)
         request.requiresNetworkConnectivity = false
-        try? BGTaskScheduler.shared.submit(request)
+        try? await BGTaskScheduler.shared.submitTaskRequest(request)
     }
 
-    static func runIfDue() async -> Bool {
+    static func runIfDue() async {
         guard let configuration = try? NativeStoreConfiguration.current(), configuration.isolatedNamespace == nil else {
-            return true
+            return
         }
-        return (try? await service(configuration).runIfDue(at: Date(), calendar: .current)) != nil
+        _ = try? await service(configuration).runIfDue(at: Date(), calendar: .current)
     }
 }

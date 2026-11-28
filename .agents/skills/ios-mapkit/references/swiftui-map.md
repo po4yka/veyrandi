@@ -152,4 +152,4 @@ Observed in the Xcode 27.0 SDK headers:
 | `MKMapItem.placemark`, `MKPlacemark` | `MKMapItem.location`, `address`, `addressRepresentations` |
 | `MKMapItem(placemark:)` | `MKMapItem(location:address:)` |
 
-The compiler warns for these with the iOS 26.0 target. Do not suppress the warning.
+The compiler warns for these with the iOS 27.0 target. Do not suppress the warning.

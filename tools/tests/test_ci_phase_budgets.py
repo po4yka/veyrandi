@@ -10,7 +10,7 @@ class CIPhaseBudgetTests(unittest.TestCase):
     def jobs(self):
         text = (ROOT / ".github/workflows/ci.yml").read_text()
         chunks = re.split(r"^  ([a-z][a-z0-9-]*):\n", text.split("\njobs:\n", 1)[1], flags=re.MULTILINE)
-        return dict(zip(chunks[1::2], chunks[2::2]))
+        return dict(zip(chunks[1::2], chunks[2::2], strict=True))
 
     def test_heavy_steps_cover_admission_unchanged_execution_and_cleanup(self):
         phases = [

@@ -18,7 +18,7 @@ Veyrandi by **po4yka** has two native SwiftUI app targets. The first release is 
 
 | Xcode scheme | Destination | Bundle ID |
 | --- | --- | --- |
-| `Veyrandi` | iPhone and iPad, iOS/iPadOS 26 or later | `dev.po4yka.veyrandi` |
+| `Veyrandi` | iPhone and iPad, iOS/iPadOS 27 or later | `dev.po4yka.veyrandi` |
 | `VeyrandiMac` | My Mac, macOS 26 or later | `dev.po4yka.veyrandi.mac` |
 
 The repository contains a native SwiftUI application shell, portable SwiftPM
@@ -133,7 +133,7 @@ VEYRANDI_SIMULATOR_ID = "<dedicated-simulator-udid>"
 The tools use `.local-output/` for build logs and results. They do not publish or
 sign release artifacts. A paid Apple Developer account is not needed for
 Simulator work. For a physical device, set your own team in an ignored
-`config/Local.xcconfig`. See [signing and platform research](docs/apple-platform-research.md).
+`config/Local.xcconfig`, then follow [physical device](docs/testing.md#physical-device). See [signing and platform research](docs/apple-platform-research.md).
 
 ## Development workflow
 

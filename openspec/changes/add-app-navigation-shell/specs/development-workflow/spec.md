@@ -13,6 +13,16 @@ Text shown by `VeyrandiUI` SHALL resolve against the package resource bundle and
 - **WHEN** the app shell renders with the English locale
 - **THEN** its destination titles, toolbar labels, and messages use the English catalog entries
 
+#### Scenario: Russian transaction selection
+- **WHEN** Transactions opens in Russian and the person enters and leaves record selection
+- **THEN** its action reads Выбрать, then Готово, then Выбрать
+- **AND** the same native action, current scope and selection behavior remain available at the largest supported text size in both orientations
+
+#### Scenario: English transaction selection
+- **WHEN** Transactions opens in English and the person enters and leaves record selection
+- **THEN** its action reads Select, then Done, then Select
+- **AND** translated user data and financial values are unchanged
+
 #### Scenario: Native command and field labels in Russian
 - **WHEN** the interface resolves any listed literal key in Russian
 - **THEN** the package catalog SHALL return its exact Russian value

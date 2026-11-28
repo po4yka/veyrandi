@@ -41,8 +41,8 @@ def verify(root):
                     errors.append(f'{name}: incorrect {label} {attribute} attribute ({value})')
         oids = b''.join(oid.encode() + b'\n' for _, oid in assets)
         sizes = git(root, 'cat-file', '--batch-check=%(objectsize)', data=oids).splitlines()
-        small = [(name, oid) for (name, oid), size in zip(assets, sizes) if int(size) <= 1024]
-        for (name, _), size in zip(assets, sizes):
+        small = [(name, oid) for (name, oid), size in zip(assets, sizes, strict=True) if int(size) <= 1024]
+        for (name, _), size in zip(assets, sizes, strict=True):
             if int(size) > 1024:
                 errors.append(f'{name}: index contains raw media; stage it through Git LFS')
         contents = git(root, 'cat-file', '--batch', data=b''.join(oid.encode() + b'\n' for _, oid in small))

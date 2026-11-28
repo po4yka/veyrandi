@@ -1,10 +1,13 @@
 name: Veyrandi
 options:
-  minimumXcodeGenVersion: 2.46.0
+  minimumXcodeGenVersion: 2.49.0
   xcodeVersion: "27.2"
   createIntermediateGroups: true
   deploymentTarget:
-    iOS: "26.0"
+    iOS: "27.0"
+configFiles:
+  Debug: config/Signing.xcconfig
+  Release: config/Signing.xcconfig
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -59,9 +62,6 @@ targets:
         product: VeyrandiPersistence
       - package: Veyrandi
         product: VeyrandiIntegrations
-    configFiles:
-      Debug: config/Signing.xcconfig
-      Release: config/Signing.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.mac
@@ -78,7 +78,8 @@ targets:
     platform: macOS
     deploymentTarget: "26.0"
     sources:
-      - MacUITests
+      - path: MacUITests
+        excludes: [.swiftlint.yml]
       - Mac/MacLedgerRefresh.swift
     dependencies:
       - target: VeyrandiMac
@@ -106,9 +107,6 @@ targets:
         product: VeyrandiIntegrations
       - target: VeyrandiWidgets
       - target: VeyrandiShare
-    configFiles:
-      Debug: config/Signing.xcconfig
-      Release: config/Signing.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi
@@ -146,9 +144,6 @@ targets:
         product: VeyrandiApplication
       - package: Veyrandi
         product: VeyrandiCore
-    configFiles:
-      Debug: config/Signing.xcconfig
-      Release: config/Signing.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.widgets
@@ -171,9 +166,6 @@ targets:
     dependencies:
       - package: Veyrandi
         product: VeyrandiApplication
-    configFiles:
-      Debug: config/Signing.xcconfig
-      Release: config/Signing.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.share
