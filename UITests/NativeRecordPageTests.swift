@@ -329,10 +329,7 @@ extension NativeTestBook {
 
 extension NativeRecordPageTests {
     func testOneRefundCreditsTwoPurchases() async {
-        let app = launchShell(args)
-        await createAccount(app)
-        await createExpense("30", in: app)
-        await createExpense("60", in: app)
+        let app = launchRecordBook(.recordSource.expense("30").expense("60"))
         openFirstRecord(app)
         openMore(app, action: "native.transaction.refund")
         let amount = app.textFields["native.record.linked.amount"]
