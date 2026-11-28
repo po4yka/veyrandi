@@ -38,6 +38,7 @@
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+        @Environment(\.amountsHidden) private var hidden
         @Environment(\.displayScale) private var displayScale
         @State private var loop = LumenLoop()
 
@@ -69,7 +70,7 @@
                     .id(mood)
                     .transition(.opacity)
                 }
-                .animation(reduceMotion ? Motion.fade : Motion.lumen, value: mood)
+                .animation(hidden ? nil : reduceMotion ? Motion.fade : Motion.lumen, value: mood)
                 .ignoresSafeArea()
             }
             .onChange(of: paused, initial: true) { loop.set(running: !paused, at: .now) }

@@ -1,9 +1,11 @@
 #if os(iOS)
+    import Metal
     import SwiftUI
     import VeyrandiApplication
 
     @MainActor
     enum NativeShaderLibrary {
+        static let isAvailable = MTLCreateSystemDefaultDevice() != nil
         static var library: ShaderLibrary { .bundle(VeyrandiTypography.localizationBundle) }
     }
 

@@ -8,7 +8,7 @@
         @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.nativePurchases) private var purchases
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.animatesUnitRing) private var animatesRing
         @Environment(\.colorSchemeContrast) private var contrast
         @State private var selectingBasis = false
         @State private var center = CGPoint.zero
@@ -61,9 +61,7 @@
                 NavigationStack {
                     NativeEarningBasisPage(session: purchases) {
                         selectingBasis = false
-                        shell.unitRingOrigin = center
-                        shell.unitRingStarted = Date()
-                        shell.lifeTimeUnit = true
+                        apply(true, shell)
                     }
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
@@ -90,44 +88,56 @@
         private func segment(_ name: String, selected: Bool) -> some View {
             Image(systemName: name).font(.subheadline.weight(.medium))
                 .foregroundStyle(selected ? Color.primary : Lumen.secondaryInk)
-                .frame(width: 44, height: 36)
+                .frame(width: 44, height: 44)
                 .background {
                     if selected {
-                        Capsule().fill(Color.primary.opacity(contrast == .increased ? 0.24 : 0.12))
+                        let fill = Capsule().fill(Color.primary.opacity(contrast == .increased ? 0.24 : 0.12))
                             .overlay {
                                 if contrast == .increased { Capsule().strokeBorder(Color.primary, lineWidth: 1.5) }
                             }
-                            .matchedGeometryEffect(id: "thumb", in: thumb)
+                        if animatesRing {
+                            fill.matchedGeometryEffect(id: "thumb", in: thumb)
+                        } else {
+                            fill
+                        }
                     }
                 }
                 .contentShape(.rect)
         }
 
         private func select(_ life: Bool, _ shell: ShellState) {
-            guard life != (shell.lifeTimeUnit && lifeTime != nil) else { return }
             guard !life || lifeTime != nil else {
                 selectingBasis = purchases != nil
                 return
             }
+            apply(life, shell)
+        }
+
+        private func apply(_ life: Bool, _ shell: ShellState) {
+            guard shell.lifeTimeUnit != life else { return }
             shell.unitRingOrigin = center
-            shell.unitRingStarted = Date()
-            withAnimation(reduceMotion ? Motion.fade : Motion.select) { shell.lifeTimeUnit = life }
+            shell.unitRingStarted = animatesRing ? Date() : nil
+            withAnimation(animatesRing ? Motion.select : Motion.fade) { shell.lifeTimeUnit = life }
         }
     }
 
     struct NativeUnitRing: View {
         let state: ShellState
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @Environment(\.amountsHidden) private var hidden
-        @State private var progress: Double?
+        @Environment(\.animatesUnitRing) private var animatesRing
 
         var body: some View {
+            let started = animatesRing ? state.unitRingStarted : nil
             GeometryReader { proxy in
-                if let progress, let origin = state.unitRingOrigin {
+                if let started, let origin = state.unitRingOrigin {
                     let frame = proxy.frame(in: .global)
-                    LumenUnitRingBand(
-                        progress: progress, center: CGPoint(x: origin.x - frame.minX, y: origin.y - frame.minY),
-                        reach: LumenUnitRingBand.reach(from: origin, in: frame))
+                    TimelineView(.animation) { tick in
+                        let fraction = tick.date.timeIntervalSince(started) / Motion.seconds(Motion.lumenDuration)
+                        let progress = Motion.unitCurve.value(at: min(max(fraction, 0), 1))
+                        LumenUnitRingBand(
+                            progress: state.lifeTimeUnit ? progress : 1 - progress,
+                            center: CGPoint(x: origin.x - frame.minX, y: origin.y - frame.minY),
+                            reach: LumenUnitRingBand.reach(from: origin, in: frame))
+                    }
                 }
             }
             .onGeometryChange(for: CGRect.self) {
@@ -139,14 +149,14 @@
             .allowsHitTesting(false)
             .accessibilityHidden(true)
             .nativeChangeHaptic(.impact(weight: .medium), on: state.lifeTimeUnit)
-            .onChange(of: state.lifeTimeUnit) { _, life in
-                guard !reduceMotion, !hidden, !ProcessInfo.processInfo.isLowPowerModeEnabled else { return }
-                progress = life ? 0 : 1
-                withAnimation(Motion.lumen) {
-                    progress = life ? 1 : 0
-                } completion: {
-                    progress = nil
-                }
+            .onChange(of: animatesRing) { _, enabled in
+                if !enabled { state.unitRingStarted = nil }
+            }
+            .task(id: started) {
+                guard let started else { return }
+                let remaining = Motion.seconds(Motion.lumenDuration) - Date().timeIntervalSince(started)
+                if remaining > 0 { try? await Task.sleep(for: .seconds(remaining)) }
+                if !Task.isCancelled, state.unitRingStarted == started { state.unitRingStarted = nil }
             }
         }
     }

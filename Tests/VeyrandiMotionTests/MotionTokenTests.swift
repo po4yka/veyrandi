@@ -23,6 +23,9 @@ struct MotionTokenTests {
         #expect(half > 0.15 && half < 0.35)
         let steps = stride(from: 0.0, through: 1.0, by: 0.1).map { Motion.settleTime(reaching: $0) }
         #expect(steps == steps.sorted())
+        for fraction in [0.1, 0.5, 0.9] {
+            #expect(abs(Motion.unitCurve.value(at: Motion.settleTime(reaching: fraction)) - fraction) < 0.001)
+        }
     }
 
     @Test("The settle curve has no overshoot and the select spring has the small bounce")

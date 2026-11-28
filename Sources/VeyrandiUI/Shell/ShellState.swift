@@ -68,7 +68,7 @@ public final class ShellState {
     }
     @ObservationIgnored public var lifeTimeUnitDidChange: (@MainActor (Bool) -> Void)?
     @ObservationIgnored public var unitRingOrigin: CGPoint?
-    @ObservationIgnored public var unitRingStarted: Date?
+    var unitRingStarted: Date?
     @ObservationIgnored public var unitRingFrame = CGRect.zero
     private var originalSpace: ShellSpace
     public var space: ShellSpace { originalSpace.projected(hidden: amountsHidden) }

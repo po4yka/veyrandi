@@ -141,6 +141,8 @@
     private struct ShellEnvironmentModifier: ViewModifier {
         let state: ShellState
         @Environment(\.nativePalette) private var palette
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         @Environment(\.nativePurchases) private var purchases
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeCurrencySession) private var currency
@@ -154,6 +156,13 @@
                 .environment(\.amountsHidden, state.amountsHidden)
                 .environment(\.nativeLifeTime, time)
                 .environment(\.lifeTimeUnit, state.lifeTimeUnit && time != nil && !state.amountsHidden)
+                .environment(
+                    \.animatesUnitRing,
+                    !reduceMotion && !lowPower && !state.amountsHidden && NativeShaderLibrary.isAvailable
+                )
+                .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+                    lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+                }
                 .tint(ShellTint.color(for: palette))
         }
     }

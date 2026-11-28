@@ -1,19 +1,14 @@
 #if os(iOS)
     import SwiftUI
 
-    struct LumenUnitRingBand: View, Animatable {
-        var progress: Double
+    struct LumenUnitRingBand: View {
+        let progress: Double
         let center: CGPoint
         let reach: Double
 
         static func reach(from origin: CGPoint, in frame: CGRect) -> Double {
             hypot(max(origin.x - frame.minX, frame.maxX - origin.x), max(origin.y - frame.minY, frame.maxY - origin.y))
                 + 60
-        }
-
-        var animatableData: Double {
-            get { progress }
-            set { progress = newValue }
         }
 
         var body: some View {
@@ -28,14 +23,14 @@
     struct LumenUnitPhase: ViewModifier {
         @Environment(\.lifeTimeUnit) private var unit
         @Environment(ShellState.self) private var shell: ShellState?
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.animatesUnitRing) private var animatesRing
         @State private var shown: Bool?
         @State private var center = CGPoint.zero
-        @State private var pending: Task<Void, Never>?
 
         func body(content: Content) -> some View {
+            let started = animatesRing && shell?.lifeTimeUnit == unit ? shell?.unitRingStarted : nil
             content
-                .environment(\.lifeTimeUnit, shown ?? unit)
+                .environment(\.lifeTimeUnit, started == nil ? unit : shown ?? unit)
                 .onGeometryChange(for: CGPoint.self) {
                     let frame = $0.frame(in: .global)
                     return CGPoint(x: frame.midX, y: frame.midY)
@@ -43,26 +38,24 @@
                     center = $0
                 }
                 .onAppear { shown = unit }
-                .onChange(of: unit) { _, next in follow(next) }
-        }
-
-        private func follow(_ next: Bool) {
-            pending?.cancel()
-            guard !reduceMotion, !ProcessInfo.processInfo.isLowPowerModeEnabled, let shell,
-                let origin = shell.unitRingOrigin, let started = shell.unitRingStarted,
-                Date().timeIntervalSince(started) < 0.3, !shell.unitRingFrame.isEmpty
-            else {
-                shown = next
-                return
-            }
-            let reach = LumenUnitRingBand.reach(from: origin, in: shell.unitRingFrame)
-            let part = min(hypot(center.x - origin.x, center.y - origin.y) / reach, 1)
-            let delay = Motion.seconds(Motion.lumenDuration) * Motion.settleTime(reaching: next ? part : 1 - part)
-            pending = Task {
-                try? await Task.sleep(for: .seconds(delay))
-                guard !Task.isCancelled else { return }
-                withAnimation(Motion.settle(Motion.short)) { shown = next }
-            }
+                .onChange(of: unit) { _, next in
+                    if started == nil { shown = next }
+                }
+                .task(id: started) {
+                    guard let started, let shell, let origin = shell.unitRingOrigin, !shell.unitRingFrame.isEmpty else {
+                        shown = unit
+                        return
+                    }
+                    let reach = LumenUnitRingBand.reach(from: origin, in: shell.unitRingFrame)
+                    let part = min(hypot(center.x - origin.x, center.y - origin.y) / reach, 1)
+                    let elapsed = Date().timeIntervalSince(started)
+                    let wait =
+                        Motion.seconds(Motion.lumenDuration) * Motion.settleTime(reaching: unit ? part : 1 - part)
+                        - elapsed
+                    if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+                    guard !Task.isCancelled else { return }
+                    withAnimation(Motion.settle(Motion.short)) { shown = unit }
+                }
         }
     }
 
