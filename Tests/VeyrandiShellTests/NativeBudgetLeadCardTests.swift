@@ -13,7 +13,7 @@
         private func lead(
             _ expenses: [NativeBudgetPreviewFixture.Expense], planned: (amount: String, currency: Currency)? = nil
         ) throws -> NativePlanningLead {
-            try #require(NativeBudgetPreviewFixture.lead(expenses: expenses, planned: planned)).lead
+            try NativeBudgetPreviewFixture.lead(expenses: expenses, planned: planned).lead
         }
 
         @Test func spendingUnderTheEvenPaceIsOnPace() throws {
@@ -57,7 +57,7 @@
         }
 
         @Test func theCardNameHidesWithTheAmounts() throws {
-            let plan = try #require(NativeBudgetPreviewFixture.lead(expenses: [])).plan
+            let plan = try NativeBudgetPreviewFixture.lead(expenses: []).plan
             #expect(NativeBudgetLeadName.text(plan, hidden: false, locale: english) == "Food")
             #expect(NativeBudgetLeadName.text(plan, hidden: true, locale: english) == "Budget")
         }
