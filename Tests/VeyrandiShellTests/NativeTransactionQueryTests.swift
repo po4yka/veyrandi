@@ -447,7 +447,7 @@ extension NativeTransactionQueryTests {
     }
 }
 
-private struct TransactionQueryFixture {
+struct TransactionQueryFixture {
     let space = SpaceID()
     let today: FinancialDate
     let unit: AccountUnit
