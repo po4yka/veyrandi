@@ -17,7 +17,7 @@
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
                 return nil
             }
-            return try? NativePlanLifecycle.completion(plan, read: read, cutoff: today)
+            return NativePlanLifecycle.completionResult(plan, read: read, cutoff: today)
         }
 
         private var writable: Bool { !plan.archived && life?.isSaving == false }

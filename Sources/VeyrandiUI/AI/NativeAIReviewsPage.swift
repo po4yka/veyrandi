@@ -101,8 +101,8 @@
 
         private func save() {
             let value =
-                if let review { try? review.with(name: name, cadence: cadence) } else {
-                    try? NativeAIReviewPolicy(spaceID: ledger.spaceID, name: name, cadence: cadence)
+                if let review { review.updated(name: name, cadence: cadence) } else {
+                    NativeAIReviewPolicy.validated(spaceID: ledger.spaceID, name: name, cadence: cadence)
                 }
             guard let value, !saving else { return }
             saving = true
@@ -129,7 +129,7 @@
 
         private var period: NativeAIReviewPeriod? {
             guard let review, let today = NativeAnalysisConsent.day(Date()) else { return nil }
-            return try? review.period(today: today, firstWeekday: Calendar.current.firstWeekday)
+            return review.currentPeriod(today: today, firstWeekday: Calendar.current.firstWeekday)
         }
 
         private var completed: NativeAnalysisRecord? {
@@ -154,7 +154,7 @@
                         }
                         .accessibilityIdentifier("native.ai.review.edit")
                         Button {
-                            Task { await session.saveReview((try? review.with(paused: !review.paused)) ?? review) }
+                            Task { await session.saveReview(review.paused(!review.paused)) }
                         } label: {
                             Text.shell(review.paused ? "Resume reviews" : "Pause reviews")
                         }

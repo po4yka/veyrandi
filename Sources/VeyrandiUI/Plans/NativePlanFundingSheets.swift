@@ -65,20 +65,14 @@
 
         var held: Money? {
             guard let read = ledger.financialRead, let currency else { return nil }
-            return try? NativePlanFundingPreparation.held(plan, currency: currency, read: read)
+            return NativePlanFundingPreparation.heldAmount(plan, currency: currency, read: read)
         }
 
         var unassigned: Money? {
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
                 let currency
             else { return nil }
-            var records = FundingRecords()
-            records.targets = read.ledger.planning.targets
-            records.allocations = read.ledger.planning.allocations
-            records.uses = read.ledger.planning.uses
-            guard let captured = try? read.fundingRead(cutoff: today, reportingCurrency: currency, records: records)
-            else { return nil }
-            return (try? FundingEngine.evaluate(read: captured, currentReadBasis: read.basis))?.unassigned
+            return NativePlanFundingPreparation.unassigned(read: read, cutoff: today, currency: currency)
         }
 
         var entered: Money? {

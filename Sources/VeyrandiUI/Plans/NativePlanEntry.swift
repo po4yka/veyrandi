@@ -12,7 +12,7 @@
         let category: EntityID<VeyrandiCore.Category>?
 
         init?(_ plan: NativePlan, figures: NativePlanFigures, book: LedgerBook?, hidden: Bool) {
-            guard let unpaid = try? NativePlanRecords.firstUnpaid(plan, paidByStage: figures.paidByStage),
+            guard let unpaid = NativePlanRecords.firstUnpaidStage(plan, paidByStage: figures.paidByStage),
                 Self.unit(unpaid.left.currency, book: book) != nil
             else { return nil }
             payment = .init(plan: plan.id, stage: unpaid.stage.id, refundable: unpaid.stage.refundable)
@@ -83,7 +83,7 @@
             let context = NativePlanFundingContext(
                 cutoff: today, timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID, at: instant)
             guard
-                let link = try? NativePlanRecords.linkNewRecord(
+                let link = NativePlanRecords.newRecordLink(
                     value.eventID, payment: payment, plans: plans, read: read, context: context)
             else { return false }
             guard await life.updatePlan(payment.plan, { $0.payments = link.plan.payments }) else { return false }

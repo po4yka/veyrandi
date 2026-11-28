@@ -149,8 +149,7 @@
         var held: Money? {
             guard let read = ledger.financialRead, let currency = plan.currency ?? figures?.cost.currency
             else { return nil }
-            return (try? NativePlanFundingPreparation.held(plan, currency: currency, read: read))
-                .flatMap { $0.amount.isZero ? nil : $0 }
+            return NativePlanFundingPreparation.heldPositive(plan, currency: currency, read: read)
         }
 
         var body: some View {
@@ -196,7 +195,7 @@
                     cutoff: today, timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID,
                     at: instant)
                 guard
-                    let prepared = try? NativePlanFundingPreparation.release(
+                    let prepared = NativePlanFundingPreparation.releasePrepared(
                         plan, amount: held, read: read, context: context),
                     await ledger.commitOnce(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
                 else { return false }

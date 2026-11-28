@@ -20,10 +20,16 @@
         }
 
         var liveTotal: Money? {
-            guard !priceUnknown, let price = try? money(amount) else { return nil }
-            let extra = (try? money(fees)) ?? nil
-            return try? NativePlanPurchase(quantity: quantity, price: price, fees: extra, feesIncluded: feesIncluded)
-                .total()
+            guard !priceUnknown, let price = enteredMoney(amount) else { return nil }
+            return NativePlanPurchase(
+                quantity: quantity, price: price, fees: enteredMoney(fees), feesIncluded: feesIncluded
+            ).availableTotal()
+        }
+
+        private func enteredMoney(_ text: String) -> Money? {
+            let text = text.trimmingCharacters(in: .whitespaces)
+            guard !text.isEmpty, let currency else { return nil }
+            return LocalizedMoneyInput.amount(text, currency: currency, locale: locale)
         }
 
         var dated: Binding<Bool> {
