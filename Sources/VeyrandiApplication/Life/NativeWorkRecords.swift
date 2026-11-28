@@ -50,6 +50,10 @@ public struct NativeShiftDetails: Hashable, Sendable {
         self.pieces = pieces
         self.fixedPeriods = fixedPeriods
     }
+
+    public static func seconds(minutes: ExactDecimal) -> TimeInterval {
+        NSDecimalNumber(decimal: minutes.decimalValue).doubleValue * 60
+    }
 }
 
 public struct NativeShiftCorrection: Hashable, Sendable {

@@ -177,7 +177,7 @@
             let currency = counts.max { ($0.value, $1.key.code) < ($1.value, $0.key.code) }?.key
             func magnitude(_ item: NativePlannedItem) -> Double {
                 guard !hidden, let money = item.amount, money.currency == currency else { return 0 }
-                return abs((money.amount.decimalValue as NSDecimalNumber).doubleValue)
+                return abs(NativeChartValue.plotted(money))
             }
             let item = days.map { $0.items.map(magnitude) }
             let sums = item.map { $0.reduce(0, +) }

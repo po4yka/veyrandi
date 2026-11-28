@@ -124,7 +124,7 @@
         }
 
         private func plotted(_ value: Money) -> Double {
-            NSDecimalNumber(decimal: value.amount.decimalValue).doubleValue
+            NativeChartValue.plotted(value)
         }
 
         private func money(_ value: Money) -> some View {

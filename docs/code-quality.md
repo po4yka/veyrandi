@@ -172,7 +172,9 @@ environment value ([module contracts](architecture/module-contracts.md)).
 `python3 tools/swift_rules.py list <rule> [path]` prints each occurrence. Counts are
 per area, so a rename inside an area keeps its count. The two amount rules apply
 [numerical contracts](numerical-contracts.md): `money-double` has no allowed
-occurrence, and `decimal-to-double` lists the chart conversions that remain.
+occurrence, and `decimal-to-double` lists the chart conversions that remain. In
+`Sources/VeyrandiUI`, only `NativeChartValue` converts, for chart geometry and the
+number roll animation hint.
 When code moves to another
 area, edit the two counts by hand in the same change and keep the sum.
 

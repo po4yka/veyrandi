@@ -93,7 +93,7 @@ public enum LumenFigureParts {
 
         private var roll: ContentTransition {
             guard !reduceMotion, !hidden, let money else { return .identity }
-            return .numericText(value: (money.amount.decimalValue as NSDecimalNumber).doubleValue)
+            return .numericText(value: NativeChartValue.plotted(money))
         }
 
         private var pointSize: (CGFloat, Font.TextStyle, Font.Weight) {

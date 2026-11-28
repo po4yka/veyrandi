@@ -48,7 +48,7 @@
         }
 
         var fraction: Double {
-            percent.map { NSDecimalNumber(decimal: $0.decimalValue).doubleValue / 100 } ?? 0
+            percent.map(NativeChartValue.fraction(percent:)) ?? 0
         }
     }
 

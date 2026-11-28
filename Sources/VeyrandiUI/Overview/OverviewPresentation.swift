@@ -27,7 +27,7 @@
         }
 
         static func geometry(_ money: Money?) -> Double {
-            money.map { NSDecimalNumber(decimal: $0.amount.decimalValue).doubleValue } ?? 0
+            money.map(NativeChartValue.plotted) ?? 0
         }
 
         static func percentage(_ value: ExactDecimal?, locale: Locale, compact: Bool = false) -> String {

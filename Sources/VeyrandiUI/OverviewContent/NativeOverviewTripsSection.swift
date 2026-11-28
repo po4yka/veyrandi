@@ -165,7 +165,7 @@
         }
 
         private static func fraction(_ share: Decimal) -> Double {
-            min(1, max(0, NSDecimalNumber(decimal: share).doubleValue))
+            NativeChartValue.unit(share)
         }
 
         private func percent(_ share: Decimal, approximate: Bool) -> String {

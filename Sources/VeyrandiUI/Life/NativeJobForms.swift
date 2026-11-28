@@ -276,7 +276,7 @@
             }
             var details = NativeShiftDetails(
                 day: day, startedAt: start, endedAt: end,
-                unpaidBreakSeconds: NSDecimalNumber(decimal: minutes.decimalValue).doubleValue * 60)
+                unpaidBreakSeconds: NativeShiftDetails.seconds(minutes: minutes))
             switch basis {
             case .hourly, nil: details.overtimeSeconds = seconds
             case .fixed: details.fixedPeriods = stated

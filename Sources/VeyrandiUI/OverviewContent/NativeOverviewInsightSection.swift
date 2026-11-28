@@ -234,7 +234,7 @@
         }
 
         func hoursNumber(_ shown: QuantizedDecimal) -> some View {
-            let hint = NSDecimalNumber(decimal: shown.value.decimalValue).doubleValue
+            let hint = NativeChartValue.plotted(shown.value)
             return Text(verbatim: formatted(shown)).tracking(VeyrandiTypography.tracking(.hero, scale: heroScale))
                 .font(VeyrandiTypography.font(.hero)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(min(1, bodyPointSize / heroPointSize))

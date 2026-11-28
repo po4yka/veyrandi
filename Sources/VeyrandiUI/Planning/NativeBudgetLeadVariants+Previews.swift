@@ -27,7 +27,7 @@
             let total = categories.reduce(Decimal.zero) { $0 + $1.money.amount.decimalValue }
             guard total > 0 else { return [] }
             return categories.map {
-                let share = NSDecimalNumber(decimal: $0.money.amount.decimalValue / total).doubleValue
+                let share = NativeChartValue.plotted($0.money.amount.decimalValue / total)
                 return LumenStripPart(key: $0.id, fraction: share, color: OverviewColors.category($0.color))
             }
         }
