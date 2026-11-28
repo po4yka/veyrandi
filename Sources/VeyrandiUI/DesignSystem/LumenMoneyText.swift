@@ -77,7 +77,7 @@ public enum LumenFigureParts {
             let text = Localizer(locale: locale)
             return Text(styled(text.lifeTime(value, signed: signed)))
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.3)
                 .fixedSize(horizontal: false, vertical: true)
                 .contentTransition(reduceMotion ? .identity : .numericText())
                 .accessibilityLabel(Text(verbatim: spoken(text)))
