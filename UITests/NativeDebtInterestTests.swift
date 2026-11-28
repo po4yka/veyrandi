@@ -3,9 +3,9 @@ import XCTest
 @MainActor
 final class NativeDebtInterestTests: XCTestCase {
     func testInterestDebtTimelineCorrectionsAndRetainedPlanSurviveRelaunch() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        guard await setUpAccount(in: app) else { return }
+        let book = NativeTestBook(currency: "EUR").account("Debt source", opening: "500")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        let args = app.launchArguments
         guard await createDebt(in: app) else { return }
 
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.row.")).firstMatch
@@ -38,9 +38,9 @@ final class NativeDebtInterestTests: XCTestCase {
     }
 
     func testDebtRowStatesTheNextPaymentAndPaymentsLeft() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        guard await setUpAccount(in: app) else { return }
+        let book = NativeTestBook(currency: "EUR").account("Debt source", opening: "500")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        let args = app.launchArguments
         guard await createDebt(in: app) else { return }
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.row.")).firstMatch
         lifeReveal(row, in: app)
@@ -157,23 +157,6 @@ final class NativeDebtInterestTests: XCTestCase {
         app.buttons["native.debt.reversal.done"].tap()
         assertValue("native.debt.remaining", includes: "€900.00", in: app)
         attach("Reversed settlement keeps its reason in history", app)
-    }
-
-    private func setUpAccount(in app: XCUIApplication) async -> Bool {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); account.typeText("Debt source")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return false }
-        app.textFields["native.setup.opening"].typeText("500")
-        let ready = await waitForNativeAction(
-            app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return false }
-        app.buttons["native.setup.save"].tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-        return true
     }
 
     private func openMenu(_ title: String, in app: XCUIApplication) {

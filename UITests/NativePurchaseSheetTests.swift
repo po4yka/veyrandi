@@ -2,14 +2,13 @@ import XCTest
 
 @MainActor
 final class NativePurchaseSheetTests: XCTestCase {
-    func testAddChallengeStaysOpen() async {
+    func testAddChallengeAndAddCommitmentStayOpen() async {
         let app = await purchases()
+        let challenge = app.buttons["native.purchases.challenge.save"]
         tap(app.buttons["native.purchases.challenge.add"], in: app)
-        stays(app.buttons["native.purchases.challenge.save"])
-    }
-
-    func testAddCommitmentStaysOpen() async {
-        let app = await purchases()
+        stays(challenge)
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(challenge.waitForNonExistence(timeout: shellTimeout), "Cancel must close Add challenge.")
         tap(app.buttons["native.purchases.commitment.add"], in: app)
         stays(app.buttons["native.purchases.commitment.save"])
     }
@@ -31,20 +30,10 @@ final class NativePurchaseSheetTests: XCTestCase {
         stays(app.buttons["native.purchases.wallet.confirm"])
     }
 
-    func testDecideAndMoveToGoalStayOpenThroughTheirActions() async {
-        let app = await purchases()
-        await skipWait(in: app)
-        tap(app.shellElement("native.purchases.wait.goal"), in: app)
-        app.buttons["Emergency fund"].firstMatch.tap()
-        tap(app.buttons["native.purchases.wait.moveToGoal"], in: app)
-        stays(app.shellElement("native.goal.assignment.form"))
-    }
-
     func testFundingFromASkippedWaitCountsAsMoved() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createAccount(in: app)
+        let book = NativeTestBook(currency: "EUR").account("Goal backing", opening: "500").goal("Trip", target: "300")
+        let app = launchPreparedShell(book, ShellLaunch.english)
         selectShellRoot(.planning, in: app)
-        await createGoal(in: app)
         tap(app.buttons["native.purchases.open"], in: app)
         await skipWait(in: app)
         tap(app.shellElement("native.purchases.wait.goal"), in: app)
@@ -95,40 +84,6 @@ final class NativePurchaseSheetTests: XCTestCase {
         stays(decide)
     }
 
-    private func createAccount(in app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); account.typeText("Goal backing")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        _ = waitForNativeKeyboard(in: app)
-        opening.typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-    }
-
-    private func createGoal(in app: XCUIApplication) async {
-        chooseRootMoreItem("native.goal.new", in: app)
-        let name = app.textFields["native.goal.name"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Trip")
-        guard await NativeGoalInputReflow.selectEuros(name: "Trip", in: app, test: self) else { return }
-        let amount = app.textFields["native.goal.amount"]
-        amount.tap(); amount.typeText("300")
-        let save = app.buttons["native.goal.save"]
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready)
-        save.tap()
-        XCTAssertTrue(app.shellElement("native.goal.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.goal.done"].tap()
-    }
-
     func testHiddenCommitmentRowsMaskTheirAmounts() async {
         let app = await purchases()
         let add = app.buttons["native.purchases.commitment.add"]
@@ -154,7 +109,9 @@ final class NativePurchaseSheetTests: XCTestCase {
 
         app.navigationBars.buttons["BackButton"].tap()
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        setShellSwitch(app.shellElement("shell.settings.amounts"), to: "1")
+        let amounts = app.shellElement("shell.settings.amounts")
+        XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(amounts, to: "1")
         app.shellElement("shell.sheet.close").tap()
         tap(app.buttons["native.purchases.open"], in: app)
         for predicate in [wait, cap] {

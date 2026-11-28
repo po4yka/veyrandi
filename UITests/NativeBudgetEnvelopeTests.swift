@@ -98,7 +98,7 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         let undo = app.buttons["native.budget.undo"]
         XCTAssertTrue(undo.waitForExistence(timeout: shellTimeout)); undo.tap()
         XCTAssertTrue(notice.waitForNonExistence(timeout: shellTimeout))
-        XCTAssertTrue(budget.waitForExistence(timeout: shellTimeout)); budget.tap()
+        XCTAssertTrue(revealLazyRow(budget, in: app)); budget.tap()
         XCTAssertTrue(envelopeRows.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(
             app.shellElement("native.budget.envelope.row.\(eatingOut)").waitForExistence(timeout: shellTimeout),
@@ -276,6 +276,8 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
     private func goBack(in app: XCUIApplication) {
         let back = app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch
         XCTAssertTrue(back.waitForExistence(timeout: shellTimeout)); back.tap()
+        XCTAssertTrue(back.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForSettled([app.shellElement("shell.toolbar.more")]))
         XCTAssertTrue(rootMoreItemExists("native.budget.new", root: .planning, in: app))
     }
 

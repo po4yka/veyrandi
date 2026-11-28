@@ -3,9 +3,10 @@ import XCTest
 @MainActor
 final class NativeCashFundingTests: XCTestCase {
     func testRefillRuleProposalAndMoveStayAcceptedAfterRelaunch() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        guard await createAccount(in: app), await createRuledEnvelope(in: app) else { return }
+        let book = NativeTestBook(currency: "EUR").account("Cash backing", opening: "500")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        let args = app.launchArguments
+        guard await createRuledEnvelope(in: app) else { return }
 
         let fund = app.buttons["native.budget.cash.fund"]
         guard await tapWhenReady(fund, in: app) else { return }
@@ -64,29 +65,13 @@ final class NativeCashFundingTests: XCTestCase {
     }
 
     private func reveal(_ element: XCUIElement, above bar: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<4 where !element.exists || element.frame.maxY > bar.frame.minY { app.swipeUp() }
+        for _ in 0..<4 { guard !element.exists || element.frame.maxY > bar.frame.minY else { break }; app.swipeUp() }
     }
 
     private func keepRender(_ name: String, app: XCUIApplication) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name; attachment.lifetime = .keepAlways
         add(attachment)
-    }
-
-    private func createAccount(in app: XCUIApplication) async -> Bool {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); account.typeText("Cash backing")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return false }
-        app.textFields["native.setup.opening"].typeText("500")
-        let ready = await waitForNativeAction(
-            app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return false }
-        app.buttons["native.setup.save"].tap()
-        return app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout)
     }
 
     private func createRuledEnvelope(in app: XCUIApplication) async -> Bool {
