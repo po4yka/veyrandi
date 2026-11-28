@@ -30,7 +30,8 @@ final class NativeLifeTimeUnitTests: XCTestCase {
     }
 
     private func waitForCard(_ card: XCUIElement, toSpeak phrase: String) {
-        let spoken = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", phrase), object: card)
+        let spoken = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", phrase), object: card)
         XCTAssertEqual(XCTWaiter.wait(for: [spoken], timeout: shellTimeout), .completed)
     }
 
