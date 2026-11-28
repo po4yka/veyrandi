@@ -17,38 +17,49 @@ TOOL_SCRIPTS = [
     "./tools/run-analysis-groups.sh",
     "./tools/swift-lsp-mcp.sh",
     "./tools/test-ios.sh",
+    "./tools/test-storekit.sh",
     "./tools/verify-release.sh",
 ]
 
 prefix_rule(pattern = [TOOL_SCRIPTS], decision = "allow", justification = "Repository validation and build scripts")
 
+PYTHON_TOOLS = [
+    "tools/agent-hooks.py",
+    "tools/analysis_platforms.py",
+    "tools/analysis_scope.py",
+    "tools/ci-ios.py",
+    "tools/clean-worktrees.py",
+    "tools/color_tokens.py",
+    "tools/export-test-diagnostics.py",
+    "tools/install-xcode-build-server.py",
+    "tools/lucide_symbol.py",
+    "tools/openspec-strict-report.py",
+    "tools/run-python-tests.py",
+    "tools/screen_text_lint.py",
+    "tools/skill_trigger_eval.py",
+    "tools/snapshot_environment.py",
+    "tools/stage-ui-fixtures.py",
+    "tools/swift_comments.py",
+    "tools/swift_rules.py",
+    "tools/test-mac.py",
+    "tools/verify-analysis.py",
+    "tools/verify-artwork-lfs.py",
+    "tools/verify-coverage.py",
+    "tools/verify-native-icons.py",
+    "tools/verify-project.py",
+    "tools/verify-skills.py",
+    "tools/verify-swift-lsp.py",
+    "tools/verify-test-results.py",
+    "tools/verify_recording.py",
+]
+
+prefix_rule(pattern = ["python3", PYTHON_TOOLS], decision = "allow", justification = "Repository Python tools")
+
 # build-gate is the owner's machine-wide build slot (docs/agent-workflow.md); allow it only around repository work.
 prefix_rule(pattern = ["build-gate", "--", TOOL_SCRIPTS], decision = "allow", justification = "Heavy repository work in the build slot")
 prefix_rule(pattern = ["build-gate", "--", "mise", "exec", "--", TOOL_SCRIPTS], decision = "allow")
+prefix_rule(pattern = ["build-gate", "--", "python3", PYTHON_TOOLS], decision = "allow")
 prefix_rule(pattern = ["build-gate", "--", "swift", ["build", "test"]], decision = "allow")
-
-prefix_rule(
-    pattern = ["python3", [
-        "tools/agent-hooks.py",
-        "tools/analysis_scope.py",
-        "tools/clean-worktrees.py",
-        "tools/export-test-diagnostics.py",
-        "tools/install-xcode-build-server.py",
-        "tools/lucide_symbol.py",
-        "tools/run-python-tests.py",
-        "tools/screen_text_lint.py",
-        "tools/snapshot_environment.py",
-        "tools/verify-analysis.py",
-        "tools/verify-coverage.py",
-        "tools/verify-project.py",
-        "tools/verify-skills.py",
-        "tools/verify-swift-lsp.py",
-        "tools/verify-test-results.py",
-        "tools/verify_recording.py",
-    ]],
-    decision = "allow",
-    justification = "Repository Python tools",
-)
 
 prefix_rule(pattern = ["python3", "-m", "unittest"], decision = "allow", justification = "Tool regression tests")
 prefix_rule(pattern = ["node", "tools/test-swift-lsp.mjs"], decision = "allow")
@@ -58,6 +69,11 @@ prefix_rule(pattern = ["swift", "run", "veyrandi"], decision = "allow", justific
 prefix_rule(pattern = [["xcodegen", "swiftlint", "actionlint", "zizmor"]], decision = "allow")
 prefix_rule(pattern = ["xcrun", ["swift-format", "xcresulttool"]], decision = "allow")
 prefix_rule(pattern = ["xcrun", "simctl"], decision = "allow", justification = "The owner allows each Simulator action")
+prefix_rule(
+    pattern = ["axe", ["describe-ui", "tap", "type", "swipe", "batch", "screenshot", "list-simulators"]],
+    decision = "allow",
+    justification = "AXe reads and operates the dedicated Simulator; the agent subcommand stays out",
+)
 prefix_rule(pattern = ["plutil", "-lint"], decision = "allow")
 prefix_rule(pattern = ["mise", "install"], decision = "allow")
 prefix_rule(pattern = ["npm", ["ci", "run"]], decision = "allow")
