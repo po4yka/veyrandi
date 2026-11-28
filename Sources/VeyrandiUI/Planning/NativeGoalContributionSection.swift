@@ -133,7 +133,7 @@
             switch source {
             case .pool: return String(localized: "Unassigned pool", locale: locale)
             case .accountUnit(let unit):
-                return (try? NativeAccountUnitLabel.text(for: unit, in: book, hidden: hidden, locale: locale))
+                return (NativeAccountUnitLabel.textIfInBook(for: unit, in: book, hidden: hidden, locale: locale))
                     ?? String(localized: "Unavailable", locale: locale)
             }
         }

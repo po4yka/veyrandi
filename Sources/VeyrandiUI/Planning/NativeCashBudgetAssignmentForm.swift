@@ -278,7 +278,7 @@
         private func accountName(_ unit: AccountUnit) -> String {
             guard let book = ledger.book else { return Localizer(locale: displayLocale)("Unavailable") }
             return
-                (try? NativeAccountUnitLabel.text(
+                (NativeAccountUnitLabel.textIfInBook(
                     for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden,
                     locale: displayLocale))
                 ?? Localizer(locale: displayLocale)("Unavailable")

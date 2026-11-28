@@ -97,7 +97,8 @@
                     }
                 }
                 if let account = source.goal.account, let book = ledger.book,
-                    let name = try? NativeAccountUnitLabel.text(for: account, in: book, hidden: hidden, locale: locale)
+                    let name = NativeAccountUnitLabel.textIfInBook(
+                        for: account, in: book, hidden: hidden, locale: locale)
                 {
                     LabeledContent {
                         Text(verbatim: name).foregroundStyle(Color.primary)

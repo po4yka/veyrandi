@@ -94,7 +94,7 @@
                 if !row.isOnce { cell("Repeats", text.schedule(row.current.recurrence.terms.settings.schedule)) }
                 if let next = row.next { cell("Next payment", text.date(next.dueDate)) }
                 if let book = ledger.book,
-                    let account = try? NativeAccountUnitLabel.text(
+                    let account = NativeAccountUnitLabel.textIfInBook(
                         for: row.current.account, in: book, hidden: hidden, locale: locale)
                 {
                     cell("Account", account)

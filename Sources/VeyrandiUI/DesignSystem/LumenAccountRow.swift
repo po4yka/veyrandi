@@ -16,7 +16,7 @@
         private var name: String {
             guard hidden else { return account?.name ?? unit.currency.code }
             return
-                (try? NativeAccountUnitLabel.text(
+                (NativeAccountUnitLabel.textIfInBook(
                     for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale))
                 ?? Localizer(locale: locale)("Unavailable")
         }

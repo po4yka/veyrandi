@@ -187,7 +187,7 @@
         private func ambiguityLabel(_ unit: AccountUnit, name: String, in book: LedgerBook) -> String {
             let localizer = Localizer(locale: locale)
             let numbered =
-                (try? NativeAccountUnitLabel.text(
+                (NativeAccountUnitLabel.textIfInBook(
                     for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale))
                 ?? localizer("Unavailable")
             guard !hidden else { return numbered }
