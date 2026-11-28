@@ -139,3 +139,18 @@ Native17 full phone on 60315fb0 produced two new positioning failures before the
 On f3d97c8a, Native20 used two separate fresh owned iPhone 17 Pro / iOS 26.5 devices. Each original method passed with exact SDK summary/tree validation: one pass, zero failures/skips/expected failures/runtime warnings. English finished at 01:41:25 UTC and Russian at 01:47:07. Real Allow, authorized state, exact pending state, healthy explicit Recheck, persisted pending after relaunch and disable/off all completed. No permission write or service mock replaced the system command. Independent review inspected actual first-grant and healthy pending PNGs; pending 8:00 PM / 20:00 and UTC are complete. The system alert language is English in both captures. This proves scheduling/readback, not notification delivery or the cause of the earlier unknown result.
 
 Artifacts: `.local-output/overview/validation-20-native.wkCUyP/notification-EN*` and `notification-RU*`. The exact named-form viewport fix retains full target geometry, original tap, attempt bounds and all result assertions. Native20 source/coverage checks passed; Native22 fresh compiler/changed semantic checks passed. The latest repository check remains limited by unrelated Card-render Vision compute-operation errors, preserved in the Overview evidence. Task 5 stays open; no full composed-gate acceptance is claimed.
+
+## Final check (2026-11-28)
+
+Source: branch `claude/close-stalled-changes-bc2d49` at `1cb37ccc7`. Destination: dedicated
+iPhone 17 `54BE9129-5CD3-4539-9E81-A63BF92CA2E2`, iOS 27.0 (24A434), Xcode 27.2 (27B52).
+Logs are in `.local-output/close-stalled/`.
+
+- `./tools/lint.sh`: exit 0.
+- `build-gate -- swift test --jobs 4 --filter 'NativeSpokenMoneyTests|ShellFrameContainmentTests|ShellCatalogTests|NativeNotification|ShellMenuGeometryTests|NativeInvestmentPriceOriginLabelTests'`: exit 0; 104 tests in 17 suites passed. All `NativeNotification*` package suites passed, including `NativeNotificationReadTests`.
+- `build-gate -- ./tools/test-ios.sh ui` with the classes of eleven stalled changes (result `.local-output/tests-ui-20261128T090842Z-46334.xcresult`): exit 1; 26 of 33 tests passed. `LaunchTests` (2 methods) and `NativeNotificationRetryTests/testInitialLoadFailureRetryInitializesAcceptedEditorAndAllowsExplicitSave` passed. Both `NativeNotificationTests` methods failed: "The positive notification route requires actual not-requested or authorized status."
+- `build-gate -- ./tools/test-ios.sh ui VeyrandiUITests/NativeNotificationTests` alone (result `.local-output/tests-ui-20261128T111008Z-34163.xcresult`): exit 1; 0 of 2 passed.
+  - `testDailyLoggingAuthorizationAndPendingReadback`: the attached initial status was again `Notification permission is unknown.`, so the test stopped before the first grant. This repeats the first run.
+  - `testRussianDailyLoggingAuthorizationAndPendingReadback`: the initial status was `Разрешение на уведомления ещё не запрашивалось.`; Allow, the pending readback and the explicit Recheck completed, then the test failed with "The complete notification control and original tap point must be unobscured."
+
+Result: failed. The English initial Settings read reports an unknown permission state in two separate runs, which is the startup and initial-progress boundary of this change. The final check stays open; no product code was changed in this check.

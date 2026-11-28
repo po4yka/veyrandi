@@ -31,3 +31,15 @@ Strict validation passed before the bounded sign-normalization change. The publi
 The original formatter compiled without warnings, then failed exactly the two new expectations: actual `+12.34 Bosnia−Herzegovina convertible marks` and `−12.34 Bosnia−Herzegovina convertible marks` replaced the currency-name hyphen with U+2212. Expected names retain `Bosnia-Herzegovina`; the negative numeric sign remains U+2212. The original ten cases passed. The command returned 1 in 83.865 seconds with two methods, twelve argument cases and two issues; source fingerprints stayed unchanged. Logs and actual outcome are `.local-output/spoken-bam-minus/red.log` and `red-outcome.json`. This is a confirmed public behavior red, not a golden or setup error.
 
 The candidate applies `.anchored` only to the spoken formatter's minus replacement. Visible formatters and currency styles are unchanged. The identical compiler/test command returned 0 in 14.274 seconds: both public methods and all twelve argument cases passed without warnings or issues. The numeric minus remains U+2212 and the country-name hyphen is preserved. Relevant source fingerprints remained unchanged before/after each phase; no other Main package compiler owned this cache at admission. Logs and actual outcome are `.local-output/spoken-bam-minus/green.log` and `green-outcome.json`. Strict specification validation, strict Swift formatting, scoped SwiftLint and whitespace checks passed. Broader current native, semantic and full-gate acceptance remains separate; task 1.4 remains open.
+
+## Final check (2026-11-28)
+
+Source: branch `claude/close-stalled-changes-bc2d49` at `1cb37ccc7`. Destination: dedicated
+iPhone 17 `54BE9129-5CD3-4539-9E81-A63BF92CA2E2`, iOS 27.0 (24A434), Xcode 27.2 (27B52).
+Logs are in `.local-output/close-stalled/`.
+
+- `./tools/lint.sh`: exit 0.
+- `build-gate -- swift test --jobs 4 --filter 'NativeSpokenMoneyTests|ShellFrameContainmentTests|ShellCatalogTests|NativeNotification|ShellMenuGeometryTests|NativeInvestmentPriceOriginLabelTests'`: exit 0; 104 tests in 17 suites passed. `NativeSpokenMoneyTests` passed.
+- `build-gate -- ./tools/test-ios.sh ui` with the classes of eleven stalled changes (result `.local-output/tests-ui-20261128T090842Z-46334.xcresult`): exit 1; 26 of 33 tests passed. The Overview audits of this change passed: `ShellAccessibilityTests/testEveryRootPassesTheAudit` (24 s) and `ShellAccessibilityTests/testPopulatedOverviewAndCustomizationPassTheAudit` (15 s). The failures in that run are in other changes' classes.
+
+Gap: the largest-text Overview audit was not run (owner decision of 2026-11-28 for the `large-text` cases). This change did not add a runtime-warning requirement; each test of the run reported the shared SDK warning `Modifying state during view update`.

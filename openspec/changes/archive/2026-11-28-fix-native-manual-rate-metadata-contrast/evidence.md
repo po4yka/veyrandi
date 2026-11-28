@@ -50,3 +50,14 @@ Existing attachment export returned 0: ten attachments plus manifest. The full S
 - Both measurements: `3C70567C-3E36-47FD-83ED-BB6BF4CA1E02.txt`.
 
 This is bounded Light-appearance native acceptance for the changed metadata. It is not a full native, iPad, default-sysdiagnose or composed-source acceptance claim. Task 1.4 remains open for the parent composed checks and final review. Root's two existing currency explanation cases and the exact separate MainActor compile dependency remain preserved.
+
+## Final check (2026-11-28)
+
+Source: branch `claude/close-stalled-changes-bc2d49` at `1cb37ccc7`. Destination: dedicated
+iPhone 17 `54BE9129-5CD3-4539-9E81-A63BF92CA2E2`, iOS 27.0 (24A434), Xcode 27.2 (27B52).
+Logs are in `.local-output/close-stalled/`.
+
+- `./tools/lint.sh`: exit 0.
+- `build-gate -- ./tools/test-ios.sh ui` with the classes of eleven stalled changes (result `.local-output/tests-ui-20261128T090842Z-46334.xcresult`): exit 1; 26 of 33 tests passed. The regression of this change passed: `NativeCurrencyTests/testReportingChoiceAndManualRateSurviveRelaunchWithoutChangingOriginalBalance` (1 min 19 s), with both metadata contrast measurements and the financial assertions.
+
+Gap: the two other `NativeCurrencyTests` methods failed on Settings explanation contrast (`testDailyLoggingExplanationMeetsLightContrastFloor` 1.06:1, `testReportingExplanationMeetsLightContrastFloor` 1.08:1). They measure Settings explanations, not the manual-rate metadata role of this change.

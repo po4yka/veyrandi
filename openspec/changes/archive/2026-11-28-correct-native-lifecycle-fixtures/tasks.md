@@ -8,4 +8,4 @@
 
 Owner decision (2026-11-13): the check task 1.4 is replaced by the one final check below. The checks that `evidence.md` already records stay valid.
 
-- [ ] Final check: run lint, the package or tool tests that cover this change, and only the affected UI test classes on one dedicated Simulator; record the commands and results in `evidence.md`.
+- [x] Final check: run lint, the package or tool tests that cover this change, and only the affected UI test classes on one dedicated Simulator; record the commands and results in `evidence.md`.
