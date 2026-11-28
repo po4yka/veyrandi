@@ -71,7 +71,7 @@ def shorten(text, limit=OUTPUT_LIMIT):
     return text if len(text) <= limit else text[:limit] + " [shortened]"
 
 
-def run(command, root, timeout=120, limit: Optional[int] = OUTPUT_LIMIT):
+def run(command, root, timeout=30, limit: Optional[int] = OUTPUT_LIMIT):
     """Run a command in the checkout. Return (exit status, output); the status is None when it cannot start."""
     try:
         result = subprocess.run(command, cwd=root, capture_output=True, text=True, errors="replace",
