@@ -729,6 +729,17 @@
       },
       "tree_sha256": "9fb677279674ddd338d604cf560edb8ce16947fa5f8f9f349165b56337369af8"
     },
+    "merge-session-branch": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "files_sha256": {
+        "SKILL.md": "280cc58f705605be7edaba68c88b614fc1556585b7090ccb04fc953f9ce9f019"
+      },
+      "tree_sha256": "d2c5722def33f361bdb12eff71dda9044e61bd4e3fac0fe01cc8e0d46bb3f250"
+    },
     "veyrandi-cli": {
       "files_sha256": {
         "SKILL.md": "8ecfb1038f85dc2654da34d141f05d6009cf1eb023181cae3898e5a57c010877",

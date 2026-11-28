@@ -33,6 +33,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `fitness-functions` | Tests that enforce documented architecture rules, such as module boundaries | [Apple platform skills](#apple-platform-skills), MIT |
 | `ios-app-icons` | Identity discovery, icon concepts and comparison, 24 material profiles, flat illustrations, safe export, and Icon Composer 27 | Waterlemon Icon Skills 1.0.30 archive, adapted for this project; purchased by the owner with the right to modify and redistribute (`LicenseRef-Waterlemon-Purchase`) |
 | `ios-build-test` | Local check, XcodeGen, unsigned builds, dedicated Simulator tests | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `merge-session-branch` | Merge a finished child session branch into main, check and push the batch, remove the worktree and branch | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-accessibility` | Dynamic Type, VoiceOver, focus, contrast, motion, adaptive layout | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `veyrandi-cli` | Business logic from the terminal: `swift run veyrandi` reads, commits, and parses capture text against the real ledger store, makes a grant, and serves the agent tools on stdin and stdout | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `delete-comment` | Classify the remaining Swift comments, move decisions to ADRs, list excuses as issues, strip the comments, and shrink the comment baseline | Project-authored, PolyForm-Noncommercial-1.0.0 |
