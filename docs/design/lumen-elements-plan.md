@@ -1,6 +1,6 @@
 # Lumen elements plan (2026-11-28)
 
-Status: a dated design record and a proposal, not a rule. It applies the light optics direction of 2026-11-28 to each custom visual element and proposes a signature element for each root. Nothing in this record is built, and no value here is accepted. The direction itself is in the Light optics part of the [Lumen foundation](overview-visual-foundation.md) and in `docs/design/light-optics-research.md`; this record does not change it. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
+Status: a dated design record and a proposal, not a rule. It applies the light optics direction of 2026-11-28 to each custom visual element and proposes a signature element for each root. Nothing in this record is built. The owner answered the open questions on 2026-11-28; [Owner decisions](#35-owner-decisions-2026-11-28) holds the answers, and the text below includes them. Each number is still a start value for a prototype. The direction itself is in the Light optics part of the [Lumen foundation](overview-visual-foundation.md) and in `docs/design/light-optics-research.md`; this record does not change it. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
 
 ## Question
 
@@ -19,10 +19,11 @@ Which custom elements agree with the light optics direction, which elements must
 
 1. The system has one distinctive mark, the hero current, and one distinctive primitive inside it: the **thread**. The plan makes the thread the stroke of each root hero. Five roots show five relations with one primitive: a flow (Overview), a position in time (Transactions), a reserve against time (Planning), a level in time (Capital), and a composition (Analytics).
 2. The elements have no common light. The code has at least six different baked top lights, two glows, two drop shadows, and three washes, each with its own values. The grammar below gives one light vector and three rules: ink is flat, a color on a surface has a visible source, and no content element has a drop shadow.
-3. The sentence chip changes from a sticker to a **gem**: an upright solid tile with a rim on the lit side that casts a caustic of its color into the capsule. The same gem replaces the cover sticker and gives the tile wash a source.
-4. The four root heroes are ink on the open page. They need none of the six points of the direction, so their work can start at once, in parallel with the light and the veil.
-5. Thin film, anisotropic highlights, and glints are rejected for elements. Each color in the app has a meaning, and a color that changes with the view angle breaks that contract.
-6. Only the hero current stays a loop. Each new hero is static and moves only when its data changes or under a finger.
+3. The sentence chip changes from a sticker to a **gem**: a solid tile that keeps its tilt of 6 degrees, loses its keyline and its shadow, has a rim on the lit side, and casts a caustic of its color into the capsule. The same gem replaces the cover sticker and gives the tile wash a source.
+4. The four root heroes are ink on the open page. Their static form needs none of the six points of the direction, so their work can start at once, in parallel with the light and the veil. Their tilt response needs point 4.
+5. The thin film has one use: one pass on the goal ring when a goal is reached. The fiber highlight has one use: the tilt response of a hero thread bundle. Glints are rejected.
+6. The reserve, the spectrum, and the hem are loops, as the current is. The owner permits a change of the rule against decorative loops for the hero marks. The day line is static.
+7. The light of a root takes the state of its hero. The Overview root is no longer the only root with a mood.
 
 ## Part 1. Existing elements
 
@@ -60,7 +61,7 @@ Verdicts: **keep** (no change), **refit** (same role, new drawing), **merge** (o
 
 | Element | File | What it draws and how | Generic or distinctive | Verdict |
 | --- | --- | --- | --- | --- |
-| Sentence chip and sticker | `SummaryCard/SummarySentence.swift` (`ChipRenderer`, `NativeStickerStyle`) | A `TextRenderer` draws a capsule at 14 % or 22 % of the category color, and a solid tile at 0.92 of the line height with a tilt of 6 degrees, a 1.5 pt keyline, and a black shadow | The inline chip is distinctive: the sentence names a thing that the person can see. The sticker treatment is not: a keyline, a tilt, and a drop shadow are a common trend, the tilt at 17 pt looks like an alignment defect, and the shadow has a light of its own. The owner pointed at this element | Refit to the gem ([R1](#r1-the-gem-and-its-caustic)) |
+| Sentence chip and sticker | `SummaryCard/SummarySentence.swift` (`ChipRenderer`, `NativeStickerStyle`) | A `TextRenderer` draws a capsule at 14 % or 22 % of the category color, and a solid tile at 0.92 of the line height with a tilt of 6 degrees, a 1.5 pt keyline, and a black shadow | The inline chip is distinctive: the sentence names a thing that the person can see. The sticker treatment is not: a keyline, a tilt, and a drop shadow are a common trend, the tilt at 17 pt looks like an alignment defect, and the shadow has a light of its own. The owner pointed at this element | Refit to the gem ([R1](#r1-the-gem-and-its-caustic)). The owner keeps the tilt (2026-11-28); the keyline and the shadow go |
 | Cover sticker | `Marks/NativeEntityMark.swift` (`NativeCoverSticker`) | A 36 pt tile with a plane glyph, a 2.5 pt white border, a shadow, a tilt | The same treatment in a second implementation | Merge into the gem |
 | Entity mark | `Marks/NativeEntityMark.swift` (`NativeEntityMark`) | A tile at 14 % or 22 % of the color with a glyph in the color; forms tile, lead, ring, disc | Generic: the tinted icon tile of each finance app. It is correct for a dense list | Keep flat in rows; the lead form becomes a lit gem |
 | Account monogram | `DesignSystem/LumenAccountMonogram.swift` | Initials on the tint at 13 % | Generic, quiet | Merge into one mark family ([R5](#r5-one-bar-and-one-mark-family)) |
@@ -114,13 +115,14 @@ Each visual element is one of five materials. The material sets how the element 
 | --- | --- | --- | --- | --- | --- |
 | Light | The field behind a page | It is the field | Shifts by 6 pt at most | A ring that fades | Shears |
 | Veil | The card, the list section, the trip cover, the placeholder, the lock cover | Its shader computes the field again at the refracted point (point 3) | The rim and the fringe move along the edge | A lens under the finger | The refraction at the edge stretches |
-| Ink | Text, figures, each chart mark, the thread, the bar, the track | It does not read the field. It is a flat color | None | Selection only | None |
+| Ink | Text, figures, each chart mark, the thread, the bar, the track | It does not read the field. It is a flat color | None, with one exception: the thread bundle of a hero gets a highlight band | Selection only | None |
 | Gem | An identity mark where it is the subject: the sentence chip, the lead mark, the cover mark, the card badge | It reads the light vector only: a rim on the lit side and a caustic on the far side | The rim and the caustic turn | None of its own | None |
 | Glass | System Liquid Glass | The system | The system | The system | The system |
 
 Rules:
 
 - **Ink does not move.** A figure, a text, and a chart mark have no tilt response and no scroll response. This keeps "financial text and chart marks remain stable" of section 10.
+- **A hero thread bundle is the one exception (owner decision 2026-11-28).** A tilt moves one highlight band across the bundle of the current, the reserve, the hem, and the spectrum. The band has no hue. It changes the luminance of a thread by 15 % at most (start value). At each point a lit thread stays brighter than a thread with no light, so the band never changes what the data states. No thread changes its place or its length.
 - **A gem is lit only where it is the subject.** In a row of a list an identity mark stays the flat tile of today. A list can have 50 rows, and 50 lit marks are noise and cost.
 - **Glass is not a content surface.** A veil and a gem are not Liquid Glass and use no `glassEffect`.
 
@@ -133,7 +135,7 @@ Rules:
 
 #### One light vector
 
-- The light comes from the crown: from the top of the screen, with the lean of the curtain. Start value: about 15 degrees from the vertical, to the physical left. It does not mirror in a right-to-left layout, because the light is not content.
+- The light comes from the crown: from the top of the screen, with the lean of the curtain. Start value: about 15 degrees from the vertical, to the leading side. It mirrors in a right-to-left layout (owner decision 2026-11-28), so the lean of the curtain mirrors with it.
 - A highlight is on the side of an edge that faces the light. A caustic falls on the opposite side. No element has a second direction.
 - A tilt turns the vector by 20 degrees at most (start value). The 6 pt limit of the direction applies to the field.
 - The fallback of the card edge with no shader is a 1 pt hairline with its gradient along the light vector. Today its gradient goes from the top to the bottom, which is the vector at rest with no lean.
@@ -148,7 +150,7 @@ Rules:
 | Track | The ink at the track opacity (8 % light, 14 % dark). A value that is not known is a dashed 1 pt track with one dash value, `NativeChartStyle.dash` |
 | Thread fade | A thread can fade along its length only when the fade is data: the light goes out where the money goes out |
 | Head | The lit end of a mark: a solid dot in the color of the mark. Dark appearance: a glow with a radius equal to its diameter. Light appearance: no glow |
-| Gem | A solid body in the identity color with the glyph in the on-identity color. A rounded square (radius 0.32 of the side) for a category or a context; a circle for a system subject. A 1 px rim on the lit side (white at 35 % light, 20 % dark). No keyline, no tilt, no shadow |
+| Gem | A solid body in the identity color with the glyph in the on-identity color. A rounded square (radius 0.32 of the side) for a category or a context; a circle for a system subject. A 1 px rim on the lit side (white at 35 % light, 20 % dark). In the sentence chip and on a cover it keeps the tilt of 6 degrees (owner decision 2026-11-28). No keyline and no shadow |
 | Caustic | A radial pool of the gem color on the far side of the gem, inside its container. Its strongest value is the tile mix of today (14 % light, 22 % dark), so the contrast of text on it does not go below the value of today |
 | Shadow | No drop shadow in the content layer |
 | Glow | Dark appearance only, on a head and on a selected mark |
@@ -179,12 +181,12 @@ The token table of section 10 stays. The Lumen values that are literals today be
 
 | Event | Response | Frequency gate of section 10 |
 | --- | --- | --- |
-| Press on a veil that opens a detail (a card, a tile, a trip cover) | The lens under the finger, one ring in the field from the touch point, one soft impact. The scale of today stays until the prototype shows that the lens is sufficient alone | Sometimes |
+| Press on a veil that opens a detail (a card, a tile, a trip cover) | The lens under the finger and one soft impact. No ring (owner decision 2026-11-28). The scale of today stays until the prototype shows that the lens is sufficient alone | Sometimes |
 | Press on a row | The raised cell of today. No ring and no lens | Several times a day: under 150 ms |
-| Press and hold on a hero mark | The exact amounts, as on the current today | Sometimes |
+| Press and hold on a hero mark | The exact amounts, as on the current today, and one ring in the field from the touch point | Sometimes |
 | Selection of a mark | The selected mark gets a head or a glow (dark) and a caret or a readout; the other marks go to 30 % (45 % with Increase Contrast). A selection haptic during a scrub only | Sometimes |
 | Pointer on iPad | The lens follows the pointer at half strength, with no ring | Native hover |
-| Tilt | Light, veil, and gem only | Continuous; point 4 owns the values |
+| Tilt | Light, veil, gem, and the highlight band of a hero thread bundle | Continuous; point 4 owns the values |
 | Scroll | The field shears; the veil edge stretches; the hero hands off; a card enters with opacity and offset | Many times a day: an owner exception, as the entrance is today |
 | A rare moment (a goal reached, the first account) | One ring and one stronger caustic at the mark, with one haptic pattern | Rarely |
 
@@ -192,7 +194,8 @@ The token table of section 10 stays. The Lumen values that are literals today be
 
 | Setting | Light | Veil | Ink | Gem |
 | --- | --- | --- | --- | --- |
-| Reduce Motion | A still field at a fixed time; no tilt, ring, or shear | A still rim; no lens; press is opacity | The final state at once; selection is static | A still rim and caustic |
+| Reduce Motion | A still field at a fixed time; no tilt, ring, or shear | A still rim; no lens; press is opacity | The final state at once; selection is static; no hero loop and no highlight band | A still rim and caustic |
+| The motion switch of Settings is off | No tilt | A still rim | No highlight band | A still rim and caustic |
 | Low Power Mode, or a thermal state of serious or more | As Reduce Motion for each loop and each sensor read | The press scale stays | No change | Still |
 | Dim Flashing Lights | No ring and no stronger caustic | No change | No change | No change |
 | Reduce Transparency | The field at 40 % | The opaque card; no refraction and no frost | No change | Flat tile; no caustic |
@@ -204,16 +207,18 @@ The token table of section 10 stays. The Lumen values that are literals today be
 
 The thermal state and Dim Flashing Lights are new stop conditions. Today the loops read Reduce Motion, Low Power Mode, the scene phase, and the visibility only.
 
+**Owner decision (2026-11-28):** Settings gets one switch for the tilt response, next to the Haptics switch, on by default. Reduce Motion, Low Power Mode, and the thermal state stop the tilt response also when the switch is on. The name of the switch and its place belong to section 12.
+
 ### 1.4 Refit proposals
 
 Cost: **S** is one day or less in one or two files. **M** is two to four days. **L** is one to two weeks with tuning on the device.
 
 #### R1. The gem and its caustic
 
-- **Build.** One view, `LumenGem`, in the design system, and the same drawing in `ChipRenderer`. In `drawSticker`: remove the rotation, the shadow filter, and the keyline stroke; fill the tile; stroke the part of the tile path that faces the light with the rim color at 1 px. In `draw(layout:in:)`: replace the flat capsule fill with a radial gradient of the category color. Its center is the gem center moved by 0.6 of the gem side to the far side, its radius is 2.2 of the side, and it goes from the tile mix of today to 35 % of that value, so the capsule keeps its form. Pass the light vector to the renderer as a property. `NativeCoverSticker` and the lead form of `NativeEntityMark` use `LumenGem`. In `lumenCard(hue:)`: move the center of the wash to the badge of the card header and make its radius about 90 pt, so that the badge is the visible source.
+- **Build.** One view, `LumenGem`, in the design system, and the same drawing in `ChipRenderer`. In `drawSticker`: keep the rotation of 6 degrees (owner decision 2026-11-28); remove the shadow filter and the keyline stroke; fill the tile; stroke the part of the tile path that faces the light with the rim color at 1 px. In `draw(layout:in:)`: replace the flat capsule fill with a radial gradient of the category color. Its center is the gem center moved by 0.6 of the gem side to the far side, its radius is 2.2 of the side, and it goes from the tile mix of today to 35 % of that value, so the capsule keeps its form. Pass the light vector to the renderer as a property. `NativeCoverSticker` and the lead form of `NativeEntityMark` use `LumenGem`. In `lumenCard(hue:)`: move the center of the wash to the badge of the card header and make its radius about 90 pt, so that the badge is the visible source. A card with no badge gets no wash (owner decision 2026-11-28).
 - **Fallback.** `SummaryChipTreatment.flat` stays, and Increase Contrast and Reduce Transparency select it.
 - **Cost.** S for the chip. S for the cover and the lead mark. S for the tile wash.
-- **Risk.** The restrained sticker is an owner decision of 2026-10-08, so the owner must accept the change. Section 9 must name the caustic as a Lumen mark, because it is a gradient. The contrast of the chip name on the caustic must be in a test; the strongest value does not go above the value of today.
+- **Risk.** The owner accepted the change on 2026-11-28; it replaces the keyline and the shadow of the decision of 2026-10-08 and keeps its tilt. Section 9 must name the caustic as a Lumen mark, because it is a gradient. The contrast of the chip name on the caustic must be in a test; the strongest value does not go above the value of today.
 
 #### R2. Flat ink and one head
 
@@ -223,9 +228,9 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 
 #### R3. One press
 
-- **Build.** One `LumenPressStyle` with two levels, surface and row. It replaces the tile, trip, and region styles. The hue overlay of a pressed tile becomes the stronger caustic of its badge. One haptic value goes through the Haptics switch. The lens and the ring arrive with point 4; until then the style keeps the scale of today.
-- **Cost.** S now; M with the lens and the ring.
-- **Risk.** A ring on each card press can be too much on the Overview root. The prototype decides if the ring stays for a hero and a rare moment only.
+- **Build.** One `LumenPressStyle` with two levels, surface and row. It replaces the tile, trip, and region styles. The hue overlay of a pressed tile becomes the stronger caustic of its badge. One haptic value goes through the Haptics switch. The lens arrives with point 4; until then the style keeps the scale of today. A card press starts no ring: the ring is for a press and hold on a hero and for a rare moment (owner decision 2026-11-28).
+- **Cost.** S now; M with the lens.
+- **Risk.** The lens on a card that scrolls: the press state of a button in a scroll view starts late, so the lens must come in on the Fast duration or it is not seen.
 
 #### R4. One veil for the card, the list, the trip cover, and the placeholder
 
@@ -253,29 +258,31 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 
 #### R8. The hero current
 
-- **Build.** Take the phase of the slow wave of the threads from the fold function of the new field at the same place, so that the current is the bright part of the curtain and not a second pattern. In light appearance remove the blurred glow layer at 30 %; a light page cannot emit. In dark appearance the glow stays. The threads get no tilt response: on this mark the light is the data.
-- **Cost.** M, after point 1.
+- **Build.** Take the phase of the slow wave of the threads from the fold function of the new field at the same place, so that the current is the bright part of the curtain and not a second pattern. In light appearance remove the blurred glow layer at 30 %; a light page cannot emit. In dark appearance the glow stays. Add the highlight band of the grammar: a tilt moves one band with no hue across the threads, from the fiber model of the research (a highlight across parallel fibers). The band obeys the limit of the grammar, so the running light stays the only light that states the direction of the money.
+- **Cost.** M, after points 1 and 4.
 - **Risk.** The current is the one accepted signature. Each change needs the owner on the device.
 
 ## Part 2. New elements and heroes
 
 ### 2.1 Rules for a hero
 
-- A hero shows one relation of the data of its root, with the thread as its stroke. It adds no second question to its block.
+- A hero shows one relation of the data of its root, with the thread as its stroke. It adds no second question to its block. The hem is the one exception: by the owner decision of 2026-11-28 it shows the level and its composition in one mark.
 - It sits on the open page, as the lead of each root does today ("Fewer surfaces", section 9).
 - It is ink. In light appearance it is ink and the tint. In dark appearance a head and a lit thread can glow.
-- It does not loop. The loop of the current stays the one exception of section 10. A hero changes when its data changes (the Amount update and the Period change rows of section 10) and under a finger.
+- **Loops (owner decision 2026-11-28).** The owner permits a change of the rule of section 10 against decorative loops, so that a hero mark can loop. The reserve, the spectrum, and the hem are loops; the day line is static. Each loop has the stop conditions of the current: it draws at 30 frames each second only while it is on screen, the scene is active, Reduce Motion is off, and Low Power Mode is off; this plan adds the thermal state. In a loop only the light moves. A thread, a figure, and a text keep their place and their length.
+- **Tilt (owner decision 2026-11-28).** The thread bundle of a hero gets the highlight band of the grammar. The day line has no bundle and no band.
+- **Mood (owner decision 2026-11-28).** The light of a root takes the state of its hero, as the Overview root does today. Start mapping: Transactions takes the difference of the period, as Overview does. Planning is in the surplus mood within the limit and in the deficit mood over it. Capital is in the surplus mood with a net worth of zero or more and in the deficit mood below zero. Analytics shows an expense only and stays neutral. A hidden, incomplete, empty, or loading state is neutral on each root. The mark still states the same fact with its side, so the color is never the only cue.
 - It plays no reveal on first view (section 4).
 - It has a list or a text equivalent, a hidden form (tracks only), an incomplete form (a dashed track), and an empty form (tracks and one action). The empty form is the hero with no light, so a root needs no illustration for its empty state.
 - The lead keeps its contract: no summary sentence on Transactions and Analytics, and one sentence at most on Planning and Capital.
 
-| Root | Hero | Relation | Status |
-| --- | --- | --- | --- |
-| Overview | The current | Income against spending; the difference | Built |
-| Transactions | The day line | Each day of the period against its amounts in and out | Proposal |
-| Planning | The reserve | The part of the limit that remains, against the days of the period | Proposal |
-| Capital | The hem | The net worth at each reviewed snapshot | Proposal |
-| Analytics | The spectrum | The expense of the period divided into its categories | Proposal |
+| Root | Hero | Relation | Loop | Status |
+| --- | --- | --- | --- | --- |
+| Overview | The current | Income against spending; the difference | Yes | Built |
+| Transactions | The day line | Each day of the period against its amounts in and out | No | Accepted for a prototype |
+| Planning | The reserve | The part of the limit that remains, against the days of the period | Yes | Accepted for a prototype |
+| Capital | The hem | Assets, liabilities, and net worth at each reviewed snapshot | Yes | Accepted for a prototype |
+| Analytics | The spectrum | The expense of the period divided into its categories | Yes | Accepted for a prototype |
 
 ### 2.2 Transactions: the day line
 
@@ -289,44 +296,44 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 - **Reduce Motion.** No lens; the selected day gets a head. **Increase Contrast.** Heavier threads and a 2 pt baseline. **Reduce Transparency.** No change. **Accessibility text size.** The line keeps 44 pt below the summary row; it has no text.
 - **States.** Hidden amounts: the baseline only; a tap on a day still scrolls. Incomplete: a dashed baseline for the days with no total. Empty: the baseline.
 - **Accessibility.** One adjustable element. Each step moves one day with records and speaks the date and the two amounts.
-- **Cost.** M: one `Canvas`, the daily totals that the Over time chart has, and the scroll link through `lumenSectionID`. **Risk.** The scroll link in a long `List`; a work screen that a person opens many times a day gets one more mark, so the owner must want it.
+- **Cost.** M: one `Canvas`, the daily totals that the Over time chart has, and the scroll link through `lumenSectionID`. **Risk.** The scroll link in a long `List`. The owner accepted the mark on this root on 2026-11-28; it stays static, with no loop and no tilt response, because a person opens this root many times a day.
 
 ### 2.3 Planning: the reserve
 
 - **Value.** The hero figure of the contract: Remaining (after overspend), against the days of the budget period. The contract has two marks for it: the daily step pace chart and the 14 pt spent bar.
 - **Picture.** A bundle of 24 threads. The whole bundle is the limit; one thread is one 24th of it. The horizontal axis is the days of the period. Each thread has its light from the start of the period to the day on which the spending reached its part of the limit; from that day it is a track. The edge between the lit part and the tracks is the exact step line of the cumulative spending, drawn as a hairline, so the threads are the texture and the edge keeps the precision. The Even pace is one straight hairline from the top of the first day to the foot of the last day. Today has a marker and the heads of the lit threads. After today the bundle is tracks; a known planned item is a dashed step, and nothing extrapolates, as section 5 requires. Spending over the limit hangs below the baseline in the overspend color and grows with the ink bleed one time, as the owner decided on 2026-10-17.
 - **Why this picture.** A budget is a fixed quantity for a period, and it goes out with time. The current already teaches the reading: a lit thread is money that the person keeps, and a thread with no light is money that went out. The person can count the lit threads at today ("7 of 24 remain"). The edge above the Even pace line means that the spending is slower than the even pace.
-- **At rest.** Static. No loop.
-- **Touch.** A drag scrubs the days: the readout shows the date, the remaining amount, and the spending of that day; the part after the finger fades. A press and hold shows the exact amounts. A tap opens the budget detail.
-- **Tilt.** None. **Scroll.** The hero hand-off of the Lumen foundation.
-- **Reduce Motion.** The final state at once; no ink bleed. **Increase Contrast.** Heavier threads, no glow, a 2 pt edge. **Reduce Transparency.** No change. **Accessibility text size.** The figure and the sentence come first; the bundle is below them with its height scaled.
+- **At rest.** A loop (owner decision 2026-11-28). A light runs along each lit thread from the start of the period to its head at today. Its speed follows the pace: the spending to date as a part of the even pace to date, from about half of the base speed to about twice, as the current does with its own ratio. A track has no light. Over the limit no light runs.
+- **Touch.** A drag scrubs the days: the readout shows the date, the remaining amount, and the spending of that day; the part after the finger fades. A press and hold shows the exact amounts and starts one ring in the field. A tap opens the budget detail.
+- **Tilt.** The highlight band. **Scroll.** The hero hand-off of the Lumen foundation.
+- **Reduce Motion.** No running light; the final state at once; no ink bleed. **Increase Contrast.** Heavier threads, no glow, a 2 pt edge. **Reduce Transparency.** No change. **Accessibility text size.** The figure and the sentence come first; the bundle is below them with its height scaled.
 - **States.** Hidden: 24 tracks, no edge. Incomplete: tracks and a dashed edge with the word Incomplete. No budget: 24 tracks and the action that sets a budget.
-- **Contract change.** The reserve replaces the pace chart in the lead. The 14 pt bar says the same as the column of today in the bundle; the owner decides if the bar stays. Each envelope row keeps its bar with the even-pace marker.
+- **Contract change (owner decision 2026-11-28).** The reserve replaces the pace chart and the 14 pt spent bar in the lead: the column of today in the bundle says what the bar says. The ink bleed moves from the bar to the threads below the baseline. Each envelope row keeps its bar with the even-pace marker.
 - **Cost.** M: one `Canvas` with the thread drawing of the current, the pace data of `NativeBudgetPace`, and `LumenHeroThreads.split` for the count. **Risk.** The reading of 24 threads on a first view; a prototype with the owner decides. A budget of a few days gives wide steps.
 
 ### 2.4 Capital: the hem
 
-- **Value.** The net worth at each reviewed snapshot in the selected range. The contract has a trend line: the earlier periods are neutral, and the current period has the tint, a heavier stroke, and an end dot.
-- **Picture.** Each snapshot is one vertical thread from the zero line to its net worth: a ray. The line through the tops of the rays is the hem, and it is the trend line of the contract with no change. The ray of the current period is in the tint with a head. A negative net worth hangs below the zero line. An incomplete snapshot is a dashed ray, and the hem breaks there, as section 5 requires. With fewer than three snapshots the two-point comparison of the contract stays.
-- **Why this picture.** The net worth is known only on the day of a review. A plain line hides that fact; the rays show each review, and their spacing shows how often the person reviews. The picture is the curtain of the direction: rays with a hem. In dark appearance the Capital lead is literally the aurora whose lower border is the net worth. A plain trend line on an axis is the default of the category in the reference set; the rays make the same data a mark of this product.
-- **At rest.** Static.
-- **Touch.** A drag selects a snapshot: the glass marker of the owner decision of 2026-11-23 sits on the hem, the selected ray takes the tint, and the readout gives the date and the amount. The range control changes the count of rays; the rays change their form from the old values to the new values with no pass through zero.
-- **Tilt.** None. **Scroll.** The hero hand-off.
-- **Reduce Motion.** Values at once; the marker fades in. **Increase Contrast.** Heavier rays; the hem at 3 pt. **Reduce Transparency.** No change. **Accessibility text size.** The figure and the sentence come first; the list equivalent of the chart stays.
+- **Value.** The assets, the liabilities, and the net worth at each reviewed snapshot in the selected range. The contract has a trend line of the net worth (the earlier periods are neutral, and the current period has the tint, a heavier stroke, and an end dot) and a balance bar for the last snapshot.
+- **Picture (owner decision 2026-11-28: with the liabilities below the zero line).** Each snapshot has two rays on one vertical. The ray above the zero line is the assets: what the person owns. The ray below the zero line is the liabilities: what the person owes; it hangs, and it is dim. The hem is the line of the net worth through the snapshots, and it is the trend line of the contract with no change: neutral for the earlier periods, the tint with a heavier stroke and a head for the current period. The hem is below the top of the assets ray by the length of the liabilities ray, so one look gives assets = net worth + liabilities. A negative net worth puts the hem below the zero line. An incomplete snapshot has dashed rays, and the hem breaks there, as section 5 requires. With fewer than three snapshots the two-point comparison of the contract stays.
+- **Why this picture.** The three values are known only on the day of a review. A plain line hides that fact; the rays show each review, and their spacing shows how often the person reviews. The side states the kind with no color: owned rises, owed hangs. The picture is the curtain of the direction: rays with a hem. A plain trend line on an axis is the default of the category in the reference set; the rays make the same data a mark of this product.
+- **At rest.** A loop (owner decision 2026-11-28). A slow wave of luminance moves through the rays to the trailing side, as a fold moves through a curtain; its phase comes from the fold function of the field. The length and the place of each ray do not change, and the hem does not move.
+- **Touch.** A drag selects a snapshot: the glass marker of the owner decision of 2026-11-23 sits on the hem, the two rays of the snapshot take full strength, and the readout gives the date and the three amounts. A press and hold starts one ring in the field. The range control changes the count of rays; the rays change their form from the old values to the new values with no pass through zero.
+- **Tilt.** The highlight band across the rays. **Scroll.** The hero hand-off.
+- **Reduce Motion.** No wave; values at once; the marker fades in. **Increase Contrast.** Heavier rays; the hem at 3 pt; the liabilities rays get a second cue, a square end in place of a round end. **Reduce Transparency.** No change. **Accessibility text size.** The figure and the sentence come first; the list equivalent of the chart stays.
 - **States.** Hidden: the zero line only, with no marker and no guide. Empty: the zero line and the action that adds an account.
-- **Option.** The liabilities of each snapshot can hang below the zero line as a dim ray, and then one mark shows assets = net worth + liabilities through time, and the balance bar goes. This adds a second question to the lead, so it is an owner question and not the proposal.
-- **Cost.** M: one `Canvas` or Swift Charts rule marks below the existing `NativeTrendLineChart`. **Risk.** More than about 40 rays in a long range need bins by month. The rays must not read as bars of a flow: they are thin, and the hem is the strong mark.
+- **Contract change.** The balance bar leaves the lead: the rays of the last snapshot state the same two parts. The lead now answers two questions in one mark, the level and its composition; the owner accepted this on 2026-11-28. The Assets block and the Liabilities block below the lead keep their own marks.
+- **Cost.** M to L: one `Canvas` for the rays under the existing `NativeTrendLineChart`, or one `Canvas` for the whole mark so that the wave and the band draw in one pass. **Risk.** More than about 40 snapshots in a long range need bins by month. The rays must not read as the bars of a flow: they are thin, and the hem is the strong mark. Liabilities that are much smaller than the assets give rays that are too short to see; a least length of one head keeps them visible, and the readout gives the amount.
 
 ### 2.5 Analytics: the spectrum
 
 - **Value.** The Expense figure of the lead, divided into the four largest categories and Other. Today the lead is the Week, Month, Year control, the figure, and a caption, with no mark.
 - **Picture.** 24 neutral ink threads come in from the leading side: the total. They go through one small wedge, a prism, drawn as a rim with no fill. Behind the wedge they fan out into groups in the category colors. The thread count of a group is its share (`LumenHeroThreads.split`, the largest remainder, as the current counts its spent threads). Each group ends at its legend row: the mark, the name, the amount, and the percent. Uncategorized is its own group and a shortfall stays neutral, as the Flow rules of section 5 state.
 - **Why this picture.** Analysis is the division of a whole into its parts, and a prism does that to light. This is the one place where dispersion is the data and not an edge effect. The groups have the order of their size, not of a wavelength, and the fan angle states nothing; the widths and the rows state the values. The groups are the groups of the current and of the Categories strip, so the three marks agree.
-- **At rest.** Static.
+- **At rest.** A loop (owner decision 2026-11-28). A light runs along each thread from the leading side through the wedge into its group, so the motion shows the direction from the whole to its parts. After the wedge the light has the color of its group. The threads do not move.
 - **Touch.** A tap on a group or on its row selects it: the other groups go to 30 %, and the readout gives the amount and the share. A drag moves the selection with a selection haptic. The chevron of a row opens the category page.
-- **Tilt.** The rim of the wedge only, as a gem. **Scroll.** The hero hand-off.
+- **Tilt.** The rim of the wedge, as a gem, and the highlight band across the threads. **Scroll.** The hero hand-off.
 - **Period change.** The threads move between the groups with no pass through zero, on the settle curve.
-- **Reduce Motion.** The new groups at once. **Increase Contrast.** A 2 pt gap and a separator between groups; no rim light. **Reduce Transparency.** No change. **Accessibility text size.** The ranked list with bars replaces the fan.
+- **Reduce Motion.** No running light; the new groups at once. **Increase Contrast.** A 2 pt gap and a separator between groups; no rim light. **Reduce Transparency.** No change. **Accessibility text size.** The ranked list with bars replaces the fan.
 - **States.** Hidden, an incomplete total, or a negative category: the fan is not shown, as the share strip rule of section 5 states; the rows stay as neutral tracks. Empty: 24 tracks into the wedge and no fan.
 - **Cost.** M. The geometry is new; the thread drawing, the split, and the selection of the strip exist. **Risk.** It is close to the Flow chart of the cash flow detail; the two must use the same groups and colors. A period with one category gives one group, which is correct and plain.
 
@@ -335,7 +342,9 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 | Element | What it shows | Depends on | Cost |
 | --- | --- | --- | --- |
 | The saved moment | After a confirmed save from a root, one ring starts at the Add control and the hero mark of that root takes the new value (the current already lifts or lowers its threads). The Success haptic of section 10 | Point 4 | S |
-| The goal moment | When a goal is reached under the conditions of section 10: the ring closes, its head throws one stronger caustic on the veil, and one haptic pattern plays | Points 3 and 4 | S |
+| The goal moment | When a goal is reached under the conditions of section 10: the ring closes, its head throws one stronger caustic on the veil, one thin film pass crosses the ring (owner decision 2026-11-28, [2.8](#28-the-open-techniques-of-the-research)), and one haptic pattern plays | Points 3 and 4 | S to M |
+| The mood of a root | The light of each root takes the state of its hero ([2.1](#21-rules-for-a-hero)). `LumenRootBackdrop` already takes a mood; each root gives it the state of its hero in place of the neutral mood | Point 5 for the new colors; the mood colors of today work until then | S |
+| The motion switch | One switch in Settings for the tilt response, on by default | Point 4; section 12 | S |
 | The lock cover | The veil at its heaviest frost in place of a flat opaque cover ([R4](#r4-one-veil-for-the-card-the-list-the-trip-cover-and-the-placeholder)) | Point 3 | S |
 | The empty root | The hero with no light is the empty state of its root | None | In each hero |
 | The pointer lens | On iPad the lens follows the pointer on a veil | Point 4 | S |
@@ -354,8 +363,8 @@ System APIs that the proposals use: Core Motion for the attitude (the privacy re
 | Record detail | None. The amount figure only | A record is one fact with no relation to show |
 | Trip page | The cover as the tinted veil with its gem, and the trip track | The cover is the identity of the trip |
 | Sheet and form | None | A sheet shows no light (owner decision 2026-11-22), and a form is work |
-| Story page | The static final form of the mark of its subject in the cover, as white threads on the solid cover color: the current of the month, the reserve of a debt, the trip track. No motion and no gradient | Section 7: native navigation only, no reveal, a solid cover. The mark has the real values of the story |
-| Widget | The static mark with plain strokes: the current under the figure of the Cash flow widget, and the hem line in the Net worth widget. No field, no glow, no gradient. The Budget widget keeps its bar, because the Lock Screen forms need a gauge | Section 16: no gradient, one chart, system transitions only, accentable ink |
+| Story page (accepted 2026-11-28) | The static final form of the mark of its subject in the cover, as white threads on the solid cover color: the current of the month, the reserve of a debt, the trip track. No motion and no gradient | Section 7: native navigation only, no reveal, a solid cover. The mark has the real values of the story |
+| Widget (accepted 2026-11-28) | The static mark with plain strokes: the current under the figure of the Cash flow widget, and the hem line in the Net worth widget. No field, no glow, no gradient. The Budget widget keeps its bar, because the Lock Screen forms need a gauge | Section 16: no gradient, one chart, system transitions only, accentable ink |
 | iPad | The same hero in the detail pane; one light for the window | Section 9 |
 
 ### 2.8 The open techniques of the research
@@ -364,11 +373,11 @@ The research left three techniques to this plan.
 
 | Technique | Verdict | Reason |
 | --- | --- | --- |
-| Thin film (Airy sum) | Reject for each element | The color changes with the angle of view. Each color in the app has a meaning: a category, a mood, or the tint. A film color collides with them, and on a surface it reads as holographic foil |
-| Anisotropic highlight (GGX, or the fiber model) | Reject | Its natural place is a bundle of parallel threads. On a thread the light is the data, so a highlight from a tilt puts light with no meaning on a data mark |
+| Thin film (Airy sum) | One use (owner decision 2026-11-28): one pass across the goal ring in the goal moment. Rejected for each surface and each other mark | The color changes with the angle of view. Each color in the app has a meaning: a category, a mood, or the tint. A film color collides with them, and on a surface it reads as holographic foil. A rare moment can have a richer effect (section 10), and one pass leaves no color behind. Start values: one pass over the 0.9 s Lumen duration; none with Reduce Motion, Dim Flashing Lights, or Increase Contrast |
+| Anisotropic highlight (GGX, or the fiber model) | One use (owner decision 2026-11-28: the threads respond to a tilt): the highlight band of a hero thread bundle, with the fiber model. Rejected for surfaces | Its natural place is a bundle of parallel threads. On a thread the light is the data, so the band has no hue and a luminance limit, and a lit thread stays brighter than a thread with no light at each point ([Materials](#materials)) |
 | Glints | Reject | A sparkle is the common mark of generated design, and the `ai-sparkle-symbol` rule already keeps it out |
 
-The dispersion fringe at the veil edge and at the wedge of the spectrum is the only color that comes from optics. One narrow use of the thin film stays an owner question: one pass across the goal ring in the goal moment.
+The dispersion fringe at the veil edge and at the wedge of the spectrum, and the one film pass of the goal moment, are the only colors that come from optics.
 
 ## Part 3. Order
 
@@ -378,22 +387,25 @@ Effect: 5 is a change that a person sees at once on a root; 1 is a change for th
 
 | Rank | Proposal | Effect | Cost | Needs |
 | --- | --- | --- | --- | --- |
-| 1 | The gem and the caustic for the sentence chip ([R1](#r1-the-gem-and-its-caustic)) | 4 | S | The owner on the sticker |
-| 2 | The reserve (Planning) | 5 | M | Nothing |
-| 3 | The spectrum (Analytics) | 5 | M | Nothing |
-| 4 | The hem (Capital) | 4 | M | Nothing |
-| 5 | The gem for the cover, the lead mark, and the tile wash | 3 | S | Rank 1 |
-| 6 | One press with the lens and the ring ([R3](#r3-one-press)) | 4 | M | Point 4 |
-| 7 | The day line (Transactions) | 3 | M | The owner on a mark for a work screen |
-| 8 | Flat ink and one head ([R2](#r2-flat-ink-and-one-head)) | 3 | S | Point 3 on the device first |
-| 9 | One veil: the trip cover, the loading window, the lock cover ([R4](#r4-one-veil-for-the-card-the-list-the-trip-cover-and-the-placeholder)) | 3 | S | Point 3 |
-| 10 | The saved moment and the goal moment | 3 | S | Points 3 and 4 |
-| 11 | The current joined to the field ([R8](#r8-the-hero-current)) | 3 | M | Point 1 |
-| 12 | The current opens into the Flow chart | 5 | L | The spectrum; a high risk in the transition |
-| 13 | The Thinking Orb lit side ([R7](#r7-the-thinking-orb)) | 2 | S | Point 4 for the tilt |
-| 14 | The scrub lens, the hash, the sweep ([R6](#r6-the-shader-effects)) | 2 | S to M | Points 1 and 4 |
-| 15 | The static marks in widgets and story covers | 2 | S to M | The heroes; a change to sections 7 and 16 |
-| 16 | One bar and one mark family ([R5](#r5-one-bar-and-one-mark-family)) | 1 | M | Nothing |
+| 1 | The gem and the caustic for the sentence chip ([R1](#r1-the-gem-and-its-caustic)) | 4 | S | Nothing |
+| 2 | The reserve (Planning), static form | 5 | M | Nothing |
+| 3 | The spectrum (Analytics), static form | 5 | M | Nothing |
+| 4 | The hem with the liabilities (Capital), static form | 4 | M to L | Nothing |
+| 5 | The mood of each root from its hero | 4 | S | The heroes for their states; point 5 for the new colors |
+| 6 | The gem for the cover, the lead mark, and the tile wash | 3 | S | Rank 1 |
+| 7 | The loops of the reserve, the spectrum, and the hem | 4 | M | The static forms; the changed loop rule of section 10; point 1 for the wave of the hem |
+| 8 | The day line (Transactions) | 3 | M | Nothing |
+| 9 | The highlight band on the hero threads, with the motion switch | 3 | M | Point 4 |
+| 10 | One press with the lens ([R3](#r3-one-press)) | 3 | M | Point 4 |
+| 11 | Flat ink and one head ([R2](#r2-flat-ink-and-one-head)) | 3 | S | Point 3 on the device first |
+| 12 | One veil: the trip cover, the loading window, the lock cover ([R4](#r4-one-veil-for-the-card-the-list-the-trip-cover-and-the-placeholder)) | 3 | S | Point 3 |
+| 13 | The saved moment and the goal moment with the film pass | 3 | S to M | Points 3 and 4 |
+| 14 | The current joined to the field ([R8](#r8-the-hero-current)) | 3 | M | Points 1 and 4 |
+| 15 | The current opens into the Flow chart | 5 | L | The spectrum; a high risk in the transition |
+| 16 | The static marks in widgets and story covers | 2 | S to M | The heroes; a change to sections 7 and 16 |
+| 17 | The Thinking Orb lit side ([R7](#r7-the-thinking-orb)) | 2 | S | Point 4 for the tilt |
+| 18 | The scrub lens, the hash, the sweep ([R6](#r6-the-shader-effects)) | 2 | S to M | Points 1 and 4 |
+| 19 | One bar and one mark family ([R5](#r5-one-bar-and-one-mark-family)) | 1 | M | Nothing |
 
 ### 3.2 Dependencies on the six points of the direction
 
@@ -402,54 +414,74 @@ P1 is the one light field. P2 is optics in light appearance and emission in dark
 | Proposal | P1 | P2 | P3 | P4 | P5 | P6 |
 | --- | --- | --- | --- | --- | --- | --- |
 | Gem and caustic | | Rule only | | Tilt of the rim | | |
-| Reserve, spectrum, hem, day line | | Glow in dark | | | Overspend color | |
+| Reserve, spectrum, hem, day line: static form | | Glow in dark | | | Overspend color | |
+| Loops of the reserve, the spectrum, and the hem | Fold function for the wave of the hem | | | | | |
+| Highlight band on the hero threads | | | | Tilt | | |
+| Mood of each root | Yes | | | | Mood colors | |
 | Flat ink and one head | | Glow in dark | Depth comes from the veil | | | |
-| One press | | | Lens on the veil | Yes | | |
+| One press | | | Lens on the veil | Lens | | |
 | One veil, loading window, lock cover | Yes | | Yes | | | |
-| Moments | | | Caustic on the veil | Ring | | Highlights above white, if measured |
+| Moments, with the film pass | | | Caustic on the veil | Ring | | Highlights above white, if measured |
 | Current joined to the field | Yes | Glow rule | | | Mood colors | |
 | Thinking Orb | | | | Tilt | | |
 | Scrub lens, hash | Hash | | | Lens | | |
 | Widgets and story covers | | | | | | |
 
-The four heroes, the gem, and the mark family depend on no shader work. Two lines of work can go in parallel: the light and the veil (points 1 to 5), and the thread marks.
+The static form of the four heroes, the gem, and the mark family depend on no shader work. Two lines of work can go in parallel: the light and the veil (points 1 to 5), and the thread marks. The loops of the reserve and the spectrum need no shader also: they use the running light of the current.
 
 ### 3.3 A possible sequence
 
 1. Prototype the gem chip and the reserve in SwiftUI previews with the [ios-ui-prototype](../../.agents/skills/ios-ui-prototype/SKILL.md) skill. They are the cheapest test of the two ideas of this plan: a color with a source, and the thread as the stroke of each root.
-2. After the owner accepts the thread on Planning: the spectrum, then the hem, then the day line.
+2. The owner accepted the thread for each root on 2026-11-28. After the reserve is on the device: the spectrum, then the hem, then the mood of each root, then the loops, then the day line.
 3. When point 3 is on the device: flat ink, the one veil, the loading window.
-4. When point 4 is on the device: the one press, the moments, the scrub lens, the orb.
+4. When point 4 is on the device: the highlight band and the motion switch, the one press, the moments, the scrub lens, the orb.
 5. Last: the current into the Flow chart, the widgets and the story covers, the one bar.
 
-### 3.4 Changes to the contracts, if the owner accepts
+### 3.4 Changes to the contracts
 
-These files belong to the main session; this record changes none of them.
+These files belong to the main session; this record changes none of them. The owner decisions of 3.5 need these changes before a build.
 
 | File | Change |
 | --- | --- |
-| Section 9, Hierarchy, shape, and artwork | The gem replaces the restrained sticker; the caustic is a named Lumen mark; no drop shadow in the content layer |
-| Lumen foundation | The grammar (materials, light vector, color with a source); the components `LumenGem`, `LumenHead`, `LumenBar`; the tile wash as a caustic; the hero list |
-| Section 5 | The reserve in the Planning lead; the rays of the Capital lead; the day line and the spectrum as lead marks |
-| Section 10 | One press; the new stop conditions; the two moments; the optics tokens |
+| Section 9, Hierarchy, shape, and artwork | The gem replaces the keyline and the shadow of the restrained sticker and keeps its tilt; the caustic is a named Lumen mark; no drop shadow in the content layer; a card with no badge has no wash |
+| Lumen foundation | The grammar (materials, the light vector that mirrors in a right-to-left layout, color with a source); the new components, after the code has them; the tile wash as a caustic; the hero list; the mood of each root from its hero, in place of the neutral mood of the decision of 2026-11-18; the three new loops |
+| Section 5 | The reserve in place of the pace chart and the 14 pt bar of the Planning lead; the rays of assets and liabilities in the Capital lead, and no balance bar there; the day line and the spectrum as lead marks |
+| Section 10 | The rule against decorative loops: a hero mark can loop, and in a loop only the light moves; the highlight band as an exception to stable chart marks; one press with no ring; the ring for a hero and a rare moment; the new stop conditions; the two moments with the film pass; the optics tokens |
+| Section 12 | One Settings switch for the tilt response, next to Haptics |
 | Sections 7 and 16 | The static mark in a story cover and in two widgets |
 
-### 3.5 Questions for the owner
+### 3.5 Owner decisions (2026-11-28)
 
-1. **The sticker.** Can the gem replace the restrained sticker of 2026-10-08 in the sentence chip and on the trip cover? If the tilt must stay, the gem can keep the 6 degrees and lose only the keyline and the shadow.
-2. **The thread on each root.** Is one primitive for five roots the identity that the owner wants, or must each root have a different picture?
-3. **A mark on Transactions.** Does the root that a person opens most often get the day line, or does it stay a plain list?
-4. **Planning.** Does the reserve replace the pace chart only, or the pace chart and the 14 pt bar?
-5. **Capital.** The hem with the net worth only, or with the liabilities below the zero line in place of the balance bar?
-6. **Loops.** This plan keeps the current as the one loop. Does the owner want a flow in a second hero?
-7. **The mood of the other roots.** Each other root has the neutral mood (owner decision 2026-11-18). Does a root take the state of its hero, for example the deficit mood on Planning over the limit? This plan proposes no: the mark states it.
-8. **The ring.** On each card press, or only for a hero and a rare moment?
-9. **The tile wash.** Remove each wash that has no gem as its source?
-10. **The tilt on data.** This plan gives ink no tilt response. Does the owner want the threads to respond?
-11. **The thin film.** One pass on the goal ring in the goal moment, or no film at all?
-12. **The light vector.** Fixed to the physical left, or mirrored in a right-to-left layout?
-13. **Widgets and story covers.** Can the static mark go there? It changes "one chart" of section 16 for the small Cash flow widget.
-14. **Motion setting.** Does the tilt follow only Reduce Motion and Low Power Mode, or does Settings get a switch next to Haptics?
+The owner answered these questions in the session of this record. An answer in bold is different from the first proposal of this record; the text above has the answer, not the first proposal.
+
+| # | Question | Owner answer |
+| --- | --- | --- |
+| 1 | The sticker in the sentence chip and on the trip cover | **The gem with the tilt of 6 degrees.** The keyline and the shadow go |
+| 2 | The thread as the stroke of the hero of each root | One thread for each root |
+| 3 | A mark on Transactions | Add the day line |
+| 4 | Planning: what the reserve replaces | The pace chart and the 14 pt bar |
+| 5 | Capital: the scope of the hem | **With the liabilities below the zero line.** The balance bar leaves the lead |
+| 6 | Loops | **The rule against decorative loops can change for the new heroes.** The reserve, the spectrum, and the hem are loops; the day line is static |
+| 7 | The mood of the other roots | **The mood follows the hero of the root** |
+| 8 | The ring in the field | For a hero and a rare moment only; a card press has the lens and no ring |
+| 9 | The tile wash | Only as the caustic of a gem; a wash with no source goes |
+| 10 | The tilt on data marks | **The hero threads respond to a tilt** |
+| 11 | The thin film | **One pass on the goal ring in the goal moment** |
+| 12 | The light vector in a right-to-left layout | **It mirrors** |
+| 13 | The static mark in widgets and story covers | In the two places |
+| 14 | The control of the tilt response | **One switch in Settings**, next to Haptics; the system settings still stop the response |
+
+### 3.6 Open after the decisions
+
+These points came from the answers. Each needs a value from a prototype or one more owner answer.
+
+1. **The mood mapping.** The start mapping is in [2.1](#21-rules-for-a-hero). Two points are not sure: if "within the limit" on Planning is the surplus mood or the neutral mood, and if Capital reads the sign of the net worth or its change in the range.
+2. **The loop rule.** The new text of section 10. This record proposes: a hero mark of a root can loop; in a loop only the light moves; the stop conditions of the current apply.
+3. **The highlight band.** Its luminance limit (15 % is the start value) and its width. A test must show that a lit thread stays brighter than a thread with no light at each tilt.
+4. **The motion switch.** Its name, and if it stops only the tilt or also the scroll shear and the ring.
+5. **The energy of four loops.** Only one root is on screen at a time, so only one hero loop draws. A device measurement must confirm this and give the frame time of the hem with its wave.
+6. **The film pass.** Its duration and its strength on the goal ring, in light and dark appearance.
+7. **The mirrored light.** The seed of the field is random at each launch; the lean of the curtain must mirror with the light vector, or the highlights and the rays do not agree in a right-to-left layout.
 
 ## Limits of this evidence
 
@@ -458,6 +490,7 @@ These files belong to the main session; this record changes none of them.
 - The device evidence is the Overview root in light appearance. The verdict "the flat columns need the optical veil first" comes from the code, not from a screen.
 - The reference set is 12 screens. It supports "the donut and the plain line are the default of the category"; it does not show that no product has a thread mark.
 - The frame time of a `Canvas` hero with a scrub was not measured. The current draws 24 threads at 30 frames each second off the main thread, which is the nearest evidence.
+- The owner decisions of 3.5 are answers to questions with short text options. The owner saw no drawing of a hero, a loop, the highlight band, or the film pass. A prototype can change an answer.
 
 ## Sources
 
