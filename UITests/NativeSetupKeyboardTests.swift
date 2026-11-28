@@ -27,10 +27,12 @@ final class NativeSetupKeyboardTests: XCTestCase {
         XCTAssertTrue(waitForValue("Keyboard name", of: account))
         let save = app.buttons["native.setup.save"]
         let reason = app.descendants(matching: .any)["native.setup.save.reason"]
+        let settled = SettledFrame()
         let clear = NSPredicate { _, _ in
             MainActor.assumeIsolated {
                 let top = reason.exists ? reason.frame.minY : save.frame.minY
-                return field.exists && save.exists && !field.frame.isEmpty && field.frame.maxY <= top
+                guard field.exists, save.exists, !field.frame.isEmpty, field.frame.maxY <= top else { return false }
+                return settled.repeats(field.frame)
             }
         }
         let result = await XCTWaiter.fulfillment(
@@ -43,5 +45,15 @@ final class NativeSetupKeyboardTests: XCTestCase {
             result, .completed,
             "\(field.identifier) must stay above the docked action: field \(field.frame), action \(save.frame).")
         return result == .completed
+    }
+}
+
+@MainActor
+private final class SettledFrame {
+    private var last: CGRect?
+
+    func repeats(_ frame: CGRect) -> Bool {
+        defer { last = frame }
+        return last == frame
     }
 }

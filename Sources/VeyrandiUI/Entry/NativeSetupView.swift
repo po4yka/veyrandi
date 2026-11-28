@@ -157,6 +157,7 @@
             }
             .lumenRevealsFocus(focus)
             .navigationTitle(Text.shell(purpose == .firstAccount ? "First account" : "New account"))
+            .toolbarTitleDisplayMode(focus == nil ? .automatic : .inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
