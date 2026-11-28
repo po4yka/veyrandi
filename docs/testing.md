@@ -199,6 +199,12 @@ export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
 ./tools/test-ios.sh ui VeyrandiUITests/<Class>
 ```
 
+A run that takes more than a few minutes goes to the background: start it as a
+background command of the client and continue when the client reports that it
+ended. The script prints its log path first; read the log or its
+`-summary.json` after the end. Do not poll with `sleep`: the clients block it,
+and a fixed wait either ends before the run or wastes time after it.
+
 The complete local `ui` and `large-text` lanes are each one command with one build. Xcode runs their test
 classes on four clones of the dedicated Simulator. A filtered run and every other
 lane use the dedicated Simulator alone. `VEYRANDI_TEST_WORKERS` (1 to 8) sets
