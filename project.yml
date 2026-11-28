@@ -78,7 +78,8 @@ targets:
     platform: macOS
     deploymentTarget: "26.0"
     sources:
-      - MacUITests
+      - path: MacUITests
+        excludes: [.swiftlint.yml]
       - Mac/MacLedgerRefresh.swift
     dependencies:
       - target: VeyrandiMac
