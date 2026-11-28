@@ -118,7 +118,7 @@ decision makes the experience better for all three at once and breaks no current
 behavior. A decision that helps one reader at the cost of another is incomplete.
 
 Each word on a screen carries content: a value, a name, a state, a choice, or an
-action. Apply this test to each new screen and to each screen that a change touches:
+action. Apply this screen text test to each new screen and to each screen that a change touches:
 
 - Layout captions: a label that only explains the layout is a defect, and so is a
   note that only repeats what the label or the standard behavior of a control already

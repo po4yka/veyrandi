@@ -212,7 +212,7 @@ acceptance. The `VeyrandiMac` scheme runs its own desktop UI tests. Watch suppor
 - [Testing framework research](docs/testing-research.md)
 - [Architecture and platform plan](docs/architecture.md)
 - [Apple and Swift research](docs/apple-platform-research.md)
-- [Agent workflow and model guidance](docs/agent-workflow.md)
+- [Agent workflow, hooks, and permissions](docs/agent-workflow.md)
 - [Swift LSP for Claude Code and Codex](docs/swift-lsp.md)
 - [Installed skills and provenance](docs/skills.md)
 - [Continuous integration](docs/ci.md)

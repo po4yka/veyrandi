@@ -132,8 +132,12 @@ For SourceKit-LSP setup, Swift navigation, and index freshness, read
 Verify the runtime tool catalog; configuration alone does not prove availability.
 
 `.mcp.json` and `.codex/config.toml` register `xcrun mcpbridge`. Xcode must run
-with external agent access enabled. Select models and reasoning effort in the
-client; this repository does not pin them or change permission settings.
+with external agent access enabled. Select the model and reasoning effort of
+the main session in the client. The Claude plugin agents name a default model
+in their front matter: `opus` for `design-reviewer` and `money-reviewer`, and
+`sonnet` for the other four. A client agent setting overrides it. The Codex
+agents set no model. [Shared automation](#shared-automation) lists the command
+permissions that the repository allows.
 
 ## Skill maintenance
 
