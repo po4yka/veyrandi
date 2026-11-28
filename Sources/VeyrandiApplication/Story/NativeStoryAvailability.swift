@@ -13,6 +13,10 @@ extension NativeStoryMonth {
         do { return try period } catch { return nil }
     }
 
+    public func adjacentIfAvailable(step: Int) -> NativeStoryMonth? {
+        do { return try step < 0 ? previous() : next() } catch { return nil }
+    }
+
     public func coveredPeriodIfAvailable(today: FinancialDate) -> FinancialDateRange? {
         do { return try coveredPeriod(today: today) } catch { return nil }
     }

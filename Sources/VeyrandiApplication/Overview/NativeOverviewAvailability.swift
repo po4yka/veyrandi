@@ -12,16 +12,6 @@ extension ExactDecimal {
     }
 }
 
-extension NativeStoryMonth {
-    public var periodIfAvailable: FinancialDateRange? {
-        do { return try period } catch { return nil }
-    }
-
-    public func adjacentIfAvailable(step: Int) -> NativeStoryMonth? {
-        do { return try step < 0 ? previous() : next() } catch { return nil }
-    }
-}
-
 extension NativeOverviewProjection {
     public static func chartCategoriesIfAvailable(_ categories: [NativeOverviewCategory])
         -> [NativeOverviewCategory]?
