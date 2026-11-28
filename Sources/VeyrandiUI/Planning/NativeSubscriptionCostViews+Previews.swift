@@ -4,19 +4,21 @@
     import VeyrandiCore
 
     private struct CostViewsPreviewHost: View {
-        let plan: NativeSubscriptionPlan?
-        var share: NativeSubscriptionMonthShare?
+        let plan: () throws -> NativeSubscriptionPlan
+        var share: (() throws -> NativeSubscriptionMonthShare)?
         var selected: String?
         @State var excluded: Set<EntityID<Subscription>> = []
 
+        private func makeFixture() throws -> NativeSubscriptionCostsData {
+            try NativeSubscriptionCostsData(plan: plan(), share: share?())
+        }
+
         var body: some View {
-            if let plan, let data = try? NativeSubscriptionCostsData(plan: plan, share: share) {
+            NativePreviewFixture(makeFixture) { data in
                 List {
                     NativeSubscriptionCostViews(
                         data: data, selectedMonth: selected, selectMonth: { _ in }, excluded: $excluded)
                 }
-            } else {
-                Text(verbatim: "Preview fixture unavailable")
             }
         }
     }

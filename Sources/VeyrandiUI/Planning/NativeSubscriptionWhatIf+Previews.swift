@@ -4,31 +4,47 @@
     import VeyrandiCore
 
     private struct WhatIfPreviewHost: View {
-        let plan: NativeSubscriptionPlan?
+        let plan: () throws -> NativeSubscriptionPlan
+        var off: [String] = []
+
+        var body: some View {
+            NativePreviewFixture(plan) { plan in
+                WhatIfPreviewContent(plan: plan, off: off)
+            }
+        }
+    }
+
+    private struct WhatIfPreviewContent: View {
+        let plan: NativeSubscriptionPlan
         @State var excluded: Set<EntityID<Subscription>>
 
-        init(plan: NativeSubscriptionPlan?, off names: [String] = []) {
+        init(plan: NativeSubscriptionPlan, off names: [String]) {
             self.plan = plan
-            _excluded = State(
-                initialValue: Set(plan?.rows.filter { names.contains($0.name) }.map(\.subscriptionID) ?? []))
+            _excluded = State(initialValue: Set(plan.rows.filter { names.contains($0.name) }.map(\.subscriptionID)))
+        }
+
+        private func makeFixture() throws -> NativeSubscriptionWhatIf? {
+            try NativeSubscriptionWhatIf.make(plan: plan, excluding: excluded)
         }
 
         var body: some View {
-            if let plan, let result = try? NativeSubscriptionWhatIf.make(plan: plan, excluding: excluded) {
-                List {
-                    Section {
-                        NativeSubscriptionWhatIfResult(result: result)
-                    } header: {
-                        Text.shell("What if")
+            NativePreviewFixture(makeFixture) { result in
+                if let result {
+                    List {
+                        Section {
+                            NativeSubscriptionWhatIfResult(result: result)
+                        } header: {
+                            Text.shell("What if")
+                        }
+                        Section {
+                            NativeSubscriptionWhatIfToggles(rows: plan.rows, excluded: $excluded)
+                        } header: {
+                            Text.shell("Turn a subscription off to see the plan without it.").textCase(nil)
+                        }
                     }
-                    Section {
-                        NativeSubscriptionWhatIfToggles(rows: plan.rows, excluded: $excluded)
-                    } header: {
-                        Text.shell("Turn a subscription off to see the plan without it.").textCase(nil)
-                    }
+                } else {
+                    Text(verbatim: "The plan has no what-if result.")
                 }
-            } else {
-                Text(verbatim: "Preview fixture unavailable")
             }
         }
     }

@@ -7,6 +7,8 @@
         static let space = SpaceID()
         static let instant = Date(timeIntervalSince1970: 1_790_208_000)
 
+        typealias Lead = (lead: NativePlanningLead, plan: BudgetPlan, shares: NativeBudgetBarShares)
+
         struct Expense {
             let amount: String
             let month: Int
@@ -27,28 +29,36 @@
             try FinancialDate(year: 2026, month: month, day: day)
         }
 
+        enum Failure: Error {
+            case missingPeriod
+            case missingLead
+        }
+
+        private static func period(in plan: BudgetPlan, month: Int) throws -> BudgetPeriod {
+            let start = try day(month, 1)
+            guard let period = plan.periods.first(where: { $0.definition.dates.start == start }) else {
+                throw Failure.missingPeriod
+            }
+            return period
+        }
+
         static func pace(
             limit: String?, expenses: [Expense], periodMonth: Int = 9, today: (month: Int, day: Int) = (9, 24),
             inactive: Bool = false
-        ) -> NativeBudgetPace? {
-            guard let built = try? book(limit: limit, expenses: expenses, inactive: inactive),
-                let cutoff = try? day(today.month, today.day),
-                let start = try? day(periodMonth, 1),
-                let period = built.plan.periods.first(where: { $0.definition.dates.start == start })
-            else { return nil }
-            return try? NativeBudgetPace.make(plan: built.plan, period: period, read: built.read, today: cutoff)
+        ) throws -> NativeBudgetPace {
+            let built = try book(limit: limit, expenses: expenses, inactive: inactive)
+            return try NativeBudgetPace.make(
+                plan: built.plan, period: period(in: built.plan, month: periodMonth), read: built.read,
+                today: day(today.month, today.day))
         }
 
         static func bar(
             limit: String?, spent: String?, category: Bool = false, inactive: Bool = false
-        ) -> NativeBudgetBarShares? {
+        ) throws -> NativeBudgetBarShares {
             let expenses = spent.map { [Expense(amount: $0, month: 9, day: 5)] } ?? []
-            guard let built = try? book(limit: limit, expenses: expenses, category: category, inactive: inactive),
-                let cutoff = try? day(9, 24),
-                let start = try? day(9, 1),
-                let period = built.plan.periods.first(where: { $0.definition.dates.start == start }),
-                let evaluation = try? NativeBudgetAnalysis.evaluate(built.plan, read: built.read, cutoff: cutoff)
-            else { return nil }
+            let built = try book(limit: limit, expenses: expenses, category: category, inactive: inactive)
+            let period = try period(in: built.plan, month: 9)
+            let evaluation = try NativeBudgetAnalysis.evaluate(built.plan, read: built.read, cutoff: day(9, 24))
             return NativeBudgetBarShares.make(
                 plan: built.plan, calculation: evaluation.calculation.value?.first { $0.period == period.id },
                 catalog: built.read.ledger.catalog)
@@ -56,28 +66,25 @@
 
         static func lead(
             limit: String = "400", expenses: [Expense], planned: (amount: String, currency: Currency)? = nil
-        ) -> (lead: NativePlanningLead, plan: BudgetPlan, shares: NativeBudgetBarShares?)? {
-            guard let built = try? book(limit: limit, expenses: expenses, planned: planned),
-                let today = try? day(9, 24),
-                let start = try? day(9, 1),
-                let period = built.plan.periods.first(where: { $0.definition.dates.start == start }),
-                let lead = NativePlanningLead.make(read: built.read, today: today),
-                let evaluation = try? NativeBudgetAnalysis.evaluate(built.plan, read: built.read, cutoff: today)
-            else { return nil }
+        ) throws -> Lead {
+            let built = try book(limit: limit, expenses: expenses, planned: planned)
+            let today = try day(9, 24)
+            let period = try period(in: built.plan, month: 9)
+            guard let lead = NativePlanningLead.make(read: built.read, today: today) else { throw Failure.missingLead }
+            let evaluation = try NativeBudgetAnalysis.evaluate(built.plan, read: built.read, cutoff: today)
             let shares = NativeBudgetBarShares.make(
                 plan: built.plan, calculation: evaluation.calculation.value?.first { $0.period == period.id },
                 catalog: built.read.ledger.catalog)
             return (lead, built.plan, shares)
         }
 
-        static func plan() -> BudgetPlan? {
-            guard let metadata = try? RecordMetadata(spaceID: space, createdAt: instant),
-                let definition = try? BudgetDefinition(name: "Food", mode: .expenseLimit, currency: .eur),
-                let schedule = try? BudgetSchedule(
-                    anchor: day(9, 1), cycle: .months(1), horizon: .init(start: day(9, 1), end: day(12, 31)),
-                    limit: Money("400", currency: .eur), rollover: BudgetRollover())
-            else { return nil }
-            return try? BudgetPlan.make(budget: Budget(metadata: metadata, definition: definition), schedule: schedule)
+        static func plan() throws -> BudgetPlan {
+            let metadata = try RecordMetadata(spaceID: space, createdAt: instant)
+            let definition = try BudgetDefinition(name: "Food", mode: .expenseLimit, currency: .eur)
+            let schedule = try BudgetSchedule(
+                anchor: day(9, 1), cycle: .months(1), horizon: .init(start: day(9, 1), end: day(12, 31)),
+                limit: Money("400", currency: .eur), rollover: BudgetRollover())
+            return try BudgetPlan.make(budget: Budget(metadata: metadata, definition: definition), schedule: schedule)
         }
 
         private static func book(
