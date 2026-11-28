@@ -218,10 +218,17 @@ def sample_arguments(text):
 
 def argument_check(arguments):
     environment = {key: value for key, value in os.environ.items() if key != "VEYRANDI_SIMULATOR_ID"}
-    result = subprocess.run(
-        ["bash", str(ROOT / "tools/test-ios.sh"), *arguments],
-        cwd=ROOT, env=environment, capture_output=True, text=True, timeout=30,
-    )
+    # A stub mise hides the Simulator of .mise.local.toml, so a valid command stops at the Simulator check
+    # instead of starting a build.
+    with tempfile.TemporaryDirectory() as stubs:
+        stub = pathlib.Path(stubs) / "mise"
+        stub.write_text("#!/bin/sh\nexit 1\n")
+        stub.chmod(0o755)
+        environment["PATH"] = stubs + os.pathsep + environment.get("PATH", "")
+        result = subprocess.run(
+            ["bash", str(ROOT / "tools/test-ios.sh"), *arguments],
+            cwd=ROOT, env=environment, capture_output=True, text=True, timeout=30,
+        )
     return result.returncode, result.stderr.strip()
 
 
