@@ -45,12 +45,14 @@
                             }
                             .accessibilityIdentifier("native.transaction.lifeTime")
                         }
-                        if value.isMoreThanOneDay {
-                            Text.shell("Was it worth the time?")
-                                .accessibilityIdentifier("native.transaction.reflection")
-                        }
                     case .failure(let gap)?: gapRow(gap)
                     case nil: EmptyView()
+                    }
+                } footer: {
+                    if case .success(let value)? = record.cost, value.isMoreThanOneDay {
+                        Text.shell("Was it worth the time?")
+                            .foregroundStyle(Lumen.secondaryInk)
+                            .accessibilityIdentifier("native.transaction.reflection")
                     }
                 }
             }
