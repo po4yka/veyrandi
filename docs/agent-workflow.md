@@ -125,6 +125,29 @@ concurrent sessions do not build at the same time:
 allow it around the repository tools and Swift package builds. When the command
 is not on `PATH`, run the inner command directly.
 
+## Git hooks
+
+`tools/git-hooks/` holds tracked Git hooks for all clients and people. Turn them
+on one time for the clone with `git config core.hooksPath tools/git-hooks`. The
+setting is in the shared `.git/config`, so it applies to all worktrees at once;
+each worktree runs the hooks of its own checkout. Tests live in
+`tools/tests/test_git_hooks.py`.
+
+| Hook | Rejects or runs |
+| --- | --- |
+| `commit-msg` | A subject that is not `type(scope): subject` with a type from `feat`, `fix`, `docs`, `test`, `build`, `chore`, `refactor`, `perf`, `ci`, `style`, or `revert`; the default `Merge branch` and `Revert "..."` subjects; a line that contains `codex` in any case; a `Co-Authored-By` trailer |
+| `pre-push` | The same message rules for each commit that no remote-tracking ref has, and a branch or tag name that contains `codex`; then `./tools/lint.sh` when Swift files or lint settings changed, and `python3 tools/verify-project.py` when `project.yml` or the Xcode project changed |
+
+The commit hook accepts a `fixup!`, `squash!`, or `amend!` subject on a
+Conventional subject, because `git commit --fixup` and `git rebase --autosquash`
+need it for local work. The push hook rejects these subjects: squash them before
+publication. Each failure prints one line. `pre-push` stops before the checks
+when a message fails. `lint.sh` takes no paths, so it checks the whole working
+tree (about 100 seconds), not the pushed commits. A push to a remote with no
+remote-tracking refs checks all of the history, and old commits can fail. Run Git
+from a shell with the mise tools. `--no-verify` skips the hooks; use it only when
+the owner asks.
+
 ## Language and Xcode tools
 
 For SourceKit-LSP setup, Swift navigation, and index freshness, read
