@@ -193,6 +193,60 @@ Load, not settled:
 
 Not done: the hero threads do not respond to the tilt; no module owns Core Motion for production; the privacy review of the motion read is not done; a Settings switch for the response does not exist (the gallery has a toggle).
 
+### Audit of the whole prototype and its fixes (2026-11-28)
+
+The audit read the code again, compared the prototype with the direction, and checked the doubtful points by calculation.
+
+**Corrections to earlier values in this record.** The contrast values above used an opaque secondary label color. The real color has an alpha of 0.77 in light appearance and 0.65 in dark appearance, so those ratios are too high. The first parser of the hitch tables read only a part of the rows; the corrected values differ little (a GPU time of 6.7 ms and not 6.9 ms at the 95th percentile for the edge-lit build). A median GPU time near 1 ms in each trace shows that this table is not a measure of the shader cost.
+
+**Found and fixed.**
+
+| Finding | Fix |
+| --- | --- |
+| The limit of the tint in a card was a guess (0.9 of the smallest page limit), and the dark appearance did not have the strength factor of production. With the worst light behind the card, the overspend color fell to about 2:1 in dark appearance | `LumenOpticsContrast` calculates the limits from the text colors: the page limit of each color, with the veil above it, and one budget for the text area of a card. The light behind the card, the tint in the slab, and the reflection share the budget. The calculated page limits agree with the production table (0.34, 0.46, 0.56 against 0.33, 0.45, 0.53 for the surplus mood in dark appearance). The dark factor of production applies |
+| The line colors used the limits of other colors | The same calculation gives their limits. The switch is off for the neutral mood, which has no line colors |
+| The tilt came from two parts of gravity. A device that stands upright gave the same value for a lean back and a lean forward | The tilt is the change of two angles from the three parts of gravity (`LumenTiltAngle`), with tests for the sign and for each way to hold the device |
+| Touch and scroll speed had no response | A touch on a card sends a ring through the light, bends the light under the finger for a part of a second, and plays one haptic through the Haptics switch. The scroll speed (`LumenScrollSway`) makes the rays lean and the refraction longer |
+| Three reads of the light for each bevel pixel gave a color fringe that no capture showed: the channels differ by 1.8 pt at most, and the light has no detail of that size | One refracted ray |
+| The loops stopped only for Reduce Motion | The gallery uses the stop conditions of production: on screen, active scene, Reduce Motion, and Low Power Mode with its notification. The motion sensor stops with them |
+| A card read the light in window coordinates | A named coordinate space with the offset of the safe area |
+| The share of the card color was a number | The opacity of the veil color |
+| The frosted light was 10 % stronger than the light with rays | The mean of the squared rays (0.28) |
+| The pool under a card is a darker band on a light page and can look like a shadow | No pool in light appearance |
+| The App target made a motion manager at each evaluation of the scene | The manager is made at the first start |
+| The filter and the math were in the Release build with no caller | Debug only. The Release check looks for the gallery and its launch argument |
+
+**Checked and found correct.** The line that feeds the cards has 74 % to 80 % of the strongest light of the same column. The filter lags 21 ms to 57 ms behind a tilt. CI on `main` failed for the coverage floor (95.41 % against 95.75 %) and for a compile error in other tests, not for the prototype; the tests of the prototype passed there.
+
+**Checks of the fixed build (2026-11-28).**
+
+- `LumenAuroraContrastTests` has a case for the optical card: for each mood and appearance, each text color keeps 4.5:1 on the page at the calculated page limit, on the veil above it, and in a card at the calculated budget. It passed on the iPhone 18 Pro Simulator (7 tests in the suite). The 12 tests of the tilt angles, the scroll speed, the filter, and the contrast math passed on the host in a separate package with the same source files.
+- The calculated budget for the text area of a card is 0.38 in light appearance and 0.29 to 0.39 in dark appearance, for the mood colors and the line colors.
+- Responses, measured as the change against the same frame with no response (one fixed pattern, of 255 levels): a touch changes the first card by 3.3 in dark appearance and 1.9 in light appearance (99th percentile 15 and 9); a tilt of 0.2 and 0.3 radians changes it by 12.3; the full scroll speed changes the open page by 1.7.
+- Frames during a scroll. The gallery moved its page down and up without a hand, one step for each frame, and `displayed-surfaces-per-second` of an Animation Hitches trace counted the frames. A hitch table alone does not show lost frames.
+
+| 12 second trace on the iPhone 17 Pro Max | Displayed frames each second | Hitches | Thermal state |
+| --- | --- | --- | --- |
+| Today, dark appearance, scroll | 58 to 60 | 1 | Nominal |
+| Curtain, dark appearance, scroll | 54 to 60 | 5 | Nominal |
+| Curtain, light appearance, scroll | 50 to 60 | 4 | Nominal |
+| Curtain, dark appearance, at rest with the motion sensor | 28 to 32 (the loop draws at 30 Hz) | 1 | Nominal |
+
+  The prototype loses up to 10 of 60 frames in a second during a scroll, and the current light loses up to 2. The app draws at 60 Hz in these traces; a 120 Hz scroll is not measured.
+- Reference research ran on AppLlama with two searches by meaning (finance screens with frosted cards above a light, and dark screens with panels lit from the top). The results are static screens of other products; none shows light in a slab or a tilt response, so they changed no variant. The 60fps server, which has motion, needs an authorization.
+
+**Not fixed.**
+
+- The corners of the card shader are circular.
+- Each card has its own loop.
+- The shaders of the prototype are in the Release shader library, because a shader file has no Debug condition.
+- The noise has no copy in Swift.
+- The hero threads do not respond to the tilt, and Settings has no switch for the responses; both are production parts.
+- A touch that starts a scroll also sends a ring.
+- The gallery is a page with synthetic content, not the Overview root.
+- The landscape orientation and iPad are not handled in the tilt.
+- No module owns Core Motion, and the privacy review is not done.
+
 ## Limits of this evidence
 
 - The device evidence is one screen: the Overview root in light appearance. Dark appearance, the other roots, and a scroll were not seen. `devicectl` can launch the app and capture the screen; it cannot tap.
