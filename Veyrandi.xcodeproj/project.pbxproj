@@ -6854,7 +6854,6 @@
 		};
 		059A9DF9C929DC6B7FD09254 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = EF5612F391BBBCD790709C11 /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = VeyrandiNorn04;
 				CODE_SIGN_ENTITLEMENTS = "$(VEYRANDI_MAC_ENTITLEMENTS)";
@@ -6910,7 +6909,6 @@
 		};
 		1A94433D729B16BE682E07EF /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = EF5612F391BBBCD790709C11 /* Signing.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Widgets/VeyrandiWidgets.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -6933,7 +6931,6 @@
 		};
 		1BA0229E7724EA0ADA0CAFEE /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = EF5612F391BBBCD790709C11 /* Signing.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Share/VeyrandiShare.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -7022,6 +7019,7 @@
 		};
 		3F25F5671AEDBAFC7D6E1CA4 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = EF5612F391BBBCD790709C11 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -7100,7 +7098,6 @@
 		};
 		4215EF484B9269DC314D13EF /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = EF5612F391BBBCD790709C11 /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = VeyrandiNorn04;
 				CODE_SIGN_ENTITLEMENTS = App/Veyrandi.entitlements;
@@ -7246,7 +7243,6 @@
 		};
 		69F7B648ADA7BCA8D2342A3E /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = EF5612F391BBBCD790709C11 /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = VeyrandiNorn04;
 				CODE_SIGN_ENTITLEMENTS = "$(VEYRANDI_MAC_ENTITLEMENTS)";
@@ -7285,7 +7281,6 @@
 		};
 		6DC2763FBA99FB086926AE2B /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = EF5612F391BBBCD790709C11 /* Signing.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Widgets/VeyrandiWidgets.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -7308,6 +7303,7 @@
 		};
 		834F0C8487A939CA379C28F2 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = EF5612F391BBBCD790709C11 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -7563,7 +7559,6 @@
 		};
 		F92527D8EC85361174FCBAEE /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = EF5612F391BBBCD790709C11 /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = VeyrandiNorn04;
 				CODE_SIGN_ENTITLEMENTS = App/Veyrandi.entitlements;
@@ -7596,7 +7591,6 @@
 		};
 		FFF937210832E5AC96AAD972 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = EF5612F391BBBCD790709C11 /* Signing.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Share/VeyrandiShare.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;

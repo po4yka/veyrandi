@@ -250,6 +250,19 @@ its On My iPhone storage, and adds the synthetic receipt to its photo library on
 time. The file and photo capture tests open them with the system pickers.
 `tools/ci-ios.py` runs the same step on the fresh device of each UI batch.
 
+### Physical device
+
+A physical iPhone needs a paid Apple Developer Program team. Put its Team ID in the ignored `config/Local.xcconfig` (copy `config/Local.xcconfig.example`). `config/Signing.xcconfig` applies to every target of the project, so the app, its extensions, and the test bundles use the same team. With `-allowProvisioningUpdates`, Xcode registers the device and creates the identifiers, the App Group, the iCloud container, and the development profiles. Enable Developer Mode on the device, and find its identifier with `xcrun devicectl list devices`.
+
+```sh
+xcodebuild -project Veyrandi.xcodeproj -scheme Veyrandi -destination "platform=iOS,id=<device-udid>" \
+  -derivedDataPath .local-output/device-dd -allowProvisioningUpdates build
+xcrun devicectl device install app --device <device-udid> .local-output/device-dd/Build/Products/Debug-iphoneos/Veyrandi.app
+xcrun devicectl device process launch --device <device-udid> --terminate-existing dev.po4yka.veyrandi
+```
+
+To run tests on the device, use the same `xcodebuild` arguments with `-only-testing:VeyrandiUITests/<Class>` and `test`. `tools/test-ios.sh` does not support a physical device: it signs ad hoc and stages fixtures for the Simulator only, so tests that need the staged files or photo fail on a device.
+
 ### Inspect the running app
 
 AXe (pinned in `.mise.toml`, guided by the
