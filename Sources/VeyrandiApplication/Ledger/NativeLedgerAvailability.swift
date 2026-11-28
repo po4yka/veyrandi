@@ -87,14 +87,13 @@ extension NativeWaitDecisions {
 }
 
 extension NativePurchaseReviews {
-    public static func eligiblePurchaseIfAvailable(
-        _ event: EntityID<LedgerEvent>, ledger: LedgerBook, book: NativePurchaseBook,
-        reportingCurrency: Currency?, rates: [ExchangeRateBasis], today: FinancialDate
-    ) -> NativeReviewablePurchase? {
+    public static func eligibleIfAvailable(
+        ledger: LedgerBook, book: NativePurchaseBook, reportingCurrency: Currency?, rates: [ExchangeRateBasis],
+        today: FinancialDate
+    ) -> [NativeReviewablePurchase]? {
         do {
             return try eligible(
-                ledger: ledger, book: book, reportingCurrency: reportingCurrency, rates: rates, today: today
-            ).first(where: { $0.event == event })
+                ledger: ledger, book: book, reportingCurrency: reportingCurrency, rates: rates, today: today)
         } catch { return nil }
     }
 }

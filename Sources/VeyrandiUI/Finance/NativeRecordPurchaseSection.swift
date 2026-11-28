@@ -80,10 +80,10 @@
 
         @ViewBuilder private func review(_ session: NativePurchaseSession) -> some View {
             if let book = ledger.book, let today = NativeFinancialDay.current(referenceDate),
-                let purchase = NativePurchaseReviews.eligiblePurchaseIfAvailable(
-                    event.id, ledger: book, book: session.book, reportingCurrency: currency?.value?.reportingCurrency,
+                let purchase = NativePurchaseReviews.eligibleIfAvailable(
+                    ledger: book, book: session.book, reportingCurrency: currency?.value?.reportingCurrency,
                     rates: currency?.value?.activeRates ?? [], today: today
-                )
+                )?.first(where: { $0.event == event.id })
             {
                 let stored = session.book.review(for: event.id)
                 Section {

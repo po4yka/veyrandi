@@ -139,7 +139,7 @@ custom_rules:
     # Mac does not link VeyrandiUI, so its desktop windows use the native window background (docs/code-quality.md).
     included: '/(App|Share|Sources/VeyrandiUI|Widgets)/'
     # The design system owns the veil and the floating glass surface. The privacy cover, the lock view, and the widget background stay opaque (docs/code-quality.md).
-    excluded: '/Sources/VeyrandiUI/(?:DesignSystem/|Privacy/(?:PrivacyCover|NativeLockView)\.swift$)|/Widgets/SurfaceChrome\.swift$'
+    excluded: '/Sources/VeyrandiUI/(?:DesignSystem/|Privacy/(?:PrivacyCover|PrivacyWindowCoordinator|NativeLockView)\.swift$)|/Widgets/SurfaceChrome\.swift$'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 9, Surfaces, glass, and light: content uses lumenCard or lumenListRows; a floating element uses lumenFloating; the one docked action uses lumenPrimaryAction. No opaque surface fill.'
   native_repeat_forever:

@@ -10,10 +10,13 @@
         @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
+        private func remaining(in book: LedgerBook) -> Money? {
+            NativePurchaseRefund.remainingIfAvailable(of: purchase, in: book)
+        }
+
         var body: some View {
             NavigationStack {
-                if let book = ledger.book, let money = NativePurchaseRefund.remainingIfAvailable(of: purchase, in: book)
-                {
+                if let book = ledger.book, let money = remaining(in: book) {
                     NativeRecordRefundForm(
                         purchase: purchase, remaining: money,
                         creditCurrency: NativePurchaseRefund.creditCurrency(of: purchase, in: book), locale: locale,

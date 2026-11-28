@@ -89,31 +89,6 @@
             }
         }
 
-        @ViewBuilder func recordContent(_ operation: LedgerCommandOperation) -> some View {
-            switch operation {
-            case .reviewedDebtSettlement(let value): repayment(value)
-            case .reviewedDebtSettlementChange(let value): debtChange(value)
-            case .debt(let value): debt(value)
-            case .account(let value): name(value.name)
-            case .unit(let value): Text(verbatim: value.currency.code)
-            case .opening(let value):
-                money(value.amount)
-                date(value.date)
-            case .reconciliation(let record):
-                Text.shell("Reconciliation")
-                date(record.cutoff)
-                money(record.statement)
-            case .event(let value): event(value)
-            case .trashEvents(let ids):
-                Text.shell("Move selected records to Trash")
-                records(ledger.book?.events.filter { ids.contains($0.id) } ?? [])
-            case .restore(let id):
-                Text.shell("Restore records")
-                records(ledger.book?.trash.first { $0.group.id == id }?.priorEvents ?? [])
-            default: EmptyView()
-            }
-        }
-
         @ViewBuilder func planningContent(_ operation: LedgerCommandOperation) -> some View {
             switch operation {
             case .reviewedSubscription(let value): subscription(value)
@@ -227,4 +202,36 @@
 
     }
 
+    extension NativeReviewedCommandContent {
+        @ViewBuilder func recordContent(_ operation: LedgerCommandOperation) -> some View {
+            switch operation {
+            case .reviewedDebtSettlement(let value): repayment(value)
+            case .reviewedDebtSettlementChange(let value): debtChange(value)
+            case .debt(let value): debt(value)
+            case .account(let value): name(value.name)
+            case .unit(let value): Text(verbatim: value.currency.code)
+            case .opening(let value):
+                money(value.amount)
+                date(value.date)
+            case .reconciliation(let record):
+                Text.shell("Reconciliation")
+                date(record.cutoff)
+                money(record.statement)
+            case .event(let value): event(value)
+            default: trashContent(operation)
+            }
+        }
+
+        @ViewBuilder func trashContent(_ operation: LedgerCommandOperation) -> some View {
+            switch operation {
+            case .trashEvents(let ids):
+                Text.shell("Move selected records to Trash")
+                records(ledger.book?.events.filter { ids.contains($0.id) } ?? [])
+            case .restore(let id):
+                Text.shell("Restore records")
+                records(ledger.book?.trash.first { $0.group.id == id }?.priorEvents ?? [])
+            default: EmptyView()
+            }
+        }
+    }
 #endif
