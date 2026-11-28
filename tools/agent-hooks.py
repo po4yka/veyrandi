@@ -201,10 +201,10 @@ def patch_edits(patch):
 def requested_edits(data):
     tool_input = data.get("tool_input")
     tool_input = tool_input if isinstance(tool_input, dict) else {}
-    raw = tool_input.get("file_path") or tool_input.get("notebook_path")
+    raw = tool_input.get("file_path") or tool_input.get("notebook_path") or tool_input.get("filePath")
     if isinstance(raw, str) and raw:
-        added = str(tool_input.get("content") or tool_input.get("new_string") or "")
-        return [(raw, added, str(tool_input.get("old_string") or ""))]
+        added = str(tool_input.get("content") or tool_input.get("new_string") or tool_input.get("newString") or "")
+        return [(raw, added, str(tool_input.get("old_string") or tool_input.get("oldString") or ""))]
     command = tool_input.get("command")
     if isinstance(command, str) and "*** Begin Patch" in command:
         return patch_edits(command)
@@ -217,6 +217,9 @@ def post_edit(root, data):
     merged = {}
     for raw, added, removed in requested_edits(data):
         path = Path(raw) if os.path.isabs(raw) else base / raw
+        # An Xcode MCP path starts with the project group, such as Veyrandi/Sources/File.swift.
+        if not path.is_file() and not os.path.isabs(raw) and "/" in raw:
+            path = base / raw.split("/", 1)[1]
         try:
             relative = path.resolve().relative_to(root).as_posix()
         except ValueError:

@@ -86,7 +86,7 @@ time and names only the findings that it did not report before.
 | Event | Feedback |
 | --- | --- |
 | Session start | Active change count, changes whose tasks are all done, and on-demand progress command; merged session worktrees and low free space; Simulator, tool, and Swift index warnings |
-| Edit | Record session paths; add a pre-release reminder for new Swift migration APIs; report new String Catalog text that explains the layout (EN) or reads as generated copy (EN and RU) (`tools/screen_text_lint.py`) |
+| Edit (Claude `Edit`, `Write`, `NotebookEdit`, and the Xcode MCP `XcodeWrite` and `XcodeUpdate`; Codex `apply_patch`) | Record session paths; add a pre-release reminder for new Swift migration APIs; report new String Catalog text that explains the layout (EN) or reads as generated copy (EN and RU) (`tools/screen_text_lint.py`) |
 | Stop | Added snapshot recording, skipped tests, unowned TODO/FIXME in applicable Swift files, and whitespace errors in edited files |
 
 Edit hooks do not format files, regenerate the project, or start validators.

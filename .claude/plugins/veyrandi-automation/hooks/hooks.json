@@ -15,7 +15,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|NotebookEdit",
+        "matcher": "Edit|Write|NotebookEdit|mcp__xcode__XcodeWrite|mcp__xcode__XcodeUpdate",
         "hooks": [
           {
             "type": "command",

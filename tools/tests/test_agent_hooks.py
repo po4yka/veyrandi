@@ -301,6 +301,15 @@ class StopTests(HookTestCase):
         self.assertNotIn("owned note", reason)
         self.assertIsNone(self.output(self.checkout.stop()))
 
+    def test_xcode_mcp_update_reaches_the_stop_review(self):
+        self.checkout.write("SnapshotTests/CardTests.swift", "struct CardTests {\n    let mode = Mode(record: .all)\n}\n")
+        payload = {"session_id": "s1", "hook_event_name": "PostToolUse", "tool_name": "mcp__xcode__XcodeUpdate",
+                   "cwd": str(self.checkout.root),
+                   "tool_input": {"filePath": "Veyrandi/SnapshotTests/CardTests.swift",
+                                  "oldString": "let name = \"card\"", "newString": "let mode = Mode(record: .all)"}}
+        self.output(self.checkout.run("post-edit", payload))
+        self.assertIn("record: .all", self.reason(self.checkout.stop()))
+
     def test_new_finding_is_reported_without_the_earlier_ones(self):
         self.checkout.edit("SnapshotTests/CardTests.swift", "struct CardTests {\n    let mode = Mode(record: .all)\n}\n")
         self.assertIn("record: .all", self.reason(self.checkout.stop()))
