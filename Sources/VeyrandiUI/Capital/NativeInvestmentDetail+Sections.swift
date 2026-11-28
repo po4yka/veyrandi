@@ -165,10 +165,7 @@
             _ title: LocalizedStringKey, _ value: ExactQuantity?, id: String,
             missing: LocalizedStringKey = "Unavailable"
         ) -> some View {
-            let projected = value.flatMap { quantity -> QuantizedMoney? in
-                guard case .money(let currency) = quantity.unit else { return nil }
-                return try? MoneyCalculations.quantize(quantity, using: .init(scale: currency.minorUnits))
-            }
+            let projected = value?.quantizedMoney
             return LabeledContent {
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)

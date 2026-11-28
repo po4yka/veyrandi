@@ -85,8 +85,12 @@
             let access = folder.startAccessingSecurityScopedResource()
             defer { if access { folder.stopAccessingSecurityScopedResource() } }
             let copy = FileManager.default.temporaryDirectory.appending(path: NativeFileSync.fileName)
-            try? FileManager.default.removeItem(at: copy)
-            guard (try? FileManager.default.copyItem(at: url, to: copy)) != nil else { return nil }
+            do {
+                if FileManager.default.fileExists(atPath: copy.path) { try FileManager.default.removeItem(at: copy) }
+                try FileManager.default.copyItem(at: url, to: copy)
+            } catch {
+                return nil
+            }
             return copy
         }
 

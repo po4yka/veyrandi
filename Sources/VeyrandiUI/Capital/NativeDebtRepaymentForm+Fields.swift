@@ -163,12 +163,7 @@
             .accessibilityElement(children: .combine).accessibilityIdentifier(id)
         }
         func quantity(_ title: LocalizedStringKey, _ value: ExactQuantity, id: String) -> some View {
-            let money: QuantizedMoney?
-            if case .money(let currency) = value.unit {
-                money = try? MoneyCalculations.quantize(value, using: .init(scale: currency.minorUnits))
-            } else {
-                money = nil
-            }
+            let money = value.quantizedMoney
             return LabeledContent {
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
