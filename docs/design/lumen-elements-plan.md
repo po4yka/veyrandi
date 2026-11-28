@@ -1,6 +1,6 @@
 # Lumen elements plan (2026-11-28)
 
-Status: a dated design record and a proposal, not a rule. It applies the light optics direction of 2026-11-28 to each custom visual element and proposes a signature element for each root. Nothing in this record is built. The owner answered the open questions on 2026-11-28; [Owner decisions](#35-owner-decisions-2026-11-28) holds the answers, and the text below includes them. Each number is still a start value for a prototype. The direction itself is in the Light optics part of the [Lumen foundation](overview-visual-foundation.md) and in `docs/design/light-optics-research.md`; this record does not change it. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
+Status: a dated design record and a proposal, not a rule. It applies the light optics direction of 2026-11-28 to each custom visual element and proposes a signature element for each root. The production design is not built. Prototypes of the new elements are in a debug gallery, and [Part 4](#part-4-prototypes-and-measurements-2026-11-28) has their findings and the device measurements. The owner answered the open questions on 2026-11-28; [Owner decisions](#35-owner-decisions-2026-11-28) holds the answers, and the text below includes them. Each number is still a start value for a prototype. The direction itself is in the Light optics part of the [Lumen foundation](overview-visual-foundation.md) and in `docs/design/light-optics-research.md`; this record does not change it. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
 
 ## Question
 
@@ -484,7 +484,7 @@ The owner answered these questions in the session of this record. An answer in b
 
 ### 3.6 Open after the decisions
 
-The owner answered each question of this record. These points stay open, and each needs a prototype or a measurement, not an answer.
+The owner answered each question of this record. These points needed a prototype or a measurement, not an answer. [Part 4](#part-4-prototypes-and-measurements-2026-11-28) has the result for each point.
 
 1. **The neutral mood on Planning has two meanings.** It states "faster than the even pace, within the limit", and it also states "no data, hidden, or loading". The reserve states the difference with its lit threads against its tracks; a prototype must show that the light alone does not mislead.
 2. **The loop rule is wide.** It permits a loop in each tile that obeys it, and the Overview root has many tiles. The stop conditions apply to each loop, but the rule sets no limit for the count of loops on one screen. A prototype of a root with more than one loop must show if a limit is necessary.
@@ -494,18 +494,113 @@ The owner answered each question of this record. These points stay open, and eac
 6. **The speed of the light on the hem.** The rate of change of the net worth needs a scale that gives a visible difference between a slow range and a fast range, and a rule for a range with one snapshot.
 7. **The slow wave of the current.** The current has a slow wave that moves its threads (owner decision 2026-11-18). The new loop rule lets only the light move. The wave stays as a named exception until the owner sees the current with no wave next to the current of today.
 
+## Part 4. Prototypes and measurements (2026-11-28)
+
+The owner asked for the prototypes and the measurements that [3.6](#36-open-after-the-decisions) names. This part records what was built, what was measured, and what each open point now states.
+
+### 4.1 What was built
+
+The prototypes are SwiftUI code in `Sources/VeyrandiUI/DesignSystem/LumenLab*.swift`. Each file is in a DEBUG condition, so no prototype ships. The app opens the gallery when it starts with the `-lumen-lab` argument.
+
+| Gallery page | Argument after `-lumen-lab` | Shows |
+| --- | --- | --- |
+| Planning: the reserve | `reserve` | The 24 threads, the step edge, the even pace line, the planned step, the heads at today, the overspend threads, a scrub, and five states (`-lumen-lab-state under`, `overPace`, `overLimit`, `empty`, `hidden`) with the mood of each state |
+| Analytics: the spectrum | `spectrum` | The lead bundle, the wedge, the five groups, the legend rows, a selection, and the hidden state |
+| Capital: the hem | `hem` | The assets and liabilities rays, the hem, the light on the hem, a scrub, and five states (`growth`, `slow`, `negative`, `single`, `hidden`) |
+| Transactions: the day line | `dayLine` | The line, the day ticks, the income marks, and the scroll of a list to a day |
+| Sentence chip: the gem | `gem` | The sticker of today, the gem with three caustic strengths, and the flat chip |
+| Goal moment: the film pass | `goal` | The ring that closes and the film pass on the ring and on the card edge |
+| Overview: the current and its wave | `current` | The hero current with a switch for its slow wave |
+| Four loops on one page | `loops` | The current, the reserve, the spectrum, and the hem on one page |
+| The light only | `aurora` | The aurora of today alone, as the baseline of a measurement |
+
+Other arguments: `-lumen-lab-light` and `-lumen-lab-dark` set the appearance; `-lumen-lab-tilt` takes `off`, `sweep`, `device`, or a number from -1 to 1; `-lumen-lab-band` takes the width of the highlight band; `-lumen-lab-still` stops the loops; `-lumen-lab-measure <seconds>` runs the frame meter and writes its result to the Documents folder of the app.
+
+To open the gallery on the check device:
+
+```sh
+xcrun devicectl device process launch --device <device-udid> --terminate-existing dev.po4yka.veyrandi -- -lumen-lab menu
+```
+
+Production code got three parts that change no default. The sentence chip has a third treatment, `.gem`, and the `lumenLight` environment value; the default stays the sticker. `LumenHeroCurrent` has a `wave` parameter that is true by default. `LumenEffects.metal` has the `lumenFilm` function. The read of the device attitude is in `App/VeyrandiApp.swift` in a DEBUG condition, because the module rules do not let VeyrandiUI import CoreMotion.
+
+Checks: `swift test --build-system native --filter LumenLabMathTests` on the host, 8 tests, exit 0; `tools/lint.sh`, exit 0; `xcodebuild build` for the device and for an iOS 27.0 Simulator, each succeeded. The default host build system stops at the Metal compile step for each `.metal` file of the package; that failure is older than this work.
+
+Evidence, local only, in `.local-output/lumen-lab/` of this worktree: 45 device screenshots (`shots/`), 40 Simulator screenshots and the frames of three interactions (`sim/`), the contact sheets (`sheets/`), the measurement files (`measure/`, `measure-sim/`), and the exported trace tables (`traces/`).
+
+Operated on the Simulator with AXe: the goal button with the film pass, a row of the spectrum, and a day of the day line. Not operated: the scrub of the reserve and of the hem, the tilt from the device attitude, and each haptic.
+
+### 4.2 Device measurements
+
+Configuration: iPhone 17 Pro Max, iOS 27.2.1 (24B156), Debug build of this branch, on a charger, thermal state Nominal in each trace. Each run is 12 seconds. The in-app meter reads a display link, which ran at 60 Hz, and the CPU time of the process; each case has two runs. Six cases also have an Instruments trace with the Animation Hitches template.
+
+| Case | CPU share of one core, two runs | Late frames on the main thread | Displayed frames each second (trace) | Hitches (trace) |
+| --- | --- | --- | --- | --- |
+| The light with its loop stopped | 1.1 %, 1.1 % | 0 | Not traced | Not traced |
+| The light only | 5.0 %, 4.9 % | 0 | 28 to 30 | 0 |
+| The current (built today) | 23.0 %, 25.8 % | 0 | 58 to 60 | 1 of 16.67 ms |
+| The reserve | 10.9 %, 12.5 % | 0 | 58 to 60 | 0 |
+| The spectrum | 12.5 %, 10.2 % | 0 | Not traced | Not traced |
+| The hem | 17.0 %, 17.0 % | 0 | Not traced | Not traced |
+| The loops page: the current, the reserve, and the spectrum on screen | 34.8 %, 32.5 % | 0 | 58 to 60 | 0 |
+| The loops page with a tilt that changes 60 times each second | 37.8 %, 39.0 % | 0 | 40 to 53, median 46 | 0 |
+| The reserve with the same tilt | 25.8 %, 26.0 % | 0 | 39 to 41 | 0 |
+
+What the values state:
+
+- **Each loop keeps its frame time.** No run has a late frame on the main thread, and the traces have one hitch of one frame in total. The light draws 30 frames each second; a hero loop next to it gives 58 to 60 displayed frames, because the two loops are not in step.
+- **The current is the most expensive loop.** It uses 23 % to 26 % of one core, about twice the reserve or the spectrum. By the owner decision of the same day, faster code comes first; the current is the first target.
+- **Three hero loops on one screen cost about one third of one core**, without a stop. The frame time gives no reason for a limit of loops on one screen. The CPU share does.
+- **The tilt response of the threads loses frames.** With a tilt that changes 60 times each second, the reserve alone shows 39 to 41 new frames each second, and three marks show 40 to 53. The hitch table is empty and the main thread has no late frame, because a canvas that draws off the main thread drops a frame; it does not delay it. A hitch count alone does not show this loss. The band adds about 14 points of CPU share to the reserve.
+- **The Simulator agrees in direction only.** In a Debug build on the Simulator, the loops page with the tilt gave 55 frames each second with 52 to 62 late frames; each other case kept 60.
+
+Not measured: the energy (no power trace was recorded; the CPU share is the nearest value), the heat of a long session (12 seconds cannot heat the device), a Release build, and a 120 Hz display link.
+
+### 4.3 The open points after the prototypes
+
+| Point of 3.6 | Status | Finding |
+| --- | --- | --- |
+| 1. The neutral mood on Planning has two meanings | Observed in screenshots; the owner did not judge it | "Faster than the even pace, within the limit" and "no budget" or "hidden" have the same neutral light, in light and dark appearance. The mark separates them at one look: lit threads with a step edge, against tracks only. The three moods of Planning show clearly: the surplus colors, the neutral colors, and the deficit colors |
+| 2. The count of loops on one screen | Measured | See 4.2. A limit is not necessary for the frame time. This record proposes a limit for the energy: one hero loop on a screen, and no loop in a tile before a measurement of that tile |
+| 3. The highlight band | Tested and measured; the owner must see it in motion | The test holds for each width from 4 % to 20 % of the bundle: the change is 15 % at most, and a lit thread stays stronger than a thread with no light. In the device screenshots the band is not visible in light appearance at a width of 14 % or of 6 %, and it is faint in dark appearance. The lab has a width control. The frame loss of 4.2 comes first: the band needs a cheaper drawing before a value for its width has a use |
+| 4. The frame time and the energy | Frame time measured; energy not measured | See 4.2 |
+| 5. The film pass | Built and operated; one part not possible | The pass plays on the ring and on the card edge after the goal button. The color is two-beam interference at three wavelengths, not the full Airy sum. In the middle of the pass the film covers the whole 96 pt ring, because the band is wider than the ring. The fringe of the veil edge is not built, so the order of the two effects was not tested |
+| 6. The speed of the light on the hem | Built and tested | The speed is half of the base speed with no change, and it reaches twice the base speed at a change of 5 % of the net worth for each snapshot. A range with one snapshot has no light. The value of 5 % is a start value |
+| 7. The slow wave of the current | Built; the owner did not judge it | The lab has the current with a switch for the wave. A still frame with the wave and a still frame with no wave look the same, so only the owner with the lab open can compare them |
+
+### 4.4 Other findings
+
+1. **A running light does not work on a light page as it works on a dark page.** In dark appearance the light is white on a lit thread, and it reads as light. In light appearance the first version made the ink darker, and it read as a smudge on the reserve. The lab now uses the tint. On the hem the tint is also the color of the current period, so the running light reads as a second "current period" part of the line. The three new loops need their own answer for light appearance before a build. This agrees with the direction: a light page cannot emit.
+2. **The lit threads of the reserve were too heavy.** At 85 % of the ink, 24 threads read as a black block in light appearance. The lab uses 70 %.
+3. **The hem with the liabilities reads as a range chart.** With 12 snapshots the rays are thin and far from each other. In light appearance the mark looks like a chart with error bars, not like a curtain. In dark appearance the rays read better. The owner selected this form from a text option and did not see it.
+4. **The caustic of the gem is not visible at the value of today.** At 14 % (light) and 22 % (dark) the capsule looks like the flat capsule of today. At twice that value the color reads as light from the gem, and at three times it is clear. The proposal of [R1](#r1-the-gem-and-its-caustic) held the strongest value at the value of today to keep the contrast; a visible caustic needs a higher value and a contrast test for the chip name.
+5. **The gem reads cleaner than the sticker at the size of the sentence.** With the tilt and with no keyline and no shadow, the tile has a clear edge on the page in light and dark appearance.
+6. **The spectrum works as drawn.** The groups, the rows, and the selection agree. The fan uses 56 % of the width and the rows use the other part.
+7. **The day line scrolls the list, and then it is not on the screen.** A tap on a day moved the list to that day, and the line left with the lead, as [2.2](#22-transactions-the-day-line) states. The person cannot use it again before a scroll to the top.
+8. **The film pass is strong.** In the frozen frames the whole ring has the film colors. This is the form that the owner selected.
+
+### 4.5 What stays open
+
+1. The owner must look at the lab on the device: the wave of the current, the highlight band at each width, the three moods of Planning, the hem, the three caustic strengths, and the film pass. No screenshot can answer these points.
+2. A cheaper drawing of the highlight band, then the same trace again. Until then the decision "the hero threads respond to a tilt" has a measured cost of one third of the frames.
+3. Faster drawing of the current, with the CPU share of 4.2 as the baseline.
+4. An answer for the running light in light appearance.
+5. A power trace and a session of some minutes, for the energy and the heat.
+6. The contrast of the chip name on a caustic of two and of three times the value of today.
+
 ## Limits of this evidence
 
-- No element of Part 2 was drawn. The reading of 24 threads as a budget, as a composition, and as a level is a claim until a prototype with the owner.
+- The elements of Part 2 exist as prototypes with synthetic data. The owner did not look at them in this session, so the reading of 24 threads as a budget, as a composition, and as a level is still a claim.
 - The contrast of text on a caustic, and of a lit thread on the new field, is not measured.
 - The device evidence is the Overview root in light appearance. The verdict "the flat columns need the optical veil first" comes from the code, not from a screen.
 - The reference set is 12 screens. It supports "the donut and the plain line are the default of the category"; it does not show that no product has a thread mark.
-- The frame time of a `Canvas` hero with a scrub was not measured. The current draws 24 threads at 30 frames each second off the main thread, which is the nearest evidence.
+- The frame time of each hero loop is in 4.2. The frame time during a scrub was not measured.
+- The device measurements are from a Debug build, 12 seconds for each run, two runs for each case, on one device. They are not a Release measurement, and they do not cover heat or energy.
 - The owner decisions of 3.5 are answers to questions with short text options, in two rounds. The owner saw no drawing of a hero, a loop, the highlight band, or the film pass. A prototype can change an answer.
 
 ## Sources
 
-- Code: the files that the inventory names, at commit `7d6edf548`.
+- Code: the files that the inventory names, at commit `7d6edf548`; the prototypes of Part 4, at commits `af9136f21` and `4e60acba7` of this branch.
 - [DESIGN.md](../../DESIGN.md) section 1; sections [3](spec/03-information-architecture.md), [4](spec/04-modular-dashboard.md), [5](spec/05-cash-flow-and-chart-language.md), [6](spec/06-entry-editing-and-review.md), [7](spec/07-reports-facts-and-ai-dialogue.md), [8](spec/08-trips-and-other-contexts.md), [9](spec/09-visual-system.md), [10](spec/10-motion-and-feedback.md), [13](spec/13-state-and-recovery-design.md), and [16](spec/16-widgets.md); the [Lumen foundation](overview-visual-foundation.md); the [shader motion research](shader-motion-research.md).
 - `docs/design/light-optics-research.md` and the Light optics part of the Lumen foundation, read in the main checkout on 2026-11-28 before they were committed.
 - AppLlama, screens by reference (app id and screen id), viewed on 2026-11-28: `942571931/oth_5zivx`, `936422955/oth_zorva`, `635861140/oth_l7rc6`, `1032467659/oth_sbje5`, `486312413/oth_evk2m`, `471713959/oth_wte2o`, `6751181747/oth_53m3j`, `1525179720/oth_o7uuh`, `1525179720/oth_nyywf`, `1001257338/oth_ssruz`, `1001257338/onb_s2sqb`, `6445964121/oth_bs9ui`.
