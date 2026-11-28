@@ -24,11 +24,13 @@
         let expenses: [NativeBudgetPreviewFixture.Expense]
         var planned: (amount: String, currency: Currency)?
 
+        private func makeFixture() throws -> NativeBudgetPreviewFixture.Lead {
+            try NativeBudgetPreviewFixture.lead(expenses: expenses, planned: planned)
+        }
+
         var body: some View {
-            if let built = NativeBudgetPreviewFixture.lead(expenses: expenses, planned: planned) {
+            NativePreviewFixture(makeFixture) { built in
                 NativePlanningLeadBlock(lead: built.lead, plan: built.plan, shares: built.shares)
-            } else {
-                Text(verbatim: "The preview data could not be built.")
             }
         }
     }

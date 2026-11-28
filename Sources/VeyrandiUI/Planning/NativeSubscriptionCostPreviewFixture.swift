@@ -17,7 +17,11 @@
             try FinancialDate(year: year, month: month, day: day)
         }
 
-        static var today: FinancialDate? { try? day(2026, 9, 24) }
+        enum Failure: Error {
+            case missingShare
+        }
+
+        static func today() throws -> FinancialDate { try day(2026, 9, 24) }
 
         private static func subscription(
             _ name: String, _ schedule: RecurrenceSchedule, anchor: FinancialDate, steps: [Step]
@@ -65,21 +69,22 @@
             ]
         }
 
-        static func plan(_ plans: [SubscriptionPlan]) -> NativeSubscriptionPlan? {
-            guard let today else { return nil }
-            return try? NativeSubscriptionPlan.make(plans: plans, today: today, reportingCurrency: .eur)
+        static func plan(_ plans: [SubscriptionPlan]) throws -> NativeSubscriptionPlan {
+            try NativeSubscriptionPlan.make(plans: plans, today: today(), reportingCurrency: .eur)
         }
 
-        static var loaded: NativeSubscriptionPlan? { (try? plans()).flatMap(plan) }
-        static var incomplete: NativeSubscriptionPlan? { (try? plans(missingPrice: true)).flatMap(plan) }
+        static func loaded() throws -> NativeSubscriptionPlan { try plan(plans()) }
+        static func incomplete() throws -> NativeSubscriptionPlan { try plan(plans(missingPrice: true)) }
 
-        static var share: NativeSubscriptionMonthShare? {
-            guard let average = loaded?.averageMonth, let month = try? day(2026, 9, 1) else { return nil }
-            func quantity(_ amount: String) -> ExactQuantity? {
-                (try? Money(amount, currency: .eur)).map { MoneyCalculations.quantity($0) }
-            }
-            return try? NativeSubscriptionMonthShare.make(
-                averageMonth: average, spending: quantity("1378.22"), income: quantity("3410.00"), month: month)
+        static func share() throws -> NativeSubscriptionMonthShare {
+            guard let average = try loaded().averageMonth else { throw Failure.missingShare }
+            let spending = MoneyCalculations.quantity(try Money("1378.22", currency: .eur))
+            let income = MoneyCalculations.quantity(try Money("3410.00", currency: .eur))
+            guard
+                let share = try NativeSubscriptionMonthShare.make(
+                    averageMonth: average, spending: spending, income: income, month: day(2026, 9, 1))
+            else { throw Failure.missingShare }
+            return share
         }
     }
 #endif
