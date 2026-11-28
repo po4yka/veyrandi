@@ -5,24 +5,27 @@
 prefix_rule(pattern = ["git"], decision = "allow", justification = "Git work in the checkout")
 prefix_rule(pattern = ["gh"], decision = "allow", justification = "GitHub CLI for PRs, runs, and issues")
 
-prefix_rule(
-    pattern = [[
-        "./tools/analyze.sh",
-        "./tools/build.sh",
-        "./tools/check-specs.sh",
-        "./tools/check.sh",
-        "./tools/lint.sh",
-        "./tools/openspec.sh",
-        "./tools/prepare-swift-lsp.sh",
-        "./tools/record-snapshots.sh",
-        "./tools/run-analysis-groups.sh",
-        "./tools/swift-lsp-mcp.sh",
-        "./tools/test-ios.sh",
-        "./tools/verify-release.sh",
-    ]],
-    decision = "allow",
-    justification = "Repository validation and build scripts",
-)
+TOOL_SCRIPTS = [
+    "./tools/analyze.sh",
+    "./tools/build.sh",
+    "./tools/check-specs.sh",
+    "./tools/check.sh",
+    "./tools/lint.sh",
+    "./tools/openspec.sh",
+    "./tools/prepare-swift-lsp.sh",
+    "./tools/record-snapshots.sh",
+    "./tools/run-analysis-groups.sh",
+    "./tools/swift-lsp-mcp.sh",
+    "./tools/test-ios.sh",
+    "./tools/verify-release.sh",
+]
+
+prefix_rule(pattern = [TOOL_SCRIPTS], decision = "allow", justification = "Repository validation and build scripts")
+
+# build-gate is the owner's machine-wide build slot (docs/agent-workflow.md); allow it only around repository work.
+prefix_rule(pattern = ["build-gate", "--", TOOL_SCRIPTS], decision = "allow", justification = "Heavy repository work in the build slot")
+prefix_rule(pattern = ["build-gate", "--", "mise", "exec", "--", TOOL_SCRIPTS], decision = "allow")
+prefix_rule(pattern = ["build-gate", "--", "swift", ["build", "test"]], decision = "allow")
 
 prefix_rule(
     pattern = ["python3", [

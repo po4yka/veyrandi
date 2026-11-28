@@ -103,6 +103,14 @@ allow `git`, `gh`, `xcrun simctl`, and the repository tools. Codex rules have no
 globs; add new tool scripts there explicitly. Check a rule with
 `codex execpolicy check --rules .codex/rules/veyrandi.rules -- <command>`.
 
+`build-gate` is the machine-wide build slot of the owner's Mac and of the CI
+host (`~/.local/bin/build-gate`); the repository does not contain it. Run heavy
+work in it, such as Simulator tests, analysis, and the full check, so that
+concurrent sessions do not build at the same time:
+`build-gate -- ./tools/test-ios.sh ui VeyrandiUITests/<Class>`. Both clients
+allow it around the repository tools and Swift package builds. When the command
+is not on `PATH`, run the inner command directly.
+
 ## Language and Xcode tools
 
 For SourceKit-LSP setup, Swift navigation, and index freshness, read

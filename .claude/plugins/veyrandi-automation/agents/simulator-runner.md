@@ -22,7 +22,9 @@ You run Veyrandi iOS tests and report the result. You do not edit files.
    not select another Simulator.
 3. Run `build-gate -- ./tools/test-ios.sh <lane> <Target/Class> ...` (or
    `build-gate -- ./tools/test-ios.sh --full <lane>`) in the foreground with a
-   long timeout. Acquire the machine gate once at the top level.
+   long timeout. Acquire the machine gate once at the top level. When
+   `command -v build-gate` finds nothing, run the same `./tools/test-ios.sh`
+   command without it and say so.
 4. On failure, read the command log printed by that run and its matching
    `-summary.json` in `VEYRANDI_TEST_OUTPUT_ROOT` (default `.local-output`). Use
    `xcrun xcresulttool get test-results tests --path <xcresult>` when the
