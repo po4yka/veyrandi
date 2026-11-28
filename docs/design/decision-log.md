@@ -244,3 +244,5 @@ owner's iPhone 17 Pro Max ([light optics research](light-optics-research.md)).
   [Lumen foundation](overview-visual-foundation.md#light-optics) holds it. It is planned and not built, and its
   values are open until the owner selects a prototype variant (section 9, stage 3; section 15).
 - The owner's iPhone 17 Pro Max is the check device for this work.
+
+The owner also decided that each screen supports a right-to-left layout and long text before a language needs it, so that languages such as Arabic, Japanese, and Chinese can enter later with their translation only (section 11).

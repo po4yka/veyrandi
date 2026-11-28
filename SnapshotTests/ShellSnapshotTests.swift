@@ -27,6 +27,7 @@ final class ShellSnapshotTests: XCTestCase {
         var colorScheme: ColorScheme = .light
         var textSize: TextSize = .large
         var locale = Locale(identifier: "en_US_POSIX")
+        var layoutDirection: LayoutDirection = .leftToRight
 
         var userInterfaceStyle: UIUserInterfaceStyle { colorScheme == .dark ? .dark : .light }
         var dynamicTypeSize: DynamicTypeSize { textSize.dynamicTypeSize }
@@ -111,6 +112,11 @@ final class ShellSnapshotTests: XCTestCase {
     }
 
     @MainActor
+    func testShellPhoneRightToLeft() {
+        assertShellSnapshot(overview, state: shellState(), render: Render(layoutDirection: .rightToLeft))
+    }
+
+    @MainActor
     func testShellPadPortrait() {
         assertShellSnapshot(
             overview, state: shellState(), render: Render(configuration: .iPadPro11(.portrait), scale: 2))
@@ -142,7 +148,7 @@ final class ShellSnapshotTests: XCTestCase {
             .environment(\.locale, render.locale)
             .environment(\.timeZone, .gmt)
             .environment(\.dynamicTypeSize, render.dynamicTypeSize)
-            .environment(\.layoutDirection, .leftToRight)
+            .environment(\.layoutDirection, render.layoutDirection)
             .preferredColorScheme(render.colorScheme)
             .transaction { transaction in
                 transaction.animation = nil
@@ -162,7 +168,7 @@ final class ShellSnapshotTests: XCTestCase {
             traits.displayScale = render.scale
             traits.userInterfaceStyle = render.userInterfaceStyle
             traits.preferredContentSizeCategory = render.contentSizeCategory
-            traits.layoutDirection = .leftToRight
+            traits.layoutDirection = render.layoutDirection == .rightToLeft ? .rightToLeft : .leftToRight
             traits.accessibilityContrast = .normal
         }
         verifyReviewedSnapshot(

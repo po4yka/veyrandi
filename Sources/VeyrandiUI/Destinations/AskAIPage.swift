@@ -179,7 +179,7 @@
                     Text.shell(period.title)
                     Text(verbatim: "·").accessibilityHidden(true)
                     Text.shell("Accounts: \(units.count)")
-                    Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                    Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
                         .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
                 }
                 .frame(minHeight: 44)

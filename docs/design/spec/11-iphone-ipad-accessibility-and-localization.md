@@ -108,6 +108,34 @@ Accessibility is part of every screen contract:
   from the amount and never from the locale. Layouts allow Russian text up to 30%
   longer than the English text.
 
+**Owner decision (2026-11-28):** each screen works in a right-to-left layout and
+with long text before a language needs it. The first release still has English and
+Russian (F-083); a new language enters with its translation.
+
+- Direction: use leading and trailing, never left and right. A symbol that points
+  along the reading direction uses its `forward` or `backward` name, such as
+  `chevron.forward`. Custom geometry does not mirror by itself: a `Path`, a
+  `Canvas`, an `.offset(x:)`, or the position of a chart mark reads
+  `layoutDirection`, as `NativeOverviewRunway` does. The digits of an amount, the
+  light and its shaders, and a diagonal trend arrow such as `arrow.up.right` stay
+  left to right.
+- Mixed direction: a name, an amount, or a code goes into its sentence by
+  interpolation in one catalog entry, so the system isolates its direction. Never
+  join the parts of a sentence.
+- Length: layouts allow text twice as long as the English text, the length of the
+  Double-Length pseudolanguage.
+- Before a language with a different script enters, such as Arabic, Hebrew,
+  Japanese, Chinese, Thai, or Hindi:
+  - `VeyrandiTypography.tracking` gives 0 for that script. Tracking breaks the
+    joined letters of Arabic and adds space between CJK characters.
+  - Decide the digits of the Geist figures. Geist has no glyphs for Arabic-Indic or
+    other native digits, and the system can format numbers with them.
+  - Each part that reads the language gets that language or a stated fallback: the
+    capture parser, Vision text recognition, Speech, the language of AI answers,
+    and the App Shortcuts phrases.
+  - The catalog has each plural form of the language. Arabic has six: zero, one,
+    two, few, many, and other.
+
 **Owner decision (2026-10-13):** contrast has numeric floors and a failing gate. This
 replaces the contrast decision of 2026-10-06. Section 9 (Contrast floors and the
 gate) is the one place that lists the floors, the pairs, and the surfaces. An
@@ -123,4 +151,9 @@ Menu actions have a reachable visible route; custom actions have meaningful labe
 ## Checks
 
 [Rules and their checks](../../rules.md) maps the rules of this document to these checks:
-[`device-idiom`](../../rules.md#source-rules), [`minimum-scale-factor`](../../rules.md#source-rules), [`tap-gesture`](../../rules.md#source-rules), [`ad-hoc-formatter`](../../rules.md#source-rules), [`locale-current`](../../rules.md#source-rules), [`catalog-russian`](../../rules.md#repository-rules).
+[`device-idiom`](../../rules.md#source-rules), [`minimum-scale-factor`](../../rules.md#source-rules), [`tap-gesture`](../../rules.md#source-rules), [`ad-hoc-formatter`](../../rules.md#source-rules), [`locale-current`](../../rules.md#source-rules), [`directional-symbol`](../../rules.md#source-rules), [`catalog-russian`](../../rules.md#repository-rules).
+The snapshot `ShellSnapshotTests.testShellPhoneRightToLeft` and the UI test
+`ShellAccessibilityTests.testEveryRootPassesTheAuditRightToLeftWithDoubleLengthText`
+check that each root mirrors and keeps its controls usable with text twice as long.
+The audit leaves out `textClipped`, because the system tab bar truncates long labels.
+Look for clipped text in the screen recording of the test result.
