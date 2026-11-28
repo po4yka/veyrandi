@@ -98,7 +98,7 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         let save = app.buttons["native.earningBasis.save"]
         lifeType("0", into: rate, in: app)
         XCTAssertFalse(save.isEnabled)
-        rate.typeText(XCUIKeyboardKey.delete.rawValue + "20")
+        rate.typeText(".5")
         XCTAssertTrue(save.isEnabled)
         save.tap()
         XCTAssertTrue(rate.waitForNonExistence(timeout: shellTimeout))
