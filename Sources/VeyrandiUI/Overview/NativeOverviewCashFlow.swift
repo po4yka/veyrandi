@@ -39,7 +39,7 @@
 
         private var summary: DifferenceSummary? {
             try? snapshot.differenceSummary(
-                hidden: hidden, locale: locale, lifeTime: lifeTimeUnit ? lifeTime : nil, book: ledger.book)
+                hidden: hidden, locale: locale, lifeTime: lifeTimeUnit ? lifeTime : nil)
         }
 
         var body: some View {

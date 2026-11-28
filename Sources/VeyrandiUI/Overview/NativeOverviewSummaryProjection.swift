@@ -5,10 +5,10 @@
 
     extension NativeOverviewSnapshot {
         func differenceSummary(
-            hidden: Bool, locale: Locale, lifeTime: NativeLifeTime? = nil, book: LedgerBook? = nil
+            hidden: Bool, locale: Locale, lifeTime: NativeLifeTime? = nil
         ) throws -> DifferenceSummary {
             let base = try NativeDifferenceProjection.summary(report, hidden: hidden)
-            guard case let .loaded(totals) = base.phase else { return base }
+            guard case let .loaded(totals) = base.phase, let reportValue = report.value else { return base }
             let largest = largestShares(locale: locale)
             let future = query.period.start > query.today
             let covered = future ? query.period.end : min(query.period.end, query.today)
@@ -39,27 +39,29 @@
                                     } == true || OverviewPresentation.wasRounded(report.value?.totals.netSpending))
                         },
                         largest: largest, missingRates: totals.missingRates,
-                        life: hidden ? nil : lifeTime.map { lifeTotals($0, book: book, locale: locale) }
+                        life: hidden ? nil : lifeTime.map { lifeTotals($0, report: reportValue, locale: locale) }
                     )
                 )
             )
         }
 
-        private func lifeTotals(_ time: NativeLifeTime, book: LedgerBook?, locale: Locale) -> DifferenceTotals.Life {
-            var dates: [EntityID<EventComponent>: FinancialDate] = [:]
-            for event in book?.events ?? [] {
-                for component in event.components { dates[component.id] = event.dates.financialDate }
-            }
-            var purchases: [EntityID<EventComponent>: FinancialDate] = [:]
-            for link in book?.events.flatMap(\.content.annotations.refundLinks) ?? [] {
-                if let purchase = link.purchase, let date = dates[purchase.id] { purchases[link.refund.id] = date }
-            }
-            let parts = (report.value?.rows ?? []).compactMap { row -> NativeLifeTimePart? in
-                guard row.income || row.expense || row.refund else { return nil }
-                let date = row.refund ? purchases[row.component.id] ?? row.date : row.date
-                return .init(
-                    kind: row.income ? .income : row.refund ? .refund : .expense, original: row.original,
-                    share: row.share, date: date, category: row.category?.id)
+        private func lifeTotals(_ time: NativeLifeTime, report: FinancialReport, locale: Locale) -> DifferenceTotals.Life {
+            let refunds = NativeLifeTimeRefunds(events: report.read.source.ledger.events)
+            var parts: [NativeLifeTimePart] = []
+            for row in report.rows where row.income || row.expense || row.refund {
+                if row.refund {
+                    guard let covered = try? refunds.parts(
+                        component: row.component.id, original: row.original, date: row.date, share: row.share,
+                        category: row.category?.id)
+                    else { return .init(income: nil, expense: nil, difference: nil) }
+                    parts.append(contentsOf: covered)
+                } else {
+                    guard let part = NativeLifeTimePart(
+                        kind: row.income ? .income : .expense, original: row.original, share: row.share,
+                        date: row.date, category: row.category?.id)
+                    else { return .init(income: nil, expense: nil, difference: nil) }
+                    parts.append(part)
+                }
             }
             let flow = time.flow(parts)
             return .init(
