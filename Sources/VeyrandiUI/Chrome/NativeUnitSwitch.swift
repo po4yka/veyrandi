@@ -18,34 +18,15 @@
             if let shell {
                 let life = shell.lifeTimeUnit && lifeTime != nil
                 HStack(spacing: 0) {
-                    Button {
-                        select(false, shell)
-                    } label: {
-                        segment(moneyGlyph, selected: !life)
-                    }
-                    Button {
-                        select(true, shell)
-                    } label: {
-                        segment("hourglass", selected: life)
-                    }
+                    unitButton(life: false, selected: !life, shell: shell)
+                    unitButton(life: true, selected: life, shell: shell)
                 }
                 .buttonStyle(.plain)
                 .padding(4)
                 .lumenFloating(.line)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .accessibilityElement(children: .ignore)
+                .accessibilityElement(children: .contain)
                 .accessibilityLabel(Text.shell("Display unit"))
-                .accessibilityValue(life ? Text.shell("Time") : Text.shell("Money"))
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { select(!life, shell) }
-                .accessibilityShowsLargeContentViewer {
-                    Label {
-                        life ? Text.shell("Time") : Text.shell("Money")
-                    } icon: {
-                        Image(systemName: life ? "hourglass" : moneyGlyph)
-                    }
-                }
-                .accessibilityIdentifier("shell.unitSwitch")
                 .onGeometryChange(for: CGPoint.self) {
                     let frame = $0.frame(in: .global)
                     return CGPoint(x: frame.midX, y: frame.midY)
@@ -53,6 +34,26 @@
                     center = $0
                 }
                 .sheet(isPresented: $selectingBasis) { basisSheet(shell) }
+            }
+        }
+
+        private func unitButton(life: Bool, selected: Bool, shell: ShellState) -> some View {
+            let name = life ? "hourglass" : moneyGlyph
+            let label = life ? Text.shell("Time") : Text.shell("Money")
+            return Button {
+                select(life, shell)
+            } label: {
+                segment(name, selected: selected)
+            }
+            .accessibilityLabel(label)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+            .accessibilityIdentifier(life ? "shell.unitSwitch.time" : "shell.unitSwitch.money")
+            .accessibilityShowsLargeContentViewer {
+                Label {
+                    label
+                } icon: {
+                    Image(systemName: name)
+                }
             }
         }
 

@@ -51,16 +51,17 @@ final class NativeTransactionFiltersTests: XCTestCase {
 
     func testTransactionSearchCanReturnToMoneyInOneAction() {
         let app = launchPreparedShell(.filterSource, ShellLaunch.english + ["-native-test-pay-rate", "20", "EUR"])
-        let unit = app.shellElement("shell.unitSwitch")
+        let unit = app.buttons["shell.unitSwitch.time"]
         XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
-        unit.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5)).tap()
-        XCTAssertTrue(waitForShell(unit, property: "value", equals: "Time"))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         selectShellRoot(.transactions, in: app)
         openEmptySearch(in: app)
         XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
-        unit.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5)).tap()
+        app.buttons["shell.unitSwitch.money"].tap()
         XCTAssertTrue(unit.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(app.searchFields.firstMatch.exists)
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
     }
 
     func testRecentSearchesRunAgainAndHideAmountsWhileHidden() async {

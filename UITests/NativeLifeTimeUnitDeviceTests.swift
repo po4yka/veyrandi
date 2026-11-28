@@ -3,10 +3,10 @@
 
     @MainActor
     final class NativeLifeTimeUnitDeviceTests: XCTestCase {
-        private func change(_ unit: XCUIElement, to value: String, at offset: Double, card: XCUIElement) {
+        private func change(_ unit: XCUIElement, card: XCUIElement) {
             let before = card.label
-            unit.coordinate(withNormalizedOffset: CGVector(dx: offset, dy: 0.5)).tap()
-            let reached = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: unit)
+            unit.tap()
+            let reached = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: unit)
             let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", before), object: card)
             XCTAssertEqual(XCTWaiter.wait(for: [reached, shown], timeout: shellTimeout), .completed)
         }
@@ -16,15 +16,16 @@
                 ShellLaunch.english + [
                     "-native-test-store", UUID().uuidString, "-native-test-demo", "-native-test-pay-rate", "20", "EUR",
                 ])
-            let unit = app.descendants(matching: .any)["shell.unitSwitch"]
-            XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+            let time = app.buttons["shell.unitSwitch.time"]
+            let money = app.buttons["shell.unitSwitch.money"]
+            XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
             let card = app.buttons["summary.difference"]
             XCTAssertTrue(card.waitForExistence(timeout: shellTimeout))
             let options = XCTMeasureOptions()
             options.iterationCount = 5
             measure(metrics: [XCTHitchMetric(application: app)], options: options) {
-                change(unit, to: "Time", at: 0.75, card: card)
-                change(unit, to: "Money", at: 0.25, card: card)
+                change(time, card: card)
+                change(money, card: card)
             }
         }
     }

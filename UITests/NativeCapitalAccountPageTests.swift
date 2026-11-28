@@ -6,10 +6,10 @@ extension NativeCapitalTests {
         let app = launchPreparedShell(
             NativeTestBook(currency: "EUR").account("Everyday", opening: "120"),
             ShellLaunch.english + ["-native-test-pay-rate", "20", "EUR"])
-        let unit = app.shellElement("shell.unitSwitch")
+        let unit = app.buttons["shell.unitSwitch.time"]
         XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
-        unit.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5)).tap()
-        XCTAssertTrue(waitForShell(unit, property: "value", equals: "Time"))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         app.shellRootControl(.capital).tap()
         let row = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "native.account.", "6 hours stored")

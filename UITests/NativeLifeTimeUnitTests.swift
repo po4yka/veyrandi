@@ -7,12 +7,8 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         var arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         if payRate { arguments += ["-native-test-pay-rate", rate, "EUR"] }
         let app = launchShell(arguments)
-        XCTAssertTrue(app.descendants(matching: .any)["shell.unitSwitch"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["shell.unitSwitch.time"].waitForExistence(timeout: shellTimeout))
         return app
-    }
-
-    private func select(_ unit: XCUIElement, life: Bool) {
-        unit.coordinate(withNormalizedOffset: CGVector(dx: life ? 0.75 : 0.25, dy: 0.5)).tap()
     }
 
     private var isPhone: Bool { UIDevice.current.userInterfaceIdiom == .phone }
@@ -51,13 +47,13 @@ final class NativeLifeTimeUnitTests: XCTestCase {
 
     func testTheSwitchChangesEachRowAndReturnsInOneActionFromAnotherRoot() {
         let app = launch(payRate: true)
-        let unit = app.descendants(matching: .any)["shell.unitSwitch"]
-        XCTAssertEqual(unit.value as? String, "Money")
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(app.buttons["shell.unitSwitch.money"].isSelected)
         attach("Overview, money", app)
-        select(unit, life: false)
-        XCTAssertEqual(unit.value as? String, "Money")
-        select(unit, life: true)
-        XCTAssertTrue(waitForShell(unit, property: "value", equals: "Time"))
+        app.buttons["shell.unitSwitch.money"].tap()
+        XCTAssertTrue(app.buttons["shell.unitSwitch.money"].isSelected)
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         let card = app.buttons["summary.difference"]
         waitForCard(card, toSpeak: "of your life")
         let label = XCTAttachment(string: card.label)
@@ -66,7 +62,7 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         add(label)
         attach("Overview, life time", app)
         app.shellRootControl(.transactions).tap()
-        let onTransactions = app.descendants(matching: .any)["shell.unitSwitch"]
+        let onTransactions = app.buttons["shell.unitSwitch.time"]
         XCTAssertTrue(onTransactions.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(timeRows(app).firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(rows(app).count, 0)
@@ -79,25 +75,25 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         attach("Transactions, life time", app)
         leavePushedDetail(app)
         XCTAssertTrue(onTransactions.waitForExistence(timeout: shellTimeout))
-        select(onTransactions, life: false)
+        app.buttons["shell.unitSwitch.money"].tap()
         XCTAssertTrue(rows(app).firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(timeRows(app).firstMatch.waitForNonExistence(timeout: shellTimeout))
         if isPhone { rows(app).firstMatch.tap() }
         XCTAssertTrue(lifeTime.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(lifeTime.label.contains("of your life"), lifeTime.label)
         XCTAssertFalse(amount.exists)
-        XCTAssertFalse(app.descendants(matching: .any)["shell.unitSwitch"].exists)
+        XCTAssertFalse(app.buttons["shell.unitSwitch.time"].exists)
         attach("Transactions, money", app)
     }
 
     func testTheSwitchWithoutAnEarningBasisOpensItsSelectionAndKeepsMoney() {
         let app = launch(payRate: false)
-        let unit = app.descendants(matching: .any)["shell.unitSwitch"]
-        select(unit, life: true)
+        let unit = app.buttons["shell.unitSwitch.time"]
+        unit.tap()
         let rate = app.textFields["native.earningBasis.rate"]
         XCTAssertTrue(rate.waitForExistence(timeout: shellTimeout))
         attach("Earning basis selection", app)
-        XCTAssertEqual(unit.value as? String, "Money")
+        XCTAssertTrue(app.buttons["shell.unitSwitch.money"].isSelected)
         let save = app.buttons["native.earningBasis.save"]
         lifeType("0", into: rate, in: app)
         XCTAssertFalse(save.isEnabled)
@@ -105,7 +101,7 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         XCTAssertTrue(save.isEnabled)
         save.tap()
         XCTAssertTrue(rate.waitForNonExistence(timeout: shellTimeout))
-        XCTAssertTrue(waitForShell(unit, property: "value", equals: "Time"))
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         attach("Life time after the basis is saved", app)
     }
 
@@ -115,14 +111,16 @@ final class NativeLifeTimeUnitTests: XCTestCase {
                 "-native-test-store", UUID().uuidString, "-native-test-demo", "-native-test-pay-rate", "20", "EUR",
             ]
         let app = launchShell(arguments)
-        let unit = app.descendants(matching: .any)["shell.unitSwitch"]
+        let unit = app.buttons["shell.unitSwitch.time"]
         XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
-        select(unit, life: true)
-        XCTAssertTrue(waitForShell(unit, property: "value", equals: "Время"))
+        unit.tap()
+        XCTAssertEqual(unit.label, "Время")
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         app.terminate(); app.launchArguments = arguments; app.launch()
-        let again = app.descendants(matching: .any)["shell.unitSwitch"]
+        let again = app.buttons["shell.unitSwitch.time"]
         XCTAssertTrue(again.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(again.value as? String, "Время")
+        XCTAssertEqual(again.label, "Время")
+        XCTAssertTrue(again.isSelected)
         let card = app.buttons["summary.difference"]
         waitForCard(card, toSpeak: "вашей жизни")
         XCTAssertFalse(card.label.contains(".."), card.label)
@@ -162,9 +160,9 @@ final class NativeLifeTimeUnitTests: XCTestCase {
 
     func testTheRecordDetailAsksTheQuestionOnlyAboveOneDay() {
         let app = launch(payRate: true, rate: "1")
-        let unit = app.descendants(matching: .any)["shell.unitSwitch"]
-        select(unit, life: true)
-        XCTAssertTrue(waitForShell(unit, property: "value", equals: "Time"))
+        let unit = app.buttons["shell.unitSwitch.time"]
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         app.shellRootControl(.transactions).tap()
         let small = row(".*[^0-9.](1?[0-9]|2[0-3])(\\.[0-9])? hours.*", in: app)
         lifeReveal(small, in: app)
@@ -189,10 +187,10 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         defer { appearance.restore() }
         try appearance.set(.dark)
         let app = launch(payRate: true)
-        let unit = app.descendants(matching: .any)["shell.unitSwitch"]
+        let unit = app.buttons["shell.unitSwitch.time"]
         attach("Overview, money, dark", app)
-        select(unit, life: true)
-        XCTAssertTrue(waitForShell(unit, property: "value", equals: "Time"))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         let card = app.buttons["summary.difference"]
         waitForCard(card, toSpeak: "of your life")
         attach("Overview, life time, dark", app)
@@ -203,9 +201,9 @@ final class NativeLifeTimeUnitTests: XCTestCase {
 
     func testHideAmountsHidesEachLifeTimeValue() {
         let app = launch(payRate: true)
-        let unit = app.descendants(matching: .any)["shell.unitSwitch"]
-        select(unit, life: true)
-        XCTAssertTrue(waitForShell(unit, property: "value", equals: "Time"))
+        let unit = app.buttons["shell.unitSwitch.time"]
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         let amounts = app.buttons["shell.toolbar.amounts"]
         XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout))
         amounts.tap()
