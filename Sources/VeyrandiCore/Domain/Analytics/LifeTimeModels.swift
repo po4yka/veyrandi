@@ -55,7 +55,7 @@ public struct LifeTimeEquivalent: Hashable, Sendable {
     public let rate: MoneyTimeRate
 }
 
-public enum LifeTimeEngine {
+public enum LifeTimeEngine: Sendable {
     public static func days(_ hours: ExactRational) throws -> ExactRational {
         try hours.divided(by: ExactRational(ExactDecimal("24")))
     }

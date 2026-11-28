@@ -21,22 +21,16 @@
 
         private var life: LifeLine? {
             guard lifeTimeUnit, let lifeTime, !days.isEmpty else { return nil }
-            var income = ExactRational.zero
-            var expense = ExactRational.zero
+            var income: ExactRational? = .zero
+            var expense: ExactRational? = .zero
             for day in days {
                 for part in day.totals.lines {
-                    guard let earned = lifeTime.value(of: part.income, on: day.date)?.hours,
-                        let spent = lifeTime.value(of: part.expense, on: day.date)?.hours,
-                        let nextIncome = try? income.adding(earned), let nextExpense = try? expense.adding(spent)
-                    else { return nil }
-                    income = nextIncome
-                    expense = nextExpense
+                    income = NativeLifeTime.sum(income, lifeTime.value(of: part.income, on: day.date)?.hours)
+                    expense = NativeLifeTime.sum(expense, lifeTime.value(of: part.expense, on: day.date)?.hours)
                 }
             }
-            guard let difference = try? income.subtracting(expense),
-                let earned = try? NativeLifeTimeValue(hours: income),
-                let spent = try? NativeLifeTimeValue(hours: expense),
-                let net = try? NativeLifeTimeValue(hours: difference)
+            guard let earned = NativeLifeTimeValue.shown(income), let spent = NativeLifeTimeValue.shown(expense),
+                let net = NativeLifeTimeValue.shown(NativeLifeTime.difference(income, expense))
             else { return nil }
             return LifeLine(income: earned, expense: spent, difference: net)
         }
@@ -77,14 +71,14 @@
             let localizer = Localizer(locale: locale)
             return VStack(alignment: .leading, spacing: 8) {
                 LumenTimeText(value: time.difference)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     part("Income", text: localizer.lifeTime(time.income), stacked: false)
                     part("Expense", text: localizer.lifeTime(time.expense), stacked: false)
                 }
                 .font(.footnote).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .lumenCard(padding: 14, hue: time.difference.hours.isNegative ? Lumen.overspend : Lumen.income)
+            .lumenCard(padding: 16, hue: time.difference.hours.isNegative ? Lumen.overspend : Lumen.income)
         }
 
         private func tile(_ line: NativeTransactionTotals.Line, sideBySide: Bool) -> some View {
@@ -197,19 +191,16 @@
 
         private var life: (income: NativeLifeTimeValue?, expense: NativeLifeTimeValue?)? {
             guard lifeTimeUnit, let lifeTime else { return nil }
-            var income = ExactRational.zero
-            var expense = ExactRational.zero
+            var income: ExactRational? = .zero
+            var expense: ExactRational? = .zero
             for line in day.totals.lines {
-                guard let earned = lifeTime.value(of: line.income, on: day.date)?.hours,
-                    let spent = lifeTime.value(of: line.expense, on: day.date)?.hours,
-                    let nextIncome = try? income.adding(earned), let nextExpense = try? expense.adding(spent)
-                else { return nil }
-                income = nextIncome
-                expense = nextExpense
+                income = NativeLifeTime.sum(income, lifeTime.value(of: line.income, on: day.date)?.hours)
+                expense = NativeLifeTime.sum(expense, lifeTime.value(of: line.expense, on: day.date)?.hours)
             }
+            guard let income, let expense else { return nil }
             return (
-                income.isZero ? nil : try? NativeLifeTimeValue(hours: income),
-                expense.isZero ? nil : try? NativeLifeTimeValue(hours: expense)
+                income.isZero ? nil : NativeLifeTimeValue.shown(income),
+                expense.isZero ? nil : NativeLifeTimeValue.shown(expense)
             )
         }
 

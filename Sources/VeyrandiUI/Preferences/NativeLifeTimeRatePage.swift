@@ -58,10 +58,9 @@
 
         @ViewBuilder private func rateSection(_ rate: MoneyTimeRate) -> some View {
             let text = Localizer(locale: locale)
+            let unit = Money(.one, currency: rate.currency)
             Section {
-                if let unit = try? Money(.one, currency: rate.currency), let hours = try? rate.hours(for: unit),
-                    let value = try? NativeLifeTimeValue(hours: hours)
-                {
+                if let value = rate.shownTime(for: unit) {
                     LabeledContent {
                         Text(verbatim: text.lifeTime(value)).monospacedDigit()
                             .accessibilityLabel(Text(verbatim: text.lifeTimeLong(value)))
@@ -70,7 +69,7 @@
                     }
                     .accessibilityIdentifier("native.timeRate.perUnit")
                 }
-                if let hour = money(rate, hours: .one) {
+                if let hour = rate.shownMoney(forHours: .one) {
                     LabeledContent {
                         Text(verbatim: text.money(hour)).monospacedDigit()
                     } label: {
@@ -81,26 +80,21 @@
             }
         }
 
-        private func money(_ rate: MoneyTimeRate, hours: ExactRational) -> Money? {
-            guard let quantity = try? rate.amount(forHours: hours),
-                let scale = try? DecimalQuantization(scale: rate.currency.minorUnits)
-            else { return nil }
-            return try? MoneyCalculations.quantize(quantity, using: scale).money
+        private func entered(_ text: String, _ currency: Currency) -> Money? {
+            do {
+                let money = try LocalizedMoneyInput.parse(text, currency: currency, locale: locale)
+                return money.isNegative ? nil : money
+            } catch { return nil }
         }
 
         private func timeText(_ rate: MoneyTimeRate) -> String? {
-            guard let money = try? LocalizedMoneyInput.parse(amount, currency: rate.currency, locale: locale),
-                !money.isNegative,
-                let hours = try? rate.hours(for: money), let value = try? NativeLifeTimeValue(hours: hours)
-            else { return nil }
+            guard let money = entered(amount, rate.currency), let value = rate.shownTime(for: money) else { return nil }
             return Localizer(locale: locale).lifeOfYours(value)
         }
 
         private func moneyText(_ rate: MoneyTimeRate) -> String? {
-            guard let entered = try? LocalizedMoneyInput.parse(minutes, currency: rate.currency, locale: locale),
-                !entered.isNegative,
-                let hours = try? ExactRational(entered.amount).divided(by: ExactRational(ExactDecimal(integer: 60))),
-                let money = money(rate, hours: hours)
+            guard let minutes = entered(minutes, rate.currency),
+                let money = rate.shownMoney(forMinutes: minutes.amount)
             else { return nil }
             return Localizer(locale: locale).money(money)
         }

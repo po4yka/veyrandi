@@ -88,7 +88,7 @@
         }
 
         private func segment(_ name: String, selected: Bool) -> some View {
-            Image(systemName: name).font(.subheadline.weight(.semibold))
+            Image(systemName: name).font(.subheadline.weight(.medium))
                 .foregroundStyle(selected ? Color.primary : Lumen.secondaryInk)
                 .frame(width: 44, height: 36)
                 .background {
@@ -138,7 +138,7 @@
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .sensoryFeedback(.impact(weight: .medium), trigger: state.lifeTimeUnit)
+            .nativeChangeHaptic(.impact(weight: .medium), on: state.lifeTimeUnit)
             .onChange(of: state.lifeTimeUnit) { _, life in
                 guard !reduceMotion, !hidden, !ProcessInfo.processInfo.isLowPowerModeEnabled else { return }
                 progress = life ? 0 : 1

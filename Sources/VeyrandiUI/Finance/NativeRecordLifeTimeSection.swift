@@ -11,9 +11,7 @@
         @Environment(\.lifeTimeUnit) private var lifeTimeUnit
 
         private func sum(_ purposes: Set<ComponentPurpose>) -> Money? {
-            let parts = event.components.filter { purposes.contains($0.purpose) }.map(\.amount)
-            guard let first = parts.first, parts.allSatisfy({ $0.currency == first.currency }) else { return nil }
-            return try? parts.dropFirst().reduce(first) { try $0.adding($1) }
+            Money.shownSum(event.components.filter { purposes.contains($0.purpose) }.map(\.amount))
         }
 
         private var cost: Money? { sum([.expense, .fee]) }
@@ -25,22 +23,20 @@
                 Section { amountRow(received, signed: true) }
             } else if !hidden, let lifeTime, let cost {
                 Section {
-                    if lifeTimeUnit, let spent = try? cost.negated() { amountRow(spent, signed: true) }
-                    switch try? lifeTime.equivalent(of: cost, on: event.dates.financialDate) {
-                    case .success(let equivalent)?:
-                        if let value = try? NativeLifeTimeValue(hours: equivalent.hours) {
-                            if !lifeTimeUnit {
-                                LabeledContent {
-                                    Text(verbatim: Localizer(locale: locale).lifeOfYours(value)).monospacedDigit()
-                                } label: {
-                                    Text.shell("Time")
-                                }
-                                .accessibilityIdentifier("native.transaction.lifeTime")
+                    if lifeTimeUnit, let spent = cost.shownNegated { amountRow(spent, signed: true) }
+                    switch lifeTime.outcome(of: cost, on: event.dates.financialDate) {
+                    case .success(let value)?:
+                        if !lifeTimeUnit {
+                            LabeledContent {
+                                Text(verbatim: Localizer(locale: locale).lifeOfYours(value)).monospacedDigit()
+                            } label: {
+                                Text.shell("Time")
                             }
-                            if value.isMoreThanOneDay {
-                                Text.shell("Was it worth the time?")
-                                    .accessibilityIdentifier("native.transaction.reflection")
-                            }
+                            .accessibilityIdentifier("native.transaction.lifeTime")
+                        }
+                        if value.isMoreThanOneDay {
+                            Text.shell("Was it worth the time?")
+                                .accessibilityIdentifier("native.transaction.reflection")
                         }
                     case .failure(let gap)?:
                         LabeledContent {

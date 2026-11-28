@@ -52,10 +52,14 @@ enum NativePurchaseComposition {
         #if DEBUG
             let arguments = ProcessInfo.processInfo.arguments
             if namespace != nil, let index = arguments.firstIndex(of: "-native-test-pay-rate"),
-                arguments.indices.contains(index + 2), let currency = try? Currency(code: arguments[index + 2]),
-                let rate = try? Money(arguments[index + 1], currency: currency)
+                arguments.indices.contains(index + 2)
             {
-                await session.update { $0.settings.payPerHour = rate }
+                do {
+                    let rate = try Money(arguments[index + 1], currency: Currency(code: arguments[index + 2]))
+                    await session.update { $0.settings.payPerHour = rate }
+                } catch {
+                    assertionFailure("-native-test-pay-rate needs an amount and a currency code")
+                }
             }
         #endif
         await session.receiveWalletPayments()

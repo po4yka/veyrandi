@@ -62,7 +62,7 @@ struct DifferenceCardHero: View {
                     .font(VeyrandiTypography.font(large ? .heroLead : .hero)).monospacedDigit()
                     .foregroundStyle(.primary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.3)
+                    .minimumScaleFactor(0.7)
             case .hidden(let currency):
                 HeroFigure(.hidden(currency), size: large ? .lead : .card)
             case .word(let word):

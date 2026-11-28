@@ -55,14 +55,11 @@
                 if let purchase = link.purchase, let date = dates[purchase.id] { purchases[link.refund.id] = date }
             }
             let parts = (report.value?.rows ?? []).compactMap { row -> NativeLifeTimePart? in
-                guard row.income || row.expense || row.refund,
-                    let original = row.original.isNegative ? try? row.original.negated() : row.original,
-                    let amount = try? ExactRational(original.amount).multiplied(by: row.share)
-                else { return nil }
+                guard row.income || row.expense || row.refund else { return nil }
                 let date = row.refund ? purchases[row.component.id] ?? row.date : row.date
                 return .init(
-                    kind: row.income ? .income : row.refund ? .refund : .expense, amount: amount,
-                    currency: row.original.currency, date: date, category: row.category?.id)
+                    kind: row.income ? .income : row.refund ? .refund : .expense, original: row.original,
+                    share: row.share, date: date, category: row.category?.id)
             }
             let flow = time.flow(parts)
             return .init(
@@ -71,7 +68,7 @@
         }
 
         private func value(_ hours: ExactRational?) -> NativeLifeTimeValue? {
-            hours.flatMap { try? NativeLifeTimeValue(hours: $0) }
+            NativeLifeTimeValue.shown(hours)
         }
 
         private func lifeShares(_ flow: NativeLifeTimeFlow, locale: Locale) -> [DifferenceTotals.LifeShare] {

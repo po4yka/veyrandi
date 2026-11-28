@@ -186,7 +186,7 @@
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else {
-                    if let time = try? NativeLifeTimeValue(hours: ExactRational(value)) {
+                    if let time = NativeLifeTimeValue.shown(ExactRational(value)) {
                         Text(verbatim: Localizer(locale: locale).lifeOfYours(time))
                     }
                 }

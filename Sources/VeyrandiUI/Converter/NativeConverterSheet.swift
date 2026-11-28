@@ -112,13 +112,16 @@
             return .value(value)
         }
 
+        private var lifeTimeValue: NativeLifeTimeValue? {
+            guard !hidden, let source, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            do {
+                let money = try LocalizedMoneyInput.parse(amount, currency: Currency(code: source), locale: locale)
+                return money.isNegative ? nil : lifeTime?.value(of: money, on: today)
+            } catch { return nil }
+        }
+
         @ViewBuilder private var lifeTimeLine: some View {
-            if !hidden, let source, let from = try? Currency(code: source),
-                let money = try? LocalizedMoneyInput.parse(amount, currency: from, locale: locale),
-                !money.isNegative,
-                let today = NativeFinancialDay.current(referenceDate),
-                let value = lifeTime?.value(of: money, on: today)
-            {
+            if let value = lifeTimeValue {
                 Section {
                     LabeledContent {
                         Text(verbatim: Localizer(locale: locale).lifeOfYours(value)).monospacedDigit()

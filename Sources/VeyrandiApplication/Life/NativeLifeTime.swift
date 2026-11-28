@@ -30,8 +30,13 @@ public struct NativeLifeTimeValue: Hashable, Sendable {
         }
     }
 
+    public static func shown(_ hours: ExactRational?) -> NativeLifeTimeValue? {
+        guard let hours else { return nil }
+        do { return try NativeLifeTimeValue(hours: hours) } catch { return nil }
+    }
+
     public var isMoreThanOneDay: Bool {
-        (try? hours.subtracting(ExactRational(ExactDecimal(integer: 24))).isPositive) ?? false
+        NativeLifeTime.difference(hours, ExactRational(ExactDecimal(integer: 24)))?.isPositive ?? false
     }
 }
 
@@ -60,27 +65,39 @@ public struct NativeLifeTime: Hashable, Sendable {
     }
 
     public func rate(on date: FinancialDate) -> MoneyTimeRate? {
-        guard case .success(let rate)? = try? LifeTimeEngine.rate(basis, on: date) else { return nil }
-        return rate
+        do {
+            guard case .success(let rate) = try LifeTimeEngine.rate(basis, on: date) else { return nil }
+            return rate
+        } catch { return nil }
+    }
+
+    public func outcome(of amount: Money, on date: FinancialDate) -> Result<NativeLifeTimeValue, LifeTimeGap>? {
+        do {
+            switch try equivalent(of: amount, on: date) {
+            case .success(let equivalent): return .success(try NativeLifeTimeValue(hours: equivalent.hours))
+            case .failure(let gap): return .failure(gap)
+            }
+        } catch { return nil }
     }
 
     public func value(of amount: Money, on date: FinancialDate) -> NativeLifeTimeValue? {
-        guard case .success(let equivalent)? = try? equivalent(of: amount, on: date) else { return nil }
-        return try? NativeLifeTimeValue(hours: equivalent.hours)
+        guard case .success(let value)? = outcome(of: amount, on: date) else { return nil }
+        return value
     }
 
     public func hours(_ value: ExactRational, in currency: Currency, on date: FinancialDate) -> ExactRational? {
-        guard let unit = try? Money(.one, currency: currency),
-            case .success(let equivalent)? = try? equivalent(of: unit, on: date)
-        else { return nil }
-        return try? equivalent.hours.multiplied(by: value)
+        do {
+            let unit = try equivalent(of: Money(.one, currency: currency), on: date)
+            guard case .success(let equivalent) = unit else { return nil }
+            return try equivalent.hours.multiplied(by: value)
+        } catch { return nil }
     }
 
     public func total(_ amounts: [(amount: Money, date: FinancialDate)]) -> NativeLifeTimeValue? {
-        guard let parts = try? amounts.map({ try equivalent(of: $0.amount, on: $0.date) }),
-            let hours = try? LifeTimeEngine.total(parts)
-        else { return nil }
-        return try? NativeLifeTimeValue(hours: hours)
+        do {
+            let parts = try amounts.map { try equivalent(of: $0.amount, on: $0.date) }
+            return NativeLifeTimeValue.shown(try LifeTimeEngine.total(parts))
+        } catch { return nil }
     }
 
     public func flow(_ parts: [NativeLifeTimePart]) -> NativeLifeTimeFlow {
@@ -93,7 +110,7 @@ public struct NativeLifeTime: Hashable, Sendable {
             case .income:
                 income = Self.sum(income, time)
             case .expense, .refund:
-                let signed = part.kind == .refund ? time.flatMap { try? ExactRational.zero.subtracting($0) } : time
+                let signed = part.kind == .refund ? Self.difference(.zero, time) : time
                 expense = Self.sum(expense, signed)
                 if let signed { categories[part.category] = Self.sum(categories[part.category] ?? .zero, signed) }
             }
@@ -101,9 +118,14 @@ public struct NativeLifeTime: Hashable, Sendable {
         return .init(income: income, expense: expense, categories: expense == nil ? [:] : categories)
     }
 
-    private static func sum(_ total: ExactRational?, _ part: ExactRational?) -> ExactRational? {
+    public static func sum(_ total: ExactRational?, _ part: ExactRational?) -> ExactRational? {
         guard let total, let part else { return nil }
-        return try? total.adding(part)
+        do { return try total.adding(part) } catch { return nil }
+    }
+
+    public static func difference(_ total: ExactRational?, _ part: ExactRational?) -> ExactRational? {
+        guard let total, let part else { return nil }
+        do { return try total.subtracting(part) } catch { return nil }
     }
 }
 
@@ -130,6 +152,18 @@ public struct NativeLifeTimePart: Hashable, Sendable {
         self.date = date
         self.category = category
     }
+
+    public init?(
+        kind: Kind, original: Money, share: ExactRational, date: FinancialDate,
+        category: EntityID<VeyrandiCore.Category>? = nil
+    ) {
+        do {
+            let size = original.isNegative ? try original.negated() : original
+            self.init(
+                kind: kind, amount: try ExactRational(size.amount).multiplied(by: share), currency: original.currency,
+                date: date, category: category)
+        } catch { return nil }
+    }
 }
 
 public struct NativeLifeTimeFlow: Hashable, Sendable {
@@ -138,13 +172,46 @@ public struct NativeLifeTimeFlow: Hashable, Sendable {
     public let categories: [EntityID<VeyrandiCore.Category>?: ExactRational]
 
     public var difference: ExactRational? {
-        guard let income, let expense else { return nil }
-        return try? income.subtracting(expense)
+        NativeLifeTime.difference(income, expense)
     }
 
     public var largest: [EntityID<VeyrandiCore.Category>?] {
         let positive = categories.filter { $0.value.isPositive }
-        guard let top = positive.values.max(by: { (try? $0.subtracting($1).isNegative) ?? false }) else { return [] }
+        let smaller = { (one: ExactRational, two: ExactRational) in
+            NativeLifeTime.difference(one, two)?.isNegative ?? false
+        }
+        guard let top = positive.values.max(by: smaller) else { return [] }
         return positive.filter { $0.value == top }.map(\.key)
+    }
+}
+
+extension MoneyTimeRate {
+    public func shownTime(for amount: Money) -> NativeLifeTimeValue? {
+        do { return try NativeLifeTimeValue(hours: hours(for: amount)) } catch { return nil }
+    }
+
+    public func shownMoney(forHours hours: ExactRational) -> Money? {
+        do {
+            let scale = try DecimalQuantization(scale: currency.minorUnits)
+            return try MoneyCalculations.quantize(amount(forHours: hours), using: scale).money
+        } catch { return nil }
+    }
+
+    public func shownMoney(forMinutes minutes: ExactDecimal) -> Money? {
+        do {
+            let sixty = ExactRational(ExactDecimal(integer: 60))
+            return shownMoney(forHours: try ExactRational(minutes).divided(by: sixty))
+        } catch { return nil }
+    }
+}
+
+extension Money {
+    public static func shownSum(_ parts: [Money]) -> Money? {
+        guard let first = parts.first, parts.allSatisfy({ $0.currency == first.currency }) else { return nil }
+        do { return try parts.dropFirst().reduce(first) { try $0.adding($1) } } catch { return nil }
+    }
+
+    public var shownNegated: Money? {
+        do { return try negated() } catch { return nil }
     }
 }
