@@ -39,12 +39,7 @@
 
         private var signedAmount: Money? {
             guard let money = row.amount else { return nil }
-            if row.isIncome { return money }
-            do {
-                return try money.negated()
-            } catch {
-                return nil
-            }
+            return row.isIncome ? money : money.negated()
         }
 
         @ViewBuilder private var amount: some View {

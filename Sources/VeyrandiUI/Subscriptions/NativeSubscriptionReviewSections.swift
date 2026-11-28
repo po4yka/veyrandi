@@ -99,7 +99,7 @@
             case .matched(let found): return Text.shell("A record on \(text.day(found.date)) matches.")
             case .amountDiffers(let found, let difference):
                 if hidden { return Text.shell("A record on \(text.day(found.date)) has another amount.") }
-                let size = difference.isNegative ? (difference.negatedIfRepresentable ?? difference) : difference
+                let size = difference.isNegative ? difference.negated() : difference
                 return difference.isNegative
                     ? Text.shell("A record on \(text.day(found.date)) is \(text.money(size)) less than planned.")
                     : Text.shell("A record on \(text.day(found.date)) is \(text.money(size)) more than planned.")

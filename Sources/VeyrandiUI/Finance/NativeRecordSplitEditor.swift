@@ -37,7 +37,7 @@
         private var currency: Currency? { event.components.first?.amount.currency }
         private var amounts: [Money?] {
             parts.map { part in
-                currency.flatMap { LocalizedMoneyInput.amount(part.amount, currency: $0, locale: locale) }
+                currency.flatMap { LocalizedMoneyInput.money(part.amount, currency: $0, locale: locale) }
             }
         }
         private var remainder: Money? {

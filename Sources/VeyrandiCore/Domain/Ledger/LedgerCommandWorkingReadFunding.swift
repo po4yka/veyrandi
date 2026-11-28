@@ -75,7 +75,7 @@ extension LedgerBook {
         let outgoing = event.movements.first { $0.amount.isNegative }
         guard let incoming, let outgoing,
             incoming.accountUnit.id == destination.id, outgoing.accountUnit.id != destination.id,
-            incoming.amount == money, outgoing.amount == (try? money.negated()), event.components[0].amount == money,
+            incoming.amount == money, outgoing.amount == money.negated(), event.components[0].amount == money,
             event.dates.financialDate == review.cutoff
         else { return false }
         return true

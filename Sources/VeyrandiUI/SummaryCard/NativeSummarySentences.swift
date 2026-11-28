@@ -78,7 +78,7 @@
             let end = span(day(baseline))
             if change.isZero { return Text("Your net worth did not change since \(end).", bundle: bundle) }
             let gap = span(
-                money.money(change.isNegative ? change.negatedIfRepresentable ?? change : change),
+                money.money(change.isNegative ? change.negated() : change),
                 estimated: capital.isEstimated)
             guard let flow = capital.cashFlow, let valuation = capital.valuationChange else {
                 return change.isNegative
@@ -117,7 +117,7 @@
             let money = Localizer(locale: locale)
             if difference.isZero { return Text("Spending matches the plan.", bundle: bundle) }
             if difference.isNegative {
-                let over = span(money.money(difference.negatedIfRepresentable ?? difference), estimated: estimated)
+                let over = span(money.money(difference.negated()), estimated: estimated)
                 return Text("Spending is \(over) over the plan.", bundle: bundle)
             }
             let left = span(money.money(difference), estimated: estimated)

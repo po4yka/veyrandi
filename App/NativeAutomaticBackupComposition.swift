@@ -73,7 +73,9 @@ enum NativeAutomaticBackupComposition {
     {
         let registry = try await configuration.registry()
         let access = NativeSpaceAccessDisk(root: configuration.rootURL)
-        let books = try await registry.read().books.filter { (try? access.read(spaceID: $0.spaceID))?.isMember != true }
+        let books = try await registry.read().books.filter {
+            try access.read(spaceID: $0.spaceID)?.isMember != true
+        }
         guard !books.isEmpty else { throw DomainValidationError.invalidState("no own book") }
         let capture = try await configuration.dataCapture(
             registry: registry, books: books, preferences: try await configuration.personServices(),
@@ -83,19 +85,33 @@ enum NativeAutomaticBackupComposition {
     }
 
     @concurrent static func schedule() async {
-        guard let configuration = try? NativeStoreConfiguration.current(), configuration.isolatedNamespace == nil else {
-            return
-        }
+        guard liveConfiguration() != nil else { return }
         let request = BGProcessingTaskRequest(identifier: taskIdentifier)
         request.earliestBeginDate = NativeAutomaticBackupSchedule.nextRun(after: Date(), calendar: .current)
         request.requiresNetworkConnectivity = false
-        try? await BGTaskScheduler.shared.submitTaskRequest(request)
+        do {
+            try await BGTaskScheduler.shared.submitTaskRequest(request)
+        } catch {
+            NativeFailureLog.record("automatic backup schedule", error)
+        }
+    }
+
+    private static func liveConfiguration() -> NativeStoreConfiguration? {
+        do {
+            let configuration = try NativeStoreConfiguration.current()
+            return configuration.isolatedNamespace == nil ? configuration : nil
+        } catch {
+            NativeFailureLog.record("automatic backup configuration", error)
+            return nil
+        }
     }
 
     static func runIfDue() async {
-        guard let configuration = try? NativeStoreConfiguration.current(), configuration.isolatedNamespace == nil else {
-            return
+        guard let configuration = liveConfiguration() else { return }
+        do {
+            _ = try await service(configuration).runIfDue(at: Date(), calendar: .current)
+        } catch {
+            NativeFailureLog.record("automatic backup run", error)
         }
-        _ = try? await service(configuration).runIfDue(at: Date(), calendar: .current)
     }
 }

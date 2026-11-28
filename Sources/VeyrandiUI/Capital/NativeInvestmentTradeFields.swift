@@ -58,9 +58,9 @@
                 let quantity = NativeLocalizedDecimalInput.value(
                     quantityText, maximumFractionDigits: asset.asset.definition.quantityPrecision,
                     localeIdentifier: locale.identifier),
-                let gross = LocalizedMoneyInput.amount(
+                let gross = LocalizedMoneyInput.money(
                     grossText, currency: input.source.costCurrency, locale: locale),
-                let fees = LocalizedMoneyInput.amount(feeText, currency: input.source.costCurrency, locale: locale)
+                let fees = LocalizedMoneyInput.money(feeText, currency: input.source.costCurrency, locale: locale)
             else { return nil }
             return .init(quantity: quantity, gross: gross, fees: fees)
         }

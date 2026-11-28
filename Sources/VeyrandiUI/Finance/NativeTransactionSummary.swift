@@ -170,8 +170,8 @@
                                 Text(verbatim: localizer.money(line.income, signed: true))
                                     .foregroundStyle(Color("OverviewPositive", bundle: .module))
                             }
-                            if !line.expense.isZero, let spent = line.expense.negatedIfRepresentable {
-                                Text(verbatim: localizer.money(spent, signed: true))
+                            if !line.expense.isZero {
+                                Text(verbatim: localizer.money(line.expense.negated(), signed: true))
                             }
                         }
                     }

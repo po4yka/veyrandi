@@ -20,7 +20,7 @@
 
         private var check: Reconciliation? {
             guard let book = ledger.book, let day = NativeFinancialDay.from(date),
-                let statement = LocalizedMoneyInput.amount(statementText, currency: unit.currency, locale: locale)
+                let statement = LocalizedMoneyInput.money(statementText, currency: unit.currency, locale: locale)
             else { return nil }
             return book.reconcileIfAvailable(
                 unit: reference, asOf: day, statement: statement, at: NativeFinancialDay.instant(referenceDate))

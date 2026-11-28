@@ -222,11 +222,11 @@
             case .correction:
                 guard reasonGiven, let quantity = decimal(first, digits: precision) else { return nil }
                 if second.isEmpty { return .correction(quantity: quantity, addedCost: nil) }
-                guard let cost = LocalizedMoneyInput.amount(second, currency: currency, locale: locale)
+                guard let cost = LocalizedMoneyInput.money(second, currency: currency, locale: locale)
                 else { return nil }
                 return .correction(quantity: quantity, addedCost: cost)
             case .distribution:
-                guard let unit, let amount = LocalizedMoneyInput.amount(first, currency: currency, locale: locale)
+                guard let unit, let amount = LocalizedMoneyInput.money(first, currency: currency, locale: locale)
                 else { return nil }
                 return .distribution(amount: amount, unit: unit)
             }

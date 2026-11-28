@@ -1,0 +1,180 @@
+# Light optics research (2026-11-28)
+
+Status: a dated record, not a rule. It holds the audit of the light and the veil on 2026-11-28, the review of three research reports, and the verdict for each technique. The direction that came from it is in the [Lumen foundation](overview-visual-foundation.md#light-optics). [Section 9](spec/09-visual-system.md#stage-boundary) owns the stage boundary. Nothing of the direction is built.
+
+## Question
+
+How can the light and the veil look less generic, have a higher quality, and give a strong first impression, and stay native to iOS 27?
+
+**Owner request (2026-11-28):**
+
+1. Make the aurora less distracting and less bright, and more effective where it reflects and refracts in glass.
+2. Make the cards more interesting in their look and in their response to the movement of the phone, to a touch, and to a scroll. The same applies to the background.
+3. Raise the technical level of each algorithm and calculation: the Metal effects and the procedural generation go one level up.
+
+The owner set no limit on the complexity of an idea or on the size of a design or code change. The owner permits changes to `AGENTS.md`, `DESIGN.md`, and the color palette for this work. The connected iPhone 17 Pro Max is the check device.
+
+## Inputs
+
+| Input | What it is |
+| --- | --- |
+| "Стекло и свет в iOS 26/27: преломление, дифракция, процедурная аврора" (<https://claude.ai/artifact/UFCpzqadFdugRfuaHbYwTH>) | The first report: system Liquid Glass, SwiftUI shaders, a lens from a signed distance function, a procedural aurora |
+| "Математика стекла и света: алгоритмы и формулы" (<https://claude.ai/artifact/BXobbnJYVbdWgf8pajfpRB>) | The math report: formulas and numeric checks for refraction, dispersion, thin films, diffraction, caustics, filters, and springs |
+| "Metal в iOS 27: возможности для стекла, света и авроры" (<https://claude.ai/artifact/7vqMnyGzTK2D2T2uTLW4cW>) | The Metal report: Metal 4, one render pass on a tile-based GPU, extended dynamic range, tools |
+| `aurora_lens.py`, `math_checks.py`, `slop_metrics.py` | The CPU reference scripts of the reports. They are not in the repository |
+| The installed app on an iPhone 17 Pro Max | Four screenshots of the Overview root in light appearance, about 3 seconds apart |
+
+## Audit of the current state
+
+### Measured on the device
+
+Method: `xcrun devicectl device capture screenshot` on the launched app, then the `metrics` function of `slop_metrics.py` on the top 30 % of the frame (the aurora zone) and the mean absolute difference between frames. The installed build can be older than `main`.
+
+| Measure | Value | Meaning |
+| --- | --- | --- |
+| Mean chroma of the aurora zone (OKLab) | 0.031 | The color is weak. Brightness is not the problem |
+| Mean difference between frames about 3 seconds apart | 3.6 to 10.3 of 255 levels | The whole background changes color. This is the distraction |
+| Hue of the zone, weighted by chroma | 53 % in 180° to 210°; 46 % in 210° to 300° | Mint, azure, and violet: the most common generated gradient |
+| Structure of the zone (fine detail against coarse detail) | 0.92 with status bar text; the field alone has no edge | Soft areas with no form |
+
+In about 10 seconds the top of the screen changed from mint to blue-lavender. No frame shows a shape.
+
+### Found in the code
+
+- `lumenAurora` in `LumenEffects.metal` mixes three mood colors with five value-noise reads for each pixel. It has no curtain model. Its hash is `fract(sin(...))`, which can differ between GPUs.
+- `lumenCard` in `LumenSurface.swift` is a flat fill at the veil opacity, a radial wash of the hue in one corner, and a hairline with a linear gradient. The card does not read the light behind it.
+- The light and the veil share no data. The aurora does not know where a card is, and a card does not know what light is behind it.
+- No file imports Core Motion. A touch gives a scale of 0.97 and a fill. A scroll gives only the card entrance.
+- `LumenHeroCurrent` (24 threads) is the one custom element that no other product has. Keep it.
+- These parts are correct and stay: the stop conditions of the loops, `LumenAuroraContrastTests`, and the dither at the end of the shader.
+
+## Review of the reports
+
+### What the scripts confirm
+
+- `math_checks.py`: each of its ten blocks gives the numbers of the math report.
+- `aurora_lens.py`: the mean luminance of the aurora (1.7 % to 2.0 %, linear) and the largest lens sample offset (33.2 px) agree with the first report.
+- `slop_metrics.py`: the luminance, the colored area, the detail ratio, and the share of the blue-violet band agree with the report.
+
+### What they do not confirm
+
+- **Anisotropy.** The report gives 0.94 for blobs against 0.58 to 0.63 for the aurora. The script gives 0.17 against 0.11 to 0.21. The report used another version of the measure. Its conclusion stays: this measure does not separate the two images. A local measure with an energy weight is necessary.
+- **The 8 % threshold.** The report says that 99 % of the pixels are darker than 8 %. For seed 7 the 99th percentile is 8.3 %.
+- **White point.** The report says that the spectral method does not shift white. The script prints that a flat spectrum becomes (1.20, 0.95, 0.91) in linear sRGB. A port must divide each channel by the sum of its weights.
+- **Two luminance spaces.** The 1.7 % to 2.0 % values are linear, before the tone curve. A screenshot gives 2.7 % to 3.1 %, and its 99th percentile reaches 11.8 %. A check of screenshots needs thresholds from the screenshot space.
+- **Boundaries of the wave simulation.** The script uses a grid that wraps at its edges. A glass shape needs a boundary that reflects or absorbs.
+
+### Assessment
+
+- **The reports describe light that emits on a dark base.** A light page cannot emit. On white, color is possible only as a tint. In light appearance the strong effect must come from optics: refraction at an edge, a dispersion fringe, a rim, a highlight, a caustic. The curtain of the reports belongs to dark appearance.
+- **The physical aurora colors agree with the meaning of the moods.** The green line of oxygen (557.7 nm) is the surplus. The red line of oxygen (630 nm) is the deficit. This gives the palette a reason that the mint, azure, and violet triad does not have.
+- **A SwiftUI shader cannot read the content behind its view.** `layerEffect` samples only the layer of its own view (Apple documentation, checked on 2026-11-28). The light is procedural, so a card shader can compute the same light again at the refracted point. This gives refraction with no backdrop capture and no blur pass.
+- **A structured light also helps system glass.** Liquid Glass refracts its backdrop. A light with form gives the system bars and controls something to refract, with no change to them.
+
+## Technique verdicts
+
+| Technique | Source | Verdict | Reason |
+| --- | --- | --- | --- |
+| Integer hash (PCG) in place of `fract(sin())` | math report | Adopt | Stable between GPUs; the CPU copy gives the same values |
+| Curtain model: hem, rays, folds, domain warp | first report, `aurora_lens.py` | Adopt | Gives the light a form; the script shows the structure |
+| Height profile of the curtain (Lazarev) | math report | Adopt for dark appearance | The emissive curtain is correct only on a dark base |
+| Rounded-rectangle distance function with a bevel height | first report | Adopt | The shape of the optical veil |
+| Refraction (Snell) of the light at the bevel | first report, math report | Adopt | The main effect of the veil; computed from the light function, not from a backdrop |
+| Dispersion with the Cauchy model, three samples at the edge band only | math report | Adopt, with the weight sum for each channel | The fringe at the edge; the weight sum keeps white neutral |
+| Fresnel rim (Schlick) and a darker edge | first report | Adopt | Depth with no shadow |
+| One Euro filter for the device attitude | math report | Adopt | 0.66 mrad of jitter at 17 ms of lag in the script, against 117 ms for a plain low-pass filter |
+| Spring in closed form | math report | Adopt | One state for the scroll and touch response, with no integration error |
+| Triangular dither at the output | first report | Keep | The shader has it; compare with `Shader.dithersColor` |
+| Analytic frost: the light function with its high frequencies removed | this research | Adopt | A frosted middle of a card with no blur pass |
+| Damped ring in closed form for a touch | this research | Adopt | Replaces the wave simulation; needs no buffer between frames |
+| Wave equation with a caustic from the Jacobian | math report | Reject for the veil | Needs state between frames, which a SwiftUI shader does not have, and a non-periodic boundary |
+| Stable fluids | math report | Reject | State between frames; a curl-noise warp of the light function gives the flow |
+| Dual-filter blur | math report | Not necessary | The analytic frost replaces it |
+| Starburst from a Fourier transform of an aperture | math report | Reject | The result is mostly gray; color shows only in the fine fringes |
+| Thin film (Airy sum), anisotropic GGX, glints | math report | Open | For single elements, not for the page; the elements plan decides |
+| One Metal layer: `rgba16Float`, extended dynamic range highlights, the Metal 4 compiler and pipelines | Metal report | Later, by measurement | Necessary only for highlights brighter than white, or if the SwiftUI shaders do not keep the frame time |
+| Synchronised Metal layer that also draws the cards | Metal report | Reject | A separate layer can be one frame behind the SwiftUI content during a scroll; a shader on the card has no lag |
+| MetalFX, ray tracing, mesh shaders, machine learning in a shader | Metal report | Not necessary | No use in a two-dimensional light |
+
+## Prototype results
+
+The Debug gallery `LumenOpticsGallery` shows an Overview-like page with three states: Today (the current light and veil, as the control), Rays, and Curtain. The two variants have the same optical card and differ in the form of the light: Rays has light from the top with a soft lower end, and Curtain has a hem with a decay above it. A switch selects the mood and the aurora line colors. `LumenOptics.metal` holds the one light function, the page shader, and the card shader. The prototype has no response to tilt, touch, or scroll speed; the lamp direction is fixed.
+
+Measured on the iPhone 17 Pro Max on 2026-11-28:
+
+| Measure | Today | Rays | Curtain |
+| --- | --- | --- | --- |
+| Mean change of the top 30 % of the screen between captures about 4 seconds apart, of 255 levels | 3.6 to 10.3 | 0.6 to 0.7 | 0.4 to 0.5 |
+| Mean distance of the strip under the status bar from the page color, light appearance, of 255 levels | 34.6 | 14.7 | 7.6 |
+| The same in dark appearance | 63.1 | 31.2 | 22.5 |
+| Contrast of the "Difference" caption against the brightest pixel behind it, light and dark (reviewer estimate) | 4.77:1 and 6.98:1 | 5.1:1 and 7.33:1 | 5.13:1 and 7.13:1 |
+
+The strength values are from the build before the review fixes. A 12 second Animation Hitches trace of Curtain in dark appearance at rest gave no hitch, a render time of 4.1 ms median and 6.1 ms maximum, a GPU time of 0.6 ms median and 7.1 ms at the 95th percentile, and a nominal thermal state.
+
+An independent design review of the first build found a soft pillow edge in light appearance, a bright outline with a second border in dark appearance, a colored glow border, and a light with too little form in light appearance. The build after it removes the shade, puts a hairline of the label color at each edge, keeps the mirror line on the edges that face the lamp only, limits the color in the rim and lets it fade with the distance from the curtain, and gives the rays more contrast.
+
+Not done in the prototype, for the production stages:
+
+- The corners of the card shader are circular; the design asks for continuous corners.
+- Each card has its own 30 Hz loop, and only Reduce Motion stops it. Production needs one loop with the stop conditions of the Lumen foundation.
+- A card reads the light in window coordinates. A page in a push transition or an iPad detail pane needs the coordinate space of its backdrop.
+- The share of the card color is a constant, not the `veilAlpha` token.
+- The gain of the light in the bevel can pass the contrast limit of text. Text stays off the bevel today because the card padding is larger than the bevel.
+- The dark appearance after the review fixes was not captured, and no trace exists during a scroll. A scroll runs the card shader at the display rate, and 7 ms of GPU time is near the 8.3 ms frame of a 120 Hz display.
+- The dispersion fringe is not visible in the captures at the tested values.
+
+### Audit of the prototype (2026-11-28)
+
+Method: the OKLab distance times 100 between two areas of a device capture. A distance of about 2 is just visible, and 5 is clear. The values of the build after the review fixes are in light appearance only.
+
+| Measure, light appearance, card at rest | Today | Prototype after the fixes |
+| --- | --- | --- |
+| Middle of the first card against the page | 4.6 | 1.6 |
+| Strongest line at the top edge of the card against the page | 4.1 | 1.6 to 2.0 |
+| Largest chroma in the rim and the bevel | 2.0 | 0.8 to 1.1 |
+| Bevel against the middle of the card | 0.7 | 0.6 to 0.7 |
+| Part of the flat open page above the cards where the light is visible | 100 % | 15 % to 28 % |
+
+- In light appearance at rest the optics of the card is not visible. The card is also less distinct than the card of today: the veil is 40 % of the card color above the page, and it separated the card from the page only because the page had a tint. A quiet page needs a stronger veil or a stronger edge.
+- A card under the light, in the build before the fixes, had a bevel at 2.7 to 3.0 against its middle and a chroma of 2.6 to 4.5: just visible.
+- In dark appearance, in the build before the fixes, the card was clear: the bevel at 5.5 to 9.7 against the middle, and the edge line at 48 to 60 against the page.
+- Cause in the shader: each of the two ways in which a card uses the light needs the light near the card. The refraction reads the light at most 8 pt from the pixel, and the light ends at 190 pt to 400 pt from the top, above the first card. The mirror line reads one far point, but it is 1.5 pt wide and gets at most 22 % of the light color at the first card. The lamp direction is a constant that does not follow the light.
+- A slab that faces the viewer cannot reflect a light that is behind it. The physical ways for that light to show in a card are transmission through the slab and light that enters an edge and travels inside the slab (an edge-lit panel). A reflection shows what is in front of the slab, so it belongs to the tilt response.
+
+### Edge-lit card (2026-11-28)
+
+The owner accepted the model of the audit, and the prototype has it. The curtain is a lamp above the page, and its light reaches a card in three ways.
+
+1. Through the slab, as before: refraction at the bevel and a frosted middle. This needs the light behind the card, so it shows in a scroll.
+2. Into the top edge. The light of the curtain above the card enters the top edge, travels in the slab, and the frost shows it as a tint that fades with the depth (150 pt). The rays of the curtain continue in the card and get softer with the depth. A card nearer to the curtain gets more light, so a card gets brighter as it scrolls to the light. The light that is left at the bottom edge falls on the page as a small pool.
+3. On the rim. The lamp direction comes from the light: the top line of a card is bright where the curtain above it is bright, and the sheen leans to the brighter side. The constant lamp direction is gone.
+
+The slab collects light along its edge, so the tint in a card can be stronger than the light on the open page. In the area with text its alpha stays under the smallest text limit of the three colors, or under the alpha of the light itself. The hairline at the edge is stronger than before.
+
+| Measure, first card at rest | Today | First fix build | Edge-lit build |
+| --- | --- | --- | --- |
+| Edge line against the page, light appearance | 3.9 | 1.7 | 6.0 to 7.2 |
+| Top of the card against the page, light appearance | 3.7 | 1.6 | 2.0 to 2.9 |
+| Rays in the top band of the card, range in levels of 255, light appearance | no rays | 0.7 | 7.1 to 8.2 |
+| Top of the card against the page, dark appearance | 1.1 | not captured | 11.9 to 14.7 |
+| Rays in the top band of the card, dark appearance | no rays | not captured | 10.6 to 25.6 |
+| Contrast of the secondary label color on the most tinted row of the card, light and dark | 9.8:1 and 15.9:1 | 10.2:1 in light | 9.1:1 and 12.0:1 |
+
+A 12 second Animation Hitches trace of Curtain in dark appearance at rest gave no hitch, a render time of 5.3 ms median and 13.1 ms maximum, a GPU time of 0.8 ms median and 6.9 ms at the 95th percentile, and a nominal thermal state.
+
+Still open: a card that is near the curtain with the aurora line colors in dark appearance gets a tint at the limit over its whole area, which can compete with its content (the gain is the `guide` value of the variant); the reflection of the curtain on the front of a card belongs to the tilt response and is not built; no trace exists during a scroll.
+
+## Limits of this evidence
+
+- The device evidence is one screen: the Overview root in light appearance. Dark appearance, the other roots, and a scroll were not seen. `devicectl` can launch the app and capture the screen; it cannot tap.
+- Extended dynamic range for the output of a SwiftUI shader is not confirmed.
+- The privacy review of a device motion read is not done ([ios-privacy](../../.agents/skills/ios-privacy/SKILL.md)).
+- No frame time, energy, or temperature value exists for a shader on each card. A prototype on the device must measure them.
+- The effect of refraction under text on the contrast is not measured. The text floor stays 4.5:1.
+
+## Sources
+
+- The three reports and the three scripts in the table above.
+- Apple, `layerEffect(_:maxSampleOffset:isEnabled:)`, `Shader`, `Glass`, and `Image.DynamicRange` documentation (Xcode documentation search, 2026-11-28).
+- [Shader motion research](shader-motion-research.md) of 2026-10-17, which rejected a gyroscope parallax on covers. The owner request above reverses that verdict for the light and the veil only ([section 10](spec/10-motion-and-feedback.md)).
+- Device screenshots: `.local-output/lumen-audit/` (local only).

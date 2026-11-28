@@ -174,7 +174,7 @@ public enum NativeSubscriptionEditing {
     }
     private static func intersection(_ first: FinancialDateRange, _ second: FinancialDateRange) -> FinancialDateRange? {
         let start = max(first.start, second.start); let end = min(first.end, second.end)
-        return start <= end ? try? .init(start: start, end: end) : nil
+        return FinancialDateRange(checkedStart: start, end: end)
     }
     static func trim(
         _ term: SubscriptionTerms, through date: FinancialDate?, at instant: Date

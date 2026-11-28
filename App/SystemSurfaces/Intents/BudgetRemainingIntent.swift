@@ -31,7 +31,7 @@ struct BudgetRemainingIntent: AppIntent {
         if snapshot.amountsHidden { return SystemSurfaceIntentAnswer.hidden }
         guard let remaining = budget.remaining else { return SystemSurfaceIntentAnswer.incomplete }
         if remaining.money.isNegative {
-            guard let magnitude = try? remaining.money.negated() else { return SystemSurfaceIntentAnswer.incomplete }
+            let magnitude = remaining.money.negated()
             let over = SystemSurfaceAmount(magnitude, isEstimated: remaining.isEstimated)
             let value = SystemSurfaceIntentAnswer.money(over, in: snapshot)
             return IntentDialog(LocalizedStringResource("\(budget.name) is over by \(value).", table: "AppIntents"))

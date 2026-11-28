@@ -9,6 +9,7 @@ struct VeyrandiApp: App {
     @Environment(\.scenePhase) private var phase
 
     init() {
+        NativeFailureLogSink.install()
         #if DEBUG
             NativeAutomationTesting.submitThenEnd()
             if ProcessInfo.processInfo.arguments.contains("-native-test-no-animation") {
@@ -23,6 +24,8 @@ struct VeyrandiApp: App {
                 #if DEBUG
                     if ProcessInfo.processInfo.arguments.contains("-show-thinking-orbs") {
                         ThinkingOrbGallery()
+                    } else if ProcessInfo.processInfo.arguments.contains("-show-light-optics") {
+                        LumenOpticsGallery()
                     } else {
                         NativeFirstLaunchView()
                             #if targetEnvironment(simulator)

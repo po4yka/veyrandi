@@ -93,7 +93,7 @@
             if let pendingLink { return await write(pendingLink) }
             guard let chosen, let event = read.ledger.events.first(where: { $0.id == chosen }),
                 let candidate = candidates.first(where: { $0.event == chosen }),
-                let money = LocalizedMoneyInput.amount(amount, currency: candidate.amount.currency, locale: locale)
+                let money = LocalizedMoneyInput.money(amount, currency: candidate.amount.currency, locale: locale)
             else {
                 message = "Enter a valid amount."
                 return false

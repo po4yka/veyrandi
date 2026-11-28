@@ -17,7 +17,7 @@
 
         private func moved(_ draft: NativeEntryDraft, foreign: Currency, basis: ExchangeRateBasis?) -> Money? {
             guard let basis,
-                let amount = LocalizedMoneyInput.amount(draft.amountText, currency: foreign, locale: inputLocale)
+                let amount = LocalizedMoneyInput.money(draft.amountText, currency: foreign, locale: inputLocale)
             else { return nil }
             return MoneyCalculations.convertedMoneyIfAvailable(amount, using: basis)
         }

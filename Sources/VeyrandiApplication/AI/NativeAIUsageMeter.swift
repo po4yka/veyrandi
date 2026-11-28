@@ -66,7 +66,7 @@ public struct NativeAIMeteredService: NativeAIService {
             return try await base.generate(request, provider: provider)
         }
         let month = NativeAIUsageMonth(now())
-        let catalog = try? await store.catalog(for: provider, matching: request.credentialHandle)
+        let catalog = await priceCatalog(request, provider: provider)
         let pricing = NativeAIPriceList.pricing(provider: provider, model: request.model, catalog: catalog)
         let held = try await hold(request, provider: provider, pricing: pricing, month: month)
         let usageBefore = await keyUsage(provider)
@@ -79,27 +79,69 @@ public struct NativeAIMeteredService: NativeAIService {
                     try await base.generate(request, provider: provider)
                 }
         } catch let failure as NativeAIFailure where !failure.mayHaveCharge {
-            if let held { try? await store.release(held, provider: provider, month: month) }
+            if let held { await release(held, provider: provider, month: month) }
             throw failure
         } catch let failure as NativeAIFailure {
-            var approximate: Decimal?
-            if let usageBefore, let usageAfter = await keyUsage(provider), usageAfter >= usageBefore {
-                approximate = usageAfter - usageBefore
-            }
-            try? await store.recordUnknownCharge(approximateUSD: approximate, provider: provider, month: month)
+            await recordUnknownCharge(usageBefore: usageBefore, provider: provider, month: month)
             throw failure
         }
         guard let usage = response.usage else { return response }
         let priced = usage.priced(pricing)
         response.usage = priced
-        guard (try? await store.recordUsage(priced, provider: provider, month: month)) != nil else { return response }
-        if let held, priced.chargeUSD != nil { try? await store.release(held, provider: provider, month: month) }
+        do {
+            try await store.recordUsage(priced, provider: provider, month: month)
+        } catch {
+            NativeFailureLog.record("AI usage record", error)
+            return response
+        }
+        if let held, priced.chargeUSD != nil { await release(held, provider: provider, month: month) }
         return response
     }
 
+    private func priceCatalog(
+        _ request: NativeAIStructuredRequest, provider: NativeAIProvider
+    ) async -> NativeAIModelCatalog? {
+        do {
+            return try await store.catalog(for: provider, matching: request.credentialHandle)
+        } catch {
+            NativeFailureLog.record("AI usage price catalog", error)
+            return nil
+        }
+    }
+
+    private func recordUnknownCharge(
+        usageBefore: Decimal?, provider: NativeAIProvider, month: NativeAIUsageMonth
+    ) async {
+        var approximate: Decimal?
+        if let usageBefore, let usageAfter = await keyUsage(provider), usageAfter >= usageBefore {
+            approximate = usageAfter - usageBefore
+        }
+        do {
+            try await store.recordUnknownCharge(approximateUSD: approximate, provider: provider, month: month)
+        } catch {
+            NativeFailureLog.record("AI usage unknown charge", error)
+        }
+    }
+
+    private func release(_ held: Decimal, provider: NativeAIProvider, month: NativeAIUsageMonth) async {
+        do {
+            try await store.release(held, provider: provider, month: month)
+        } catch {
+            NativeFailureLog.record("AI usage release", error)
+        }
+    }
+
     private func keyUsage(_ provider: NativeAIProvider) async -> Decimal? {
-        guard provider == .openRouter, let text = try? await base.account(provider).usageUSD,
-            let value = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")), !value.isNaN, value >= 0
+        guard provider == .openRouter else { return nil }
+        let text: String?
+        do {
+            text = try await base.account(provider).usageUSD
+        } catch {
+            NativeFailureLog.record("AI usage key balance", error)
+            return nil
+        }
+        guard let text, let value = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")), !value.isNaN,
+            value >= 0
         else { return nil }
         return value
     }

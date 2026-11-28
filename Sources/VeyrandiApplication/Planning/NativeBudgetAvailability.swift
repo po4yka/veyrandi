@@ -24,7 +24,7 @@ extension NativeBudgetEnvelopeAnalysis {
 }
 
 extension NativeBudgetEnvelopeFigures {
-    public var overAmount: Money? { remaining?.negatedIfRepresentable }
+    public var overAmount: Money? { remaining?.negated() }
 }
 
 extension NativeBudgetPreparation {

@@ -160,7 +160,7 @@
         private func review() {
             amountFocused = false
             guard let context, let source,
-                let amount = LocalizedMoneyInput.amount(
+                let amount = LocalizedMoneyInput.money(
                     amountText, currency: context.plan.budget.definition.currency, locale: locale),
                 amount.isPositive
             else {

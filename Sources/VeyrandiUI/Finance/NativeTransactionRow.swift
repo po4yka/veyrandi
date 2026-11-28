@@ -109,7 +109,7 @@
         }
 
         private func signed(_ component: EventComponent) -> (value: Money, signed: Bool) {
-            let outflow = component.amount.negatedIfRepresentable ?? component.amount
+            let outflow = component.amount.negated()
             switch component.purpose {
             case .expense, .fee: return (outflow, true)
             case .income, .refund, .depositReturn: return (component.amount, true)

@@ -108,7 +108,7 @@ enum NativeAIComposition {
                     ? reply(429, ["error": ["code": "insufficient_quota"]])
                     : reply(402, ["type": "error", "error": ["type": "billing_error"]])
             }
-            let body = (try? JSONSerialization.jsonObject(with: request.body ?? Data())) as? [String: Any] ?? [:]
+            let body = Self.object(request.body ?? Data())
             let model = body["model"] as? String ?? ""
             if request.url.path.hasSuffix("input_tokens") || request.url.path.hasSuffix("count_tokens") {
                 return reply(200, ["input_tokens": 321])
@@ -169,7 +169,7 @@ enum NativeAIComposition {
                     ]
             }
             return items.map { item in
-                let data = (try? JSONSerialization.data(withJSONObject: item)) ?? Data()
+                let data = json(item)
                 return "data: " + (String(data: data, encoding: .utf8) ?? "{}") + "\n\n"
             }
         }
@@ -220,13 +220,13 @@ enum NativeAIComposition {
         private static func answer(_ body: [String: Any]) -> String {
             let messages = body["messages"] as? [[String: Any]] ?? []
             let input = body["input"] as? String ?? messages.last?["content"] as? String ?? "{}"
-            let prompt = (try? JSONSerialization.jsonObject(with: Data(input.utf8))) as? [String: Any] ?? [:]
+            let prompt = object(Data(input.utf8))
             if prompt["question"] as? String == "spending" { return spendingAnswer(prompt) }
             if let values = prompt["values"] as? [[String: Any]], let first = values.first?["id"] as? String {
                 let reply: [String: Any] = [
                     "sentences": [["text": "The first value is {\(first)}.", "evidence": [first]]], "changes": [],
                 ]
-                let data = (try? JSONSerialization.data(withJSONObject: reply)) ?? Data()
+                let data = json(reply)
                 return String(data: data, encoding: .utf8) ?? "{}"
             }
             guard let facts = prompt["facts"] as? [[String: String]] else { return #"{"passages":[]}"# }
@@ -245,7 +245,7 @@ enum NativeAIComposition {
                     .compactMap { $0["id"] }
                 return ids.isEmpty ? nil : ["section": section, "factIDs": ids]
             }
-            let data = (try? JSONSerialization.data(withJSONObject: ["blocks": blocks])) ?? Data()
+            let data = json(["blocks": blocks])
             return String(data: data, encoding: .utf8) ?? "{}"
         }
 
@@ -258,12 +258,30 @@ enum NativeAIComposition {
                 let ids = facts.filter { $0["kind"] as? String == pair.1 }.compactMap { $0["id"] as? String }
                 return ids.isEmpty ? nil : ["section": pair.0, "factIDs": Array(ids.prefix(5))]
             }
-            let data = (try? JSONSerialization.data(withJSONObject: ["blocks": blocks])) ?? Data()
+            let data = json(["blocks": blocks])
             return String(data: data, encoding: .utf8) ?? "{}"
         }
 
+        private static func object(_ data: Data) -> [String: Any] {
+            guard !data.isEmpty else { return [:] }
+            do {
+                return try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+            } catch {
+                NativeFailureLog.record("test AI request decoding", error)
+                return [:]
+            }
+        }
+
+        private static func json(_ value: Any) -> Data {
+            do {
+                return try JSONSerialization.data(withJSONObject: value)
+            } catch {
+                preconditionFailure("fixture: \(error)")
+            }
+        }
+
         private func reply(_ status: Int, _ value: [String: Any]) -> SecureHTTPResponse {
-            SecureHTTPResponse(status: status, data: (try? JSONSerialization.data(withJSONObject: value)) ?? Data())
+            SecureHTTPResponse(status: status, data: Self.json(value))
         }
     }
 #endif

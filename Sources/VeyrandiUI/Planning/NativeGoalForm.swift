@@ -210,13 +210,13 @@
             guard let currency = input.currency, !input.name.trimmingCharacters(in: .whitespaces).isEmpty,
                 !showDeadline || input.deadline != nil, extras != nil
             else { return nil }
-            return LocalizedMoneyInput.amount(amountText, currency: currency, locale: inputLocale)
+            return LocalizedMoneyInput.money(amountText, currency: currency, locale: inputLocale)
         }
         var extras: (reserve: Money?, monthly: Money?)? {
             guard let currency = input.currency else { return nil }
             func parse(_ text: String, required: Bool) -> Money?? {
                 guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return required ? nil : .some(nil) }
-                guard let money = LocalizedMoneyInput.amount(text, currency: currency, locale: inputLocale),
+                guard let money = LocalizedMoneyInput.money(text, currency: currency, locale: inputLocale),
                     !money.isNegative
                 else { return nil }
                 return .some(money)

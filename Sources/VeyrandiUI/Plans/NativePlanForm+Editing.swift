@@ -29,7 +29,7 @@
         private func enteredMoney(_ text: String) -> Money? {
             let text = text.trimmingCharacters(in: .whitespaces)
             guard !text.isEmpty, let currency else { return nil }
-            return LocalizedMoneyInput.amount(text, currency: currency, locale: locale)
+            return LocalizedMoneyInput.money(text, currency: currency, locale: locale)
         }
 
         var dated: Binding<Bool> {

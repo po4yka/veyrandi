@@ -52,10 +52,13 @@ extension SystemSurfaceAccounts {
         var total: SystemSurfaceAmount?
         let values = selected.compactMap(\.converted)
         if values.count == selected.count, let first = values.first {
-            let sum = values.dropFirst().reduce(Optional(first.money)) { partial, value in
-                partial.flatMap { try? $0.adding(value.money) }
+            do {
+                var sum = first.money
+                for value in values.dropFirst() { sum = try sum.adding(value.money) }
+                total = .init(sum, isEstimated: values.contains(where: \.isEstimated))
+            } catch {
+                NativeFailureLog.record("system surface account selection total", error)
             }
-            total = sum.map { .init($0, isEstimated: values.contains(where: \.isEstimated)) }
         }
         return .init(
             total: total, missingRates: selected.filter(\.isMissingRate).count,

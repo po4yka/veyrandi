@@ -13,18 +13,28 @@ public enum NativeAgentJSON: Hashable, Sendable, Codable {
         let container = try decoder.singleValueContainer()
         if container.decodeNil() {
             self = .null
-        } else if let value = try? container.decode(Bool.self) {
+        } else if let value = try Self.decodeIfTypeMatches(Bool.self, from: container) {
             self = .bool(value)
-        } else if let value = try? container.decode(Int.self) {
+        } else if let value = try Self.decodeIfTypeMatches(Int.self, from: container) {
             self = .integer(value)
-        } else if let value = try? container.decode(Double.self) {
+        } else if let value = try Self.decodeIfTypeMatches(Double.self, from: container) {
             self = .number(value)
-        } else if let value = try? container.decode(String.self) {
+        } else if let value = try Self.decodeIfTypeMatches(String.self, from: container) {
             self = .string(value)
-        } else if let value = try? container.decode([NativeAgentJSON].self) {
+        } else if let value = try Self.decodeIfTypeMatches([NativeAgentJSON].self, from: container) {
             self = .array(value)
         } else {
             self = .object(try container.decode([String: NativeAgentJSON].self))
+        }
+    }
+
+    private static func decodeIfTypeMatches<Value: Decodable>(
+        _ type: Value.Type, from container: any SingleValueDecodingContainer
+    ) throws -> Value? {
+        do {
+            return try container.decode(type)
+        } catch DecodingError.typeMismatch {
+            return nil
         }
     }
 

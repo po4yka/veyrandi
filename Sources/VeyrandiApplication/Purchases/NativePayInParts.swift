@@ -38,7 +38,15 @@ public struct NativePartPayment: Hashable, Sendable {
     public let principal: Money
     public let fee: Money
     public let interest: Money
-    public var total: Money { (try? principal.adding(fee).adding(interest)) ?? principal }
+    public let total: Money
+
+    init(day: FinancialDate, principal: Money, fee: Money, interest: Money) throws {
+        self.day = day
+        self.principal = principal
+        self.fee = fee
+        self.interest = interest
+        total = try principal.adding(fee).adding(interest)
+    }
 }
 
 public enum NativePayInPartsGap: Error, Hashable, Sendable { case enterFees, enterInterest, otherCurrency }
@@ -64,7 +72,7 @@ public enum NativePayInPartsSchedule {
         var payments: [NativePartPayment] = []
         for index in 0..<terms.count {
             payments.append(
-                .init(
+                try .init(
                     day: try day(terms, index: index), principal: principal[index], fee: feeParts[index],
                     interest: interestParts[index]))
         }
@@ -95,7 +103,7 @@ public enum NativePayInPartsSchedule {
         let year = index / 12
         let month = index % 12 + 1
         var value = min(day.day, 31)
-        while value > 28, (try? FinancialDate(year: year, month: month, day: value)) == nil { value -= 1 }
+        while value > 28, (FinancialDate(checkedYear: year, month: month, day: value)) == nil { value -= 1 }
         return try FinancialDate(year: year, month: month, day: value)
     }
 }

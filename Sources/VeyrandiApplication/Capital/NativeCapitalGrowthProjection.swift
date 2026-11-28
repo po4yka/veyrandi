@@ -35,7 +35,7 @@ public enum NativeCapitalGrowthProjection {
     ) throws -> NativeCapitalGrowthResult {
         let currency = input.start.currency
         try input.monthlyContribution.require(currency: currency)
-        let contribution = input.withdraws ? try input.monthlyContribution.negated() : input.monthlyContribution
+        let contribution = input.withdraws ? input.monthlyContribution.negated() : input.monthlyContribution
         let hundred = ExactDecimal(integer: 100)
         let signed = ExactDecimal(integer: -100)...hundred
         guard years.contains(input.years), !input.start.isNegative,

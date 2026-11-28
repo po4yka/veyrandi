@@ -36,6 +36,14 @@ four exceptions to this section:
   to static placeholders (this section and section 13).
 - The Lumen durations and scales are not in the token table below.
 
+**Owner decision (2026-11-28):** the light and the veil will respond to the tilt
+of the device, to a touch, and to a scroll
+([light optics](../overview-visual-foundation.md#light-optics)). This reverses
+the verdict of 2026-10-17 against a device motion read for these two layers
+only; a cover and a chart mark get no parallax. Reduce Motion and Low Power Mode
+stop each response. The responses are planned and not built, and a device
+motion read needs the privacy review of the root guide before it ships.
+
 **Owner decision (2026-10-04):** "soft and spring-like" means a soft spring with no
 overshoot for figures, chart marks, layout, and sheets. Only selection indicators
 and the goal-reached moment use a small bounce (SwiftUI bounce 0.1). Inspect new custom

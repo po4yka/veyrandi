@@ -93,7 +93,7 @@
             guard !amount.trimmingCharacters(in: .whitespaces).isEmpty else { return .empty }
             guard let source, let target, source != target, let from = Currency(supportedCode: source),
                 let targetCurrency = Currency(supportedCode: target),
-                let money = LocalizedMoneyInput.amount(amount, currency: from, locale: locale)
+                let money = LocalizedMoneyInput.money(amount, currency: from, locale: locale)
             else { return .invalid }
             if !enteredRate.trimmingCharacters(in: .whitespaces).isEmpty {
                 guard let rate = NativeEntryRateInput.value(enteredRate, locale: locale),

@@ -147,8 +147,8 @@ public struct NativeTransactionQuery: Hashable, Sendable {
     private func matchesBounds(_ originals: [Money]) -> Bool {
         guard let currency = minimumAmount?.currency ?? maximumAmount?.currency else { return true }
         return originals.contains { money in
-            guard money.currency == currency, let size = money.isNegative ? money.negatedIfRepresentable : money
-            else { return false }
+            guard money.currency == currency else { return false }
+            let size = money.isNegative ? money.negated() : money
             return (minimumAmount.map { size.amount >= $0.amount } ?? true)
                 && (maximumAmount.map { size.amount <= $0.amount } ?? true)
         }
@@ -157,11 +157,11 @@ public struct NativeTransactionQuery: Hashable, Sendable {
     func matchesAmount(_ term: String, money: Money, locale: Locale) -> Bool {
         let value = Self.strippingMarkers(
             [money.currency.code, Self.currencySymbol(money.currency, locale: locale)], from: term)
-        guard let parsed = LocalizedMoneyInput.amount(value, currency: money.currency, locale: locale) else {
+        guard let parsed = LocalizedMoneyInput.money(value, currency: money.currency, locale: locale) else {
             return false
         }
         if parsed == money { return true }
-        return parsed.isPositive && money.isNegative && money.negatedIfRepresentable == parsed
+        return parsed.isPositive && money.isNegative && money.negated() == parsed
     }
 
     private static let symbols = Mutex<[String: String]>([:])

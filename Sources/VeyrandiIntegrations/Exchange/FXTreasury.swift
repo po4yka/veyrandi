@@ -10,8 +10,12 @@ extension FXNormalization {
         for item in try root.required("data").array {
             let identifier = try item.required("country_currency_desc").text
             let date = try FXDateText.parse(item.required("record_date").text)
-            let usable = (try? FXNumeric.decimal(item.required("exchange_rate").text)).flatMap {
-                $0.isPositive ? $0 : nil
+            let usable: ExactDecimal?
+            do {
+                let parsed = try FXNumeric.decimal(item.required("exchange_rate").text)
+                usable = parsed.isPositive ? parsed : nil
+            } catch {
+                usable = nil
             }
             guard let code = mapping(identifier, date) else {
                 unmapped.append(

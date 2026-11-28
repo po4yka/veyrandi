@@ -42,7 +42,7 @@
         var draft: NativePlanScenario? {
             guard let reporting else { return nil }
             let money =
-                (LocalizedMoneyInput.amount(floor, currency: reporting, locale: locale))
+                (LocalizedMoneyInput.money(floor, currency: reporting, locale: locale))
                 ?? Money(.zero, currency: reporting)
             return .init(
                 id: scenario?.id ?? .init(), name: name.isEmpty ? plan.name : name, horizonMonths: months, floor: money,
@@ -157,7 +157,7 @@
 
         func addReceipt() {
             guard let reporting, let trimmed = NativeLifeFormat.name(receiptName),
-                let money = LocalizedMoneyInput.amount(receiptAmount, currency: reporting, locale: locale),
+                let money = LocalizedMoneyInput.money(receiptAmount, currency: reporting, locale: locale),
                 money.amount > .zero
             else {
                 message = "Enter a valid amount."
@@ -172,7 +172,7 @@
 
         func parsedFloor() -> Bool {
             guard let reporting else { return false }
-            return (LocalizedMoneyInput.amount(floor, currency: reporting, locale: locale)) != nil
+            return (LocalizedMoneyInput.money(floor, currency: reporting, locale: locale)) != nil
         }
 
         func save() async -> Bool {

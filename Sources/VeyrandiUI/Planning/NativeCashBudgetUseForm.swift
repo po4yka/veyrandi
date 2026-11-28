@@ -278,7 +278,7 @@
 
         var amount: Money? {
             guard let currency, input.choice != nil else { return nil }
-            return LocalizedMoneyInput.amount(amountText, currency: currency, locale: inputLocale)
+            return LocalizedMoneyInput.money(amountText, currency: currency, locale: inputLocale)
         }
         var rawContent: NativePlanningDraftContent? { .cashUse(input, amountText: amountText) }
 

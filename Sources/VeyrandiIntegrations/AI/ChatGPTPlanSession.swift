@@ -149,13 +149,27 @@ actor ChatGPTPlanSession: ChatGPTPlanConnecting {
 
     func disconnect() async throws -> Bool {
         pending = nil
-        if let refreshTask { _ = try? await refreshTask.value }
+        if let refreshTask {
+            do {
+                _ = try await refreshTask.value
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                NativeFailureLog.record("chatgpt plan refresh before disconnect", error)
+            }
+        }
         guard let value = try record() else { return true }
         try clearTokens(value)
         guard !value.refresh.isEmpty else { return false }
         let form = ["client_id": value.client, "token": value.refresh, "token_type_hint": "refresh_token"]
-        let response = try? await post("revoke", form)
-        return response?.status == 200
+        do {
+            return try await post("revoke", form).status == 200
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            NativeFailureLog.record("chatgpt plan revoke", error)
+            return false
+        }
     }
 
     private func clearTokens(_ record: ChatGPTPlanRecord) throws {
@@ -163,7 +177,9 @@ actor ChatGPTPlanSession: ChatGPTPlanConnecting {
         saved.access = ""; saved.refresh = ""; saved.idToken = ""; saved.scopes = []
         try vault.save(try JSONEncoder().encode(saved), as: "session")
     }
+}
 
+extension ChatGPTPlanSession {
     private struct TokenReply: Decodable {
         let tokenType: String
         let accessToken: String

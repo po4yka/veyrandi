@@ -28,13 +28,6 @@ extension Money {
     public func subtractingIfAvailable(_ other: Money) -> Money? {
         do { return try subtracting(other) } catch { return nil }
     }
-
-    public var hasEntryPrecision: Bool {
-        do {
-            try requireEntryPrecision()
-            return true
-        } catch { return false }
-    }
 }
 
 extension NativeBalanceHistory {

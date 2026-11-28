@@ -4,15 +4,28 @@ public struct FinancialDate: Hashable, Comparable, Sendable, Codable {
     public let day: Int
 
     public init(year: Int, month: Int, day: Int) throws {
-        guard (1...9999).contains(year), (1...12).contains(month), (1...31).contains(day) else {
-            throw DomainValidationError.outOfRange("financial date")
-        }
-        guard day <= GregorianDay.monthLength(year: year, month: month) else {
-            throw DomainValidationError.invalidValue("financial month day")
-        }
+        self = try Self.validated(year: year, month: month, day: day).get()
+    }
+
+    public init?(checkedYear year: Int, month: Int, day: Int) {
+        guard case .success(let date) = Self.validated(year: year, month: month, day: day) else { return nil }
+        self = date
+    }
+
+    private init(validYear year: Int, month: Int, day: Int) {
         self.year = year
         self.month = month
         self.day = day
+    }
+
+    private static func validated(year: Int, month: Int, day: Int) -> Result<Self, DomainValidationError> {
+        guard (1...9999).contains(year), (1...12).contains(month), (1...31).contains(day) else {
+            return .failure(.outOfRange("financial date"))
+        }
+        guard day <= GregorianDay.monthLength(year: year, month: month) else {
+            return .failure(.invalidValue("financial month day"))
+        }
+        return .success(Self(validYear: year, month: month, day: day))
     }
 
     public init(from decoder: any Decoder) throws {
@@ -43,7 +56,14 @@ public struct FinancialDateRange: Hashable, Sendable, Codable {
     public let end: FinancialDate
 
     public init(start: FinancialDate, end: FinancialDate) throws {
-        guard start <= end else { throw DomainValidationError.invalidValue("financial date range") }
+        guard let range = Self(checkedStart: start, end: end) else {
+            throw DomainValidationError.invalidValue("financial date range")
+        }
+        self = range
+    }
+
+    public init?(checkedStart start: FinancialDate, end: FinancialDate) {
+        guard start <= end else { return nil }
         self.start = start
         self.end = end
     }

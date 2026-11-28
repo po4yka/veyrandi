@@ -327,7 +327,7 @@
             let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty, let read = ledger.financialRead, let startDay, let currency, let unitID,
                 let schedule = frequency.schedule(keeping: loadedSchedule, start: startDay),
-                let amount = LocalizedMoneyInput.amount(amountText, currency: currency, locale: locale)
+                let amount = LocalizedMoneyInput.money(amountText, currency: currency, locale: locale)
             else { throw NativeOccurrenceInputError.missing }
             let space = ledger.spaceID
             var input = NativeRepeatingPaymentInput(

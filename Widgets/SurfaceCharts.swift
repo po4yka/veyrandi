@@ -14,8 +14,13 @@ enum SurfaceSum {
         var money = first.money
         var isEstimated = first.isEstimated
         for amount in amounts.dropFirst() {
-            guard let amount, let sum = try? money.adding(amount.money) else { return nil }
-            money = sum
+            guard let amount else { return nil }
+            do {
+                money = try money.adding(amount.money)
+            } catch {
+                NativeFailureLog.record("widget amount total", error)
+                return nil
+            }
             isEstimated = isEstimated || amount.isEstimated
         }
         return SystemSurfaceAmount(money, isEstimated: isEstimated)

@@ -11,8 +11,13 @@ public enum LocalizedMoneyInput {
         return money
     }
 
-    public static func amount(_ text: String, currency: Currency, locale: Locale) -> Money? {
-        do { return try parse(text, currency: currency, locale: locale) } catch { return nil }
+    public static func money(_ text: String, currency: Currency, locale: Locale) -> Money? {
+        guard
+            let value = NativeLocalizedDecimalInput.value(
+                text, maximumFractionDigits: currency.minorUnits, localeIdentifier: locale.identifier)
+        else { return nil }
+        let money = Money(value, currency: currency)
+        return money.hasEntryPrecision ? money : nil
     }
 
     public static func text(_ money: Money, locale: Locale) -> String {

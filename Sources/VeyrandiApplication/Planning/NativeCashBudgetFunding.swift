@@ -22,7 +22,12 @@ public enum NativeCashBudgetFunding {
                 let selected = plan.rules.first?.selection.categories.first,
                 let category = book.catalog.categories.first(where: { $0.id == selected.id })
             else { return nil }
-            return try? NativeCashBudgetSource(plan: plan, target: target, category: category)
+            do {
+                return try NativeCashBudgetSource(plan: plan, target: target, category: category)
+            } catch {
+                NativeFailureLog.record("cash budget source", error)
+                return nil
+            }
         }
     }
 

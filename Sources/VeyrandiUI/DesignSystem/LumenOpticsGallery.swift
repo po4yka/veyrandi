@@ -1,0 +1,228 @@
+#if DEBUG && os(iOS)
+    public import SwiftUI
+    import VeyrandiCore
+
+    public struct LumenOpticsGallery: View {
+        public init() {}
+
+        @State private var variant = LumenOpticsVariant(rawValue: Int(Self.argument("variant") ?? 1)) ?? .rays
+        @State private var mood = Self.moods[min(max(Int(Self.argument("mood") ?? 0), 0), 2)]
+        @State private var lines = Self.argument("lines") == 1
+        @State private var position = ScrollPosition()
+        @Environment(\.self) private var environment
+        @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.displayScale) private var displayScale
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+        private static let moods: [LumenMood] = [.surplus, .deficit, .neutral]
+
+        private static func argument(_ name: String) -> Double? {
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let index = arguments.firstIndex(of: "-light-optics-\(name)"), index + 1 < arguments.count
+            else { return nil }
+            return Double(arguments[index + 1])
+        }
+
+        public var body: some View {
+            GeometryReader { proxy in
+                let light = light(top: proxy.safeAreaInsets.top)
+                ZStack(alignment: .top) {
+                    Lumen.page.ignoresSafeArea()
+                    if let light {
+                        LumenOpticsBackdrop(light: light)
+                    } else {
+                        LumenBackdrop(mood: mood, animated: true)
+                    }
+                    ScrollView {
+                        LumenOpticsSample(mood: mood)
+                            .padding(.horizontal, Lumen.pageMargin)
+                            .padding(.bottom, 32)
+                    }
+                    .scrollPosition($position)
+                }
+                .environment(\.lumenOpticsLight, light)
+            }
+            .safeAreaInset(edge: .bottom) {
+                if Self.argument("bare") != 1 { controls }
+            }
+            .preferredColorScheme(Self.argument("dark") == 1 ? .dark : nil)
+            .onAppear {
+                if let offset = Self.argument("scroll") { position.scrollTo(y: offset) }
+            }
+        }
+
+        private var controls: some View {
+            VStack(spacing: 8) {
+                Picker(selection: $variant) {
+                    ForEach(LumenOpticsVariant.allCases) { Text(verbatim: $0.title).tag($0) }
+                } label: {
+                    Text(verbatim: "Variant")
+                }
+                .accessibilityIdentifier("optics.variant")
+                HStack(spacing: 8) {
+                    Picker(selection: $mood) {
+                        ForEach(Self.moods, id: \.self) { Text(verbatim: Self.title($0)).tag($0) }
+                    } label: {
+                        Text(verbatim: "Mood")
+                    }
+                    .accessibilityIdentifier("optics.mood")
+                    Toggle(isOn: $lines) { Text(verbatim: "Lines") }
+                        .toggleStyle(.button)
+                        .frame(minHeight: 44)
+                        .accessibilityLabel(Text(verbatim: "Aurora line colors"))
+                        .accessibilityIdentifier("optics.lines")
+                }
+            }
+            .pickerStyle(.segmented)
+            .padding(12)
+            .lumenFloating(.block)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 4)
+        }
+
+        private static func title(_ mood: LumenMood) -> String {
+            switch mood {
+            case .surplus: "Surplus"
+            case .deficit: "Deficit"
+            case .neutral: "Neutral"
+            }
+        }
+
+        private func light(top: Double) -> LumenOpticsLight? {
+            let dark = colorScheme == .dark
+            guard let look = LumenOpticsLook.look(variant, dark: dark) else { return nil }
+            let limits = mood.limits(colorScheme)
+            let stops: [Color.Resolved]
+            if lines, let hex = LumenOpticsPalette.lines(mood, dark: dark) {
+                stops = zip(hex, limits).map { LumenOpticsPalette.resolved($0, opacity: $1) }
+            } else {
+                stops = zip(mood.stops, limits).map { $0.opacity($1).resolve(in: environment) }
+            }
+            var tuned = look
+            if let strength = Self.argument("strength") { tuned.strength = strength }
+            return LumenOpticsLight(
+                look: tuned, stops: stops, page: Lumen.page.resolve(in: environment),
+                card: Lumen.card.resolve(in: environment), top: top, veil: dark ? 0.35 : 0.4,
+                scale: displayScale, still: reduceMotion)
+        }
+    }
+
+    private struct LumenOpticsSample: View {
+        let mood: LumenMood
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: Lumen.cardGap) {
+                Text(verbatim: "Overview")
+                    .font(Lumen.figureFont(34, weight: .bold, relativeTo: .largeTitle))
+                    .padding(.top, 56)
+                HStack(spacing: 24) {
+                    Text(verbatim: "September").font(.body.weight(.medium))
+                    Text(verbatim: "August").foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: "July").foregroundStyle(Lumen.secondaryInk)
+                }
+                .padding(.bottom, 24)
+                hero
+                card("Cash flow", symbol: "chart.bar") {
+                    LumenMoneyText(money: Self.money("59.62"), size: .card)
+                    LumenOpticsBars()
+                }
+                HStack(spacing: Lumen.cardGap) {
+                    tile("Week", period: "21–24 Sep", amount: "190.72")
+                    tile("Top spending", period: "Housing", amount: "752.50")
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                card("Accounts", symbol: "wallet.bifold") {
+                    row("Main account", amount: "8420.10")
+                    row("Savings", amount: "5120.00")
+                    row("Cash", amount: "261.40")
+                }
+                card("Upcoming", symbol: "calendar") {
+                    row("Rent", amount: "-752.50")
+                    row("Internet", amount: "-29.90")
+                    row("Insurance", amount: "-84.00")
+                    row("Gym", amount: "-35.00")
+                }
+                card("Budgets", symbol: "gauge.with.dots.needle.50percent") {
+                    row("Groceries", amount: "312.40")
+                    row("Transport", amount: "64.00")
+                    row("Leisure", amount: "118.30")
+                }
+            }
+        }
+
+        private var hero: some View {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: "Difference · 1–24 Sep").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                LumenMoneyText(money: Self.money(amount), size: .hero, signed: true)
+                LumenHeroCurrent(lit: mood == .surplus ? 14 : 3, mood: mood, refill: 0).padding(.top, 12)
+                Text(verbatim: "You earned 3 410,00 € and spent an estimated 1 430,97 €.")
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(Lumen.secondaryInk)
+                    .padding(.top, 12)
+            }
+            .padding(.bottom, 12)
+        }
+
+        private var amount: String {
+            switch mood {
+            case .surplus: "1979.03"
+            case .deficit: "-412.80"
+            case .neutral: "0"
+            }
+        }
+
+        private func card(_ title: String, symbol: String, @ViewBuilder content: () -> some View) -> some View {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    LumenBadge(symbol: symbol)
+                    Text(verbatim: title).font(.body.weight(.medium))
+                }
+                content()
+            }
+            .lumenOpticsCard()
+        }
+
+        private func tile(_ title: String, period: String, amount: String) -> some View {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(verbatim: title).font(.body.weight(.medium))
+                Text(verbatim: period).font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                LumenMoneyText(money: Self.money(amount), size: .card)
+            }
+            .lumenOpticsCard(padding: 16)
+        }
+
+        private func row(_ name: String, amount: String) -> some View {
+            HStack {
+                Text(verbatim: name)
+                Spacer(minLength: 12)
+                LumenMoneyText(money: Self.money(amount), size: .row)
+            }
+            .frame(minHeight: 32)
+        }
+
+        private static func money(_ text: String) -> Money? {
+            do {
+                return try Money(text, currency: Currency(code: "EUR"))
+            } catch {
+                return nil
+            }
+        }
+    }
+
+    private struct LumenOpticsBars: View {
+        private static let days: [CGFloat] = [0.3, 0.55, 0.2, 0.8, 0.45, 0.35, 0.95, 0.5, 0.25, 0.6, 0.4, 0.7]
+
+        var body: some View {
+            HStack(alignment: .bottom, spacing: 8) {
+                ForEach(Self.days.indices, id: \.self) { index in
+                    RoundedRectangle(cornerRadius: Lumen.barRadius, style: .continuous)
+                        .fill(.tint.opacity(index == 6 ? 1 : 0.35))
+                        .frame(height: 96 * Self.days[index])
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(height: 96, alignment: .bottom)
+            .accessibilityHidden(true)
+        }
+    }
+#endif

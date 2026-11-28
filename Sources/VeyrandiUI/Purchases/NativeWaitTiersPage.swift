@@ -80,7 +80,7 @@
 
         private var tiers: NativeWaitTiers? {
             let parsed = rows.map { row in
-                (LocalizedMoneyInput.amount(row.from, currency: currency, locale: locale)).map {
+                (LocalizedMoneyInput.money(row.from, currency: currency, locale: locale)).map {
                     NativeWaitTiers.Row(from: $0.amount, days: row.days)
                 }
             }

@@ -53,9 +53,9 @@ public enum NativeBudgetCoverPreparation {
     }
 
     public static func suggestedAmount(_ destination: NativeBudgetEnvelopeFigures) -> Money? {
-        guard let remaining = destination.remaining, remaining.isNegative, let overspend = try? remaining.negated()
+        guard let remaining = destination.remaining, remaining.isNegative
         else { return nil }
-        return overspend
+        return remaining.negated()
     }
 
     public static func prepare(  // swiftlint:disable:this function_parameter_count

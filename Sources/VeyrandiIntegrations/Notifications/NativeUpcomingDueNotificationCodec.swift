@@ -82,8 +82,11 @@ enum NativeUpcomingDueNotificationCodec {
             if let date = calendar.date(from: components), date > now {
                 return .init(components: components, date: date, leadDays: day.days(to: reminder.dueDate))
             }
-            guard let next = try? day.adding(days: 1) else { return nil }
-            day = next
+            do {
+                day = try day.adding(days: 1)
+            } catch {
+                return nil
+            }
         } while day < reminder.dueDate
         return nil
     }
@@ -108,7 +111,7 @@ enum NativeUpcomingDueNotificationCodec {
         var components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         components.calendar = calendar; components.timeZone = timeZone
         guard let year = components.year, let month = components.month, let day = components.day,
-            let fireDay = try? FinancialDate(year: year, month: month, day: day)
+            let fireDay = FinancialDate(checkedYear: year, month: month, day: day)
         else { return nil }
         return .init(components: components, date: date, leadDays: fireDay.days(to: due))
     }

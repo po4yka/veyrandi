@@ -35,7 +35,14 @@ extension ExactDecimal {
         return quotient
     }
 
-    public func negated() throws -> Self { isZero ? self : Self(value: -value) }
+    public func negated() -> Self { isZero ? self : Self(value: -value) }
+
+    func fits(scale: Int) -> Bool {
+        var input = value
+        var result = Decimal()
+        NSDecimalRound(&result, &input, scale, .bankers)
+        return result == value
+    }
 
     public func rounded(scale: Int) throws -> Self {
         guard (0...127).contains(scale) else { throw DomainValidationError.outOfRange("decimal scale") }

@@ -34,10 +34,18 @@ extension NativeCaptureSession {
         }
         await keepImage(for: draft)
         if await finishTripLink(draft) {
-            try? await ledger.draftStore.remove(id: draft.id, spaceID: draft.spaceID)
+            await removeSavedDraft(draft)
         }
         remove(card); savedCount += 1
         return true
+    }
+
+    private func removeSavedDraft(_ draft: NativeEntryDraft) async {
+        do {
+            try await ledger.draftStore.remove(id: draft.id, spaceID: draft.spaceID)
+        } catch {
+            NativeFailureLog.record("capture draft cleanup", error)
+        }
     }
 
     private func savePlan(_ card: NativeCaptureCard, unit: AccountUnit) async -> Bool {

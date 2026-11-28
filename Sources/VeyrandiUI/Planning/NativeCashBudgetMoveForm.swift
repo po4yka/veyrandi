@@ -35,7 +35,7 @@
         }
 
         var amount: Money? {
-            LocalizedMoneyInput.amount(amountText, currency: currency, locale: inputLocale)
+            LocalizedMoneyInput.money(amountText, currency: currency, locale: inputLocale)
         }
         var destinations: [NativeCashBudgetSource] {
             ledger.book.map { NativeCashBudgetMovePreparation.destinations(for: input, in: $0) } ?? []

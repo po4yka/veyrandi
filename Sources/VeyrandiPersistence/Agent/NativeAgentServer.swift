@@ -26,7 +26,10 @@ public actor NativeAgentServer {
     }
 
     public func handle(_ line: Data) async -> Data? {
-        guard let message = try? JSONDecoder().decode(NativeAgentJSON.self, from: line) else {
+        let message: NativeAgentJSON
+        do {
+            message = try JSONDecoder().decode(NativeAgentJSON.self, from: line)
+        } catch {
             return Self.encoded(Self.failure(.null, -32700, "Parse error"))
         }
         guard case .object(let fields) = message else {
@@ -136,8 +139,14 @@ public actor NativeAgentServer {
     }
 
     private static func text(_ value: NativeAgentJSON) -> NativeAgentJSON {
-        let json = (try? value.encoded()).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
-        return ["type": "text", "text": .string(json)]
+        let failure: NativeAgentJSON = ["type": "text", "text": "The result could not be encoded."]
+        do {
+            let data = try value.encoded()
+            guard let json = String(bytes: data, encoding: .utf8) else { return failure }
+            return ["type": "text", "text": .string(json)]
+        } catch {
+            return failure
+        }
     }
 
     private static func complete(_ fields: [String: NativeAgentJSON], modern: Bool, cached: Bool)
@@ -166,7 +175,10 @@ public actor NativeAgentServer {
     }
 
     private static func encoded(_ message: NativeAgentJSON) -> Data {
-        (try? message.encoded())
-            ?? Data(#"{"error":{"code":-32603,"message":"Internal error"},"id":null,"jsonrpc":"2.0"}"#.utf8)
+        do {
+            return try message.encoded()
+        } catch {
+            return Data(#"{"error":{"code":-32603,"message":"Internal error"},"id":null,"jsonrpc":"2.0"}"#.utf8)
+        }
     }
 }

@@ -29,7 +29,7 @@
         var canReview: Bool {
             guard let currency else { return false }
             guard !amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return true }
-            guard let money = LocalizedMoneyInput.amount(amount, currency: currency, locale: inputLocale) else {
+            guard let money = LocalizedMoneyInput.money(amount, currency: currency, locale: inputLocale) else {
                 return false
             }
             return money.isPositive

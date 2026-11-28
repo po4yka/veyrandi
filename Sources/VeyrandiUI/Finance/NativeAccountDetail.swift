@@ -130,7 +130,7 @@
                     for: .init(spaceID: book.spaceID, id: unit.id), asOf: today),
                 value.isNegative
             else { return nil }
-            return value.negatedIfRepresentable
+            return value.negated()
         }
 
         private func statement(book: LedgerBook, unit: AccountUnit) -> NativePDFDocument? {

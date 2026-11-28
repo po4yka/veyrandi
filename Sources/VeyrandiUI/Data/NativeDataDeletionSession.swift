@@ -224,7 +224,8 @@ extension NativeDataDeletionSession {
         do {
             let current = try await services.registry.read()
             guard let receipt = try await services.registry.deletionReceipt(operationID: operationID),
-                !current.books.contains(where: { $0.spaceID == receipt.deletedSpaceID }) else {
+                !current.books.contains(where: { $0.spaceID == receipt.deletedSpaceID })
+            else {
                 failed = true
                 return nil
             }

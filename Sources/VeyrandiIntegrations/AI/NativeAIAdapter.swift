@@ -56,8 +56,11 @@ extension NativeAIAdapter {
         }
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        guard let page = try? decoder.decode(type, from: response.data) else { throw NativeAIFailure.invalidOutput }
-        return page
+        do {
+            return try decoder.decode(type, from: response.data)
+        } catch {
+            throw NativeAIFailure.invalidOutput
+        }
     }
 
     static func suffix(_ key: String) -> String { String(key.suffix(4)) }
@@ -71,9 +74,14 @@ extension NativeAIAdapter {
     }
 
     static func answer(_ text: String?) throws -> Data {
-        guard let text, let data = text.data(using: .utf8),
-            (try? JSONSerialization.jsonObject(with: data)) is [String: Any]
-        else { throw NativeAIFailure.invalidOutput }
+        guard let text, let data = text.data(using: .utf8) else { throw NativeAIFailure.invalidOutput }
+        do {
+            guard try JSONSerialization.jsonObject(with: data) is [String: Any] else {
+                throw NativeAIFailure.invalidOutput
+            }
+        } catch {
+            throw NativeAIFailure.invalidOutput
+        }
         return data
     }
 }

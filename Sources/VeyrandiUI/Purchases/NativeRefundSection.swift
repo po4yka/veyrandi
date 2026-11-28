@@ -78,7 +78,7 @@
         private func record() async {
             guard !saving, let expense, let read = ledger.financialRead, let day = NativeFinancialDay.from(date),
                 let currency = expense.components.first(where: { $0.purpose == .expense })?.amount.currency,
-                let money = LocalizedMoneyInput.amount(amount, currency: currency, locale: locale)
+                let money = LocalizedMoneyInput.money(amount, currency: currency, locale: locale)
             else {
                 failed = true
                 return
@@ -88,7 +88,7 @@
                 command = try NativePurchaseRefund.prepare(
                     of: expense, amount: money,
                     credited: creditCurrency.flatMap {
-                        LocalizedMoneyInput.amount(credited, currency: $0, locale: locale)
+                        LocalizedMoneyInput.money(credited, currency: $0, locale: locale)
                     }, on: day, read: read, stamp: (ledger.deviceID, Date()), earlier: earlier)
             } catch {
                 failed = true

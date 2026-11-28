@@ -39,10 +39,14 @@ enum NativePurchaseComposition {
         let inbox = NativeWalletInboxLocation.inbox(namespace: namespace)
         #if DEBUG
             if namespace != nil, ProcessInfo.processInfo.arguments.contains("-native-test-wallet-payment") {
-                try? inbox?.append(
-                    .init(
-                        amount: "12.50", currency: "EUR", merchant: "Synthetic Cafe", card: "", capturedAt: Date(),
-                        timeZoneIdentifier: TimeZone.current.identifier, spaceID: spaceID))
+                do {
+                    try inbox?.append(
+                        .init(
+                            amount: "12.50", currency: "EUR", merchant: "Synthetic Cafe", card: "",
+                            capturedAt: Date(), timeZoneIdentifier: TimeZone.current.identifier, spaceID: spaceID))
+                } catch {
+                    preconditionFailure("fixture: \(error)")
+                }
             }
         #endif
         let session = NativePurchaseSession(

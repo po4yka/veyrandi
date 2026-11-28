@@ -44,7 +44,7 @@
 
         private var value: Money? {
             guard let currencyCode, let currency = Currency(supportedCode: currencyCode) else { return nil }
-            return LocalizedMoneyInput.amount(valueText, currency: currency, locale: locale)
+            return LocalizedMoneyInput.money(valueText, currency: currency, locale: locale)
         }
         private var ownership: ExactDecimal? {
             guard

@@ -49,8 +49,11 @@ public struct NativeTripSharing: Hashable, Sendable {
     public static let none = Self.plain()
 
     private static func plain() -> Self {
-        guard let value = try? Self() else { preconditionFailure("plain trip sharing") }
-        return value
+        do {
+            return try Self()
+        } catch {
+            preconditionFailure("plain trip sharing: \(error)")
+        }
     }
 
     public func removingMembers(at offsets: IndexSet) throws -> Self {

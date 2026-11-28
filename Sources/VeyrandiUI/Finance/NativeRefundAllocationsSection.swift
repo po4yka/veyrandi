@@ -110,7 +110,7 @@
             guard let received else { return nil }
             var left = received
             for part in purchases {
-                guard let amount = LocalizedMoneyInput.amount(part.received, currency: currency, locale: locale),
+                guard let amount = LocalizedMoneyInput.money(part.received, currency: currency, locale: locale),
                     let next = left.subtractingIfAvailable(amount)
                 else { return nil }
                 left = next

@@ -8,11 +8,17 @@ extension NativePlanRecords {
     ) -> [NativeWaitCandidate] {
         let eligible = read.events.compactMap { event -> NativeWaitCandidate? in
             guard event.metadata.state.isActive, event.dates.financialDate <= today,
-                let part = component(in: event, plan: plan, stage: stage, role: role),
-                let left = try? remaining(
-                    for: part, event: event, plan: plan, plans: book.plans, stage: stage, role: role, book: read),
-                left.isPositive
+                let part = component(in: event, plan: plan, stage: stage, role: role)
             else { return nil }
+            let left: Money
+            do {
+                left = try remaining(
+                    for: part, event: event, plan: plan, plans: book.plans, stage: stage, role: role, book: read)
+            } catch {
+                NativeFailureLog.record("plan record candidate remaining", error)
+                return nil
+            }
+            guard left.isPositive else { return nil }
             let name = part.counterparty.flatMap { ref in read.catalog.counterparties.first { $0.id == ref.id }?.name }
             return .init(event: event.id, day: event.dates.financialDate, amount: left, payee: name)
         }

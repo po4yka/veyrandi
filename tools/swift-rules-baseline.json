@@ -112,7 +112,7 @@
   "swiftdata-cloud-sync": {},
   "swiftlint-disable": {
     "App": 5,
-    "Sources/VeyrandiApplication": 56,
+    "Sources/VeyrandiApplication": 55,
     "Sources/VeyrandiCore": 6,
     "Sources/VeyrandiPersistence": 8,
     "Tests": 9,
@@ -142,18 +142,7 @@
     "Sources/VeyrandiUI": 2,
     "Widgets": 4
   },
-  "try-optional": {
-    "App": 67,
-    "Mac": 4,
-    "Share": 2,
-    "Sources/VeyrandiApplication": 189,
-    "Sources/VeyrandiCLI": 1,
-    "Sources/VeyrandiCore": 11,
-    "Sources/VeyrandiIntegrations": 45,
-    "Sources/VeyrandiPersistence": 32,
-    "Sources/VeyrandiUI": 1,
-    "Widgets": 12
-  },
+  "try-optional": {},
   "ui-bundle-module": {
     "Sources/VeyrandiUI": 4
   },

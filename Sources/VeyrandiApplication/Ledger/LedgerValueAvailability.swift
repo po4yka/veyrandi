@@ -9,9 +9,3 @@ extension FinancialDate {
         do { return try adding(days: days) } catch { return nil }
     }
 }
-
-extension Money {
-    public var negatedIfRepresentable: Money? {
-        do { return try negated() } catch { return nil }
-    }
-}

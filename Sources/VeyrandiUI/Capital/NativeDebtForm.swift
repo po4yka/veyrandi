@@ -189,7 +189,7 @@
         }
         private var principal: Money? {
             guard let currency = input.currency else { return nil }
-            return LocalizedMoneyInput.amount(principalText, currency: currency, locale: locale)
+            return LocalizedMoneyInput.money(principalText, currency: currency, locale: locale)
         }
         private var direction: Binding<DebtDirection?> {
             .init(get: { hidden ? nil : input.direction }, set: { input.direction = $0 })

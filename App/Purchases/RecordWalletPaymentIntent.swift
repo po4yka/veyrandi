@@ -36,7 +36,11 @@ struct RecordWalletPaymentIntent: AppIntent {
             amount: payment.amount.canonicalString, currency: payment.currency.code,
             merchant: merchant, card: card ?? "", capturedAt: Date(), timeZoneIdentifier: TimeZone.current.identifier,
             spaceID: NativeWalletInboxLocation.activeSpace(namespace: nil))
-        guard (try? entry.capture()) != nil, (try? inbox.append(entry)) != nil else {
+        do {
+            _ = try entry.capture()
+            try inbox.append(entry)
+        } catch {
+            NativeFailureLog.record("wallet payment save", error)
             return .result(
                 dialog: IntentDialog(LocalizedStringResource("The payment could not be saved.", table: "AppIntents")))
         }

@@ -79,7 +79,12 @@ public struct NativeProductAccess: Hashable, Identifiable, Sendable {
     public let evidence: EntitlementEvidence
 
     public func isGranted(at instant: Date) -> Bool {
-        (try? evidence.requireCurrent(at: instant)) != nil
+        do {
+            try evidence.requireCurrent(at: instant)
+            return true
+        } catch {
+            return false
+        }
     }
 }
 
@@ -89,7 +94,13 @@ public enum NativeAccessEvaluation {
     ) -> [NativeProductAccess] {
         var best: [String: (access: NativeProductAccess, purchasedAt: Date)] = [:]
         for transaction in transactions {
-            guard let access = try? evaluate(transaction, owner: owner, at: instant) else { continue }
+            let access: NativeProductAccess
+            do {
+                access = try evaluate(transaction, owner: owner, at: instant)
+            } catch {
+                NativeFailureLog.record("Access transaction evaluation", error)
+                continue
+            }
             let current = best[transaction.productID]
             if current.map({ isStronger((access, transaction.purchasedAt), than: $0, at: instant) }) ?? true {
                 best[transaction.productID] = (access, transaction.purchasedAt)

@@ -25,8 +25,8 @@ struct MacEntryForm: View {
     private var name: String { input.account.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var money: Money? {
-        guard let selected = currency ?? (try? Currency(code: input.code)),
-            let value = try? NativeLocalizedDecimalInput.parse(
+        guard let selected = currency ?? (Currency(isoCode: input.code)),
+            let value = NativeLocalizedDecimalInput.value(
                 input.amount, maximumFractionDigits: selected.minorUnits, localeIdentifier: locale.identifier)
         else { return nil }
         let parsed = Money(value, currency: selected)

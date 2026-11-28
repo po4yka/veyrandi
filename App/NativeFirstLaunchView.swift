@@ -112,7 +112,11 @@ struct NativeFirstLaunchView: View {
                     ProcessInfo.processInfo.arguments.contains("-native-test-damaged-example")
                 {
                     for suffix in ["", "-shm", "-wal"] {
-                        try? FileManager.default.removeItem(atPath: demonstration.url.path + suffix)
+                        do {
+                            try FileManager.default.removeItem(atPath: demonstration.url.path + suffix)
+                        } catch CocoaError.fileNoSuchFile {
+                            continue
+                        }
                     }
                 }
             #endif

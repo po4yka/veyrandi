@@ -84,5 +84,12 @@ enum NativeEntryReviewSupport {
 }
 
 extension LedgerEvent {
-    public var isEditableInEntryForm: Bool { (try? NativeEntryReviewSupport.requireSimple(self)) != nil }
+    public var isEditableInEntryForm: Bool {
+        do {
+            try NativeEntryReviewSupport.requireSimple(self)
+            return true
+        } catch {
+            return false
+        }
+    }
 }

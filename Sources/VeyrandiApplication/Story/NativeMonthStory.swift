@@ -21,22 +21,11 @@ public struct NativeMonthStory: Hashable, Sendable {
 
     public let coveredDays: Int
     public let monthDays: Int
+    public let busiestWeek: Week?
 
     public var hasRecords: Bool { incomeRecords + spendingRecords > 0 }
     public var daysLeft: Int { monthDays - coveredDays }
     public var topCategory: NativeOverviewCategory? { categories.first }
-
-    public var busiestWeek: Week? {
-        var best: Week?
-        for week in weeks where week.covered && week.spending.value.isPositive {
-            if let current = best {
-                if (try? week.spending.value.compared(to: current.spending.value)) == .orderedDescending { best = week }
-            } else {
-                best = week
-            }
-        }
-        return best
-    }
 }
 
 public enum NativeMonthStoryCalculation {
@@ -74,12 +63,25 @@ public enum NativeMonthStoryCalculation {
         }
         let monthDays =
             (28...31).last { day in
-                (try? FinancialDate(year: period.start.year, month: period.start.month, day: day)) != nil
+                (FinancialDate(checkedYear: period.start.year, month: period.start.month, day: day)) != nil
             } ?? length
         let covered = today < period.start ? 0 : period.start.days(to: min(today, period.end)) + 1
         return .init(
             period: period, income: report.totals.income, spending: report.totals.netSpending,
             incomeRecords: incomeRecords, spendingRecords: spendingRecords, categories: categories, weeks: weeks,
-            isComplete: complete, coveredDays: covered, monthDays: monthDays)
+            isComplete: complete, coveredDays: covered, monthDays: monthDays,
+            busiestWeek: try busiestWeek(weeks))
+    }
+
+    private static func busiestWeek(_ weeks: [NativeMonthStory.Week]) throws -> NativeMonthStory.Week? {
+        var best: NativeMonthStory.Week?
+        for week in weeks where week.covered && week.spending.value.isPositive {
+            if let current = best {
+                if try week.spending.value.compared(to: current.spending.value) == .orderedDescending { best = week }
+            } else {
+                best = week
+            }
+        }
+        return best
     }
 }

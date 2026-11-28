@@ -14,7 +14,7 @@
             guard let day = NativeFinancialDay.from(first) else { return nil }
             func money(_ text: String) -> Money? {
                 text.trimmingCharacters(in: .whitespaces).isEmpty
-                    ? nil : LocalizedMoneyInput.amount(text, currency: currency, locale: locale)
+                    ? nil : LocalizedMoneyInput.money(text, currency: currency, locale: locale)
             }
             return NativePayInParts.ifValid(
                 count: count, firstPayment: day, fees: money(fees), interest: money(interest), every: every)
@@ -129,8 +129,8 @@
             case .value(let value):
                 if hidden {
                     Text.shell("Amounts are hidden")
-                } else if value.after.isNegative, let over = value.after.negatedIfRepresentable {
-                    Text.shell("Over by \(text.money(over))")
+                } else if value.after.isNegative {
+                    Text.shell("Over by \(text.money(value.after.negated()))")
                 } else {
                     Text.shell("\(text.money(value.after)) left in \(value.envelope.name)")
                 }

@@ -93,7 +93,13 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
         do {
             try await add(request)
         } catch {
-            if let old { try? await add(old) }
+            if let old {
+                do {
+                    try await add(old)
+                } catch let restoreError {
+                    NativeFailureLog.record("upcoming due reminder restore", restoreError)
+                }
+            }
             throw error
         }
     }

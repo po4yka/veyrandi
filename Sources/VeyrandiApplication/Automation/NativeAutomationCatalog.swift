@@ -111,8 +111,12 @@ public struct NativeAutomationCatalog: Hashable, Sendable, Codable {
                 byCurrency[code] = money
                 continue
             }
-            guard let sum = try? current.adding(money) else { return [] }
-            byCurrency[code] = sum
+            do {
+                byCurrency[code] = try current.adding(money)
+            } catch {
+                NativeFailureLog.record("automation catalog total", error)
+                return []
+            }
         }
         return byCurrency.keys.sorted().compactMap { byCurrency[$0] }
     }
@@ -169,9 +173,15 @@ public struct NativeAutomationCatalog: Hashable, Sendable, Codable {
         var items: [Item] = []
         var skipped = ordered.count > recordLimit
         for event in ordered.prefix(recordLimit) {
-            guard let operation = try? NativeEntryRecentOperation(event: event, book: book),
-                let amount = signed(operation)
-            else {
+            let operation: NativeEntryRecentOperation
+            do {
+                operation = try NativeEntryRecentOperation(event: event, book: book)
+            } catch {
+                NativeFailureLog.record("automation catalog record", error)
+                skipped = true
+                continue
+            }
+            guard let amount = signed(operation) else {
                 skipped = true
                 continue
             }
@@ -186,11 +196,17 @@ public struct NativeAutomationCatalog: Hashable, Sendable, Codable {
     }
 
     private static func signed(_ operation: NativeEntryRecentOperation) -> Money? {
-        operation.kind == .expense ? try? operation.amount.negated() : operation.amount
+        operation.kind == .expense ? operation.amount.negated() : operation.amount
     }
 
     private static func recordName(_ event: LedgerEvent, book: LedgerBook) -> String {
-        guard let draft = try? NativeEntryDraft.editing(event, book: book) else { return "" }
+        let draft: NativeEntryDraft
+        do {
+            draft = try NativeEntryDraft.editing(event, book: book)
+        } catch {
+            NativeFailureLog.record("automation catalog record name", error)
+            return ""
+        }
         if let category = book.catalog.categories.first(where: { $0.id == draft.category?.id }) {
             return category.name
         }

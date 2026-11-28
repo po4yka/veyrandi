@@ -198,7 +198,7 @@ public struct FundingAvailability: Hashable, Sendable {
             netEligibleCash.amount.isNegative ? Money(.zero, currency: netEligibleCash.currency) : netEligibleCash
         deficit =
             netEligibleCash.amount.isNegative
-            ? Money(try netEligibleCash.amount.negated(), currency: netEligibleCash.currency)
+            ? Money(netEligibleCash.amount.negated(), currency: netEligibleCash.currency)
             : Money(.zero, currency: netEligibleCash.currency)
     }
 }

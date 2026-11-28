@@ -77,7 +77,7 @@
 
         var entered: Money? {
             guard let currency else { return nil }
-            return LocalizedMoneyInput.amount(amount, currency: currency, locale: locale)
+            return LocalizedMoneyInput.money(amount, currency: currency, locale: locale)
         }
 
         var body: some View {

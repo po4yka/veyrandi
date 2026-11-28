@@ -11,7 +11,13 @@ extension LedgerAgentReceipt {
     }
 
     func response(status: String, operation: UUID) throws(NativeAgentToolError) -> NativeAgentJSON {
-        guard let rows = try? JSONDecoder().decode(NativeAgentJSON.self, from: records), rows.items != nil else {
+        let rows: NativeAgentJSON
+        do {
+            rows = try JSONDecoder().decode(NativeAgentJSON.self, from: records)
+        } catch {
+            throw NativeAgentToolError(.unavailable, "The stored result could not be read.")
+        }
+        guard rows.items != nil else {
             throw NativeAgentToolError(.unavailable, "The stored result could not be read.")
         }
         var fields: [String: NativeAgentJSON] = [
@@ -25,9 +31,15 @@ extension LedgerAgentReceipt {
         struct Stored: Decodable {
             let agentReceipt: LedgerAgentReceipt
         }
-        guard let value = try? JSONDecoder().decode(Stored.self, from: proposal.command),
-            value.agentReceipt.grantID == proposal.grant
-        else { throw NativeAgentToolError(.unavailable, "The stored proposal result could not be read.") }
+        let value: Stored
+        do {
+            value = try JSONDecoder().decode(Stored.self, from: proposal.command)
+        } catch {
+            throw NativeAgentToolError(.unavailable, "The stored proposal result could not be read.")
+        }
+        guard value.agentReceipt.grantID == proposal.grant else {
+            throw NativeAgentToolError(.unavailable, "The stored proposal result could not be read.")
+        }
         return value.agentReceipt
     }
 }

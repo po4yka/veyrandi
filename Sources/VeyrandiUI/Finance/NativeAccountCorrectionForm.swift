@@ -246,7 +246,7 @@
         }
 
         private var parsed: Money? {
-            LocalizedMoneyInput.amount(amount, currency: source.opening.amount.currency, locale: inputLocale)
+            LocalizedMoneyInput.money(amount, currency: source.opening.amount.currency, locale: inputLocale)
         }
     }
 #endif

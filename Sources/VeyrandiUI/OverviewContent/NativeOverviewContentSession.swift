@@ -127,3 +127,14 @@ public final class NativeOverviewContentSession {
         } catch { failed = true; return false }
     }
 }
+
+extension NativeOverviewScope {
+    func accepts(_ read: FinancialEngineRead) -> Bool {
+        do {
+            try require(read)
+            return true
+        } catch {
+            return false
+        }
+    }
+}

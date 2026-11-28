@@ -196,9 +196,9 @@
         }
         var parsed: (Money, Money, Money)? {
             let currency = input.source.debt.definition.principal.currency
-            guard let first = LocalizedMoneyInput.amount(principal, currency: currency, locale: locale),
-                let second = LocalizedMoneyInput.amount(interest, currency: currency, locale: locale),
-                let last = LocalizedMoneyInput.amount(fees, currency: currency, locale: locale)
+            guard let first = LocalizedMoneyInput.money(principal, currency: currency, locale: locale),
+                let second = LocalizedMoneyInput.money(interest, currency: currency, locale: locale),
+                let last = LocalizedMoneyInput.money(fees, currency: currency, locale: locale)
             else { return nil }
             return (first, second, last)
         }
