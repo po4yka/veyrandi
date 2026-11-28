@@ -1,9 +1,16 @@
 ---
 name: axe
-description: Official skill for the AXe CLI, which gives agents eyes and hands on iOS apps. Sees and operates app UI, takes screenshots and changes device settings on iOS Simulators and physical iPhones and iPads. Use when checking, testing or validating an iOS app after building or changing it, or whenever an iOS app's screen needs to be seen or driven.
+description: Official skill for the AXe CLI, which gives agents eyes and hands on iOS apps. Sees and operates app UI, takes screenshots and changes device settings on the dedicated iOS Simulator; a physical iPhone or iPad only on explicit request. Use when checking, testing or validating an iOS app after building or changing it, or whenever an iOS app's screen needs to be seen or driven.
 ---
 
 # AXe
+
+**Veyrandi project note:** These rules come before the steps below.
+- Install the AXe CLI that `.mise.toml` pins with `mise install`, not with Homebrew.
+- Use the dedicated Simulator of `VEYRANDI_SIMULATOR_ID` and pass its UDID to each command. The owner allows each Simulator action. A physical device needs an explicit request.
+- Never run `axe agent`: it sends the accessibility tree to external model services. Agent mode (`--agent`) runs locally and is permitted.
+- Write screenshots and recordings to `.local-output/`.
+- AXe output is evidence for an agent, not test acceptance; [testing](../../../docs/testing.md#inspect-the-running-app) owns these rules.
 
 Use agent mode (`--agent`) for every app read and input. An agent call checks the target is still the control you saw, sends the input and returns the settled screen; if the screen changed, it sends nothing. The same commands without `--agent` are for scripts written by people: no target check, no returned screen. Never add `sleep`, `--pre-delay` or `--post-delay`.
 
@@ -13,9 +20,8 @@ Use agent mode (`--agent`) for every app read and input. An agent call checks th
 axe describe-ui --help | grep -- --agent
 ```
 
-- Not found: `brew install cameroncooke/axe/axe`.
-- Found but no `--agent` (older than AXe 2.0): `brew upgrade cameroncooke/axe/axe`.
-- Ask the user first if you may not install software. AXe needs macOS with Xcode.
+- Not found, or found but no `--agent` (older than AXe 2.0): run `mise install` in the repository.
+- AXe needs macOS with Xcode.
 
 ## Step 2: Find the simulator and capture
 
@@ -24,7 +30,7 @@ axe list-simulators
 axe describe-ui --agent --view navigation --udid <UDID>
 ```
 
-- Use a booted simulator's UDID.
+- Use the UDID of the dedicated Simulator, `$VEYRANDI_SIMULATOR_ID`; boot it first if it is not booted.
 - `data.capture` has a `snapshotID` and rows `ref|actions|role|label|value`, for example `e12|tap|button|Save|`.
 - Use only the actions a row advertises: `tap`, `typeText`, `swipe`, `sliderEndpoint`, `pinchWithin`.
 - Refs belong to one snapshot and expire after 60 seconds. After Home or an app switch, capture again; refs never carry over to another app.

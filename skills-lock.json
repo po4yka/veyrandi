@@ -744,7 +744,7 @@
     "axe": {
       "files_sha256": {
         "LICENSE": "fef28fc4165c72b1f0e4ce94654ba44ad7ff7d5d2538b3d01e66e9cc5be3c4f6",
-        "SKILL.md": "e1db28f49ff2ce309bc87e27fed28d628625e2d1df6f3b49c77f11c5039a5127",
+        "SKILL.md": "49ac167e55995ca2ddf4aff304972a596e22e28736d7222a8d4facef44192e05",
         "references/agent-reference.md": "b796df93d1c9fb00406b1f61b482b4b771d0f715d0f65637f2255f089bef5acc",
         "references/batch-reference.md": "db8b339c2f19cdf8fa085bfbb8ad796f44d3695a50e64ed72eb958a7324c58da",
         "references/cli-quick-reference.md": "702a7655e7c1d5d44a3735ed7727f712192abe71fa24cc705ec38ef0b72a0038",
@@ -762,7 +762,7 @@
         "revision": "3e4100f6805b78a2b457935afa086e95d1c8cf7d",
         "type": "github"
       },
-      "tree_sha256": "2bca9f802bd4af5ca480616c322483e8099dcff21f519e88777307a85cd1dc21"
+      "tree_sha256": "b54412e4a049eca02d88c379acdcb0d87f1068913dbda4046bd672c1fcc3155a"
     },
     "appllama-usage": {
       "files_sha256": {

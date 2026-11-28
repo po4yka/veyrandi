@@ -95,18 +95,11 @@ document forbids automatic sync of plaintext financial models.
 
 `axe` is the upstream `agent-plugin/skills/axe` folder at the v2.0.4 commit, with
 a copy of the upstream root license. The project does not copy the upstream
-plugin manifests. `.mise.toml` pins the matching AXe CLI; install it with
-`mise install`, not with the Homebrew commands in step 1 of the skill. These
-project rules have priority over the skill:
-
-- Use the dedicated Simulator of `VEYRANDI_SIMULATOR_ID` and pass its UDID to
-  each command. The owner allows each Simulator action. A physical device needs
-  an explicit request.
-- Do not run `axe agent`. It sends the accessibility tree to external model
-  services. Agent mode (`--agent`) runs locally and is permitted.
-- Write screenshots and recordings to `.local-output/`.
-- AXe output is evidence for an agent, not test acceptance. Tests, lanes, and CI
-  continue to use XCTest; [testing](testing.md#inspect-the-running-app) owns these rules.
+plugin manifests. `.mise.toml` pins the matching AXe CLI. The project note at
+the top of the skill holds the project rules, because an agent that loads the
+skill does not load this document: `mise install` instead of Homebrew, the
+dedicated Simulator of `VEYRANDI_SIMULATOR_ID`, no `axe agent`, and output in
+`.local-output/`.
 
 SwiftUI 5.2.1 replaced the setup pin 4.2.0 on user request. It adds guidance
 for resizable layouts, safe areas, display scale, toolbars, and soft deprecation.
@@ -399,6 +392,9 @@ the result here.
 
 - `app-intents`: the availability rule gates iOS 26.4 APIs for the iOS 26.0
   deployment target.
+- `axe`: a project note states the installation, Simulator, `axe agent`, and
+  output rules; step 1 installs with `mise install`; step 2 uses the dedicated
+  Simulator; the description limits physical devices to an explicit request.
 - `core-data-expert`: a project override block; the description limits the skill to
   the storage evaluation and a selected adapter; the migration and CloudKit rules
   and routes state the pre-release and no-sync policy.
