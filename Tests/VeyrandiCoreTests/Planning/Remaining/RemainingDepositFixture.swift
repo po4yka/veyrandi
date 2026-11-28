@@ -14,10 +14,10 @@ struct RemainingDepositFixture {
             metadata: plan.finance.metadata, dates: .init(financialDate: day ?? plan.finance.day),
             content: .init(components: [part], movements: [movement]))
     }
-    private static func movementAmount(_ purpose: ComponentPurpose, _ money: Money) -> Money {
+    private static func movementAmount(_ purpose: ComponentPurpose, _ money: Money) throws -> Money {
         switch purpose {
         case .depositReturn: money
-        case .retainedDeposit: Money(.zero, currency: money.currency)
+        case .retainedDeposit: try Money("0", currency: money.currency)
         default: money.negated()
         }
     }

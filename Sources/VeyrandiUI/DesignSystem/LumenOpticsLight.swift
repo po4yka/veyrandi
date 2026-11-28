@@ -29,6 +29,9 @@
         var dispersion: Double
         var rim: Double
         var hairline: Double
+        var guide: Double
+        var guideLength: Double
+        var pool: Double
 
         static func look(_ variant: LumenOpticsVariant, dark: Bool) -> LumenOpticsLook? {
             switch variant {
@@ -36,11 +39,13 @@
             case .rays:
                 LumenOpticsLook(
                     edge: 0.35, decay: 0.3, strength: dark ? 0.9 : 1, bevel: 11, thickness: 14, index: 1.5,
-                    gain: 2, frost: 0.15, dispersion: 0.08, rim: 0.8, hairline: dark ? 0.12 : 0.08)
+                    gain: 2, frost: 0.15, dispersion: 0.08, rim: 0.8, hairline: dark ? 0.16 : 0.1,
+                    guide: 4, guideLength: 150, pool: 0.6)
             case .curtain:
                 LumenOpticsLook(
                     edge: 0.15, decay: 1.4, strength: 1, bevel: 11, thickness: 14, index: 1.5,
-                    gain: 2, frost: 0.15, dispersion: 0.08, rim: 0.8, hairline: dark ? 0.12 : 0.08)
+                    gain: 2, frost: 0.15, dispersion: 0.08, rim: 0.8, hairline: dark ? 0.16 : 0.1,
+                    guide: 4, guideLength: 150, pool: 0.6)
             }
         }
     }
@@ -74,7 +79,9 @@
         var still: Bool
 
         static let reach = 420.0
-        static let lamp = (x: -0.5, y: -0.86)
+        static let spill = 12.0
+        static let sheen = 0.35
+        static let plainLine = 0.3
         private static let epoch = Date()
         private static let seed = (x: Double.random(in: 0...64), y: Double.random(in: 0...64))
 
@@ -94,7 +101,8 @@
                 Self.float4(page), Self.float4(card),
                 .float4(radius, look.bevel, look.thickness, look.index),
                 .float4(veil, look.gain, look.frost, look.dispersion),
-                .float4(Self.lamp.x, Self.lamp.y, look.rim, look.hairline),
+                .float4(Self.sheen, Self.plainLine, look.rim, look.hairline),
+                .float4(look.guide, look.guideLength, look.pool, Self.spill),
             ]
             return place + arguments(at: date) + glass
         }
@@ -133,6 +141,7 @@
             TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: light.still)) { context in
                 let date = context.date
                 Rectangle().fill(.white)
+                    .padding(.bottom, -LumenOpticsLight.spill)
                     .visualEffect { [light] view, proxy in
                         view.colorEffect(
                             Shader(
