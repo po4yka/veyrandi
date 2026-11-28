@@ -10,7 +10,8 @@ Settings cover show them too; the parts that are not built are in the
 [stage boundary](spec/09-visual-system.md#stage-boundary).
 This brief replaces the "no gradients" rule of DESIGN.md section 9 for the
 surfaces that it names. The gradient is not decoration: it encodes the state
-of the month.
+of the month. On 2026-11-28 the owner set the next direction,
+[light optics](#light-optics); it is planned and not built.
 
 **Owner decision (2026-11-22, Lumen wins):** where this brief and DESIGN.md
 sections 2, 9, and 10 conflict, the value here is the current rule on a screen
@@ -221,6 +222,73 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
 
 VoiceOver reads the spoken amount form
 (the full currency name, "About" for an estimate), not the shown text.
+
+## Light optics
+
+Status: planned, not built. Until a part below is built, the values of the
+other sections of this brief stay in force.
+[Section 9](spec/09-visual-system.md#stage-boundary) owns the stages. The
+[light optics research](light-optics-research.md) holds the audit, the
+measured values, and the verdict for each technique.
+
+**Owner decision (2026-11-28):**
+
+1. The aurora becomes less distracting and less bright, and more effective
+   where it reflects and refracts in the surfaces above it.
+2. The cards become more interesting in their look and in their response to
+   the movement of the phone, to a touch, and to a scroll. The same applies
+   to the light.
+3. The technical level of the algorithms goes up: the Metal effects and the
+   procedural generation.
+
+The app stays native to iOS 27. The points below are the proposal that the
+owner asked to record on the same day. A value becomes a rule when a prototype
+shows it on the device and the owner accepts it.
+
+- **One light.** The light is one function with one copy in the shader
+  language and one exact copy in Swift. Each surface reads this function. No
+  surface has a light of its own. The Swift copy lets a test calculate the
+  contrast of each pixel, as `LumenAuroraContrastTests` does for the page.
+- **A quiet page.** On the open page the light at rest has about one third
+  of its strength today. The hue does not change in a month; only the
+  luminance moves. The hue changes with the mood, in the crossfade of a month
+  change. The light has the form of a curtain with a hem, rays, and folds,
+  not soft areas.
+- **Optics in light appearance, emission in dark appearance.** A light page
+  cannot emit light. In light appearance the effect comes from the edges of
+  the surfaces: refraction, a dispersion fringe, a rim, a highlight, and a
+  caustic. Dark appearance is the aurora in the night
+  ([section 9](spec/09-visual-system.md#surfaces-glass-and-light)), and it
+  shows the curtain itself.
+- **Optical veil.** A card computes the light again at the refracted point,
+  because a shader cannot read the content behind its view. The edge of a
+  card has a bevel that refracts the light, with a color fringe and a rim.
+  The middle of a card is frosted: it shows the light with its fine detail
+  removed, and it uses no blur. The veil is not Liquid Glass, and glass stays
+  out of the content layer. Text on the veil keeps 4.5:1. Reduce Transparency
+  and Increase Contrast keep the opaque card of today.
+- **Responses.** One small state on the CPU goes to each shader.
+  - Tilt: the highlight moves along the edges, and the light shifts by 6 pt
+    at most. The attitude of the device goes through a filter, so that the
+    highlight does not shake.
+  - Touch: a ring that fades moves through the light from the finger, the
+    card bends the light under the finger, and one haptic plays.
+  - Scroll: the speed of the scroll shears the curtain and stretches the
+    refraction at the edges.
+  Reduce Motion and Low Power Mode stop each response. The stop conditions of
+  the loops in [Motion](#motion) apply.
+- **Mood colors from the aurora lines.** The surplus mood uses the green
+  line of oxygen, the deficit mood uses the red line of oxygen, and the
+  neutral mood uses the palette tint. This replaces the mint, azure, and
+  violet stops. The new values go into `color-tokens.json` with their
+  contrast limits; they are not selected.
+- **A Metal layer by measurement.** The first build uses SwiftUI shaders. A
+  separate Metal layer comes only for highlights brighter than white, or
+  when a measurement on the device shows that the shaders do not keep the
+  frame time.
+- **Check device.** The owner's iPhone 17 Pro Max
+  ([physical device](../testing.md#physical-device)). Each stage records the
+  frame time and the screenshots in light and dark appearance.
 
 ## Widgets
 
