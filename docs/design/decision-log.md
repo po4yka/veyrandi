@@ -237,3 +237,19 @@ The owner accepted a known defect at the largest text size and gave its tests a 
   quantity, the account opening during an edit, and the goal amount. The owner accepts this as known behavior.
 - The UI tests at the largest text size move to the `large-text` lane. The `ui` lane leaves them out. Run the
   `large-text` lane on the owner's request or for release validation.
+
+The owner set the next visual direction, light optics, after a review of three research reports and an audit on the
+owner's iPhone 17 Pro Max ([light optics research](light-optics-research.md)).
+
+- The aurora becomes less distracting and less bright, and more effective where it reflects and refracts in the
+  surfaces above it.
+- The cards and the light respond to the movement of the phone, to a touch, and to a scroll. This reverses the
+  verdict of 2026-10-17 against a device motion read, for the light and the veil only (section 10).
+- The technical level of the algorithms, the Metal effects, and the procedural generation goes up. The owner set no
+  limit on the complexity of an idea or on the size of a change, and permits changes to `AGENTS.md`, `DESIGN.md`,
+  and the color palette for this work.
+- The owner asked to record the proposal that came from the audit: one light function that each surface reads, an
+  optical veil, mood colors from the aurora lines, and a Metal layer only by measurement. The
+  [Lumen foundation](overview-visual-foundation.md#light-optics) holds it. It is planned and not built, and its
+  values are open until the owner selects a prototype variant (section 9, stage 3; section 15).
+- The owner's iPhone 17 Pro Max is the check device for this work.

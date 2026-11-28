@@ -86,6 +86,7 @@ Load only the sources relevant to that boundary:
 | --- | --- |
 | Setup and commands | `README.md` |
 | Product screens, interaction, appearance, accessibility | `DESIGN.md`; its section map names the file for each topic |
+| The light, the veil, their shaders, Metal, or device motion | `docs/design/overview-visual-foundation.md` (the "Light optics" section owns the direction); `docs/design/light-optics-research.md` for the audit and the verdict of each technique |
 | Explore or compare screen designs | `.agents/skills/ios-ui-prototype/SKILL.md`; SwiftUI is the only design source, so make no HTML mockups |
 | Financial rules, storage, business objects | `docs/product-decisions.md`, `docs/domain-model.md`, `docs/data-model.md` |
 | Amounts, calculations, Core business types | `docs/numerical-contracts.md`, `docs/business-models.md`, then the relevant engine document they link |
@@ -127,6 +128,10 @@ Screens are light, translucent, and uncluttered. Use the three surface layers of
 `DESIGN.md` section 9: the light behind the page, the veil for content, and
 Liquid Glass for controls and each element that floats. Glass is not a content
 surface. Only `Sources/VeyrandiUI/DesignSystem` draws the light and the veil.
+The next stage, light optics (owner decision 2026-11-28), is planned and not
+built: a quieter light, a veil that refracts it, and responses to tilt, touch,
+and scroll. Build it only from its accepted stage; until then the current rules
+stay. The veil stays a content surface that is not Liquid Glass.
 For UI edits, inspect affected layout, actions, and values; use
 `.agents/skills/ios-accessibility/SKILL.md` when labels, colors, input, privacy,
 or motion change.
@@ -141,7 +146,11 @@ Keep user data and credentials out of logs and test artifacts. Changes to
 protected resources, entitlements, collected data, or required-reason APIs need
 usage-description and privacy-manifest review. Keep signing teams local.
 Simulator checks need no paid Apple Developer membership; physical devices and
-distribution need an explicit request and access.
+distribution need an explicit request and access. **Owner decision
+(2026-11-28):** for work on the light, the veil, and their motion, the owner
+allows the connected iPhone 17 Pro Max with no question: build, install, launch,
+and screen capture ([physical device](docs/testing.md#physical-device)). One
+session installs on the device at a time.
 
 ## Validation and handoff
 
