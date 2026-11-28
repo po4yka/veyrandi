@@ -526,6 +526,20 @@ done
         self.assertEqual(selections, ["-only-testing:VeyrandiUITests/NativeTransactionsTests",
                                       "-only-testing:VeyrandiUITests/ShellPrivacyTests/testHidden"])
 
+    def test_the_shell_device_wins_and_an_unset_one_comes_from_the_mise_environment(self):
+        self.command("mise", 'test "$*" = "env --json"\nprintf \'{"VEYRANDI_SIMULATOR_ID": "mise-device"}\'\n')
+        without = dict(self.environment)
+        without.pop("VEYRANDI_SIMULATOR_ID")
+        for environment, expected in ((self.environment, "dedicated-device"), (without, "mise-device")):
+            with self.subTest(expected=expected):
+                result = self.run_lane("unit", environment=environment, filters=("VeyrandiCoreTests/MoneyTests",))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f"platform=iOS Simulator,id={expected}", self.arguments.read_text().splitlines())
+        self.command("mise", "exit 1\n")
+        result = self.run_lane("unit", environment=without, filters=("VeyrandiCoreTests/MoneyTests",))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(".mise.local.toml", result.stderr)
+
     def test_only_the_lanes_with_capture_tests_stage_their_fixtures(self):
         staged = self.root / ".fixtures-staged"
         for lane, expected in (("unit", False), ("e2e", False), ("ui", True), ("all", True)):

@@ -31,6 +31,7 @@ prefix_rule(
     pattern = ["python3", [
         "tools/agent-hooks.py",
         "tools/analysis_scope.py",
+        "tools/clean-worktrees.py",
         "tools/export-test-diagnostics.py",
         "tools/install-xcode-build-server.py",
         "tools/lucide_symbol.py",

@@ -43,7 +43,12 @@ for filter in ${filters[@]+"${filters[@]}"}; do
         exit 2
     fi
 done
-: "${VEYRANDI_SIMULATOR_ID:?Set VEYRANDI_SIMULATOR_ID to a dedicated supported iOS Simulator UDID.}"
+# A shell without mise activation does not load the [env] of .mise.local.toml.
+if [ -z "${VEYRANDI_SIMULATOR_ID:-}" ] && command -v mise > /dev/null; then
+    VEYRANDI_SIMULATOR_ID="$(mise env --json 2> /dev/null \
+        | python3 -c 'import json, sys; print(json.load(sys.stdin).get("VEYRANDI_SIMULATOR_ID", ""))' 2> /dev/null || true)"
+fi
+: "${VEYRANDI_SIMULATOR_ID:?Set VEYRANDI_SIMULATOR_ID to a dedicated supported iOS Simulator UDID, in the shell or in .mise.local.toml (docs/testing.md#run-tests).}"
 if [ "$lane" = ipad ]; then
     python3 - "$VEYRANDI_SIMULATOR_ID" <<'PY'
 import json

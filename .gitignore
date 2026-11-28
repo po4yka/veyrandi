@@ -30,6 +30,9 @@ node_modules/
 # Keep research reports and source media local.
 /docs/research/
 
+# Machine-specific mise settings, such as the dedicated VEYRANDI_SIMULATOR_ID.
+/.mise.local.toml
+
 # Machine-specific Claude Code preview servers.
 /.claude/launch.json
 

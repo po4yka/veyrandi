@@ -195,9 +195,22 @@ UI classes that cover a change:
 ```sh
 xcrun simctl list devices available
 xcrun simctl list runtimes
-export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
 ./tools/test-ios.sh ui VeyrandiUITests/<Class>
 ```
+
+Set the UDID one time for each checkout in the ignored `.mise.local.toml`:
+
+```toml
+[env]
+VEYRANDI_SIMULATOR_ID = "<dedicated-simulator-udid>"
+```
+
+Agent shells and hooks often do not activate mise, so they do not load this
+value. When `VEYRANDI_SIMULATOR_ID` is not set, `tools/test-ios.sh` and
+`tools/record-snapshots.sh` read it from `mise env`. A value in the shell has
+priority, for example `VEYRANDI_SIMULATOR_ID=<udid>` for the separate Duo or iPad
+Simulator. mise reads the configuration of each parent folder, so the worktrees
+under `.claude/worktrees/` use the file of the main checkout.
 
 A run that takes more than a few minutes goes to the background: start it as a
 background command of the client and continue when the client reports that it

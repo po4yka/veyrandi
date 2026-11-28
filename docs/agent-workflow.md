@@ -32,10 +32,25 @@ files, and never revert a change that you did not make.
 A worktree with its builds takes several gigabytes, and full disks stopped
 builds with `ENOSPC`. The session that starts worktree sessions owns their
 cleanup: after it merges a branch and that session ends, it runs
-`git worktree remove <path>` and deletes the branch. The session start hook
-names each worktree under `.claude/worktrees/` whose branch is merged, and warns
-below 40 GB of free space. Keep logs and results in the `.local-output/` folder
-of the checkout that runs the command, never in `.claude/worktrees/` itself.
+`python3 tools/clean-worktrees.py`. The script lists each worktree under
+`.claude/worktrees/` whose branch or detached commit is merged into `main`, with
+its size, and changes nothing. With `--apply` it runs `git worktree remove` and
+deletes the merged branch. It keeps a worktree with uncommitted changes, the
+worktree that runs it, and a worktree whose commit is on the first-parent line
+of `main`, because a new session has no commits of its own yet. Make sure that
+the session of each listed worktree ended before `--apply`. The session start
+hook names each worktree under `.claude/worktrees/` whose branch is merged, and
+warns below 40 GB of free space. Keep logs and results in the `.local-output/`
+folder of the checkout that runs the command, never in `.claude/worktrees/` itself.
+
+At most three subagents run at the same time; the client refuses more. Start a
+fourth only after one of them ends. A subagent that stops at its turn limit keeps
+its context: continue it with `SendMessage` and ask for its report first. Do not
+start a new agent for the same task.
+
+Xcode `RenderPreview` fails in a worktree with `SourceFileNotFoundInProjectError`,
+because Xcode has the project of the main checkout open. In a worktree, use the
+snapshot tests or the app on the Simulator instead (`docs/testing.md`).
 
 A new worktree has no installed tools. Before the Python suite, run
 `npm ci --ignore-scripts --no-audit --no-fund` in it, and run commands through
