@@ -9,14 +9,7 @@
         let cutoff: FinancialDate?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
-        @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.dynamicTypeSize) private var textSize
-
-        private var stored: NativeLifeTimeValue? {
-            guard lifeTimeUnit, let balance, let cutoff else { return nil }
-            return lifeTime?.value(of: balance, on: cutoff)
-        }
 
         private var account: Account? { book.accounts.first { $0.id == unit.account.id } }
 
@@ -28,14 +21,6 @@
                 ?? Localizer(locale: locale)("Unavailable")
         }
 
-        private var balance: Money? {
-            guard let day = cutoff else { return nil }
-            let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
-            guard let read = try? book.balance(for: reference, asOf: day) else { return nil }
-            if case .anchored(let money) = read.basis { return money }
-            return nil
-        }
-
         var body: some View {
             HStack(alignment: textSize.isAccessibilitySize ? .top : .center, spacing: 12) {
                 LumenAccountMonogram(name: hidden ? "" : name)
@@ -43,7 +28,7 @@
                 layout {
                     identity
                     if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
-                    balanceText.layoutPriority(1)
+                    NativeAccountBalance(book: book, unit: unit, cutoff: cutoff, lumen: true).layoutPriority(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -51,28 +36,6 @@
             .frame(minHeight: 60)
             .contentShape(.rect)
             .accessibilityElement(children: .combine)
-        }
-
-        @ViewBuilder private var balanceText: some View {
-            let text = LumenMoneyText(money: balance, currency: unit.currency, size: .row)
-                .accessibilityLabel(Text(verbatim: amountLabel))
-            if let stored {
-                let localizer = Localizer(locale: locale)
-                Text(verbatim: localizer("\(localizer.lifeTime(stored)) stored"))
-                    .font(Lumen.figureFont(17, weight: .semibold, relativeTo: .body))
-                    .accessibilityLabel(Text(verbatim: localizer("\(localizer.lifeTimeLong(stored)) stored")))
-                    .accessibilityIdentifier("native.account.balance")
-            } else if !hidden, balance != nil {
-                text.accessibilityIdentifier("native.account.balance")
-            } else {
-                text
-            }
-        }
-
-        private var amountLabel: String {
-            let localizer = Localizer(locale: locale)
-            if hidden { return localizer("Amounts are hidden") }
-            return balance.map { localizer.money($0) } ?? localizer("Unavailable")
         }
 
         private var layout: AnyLayout {
@@ -99,6 +62,55 @@
             if !hidden { Text(verbatim: unit.currency.code) }
             if separated && !hidden && excluded { Text(verbatim: "·").accessibilityHidden(true) }
             if excluded { Text.shell("Not in totals") }
+        }
+    }
+    struct NativeAccountBalance: View {
+        let book: LedgerBook
+        let unit: AccountUnit
+        let cutoff: FinancialDate?
+        var lumen = false
+
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
+        @Environment(\.nativeLifeTime) private var lifeTime
+
+        var body: some View {
+            if hidden {
+                if lumen {
+                    LumenMoneyText(money: nil, currency: unit.currency, size: .row)
+                } else {
+                    Text(HeroFigure.parts(for: .hidden(unit.currency), locale: locale))
+                        .accessibilityLabel(Text.shell("Amounts are hidden"))
+                }
+            } else if let cutoff, let balance = balance(on: cutoff) {
+                shown(balance, on: cutoff)
+                    .accessibilityIdentifier("native.account.balance")
+            } else {
+                Text.shell("Unavailable")
+            }
+        }
+
+        @ViewBuilder private func shown(_ balance: Money, on date: FinancialDate) -> some View {
+            let text = Localizer(locale: locale)
+            if lifeTimeUnit, let value = lifeTime?.value(of: balance, on: date) {
+                Text(verbatim: text("\(text.lifeTime(value)) stored"))
+                    .font(lumen ? Lumen.figureFont(17, weight: .semibold, relativeTo: .body) : .body)
+                    .monospacedDigit()
+                    .accessibilityLabel(Text(verbatim: text("\(text.lifeTimeLong(value)) stored")))
+            } else if lumen {
+                LumenMoneyText(money: balance, size: .row)
+                    .accessibilityLabel(Text(verbatim: text.money(balance)))
+            } else {
+                Text(verbatim: text.money(balance)).monospacedDigit().lineLimit(1)
+            }
+        }
+
+        private func balance(on day: FinancialDate) -> Money? {
+            let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
+            guard let read = try? book.balance(for: reference, asOf: day), case .anchored(let money) = read.basis
+            else { return nil }
+            return money
         }
     }
 #endif
