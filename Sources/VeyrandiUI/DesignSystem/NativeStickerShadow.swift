@@ -7,3 +7,12 @@ extension View {
             y: NativeStickerStyle.shadowOffset)
     }
 }
+
+extension GraphicsContext {
+    mutating func addNativeStickerShadowFilter() {
+        addFilter(
+            .shadow(
+                color: .black.opacity(NativeStickerStyle.shadowOpacity), radius: NativeStickerStyle.shadowRadius,
+                y: NativeStickerStyle.shadowOffset))
+    }
+}
