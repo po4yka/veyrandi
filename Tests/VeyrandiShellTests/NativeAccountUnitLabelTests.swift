@@ -28,6 +28,26 @@ struct NativeAccountUnitLabelTests {
         #expect(fixture.book.events.isEmpty)
     }
 
+    @Test("The non-failing label matches the throwing label and gives nil for a foreign or missing unit")
+    func labelIfInBook() throws {
+        let fixture = try AccountLabelFixture()
+        let english = Locale(identifier: "en_US")
+        for reference in [fixture.first, fixture.second] {
+            for hidden in [true, false] {
+                #expect(
+                    NativeAccountUnitLabel.textIfInBook(
+                        for: reference, in: fixture.book, hidden: hidden, locale: english)
+                        == (try label(reference, fixture.book, hidden: hidden)))
+            }
+        }
+        let foreign = ScopedReference<AccountUnit>(spaceID: SpaceID(), id: fixture.first.id)
+        #expect(
+            NativeAccountUnitLabel.textIfInBook(for: foreign, in: fixture.book, hidden: true, locale: english) == nil)
+        let missing = ScopedReference<AccountUnit>(spaceID: fixture.book.spaceID, id: .init())
+        #expect(
+            NativeAccountUnitLabel.textIfInBook(for: missing, in: fixture.book, hidden: false, locale: english) == nil)
+    }
+
     @Test("Foreign, missing and duplicate accepted contexts cannot be resolved by matching a name or currency")
     func referenceGuards() throws {
         let fixture = try AccountLabelFixture()
