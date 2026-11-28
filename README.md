@@ -103,9 +103,22 @@ Earlier rendering profiles retain their original toolchain requirements.
 Screenshot profiles require the exact Xcode builds in
 `config/snapshot-environments.json`:
 
+Find the UDID of the dedicated Simulator, and write it one time in the ignored
+`.mise.local.toml` at the root of the checkout. The test scripts read it from mise
+when the shell does not set `VEYRANDI_SIMULATOR_ID`, and the worktrees under
+`.claude/worktrees/` use the file of the main checkout:
+
 ```sh
 xcrun simctl list devices available
-VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh ui VeyrandiUITests/<Class>
+```
+
+```toml
+[env]
+VEYRANDI_SIMULATOR_ID = "<dedicated-simulator-udid>"
+```
+
+```sh
+./tools/test-ios.sh ui VeyrandiUITests/<Class>
 ```
 
 The tools use `.local-output/` for build logs and results. They do not publish or
