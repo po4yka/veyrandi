@@ -127,13 +127,35 @@ struct NativeLifeTimeTests {
         #expect(try flow.expense == ExactRational(ExactDecimal("18")))
     }
 
-    @Test func aLinkedRefundReversesThePurchaseAtItsOriginalDate() throws {
+    @Test func aSplitForeignRefundUsesEachPurchaseAndItsUncoveredRemainder() throws {
+        let fixture = try NativePurchaseFixture()
+        let january = try fixture.day(1, 15)
+        let february = try fixture.day(2, 15)
+        let march = try fixture.day(3, 15)
+        let (book, events) = try fixture.book([
+            .init(amount: "40", day: january), .init(amount: "60", day: february, currency: .usd),
+        ])
+        let expense = try #require(book.events.first { $0.id == events[0] })
+        let command = try NativePurchaseRefund.prepare(
+            of: expense, amount: eur("100"), on: march, read: fixture.entry.read(book),
+            stamp: (fixture.entry.device, fixture.entry.instant),
+            allocations: [
+                try .init(purchase: events[0], received: eur("40"), coveredAmount: eur("40"), on: march),
+                try .init(
+                    purchase: events[1], received: eur("50"), coveredAmount: Money("60", currency: .usd), on: march),
+            ])
+        let updated = try book.applying(command, at: fixture.entry.instant).book
+        let refund = try #require(updated.events.flatMap(\.components).first { $0.purpose == .refund })
+        let refunds = NativeLifeTimeRefunds(events: updated.events)
         let job = try raisedJob()
-        let time = try #require(NativeLifeTime(settings: .init(payJob: job.id), jobs: [job], rates: nil))
-        let february = time.flow([try part(.refund, "120", month: 1)])
-        #expect(try february.expense == ExactRational(ExactDecimal("-12")))
-        let both = time.flow([try part(.expense, "120", month: 1), try part(.refund, "120", month: 1)])
-        #expect(both.expense == .zero)
+        let time = try #require(
+            NativeLifeTime(
+                settings: .init(payJob: job.id), jobs: [job],
+                rates: [try fixture.rate(.eur, .usd, "1.5", on: february)]))
+        let result = try time.refundValue(component: refund, on: march, refunds: refunds).get()
+        #expect(try result.hours == ExactRational(ExactDecimal("6.5")))
+        let half = try refunds.parts(component: refund.id, original: eur("50"), date: march)
+        #expect(try time.flow(half).expense == ExactRational(ExactDecimal("-3.25")))
     }
 
     @Test func differentRatesCanChangeTheLargestCategory() throws {

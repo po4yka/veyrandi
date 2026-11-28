@@ -5,6 +5,7 @@
 
     struct NativeRecordLifeTimeSection: View {
         let event: LedgerEvent
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeLifeTime) private var lifeTime
@@ -16,9 +17,22 @@
 
         private var cost: Money? { sum([.expense, .fee]) }
 
-        private var received: Money? { cost == nil ? sum([.income, .interest, .refund]) : nil }
+        private var received: Money? { cost == nil ? sum([.income, .interest]) : nil }
 
         var body: some View {
+            if !hidden, let lifeTime {
+                ForEach(event.components.filter { $0.purpose == .refund }, id: \.id) { component in
+                    let result = try? lifeTime.refundValue(
+                        component: component, on: event.dates.financialDate, refunds: ledger.lifeTimeRefunds)
+                    switch result {
+                    case .success?:
+                        if lifeTimeUnit { Section { amountRow(component.amount, signed: true) } }
+                    case .failure(let gap)?:
+                        Section { gapRow(gap) }
+                    case nil: EmptyView()
+                    }
+                }
+            }
             if !hidden, lifeTimeUnit, let received, shownInTime(received) {
                 Section { amountRow(received, signed: true) }
             } else if !hidden, let lifeTime, let cost {
@@ -39,16 +53,20 @@
                                 .accessibilityIdentifier("native.transaction.reflection")
                         }
                     case .failure(let gap)?:
-                        LabeledContent {
-                            Text(verbatim: reason(gap)).foregroundStyle(Lumen.secondaryInk)
-                        } label: {
-                            Text.shell("Time")
-                        }
-                        .accessibilityIdentifier("native.transaction.lifeTimeGap")
+                        gapRow(gap)
                     case nil: EmptyView()
                     }
                 }
             }
+        }
+
+        private func gapRow(_ gap: LifeTimeGap) -> some View {
+            LabeledContent {
+                Text(verbatim: reason(gap)).foregroundStyle(Lumen.secondaryInk)
+            } label: {
+                Text.shell("Time")
+            }
+            .accessibilityIdentifier("native.transaction.lifeTimeGap")
         }
 
         private func shownInTime(_ money: Money) -> Bool {

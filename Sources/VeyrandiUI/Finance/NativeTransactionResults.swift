@@ -2,6 +2,28 @@ public import Foundation
 public import VeyrandiApplication
 public import VeyrandiCore
 
+public struct NativeTransactionTimeBasis: Sendable {
+    let time: NativeLifeTime
+    let refunds: NativeLifeTimeRefunds
+
+    public init(time: NativeLifeTime, refunds: NativeLifeTimeRefunds) {
+        self.time = time
+        self.refunds = refunds
+    }
+
+    func parts(for component: EventComponent, amount: ExactDecimal, on date: FinancialDate, flow: ReportFlow) throws
+        -> [NativeLifeTimePart]
+    {
+        let currency = component.amount.currency
+        if flow.refund {
+            return try refunds.parts(component: component.id, original: Money(amount, currency: currency), date: date)
+        }
+        return [
+            .init(kind: flow.income ? .income : .expense, amount: ExactRational(amount), currency: currency, date: date)
+        ]
+    }
+}
+
 public struct NativeTransactionTotals: Hashable, Sendable {
     public struct Line: Hashable, Sendable {
         public let income: Money
@@ -16,11 +38,14 @@ public struct NativeTransactionTotals: Hashable, Sendable {
     }
 
     public let lines: [Line]
+    public private(set) var life: NativeLifeTimeFlow?
 
     public init(
-        records: [LedgerEvent], category: ScopedReference<VeyrandiCore.Category>? = nil, everyCurrency: Bool = false
+        records: [LedgerEvent], category: ScopedReference<VeyrandiCore.Category>? = nil, everyCurrency: Bool = false,
+        lifeTime: NativeTransactionTimeBasis? = nil
     ) throws {
         var sides: [Currency: (income: ExactDecimal, expense: ExactDecimal)] = [:]
+        var parts: [NativeLifeTimePart] = []
         for event in records where !event.content.annotations.excludedFromReports {
             for component in event.components {
                 let flow = try ReportFlow.kind(component: component, movements: event.movements)
@@ -41,8 +66,13 @@ public struct NativeTransactionTotals: Hashable, Sendable {
                 if flow.expense { side.expense = try side.expense.adding(amount) }
                 if flow.refund { side.expense = try side.expense.subtracting(amount) }
                 sides[component.amount.currency] = side
+                if let lifeTime {
+                    parts += try lifeTime.parts(
+                        for: component, amount: amount, on: event.dates.financialDate, flow: flow)
+                }
             }
         }
+        life = lifeTime?.time.flow(parts)
         lines = try sides.sorted { $0.key.code < $1.key.code }.map { currency, side in
             .init(
                 income: Money(side.income, currency: currency), expense: Money(side.expense, currency: currency),
@@ -67,11 +97,12 @@ public struct NativeTransactionResults: Hashable, Sendable {
 
 extension NativeTransactionQuery {
     public func investigate(
-        in book: LedgerBook, locale: Locale, amountsHidden: Bool, today: FinancialDate
+        in book: LedgerBook, locale: Locale, amountsHidden: Bool, today: FinancialDate,
+        lifeTime: NativeTransactionTimeBasis? = nil
     ) throws -> NativeTransactionResults {
         let records = try results(in: book, locale: locale, amountsHidden: amountsHidden, today: today)
         return try .init(
-            days: Self.days(of: records, category: category),
+            days: Self.days(of: records, category: category, lifeTime: lifeTime),
             plans: plans(in: book, locale: locale, amountsHidden: amountsHidden, today: today),
             totals: .init(records: records, category: category, everyCurrency: true))
     }
@@ -84,27 +115,31 @@ extension NativeTransactionQuery {
     }
 
     private static func days(
-        of records: [LedgerEvent], category: ScopedReference<VeyrandiCore.Category>?
+        of records: [LedgerEvent], category: ScopedReference<VeyrandiCore.Category>?,
+        lifeTime: NativeTransactionTimeBasis? = nil
     ) throws -> [NativeTransactionDay] {
         var result: [NativeTransactionDay] = []
         var current: [LedgerEvent] = []
         for event in records {
             if let last = current.last, last.dates.financialDate != event.dates.financialDate {
-                try result.append(day(current, category: category))
+                try result.append(day(current, category: category, lifeTime: lifeTime))
                 current = []
             }
             current.append(event)
         }
-        if !current.isEmpty { try result.append(day(current, category: category)) }
+        if !current.isEmpty {
+            try result.append(day(current, category: category, lifeTime: lifeTime))
+        }
         return result
     }
 
     private static func day(
-        _ records: [LedgerEvent], category: ScopedReference<VeyrandiCore.Category>?
+        _ records: [LedgerEvent], category: ScopedReference<VeyrandiCore.Category>?,
+        lifeTime: NativeTransactionTimeBasis?
     ) throws -> NativeTransactionDay {
         .init(
             date: records[0].dates.financialDate, records: records,
-            totals: try .init(records: records, category: category))
+            totals: try .init(records: records, category: category, lifeTime: lifeTime))
     }
 
     public func plans(

@@ -218,9 +218,11 @@ public struct NativeTransactionQuery: Hashable, Sendable {
 extension NativeTransactionQuery {
     @concurrent
     func search(
-        book: LedgerBook, locale: Locale, hidden: Bool, today: FinancialDate
+        book: LedgerBook, locale: Locale, hidden: Bool, today: FinancialDate,
+        lifeTime: NativeTransactionTimeBasis?
     ) async -> NativeTransactionResults? {
-        try? investigate(in: book, locale: locale, amountsHidden: hidden, today: today)
+        try? investigate(
+            in: book, locale: locale, amountsHidden: hidden, today: today, lifeTime: lifeTime)
     }
 
     func firstRecord(in results: NativeTransactionResults?) -> EntityID<LedgerEvent>? {

@@ -114,12 +114,21 @@
         }
 
         private func lifeText(_ component: EventComponent, _ shown: Money) -> (shown: String, spoken: String)? {
-            let cost = component.purpose == .expense || component.purpose == .fee
-            guard lifeTimeUnit, cost || [.income, .refund, .interest].contains(component.purpose),
-                let value = lifeTime?.value(of: shown, on: event.dates.financialDate)
+            guard lifeTimeUnit, let lifeTime,
+                let flow = try? ReportFlow.kind(component: component, movements: event.movements),
+                flow.income || flow.expense || flow.refund
             else { return nil }
-            return Localizer(locale: locale).lifeTimeRow(
-                value, cost: cost, equivalent: component.purpose == .income || component.purpose == .interest)
+            let result: NativeLifeTimeValue?
+            if flow.refund {
+                guard let refunds = ledger?.lifeTimeRefunds else { return nil }
+                result = try? lifeTime.refundValue(
+                    component: component, on: event.dates.financialDate, refunds: refunds
+                ).get()
+            } else {
+                result = lifeTime.value(of: shown, on: event.dates.financialDate)
+            }
+            guard let result else { return nil }
+            return Localizer(locale: locale).lifeTimeRow(result, cost: flow.expense, equivalent: flow.income)
         }
 
         private func signed(_ component: EventComponent) -> (value: Money, signed: Bool) {

@@ -9,7 +9,6 @@
         var days: [NativeTransactionDay] = []
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.lifeTimeUnit) private var lifeTimeUnit
-        @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
 
@@ -20,14 +19,13 @@
         }
 
         private var life: LifeLine? {
-            guard lifeTimeUnit, let lifeTime, !days.isEmpty else { return nil }
+            guard lifeTimeUnit, !days.isEmpty else { return nil }
             var income: ExactRational? = .zero
             var expense: ExactRational? = .zero
             for day in days {
-                for part in day.totals.lines {
-                    income = NativeLifeTime.sum(income, lifeTime.value(of: part.income, on: day.date)?.hours)
-                    expense = NativeLifeTime.sum(expense, lifeTime.value(of: part.expense, on: day.date)?.hours)
-                }
+                guard let flow = day.totals.life else { return nil }
+                income = NativeLifeTime.sum(income, flow.income)
+                expense = NativeLifeTime.sum(expense, flow.expense)
             }
             guard let earned = NativeLifeTimeValue.shown(income), let spent = NativeLifeTimeValue.shown(expense),
                 let net = NativeLifeTimeValue.shown(NativeLifeTime.difference(income, expense))
@@ -186,21 +184,15 @@
         let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.lifeTimeUnit) private var lifeTimeUnit
-        @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.locale) private var locale
 
         private var life: (income: NativeLifeTimeValue?, expense: NativeLifeTimeValue?)? {
-            guard lifeTimeUnit, let lifeTime else { return nil }
-            var income: ExactRational? = .zero
-            var expense: ExactRational? = .zero
-            for line in day.totals.lines {
-                income = NativeLifeTime.sum(income, lifeTime.value(of: line.income, on: day.date)?.hours)
-                expense = NativeLifeTime.sum(expense, lifeTime.value(of: line.expense, on: day.date)?.hours)
+            guard lifeTimeUnit, let flow = day.totals.life, let income = flow.income, let expense = flow.expense else {
+                return nil
             }
-            guard let income, let expense else { return nil }
             return (
                 income.isZero ? nil : NativeLifeTimeValue.shown(income),
-                expense.isZero ? nil : NativeLifeTimeValue.shown(expense)
+                expense.isZero ? nil : NativeLifeTimeValue.shown(NativeLifeTime.difference(.zero, expense))
             )
         }
 
@@ -234,7 +226,7 @@
                                 .foregroundStyle(Color("OverviewPositive", bundle: .module))
                         }
                         if let expense = life.expense {
-                            let text = localizer.lifeTimeRow(expense, cost: true, equivalent: false)
+                            let text = localizer.lifeTimeRow(expense, cost: expense.hours.isNegative, equivalent: false)
                             Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
                         }
                     }
