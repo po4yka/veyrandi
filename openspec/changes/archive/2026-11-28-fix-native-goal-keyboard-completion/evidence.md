@@ -666,3 +666,27 @@ Result: failed.
 - The requirement rejects every native runtime warning. Each Goal test of both runs reported the SDK runtime warning `Modifying state during view update, this will cause undefined behavior.` The same warning is in every UI test of the run, including `LaunchTests`, so it comes from the shared app shell and not from the Goal editor alone.
 
 The final check stays open; no product code was changed in this check.
+
+## Final check after the fixes (2026-11-28)
+
+Source: branch `fix-ui-test-defects` from `origin/main` at `7d6edf548` with commits `e2ac3ebcc`
+(the Lumen cover probe reports its state after the view update) and `853e81800` (the root-control
+positioning helper accepts one physical pixel at the navigation bar edge). Destination: dedicated
+iPhone 17 `4DFB4625-6326-4A49-B044-F951F4781E1F`, iOS 27.0 (24A434).
+
+- Cause of the runtime warning: `LumenCoverProbe` in `Sources/VeyrandiUI/DesignSystem/LumenLight.swift`
+  wrote `@State` of `LumenPageBackdrop` from `tintColorDidChange` and `didMoveToWindow`, which UIKit
+  calls while SwiftUI creates the probe view. A breakpoint on the SDK log of the warning showed the
+  stack `LumenPageBackdrop.covered.setter` ← `LumenCoverProbe.Probe.tintColorDidChange` ←
+  `PlatformViewChild.updateValue`. `./tools/test-ios.sh ui VeyrandiUITests/LaunchTests` had one
+  warning in each test before the fix and none after it.
+- `./tools/lint.sh`: exit 0.
+- `build-gate -- mise exec -- swift test --jobs 4 --filter 'NativeNotification|ShellFrameContainmentTests|ShellRootPanGeometry'`: exit 0; 46 tests passed.
+- `build-gate -- ./tools/test-ios.sh ui` with `LaunchTests`, `NativeNotificationTests`,
+  `NativeNotificationRetryTests`, `NativeGoalTests`, `NativeGoalFundingTests`,
+  `NativeOverviewRecoveryTests`, `NativePlanningContrastTests`, `ShellIPadTests` and
+  `ShellDemoHeaderTests` (a filtered `ui` run also runs the largest-text cases of these classes):
+  exit 0; 19 of 19 passed; the SDK summary lists no runtime warning.
+- `NativeGoalFundingTests/testLargestGoalInputsKeepRawAmountsAndActionsAcrossRotation` passed in this run and alone in the `large-text` lane before it.
+
+Result: passed.
