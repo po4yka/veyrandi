@@ -65,19 +65,25 @@ enum NativeBudgetFormAmounts {
         let hint: String
     }
 
-    static func reasonTexts(  // swiftlint:disable:this function_parameter_count
+    struct ReasonDisplay {
+        let categories: [VeyrandiCore.Category]
+        let locale: Locale
+        let hidden: Bool
+    }
+
+    static func reasonTexts(
         _ input: NativeBudgetInput, texts: Texts, locale: Locale, minimums: [EntityID<BudgetRule>: Money],
-        categories: [VeyrandiCore.Category], display: Locale, hidden: Bool
+        shown: ReasonDisplay
     ) -> [EntityID<BudgetRule>: ReasonText] {
         let reasons = self.reasons(input, texts: texts, locale: locale, minimums: minimums)
-        let names = Dictionary(categories.map { ($0.id, $0.name) }) { first, _ in first }
+        let names = Dictionary(shown.categories.map { ($0.id, $0.name) }) { first, _ in first }
         var result: [EntityID<BudgetRule>: ReasonText] = [:]
         for envelope in input.envelopes {
             guard let reason = reasons[envelope.ruleID] else { continue }
             let name = names[envelope.categoryID] ?? ""
             result[envelope.ruleID] = .init(
-                row: text(reason, name: name, locale: display, hidden: hidden),
-                hint: hint(reason, name: name, locale: display, hidden: hidden))
+                row: text(reason, name: name, locale: shown.locale, hidden: shown.hidden),
+                hint: hint(reason, name: name, locale: shown.locale, hidden: shown.hidden))
         }
         return result
     }
@@ -118,7 +124,7 @@ enum NativeBudgetFormAmounts {
         let limit =
             input.envelopes.isEmpty
             ? (LocalizedMoneyInput.amount(texts.limit, currency: currency, locale: locale))
-            : (try? sum(limits.values, currency: currency))
+            : Money.totalIfRepresentable(limits.values, currency: currency)
         return .init(limit: limit ?? Money(.zero, currency: currency), envelopes: limits)
     }
 
@@ -126,7 +132,7 @@ enum NativeBudgetFormAmounts {
         guard let currency = input.currency else { return nil }
         let limits = envelopes(input, texts: texts, currency: currency, locale: locale)
         guard limits.count == input.envelopes.count else { return nil }
-        return try? sum(limits.values, currency: currency)
+        return Money.totalIfRepresentable(limits.values, currency: currency)
     }
 
     private static func envelopes(

@@ -314,13 +314,14 @@
         }
 
         private var minimums: [EntityID<BudgetRule>: Money] {
-            (try? NativeBudgetPreparation.envelopeMinimums(checkInput)) ?? [:]
+            NativeBudgetPreparation.envelopeMinimumsIfAvailable(checkInput) ?? [:]
         }
 
         private var saveReasons: [EntityID<BudgetRule>: NativeBudgetFormAmounts.ReasonText] {
             NativeBudgetFormAmounts.reasonTexts(
                 checkInput, texts: texts, locale: inputLocale, minimums: minimums,
-                categories: ledger.book?.catalog.categories ?? [], display: displayLocale, hidden: hidden)
+                shown: .init(
+                    categories: ledger.book?.catalog.categories ?? [], locale: displayLocale, hidden: hidden))
         }
 
         private var saveReason: String? { NativeBudgetFormAmounts.first(saveReasons, in: input) }
@@ -356,7 +357,7 @@
         }
 
         private func reviewAgain() async {
-            guard let fresh = try? input.startingFreshReview() else { invalid = true; return }
+            guard let fresh = input.startingFreshReviewIfAvailable() else { invalid = true; return }
             if let submission, !(await submission.reviewAgain()) { return }
             guard await recovery?.discard() == true else { return }
             input = fresh; invalid = false
@@ -407,7 +408,7 @@
                 set: { value in
                     let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: value)
                     guard let year = parts.year, let month = parts.month, let day = parts.day else { return }
-                    guard let date = try? FinancialDate(year: year, month: month, day: day) else { return }
+                    guard let date = FinancialDate.ifValid(year: year, month: month, day: day) else { return }
                     input[keyPath: path] = date
                 })
         }
