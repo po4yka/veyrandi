@@ -12,6 +12,8 @@ public struct SummarySentence: View {
     let sentence: (Text) -> Text
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.summaryChipTreatment) private var treatment
+    @Environment(\.lumenLight) private var light
+    @Environment(\.lumenGemBoost) private var boost
     @ScaledMetric(relativeTo: .title2) private var padding = 1.4
     @ScaledMetric(relativeTo: .title2) private var leadScale: CGFloat = 1
     @ScaledMetric(relativeTo: .title3) private var cardScale: CGFloat = 1
@@ -27,7 +29,9 @@ public struct SummarySentence: View {
         if let chip {
             ViewThatFits(in: .horizontal) {
                 ChipFitLayout {
-                    paragraph(capsule(chip)).textRenderer(ChipRenderer(colorScheme: colorScheme, treatment: treatment))
+                    paragraph(capsule(chip))
+                        .textRenderer(
+                            ChipRenderer(colorScheme: colorScheme, treatment: treatment, light: light, boost: boost))
                     Text("\(capsule(chip))\(trailing)").tracking(tracking).font(font).fixedSize().hidden()
                 }
                 paragraph(plain(chip))
@@ -64,7 +68,7 @@ public struct SummarySentence: View {
         let edge = Text(verbatim: "\u{00A0}").kerning(padding)
         let name = Text(verbatim: glued).foregroundStyle(.primary)
         let mark =
-            treatment == .sticker
+            treatment != .flat
             ? Text(Image(decorative: chip.style.glyph, bundle: SummaryChip.glyphBundle))
                 .foregroundStyle(Color("OverviewOnIdentity", bundle: SummaryChip.glyphBundle))
                 .customAttribute(ChipGlyphMark())
@@ -85,7 +89,7 @@ struct ChipMark: TextAttribute {
 struct ChipGlyphMark: TextAttribute {}
 
 public enum SummaryChipTreatment: Hashable, Sendable {
-    case sticker, flat
+    case sticker, flat, gem
 }
 
 extension EnvironmentValues {
@@ -95,6 +99,8 @@ extension EnvironmentValues {
 struct ChipRenderer: TextRenderer {
     let colorScheme: ColorScheme
     var treatment = SummaryChipTreatment.sticker
+    var light = CGVector(dx: 0.26, dy: 0.97)
+    var boost = 1.0
 
     var displayPadding: EdgeInsets { .init(top: 6, leading: 6, bottom: 8, trailing: 6) }
 
@@ -109,15 +115,25 @@ struct ChipRenderer: TextRenderer {
                 }
                 let rect = union.intersection(line.typographicBounds.rect)
                 let capsule = Path(roundedRect: rect, cornerRadius: rect.height / 2, style: .continuous)
+                let peak = colorScheme == .dark ? 0.22 : 0.14
+                let glyph = line.first { $0[ChipGlyphMark.self] != nil }
                 switch tone {
                 case .category(let color):
-                    context.fill(capsule, with: .color(color.opacity(colorScheme == .dark ? 0.22 : 0.14)))
+                    if treatment == .gem, let glyph {
+                        context.fill(
+                            capsule,
+                            with: LumenGemPaint.caustic(
+                                color, peak: min(peak * boost, 1), far: peak * LumenGemPaint.floor, tile: tile(glyph),
+                                light: light))
+                    } else {
+                        context.fill(capsule, with: .color(color.opacity(peak)))
+                    }
                 case .label:
                     context.fill(capsule, with: .style(.fill.tertiary))
                 }
             }
             for run in line {
-                if treatment == .sticker, let tone = drawn, run[ChipGlyphMark.self] != nil {
+                if treatment != .flat, let tone = drawn, run[ChipGlyphMark.self] != nil {
                     drawSticker(run, tone: tone, in: context)
                 } else {
                     context.draw(run)
@@ -126,10 +142,15 @@ struct ChipRenderer: TextRenderer {
         }
     }
 
-    private func drawSticker(_ run: Text.Layout.Run, tone: SummaryChip.Tone, in context: GraphicsContext) {
+    private func tile(_ run: Text.Layout.Run) -> CGRect {
         let box = run.typographicBounds.rect
         let side = box.height * 0.92
-        let tile = CGRect(x: box.midX - side / 2, y: box.midY - side / 2, width: side, height: side)
+        return CGRect(x: box.midX - side / 2, y: box.midY - side / 2, width: side, height: side)
+    }
+
+    private func drawSticker(_ run: Text.Layout.Run, tone: SummaryChip.Tone, in context: GraphicsContext) {
+        let tile = tile(run)
+        let side = tile.width
         let shape = Path(roundedRect: tile, cornerRadius: side * 0.34, style: .continuous)
         var tilted = context
         tilted.translateBy(x: tile.midX, y: tile.midY)
@@ -141,7 +162,7 @@ struct ChipRenderer: TextRenderer {
             case .label: Color("OverviewCategoryUncat", bundle: SummaryChip.glyphBundle)
             }
         var shadowed = tilted
-        if colorScheme == .light {
+        if colorScheme == .light, treatment == .sticker {
             shadowed.addFilter(
                 // swiftlint:disable:next native_shadow
                 .shadow(
@@ -149,8 +170,13 @@ struct ChipRenderer: TextRenderer {
                     y: NativeStickerStyle.shadowOffset))
         }
         shadowed.fill(shape, with: .color(color))
-        tilted.stroke(
-            shape, with: .color(NativeStickerStyle.keyline), lineWidth: NativeStickerStyle.keylineWidth)
+        if treatment == .gem {
+            tilted.stroke(
+                shape, with: LumenGemPaint.rim(tile: tile, light: light, dark: colorScheme == .dark), lineWidth: 1)
+        } else {
+            tilted.stroke(
+                shape, with: .color(NativeStickerStyle.keyline), lineWidth: NativeStickerStyle.keylineWidth)
+        }
         tilted.translateBy(x: tile.midX, y: tile.midY)
         tilted.scaleBy(x: NativeStickerStyle.glyphScale, y: NativeStickerStyle.glyphScale)
         tilted.translateBy(x: -tile.midX, y: -tile.midY)

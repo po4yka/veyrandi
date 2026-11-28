@@ -86,3 +86,24 @@ static float lumenGrain(float2 pixel) {
     lit.rgb = clamp(lit.rgb + half(grain * min(float(lit.a) * 50.0, 1.0)), 0.0h, 1.0h);
     return lit * color.a;
 }
+
+/// Lumen film: one pass of a thin film of light across a mark, for a rare moment. `phase` goes from 0 to 1 and
+/// moves a band along the diagonal of `size`. Inside the band the mark takes the color of a film whose
+/// thickness changes with the place. With `edge` at 1 the mark shows only inside the band, so an edge has no
+/// color before and after the pass. The color is two-beam interference at three wavelengths with a refractive
+/// index of 1.33; it is not the full Airy sum.
+[[ stitchable ]] half4 lumenFilm(
+    float2 position, half4 color, float2 size, float phase, float strength, float edge
+) {
+    float along = (position.x + position.y) / max(size.x + size.y, 1.0);
+    float center = phase * 1.5 - 0.25;
+    float band = exp(-pow((along - center) * 4.5, 2.0));
+    float thickness = 260.0 + 520.0 * along + 60.0 * sin(position.y * 0.05);
+    float3 wave = float3(650.0, 532.0, 465.0);
+    float3 film = 0.5 + 0.5 * cos(12.566371 * 1.33 * thickness / wave);
+    film = film / max(max(film.r, max(film.g, film.b)), 0.2);
+    half alpha = color.a * half(mix(1.0, band, clamp(edge, 0.0, 1.0)));
+    half3 base = color.rgb * (alpha / max(color.a, 0.001h));
+    half3 lit = half3(film) * alpha;
+    return half4(mix(base, lit, half(clamp(strength * band, 0.0, 1.0))), alpha);
+}
