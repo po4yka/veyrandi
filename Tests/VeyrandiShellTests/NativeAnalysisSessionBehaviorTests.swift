@@ -380,6 +380,7 @@ struct NativeAnalysisSessionBehaviorTests {
         #expect(results.filter { $0 }.count == 1)
         #expect(parts.session.attempt == 2)
     }
+
 }
 
 @MainActor
@@ -448,12 +449,21 @@ private actor AnalysisBehaviorModel: NativeAnalysisModel {
     private var unavailable: NativeAnalysisFailure?
     private var nextFailure: NativeAnalysisFailure?
     private var modelID = NativeAnalysisModelInfo.onDeviceModelID
+    private var streams = false
     private var continuation: CheckedContinuation<Void, Never>?
     init(pauseGeneration: Bool) { self.pauseGeneration = pauseGeneration }
     func pauseNextReadiness() { pauseReadiness = true }
     func setUnavailable(_ reason: NativeAnalysisFailure) { unavailable = reason }
     func failNext(_ failure: NativeAnalysisFailure) { nextFailure = failure }
     func setModel(_ id: String) { modelID = id }
+    func setStreams(_ value: Bool) { streams = value }
+    func converse(
+        _ input: NativeConversationInput,
+        partial: @escaping @Sendable ([NativeConversationReply.Sentence]) async -> Void
+    ) async throws -> NativeAnalysisSelection {
+        if streams { await partial([.init(text: "The first value is {v1}.", evidence: ["v1"])]) }
+        return try await converse(input)
+    }
     func release() {
         continuation?.resume()
         continuation = nil
@@ -484,13 +494,30 @@ private actor AnalysisBehaviorHistory: NativeAnalysisHistoryStore {
     private var rejectValidated = false
     private var forgetValidated = false
     private var sourceAfterValidated: AnalysisBehaviorRepository?
+    private var trashedIDs: Set<EntityID<AnalysisRun>> = []
+    private var failTrashed = false
+    private var recordsFailAfterTrash = false
+    func setFailure(trashed: Bool) { failTrashed = trashed }
+    func failRecordsAfterTrash() { recordsFailAfterTrash = true }
+    func trash(runID: EntityID<AnalysisRun>, until: Date) async throws {
+        trashedIDs.insert(runID)
+        if recordsFailAfterTrash { failRecords = true }
+    }
+    func restore(runID: EntityID<AnalysisRun>, at instant: Date) async throws { trashedIDs.remove(runID) }
+    func trashed(spaceID: SpaceID, principal: EntityID<LocalIdentity>, storeID: UUID, at instant: Date) async throws
+        -> [NativeTrashedAnalysisRun]
+    {
+        if failTrashed { throw DomainValidationError.invalidState("controlled trash failure") }
+        return stored.filter { trashedIDs.contains($0.prepared.request.run.id) }
+            .map { NativeTrashedAnalysisRun(record: $0, until: instant) }
+    }
     func setFailure(records: Bool) { failRecords = records }
     func setFailure(validated: Bool) { rejectValidated = validated }
     func setForgetValidated(_ value: Bool) { forgetValidated = value }
     func failSourceAfterValidated(_ repository: AnalysisBehaviorRepository) { sourceAfterValidated = repository }
     func records(spaceID: SpaceID, principal: EntityID<LocalIdentity>, storeID: UUID) throws -> [NativeAnalysisRecord] {
         if failRecords { throw DomainValidationError.invalidState("controlled history failure") }
-        return stored
+        return stored.filter { !trashedIDs.contains($0.prepared.request.run.id) }
     }
     func save(_ record: NativeAnalysisRecord, expectedRevision: Revision?) async throws -> NativeAnalysisRecord {
         if rejectValidated && record.state == .validated { throw DomainValidationError.conflict }
@@ -512,5 +539,84 @@ private actor AnalysisBehaviorHistory: NativeAnalysisHistoryStore {
             if let source = sourceAfterValidated { await source.failAfter(reads: 1) }
         }
         return accepted
+    }
+}
+
+@MainActor
+extension NativeAnalysisSessionBehaviorTests {
+    @Test("A run moves to the trash and back, and the open result of a trashed run closes")
+    func trashAndRestore() async throws {
+        let parts = try AnalysisBehaviorParts()
+        #expect(!(await parts.session.trash(runID: parts.fixture.request.run.id)))
+        #expect(!(await parts.session.restore(runID: parts.fixture.request.run.id)))
+        let disclosure = try await parts.reviewed()
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        let runID = parts.fixture.request.run.id
+        #expect(parts.session.history.count == 1)
+        #expect(await parts.session.trash(runID: runID))
+        #expect(parts.session.delivery == nil)
+        #expect(parts.session.history.isEmpty)
+        #expect(parts.session.trashed.map(\.record.prepared.request.run.id) == [runID])
+        #expect(await parts.session.restore(runID: runID))
+        #expect(parts.session.trashed.isEmpty)
+        #expect(parts.session.history.map(\.prepared.request.run.id) == [runID])
+    }
+
+    @Test("A run that is not in the history cannot be trashed or restored")
+    func trashUnknownRun() async throws {
+        let parts = try AnalysisBehaviorParts()
+        _ = try await parts.reviewed()
+        #expect(!(await parts.session.trash(runID: try parts.fixture.anotherRun().run.id)))
+        #expect(!(await parts.session.restore(runID: parts.fixture.request.run.id)))
+        #expect(parts.session.prepared != nil)
+    }
+
+    @Test("A trash read failure empties the trash and reports it")
+    func loadTrashFailure() async throws {
+        let parts = try AnalysisBehaviorParts()
+        await parts.session.loadTrash()
+        #expect(parts.session.failure == nil)
+        #expect(await parts.session.load(spaceID: parts.space, language: .english))
+        await parts.history.setFailure(trashed: true)
+        await parts.session.loadTrash()
+        #expect(parts.session.trashed.isEmpty)
+        #expect(parts.session.failure == .historyUnavailable)
+    }
+
+    @Test("A history read failure after a trash empties the history and reports it")
+    func reloadHistoryFailure() async throws {
+        let parts = try AnalysisBehaviorParts()
+        let disclosure = try await parts.reviewed()
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        await parts.history.failRecordsAfterTrash()
+        #expect(await parts.session.trash(runID: parts.fixture.request.run.id))
+        #expect(parts.session.history.isEmpty)
+        #expect(parts.session.failure == .historyUnavailable)
+    }
+
+    @Test("A result that is not saved still shows as a turn of its thread")
+    func unsavedResultIsATurn() async throws {
+        let parts = try AnalysisBehaviorParts()
+        await parts.history.setFailure(validated: true)
+        let disclosure = try await parts.reviewed()
+        #expect(await parts.session.performReviewed(disclosure: disclosure))
+        guard case .historyUnsaved(let unsaved, _) = parts.session.delivery else {
+            Issue.record("The final save did not fail"); return
+        }
+        #expect(parts.session.turns.map(\.prepared.request.run.id).contains(unsaved.prepared.request.run.id))
+    }
+
+    @Test("The partial answer shows while the run is going and clears after it")
+    func provisionalShowsDuringTheRun() async throws {
+        let parts = try AnalysisBehaviorParts(pauseGeneration: true)
+        await parts.model.setStreams(true)
+        let disclosure = try await parts.reviewed()
+        let run = Task { await parts.session.performReviewed(disclosure: disclosure) }
+        while await parts.model.calls == 0 { await Task.yield() }
+        while parts.session.provisional.isEmpty { await Task.yield() }
+        #expect(!parts.session.provisional.isEmpty)
+        await parts.model.release()
+        #expect(await run.value)
+        #expect(parts.session.provisional.isEmpty)
     }
 }
