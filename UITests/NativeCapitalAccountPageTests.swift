@@ -17,11 +17,9 @@ extension NativeCapitalTests {
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         guard positionNativeRootControl(row, root: .capital, in: app, towardEndWhenAbsent: true) else { return }
         row.tap()
-        let detail = app.shellElement("native.account.detail")
-        XCTAssertTrue(detail.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(
-            detail.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "6 hours stored"))
-                .firstMatch.waitForExistence(timeout: shellTimeout))
+        let balance = app.shellElement("native.account.detail.balance")
+        XCTAssertTrue(balance.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(balance.label.contains("6 hours stored"), balance.label)
     }
 
     func testAccountPageReconcilesLeavesTotalsAndArchives() async {

@@ -295,6 +295,7 @@
                     NativeTitleChip(chip: .init(kind: .account, name: accountName(book: book, unit: unit)))
                     Section {
                         NativeAccountRow(book: book, unit: unit, cutoff: cutoff)
+                            .accessibilityIdentifier("native.account.detail.balance")
                     } footer: {
                         NativeBalanceDate(cutoff: cutoff)
                     }
