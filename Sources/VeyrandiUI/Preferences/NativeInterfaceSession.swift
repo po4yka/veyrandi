@@ -34,10 +34,16 @@ public final class NativeInterfaceSession {
         guard let current = value, !isLoading, !isSaving else { return false }
         isSaving = true
         defer { isSaving = false }
+        let proposed: NativeInterfacePreferences
         do {
-            let proposed = try NativeInterfacePreferences(
+            proposed = try NativeInterfacePreferences(
                 language: language, regionCode: regionCode, weekStart: weekStart ?? current.weekStart,
                 revision: current.revision)
+        } catch {
+            failed = true
+            return false
+        }
+        do {
             value = try await store.save(proposed, expectedRevision: current.revision)
             failed = false
             refused = nil

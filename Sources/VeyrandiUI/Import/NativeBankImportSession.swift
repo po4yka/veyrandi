@@ -73,7 +73,6 @@ final class NativeBankImportSession {
         do {
             opened = try await Self.read(bytes, name: current.name, encoding: encoding)
         } catch {
-            readFailure = error as? NativeBankFileError ?? .unreadable
             return
         }
         file = opened

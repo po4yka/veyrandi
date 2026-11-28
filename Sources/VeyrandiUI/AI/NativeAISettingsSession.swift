@@ -104,7 +104,6 @@ public final class NativeAISettingsSession {
             totals[provider] = try await store.usageTotal(for: provider, month: NativeAIUsageMonth(now()))
         } catch {
             totals[provider] = nil
-            storeUnavailable = true
         }
     }
 
@@ -322,21 +321,11 @@ extension NativeAISettingsSession {
     }
 
     private func removeOrphanedKey(_ provider: NativeAIProvider, handle: UUID) async {
-        do {
-            try await service.removeKey(provider, handle: handle)
-        } catch {
-            failure = .keyStoreUnavailable
-        }
+        await service.removeKeyOrKeepOrphan(provider, handle: handle)
     }
 
     private func removeOrphanedKeys(_ provider: NativeAIProvider) async throws {
-        let stored: Set<UUID>
-        do {
-            stored = try await service.storedHandles(provider)
-        } catch {
-            failure = .keyStoreUnavailable
-            return
-        }
+        guard let stored = await service.storedHandlesIfReadable(provider) else { return }
         let candidates = stored.subtracting(Self.connectingHandles)
         if !candidates.isEmpty {
             let active = try await store.read().credentials[provider]?.handle

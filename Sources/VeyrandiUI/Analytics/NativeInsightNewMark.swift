@@ -32,7 +32,10 @@
         let spaceID: UUID
 
         func body(content: Content) -> some View {
-            content.onAppear { preferences.set(true, forKey: insight.openedKey(spaceID: spaceID)) }
+            content.onAppear {
+                let key = insight.openedKey(spaceID: spaceID)
+                if preferences.value(Bool.self, forKey: key) != true { preferences.set(true, forKey: key) }
+            }
         }
     }
 

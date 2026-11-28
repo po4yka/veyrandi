@@ -153,12 +153,7 @@ public final class NativeSyncSession {
             return false
         } catch {
             failure = error as? NativeSyncError ?? .transport
-            do {
-                let current = try await engine.status()
-                if turnOffs == before, !turningOff { publish(current) }
-            } catch {
-                failure = error as? NativeSyncError ?? .transport
-            }
+            if let current = await engine.statusIfReadable(), turnOffs == before, !turningOff { publish(current) }
             return false
         }
     }

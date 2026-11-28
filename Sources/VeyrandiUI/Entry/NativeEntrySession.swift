@@ -259,15 +259,8 @@ extension NativeEntrySession {
     }
 
     private func removeAttachments(of event: EntityID<LedgerEvent>) async {
-        guard let attachments else { return }
-        let items: [NativeAttachment]
-        do { items = try await attachments.attachments(for: .event(event)) } catch {
-            failure = .draftStorage
-            return
-        }
-        for item in items {
-            do { try await attachments.remove(item.id) } catch { failure = .draftStorage }
-        }
+        guard let attachments, let items = await attachments.attachmentsIfReadable(for: .event(event)) else { return }
+        for item in items { await attachments.removeOrKeepOrphan(item.id) }
     }
 }
 

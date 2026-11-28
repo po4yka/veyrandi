@@ -142,7 +142,7 @@
                 let coordinate = item.location.coordinate
                 return NativeRecordPlaceResult(
                     name: item.name ?? completion.title,
-                    location: try GeoLocation(latitude: coordinate.latitude, longitude: coordinate.longitude),
+                    location: GeoLocation.ifValid(latitude: coordinate.latitude, longitude: coordinate.longitude),
                     address: item.address?.fullAddress)
             } catch {
                 return nil

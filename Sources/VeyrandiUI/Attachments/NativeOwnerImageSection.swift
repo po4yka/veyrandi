@@ -77,7 +77,7 @@
                 do {
                     try await change(to: added.id, removing: image?.id, in: store)
                 } catch {
-                    if ledger.failure != .unknownOutcome { try await discard(added.id, in: store) }
+                    if ledger.failure != .unknownOutcome { await store.removeOrKeepOrphan(added.id) }
                     throw error
                 }
             }
@@ -93,15 +93,7 @@
             guard await ledger.commitOnce(prepared.command, expectedBasis: prepared.expectedBasis, at: instant) else {
                 throw NativeAttachmentFailure.storeUnavailable
             }
-            if let old { try await discard(old, in: store) }
-        }
-
-        private func discard(_ id: EntityID<Attachment>, in store: any NativeAttachmentStore) async throws {
-            do {
-                try await store.remove(id)
-            } catch {
-                throw NativeAttachmentFailure.storeUnavailable
-            }
+            if let old { await store.removeOrKeepOrphan(old) }
         }
 
         private func run(_ work: @escaping () async throws -> Void) {

@@ -209,3 +209,11 @@ extension NativeOverviewQuery {
         }
     }
 }
+
+extension NativeCapitalSnapshotPreparation {
+    public static func monthEndsIfPreparable(
+        query: NativeOverviewQuery, read: FinancialEngineRead, deviceID: UUID, at instant: Date
+    ) -> NativeCapitalSnapshotPrepared? {
+        do { return try monthEnds(query: query, read: read, deviceID: deviceID, at: instant) } catch { return nil }
+    }
+}

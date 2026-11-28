@@ -75,7 +75,7 @@ public final class NativeSharingSession {
     }
 
     private func refreshOverview() async {
-        await run { overview = try await service.overview(spaceID: spaceID, at: Date()) }
+        if let current = await service.overviewIfReadable(spaceID: spaceID, at: Date()) { overview = current }
     }
 
     public func leave() async {
@@ -84,7 +84,7 @@ public final class NativeSharingSession {
     }
 
     public func acknowledgeChange() async {
-        await run { try await service.acknowledgeChange(spaceID: spaceID) }
+        await service.acknowledgeChangeIfPossible(spaceID: spaceID)
         await reloadAccess()
     }
 
