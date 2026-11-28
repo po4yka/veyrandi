@@ -20,12 +20,6 @@
             return min(max(rest, 0), 1) * (1 - part) + part
         }
 
-        static func percent(fraction: Double, closing: Double) -> Int {
-            guard closing < 1 else { return 100 }
-            let value = shown(rest: fraction, closing: closing) * 100
-            return min(Int(value.rounded(.down)), fraction >= 1 ? 100 : 99)
-        }
-
         static func reach(originX: Double, originY: Double, width: Double, height: Double) -> Double {
             let across = max(originX, width - originX)
             let down = max(originY, height - originY)

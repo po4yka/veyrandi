@@ -25,7 +25,6 @@
         let dark: Bool
         let plain: Bool
         let hidden: Bool
-        let line: CGFloat
 
         var track: Color { ink.opacity(NativeChartStyle.trackOpacity(dark ? .dark : .light)) }
         var out: Color { ink.opacity(LumenLabThread.out) }
@@ -38,6 +37,8 @@
         static let closure: CGFloat = 43
         static let arcWidth: CGFloat = 10
         static let lineWidth: CGFloat = 2.5
+        static let thread: CGFloat = 1.4
+        static let rayHeadGain: CGFloat = 0.6
         static let headSize: CGFloat = 6.5
         static let rayLength: CGFloat = 11
         static let rayHead: CGFloat = 4
@@ -131,7 +132,7 @@
             let lit = paint.hidden ? 0 : share * Double(count)
             let last = Int(lit.rounded(.up)) - 1
             let outer = side / 2 - 1.5
-            let width = paint.line * 1.3 + (paint.plain ? plainGain : 0)
+            let width = thread + (paint.plain ? plainGain : 0)
             for index in 0..<count {
                 let turn = (Double(index) + 0.5) / Double(count)
                 let part = min(max(lit - Double(index), 0), 1)
@@ -139,7 +140,7 @@
                 var ray = Path()
                 ray.move(to: point(center, outer - rayLength - (leads ? rayHead : 0), turn))
                 ray.addLine(to: point(center, outer, turn))
-                let style = StrokeStyle(lineWidth: width + (leads ? 0.8 : 0), lineCap: .round)
+                let style = StrokeStyle(lineWidth: width + (leads ? rayHeadGain : 0), lineCap: .round)
                 if part < 1 { context.stroke(ray, with: .color(paint.out), style: style) }
                 guard part > 0 else { continue }
                 if leads, paint.glows {
@@ -201,6 +202,7 @@
         let reach: CGFloat
         let edge: Bool
         let field: Bool
+        let mood: LumenMood
         @Environment(\.self) private var environment
         @Environment(\.lumenLight) private var light
         @Environment(\.layoutDirection) private var direction
@@ -209,7 +211,7 @@
             let passes = wave > 0 && wave < 1
             var emission = environment
             emission.colorScheme = .dark
-            let stops = LumenMood.surplus.stops.map { Color($0.resolve(in: emission)) }
+            let stops = mood.stops.map { Color($0.resolve(in: emission)) }
             let lean = direction == .rightToLeft ? -light.dx : light.dx
             return
                 content

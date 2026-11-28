@@ -30,10 +30,7 @@
             #expect(LumenLabGoalMath.shown(rest: 0.92, closing: -0.2) == 0.92)
             for phase in Self.phases.dropLast() {
                 #expect(LumenLabGoalMath.shown(rest: 0.92, closing: phase) < 1)
-                #expect(LumenLabGoalMath.percent(fraction: 0.92, closing: phase) <= 99)
             }
-            #expect(LumenLabGoalMath.percent(fraction: 0.92, closing: 0) == 92)
-            #expect(LumenLabGoalMath.percent(fraction: 0.92, closing: 1) == 100)
         }
 
         @Test("The front starts before the closure point, never goes back, and leaves the card")

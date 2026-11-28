@@ -20,6 +20,7 @@
     enum LumenLabGoalSample {
         static let fraction = 0.92
         static let title = "Vacation fund"
+        static let percent = "92 %"
         static let saved = "1,840 € of 2,000 €"
         static let full = "2,000 € of 2,000 €"
         static let left = "160 € left"
@@ -32,6 +33,7 @@
 
     struct LumenLabGoalElement: View, Animatable {
         let build: LumenLabGoalBuild
+        let mood: LumenMood
         var closing: Double
         var wave: Double
         let closed: Bool
@@ -45,7 +47,6 @@
         @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.layoutDirection) private var direction
-        @ScaledMetric(relativeTo: .body) private var line: CGFloat = 1.4
 
         var animatableData: AnimatablePair<Double, Double> {
             get { AnimatablePair(closing, wave) }
@@ -64,8 +65,6 @@
         private var reach: CGFloat {
             LumenLabGoalMath.reach(originX: origin.x, originY: origin.y, width: size.width, height: size.height)
         }
-        private var percent: Int { LumenLabGoalMath.percent(fraction: LumenLabGoalSample.fraction, closing: closing) }
-
         var body: some View {
             let layout =
                 large
@@ -100,7 +99,7 @@
         private var ring: some View {
             let paint = LumenLabGoalPaint(
                 tint: tint, ink: OverviewColors(palette: palette).ink, dark: colorScheme == .dark, plain: plain,
-                hidden: hidden, line: line)
+                hidden: hidden)
             let rest = LumenLabGoalDraw.rest(build, fraction: LumenLabGoalSample.fraction)
             let share = LumenLabGoalMath.shown(rest: rest, closing: closing)
             let bleed = LumenLabGoalDraw.bleed
@@ -108,7 +107,7 @@
             return ZStack {
                 if build == .lens, !hidden, !plain, !reduceTransparency {
                     LumenLabGoalLens(
-                        mood: .neutral,
+                        mood: mood,
                         gain: LumenLabGoalMath.shown(rest: LumenLabGoalSample.fraction, closing: closing))
                 }
                 Canvas { [build] context, size in
@@ -117,14 +116,14 @@
                 .modifier(
                     LumenLabGoalFilm(
                         wave: wave, origin: CGPoint(x: middle, y: middle - LumenLabGoalDraw.closure), reach: reach,
-                        edge: false, field: fieldFilm)
+                        edge: false, field: fieldFilm, mood: mood)
                 )
                 .padding(-bleed)
-                Image(systemName: "checkmark").font(.title2.weight(.semibold)).foregroundStyle(tint)
+                Image(systemName: "checkmark").font(.title2.weight(.semibold)).foregroundStyle(.primary)
                     .scaleEffect(closed ? 1 : 0.6)
                     .opacity(closed ? 1 : 0)
                 if !hidden, !large {
-                    Text(verbatim: "\(percent) %").font(.headline).monospacedDigit()
+                    Text(verbatim: LumenLabGoalSample.percent).font(.headline).monospacedDigit()
                         .opacity(closed ? 0 : 1)
                         .animation(nil, value: closed)
                 }
@@ -136,15 +135,16 @@
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: LumenLabGoalSample.title).font(.headline)
                 if large, !hidden, !closed {
-                    Text(verbatim: "\(percent) %").font(.headline).monospacedDigit()
+                    Text(verbatim: LumenLabGoalSample.percent).font(.headline).monospacedDigit()
                 }
                 Text(verbatim: amounts).font(.subheadline).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                    .contentTransition(.numericText())
                 if closed || !hidden {
                     Text(verbatim: closed ? LumenLabGoalSample.reached : LumenLabGoalSample.left)
                         .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                        .contentTransition(.identity)
                 }
             }
-            .contentTransition(.opacity)
         }
 
         private var amounts: String {
@@ -152,7 +152,7 @@
             return closed ? LumenLabGoalSample.full : LumenLabGoalSample.saved
         }
 
-        private var light: Color { LumenMood.surplus.stops[1] }
+        private var light: Color { mood.stops[1] }
 
         @ViewBuilder private var caustic: some View {
             let pulse = LumenLabGoalMath.pulse(phase: wave)
@@ -177,7 +177,10 @@
         private var edge: some View {
             RoundedRectangle(cornerRadius: Lumen.cardRadius, style: .continuous)
                 .strokeBorder(.white, lineWidth: 2)
-                .modifier(LumenLabGoalFilm(wave: wave, origin: origin, reach: reach, edge: true, field: fieldFilm))
+                .modifier(
+                    LumenLabGoalFilm(
+                        wave: wave, origin: origin, reach: reach, edge: true, field: fieldFilm, mood: mood)
+                )
                 .allowsHitTesting(false)
         }
 
@@ -188,7 +191,7 @@
                 let dark = colorScheme == .dark
                 Circle()
                     .stroke(
-                        (dark ? Color.white : light).opacity((dark ? 0.3 : 0.7) * strength),
+                        (dark ? Color.white : light).opacity((dark ? 0.3 : 0.5) * strength),
                         lineWidth: LumenLabGoalSample.fieldRing
                     )
                     .blur(radius: LumenLabGoalSample.fieldRing / 2)
@@ -228,10 +231,11 @@
                     LumenLabGoalCard()
                 } else {
                     LumenLabGoalElement(
-                        build: build, closing: closing, wave: wave, closed: closed, done: done, hidden: hidden,
-                        fieldFilm: fieldFilm
+                        build: build, mood: .neutral, closing: closing, wave: wave, closed: closed, done: done,
+                        hidden: hidden, fieldFilm: fieldFilm
                     )
                     .nativeResultHaptic(.success, when: closed)
+                    .onDisappear { moment?.cancel() }
                 }
                 controls
             }
