@@ -64,7 +64,8 @@ mark, through `NativeDevicePreferenceStore` from Application. Persistence
 implements it with `UserDefaultsPreferenceStore`, and App injects one shared
 store into the `nativeDevicePreferences` environment value. A view observes the
 value through that environment value. Previews and tests use
-`NativeMemoryPreferenceStore`.
+`NativeMemoryPreferenceStore`. The [`ui-storage`](../rules.md#source-rules) source rule
+fails for each `UserDefaults` or `@AppStorage` in the UI module.
 
 A module can contain several cohesive implementations behind a small interface.
 Do not make a module, repository, or protocol for every entity. Add a seam when

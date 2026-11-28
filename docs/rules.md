@@ -45,6 +45,7 @@ bad sample, a good sample and an exempt path.
 | `decimal-to-double` | Amounts stay exact; only chart geometry converts to `Double` | [numerical-contracts](numerical-contracts.md) |
 | `money-double` | A money name (amount, balance, total and similar) never has a binary floating-point type in Core, Application, Persistence, Integrations and CLI | [numerical-contracts](numerical-contracts.md) |
 | `unused-private` | No private declaration that its file does not use | [code-quality](code-quality.md) |
+| `ui-storage` | No `UserDefaults` or `@AppStorage` in `Sources/VeyrandiUI`; use `NativeDevicePreferenceStore` | [module-contracts](architecture/module-contracts.md#responsibilities-and-exclusions) |
 | `swiftlint-disable` | The number of `swiftlint:disable` directives does not grow | [code-quality](code-quality.md#size-and-complexity-budgets) |
 | `data-migration` | No schema migration (`SchemaMigrationPlan`, `VersionedSchema`, `MigrationStage`) before App Store publication | [AGENTS](../AGENTS.md#apple-and-data-boundaries) |
 | `obsolete-availability` | No platform in an `#available`, `#unavailable` or `@available` gate at or below its deployment target in `Package.swift` | [AGENTS](../AGENTS.md#apple-and-data-boundaries) |
