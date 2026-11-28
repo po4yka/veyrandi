@@ -1,0 +1,60 @@
+import Foundation
+import VeyrandiApplication
+import VeyrandiCore
+
+extension Localizer {
+    func lifeTime(_ value: NativeLifeTimeValue, signed: Bool = false) -> String {
+        let decimal = value.number.decimalValue
+        let style = Decimal.FormatStyle.number.locale(locale).precision(.fractionLength(0...1))
+        let digits = decimal.formatted(style).replacingOccurrences(of: "-", with: "\u{2212}")
+        let number = (signed && decimal > 0 ? "+" : "") + digits
+        switch value.unit {
+        case .minutes: return self("\(number) min")
+        case .hours: return self("\(number) h")
+        case .days: return self("\(number) d")
+        }
+    }
+
+    func lifeTimeLong(_ value: NativeLifeTimeValue, signed: Bool = false) -> String {
+        let decimal = value.number.decimalValue
+        let magnitude = decimal.magnitude
+        let count = NSDecimalNumber(decimal: magnitude).intValue
+        let sign = decimal < 0 ? "\u{2212}" : signed && decimal > 0 ? "+" : ""
+        guard Decimal(count) == magnitude else {
+            let number = magnitude.formatted(.number.locale(locale).precision(.fractionLength(0...1)))
+            let days = self("life.days.fraction \(number)")
+            return sign + (value.unit == .days ? days : self("life.hours.fraction \(number)"))
+        }
+        switch value.unit {
+        case .minutes: return sign + self("\(count) minutes")
+        case .hours: return sign + self("\(count) hours")
+        case .days: return sign + self("\(count) days")
+        }
+    }
+
+    func lifeTimeRow(_ value: NativeLifeTimeValue, cost: Bool, equivalent: Bool) -> (shown: String, spoken: String) {
+        let short = lifeTime(value, signed: !cost)
+        let long = lifeTimeLong(value, signed: !cost)
+        if cost {
+            let minus = "\u{2212}"
+            return (short.replacingOccurrences(of: minus, with: ""), long.replacingOccurrences(of: minus, with: ""))
+        }
+        return equivalent ? (self("equivalent of \(short)"), self("equivalent of \(long)")) : (short, long)
+    }
+
+    func lifeOfYours(_ value: NativeLifeTimeValue) -> String {
+        let magnitude = value.number.decimalValue.magnitude
+        let count = NSDecimalNumber(decimal: magnitude).intValue
+        let sign = value.number.decimalValue < 0 ? "\u{2212}" : ""
+        guard Decimal(count) == magnitude else {
+            let number = magnitude.formatted(.number.locale(locale).precision(.fractionLength(0...1)))
+            let days = value.unit == .days
+            return sign + (days ? self("\(number) days of your life") : self("\(number) hours of your life"))
+        }
+        switch value.unit {
+        case .minutes: return sign + self("\(count) minutes of your life")
+        case .hours: return sign + self("\(count) hours of your life")
+        case .days: return sign + self("\(count) days of your life")
+        }
+    }
+}

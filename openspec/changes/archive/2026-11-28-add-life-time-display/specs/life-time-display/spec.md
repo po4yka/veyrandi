@@ -12,7 +12,7 @@ The app SHALL name the work time of a cost as life time that the person spent, f
 
 ### Requirement: Default earning basis
 
-The app SHALL let the person select one default earning basis for a space: one job, or one entered rate for each eligible hour. Each life-time value outside a saved work-time comparison SHALL use this basis. When no default earning basis is selected, the earning basis SHALL be unavailable for these values.
+The app SHALL let the person select one default earning basis for a space: one job, or one entered rate for each eligible hour. Each life-time value outside a saved work-time comparison SHALL use this basis. A selected job SHALL have priority over an entered rate, and an archived or deleted job SHALL give way to the entered rate. When no default earning basis is selected, the earning basis SHALL be unavailable for these values.
 
 #### Scenario: Select a rate
 
@@ -93,9 +93,42 @@ When the earning basis is available and the display unit is life time, the app S
 - **WHEN** the earning basis is unavailable
 - **THEN** the cost row shows the amount with no life time
 
+### Requirement: Unit of a life-time value
+
+A life-time value below 1 hour SHALL show whole minutes, a value below 48 hours SHALL show hours, and a value from 48 hours SHALL show days. Hours and days SHALL show at most one fraction digit. The value SHALL be rounded first, and the rounded value SHALL select the unit.
+
+#### Scenario: Hours below two days
+
+- **WHEN** a cost represents 30 hours
+- **THEN** the value shows 30 hours
+
+#### Scenario: Days from two days
+
+- **WHEN** a cost represents 60 hours
+- **THEN** the value shows 2.5 days
+
+#### Scenario: Rounded value at a limit
+
+- **WHEN** a cost represents 47.96 hours
+- **THEN** the value shows 2 days
+
+#### Scenario: Minutes below one hour
+
+- **WHEN** a cost of 15 has an earning basis of 20 for each eligible hour
+- **THEN** the value shows 45 minutes
+
+### Requirement: Display unit scope
+
+The selected unit SHALL apply to costs, income, and balances on these surfaces: each transaction row and transaction detail, the Overview Difference card and period summaries, account balances, the purchase check, and the converter. Each other screen, and the Mac app, SHALL show money until a later change gives it the life-time unit.
+
+#### Scenario: Screen outside the scope
+
+- **WHEN** the life-time unit is selected and a person opens a budget
+- **THEN** the budget shows its amounts in money
+
 ### Requirement: Display unit switch
 
-The Overview lead SHALL have one switch between the money unit and the life-time unit. The selected unit SHALL apply on every screen to each amount that the app shows in the reporting currency: costs, income, and balances. It SHALL stay selected across launches on the device. While the life-time unit is selected, each root screen SHALL show the switch, so that one action returns to the money unit. An amount entry field SHALL always use money.
+The Overview lead SHALL have one switch between the money unit and the life-time unit. The selected unit SHALL apply on each surface of "Display unit scope". It SHALL stay selected across launches on the device. While the life-time unit is selected, each root screen SHALL show the switch, so that one action returns to the money unit. An amount entry field SHALL always use money.
 
 #### Scenario: Select the life-time unit
 
@@ -137,7 +170,7 @@ In the life-time unit an income amount SHALL show its work-time equivalent at th
 #### Scenario: Negative balance
 
 - **WHEN** the display unit is life time, a balance is -480, and the earning basis is 20 for each eligible hour
-- **THEN** the balance shows -1 day
+- **THEN** the balance shows -24 hours
 
 ### Requirement: Money widgets keep the money unit
 

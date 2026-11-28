@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     enum Lumen {
@@ -67,6 +68,7 @@
         case surplus
         case deficit
         case neutral
+        case life
 
         var stops: [Color] {
             let names =
@@ -74,6 +76,7 @@
                 case .surplus: ["LumenSurplusA", "LumenSurplusB", "LumenSurplusC"]
                 case .deficit: ["LumenDeficitA", "LumenDeficitB", "LumenDeficitC"]
                 case .neutral: ["LumenSurplusB", "LumenSurplusC", "LumenNeutralC"]
+                case .life: ["LumenLifeA", "LumenLifeB", "LumenLifeC"]
                 }
             return names.map { Color($0, bundle: .module) }
         }
@@ -86,6 +89,8 @@
             case (.deficit, _): [0.63, 0.32, 0.46]
             case (.neutral, .dark): [0.45, 0.53, 0.40]
             case (.neutral, _): [0.32, 0.44, 0.52]
+            case (.life, .dark): [0.49, 0.49, 0.38]
+            case (.life, _): [0.23, 0.26, 0.55]
             }
         }
     }
@@ -101,15 +106,19 @@
             switch self {
             case .surplus: [Color("LumenArcSurplusB", bundle: .module), Color("LumenArcSurplusA", bundle: .module)]
             case .deficit: [Color("LumenArcDeficitB", bundle: .module), Color("LumenArcDeficitA", bundle: .module)]
-            case .neutral: [tint, tint]
+            case .neutral, .life: [tint, tint]
             }
         }
     }
 
     extension DifferenceCardContent {
         var lumenMood: LumenMood {
-            guard state == .values || state == .estimate, case .value(let money) = hero else { return .neutral }
-            return money.amount.isNegative ? .deficit : .surplus
+            guard state == .values || state == .estimate else { return .neutral }
+            switch hero {
+            case .value(let money): return money.amount.isNegative ? .deficit : .surplus
+            case .time(let value): return value.hours.isNegative ? .deficit : .surplus
+            case .hidden, .word, .placeholder: return .neutral
+            }
         }
     }
 #endif

@@ -111,6 +111,7 @@
             case .surplus: "Surplus"
             case .deficit: "Deficit"
             case .neutral: "Neutral"
+            case .life: "Life time"
             }
         }
 
@@ -193,7 +194,7 @@
             switch mood {
             case .surplus: "1979.03"
             case .deficit: "-412.80"
-            case .neutral: "0"
+            case .neutral, .life: "0"
             }
         }
 

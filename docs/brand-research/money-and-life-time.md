@@ -70,7 +70,7 @@ would need its own authorized specification and validation.
 
 | Question | Relevant basis | What it does not establish |
 | --- | --- | --- |
-| How much work does this price represent? | A selected earning amount and eligible work hours. | How much biological life was lost or whether the purchase was good. |
+| How much work does this price represent? | A selected earning amount and eligible work hours. | Whether the purchase changes the length of life or whether it was good. |
 | How many saving periods does the remaining amount represent? | A positive selected saving or disposable-income rate. | The work needed to earn the full price or a guaranteed completion date. |
 | What might a purchase make possible? | The person's circumstances, values, and any supported time-saving information. | A universal happiness benefit or an automatic recommendation. |
 

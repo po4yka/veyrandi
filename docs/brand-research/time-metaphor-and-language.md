@@ -12,8 +12,10 @@ The principles below are Veyrandi interpretations of that context.
 ## The question a time equivalent can answer
 
 An earning-time equivalent places a selected cost next to an earning basis.
-Its result is neither an estimate of biological life nor a decision about what
-the person should value. A saving-time equivalent answers a different question
+Its result is work time that the person lived to earn the cost. The owner
+decided on 2026-11-27 that the application names it as spent life ("6 hours of
+your life"). It is neither a statement that a purchase changes the length of
+life nor a decision about what the person should value. A saving-time equivalent answers a different question
 about a selected positive saving rate. Keep both meanings visible.
 
 The existing [F-144](../features/insights/f-144-purchase-wage-equivalents.md)
@@ -44,8 +46,8 @@ added to the app's String Catalog and do not establish implemented behavior.
 
 | Situation | English draft | Russian draft |
 | --- | --- | --- |
-| A confirmed cost of 120 with a selected earning basis of 20 per eligible hour | “About 6 hours of work at your selected rate.” | «Около 6 часов работы по выбранной ставке». |
-| The same cost after a linked refund of 20 | “After the refund, the net cost represents about 5 hours of work.” | «После возврата итоговая стоимость соответствует примерно 5 часам работы». |
+| A confirmed cost of 120 with a selected earning basis of 20 per eligible hour | “6 hours of your life.” | «6 часов вашей жизни». |
+| The same cost after a linked refund of 20 | “After the refund: 5 hours of your life.” | «После возврата: 5 часов вашей жизни». |
 | A remaining goal amount of 120 and a selected saving rate of 30 per month | “At this saving rate, the remaining amount represents 4 monthly saving periods.” | «При таком темпе оставшаяся сумма соответствует 4 месячным периодам накопления». |
 | No compatible positive earning basis | “A work-time estimate is unavailable with the selected inputs.” | «С выбранными данными нельзя рассчитать эквивалент в часах работы». |
 | A retrospective question about a time-saving purchase | “Did this purchase make time for something important to you?” | «Эта покупка освободила время для того, что вам важно?» |
@@ -57,8 +59,10 @@ The retrospective question is an authored prompt, not a finding about the person
 
 ## Language with a different meaning
 
-“You lost six hours of life” changes an earning comparison into a claim about
-lifespan and harm. “This purchase bought happiness” changes a bounded research
+“This purchase shortened your life by six hours” changes an earning comparison
+into a claim about lifespan and harm, which no evidence supports. “6 hours of
+your life” names time that the person spent at work and is the selected wording
+(owner decision of 2026-11-27). “This purchase bought happiness” changes a bounded research
 finding into an individual promise. “Your time is worth zero” confuses missing
 or absent wages with personal value. These meanings do not follow from the
 selected contracts or research.

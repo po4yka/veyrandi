@@ -95,7 +95,8 @@ and `H` the matched paid/working hours in that period:
 Synthetic example: a 2,400 purchase, 1,200 net monthly earnings, and 160 matched
 hours equal two salary months, 320 work hours, or one sixth of a 14,400 annual
 salary. A 240 monthly saving pace gives ten saving months. None of these values
-measures actual life lost, biological age, or a predicted date of death.
+measures a change to the length of life, biological age, or a predicted date of
+death.
 
 Keep gross/net basis, job mix, irregular pay, coverage, and earning period visible.
 `FinancialEquivalentEngine.earning` combines income and hours from the same

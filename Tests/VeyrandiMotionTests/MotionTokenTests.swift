@@ -1,3 +1,4 @@
+import SwiftUI
 import Testing
 @testable import VeyrandiUI
 
@@ -12,6 +13,20 @@ struct MotionTokenTests {
         #expect(Motion.reduced == .milliseconds(100))
         #expect(Motion.stagger == .milliseconds(18))
         #expect(Motion.menuFrom == 0.92)
+    }
+
+    @Test("The settle time for a progress is the inverse of the settle curve")
+    func settleTime() {
+        #expect(Motion.settleTime(reaching: 0) < 0.001)
+        #expect(Motion.settleTime(reaching: 1) > 0.999)
+        #expect(Motion.settleTime(reaching: -1) < 0.001)
+        let half = Motion.settleTime(reaching: 0.5)
+        #expect(half > 0.15 && half < 0.35)
+        let steps = stride(from: 0.0, through: 1.0, by: 0.1).map { Motion.settleTime(reaching: $0) }
+        #expect(steps == steps.sorted())
+        for fraction in [0.1, 0.5, 0.9] {
+            #expect(abs(Motion.unitCurve.value(at: Motion.settleTime(reaching: fraction)) - fraction) < 0.001)
+        }
     }
 
     @Test("The settle curve has no overshoot and the select spring has the small bounce")
