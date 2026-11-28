@@ -89,7 +89,9 @@ analysis commands are not a mandatory sequence.
 The `core.hooksPath` setting turns on the tracked Git hooks in `tools/git-hooks/`
 for the clone and all its worktrees. They reject commit messages that break the
 Git metadata rules and run the fast checks before a push; see
-[Git hooks](docs/agent-workflow.md#git-hooks).
+[Git hooks](docs/agent-workflow.md#git-hooks). Git then ignores `.git/hooks/`, so the
+tracked `pre-push`, `post-checkout`, `post-commit`, and `post-merge` hooks run the
+Git LFS hooks that `git lfs install --local` writes there.
 
 Graphics and artwork bundles use Git LFS. Install the pinned tool before cloning,
 or run the commands above after a clone made with smudging disabled. Stage intentional
@@ -107,12 +109,13 @@ with the exact iOS 27.0 runtime in `config/snapshot-environments.json`.
 Use a separate dedicated iPhone Duo with iOS 27.1 for display and pose acceptance.
 Earlier rendering profiles retain their original toolchain requirements.
 Screenshot profiles require the exact Xcode builds in
-`config/snapshot-environments.json`:
+`config/snapshot-environments.json`.
 
 Find the UDID of the dedicated Simulator, and write it one time in the ignored
-`.mise.local.toml` at the root of the checkout. The test scripts read it from mise
+`.mise.local.toml` at the root of the main checkout. The test scripts read it from mise
 when the shell does not set `VEYRANDI_SIMULATOR_ID`, and the worktrees under
-`.claude/worktrees/` use the file of the main checkout:
+`.claude/worktrees/` use the file of the main checkout. If mise reports that the
+file is not trusted, run `mise trust .mise.local.toml` one time:
 
 ```sh
 xcrun simctl list devices available

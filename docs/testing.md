@@ -198,7 +198,8 @@ xcrun simctl list runtimes
 ./tools/test-ios.sh ui VeyrandiUITests/<Class>
 ```
 
-Set the UDID one time for each checkout in the ignored `.mise.local.toml`:
+Set the UDID one time in the ignored `.mise.local.toml` of the main checkout; the
+worktrees under `.claude/worktrees/` use it too:
 
 ```toml
 [env]
