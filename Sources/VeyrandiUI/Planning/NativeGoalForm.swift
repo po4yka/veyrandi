@@ -135,7 +135,8 @@
                 Section {
                     Text(verbatim: shell.space.name)
                     TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
-                        .focused($focused, equals: "native.goal.name").accessibilityIdentifier("native.goal.name")
+                        .focused($focused, equals: "native.goal.name").lumenRowID("native.goal.name")
+                        .accessibilityIdentifier("native.goal.name")
                     currencyPicker
                     LabeledContent {
                         Text(verbatim: inputLocale.decimalSeparator ?? ".").foregroundStyle(Lumen.secondaryInk)
@@ -169,6 +170,7 @@
                 NativePlanningDraftFailure(recovery: recovery)
                 if invalid || failure != nil { failureSection }
             }
+            .lumenRevealsFocus(focused)
             .accessibilityIdentifier("native.goal.form")
             .safeAreaBar(edge: .bottom) {
                 if !usesCompactInputActions { inputActions }
@@ -197,7 +199,8 @@
                         })
                 ) { Text.shell("Target amount").foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
-                .focused($focused, equals: "native.goal.amount").accessibilityIdentifier("native.goal.amount")
+                .focused($focused, equals: "native.goal.amount").lumenRowID("native.goal.amount")
+                .accessibilityIdentifier("native.goal.amount")
             } label: {
                 Text.shell("Target amount")
             }
@@ -364,7 +367,7 @@
                         })
                 ) { Text.shell(title).foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
-                .focused($focused, equals: identifier).accessibilityIdentifier(identifier)
+                .focused($focused, equals: identifier).lumenRowID(identifier).accessibilityIdentifier(identifier)
             } label: {
                 Text.shell(title)
             }

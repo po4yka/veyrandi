@@ -124,7 +124,8 @@
                 Section {
                     Text(verbatim: shell.space.name)
                     TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
-                        .focused($focused, equals: "name").accessibilityIdentifier("native.budget.cash.name")
+                        .focused($focused, equals: "name").lumenRowID("name").accessibilityIdentifier(
+                            "native.budget.cash.name")
                     Picker(selection: currency) {
                         Text.shell("Choose currency").tag(Optional<String>.none)
                         NativeCurrencyOptions(identifier: "native.budget.cash.currency")
@@ -137,7 +138,7 @@
                         TextField(text: $categoryName) {
                             Text.shell("Category name").foregroundStyle(Lumen.secondaryInk)
                         }
-                        .focused($focused, equals: "category").accessibilityIdentifier(
+                        .focused($focused, equals: "category").lumenRowID("category").accessibilityIdentifier(
                             "native.budget.cash.categoryName")
                     }
                     scheduleFields
@@ -148,6 +149,7 @@
                 NativePlanningDraftFailure(recovery: recovery)
                 if invalid || failure != nil { failureSection }
             }
+            .lumenRevealsFocus(focused)
             .accessibilityIdentifier("native.budget.cash.form")
             .safeAreaBar(edge: .bottom) {
                 Button {
