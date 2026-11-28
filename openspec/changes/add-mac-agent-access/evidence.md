@@ -429,3 +429,83 @@ CI after the publication:
 - The desktop runner in `docs/testing.md` ran three window tests and two grant tests with zero failures. The window tests cover the deferred refresh, expense entry in two windows, and relaunch. A separate agent process added an expense with the issued token and received `token-revoked` after revocation.
 - A forced failure with an active grant exercised the test teardown and the subsequent refusal of the token. The Mac runner keeps the grant test result bundle in a private temporary directory. Only result and test counts are retained.
 - The instrumented agent suite checks mixed valid and invalid record references, tag and account edits, transfer validation, preview receipt handling, and a retry after receipt or proposal data becomes readable again. It covered 39 additional production lines compared with the prior CI report.
+
+## 9.3 Review page on the Mac (2026-11-27)
+
+Outcome: accepted on 2026-11-28, after run 7 of the Mac runner. The first part of this section records the state of 2026-11-27, when no run reached the page; the part "Mac runs 4 to 7" at the end of the section holds the acceptance.
+
+Revision: the working tree of the branch `feat/mac-agent-review` from `main` at `25f8ce446`, with no commit. The logs are in `.local-output/add-mac-agent-access/` of the main checkout.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Package build with warnings as errors | `build-gate -- swift build --jobs 4 --target VeyrandiPersistenceTests -Xswiftc -warnings-as-errors` | 0 | built, after the review fixes | `review-build-6.log` |
+| Agent package tests | `build-gate -- swift test --skip-build --filter "NativeAgent"` | 0 | 82 tests in 13 suites passed, with the 4 tests of `NativeAgentReviewTests`, after the review fixes | `review-tests-4.log` |
+| Mac app and UI tests | `build-for-testing` with the arguments of `docs/testing.md` | 0 | `TEST BUILD SUCCEEDED`, after the review fixes | `review-mac-build-4.log` |
+| Mac runner, run 1 | `build-gate -- python3 tools/test-mac.py <xctestrun> --results .local-output/mac-tests-review-1` | 1 | 3 window tests and 2 grant tests passed; the runner stopped in the new test, because its three proposed rows held one amount and the agent refused them as duplicates | `review-ui-1.log` |
+| Mac runner, run 2, with one amount for each row | the same command with a new results folder | 65 | 3 window tests and 2 grant tests passed; the new test failed before the handoff: the Agent access panel did not open after the click | `review-ui-2.log` |
+| Mac runner, run 3, after the helper waits for the complete toolbar | the same command with a new results folder | 65 | no test ran: Automation Mode was not enabled in time, two times | `review-ui-3.log` |
+| SwiftLint and format on the changed Swift files | `swiftlint lint --strict --quiet <files>`, `xcrun swift-format lint --strict <files>` | 0 | no finding | `review-swiftlint.log`, `review-format.log` |
+| Project, skills, comments, screen text | `mise exec -- python3 tools/verify-project.py`, `python3 tools/verify-skills.py`, `python3 tools/swift_comments.py check`, `python3 tools/screen_text_lint.py --check` | 0 | passed | `review-screen-text.log` |
+| Python tool tests | `mise exec -- python3 tools/run-python-tests.py` | 0 | 498 tests, 0 failed workers | `review-python-tests.log` |
+
+What the package tests prove:
+
+- A proposal of three new records shows each record with its note, date, account name, and exact signed amount, and no state before.
+- A category change shows the record before and after. An unrelated new expense leaves the proposal current. A change of the same record makes it outdated with no change rows.
+- A removal shows the record as active before and not active after.
+- A renamed category shows its kind, its new name, and the field `name` with both values.
+- The approve, reject, replay, and revoked-grant paths of the store are the tests of `NativeAgentProposalTests`, which did not change.
+
+What the Mac runs prove, and what they do not:
+
+- The three window tests passed two times with the new sidebar entry and the changed ledger, and the two grant tests passed two times with the shared handoff helper and the changed runner.
+- No run reached the Review page. The approval and the rejection in the window, the cover over the page, the count in the sidebar, and the Journal after an approval are not verified in the running app.
+- The cause of the failure in run 2 is probable, not proven: the click came while the toolbar changed after the account was saved. The same step passed in run 1 and in the other two tests of run 2.
+
+Gaps:
+
+- The page was not rendered for a review of its design. The screen text test of DESIGN.md section 1 and the `ios-accessibility` and `ios-localization` checks of task 9.3 are not done. The 18 new Russian values were not read in a rendered page.
+- A book with no account shows no sidebar, so its Review page cannot open. design.md holds this as a risk.
+- The review of a proposal runs the command against the book each time the page draws. No measurement with 50 proposals or a large book was made.
+
+Independent static review of the page:
+
+- The reviewer read `NativeAgentReview.swift`, `MacAgentReviewView.swift`, `MacLedger.swift`, `MacLedgerWindow.swift`, and parts of `NativeAgentProposals.swift`. It did not read the tests, the runner, the spec, or the design, and it ran nothing.
+- Fixed in the model: a changed entity of a kind with no canonical section now shows as a row and is not dropped, so an approval changes nothing that the page hides; the state of an entity (active, archived) now shows as a field, and only the identifier of the entity itself is left out; one target shows one time.
+- Fixed in the store: an approval marks the proposal as approved only when the commit result is committed.
+- Fixed in the Mac ledger and the page: a late read of the proposal list does not write the list of a different book; approve checks the book of the proposal; reject does not run during a book operation; a failed action reads the book again; the two actions are off while one runs; a record that has the same shown values before and after shows as one row; the review of a proposal is calculated one time for each read of the book and not at each draw.
+- Text change: the outdated caption no longer names a cause that can be wrong.
+- Accepted and not changed: an entity that is not a record shows the field paths of its canonical form and the word Item for most kinds; the window title holds the page name while the cover is on.
+- The three Mac runs of this section were before these fixes. After the fixes the Mac target only built. The package tests ran after the fixes; no test was added for the three model fixes.
+
+Mac runs 4 to 7 (2026-11-28), with the same runner command and a new results folder for each run:
+
+| Run | Exit | Result | Log |
+| --- | --- | --- | --- |
+| 4, the build after the review fixes | 65 | 5 tests passed; the review test reached the page and did not find the proposals in 120 s | `review-ui-4.log` |
+| 5, after the test reads each text as its own element | 0 | 6 tests passed, with two proposals | `review-mac-build-5.log`, `review-ui-5.log` |
+| 6, with the unrelated expense and the revocation with a waiting proposal | 0 | 6 tests passed | `review-mac-build-6.log`, `review-ui-6.log` |
+| 7, with the outdated proposal | 0 | 6 tests passed: 3 window tests and 3 grant tests; `grants.json` holds Passed, 3 passed, 0 failed, 0 skipped | `review-mac-build-7.log`, `review-ui-7.log` |
+
+Cause of run 4: the page held the proposals. The two proposal files were in the test book with the book identifier of the ledger. The test looked for the reason in the label of a combined element, and on the Mac the text of a static text element is its value. The header of a proposal is now plain text, each record row holds the identifier `reviewRecord`, and the test matches whole texts.
+
+What run 7 proves in the running app, for each scenario of "Review queue on the Mac", with five proposals that a process outside the test runner made under a propose grant:
+
+- Approve: the approval of the proposal with three records puts the three records in the Journal, and the proposal shows as approved with no action.
+- Reject: the rejected proposal shows as rejected, and its record is not in the Journal.
+- Record changed before the review: two proposals remove the same expense. After the approval of the first, the second shows as outdated with no approve action.
+- Unrelated change before the review: after the person saves a new expense in the window, each of the five proposals keeps its approve action.
+- Screen privacy is on: with the book hidden, no proposal reason and no approve action is in the accessibility tree.
+- Grant revoked with waiting proposals: after the revocation, the two waiting proposals show as rejected, and the page holds no approve or reject action.
+
+It also proves the second scenario of "The Mac window follows agent activity": the open Review page shows a new proposal with no action in the window. The first scenario is the test `testAnOpenWindowShowsAnExpenseOfAnAgentProcess`. The sync test double of task 9.4 is not written, so task 9.4 stays open.
+
+The final revision passed these checks after run 7: SwiftLint strict and swift-format strict on the changed Swift files, the comment check, the project file check with the pinned XcodeGen, the skill lock, the screen text check, and 498 Python tool tests. No package source changed after the run of the 82 agent tests in `review-tests-4.log`.
+
+Checks of task 9.3 that are from the source and the strings only, because the runner keeps no screenshot of the grant tests:
+
+- Screen text test of DESIGN.md section 1: each text of the page is a title, a value, a state, an action, or a content caption. The outdated caption states a consequence.
+- `ios-accessibility`: system controls and semantic colors; each state has a word and a symbol; Reject is a destructive action; a record row is one element that starts with its state word. The label column of a record row has a fixed width of 110 points; larger text was not checked.
+- `ios-localization`: 19 new keys with an English and a Russian value, no placeholder, no exclamation mark. The Russian page was not rendered.
+
+Still open for the page: a review of the rendered page by a person or with a screenshot, VoiceOver speech, larger text, and the Russian layout.

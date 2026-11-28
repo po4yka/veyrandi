@@ -193,6 +193,7 @@ After a commit or a new proposal, the agent process posts a Darwin notification 
 ## Risks / Trade-offs
 
 - [The app executable started from a terminal gets no container] → The spike is the first task. The XPC bridge is the selected second path and needs an owner decision.
+- [A book with no account shows no sidebar, so its Review page cannot open] → An agent needs an account to add a record, so the usual proposals are reachable. A proposal that makes the first account waits until the person makes an account in the window. A later task can show the queue in that state.
 - [The open app does not send changes that another process committed] → The change signal starts the sync cycle of the window; a task checks it with a sync test double.
 - [Text from imported records instructs an agent that holds write tools] → Record text only in data fields, propose as the default level, the review queue with real values, write limits, the grant name in the command history, and the trash. The server cannot control the other tools of the agent.
 - [The agent client stores the token as plain text in its configuration] → A lifetime on each grant, revocation, and the last request time on the page.
