@@ -29,6 +29,11 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         add(attachment)
     }
 
+    private func waitForCard(_ card: XCUIElement, toSpeak phrase: String) {
+        let spoken = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", phrase), object: card)
+        XCTAssertEqual(XCTWaiter.wait(for: [spoken], timeout: shellTimeout), .completed)
+    }
+
     private func rows(_ app: XCUIApplication) -> XCUIElementQuery {
         app.descendants(matching: .any).matching(
             NSPredicate(
@@ -53,10 +58,7 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         select(unit, life: true)
         XCTAssertTrue(waitForShell(unit, property: "value", equals: "Time"))
         let card = app.buttons["summary.difference"]
-        XCTAssertTrue(card.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(
-            card.label.contains("of your life") || card.label.contains("Unavailable"),
-            "The card must speak life time or an unavailable value: \(card.label)")
+        waitForCard(card, toSpeak: "of your life")
         let label = XCTAttachment(string: card.label)
         label.name = "Difference card label, life time"
         label.lifetime = .keepAlways
@@ -121,8 +123,7 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         XCTAssertTrue(again.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(again.value as? String, "Время")
         let card = app.buttons["summary.difference"]
-        XCTAssertTrue(card.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(card.label.contains("вашей жизни"), card.label)
+        waitForCard(card, toSpeak: "вашей жизни")
         XCTAssertFalse(card.label.contains(".."), card.label)
         let label = XCTAttachment(string: card.label)
         label.name = "Difference card label, life time, Russian"
@@ -192,8 +193,7 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         select(unit, life: true)
         XCTAssertTrue(waitForShell(unit, property: "value", equals: "Time"))
         let card = app.buttons["summary.difference"]
-        XCTAssertTrue(card.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(card.label.contains("of your life"), card.label)
+        waitForCard(card, toSpeak: "of your life")
         attach("Overview, life time, dark", app)
         app.shellRootControl(.transactions).tap()
         XCTAssertTrue(timeRows(app).firstMatch.waitForExistence(timeout: shellTimeout))
