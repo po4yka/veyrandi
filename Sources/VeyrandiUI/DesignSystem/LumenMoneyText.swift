@@ -1,5 +1,6 @@
 import Foundation
 public import SwiftUI
+import VeyrandiApplication
 public import VeyrandiCore
 
 public enum LumenFigureRole: Hashable, Sendable {
@@ -162,7 +163,7 @@ public enum LumenFigureParts {
         private func currency(_ code: String) -> Currency? { Currency(supportedCode: code) }
 
         private func money(_ text: String, _ code: String) -> Money? {
-            currency(code).flatMap { try? Money(text, currency: $0) }
+            currency(code).flatMap { Money.ifValid(text, currency: $0) }
         }
     }
 

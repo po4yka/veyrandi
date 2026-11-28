@@ -72,7 +72,7 @@
             self.categories = categories
             self.fullList = fullList
             self.route = route
-            grouped = (try? NativeOverviewProjection.chartCategories(categories)) ?? []
+            grouped = NativeOverviewProjection.chartCategoriesIfAvailable(categories) ?? []
         }
 
         private var visible: [NativeOverviewCategory] {

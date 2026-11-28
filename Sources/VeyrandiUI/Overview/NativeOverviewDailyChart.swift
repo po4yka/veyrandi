@@ -212,18 +212,15 @@
         }
 
         private func startsWeek(_ day: NativeOverviewDay) -> Bool {
-            let monday = try? FinancialDate(year: 1970, month: 1, day: 5)
-            let weekday = monday.map { (($0.days(to: day.date) % 7 + 7) % 7) + 1 }
+            let weekday = FinancialDate.ifValid(year: 1970, month: 1, day: 5)
+                .map { (($0.days(to: day.date) % 7 + 7) % 7) + 1 }
             return weekday == snapshot.query.firstWeekday
         }
 
         private var axisDates: [Date] {
             snapshot.days.filter { day in
-                if textSize.isAccessibilitySize {
-                    return day.date == snapshot.query.period.start || day.date == snapshot.query.today
-                }
-                return day.date == snapshot.query.period.start || day.date == snapshot.query.today
-                    || startsWeek(day)
+                day.date == snapshot.query.period.start || day.date == snapshot.query.today
+                    || (!textSize.isAccessibilitySize && startsWeek(day))
             }.compactMap { NativeFinancialDay.display($0.date) }
         }
 
@@ -238,11 +235,14 @@
                 return
             }
             let query = snapshot.query
-            let result = try? await offMainActor {
-                try NativeOverviewProjection.categories(on: selection, read: read, query: query)
-            }
+            let result: [NativeOverviewCategory]
+            do {
+                result = try await offMainActor {
+                    try NativeOverviewProjection.categories(on: selection, read: read, query: query)
+                }
+            } catch { return }
             if !Task.isCancelled, displayedDay == selection, ledger.financialRead?.basis == read.basis {
-                parts = result ?? []
+                parts = result
             }
         }
 
@@ -404,8 +404,7 @@
         }
 
         func incomeDot(_ day: NativeOverviewDay) -> some View {
-            // swiftlint:disable:next native_spacing_scale - a dot inset, not spacing.
-            Circle().fill(colors.positive).frame(width: 5, height: 5).padding(3)
+            Circle().fill(colors.positive).frame(width: 5, height: 5).frame(width: 11, height: 11)
                 .overlay {
                     if displayedDay == day.date {
                         Circle().stroke(colors.positive, lineWidth: 1)

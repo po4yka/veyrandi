@@ -1,5 +1,6 @@
 #if os(iOS) && DEBUG
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     private struct LumenGallery: View {
@@ -31,7 +32,7 @@
         }
 
         private func money(_ text: String) -> Money? {
-            try? Money(text, currency: .eur)
+            Money.ifValid(text, currency: .eur)
         }
     }
 

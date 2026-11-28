@@ -24,9 +24,7 @@
         private var balance: Money? {
             guard let day = cutoff else { return nil }
             let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
-            guard let read = try? book.balance(for: reference, asOf: day) else { return nil }
-            if case .anchored(let money) = read.basis { return money }
-            return nil
+            return book.anchoredBalanceIfAvailable(for: reference, asOf: day)
         }
 
         var body: some View {

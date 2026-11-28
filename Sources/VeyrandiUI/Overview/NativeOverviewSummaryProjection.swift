@@ -3,9 +3,17 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    extension NativeDifferenceProjection {
+        static func summaryIfAvailable(
+            _ result: FinancialCalculationResult<FinancialReport>, hidden: Bool
+        ) -> DifferenceSummary? {
+            do { return try summary(result, hidden: hidden) } catch { return nil }
+        }
+    }
+
     extension NativeOverviewSnapshot {
-        func differenceSummary(hidden: Bool, locale: Locale) throws -> DifferenceSummary {
-            let base = try NativeDifferenceProjection.summary(report, hidden: hidden)
+        func differenceSummary(hidden: Bool, locale: Locale) -> DifferenceSummary? {
+            guard let base = NativeDifferenceProjection.summaryIfAvailable(report, hidden: hidden) else { return nil }
             guard case let .loaded(totals) = base.phase else { return base }
             let largest = largestShares(locale: locale)
             let future = query.period.start > query.today

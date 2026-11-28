@@ -44,12 +44,13 @@
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
                 let period = OverviewPresentation.month(containing: shell.overviewMonth),
                 let today = NativeFinancialDay.from(referenceDate ?? shell.now),
-                let query = try? NativeOverviewQuery(
+                let query = NativeOverviewQuery.value(
                     period: period, today: today,
                     firstWeekday: referenceDate == nil ? (locale.calendar.firstWeekday + 5) % 7 + 1 : 1,
-                    reportingCurrency: currency, rates: self.currency?.value?.activeRates ?? [],
-                    valuationInstant: valuationInstant ?? shell.now, timeZone: .current
-                )
+                    reportingCurrency: currency,
+                    valuation: .init(
+                        rates: self.currency?.value?.activeRates ?? [],
+                        instant: valuationInstant ?? shell.now, timeZone: .current))
             else { return nil }
             return .init(read: read, query: query)
         }
@@ -290,7 +291,7 @@
             failed = false
             guard let input else { snapshot = nil; return }
             let hold = Task {
-                try? await Task.sleep(for: LumenHeroMotion.hold)
+                do { try await Task.sleep(for: LumenHeroMotion.hold) } catch { return }
                 if !Task.isCancelled { outgoing = nil }
             }
             defer { hold.cancel() }
@@ -317,7 +318,7 @@
 
         var mood: LumenMood {
             guard let snapshot = current,
-                let summary = try? snapshot.differenceSummary(hidden: amountsHidden, locale: locale)
+                let summary = snapshot.differenceSummary(hidden: amountsHidden, locale: locale)
             else { return .neutral }
             return DifferenceCardContent(summary: summary, locale: locale).lumenMood
         }
