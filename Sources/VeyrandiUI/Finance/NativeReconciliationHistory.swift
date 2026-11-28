@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     struct NativeReconciliationHistory: View {
@@ -14,7 +15,9 @@
                             DisclosureGroup {
                                 value(record.statement, label: "Statement balance")
                                 value(record.ledger, label: "Book balance")
-                                if let difference = try? record.difference { value(difference, label: "Difference") }
+                                if let difference = record.differenceIfAvailable {
+                                    value(difference, label: "Difference")
+                                }
                             } label: {
                                 Text(date, format: .dateTime.year().month().day())
                             }

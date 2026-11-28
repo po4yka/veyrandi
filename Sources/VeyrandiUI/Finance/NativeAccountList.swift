@@ -154,7 +154,7 @@
         private var rowName: String {
             guard hidden else { return account?.name ?? unit.currency.code }
             return
-                (try? NativeAccountUnitLabel.text(
+                (NativeAccountUnitLabel.textIfInBook(
                     for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale))
                 ?? Localizer(locale: locale)("Unavailable")
         }
@@ -175,9 +175,7 @@
         private var balance: Money? {
             guard let day = cutoff else { return nil }
             let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
-            guard let read = try? book.balance(for: reference, asOf: day) else { return nil }
-            if case .anchored(let money) = read.basis { return money }
-            return nil
+            return book.anchoredBalanceIfAvailable(for: reference, asOf: day)
         }
     }
 
@@ -210,7 +208,7 @@
             calendar.timeZone = .current
             let parts = calendar.dateComponents([.year, .month, .day], from: date)
             guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
-            return try? FinancialDate(year: year, month: month, day: day)
+            return FinancialDate.ifValid(year: year, month: month, day: day)
         }
 
         static func display(_ day: FinancialDate) -> Date? {
@@ -342,10 +340,11 @@
 
         private func deficit(book: LedgerBook, unit: AccountUnit) -> Money? {
             guard let today = NativeFinancialDay.current(referenceDate),
-                let balance = try? book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: today),
-                case .anchored(let value) = balance.basis, value.isNegative
+                let value = book.anchoredBalanceIfAvailable(
+                    for: .init(spaceID: book.spaceID, id: unit.id), asOf: today),
+                value.isNegative
             else { return nil }
-            return try? value.negated()
+            return value.negatedIfRepresentable
         }
 
         private func statement(book: LedgerBook, unit: AccountUnit) -> NativePDFDocument? {
@@ -376,7 +375,7 @@
         }
 
         private func accountName(book: LedgerBook, unit: AccountUnit) -> String {
-            (try? NativeAccountUnitLabel.text(
+            (NativeAccountUnitLabel.textIfInBook(
                 for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
                 ?? Localizer(locale: locale)("Account")
         }
@@ -385,7 +384,7 @@
             guard hidden else { return Localizer(locale: locale)("Account") }
             guard let (book, unit) = resolved else { return Localizer(locale: locale)("Unavailable") }
             return
-                (try? NativeAccountUnitLabel.text(
+                (NativeAccountUnitLabel.textIfInBook(
                     for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale))
                 ?? Localizer(locale: locale)("Unavailable")
         }
@@ -404,7 +403,8 @@
             let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
             let locale = key.locale
             let result = await offMainActor { () -> NativeBalanceHistoryLoad in
-                guard let history = try? NativeBalanceHistory.make(book: book, unit: reference, today: today) else {
+                guard let history = NativeBalanceHistory.makeIfAvailable(book: book, unit: reference, today: today)
+                else {
                     return .unavailable
                 }
                 return .loaded(history, NativeBalanceHistoryPlot.make(history, locale: locale))

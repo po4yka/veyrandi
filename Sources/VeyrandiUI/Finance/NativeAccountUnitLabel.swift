@@ -22,4 +22,21 @@ public enum NativeAccountUnitLabel {
         if hidden { return Localizer(locale: locale)("Account \(index + 1) · \(unit.currency.code)") }
         return account.name + " · " + unit.currency.code
     }
+
+    public static func textIfInBook(
+        for reference: ScopedReference<AccountUnit>, in book: LedgerBook, hidden: Bool, locale: Locale
+    ) -> String? {
+        guard reference.spaceID == book.spaceID,
+            Set(book.units.map(\.id)).count == book.units.count,
+            Set(book.accounts.map(\.id)).count == book.accounts.count,
+            let index = book.units.firstIndex(where: { $0.id == reference.id })
+        else { return nil }
+        let unit = book.units[index]
+        guard unit.metadata.spaceID == book.spaceID, unit.account.spaceID == book.spaceID,
+            let account = book.accounts.first(where: { $0.id == unit.account.id }),
+            account.metadata.spaceID == book.spaceID
+        else { return nil }
+        if hidden { return Localizer(locale: locale)("Account \(index + 1) · \(unit.currency.code)") }
+        return account.name + " · " + unit.currency.code
+    }
 }

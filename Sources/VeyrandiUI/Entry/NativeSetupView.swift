@@ -285,9 +285,9 @@
                 calendar.timeZone = .current
                 let parts = calendar.dateComponents([.year, .month, .day], from: date)
                 guard let year = parts.year, let month = parts.month, let day = parts.day,
-                    let financialDate = try? FinancialDate(year: year, month: month, day: day)
+                    let financialDate = FinancialDate.ifValid(year: year, month: month, day: day)
                 else { return }
-                pending = try? identity.command(
+                pending = identity.commandIfAvailable(
                     .init(name: name, type: accountType, opening: opening, date: financialDate),
                     spaceID: ledger.spaceID, deviceID: ledger.deviceID, instant: instant,
                 )

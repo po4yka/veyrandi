@@ -1,6 +1,7 @@
 #if os(iOS)
     import Foundation
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     struct NativeTransactionFilters: View {
@@ -143,7 +144,7 @@
                 set: { value in
                     let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: value)
                     guard let year = parts.year, let month = parts.month, let day = parts.day else { return }
-                    draft[keyPath: path] = try? FinancialDate(year: year, month: month, day: day)
+                    draft[keyPath: path] = FinancialDate.ifValid(year: year, month: month, day: day)
                 })
         }
     }

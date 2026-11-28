@@ -190,7 +190,7 @@
 
         private func openTemplateEditor(_ draft: NativeEntryDraft) {
             guard let book = entry.ledger.book,
-                let seed = try? NativeTemplateSeed.template(
+                let seed = NativeTemplateSeed.templateIfAvailable(
                     from: draft, amount: parsedInputAmount, in: book, at: Date())
             else { return }
             templateEditor = .init(prefill: seed, locale: inputLocale)
@@ -223,7 +223,7 @@
             else { return }
             let currency = draft.foreignCurrency ?? source.currency
             guard
-                let value = try? NativeEntryArithmetic.evaluate(
+                let value = NativeEntryArithmetic.evaluateIfAvailable(
                     draft.amountText, maximumFractionDigits: currency.minorUnits,
                     localeIdentifier: inputLocale.identifier)
             else { return }
@@ -313,12 +313,12 @@
             let currency = draft.foreignCurrency ?? source.currency
             var amount = LocalizedMoneyInput.amount(draft.amountText, currency: currency, locale: inputLocale)
             if amount == nil, entry.defaults?.arithmetic == true,
-                let value = try? NativeEntryArithmetic.evaluate(
+                let value = NativeEntryArithmetic.evaluateIfAvailable(
                     draft.amountText, maximumFractionDigits: currency.minorUnits,
                     localeIdentifier: inputLocale.identifier)
             {
                 let sum = Money(value, currency: currency)
-                if (try? sum.requireEntryPrecision()) != nil { amount = sum }
+                if sum.hasEntryPrecision { amount = sum }
             }
             guard let amount, amount.isPositive else { return nil }
             return amount
@@ -373,7 +373,7 @@
                 set: { value in
                     let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: value)
                     guard let year = parts.year, let month = parts.month, let day = parts.day,
-                        let date = try? FinancialDate(year: year, month: month, day: day)
+                        let date = FinancialDate.ifValid(year: year, month: month, day: day)
                     else { return }
                     entry.updateInput { $0.date = date }
                 })
@@ -392,7 +392,7 @@
         private func accountUnitLabel(_ unit: AccountUnit) -> String {
             guard let book = entry.ledger.book else { return Localizer(locale: locale)("Unavailable") }
             return
-                (try? NativeAccountUnitLabel.text(
+                (NativeAccountUnitLabel.textIfInBook(
                     for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
                 ?? Localizer(locale: locale)("Unavailable")
         }

@@ -12,7 +12,8 @@
 
         var body: some View {
             NavigationStack {
-                if let book = ledger.book, let money = try? NativePurchaseRefund.remaining(of: purchase, in: book) {
+                if let book = ledger.book, let money = NativePurchaseRefund.remainingIfAvailable(of: purchase, in: book)
+                {
                     NativeRecordRefundForm(
                         purchase: purchase, remaining: money,
                         creditCurrency: NativePurchaseRefund.creditCurrency(of: purchase, in: book), locale: locale,
@@ -64,7 +65,7 @@
             guard NativeRecordSplit.isSplit(purchase), let money, money.isPositive, let book = ledger.book else {
                 return []
             }
-            return (try? NativePurchaseRefund.shares(of: purchase, amount: money, in: book, categories: chosen)) ?? []
+            return NativePurchaseRefund.sharesIfAvailable(of: purchase, amount: money, in: book, categories: chosen)
         }
 
         var body: some View {
@@ -115,7 +116,7 @@
                 Text.shell("Check the amounts assigned to the purchases and the refund date.")
             } else if let currency = creditCurrency {
                 if !hidden, let money, let creditedMoney, let book = ledger.book,
-                    let difference = try? NativePurchaseRefund.rateDifference(
+                    let difference = NativePurchaseRefund.rateDifferenceIfAvailable(
                         of: purchase, amount: money, credited: creditedMoney, in: book)
                 {
                     let value = Localizer(locale: locale).money(difference)
@@ -223,8 +224,10 @@
                             try LocalizedMoneyInput.parse(credited, currency: $0, locale: locale)
                         }
                         let allocations = try NativeRefundPurchaseInput.allocations(
-                            purchases, primary: current, total: money, allowExcess: allowExcess, read: read.ledger,
-                            locale: locale, day: day)
+                            purchases,
+                            in: .init(
+                                primary: current, total: money, allowExcess: allowExcess, read: read.ledger,
+                                locale: locale, day: day))
                         let parts =
                             try purchases.isEmpty && !chosen.isEmpty
                             ? NativePurchaseRefund.shares(

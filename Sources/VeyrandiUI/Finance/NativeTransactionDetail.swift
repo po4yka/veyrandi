@@ -357,7 +357,7 @@
         }
 
         private func templateSeed(_ event: LedgerEvent) -> EntryTemplate? {
-            ledger.book.flatMap { try? NativeTemplateSeed.template(from: event, in: $0, at: Date()) }
+            ledger.book.flatMap { NativeTemplateSeed.templateIfAvailable(from: event, in: $0, at: Date()) }
         }
     }
 
@@ -400,7 +400,7 @@
         private var accountName: String {
             guard let book = ledger.book else { return Localizer(locale: locale)("Unavailable") }
             return
-                (try? NativeAccountUnitLabel.text(
+                (NativeAccountUnitLabel.textIfInBook(
                     for: movement.accountUnit, in: book, hidden: hidden, locale: locale))
                 ?? Localizer(locale: locale)("Unavailable")
         }

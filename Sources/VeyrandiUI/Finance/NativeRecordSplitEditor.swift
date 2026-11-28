@@ -41,7 +41,7 @@
             }
         }
         private var remainder: Money? {
-            try? NativeRecordSplit.remainder(of: event, amounts: amounts.compactMap(\.self))
+            NativeRecordSplit.remainderIfAvailable(of: event, amounts: amounts.compactMap(\.self))
         }
         private var complete: Bool {
             remainder?.isZero == true && amounts.allSatisfy { $0?.isPositive == true }
@@ -161,7 +161,7 @@
 
         private func useRemainder(_ index: Int) {
             let others = amounts.enumerated().filter { $0.offset != index }.compactMap(\.element)
-            guard let left = try? NativeRecordSplit.remainder(of: event, amounts: others), left.isPositive else {
+            guard let left = NativeRecordSplit.remainderIfAvailable(of: event, amounts: others), left.isPositive else {
                 parts[index].amount = ""
                 return
             }

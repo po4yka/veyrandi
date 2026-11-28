@@ -1,5 +1,6 @@
 public import Foundation
 import Synchronization
+import VeyrandiApplication
 public import VeyrandiCore
 
 public struct NativeTransactionQuery: Hashable, Sendable {
@@ -146,7 +147,7 @@ public struct NativeTransactionQuery: Hashable, Sendable {
     private func matchesBounds(_ originals: [Money]) -> Bool {
         guard let currency = minimumAmount?.currency ?? maximumAmount?.currency else { return true }
         return originals.contains { money in
-            guard money.currency == currency, let size = money.isNegative ? try? money.negated() : money
+            guard money.currency == currency, let size = money.isNegative ? money.negatedIfRepresentable : money
             else { return false }
             return (minimumAmount.map { size.amount >= $0.amount } ?? true)
                 && (maximumAmount.map { size.amount <= $0.amount } ?? true)
@@ -160,7 +161,7 @@ public struct NativeTransactionQuery: Hashable, Sendable {
             return false
         }
         if parsed == money { return true }
-        return parsed.isPositive && money.isNegative && (try? money.negated()) == parsed
+        return parsed.isPositive && money.isNegative && money.negatedIfRepresentable == parsed
     }
 
     private static let symbols = Mutex<[String: String]>([:])
@@ -220,7 +221,11 @@ extension NativeTransactionQuery {
     func search(
         book: LedgerBook, locale: Locale, hidden: Bool, today: FinancialDate
     ) async -> NativeTransactionResults? {
-        try? investigate(in: book, locale: locale, amountsHidden: hidden, today: today)
+        do {
+            return try investigate(in: book, locale: locale, amountsHidden: hidden, today: today)
+        } catch {
+            return nil
+        }
     }
 
     func firstRecord(in results: NativeTransactionResults?) -> EntityID<LedgerEvent>? {

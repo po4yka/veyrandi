@@ -154,7 +154,6 @@ public final class NativeEntrySession {
         await flushInput()
     }
 
-    // swiftlint:disable:next cyclomatic_complexity
     public func save(amounts: NativeEntryAmounts?) async {
         guard !busy, !saved, var value = draft, ledger.financialRead != nil else { return }
         busy = true
@@ -174,24 +173,7 @@ public final class NativeEntrySession {
                 draft = value
             }
             guard let prepared = value.prepared else { return }
-            let accepted = await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date())
-            if accepted {
-                saved = true; failure = nil
-                if value.overviewTripID == nil, value.planPayment == nil {
-                    do { try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID) } catch {
-                        failure = .draftStorage
-                    }
-                }
-            } else if ledger.storageFull {
-                failure = .storageFull
-            } else {
-                failure =
-                    switch ledger.failure {
-                    case .unknownOutcome: .unresolved
-                    case .conflict: .changedSource
-                    default: .notSaved
-                    }
-            }
+            await commit(prepared, of: value)
         } catch {
             failure =
                 NativeStorageFull.matches(error)
@@ -199,6 +181,25 @@ public final class NativeEntrySession {
         }
     }
 
+    private func commit(_ prepared: NativeEntryPrepared, of value: NativeEntryDraft) async {
+        let accepted = await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date())
+        guard accepted else { failure = rejectedCommitFailure; return }
+        saved = true
+        failure = nil
+        guard value.overviewTripID == nil, value.planPayment == nil else { return }
+        do { try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID) } catch {
+            failure = .draftStorage
+        }
+    }
+
+    private var rejectedCommitFailure: Failure {
+        if ledger.storageFull { return .storageFull }
+        switch ledger.failure {
+        case .unknownOutcome: return .unresolved
+        case .conflict: return .changedSource
+        default: return .notSaved
+        }
+    }
 }
 
 extension NativeEntrySession {
@@ -258,8 +259,12 @@ extension NativeEntrySession {
     }
 
     private func removeAttachments(of event: EntityID<LedgerEvent>) async {
-        guard let attachments, let items = try? await attachments.attachments(for: .event(event)) else { return }
-        for item in items { try? await attachments.remove(item.id) }
+        guard let attachments else { return }
+        do {
+            for item in try await attachments.attachments(for: .event(event)) {
+                try await attachments.remove(item.id)
+            }
+        } catch { failure = .draftStorage }
     }
 }
 
@@ -311,7 +316,7 @@ extension NativeEntrySession {
     public func finishOverviewLink(accepted: NativeOverviewState) async -> Bool {
         guard !busy, saved, let value = draft else { return false }
         guard let tripID = value.overviewTripID else { return true }
-        guard let read = ledger.financialRead, (try? accepted.scope.require(read)) != nil,
+        guard let read = ledger.financialRead, accepted.scope.accepts(read),
             accepted.trips.contains(where: { $0.id == tripID && $0.linkedEventIDs.contains(value.eventID.rawValue) })
         else { return false }
         return await abandonOverviewLink()
