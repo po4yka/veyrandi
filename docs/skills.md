@@ -335,6 +335,12 @@ status and file reads within a batch instead of a refresh after each artifact or
 task. After a regeneration, apply these changes again: the diff from the stock
 generated files to the locked copies is the record.
 
+Local change: the six generated skills do not contain the store-selection,
+project-check, and missing-root paragraphs. Those paragraphs told the agent to
+run `openspec store list` and to offer `openspec init`, against the project note
+in the same file; this repository always has its local root. After a
+regeneration, remove these paragraphs again.
+
 ## Local SDK 27 corrections
 
 On 2026-10-12 an audit checked every Apple skill against the Xcode 27.0 SDK
