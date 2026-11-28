@@ -44,6 +44,7 @@
   "direct-haptic": {
     "Sources/VeyrandiUI": 2
   },
+  "directional-symbol": {},
   "dynamic-code": {},
   "fixed-sleep": {
     "UITests": 2

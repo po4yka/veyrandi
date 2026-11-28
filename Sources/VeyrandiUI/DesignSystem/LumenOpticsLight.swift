@@ -20,35 +20,53 @@
     struct LumenOpticsLook: Equatable, Sendable {
         var edge: Double
         var decay: Double
-        var strength: Double
-        var bevel: Double
-        var thickness: Double
-        var index: Double
-        var gain: Double
-        var frost: Double
-        var dispersion: Double
+        var strength = 1.0
+        var rays: Double
+        var bevel = 11.0
+        var thickness = 14.0
+        var index = 1.5
+        var gain = 0.5
+        var frost = 0.15
         var rim: Double
         var hairline: Double
-        var guide: Double
-        var guideLength: Double
-        var pool: Double
-        var gloss: Double
+        var guide = 4.0
+        var guideLength = 150.0
+        var white: Double
+        var gloss = 1.5
 
         static func look(_ variant: LumenOpticsVariant, dark: Bool) -> LumenOpticsLook? {
+            let hairline = dark ? 0.08 : 0.1
+            let white = dark ? 0 : 0.55
+            let rim = dark ? 0.55 : 0.8
             switch variant {
-            case .today: nil
+            case .today: return nil
             case .rays:
-                LumenOpticsLook(
-                    edge: 0.35, decay: 0.3, strength: dark ? 0.9 : 1, bevel: 11, thickness: 14, index: 1.5,
-                    gain: 2, frost: 0.15, dispersion: 0.08, rim: 0.8, hairline: dark ? 0.16 : 0.1,
-                    guide: 4, guideLength: 150, pool: 0.6, gloss: 1.5)
+                return LumenOpticsLook(edge: 0.5, decay: 0.2, rays: 1, rim: rim, hairline: hairline, white: white)
             case .curtain:
-                LumenOpticsLook(
-                    edge: 0.15, decay: 1.4, strength: 1, bevel: 11, thickness: 14, index: 1.5,
-                    gain: 2, frost: 0.15, dispersion: 0.08, rim: 0.8, hairline: dark ? 0.16 : 0.1,
-                    guide: 4, guideLength: 150, pool: 0.6, gloss: 1.5)
+                return LumenOpticsLook(edge: 0.1, decay: 2.6, rays: 0.25, rim: rim, hairline: hairline, white: white)
             }
         }
+    }
+
+    enum LumenOpticsDay: Int, CaseIterable, Identifiable, Sendable {
+        case clean
+        case paper
+        case bright
+        case both
+
+        var id: Int { rawValue }
+
+        var title: String {
+            switch self {
+            case .clean: "Clean"
+            case .paper: "Paper"
+            case .bright: "Bright"
+            case .both: "Both"
+            }
+        }
+
+        var hasPaper: Bool { self == .paper || self == .both }
+        var isBright: Bool { self == .bright || self == .both }
     }
 
     enum LumenOpticsPalette {
@@ -74,17 +92,23 @@
         var stops: [Color.Resolved]
         var page: Color.Resolved
         var card: Color.Resolved
-        var top: Double
+        var inset: SIMD2<Double>
         var veil: Double
+        var textLimit: Double
         var scale: Double
         var still: Bool
+        var paused: Bool
+        var edgeShare = 0.4
+        var bright: Color?
 
+        static let space = "lumenOptics"
         static let reach = 420.0
         static let frame = 1.0 / 30.0
-        static let spill = 12.0
         static let sheen = 0.35
         static let plainLine = 0.3
         static let parallax = 6.0
+        static let margin = 0.95
+        static let underBright = 0.4
         private static let epoch = Date()
         private static let seed: (x: Double, y: Double) = {
             guard let fixed = LumenLaunchArgument.double("light-optics-seed") else {
@@ -93,52 +117,124 @@
             return (fixed, fixed * 0.37)
         }()
 
-        func page(at date: Date, tilt: SIMD2<Double>) -> [Shader.Argument] {
-            arguments(at: date) + [.float4(tilt.x, tilt.y, Self.parallax, 0)]
+        var stopped: Bool { still || paused }
+
+        var dimmed: LumenOpticsLight {
+            var copy = self
+            copy.look.strength *= Self.underBright
+            copy.bright = nil
+            return copy
+        }
+
+        func page(at date: Date, moment: LumenOpticsMoment) -> [Shader.Argument] {
+            arguments(at: date) + moves(moment)
+        }
+
+        func pane(frame: CGRect, radius: Double, at date: Date, moment: LumenOpticsMoment) -> [Shader.Argument] {
+            let place: [Shader.Argument] = [
+                .float4(frame.minX + inset.x, frame.minY + inset.y, frame.width, frame.height)
+            ]
+            let glass: [Shader.Argument] = [
+                Self.float4(page), Self.float4(card),
+                .float4(radius, look.bevel, look.thickness, look.index),
+                .float4(veil, look.gain, look.frost, textLimit),
+                .float4(Self.sheen, Self.plainLine, look.rim, look.hairline),
+                .float4(look.guide, look.guideLength, look.white, edgeShare),
+            ]
+            return place + arguments(at: date) + glass + moves(moment)
+        }
+
+        func shine(frame: CGRect, radius: Double, at date: Date, moment: LumenOpticsMoment) -> [Shader.Argument] {
+            let place: [Shader.Argument] = [
+                .float4(frame.minX + inset.x, frame.minY + inset.y, frame.width, frame.height)
+            ]
+            let glass: [Shader.Argument] = [
+                .float4(radius, look.bevel, look.thickness, look.index),
+                .float4(Self.sheen, Self.plainLine, look.rim, look.hairline),
+            ]
+            return place + arguments(at: date) + glass + moves(moment)
         }
 
         private func arguments(at date: Date) -> [Shader.Argument] {
             let time = still ? 0 : date.timeIntervalSince(Self.epoch)
             let light: [Shader.Argument] = [
                 .float4(time, Self.seed.x, Self.seed.y, scale),
-                .float4(top, Self.reach, look.edge, look.decay),
-                .float(look.strength),
+                .float4(inset.y, Self.reach, look.edge, look.decay),
+                .float2(look.strength, look.rays),
             ]
             return light + stops.map(Self.float4)
         }
 
-        func pane(frame: CGRect, radius: Double, at date: Date, tilt: SIMD2<Double>) -> [Shader.Argument] {
-            let place: [Shader.Argument] = [.float4(frame.minX, frame.minY, frame.width, frame.height)]
-            let glass: [Shader.Argument] = [
-                Self.float4(page), Self.float4(card),
-                .float4(radius, look.bevel, look.thickness, look.index),
-                .float4(veil, look.gain, look.frost, look.dispersion),
-                .float4(Self.sheen, Self.plainLine, look.rim, look.hairline),
-                .float4(look.guide, look.guideLength, look.pool, Self.spill),
-                .float4(tilt.x, tilt.y, Self.parallax, look.gloss),
+        private func moves(_ moment: LumenOpticsMoment) -> [Shader.Argument] {
+            [
+                .float4(moment.tilt.x, moment.tilt.y, Self.parallax, look.gloss),
+                .float4(moment.touch.x, moment.touch.y, moment.touch.z, moment.touch.w),
+                .float(moment.sway),
             ]
-            return place + arguments(at: date) + glass
         }
 
         private static func float4(_ color: Color.Resolved) -> Shader.Argument {
             .float4(
                 color.red * color.opacity, color.green * color.opacity, color.blue * color.opacity, color.opacity)
         }
+
+        static func textLimit(
+            stops: [Color.Resolved], page: Color.Resolved, card: Color.Resolved, veil: Double, inks: [Color.Resolved]
+        ) -> Double {
+            let middle = plain(page) * (1 - veil) + plain(card) * veil
+            var tints = stops.map(plain)
+            for first in stops.indices {
+                for second in stops.indices where second > first {
+                    for part in [0.25, 0.5, 0.75] {
+                        tints.append(plain(stops[first]) * part + plain(stops[second]) * (1 - part))
+                    }
+                }
+            }
+            return margin * LumenOpticsContrast.limit(inks: inks.map(ink), tints: tints, grounds: [middle])
+        }
+
+        static func pageLimit(
+            _ color: Color.Resolved, page: Color.Resolved, card: Color.Resolved, veil: Double, inks: [Color.Resolved]
+        ) -> Double {
+            margin
+                * LumenOpticsContrast.limit(
+                    inks: inks.map(ink), tints: [plain(color)], grounds: [plain(page)], veil: (plain(card), veil))
+        }
+
+        private static func plain(_ color: Color.Resolved) -> SIMD3<Double> {
+            SIMD3(Double(color.red), Double(color.green), Double(color.blue))
+        }
+
+        private static func ink(_ color: Color.Resolved) -> SIMD4<Double> {
+            SIMD4(Double(color.red), Double(color.green), Double(color.blue), Double(color.opacity))
+        }
     }
 
     extension EnvironmentValues {
         @Entry var lumenOpticsLight: LumenOpticsLight?
-        @Entry var lumenOpticsTilt: LumenOpticsTilt?
+        @Entry var lumenOpticsResponses: LumenOpticsResponses?
     }
 
     struct LumenOpticsBackdrop: View {
         let light: LumenOpticsLight
-        @Environment(\.lumenOpticsTilt) private var tilt
+        @Environment(\.lumenOpticsResponses) private var responses
 
         var body: some View {
+            if let bright = light.bright {
+                ZStack {
+                    tint(light.dimmed)
+                    Rectangle().fill(bright).ignoresSafeArea().mask { tint(light) }
+                }
+            } else {
+                tint(light)
+            }
+        }
+
+        private func tint(_ light: LumenOpticsLight) -> some View {
             let function = NativeShaderLibrary.library.lumenOpticsPage
-            TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.still)) { context in
-                let arguments = light.page(at: context.date, tilt: tilt?.value ?? .zero)
+            return TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
+                let moment = responses?.moment(at: context.date) ?? LumenOpticsMoment()
+                let arguments = light.page(at: context.date, moment: moment)
                 Rectangle().fill(.white).colorEffect(Shader(function: function, arguments: arguments))
             }
             .ignoresSafeArea()
@@ -149,22 +245,24 @@
 
     private struct LumenOpticsPane: View {
         let light: LumenOpticsLight
-        @Environment(\.lumenOpticsTilt) private var tilt
+        var shine = false
+        @Environment(\.lumenOpticsResponses) private var responses
 
         var body: some View {
-            let function = NativeShaderLibrary.library.lumenOpticsPane
+            let library = NativeShaderLibrary.library
+            let function = shine ? library.lumenOpticsShine : library.lumenOpticsPane
             let radius = Double(Lumen.cardRadius)
-            TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.still)) { context in
+            TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
                 let date = context.date
-                let lean = tilt?.value ?? .zero
+                let moment = responses?.moment(at: date) ?? LumenOpticsMoment()
                 Rectangle().fill(.white)
-                    .padding(.bottom, -LumenOpticsLight.spill)
-                    .visualEffect { [light] view, proxy in
-                        view.colorEffect(
-                            Shader(
-                                function: function,
-                                arguments: light.pane(
-                                    frame: proxy.frame(in: .global), radius: radius, at: date, tilt: lean)))
+                    .visualEffect { [light, shine] view, proxy in
+                        let frame = proxy.frame(in: .named(LumenOpticsLight.space))
+                        let arguments =
+                            shine
+                            ? light.shine(frame: frame, radius: radius, at: date, moment: moment)
+                            : light.pane(frame: frame, radius: radius, at: date, moment: moment)
+                        return view.colorEffect(Shader(function: function, arguments: arguments))
                     }
             }
             .accessibilityHidden(true)
@@ -174,16 +272,32 @@
     private struct LumenOpticsCardModifier: ViewModifier {
         var padding: CGFloat
         @Environment(\.lumenOpticsLight) private var light
+        @Environment(\.lumenOpticsResponses) private var responses
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+        @GestureState private var press: CGPoint?
 
         func body(content: Content) -> some View {
             if let light, contrast != .increased, !reduceTransparency {
                 content
                     .padding(padding)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .background { LumenOpticsPane(light: light) }
+                    .background {
+                        LumenOpticsPane(light: light)
+                        if let bright = light.bright {
+                            Rectangle().fill(bright).mask { LumenOpticsPane(light: light, shine: true) }
+                        }
+                    }
                     .contentShape(.rect(cornerRadius: Lumen.cardRadius))
+                    .simultaneousGesture(
+                        DragGesture(minimumDistance: 0, coordinateSpace: .named(LumenOpticsLight.space))
+                            .updating($press) { value, state, _ in state = state ?? value.startLocation }
+                    )
+                    .onChange(of: press) { old, new in
+                        guard old == nil, let new else { return }
+                        responses?.touched(at: SIMD2(new.x + light.inset.x, new.y + light.inset.y))
+                    }
+                    .nativeResultHaptic(.impact(flexibility: .soft, intensity: 0.5), when: press != nil)
             } else {
                 content.lumenCard(padding: padding)
             }

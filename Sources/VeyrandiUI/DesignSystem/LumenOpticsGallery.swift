@@ -1,24 +1,32 @@
 #if DEBUG && os(iOS)
     public import SwiftUI
+    import UIKit
     import VeyrandiCore
 
     public struct LumenOpticsGallery: View {
         public init(motion: (any LumenOpticsMotion)? = nil) {
-            _tilt = State(initialValue: LumenOpticsTilt(motion: motion))
+            _responses = State(initialValue: LumenOpticsResponses(motion: motion))
         }
 
         @State private var variant = LumenOpticsVariant(rawValue: Int(Self.argument("variant") ?? 1)) ?? .rays
         @State private var mood = Self.moods[min(max(Int(Self.argument("mood") ?? 0), 0), 2)]
         @State private var lines = Self.argument("lines") == 1
         @State private var tilts = Self.argument("tilt") != 0
-        @State private var tilt: LumenOpticsTilt
+        @State private var day = LumenOpticsDay(rawValue: Int(Self.argument("day") ?? 0)) ?? .clean
+        @State private var responses: LumenOpticsResponses
         @State private var position = ScrollPosition()
+        @State private var onScreen = false
+        @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         @Environment(\.self) private var environment
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.displayScale) private var displayScale
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.scenePhase) private var scenePhase
+        @Environment(\.nativePalette) private var palette
 
         private static let moods: [LumenMood] = [.surplus, .deficit, .neutral]
+        private static let glide = 6.0
+        private static let travel = 350.0
 
         private static func argument(_ name: String) -> Double? {
             LumenLaunchArgument.double("light-optics-\(name)")
@@ -26,13 +34,13 @@
 
         public var body: some View {
             GeometryReader { proxy in
-                let light = light(top: proxy.safeAreaInsets.top)
+                let light = light(inset: SIMD2(proxy.safeAreaInsets.leading, proxy.safeAreaInsets.top))
                 ZStack(alignment: .top) {
-                    Lumen.page.ignoresSafeArea()
+                    (light.map { Color($0.page) } ?? Lumen.page).ignoresSafeArea()
                     if let light {
                         LumenOpticsBackdrop(light: light)
                     } else {
-                        LumenBackdrop(mood: mood, animated: true)
+                        LumenBackdrop(mood: mood, animated: runs)
                     }
                     ScrollView {
                         LumenOpticsSample(mood: mood)
@@ -40,36 +48,72 @@
                             .padding(.bottom, 32)
                     }
                     .scrollPosition($position)
+                    .onScrollGeometryChange(for: Double.self) { geometry in
+                        geometry.contentOffset.y
+                    } action: { _, offset in
+                        responses.scrolled(to: offset)
+                    }
+                }
+                .coordinateSpace(.named(LumenOpticsLight.space))
+                .background {
+                    if Self.argument("autoscroll") == 1 {
+                        TimelineView(.animation(paused: !runs)) { context in
+                            let turn = context.date.timeIntervalSinceReferenceDate / Self.glide * 2 * Double.pi
+                            Color.clear.onChange(of: context.date) {
+                                position.scrollTo(y: Self.travel * (1 - cos(turn)))
+                            }
+                        }
+                    }
                 }
                 .environment(\.lumenOpticsLight, light)
-                .environment(\.lumenOpticsTilt, moves ? tilt : nil)
+                .environment(\.lumenOpticsResponses, responses)
             }
             .safeAreaInset(edge: .bottom) {
                 if Self.argument("bare") != 1 { controls }
             }
             .preferredColorScheme(Self.argument("dark") == 1 ? .dark : nil)
+            .allowedDynamicRange(day.isBright ? .constrainedHigh : .standard)
             .onAppear {
+                onScreen = true
+                hold()
                 if let offset = Self.argument("scroll") { position.scrollTo(y: offset) }
+            }
+            .onDisappear {
+                onScreen = false
+                responses.stop()
             }
             .onChange(of: moves, initial: true) { _, moves in
                 if !moves {
-                    tilt.stop()
+                    responses.stop()
                 } else if let held = Self.heldTilt {
-                    tilt.hold(held)
+                    responses.hold(held)
                 } else {
-                    tilt.start()
+                    responses.start()
                 }
             }
-            .onDisappear { tilt.stop() }
+            .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+                Task { @MainActor in lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled }
+            }
         }
 
-        private var moves: Bool {
-            tilts && !reduceMotion && !ProcessInfo.processInfo.isLowPowerModeEnabled
+        private var runs: Bool {
+            LumenLoop.runs(
+                onScreen: onScreen, sceneActive: scenePhase == .active, covered: false, reduceMotion: reduceMotion,
+                lowPower: lowPower)
         }
+
+        private var moves: Bool { tilts && runs }
 
         private static var heldTilt: SIMD2<Double>? {
             guard argument("tilt-x") != nil || argument("tilt-y") != nil else { return nil }
             return SIMD2(argument("tilt-x") ?? 0, argument("tilt-y") ?? 0)
+        }
+
+        private func hold() {
+            if let across = Self.argument("touch-x"), let down = Self.argument("touch-y") {
+                responses.heldTouch = SIMD4(across, down, Self.argument("touch-age") ?? 0.2, 1)
+            }
+            responses.heldSway = Self.argument("sway")
         }
 
         private var controls: some View {
@@ -90,6 +134,7 @@
                     Toggle(isOn: $lines) { Text(verbatim: "Lines") }
                         .toggleStyle(.button)
                         .frame(minHeight: 44)
+                        .disabled(LumenOpticsPalette.lines(mood, dark: colorScheme == .dark) == nil)
                         .accessibilityLabel(Text(verbatim: "Aurora line colors"))
                         .accessibilityIdentifier("optics.lines")
                     Toggle(isOn: $tilts) { Text(verbatim: "Tilt") }
@@ -98,12 +143,33 @@
                         .accessibilityLabel(Text(verbatim: "Response to the tilt of the device"))
                         .accessibilityIdentifier("optics.tilt")
                 }
+                if colorScheme == .light {
+                    HStack(spacing: 8) {
+                        Picker(selection: $day) {
+                            ForEach(LumenOpticsDay.allCases) { Text(verbatim: $0.title).tag($0) }
+                        } label: {
+                            Text(verbatim: "Light appearance")
+                        }
+                        .accessibilityIdentifier("optics.day")
+                    }
+                    TimelineView(.periodic(from: .now, by: 1)) { _ in
+                        Text(verbatim: Self.headroom).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    }
+                }
             }
             .pickerStyle(.segmented)
             .padding(12)
             .lumenFloating(.block)
             .padding(.horizontal, 16)
             .padding(.bottom, 4)
+        }
+
+        private static var headroom: String {
+            let screens = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.screen }
+            guard let screen = screens.first else { return "HDR –" }
+            let now = Double(screen.currentEDRHeadroom).formatted(.number.precision(.fractionLength(2)))
+            let most = Double(screen.potentialEDRHeadroom).formatted(.number.precision(.fractionLength(1)))
+            return "HDR \(now) of \(most)"
         }
 
         private static func title(_ mood: LumenMood) -> String {
@@ -115,22 +181,12 @@
             }
         }
 
-        private func light(top: Double) -> LumenOpticsLight? {
-            let dark = colorScheme == .dark
-            guard let look = LumenOpticsLook.look(variant, dark: dark) else { return nil }
-            let limits = mood.limits(colorScheme)
-            let stops: [Color.Resolved]
-            if lines, let hex = LumenOpticsPalette.lines(mood, dark: dark) {
-                stops = zip(hex, limits).map { LumenOpticsPalette.resolved($0, opacity: $1) }
-            } else {
-                stops = zip(mood.stops, limits).map { $0.opacity($1).resolve(in: environment) }
-            }
-            var tuned = look
-            if let strength = Self.argument("strength") { tuned.strength = strength }
-            return LumenOpticsLight(
-                look: tuned, stops: stops, page: Lumen.page.resolve(in: environment),
-                card: Lumen.card.resolve(in: environment), top: top, veil: dark ? 0.35 : 0.4,
-                scale: displayScale, still: reduceMotion)
+        private func light(inset: SIMD2<Double>) -> LumenOpticsLight? {
+            LumenOpticsRecipe(
+                variant: variant, mood: mood, lines: lines, day: day, dark: colorScheme == .dark,
+                strength: Self.argument("strength"), palette: palette, environment: environment
+            )
+            .light(inset: inset, scale: displayScale, still: reduceMotion, paused: !runs)
         }
     }
 

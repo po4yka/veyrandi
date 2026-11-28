@@ -445,6 +445,10 @@ SAMPLES: dict[str, tuple[str, str, str]] = {
     "ai-sparkle-symbol": ("Sources/VeyrandiUI/A.swift",
                           "Image(systemName: \"sparkles\")\nImage(systemName: \"wand.and.sparkles\")\n",
                           "ThinkingOrb()\n// sparkles\n"),
+    "directional-symbol": ("Sources/VeyrandiUI/A.swift",
+                           "Image(systemName: \"chevron.right\")\nImage(systemName: \"arrow.left.circle\")\n",
+                           "Image(systemName: \"chevron.forward\")\nImage(systemName: \"arrow.left.arrow.right\")\n"
+                           "Image(systemName: \"arrow.up.right\")\n"),
 }
 EXEMPT: dict[str, str] = {
     "network-outside-integrations": "Sources/VeyrandiIntegrations/Exchange/A.swift",
@@ -476,7 +480,7 @@ class ProjectRuleTests(unittest.TestCase):
     def test_each_form_of_a_bad_sample_fires(self):
         for rule, lines in (("swiftdata-cloud-sync", [1, 2]), ("pasteboard-local-only", [1, 2]),
                             ("console-log", [1, 2, 3]), ("core-codable", [1, 2, 3]), ("ai-sparkle-symbol", [1, 2]),
-                            ("debug-only-file", [1])):
+                            ("directional-symbol", [1, 2]), ("debug-only-file", [1])):
             path, bad, _ = SAMPLES[rule]
             with self.subTest(rule=rule):
                 self.assertEqual([line for _, line in self.found(rule, path, bad)], lines)

@@ -52,7 +52,7 @@ open rows. Each row closes with evidence from the owner's device.
 | Separate Metal layer for the light | Lumen | Open since 2026-11-28: decided by a frame time measurement on the device |
 | Device motion read for the tilt response | 10 | Open since 2026-11-28: needs the privacy review before it ships |
 | Module that owns Core Motion | 10 | Open since 2026-11-28: `VeyrandiUI` cannot import it; the prototype reads it in the App target |
-| Frame time and heat of the light optics | Lumen | Open since 2026-11-28: the first tilt build made the device hot; needs a trace on a cool device |
+| Frame time and heat of the light optics | Lumen | Open since 2026-11-28: the prototype loses up to 10 of 60 frames in a second during a scroll; a 120 Hz scroll is not measured |
 
 The retired HTML mockups showed these surfaces, but the owner has not accepted
 them. Each is a proposal, and a native build needs an owner decision first.

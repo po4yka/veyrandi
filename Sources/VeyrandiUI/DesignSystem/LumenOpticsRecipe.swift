@@ -1,0 +1,87 @@
+#if os(iOS) && DEBUG
+    import SwiftUI
+    import VeyrandiApplication
+
+    struct LumenOpticsRecipe {
+        var variant: LumenOpticsVariant
+        var mood: LumenMood
+        var lines: Bool
+        var day: LumenOpticsDay
+        var dark: Bool
+        var strength: Double?
+        var palette: NativePalette
+        var environment: EnvironmentValues
+
+        private static let paperShade = 0.045
+        private static let paperVeil = 0.85
+        private static let paperLift = 0.75
+        private static let paperMost: Float = 0.9
+        private static let brightLift = 0.6
+        private static let brightStops = 1.2
+        private static let white = Color.Resolved(red: 1, green: 1, blue: 1)
+        private static let black = Color.Resolved(red: 0, green: 0, blue: 0)
+
+        func light(inset: SIMD2<Double>, scale: Double, still: Bool, paused: Bool) -> LumenOpticsLight? {
+            guard var look = LumenOpticsLook.look(variant, dark: dark) else { return nil }
+            if let strength { look.strength = strength }
+            let paper = !dark && day.hasPaper
+            var page = Lumen.page.resolve(in: environment)
+            if paper { page = Self.mixed(page, with: Self.black, by: Self.paperShade) }
+            let card = Lumen.card.resolve(in: environment)
+            let veil = paper ? Self.paperVeil : Double(Lumen.veil.resolve(in: environment).opacity)
+            var stops = stops(page: page, card: card, veil: veil, lift: paper ? Self.paperLift : 0)
+            var bright: Color?
+            if !dark, day.isBright, let first = stops.first {
+                var plain = Self.mixed(first, with: Self.white, by: Self.brightLift)
+                plain.opacity = 1
+                bright = Color(plain).exposureAdjust(Self.brightStops)
+            }
+            if paper {
+                stops = stops.map { stop in
+                    var capped = stop
+                    capped.opacity = min(stop.opacity, Self.paperMost)
+                    return capped
+                }
+            }
+            let limit = LumenOpticsLight.textLimit(stops: stops, page: page, card: card, veil: veil, inks: inks)
+            var light = LumenOpticsLight(
+                look: look, stops: stops, page: page, card: card, inset: inset, veil: veil, textLimit: limit,
+                scale: scale, still: still, paused: paused)
+            if paper { light.edgeShare = 1 }
+            light.bright = bright
+            return light
+        }
+
+        private var inks: [Color.Resolved] {
+            [Lumen.secondaryInk, Lumen.income, Lumen.warning, Lumen.overspend, Lumen.tint(palette)]
+                .map { $0.resolve(in: environment) }
+        }
+
+        private func stops(page: Color.Resolved, card: Color.Resolved, veil: Double, lift: Double) -> [Color.Resolved] {
+            var colors: [Color.Resolved]
+            if lines, let hex = LumenOpticsPalette.lines(mood, dark: dark) {
+                colors = hex.map { LumenOpticsPalette.resolved($0, opacity: 1) }
+            } else {
+                colors = mood.stops.map { $0.resolve(in: environment) }
+            }
+            if lift > 0 { colors = colors.map { Self.mixed($0, with: Self.white, by: lift) } }
+            let part = dark ? (mood == .neutral ? LumenBackdrop.darkNeutral : LumenBackdrop.dark) : 1
+            return colors.map { color in
+                var stop = color
+                let limit = LumenOpticsLight.pageLimit(color, page: page, card: card, veil: veil, inks: inks)
+                stop.opacity = Float(limit * part)
+                return stop
+            }
+        }
+
+        private static func mixed(
+            _ color: Color.Resolved, with other: Color.Resolved, by part: Double
+        ) -> Color.Resolved {
+            let share = Float(part)
+            return Color.Resolved(
+                red: color.red * (1 - share) + other.red * share,
+                green: color.green * (1 - share) + other.green * share,
+                blue: color.blue * (1 - share) + other.blue * share, opacity: color.opacity)
+        }
+    }
+#endif

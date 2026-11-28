@@ -284,12 +284,16 @@ xcrun devicectl device process launch --device <device-udid> --terminate-existin
 | `-light-optics-mood` | `0` surplus, `1` deficit, `2` neutral |
 | `-light-optics-lines` | `1` uses the aurora line colors |
 | `-light-optics-dark` | `1` forces dark appearance |
+| `-light-optics-day` | The light in light appearance: `0` clean, `1` paper, `2` bright (a color brighter than white), `3` both |
 | `-light-optics-scroll` | The scroll offset in points at launch |
 | `-light-optics-bare` | `1` hides the selector |
 | `-light-optics-strength` | The strength of the light, from 0 to 1 |
 | `-light-optics-seed` | A number that fixes the pattern of the light, for captures that you compare |
 | `-light-optics-tilt` | `0` turns off the response to the tilt of the device |
-| `-light-optics-tilt-x`, `-light-optics-tilt-y` | A fixed tilt in parts of gravity, in place of the motion sensor, for a capture; for example `0.15` |
+| `-light-optics-tilt-x`, `-light-optics-tilt-y` | A fixed tilt in radians, in place of the motion sensor, for a capture; for example `0.15` |
+| `-light-optics-touch-x`, `-light-optics-touch-y`, `-light-optics-touch-age` | A fixed touch at a point of the screen and its age in seconds, for a capture of the ring and the lens |
+| `-light-optics-sway` | A fixed scroll speed from -1 to 1, for a capture of the lean of the rays |
+| `-light-optics-autoscroll` | `1` scrolls the page down and up without a hand, for a trace during a scroll |
 
 A launch stops the app that is open on the device, so make sure that no person and no other session uses the device. Each launch has a new pattern of the light.
 
@@ -618,16 +622,17 @@ The Xcode 27.2 upgrade later rebound the same profile name to Xcode `27B52` and
 SDK 27.2, as the table above shows. The name stays `xcode27.1-ios27.0` so that the
 baseline folder does not change; Xcode 27A9275 and SDK 27.1 now fail the profile check.
 
-Six render contracts cover phone light, phone dark, phone at the largest
+Seven render contracts cover phone light, phone dark, phone at the largest
 accessibility text category (`.accessibility5`), phone in
-Russian, tablet portrait, and tablet landscape. One more render contract shows the
+Russian, phone in a right-to-left layout, tablet portrait, and tablet landscape. One more render contract shows the
 PrivacyCover view directly. It checks its visual surface only. The installed-app
 root and Settings app-switcher tests prove the scene cover above native presentation
 boundaries; a hosted view does not prove that integration. Phone renders use the iPhone 13 Pro
 view configuration at 3x; tablet renders use the iPad Pro 11-inch view configuration
 at 2x. These dimensions do not change the required host Simulator for the selected
 profile. Each render fixes view dimensions, theme, and content size category. Locale
-is `en_US_POSIX`, except the Russian render (`ru_RU`); time zone is UTC. These images
+is `en_US_POSIX`, except the Russian render (`ru_RU`); time zone is UTC. The layout
+direction is left to right, except the right-to-left render. These images
 establish the references of the shell content, not of the tab bar, the toolbar, or
 glass, and not acceptance of future screens. An additional rendered-image test uses
 Apple Vision to check that the full Overview empty-state title remains readable at
