@@ -7,7 +7,7 @@ final class NativeHiddenBookTests: XCTestCase {
         "Eating out", "Housing", "Music streaming",
     ]
 
-    func testCategoriesReportHidesTheAccountName() async {
+    func testHiddenReportsAndPortfolioShowNoNameAddressCategoryOrTarget() async {
         let app = await launchHiddenBook()
         selectShellRoot(.analytics, in: app)
         open("native.analytics.report.categories", in: app)
@@ -15,11 +15,8 @@ final class NativeHiddenBookTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Amounts are hidden"].firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.buttons["native.analytics.filters"].exists)
         assertNoPrivateText(in: app, page: "Categories")
-    }
+        app.navigationBars.buttons.firstMatch.tap()
 
-    func testPlacesShowNoNameAddressOrCategory() async {
-        let app = await launchHiddenBook()
-        selectShellRoot(.analytics, in: app)
         open("native.analytics.report.places", in: app)
         XCTAssertTrue(app.shellElement("native.places").waitForExistence(timeout: shellTimeout))
         assertNoPrivateText(in: app, page: "Places map")
@@ -34,10 +31,7 @@ final class NativeHiddenBookTests: XCTestCase {
         app.buttons["native.places.toggle"].tap()
         XCTAssertTrue(app.staticTexts["Place"].firstMatch.waitForExistence(timeout: shellTimeout))
         assertNoPrivateText(in: app, page: "Places list")
-    }
 
-    func testSubscriptionCostsHideTheSubscriptionName() async {
-        let app = await launchHiddenBook()
         selectShellRoot(.planning, in: app)
         open("native.subscription.costs", in: app)
         XCTAssertTrue(app.staticTexts["Planned by subscription"].firstMatch.waitForExistence(timeout: shellTimeout))
@@ -45,10 +39,7 @@ final class NativeHiddenBookTests: XCTestCase {
             assertNoPrivateText(in: app, page: "Subscription costs")
             app.swipeUp()
         }
-    }
 
-    func testPortfolioReviewHidesTheTargetShare() async {
-        let app = await launchHiddenBook()
         selectShellRoot(.capital, in: app)
         open("native.portfolio.open", in: app)
         XCTAssertTrue(app.staticTexts["Portfolio value"].firstMatch.waitForExistence(timeout: shellTimeout))

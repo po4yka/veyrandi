@@ -15,21 +15,11 @@ final class NativeCapitalTests: XCTestCase {
     }
 
     func testHiddenAccountDoneAndFailedSaveKeepOriginalOpening() async {
-        let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let store = UUID().uuidString, base = ShellLaunch.english + ["-native-test-store", store]
         let savedName = "Salary500more"
-        let app = launchShell(base + ["-native-test-review-save-failure"])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText(savedName)
-        let initial = app.textFields["native.setup.opening"]
-        initial.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        initial.typeText("500")
-        let setupSave = app.buttons["native.setup.save"]
-        let setupReady = await waitForNativeAction(setupSave, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(setupReady); guard setupReady else { return }; setupSave.tap()
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account(savedName, opening: "500"), store: store,
+            ShellLaunch.english + ["-native-test-review-save-failure"])
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let hidden = app.switches["shell.settings.amounts"]
@@ -111,23 +101,18 @@ final class NativeCapitalTests: XCTestCase {
             "The same account must retain its complete original positive500 opening.")
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let reviews = app.buttons["native.settings.reviews"]
-        for _ in 0..<5 where !reviews.exists || !reviews.isHittable { app.swipeUp() }
+        for _ in 0..<5 { guard !reviews.exists || !reviews.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(reviews.waitForExistence(timeout: shellTimeout)); reviews.tap()
         XCTAssertTrue(app.staticTexts["No unfinished changes"].waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.review.")).count, 0)
     }
 
     private func verifyAccountCorrection(arguments: [String], largest: Bool) async {
-        let arguments = arguments + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(arguments)
-        guard await chooseSetupCurrency("EUR", in: app) else { return }
-        let name = app.textFields["native.setup.account"]
-        name.tap(); name.typeText("Capital source")
-        guard await typeSetupOpening("500", in: app) else { return }
-        let save = app.buttons["native.setup.save"]
-        let setupReady = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(setupReady); save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        let store = UUID().uuidString
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Capital source", opening: "500"), store: store,
+            arguments)
+        let arguments = arguments + ["-native-test-store", store]
         app.shellRootControl(.capital).tap()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         guard app.shellElement("native.accounts").exists else { return }

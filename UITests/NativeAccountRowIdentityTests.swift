@@ -3,14 +3,10 @@ import XCTest
 @MainActor
 final class NativeAccountRowIdentityTests: XCTestCase {
     func testHiddenSecondEURAccountOpensDistinctContextAndRevealsItsOriginalBalance() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await setup(app, name: "Salary500more", amount: "500")
-        let addAccount = app.buttons["native.accounts.add"]
-        revealNativeOverview(addAccount, in: app)
-        XCTAssertTrue(addAccount.waitForExistence(timeout: shellTimeout)); guard addAccount.exists else { return }
-        addAccount.tap()
-        await setup(app, name: "Refund100less", amount: "100")
+        let store = UUID().uuidString, args = ShellLaunch.english + ["-native-test-store", store]
+        let book = NativeTestBook(currency: "EUR").account("Salary500more", opening: "500")
+            .account("Refund100less", opening: "100")
+        let app = launchPreparedShell(book, store: store, ShellLaunch.english)
         let rows = accountRows(in: app)
         let originalSecond = rows.matching(NSPredicate(format: "label CONTAINS %@", "Refund100less")).firstMatch
         revealNativeOverview(originalSecond, in: app)
@@ -70,21 +66,5 @@ final class NativeAccountRowIdentityTests: XCTestCase {
     }
     private func accountRows(in app: XCUIApplication) -> XCUIElementQuery {
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
-    }
-    private func setup(_ app: XCUIApplication, name: String, amount: String) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let field = app.textFields["native.setup.account"]
-        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout)); field.tap(); field.typeText(name)
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText(amount)
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }; save.tap()
-        XCTAssertTrue(save.waitForNonExistence(timeout: shellTimeout)); revealRootTop(in: app)
-        let dismissed = await waitForNativeAction(app.buttons["shell.toolbar.avatar"], in: app)
-        XCTAssertTrue(dismissed)
     }
 }

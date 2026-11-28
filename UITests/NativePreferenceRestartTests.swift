@@ -3,22 +3,9 @@ import XCTest
 @MainActor
 final class NativePreferenceRestartTests: XCTestCase {
     func testPersonChoicesSurviveRestartAndAboutOpensLicense() async {
-        let app = launchShell(
-            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-auth", "authenticated"])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Everyday")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("0")
-        let saveAccount = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(saveAccount, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        saveAccount.tap()
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Everyday"),
+            ShellLaunch.english + ["-native-test-auth", "authenticated"])
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
 
         openShellSheet(from: "shell.toolbar.avatar", in: app)
@@ -43,6 +30,9 @@ final class NativePreferenceRestartTests: XCTestCase {
         setShellSwitch(reveal("native.settings.appSwitcher", in: app), to: "1")
         setShellSwitch(reveal("native.settings.lock", in: app), to: "1")
         choose("After 5 minutes", in: "native.settings.lockTiming", app: app)
+        XCTAssertTrue(
+            waitForShell(
+                reveal("native.settings.lockTiming", in: app), property: "value", equals: "After 5 minutes"))
 
         app.terminate(); app.launch()
         let unlock = app.shellElement("native.lock.unlock")
@@ -84,9 +74,9 @@ final class NativePreferenceRestartTests: XCTestCase {
 
     private func reveal(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         let element = app.shellElement(identifier)
-        for _ in 0..<4 where !element.waitForExistence(timeout: 5) { app.swipeUp() }
+        for _ in 0..<4 { guard !element.waitForExistence(timeout: 5) else { break }; app.swipeUp() }
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout), identifier)
-        for _ in 0..<4 where !element.isHittable { app.swipeUp() }
+        for _ in 0..<4 { guard !element.isHittable else { break }; app.swipeUp() }
         return element
     }
 

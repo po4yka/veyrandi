@@ -3,9 +3,12 @@ import XCTest
 @MainActor
 final class NativeTradeReversalTests: XCTestCase {
     func testRecordedBuyReversesWithReasonAndStaysInTradeHistory() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createCash(in: app)
-        guard await createHolding(in: app) else { return }
+        let book = NativeTestBook.investmentCash.holding(
+            .init(
+                name: "Reversal holding", unit: "shares", currency: "EUR", quantity: "10", ownership: "50",
+                cost: "100", account: nil, daysAgo: 1))
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        guard openHolding(in: app) else { return }
         XCTAssertFalse(
             app.shellElement("native.investment.trade.history").waitForExistence(timeout: 2),
             "A new holding has no trade history.")
@@ -77,72 +80,19 @@ final class NativeTradeReversalTests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: shellTimeout)); save.tap()
         XCTAssertTrue(app.shellElement("native.investment.trade.saved").waitForExistence(timeout: shellTimeout))
         let done = app.buttons["native.investment.trade.done"]
-        for _ in 0..<8 where !done.exists || !done.isHittable { app.swipeUp() }
+        for _ in 0..<8 { guard !done.exists || !done.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(done.waitForExistence(timeout: shellTimeout)); done.tap()
         XCTAssertTrue(done.waitForNonExistence(timeout: shellTimeout))
         assertValue("native.investment.currentQuantity", includes: "15", in: app)
     }
 
-    private func createHolding(in app: XCUIApplication) async -> Bool {
+    private func openHolding(in app: XCUIApplication) -> Bool {
         shellTabButton(.capital, in: app).tap()
-        let create = revealRootMoreItem("native.investment.new", in: app)
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); create.tap()
-        let done = "native.investment.inputDone"
-        await enter("Reversal holding", field: "native.investment.name", done: done, in: app)
-        await enter("shares", field: "native.investment.unitName", done: done, in: app)
-        let currency = app.shellElement("native.investment.currency")
-        reach(currency, in: app); currency.tap(); app.buttons["EUR"].firstMatch.tap()
-        await enter("10", field: "native.investment.quantity", done: done, in: app)
-        await enter("50", field: "native.investment.ownership", done: done, in: app)
-        let known = app.switches["native.investment.knownCost"]
-        reach(known, in: app); setShellSwitch(known, to: "1")
-        await enter("100", field: "native.investment.cost", done: done, in: app)
-        guard choosePriorDay(in: app) else { return false }
-        app.buttons["native.investment.save"].tap()
-        XCTAssertTrue(app.shellElement("native.investment.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.investment.done"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
             .firstMatch
         lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         return app.buttons["native.investment.trade.buy"].waitForExistence(timeout: shellTimeout)
-    }
-
-    private func choosePriorDay(in app: XCUIApplication) -> Bool {
-        let date = app.shellElement("native.investment.date")
-        reach(date, in: app); date.tap()
-        guard let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) else {
-            XCTFail("The prior financial day could not be computed"); return false
-        }
-        if Calendar.current.component(.day, from: Date()) == 1 {
-            let previous = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "previous month"))
-                .firstMatch
-            XCTAssertTrue(previous.waitForExistence(timeout: shellTimeout)); previous.tap()
-        }
-        let day = String(Calendar.current.component(.day, from: yesterday))
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.dateFormat = "MMMM d"
-        let choice = app.buttons.matching(
-            NSPredicate(format: "label == %@ OR label CONTAINS %@", day, formatter.string(from: yesterday))
-        ).firstMatch
-        XCTAssertTrue(choice.waitForExistence(timeout: shellTimeout)); guard choice.exists else { return false }
-        choice.tap(); app.staticTexts["New investment holding"].firstMatch.tap()
-        return true
-    }
-
-    private func createCash(in app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
-        let opening = app.textFields["native.setup.opening"]; account.typeText("Investment cash"); opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }
 
     private func enter(_ text: String, field: String, done: String, in app: XCUIApplication) async {
@@ -155,7 +105,7 @@ final class NativeTradeReversalTests: XCTestCase {
     }
 
     private func reach(_ target: XCUIElement, in app: XCUIApplication) {
-        if !target.exists { for _ in 0..<6 where !target.exists { app.swipeDown() } }
+        if !target.exists { for _ in 0..<6 { guard !target.exists else { break }; app.swipeDown() } }
         let viewport = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 110)
         for _ in 0..<12 {
             if target.exists && target.isHittable && viewport.contains(target.frame) { break }

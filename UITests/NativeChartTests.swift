@@ -172,7 +172,7 @@ extension NativeChartTests {
         XCTAssertNotEqual(menu.label, first, "The menu shows the chosen period.")
         XCTAssertFalse(next.isEnabled, "Next stays off beyond the latest period with a record.")
         attach(app, "Budget pace chart of a later period", hierarchy: false)
-        for _ in 0..<14 where previous.isEnabled { previous.tap() }
+        for _ in 0..<14 { guard previous.isEnabled else { break }; previous.tap() }
         waitUntil("Previous leads back to the current period.") { menu.label == first }
     }
 }
@@ -205,7 +205,7 @@ extension NativeChartTests {
         save.tap()
         XCTAssertTrue(app.shellElement("native.subscription.saved").waitForExistence(timeout: shellTimeout))
         let done = app.buttons["native.subscription.done"]
-        for _ in 0..<12 where !done.exists || !done.isHittable { app.swipeUp() }
+        for _ in 0..<12 { guard !done.exists || !done.isHittable else { break }; app.swipeUp() }
         let doneReady = await waitForNativeAction(done, in: app)
         XCTAssertTrue(doneReady, "Done must be ready.")
         done.tap()
@@ -381,20 +381,8 @@ extension NativeChartTests {
 
 extension NativeChartTests {
     private func openStore(opening: String) async -> XCUIApplication {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); dismissKeyboardTip(in: app); account.typeText("Chart source")
-        let amount = app.textFields["native.setup.opening"]
-        amount.tap(); amount.typeText(opening)
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready, "The first account save must be ready above the keyboard.")
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-        return app
+        launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Chart source", opening: opening), ShellLaunch.english)
     }
 
     private func identifiers(in app: XCUIApplication, prefix: String) -> Set<String> {

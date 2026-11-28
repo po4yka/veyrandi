@@ -3,12 +3,9 @@ import XCTest
 @MainActor
 final class NativeAccountLabelPrivacyTests: XCTestCase {
     func testHiddenSameCurrencyEntryChoicesKeepDistinctAccountsAndOriginalSelection() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createAccount(app, name: "Salary EUR900 more", opening: "500")
-        let addAccount = app.buttons["native.accounts.add"]
-        revealNativeOverview(addAccount, in: app)
-        addAccount.tap()
-        await createAccount(app, name: "Refund EUR100 less", opening: "100")
+        let book = NativeTestBook(currency: "EUR").account("Salary EUR900 more", opening: "500")
+            .account("Refund EUR100 less", opening: "100")
+        let app = launchPreparedShell(book, ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let hide = app.shellElement("shell.settings.amounts")
         XCTAssertTrue(hide.waitForExistence(timeout: shellTimeout))
@@ -77,25 +74,6 @@ final class NativeAccountLabelPrivacyTests: XCTestCase {
         let labels = rows.allElementsBoundByIndex.map(\.label)
         XCTAssertTrue(labels.contains { $0.contains("Salary EUR900 more") && $0.contains("€500.00") })
         XCTAssertTrue(labels.contains { $0.contains("Refund EUR100 less") && $0.contains("€100.00") })
-    }
-
-    private func createAccount(_ app: XCUIApplication, name: String, opening: String) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let field = app.textFields["native.setup.account"]
-        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
-        field.tap()
-        field.typeText(name)
-        let amount = app.textFields["native.setup.opening"]
-        amount.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        amount.typeText(opening)
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        guard ready else { return }
-        app.buttons["native.setup.save"].tap()
-        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {

@@ -3,33 +3,8 @@ import XCTest
 
 @MainActor
 final class NativeInvestmentOpeningTests: XCTestCase {
-    func testOpeningEditIsReachableAfterRealNoncashHoldingCreation() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createCash(in: app)
-        guard await createHolding(in: app) else { return }
-        openHolding(in: app)
-        assertValue("native.investment.currentQuantity", includes: "10", in: app)
-        assertValue("native.investment.currentOwnership", includes: "50%", in: app)
-        assertValue("native.investment.currentCost", includes: "€100.00", in: app)
-        let edit = app.buttons["native.investment.opening.edit"]
-        for _ in 0..<4 where !edit.exists || !edit.isHittable { app.swipeUp() }
-        XCTAssertTrue(edit.waitForExistence(timeout: shellTimeout))
-        guard edit.exists else {
-            let hierarchy = XCTAttachment(string: app.debugDescription)
-            hierarchy.name = "Missing opening Edit after accepted10 fullcost100 ownership50"
-            hierarchy.lifetime = .keepAlways; add(hierarchy)
-            return
-        }
-        edit.tap()
-        let quantity = app.textFields["native.investment.opening.quantity"]
-        XCTAssertTrue(quantity.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(quantity.value as? String, "10")
-    }
     func testFirstCreateKeepsExactSubCentFullCostWithoutChangingCash() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createCash(in: app)
+        let app = launchPreparedShell(.investmentCash, ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
         let create = revealRootMoreItem("native.investment.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
@@ -78,11 +53,17 @@ final class NativeInvestmentOpeningTests: XCTestCase {
     }
 
     private func verifyOpeningCorrection(arguments: [String], inspectInput: Bool = false) async {
-        let args = arguments + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createCash(in: app)
-        guard await createHolding(in: app, inspectInput: inspectInput) else { return }
+        let store = UUID().uuidString, args = arguments + ["-native-test-store", store]
+        let app = launchPreparedShell(
+            inspectInput ? NativeTestBook.investmentCash : .investmentCash.holding("Correctable holding"), store: store,
+            arguments)
+        if inspectInput { guard await createHolding(in: app, inspectInput: true) else { return } }
         openHolding(in: app)
+        if !inspectInput {
+            assertValue("native.investment.currentQuantity", includes: "10", in: app)
+            assertValue("native.investment.currentOwnership", includes: "50%", in: app)
+            assertValue("native.investment.currentCost", includes: "€100.00", in: app)
+        }
         let edit = app.buttons["native.investment.opening.edit"]
         reach(edit, in: app); edit.tap()
         let quantity = app.textFields["native.investment.opening.quantity"]
@@ -112,7 +93,7 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.investment.opening.saved").waitForExistence(timeout: shellTimeout))
         attach(app, named: "Opening correction accepted EN")
         let done = app.buttons["native.investment.opening.done"]
-        for _ in 0..<8 where !done.exists || !done.isHittable { app.swipeUp() }
+        for _ in 0..<8 { guard !done.exists || !done.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(done.waitForExistence(timeout: shellTimeout))
         done.tap()
         assertValue("native.investment.currentQuantity", includes: "12", in: app)
@@ -154,11 +135,10 @@ extension NativeInvestmentOpeningTests {
     }
 
     private func assertRetainedOpeningReview(_ arguments: [String]) async {
-        let args = arguments + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createCash(in: app)
-        guard await createHolding(in: app) else { return }
-        app.terminate(); app.launchArguments = args + ["-native-test-review-save-failure"]; app.launch()
+        let store = UUID().uuidString, args = arguments + ["-native-test-store", store]
+        let app = launchPreparedShell(
+            .investmentCash.holding("Correctable holding"), store: store,
+            arguments + ["-native-test-review-save-failure"])
         guard await reviewCorrectedOpening(in: app) else { return }
         let failedSave = app.buttons["native.investment.opening.save"]
         let saveReady = await waitForNativeAction(failedSave, in: app)
@@ -194,22 +174,6 @@ extension NativeInvestmentOpeningTests {
         assertValue("native.investment.currentCost", includes: "0.0001", in: app)
         assertValue("native.investment.currentOwnership", includes: "50%", in: app)
     }
-    func testLargestTextOpeningSaveFailureKeepsItsMessageAndActionsVisible() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createCash(in: app)
-        guard await createHolding(in: app) else { return }
-        app.terminate()
-        app.launchArguments = args + ShellLaunch.largestText + ["-native-test-review-save-failure"]
-        app.launch()
-        guard await reviewCorrectedOpening(in: app) else { return }
-        let save = app.buttons["native.investment.opening.save"]
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready); guard ready else { return }
-        save.tap()
-        _ = assertVisibleOpeningFailure(in: app, save: save)
-    }
-
     private func assertVisibleOpeningFailure(in app: XCUIApplication, save: XCUIElement) -> Bool {
         let errors = app.staticTexts.matching(identifier: "Changes were not saved")
         let error = errors.firstMatch
@@ -337,16 +301,6 @@ extension NativeInvestmentOpeningTests {
         XCTAssertTrue(ready); if ready { done.tap() }
         if inspectInput { finishInspectedInput(text, field: field, done: done, in: app) }
     }
-    private func createCash(in app: XCUIApplication) async {
-        guard await chooseSetupCurrency("EUR", in: app) else { return }
-        let account = app.textFields["native.setup.account"]
-        account.tap(); account.typeText("Investment cash")
-        guard await typeSetupOpening("500", in: app) else { return }
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }
-        app.buttons["native.setup.save"].tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-    }
     private func enter(_ text: String, field: String, in app: XCUIApplication, inspectInput: Bool = false) async {
         let target = app.textFields[field]
         guard positionHoldingControl(field, in: app) else { return }
@@ -369,7 +323,8 @@ extension NativeInvestmentOpeningTests {
         _ target: XCUIElement, in app: XCUIApplication, observe: ((String) -> Void)? = nil
     ) {
         observe?("Before original reach")
-        for movement in 0..<4 where !target.exists || !target.isHittable {
+        for movement in 0..<4 {
+            guard !target.exists || !target.isHittable else { break }
             observe?("Before original gesture \(movement + 1)/4")
             app.swipeUp()
         }
@@ -451,7 +406,7 @@ extension NativeInvestmentOpeningTests {
             else { break }
             form.swipeUp()
         }
-        captureHoldingCompletion(observations.joined(separator: "\n"), in: app)
+        if !ready { captureHoldingCompletion(observations.joined(separator: "\n"), in: app) }
         XCTAssertTrue(ready, "The unique completion Done must be fully reachable before its one tap.")
         guard ready else { return false }
         form.buttons["native.investment.done"].tap()

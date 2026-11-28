@@ -6,8 +6,9 @@ final class NativeCapitalAccessibilityTests: XCTestCase {
 
     func testNoncashScreensPassTheAuditInRussianAtTheLargestTextSize() async throws {
         let store = ["-native-test-store", UUID().uuidString]
-        let app = launchShell(ShellLaunch.english + store)
-        await createCashAndAsset(in: app)
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Cash", opening: "500"), store: store[1], ShellLaunch.english)
+        await createAsset(in: app)
         app.terminate(); app.launchArguments = russianLargest + store; app.launch()
         selectShellRoot(.capital, in: app)
         try audit("Capital", in: app)
@@ -50,14 +51,7 @@ final class NativeCapitalAccessibilityTests: XCTestCase {
         try audit("Portfolio review", in: app)
     }
 
-    private func createCashAndAsset(in app: XCUIApplication) async {
-        guard await chooseSetupCurrency("EUR", in: app) else { return }
-        let account = app.textFields["native.setup.account"]
-        account.tap(); account.typeText("Cash")
-        guard await typeSetupOpening("500", in: app) else { return }
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }; save.tap()
+    private func createAsset(in app: XCUIApplication) async {
         shellTabButton(.capital, in: app).tap()
         let create = revealRootMoreItem("native.noncash.new.asset", in: app)
         create.tap()

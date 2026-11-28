@@ -3,26 +3,9 @@ import XCTest
 @MainActor
 final class NativeNotificationRetryTests: XCTestCase {
     func testInitialLoadFailureRetryInitializesAcceptedEditorAndAllowsExplicitSave() async {
-        let args =
-            ShellLaunch.english + [
-                "-native-test-store", UUID().uuidString, "-native-test-notification-read-fails", "1",
-            ]
-        let app = launchShell(args)
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap()
-        name.typeText("Notification backing")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("500")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        guard ready else { return }
-        app.buttons["native.setup.save"].tap()
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Notification backing", opening: "500"),
+            ShellLaunch.english + ["-native-test-notification-read-fails", "1"])
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("notifications", in: app)

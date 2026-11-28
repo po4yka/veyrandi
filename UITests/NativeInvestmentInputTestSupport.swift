@@ -121,13 +121,15 @@ extension NativeInvestmentOpeningTests {
             && target.frame.minY >= bars.firstMatch.frame.maxY && target.frame.maxY <= clearBottom
             && target.isEnabled && target.frame == originalFrame && originalValue != nil
             && target.value as? String == originalValue
-        captureNativeInputSelectionPage(
-            in: app, checkpoint: "Editor binding",
-            facts: "field: \(field); frames: \(frames); original frame: \(originalFrame); "
-                + "original raw: \(String(describing: originalValue)); "
-                + "current raw: \(String(describing: target.value)); "
-                + "bound: \(ready)"
-        )
+        if !ready {
+            captureNativeInputSelectionPage(
+                in: app, checkpoint: "Editor binding",
+                facts: "field: \(field); frames: \(frames); original frame: \(originalFrame); "
+                    + "original raw: \(String(describing: originalValue)); "
+                    + "current raw: \(String(describing: target.value)); "
+                    + "bound: \(ready)"
+            )
+        }
         XCTAssertTrue(ready, "The same complete opening field must remain above its native keyboard.")
         return ready
     }
@@ -179,13 +181,14 @@ extension XCTestCase {
         _ field: String, in app: XCUIApplication
     ) -> HoldingInputObservation {
         let opening = field.hasPrefix("native.investment.opening.")
-        let forms = app.collectionViews.matching(
-            identifier: opening ? "native.investment.opening.form" : "native.investment.form")
-        let fields = forms.textFields.matching(identifier: field)
-        let cells = forms.cells.containing(.textField, identifier: field)
+        let formID = opening ? "native.investment.opening.form" : "native.investment.form"
+        let tree = app.accessibilityTree
+        let forms = tree?.all(.collectionView, formID) ?? []
+        let fields = forms.flatMap { $0.all(.textField, field) }
+        let cells = forms.flatMap { $0.all(.cell).filter { $0.contains(.textField, field) } }
         let count = fields.count, cellCount = cells.count
-        let globalCount = app.textFields.matching(identifier: field).count
-        let frame = count == 1 ? fields.firstMatch.frame : .null
+        let globalCount = tree?.all(.textField, field).count ?? 0
+        let frame = count == 1 ? fields[0].frame : .null
         let caption = [
             "native.investment.quantity": "Position quantity",
             "native.investment.ownership": "Ownership percent",
@@ -199,12 +202,13 @@ extension XCTestCase {
         if let caption {
             captionFrame = .null
             if cellCount == 1 {
-                let labels = cells.firstMatch.staticTexts.matching(NSPredicate(format: "label == %@", caption))
+                let labels = cells[0].all(.staticText).filter { $0.label == caption }
                 captionCount = labels.count
-                if captionCount == 1 { captionFrame = labels.firstMatch.frame }
+                if captionCount == 1 { captionFrame = labels[0].frame }
             }
         }
-        let hittable = count == 1 && fields.firstMatch.isHittable
+        let hittable =
+            count == 1 && app.collectionViews.matching(identifier: formID).textFields[field].firstMatch.isHittable
         let rectangles = [frame, captionFrame]
         let finite = rectangles.allSatisfy {
             !$0.isNull && !$0.isEmpty && !$0.isInfinite
@@ -286,7 +290,12 @@ extension NativeInvestmentOpeningTests {
             let viewport = CGRect(x: body.minX, y: top, width: body.width, height: max(0, bottom - top))
             observations.append("clear detail viewport: \(viewport)")
             guard ShellFrameContainment.contains(viewport, in: frames[0]),
-                let facts = openingReviewFactFrames(order, form: lists.firstMatch, in: app, log: &observations)
+                let facts = openingReviewFactFrames(
+                    order,
+                    form: { tree in
+                        tree.all(.window).first { $0.contains(.navigationBar, "Investment holding") }?
+                            .all(.collectionView).first { list in order.contains { list.contains(nil, $0) } }
+                    }, in: app, log: &observations)
             else { break }
             let direction = openingReviewFactDirection(index, facts: facts, viewport: viewport)
             observations.append("target frame: \(String(describing: facts[index])); direction: \(direction)")
@@ -303,9 +312,8 @@ extension NativeInvestmentOpeningTests {
                     facts[index], moveUp: moveUp, in: lists.firstMatch, viewport: viewport, log: &observations)
             else { break }
         }
-        let facts = XCTAttachment(string: observations.joined(separator: "\n") + "\n\n" + app.debugDescription)
-        facts.name = "Current holding readout arrangement full AX · " + identifier
-        facts.lifetime = .keepAlways; add(facts)
+        attachFailureHierarchy(
+            !visible, observations, named: "Current holding readout arrangement full AX · " + identifier, in: app)
         let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         image.name = "Current holding readout arrangement original window · " + identifier
         image.lifetime = .keepAlways; add(image)
@@ -373,7 +381,8 @@ extension NativeInvestmentOpeningTests {
                     ShellFrameContainment.equivalentFrame($0, $1)
                 }),
                 let facts = openingReviewFactFrames(
-                    order, form: forms.firstMatch, in: app, log: &observations, allowsNone: true)
+                    order, form: { $0.all(.collectionView, "native.investment.opening.form").first }, in: app,
+                    log: &observations, allowsNone: true)
             else { break }
             previousForm = normalized[1][0]
             var direction = openingReviewFactDirection(index, facts: facts, viewport: body.frame)
@@ -391,9 +400,8 @@ extension NativeInvestmentOpeningTests {
                     facts[index], moveUp: moveUp, in: forms.firstMatch, viewport: body.frame, log: &observations)
             else { break }
         }
-        let facts = XCTAttachment(string: observations.joined(separator: "\n") + "\n\n" + app.debugDescription)
-        facts.name = "Direct opening Review fact reach full AX · " + identifier
-        facts.lifetime = .keepAlways; add(facts)
+        attachFailureHierarchy(
+            !visible, observations, named: "Direct opening Review fact reach full AX · " + identifier, in: app)
         let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         image.name = "Direct opening Review fact reach original window · " + identifier
         image.lifetime = .keepAlways; add(image)
@@ -428,18 +436,19 @@ extension NativeInvestmentOpeningTests {
     }
 
     private func openingReviewFactFrames(
-        _ order: [String], form: XCUIElement, in app: XCUIApplication, log: inout [String], allowsNone: Bool = false
+        _ order: [String], form: (NativeAXNode) -> NativeAXNode?, in app: XCUIApplication, log: inout [String],
+        allowsNone: Bool = false
     ) -> [Int: CGRect]? {
+        guard let tree = app.accessibilityTree, let host = form(tree) else { return nil }
         var frames: [Int: CGRect] = [:]
         for (index, identifier) in order.enumerated() {
-            let local = form.descendants(matching: .any).matching(identifier: identifier)
-            let global = app.descendants(matching: .any).matching(identifier: identifier)
+            let local = host.all(nil, identifier), global = tree.all(nil, identifier)
             log.append("fact \(identifier); scoped/global counts: \(local.count)/\(global.count)")
             guard local.count <= 1, global.count == local.count else { return nil }
             if local.count == 1 {
-                let frame = local.firstMatch.frame
+                let frame = local[0].frame
                 log.append("realized fact \(identifier): \(frame)")
-                guard frame == global.firstMatch.frame, !frame.isNull, !frame.isEmpty, !frame.isInfinite,
+                guard frame == global[0].frame, !frame.isNull, !frame.isEmpty, !frame.isInfinite,
                     [frame.minX, frame.minY, frame.maxX, frame.maxY].allSatisfy({ $0.isFinite })
                 else { return nil }
                 frames[index] = frame
@@ -583,8 +592,6 @@ extension NativeInvestmentOpeningTests {
     func attach(_ app: XCUIApplication, named name: String) {
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = name; screenshot.lifetime = .keepAlways; add(screenshot)
-        let hierarchy = XCTAttachment(string: app.debugDescription)
-        hierarchy.name = name + " hierarchy"; hierarchy.lifetime = .keepAlways; add(hierarchy)
     }
 }
 
@@ -640,10 +647,8 @@ extension XCTestCase {
             positions.append("movement: \(attempt); native start/end: \(rawStart)/\(rawEnd); form: \(formFrame)")
             start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
         }
-        let hierarchy = XCTAttachment(string: positions.joined(separator: "\n") + "\n\n" + app.debugDescription)
         let name = opening ? "Opening control" : "Holding control"
-        hierarchy.name = name + " complete row before one tap · " + field
-        hierarchy.lifetime = .keepAlways; add(hierarchy)
+        attachFailureHierarchy(!clear, positions, named: name + " complete row before one tap · " + field, in: app)
         let pixels = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
         pixels.name = name + " original native window before one tap · " + field
         pixels.lifetime = .keepAlways; add(pixels)
@@ -714,9 +719,8 @@ extension XCTestCase {
             start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
         }
         let nativeWindow = app.windows.firstMatch
-        let hierarchy = XCTAttachment(string: positions.joined(separator: "\n") + "\n\n" + app.debugDescription)
-        hierarchy.name = "Holding currency bounded arrangement and original full hierarchy"
-        hierarchy.lifetime = .keepAlways; add(hierarchy)
+        attachFailureHierarchy(
+            !clear, positions, named: "Holding currency bounded arrangement and original full hierarchy", in: app)
         let pixels = XCTAttachment(screenshot: nativeWindow.screenshot())
         pixels.name = "Holding currency original native window before tap"
         pixels.lifetime = .keepAlways; add(pixels)
@@ -735,28 +739,26 @@ extension XCTestCase {
     func investmentInputViewport(in app: XCUIApplication, opening: Bool) -> (frame: CGRect, details: String) {
         let formID = opening ? "native.investment.opening.form" : "native.investment.form"
         let barID = opening ? "Edit investment opening" : "New investment holding"
-        let forms = app.collectionViews.matching(identifier: formID),
-            bars = app.navigationBars.matching(identifier: barID)
-        let windows = app.windows.containing(.collectionView, identifier: formID)
-            .containing(.navigationBar, identifier: barID)
+        guard let tree = app.accessibilityTree else { return (.null, "no accessibility snapshot") }
+        let forms = tree.all(.collectionView, formID), bars = tree.all(.navigationBar, barID)
+        let windows = tree.all(.window).filter {
+            $0.contains(.collectionView, formID) && $0.contains(.navigationBar, barID)
+        }
         let actionIDs =
             opening
             ? ["native.investment.opening.review", "native.investment.opening.save"] : ["native.investment.save"]
-        let predicate = NSPredicate(format: "identifier IN %@", actionIDs)
-        let actions = app.buttons.matching(predicate)
+        let actions = tree.all(.button).filter { actionIDs.contains($0.identifier) }
         let counts = "window/form/nav/command counts: \(windows.count)/\(forms.count)/\(bars.count)/\(actions.count)"
         guard windows.count == 1, forms.count == 1, bars.count == 1, actions.count == 1 else { return (.null, counts) }
-        let ownedActions = windows.firstMatch.buttons.matching(predicate)
-        guard ownedActions.count == 1, ownedActions.firstMatch.identifier == actions.firstMatch.identifier,
-            ownedActions.firstMatch.frame == actions.firstMatch.frame
+        let ownedActions = windows[0].all(.button).filter { actionIDs.contains($0.identifier) }
+        guard ownedActions.count == 1, ownedActions[0].identifier == actions[0].identifier,
+            ownedActions[0].frame == actions[0].frame
         else { return (.null, counts + "; window command count: \(ownedActions.count)") }
-        let window = windows.firstMatch.frame
-        let form = forms.firstMatch.frame, bar = bars.firstMatch.frame, save = ownedActions.firstMatch.frame
-        let indicators = forms.firstMatch.otherElements.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Vertical scroll bar")
-        ).allElementsBoundByIndex.map(\.frame)
+        let window = windows[0].frame
+        let form = forms[0].frame, bar = bars[0].frame, save = ownedActions[0].frame
+        let indicators = forms[0].all(.other).filter { $0.label.hasPrefix("Vertical scroll bar") }.map(\.frame)
         let details =
-            counts + "; command: \(ownedActions.firstMatch.identifier); window: \(window); form: \(form); "
+            counts + "; command: \(ownedActions[0].identifier); window: \(window); form: \(form); "
             + "bar: \(bar); command frame: \(save); native scroll indicators: \(indicators)"
         let rectangles = [window, form, bar, save] + indicators
         guard rectangles.allSatisfy({ [$0.minX, $0.minY, $0.width, $0.height].allSatisfy(\.isFinite) }),
@@ -772,4 +774,33 @@ extension XCTestCase {
         let viewport = CGRect(x: body.minX, y: top, width: body.width, height: max(0, bottom - top))
         return (viewport, details)
     }
+}
+
+extension NativeTestBook {
+    static let investmentCash = NativeTestBook(currency: "EUR").account("Investment cash", opening: "500")
+    static let deliveryCash = NativeTestBook(currency: "EUR").account("Delivery cash", opening: "500")
+}
+
+@MainActor
+extension XCTestCase {
+    func attachFailureHierarchy(_ failed: Bool, _ facts: [String], named name: String, in app: XCUIApplication) {
+        guard failed else { return }
+        let hierarchy = XCTAttachment(string: facts.joined(separator: "\n") + "\n\n" + app.debugDescription)
+        hierarchy.name = name; hierarchy.lifetime = .keepAlways; add(hierarchy)
+    }
+}
+
+@MainActor
+func dragInvestmentForm(
+    toward target: XCUIElement, viewport: CGRect, absentStep: CGFloat, down: Bool, in app: XCUIApplication
+) {
+    let room = viewport.isNull || viewport.isEmpty ? 2 * absentStep : viewport.height * 0.6
+    var distance = absentStep
+    if target.exists, !viewport.isNull, !viewport.isEmpty {
+        let frame = target.frame
+        let overflow = down ? viewport.minY - frame.minY : frame.maxY - viewport.maxY
+        distance = min(room, max(60, overflow + 24))
+    }
+    let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+    start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: down ? distance : -distance)))
 }

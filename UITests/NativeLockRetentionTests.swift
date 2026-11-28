@@ -2,8 +2,9 @@ import XCTest
 
 @MainActor
 extension NativeLockTests {
-    func testCancelledAndFailedUnlockKeepTheUnsavedEntryBehindTheGate() async throws {
-        let app = launchLock(result: "authenticated,cancelled,failed,authenticated", enabled: true)
+    func testRefusedUnlockKeepsTheUnsavedEntryAndTheRecordDetailBehindTheGate() async throws {
+        let app = launchLock(
+            result: "authenticated,cancelled,failed,authenticated,cancelled,authenticated", enabled: true)
         unlock(app)
         await createAccount(app)
         app.shellElement("shell.toolbar.add").tap()
@@ -25,21 +26,6 @@ extension NativeLockTests {
         unlock(app)
         XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(amount.value as? String, "12.50")
-    }
-
-    func testCancelledUnlockKeepsTheRecordDetailBehindTheGate() async throws {
-        let app = launchLock(result: "authenticated,cancelled,authenticated", enabled: true)
-        unlock(app)
-        await createAccount(app)
-        app.shellElement("shell.toolbar.add").tap()
-        XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
-        app.shellElement("native.entry.manual").tap()
-        app.shellElement("native.entry.account").tap()
-        app.buttons["Safe account · EUR"].tap()
-        let amount = app.textFields["native.entry.amount"]
-        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
-        amount.tap()
-        amount.typeText("20")
         let save = app.shellElement("native.entry.save")
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready)
