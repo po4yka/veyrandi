@@ -139,7 +139,7 @@
     extension NativePurchasePatternsPage {
         private func smallLine(_ limit: Money) -> NativeSmallPurchases? {
             guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return nil }
-            return try? NativePurchasePatterns.small(ledger: book, threshold: limit, today: today)
+            return NativePurchasePatterns.smallIfAvailable(ledger: book, threshold: limit, today: today)
         }
 
         private func smallLabel(_ limit: Money, _ line: NativeSmallPurchases) -> Text {

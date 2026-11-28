@@ -160,7 +160,7 @@
                 guard let unit, let read = ledger.financialRead else { return }
                 let space = ledger.spaceID
                 guard
-                    let prepared = try? NativeWalletConfirmation.prepare(
+                    let prepared = NativeWalletConfirmation.prepareIfAvailable(
                         capture, unit: .init(spaceID: space, id: unit),
                         category: category.map { .init(spaceID: space, id: $0) },
                         read: read, stamp: (ledger.deviceID, Date())),

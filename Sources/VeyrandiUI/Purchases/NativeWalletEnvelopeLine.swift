@@ -15,7 +15,7 @@
             Group {
                 switch line {
                 case .value(let value)? where !hidden:
-                    if value.after.isNegative, let over = try? value.after.negated() {
+                    if value.after.isNegative, let over = value.after.negatedIfRepresentable {
                         Text.shell("Over \(value.envelope.name) by \(text.money(over)) if confirmed")
                     } else {
                         Text.shell("\(text.money(value.after)) left in \(value.envelope.name) if confirmed")
@@ -32,7 +32,7 @@
 
         @ViewBuilder private var allowance: some View {
             if let line, let today = NativeFinancialDay.current(referenceDate),
-                case .value(let value)? = try? NativePurchaseChecks.allowanceLine(line, today: today)
+                case .value(let value)? = NativePurchaseChecks.allowanceLineIfAvailable(line, today: today)
             {
                 if let short = value.shortBy {
                     Text.shell("\(text.money(value.perDay)) a day · Short by \(text.money(short)) if confirmed")
@@ -47,11 +47,11 @@
         private var line: NativeCheckLine<NativeEnvelopeAfter>? {
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
                 let category = NativePurchaseEnvelopes.category(forMerchant: capture.merchant, ledger: read.ledger),
-                let rates = try? NativeRatesToday.forPurchase(
+                let rates = NativeRatesToday.forPurchaseIfAvailable(
                     price: capture.amount, read: read, rates: currencySession?.value?.activeRates,
                     reportingCurrency: currencySession?.value?.reportingCurrency, today: today)
             else { return nil }
-            return try? NativePurchaseChecks.envelopeLine(
+            return NativePurchaseChecks.envelopeLineIfAvailable(
                 .init(price: capture.amount, category: category), read: read, rates: rates, today: today)
         }
     }

@@ -71,10 +71,10 @@
             case .wait(let id):
                 if let wait = purchases.book.waits.first(where: { $0.id == id }) { sheet = .decide(wait) }
             case .review(let event):
-                let eligible = try? NativePurchaseReviews.eligible(
+                let eligible = NativePurchaseReviews.eligibleIfAvailable(
                     ledger: book, book: purchases.book, reportingCurrency: currency?.value?.reportingCurrency,
                     rates: currency?.value?.activeRates ?? [], today: today)
-                let purchase = eligible?.first { $0.event.rawValue == event }
+                let purchase = eligible.first { $0.event.rawValue == event }
                 if let purchase { sheet = .review(purchase) }
             }
         }
