@@ -223,8 +223,10 @@
                             try LocalizedMoneyInput.parse(credited, currency: $0, locale: locale)
                         }
                         let allocations = try NativeRefundPurchaseInput.allocations(
-                            purchases, primary: current, total: money, allowExcess: allowExcess, read: read.ledger,
-                            locale: locale, day: day)
+                            purchases,
+                            in: .init(
+                                primary: current, total: money, allowExcess: allowExcess, read: read.ledger,
+                                locale: locale, day: day))
                         let parts =
                             try purchases.isEmpty && !chosen.isEmpty
                             ? NativePurchaseRefund.shares(

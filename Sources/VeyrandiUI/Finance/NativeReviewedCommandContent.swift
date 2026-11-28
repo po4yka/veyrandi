@@ -60,8 +60,23 @@
             }
         }
 
-        // swiftlint:disable:next cyclomatic_complexity
         @ViewBuilder private func content(_ operation: LedgerCommandOperation) -> some View {
+            switch operation {
+            case .investmentAsset, .investmentHolding, .noncashPosition, .capitalSnapshot, .reviewedInvestmentOpening,
+                .reviewedInvestmentTrade, .reviewedInvestmentReversal, .reviewedInvestmentAction,
+                .reviewedInvestmentActionReversal:
+                investmentContent(operation)
+            case .category, .tag, .place, .rule, .template, .counterparty, .reorderCategories, .reorderAccounts:
+                NativeCatalogCommandContent(operation: operation)
+            case .reviewedSubscription, .budget, .repeatingPayment, .fundingTarget, .goal, .receivedCashAssignment,
+                .reviewedFundingUse, .reviewedPlanFundingUse, .reviewedFundingProposal, .reviewedFundingMove,
+                .reviewedGoalRelease:
+                planningContent(operation)
+            default: recordContent(operation)
+            }
+        }
+
+        @ViewBuilder private func investmentContent(_ operation: LedgerCommandOperation) -> some View {
             switch operation {
             case .investmentAsset(let value): investmentAsset(value)
             case .investmentHolding(let value): investmentHolding(value)
@@ -70,6 +85,12 @@
             case .reviewedInvestmentTrade: trade()
             case .reviewedInvestmentReversal: reversal()
             case .reviewedInvestmentAction, .reviewedInvestmentActionReversal: investmentAction(operation)
+            default: EmptyView()
+            }
+        }
+
+        @ViewBuilder private func recordContent(_ operation: LedgerCommandOperation) -> some View {
+            switch operation {
             case .reviewedDebtSettlement(let value): repayment(value)
             case .reviewedDebtSettlementChange(let value): debtChange(value)
             case .debt(let value): debt(value)
@@ -83,25 +104,26 @@
                 date(record.cutoff)
                 money(record.statement)
             case .event(let value): event(value)
-            case .category, .tag, .place, .rule, .template, .counterparty, .reorderCategories, .reorderAccounts:
-                NativeCatalogCommandContent(operation: operation)
-            case .reviewedSubscription(let value):
-                subscription(value)
-            case .budget(let value): budgetFacts(value)
-            case .repeatingPayment(let value): name(value.rule.name)
-            case .fundingTarget(let value): fundingTarget(value)
-            case .goal(let value):
-                Text.shell("Goal")
-                if let unit = value.account { source(.accountUnit(unit)) }
-            case .receivedCashAssignment, .reviewedFundingUse, .reviewedPlanFundingUse, .reviewedFundingProposal,
-                .reviewedFundingMove, .reviewedGoalRelease:
-                fundingContent(operation)
             case .trashEvents(let ids):
                 Text.shell("Move selected records to Trash")
                 records(ledger.book?.events.filter { ids.contains($0.id) } ?? [])
             case .restore(let id):
                 Text.shell("Restore records")
                 records(ledger.book?.trash.first { $0.group.id == id }?.priorEvents ?? [])
+            default: EmptyView()
+            }
+        }
+
+        @ViewBuilder private func planningContent(_ operation: LedgerCommandOperation) -> some View {
+            switch operation {
+            case .reviewedSubscription(let value): subscription(value)
+            case .budget(let value): budgetFacts(value)
+            case .repeatingPayment(let value): name(value.rule.name)
+            case .fundingTarget(let value): fundingTarget(value)
+            case .goal(let value):
+                Text.shell("Goal")
+                if let unit = value.account { source(.accountUnit(unit)) }
+            default: fundingContent(operation)
             }
         }
 
