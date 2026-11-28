@@ -1,0 +1,151 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    extension AskAIPage {
+        var failure: some View {
+            Section {
+                AskAIFailureText(failure: session?.failure)
+                if let session, let recovery = session.recovery, case .request(let reason) = session.failure {
+                    NativeAnalysisRecoveryButton(recovery: recovery, failure: reason, action: recover).disabled(busy)
+                } else if session?.failure != .request(.cancelled), session?.failure != .request(.unsupportedLanguage) {
+                    Button(action: reload) { Text.shell("Check again") }.disabled(busy).buttonStyle(.actionCapsule)
+                }
+            }
+        }
+
+        func recover(_ recovery: NativeAnalysisRecovery) {
+            switch recovery {
+            case .tryAgain: retry(retrying: true)
+            case .reviewAgain: reviewAgain()
+            case .changeContext:
+                if draft.isEmpty, let text = session?.retainedRequest?.conversation.question { draft = text }
+                scopeSheet = true
+            case .chooseRoute, .replaceKey: routeSettings = true
+            case .checkAgain: reload()
+            }
+        }
+
+        func perform() {
+            guard let session, let disclosure else { return }
+            let sent = sentQuestion
+            if draft.trimmingCharacters(in: .whitespacesAndNewlines) == sent { draft = "" }
+            Task {
+                await session.performReviewed(disclosure: disclosure)
+                if case .request = session.failure, draft.isEmpty { draft = sent }
+            }
+        }
+
+        func send() {
+            guard canSend else { return }
+            composing = false
+            submit(draft.trimmingCharacters(in: .whitespacesAndNewlines), retrying: false)
+        }
+
+        func takePendingReview() {
+            guard let pending = shell.pendingAIReview, let session, ready else { return }
+            guard !busy else { shell.pendingAIReview = nil; return }
+            shell.pendingAIReview = nil
+            let mark = NativeAIReviewMark(policy: pending.policy, period: pending.period)
+            if let done = session.history.first(where: {
+                $0.prepared.request.review == mark && $0.state == .validated
+            }) {
+                shell.open(.analytics(.historyRun(runID: done.prepared.request.run.id.rawValue)))
+                return
+            }
+            session.startNewThread()
+            period = .since
+            periodStart = NativeFinancialDay.display(pending.period) ?? Date()
+            let question = Localizer(locale: locale)(
+                pending.monthly ? "Review my finances for this month." : "Review my finances for this week.")
+            submit(question, retrying: false, review: mark)
+        }
+
+        func takePendingQuestion() {
+            guard let question = shell.pendingAIQuestion else { return }
+            runsOpen = false
+            guard session != nil, ready, !busy else {
+                if busy { shell.pendingAIQuestion = nil }
+                return
+            }
+            shell.pendingAIQuestion = nil
+            session?.startNewThread()
+            submit(question, retrying: false)
+        }
+
+        func askAgain(_ record: NativeAnalysisRecord) {
+            submit(record.prepared.request.conversation.question, retrying: false)
+        }
+
+        func takePendingScope() {
+            guard let pending = shell.pendingAIScope, !busy else { return }
+            shell.pendingAIScope = nil
+            session?.startNewThread()
+            chosenUnits = nil
+            if let start = pending.start, let date = NativeFinancialDay.display(start) {
+                period = .since; periodStart = date
+            } else {
+                period = .month
+            }
+            draft = ""
+            composing = true
+        }
+
+        func submit(_ text: String, retrying: Bool, review: NativeAIReviewMark? = nil) {
+            guard let session, let disclosure else { return }
+            Task {
+                let reviewed = await session.ask(disclosure: disclosure, retrying: retrying) { thread in
+                    try request(question: text, thread: thread, review: review)
+                }
+                sentQuestion = text
+                guard reviewed else {
+                    if draft.isEmpty { draft = text }
+                    if session.failure == nil { invalid = true }
+                    return
+                }
+                invalid = false
+                if session.needsReview { reviewSheet = true } else { perform() }
+            }
+        }
+
+        func request(
+            question: String, thread: EntityID<AIConversation>?, review: NativeAIReviewMark?
+        ) throws -> NativeAccountAnalysisRequest {
+            guard let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(referenceDate ?? Date()),
+                let chosen = period.period(start: periodStart), case .available(let model) = session?.readiness
+            else { throw NativeAnalysisFailure.invalidScope }
+            let preferences = currencySession?.value
+            return try NativeAnalysisConsent.request(
+                read: read, units: units, cutoff: cutoff, language: language, model: model,
+                spending: .init(
+                    period: chosen, currency: preferences?.reportingCurrency, rates: preferences?.activeRates ?? []),
+                conversation: .init(question: question), thread: thread, review: review, domains: domains)
+        }
+
+        func retry(retrying: Bool) {
+            guard
+                let text = session?.retainedRequest?.conversation.question
+                    ?? session?.turns.last?.prepared.request.conversation.question
+            else { invalid = true; return }
+            submit(text, retrying: retrying, review: session?.retainedRequest?.review)
+        }
+
+        func reviewAgain() {
+            let text = session?.retainedRequest?.conversation.question
+            Task {
+                await session?.load(spaceID: ledger.spaceID, language: language)
+                if let text {
+                    submit(text, retrying: false, review: session?.retainedRequest?.review)
+                } else {
+                    retry(retrying: false)
+                }
+            }
+        }
+
+        func invalidate() { invalid = false; session?.clearReview() }
+        func reload() { Task { await session?.load(spaceID: ledger.spaceID, language: language) } }
+        func retryHistory() { Task { await session?.retryHistory() } }
+    }
+#endif

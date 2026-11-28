@@ -11,29 +11,33 @@ extension NativeCaptureSession {
         failure = nil; imageNotKept = false; tripLinkPending = false
         for card in cards where selected.contains(card.id) {
             guard NativeCaptureReview.money(card, unit: unit) != nil, !needsDecision(card) else { continue }
-            if card.planned {
-                guard await savePlan(card, unit: unit) else { return }
-                continue
-            }
-            guard let draft = await reviewedDraft(card, unit: unit, today: today, locale: locale),
-                let prepared = draft.prepared
-            else { return }
-            if await !ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date()) {
-                switch await release(prepared.command, basis: prepared.basis) {
-                case .saved: break
-                case .kept: failure = .save; return
-                case .released:
-                    await reviewAgain(draft, card: card, unit: unit, today: today, locale: locale)
-                    failure = .save; return
-                }
-            }
-            await keepImage(for: draft)
-            if await finishTripLink(draft) {
-                try? await ledger.draftStore.remove(id: draft.id, spaceID: draft.spaceID)
-            }
-            remove(card); savedCount += 1
+            guard await saveCard(card, unit: unit, today: today, locale: locale) else { return }
         }
         if cards.isEmpty { phase = .saved }
+    }
+
+    private func saveCard(
+        _ card: NativeCaptureCard, unit: AccountUnit, today: FinancialDate, locale: Locale
+    ) async -> Bool {
+        if card.planned { return await savePlan(card, unit: unit) }
+        guard let draft = await reviewedDraft(card, unit: unit, today: today, locale: locale),
+            let prepared = draft.prepared
+        else { return false }
+        if await !ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date()) {
+            switch await release(prepared.command, basis: prepared.basis) {
+            case .saved: break
+            case .kept: failure = .save; return false
+            case .released:
+                await reviewAgain(draft, card: card, unit: unit, today: today, locale: locale)
+                failure = .save; return false
+            }
+        }
+        await keepImage(for: draft)
+        if await finishTripLink(draft) {
+            try? await ledger.draftStore.remove(id: draft.id, spaceID: draft.spaceID)
+        }
+        remove(card); savedCount += 1
+        return true
     }
 
     private func savePlan(_ card: NativeCaptureCard, unit: AccountUnit) async -> Bool {
