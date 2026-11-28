@@ -15,7 +15,12 @@ public actor UserNotificationsWarrantyReminderCenter: NativeWarrantyReminderSche
     }
 
     public func requestPermission() async -> Bool {
-        (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
+        do {
+            return try await center.requestAuthorization(options: [.alert, .sound])
+        } catch {
+            NativeFailureLog.record("warranty reminder authorization", error)
+            return false
+        }
     }
 
     private var last: Task<Bool, Never>?
@@ -56,8 +61,12 @@ public actor UserNotificationsWarrantyReminderCenter: NativeWarrantyReminderSche
             content.title = russian ? "Гарантия" : "Warranty"
             content.body = Self.body(daysLeft: request.daysLeft, russian: russian)
             content.sound = .default
-            try? await center.add(
-                UNNotificationRequest(identifier: Self.prefix + request.id, content: content, trigger: trigger))
+            do {
+                try await center.add(
+                    UNNotificationRequest(identifier: Self.prefix + request.id, content: content, trigger: trigger))
+            } catch {
+                NativeFailureLog.record("warranty reminder add", error)
+            }
         }
         return true
     }

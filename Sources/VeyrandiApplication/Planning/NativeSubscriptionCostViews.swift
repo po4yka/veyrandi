@@ -120,6 +120,11 @@ public struct NativeSubscriptionWhatIf: Hashable, Sendable {
 
 extension NativeSubscriptionPlanRow {
     public var averageMonth: ExactQuantity? {
-        try? MoneyCalculations.quotient(total, by: ExactDecimal(integer: 12))
+        do {
+            return try MoneyCalculations.quotient(total, by: ExactDecimal(integer: 12))
+        } catch {
+            NativeFailureLog.record("subscription average month", error)
+            return nil
+        }
     }
 }

@@ -71,7 +71,7 @@ public enum NativeCaptureReview {
     }
 
     private static func savable(_ amount: ExactDecimal, currency: Currency) -> Bool {
-        amount.isPositive && (try? Money(amount, currency: currency).requireEntryPrecision()) != nil
+        amount.isPositive && Money(amount, currency: currency).hasEntryPrecision
     }
 
     public static func initialSelection(_ cards: [NativeCaptureCard], unit: AccountUnit?) -> Set<UUID> {

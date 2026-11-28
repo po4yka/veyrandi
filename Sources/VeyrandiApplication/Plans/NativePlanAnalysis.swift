@@ -120,7 +120,7 @@ public enum NativePlanAnalysis {
         return .init(
             cost: cost, paid: paid, stillToPay: still, assigned: assigned, extra: extra, shortage: shortage,
             exposure: exposure, paidByStage: paidByStage,
-            nextAction: nextAction(plan, cost: cost, still: still, paidByStage: paidByStage, today: cutoff),
+            nextAction: try nextAction(plan, cost: cost, still: still, paidByStage: paidByStage, today: cutoff),
             inactivePayments: inactive)
     }
 
@@ -201,13 +201,13 @@ public enum NativePlanAnalysis {
     private static func nextAction(
         _ plan: NativePlan, cost: NativePlanCostFigures, still: Money?,
         paidByStage: [EntityID<PaymentStage>: Money], today: FinancialDate
-    ) -> NativePlanNextAction? {
+    ) throws -> NativePlanNextAction? {
         guard plan.status != .cancelled, plan.status != .completed else { return nil }
         if plan.status == .draft { return .finish }
         if !cost.complete || cost.cash == nil { return .setPrice }
-        let dueBy = try? today.adding(days: 14)
+        let dueBy = try today.adding(days: 14)
         let upcoming = plan.stages.filter { stage in
-            guard let due = stage.dueDate, let dueBy, due <= dueBy else { return false }
+            guard let due = stage.dueDate, due <= dueBy else { return false }
             return (paidByStage[stage.id]?.amount ?? .zero) < stage.amount.amount
         }
         .compactMap { stage in stage.dueDate.map { (day: $0, stage: stage.id) } }

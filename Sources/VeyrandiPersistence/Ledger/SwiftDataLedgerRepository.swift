@@ -235,7 +235,7 @@ extension SwiftDataLedgerRepository {
         let held = try Self.heldCommands(header.rejectedCommands)
         let survivingHeld = try held.filter { command in
             guard !book.execution.purgedOperationIDs.contains(command.operationID) else { return false }
-            guard let decoded = try? NativeSyncPayloadWire.decode(command.payload, known: book.units) else {
+            guard let decoded = NativeSyncPayloadWire.decodeHeld(command.payload, known: book.units) else {
                 return true
             }
             return try !book.referencesPurgedEvent(decoded)

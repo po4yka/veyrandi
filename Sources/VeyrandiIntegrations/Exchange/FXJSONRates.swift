@@ -23,10 +23,9 @@ extension FXNormalization {
         case nil, .null?, .flag(false)?: hasError = false
         default: hasError = true
         }
-        if hasError || root["success"]?.bool == false || (try? root["result"]?.text) == "error" {
+        if hasError || root["success"]?.bool == false || root["result"]?.textValue == "error" {
             let identifier =
-                (try? root["error-type"]?.text) ?? (try? root["error"]?["code"]?.text) ?? (try? root["status"]?.text)
-                ?? ""
+                root["error-type"]?.textValue ?? root["error"]?["code"]?.textValue ?? root["status"]?.textValue ?? ""
             if ["invalid-key", "inactive-account", "101", "102", "401"].contains(identifier) {
                 throw FXError.unauthorized
             }

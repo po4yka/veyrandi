@@ -15,7 +15,7 @@ struct NativeAgentEntryRow {
         }
         let source = try Self.unit(row, account: "account", currency: "currency", book: book)
         guard let text = row["amount"]?.text, let amount = Money(exactly: text, currency: source.currency),
-            (try? amount.requirePositive()) != nil, (try? amount.requireEntryPrecision()) != nil
+            amount.isPositive, amount.hasEntryPrecision
         else {
             throw NativeAgentRowFailure(
                 field: "amount",

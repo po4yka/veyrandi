@@ -206,7 +206,11 @@ public enum NativeDebtPayoffPreparation {
     public static func isCurrent(
         _ payoff: RetainedDebtPayoff, read: FinancialEngineRead, cutoff: FinancialDate
     ) -> Bool {
-        (try? sourceDigest(read: read, currency: payoff.budget.currency, cutoff: cutoff)) == payoff.sourceDigest
+        do {
+            return try sourceDigest(read: read, currency: payoff.budget.currency, cutoff: cutoff) == payoff.sourceDigest
+        } catch {
+            return false
+        }
     }
 
     private static func openDebts(

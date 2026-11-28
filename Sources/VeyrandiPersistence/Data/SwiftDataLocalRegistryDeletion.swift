@@ -132,9 +132,8 @@ extension SwiftDataLocalDataRegistry {
     static func retireDeletedBooks(in container: ModelContainer, root: URL, registryURL: URL) throws {
         try LedgerStoreGate.forStore(registryURL).criticalSection.withLock { _ in
             let context = ModelContext(container)
-            guard let record = try? context.fetch(FetchDescriptor<StoredNativeLocalRegistry>()).first,
-                let value = try? JSONDecoder().decode(NativeLocalRegistryWire.self, from: record.contents).value()
-            else { return }
+            guard let record = try context.fetch(FetchDescriptor<StoredNativeLocalRegistry>()).first else { return }
+            let value = try JSONDecoder().decode(NativeLocalRegistryWire.self, from: record.contents).value()
             for book in value.deletions.compactMap(\.cleanupBook) { retireStores(of: book, root: root) }
         }
     }

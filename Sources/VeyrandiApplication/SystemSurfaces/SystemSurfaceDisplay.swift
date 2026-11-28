@@ -54,8 +54,13 @@ public enum SystemSurfaceDisplay {
     public static func itemsThisWeek(
         _ upcoming: SystemSurfaceUpcoming, on day: FinancialDate, firstWeekday: Int
     ) -> [SystemSurfaceUpcoming.Item] {
-        guard let start = try? weekStart(of: day, firstWeekday: firstWeekday), let end = try? start.adding(days: 6)
-        else { return [] }
+        let end: FinancialDate
+        do {
+            end = try weekStart(of: day, firstWeekday: firstWeekday).adding(days: 6)
+        } catch {
+            NativeFailureLog.record("system surface week range", error)
+            return []
+        }
         return items(upcoming, on: day).filter { $0.date <= end }
     }
 

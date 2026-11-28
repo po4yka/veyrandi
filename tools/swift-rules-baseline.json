@@ -11,7 +11,7 @@
   "nonisolated-unsafe": {},
   "swiftlint-disable": {
     "App": 5,
-    "Sources/VeyrandiApplication": 56,
+    "Sources/VeyrandiApplication": 55,
     "Sources/VeyrandiCore": 6,
     "Sources/VeyrandiPersistence": 8,
     "Sources/VeyrandiUI": 20,
@@ -21,9 +21,6 @@
   "task-detached": {},
   "try-optional": {
     "App": 64,
-    "Sources/VeyrandiApplication": 156,
-    "Sources/VeyrandiIntegrations": 40,
-    "Sources/VeyrandiPersistence": 28,
     "Sources/VeyrandiUI": 487
   },
   "unchecked-sendable": {},

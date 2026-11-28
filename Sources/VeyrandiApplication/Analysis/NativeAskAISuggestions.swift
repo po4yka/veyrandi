@@ -20,20 +20,27 @@ public enum NativeAskAISuggestions {
         spending: NativeSpendingRequest
     ) -> [NativeAskAISuggestion] {
         var result: [NativeAskAISuggestion] = [.spending]
-        if let facts = try? NativeSpendingCalculation.facts(
-            units: units, spending: spending, cutoff: cutoff, read: read),
-            facts.complete, let category = category(facts)
-        {
-            result.append(category)
+        do {
+            let facts = try NativeSpendingCalculation.facts(
+                units: units, spending: spending, cutoff: cutoff, read: read)
+            if facts.complete, let category = try category(facts) { result.append(category) }
+        } catch {
+            NativeFailureLog.record("ask AI category suggestion", error)
         }
-        if let charges = subscriptions(read: read, cutoff: cutoff) { result.append(.subscriptions(charges)) }
+        do {
+            if let charges = try subscriptions(read: read, cutoff: cutoff) { result.append(.subscriptions(charges)) }
+        } catch {
+            NativeFailureLog.record("ask AI subscription suggestion", error)
+        }
         return result
     }
 
-    private static func category(_ facts: NativeSpendingFacts) -> NativeAskAISuggestion? {
+    private static func category(_ facts: NativeSpendingFacts) throws -> NativeAskAISuggestion? {
         let named = facts.categories.filter { $0.category != nil && !$0.name.isEmpty }
-        if let previous = try? facts.previous, !previous.isZero {
-            guard let top = named.first, let change = try? top.change, !change.isZero else { return nil }
+        if try !facts.previous.isZero {
+            guard let top = named.first else { return nil }
+            let change = try top.change
+            guard !change.isZero else { return nil }
             guard change.isNegative else { return .rose(category: top.name, change: change) }
             return .fell(category: top.name, change: change.negated())
         }
@@ -42,17 +49,16 @@ public enum NativeAskAISuggestions {
         return .largest(category: top.name, amount: top.current)
     }
 
-    private static func subscriptions(read: FinancialEngineRead, cutoff: FinancialDate) -> Money? {
-        guard let end = try? cutoff.adding(days: subscriptionDays - 1),
-            let window = FinancialDateRange(checkedStart: cutoff, end: end)
-        else { return nil }
-        let charges = read.ledger.planning.subscriptions
+    private static func subscriptions(read: FinancialEngineRead, cutoff: FinancialDate) throws -> Money? {
+        let end = try cutoff.adding(days: subscriptionDays - 1)
+        guard let window = FinancialDateRange(checkedStart: cutoff, end: end) else { return nil }
+        let charges = try read.ledger.planning.subscriptions
             .filter { $0.subscription.metadata.state.isActive }
-            .flatMap { plan in (try? NativeSubscriptionExpansion(plan: plan, window: window))?.charges ?? [] }
+            .flatMap { plan in try NativeSubscriptionExpansion(plan: plan, window: window).charges }
         guard let first = charges.first, charges.allSatisfy({ $0.amount.currency == first.amount.currency }) else {
             return nil
         }
-        let total = try? charges.dropFirst().reduce(first.amount) { try $0.adding($1.amount) }
-        return total.flatMap { $0.isZero ? nil : $0 }
+        let total = try charges.dropFirst().reduce(first.amount) { try $0.adding($1.amount) }
+        return total.isZero ? nil : total
     }
 }

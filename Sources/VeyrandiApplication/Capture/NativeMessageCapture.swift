@@ -39,11 +39,15 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
         let parts = calendar.dateComponents([.year, .month, .day], from: receivedAt)
-        guard let day = FinancialDate(checkedYear: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0),
-            let input = try? NativeCaptureInput(
-                source: .text, text: text, today: day, localeIdentifier: Locale.current.identifier)
+        guard let day = FinancialDate(checkedYear: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0)
         else { return false }
-        return !NativeCaptureParser.parse(input).items.isEmpty
+        do {
+            let input = try NativeCaptureInput(
+                source: .text, text: text, today: day, localeIdentifier: Locale.current.identifier)
+            return !NativeCaptureParser.parse(input).items.isEmpty
+        } catch {
+            return false
+        }
     }
 
     public func drafts(
@@ -76,8 +80,14 @@ public struct NativeMessageCaptureStore: Sendable {
     let url: URL
     public init(url: URL) { self.url = url }
     public func pending() -> [NativeMessageCaptureRequest] {
-        guard let data = try? Data(contentsOf: url) else { return [] }
-        return (try? JSONDecoder().decode([NativeMessageCaptureRequest].self, from: data)) ?? []
+        do {
+            return try JSONDecoder().decode([NativeMessageCaptureRequest].self, from: Data(contentsOf: url))
+        } catch let error as CocoaError where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile {
+            return []
+        } catch {
+            NativeFailureLog.record("message capture queue read", error)
+            return []
+        }
     }
 
     public func add(_ request: NativeMessageCaptureRequest) throws { try change { $0 + [request] } }

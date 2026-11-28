@@ -16,8 +16,13 @@ extension NativeImportEvaluation {
         var issues: [NativeImportIssue] = []
         let date = NativeImportValues.date(cell(.date, index), formatter: dateFormatter)
         if date == nil { issues.append(.date) }
-        let signed = try? NativeImportValues.amount(cell(.amount, index), decimalSeparator: settings.decimalSeparator)
-        if signed == nil || signed?.isZero == true { issues.append(.amount) }
+        var signed: ExactDecimal?
+        do {
+            signed = try NativeImportValues.amount(cell(.amount, index), decimalSeparator: settings.decimalSeparator)
+        } catch {
+            issues.append(.amount)
+        }
+        if let signed, signed.isZero { issues.append(.amount) }
         let code = cell(.currency, index).uppercased()
         let currency = code.isEmpty ? nil : Currency(isoCode: code)
         if !code.isEmpty, currency == nil { issues.append(.currency) }
@@ -69,11 +74,17 @@ extension NativeImportEvaluation {
         let currency = counts.max { ($0.value, $1.key) < ($1.value, $0.key) }
             .flatMap { best in currencies.first { $0.code == best.key } }
         let earliest = rows.compactMap(\.date).min()
+        var openingDate: FinancialDate?
+        do {
+            openingDate = try earliest?.adding(days: -1)
+        } catch {
+            NativeFailureLog.record("import account opening date", error)
+        }
         return .init(
             key: key, sourceName: source,
             name: edit?.name ?? String(NativeImportValues.plain(source).prefix(40)),
             type: edit?.type ?? recognized ?? .bank, typeRecognized: word.isEmpty || recognized != nil,
-            choice: choice, currency: currency, openingDate: try? earliest?.adding(days: -1), rowCount: rows.count,
+            choice: choice, currency: currency, openingDate: openingDate, rowCount: rows.count,
             nameIsValid: true)
     }
 
