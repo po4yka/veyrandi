@@ -42,7 +42,7 @@
         }
         private var preview: NativeCashBudgetMovePreview? {
             guard let read = ledger.financialRead, let amount else { return nil }
-            return try? NativeCashBudgetMovePreparation.preview(input, amount: amount, read: read)
+            return NativeCashBudgetMovePreparation.previewIfAvailable(input, amount: amount, read: read)
         }
         private var refused: Bool {
             guard let preview else { return true }
@@ -318,7 +318,7 @@
 
         private func reviewAgain() async {
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
-                let fresh = try? input.startingFreshReview(
+                let fresh = input.startingFreshReviewIfAvailable(
                     read: read, cutoff: today, timeZoneIdentifier: TimeZone.current.identifier)
             else { invalid = true; return }
             if let submission, !(await submission.reviewAgain()) { return }

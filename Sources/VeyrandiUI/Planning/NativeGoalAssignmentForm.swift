@@ -292,7 +292,7 @@
             guard let book = ledger.book,
                 let goal = book.planning.goals.first(where: { $0.id == input.goal.goal.id }),
                 let target = book.planning.targets.first(where: { $0.id == goal.target.id }),
-                let owner = try? NativeGoalSource(goal: goal, target: target)
+                let owner = NativeGoalSource.ifValid(goal: goal, target: target)
             else { invalid = true; return }
             let source = input.source
             let protected = input.protected, period = input.period, transferFrom = input.transferFrom

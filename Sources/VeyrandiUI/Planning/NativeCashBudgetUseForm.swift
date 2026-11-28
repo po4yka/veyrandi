@@ -320,7 +320,7 @@
         }
         private var evaluation: NativeBudgetEvaluation? {
             guard let read = ledger.financialRead else { return nil }
-            return try? NativeBudgetAnalysis.evaluate(
+            return NativeBudgetAnalysis.evaluateIfAvailable(
                 input.budget.plan, read: read, cutoff: input.cutoff, rates: rateSession?.value?.activeRates ?? [])
         }
         private var eligibleActuals: [Actual] {
@@ -367,7 +367,7 @@
                 let target = book.planning.targets.first(where: { $0.id == targetRef.id }),
                 let categoryRef = plan.rules.first?.selection.categories.first,
                 let category = book.catalog.categories.first(where: { $0.id == categoryRef.id }),
-                let owner = try? NativeCashBudgetSource(plan: plan, target: target, category: category),
+                let owner = NativeCashBudgetSource.ifValid(plan: plan, target: target, category: category),
                 let period = plan.periods.first(where: { $0.id == input.period.id }),
                 let allocation = book.planning.allocations.first(where: { $0.id == input.allocation.id })
             else { invalid = true; return }

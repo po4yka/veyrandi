@@ -232,10 +232,11 @@
             }
             busy = true
             defer { busy = false }
-            guard
-                let prepared = try? NativeGoalReleasePreparation.prepare(
+            let prepared: NativeGoalReleasePrepared
+            do {
+                prepared = try NativeGoalReleasePreparation.prepare(
                     input, amount: amount, read: read, deviceID: ledger.deviceID, at: instant)
-            else {
+            } catch {
                 failure = "Check the amount, the protection, and the minimum reserve."
                 return
             }

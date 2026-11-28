@@ -40,11 +40,16 @@ public enum NativeBudgetCoverPreparation {
         _ plan: BudgetPlan, period: BudgetPeriod, destination: EntityID<BudgetRule>, read: FinancialEngineRead,
         cutoff: FinancialDate, rates: [ExchangeRateBasis] = []
     ) throws -> [NativeBudgetEnvelopeFigures] {
-        try NativeBudgetEnvelopeAnalysis.envelopes(
-            plan, period: period, read: read, cutoff: cutoff, rates: rates
-        ).filter {
-            $0.ruleID != destination && ($0.available?.isPositive ?? false)
-        }
+        donors(
+            among: try NativeBudgetEnvelopeAnalysis.envelopes(
+                plan, period: period, read: read, cutoff: cutoff, rates: rates),
+            destination: destination)
+    }
+
+    public static func donors(
+        among envelopes: [NativeBudgetEnvelopeFigures], destination: EntityID<BudgetRule>
+    ) -> [NativeBudgetEnvelopeFigures] {
+        envelopes.filter { $0.ruleID != destination && ($0.available?.isPositive ?? false) }
     }
 
     public static func suggestedAmount(_ destination: NativeBudgetEnvelopeFigures) -> Money? {

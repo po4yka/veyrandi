@@ -79,18 +79,19 @@
 
         private var target: NativeBudgetEnvelopeFigures? {
             guard let context else { return nil }
-            return try? NativeBudgetEnvelopeAnalysis.envelopes(
+            return NativeBudgetEnvelopeAnalysis.envelopesIfAvailable(
                 context.plan, period: context.period, read: context.read, cutoff: today,
                 rates: currency?.value?.activeRates ?? []
-            ).first { $0.ruleID == input.destination }
+            )?.first { $0.ruleID == input.destination }
         }
 
         private var donors: [NativeBudgetEnvelopeFigures] {
-            guard let context else { return [] }
-            return
-                (try? NativeBudgetCoverPreparation.donors(
-                    context.plan, period: context.period, destination: input.destination, read: context.read,
-                    cutoff: today, rates: currency?.value?.activeRates ?? [])) ?? []
+            guard let context,
+                let envelopes = NativeBudgetEnvelopeAnalysis.envelopesIfAvailable(
+                    context.plan, period: context.period, read: context.read, cutoff: today,
+                    rates: currency?.value?.activeRates ?? [])
+            else { return [] }
+            return NativeBudgetCoverPreparation.donors(among: envelopes, destination: input.destination)
         }
 
         @ViewBuilder private var form: some View {
@@ -161,16 +162,24 @@
             guard let context, let source,
                 let amount = LocalizedMoneyInput.amount(
                     amountText, currency: context.plan.budget.definition.currency, locale: locale),
-                amount.isPositive,
-                let value = try? NativeBudgetCoverPreparation.prepare(
-                    input, source: source, amount: amount, read: context.read, deviceID: ledger.deviceID, at: Date(),
-                    cutoff: today, rates: currency?.value?.activeRates ?? [])
+                amount.isPositive
             else {
-                invalid = true
-                AccessibilityNotification.Announcement(Localizer(locale: locale)(Self.invalidText)).post()
+                rejectReview()
                 return
             }
-            invalid = false; prepared = value
+            do {
+                prepared = try NativeBudgetCoverPreparation.prepare(
+                    input, source: source, amount: amount, read: context.read, deviceID: ledger.deviceID, at: Date(),
+                    cutoff: today, rates: currency?.value?.activeRates ?? [])
+                invalid = false
+            } catch {
+                rejectReview()
+            }
+        }
+
+        private func rejectReview() {
+            invalid = true
+            AccessibilityNotification.Announcement(Localizer(locale: locale)(Self.invalidText)).post()
         }
 
         private func preview(_ value: NativeBudgetCoverPrepared) -> some View {
