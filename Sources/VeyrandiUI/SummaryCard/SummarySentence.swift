@@ -55,14 +55,14 @@ public struct SummarySentence: View {
         let image = Text(Image(decorative: chip.style.glyph, bundle: SummaryChip.glyphBundle))
         return switch chip.style.tone {
         case .category(let color): image.foregroundStyle(color)
-        case .label: image.foregroundStyle(.primary)
+        case .label: image.foregroundStyle(Color.primary)
         }
     }
 
     private func capsule(_ chip: SummaryChip) -> Text {
         let glued = SummaryChip.capsuleName(chip.name)
         let edge = Text(verbatim: "\u{00A0}").kerning(padding)
-        let name = Text(verbatim: glued).foregroundStyle(.primary)
+        let name = Text(verbatim: glued).foregroundStyle(Color.primary)
         let mark =
             treatment == .sticker
             ? Text(Image(decorative: chip.style.glyph, bundle: SummaryChip.glyphBundle))
@@ -74,7 +74,7 @@ public struct SummarySentence: View {
     }
 
     private func plain(_ chip: SummaryChip) -> Text {
-        Text("\(glyph(chip))\u{00A0}\(Text(verbatim: chip.name).foregroundStyle(.primary))")
+        Text("\(glyph(chip))\u{00A0}\(Text(verbatim: chip.name).foregroundStyle(Color.primary))")
     }
 }
 

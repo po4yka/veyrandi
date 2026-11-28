@@ -16,7 +16,7 @@
     }
 
     private func span(_ value: String, estimated: Bool = false) -> Text {
-        Text(verbatim: (estimated ? "≈\u{00A0}" : "") + value).foregroundStyle(.primary)
+        Text(verbatim: (estimated ? "≈\u{00A0}" : "") + value).foregroundStyle(Color.primary)
     }
 
     private func day(_ date: FinancialDate) -> String {
@@ -37,7 +37,7 @@
 
         private var text: Text {
             let date = span(day(lead.through))
-            let days = Text("\(lead.daysLeft) days", bundle: bundle).foregroundStyle(.primary)
+            let days = Text("\(lead.daysLeft) days", bundle: bundle).foregroundStyle(Color.primary)
             if hidden {
                 return lead.daysLeft > 0
                     ? Text("Budget: amounts through \(date) are hidden, with \(days) left.", bundle: bundle)

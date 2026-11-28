@@ -5,9 +5,11 @@ import VeyrandiCore
 struct SentenceSpans {
     let text: Localizer
 
-    func money(_ money: Money) -> Text { Text(verbatim: text.money(money)).foregroundStyle(.primary).monospacedDigit() }
-    func data(_ string: String) -> Text { Text(verbatim: string).foregroundStyle(.primary) }
-    func data(_ phrase: Text) -> Text { phrase.foregroundStyle(.primary) }
+    func money(_ money: Money) -> Text {
+        Text(verbatim: text.money(money)).foregroundStyle(Color.primary).monospacedDigit()
+    }
+    func data(_ string: String) -> Text { Text(verbatim: string).foregroundStyle(Color.primary) }
+    func data(_ phrase: Text) -> Text { phrase.foregroundStyle(Color.primary) }
 }
 
 extension DifferenceSentence {

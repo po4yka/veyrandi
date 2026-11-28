@@ -24,7 +24,7 @@
                         name: "Groceries", glyph: "shopping-basket"),
                     trailing: ".", size: .card
                 ) { chip in
-                    let amount = Text(verbatim: "€12.50").foregroundStyle(.primary)
+                    let amount = Text(verbatim: "€12.50").foregroundStyle(Color.primary)
                     return Text("Over by \(amount) in \(chip).", bundle: VeyrandiTypography.localizationBundle)
                 }
                 NativeCoverSticker(mid: Color("ShellCoverMid", bundle: .module)).background(
