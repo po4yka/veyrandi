@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import VeyrandiCore
+@testable import VeyrandiCore
 
 @Suite struct FinancialMonthlyReportsTests {
     private func source(
