@@ -23,6 +23,7 @@
 
     struct LumenLabFanHero: View {
         @State private var form: LumenLabFanForm
+        @State private var texture: LumenLabFanTexture
         @State private var preset: LumenLabFanPreset
         @State private var hidden: Bool
         @State private var selection: Int?
@@ -32,6 +33,7 @@
         init() {
             let words = LumenLabLaunch.state.split(separator: "-").map(String.init)
             _form = State(initialValue: words.lazy.compactMap(LumenLabFanForm.init).first ?? .prism)
+            _texture = State(initialValue: words.lazy.compactMap(LumenLabFanTexture.init).first ?? .soft)
             _preset = State(initialValue: words.lazy.compactMap(LumenLabFanPreset.init).first ?? .sample)
             _hidden = State(initialValue: words.contains("hidden"))
             _selection = State(
@@ -50,7 +52,7 @@
                 Text(verbatim: "Expense · September").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                 LumenMoneyText(money: LumenLabText.money(groups.reduce(0) { $0 + $1.amount }), size: .hero)
                     .environment(\.amountsHidden, hidden)
-                LumenLabFanMark(groups: groups, form: form, hidden: hidden, selection: $selection)
+                LumenLabFanMark(groups: groups, form: form, texture: texture, hidden: hidden, selection: $selection)
                     .padding(.top, 12)
                 if form == .wide, !hidden { list(groups) }
                 Picker(selection: $form) {
@@ -59,6 +61,12 @@
                     Text(verbatim: "Form")
                 }
                 .pickerStyle(.segmented).padding(.top, 20)
+                Picker(selection: $texture) {
+                    ForEach(LumenLabFanTexture.allCases, id: \.self) { Text(verbatim: $0.rawValue).tag($0) }
+                } label: {
+                    Text(verbatim: "Threads")
+                }
+                .pickerStyle(.segmented)
                 Picker(selection: $preset) {
                     ForEach(LumenLabFanPreset.allCases, id: \.self) { Text(verbatim: $0.rawValue).tag($0) }
                 } label: {

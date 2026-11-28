@@ -9,6 +9,36 @@
         var hasPrism: Bool { self != .open }
     }
 
+    enum LumenLabFanTexture: String, CaseIterable, Sendable {
+        case lines
+        case soft
+        case dense
+
+        var body: Double {
+            switch self {
+            case .lines: 0
+            case .soft: 0.24
+            case .dense: 0.42
+            }
+        }
+
+        var inner: (start: Double, end: Double) {
+            switch self {
+            case .lines: (0.85, 0.85)
+            case .soft: (0.3, 0.65)
+            case .dense: (0.45, 0.8)
+            }
+        }
+
+        var edge: (start: Double, end: Double) {
+            switch self {
+            case .lines: (0.85, 0.85)
+            case .soft: (0.55, 1)
+            case .dense: (0.8, 1)
+            }
+        }
+    }
+
     enum LumenLabFanShares {
         static func whole(_ amounts: [Double], into units: Int) -> [Int] {
             let parts = amounts.map { $0.isFinite ? max(0, $0) : 0 }
@@ -41,7 +71,8 @@
         static let pitch = 2.3
         static let steps = 32
         static let head = 3.6
-        static let depth = 22.0
+        static let depth = 12.0
+        static let lean = 0.268
         static let margin = 8.0
         static let zone = 24.0
         static let peel = 8.0
@@ -110,15 +141,20 @@
 
         func rise(_ group: Int) -> Double { target(group) - center(group) }
 
+        var reach: Double { form.hasPrism ? Self.lean * (bottom - top) + Self.depth : Self.zone }
+
+        func enter(_ level: Double) -> Double {
+            form.hasPrism ? entry + Self.lean * (level - top) : entry
+        }
+
         func face(_ level: Double) -> Double {
-            guard form.hasPrism else { return entry }
-            return entry + Self.depth * (level - top) / (bottom - top)
+            form.hasPrism ? enter(level) + Self.depth : entry
         }
 
         func start(_ group: Int) -> Double {
             let rise = rise(group)
             let rank = shown.filter { (self.rise($0) < 0) == (rise < 0) && abs(self.rise($0)) > abs(rise) }.count
-            return entry + (form.hasPrism ? Self.depth : Self.zone) + 2 + Self.peel * Double(rank)
+            return entry + reach + 2 + Self.peel * Double(rank)
         }
 
         func lean(_ group: Int, at part: Double) -> Double {
