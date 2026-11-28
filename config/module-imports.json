@@ -1,0 +1,26 @@
+{
+  "modules": {
+    "VeyrandiCore": ["Foundation"],
+    "VeyrandiApplication": ["Compression", "CryptoKit", "Foundation", "Synchronization", "VeyrandiCore"],
+    "VeyrandiPersistence": [
+      "Compression", "CryptoKit", "Darwin", "Foundation", "SwiftData", "Synchronization",
+      "VeyrandiApplication", "VeyrandiCore"
+    ],
+    "VeyrandiIntegrations": [
+      "AVFAudio", "CloudKit", "CryptoKit", "Dispatch", "Foundation", "FoundationModels", "ImageIO",
+      "LocalAuthentication", "Network", "PDFKit", "Security", "Speech", "StoreKit", "Synchronization", "UIKit",
+      "UniformTypeIdentifiers", "UserNotifications", "VeyrandiApplication", "VeyrandiCore", "Vision"
+    ],
+    "VeyrandiUI": [
+      "Accessibility", "AppIntents", "AuthenticationServices", "Charts", "Combine", "CoreGraphics", "CoreLocation",
+      "CoreText", "CoreTransferable", "Darwin", "Foundation", "ImageIO", "MapKit", "Observation", "PDFKit",
+      "PhotosUI", "SafariServices", "StoreKit", "SwiftUI", "Synchronization", "UIKit", "UniformTypeIdentifiers",
+      "VeyrandiApplication", "VeyrandiCore", "VisionKit"
+    ],
+    "VeyrandiCLI": ["Foundation", "VeyrandiApplication", "VeyrandiCore", "VeyrandiPersistence"]
+  },
+  "files": {
+    "Sources/VeyrandiApplication/Access/NativeAccessSession.swift": ["Observation"],
+    "Sources/VeyrandiApplication/Automation/NativePersonalAPI.swift": ["Security"]
+  }
+}

@@ -124,6 +124,42 @@ one named `swiftlint:disable:next <rule>`, and give the concrete reason in the
 commit message. Keep the suppression local and review it with the change's test evidence.
 A SwiftLint suppression does not disable compiler or formatter safety checks.
 
+## Source rules
+
+`tools/swift_rules.py check` runs in `tools/lint.sh`. It reads the production
+Swift files in `Sources`, `App`, `Mac`, `Widgets` and `Share`. Comments and string
+literals do not count; the code of a string interpolation counts. Each finding
+names the file or area and the next step.
+
+**Module imports.** [config/module-imports.json](../config/module-imports.json)
+lists the modules and frameworks that each `Sources` module can import, under the
+[module contracts](architecture/module-contracts.md). SwiftPM blocks only a
+first-party module that is not a declared dependency; this check also blocks a
+framework. Core imports only `Foundation`. Core, Application and UI cannot import
+`SwiftData`, so no storage model can cross their public interfaces. The `files`
+section holds known boundary leaks, one file and one framework each:
+`Observation` in `NativeAccessSession.swift` and `Security` in
+`NativePersonalAPI.swift`. An exception applies only to its file. A new module,
+an allowed framework that no file imports, and an unused exception fail.
+Change the policy only with the module contract, in the same change.
+
+**Ratchet.** [tools/swift-rules-baseline.json](../tools/swift-rules-baseline.json)
+records how often each pattern occurs in each area (`Sources/<module>` or a
+top-level folder). A count above the baseline fails. A count below the baseline
+also fails until `python3 tools/swift_rules.py update` shrinks the baseline; the
+command refuses to raise a count.
+
+| Rule | Finds | Use instead |
+| --- | --- | --- |
+| `task-detached` | `Task.detached` | Structured work, or an `@concurrent` function |
+| `unchecked-sendable` | `@unchecked Sendable` | An actor, a `Mutex`, or a `Sendable` value |
+| `nonisolated-unsafe` | `nonisolated(unsafe)` | An actor, a `Mutex`, or a `Sendable` value |
+| `try-optional` | `try?`, except `try? Task.sleep` | Handle or throw the error |
+
+`python3 tools/swift_rules.py list <rule> [path]` prints each occurrence. Counts are
+per area, so a rename inside an area keeps its count. When code moves to another
+area, edit the two counts by hand in the same change and keep the sum.
+
 ## Semantic analysis
 
 `./tools/analyze.sh` creates a fresh `.local-output/static-analysis.<id>/DerivedData`

@@ -1,0 +1,207 @@
+"""Module import policy and unsafe-pattern ratchet (docs/code-quality.md, Source rules)."""
+import argparse
+import io
+import json
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import swift_rules as rules  # noqa: E402
+
+POLICY = {
+    "modules": {"VeyrandiCore": ["Foundation"], "VeyrandiApplication": ["Foundation", "VeyrandiCore"]},
+    "files": {"Sources/VeyrandiApplication/Session.swift": ["Observation"]},
+}
+
+
+def masked(paths: dict[str, str]) -> dict[str, str]:
+    return {path: rules.code(text) for path, text in paths.items()}
+
+
+class CodeTests(unittest.TestCase):
+    def test_strings_and_comments_do_not_count(self):
+        text = rules.code(
+            'let a = "try? Task.detached"\n'
+            'let b = #"raw @unchecked Sendable"#\n'
+            'let c = """\n  nonisolated(unsafe) \\(try? f())\n  """\n'
+            "// swiftlint:disable:next force_try\n"
+            "let d = try? g()\n"
+        )
+        self.assertEqual(text.count("\n"), 7)
+        self.assertEqual(
+            rules.occurrences({"App/A.swift": text}, "try-optional"), [("App/A.swift", 4), ("App/A.swift", 7)]
+        )
+        for rule in ("task-detached", "unchecked-sendable", "nonisolated-unsafe"):
+            self.assertEqual(rules.occurrences({"App/A.swift": text}, rule), [], rule)
+
+    def test_interpolation_is_code(self):
+        text = rules.code('Text("a \\(try? load() ?? "x\\(Task.detached { })") b")\nlet s = "\\(n) try? \\(m)"\n')
+        self.assertEqual(rules.occurrences({"App/A.swift": text}, "try-optional"), [("App/A.swift", 1)])
+        self.assertEqual(rules.occurrences({"App/A.swift": text}, "task-detached"), [("App/A.swift", 1)])
+
+    def test_less_common_forms_count(self):
+        found = rules.counts(masked({
+            "App/A.swift": (
+                "let a = Task<Void, Never>.detached { }\n"
+                "let b: Task<Void, Never> = .detached { }\n"
+                "extension A: @unchecked @retroactive Sendable {}\n"
+                "struct B: @unchecked Swift.Sendable {}\n"
+                "let c = entry?.value ?? retry?.value\n"
+            ),
+        }))
+        self.assertEqual(found["task-detached"], {"App": 2})
+        self.assertEqual(found["unchecked-sendable"], {"App": 2})
+        self.assertEqual(found["try-optional"], {})
+
+    def test_each_rule_counts_by_area(self):
+        found = rules.counts(masked({
+            "Sources/VeyrandiUI/A.swift": "Task.detached { }\nlet x = try? f()\ntry? await Task.sleep(for: .seconds(1))\n",
+            "Sources/VeyrandiUI/B.swift": "final class C: @unchecked Sendable {}\nnonisolated(unsafe) var v = 1\n",
+            "App/C.swift": "let y = try?f()\ntry? Task.sleep(nanoseconds: 1)\n",
+        }))
+        self.assertEqual(found["task-detached"], {"Sources/VeyrandiUI": 1})
+        self.assertEqual(found["unchecked-sendable"], {"Sources/VeyrandiUI": 1})
+        self.assertEqual(found["nonisolated-unsafe"], {"Sources/VeyrandiUI": 1})
+        self.assertEqual(found["try-optional"], {"App": 1, "Sources/VeyrandiUI": 1})
+
+
+class ImportTests(unittest.TestCase):
+    def errors(self, paths: dict[str, str]) -> list[str]:
+        base = {
+            "Sources/VeyrandiCore/A.swift": "import Foundation\n",
+            "Sources/VeyrandiApplication/B.swift": "public import VeyrandiCore\nimport Foundation\n",
+            "Sources/VeyrandiApplication/Session.swift": "public import Observation\n",
+        }
+        return rules.import_errors(masked({**base, **paths}), POLICY)
+
+    def test_allowed_imports_and_used_exceptions_pass(self):
+        self.assertEqual(self.errors({}), [])
+
+    def test_forbidden_import_fails_in_every_form(self):
+        for line in (
+            "import SwiftUI",
+            "public import SwiftUI",
+            "@preconcurrency internal import SwiftUI",
+            "import struct SwiftUI.Color",
+            "import `SwiftUI`",
+            "import\n    SwiftUI",
+            "let x = 1; import SwiftUI",
+        ):
+            errors = self.errors({"Sources/VeyrandiCore/C.swift": f"import Foundation\n{line}\n"})
+            self.assertEqual(len(errors), 1, line)
+            self.assertIn("Sources/VeyrandiCore/C.swift:2: VeyrandiCore cannot import SwiftUI", errors[0])
+
+    def test_exception_belongs_to_one_file(self):
+        errors = self.errors({"Sources/VeyrandiApplication/Other.swift": "import Observation\n"})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("VeyrandiApplication cannot import Observation", errors[0])
+
+    def test_import_in_a_string_does_not_count(self):
+        self.assertEqual(self.errors({"Sources/VeyrandiCore/C.swift": 'let s = """\nimport SwiftUI\n"""\n'}), [])
+
+    def test_stale_policy_entries_fail(self):
+        errors = self.errors({
+            "Sources/VeyrandiCore/A.swift": "",
+            "Sources/VeyrandiApplication/Session.swift": "",
+        })
+        self.assertEqual(len(errors), 2)
+        self.assertIn("VeyrandiCore allows Foundation, but no file imports it", errors[0])
+        self.assertIn("Session.swift does not import Observation", errors[1])
+
+    def test_redundant_exception_and_module_without_files_fail(self):
+        policy = {
+            "modules": {**POLICY["modules"], "VeyrandiGone": []},
+            "files": {**POLICY["files"], "Sources/VeyrandiCore/A.swift": ["Foundation"]},
+        }
+        code_by_path = masked({
+            "Sources/VeyrandiCore/A.swift": "import Foundation\n",
+            "Sources/VeyrandiApplication/B.swift": "public import VeyrandiCore\nimport Foundation\n",
+            "Sources/VeyrandiApplication/Session.swift": "public import Observation\n",
+        })
+        errors = rules.import_errors(code_by_path, policy)
+        self.assertEqual(len(errors), 2)
+        self.assertIn("module VeyrandiGone has no source files", errors[0])
+        self.assertIn("the module already allows Foundation in Sources/VeyrandiCore/A.swift", errors[1])
+
+    def test_module_without_policy_fails(self):
+        errors = self.errors({"Sources/VeyrandiNew/A.swift": "import Foundation\n"})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("module VeyrandiNew has no entry", errors[0])
+
+    def test_repository_policy_names_every_module(self):
+        policy = json.loads(rules.POLICY.read_text(encoding="utf-8"))
+        modules = {p.name for p in (ROOT / "Sources").iterdir() if p.is_dir()}
+        self.assertEqual(set(policy["modules"]), modules)
+        self.assertEqual(policy["modules"]["VeyrandiCore"], ["Foundation"])
+        for module in ("VeyrandiCore", "VeyrandiApplication", "VeyrandiUI"):
+            self.assertNotIn("SwiftData", policy["modules"][module], module)
+            self.assertNotIn("VeyrandiPersistence", policy["modules"][module], module)
+            self.assertNotIn("VeyrandiIntegrations", policy["modules"][module], module)
+
+
+class RatchetTests(unittest.TestCase):
+    def test_compare_reports_growth_shrink_and_unknown_rule(self):
+        baseline = {"try-optional": {"App": 2, "Mac": 1}, "old-rule": {"App": 1}}
+        actual = {"try-optional": {"App": 3, "Widgets": 0}}
+        grew, shrank = rules.compare(baseline, actual)
+        self.assertEqual(len(grew), 2)
+        self.assertIn("unknown rule old-rule", grew[0])
+        self.assertIn("App: 3 try-optional, baseline 2", grew[1])
+        self.assertIn("swift_rules.py list try-optional App", grew[1])
+        self.assertEqual(shrank, ["Mac: 0 try-optional, baseline 1. Run python3 tools/swift_rules.py update."])
+
+    def run_update(self, baseline: dict, paths: dict[str, str], init: bool = False) -> tuple[int, str, dict | None]:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "baseline.json"
+            if baseline is not None:
+                path.write_text(json.dumps(baseline))
+            output = io.StringIO()
+            with (
+                patch.object(rules, "BASELINE", path),
+                patch.object(rules, "sources", lambda: masked(paths)),
+                redirect_stdout(output),
+            ):
+                status = rules.command_update(argparse.Namespace(init=init))
+            stored = json.loads(path.read_text()) if path.exists() else None
+            return status, output.getvalue(), stored
+
+    def test_update_shrinks_and_refuses_growth(self):
+        status, _, stored = self.run_update({"try-optional": {"App": 2}}, {"App/A.swift": "try? f()\n"})
+        self.assertEqual(status, 0)
+        self.assertEqual(stored["try-optional"], {"App": 1})
+        status, output, stored = self.run_update({"try-optional": {"App": 1}}, {"App/A.swift": "try? f()\ntry? g()\n"})
+        self.assertEqual(status, 1)
+        self.assertIn("cannot grow", output)
+        self.assertEqual(stored, {"try-optional": {"App": 1}})
+
+    def test_update_drops_an_unknown_rule(self):
+        status, _, stored = self.run_update({"old-rule": {"App": 4}, "try-optional": {"App": 1}}, {"App/A.swift": "try? f()\n"})
+        self.assertEqual(status, 0)
+        self.assertNotIn("old-rule", stored)
+        self.assertEqual(stored["try-optional"], {"App": 1})
+
+    def test_list_accepts_an_area_or_a_file(self):
+        paths = masked({"App/A.swift": "try? f()\n", "App/AB.swift": "try? g()\n", "Mac/C.swift": "try? h()\n"})
+        for target, expected in (("App", 2), ("App/A.swift", 1), ("App/A", 0), (None, 3)):
+            output = io.StringIO()
+            with patch.object(rules, "sources", lambda: paths), redirect_stdout(output):
+                rules.command_list(argparse.Namespace(rule="try-optional", path=target))
+            self.assertEqual(len(output.getvalue().splitlines()), expected, target)
+
+    def test_update_needs_init_for_a_missing_baseline(self):
+        status, output, stored = self.run_update(None, {"App/A.swift": "try? f()\n"})
+        self.assertEqual((status, stored), (1, None))
+        self.assertIn("--init", output)
+        status, _, stored = self.run_update(None, {"App/A.swift": "try? f()\n"}, init=True)
+        self.assertEqual(status, 0)
+        self.assertEqual(stored["try-optional"], {"App": 1})
+        self.assertEqual(stored["task-detached"], {})
+
+
+if __name__ == "__main__":
+    unittest.main()

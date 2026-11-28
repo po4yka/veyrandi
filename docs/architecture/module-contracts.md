@@ -37,7 +37,9 @@ An arrow means an allowed compile dependency. Runtime calls through an injected
 interface do not add a reverse compile dependency. Application declares the seams
 that Persistence and Integrations satisfy. UI cannot import those concrete
 adapters. Persistence and Integrations do not import each other. No module imports
-App. This keeps the graph free of cycles.
+App. This keeps the graph free of cycles. The [source rules](../code-quality.md#source-rules)
+check the imports of each module, frameworks included, and ratchet detached tasks,
+unchecked isolation and `try?`.
 
 Add a module only when an authorized vertical slice needs it. Platform
 declarations alone do not prove another app exists.

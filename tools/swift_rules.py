@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+"""Check the module import policy and ratchet unsafe patterns in production Swift code.
+
+config/module-imports.json names the modules that each Sources module can import
+(docs/architecture/module-contracts.md). tools/swift-rules-baseline.json records how
+often each ratcheted pattern occurs in each area; a count can go down, never up.
+The checks read code only: comments and string literals do not count.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from collections import defaultdict
+
+import swift_comments
+
+ROOT = swift_comments.ROOT
+POLICY = ROOT / "config" / "module-imports.json"
+BASELINE = ROOT / "tools" / "swift-rules-baseline.json"
+SCOPE = ("Sources", "App", "Mac", "Widgets", "Share")
+IMPORT = re.compile(
+    r"(?:^|;)[ \t]*(?:@\w+(?:\([^)\n]*\))?\s+)*(?:(?:public|package|internal|fileprivate|private)\s+)?"
+    r"import\s+(?:(?:typealias|struct|class|enum|protocol|let|var|func)\s+)?`?(\w+)",
+    re.MULTILINE,
+)
+RULES: dict[str, tuple[re.Pattern[str], str]] = {
+    "task-detached": (
+        re.compile(r"\bTask\s*(?:<[^>\n]*>)?\s*\.\s*detached\b|(?<![\w.])\.detached\s*[({]"),
+        "Use structured work or an @concurrent function (docs/architecture/module-contracts.md).",
+    ),
+    "unchecked-sendable": (
+        re.compile(r"@unchecked\s+(?:@\w+\s+)*(?:Swift\s*\.\s*)?Sendable\b"),
+        "Use an actor, a Mutex, or a Sendable value.",
+    ),
+    "nonisolated-unsafe": (
+        re.compile(r"\bnonisolated\s*\(\s*unsafe\s*\)"),
+        "Use an actor, a Mutex, or a Sendable value.",
+    ),
+    "try-optional": (
+        re.compile(r"\btry\?(?!\s*(?:await\s+)?Task\.sleep\b)"),
+        "Handle or throw the error; try? discards it. try? Task.sleep does not count.",
+    ),
+}
+Counts = dict[str, dict[str, int]]
+
+
+def code(source: str) -> str:
+    strings: list[tuple[int, int]] = []
+    spans = [(c.start, c.end) for c in swift_comments.scan(source, strings)] + strings
+    chars = list(source)
+    for start, end in spans:
+        chars[start:end] = re.sub(r"[^\n]", " ", source[start:end])
+    return "".join(chars)
+
+
+def sources() -> dict[str, str]:
+    found = {swift_comments.rel(p): p for p in swift_comments.files()}
+    return {
+        path: code(file.read_text(encoding="utf-8"))
+        for path, file in sorted(found.items())
+        if path.split("/")[0] in SCOPE
+    }
+
+
+def area(path: str) -> str:
+    parts = path.split("/")
+    return "/".join(parts[:2]) if parts[0] == "Sources" else parts[0]
+
+
+def line_of(text: str, index: int) -> int:
+    return text.count("\n", 0, index) + 1
+
+
+def import_errors(code_by_path: dict[str, str], policy: dict) -> list[str]:
+    modules: dict[str, list[str]] = policy["modules"]
+    exceptions: dict[str, list[str]] = policy.get("files", {})
+    errors: list[str] = []
+    used: dict[str, set[str]] = defaultdict(set)
+    used_exceptions: set[tuple[str, str]] = set()
+    seen: set[str] = set()
+    for path, text in code_by_path.items():
+        parts = path.split("/")
+        if parts[0] != "Sources" or len(parts) < 3:
+            continue
+        module = parts[1]
+        seen.add(module)
+        if module not in modules:
+            errors.append(f"{path}: module {module} has no entry in {POLICY.relative_to(ROOT)}.")
+            continue
+        for match in IMPORT.finditer(text):
+            name = match.group(1)
+            if name in modules[module]:
+                used[module].add(name)
+            elif name in exceptions.get(path, []):
+                used_exceptions.add((path, name))
+            else:
+                errors.append(
+                    f"{path}:{line_of(text, match.start())}: {module} cannot import {name}. "
+                    "Move the code to a module that owns this framework (docs/architecture/module-contracts.md)."
+                )
+    for module, allowed in modules.items():
+        if module not in seen:
+            errors.append(f"{POLICY.relative_to(ROOT)}: module {module} has no source files. Remove its entry.")
+            continue
+        for name in sorted(set(allowed) - used[module]):
+            errors.append(f"{POLICY.relative_to(ROOT)}: {module} allows {name}, but no file imports it. Remove {name}.")
+    for path, names in exceptions.items():
+        parts = path.split("/")
+        module_allowed = modules.get(parts[1], []) if len(parts) > 2 else []
+        for name in names:
+            if name in module_allowed:
+                errors.append(f"{POLICY.relative_to(ROOT)}: the module already allows {name} in {path}. "
+                              "Remove the exception.")
+            elif (path, name) not in used_exceptions:
+                errors.append(f"{POLICY.relative_to(ROOT)}: {path} does not import {name}. Remove the exception.")
+    return errors
+
+
+def occurrences(code_by_path: dict[str, str], rule: str) -> list[tuple[str, int]]:
+    pattern = RULES[rule][0]
+    return [
+        (path, line_of(text, match.start()))
+        for path, text in code_by_path.items()
+        for match in pattern.finditer(text)
+    ]
+
+
+def counts(code_by_path: dict[str, str]) -> Counts:
+    result: Counts = {}
+    for rule in RULES:
+        per_area: dict[str, int] = defaultdict(int)
+        for path, _ in occurrences(code_by_path, rule):
+            per_area[area(path)] += 1
+        result[rule] = dict(sorted(per_area.items()))
+    return result
+
+
+def compare(baseline: Counts, actual: Counts) -> tuple[list[str], list[str]]:
+    grew: list[str] = []
+    shrank: list[str] = []
+    for rule in sorted(set(baseline) - set(RULES)):
+        grew.append(f"{BASELINE.name}: unknown rule {rule}. Remove it.")
+    for rule, (_, advice) in RULES.items():
+        old, new = baseline.get(rule, {}), actual.get(rule, {})
+        for name in sorted(set(old) | set(new)):
+            before, after = old.get(name, 0), new.get(name, 0)
+            if after > before:
+                grew.append(
+                    f"{name}: {after} {rule}, baseline {before}. {advice} "
+                    f"List them: python3 tools/swift_rules.py list {rule} {name}"
+                )
+            elif after < before:
+                shrank.append(f"{name}: {after} {rule}, baseline {before}. Run python3 tools/swift_rules.py update.")
+    return grew, shrank
+
+
+def read_baseline() -> Counts:
+    return json.loads(BASELINE.read_text(encoding="utf-8")) if BASELINE.exists() else {}
+
+
+def write_baseline(actual: Counts) -> None:
+    trimmed = {rule: {name: n for name, n in per_area.items() if n} for rule, per_area in actual.items()}
+    BASELINE.write_text(json.dumps(trimmed, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def command_check(_: argparse.Namespace) -> int:
+    code_by_path = sources()
+    errors = import_errors(code_by_path, json.loads(POLICY.read_text(encoding="utf-8")))
+    grew, shrank = compare(read_baseline(), counts(code_by_path))
+    findings = errors + grew + shrank
+    for finding in findings:
+        print(finding)
+    return 1 if findings else 0
+
+
+def command_update(args: argparse.Namespace) -> int:
+    if not BASELINE.exists() and not args.init:
+        print(f"{BASELINE.name} is missing. Use --init only to start a new baseline.")
+        return 1
+    actual = counts(sources())
+    known = {rule: per_area for rule, per_area in read_baseline().items() if rule in RULES}
+    grew, _ = compare(known, actual)
+    if grew and BASELINE.exists():
+        print("The baseline cannot grow.", *grew, sep="\n  ")
+        return 1
+    write_baseline(actual)
+    return 0
+
+
+def command_list(args: argparse.Namespace) -> int:
+    target = (args.path or "").rstrip("/")
+    for path, line in occurrences(sources(), args.rule):
+        if not target or path == target or path.startswith(target + "/"):
+            print(f"{path}:{line}")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("check", help="fail on a forbidden import or a count above the baseline").set_defaults(
+        run=command_check
+    )
+    update = sub.add_parser("update", help="shrink the baseline to the current counts")
+    update.add_argument("--init", action="store_true", help="create a missing baseline from the current counts")
+    update.set_defaults(run=command_update)
+    listing = sub.add_parser("list", help="print each occurrence of a rule")
+    listing.add_argument("rule", choices=sorted(RULES))
+    listing.add_argument("path", nargs="?", help="a path prefix such as Sources/VeyrandiUI")
+    listing.set_defaults(run=command_list)
+    args = parser.parse_args()
+    return args.run(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

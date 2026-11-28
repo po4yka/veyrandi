@@ -1,0 +1,27 @@
+{
+  "nonisolated-unsafe": {
+    "App": 1,
+    "Sources/VeyrandiIntegrations": 1
+  },
+  "task-detached": {
+    "Mac": 1,
+    "Sources/VeyrandiApplication": 1,
+    "Sources/VeyrandiUI": 16
+  },
+  "try-optional": {
+    "App": 67,
+    "Mac": 4,
+    "Share": 3,
+    "Sources/VeyrandiApplication": 189,
+    "Sources/VeyrandiCLI": 1,
+    "Sources/VeyrandiCore": 11,
+    "Sources/VeyrandiIntegrations": 45,
+    "Sources/VeyrandiPersistence": 32,
+    "Sources/VeyrandiUI": 642,
+    "Widgets": 12
+  },
+  "unchecked-sendable": {
+    "App": 2,
+    "Sources/VeyrandiIntegrations": 1
+  }
+}
