@@ -122,7 +122,7 @@
         }
 
         private var rule: NativeCommitmentRule? {
-            guard let currency, let money = try? LocalizedMoneyInput.parse(amount, currency: currency, locale: locale),
+            guard let currency, let money = LocalizedMoneyInput.amount(amount, currency: currency, locale: locale),
                 money.amount > .zero
             else { return nil }
             if !isCap { return .waitAtOrAbove(money, days: days) }

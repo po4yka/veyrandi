@@ -14,7 +14,7 @@
             guard let day = NativeFinancialDay.from(first) else { return nil }
             func money(_ text: String) -> Money? {
                 text.trimmingCharacters(in: .whitespaces).isEmpty
-                    ? nil : try? LocalizedMoneyInput.parse(text, currency: currency, locale: locale)
+                    ? nil : LocalizedMoneyInput.amount(text, currency: currency, locale: locale)
             }
             return try? NativePayInParts(
                 count: count, firstPayment: day, fees: money(fees), interest: money(interest), every: every)

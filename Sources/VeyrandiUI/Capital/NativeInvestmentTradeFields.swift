@@ -55,12 +55,12 @@
         var parsed: NativeInvestmentTradeAmounts? {
             guard
                 let asset = ledger.book?.capital.assets.first(where: { $0.asset.id == input.source.position.asset.id }),
-                let quantity = try? NativeLocalizedDecimalInput.parse(
+                let quantity = NativeLocalizedDecimalInput.value(
                     quantityText, maximumFractionDigits: asset.asset.definition.quantityPrecision,
                     localeIdentifier: locale.identifier),
-                let gross = try? LocalizedMoneyInput.parse(
+                let gross = LocalizedMoneyInput.amount(
                     grossText, currency: input.source.costCurrency, locale: locale),
-                let fees = try? LocalizedMoneyInput.parse(feeText, currency: input.source.costCurrency, locale: locale)
+                let fees = LocalizedMoneyInput.amount(feeText, currency: input.source.costCurrency, locale: locale)
             else { return nil }
             return .init(quantity: quantity, gross: gross, fees: fees)
         }

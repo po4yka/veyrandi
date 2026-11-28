@@ -137,7 +137,7 @@
                 message = "Enter a booking note."
                 return false
             }
-            guard let currency, let money = try? LocalizedMoneyInput.parse(amount, currency: currency, locale: locale),
+            guard let currency, let money = LocalizedMoneyInput.amount(amount, currency: currency, locale: locale),
                 money.amount > .zero
             else {
                 message = "Enter a valid amount."

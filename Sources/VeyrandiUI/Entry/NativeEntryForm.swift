@@ -311,7 +311,7 @@
         private var parsedInputAmount: Money? {
             guard let draft = entry.draft, let source = unit(draft.source) else { return nil }
             let currency = draft.foreignCurrency ?? source.currency
-            var amount = try? LocalizedMoneyInput.parse(draft.amountText, currency: currency, locale: inputLocale)
+            var amount = LocalizedMoneyInput.amount(draft.amountText, currency: currency, locale: inputLocale)
             if amount == nil, entry.defaults?.arithmetic == true,
                 let value = try? NativeEntryArithmetic.evaluate(
                     draft.amountText, maximumFractionDigits: currency.minorUnits,

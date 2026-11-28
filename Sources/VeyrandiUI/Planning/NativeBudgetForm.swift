@@ -258,7 +258,7 @@
                     selection: Binding<String?>(
                         get: { input.currency?.code },
                         set: { code in
-                            input.currency = code.flatMap { try? Currency(code: $0) }
+                            input.currency = code.flatMap(Currency.init(supportedCode:))
                         })
                 ) {
                     Text.shell("Choose currency").tag(Optional<String>.none)

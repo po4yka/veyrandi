@@ -285,7 +285,7 @@
         }
         private var amount: Money? {
             guard let currency, input.source != nil else { return nil }
-            return try? LocalizedMoneyInput.parse(amountText, currency: currency, locale: inputLocale)
+            return LocalizedMoneyInput.amount(amountText, currency: currency, locale: inputLocale)
         }
         private var rawContent: NativePlanningDraftContent? { .cashAssignment(input, amountText: amountText) }
 

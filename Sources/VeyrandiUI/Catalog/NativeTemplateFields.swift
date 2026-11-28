@@ -113,7 +113,7 @@
                 selection: Binding(
                     get: { input.currency?.code },
                     set: { code in
-                        let value = code.flatMap { try? Currency(code: $0) }
+                        let value = code.flatMap(Currency.init(supportedCode:))
                         input.selectCurrency(value)
                         if let unit = units.first(where: { $0.id == input.account?.id }), unit.currency != value {
                             input.account = nil

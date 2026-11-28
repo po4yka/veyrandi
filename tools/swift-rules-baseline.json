@@ -30,7 +30,7 @@
     "Sources/VeyrandiCore": 11,
     "Sources/VeyrandiIntegrations": 45,
     "Sources/VeyrandiPersistence": 32,
-    "Sources/VeyrandiUI": 640,
+    "Sources/VeyrandiUI": 543,
     "Widgets": 12
   },
   "unchecked-sendable": {},

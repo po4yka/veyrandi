@@ -204,7 +204,7 @@
         }
 
         private func decimal(_ text: String, digits: Int) -> ExactDecimal? {
-            try? NativeLocalizedDecimalInput.parse(
+            NativeLocalizedDecimalInput.value(
                 text, maximumFractionDigits: digits, localeIdentifier: locale.identifier)
         }
 
@@ -222,11 +222,11 @@
             case .correction:
                 guard reasonGiven, let quantity = decimal(first, digits: precision) else { return nil }
                 if second.isEmpty { return .correction(quantity: quantity, addedCost: nil) }
-                guard let cost = try? LocalizedMoneyInput.parse(second, currency: currency, locale: locale)
+                guard let cost = LocalizedMoneyInput.amount(second, currency: currency, locale: locale)
                 else { return nil }
                 return .correction(quantity: quantity, addedCost: cost)
             case .distribution:
-                guard let unit, let amount = try? LocalizedMoneyInput.parse(first, currency: currency, locale: locale)
+                guard let unit, let amount = LocalizedMoneyInput.amount(first, currency: currency, locale: locale)
                 else { return nil }
                 return .distribution(amount: amount, unit: unit)
             }

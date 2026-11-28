@@ -138,7 +138,7 @@
                 }
             for id in order {
                 guard let text = amounts[id].flatMap(NativeLifeFormat.optionalText) else { continue }
-                guard let money = try? LocalizedMoneyInput.parse(text, currency: currency, locale: locale),
+                guard let money = LocalizedMoneyInput.amount(text, currency: currency, locale: locale),
                     let row = try? NativeTripCategoryBudget(category: id, planned: money)
                 else { failed = true; return }
                 plan.append(row)

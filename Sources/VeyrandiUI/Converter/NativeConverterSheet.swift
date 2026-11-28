@@ -91,12 +91,12 @@
 
         private var outcome: Outcome {
             guard !amount.trimmingCharacters(in: .whitespaces).isEmpty else { return .empty }
-            guard let source, let target, source != target, let from = try? Currency(code: source),
-                let targetCurrency = try? Currency(code: target),
-                let money = try? LocalizedMoneyInput.parse(amount, currency: from, locale: locale)
+            guard let source, let target, source != target, let from = Currency(supportedCode: source),
+                let targetCurrency = Currency(supportedCode: target),
+                let money = LocalizedMoneyInput.amount(amount, currency: from, locale: locale)
             else { return .invalid }
             if !enteredRate.trimmingCharacters(in: .whitespaces).isEmpty {
-                guard let rate = try? NativeEntryRateInput.parse(enteredRate, locale: locale),
+                guard let rate = NativeEntryRateInput.value(enteredRate, locale: locale),
                     let value = try? NativeCurrencyConverter.convert(money, to: targetCurrency, enteredRate: rate)
                 else { return .invalid }
                 return .value(value)

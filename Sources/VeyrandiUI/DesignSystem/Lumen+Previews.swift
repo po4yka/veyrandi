@@ -31,7 +31,7 @@
         }
 
         private func money(_ text: String) -> Money? {
-            guard let currency = try? Currency(code: "EUR") else { return nil }
+            guard let currency = .eur else { return nil }
             return try? Money(text, currency: currency)
         }
     }

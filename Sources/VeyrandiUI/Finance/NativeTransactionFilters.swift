@@ -222,7 +222,7 @@
         fileprivate func bound(_ text: String) -> Money? {
             let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !value.isEmpty, let amountCurrency,
-                let money = try? LocalizedMoneyInput.parse(value, currency: amountCurrency, locale: locale),
+                let money = LocalizedMoneyInput.amount(value, currency: amountCurrency, locale: locale),
                 !money.isNegative
             else { return nil }
             return money

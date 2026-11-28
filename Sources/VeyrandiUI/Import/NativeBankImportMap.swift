@@ -196,7 +196,7 @@
             return "\(identity) · \(localizer("Opening balance")) \(localizer.money(opening.amount))"
         }
 
-        static let currencies: [Currency] = Locale.commonISOCurrencyCodes.compactMap { try? Currency(code: $0) }
+        static let currencies: [Currency] = Locale.commonISOCurrencyCodes.compactMap(Currency.init(supportedCode:))
 
         private func column(_ target: NativeImportTarget) -> Binding<String?> {
             Binding(

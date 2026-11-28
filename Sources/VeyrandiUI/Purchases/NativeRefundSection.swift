@@ -78,11 +78,11 @@
         private func record() async {
             guard !saving, let expense, let read = ledger.financialRead, let day = NativeFinancialDay.from(date),
                 let currency = expense.components.first(where: { $0.purpose == .expense })?.amount.currency,
-                let money = try? LocalizedMoneyInput.parse(amount, currency: currency, locale: locale),
+                let money = LocalizedMoneyInput.amount(amount, currency: currency, locale: locale),
                 let command = try? NativePurchaseRefund.prepare(
                     of: expense, amount: money,
                     credited: creditCurrency.flatMap {
-                        try? LocalizedMoneyInput.parse(credited, currency: $0, locale: locale)
+                        LocalizedMoneyInput.amount(credited, currency: $0, locale: locale)
                     }, on: day, read: read, stamp: (ledger.deviceID, Date()), earlier: earlier),
                 case .event(let refund)? = command.operations.first
             else {

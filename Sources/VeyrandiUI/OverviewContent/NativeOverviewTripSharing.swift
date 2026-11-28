@@ -108,7 +108,7 @@
             Binding(
                 get: { trip.extras.travelCurrency?.code },
                 set: { code in
-                    let chosen = code.flatMap { try? Currency(code: $0) }
+                    let chosen = code.flatMap(Currency.init(supportedCode:))
                     let extras = NativeTripExtras(
                         travelCurrency: chosen, sharing: trip.extras.sharing, categoryPlan: trip.extras.categoryPlan)
                     Task {

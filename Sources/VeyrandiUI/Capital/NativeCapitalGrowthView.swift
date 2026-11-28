@@ -85,7 +85,7 @@
 
         private func decimal(_ text: String, digits: Int = 4) -> ExactDecimal? {
             guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return .zero }
-            return try? NativeLocalizedDecimalInput.parse(
+            return NativeLocalizedDecimalInput.value(
                 text, maximumFractionDigits: digits, localeIdentifier: locale.identifier)
         }
 

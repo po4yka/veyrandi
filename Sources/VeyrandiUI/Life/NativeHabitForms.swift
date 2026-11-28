@@ -113,7 +113,7 @@
             guard !baseline.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 return .some(hidden ? existing?.baseline : nil)
             }
-            guard let parsed = try? LocalizedMoneyInput.parse(baseline, currency: currency, locale: locale),
+            guard let parsed = LocalizedMoneyInput.amount(baseline, currency: currency, locale: locale),
                 !parsed.isNegative
             else { return nil }
             return .some(parsed)
@@ -288,7 +288,7 @@
                     }
                 } else {
                     guard
-                        let parsed = try? LocalizedMoneyInput.parse(
+                        let parsed = LocalizedMoneyInput.amount(
                             estimate, currency: habit.currency, locale: locale), !parsed.isNegative
                     else {
                         error = "Enter an amount."

@@ -83,7 +83,7 @@
 
         private var entered: Money? {
             guard let currency else { return nil }
-            return try? LocalizedMoneyInput.parse(amount, currency: currency, locale: locale)
+            return LocalizedMoneyInput.amount(amount, currency: currency, locale: locale)
         }
 
         var body: some View {
@@ -266,7 +266,7 @@
             if let pendingLink { return await write(pendingLink) }
             guard let chosen, let event = read.ledger.events.first(where: { $0.id == chosen }),
                 let candidate = candidates.first(where: { $0.event == chosen }),
-                let money = try? LocalizedMoneyInput.parse(amount, currency: candidate.amount.currency, locale: locale)
+                let money = LocalizedMoneyInput.amount(amount, currency: candidate.amount.currency, locale: locale)
             else {
                 message = "Enter a valid amount."
                 return false

@@ -17,7 +17,7 @@
 
         private func moved(_ draft: NativeEntryDraft, foreign: Currency, basis: ExchangeRateBasis?) -> Money? {
             guard let basis,
-                let amount = try? LocalizedMoneyInput.parse(draft.amountText, currency: foreign, locale: inputLocale)
+                let amount = LocalizedMoneyInput.amount(draft.amountText, currency: foreign, locale: inputLocale)
             else { return nil }
             return try? MoneyCalculations.converted(amount, using: basis).money
         }
@@ -125,7 +125,7 @@
         }
 
         private func choose(_ code: String) {
-            guard let currency = try? Currency(code: code), let book = entry.ledger.book else { return }
+            guard let currency = Currency(supportedCode: code), let book = entry.ledger.book else { return }
             entry.updateInput { draft in
                 if let value = try? draft.selectingCurrency(currency, in: book) { draft = value }
             }
@@ -162,7 +162,7 @@
         }
         private var invalid: Bool {
             guard !hidden, let value = entry.draft?.rateText, !value.isEmpty else { return false }
-            return (try? NativeEntryRateInput.parse(value, locale: inputLocale)) == nil
+            return (NativeEntryRateInput.value(value, locale: inputLocale)) == nil
         }
 
         var body: some View {

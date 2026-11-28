@@ -222,7 +222,7 @@
             var amount: Money?
             if !route.reversal {
                 guard
-                    let parsed = try? LocalizedMoneyInput.parse(
+                    let parsed = LocalizedMoneyInput.amount(
                         amountText, currency: route.remaining.currency, locale: locale),
                     parsed.isPositive
                 else { failure = "Enter a valid amount."; return }

@@ -30,6 +30,20 @@ struct CurrencyTests {
         #expect(try Currency(code: code, minorUnits: minorUnits).code == code)
     }
 
+    @Test("A supported code makes the same currency as the throwing initializer, and other codes make none")
+    func supportedCode() throws {
+        for code in ["EUR", "JPY", "KWD", "XAF"] {
+            #expect(Currency(supportedCode: code) == (try Currency(code: code)))
+        }
+        for code in ["XAU", "BTC", "eur", "EU", ""] { #expect(Currency(supportedCode: code) == nil) }
+        #expect(Currency.supported.map(\.code) == Currency.supportedCodes)
+    }
+
+    @Test("A currency quantization uses the catalog minor units", arguments: [("EUR", 2), ("JPY", 0), ("KWD", 3)])
+    func quantization(code: String, minorUnits: Int) throws {
+        #expect(try Currency(code: code).quantization == (try DecimalQuantization(scale: minorUnits)))
+    }
+
     @Test(
         "A currency created from a code carries the catalog precision",
         arguments: [

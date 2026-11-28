@@ -80,7 +80,7 @@
             .init(
                 get: { input.currency.code },
                 set: { value in
-                    if let value, let currency = try? Currency(code: value) { input.currency = currency }
+                    if let value, let currency = Currency(supportedCode: value) { input.currency = currency }
                 })
         }
         private var openingDate: Binding<Date> {
@@ -108,16 +108,16 @@
         }
         var parsed: NativeInvestmentOpening? {
             guard
-                let quantity = try? NativeLocalizedDecimalInput.parse(
+                let quantity = NativeLocalizedDecimalInput.value(
                     quantityText, maximumFractionDigits: asset.asset.definition.quantityPrecision,
                     localeIdentifier: locale.identifier),
-                let ownership = try? NativeLocalizedDecimalInput.parse(
+                let ownership = NativeLocalizedDecimalInput.value(
                     ownershipText, maximumFractionDigits: 126, localeIdentifier: locale.identifier)
             else { return nil }
             let cost: Money?
             if knownCost {
                 guard
-                    let amount = try? NativeLocalizedDecimalInput.parse(
+                    let amount = NativeLocalizedDecimalInput.value(
                         costText, maximumFractionDigits: 128, localeIdentifier: locale.identifier)
                 else { return nil }
                 cost = Money(amount, currency: input.currency)

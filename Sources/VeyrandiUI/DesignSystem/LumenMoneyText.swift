@@ -159,7 +159,7 @@ public enum LumenFigureParts {
             .background(Lumen.page)
         }
 
-        private func currency(_ code: String) -> Currency? { try? Currency(code: code) }
+        private func currency(_ code: String) -> Currency? { Currency(supportedCode: code) }
 
         private func money(_ text: String, _ code: String) -> Money? {
             currency(code).flatMap { try? Money(text, currency: $0) }

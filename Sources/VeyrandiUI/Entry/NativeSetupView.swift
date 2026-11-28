@@ -99,7 +99,7 @@
         private func currencyRows(_ codes: [String]) -> some View {
             ForEach(codes, id: \.self) { code in
                 Button {
-                    currency = try? Currency(code: code)
+                    currency = Currency(supportedCode: code)
                 } label: {
                     HStack {
                         Text(verbatim: code)
@@ -118,7 +118,7 @@
 
         private var parsedOpening: Money? {
             guard let currency else { return nil }
-            return try? LocalizedMoneyInput.parse(opening, currency: currency, locale: locale)
+            return LocalizedMoneyInput.amount(opening, currency: currency, locale: locale)
         }
 
         private var accountForm: some View {

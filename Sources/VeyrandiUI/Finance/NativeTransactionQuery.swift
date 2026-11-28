@@ -156,7 +156,7 @@ public struct NativeTransactionQuery: Hashable, Sendable {
     func matchesAmount(_ term: String, money: Money, locale: Locale) -> Bool {
         let value = Self.strippingMarkers(
             [money.currency.code, Self.currencySymbol(money.currency, locale: locale)], from: term)
-        guard let parsed = try? LocalizedMoneyInput.parse(value, currency: money.currency, locale: locale) else {
+        guard let parsed = LocalizedMoneyInput.amount(value, currency: money.currency, locale: locale) else {
             return false
         }
         if parsed == money { return true }

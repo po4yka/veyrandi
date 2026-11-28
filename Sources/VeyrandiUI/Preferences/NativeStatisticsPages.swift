@@ -264,7 +264,7 @@
         }
 
         private var profile: NativeIncomeProfile? {
-            guard let money = try? LocalizedMoneyInput.parse(income, currency: currency, locale: locale) else {
+            guard let money = LocalizedMoneyInput.amount(income, currency: currency, locale: locale) else {
                 return nil
             }
             return try? NativeIncomeProfile(monthlyHouseholdIncome: money, adults: adults, children: children)

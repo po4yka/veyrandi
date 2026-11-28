@@ -114,7 +114,7 @@
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return .some(nil) }
             guard
-                let value = try? NativeLocalizedDecimalInput.parse(
+                let value = NativeLocalizedDecimalInput.value(
                     trimmed, maximumFractionDigits: 6, localeIdentifier: locale.identifier),
                 !value.isNegative
             else { return nil }

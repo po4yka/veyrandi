@@ -213,7 +213,7 @@
         private func save() async {
             guard await clearFailedCommand() else { return }
             guard let read = ledger.financialRead,
-                let amount = try? LocalizedMoneyInput.parse(
+                let amount = LocalizedMoneyInput.amount(
                     amountText, currency: occurrence.amount.currency, locale: locale),
                 let prepared = prepared(amount: amount, read: read)
             else { invalid = true; return }

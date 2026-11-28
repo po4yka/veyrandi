@@ -115,7 +115,7 @@
 
         private var price: Money? {
             guard let currency else { return nil }
-            return try? LocalizedMoneyInput.parse(amount, currency: currency, locale: locale)
+            return LocalizedMoneyInput.amount(amount, currency: currency, locale: locale)
         }
 
         private var tier: NativeCheckLine<Int>? {

@@ -229,7 +229,7 @@
                 let text = texts[line.asset] ?? ""
                 if text.isEmpty { result.updateValue(nil, forKey: line.asset); continue }
                 guard
-                    let percent = try? NativeLocalizedDecimalInput.parse(
+                    let percent = NativeLocalizedDecimalInput.value(
                         text, maximumFractionDigits: 4, localeIdentifier: locale.identifier),
                     let fraction = try? ExactDecimal("\(percent.decimalValue / 100)"), fraction <= .one
                 else { return nil }

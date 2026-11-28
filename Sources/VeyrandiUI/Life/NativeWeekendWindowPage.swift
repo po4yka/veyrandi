@@ -207,7 +207,7 @@
             var amount: Money?
             if NativeLifeFormat.optionalText(budget) != nil {
                 guard let currency,
-                    let parsed = try? LocalizedMoneyInput.parse(budget, currency: currency, locale: locale),
+                    let parsed = LocalizedMoneyInput.amount(budget, currency: currency, locale: locale),
                     !parsed.isNegative
                 else { error = "Enter a valid amount."; return }
                 amount = parsed

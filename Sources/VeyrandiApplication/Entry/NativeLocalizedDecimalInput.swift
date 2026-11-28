@@ -13,6 +13,16 @@ public enum NativeLocalizedDecimalInput {
         return try ExactDecimal(canonical)
     }
 
+    public static func value(
+        _ text: String, maximumFractionDigits: Int, localeIdentifier: String
+    ) -> ExactDecimal? {
+        do {
+            return try parse(text, maximumFractionDigits: maximumFractionDigits, localeIdentifier: localeIdentifier)
+        } catch {
+            return nil
+        }
+    }
+
     private static func canonicalText(_ text: String, maximumFractionDigits: Int, locale: Locale) throws -> String {
         var value = String(
             text.unicodeScalars.filter { !["\u{200E}", "\u{200F}", "\u{061C}"].contains($0) }

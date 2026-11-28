@@ -11,6 +11,10 @@ public enum LocalizedMoneyInput {
         return money
     }
 
+    public static func amount(_ text: String, currency: Currency, locale: Locale) -> Money? {
+        do { return try parse(text, currency: currency, locale: locale) } catch { return nil }
+    }
+
     public static func text(_ money: Money, locale: Locale) -> String {
         money.amount.decimalValue.formatted(
             .number.locale(locale).grouping(.never).precision(.fractionLength(money.currency.minorUnits)))

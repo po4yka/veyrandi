@@ -234,19 +234,19 @@
         }
 
         private var currency: Binding<String?> {
-            Binding(get: { input.currency?.code }, set: { input.currency = $0.flatMap { try? Currency(code: $0) } })
+            Binding(get: { input.currency?.code }, set: { input.currency = $0.flatMap(Currency.init(supportedCode:)) })
         }
         private var amount: Money? {
             guard let currency = input.currency, !input.name.trimmingCharacters(in: .whitespaces).isEmpty,
                 !showDeadline || input.deadline != nil, extras != nil
             else { return nil }
-            return try? LocalizedMoneyInput.parse(amountText, currency: currency, locale: inputLocale)
+            return LocalizedMoneyInput.amount(amountText, currency: currency, locale: inputLocale)
         }
         private var extras: (reserve: Money?, monthly: Money?)? {
             guard let currency = input.currency else { return nil }
             func parse(_ text: String, required: Bool) -> Money?? {
                 guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return required ? nil : .some(nil) }
-                guard let money = try? LocalizedMoneyInput.parse(text, currency: currency, locale: inputLocale),
+                guard let money = LocalizedMoneyInput.amount(text, currency: currency, locale: inputLocale),
                     !money.isNegative
                 else { return nil }
                 return .some(money)

@@ -41,7 +41,7 @@
             for lot in inventory {
                 guard let text = lotQuantities[lot.lot.id], !text.isEmpty else { continue }
                 guard
-                    let quantity = try? NativeLocalizedDecimalInput.parse(
+                    let quantity = NativeLocalizedDecimalInput.value(
                         text, maximumFractionDigits: 38, localeIdentifier: locale.identifier)
                 else { return nil }
                 if quantity.isZero { continue }
