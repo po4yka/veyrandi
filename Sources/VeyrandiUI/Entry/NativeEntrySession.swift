@@ -260,11 +260,14 @@ extension NativeEntrySession {
 
     private func removeAttachments(of event: EntityID<LedgerEvent>) async {
         guard let attachments else { return }
-        do {
-            for item in try await attachments.attachments(for: .event(event)) {
-                try await attachments.remove(item.id)
-            }
-        } catch { failure = .draftStorage }
+        let items: [NativeAttachment]
+        do { items = try await attachments.attachments(for: .event(event)) } catch {
+            failure = .draftStorage
+            return
+        }
+        for item in items {
+            do { try await attachments.remove(item.id) } catch { failure = .draftStorage }
+        }
     }
 }
 
