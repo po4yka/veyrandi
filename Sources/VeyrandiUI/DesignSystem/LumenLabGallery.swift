@@ -241,7 +241,7 @@
                 case .hem: LumenLabHemHero(preset: hem)
                 case .dayLine: LumenLabDayLineHero(hidden: hidden)
                 case .gem: gems
-                case .goal: LumenLabGoalCard()
+                case .goal: LumenLabGoalLab()
                 case .current: LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, wave: wave, refill: 0)
                 case .loops: loops
                 case .aurora: Color.clear.frame(height: 320)

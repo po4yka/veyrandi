@@ -107,3 +107,34 @@ static float lumenGrain(float2 pixel) {
     half3 lit = half3(film) * alpha;
     return half4(mix(base, lit, half(clamp(strength * band, 0.0, 1.0))), alpha);
 }
+
+/// Lumen goal film: one wave of a thin film of light, for the goal moment. The wave starts at `origin`, the
+/// point where the ring closes, and its front is a circle with the radius `front`, in points. Inside a band of
+/// `width` points at the front, a mark takes the color of the film at the part `strength`. With `edge` at 1 the
+/// mark shows only inside the band, so an edge has no color before and after the pass. The thickness of the
+/// film grows along `light`, so the color bands lie across the light vector, and they move while the front
+/// moves. With `field` at 0 the color is two-beam interference at three wavelengths, normalized to full
+/// brightness, as in `lumenFilm`. With `field` at 1 the film has only the three colors of the light (`first`,
+/// `second`, `third`): the thickness sets a phase, and three weights that are 120 degrees apart mix the
+/// colors, as the aurora mixes them.
+[[ stitchable ]] half4 lumenGoalFilm(
+    float2 position, half4 color, float2 origin, float front, float width, float2 light,
+    half4 first, half4 second, half4 third, float field, float strength, float edge
+) {
+    float2 offset = position - origin;
+    float band = exp(-pow((length(offset) - front) / max(width, 1.0), 2.0)) * clamp(strength, 0.0, 1.0);
+    float2 across = float2(-light.y, light.x);
+    // From 130 nm to 760 nm on a card of 362 by 132 points, so the thickness is never zero.
+    float thickness = 360.0 + 2.2 * dot(offset, light) - 0.35 * front + 26.0 * sin(dot(offset, across) * 0.045);
+    float3 wave = float3(650.0, 532.0, 465.0);
+    float3 beam = 0.5 + 0.5 * cos(12.566371 * 1.33 * thickness / wave);
+    float3 spectral = beam / max(max(beam.r, max(beam.g, beam.b)), 0.2);
+    float3 weight = 0.5 + 0.5 * cos(6.2831853 * thickness / 210.0 - float3(0.0, 2.0944, 4.1888));
+    // The sum of the squares is constant, so the division keeps the brightness.
+    weight = weight * weight / 1.125;
+    float3 mixed = float3(first.rgb) * weight.x + float3(second.rgb) * weight.y + float3(third.rgb) * weight.z;
+    float3 film = mix(spectral, mixed, clamp(field, 0.0, 1.0));
+    half alpha = color.a * half(mix(1.0, band, clamp(edge, 0.0, 1.0)));
+    half3 base = color.rgb * (alpha / max(color.a, 0.001h));
+    return half4(mix(base, half3(film) * alpha, half(band)), alpha);
+}
