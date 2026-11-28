@@ -19,6 +19,7 @@ public struct NativeAgentProposal: Codable, Hashable, Sendable, Identifiable {
     public let command: Data
     public var state: State
     public var resolvedAt: Date?
+    var approvalStarted = false
 }
 
 public struct NativeAgentProposalStore: Sendable {
@@ -28,9 +29,15 @@ public struct NativeAgentProposalStore: Sendable {
     let folder: URL
     let grants: NativePersonalAPIStore
 
-    public init(folder: URL, grants: NativePersonalAPIStore) {
+    private let readBook: @Sendable (SpaceID) async throws -> LedgerBook?
+
+    public init(
+        folder: URL, grants: NativePersonalAPIStore,
+        readBook: @escaping @Sendable (SpaceID) async throws -> LedgerBook?
+    ) {
         self.folder = folder
         self.grants = grants
+        self.readBook = readBook
     }
 
     private var lock: URL { folder.deletingLastPathComponent().appending(path: ".proposal.lock") }
@@ -41,17 +48,17 @@ public struct NativeAgentProposalStore: Sendable {
     }
 
     public func all(at instant: Date) async throws(NativeAgentToolError) -> [NativeAgentProposal] {
-        try await access { try entries(at: instant) }
+        try await access { try await entries(at: instant) }
     }
 
     public func find(_ id: UUID, at instant: Date) async throws(NativeAgentToolError) -> NativeAgentProposal? {
-        try await access { try entry(id, at: instant) }
+        try await access { try await entry(id, at: instant) }
     }
 
     func create(_ proposal: NativeAgentProposal) async throws(NativeAgentToolError) -> NativeAgentProposal {
         try await access {
             try requireGrant(proposal, at: proposal.createdAt)
-            if let prior = try entry(proposal.id, at: proposal.createdAt) {
+            if let prior = try await entry(proposal.id, at: proposal.createdAt) {
                 guard prior.grant == proposal.grant, prior.book == proposal.book, prior.digest == proposal.digest else {
                     throw NativeAgentToolError(
                         .conflict, "A different call already used this operationId.",
@@ -59,7 +66,7 @@ public struct NativeAgentProposalStore: Sendable {
                 }
                 return prior
             }
-            let waiting = try entries(at: proposal.createdAt).filter {
+            let waiting = try await entries(at: proposal.createdAt).filter {
                 $0.grant == proposal.grant && $0.state == .waiting
             }
             guard waiting.count < Self.waitingLimit else {
@@ -71,11 +78,9 @@ public struct NativeAgentProposalStore: Sendable {
         }
     }
 
-    public func reject(_ id: UUID, at instant: Date) async throws {
+    public func reject(_ proposal: NativeAgentProposal, at instant: Date) async throws {
         try await NativeAgentFileLock.withLock(at: lock) {
-            guard let proposal = try entry(id, at: instant), proposal.state == .waiting else {
-                throw DomainValidationError.conflict
-            }
+            try await requireWaiting(proposal, at: instant)
             try resolve(proposal, as: .rejected, at: instant)
         }
     }
@@ -83,34 +88,64 @@ public struct NativeAgentProposalStore: Sendable {
     public func revoke(grant: UUID, at instant: Date) async throws {
         try await NativeAgentFileLock.withLock(at: lock) {
             try grants.revoke(grant, at: instant)
-            _ = try entries(at: instant)
+            _ = try await entries(at: instant)
         }
     }
 
-    private func entry(_ id: UUID, at instant: Date) throws -> NativeAgentProposal? {
+    private func requireWaiting(_ shown: NativeAgentProposal, at instant: Date) async throws {
+        guard shown.state == .waiting, let stored = try await entry(shown.id, at: instant), stored == shown else {
+            throw DomainValidationError.conflict
+        }
+    }
+
+    private func entry(_ id: UUID, at instant: Date) async throws -> NativeAgentProposal? {
         let url = file(id)
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        var proposal = try JSONDecoder().decode(NativeAgentProposal.self, from: Data(contentsOf: url))
-        if proposal.state == .waiting, let revoked = try grants.grant(id: proposal.grant).revokedAt {
-            proposal.state = .rejected
-            proposal.resolvedAt = revoked
-            try save(proposal)
+        let stored = try JSONDecoder().decode(NativeAgentProposal.self, from: Data(contentsOf: url))
+        var proposal = stored
+        if proposal.approvalStarted {
+            guard let book = try await readBook(SpaceID(proposal.book)), !book.execution.purgedOperationIDs.contains(id)
+            else {
+                try FileManager.default.removeItem(at: url)
+                return nil
+            }
+            proposal.approvalStarted = false
+            if let record = book.journal.first(where: { $0.command.identity.operationID == id }),
+                case .committed = record.result.outcome,
+                try NativeLedgerJSON.encode(record.command) == proposal.command
+            {
+                proposal.state = .approved
+                proposal.resolvedAt = record.result.metadata.createdAt
+            }
+        }
+        if proposal.state == .waiting {
+            let grant = try grants.grant(id: proposal.grant)
+            let end = min(grant.revokedAt ?? grant.expiresAt, grant.expiresAt)
+            if end <= instant {
+                proposal.state = .rejected
+                proposal.resolvedAt = end
+            }
         }
         if let resolved = proposal.resolvedAt, instant.timeIntervalSince(resolved) >= Self.retention {
             try FileManager.default.removeItem(at: url)
             return nil
         }
+        if proposal != stored { try save(proposal) }
         return proposal
     }
 
-    private func entries(at instant: Date) throws -> [NativeAgentProposal] {
+    private func entries(at instant: Date) async throws -> [NativeAgentProposal] {
         guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
         let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
-        let ids = files.filter { $0.pathExtension == "json" }.compactMap {
-            UUID(uuidString: $0.deletingPathExtension().lastPathComponent)
+        var proposals: [NativeAgentProposal] = []
+        for file in files where file.pathExtension == "json" {
+            if let id = UUID(uuidString: file.deletingPathExtension().lastPathComponent),
+                let proposal = try await entry(id, at: instant)
+            {
+                proposals.append(proposal)
+            }
         }
-        return try ids.compactMap { try entry($0, at: instant) }
-            .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
+        return proposals.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
     }
 
     private func requireGrant(_ proposal: NativeAgentProposal, at instant: Date) throws {
@@ -122,11 +157,11 @@ public struct NativeAgentProposalStore: Sendable {
         }
     }
 
-    private func access<Value: Sendable>(_ body: @escaping @Sendable () throws -> Value)
+    private func access<Value: Sendable>(_ body: @escaping @Sendable () async throws -> Value)
         async throws(NativeAgentToolError) -> Value
     {
         do {
-            return try await NativeAgentFileLock.withLock(at: lock) { try body() }
+            return try await NativeAgentFileLock.withLock(at: lock) { try await body() }
         } catch let error as NativeAgentToolError {
             throw error
         } catch {
@@ -135,15 +170,16 @@ public struct NativeAgentProposalStore: Sendable {
     }
 
     fileprivate func approve(
-        _ id: UUID, repository: any LedgerRepository, at instant: Date
+        _ proposal: NativeAgentProposal, repository: any LedgerRepository, at instant: Date
     ) async throws -> LedgerCommitAcceptance {
         try await NativeAgentFileLock.withLock(at: lock) {
-            guard let proposal = try entry(id, at: instant), proposal.state == .waiting else {
-                throw DomainValidationError.conflict
-            }
+            try await requireWaiting(proposal, at: instant)
             try requireGrant(proposal, at: instant)
             let read = try await repository.read(spaceID: SpaceID(proposal.book))
             let command = try NativeAgentProposalReview.command(of: proposal, in: read.ledger)
+            var pending = proposal
+            pending.approvalStarted = true
+            try save(pending)
             let accepted = try await repository.commit(command, expectedBasis: read.basis, at: instant)
             guard case .committed = accepted.application.result.outcome else { throw DomainValidationError.conflict }
             try resolve(proposal, as: .approved, at: instant)
@@ -192,6 +228,6 @@ public enum NativeAgentProposalReview {
         _ proposal: NativeAgentProposal, store: NativeAgentProposalStore, repository: any LedgerRepository,
         at instant: Date
     ) async throws -> LedgerCommitAcceptance {
-        try await store.approve(proposal.id, repository: repository, at: instant)
+        try await store.approve(proposal, repository: repository, at: instant)
     }
 }

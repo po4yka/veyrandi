@@ -40,6 +40,39 @@ final class MacAgentAccessTests: XCTestCase {
         revokeGrant(in: window)
     }
 
+    func testFirstAccountCanBeApprovedInAnEmptyBook() throws {
+        continueAfterFailure = false
+        let book = UUID().uuidString
+        let app = XCUIApplication()
+        let window = openBook(app, book: book, createAccount: false)
+        let token = makeEditGrant(in: window, app: app, edit: false)
+        window.buttons["Done"].click()
+        window.staticTexts["Review"].click()
+        XCTAssertTrue(window.staticTexts["No changes to review"].waitForExistence(timeout: 5))
+        let close = try handOff(token, book: book, marker: "ACCOUNT")
+        defer { close() }
+        let approve = window.buttons["reviewApprove"]
+        XCTAssertTrue(approve.waitForExistence(timeout: 120))
+        XCTAssertTrue(window.staticTexts["First account"].exists)
+        try queueFault("INSTALL", book: book)
+        let retry = window.buttons["Retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 10))
+        XCTAssertTrue(window.staticTexts["Could not load changes"].exists)
+        XCTAssertFalse(approve.exists)
+        XCTAssertFalse(window.staticTexts["First account"].exists)
+        try queueFault("REMOVE", book: book)
+        retry.click()
+        XCTAssertTrue(approve.waitForExistence(timeout: 10))
+        XCTAssertTrue(window.staticTexts["First account"].exists)
+        approve.click()
+        XCTAssertTrue(window.staticTexts["Approved"].waitForExistence(timeout: 10))
+        window.staticTexts["Overview"].click()
+        XCTAssertTrue(window.staticTexts["First cash"].waitForExistence(timeout: 5))
+        let balance = window.staticTexts["accountBalance"]
+        XCTAssertTrue(text(balance).contains("15.00"))
+        revokeGrant(in: window)
+    }
+
     func testProposalsOfAnAgentProcessAreRejectedAndApprovedOnTheReviewPage() throws {
         continueAfterFailure = false
         let book = UUID().uuidString
@@ -57,6 +90,7 @@ final class MacAgentAccessTests: XCTestCase {
             XCTAssertTrue(window.staticTexts[reason].exists)
         }
         let approvals = window.buttons.matching(identifier: "reviewApprove")
+        XCTAssertTrue(approvals.element(boundBy: 4).waitForExistence(timeout: 10))
         XCTAssertEqual(window.descendants(matching: .any).matching(identifier: "reviewRecord").count, 7)
         XCTAssertEqual(approvals.count, 5)
         attach(window, name: "Mac review with five proposals")
@@ -65,6 +99,11 @@ final class MacAgentAccessTests: XCTestCase {
         XCTAssertFalse(window.staticTexts["Three lunches"].exists)
         XCTAssertFalse(approvals.firstMatch.exists)
         window.buttons["Show book"].click()
+        XCTAssertTrue(last.waitForExistence(timeout: 5))
+        XCUIApplication(bundleIdentifier: "com.apple.finder").activate()
+        XCTAssertTrue(last.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(approvals.firstMatch.exists)
+        app.activate()
         XCTAssertTrue(last.waitForExistence(timeout: 5))
         saveExpense(in: window, note: "78")
         window.staticTexts["Review"].click()
@@ -87,7 +126,7 @@ final class MacAgentAccessTests: XCTestCase {
         }
     }
 
-    private func openBook(_ app: XCUIApplication, book: String) -> XCUIElement {
+    private func openBook(_ app: XCUIApplication, book: String, createAccount: Bool = true) -> XCUIElement {
         app.launchEnvironment["VEYRANDI_MAC_TEST_BOOK"] = book
         app.launchArguments = [
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ApplePersistenceIgnoreState", "YES",
@@ -97,6 +136,7 @@ final class MacAgentAccessTests: XCTestCase {
         let window = app.windows.firstMatch
         let account = window.textFields["accountName"]
         XCTAssertTrue(account.waitForExistence(timeout: 12))
+        guard createAccount else { return window }
         account.click()
         account.typeText("1")
         let opening = window.textFields["amount"]
@@ -108,7 +148,7 @@ final class MacAgentAccessTests: XCTestCase {
     }
 
     private func makeEditGrant(in window: XCUIElement, app: XCUIApplication, edit: Bool = true) -> String {
-        XCTAssertTrue(window.buttons["New expense"].waitForExistence(timeout: 5))
+        XCTAssertTrue(window.buttons["Agent access"].waitForExistence(timeout: 5))
         window.buttons["Agent access"].click()
         XCTAssertTrue(window.staticTexts["agentDisclosure"].waitForExistence(timeout: 5))
         XCTAssertTrue(
@@ -218,6 +258,20 @@ extension MacAgentAccessTests {
         print("VEYRANDI_AGENT_\(marker) book=\(book) fifo=\(pipe.path)")
         fflush(stdout)
         return close
+    }
+
+    private func queueFault(_ action: String, book: String) throws {
+        let pipe = FileManager.default.temporaryDirectory.appending(path: "agent-handoff-\(book)")
+        let descriptor = open(pipe.path, O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW)
+        guard descriptor >= 0 else { throw POSIXError(.init(rawValue: errno) ?? .EIO) }
+        defer { Darwin.close(descriptor) }
+        print("VEYRANDI_REVIEW_QUEUE_\(action) book=\(book)")
+        fflush(stdout)
+        var input = pollfd(fd: descriptor, events: Int16(POLLIN), revents: 0)
+        var ack: UInt8 = 0
+        guard poll(&input, 1, 15_000) == 1, Darwin.read(descriptor, &ack, 1) == 1, ack == 1 else {
+            throw POSIXError(.EIO)
+        }
     }
 
     private func revokeGrant(in window: XCUIElement) {

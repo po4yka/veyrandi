@@ -2,6 +2,7 @@
 """Run the Mac tests and keep grant tokens out of XCTest results."""
 
 import argparse
+from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
@@ -60,6 +61,29 @@ def add_expense(executable, book, fifo):
     return env
 
 
+def propose_first_account(executable, book, fifo):
+    env = handoff_env(book, fifo)
+    overview = request(executable, env, "overview", {})["result"]["structuredContent"]
+    if overview["accounts"]:
+        raise RuntimeError("The first account test requires an empty book")
+    account, unit = str(uuid.uuid4()), str(uuid.uuid4())
+    space = overview["book"]
+    year, month, day = map(int, overview["today"].split("-"))
+    operations = [
+        {"kind": "account", "value": {"id": account, "name": "First cash", "type": "cash",
+                                     "liquid": True, "inTotals": True}},
+        {"kind": "unit", "value": {"id": unit, "account": {"space": space, "id": account}, "currency": "EUR"}},
+        {"kind": "opening", "value": {"unit": {"space": space, "id": unit}, "amount": {"amount": "15", "currency": "EUR"},
+                                     "day": {"year": year, "month": month, "day": day}}},
+    ]
+    result = request(executable, env, "apply", {
+        "operationId": str(uuid.uuid4()), "reason": "First account", "operations": operations,
+    })
+    if result["result"].get("structuredContent", {}).get("status") != "proposed":
+        raise RuntimeError("The first account did not become a proposal")
+    return env
+
+
 def propose_records(executable, book, fifo):
     env = handoff_env(book, fifo)
     add_records(executable, env, "Three lunches", ["Lunch 1", "Lunch 2", "Lunch 3"], "proposed")
@@ -76,6 +100,23 @@ def propose_records(executable, book, fifo):
     return env
 
 
+def queue_fault(action, book, account_test, fault_id, cleanup):
+    if not account_test or account_test[0] != str(uuid.UUID(book)).upper():
+        raise RuntimeError("A queue fault requires the synthetic first-account book")
+    queue = (Path.home() / "Library/Containers/dev.po4yka.veyrandi.mac/Data/Library"
+             / "Application Support/Veyrandi/UITests" / account_test[0] / "Automation/Proposals")
+    path = queue / fault_id
+    if action == "INSTALL":
+        with path.open("xb") as invalid:
+            cleanup.callback(path.unlink, missing_ok=True)
+            invalid.write(b"{")
+        subprocess.run(["/usr/bin/notifyutil", "-p", "dev.po4yka.veyrandi.mac.agent-change"], check=True)
+    else:
+        path.unlink()
+    with os.fdopen(os.open(account_test[1], os.O_WRONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "wb") as ack:
+        ack.write(bytes([1]))
+
+
 def grant_tests(plan, results, command, selection):
     products = plan.resolve().parent
     config = plistlib.loads(plan.read_bytes())
@@ -86,20 +127,28 @@ def grant_tests(plan, results, command, selection):
     target["EnvironmentVariables"]["VEYRANDI_PRIVATE_GRANT_TESTS"] = "1"
     executable = Path(target["UITargetAppPath"].replace("__TESTROOT__", str(products))) / "Contents/MacOS/Veyrandi"
     with tempfile.NamedTemporaryFile(dir=products, suffix=".xctestrun") as private_run, \
-            tempfile.TemporaryDirectory(prefix="veyrandi-grant-test-") as private_results:
+            tempfile.TemporaryDirectory(prefix="veyrandi-grant-test-") as private_results, ExitStack() as cleanup:
         plistlib.dump(config, private_run)
         private_run.flush()
         bundle = Path(private_results) / "grants.xcresult"
         arguments = ["-xctestrun", private_run.name, "-only-testing:" + selection,
                      "-collect-test-diagnostics", "never", "-resultBundlePath", str(bundle)]
         granted = []
-        agents = {"HANDOFF": add_expense, "PROPOSAL": propose_records}
+        account_test = None
+        fault_id = str(uuid.uuid4()).upper() + ".json"
+        agents = {"HANDOFF": add_expense, "PROPOSAL": propose_records, "ACCOUNT": propose_first_account}
         with subprocess.Popen(command + arguments, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as build:
             for line in build.stdout:
                 print(re.sub(r"vyr_[a-zA-Z0-9_-]{43}", "[redacted]", line), end="", flush=True)
-                handoff = re.search(r"VEYRANDI_AGENT_(HANDOFF|PROPOSAL) book=([a-fA-F0-9-]+) fifo=(.+)", line)
+                handoff = re.search(r"VEYRANDI_AGENT_(HANDOFF|PROPOSAL|ACCOUNT) book=([a-fA-F0-9-]+) fifo=(.+)", line)
                 if handoff:
-                    granted.append(agents[handoff[1]](executable, handoff[2], handoff[3].strip()))
+                    book, fifo = handoff[2], handoff[3].strip()
+                    granted.append(agents[handoff[1]](executable, book, fifo))
+                    if handoff[1] == "ACCOUNT":
+                        account_test = (str(uuid.UUID(book)).upper(), fifo)
+                fault = re.search(r"VEYRANDI_REVIEW_QUEUE_(INSTALL|REMOVE) book=([a-fA-F0-9-]+)", line)
+                if fault:
+                    queue_fault(fault[1], fault[2], account_test, fault_id, cleanup)
             status = build.wait()
         if bundle.exists():
             summary = json.loads(subprocess.check_output(

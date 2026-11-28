@@ -30,7 +30,7 @@ public struct NativeAgentReviewChange: Identifiable, Hashable, Sendable {
         case entity(kind: String, name: String?, fields: [NativeAgentReviewField])
     }
 
-    public let id: UUID
+    public let id: LedgerEntityReference
     public let subject: Subject
 }
 
@@ -48,7 +48,8 @@ extension NativeAgentProposalReview {
             guard !application.replayed, case .committed(let targets) = application.result.outcome else {
                 return NativeAgentReview(changes: [], outdated: true)
             }
-            return NativeAgentReview(changes: try changes(targets, from: book, to: application.book), outdated: false)
+            let changes = try changes(targets, from: book, to: application.book)
+            return NativeAgentReview(changes: changes, outdated: false)
         } catch {
             return NativeAgentReview(changes: [], outdated: true)
         }
@@ -57,51 +58,26 @@ extension NativeAgentProposalReview {
     private static func changes(_ targets: [LedgerEntityReference], from before: LedgerBook, to after: LedgerBook)
         throws -> [NativeAgentReviewChange]
     {
-        let rows = (before: NativeAgentRecordRows(before), after: NativeAgentRecordRows(after))
-        let canonical = (
-            before: try NativeAgentReadTools.canonical(before), after: try NativeAgentReadTools.canonical(after)
-        )
-        func states(_ id: UUID, _ section: String) -> (before: NativeAgentJSON?, after: NativeAgentJSON?) {
-            let value = NativeAgentValue.id(id)
-            return (
-                entity(value, in: canonical.before[section], nested: section == "debts"),
-                entity(value, in: canonical.after[section], nested: section == "debts")
-            )
-        }
-        var seen: Set<UUID> = []
-        var result: [NativeAgentReviewChange] = []
-        for target in targets {
-            if case .event(let reference) = target {
-                guard seen.insert(reference.id.rawValue).inserted else { continue }
-                let old = before.events.first { $0.id == reference.id }.map(rows.before.review)
-                let new = after.events.first { $0.id == reference.id }.map(rows.after.review)
-                let stored = states(reference.id.rawValue, "events")
-                let changed = old == nil || new == nil ? [] : fields(from: stored.before, to: stored.after)
-                result.append(
-                    .init(id: reference.id.rawValue, subject: .record(before: old, after: new, fields: changed)))
-                continue
+        let references = targets.map(LedgerWireEntityReference.init)
+        let selected = Dictionary(grouping: references, by: \.kind).mapValues { Set($0.map(\.reference.id)) }
+        let old = try NativeAgentReviewValues(book: before, selected: selected)
+        let new = try NativeAgentReviewValues(book: after, selected: selected)
+        return try zip(targets, references).map { target, wire in
+            let prior = old[wire]
+            let next = new[wire]
+            guard let value = next ?? prior, let section = NativeAgentWritePreview.sections[wire.kind] else {
+                throw DomainValidationError.missingReference("proposal review value")
             }
-            let wire = LedgerWireEntityReference(target)
-            guard ![.component, .classification, .movement].contains(wire.kind), seen.insert(wire.reference.id).inserted
-            else { continue }
-            guard let section = NativeAgentWritePreview.sections[wire.kind] else {
-                result.append(
-                    .init(id: wire.reference.id, subject: .entity(kind: wire.kind.rawValue, name: nil, fields: [])))
-                continue
+            var changes = fields(from: prior?.value, to: next?.value)
+            if wire.kind == .event {
+                return .init(id: target, subject: .record(before: prior?.record, after: next?.record, fields: changes))
             }
-            let stored = states(wire.reference.id, section)
-            result.append(
-                .init(
-                    id: wire.reference.id,
-                    subject: .entity(
-                        kind: section, name: (stored.after ?? stored.before)?["name"]?.text,
-                        fields: fields(from: stored.before, to: stored.after))))
+            if wire.kind == .account || wire.kind == .category, let prior, let next, prior.position != next.position {
+                changes.append(.init(path: "position", before: String(prior.position), after: String(next.position)))
+            }
+            let name = (wire.kind == .debt ? value.value["debt"] : value.value)?["name"]?.text
+            return .init(id: target, subject: .entity(kind: section, name: name, fields: changes))
         }
-        return result
-    }
-
-    private static func entity(_ id: NativeAgentJSON, in section: NativeAgentJSON?, nested: Bool) -> NativeAgentJSON? {
-        section?.items?.lazy.map { nested ? $0["debt"] ?? $0 : $0 }.first { $0["id"] == id }
     }
 
     private static func fields(from before: NativeAgentJSON?, to after: NativeAgentJSON?) -> [NativeAgentReviewField] {

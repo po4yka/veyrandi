@@ -13,11 +13,16 @@ struct MacAgentReviewView: View {
 
     var body: some View {
         Group {
-            if proposals.isEmpty && !ledger.proposalsUnread {
+            if ledger.reviewUnavailable {
+                ContentUnavailableView {
+                    Label("Could not load changes", systemImage: "exclamationmark.triangle")
+                } actions: {
+                    Button("Retry") { Task { await ledger.reload() } }
+                }
+            } else if proposals.isEmpty {
                 ContentUnavailableView("No changes to review", systemImage: "checklist")
             } else {
                 List {
-                    if ledger.proposalsUnread { Text("The proposals could not be read.") }
                     if failed { Text("The change could not be saved.") }
                     ForEach(proposals) { proposal in
                         Section { rows(proposal) }
@@ -37,28 +42,35 @@ struct MacAgentReviewView: View {
             }
             .font(.callout).foregroundStyle(.secondary)
         }
-        if proposal.state == .waiting, let review = ledger.review(of: proposal) {
-            if review.outdated {
-                Label("Outdated", systemImage: "clock.badge.exclamationmark")
-                    .accessibilityIdentifier("reviewOutdated")
-                Text("The book no longer accepts this change, so it cannot be approved.")
-                    .foregroundStyle(.secondary)
+        if proposal.state == .waiting, let read = ledger.read, proposal.book == read.ledger.spaceID.rawValue {
+            MacWaitingReview(proposal: proposal, read: read) { review in
+                waiting(proposal, review: review)
             }
-            ForEach(review.changes) { change($0) }
-            HStack {
-                if !review.outdated {
-                    Button("Approve") { act { try await ledger.approve(proposal) } }
-                        .accessibilityIdentifier("reviewApprove")
-                }
-                Button("Reject", role: .destructive) { act { try await ledger.reject(proposal) } }
-                    .accessibilityIdentifier("reviewReject")
-            }
-            .disabled(acting || ledger.changingBook)
+            .id(MacReviewInput(proposal: proposal, basis: read.basis))
         } else if proposal.state == .approved {
             Label("Approved", systemImage: "checkmark.circle")
         } else if proposal.state == .rejected {
             Label("Rejected", systemImage: "xmark.circle")
         }
+    }
+
+    @ViewBuilder private func waiting(_ proposal: NativeAgentProposal, review: NativeAgentReview) -> some View {
+        if review.outdated {
+            Label("Outdated", systemImage: "clock.badge.exclamationmark")
+                .accessibilityIdentifier("reviewOutdated")
+            Text("The book no longer accepts this change, so it cannot be approved.")
+                .foregroundStyle(.secondary)
+        }
+        ForEach(review.changes) { change($0) }
+        HStack {
+            if !review.outdated {
+                Button("Approve") { act { try await ledger.approve(proposal) } }
+                    .accessibilityIdentifier("reviewApprove")
+            }
+            Button("Reject", role: .destructive) { act { try await ledger.reject(proposal) } }
+                .accessibilityIdentifier("reviewReject")
+        }
+        .disabled(acting || ledger.changingBook)
     }
 
     private func act(_ action: @escaping () async throws -> Void) {
@@ -90,18 +102,20 @@ struct MacAgentReviewView: View {
                         record("Before", before)
                         record("After", after)
                     }
-                    lines(fields)
                 }
             } else if let after {
                 record("New", after)
             } else if let before {
                 record("Removed", before)
             }
+            if !fields.isEmpty {
+                DisclosureGroup("Changed fields") { lines(fields) }
+            }
         case .entity(let kind, let name, let fields):
             LabeledContent {
                 lines(fields)
             } label: {
-                Text(label(of: kind))
+                Text(Self.sectionNames[kind] ?? "Item")
                 if let name { Text(verbatim: name) }
             }
         }
@@ -153,12 +167,52 @@ struct MacAgentReviewView: View {
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
-    private func label(of kind: String) -> LocalizedStringKey {
-        switch kind {
-        case "accounts": "Account"
-        case "categories": "Category"
-        case "tags": "Tag"
-        default: "Item"
+    private static let sectionNames: [String: LocalizedStringKey] = [
+        "accounts": "Account",
+        "categories": "Category",
+        "tags": "Tag",
+        "units": "Account unit",
+        "openings": "Opening balance",
+        "places": "Place",
+        "rules": "Rule",
+        "templates": "Template",
+        "counterparties": "Counterparty",
+        "reconciliations": "Reconciliation",
+        "budgets": "Budget",
+        "repeatingPayments": "Repeating payment",
+        "targets": "Funding target",
+        "goals": "Goal",
+        "debts": "Debt",
+        "assets": "Asset",
+        "holdings": "Asset position",
+        "noncash": "Noncash position",
+        "capitalSnapshots": "Capital snapshot",
+    ]
+}
+
+private struct MacReviewInput: Hashable {
+    let proposal: NativeAgentProposal
+    let basis: CalculationReadBasis
+}
+
+private struct MacWaitingReview<Content: View>: View {
+    let proposal: NativeAgentProposal
+    let read: FinancialEngineRead
+    @ViewBuilder let content: (NativeAgentReview) -> Content
+    @State private var review: NativeAgentReview?
+
+    var body: some View {
+        Group {
+            if let review { content(review) } else { ProgressView() }
         }
+        .task { review = await calculateReview(proposal, in: read.ledger) }
     }
+
+}
+
+@concurrent private func calculateReview(_ proposal: NativeAgentProposal, in book: LedgerBook) async
+    -> NativeAgentReview?
+{
+    guard !Task.isCancelled else { return nil }
+    return NativeAgentProposalReview.review(proposal, in: book, at: Date())
 }

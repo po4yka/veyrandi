@@ -96,7 +96,7 @@ struct NativeAgentProposalTests {
         let call = NativeAgentFixture.add(NativeAgentFixture.row("12.50", account: unit))
         _ = try #require(try await NativeAgentFixture.call(server, "add_records", call).value)
         let proposal = try #require(try await fixture.proposals.all(at: NativeAgentFixture.instant).first)
-        try await fixture.proposals.reject(proposal.id, at: NativeAgentFixture.instant)
+        try await fixture.proposals.reject(proposal, at: NativeAgentFixture.instant)
         #expect(try await fixture.records(server).isEmpty)
         #expect(try await Self.proposals(server).first?["state"] == "rejected")
         let again = try #require(try await NativeAgentFixture.call(server, "add_records", call).value)
@@ -215,6 +215,7 @@ struct NativeAgentProposalTests {
         }
         let store = fixture.proposals
         let now = NativeAgentFixture.instant
+        let waiting = try #require(try await store.all(at: now).first)
         try await store.revoke(grant: fixture.grant, at: now)
         #expect(try await store.all(at: now).allSatisfy { $0.state == .rejected })
         #expect(try await store.all(at: now.addingTimeInterval(6 * 86_400)).count == 2)
@@ -226,7 +227,7 @@ struct NativeAgentProposalTests {
         #expect(files.isEmpty)
         #expect(try await store.all(at: now).isEmpty)
         await #expect(throws: DomainValidationError.conflict) {
-            try await store.reject(UUID(), at: now)
+            try await store.reject(waiting, at: now)
         }
     }
 }

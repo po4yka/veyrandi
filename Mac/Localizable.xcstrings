@@ -51,6 +51,16 @@
         }
       }
     },
+    "Account unit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Валюта счёта"
+          }
+        }
+      }
+    },
     "After": {
       "localizations": {
         "ru": {
@@ -101,6 +111,26 @@
         }
       }
     },
+    "Asset": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Актив"
+          }
+        }
+      }
+    },
+    "Asset position": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позиция актива"
+          }
+        }
+      }
+    },
     "Balance unavailable": {
       "localizations": {
         "ru": {
@@ -131,12 +161,32 @@
         }
       }
     },
+    "Budget": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бюджет"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Отмена"
+          }
+        }
+      }
+    },
+    "Capital snapshot": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снимок капитала"
           }
         }
       }
@@ -157,6 +207,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Изменено"
+          }
+        }
+      }
+    },
+    "Changed fields": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменённые поля"
           }
         }
       }
@@ -211,6 +271,16 @@
         }
       }
     },
+    "Could not load changes": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось загрузить изменения"
+          }
+        }
+      }
+    },
     "Could not open the book": {
       "localizations": {
         "ru": {
@@ -241,6 +311,16 @@
         }
       }
     },
+    "Counterparty": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Контрагент"
+          }
+        }
+      }
+    },
     "Create account": {
       "localizations": {
         "ru": {
@@ -257,6 +337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Валюта"
+          }
+        }
+      }
+    },
+    "Debt": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Долг"
           }
         }
       }
@@ -367,6 +457,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Освободите место и повторите попытку."
+          }
+        }
+      }
+    },
+    "Funding target": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цель финансирования"
+          }
+        }
+      }
+    },
+    "Goal": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цель"
           }
         }
       }
@@ -511,6 +621,16 @@
         }
       }
     },
+    "Noncash position": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неденежная позиция"
+          }
+        }
+      }
+    },
     "Note": {
       "localizations": {
         "ru": {
@@ -561,6 +681,16 @@
         }
       }
     },
+    "Place": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Место"
+          }
+        }
+      }
+    },
     "Propose": {
       "localizations": {
         "ru": {
@@ -577,6 +707,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Чтение"
+          }
+        }
+      }
+    },
+    "Reconciliation": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сверка"
           }
         }
       }
@@ -637,6 +777,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Удалено"
+          }
+        }
+      }
+    },
+    "Repeating payment": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторяющийся платёж"
           }
         }
       }
@@ -707,6 +857,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отозван"
+          }
+        }
+      }
+    },
+    "Rule": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Правило"
           }
         }
       }
@@ -811,6 +971,16 @@
         }
       }
     },
+    "Template": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаблон"
+          }
+        }
+      }
+    },
     "The agent loses access at its next request. Its changes that wait for review are rejected.": {
       "localizations": {
         "ru": {
@@ -887,16 +1057,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось обновить доступ агента."
-          }
-        }
-      }
-    },
-    "The proposals could not be read.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось прочитать предложения."
           }
         }
       }

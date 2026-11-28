@@ -38,6 +38,16 @@ struct NativeAgentReviewTests {
         #expect(added.first?.amounts.map(\.account) == ["Cash"])
         #expect(added.first?.amounts.map(\.money) == [spent])
         #expect(added.allSatisfy { $0.active })
+        for change in review.changes {
+            guard case .record(nil, let record?, let fields) = change.subject else {
+                Issue.record("Expected a new record")
+                continue
+            }
+            #expect(fields.contains { $0.path == "content.components.1.purpose" && $0.after == "expense" })
+            let amount = try #require(record.amounts.first).money.amount.canonicalString
+            #expect(fields.contains { $0.path == "content.movements.1.amount.amount" && $0.after == amount })
+            #expect(fields.allSatisfy { $0.before == nil })
+        }
     }
 
     @Test func aCategoryChangeShowsBothStatesAndGoesOutdatedOnlyWhenItsRecordChanges() async throws {
@@ -83,13 +93,20 @@ struct NativeAgentReviewTests {
         let refs = NativeAgentFixture.refs(try await fixture.records(server))
         let call = #"{"operationId":"\#(UUID().uuidString)","reason":"Clean up","records":[\#(refs)]}"#
         _ = try #require(try await NativeAgentFixture.call(server, "trash_records", call).value)
-        let states = try #require(Self.records(try await Self.review(fixture)).first)
+        let review = try await Self.review(fixture)
+        let change = try #require(review.changes.first)
+        guard case .record(_, _, let fields) = change.subject else {
+            Issue.record("Expected a removed record")
+            return
+        }
+        #expect(fields.contains { $0.path.hasPrefix("state") && $0.after != nil })
+        let states = try #require(Self.records(review).first)
         #expect(states.0?.active == true)
         #expect(states.1?.active == false)
         #expect(states.1?.note == "Market")
     }
 
-    @Test func aRenamedCategoryShowsItsNameBeforeAndAfter() async throws {
+    @Test func aCategoryAndTagWithTheSameIdentifierShowSeparateChanges() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }
         _ = try await fixture.setUp()
@@ -102,14 +119,21 @@ struct NativeAgentReviewTests {
             groceries = .object(fields)
         }
         let operation: NativeAgentJSON = ["kind": "category", "value": groceries, "revision": revision]
+        let tag: NativeAgentJSON = ["kind": "tag", "value": ["id": try #require(groceries["id"]), "name": "Weekly"]]
         let call: NativeAgentJSON = [
-            "operationId": .string(UUID().uuidString), "reason": "Rename", "operations": .array([operation]),
+            "operationId": .string(UUID().uuidString), "reason": "Rename", "operations": .array([operation, tag]),
         ]
         let arguments = try #require(String(bytes: try call.encoded(), encoding: .utf8))
         let proposed = try #require(try await NativeAgentFixture.call(server, "apply", arguments).value)
         #expect(proposed["status"] == "proposed")
         let review = try await Self.review(fixture)
         #expect(!review.outdated)
+        #expect(Set(review.changes.map(\.id)).count == 2)
+        #expect(
+            review.changes.contains {
+                guard case .entity("tags", "Weekly", let fields) = $0.subject else { return false }
+                return fields.contains { $0.path == "name" && $0.before == nil && $0.after == "Weekly" }
+            })
         guard case .entity(let kind, let name, let fields) = try #require(review.changes.first).subject else {
             Issue.record("The change is not an entity change")
             return

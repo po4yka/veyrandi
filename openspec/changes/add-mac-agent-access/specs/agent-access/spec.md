@@ -372,6 +372,33 @@ The Mac app SHALL show each waiting proposal with the grant name, the reason of 
 - **THEN** the book is unchanged
 - **AND** the agent reads the proposal as rejected
 
+#### Scenario: Approval is interrupted after the commit
+
+- **WHEN** approval commits the command and the process stops before it records the decision
+- **THEN** the next queue read shows the proposal as approved at the time of the commit
+- **AND** recovery does not change the book, even if the grant has since expired or been revoked
+
+#### Scenario: Approval is interrupted before the commit
+
+- **WHEN** the process stops after the person approves but before the book commits the command
+- **THEN** the next queue read leaves the book unchanged
+- **AND** the proposal still waits for a decision if its grant is active
+
+#### Scenario: The displayed proposal was replaced
+
+- **WHEN** an old window submits a decision after another proposal has reused the operation identifier
+- **THEN** the app refuses the decision and preserves the replacement proposal and the book
+
+#### Scenario: Review before the first account
+
+- **WHEN** a proposal creates the first account in a book
+- **THEN** the person can open Review and decide the proposal
+
+#### Scenario: The book or the queue cannot be read
+
+- **WHEN** Review cannot read the current book or the proposal queue
+- **THEN** Review shows a retry action and hides the decision controls
+
 #### Scenario: Record changed before the review
 
 - **WHEN** a proposal changes a record and the person edits that record before the review
@@ -391,6 +418,12 @@ The Mac app SHALL show each waiting proposal with the grant name, the reason of 
 
 - **WHEN** the person revokes a grant that has waiting proposals
 - **THEN** those proposals show as rejected and are not approvable
+
+#### Scenario: Grant expires with waiting proposals
+
+- **WHEN** the grant expires before the person decides a proposal
+- **THEN** the proposal is rejected at the grant expiry time
+- **AND** its seven-day retention period starts at that time
 
 ### Requirement: Write limits
 

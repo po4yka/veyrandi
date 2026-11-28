@@ -521,3 +521,10 @@ CI after the publication of the Review page (2026-11-28):
 - The source check of CI (run 46126700035) stopped in the lint gate: `tools/swift_rules.py` counts each `try?`, and the change added one in `Mac` and two in `Sources/VeyrandiPersistence`. The local checks before the publication ran SwiftLint and swift-format on the changed files and not the lint script, so they did not run this gate.
 - The three places now handle the error. A failed read of the proposals keeps the last list and shows a line on the Review page.
 - After the fix: `mise exec -- ./tools/lint.sh` ended with exit 0 (`pr34-lint.log`), the package test target built with warnings as errors, the 82 agent tests passed, and the Mac target built (`pr34-build.log`, `pr34-tests.log`, `pr34-mac-build.log`). The Mac runner did not run again.
+
+### Review queue regressions on PR 34
+
+- The persistence test target and CLI test target built with warnings as errors. The agent filter passed 87 tests and the CLI filter passed 11 tests. They cover interrupted approvals on both sides of the durable save, exact proposal matching after identifier reuse, grant expiry, debt fees, record field values, typed identifiers and account and category order.
+- The native Mac runner passed all three window tests and all four private grant tests. A separate agent proposed the first account in an empty book. A damaged proposal file hid the decision controls. After file removal, Retry restored the proposal and approval produced an opening balance of EUR 15.00. The tests also exercised the privacy cover, application deactivation, revocation, outdated changes and the Journal after approval.
+- The English Mac queue was captured on a synthetic book after the token screen closed. Local evidence includes `.local-output/mac-review.png`, `.local-output/mac-tests/grants.json` and `.local-output/review34/agent-tests.log`. VoiceOver and the Russian layout were not exercised in this run.
+- All 524 Python tool tests passed on a stable checkout with its Git LFS files available. Strict Swift lint, the Xcode project check, screen text and strict validation of this OpenSpec change passed.
