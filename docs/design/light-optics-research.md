@@ -123,6 +123,24 @@ Not done in the prototype, for the production stages:
 - The dark appearance after the review fixes was not captured, and no trace exists during a scroll. A scroll runs the card shader at the display rate, and 7 ms of GPU time is near the 8.3 ms frame of a 120 Hz display.
 - The dispersion fringe is not visible in the captures at the tested values.
 
+### Audit of the prototype (2026-11-28)
+
+Method: the OKLab distance times 100 between two areas of a device capture. A distance of about 2 is just visible, and 5 is clear. The values of the build after the review fixes are in light appearance only.
+
+| Measure, light appearance, card at rest | Today | Prototype after the fixes |
+| --- | --- | --- |
+| Middle of the first card against the page | 4.6 | 1.6 |
+| Strongest line at the top edge of the card against the page | 4.1 | 1.6 to 2.0 |
+| Largest chroma in the rim and the bevel | 2.0 | 0.8 to 1.1 |
+| Bevel against the middle of the card | 0.7 | 0.6 to 0.7 |
+| Part of the flat open page above the cards where the light is visible | 100 % | 15 % to 28 % |
+
+- In light appearance at rest the optics of the card is not visible. The card is also less distinct than the card of today: the veil is 40 % of the card color above the page, and it separated the card from the page only because the page had a tint. A quiet page needs a stronger veil or a stronger edge.
+- A card under the light, in the build before the fixes, had a bevel at 2.7 to 3.0 against its middle and a chroma of 2.6 to 4.5: just visible.
+- In dark appearance, in the build before the fixes, the card was clear: the bevel at 5.5 to 9.7 against the middle, and the edge line at 48 to 60 against the page.
+- Cause in the shader: each of the two ways in which a card uses the light needs the light near the card. The refraction reads the light at most 8 pt from the pixel, and the light ends at 190 pt to 400 pt from the top, above the first card. The mirror line reads one far point, but it is 1.5 pt wide and gets at most 22 % of the light color at the first card. The lamp direction is a constant that does not follow the light.
+- A slab that faces the viewer cannot reflect a light that is behind it. The physical ways for that light to show in a card are transmission through the slab and light that enters an edge and travels inside the slab (an edge-lit panel). A reflection shows what is in front of the slab, so it belongs to the tilt response.
+
 ## Limits of this evidence
 
 - The device evidence is one screen: the Overview root in light appearance. Dark appearance, the other roots, and a scroll were not seen. `devicectl` can launch the app and capture the screen; it cannot tap.
