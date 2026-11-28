@@ -7,12 +7,14 @@ review_by: 2027-07-01
 
 # Architecture Fitness Functions
 
+**Veyrandi project note:** Swift code has no comments ([ADR 0001](../../../docs/adr/0001-no-code-comments.md)), tests included. Put the cited contract and the reason for a deliberate update into the test name and the failure message, and remove every comment when you copy a template.
+
 A fitness function is an ordinary test that enforces an architectural rule instead of a behavior. It lives in an existing test target, runs when that target is selected, and turns "the agent said it's fine" into an exit code. This is the gauntlet's answer for invariants no unit test of behavior can see: a file quietly importing a framework it must not touch, a registry drifting from its documented size, user-facing copy breaking its format contract.
 
 ## When This Skill Activates
 
 Use this skill when:
-- A project hard rule exists only in prose — `AGENTS.md` rules, `docs/architecture/module-contracts.md`, OpenSpec specs, file-header comments, review checklists ("deck games must run fully offline", "only the sync layer may import CloudKit")
+- A project hard rule exists only in prose — `AGENTS.md` rules, `docs/architecture/module-contracts.md`, OpenSpec specs, file-header comments, review checklists ("the ledger never sends a network request", "only the sync layer may import CloudKit")
 - A code review keeps re-checking the same structural rule by hand
 - A structural review finding is being graduated into permanent enforcement
 - A count, boundary, or content format was broken silently once already
@@ -58,10 +60,10 @@ Pins facts that must change *deliberately*, never by drift.
 **Count pins** — registry and configuration sizes:
 
 ```swift
-// Contract: docs/modes.md lists 18 big-party modes, 10 with the DJ engine.
-// Update these numbers only together with that contract.
-#expect(PartyOccasion.bigParty.modes.count == 18)
-#expect(PartyOccasion.bigParty.modes.filter(\.usesDJEngine).count == 10)
+@Test func rootDestinationsMatchTheNavigationContract() {
+    #expect(RootDestination.allCases.count == 5,
+            "DESIGN.md section 1 names five root destinations; change this count only together with that decision")
+}
 ```
 
 Pin counts only when the exact count is a contract. Cite that contract and the reason for a deliberate update; avoid a history ledger in code.
@@ -69,9 +71,10 @@ Pin counts only when the exact count is a contract. Cite that contract and the r
 **Copy-contract pins** — structural rules on user-facing content, iterated over `CaseIterable` so new cases are covered automatically:
 
 ```swift
-@Test func everyModeHasExactlyThreeBeats() {
-    for mode in GameMode.allCases {
-        #expect(mode.howItPlaysBeats.count == 3, "\(mode.rawValue) has \(mode.howItPlaysBeats.count) beats, expected 3")
+@Test func everyRootDestinationHasATitleAndASymbol() {
+    for destination in RootDestination.allCases {
+        #expect(!destination.titleKey.isEmpty, "\(destination.rawValue) has no title key")
+        #expect(!destination.symbolName.isEmpty, "\(destination.rawValue) has no symbol")
     }
 }
 ```

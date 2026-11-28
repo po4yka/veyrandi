@@ -84,10 +84,11 @@ encrypted transport. The pre-release policy in `AGENTS.md` applies to every
 schema change.
 
 `core-data-expert` is the upstream folder at the pinned revision, with a copy of
-the upstream root license. SwiftData remains the persistence candidate. Use this
-skill for two tasks: to examine the Core Data behavior under SwiftData during the
-commit evaluation in the storage document, and to build a Core Data adapter if
-that evaluation selects one. Apply its stack, context, and DAO patterns only
+the upstream root license. The storage document selects the SwiftData ledger
+adapter. Use this skill for two tasks: to examine the Core Data behavior under
+that adapter, such as persistent history, merge policies, and contexts, and to
+build a Core Data adapter if the storage document selects one. Apply its stack,
+context, and DAO patterns only
 inside the app-specific persistence adapter. Its `migration.md` reference and its
 rule to prefer lightweight or staged migration do not apply before the first App
 Store publication. Do not use its `cloudkit-integration.md` reference: the storage
@@ -178,8 +179,9 @@ Use these procedures for distinct design and investigation tasks:
 
 The local skills use original project instructions. External research and media
 stay in ignored local output. No external UI library is needed for these skills.
-Imported specialist skills remain pinned. They are unchanged, except for the
-recorded frontmatter change in the [Apple platform skills](#apple-platform-skills).
+Imported specialist skills remain pinned. They differ from upstream only by the
+recorded frontmatter change in the [Apple platform skills](#apple-platform-skills)
+and the [local audit corrections](#local-audit-corrections).
 
 For native controls, typography, input, materials, or operation feedback, read
 [native UI quality](../.agents/skills/ios-build-test/references/native-ui-quality.md).
@@ -402,7 +404,8 @@ the result here.
   output rules; step 1 installs with `mise install`; step 2 uses the dedicated
   Simulator; the description limits physical devices to an explicit request.
 - `core-data-expert`: a project override block; the description limits the skill to
-  the storage evaluation and a selected adapter; the migration and CloudKit rules
+  Core Data behavior under the SwiftData adapter and a selected Core Data adapter;
+  the migration and CloudKit rules
   and routes state the pre-release and no-sync policy.
 - `swiftdata-pro`: the description does not select SwiftData; the SwiftData
   preference line and the migration schema rule are replaced by the storage,
@@ -465,12 +468,15 @@ regeneration, apply a correction again only when the source has not fixed it.
   isolation settings (a nonisolated async function runs on the actor of its
   caller; `@concurrent` leaves it); snippets that did not compile in Swift 6 mode;
   package additions marked as not approved; the migration and CloudKit routes of
-  `core-data-expert` removed; test value belongs to `docs/testing.md`.
+  `core-data-expert` marked as not used before publication and not used in Veyrandi;
+  test value belongs to `docs/testing.md`.
 - `fitness-functions`: the network sentinel uses
   `URLSessionConfiguration.protocolClasses`, because `URLProtocol.registerClass`
   reaches `URLSession.shared` only; the import fence matches imports that have an
   attribute, an access modifier, or a kind keyword; contract pins cite the
-  contract, not a history.
+  contract in the test name and failure message, not in a comment or a history; a
+  project note forbids comments in copied tests (ADR 0001); the examples use
+  Veyrandi root destinations instead of another project's types.
 - `app-intents`: the balance example sets an authentication policy; the pointer to
   a file in the user's Downloads folder is removed.
 

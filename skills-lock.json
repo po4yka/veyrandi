@@ -491,7 +491,7 @@
     "fitness-functions": {
       "files_sha256": {
         "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
-        "SKILL.md": "daa01643461820ad4d69b4aaaa0324c017038068d083330c68ae280314acb78b",
+        "SKILL.md": "2a9301cbd35b96dd91b3411874067185c319a88356760ca22a60a97e065965b3",
         "templates/ContractPinTests.swift": "7d5eb4f7838a2f873ffb366a3bc036f001add5df381fe6811b22ea676124a2ec",
         "templates/ImportBoundaryTests.swift": "cdd09b49f88dadd72fbed271c31f662665bb8f9553c87552ce12cf833cb0b855",
         "templates/NetworkSentinelTests.swift": "afa6007a7e398df85dca24981e298d17c8768f286d32fdff09a56c0fc201d02b"
@@ -503,12 +503,12 @@
         "revision": "9ffb83138209057875698dd11c1720c657c47a92",
         "type": "github"
       },
-      "tree_sha256": "ed8744695badec08a3db03af65f9029a6ca44f21e5f966ac87175ad3f43f07c8"
+      "tree_sha256": "75146456957bcff3fb1a887937fd017b742bfcafe4a5b7bfde426367f831c39a"
     },
     "swiftdata-pro": {
       "files_sha256": {
         "LICENSE": "b9b479e6df9f27cbc8e7abe91f771b396f3f0fa114d070c7c0b02c820c6b74dc",
-        "SKILL.md": "6e514ee6ac0d4fe91f25f39bc88075c4bcbcab63b9dde8de3abcbeede85e4e93",
+        "SKILL.md": "f40150b73020d6fcc08587983c3cbdc725c9ad69926da3ba69b53933f336d35f",
         "agents/openai.yaml": "4293560a9ce8fe893a81c8d64b2b472b47b4c679023ade972f4129636dd406d5",
         "assets/swiftdata-pro-icon.png": "6be448484728cd09655bd877e7b450fff8b12839e7fd281f1edc406748ebc51d",
         "assets/swiftdata-pro-icon.svg": "876f9b502c4565f51a9ef1e57c15fb0821e3272d28da32d2d42e13ecd9992425",
@@ -525,7 +525,7 @@
         "revision": "922d989473a9914210b41529a1ac5636aff4b8c1",
         "type": "github"
       },
-      "tree_sha256": "68ac6c9650787b74bb53b376e667d5583ca3cf50f591ee487c285a65a1627bc7"
+      "tree_sha256": "f9faa0deec37d20992c1988dd79e56acdaf87ccdfcd1387971e3f984184ca6a6"
     },
     "ios-performance": {
       "files_sha256": {
@@ -545,7 +545,7 @@
     "core-data-expert": {
       "files_sha256": {
         "LICENSE": "8f5fd8e5cddb015b5627e45e68b256356586144288a4a0a3db87e38bcb0c9155",
-        "SKILL.md": "8039914ffa75244ea7f06b98fe20fc421729aee71a0c4b1c55d6eea039a502cd",
+        "SKILL.md": "7846e3f516bd9f6add9a62b76f336edc0119dd039ba3b15bb6ee073b36485ba6",
         "references/_index.md": "6df85220baf2374c3724f77de740fac1837d9c8a17df5080760623b8d0968a56",
         "references/batch-operations.md": "7145b739c887c3a160beb23930f3a7ab0e8c4aa6fc7489e771f55b0c90bafc74",
         "references/cloudkit-integration.md": "602d08c5201837f93613dda9ee669930df3f18af6a0ed5a16e12cea0c7899d23",
@@ -569,7 +569,7 @@
         "revision": "855ca7d0df50e82b00c12881dd9cd23c19ef5f49",
         "type": "github"
       },
-      "tree_sha256": "7d13ef4d57b7b0fad400479bd9773229861aa36d167f01bc45ac1fd2764a19aa"
+      "tree_sha256": "5c0ed778c377c951bf85135e56c386aacbe0d727bf2292619b63a1b8cc2ad591"
     },
     "ipados-adaptive": {
       "files_sha256": {
