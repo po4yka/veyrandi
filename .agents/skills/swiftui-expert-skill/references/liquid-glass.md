@@ -22,7 +22,7 @@ Liquid Glass is Apple's new design language introduced in iOS 26. It provides tr
 
 ## Availability
 
-The deployment target is iOS 26.0. Call the Liquid Glass APIs directly. Do not add `#available` gates or material fallbacks for them.
+The deployment target is iOS 27.0. Call the Liquid Glass APIs directly. Do not add `#available` gates or material fallbacks for them.
 
 ## Where Glass Belongs
 
@@ -320,7 +320,7 @@ An automatic scroll edge effect blurs and fades content under system toolbars to
 
 ## Checklist
 
-- [ ] No `#available` gate or fallback for Liquid Glass APIs (iOS 26.0 target)
+- [ ] No `#available` gate or fallback for Liquid Glass APIs (iOS 27.0 target)
 - [ ] No `glassEffect` on content, inside system bars or sheets, or on glass
 - [ ] `GlassEffectContainer` wraps grouped elements
 - [ ] `.glassEffect()` applied after layout modifiers

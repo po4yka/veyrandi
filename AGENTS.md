@@ -118,10 +118,11 @@ main actor; honor cancellation. Add a module or interface only for a current use
 `Package.swift` owns shared modules; `project.yml` owns the Xcode graph. Change
 the graph there first, then run `python3 tools/verify-project.py --write`.
 
-The deployment targets are iOS 26.0 and macOS 26.0. Use the native Mac scheme
+The deployment targets are iOS 27.0 and macOS 26.0. Use the native Mac scheme
 and desktop test command in [testing.md](docs/testing.md#mac-ledger) for Mac UI changes.
 The iOS app builds with the iOS 27 SDK. Gate newer APIs with
-`#available` or `@available`; do not add gates or fallbacks for iOS 26.0 APIs.
+`#available` or `@available`; do not add gates or fallbacks for iOS 27.0 APIs.
+On macOS, gate APIs newer than macOS 26.0.
 Screens are light, translucent, and uncluttered. Use the three surface layers of
 `DESIGN.md` section 9: the light behind the page, the veil for content, and
 Liquid Glass for controls and each element that floats. Glass is not a content

@@ -29,7 +29,7 @@ Base `Chart`, custom axes, scales, and most marks require iOS 16 or later.
 - Data-driven plot types such as `BarPlot` and `LinePlot` require iOS 18+
 - Chart3D and Z-axis APIs exist on iOS 26+; this reference is primarily about 2D `Chart`, with a dedicated Chart3D section below
 
-The deployment target is iOS 26.0. Call these APIs directly; they need no `#available` gate.
+The deployment target is iOS 27.0. Call these APIs directly; they need no `#available` gate.
 
 ## Core APIs
 
@@ -233,7 +233,7 @@ Camera and pose configuration:
 - **Custom pose**: `.chart3DPose(Chart3DPose(azimuth: .degrees(45), inclination: .degrees(30)))`. The angles are `Spatial.Angle2D` values, so the file needs `import Spatial` when `MemberImportVisibility` is on. Pass a `Binding<Chart3DPose>` to let people rotate the chart
 - On visionOS, Chart3D supports natural 3D interaction gestures for rotation and exploration
 
-`Chart3D` needs no `#available` gate at the iOS 26.0 deployment target.
+`Chart3D` needs no `#available` gate at the iOS 27.0 deployment target.
 
 ## Axis Tweaks
 

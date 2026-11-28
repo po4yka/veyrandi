@@ -18,7 +18,7 @@ Veyrandi by **po4yka** has two native SwiftUI app targets. The first release is 
 
 | Xcode scheme | Destination | Bundle ID |
 | --- | --- | --- |
-| `Veyrandi` | iPhone and iPad, iOS/iPadOS 26 or later | `dev.po4yka.veyrandi` |
+| `Veyrandi` | iPhone and iPad, iOS/iPadOS 27 or later | `dev.po4yka.veyrandi` |
 | `VeyrandiMac` | My Mac, macOS 26 or later | `dev.po4yka.veyrandi.mac` |
 
 The repository contains a native SwiftUI application shell, portable SwiftPM

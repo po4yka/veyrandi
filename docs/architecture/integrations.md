@@ -148,7 +148,7 @@ A system trigger or shortcut callback is workflow evidence, not settled payment
 or proof of a successful app commit. External handoff needs reviewed routes and
 pending-request validation; missing return remains unknown.
 
-Keep the iOS 26 floor. Gate 26.4 and 27 APIs by exact SDK and runtime availability.
+Keep the iOS 27 floor. Gate APIs newer than 27.0 by exact SDK and runtime availability.
 iOS 27 execution targets, entity metadata and testing facilities are candidates,
 not a promise to adopt every new API. Exact versions, source limits and future
 device checks belong in [platform capabilities](../automation/platform-capabilities.md)

@@ -35,8 +35,10 @@ struct VeyrandiApp: App {
             }
             .onChange(of: phase) { _, phase in
                 if phase == .background {
-                    NativeBackgroundSync.scheduleRefresh()
-                    NativeAutomaticBackupComposition.schedule()
+                    Task {
+                        await NativeBackgroundSync.scheduleRefresh()
+                        await NativeAutomaticBackupComposition.schedule()
+                    }
                 }
             }
             .onOpenURL { url in
@@ -50,7 +52,11 @@ struct VeyrandiApp: App {
         .commands { ShellCommands() }
         .backgroundTask(.appRefresh(NativeBackgroundSync.refreshIdentifier)) {
             await NativeBackgroundSync.run()
-            await MainActor.run { NativeBackgroundSync.scheduleRefresh() }
+            await NativeBackgroundSync.scheduleRefresh()
+        }
+        .backgroundTask(.processingTask(NativeAutomaticBackupComposition.taskIdentifier)) {
+            await NativeAutomaticBackupComposition.runIfDue()
+            await NativeAutomaticBackupComposition.schedule()
         }
     }
 }

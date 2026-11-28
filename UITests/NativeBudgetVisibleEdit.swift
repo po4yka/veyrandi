@@ -153,7 +153,6 @@ final class NativeBudgetVisibleEdit {
 
     func revalidate() async throws {
         guard let original = admitted else { return }
-        guard #available(iOS 27, *) else { throw failure("Public VoiceOver proof is unavailable.") }
         guard Self.currentProfile(in: app, darkCanvas: profile.dark) == profile else {
             throw failure("The intrinsic current native profile changed after the original audit.")
         }
@@ -370,7 +369,6 @@ private extension NativeBudgetVisibleEdit {
 
 @MainActor
 private extension NativeBudgetVisibleEdit {
-    @available(iOS 27, *)
     func activateWithVoiceOver(_ original: BudgetEditBinding, proof: inout BudgetEditProof) async throws {
         guard sameControl(original), !app.shellElement("native.budget.form").exists else {
             throw failure("The original native Edit route changed before VO selection.")
@@ -399,7 +397,6 @@ private extension NativeBudgetVisibleEdit {
         }
     }
 
-    @available(iOS 27, *)
     func waitForSpeech(_ accepts: @escaping ([String]) -> Bool) async throws {
         speech = ""; matched = false; speechError = nil
         let expected = XCTNSPredicateExpectation(
@@ -428,7 +425,6 @@ private extension NativeBudgetVisibleEdit {
         guard result == .completed, matched else { throw failure("Native exact speech proof did not complete.") }
     }
 
-    @available(iOS 27, *)
     @discardableResult
     func restoreVoiceOver(to requested: Bool? = nil) -> Bool {
         guard let initial = initialVoiceOver else { return false }

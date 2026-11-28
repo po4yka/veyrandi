@@ -48,7 +48,6 @@ final class NativeHiddenBookTests: XCTestCase {
     }
 
     func testVoiceOverSpeaksNoAmountOrNameOnTheRoots() async throws {
-        guard #available(iOS 27, *) else { return }
         let app = await launchHiddenBook()
         let voiceOver = XCUIDevice.shared.voiceOverService
         var spoken: [String] = []

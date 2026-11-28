@@ -259,7 +259,7 @@
     "swiftui-expert-skill": {
       "files_sha256": {
         "LICENSE": "8f5fd8e5cddb015b5627e45e68b256356586144288a4a0a3db87e38bcb0c9155",
-        "SKILL.md": "72e2fb55c2b7b0e80d6778ed5ec1c945b8158c3e1ae3adf98165c6fa00114607",
+        "SKILL.md": "139c5a4e5d7e4d02f0c13063166180f55d56824b7429c4d450fc5de8a9df2414",
         "agents/openai.yaml": "48dc200e480dac5598a4b7d3e3635fd5431e21d9dfef77e08b724fbb9871ced0",
         "assets/logo-small.png": "befad5069b4c95bbb3612e41e2b7fde601de7e022d8cc0d07570f0c7ec234d11",
         "assets/logo.png": "ab58235e3739a6c83ea8e29f5847ddc65895a6aa3772e17e901dacee101258a6",
@@ -268,8 +268,8 @@
         "references/animation-advanced.md": "60faf6b8243b91d3adb2841802d7df27c141a3af74446b6143df178edbc53bc6",
         "references/animation-basics.md": "c6f702e05cb51b175794cd59f7f4ba4c64042f3202b4d7c3995765f9ae98534b",
         "references/animation-transitions.md": "beaa6332510e1b0bdfecb61d701fa806a2b156ee9c03bc0ca1eaa4d16bba42f7",
-        "references/charts-accessibility.md": "edebac32bafc8f5b0cd8ec244140b4c86beab5e2baf2c5db174c0b9a806b916a",
-        "references/charts.md": "89df9c21af9e2323419290729e61079a63559b0dc7c54f898184df5b4ad21429",
+        "references/charts-accessibility.md": "7dc11306949ea10094367979fed1ffb9012a0e80b04dfc9f9d447b0b53a60cb0",
+        "references/charts.md": "057537efba53ce285bfac00e0826e936c9433383dd59c6c7a12300cab090a249",
         "references/document-apps.md": "78a23652aa7e4277ec012d2a81a973a2a8e7065f50361bf6e88f4b834304a2fa",
         "references/environment-patterns.md": "07dc64ea542784727bcf10a688c610afb0015bd672f072c72e0f9a0b1f22bcf2",
         "references/focus-patterns.md": "297838c5da8b7be55e870805f7d9f90617b46fe65afa40d749a83db7e9e83ab2",
@@ -277,7 +277,7 @@
         "references/iphone-duo.md": "683fd9c850bc66443c258a968bb5c53def9ecf5cb442baf5fbf16bff1ca5a7d5",
         "references/latest-apis.md": "18b3a71bb46195db05668df58cf2fcbe1026f595a818a920d41d1fa6b0b6d53c",
         "references/layout-best-practices.md": "02b6e28f7383cae2a324b64b80e5db248a26b77a1064291cde81a8f74d0276c1",
-        "references/liquid-glass.md": "f08d1b38189df98c1c3c4ffd46b6b2d1b2c6048ac987f02ab41936ff1872f732",
+        "references/liquid-glass.md": "1b52b35516b630f7b28b146a790cd788484c4b2df1d17cf328fe76d0155d4d0f",
         "references/list-patterns.md": "2002b89b5c869e54b69f4ab3e61f9a3d715fd6b56a1d5284fe900dc2353f0537",
         "references/localization.md": "f6adcf85da40bd011e9aa585cd45cca96223f2d8f9ec4f55b5bda87c2538d574",
         "references/macos-scenes.md": "ac464e1f81b97638d799b1482196b553e85a27d7599fe5d571f8e9dad37d1fdf",
@@ -318,7 +318,7 @@
         "revision": "9897311e3e42cc77e87603226e74bea711092fbd",
         "type": "github"
       },
-      "tree_sha256": "6ec83a6584389058aa981fa08388d9503eb794e24d3668583ba4a6adcbd80e32"
+      "tree_sha256": "b4cc8aeb9c33357c121594bba71beeb9852156e1c2178cf92c8803353d800502"
     },
     "ios-app-icons": {
       "files_sha256": {
@@ -369,7 +369,7 @@
       "files_sha256": {
         ".claude-plugin/plugin.json": "5308d1878ae120f5174153b51de23d0b42a421de7504eee040a6fcb33d676951",
         "LICENSE": "b9b479e6df9f27cbc8e7abe91f771b396f3f0fa114d070c7c0b02c820c6b74dc",
-        "SKILL.md": "8fee400f31e469c914a1172e18474c0aa3d7e52113dff4eb80339aef0118c7db",
+        "SKILL.md": "a000d5fc6f0622293b77e2e16b935aaf418ad517a97d9e9eb6c7b408db6efcf8",
         "agents/openai.yaml": "429c39b71692d4dc86e2b616f28b7e7f56207361c5b5a0b06df4746af96d5fa3",
         "assets/swiftui-pro-icon.png": "51a28a5834e6d251def3c562712db1e2124e6d67b62be89fe4c1ca628e37a70a",
         "assets/swiftui-pro-icon.svg": "a15c0a3030f08ffcc442aed9b7f2f19840877e43f980ad4dfdef515e9aeb44b3",
@@ -393,7 +393,7 @@
         "revision": "f9800713b24580bc444931949aad4519128605e8",
         "type": "github"
       },
-      "tree_sha256": "f782ff6c74e9b7a2ee42610b20166ec788e23f6ae5112380283ce5ebbe73dc96"
+      "tree_sha256": "bb6fc14d483fdb9e9c8f4c83e4828ba80b384fa2d6d99d5e36ad7663a90b8045"
     },
     "ux-writing": {
       "files_sha256": {
@@ -440,7 +440,7 @@
     "app-intents": {
       "files_sha256": {
         "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
-        "SKILL.md": "05262beebbd9887b27a0991657c10b047d35791ff61ea5bd8bad3d7f13093c08",
+        "SKILL.md": "55f63bebc91ae967ce7c7aa61f3a271e8f0a6c10f9a76f9286f46f3b728f2aa3",
         "advanced-features.md": "f1823ac7d336bfca4a767464d4fc891c7305447d56e03de32601d0dfe311a126",
         "entities-spotlight.md": "20da717e742f61fda3198eb7f2fc9deafa32f554fcbe35156c56b6d08a14097c",
         "intents-basics.md": "2c52932df2ff8835ee37435ab57fe0f0af2554dd445bbee292d6fc8a5b83f368"
@@ -452,7 +452,7 @@
         "revision": "9ffb83138209057875698dd11c1720c657c47a92",
         "type": "github"
       },
-      "tree_sha256": "86c74592959872576241a79e472abdf0a9f33671af6d3b6fb5bffc184be2a5c9"
+      "tree_sha256": "d3298581c34264594103af2489b2c5a8b8358bbc4d8853263e747d9d7e2eba1b"
     },
     "foundation-models": {
       "files_sha256": {
@@ -529,7 +529,7 @@
     },
     "ios-performance": {
       "files_sha256": {
-        "SKILL.md": "f5c6018b1d76dfdfd9ecba6623b7533ff3a8f4069df49e423e7e1bb4b16394e2",
+        "SKILL.md": "1259b65e846f726c0082a5f5fc08485f941c92f82dc85ecd9585b16a6430c5a1",
         "references/launch-and-field-metrics.md": "9a4f7aacf5f32400fe8d37cb15c086be3959d3a6fc4e21a23e9551c88eab94fb",
         "references/memory.md": "d01d15d17c71f4069477b01c3a431db001b1de45d72b81db11de22cdc281eb09",
         "references/networking.md": "c5eab9fc842b3e020c075c6ff82bce9900736633f28c2ccda1708d3deb4435b8",
@@ -540,7 +540,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "5173b1c8f3c2a170255f63bc6c23e5ec57dffe98c156140979455119ae801b06"
+      "tree_sha256": "c35836fd9fd6392609308ab5ca35107f362edd239c2fa8ea4a722af097c697d0"
     },
     "core-data-expert": {
       "files_sha256": {
@@ -636,31 +636,31 @@
         "SKILL.md": "340c46775bf39cf73337621712c5ca700c14bf4e8c6439d50bed903713694192",
         "references/checks.md": "91f9e263eb230746146526d660a69d3cf895e22cba5b186fcd2ac549f9396fcb",
         "references/places-report.md": "2c7f1841fa061b4e090bdf11f9a41deaf7b13802ce7a4eb6e241d0ca8f69e1b3",
-        "references/swiftui-map.md": "012e964e32486756fd222fd4193efa87edbe7a45bf034ffc88dfa79d8dcd1bad"
+        "references/swiftui-map.md": "4493f82da64a656c5aaca058821faa667f1d9db1f0673c070e26ac8df1b22697"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "b7de556a06582152c7348a5f3919daf5188df0f4a7a907209725246518b02229"
+      "tree_sha256": "eace3a99824bf184a6b3588fb85c16c77eb3096b17485fd3bc632ff719d30845"
     },
     "ios-speech": {
       "files_sha256": {
         "SKILL.md": "b0a564faa1b871fee86f937c9df9f7f675fd548bf2d7acc25c75554c494375ca",
         "references/review-and-tests.md": "9d012635410a7987086260c0d8e2b04c043c8c7558e51785726c8d8e474bf4d3",
-        "references/speech-api.md": "fede93edc40cee3d3277d1757b93ba4a9ff6fd685ab6e6713fc1e768231127e2"
+        "references/speech-api.md": "58c540d5253b8b3caf0937759aebe9a681ebaa41d8d5e47857cd78cc9c6da0c1"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "dfa9c50ed52f582f2b0bf96712c56c8886d09e1421192af636ae032a763e66fc"
+      "tree_sha256": "ff735a37cb1ef9e1514320c713ac3b2757b2cd1e8af5a3344a0485f5c1f3f4d7"
     },
     "ios-visionkit": {
       "files_sha256": {
-        "SKILL.md": "4cf7fe950db207bf4fc056fc8ce399d1e52ec9dd9e1d741c2adb1bc9aaa486c2",
+        "SKILL.md": "0dc8b70d0168d588def1f18dba107c75e7b39602cf85acb64adb04b11b268ec2",
         "references/capture-ui.md": "e172fcf6c5d5cde300a3666fd35f1b57106b716c6f3a75aae602b1fad52fe9c9",
         "references/recognition.md": "e5dba4e42b27cb851f41921344cfacb7d1c5f27b9e8ae4174e2775a6231a7a3b"
       },
@@ -669,7 +669,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "ca8b89578548119537af603f83b7fceefd3977a1c237a2ab482b3a689f935486"
+      "tree_sha256": "b3959208461ddb2e65258990d87c9a9ccef5f279cba68d23f0d8b3a411930572"
     },
     "ponytail": {
       "files_sha256": {

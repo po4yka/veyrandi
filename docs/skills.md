@@ -65,7 +65,7 @@ second `SKILL.md` and a symbolic link to the references. The project does not co
 it: one `SKILL.md` and one reference set avoid a duplicate skill name and drift. Use `swiftui-pro` to review SwiftUI
 code against its checklist, and use `swiftui-expert-skill` to write or restructure
 SwiftUI code. The skill states that iOS 27 is the default deployment target. For
-Veyrandi, the deployment target is iOS 26.0, so gate iOS 27 APIs as described below.
+Veyrandi, the deployment target is iOS 27.0, so gate only APIs newer than 27.0.
 
 Veyrandi supports Dynamic Type from the start. Cloud skills can be selected
 after a concrete synchronization contract exists.
@@ -106,7 +106,7 @@ dedicated Simulator of `VEYRANDI_SIMULATOR_ID`, no `axe agent`, and output in
 SwiftUI 5.2.1 replaced the setup pin 4.2.0 on user request. It adds guidance
 for resizable layouts, safe areas, display scale, toolbars, and soft deprecation.
 Some references describe iOS 27 and iOS 27.1 APIs. The deployment target is
-iOS 26.0. Verify each API against the installed SDK and gate it with
+iOS 27.0. Verify each API against the installed SDK and gate it with
 `#available` before use. The iOS 27.1 APIs (iPhone Duo layouts and vertical bars)
 need the Xcode 27.1 SDK or later; with Xcode 27.0 they do not compile, even under
 `#available`. The project pins Xcode 27.2, whose SDK declares them: gate each use
@@ -247,7 +247,7 @@ The project documents own the decisions. Use each skill for API and technique on
 The skills also name upstream skills that are not installed, for example
 `design/animation-patterns` or `foundation/attributed-string`. Use the project
 routes above and `swiftui-expert-skill` instead. Some text states that iOS 27 is
-the default deployment target. For Veyrandi, the target is iOS 26.0: verify each
+the default deployment target. For Veyrandi, the target is iOS 27.0: verify each
 API against the installed SDK and gate it with `#available`.
 
 ## User-level Apple references
@@ -399,8 +399,8 @@ revision by these corrections, in addition to the SDK 27 corrections. After an
 upstream update, keep a correction only when upstream has not fixed it, and record
 the result here.
 
-- `app-intents`: the availability rule gates iOS 26.4 APIs for the iOS 26.0
-  deployment target.
+- `app-intents`: the availability rule gates only APIs newer than the iOS 27.0
+  deployment target on iOS, and macOS 26.4 or later APIs on macOS.
 - `appllama-usage`: the description starts the skill for reference research with
   the MCP, not for each screen task while the MCP is connected.
 - `foundation-models`: the description limits the skill to the Apple on-device
@@ -461,7 +461,7 @@ regeneration, apply a correction again only when the source has not fixed it.
   `openspec-apply-change` marks a task only after its check passed.
   `openspec-propose` validates the change with `--strict`. `openspec-sync-specs`
   uses `npm run spec:check`.
-- `swiftui-expert-skill`: `#available` only for APIs newer than iOS 26.0; no gates
+- `swiftui-expert-skill`: `#available` only for APIs newer than iOS 27.0; no gates
   or fallbacks in the Liquid Glass, chart, and layout references. The Liquid Glass
   reference keeps glass on the control layer and on floating elements (DESIGN.md
   section 9) and uses system toolbars and button
@@ -521,8 +521,8 @@ vendored skills below differ from their source by these corrections also.
 - `swiftui-expert-skill`: a project block at the top of `SKILL.md` states that the
   surface examples of the references are generic, that a screen uses the
   design-system surfaces, that only the one prominent action has tinted glass, and
-  that iOS 26.0 APIs need no gate. `references/charts-accessibility.md` has no
-  `#available` gate or fallback chart for iOS 26.0 APIs. The material, list
+  that iOS 27.0 APIs need no gate. `references/charts-accessibility.md` has no
+  `#available` gate or fallback chart for iOS 27.0 APIs. The material, list
   background, plot background, and sheet background examples are unchanged.
 - `swiftui-pro`: a project block at the top of `SKILL.md` with the same surface rule;
   the material card example in `references/performance.md` is unchanged.

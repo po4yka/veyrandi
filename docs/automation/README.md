@@ -71,5 +71,5 @@ without creating another ledger, authorization system, or finance calculator.
 
 The first implementation must select one bounded journey and specify exact
 inputs, confirmation, access, source identity, outputs, and recovery through
-OpenSpec. Keep the iOS 26 floor; availability-gate 26.4 and 27 features. No new
+OpenSpec. Keep the iOS 27 floor; availability-gate features newer than 27.0. No new
 extension, companion target, service, dependency, booking, or payment is selected.

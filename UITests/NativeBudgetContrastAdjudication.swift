@@ -210,9 +210,6 @@ final class NativeBudgetContrastAdjudication {
 
     func revalidate() async throws {
         guard !admitted.isEmpty else { return }
-        guard #available(iOS 27, *) else {
-            throw failure("Conditional findings require the public iOS 27 VoiceOver service; no proof was obtained.")
-        }
         do {
             try await traverse()
         } catch {
@@ -249,7 +246,6 @@ final class NativeBudgetContrastAdjudication {
             viewport: CGRect(x: window.minX, y: top, width: window.width, height: bottom - top), tab: tabs[0].frame)
     }
 
-    @available(iOS 27, *)
     private func traverse() async throws {
         let service = XCUIDevice.shared.voiceOverService
         let initial = service.isEnabled
@@ -283,7 +279,6 @@ final class NativeBudgetContrastAdjudication {
             admitted: Set(admitted.keys), verified: state.verified)
     }
 
-    @available(iOS 27, *)
     private func restoreVoiceOver(initial: Bool) {
         let service = XCUIDevice.shared.voiceOverService
         do {
@@ -315,7 +310,6 @@ final class NativeBudgetContrastAdjudication {
         }
     }
 
-    @available(iOS 27, *)
     private func readAnchor(_ expected: String) -> Bool {
         if anchorMatched || speechError != nil { return true }
         do {
