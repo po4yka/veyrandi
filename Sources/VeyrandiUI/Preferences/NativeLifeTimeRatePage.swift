@@ -81,11 +81,14 @@
         }
 
         static func minutesPerUnit(_ rate: MoneyTimeRate, locale: Locale) -> String? {
-            guard let minutes = try? rate.minutesForOneUnit() else { return nil }
-            if let rounded = try? minutes.quantized(using: .init(scale: 6)), rounded.value.isPositive {
-                return rounded.value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...6)))
-            }
-            return minutes.canonicalNumerator + "/" + minutes.canonicalDenominator
+            let minutes: ExactRational
+            do { minutes = try rate.minutesForOneUnit() } catch { return nil }
+            let fraction = minutes.canonicalNumerator + "/" + minutes.canonicalDenominator
+            do {
+                let rounded = try minutes.quantized(using: .init(scale: 6)).value
+                guard rounded.isPositive else { return fraction }
+                return rounded.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...6)))
+            } catch { return fraction }
         }
 
         private func entered(_ text: String, _ currency: Currency) -> Money? {
@@ -101,11 +104,11 @@
         }
 
         static func money(forMinutes text: String, at rate: MoneyTimeRate, locale: Locale) -> Money? {
-            guard
-                let minutes = try? NativeLocalizedDecimalInput.parse(
-                    text, maximumFractionDigits: 128, localeIdentifier: locale.identifier), !minutes.isNegative
-            else { return nil }
-            return rate.shownMoney(forMinutes: minutes)
+            do {
+                let minutes = try NativeLocalizedDecimalInput.parse(
+                    text, maximumFractionDigits: 128, localeIdentifier: locale.identifier)
+                return minutes.isNegative ? nil : rate.shownMoney(forMinutes: minutes)
+            } catch { return nil }
         }
     }
 #endif
