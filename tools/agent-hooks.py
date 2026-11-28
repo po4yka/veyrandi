@@ -111,12 +111,24 @@ def locked_state(path):
             os.replace(temporary, path)
 
 
+def tasks_done(path):
+    try:
+        text = path.read_text(errors="replace")
+    except OSError:
+        return False
+    return bool(re.search(r"^\s*- \[x\]", text, re.MULTILINE)) and not re.search(r"^\s*- \[ \]", text, re.MULTILINE)
+
+
 def session_start(root, data):
     lines = []
     changes = root / "openspec" / "changes"
-    active = sum(1 for folder in changes.iterdir() if folder.is_dir() and folder.name != "archive") \
-        if changes.is_dir() else 0
-    lines.append(f"Active OpenSpec changes: {active}. Run ./tools/openspec.sh list --json for task progress.")
+    folders = sorted(folder for folder in changes.iterdir() if folder.is_dir() and folder.name != "archive") \
+        if changes.is_dir() else []
+    lines.append(f"Active OpenSpec changes: {len(folders)}. Run ./tools/openspec.sh list --json for task progress.")
+    ready = [folder.name for folder in folders if tasks_done(folder / "tasks.md")]
+    if ready:
+        lines.append(shorten(f"Every task is done in {', '.join(ready)}. Verify the evidence and archive "
+                             "(docs/development-workflow.md#3-verify-and-archive).", LINE_LIMIT * 2))
     if os.environ.get("VEYRANDI_SIMULATOR_ID"):
         lines.append("VEYRANDI_SIMULATOR_ID is set; ./tools/test-ios.sh uses that dedicated Simulator.")
     else:

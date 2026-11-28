@@ -87,6 +87,13 @@ scenarios can share one result. Keep logs in `.local-output/`. Mark
 tasks complete only after their stated checks pass. Review the diff for scope,
 privacy, incorrect data handling, and the current pre-release policy.
 
+Keep the final check of a change in the batch that implements it, and archive
+the change in the session that completes its last task. A change does not stay
+active only for its final check or its archive step. When a task needs a run that
+the session cannot do, such as a live device or a complete lane, record the gap
+in `evidence.md` and ask the owner to run it or to drop the task. The session
+start hook names each active change whose tasks are all done.
+
 Reuse valid local results. When ready to archive, validate any changed specs,
 archive the completed change, and check the resulting specs:
 

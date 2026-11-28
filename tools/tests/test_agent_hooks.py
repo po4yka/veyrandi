@@ -104,6 +104,14 @@ class HookTestCase(unittest.TestCase):
 
 
 class SessionStartTests(HookTestCase):
+    def test_names_changes_with_every_task_done(self):
+        self.checkout.write("openspec/changes/alpha/tasks.md", "- [x] 1.1 One\n- [ ] 1.2 Two\n")
+        self.checkout.write("openspec/changes/beta/tasks.md", "- [x] 1.1 One\n  - [x] 1.2 Two\n")
+        self.checkout.write("openspec/changes/gamma/proposal.md", "No tasks yet\n")
+        text = self.context(self.checkout.run("session-start", {"session_id": "s1"}))
+        self.assertIn("Every task is done in beta.", text)
+        self.assertNotIn("alpha.", text)
+
     def test_reports_active_change_count_and_progress_command(self):
         self.checkout.write("openspec/changes/alpha/tasks.md", "- [x] 1.1 One\n- [ ] 1.2 Two\n- [x] 1.3 Three\n")
         self.checkout.write("openspec/changes/archive/2026-01-01-old/tasks.md", "- [x] 1.1 Done\n")

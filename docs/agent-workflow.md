@@ -71,7 +71,7 @@ time and names only the findings that it did not report before.
 
 | Event | Feedback |
 | --- | --- |
-| Session start | Active change count and on-demand progress command; Simulator, tool, and Swift index warnings |
+| Session start | Active change count, changes whose tasks are all done, and on-demand progress command; Simulator, tool, and Swift index warnings |
 | Edit | Record session paths; add a pre-release reminder for new Swift migration APIs; report new String Catalog text that explains the layout (EN) or reads as generated copy (EN and RU) (`tools/screen_text_lint.py`) |
 | Stop | Added snapshot recording, skipped tests, unowned TODO/FIXME in applicable Swift files, and whitespace errors in edited files |
 
