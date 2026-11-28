@@ -25,6 +25,14 @@ EVENTS = ("session-start", "post-edit", "stop")
 LINT_ROOTS = ("App/", "Mac/", "Sources/", "Tests/", "UITests/", "MacUITests/", "E2ETests/", "SnapshotTests/",
               "Widgets/", "Share/")
 TEST_ROOTS = ("Tests/", "UITests/", "MacUITests/", "E2ETests/", "SnapshotTests/")
+SCREEN_ROOTS = ("Sources/VeyrandiUI/", "App/", "Widgets/", "Share/", "Mac/")
+SCREEN_NOTE = (
+    "{path} is the first screen file that this session edits. Read the DESIGN.md sections that its section map "
+    "names for this screen. Before you report that the work is done, run the design-review skill "
+    "(.agents/skills/design-review/SKILL.md). Use the ios-accessibility skill "
+    "(.agents/skills/ios-accessibility/SKILL.md) when labels, colors, input, privacy, or motion change."
+)
+COMMENT_LIMIT = 3
 MIGRATION_API = re.compile(
     r"\b(SchemaMigrationPlan|VersionedSchema|MigrationStage|NSMigrationManager|NSMappingModel|"
     r"NSEntityMigrationPolicy|shouldMigrateStoreAutomatically|shouldInferMappingModelAutomatically)\b"
@@ -102,7 +110,8 @@ def locked_state(path):
         if not isinstance(saved, dict):
             saved = {}
         reported = saved.get("reported")
-        state = {"paths": list(saved.get("paths", [])), "reported": list(reported) if isinstance(reported, list) else []}
+        state = {"paths": list(saved.get("paths", [])), "reported": list(reported) if isinstance(reported, list) else [],
+                 "screen_noted": saved.get("screen_noted") is True}
         before = json.dumps(state)
         yield state
         if json.dumps(state) != before:
@@ -231,14 +240,15 @@ def post_edit(root, data):
     edits = [(relative, added, removed) for relative, (added, removed) in merged.items()]
     if not edits:
         return
+    screens = [relative for relative, _, _ in edits
+               if relative.startswith(SCREEN_ROOTS) and relative.endswith((".swift", ".xcstrings"))]
     with locked_state(state_path(root, data.get("session_id"))) as state:
         for relative, _, _ in edits:
             if relative not in state["paths"]:
                 state["paths"].append(relative)
     notes = []
-    for relative, added, removed in edits:
-        if not relative.endswith(".swift") or (relative != "Package.swift" and not relative.startswith(LINT_ROOTS)):
-            continue
+    sources = [edit for edit in edits if linted_swift(edit[0])]
+    for relative, added, removed in sources:
         found = sorted(set(MIGRATION_API.findall(added)) - set(MIGRATION_API.findall(removed)))
         if found:
             notes.append(
@@ -246,9 +256,53 @@ def post_edit(root, data):
                 "and compatibility paths until the first App Store publication. Change the schema directly unless "
                 "the user asked for this."
             )
+    notes.extend(comment_notes(root, sources))
     notes.extend(screen_text_notes(root, edits))
+    if screens:
+        with locked_state(state_path(root, data.get("session_id"))) as state:
+            if not state["screen_noted"]:
+                state["screen_noted"] = True
+                notes.append(SCREEN_NOTE.format(path=screens[0]))
     if notes:
         context("PostToolUse", "\n\n".join(notes))
+
+
+def linted_swift(relative):
+    return relative.endswith(".swift") and (relative == "Package.swift" or relative.startswith(LINT_ROOTS))
+
+
+def comment_notes(root, sources):
+    """Report the Swift comment lines that this edit adds; ADR 0001 bans comments in Swift code."""
+    sources = [(relative, added, removed) for relative, added, removed in sources if "//" in added or "/*" in added]
+    if not sources:
+        return []
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import swift_comments  # noqa: PLC0415 - load only when an edit can add a comment.
+    notes = []
+    for relative, added, removed in sources:
+        replaced = comment_lines(swift_comments, removed)
+        lines = [line for line in comment_lines(swift_comments, (root / relative).read_text(errors="replace"))
+                 if line in added and line not in replaced]
+        if lines:
+            status, committed = run(["git", "show", f"HEAD:{relative}"], root, limit=None)
+            kept = comment_lines(swift_comments, committed) if status == 0 else []
+            lines = [line for line in lines if line not in kept]
+        if lines:
+            shown = "\n".join(shorten(line, LINE_LIMIT) for line in lines[:COMMENT_LIMIT])
+            more = f"\n(and {len(lines) - COMMENT_LIMIT} more)" if len(lines) > COMMENT_LIMIT else ""
+            notes.append(
+                f"{relative} adds Swift comments:\n{shown}{more}\nSwift code has no comments, also no `///` doc "
+                "comments and no MARK lines (docs/adr/0001-no-code-comments.md). Remove them. Put the meaning in "
+                "names, types, or tests, a decision in an ADR, and a known defect in an issue."
+            )
+    return notes
+
+
+def comment_lines(swift_comments, source):
+    """Return the distinct stripped lines of the comments in a Swift source, tool directives excluded."""
+    lines = (line.strip() for comment in swift_comments.scan(source) if not comment.directive
+             for line in comment.text.splitlines())
+    return list(dict.fromkeys(line for line in lines if line))
 
 
 def screen_text_notes(root, edits):
