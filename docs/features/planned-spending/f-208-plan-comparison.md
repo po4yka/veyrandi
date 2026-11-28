@@ -10,7 +10,7 @@ Compare ways to satisfy an intention with traceable costs and user-selected assu
 
 - Compare candidate variants, buy now/later, repair/replace, and optional expense components with consistent scope, currency, and dates.
 - Include known one-time and running costs over a selected horizon; reuse service or maintenance estimates and label unknown resale values or price changes.
-- Reuse work/salary/saving equivalents from F-144–F-147 with an explicit earnings basis. These describe cost equivalents, not lost life.
+- Reuse work/salary/saving equivalents from F-144–F-147 with an explicit earnings basis. The interface names work time as life that the person spent; no text says that a purchase shortens life.
 - Optionally ask the configured AI route to explain validated scenarios; review context and recipient under F-160–F-167. Keep manual comparison fully usable.
 
 ## Acceptance

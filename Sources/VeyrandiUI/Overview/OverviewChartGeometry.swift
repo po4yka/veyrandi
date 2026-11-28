@@ -47,7 +47,7 @@ enum OverviewChartGeometry {
         } catch { return nil }
     }
 
-    private static func number(_ value: ExactRational) -> Double? {
+    static func number(_ value: ExactRational) -> Double? {
         if value.isZero { return 0 }
         let numerator = value.canonicalNumerator
         let magnitude = numerator.hasPrefix("-") ? String(numerator.dropFirst()) : numerator

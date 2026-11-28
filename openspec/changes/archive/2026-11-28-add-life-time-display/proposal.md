@@ -7,7 +7,7 @@ This is stage 1 of five. It needs no life-time profile and depends on no other c
 ## What Changes
 
 - **Positioning changed by the owner:** the app speaks about spent life, for fatalism and self-reflection. The work time of a cost is named "hours of your life". The purchase check shows the work time of the planned cost. The tone is a direct challenge. The app still never states that a purchase shortens life.
-- Add one default earning basis for the whole space: one job or one rate, chosen in Personal facts and in the first-launch offer. Each existing comparison keeps its own inputs.
+- Add one default earning basis for the whole space: one job or one rate, chosen in Personal facts or from the unit switch. Each existing comparison keeps its own inputs.
 - Show the life time of a cost in the transaction row, the transaction detail, the period summaries, the purchase check lines, and the converter.
 - Add one display unit switch that changes the unit of each amount in the reporting currency between money and life time, with a `life` mood of the aurora, a ring effect, and fallbacks. Income and balances change unit too. Money widgets stay in money.
 - Add the rate between money and work time in both directions, with a converter.
@@ -41,5 +41,5 @@ Out of scope for this change:
 
 - **Dependencies on other changes:** none. `add-life-time-estimate`, `add-life-time-reports`, `add-life-time-outputs`, and `add-life-time-scenarios` depend on this change.
 - **Documents with a changed contract:** `docs/brand-origin.md` (section "What hours of life means"), `docs/brand-research/time-metaphor-and-language.md`, `DESIGN.md` (voice of screen text, the Lumen foundation, the mood table, section 10), `docs/features/insights/f-144-purchase-wage-equivalents.md`, `docs/features/planned-spending/f-208-plan-comparison.md`, `docs/journeys/insights/j-074-purchase-work-equivalent.md`, `docs/mascot-concept-research.md`, and `docs/product-decisions.md`.
-- **Code:** the earning-equivalent presentation next to `Sources/VeyrandiCore/Domain/Analytics/FinancialEquivalentModels.swift`; `NativeTransactionRow`, the transaction detail, the Overview lead, `NativePurchaseCheckLines`, `NativeConverterSheet`, and the Mac ledger row; a new part in `Sources/VeyrandiUI/Preferences/NativePersonalFactsHub.swift`; the aurora mood and `VeyrandiEffects.metal`.
+- **Code:** the earning-equivalent presentation next to `Sources/VeyrandiCore/Domain/Analytics/FinancialEquivalentModels.swift`; `NativeTransactionRow`, the transaction detail, the Overview lead, `NativePurchaseCheckLines`, and `NativeConverterSheet`; a new part in `Sources/VeyrandiUI/Preferences/NativePersonalFactsHub.swift`; the aurora mood and `VeyrandiEffects.metal`.
 - **Dependencies:** none added.

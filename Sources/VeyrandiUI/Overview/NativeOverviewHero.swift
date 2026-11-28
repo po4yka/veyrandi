@@ -102,7 +102,12 @@
         }
 
         private func showsAmounts(_ content: DifferenceCardContent) -> Bool {
-            !content.sentences.contains { if case .flow = $0 { true } else { false } }
+            !content.sentences.contains {
+                switch $0 {
+                case .flow, .lifeFlow: true
+                default: false
+                }
+            }
         }
 
         private func summaryButton(
@@ -176,6 +181,9 @@
                 LumenMoneyText(
                     money: money, size: surface == .lead ? .hero : .card, signed: true,
                     estimated: content.state == .estimate)
+            case .time(let value):
+                LumenTimeText(
+                    value: value, size: surface == .lead ? .hero : .card, estimated: content.state == .estimate)
             case .hidden(let currency):
                 LumenMoneyText(money: nil, currency: currency, size: surface == .lead ? .hero : .card)
             case .word(let word):
@@ -218,29 +226,64 @@
             }
         }
 
-        private var flow: NativeOverviewHeroTotals? { Self.flow(of: snapshot, hidden: hidden) }
-
-        static func showsFlow(of snapshot: NativeOverviewSnapshot, hidden: Bool) -> Bool {
-            flow(of: snapshot, hidden: hidden) != nil
+        private var flow: NativeOverviewHeroTotals? {
+            guard case let .loaded(totals) = summary.phase else { return nil }
+            return Self.flow(of: snapshot, hidden: hidden, life: totals.life)
         }
 
-        private static func flow(
-            of snapshot: NativeOverviewSnapshot, hidden: Bool
+        static func showsFlow(of snapshot: NativeOverviewSnapshot, hidden: Bool, life: DifferenceTotals.Life?) -> Bool {
+            flow(of: snapshot, hidden: hidden, life: life) != nil
+        }
+
+        static func flow(
+            of snapshot: NativeOverviewSnapshot, hidden: Bool, life: DifferenceTotals.Life?
         ) -> NativeOverviewHeroTotals? {
             guard !hidden, let report = snapshot.report.value, report.flowTotalsComplete,
                 let income = OverviewPresentation.money(report.totals.income),
-                let spending = OverviewPresentation.money(report.totals.netSpending),
-                !(income.amount.isZero && spending.amount.isZero),
-                !spending.amount.isNegative
+                let spending = OverviewPresentation.money(report.totals.netSpending)
             else { return nil }
-            let parts = NativeOverviewProjection.chartCategoriesIfAvailable(snapshot.categories) ?? []
-            let known = parts.allSatisfy { $0.percent != nil }
+            let incomeWeight: Double
+            let spendingWeight: Double
+            let parts: [LumenHeroPart]
+            if let life {
+                guard life.difference != nil, let earned = life.income, let spent = life.expense,
+                    let earnedWeight = OverviewChartGeometry.number(earned.hours),
+                    let spentWeight = OverviewChartGeometry.number(spent.hours)
+                else { return nil }
+                incomeWeight = earnedWeight
+                spendingWeight = spentWeight
+                parts = timeParts(life, categories: snapshot.categories, spending: spentWeight)
+            } else {
+                incomeWeight = OverviewPresentation.geometry(income)
+                spendingWeight = OverviewPresentation.geometry(spending)
+                let categories = NativeOverviewProjection.chartCategoriesIfAvailable(snapshot.categories) ?? []
+                parts =
+                    categories.allSatisfy { $0.percent != nil }
+                    ? categories.map { LumenHeroPart(fraction: $0.fraction, color: OverviewColors.category($0)) } : []
+            }
+            guard spendingWeight >= 0, incomeWeight > 0 || spendingWeight > 0 else { return nil }
             return NativeOverviewHeroTotals(
                 income: income, spending: spending,
                 incomeEstimated: snapshot.overviewEstimate(report.totals.income),
                 spendingEstimated: snapshot.overviewEstimate(report.totals.netSpending),
-                spent: known
-                    ? parts.map { LumenHeroPart(fraction: $0.fraction, color: OverviewColors.category($0)) } : [])
+                spent: parts, life: life, incomeWeight: incomeWeight, spendingWeight: spendingWeight)
+        }
+
+        private static func timeParts(
+            _ life: DifferenceTotals.Life, categories: [NativeOverviewCategory], spending: Double
+        ) -> [LumenHeroPart] {
+            guard spending > 0 else { return [] }
+            var parts: [LumenHeroPart] = []
+            for category in categories {
+                guard let hours = life.categoryHours[category.categoryID], !hours.isNegative,
+                    let weight = OverviewChartGeometry.number(hours)
+                else { return [] }
+                parts.append(.init(fraction: weight / spending, color: OverviewColors.category(category)))
+            }
+            parts.sort { $0.fraction > $1.fraction }
+            guard parts.count > 5 else { return parts }
+            let other = parts.dropFirst(4).reduce(0) { $0 + $1.fraction }
+            return Array(parts.prefix(4)) + [.init(fraction: other, color: OverviewColors.category(nil))]
         }
     }
 

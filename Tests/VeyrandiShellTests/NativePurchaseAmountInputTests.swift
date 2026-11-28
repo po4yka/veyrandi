@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import VeyrandiApplication
 import VeyrandiCore
 
 @testable import VeyrandiUI
@@ -8,6 +9,25 @@ import VeyrandiCore
 struct NativePurchaseAmountInputTests {
     private let english = Locale(identifier: "en_US")
     private let russian = Locale(identifier: "ru_RU")
+
+    #if os(iOS)
+        @Test("A positive rate below one minute per yen keeps its fractional minutes")
+        @MainActor func subminuteRate() throws {
+            let rate = try MoneyTimeRate(
+                perHour: ExactRational(ExactDecimal(integer: 1200)), currency: Currency(code: "JPY"))
+            #expect(NativeLifeTimeRatePage.minutesPerUnit(rate, locale: russian) == "0,05")
+        }
+
+        @Test("The converter accepts fractional minutes in a currency with no minor units")
+        @MainActor func fractionalMinutes() throws {
+            let yen = try Currency(code: "JPY")
+            let rate = try MoneyTimeRate(perHour: ExactRational(ExactDecimal(integer: 1200)), currency: yen)
+            #expect(
+                NativeLifeTimeRatePage.money(forMinutes: "90,5", at: rate, locale: russian)
+                    == Money(ExactDecimal(integer: 1810), currency: yen))
+            #expect(NativeLifeTimeRatePage.money(forMinutes: "-0,5", at: rate, locale: russian) == nil)
+        }
+    #endif
 
     @Test("The review minimum is an amount of the reporting currency")
     func reviewMinimumNamesTheReportingCurrency() throws {

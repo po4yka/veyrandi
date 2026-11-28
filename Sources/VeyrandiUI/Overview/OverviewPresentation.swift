@@ -66,6 +66,15 @@
     }
 
     extension NativeOverviewSnapshot {
+        func overviewDifferenceSummary(hidden: Bool, locale: Locale) -> DifferenceSummary? {
+            do {
+                return try differenceSummary(hidden: hidden, locale: locale)
+            } catch {
+                NativeFailureLog.record("overview difference summary", error)
+                return nil
+            }
+        }
+
         func overviewEstimate(_ quantity: ExactQuantity?) -> Bool {
             reportUsesConversion || OverviewPresentation.wasRounded(quantity)
         }

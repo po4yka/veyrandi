@@ -24,6 +24,8 @@
         var showsAccount = true
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
+        @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.verticalSizeClass) private var verticalSizeClass
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
 
@@ -101,10 +103,36 @@
                     .accessibilityLabel(Text.shell("Amounts are hidden"))
             } else {
                 let shown = signed(component)
-                Text(verbatim: Localizer(locale: locale).money(shown.value, signed: shown.signed))
+                let time = lifeText(component, shown.value)
+                let money = Localizer(locale: locale).money(shown.value, signed: shown.signed)
+                Text(verbatim: time?.shown ?? money)
+                    .accessibilityLabel(Text(verbatim: time?.spoken ?? money))
                     .monospacedDigit()
                     .foregroundStyle(
                         component.purpose == .income ? Color("OverviewPositive", bundle: .module) : Color.primary)
+            }
+        }
+
+        private func lifeText(_ component: EventComponent, _ shown: Money) -> (shown: String, spoken: String)? {
+            guard lifeTimeUnit, let lifeTime else { return nil }
+            do {
+                let flow = try ReportFlow.kind(component: component, movements: event.movements)
+                guard flow.income || flow.expense || flow.refund else { return nil }
+                let result: NativeLifeTimeValue?
+                if flow.refund {
+                    guard let refunds = ledger?.lifeTimeRefunds,
+                        case .success(let value) = try lifeTime.refundValue(
+                            component: component, on: event.dates.financialDate, refunds: refunds)
+                    else { return nil }
+                    result = value
+                } else {
+                    result = lifeTime.value(of: shown, on: event.dates.financialDate)
+                }
+                guard let result else { return nil }
+                return Localizer(locale: locale).lifeTimeRow(result, cost: flow.expense, equivalent: flow.income)
+            } catch {
+                NativeFailureLog.record("transaction row time", error)
+                return nil
             }
         }
 

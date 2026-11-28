@@ -98,7 +98,7 @@ public struct NativePurchaseCheck: Hashable, Sendable {
     public let price: Money
     public let envelope: NativeCheckLine<NativeEnvelopeAfter>
     public let allowance: NativeCheckLine<NativeAllowanceAfter>
-    public let workHours: NativeCheckLine<ExactDecimal>
+    public let workHours: NativeCheckLine<ExactRational>
     public let goalDelay: NativeCheckLine<NativeGoalDelay>
     public let similar: NativeCheckLine<NativeSimilarPurchases>
     public let yearlyCost: Money?
@@ -305,7 +305,7 @@ public enum NativePurchaseChecks {
 
     static func hours(
         _ price: Money, job: NativeJob, today: FinancialDate, rates: NativeRatesToday
-    ) throws -> NativeCheckLine<ExactDecimal> {
+    ) throws -> NativeCheckLine<ExactRational> {
         guard
             case .hours(_, let netPerHour, _) = try NativeWorkRecords.purchaseHours(
                 for: Money(.one, currency: job.currency), job: job, on: today)
@@ -313,17 +313,15 @@ public enum NativePurchaseChecks {
         guard let exact = try rates.exact(price, in: job.currency) else {
             return .unavailable(rates.gap([price.currency], to: job.currency))
         }
-        let quotient = try exact.value.divided(by: netPerHour.value)
-        return .value(try quotient.quantized(using: DecimalQuantization(scale: 1)).value)
+        return .value(try exact.value.divided(by: netPerHour.value))
     }
 
-    static func hours(_ price: Money, basis: Money?, rates: NativeRatesToday) throws -> NativeCheckLine<ExactDecimal> {
+    static func hours(_ price: Money, basis: Money?, rates: NativeRatesToday) throws -> NativeCheckLine<ExactRational> {
         guard let basis, !basis.isZero, !basis.isNegative else { return .unavailable(.setPayBasis) }
         guard let exact = try rates.exact(price, in: basis.currency) else {
             return .unavailable(rates.gap([price.currency], to: basis.currency))
         }
-        let quotient = try exact.value.divided(by: ExactRational(basis.amount))
-        return .value(try quotient.quantized(using: DecimalQuantization(scale: 1)).value)
+        return .value(try exact.value.divided(by: ExactRational(basis.amount)))
     }
 }
 

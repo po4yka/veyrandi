@@ -164,6 +164,35 @@ A 12 second Animation Hitches trace of Curtain in dark appearance at rest gave n
 
 Still open: a card that is near the curtain with the aurora line colors in dark appearance gets a tint at the limit over its whole area, which can compete with its content (the gain is the `guide` value of the variant); the reflection of the curtain on the front of a card belongs to the tilt response and is not built; no trace exists during a scroll.
 
+### Tilt response (2026-11-28)
+
+The prototype has the response to the tilt of the device. The App target reads the gravity of the device motion service (Core Motion) at 60 Hz and gives it to the gallery; `VeyrandiUI` cannot import Core Motion (`config/module-imports.json`). The tilt is the gravity against a rest value that follows the device with a time of 4 seconds, so each way to hold the phone becomes the neutral position. `LumenTiltFilter` (a One Euro filter) removes the shake of the hand; its test checks a steady value, a shake, and a quick tilt.
+
+The tilt does three things in the shaders:
+
+- The front of a card reflects a sky that holds the same curtain. A tilt moves the reflection across the card, and a larger tilt makes it stronger. In the text area the tint in the slab and the reflection together stay under the text limit.
+- The sheen of the rim leans to the side of the tilt.
+- The light of the page shifts by 6 pt at most.
+
+Measured with a fixed tilt and one fixed pattern of the light (`-light-optics-seed`):
+
+| Change against no tilt, of 255 levels | Tilt 0.15 (about 9°) | Tilt 0.3 (about 17°) |
+| --- | --- | --- |
+| Top of the first card, dark appearance | 5.1 | 13.2 |
+| Top of the first card, light appearance | 1.6 | 4.6 |
+| Open page | 0.2 to 0.4 | 0.7 to 1.0 |
+| Contrast of the secondary label color on the most tinted pixel, light and dark | 8.9:1 and 11.7:1 | 8.8:1 and 11.3:1 |
+
+Load, not settled:
+
+- The first build with the tilt drew at 60 Hz and read the noise at each pixel of the screen. A 12 second trace gave a GPU time of 29.9 ms median and 351 hitches, and the thermal state went from nominal to fair and then to serious.
+- Two changes followed. The light function reads no noise below the lowest hem, which changes no pixel. The gallery draws at 30 Hz again; the sensor stays at 60 Hz.
+- Three traces after the first change gave 0 to 2 hitches, but the device was hot, on a charger, and its screen was shared, so the values are not a clean measure. A trace on a cool device, at rest and with the device in motion, is necessary before a production stage.
+- The last build (30 Hz, the live sensor, the device at rest) gave 1 hitch in 12 seconds, a GPU time of 1.2 ms median and 6.0 ms at the 95th percentile, and a thermal state that fell from fair to nominal during the trace.
+- A unit test target cannot run on a device ("tool-hosted testing is unavailable"), and the host package build does not find the Metal tool. The filter test ran on the host in a separate package with the same two source files: 3 tests passed with warnings as errors.
+
+Not done: the hero threads do not respond to the tilt; no module owns Core Motion for production; the privacy review of the motion read is not done; a Settings switch for the response does not exist (the gallery has a toggle).
+
 ## Limits of this evidence
 
 - The device evidence is one screen: the Overview root in light appearance. Dark appearance, the other roots, and a scroll were not seen. `devicectl` can launch the app and capture the screen; it cannot tap.

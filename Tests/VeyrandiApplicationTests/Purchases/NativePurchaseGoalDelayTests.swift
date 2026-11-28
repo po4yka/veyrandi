@@ -46,7 +46,7 @@ struct NativePurchaseGoalDelayTests {
                 referenceHours: try reference.map { try ExactDecimal($0) })
             return NativeJob(name: "Studio", currency: .eur, terms: [terms], createdAt: fixture.entry.instant)
         }
-        func hours(_ job: NativeJob) throws -> NativeCheckLine<ExactDecimal> {
+        func hours(_ job: NativeJob) throws -> NativeCheckLine<ExactRational> {
             var settings = NativePurchaseBook()
             settings.settings.payPerHour = try fixture.money("9.00")
             return try NativePurchaseChecks.evaluate(
@@ -54,8 +54,10 @@ struct NativePurchaseGoalDelayTests {
                 book: settings, today: fixture.day(10, 31), commitments: Date()
             ).workHours
         }
-        #expect(try hours(job(.hourly(fixture.money("20.00")))) == .value(try ExactDecimal("5")))
-        #expect(try hours(job(.fixed(fixture.money("1800.00")), reference: "160")) == .value(try ExactDecimal("8.9")))
+        #expect(try hours(job(.hourly(fixture.money("20.00")))) == .value(ExactRational(try ExactDecimal("5"))))
+        #expect(
+            try hours(job(.fixed(fixture.money("1800.00")), reference: "160"))
+                == .value(try ExactRational(canonicalNumerator: "80", canonicalDenominator: "9")))
         #expect(try hours(job(.fixed(fixture.money("1800.00")))) == .unavailable(.setPayBasis))
     }
 

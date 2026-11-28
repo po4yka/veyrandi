@@ -168,7 +168,8 @@
             _ kind: DashboardBlockKind, snapshot: NativeOverviewSnapshot, lead: Bool
         ) -> some View {
             switch kind {
-            case .cashFlow: NativeOverviewCashFlow(snapshot: snapshot, lead: lead, motion: chartMotion)
+            case .cashFlow:
+                NativeOverviewCashFlow(snapshot: snapshot, lead: lead, motion: chartMotion).lumenUnitPhase()
             case .accounts: NativeOverviewAccounts(snapshot: snapshot, onAddAccount: { addingAccount = true })
             case .upcomingPayments: NativeOverviewUpcomingSection(snapshot: snapshot)
             case .categories: NativeOverviewCategories(snapshot: snapshot, weekly: false)
@@ -182,7 +183,7 @@
     extension NativeOverviewScreen {
         fileprivate var leadSheet: some View {
             VStack(alignment: .leading, spacing: 28) {
-                NativeRootHeader(placement: .scroll, period: AnyView(monthPicker))
+                NativeRootHeader(placement: .scroll, period: AnyView(monthPicker), showsUnitSwitch: true)
                     .padding(.horizontal, -Lumen.pageMargin)
                 if content?.failed == true {
                     recovery
@@ -284,7 +285,7 @@
 
         var mood: LumenMood {
             guard let snapshot = current,
-                let summary = snapshot.differenceSummary(hidden: amountsHidden, locale: locale)
+                let summary = snapshot.overviewDifferenceSummary(hidden: amountsHidden, locale: locale)
             else { return .neutral }
             return DifferenceCardContent(summary: summary, locale: locale).lumenMood
         }

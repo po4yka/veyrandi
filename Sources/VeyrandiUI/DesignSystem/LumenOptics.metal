@@ -30,7 +30,8 @@ static float opticsNoise(float2 point, uint seed) {
 
 /// The values that make one light. `clock` is time in seconds, the two seeds, and the pixels in a point.
 /// `shape` is the top line in points, the reach in points, the softness of the lower edge, and the decay
-/// above it. The colors are premultiplied with the strongest alpha that the text contrast permits.
+/// above it. The colors are premultiplied with the strongest alpha that the text contrast permits. `shift` moves
+/// the whole light by some points when the device tilts.
 struct OpticsLight {
     float4 clock;
     float4 shape;
@@ -38,7 +39,14 @@ struct OpticsLight {
     float4 first;
     float4 second;
     float4 third;
+    float2 shift;
 };
+
+/// The shift of the light for a tilt. `motion` is the tilt (two values, in parts of gravity), the largest
+/// shift in points, and the strength of the reflection on a card.
+static float2 opticsShift(float4 motion) {
+    return clamp(motion.xy * 40.0, -motion.z, motion.z);
+}
 
 /// One curtain: its strength at a point and the height of the point above the hem, in parts of the reach.
 /// The hem is a slow bent line across the page. Rays are noise along the page width, so they stay vertical.
@@ -66,8 +74,11 @@ static float2 opticsCurtain(float2 point, OpticsLight light, float depth, float 
 /// The color depends on the height above the hem only, so time moves the luminance and not the hue. The
 /// weights sum to 1, so the tint is never stronger than its colors permit.
 static float4 opticsLight(float2 point, OpticsLight light, float detail) {
+    point += light.shift;
     float4 sum = float4(0.0);
-    for (int index = 0; index < 2; index++) {
+    // The lowest hem is at 1.15 of the reach, so a point below that line has no curtain and needs no noise.
+    bool lit = point.y < light.shape.x + 1.2 * light.shape.y;
+    for (int index = 0; lit && index < 2; index++) {
         float depth = float(index);
         float2 curtain = opticsCurtain(point, light, depth, detail);
         float high = clamp(curtain.y * 1.2, 0.0, 1.0);
@@ -95,9 +106,9 @@ static float opticsDither(float2 position, float scale) {
 /// point of the screen.
 [[ stitchable ]] half4 lumenOpticsPage(
     float2 position, half4 color, float4 clock, float4 shape, float strength,
-    float4 first, float4 second, float4 third
+    float4 first, float4 second, float4 third, float4 motion
 ) {
-    OpticsLight light = { clock, shape, strength, first, second, third };
+    OpticsLight light = { clock, shape, strength, first, second, third, opticsShift(motion) };
     float4 tint = opticsLight(position, light, 1.0);
     tint.rgb = clamp(tint.rgb + opticsDither(position, clock.w) * min(tint.a * 50.0, 1.0), 0.0, 1.0);
     return half4(tint) * color.a;
@@ -124,13 +135,16 @@ static float opticsDither(float2 position, float scale) {
 ///    curtain gets more light. The tint is never stronger than the light at the curtain, so the text limit
 ///    of the colors holds in the card. The light that is left at the bottom edge falls on the page.
 /// 3. On the rim. The lamp is the curtain, so the top line of the card is bright where the curtain above it
-///    is bright, and the sheen leans to the brighter side.
+///    is bright, and the sheen leans to the brighter side and to the side of a tilt.
+/// 4. On the front. The front of the slab is polished and reflects the sky in front of the screen, which holds
+///    the same curtain. A tilt of the device moves the reflection across the card, and a larger tilt makes
+///    it stronger, as a surface reflects more at a low angle. `motion` holds the tilt.
 [[ stitchable ]] half4 lumenOpticsPane(
     float2 position, half4 color, float4 frame, float4 clock, float4 shape, float strength,
     float4 first, float4 second, float4 third, float4 page, float4 card,
-    float4 glass, float4 look, float4 rim, float4 guide
+    float4 glass, float4 look, float4 rim, float4 guide, float4 motion
 ) {
-    OpticsLight light = { clock, shape, strength, first, second, third };
+    OpticsLight light = { clock, shape, strength, first, second, third, opticsShift(motion) };
     float2 size = frame.zw - float2(0.0, guide.w);
     float2 halfSize = size * 0.5;
     float2 p = position - halfSize;
@@ -195,7 +209,22 @@ static float opticsDither(float2 position, float scale) {
     float safe = max(1.0, 0.9 * min(first.a, min(second.a, third.a)) / max(entry.a, 0.001));
     float share = mix(want * (1.0 + up), min(want, safe), smoothstep(0.0, 1.0, t));
     float4 inside = entry * min(share, 1.0 / max(entry.a, 0.001));
+
+    // Way 4: the reflection on the front. The bevel leans, so it reflects another part of the sky. In the
+    // text area the two tints together stay under the limit, each with its part.
+    float4 gloss = float4(0.0);
+    if (motion.w > 0.0) {
+        float2 sky = float2(world.x + motion.x * 900.0, world.y - 160.0 - motion.y * 1400.0);
+        float4 seen = opticsLight(sky + outward * slope * 60.0, light, 0.8);
+        float low = 0.15 + 0.85 * clamp(length(motion.xy) * 4.0, 0.0, 1.0);
+        gloss = seen * min(motion.w * low, 1.0 / max(seen.a, 0.001));
+    }
+    float limit = max(0.9 * min(first.a, min(second.a, third.a)), entry.a);
+    float fit = mix(1.0, min(1.0, limit / max(inside.a + gloss.a, 0.001)), smoothstep(0.0, 1.0, t));
+    inside *= fit;
+    gloss *= fit;
     body = body * (1.0 - inside.a) + inside.rgb;
+    body = body * (1.0 - gloss.a) + gloss.rgb;
 
     float edge = 1.0 - smoothstep(0.0, 1.5, -d);
     // A hairline of the label color at each edge, so the form of the card does not depend on the light.
@@ -206,7 +235,7 @@ static float opticsDither(float2 position, float scale) {
     if (t < 1.0) {
         float left = opticsLight(float2(world.x - 120.0, source), light, 0.3).a;
         float right = opticsLight(float2(world.x + 120.0, source), light, 0.3).a;
-        float2 lamp = normalize(float2(0.6 * (right - left) / max(right + left, 0.02), -1.0));
+        float2 lamp = normalize(float2(0.6 * (right - left) / max(right + left, 0.02) + 1.5 * motion.x, -1.0));
         float facing = clamp(dot(outward, lamp), 0.0, 1.0);
         float lit = clamp(entry.a * 5.0, 0.0, 1.0);
         float tinted = clamp(entry.a * 4.0, 0.0, 0.6) * taken;

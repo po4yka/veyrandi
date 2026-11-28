@@ -38,7 +38,7 @@
                                             root: root, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue))
                                 } label: {
                                     HStack {
-                                        NativeAccountRow(book: book, unit: unit, cutoff: cutoff)
+                                        NativeAccountRow(book: book, unit: unit, cutoff: cutoff).lumenUnitPhase()
                                         Image(systemName: "chevron.forward")
                                             .font(.caption).foregroundStyle(Lumen.secondaryInk).accessibilityHidden(
                                                 true)
@@ -139,16 +139,9 @@
                     }
                     .scrollIndicators(.hidden)
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: amountLabel))
+                .accessibilityRepresentation { amount }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-
-        private var amountLabel: String {
-            let localizer = Localizer(locale: locale)
-            if hidden { return localizer("Amounts are hidden") }
-            return balance.map { localizer.money($0) } ?? localizer("Unavailable")
         }
 
         private var rowName: String {
@@ -159,23 +152,8 @@
                 ?? Localizer(locale: locale)("Unavailable")
         }
 
-        @ViewBuilder private var amount: some View {
-            if hidden {
-                Text(HeroFigure.parts(for: .hidden(unit.currency), locale: locale))
-                    .accessibilityLabel(Text.shell("Amounts are hidden"))
-            } else if let money = balance {
-                Text(verbatim: Localizer(locale: locale).money(money))
-                    .monospacedDigit().lineLimit(1)
-                    .accessibilityIdentifier("native.account.balance")
-            } else {
-                Text.shell("Unavailable")
-            }
-        }
-
-        private var balance: Money? {
-            guard let day = cutoff else { return nil }
-            let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
-            return book.anchoredBalanceIfAvailable(for: reference, asOf: day)
+        private var amount: some View {
+            NativeAccountBalance(book: book, unit: unit, cutoff: cutoff)
         }
     }
 

@@ -23,6 +23,8 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) var shell
         @Environment(\.amountsHidden) var hidden
+        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
+        @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.locale) var locale
         @Environment(\.dynamicTypeSize) var textSize
         @Environment(\.nativePalette) var palette
@@ -36,7 +38,18 @@
         }
 
         private var summary: DifferenceSummary? {
-            snapshot.differenceSummary(hidden: hidden, locale: locale)
+            do {
+                return try snapshot.differenceSummary(
+                    hidden: hidden, locale: locale, lifeTime: lifeTimeUnit ? lifeTime : nil)
+            } catch {
+                NativeFailureLog.record("overview difference summary", error)
+                return nil
+            }
+        }
+
+        var showsHeroFlow: Bool {
+            guard case let .loaded(totals)? = summary?.phase else { return false }
+            return NativeOverviewHero.showsFlow(of: snapshot, hidden: hidden, life: totals.life)
         }
 
         var body: some View {
@@ -242,7 +255,7 @@
                             }
                         }
                     }
-                } else if !showSummary || !NativeOverviewHero.showsFlow(of: snapshot, hidden: hidden) {
+                } else if !showSummary || !showsHeroFlow {
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .firstTextBaseline, spacing: 14) { monthParts }
                         VStack(alignment: .leading, spacing: 4) { monthParts }

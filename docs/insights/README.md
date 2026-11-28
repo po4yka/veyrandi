@@ -12,7 +12,7 @@ is implemented by these documents.
 | How does my income compare in my country or worldwide? | A supported income percentile or band, with matching gross/net, period, population and household basis. | F-140/F-141 |
 | Am I among the wealthiest or least wealthy? | A net-wealth position from assets minus liabilities and a compatible wealth distribution. Income cannot establish wealth. | F-140/F-142 |
 | How many people have less? | An approximate count or interval among the source's covered population. Adult data describes adults; country data cannot imply worldwide coverage. | F-143 |
-| How much work or salary did this purchase represent? | Work hours or named salary periods using the selected earning basis. These are monetary equivalents, not actual life lost. | F-144 |
+| How much work or salary did this purchase represent? | Work hours or named salary periods using the selected earning basis. The interface names work time as life that the person spent; no text says that a purchase shortens life. | F-144 |
 | How long would saving for it take? | A separate estimate using positive saving capacity, not total salary. | F-145 |
 | What do repeated small costs add up to? | Observed totals or labeled projections with horizon, price and income assumptions. | F-146 |
 | What does the amount mean in another period or place? | Qualified basket, inflation or purchasing-power context; no invented specific-item prices. | F-147 |
@@ -27,7 +27,7 @@ is implemented by these documents.
 | F-141 | [Income distribution position](../features/insights/f-141-income-distribution-position.md) | Show how a compatible income value compares with a supported country or global income distribution. Explain the estimated position and the limits of its evidence. |
 | F-142 | [Net wealth distribution position](../features/insights/f-142-net-wealth-distribution-position.md) | Compare reviewed net wealth with a supported country or global wealth distribution. Keep this stock measure separate from income over a period. |
 | F-143 | [Population reach and cohorts](../features/insights/f-143-population-reach-and-cohorts.md) | Translate a supported distribution position into an estimated population range. Explain whose values are below or above the reviewed value. |
-| F-144 | [Purchase and period-cost wage equivalents](../features/insights/f-144-purchase-wage-equivalents.md) | Explain purchase or period cost as an earnings equivalent, without treating it as lost life. |
+| F-144 | [Purchase and period-cost wage equivalents](../features/insights/f-144-purchase-wage-equivalents.md) | Explain purchase or period cost as an earnings equivalent, named as life time that the person spent. No text says that a purchase shortens life. |
 | F-145 | [Savings and disposable-income time equivalents](../features/insights/f-145-savings-time-equivalents.md) | Explain how many stated saving periods a cost represents, separately from the work needed to earn its full price. |
 | F-146 | [Cumulative costs and alternative-use scenarios](../features/insights/f-146-cumulative-cost-scenarios.md) | Put repeated costs in context and compare future uses with explicit assumptions. |
 | F-147 | [Published cost and purchasing-power context](../features/insights/f-147-published-cost-context.md) | Explain a recorded amount with comparable published statistics and price indexes. |

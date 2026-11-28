@@ -33,6 +33,8 @@ data is the light:
   root its color tells the state of the month before the person reads a
   number. The other four roots show it in the neutral mood (owner decision
   2026-11-18), and so does each pushed page (owner decision 2026-11-22).
+  While the life-time unit is selected, each of the five roots shows the
+  `life` mood (owner decision 2026-11-27).
 - The **current** is the one bright object on the screen (owner decision
   2026-11-18; it replaces the arc). It shows the cash flow as 24 fine threads
   of light, the rays of the aurora. The current is the larger of the income
@@ -55,6 +57,7 @@ data is the light:
 | `surplus` | income is equal to or more than spending | mint, azure, violet |
 | `deficit` | spending is more than income | amber, coral, magenta |
 | `neutral` | no records, a future month, hidden amounts, an error, loading; each other root | azure, violet, sky |
+| `life` | the life-time unit is selected and amounts are visible; each root | violet, orchid, cool silver |
 
 The aurora stays in place while its page scrolls. It is a part of its page, so
 in a transition the light moves with its page (owner decision 2026-11-22,
@@ -121,7 +124,8 @@ each with light, dark, and two Increase Contrast values. The veil opacity is
   expense); warning `OverviewWarning`; an overspend only uses
   `OverviewNegative`.
 - Aurora stops, dark: surplus `#19C3A6`, `#2F7BFF`, `#6B4BFF`; deficit
-  `#FF9F1C`, `#FF5A3C`, `#C2337A`; the sky of the neutral mood `#1E9BD8`.
+  `#FF9F1C`, `#FF5A3C`, `#C2337A`; the sky of the neutral mood `#1E9BD8`;
+  life `#6A35C8`, `#A03A9E`, `#9097AD`.
   The light values are the pastel forms.
 - A tile can carry a wash of the color of its subject (`lumenCard(hue:)`):
   the top category, income green for Net worth, warning for Liabilities, the

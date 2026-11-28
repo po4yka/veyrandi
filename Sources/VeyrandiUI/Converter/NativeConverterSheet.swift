@@ -10,6 +10,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeLifeTime) private var lifeTime
         @State private var amount = ""
         @State private var source: String?
         @State private var target: String?
@@ -41,6 +42,7 @@
                         .accessibilityIdentifier("native.converter.swap")
                     }
                     result
+                    lifeTimeLine
                     rateSection
                 }
                 .navigationTitle(Text.shell("Currency converter"))
@@ -110,6 +112,27 @@
                     money, to: targetCurrency, rates: rates, today: today)
             else { return .unavailable }
             return .value(value)
+        }
+
+        private var lifeTimeValue: NativeLifeTimeValue? {
+            guard !hidden, let source, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            do {
+                let money = try LocalizedMoneyInput.parse(amount, currency: Currency(code: source), locale: locale)
+                return money.isNegative ? nil : lifeTime?.value(of: money, on: today)
+            } catch { return nil }
+        }
+
+        @ViewBuilder private var lifeTimeLine: some View {
+            if let value = lifeTimeValue {
+                Section {
+                    LabeledContent {
+                        Text(verbatim: Localizer(locale: locale).lifeOfYours(value)).monospacedDigit()
+                    } label: {
+                        Text.shell("Time")
+                    }
+                    .accessibilityIdentifier("native.converter.lifeTime")
+                }
+            }
         }
 
         @ViewBuilder private var result: some View {
