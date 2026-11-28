@@ -5,7 +5,7 @@
     import VeyrandiCore
 
     private func drawingRatio(_ value: ExactRational, of whole: ExactRational) -> Double {
-        guard whole.isPositive, !value.isNegative, let share = try? value.divided(by: whole),
+        guard whole.isPositive, !value.isNegative, let share = value.dividedIfAvailable(by: whole),
             let top = Double(share.canonicalNumerator), let bottom = Double(share.canonicalDenominator), bottom > 0
         else { return 0 }
         return min(1, top / bottom)
@@ -34,7 +34,7 @@
         @Environment(\.locale) private var locale
 
         private var whole: ExactRational {
-            let order = try? story.income.value.compared(to: story.spending.value)
+            let order = story.income.value.comparedIfAvailable(to: story.spending.value)
             return order == .orderedAscending ? story.spending.value : story.income.value
         }
 
@@ -108,7 +108,7 @@
 
         private var largest: ExactRational {
             weeks.reduce(ExactRational.zero) { best, week in
-                (try? week.spending.value.compared(to: best)) == .orderedDescending ? week.spending.value : best
+                week.spending.value.comparedIfAvailable(to: best) == .orderedDescending ? week.spending.value : best
             }
         }
 

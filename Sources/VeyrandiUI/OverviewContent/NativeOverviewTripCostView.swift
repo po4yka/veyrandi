@@ -38,7 +38,7 @@
 
         private var input: NativeOverviewTripCostInput? {
             guard !hidden, let trip, let read = ledger.financialRead, let overview,
-                (try? overview.scope.require(read)) != nil,
+                overview.scope.accepts(read),
                 let today = NativeFinancialDay.from(referenceDate ?? .now)
             else { return nil }
             return .init(
@@ -59,9 +59,8 @@
         }
 
         private func calculate(_ request: NativeOverviewTripCostInput) async {
-            let projection = try? await offMainActor {
-                try Task.checkCancellation()
-                return try NativeOverviewTripProjection.calculate(
+            let projection = await offMainActor {
+                NativeOverviewTripProjection.calculateIfAvailable(
                     trip: request.key.trip, read: request.read, today: request.key.cutoff, rates: request.key.rates)
             }
             guard !Task.isCancelled, input?.key == request.key else { return }
