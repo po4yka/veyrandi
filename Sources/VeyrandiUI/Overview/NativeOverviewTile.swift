@@ -220,10 +220,6 @@
             }
         }
 
-        private var colors: OverviewColors {
-            .init(palette: palette)
-        }
-
         private var hue: Color {
             switch kind {
             case .topSpending: snapshot.week.categories.first.map(OverviewColors.category) ?? Lumen.tint(palette)

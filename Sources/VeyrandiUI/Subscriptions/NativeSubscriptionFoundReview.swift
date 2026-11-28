@@ -5,7 +5,6 @@
 
     struct NativeSubscriptionFoundReview: View {
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate

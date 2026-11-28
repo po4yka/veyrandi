@@ -9,7 +9,6 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @State private var sheet: NativeHabitSheet?
         @State private var retry: NativeLifeRetry?

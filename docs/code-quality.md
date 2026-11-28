@@ -160,6 +160,7 @@ command refuses to raise a count. A new rule enters the baseline with its curren
 | `try-optional` | `try?`, except `try? Task.sleep` | Handle or throw the error |
 | `decimal-to-double` | `.doubleValue`, `.floatValue`, `Double(truncating:`, and `Double(` of a `canonicalString` | Exact arithmetic; for chart geometry, an existing `plotted` value |
 | `money-double` | A name with amount, balance, price, total, cost, fee, spent, remaining or money and a `Double`, `Float` or `CGFloat` type, in Core, Application, Persistence, Integrations and CLI | `Money` or `ExactDecimal` |
+| `unused-private` | A `private` or `fileprivate` declaration whose name no other line of its file uses; `CodingKeys` and an application delegate adaptor do not count | Delete the declaration |
 | `swiftlint-disable` | Each `swiftlint:disable` directive, also in tests | Code inside the budget; see the suppression rule above |
 
 `python3 tools/swift_rules.py list <rule> [path]` prints each occurrence. Counts are

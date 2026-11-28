@@ -207,8 +207,6 @@
 
     private struct NativeBudgetContentViewport<Content: View>: UIViewControllerRepresentable {
         let content: Content
-        @Environment(\.colorSchemeContrast) private var contrast
-        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
         init(@ViewBuilder content: () -> Content) {
             self.content = content()

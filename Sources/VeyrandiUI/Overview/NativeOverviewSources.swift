@@ -195,7 +195,6 @@
         let snapshot: NativeOverviewSnapshot
         @Environment(ShellState.self) private var shell
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var selectedDay: FinancialDate?
 
         private var rows: [NativeOverviewUpcoming] {

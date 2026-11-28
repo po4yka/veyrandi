@@ -33,5 +33,6 @@
     "Sources/VeyrandiUI": 642,
     "Widgets": 12
   },
-  "unchecked-sendable": {}
+  "unchecked-sendable": {},
+  "unused-private": {}
 }

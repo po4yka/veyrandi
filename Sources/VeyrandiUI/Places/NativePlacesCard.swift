@@ -95,7 +95,6 @@
         let access: NativeLocationAccess
         let session: NativePlacesSession
         @Environment(\.locale) private var locale
-        @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {

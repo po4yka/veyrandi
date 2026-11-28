@@ -12,7 +12,6 @@
         let onChoose: (NativeSubscriptionStart) -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @State private var query = ""
 

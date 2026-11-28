@@ -67,6 +67,23 @@ class CodeTests(unittest.TestCase):
         self.assertEqual(found["decimal-to-double"], {"Sources/VeyrandiApplication": 3, "Sources/VeyrandiUI": 1})
         self.assertEqual(found["money-double"], {"Sources/VeyrandiApplication": 2})
 
+    def test_unused_private_declarations_count(self):
+        text = (
+            "struct A {\n"
+            "    @Environment(\\.locale) private var locale\n"
+            "    @State private var count = 0\n"
+            "    @UIApplicationDelegateAdaptor(D.self) private var delegate\n"
+            "    private(set) var visible = 1\n"
+            "    private enum CodingKeys: String, CodingKey { case visible }\n"
+            "    private static func helper() {}\n"
+            "    private let used = 1\n"
+            "    fileprivate func shown() -> Int { used + _count + $count.wrappedValue }\n"
+            "    var body: some View { Text(\"locale \\(shown())\") }\n"
+            "}\n"
+        )
+        found = rules.occurrences(masked({"Sources/VeyrandiUI/A.swift": text}), "unused-private")
+        self.assertEqual(found, [("Sources/VeyrandiUI/A.swift", 2), ("Sources/VeyrandiUI/A.swift", 7)])
+
     def test_production_rules_skip_tests(self):
         found = rules.counts(masked({"Tests/VeyrandiCoreTests/A.swift": "let x = try? f()\nTask.detached { }\n"}))
         self.assertEqual(found["try-optional"], {})

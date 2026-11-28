@@ -13,7 +13,8 @@ import argparse
 import json
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
 import swift_comments
@@ -30,14 +31,45 @@ IMPORT = re.compile(
 )
 
 
+PRIVATE_DECLARATION = re.compile(
+    r"(?<!\w)(?:private|fileprivate)\s+"
+    r"(?:(?:static|class|final|override|lazy|nonisolated|mutating|dynamic|weak|unowned|indirect)\s+)*"
+    r"(?:func|var|let|struct|class|enum|actor|protocol|typealias)\s+`?(\w+)"
+)
+REGISTERING_WRAPPER = re.compile(r"@(?:UI|NS|WK)ApplicationDelegateAdaptor\b[^\n]*$")
+
+
+IDENTIFIER = re.compile(r"(?<!\w)[_$]?(\w+)")
+
+
+def unused_private(text: str) -> Iterator[re.Match[str]]:
+    declarations = list(PRIVATE_DECLARATION.finditer(text))
+    if not declarations:
+        return
+    names = Counter(IDENTIFIER.findall(text))
+    for match in declarations:
+        name = match.group(1)
+        line_start = text.rfind("\n", 0, match.start()) + 1
+        line_end = text.find("\n", match.end())
+        line = text[line_start : len(text) if line_end < 0 else line_end]
+        if name == "CodingKeys" or REGISTERING_WRAPPER.search(text, line_start, match.start()):
+            continue
+        if names[name] == Counter(IDENTIFIER.findall(line))[name]:
+            yield match
+
+
 @dataclass(frozen=True)
 class Rule:
-    pattern: re.Pattern[str]
+    pattern: re.Pattern[str] | None
     advice: str
     paths: tuple[str, ...] = SCOPE
+    find: Callable[[str], Iterator[re.Match[str]]] | None = None
 
     def applies(self, path: str) -> bool:
         return any(path == prefix or path.startswith(prefix + "/") for prefix in self.paths)
+
+    def matches(self, text: str) -> Iterator[re.Match[str]]:
+        return self.find(text) if self.find else self.pattern.finditer(text)
 
 
 RULES: dict[str, Rule] = {
@@ -71,6 +103,11 @@ RULES: dict[str, Rule] = {
         ),
         "Store an amount as Money or ExactDecimal, never as binary floating point (docs/numerical-contracts.md).",
         tuple(f"Sources/Veyrandi{name}" for name in ("Core", "Application", "Persistence", "Integrations", "CLI")),
+    ),
+    "unused-private": Rule(
+        None,
+        "Delete the declaration: no code in its file uses this private or fileprivate name.",
+        find=unused_private,
     ),
     "swiftlint-disable": Rule(
         re.compile(r"\bswiftlint:disable\b"),
@@ -160,7 +197,7 @@ def occurrences(code_by_path: dict[str, str], rule: str) -> list[tuple[str, int]
         (path, line_of(text, match.start()))
         for path, text in code_by_path.items()
         if selected.applies(path)
-        for match in selected.pattern.finditer(text)
+        for match in selected.matches(text)
     ]
 
 

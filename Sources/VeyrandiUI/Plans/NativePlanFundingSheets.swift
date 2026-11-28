@@ -49,7 +49,6 @@
         let plan: NativePlan
         let figures: NativePlanFigures?
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @State private var amount = ""

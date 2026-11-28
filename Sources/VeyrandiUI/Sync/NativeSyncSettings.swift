@@ -5,7 +5,6 @@
 
     struct NativeSyncSettings: View {
         let session: NativeSyncSession
-        @Environment(\.locale) private var locale
         @State private var confirmingOff = false
         @State private var joining = false
         @Environment(\.nativeSharingSession) private var sharing
