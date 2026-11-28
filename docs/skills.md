@@ -23,7 +23,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `swiftui-pro` | SwiftUI code review: deprecated API, data flow, navigation, accessibility, localization, performance | [twostraws/SwiftUI-Agent-Skill 2.0.0](https://github.com/twostraws/SwiftUI-Agent-Skill/tree/f9800713b24580bc444931949aad4519128605e8/swiftui-pro), MIT |
 | `swiftdata-pro` | SwiftData review: autosave, relationships, delete rules, predicates, CloudKit limits, indexes | [twostraws/SwiftData-Agent-Skill 1.0](https://github.com/twostraws/SwiftData-Agent-Skill/tree/922d989473a9914210b41529a1ac5636aff4b8c1/swiftdata-pro), MIT |
 | `core-data-expert` | Core Data stack, contexts, saving and rollback, fetching, persistent history, constraints | [AvdLee/Core-Data-Agent-Skill 1.0.0](https://github.com/AvdLee/Core-Data-Agent-Skill/tree/855ca7d0df50e82b00c12881dd9cd23c19ef5f49/core-data-expert), MIT |
-| `axe` | Read, operate, and capture the running app on the dedicated Simulator with the AXe CLI | [cameroncooke/AXe 2.0.4](https://github.com/cameroncooke/AXe/tree/3e4100f6805b78a2b457935afa086e95d1c8cf7d/agent-plugin/skills/axe), MIT |
+| `axe` | Read, operate, and capture the running app on the dedicated Simulator with the AXe CLI | [cameroncooke/AXe 2.2.0](https://github.com/cameroncooke/AXe/tree/581c5b78960cd3f088f4f99a4e9fe12d4fb960fb/agent-plugin/skills/axe), GPL-3.0 |
 | `ux-writing` | Interface text: labels, alerts, empty states, errors, feature names | [Apple platform skills](#apple-platform-skills), MIT |
 | `typography` | Text styles, Dynamic Type, San Francisco and custom font scaling | [Apple platform skills](#apple-platform-skills), MIT |
 | `sf-symbols` | Symbol selection, rendering modes, custom symbols, symbol animation | [Apple platform skills](#apple-platform-skills), MIT |
@@ -95,13 +95,15 @@ rule to prefer lightweight or staged migration do not apply before the first App
 Store publication. Do not use its `cloudkit-integration.md` reference: the storage
 document forbids automatic sync of plaintext financial models.
 
-`axe` is the upstream `agent-plugin/skills/axe` folder at the v2.0.4 commit, with
-a copy of the upstream root license. The project does not copy the upstream
-plugin manifests. `.mise.toml` pins the matching AXe CLI. The project note at
-the top of the skill holds the project rules, because an agent that loads the
-skill does not load this document: `mise install` instead of Homebrew, the
-dedicated Simulator of `VEYRANDI_SIMULATOR_ID`, no `axe agent`, and output in
-`.local-output/`.
+`axe` is the upstream `agent-plugin/skills/axe` folder at the v2.2.0 commit, with
+a copy of the upstream root license. From AXe 2.1.0 that license is GPL-3.0, not
+MIT; it applies to this folder only, and the rest of the repository keeps its PolyForm Noncommercial
+1.0.0 license. The project does not copy the upstream plugin manifests.
+`.mise.toml` pins the matching AXe CLI. The project note at the top of the skill
+holds the project rules, because an agent that loads the skill does not load this
+document: `mise install` instead of Homebrew, the dedicated Simulator of
+`VEYRANDI_SIMULATOR_ID`, no `axe agent`, `axe remote` only on explicit request,
+and output in `.local-output/`.
 
 SwiftUI 5.2.1 replaced the setup pin 4.2.0 on user request. It adds guidance
 for resizable layouts, safe areas, display scale, toolbars, and soft deprecation.
@@ -407,9 +409,10 @@ the result here.
   model and points other providers to the project note.
 - `ponytail-review`: the description sends a SwiftUI checklist review, a screen
   design review, and a motion review to their skills.
-- `axe`: a project note states the installation, Simulator, `axe agent`, and
-  output rules; step 1 installs with `mise install`; step 2 uses the dedicated
-  Simulator; the description limits physical devices to an explicit request.
+- `axe`: a project note states the installation, Simulator, `axe agent`,
+  `axe remote`, and output rules; step 1 installs with `mise install`; step 2
+  uses the dedicated Simulator; the description limits physical devices and
+  `axe remote` to an explicit request.
 - `core-data-expert`: a project override block; the description limits the skill to
   Core Data behavior under the SwiftData adapter and a selected Core Data adapter;
   the migration and CloudKit rules

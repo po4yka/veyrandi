@@ -256,7 +256,9 @@ axe screenshot --udid "$VEYRANDI_SIMULATOR_ID" --output .local-output/axe/state.
 ```
 
 Use only the dedicated Simulator, and do not run `axe agent`, which sends the
-screen to external model services. Restore each setting that you change. AXe
+screen to external model services. Run `axe remote` only on the user's explicit
+request: it streams the Simulator to the user's device and can use an external
+relay. Restore each setting that you change. AXe
 results do not replace a test: tests, lanes, and CI use XCTest, and an AXe
 observation proves only the state that it captured.
 

@@ -754,26 +754,27 @@
     },
     "axe": {
       "files_sha256": {
-        "LICENSE": "fef28fc4165c72b1f0e4ce94654ba44ad7ff7d5d2538b3d01e66e9cc5be3c4f6",
-        "SKILL.md": "49ac167e55995ca2ddf4aff304972a596e22e28736d7222a8d4facef44192e05",
-        "references/agent-reference.md": "b796df93d1c9fb00406b1f61b482b4b771d0f715d0f65637f2255f089bef5acc",
+        "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+        "SKILL.md": "69c6c53e903fe87d6ecfe1b934c1b9c908726ef2ea740000dadf564a422a7e4f",
+        "references/agent-reference.md": "ee86ac7c87ff4269585444329a55545f6953685d3495590c19eaf0c2d6fa10ac",
         "references/batch-reference.md": "db8b339c2f19cdf8fa085bfbb8ad796f44d3695a50e64ed72eb958a7324c58da",
-        "references/cli-quick-reference.md": "702a7655e7c1d5d44a3735ed7727f712192abe71fa24cc705ec38ef0b72a0038",
-        "references/clipboard-reference.md": "66d4da1bcc69bfb436a8d4197812b1a816f9c957c325597148426147d17f1a86",
-        "references/device-reference.md": "b530242aade75fa28c2de76c4cdfdcf925b40d4e7ab5d7831ef0424064713c83",
-        "references/physical-device-reference.md": "4d65612ac8b7539a07ea41c4c2b4d8d609bfac32a8d9493e574e9e8c72e08d5b",
+        "references/cli-quick-reference.md": "504b2b638f2da3caf24e19fee41888b54b070a5748f109c251017242282b2dc3",
+        "references/clipboard-reference.md": "35cccb97edb8df05ec0b1daf3c59505baedbb62180a2b7698696b9f9fe1d275d",
+        "references/device-reference.md": "82ff8a3daf05ff9c145cdd523cb8e7933918c859cbaee38f3bff6706639e371e",
+        "references/mirror-reference.md": "4b262f0c115e82efab72a4921569ab0a2dd5fa99fbd8bc2eaab639141c408892",
+        "references/physical-device-reference.md": "73b7c6fec77ccc709bd9eab0b0dbcf28f281f8443192809bbc23e4dccbe07b10",
         "references/recording-reference.md": "db63344f6b5ef49bae7bce89dbc46fae3501336519c64aab88c05a0994518f7c",
         "references/settings-reference.md": "c0c537c1087775deb3087ab292770f5c95957394f312ae7f31be30cfd10effe3",
         "references/slider-reference.md": "66b89b5a64138a72fde1606fe0a8b473bca6125c742f65b5ea864e82f0125072"
       },
-      "license": "MIT",
+      "license": "GPL-3.0",
       "source": {
         "path": "agent-plugin/skills/axe",
         "repository": "https://github.com/cameroncooke/AXe",
-        "revision": "3e4100f6805b78a2b457935afa086e95d1c8cf7d",
+        "revision": "581c5b78960cd3f088f4f99a4e9fe12d4fb960fb",
         "type": "github"
       },
-      "tree_sha256": "b54412e4a049eca02d88c379acdcb0d87f1068913dbda4046bd672c1fcc3155a"
+      "tree_sha256": "4f0651bcae4d169c044aca92696c5c88824353dade1146b8cbb7bbbaa7452f49"
     },
     "appllama-usage": {
       "files_sha256": {

@@ -10,4 +10,4 @@ ruff = "0.17.6"
 shellcheck = "0.11.0"
 git-lfs = "3.8.1"
 # AXe: agent Simulator inspection and input; never part of a test gate (docs/testing.md).
-"github:cameroncooke/AXe" = { version = "2.0.4", asset_pattern = "AXe-macOS-v*-universal.tar.gz" }
+"github:cameroncooke/AXe" = { version = "2.2.0", asset_pattern = "AXe-macOS-v*-universal.tar.gz" }
