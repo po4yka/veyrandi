@@ -550,7 +550,7 @@ Button("Like") {
 
 Let your app's content appear when users point their camera at objects. Uses `IntentValueQuery` with `SemanticContentDescriptor`. Requires iOS 26 (WWDC25 275).
 
-For full Visual Intelligence details, see `apple-intelligence/visual-intelligence/SKILL.md`.
+For full Visual Intelligence details, see the [Visual Intelligence documentation](https://developer.apple.com/documentation/VisualIntelligence).
 
 Two hard rules:
 

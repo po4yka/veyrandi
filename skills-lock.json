@@ -440,8 +440,8 @@
     "app-intents": {
       "files_sha256": {
         "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
-        "SKILL.md": "1b0849216c7d59685edbccfc193aeec93cae46c5667dafd024554cb0c0b73af6",
-        "advanced-features.md": "cee32986f3e59e455f899adb2fd221002cfa6973a3a8ce4c7e98833b94836166",
+        "SKILL.md": "05262beebbd9887b27a0991657c10b047d35791ff61ea5bd8bad3d7f13093c08",
+        "advanced-features.md": "f1823ac7d336bfca4a767464d4fc891c7305447d56e03de32601d0dfe311a126",
         "entities-spotlight.md": "20da717e742f61fda3198eb7f2fc9deafa32f554fcbe35156c56b6d08a14097c",
         "intents-basics.md": "2c52932df2ff8835ee37435ab57fe0f0af2554dd445bbee292d6fc8a5b83f368"
       },
@@ -452,7 +452,7 @@
         "revision": "9ffb83138209057875698dd11c1720c657c47a92",
         "type": "github"
       },
-      "tree_sha256": "42f8b2db6afb90a15a4f9fb888202140ad2cfcd5666a18f47415827b574ad1e6"
+      "tree_sha256": "86c74592959872576241a79e472abdf0a9f33671af6d3b6fb5bffc184be2a5c9"
     },
     "foundation-models": {
       "files_sha256": {
@@ -475,8 +475,8 @@
       "files_sha256": {
         "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
         "SKILL.md": "50f855e5a785dd31c7b69b392a903257953468ecdbc57c3f0df5fd7f4f4980a0",
-        "templates.md": "446b1bbfb6cc062d841e184376a2f88b0353b38eccb9143355f3d881ce0d5771",
-        "veyrandi-live-activity.md": "15a0f8e8bb2c31a91768727c07bd8d0a7a68088f053db2163ae8cf7069fb7971",
+        "templates.md": "d37a12802df233ecccebd6aa43f77c3c78b60ef1f962a1dc26b6e157caad3bc9",
+        "veyrandi-live-activity.md": "04c45442f1bd2b4c41050e348cbd96bb227091dab6e76c48a50e44105ec14dbf",
         "veyrandi-surfaces.md": "f266f149892ca07ee896f47a2ad1e74ec98a2040c73e50355b6464b4b3fdaf8e"
       },
       "license": "MIT",
@@ -486,7 +486,7 @@
         "revision": "9ffb83138209057875698dd11c1720c657c47a92",
         "type": "github"
       },
-      "tree_sha256": "16c3046acc14303e804b071f27eb4cccefaeaaf60de4644a4a97610eb8de5803"
+      "tree_sha256": "952865edff6f43437073953c2c5211b3f4f11fb55c1c13747c97babba678b574"
     },
     "fitness-functions": {
       "files_sha256": {
@@ -635,7 +635,7 @@
       "files_sha256": {
         "SKILL.md": "340c46775bf39cf73337621712c5ca700c14bf4e8c6439d50bed903713694192",
         "references/checks.md": "91f9e263eb230746146526d660a69d3cf895e22cba5b186fcd2ac549f9396fcb",
-        "references/places-report.md": "cbc0287a229303be321de790f5298e0615082e23925ea980819d2db9a53d9230",
+        "references/places-report.md": "2c7f1841fa061b4e090bdf11f9a41deaf7b13802ce7a4eb6e241d0ca8f69e1b3",
         "references/swiftui-map.md": "012e964e32486756fd222fd4193efa87edbe7a45bf034ffc88dfa79d8dcd1bad"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -643,7 +643,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "722dd5bdfc5c976cd8c6aa2d9530f4e1d6606b8a9688dab5fc37b895cd4c611d"
+      "tree_sha256": "b7de556a06582152c7348a5f3919daf5188df0f4a7a907209725246518b02229"
     },
     "ios-speech": {
       "files_sha256": {
