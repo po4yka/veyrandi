@@ -158,10 +158,15 @@ command refuses to raise a count. A new rule enters the baseline with its curren
 | `unchecked-sendable` | `@unchecked Sendable` | An actor, a `Mutex`, or a `Sendable` value |
 | `nonisolated-unsafe` | `nonisolated(unsafe)` | An actor, a `Mutex`, or a `Sendable` value |
 | `try-optional` | `try?`, except `try? Task.sleep` | Handle or throw the error |
+| `decimal-to-double` | `.doubleValue`, `.floatValue`, `Double(truncating:`, and `Double(` of a `canonicalString` | Exact arithmetic; for chart geometry, an existing `plotted` value |
+| `money-double` | A name with amount, balance, price, total, cost, fee, spent, remaining or money and a `Double`, `Float` or `CGFloat` type, in Core, Application, Persistence, Integrations and CLI | `Money` or `ExactDecimal` |
 | `swiftlint-disable` | Each `swiftlint:disable` directive, also in tests | Code inside the budget; see the suppression rule above |
 
 `python3 tools/swift_rules.py list <rule> [path]` prints each occurrence. Counts are
-per area, so a rename inside an area keeps its count. When code moves to another
+per area, so a rename inside an area keeps its count. The two amount rules apply
+[numerical contracts](numerical-contracts.md): `money-double` has no allowed
+occurrence, and `decimal-to-double` lists the chart conversions that remain.
+When code moves to another
 area, edit the two counts by hand in the same change and keep the sum.
 
 ## Semantic analysis

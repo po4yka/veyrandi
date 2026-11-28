@@ -52,6 +52,21 @@ class CodeTests(unittest.TestCase):
         }))
         self.assertEqual(found["swiftlint-disable"], {"App": 1, "Tests": 1})
 
+    def test_exact_amounts_stay_out_of_binary_floating_point(self):
+        found = rules.counts(masked({
+            "Sources/VeyrandiApplication/A.swift": (
+                "var plotted: Double { NSDecimalNumber(decimal: money.amount.decimalValue).doubleValue }\n"
+                "let x = Double(truncating: number)\n"
+                "let y = Double(value.canonicalString)\n"
+                "let amount: Double\n"
+                "let totals: [Double]\n"
+                "let share: Double\n"
+            ),
+            "Sources/VeyrandiUI/B.swift": "let totalWidth: CGFloat = 1\nlet z = n.floatValue\n",
+        }))
+        self.assertEqual(found["decimal-to-double"], {"Sources/VeyrandiApplication": 3, "Sources/VeyrandiUI": 1})
+        self.assertEqual(found["money-double"], {"Sources/VeyrandiApplication": 2})
+
     def test_production_rules_skip_tests(self):
         found = rules.counts(masked({"Tests/VeyrandiCoreTests/A.swift": "let x = try? f()\nTask.detached { }\n"}))
         self.assertEqual(found["try-optional"], {})

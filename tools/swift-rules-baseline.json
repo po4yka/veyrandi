@@ -1,4 +1,13 @@
 {
+  "decimal-to-double": {
+    "App": 2,
+    "Sources/VeyrandiApplication": 7,
+    "Sources/VeyrandiCore": 1,
+    "Sources/VeyrandiIntegrations": 1,
+    "Sources/VeyrandiUI": 16,
+    "Widgets": 1
+  },
+  "money-double": {},
   "nonisolated-unsafe": {
     "App": 1
   },

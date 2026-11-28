@@ -57,6 +57,21 @@ RULES: dict[str, Rule] = {
         re.compile(r"\btry\?(?!\s*(?:await\s+)?Task\.sleep\b)"),
         "Handle or throw the error; try? discards it. try? Task.sleep does not count.",
     ),
+    "decimal-to-double": Rule(
+        re.compile(
+            r"\.(?:double|float)Value\b|\b(?:Double|Float|CGFloat)\s*\(\s*truncating:"
+            r"|\b(?:Double|Float|CGFloat)\s*\([^()\n]*canonicalString"
+        ),
+        "Keep amounts exact; reuse an existing plotted value for chart geometry (docs/numerical-contracts.md).",
+    ),
+    "money-double": Rule(
+        re.compile(
+            r"\b\w*(?:[Aa]mount|[Bb]alance|[Pp]rice|[Tt]otal|[Cc]ost|[Ff]ee|[Ss]pent|[Rr]emaining|[Mm]oney)\w*"
+            r"\s*:\s*\[?\s*(?:Double|Float|CGFloat)\b"
+        ),
+        "Store an amount as Money or ExactDecimal, never as binary floating point (docs/numerical-contracts.md).",
+        tuple(f"Sources/Veyrandi{name}" for name in ("Core", "Application", "Persistence", "Integrations", "CLI")),
+    ),
     "swiftlint-disable": Rule(
         re.compile(r"\bswiftlint:disable\b"),
         "Fix the code inside the budget (docs/code-quality.md, Size and complexity budgets).",
