@@ -7,13 +7,17 @@
     struct NativeSpreadsheetPage: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var state
-        @AppStorage("native.spreadsheet.folder") private var bookmark = Data()
-        @AppStorage("native.spreadsheet.lastFile") private var lastFile = ""
-        @AppStorage("native.spreadsheet.lastDate") private var lastDate = 0.0
-        @AppStorage("native.spreadsheet.lastSpace") private var lastSpace = ""
+        @Environment(\.nativeDevicePreferences) private var preferences
         @State private var choosing = false
         @State private var failed = false
         @State private var busy = false
+
+        private static let folderKey = "native.spreadsheet.folder", lastKey = "native.spreadsheet.last"
+
+        private var bookmark: Data { preferences.value(Data.self, forKey: Self.folderKey) ?? Data() }
+        private var last: NativeSpreadsheetLastDelivery? {
+            preferences.value(NativeSpreadsheetLastDelivery.self, forKey: Self.lastKey)
+        }
 
         private var folder: URL? {
             var stale = false
@@ -33,14 +37,12 @@
                         }
                         .disabled(busy || ledger.book == nil)
                         .accessibilityIdentifier("native.sheets.deliver")
-                        if !lastFile.isEmpty, lastSpace == ledger.spaceID.rawValue.uuidString {
+                        if let last, !last.fileName.isEmpty, last.spaceID == ledger.spaceID.rawValue {
                             LabeledContent {
-                                Text(
-                                    Date(timeIntervalSince1970: lastDate),
-                                    format: .dateTime.day().month().hour().minute()
-                                ).foregroundStyle(Lumen.secondaryInk)
+                                Text(last.deliveredAt, format: .dateTime.day().month().hour().minute())
+                                    .foregroundStyle(Lumen.secondaryInk)
                             } label: {
-                                Text(verbatim: lastFile)
+                                Text(verbatim: last.fileName)
                             }
                             .accessibilityIdentifier("native.sheets.last")
                         }
@@ -55,7 +57,8 @@
                     }
                     Section {
                         Button(role: .destructive) {
-                            bookmark = Data(); lastFile = ""; lastDate = 0; lastSpace = ""
+                            preferences.set(Data?.none, forKey: Self.folderKey)
+                            preferences.set(NativeSpreadsheetLastDelivery?.none, forKey: Self.lastKey)
                         } label: {
                             Text.shell("Forget folder")
                         }
@@ -69,7 +72,7 @@
                 guard case .success(let url) = result else { return }
                 let access = url.startAccessingSecurityScopedResource()
                 defer { if access { url.stopAccessingSecurityScopedResource() } }
-                bookmark = (try? url.bookmarkData()) ?? Data()
+                preferences.set((try? url.bookmarkData()) ?? Data(), forKey: Self.folderKey)
             }
         }
 
@@ -105,9 +108,19 @@
                 let delivered = try NativeSpreadsheetDelivery.deliver(
                     rows, book: (state.space.name, book.spaceID.rawValue), period: String(period), to: folder,
                     at: Date())
-                lastFile = delivered.fileName; lastDate = delivered.deliveredAt.timeIntervalSince1970
-                lastSpace = book.spaceID.rawValue.uuidString; failed = false
+                preferences.set(
+                    NativeSpreadsheetLastDelivery(
+                        fileName: delivered.fileName, deliveredAt: delivered.deliveredAt, spaceID: book.spaceID.rawValue
+                    ),
+                    forKey: Self.lastKey)
+                failed = false
             } catch { failed = true }
         }
+    }
+
+    private struct NativeSpreadsheetLastDelivery: Codable, Sendable {
+        let fileName: String
+        let deliveredAt: Date
+        let spaceID: UUID
     }
 #endif

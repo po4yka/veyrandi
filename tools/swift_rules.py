@@ -94,6 +94,7 @@ class Rule:
     advice: str
     paths: tuple[str, ...] = SCOPE
     find: Callable[[str], Iterator[re.Match[str]]] | None = None
+    hard: bool = False
 
     def applies(self, path: str) -> bool:
         return any(path == prefix or path.startswith(prefix + "/") for prefix in self.paths)
@@ -136,6 +137,12 @@ RULES: dict[str, Rule] = {
         None,
         "Delete the declaration: no code in its file uses this private or fileprivate name.",
         find=unused_private,
+    ),
+    "ui-storage": Rule(
+        re.compile(r"\bUserDefaults\b|@AppStorage\b"),
+        "Read and write device preferences through NativeDevicePreferenceStore (docs/architecture/module-contracts.md).",
+        ("Sources/VeyrandiUI",),
+        hard=True,
     ),
     "swiftlint-disable": Rule(
         re.compile(r"\bswiftlint:disable\b"),
@@ -247,6 +254,14 @@ def compare(baseline: Counts, actual: Counts) -> tuple[list[str], list[str]]:
     for rule, selected in RULES.items():
         advice = selected.advice
         old, new = baseline.get(rule, {}), actual.get(rule, {})
+        if selected.hard:
+            if any(old.values()):
+                grew.append(f"{BASELINE.name}: {rule} is a hard rule and has no baseline. Remove its counts.")
+            for name, after in sorted(new.items()):
+                if after:
+                    grew.append(f"{name}: {after} {rule}, none allowed. {advice} "
+                                f"List them: python3 tools/swift_rules.py list {rule} {name}")
+            continue
         for name in sorted(set(old) | set(new)):
             before, after = old.get(name, 0), new.get(name, 0)
             if after > before:
@@ -264,7 +279,11 @@ def read_baseline() -> Counts:
 
 
 def write_baseline(actual: Counts) -> None:
-    trimmed = {rule: {name: n for name, n in per_area.items() if n} for rule, per_area in actual.items()}
+    trimmed = {
+        rule: {name: n for name, n in per_area.items() if n}
+        for rule, per_area in actual.items()
+        if not RULES[rule].hard
+    }
     BASELINE.write_text(json.dumps(trimmed, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
@@ -284,7 +303,9 @@ def command_update(args: argparse.Namespace) -> int:
         return 1
     actual = counts(sources())
     known = {rule: per_area for rule, per_area in read_baseline().items() if rule in RULES}
-    grew, _ = compare(known, {rule: per_area for rule, per_area in actual.items() if rule in known})
+    grew, _ = compare(
+        known, {rule: per_area for rule, per_area in actual.items() if rule in known or RULES[rule].hard}
+    )
     if grew and BASELINE.exists():
         print("The baseline cannot grow.", *grew, sep="\n  ")
         return 1

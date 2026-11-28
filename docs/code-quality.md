@@ -163,6 +163,12 @@ command refuses to raise a count. A new rule enters the baseline with its curren
 | `unused-private` | A `private` or `fileprivate` function, type, computed property or SwiftUI property-wrapper value whose name no other line of its file uses. A stored property without a wrapper does not count, because synthesized `Codable` or a kept observer can use it; `CodingKeys` and an application delegate adaptor do not count | Delete the declaration |
 | `swiftlint-disable` | Each `swiftlint:disable` directive, also in tests | Code inside the budget; see the suppression rule above |
 
+**Hard rules.** A hard rule has no baseline. Each occurrence fails, and
+`update` refuses to record one. `ui-storage` finds `UserDefaults` and
+`@AppStorage` in `Sources/VeyrandiUI`. Use `NativeDevicePreferenceStore` from
+Application instead; a view reads it through the `nativeDevicePreferences`
+environment value ([module contracts](architecture/module-contracts.md)).
+
 `python3 tools/swift_rules.py list <rule> [path]` prints each occurrence. Counts are
 per area, so a rename inside an area keeps its count. The two amount rules apply
 [numerical contracts](numerical-contracts.md): `money-double` has no allowed

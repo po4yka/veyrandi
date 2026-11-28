@@ -145,6 +145,19 @@ class CodeTests(unittest.TestCase):
         self.assertEqual(found["nonisolated-unsafe"], {"Sources/VeyrandiUI": 1})
         self.assertEqual(found["try-optional"], {"App": 1, "Sources/VeyrandiUI": 1})
 
+    def test_ui_storage_counts_only_in_the_ui_module(self):
+        found = rules.counts(masked({
+            "Sources/VeyrandiUI/A.swift": (
+                "@AppStorage(\"k\") private var k = false\n"
+                "let d = UserDefaults.standard\n"
+                "let s = \"UserDefaults\"\n"
+                "// @AppStorage\n"
+            ),
+            "App/B.swift": "let d = UserDefaults.standard\n",
+            "Sources/VeyrandiPersistence/C.swift": "let d = UserDefaults.standard\n",
+        }))
+        self.assertEqual(found["ui-storage"], {"Sources/VeyrandiUI": 2})
+
 
 class ImportTests(unittest.TestCase):
     def errors(self, paths: dict[str, str]) -> list[str]:
@@ -266,6 +279,27 @@ class RatchetTests(unittest.TestCase):
         status, _, stored = self.run_update(baseline, {"App/A.swift": "// swiftlint:disable:next force_try\n"})
         self.assertEqual(status, 0)
         self.assertEqual(stored["swiftlint-disable"], {"App": 1})
+
+    def test_hard_rule_fails_for_any_occurrence_and_takes_no_baseline(self):
+        actual = {"ui-storage": {"Sources/VeyrandiUI": 1}}
+        grew, shrank = rules.compare({}, actual)
+        self.assertEqual(shrank, [])
+        self.assertEqual(len(grew), 1)
+        self.assertIn("Sources/VeyrandiUI: 1 ui-storage, none allowed", grew[0])
+        grew, _ = rules.compare({"ui-storage": {"Sources/VeyrandiUI": 1}}, actual)
+        self.assertEqual(len(grew), 2)
+        self.assertIn("hard rule and has no baseline", grew[0])
+        self.assertEqual(rules.compare({}, {"ui-storage": {}}), ([], []))
+
+    def test_update_refuses_a_hard_rule_occurrence_and_never_stores_it(self):
+        ui = {"Sources/VeyrandiUI/A.swift": "let d = UserDefaults.standard\n"}
+        status, output, stored = self.run_update({"try-optional": {}}, ui)
+        self.assertEqual(status, 1)
+        self.assertIn("none allowed", output)
+        self.assertEqual(stored, {"try-optional": {}})
+        status, _, stored = self.run_update({"try-optional": {}}, {"Sources/VeyrandiUI/A.swift": "let a = 1\n"})
+        self.assertEqual(status, 0)
+        self.assertNotIn("ui-storage", stored)
 
     def test_list_accepts_an_area_or_a_file(self):
         paths = masked({"App/A.swift": "try? f()\n", "App/AB.swift": "try? g()\n", "Mac/C.swift": "try? h()\n"})

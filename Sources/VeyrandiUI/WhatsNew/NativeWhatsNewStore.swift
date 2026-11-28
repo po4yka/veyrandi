@@ -2,17 +2,17 @@ import Foundation
 import VeyrandiApplication
 
 struct NativeWhatsNewStore {
-    private let defaults: UserDefaults
+    private let store: any NativeDevicePreferenceStore
     private let key: String
 
-    init(defaults: UserDefaults = .standard, namespace: UUID? = nil) {
-        self.defaults = defaults
+    init(store: any NativeDevicePreferenceStore, namespace: UUID? = nil) {
+        self.store = store
         key = "native.whatsNew.lastSeenVersion" + (namespace.map { "." + $0.uuidString } ?? "")
     }
 
-    var lastSeenVersion: String? { defaults.string(forKey: key) }
+    var lastSeenVersion: String? { store.value(String.self, forKey: key) }
 
-    func record(_ version: String) { defaults.set(version, forKey: key) }
+    func record(_ version: String) { store.set(version, forKey: key) }
 }
 
 extension NativeReleaseNotes {

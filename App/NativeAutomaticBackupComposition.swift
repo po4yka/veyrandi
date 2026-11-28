@@ -64,7 +64,8 @@ enum NativeAutomaticBackupComposition {
                         keyMaterial: Data((0..<32).map { _ in UInt8.random(in: 0...255) }))
                     try await vault.save(code, id: codeID)
                     return code
-                }))
+                }),
+            preferences: NativeDevicePreferenceComposition.shared.store)
     }
 
     private static func ownArchive(_ configuration: NativeStoreConfiguration, at instant: Date) async throws

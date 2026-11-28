@@ -10,22 +10,35 @@
     }
 
     struct NativeInsightNewMark: View {
-        @AppStorage private var opened: Bool
+        @Environment(\.nativeDevicePreferences) private var preferences
+        let insight: NativeInsight
+        let spaceID: UUID
 
         init(_ insight: NativeInsight, spaceID: UUID) {
-            _opened = AppStorage(wrappedValue: false, insight.openedKey(spaceID: spaceID))
+            self.insight = insight
+            self.spaceID = spaceID
         }
 
         var body: some View {
-            if !opened {
+            if preferences.value(Bool.self, forKey: insight.openedKey(spaceID: spaceID)) != true {
                 Text.shell("New").font(.footnote.weight(.semibold)).foregroundStyle(OverviewColors.secondaryLabel)
             }
         }
     }
 
+    private struct NativeOpensInsight: ViewModifier {
+        @Environment(\.nativeDevicePreferences) private var preferences
+        let insight: NativeInsight
+        let spaceID: UUID
+
+        func body(content: Content) -> some View {
+            content.onAppear { preferences.set(true, forKey: insight.openedKey(spaceID: spaceID)) }
+        }
+    }
+
     extension View {
         func nativeOpensInsight(_ insight: NativeInsight, spaceID: UUID) -> some View {
-            onAppear { UserDefaults.standard.set(true, forKey: insight.openedKey(spaceID: spaceID)) }
+            modifier(NativeOpensInsight(insight: insight, spaceID: spaceID))
         }
     }
 #endif

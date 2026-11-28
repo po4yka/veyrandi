@@ -112,6 +112,7 @@ struct NativeAppView: View {
         .nativeDataDeletion(dataDeletion)
         .nativeOverviewContent(overview)
         .environment(\.nativeNotificationInbox, UserNotificationsInbox())
+        .environment(\.nativeDevicePreferences, NativeDevicePreferenceComposition.shared)
         .nativePurchases(purchases)
         .nativeLife(life)
         .nativeAccess(access).nativeDeviceServices(deviceServices, ledger: ledger, shell: shell)
