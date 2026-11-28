@@ -22,7 +22,7 @@ Which custom elements agree with the light optics direction, which elements must
 3. The sentence chip changes from a sticker to a **gem**: a solid tile that keeps its tilt of 6 degrees, loses its keyline and its shadow, has a rim on the lit side, and casts a caustic of its color into the capsule. The same gem replaces the cover sticker and gives the tile wash a source.
 4. The four root heroes are ink on the open page. Their static form needs none of the six points of the direction, so their work can start at once, in parallel with the light and the veil. Their tilt response needs point 4.
 5. The thin film has one use: one pass on the goal ring when a goal is reached. The fiber highlight has one use: the tilt response of a hero thread bundle. Glints are rejected.
-6. The reserve, the spectrum, and the hem are loops, as the current is. The owner permits a change of the rule against decorative loops for the hero marks. The day line is static.
+6. The reserve, the spectrum, and the hem are loops, as the current is. The rule against decorative loops changes: a data mark can loop when its motion shows the direction or the pace of its data. The day line is static.
 7. The light of a root takes the state of its hero. The Overview root is no longer the only root with a mood.
 
 ## Part 1. Existing elements
@@ -122,7 +122,7 @@ Each visual element is one of five materials. The material sets how the element 
 Rules:
 
 - **Ink does not move.** A figure, a text, and a chart mark have no tilt response and no scroll response. This keeps "financial text and chart marks remain stable" of section 10.
-- **A hero thread bundle is the one exception (owner decision 2026-11-28).** A tilt moves one highlight band across the bundle of the current, the reserve, the hem, and the spectrum. The band has no hue. It changes the luminance of a thread by 15 % at most (start value). At each point a lit thread stays brighter than a thread with no light, so the band never changes what the data states. No thread changes its place or its length.
+- **A hero thread bundle is the one exception (owner decision 2026-11-28).** A tilt moves one highlight band across the bundle of the current, the reserve, the hem, and the spectrum. The band has no hue. It changes the luminance of a thread by 15 % at most (owner decision 2026-11-28). At each point a lit thread stays brighter than a thread with no light, so the band never changes what the data states. No thread changes its place or its length.
 - **A gem is lit only where it is the subject.** In a row of a list an identity mark stays the flat tile of today. A list can have 50 rows, and 50 lit marks are noise and cost.
 - **Glass is not a content surface.** A veil and a gem are not Liquid Glass and use no `glassEffect`.
 
@@ -135,7 +135,7 @@ Rules:
 
 #### One light vector
 
-- The light comes from the crown: from the top of the screen, with the lean of the curtain. Start value: about 15 degrees from the vertical, to the leading side. It mirrors in a right-to-left layout (owner decision 2026-11-28), so the lean of the curtain mirrors with it.
+- The light comes from the crown: from the top of the screen, with the lean of the curtain. Start value: about 15 degrees from the vertical, to the leading side. It mirrors in a right-to-left layout, and the lean of the curtain mirrors with it (owner decisions 2026-11-28), so the light always falls along the rays.
 - A highlight is on the side of an edge that faces the light. A caustic falls on the opposite side. No element has a second direction.
 - A tilt turns the vector by 20 degrees at most (start value). The 6 pt limit of the direction applies to the field.
 - The fallback of the card edge with no shader is a 1 pt hairline with its gradient along the light vector. Today its gradient goes from the top to the bottom, which is the vector at rest with no lean.
@@ -195,7 +195,7 @@ The token table of section 10 stays. The Lumen values that are literals today be
 | Setting | Light | Veil | Ink | Gem |
 | --- | --- | --- | --- | --- |
 | Reduce Motion | A still field at a fixed time; no tilt, ring, or shear | A still rim; no lens; press is opacity | The final state at once; selection is static; no hero loop and no highlight band | A still rim and caustic |
-| The motion switch of Settings is off | No tilt | A still rim | No highlight band | A still rim and caustic |
+| The Tilt effects switch of Settings is off | No tilt | A still rim | No highlight band | A still rim and caustic |
 | Low Power Mode, or a thermal state of serious or more | As Reduce Motion for each loop and each sensor read | The press scale stays | No change | Still |
 | Dim Flashing Lights | No ring and no stronger caustic | No change | No change | No change |
 | Reduce Transparency | The field at 40 % | The opaque card; no refraction and no frost | No change | Flat tile; no caustic |
@@ -207,7 +207,7 @@ The token table of section 10 stays. The Lumen values that are literals today be
 
 The thermal state and Dim Flashing Lights are new stop conditions. Today the loops read Reduce Motion, Low Power Mode, the scene phase, and the visibility only.
 
-**Owner decision (2026-11-28):** Settings gets one switch for the tilt response, next to the Haptics switch, on by default. Reduce Motion, Low Power Mode, and the thermal state stop the tilt response also when the switch is on. The name of the switch and its place belong to section 12.
+**Owner decisions (2026-11-28):** Settings gets one switch for the tilt response, next to the Haptics switch, on by default. Its name is "Tilt effects" in English and "Эффекты наклона" in Russian. It stops only the read of the device attitude and each tilt response. The lens, the ring, the scroll shear, and the loops stay; Reduce Motion stops them. Reduce Motion, Low Power Mode, and the thermal state stop the tilt response also when the switch is on. Its place belongs to section 12.
 
 ### 1.4 Refit proposals
 
@@ -269,9 +269,9 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 - A hero shows one relation of the data of its root, with the thread as its stroke. It adds no second question to its block. The hem is the one exception: by the owner decision of 2026-11-28 it shows the level and its composition in one mark.
 - It sits on the open page, as the lead of each root does today ("Fewer surfaces", section 9).
 - It is ink. In light appearance it is ink and the tint. In dark appearance a head and a lit thread can glow.
-- **Loops (owner decision 2026-11-28).** The owner permits a change of the rule of section 10 against decorative loops, so that a hero mark can loop. The reserve, the spectrum, and the hem are loops; the day line is static. Each loop has the stop conditions of the current: it draws at 30 frames each second only while it is on screen, the scene is active, Reduce Motion is off, and Low Power Mode is off; this plan adds the thermal state. In a loop only the light moves. A thread, a figure, and a text keep their place and their length.
+- **Loops (owner decisions 2026-11-28).** The rule of section 10 against decorative loops changes to this: a data mark can loop when its motion shows the direction or the pace of its data. The rule is not for heroes only; it also permits a loop in a tile or on a pushed page that obeys it. The reserve, the spectrum, and the hem are loops; the day line is static. Each loop has the stop conditions of the current: it draws at 30 frames each second only while it is on screen, the scene is active, Reduce Motion is off, and Low Power Mode is off; this plan adds the thermal state. In a loop only the light moves. A thread, a figure, and a text keep their place and their length.
 - **Tilt (owner decision 2026-11-28).** The thread bundle of a hero gets the highlight band of the grammar. The day line has no bundle and no band.
-- **Mood (owner decision 2026-11-28).** The light of a root takes the state of its hero, as the Overview root does today. Start mapping: Transactions takes the difference of the period, as Overview does. Planning is in the surplus mood within the limit and in the deficit mood over it. Capital is in the surplus mood with a net worth of zero or more and in the deficit mood below zero. Analytics shows an expense only and stays neutral. A hidden, incomplete, empty, or loading state is neutral on each root. The mark still states the same fact with its side, so the color is never the only cue.
+- **Mood (owner decision 2026-11-28).** The light of a root takes the state of its hero, as the Overview root does today. Mapping: Transactions takes the difference of the period, as Overview does. Planning has three states by the pace (owner decision 2026-11-28): the surplus mood when the spending is slower than the even pace, the neutral mood when it is faster than the even pace and within the limit, and the deficit mood over the limit. Capital reads the sign of the net worth (owner decision 2026-11-28): the surplus mood at zero or more and the deficit mood below zero; the range control does not change the light. Analytics shows an expense only and stays neutral. A hidden, incomplete, empty, or loading state is neutral on each root. The mark still states the same fact with its side, so the color is never the only cue.
 - It plays no reveal on first view (section 4).
 - It has a list or a text equivalent, a hidden form (tracks only), an incomplete form (a dashed track), and an empty form (tracks and one action). The empty form is the hero with no light, so a root needs no illustration for its empty state.
 - The lead keeps its contract: no summary sentence on Transactions and Analytics, and one sentence at most on Planning and Capital.
@@ -316,13 +316,13 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 - **Value.** The assets, the liabilities, and the net worth at each reviewed snapshot in the selected range. The contract has a trend line of the net worth (the earlier periods are neutral, and the current period has the tint, a heavier stroke, and an end dot) and a balance bar for the last snapshot.
 - **Picture (owner decision 2026-11-28: with the liabilities below the zero line).** Each snapshot has two rays on one vertical. The ray above the zero line is the assets: what the person owns. The ray below the zero line is the liabilities: what the person owes; it hangs, and it is dim. The hem is the line of the net worth through the snapshots, and it is the trend line of the contract with no change: neutral for the earlier periods, the tint with a heavier stroke and a head for the current period. The hem is below the top of the assets ray by the length of the liabilities ray, so one look gives assets = net worth + liabilities. A negative net worth puts the hem below the zero line. An incomplete snapshot has dashed rays, and the hem breaks there, as section 5 requires. With fewer than three snapshots the two-point comparison of the contract stays.
 - **Why this picture.** The three values are known only on the day of a review. A plain line hides that fact; the rays show each review, and their spacing shows how often the person reviews. The side states the kind with no color: owned rises, owed hangs. The picture is the curtain of the direction: rays with a hem. A plain trend line on an axis is the default of the category in the reference set; the rays make the same data a mark of this product.
-- **At rest.** A loop (owner decision 2026-11-28). A slow wave of luminance moves through the rays to the trailing side, as a fold moves through a curtain; its phase comes from the fold function of the field. The length and the place of each ray do not change, and the hem does not move.
+- **At rest.** A loop (owner decisions 2026-11-28). A light runs along the hem from the oldest snapshot of the range to the newest, so the motion shows the direction of time. Its speed follows the rate of change of the net worth in the range: a faster change gives a faster light, between about half of the base speed and about twice. It ends at the head of the current period. The rays, their lengths, and the hem do not move. A wave with no data meaning does not obey the new loop rule, so this record removed it.
 - **Touch.** A drag selects a snapshot: the glass marker of the owner decision of 2026-11-23 sits on the hem, the two rays of the snapshot take full strength, and the readout gives the date and the three amounts. A press and hold starts one ring in the field. The range control changes the count of rays; the rays change their form from the old values to the new values with no pass through zero.
 - **Tilt.** The highlight band across the rays. **Scroll.** The hero hand-off.
-- **Reduce Motion.** No wave; values at once; the marker fades in. **Increase Contrast.** Heavier rays; the hem at 3 pt; the liabilities rays get a second cue, a square end in place of a round end. **Reduce Transparency.** No change. **Accessibility text size.** The figure and the sentence come first; the list equivalent of the chart stays.
+- **Reduce Motion.** No running light; values at once; the marker fades in. **Increase Contrast.** Heavier rays; the hem at 3 pt; the liabilities rays get a second cue, a square end in place of a round end. **Reduce Transparency.** No change. **Accessibility text size.** The figure and the sentence come first; the list equivalent of the chart stays.
 - **States.** Hidden: the zero line only, with no marker and no guide. Empty: the zero line and the action that adds an account.
 - **Contract change.** The balance bar leaves the lead: the rays of the last snapshot state the same two parts. The lead now answers two questions in one mark, the level and its composition; the owner accepted this on 2026-11-28. The Assets block and the Liabilities block below the lead keep their own marks.
-- **Cost.** M to L: one `Canvas` for the rays under the existing `NativeTrendLineChart`, or one `Canvas` for the whole mark so that the wave and the band draw in one pass. **Risk.** More than about 40 snapshots in a long range need bins by month. The rays must not read as the bars of a flow: they are thin, and the hem is the strong mark. Liabilities that are much smaller than the assets give rays that are too short to see; a least length of one head keeps them visible, and the readout gives the amount.
+- **Cost.** M to L: one `Canvas` for the rays under the existing `NativeTrendLineChart`, or one `Canvas` for the whole mark so that the running light and the band draw in one pass. **Risk.** More than about 40 snapshots in a long range need bins by month. The rays must not read as the bars of a flow: they are thin, and the hem is the strong mark. Liabilities that are much smaller than the assets give rays that are too short to see; a least length of one head keeps them visible, and the readout gives the amount.
 
 ### 2.5 Analytics: the spectrum
 
@@ -342,13 +342,14 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 | Element | What it shows | Depends on | Cost |
 | --- | --- | --- | --- |
 | The saved moment | After a confirmed save from a root, one ring starts at the Add control and the hero mark of that root takes the new value (the current already lifts or lowers its threads). The Success haptic of section 10 | Point 4 | S |
-| The goal moment | When a goal is reached under the conditions of section 10: the ring closes, its head throws one stronger caustic on the veil, one thin film pass crosses the ring (owner decision 2026-11-28, [2.8](#28-the-open-techniques-of-the-research)), and one haptic pattern plays | Points 3 and 4 | S to M |
+| The goal moment | When a goal is reached under the conditions of section 10: the ring closes, its head throws one stronger caustic on the veil, one thin film pass of 1.5 s crosses the ring and the edge of the goal card (owner decisions 2026-11-28, [2.8](#28-the-open-techniques-of-the-research)), and one haptic pattern plays | Points 3 and 4 | S to M |
 | The mood of a root | The light of each root takes the state of its hero ([2.1](#21-rules-for-a-hero)). `LumenRootBackdrop` already takes a mood; each root gives it the state of its hero in place of the neutral mood | Point 5 for the new colors; the mood colors of today work until then | S |
-| The motion switch | One switch in Settings for the tilt response, on by default | Point 4; section 12 | S |
+| The Tilt effects switch | One switch in Settings for the tilt response, on by default | Point 4; section 12 | S |
 | The lock cover | The veil at its heaviest frost in place of a flat opaque cover ([R4](#r4-one-veil-for-the-card-the-list-the-trip-cover-and-the-placeholder)) | Point 3 | S |
 | The empty root | The hero with no light is the empty state of its root | None | In each hero |
 | The pointer lens | On iPad the lens follows the pointer on a veil | Point 4 | S |
 | Frame rate | The field idles at 30 frames each second. While a tilt, a touch, or a scroll changes the state, it must draw at the display rate, or the highlight is late on a 120 Hz screen. It returns to 30 after the state settles | Point 4 | In point 4 |
+| Frame time and energy | **Owner decision (2026-11-28):** when a hero loop with the light does not keep the frame time, the first step is to make the implementations faster. No motion is cut. If that is not sufficient, the next step is the Metal layer of point 6 | Point 6 | By measurement |
 
 System APIs that the proposals use: Core Motion for the attitude (the privacy review of the research is still open), Core Haptics through the Haptics switch, the thermal state and Low Power Mode of `ProcessInfo`, Dim Flashing Lights, the pointer hover of iPadOS, and the display rate of the timeline. Extended dynamic range stays in point 6.
 
@@ -373,7 +374,7 @@ The research left three techniques to this plan.
 
 | Technique | Verdict | Reason |
 | --- | --- | --- |
-| Thin film (Airy sum) | One use (owner decision 2026-11-28): one pass across the goal ring in the goal moment. Rejected for each surface and each other mark | The color changes with the angle of view. Each color in the app has a meaning: a category, a mood, or the tint. A film color collides with them, and on a surface it reads as holographic foil. A rare moment can have a richer effect (section 10), and one pass leaves no color behind. Start values: one pass over the 0.9 s Lumen duration; none with Reduce Motion, Dim Flashing Lights, or Increase Contrast |
+| Thin film (Airy sum) | One use (owner decision 2026-11-28): one pass across the goal ring in the goal moment. Rejected for each surface and each other mark | The color changes with the angle of view. Each color in the app has a meaning: a category, a mood, or the tint. A film color collides with them, and on a surface it reads as holographic foil. A rare moment can have a richer effect (section 10), and one pass leaves no color behind. The owner selected the strong form on 2026-11-28: one pass over 1.5 s with full color, on the ring and on the edge of the goal card. None with Reduce Motion, Dim Flashing Lights, or Increase Contrast |
 | Anisotropic highlight (GGX, or the fiber model) | One use (owner decision 2026-11-28: the threads respond to a tilt): the highlight band of a hero thread bundle, with the fiber model. Rejected for surfaces | Its natural place is a bundle of parallel threads. On a thread the light is the data, so the band has no hue and a luminance limit, and a lit thread stays brighter than a thread with no light at each point ([Materials](#materials)) |
 | Glints | Reject | A sparkle is the common mark of generated design, and the `ai-sparkle-symbol` rule already keeps it out |
 
@@ -393,9 +394,9 @@ Effect: 5 is a change that a person sees at once on a root; 1 is a change for th
 | 4 | The hem with the liabilities (Capital), static form | 4 | M to L | Nothing |
 | 5 | The mood of each root from its hero | 4 | S | The heroes for their states; point 5 for the new colors |
 | 6 | The gem for the cover, the lead mark, and the tile wash | 3 | S | Rank 1 |
-| 7 | The loops of the reserve, the spectrum, and the hem | 4 | M | The static forms; the changed loop rule of section 10; point 1 for the wave of the hem |
+| 7 | The loops of the reserve, the spectrum, and the hem | 4 | M | The static forms; the changed loop rule of section 10 |
 | 8 | The day line (Transactions) | 3 | M | Nothing |
-| 9 | The highlight band on the hero threads, with the motion switch | 3 | M | Point 4 |
+| 9 | The highlight band on the hero threads, with the Tilt effects switch | 3 | M | Point 4 |
 | 10 | One press with the lens ([R3](#r3-one-press)) | 3 | M | Point 4 |
 | 11 | Flat ink and one head ([R2](#r2-flat-ink-and-one-head)) | 3 | S | Point 3 on the device first |
 | 12 | One veil: the trip cover, the loading window, the lock cover ([R4](#r4-one-veil-for-the-card-the-list-the-trip-cover-and-the-placeholder)) | 3 | S | Point 3 |
@@ -415,7 +416,7 @@ P1 is the one light field. P2 is optics in light appearance and emission in dark
 | --- | --- | --- | --- | --- | --- | --- |
 | Gem and caustic | | Rule only | | Tilt of the rim | | |
 | Reserve, spectrum, hem, day line: static form | | Glow in dark | | | Overspend color | |
-| Loops of the reserve, the spectrum, and the hem | Fold function for the wave of the hem | | | | | |
+| Loops of the reserve, the spectrum, and the hem | | | | | | If the frame time fails after the code is faster |
 | Highlight band on the hero threads | | | | Tilt | | |
 | Mood of each root | Yes | | | | Mood colors | |
 | Flat ink and one head | | Glow in dark | Depth comes from the veil | | | |
@@ -427,14 +428,14 @@ P1 is the one light field. P2 is optics in light appearance and emission in dark
 | Scrub lens, hash | Hash | | | Lens | | |
 | Widgets and story covers | | | | | | |
 
-The static form of the four heroes, the gem, and the mark family depend on no shader work. Two lines of work can go in parallel: the light and the veil (points 1 to 5), and the thread marks. The loops of the reserve and the spectrum need no shader also: they use the running light of the current.
+The static form of the four heroes, the gem, and the mark family depend on no shader work. Two lines of work can go in parallel: the light and the veil (points 1 to 5), and the thread marks. The three new loops need no shader also: they use the running light of the current.
 
 ### 3.3 A possible sequence
 
 1. Prototype the gem chip and the reserve in SwiftUI previews with the [ios-ui-prototype](../../.agents/skills/ios-ui-prototype/SKILL.md) skill. They are the cheapest test of the two ideas of this plan: a color with a source, and the thread as the stroke of each root.
 2. The owner accepted the thread for each root on 2026-11-28. After the reserve is on the device: the spectrum, then the hem, then the mood of each root, then the loops, then the day line.
 3. When point 3 is on the device: flat ink, the one veil, the loading window.
-4. When point 4 is on the device: the highlight band and the motion switch, the one press, the moments, the scrub lens, the orb.
+4. When point 4 is on the device: the highlight band and the Tilt effects switch, the one press, the moments, the scrub lens, the orb.
 5. Last: the current into the Flow chart, the widgets and the story covers, the one bar.
 
 ### 3.4 Changes to the contracts
@@ -444,10 +445,10 @@ These files belong to the main session; this record changes none of them. The ow
 | File | Change |
 | --- | --- |
 | Section 9, Hierarchy, shape, and artwork | The gem replaces the keyline and the shadow of the restrained sticker and keeps its tilt; the caustic is a named Lumen mark; no drop shadow in the content layer; a card with no badge has no wash |
-| Lumen foundation | The grammar (materials, the light vector that mirrors in a right-to-left layout, color with a source); the new components, after the code has them; the tile wash as a caustic; the hero list; the mood of each root from its hero, in place of the neutral mood of the decision of 2026-11-18; the three new loops |
+| Lumen foundation | The grammar (materials, the light vector that mirrors in a right-to-left layout, color with a source); the new components, after the code has them; the tile wash as a caustic; the hero list; the mood of each root from its hero with the mapping of 2.1, in place of the neutral mood of the decision of 2026-11-18; the three new loops; the mirrored lean of the curtain; the Metal layer of point 6 as the step after faster code, with no cut of motion |
 | Section 5 | The reserve in place of the pace chart and the 14 pt bar of the Planning lead; the rays of assets and liabilities in the Capital lead, and no balance bar there; the day line and the spectrum as lead marks |
-| Section 10 | The rule against decorative loops: a hero mark can loop, and in a loop only the light moves; the highlight band as an exception to stable chart marks; one press with no ring; the ring for a hero and a rare moment; the new stop conditions; the two moments with the film pass; the optics tokens |
-| Section 12 | One Settings switch for the tilt response, next to Haptics |
+| Section 10 | The rule against decorative loops becomes: a data mark can loop when its motion shows the direction or the pace of its data, and in a loop only the light moves; the highlight band as an exception to stable chart marks; one press with no ring; the ring for a hero and a rare moment; the new stop conditions; the two moments with the film pass; the optics tokens |
+| Section 12 | The Tilt effects switch ("Эффекты наклона"), next to Haptics; it stops the tilt response only |
 | Sections 7 and 16 | The static mark in a story cover and in two widgets |
 
 ### 3.5 Owner decisions (2026-11-28)
@@ -470,18 +471,28 @@ The owner answered these questions in the session of this record. An answer in b
 | 12 | The light vector in a right-to-left layout | **It mirrors** |
 | 13 | The static mark in widgets and story covers | In the two places |
 | 14 | The control of the tilt response | **One switch in Settings**, next to Haptics; the system settings still stop the response |
+| 15 | The mood of Planning within the limit | **Three states by the pace**: surplus below the even pace, neutral above it and within the limit, deficit over the limit |
+| 16 | The basis of the mood of Capital | The sign of the net worth |
+| 17 | The text of the loop rule | **A data mark can loop when its motion shows the direction or the pace of its data.** Not for heroes only |
+| 18 | The strength of the highlight band | 15 % at most |
+| 19 | The scope of the Settings switch | The tilt only |
+| 20 | The name of the Settings switch | "Tilt effects" / "Эффекты наклона" |
+| 21 | A loop that does not keep the frame time | **Make the implementations faster first; then the Metal layer of point 6.** No motion is cut |
+| 22 | The form of the thin film pass | **The strong form: 1.5 s, full color, on the ring and on the edge of the goal card** |
+| 23 | The lean of the curtain in a right-to-left layout | It mirrors with the light vector |
+| 24 | The loop of the hem under the new loop rule | A light along the hem from the past to today, with its speed from the rate of change of the net worth |
 
 ### 3.6 Open after the decisions
 
-These points came from the answers. Each needs a value from a prototype or one more owner answer.
+The owner answered each question of this record. These points stay open, and each needs a prototype or a measurement, not an answer.
 
-1. **The mood mapping.** The start mapping is in [2.1](#21-rules-for-a-hero). Two points are not sure: if "within the limit" on Planning is the surplus mood or the neutral mood, and if Capital reads the sign of the net worth or its change in the range.
-2. **The loop rule.** The new text of section 10. This record proposes: a hero mark of a root can loop; in a loop only the light moves; the stop conditions of the current apply.
-3. **The highlight band.** Its luminance limit (15 % is the start value) and its width. A test must show that a lit thread stays brighter than a thread with no light at each tilt.
-4. **The motion switch.** Its name, and if it stops only the tilt or also the scroll shear and the ring.
-5. **The energy of four loops.** Only one root is on screen at a time, so only one hero loop draws. A device measurement must confirm this and give the frame time of the hem with its wave.
-6. **The film pass.** Its duration and its strength on the goal ring, in light and dark appearance.
-7. **The mirrored light.** The seed of the field is random at each launch; the lean of the curtain must mirror with the light vector, or the highlights and the rays do not agree in a right-to-left layout.
+1. **The neutral mood on Planning has two meanings.** It states "faster than the even pace, within the limit", and it also states "no data, hidden, or loading". The reserve states the difference with its lit threads against its tracks; a prototype must show that the light alone does not mislead.
+2. **The loop rule is wide.** It permits a loop in each tile that obeys it, and the Overview root has many tiles. The stop conditions apply to each loop, but the rule sets no limit for the count of loops on one screen. A prototype of a root with more than one loop must show if a limit is necessary.
+3. **The highlight band.** Its width, and a test that a lit thread stays brighter than a thread with no light at each tilt with the 15 % limit.
+4. **The frame time and the energy.** No value exists. The measurement on the check device comes before the decision to start the Metal layer.
+5. **The film pass on the edge of the goal card.** The edge is a veil edge with its own fringe (point 3). The two colors from optics must not show at the same time as two effects; the prototype sets the order.
+6. **The speed of the light on the hem.** The rate of change of the net worth needs a scale that gives a visible difference between a slow range and a fast range, and a rule for a range with one snapshot.
+7. **The slow wave of the current.** The current has a slow wave that moves its threads (owner decision 2026-11-18). The new loop rule lets only the light move. The wave stays as a named exception until the owner sees the current with no wave next to the current of today.
 
 ## Limits of this evidence
 
@@ -490,7 +501,7 @@ These points came from the answers. Each needs a value from a prototype or one m
 - The device evidence is the Overview root in light appearance. The verdict "the flat columns need the optical veil first" comes from the code, not from a screen.
 - The reference set is 12 screens. It supports "the donut and the plain line are the default of the category"; it does not show that no product has a thread mark.
 - The frame time of a `Canvas` hero with a scrub was not measured. The current draws 24 threads at 30 frames each second off the main thread, which is the nearest evidence.
-- The owner decisions of 3.5 are answers to questions with short text options. The owner saw no drawing of a hero, a loop, the highlight band, or the film pass. A prototype can change an answer.
+- The owner decisions of 3.5 are answers to questions with short text options, in two rounds. The owner saw no drawing of a hero, a loop, the highlight band, or the film pass. A prototype can change an answer.
 
 ## Sources
 
