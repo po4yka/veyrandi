@@ -21,12 +21,12 @@ public enum FinancialReportEngine {
         }
     }
 
-    package struct MonthlyReports {
+    public struct MonthlyReports {
         private let source: FinancialLedgerRead
         private let index: ReportIndex
         private let events: [Month: [LedgerEvent]]
 
-        package init(source: FinancialLedgerRead) throws {
+        public init(source: FinancialLedgerRead) throws {
             self.source = source
             let cutoff = source.context.cutoff
             let query = try FinancialReportQuery(period: .init(start: cutoff, end: cutoff))
@@ -42,7 +42,7 @@ public enum FinancialReportEngine {
             events = months
         }
 
-        package func report(in period: FinancialDateRange) throws -> FinancialCalculationResult<FinancialReport>? {
+        public func report(in period: FinancialDateRange) throws -> FinancialCalculationResult<FinancialReport>? {
             let month = Month(period.start)
             guard month == Month(period.end) else { throw DomainValidationError.invalidValue("report month") }
             guard let matching = events[month] else { return nil }
