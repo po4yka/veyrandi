@@ -77,6 +77,7 @@ mise install
 git lfs install --local
 git lfs pull
 npm ci --ignore-scripts --no-audit --no-fund
+git config core.hooksPath tools/git-hooks
 ./tools/check.sh
 open Veyrandi.xcodeproj
 ```
@@ -84,6 +85,11 @@ open Veyrandi.xcodeproj
 The setup check above is an initial full gate. For later edits, select checks
 from [the testing procedure](docs/testing.md#select-local-checks); build, test, and
 analysis commands are not a mandatory sequence.
+
+The `core.hooksPath` setting turns on the tracked Git hooks in `tools/git-hooks/`
+for the clone and all its worktrees. They reject commit messages that break the
+Git metadata rules and run the fast checks before a push; see
+[Git hooks](docs/agent-workflow.md#git-hooks).
 
 Graphics and artwork bundles use Git LFS. Install the pinned tool before cloning,
 or run the commands above after a clone made with smudging disabled. Stage intentional
