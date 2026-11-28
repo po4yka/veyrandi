@@ -621,16 +621,17 @@ The Xcode 27.2 upgrade later rebound the same profile name to Xcode `27B52` and
 SDK 27.2, as the table above shows. The name stays `xcode27.1-ios27.0` so that the
 baseline folder does not change; Xcode 27A9275 and SDK 27.1 now fail the profile check.
 
-Six render contracts cover phone light, phone dark, phone at the largest
+Seven render contracts cover phone light, phone dark, phone at the largest
 accessibility text category (`.accessibility5`), phone in
-Russian, tablet portrait, and tablet landscape. One more render contract shows the
+Russian, phone in a right-to-left layout, tablet portrait, and tablet landscape. One more render contract shows the
 PrivacyCover view directly. It checks its visual surface only. The installed-app
 root and Settings app-switcher tests prove the scene cover above native presentation
 boundaries; a hosted view does not prove that integration. Phone renders use the iPhone 13 Pro
 view configuration at 3x; tablet renders use the iPad Pro 11-inch view configuration
 at 2x. These dimensions do not change the required host Simulator for the selected
 profile. Each render fixes view dimensions, theme, and content size category. Locale
-is `en_US_POSIX`, except the Russian render (`ru_RU`); time zone is UTC. These images
+is `en_US_POSIX`, except the Russian render (`ru_RU`); time zone is UTC. The layout
+direction is left to right, except the right-to-left render. These images
 establish the references of the shell content, not of the tab bar, the toolbar, or
 glass, and not acceptance of future screens. An additional rendered-image test uses
 Apple Vision to check that the full Overview empty-state title remains readable at

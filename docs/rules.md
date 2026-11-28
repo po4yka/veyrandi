@@ -105,6 +105,7 @@ bad sample, a good sample and an exempt path.
 | `norn-mark` | The Norn companion is not on an app surface | [09-visual-system](design/spec/09-visual-system.md) |
 | `approx-space` | `≈` has a no-break space after it in a Swift string; a catalog key comes from that string | [02-native-foundation-and-identity](design/spec/02-native-foundation-and-identity.md) |
 | `ai-sparkle-symbol` | The sparkle symbol does not mark AI; the Thinking Orb does | [10-motion-and-feedback](design/spec/10-motion-and-feedback.md) |
+| `directional-symbol` | A chevron or arrow that points along the reading direction uses its `forward` or `backward` name, so it mirrors in a right-to-left layout | [11-iphone-ipad-accessibility-and-localization](design/spec/11-iphone-ipad-accessibility-and-localization.md) |
 
 ## Native design rules
 

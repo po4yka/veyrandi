@@ -8,6 +8,10 @@ enum ShellLaunch {
     static let russian = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
 
     static let largestText = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+
+    static let rightToLeftDoubleLength = [
+        "-AppleTextDirection", "YES", "-NSForceRightToLeftWritingDirection", "YES", "-NSDoubleLocalizedStrings", "YES",
+    ]
 }
 
 @MainActor

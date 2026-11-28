@@ -21,7 +21,7 @@ Keep dates and amounts unambiguous for the selected language and locale.
 
 ## Dependencies, defaults and gates
 
-First release languages are EN/RU and markets EU/US/Russia/Georgia. Locale and currency are independent; parse locale-aware decimal input with visible fiat codes. Capture device timezone at entry and preserve stored date meanings after changes. Week start is configurable; future languages/RTL require their own coverage.
+First release languages are EN/RU and markets EU/US/Russia/Georgia. Locale and currency are independent; parse locale-aware decimal input with visible fiat codes. Capture device timezone at entry and preserve stored date meanings after changes. Week start is configurable. Each screen supports a right-to-left layout and long text before a language needs it (owner decision 2026-11-28, [DESIGN.md section 11](../../design/spec/11-iphone-ipad-accessibility-and-localization.md)); a new language enters with its translation.
 
 Use the [product baseline](../../product-decisions.md),
 [domain model](../../domain-model.md), and

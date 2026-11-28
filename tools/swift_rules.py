@@ -600,6 +600,17 @@ RULES: dict[str, Rule] = {
         UI,
         strings=True,
     ),
+    "directional-symbol": Rule(
+        re.compile(
+            r"\"(?:chevron|arrow|arrowshape|arrowtriangle)(?:\.compact)?\.(?:left|right)"
+            r"(?!\.(?:arrow|and)\b)(?:\.[\w.]*)?\""
+        ),
+        "A symbol that points along the reading direction uses its forward or backward name, such as "
+        "chevron.forward, so it mirrors in a right-to-left layout "
+        "(docs/design/spec/11-iphone-ipad-accessibility-and-localization.md).",
+        UI,
+        strings=True,
+    ),
 }
 Counts = dict[str, dict[str, int]]
 
