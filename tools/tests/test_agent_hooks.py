@@ -104,6 +104,24 @@ class HookTestCase(unittest.TestCase):
 
 
 class SessionStartTests(HookTestCase):
+    def test_names_worktrees_whose_branch_is_merged(self):
+        self.checkout.write("docs/notes.md", "Notes\n")
+        self.checkout.commit()
+        for name in ("merged-work", "open-work"):
+            subprocess.run(["git", "worktree", "add", "-q", "-b", name, str(self.checkout.root / ".claude/worktrees" / name)],
+                           cwd=self.checkout.root, check=True)
+        open_tree = self.checkout.root / ".claude/worktrees/open-work"
+        (open_tree / "docs/notes.md").write_text("More notes\n")
+        subprocess.run(["git", "commit", "-q", "-am", "Open"], cwd=open_tree, check=True)
+        subprocess.run(["git", "worktree", "add", "-q", "--detach", str(self.checkout.root / ".claude/worktrees/detached")],
+                       cwd=self.checkout.root, check=True)
+        with tempfile.TemporaryDirectory() as outside:
+            subprocess.run(["git", "worktree", "add", "-q", "--detach", str(Path(outside) / "elsewhere")],
+                           cwd=self.checkout.root, check=True)
+            text = self.context(self.checkout.run("session-start", {"session_id": "s1"}))
+        merged = text.split("Worktrees whose branch is merged: ")[1].split(".")[0].split(", ")
+        self.assertEqual(sorted(merged), ["detached", "merged-work"])
+
     def test_names_changes_with_every_task_done(self):
         self.checkout.write("openspec/changes/alpha/tasks.md", "- [x] 1.1 One\n- [ ] 1.2 Two\n")
         self.checkout.write("openspec/changes/beta/tasks.md", "- [x] 1.1 One\n  - [x] 1.2 Two\n")

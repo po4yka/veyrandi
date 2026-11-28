@@ -36,6 +36,7 @@ TEST_PATTERNS = (
 )
 OWNER_PATTERN = (re.compile(r"\b(TODO|FIXME)\b(?!\()"), "TODO or FIXME without an owner, such as TODO(name)")
 STATE_DAYS = 7
+MIN_FREE_GB = 40
 OUTPUT_LIMIT = 3000
 LINE_LIMIT = 200
 
@@ -119,6 +120,30 @@ def tasks_done(path):
     return bool(re.search(r"^\s*- \[x\]", text, re.MULTILINE)) and not re.search(r"^\s*- \[ \]", text, re.MULTILINE)
 
 
+def merged_worktrees(root):
+    """Return the session worktrees under .claude/worktrees/ whose branch or detached commit is merged into HEAD."""
+    sessions = root / ".claude" / "worktrees"
+    listed, listing = run(["git", "worktree", "list", "--porcelain"], root, timeout=10, limit=None)
+    found, merged = run(["git", "branch", "--merged", "HEAD", "--format=%(refname:short)"], root, timeout=10,
+                        limit=None)
+    if listed != 0 or found != 0:
+        return []
+    merged_branches = set(merged.split())
+    names, path, commit = [], None, None
+    for line in listing.splitlines():
+        if line.startswith("worktree "):
+            path = Path(line[len("worktree "):]).resolve()
+        elif line.startswith("HEAD "):
+            commit = line[len("HEAD "):]
+        elif path is None or path.parent != sessions:
+            continue
+        elif line.startswith("branch refs/heads/") and line[len("branch refs/heads/"):] in merged_branches:
+            names.append(path.name)
+        elif line == "detached" and run(["git", "merge-base", "--is-ancestor", commit, "HEAD"], root, timeout=10)[0] == 0:
+            names.append(path.name)
+    return names
+
+
 def session_start(root, data):
     lines = []
     changes = root / "openspec" / "changes"
@@ -140,6 +165,13 @@ def session_start(root, data):
     if (root / "project.yml").is_file() and not (root / "buildServer.json").is_file():
         lines.append("The Swift LSP index is not prepared. Run ./tools/prepare-swift-lsp.sh (docs/swift-lsp.md).")
     lines.append("Other sessions can share this checkout. Stage explicit paths when you commit.")
+    merged = merged_worktrees(root)
+    if merged:
+        lines.append(shorten(f"Worktrees whose branch is merged: {', '.join(merged)}. Remove each one with "
+                             "`git worktree remove` after its session ends (docs/agent-workflow.md).", LINE_LIMIT * 2))
+    free = shutil.disk_usage(root).free // 10**9
+    if free < MIN_FREE_GB:
+        lines.append(f"Free disk space is {free} GB. Remove merged worktrees and unused DerivedData before a build.")
     cutoff = time.time() - STATE_DAYS * 86400
     for old in (root / ".local-output" / "claude-hooks").glob("*.*"):
         try:

@@ -6,13 +6,7 @@
 `docs/development-workflow.md` owns OpenSpec mechanics; `docs/testing.md` owns
 test value, check selection, result reuse and stopping. Follow those sources
 instead of maintaining a second task checklist.
-Use separate worktrees for concurrent sessions.
-A new worktree has no installed tools. Before the Python suite, run
-`npm ci --ignore-scripts --no-audit --no-fund` in it, and run commands through
-`mise exec --` when the shell does not use the pinned Node. Without this setup the
-suite reports import errors that are not defects of the change.
-Uncommitted files of another session in a shared checkout also fail the CI cache
-guard tests (`test_ci_ios`); run the suite in a clean worktree.
+
 Publication follows the [shared Git policy](../AGENTS.md#work-and-authority):
 the owner authorizes Git and GitHub work, and the publisher of a branch pushes
 each complete batch once.
@@ -29,6 +23,28 @@ purpose and provenance; `skills-lock.json` pins content and licenses. After
 changes, run `python3 tools/verify-skills.py`. Refresh client discovery in a new
 session if needed. Client trust and runtime permissions remain separate from
 project authority.
+
+## Concurrent sessions and disk space
+
+Concurrent sessions either share the main checkout or each use a worktree under
+`.claude/worktrees/`. In a shared checkout, another session can edit, commit, or
+push the same branch while you work: stage explicit paths, commit only your own
+files, and never revert a change that you did not make.
+
+A worktree with its builds takes several gigabytes, and full disks stopped
+builds with `ENOSPC`. The session that starts worktree sessions owns their
+cleanup: after it merges a branch and that session ends, it runs
+`git worktree remove <path>` and deletes the branch. The session start hook
+names each worktree under `.claude/worktrees/` whose branch is merged, and warns
+below 40 GB of free space. Keep logs and results in the `.local-output/` folder
+of the checkout that runs the command, never in `.claude/worktrees/` itself.
+
+A new worktree has no installed tools. Before the Python suite, run
+`npm ci --ignore-scripts --no-audit --no-fund` in it, and run commands through
+`mise exec --` when the shell does not use the pinned Node. Without this setup the
+suite reports import errors that are not defects of the change.
+Uncommitted files of another session in a shared checkout also fail the CI cache
+guard tests (`test_ci_ios`); run the suite in a clean worktree.
 
 ## Ponytail
 
@@ -71,7 +87,7 @@ time and names only the findings that it did not report before.
 
 | Event | Feedback |
 | --- | --- |
-| Session start | Active change count, changes whose tasks are all done, and on-demand progress command; Simulator, tool, and Swift index warnings |
+| Session start | Active change count, changes whose tasks are all done, and on-demand progress command; merged session worktrees and low free space; Simulator, tool, and Swift index warnings |
 | Edit | Record session paths; add a pre-release reminder for new Swift migration APIs; report new String Catalog text that explains the layout (EN) or reads as generated copy (EN and RU) (`tools/screen_text_lint.py`) |
 | Stop | Added snapshot recording, skipped tests, unowned TODO/FIXME in applicable Swift files, and whitespace errors in edited files |
 
