@@ -249,10 +249,10 @@ The app stays native to iOS 27. The points below are the proposal that the
 owner asked to record on the same day. A value becomes a rule when a prototype
 shows it on the device and the owner accepts it.
 
-- **One light.** The light is one function with one copy in the shader
-  language and one exact copy in Swift. Each surface reads this function. No
-  surface has a light of its own. The Swift copy lets a test calculate the
-  contrast of each pixel, as `LumenAuroraContrastTests` does for the page.
+- **One light.** The light is one function in the shader language. Each
+  surface reads this function, and no surface has a light of its own. A copy
+  of the function in Swift, for a test of each pixel, is not built; the
+  prototype has the calculated text limits below in its place.
 - **A quiet page.** On the open page the light at rest has about one third
   of its strength today. The hue does not change in a month; only the
   luminance moves. The hue changes with the mood, in the crossfade of a month
@@ -264,21 +264,42 @@ shows it on the device and the owner accepts it.
   caustic. Dark appearance is the aurora in the night
   ([section 9](spec/09-visual-system.md#surfaces-glass-and-light)), and it
   shows the curtain itself.
-- **Optical veil.** A card computes the light again at the refracted point,
-  because a shader cannot read the content behind its view. The edge of a
-  card has a bevel that refracts the light, with a color fringe and a rim.
-  The middle of a card is frosted: it shows the light with its fine detail
-  removed, and it uses no blur. The veil is not Liquid Glass, and glass stays
-  out of the content layer. Text on the veil keeps 4.5:1. Reduce Transparency
-  and Increase Contrast keep the opaque card of today.
+- **A lamp above the page (owner decision 2026-11-28).** The curtain is a
+  lamp that hangs above the page, not a picture behind it. A slab that faces
+  the viewer cannot reflect a light that is behind it, so the light reaches a
+  card in these ways:
+  - Through the slab. The bevel at the edge refracts the light behind the
+    card; the middle is frosted and shows that light with its fine detail
+    removed, with no blur. A card shows this while it is over the light.
+  - Into the top edge. The light of the curtain enters the top edge, travels
+    in the slab, and the frost shows it as a tint that fades with the depth.
+    The rays of the curtain continue in the card. A card nearer to the
+    curtain gets more light, so each card on a screen shows the light, and a
+    card gets brighter as it scrolls to the curtain.
+  - On the rim. The top line of a card is bright where the curtain above it
+    is bright. No highlight has a fixed direction.
+  - On the front, with a tilt (Responses, below).
+  The veil is not Liquid Glass, and glass stays out of the content layer.
+  Reduce Transparency and Increase Contrast keep the opaque card of today.
+  The prototype showed no color fringe at the edge: the light has no detail
+  as small as the difference between the color channels, so a card has one
+  refracted ray.
+- **Text limit.** Swift calculates the limits from the text colors
+  (`LumenOpticsContrast`): the largest alpha of each color on the page, and
+  one budget for the text area of a card. The light behind the card, the
+  tint in the slab, and the reflection share that budget, so each text color
+  keeps 4.5:1. The bevel has no text and no limit.
 - **Responses.** One small state on the CPU goes to each shader.
-  - Tilt: the highlight moves along the edges, and the light shifts by 6 pt
-    at most. The attitude of the device goes through a filter, so that the
-    highlight does not shake.
-  - Touch: a ring that fades moves through the light from the finger, the
+  - Tilt: the front of a card reflects a sky that holds the same curtain. A
+    tilt moves the reflection across the card, and a larger tilt makes it
+    stronger. The sheen of the rim leans to the side of the tilt, and the
+    light of the page shifts by 6 pt at most. Each way to hold the device
+    becomes the neutral position in some seconds, and a filter removes the
+    shake of the hand.
+  - Touch: a ring that fades goes through the light from the finger, the
     card bends the light under the finger, and one haptic plays.
-  - Scroll: the speed of the scroll shears the curtain and stretches the
-    refraction at the edges.
+  - Scroll: the speed of the scroll makes the rays lean and makes the
+    refraction at the edges longer.
   Reduce Motion and Low Power Mode stop each response. The stop conditions of
   the loops in [Motion](#motion) apply.
 - **Mood colors from the aurora lines.** The surplus mood uses the green

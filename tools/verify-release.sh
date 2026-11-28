@@ -26,7 +26,7 @@ if [ -z "$hooks" ]; then
     echo 'No test hook was found in the sources, so the Release check cannot cover them.' >&2
     exit 1
 fi
-for marker in show-thinking-orbs ThinkingOrbGallery NativeTestBook; do
+for marker in show-thinking-orbs ThinkingOrbGallery NativeTestBook show-light-optics LumenOpticsGallery; do
     if grep -rlq --binary-files=text -e "$marker" "$app"; then
         echo "The Release app contains the development marker: $marker" >&2
         exit 1
