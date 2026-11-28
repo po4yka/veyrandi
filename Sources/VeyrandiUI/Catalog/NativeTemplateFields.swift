@@ -81,7 +81,7 @@
                 title: "Account", placeholder: "Choose when used",
                 selection: Binding(get: { input.account }, set: { input.selectAccount($0, in: book) }), units: units,
                 unitLabel: { unit in
-                    (try? NativeAccountUnitLabel.text(
+                    (NativeAccountUnitLabel.textIfInBook(
                         for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: false, locale: locale))
                         ?? Localizer(locale: locale)("Unavailable")
                 }

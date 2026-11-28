@@ -184,7 +184,7 @@
 
         var body: some View {
             if let book = ledger.book,
-                let name = try? NativeAccountUnitLabel.text(
+                let name = NativeAccountUnitLabel.textIfInBook(
                     for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale)
             {
                 Text(verbatim: name)

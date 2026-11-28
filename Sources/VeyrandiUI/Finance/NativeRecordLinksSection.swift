@@ -88,7 +88,7 @@
                         .buttonStyle(.plain)
                     }
                     if !hidden, let net = try? NativePurchaseRefund.remaining(of: event, in: book),
-                        let displayed = try? net.isNegative ? net.negated() : net
+                        let displayed = net.isNegative ? net.negatedIfRepresentable : net
                     {
                         LabeledContent {
                             Text(verbatim: Localizer(locale: locale).money(displayed)).monospacedDigit()

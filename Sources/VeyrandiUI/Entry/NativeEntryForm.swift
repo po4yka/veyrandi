@@ -373,7 +373,7 @@
                 set: { value in
                     let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: value)
                     guard let year = parts.year, let month = parts.month, let day = parts.day,
-                        let date = try? FinancialDate(year: year, month: month, day: day)
+                        let date = FinancialDate.ifValid(year: year, month: month, day: day)
                     else { return }
                     entry.updateInput { $0.date = date }
                 })
@@ -392,7 +392,7 @@
         private func accountUnitLabel(_ unit: AccountUnit) -> String {
             guard let book = entry.ledger.book else { return Localizer(locale: locale)("Unavailable") }
             return
-                (try? NativeAccountUnitLabel.text(
+                (NativeAccountUnitLabel.textIfInBook(
                     for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
                 ?? Localizer(locale: locale)("Unavailable")
         }

@@ -400,7 +400,7 @@
         private var accountName: String {
             guard let book = ledger.book else { return Localizer(locale: locale)("Unavailable") }
             return
-                (try? NativeAccountUnitLabel.text(
+                (NativeAccountUnitLabel.textIfInBook(
                     for: movement.accountUnit, in: book, hidden: hidden, locale: locale))
                 ?? Localizer(locale: locale)("Unavailable")
         }

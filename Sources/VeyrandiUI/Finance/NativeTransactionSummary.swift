@@ -118,13 +118,17 @@
         }
 
         #Preview("Three currencies") {
-            if let totals = try? NativeTransactionTotals.threeCurrencies() {
+            NativePreviewFixture {
+                try NativeTransactionTotals.threeCurrencies()
+            } content: { totals in
                 NativeTransactionSummary(count: 128, totals: totals).padding(Lumen.pageMargin)
             }
         }
 
         #Preview("Three currencies, AX 3") {
-            if let totals = try? NativeTransactionTotals.threeCurrencies() {
+            NativePreviewFixture {
+                try NativeTransactionTotals.threeCurrencies()
+            } content: { totals in
                 NativeTransactionSummary(count: 128, totals: totals).padding(Lumen.pageMargin)
                     .dynamicTypeSize(.accessibility3)
             }
@@ -166,7 +170,7 @@
                                 Text(verbatim: localizer.money(line.income, signed: true))
                                     .foregroundStyle(Color("OverviewPositive", bundle: .module))
                             }
-                            if !line.expense.isZero, let spent = try? line.expense.negated() {
+                            if !line.expense.isZero, let spent = line.expense.negatedIfRepresentable {
                                 Text(verbatim: localizer.money(spent, signed: true))
                             }
                         }
@@ -187,7 +191,7 @@
             let text = shown.formatted(style)
             let localizer = Localizer(locale: locale)
             if date == today { return localizer("Today") + " · " + text }
-            if let today, let yesterday = try? today.adding(days: -1), date == yesterday {
+            if let today, let yesterday = today.addingDaysIfInRange(-1), date == yesterday {
                 return localizer("Yesterday") + " · " + text
             }
             return text

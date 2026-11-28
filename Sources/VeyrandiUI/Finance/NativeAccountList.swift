@@ -154,7 +154,7 @@
         private var rowName: String {
             guard hidden else { return account?.name ?? unit.currency.code }
             return
-                (try? NativeAccountUnitLabel.text(
+                (NativeAccountUnitLabel.textIfInBook(
                     for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale))
                 ?? Localizer(locale: locale)("Unavailable")
         }
@@ -210,7 +210,7 @@
             calendar.timeZone = .current
             let parts = calendar.dateComponents([.year, .month, .day], from: date)
             guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
-            return try? FinancialDate(year: year, month: month, day: day)
+            return FinancialDate.ifValid(year: year, month: month, day: day)
         }
 
         static func display(_ day: FinancialDate) -> Date? {
@@ -345,7 +345,7 @@
                 let balance = try? book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: today),
                 case .anchored(let value) = balance.basis, value.isNegative
             else { return nil }
-            return try? value.negated()
+            return value.negatedIfRepresentable
         }
 
         private func statement(book: LedgerBook, unit: AccountUnit) -> NativePDFDocument? {
@@ -376,7 +376,7 @@
         }
 
         private func accountName(book: LedgerBook, unit: AccountUnit) -> String {
-            (try? NativeAccountUnitLabel.text(
+            (NativeAccountUnitLabel.textIfInBook(
                 for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
                 ?? Localizer(locale: locale)("Account")
         }
@@ -385,7 +385,7 @@
             guard hidden else { return Localizer(locale: locale)("Account") }
             guard let (book, unit) = resolved else { return Localizer(locale: locale)("Unavailable") }
             return
-                (try? NativeAccountUnitLabel.text(
+                (NativeAccountUnitLabel.textIfInBook(
                     for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale))
                 ?? Localizer(locale: locale)("Unavailable")
         }

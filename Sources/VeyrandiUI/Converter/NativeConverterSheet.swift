@@ -97,7 +97,8 @@
             else { return .invalid }
             if !enteredRate.trimmingCharacters(in: .whitespaces).isEmpty {
                 guard let rate = NativeEntryRateInput.value(enteredRate, locale: locale),
-                    let value = try? NativeCurrencyConverter.convert(money, to: targetCurrency, enteredRate: rate)
+                    let value = NativeCurrencyConverter.conversionIfAvailable(
+                        money, to: targetCurrency, enteredRate: rate)
                 else { return .invalid }
                 return .value(value)
             }
@@ -105,7 +106,8 @@
                 return session?.isLoading == true ? .ratesLoading : .ratesUnreadable
             }
             guard let today = NativeFinancialDay.current(referenceDate),
-                let value = try? NativeCurrencyConverter.convert(money, to: targetCurrency, rates: rates, today: today)
+                let value = NativeCurrencyConverter.conversionIfAvailable(
+                    money, to: targetCurrency, rates: rates, today: today)
             else { return .unavailable }
             return .value(value)
         }
@@ -192,8 +194,7 @@
         }
 
         private var rateText: String {
-            let policy = try? DecimalQuantization(scale: 6)
-            let decimal = policy.flatMap { try? value.rate.quantized(using: $0).value.canonicalString } ?? "?"
+            let decimal = value.sixDigitRateText ?? "?"
             return decimal.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
         }
     }

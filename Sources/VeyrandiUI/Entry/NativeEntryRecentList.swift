@@ -81,7 +81,7 @@
         @ViewBuilder private func source(_ operation: NativeEntryRecentOperation) -> some View {
             if let book = entry.ledger.book {
                 Text(
-                    verbatim: (try? NativeAccountUnitLabel.text(
+                    verbatim: (NativeAccountUnitLabel.textIfInBook(
                         for: .init(spaceID: operation.source.metadata.spaceID, id: operation.source.id),
                         in: book, hidden: hidden, locale: locale))
                         ?? Localizer(locale: locale)("Unavailable")
