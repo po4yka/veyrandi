@@ -163,9 +163,18 @@ a UI test that types Latin letters under a different keyboard layout sends Comma
 shortcuts. The runner runs this group with a private test configuration.
 A direct test action skips the grant tests to protect the token.
 
-The runner starts the app in agent mode outside the test sandbox. It reads the
-grant from a temporary owner-only FIFO, adds an expense, and checks that the
-app refuses the revoked grant. The window tests keep their result bundle.
+The runner starts the app in agent mode outside the test sandbox. It reads each
+grant from a temporary owner-only FIFO. For the edit grant it adds an expense.
+One grant proposes three additions and two removals of one expense. The test
+checks the privacy cover, saves an expense in the window, rejects
+one proposal, approves an addition and one removal, sees the other removal as
+outdated, revokes the grant with proposals waiting, and reads the Journal. A
+separate test starts with an empty book. Its grant proposes the first account, a
+EUR unit and an opening balance of 15.00. The runner adds an unreadable proposal
+to that test book. The test checks that Review hides the pending change and
+its actions. After the runner removes the unreadable file, the test uses Retry,
+approves the proposal, checks the balance in Overview and revokes the grant. The runner checks
+that the app refuses each revoked grant. The window tests keep their result bundle.
 The grant tests use a temporary result bundle because XCTest can attach a
 view hierarchy on failure. The runner saves only the test status and counts
 in `grants.json` and deletes the temporary bundle. The handoff line holds the

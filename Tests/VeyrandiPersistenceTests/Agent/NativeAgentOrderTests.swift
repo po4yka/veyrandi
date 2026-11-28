@@ -27,6 +27,21 @@ struct NativeAgentOrderTests {
         let operation = kind == "accounts" ? "reorderAccounts" : "reorderCategories"
         let missing = try await apply(operation, .array(first.compactMap { $0["id"] }), server)
         #expect(missing.failure?["code"] == "invalid")
+        let proposed = try await apply(operation, .array(refs.reversed()), fixture.writer(level: .propose))
+        #expect(proposed.value?["status"] == "proposed")
+        let proposal = try #require(try await fixture.proposals.all(at: NativeAgentFixture.instant).first)
+        let book = try await fixture.repository.read(spaceID: fixture.space).ledger
+        let review = NativeAgentProposalReview.review(proposal, in: book, at: NativeAgentFixture.instant)
+        #expect(review.changes.count == first.count)
+        for (index, item) in first.enumerated() {
+            let name = try #require(item["name"]?.text)
+            let position = review.changes.compactMap { change -> NativeAgentReviewField? in
+                guard case .entity(_, name, let fields) = change.subject else { return nil }
+                return fields.first { $0.path == "position" }
+            }.first
+            #expect(position?.before == String(index + 1))
+            #expect(position?.after == String(first.count - index))
+        }
         let changed = try await apply(operation, .array(refs.reversed()), server)
         #expect(changed.value?["status"] == "committed")
         let stale = try await apply(operation, .array(refs), server)
