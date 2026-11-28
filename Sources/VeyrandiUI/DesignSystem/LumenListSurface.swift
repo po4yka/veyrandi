@@ -99,21 +99,28 @@
     private struct LumenFocusRevealModifier<Value: Hashable>: ViewModifier {
         let focus: Value?
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State private var pending = false
 
         func body(content: Content) -> some View {
             ScrollViewReader { proxy in
                 content
-                    .onChange(of: focus) { reveal(in: proxy) }
+                    .onChange(of: focus) {
+                        pending = focus != nil
+                        reveal(in: proxy)
+                    }
                     .onScrollGeometryChange(for: CGFloat.self) {
                         $0.contentInsets.bottom
                     } action: { _, _ in
                         reveal(in: proxy)
                     }
+                    .onScrollPhaseChange { _, phase in
+                        if phase == .interacting { pending = false }
+                    }
             }
         }
 
         private func reveal(in proxy: ScrollViewProxy) {
-            guard let focus else { return }
+            guard pending, let focus else { return }
             withAnimation(reduceMotion ? nil : Motion.settle()) { proxy.scrollTo(focus, anchor: .top) }
         }
     }

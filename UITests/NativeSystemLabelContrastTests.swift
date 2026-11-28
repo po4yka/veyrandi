@@ -63,6 +63,10 @@ final class NativeSystemLabelContrastTests: XCTestCase {
                         forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -window.height * 0.2)),
                         withVelocity: .slow, thenHoldForDuration: 0.3)
                 }
+                let still = StillFrame()
+                let settled = NSPredicate { _, _ in MainActor.assumeIsolated { still.repeats(limit.frame) } }
+                _ = await XCTWaiter.fulfillment(
+                    of: [XCTNSPredicateExpectation(predicate: settled, object: nil)], timeout: shellTimeout)
                 XCTAssertTrue(limit.isHittable, "The monthly limit row must be on screen to measure its value.")
             }
             keep(XCTAttachment(screenshot: app.screenshot()), name: "\(name) \(page) settings")
@@ -75,5 +79,15 @@ final class NativeSystemLabelContrastTests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+}
+
+@MainActor
+private final class StillFrame {
+    private var last: CGRect?
+
+    func repeats(_ frame: CGRect) -> Bool {
+        defer { last = frame }
+        return last == frame
     }
 }
