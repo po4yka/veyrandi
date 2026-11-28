@@ -175,7 +175,7 @@
 
         private func plannedLead(_ data: NativePlannedCalendarData, text: NativePlannedText) -> some View {
             VStack(alignment: .leading, spacing: 10) {
-                if let total = monthTotal(data, text: text) {
+                if let total = text.total(data.wholeMonth) {
                     Text(verbatim: total).font(.title.bold()).monospacedDigit()
                         .accessibilityIdentifier("native.calendar.planned.total")
                 }
@@ -184,27 +184,19 @@
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                     : AnyLayout(HStackLayout(alignment: .top, spacing: 28))
                 figures {
-                    plannedFigure("Handled", data.handled, data: data, text: text)
-                    plannedFigure("Still to come", data.stillToCome, data: data, text: text)
+                    plannedFigure("Handled", data.handledDay, text: text)
+                    plannedFigure("Still to come", data.stillToComeDay, text: text)
                 }
             }
             .accessibilityElement(children: .combine)
         }
 
-        private func monthTotal(_ data: NativePlannedCalendarData, text: NativePlannedText) -> String? {
-            guard let first = try? data.month.month.first,
-                let all = try? NativePlannedDay(date: first, items: data.items)
-            else { return nil }
-            return text.total(all)
-        }
-
         private func plannedFigure(
-            _ title: LocalizedStringKey, _ items: [NativePlannedItem], data: NativePlannedCalendarData,
-            text: NativePlannedText
+            _ title: LocalizedStringKey, _ day: NativePlannedDay, text: NativePlannedText
         ) -> some View {
             VStack(alignment: .leading, spacing: 1) {
                 Text.shell(title).font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                Text(verbatim: text.figure(items, on: data.today)).font(.subheadline.weight(.semibold))
+                Text(verbatim: text.figure(day)).font(.subheadline.weight(.semibold))
             }
         }
 
@@ -224,7 +216,11 @@
 
         private func move(_ step: Int) {
             guard let shownMonth else { return }
-            month = try? step < 0 ? shownMonth.previous() : shownMonth.next()
+            do {
+                month = try step < 0 ? shownMonth.previous() : shownMonth.next()
+            } catch {
+                month = nil
+            }
             selected = nil
         }
 
@@ -233,11 +229,13 @@
             guard let input, let shownMonth else { model = nil; return }
             let report = await input.report()
             guard !Task.isCancelled else { return }
-            guard let report,
-                let built = try? NativeCalendarCalculation.make(
+            guard let report else { model = nil; failed = true; return }
+            do {
+                model = try NativeCalendarCalculation.make(
                     report: report, month: shownMonth, today: input.today, firstWeekday: firstWeekday)
-            else { model = nil; failed = true; return }
-            model = built
+            } catch {
+                model = nil; failed = true; return
+            }
             if selected == nil, shownMonth == NativeStoryMonth(containing: input.today) { selected = input.today }
         }
 

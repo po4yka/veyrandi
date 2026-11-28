@@ -90,12 +90,17 @@ public final class NativeCaptureSession {
         }
         if ledger.book == nil { await ledger.load() }
         guard unitID == nil else { return }
-        let defaults = try? await ledger.entryDefaultsStore.read()
-        if let book = ledger.book, case .available(let unit) = defaults?.selection(in: book) {
-            unitID = unit.id
-        } else {
+        do {
+            let defaults = try await ledger.entryDefaultsStore.read()
+            if let book = ledger.book, case .available(let unit) = defaults.selection(in: book) {
+                unitID = unit.id
+                return
+            }
+        } catch {
             unitID = units.first?.id
+            return
         }
+        unitID = units.first?.id
     }
 
     public func readImage(_ data: Data, crop: NativeCaptureCrop, today: FinancialDate, locale: Locale) {
@@ -361,7 +366,11 @@ extension NativeCaptureSession {
                 try Task.checkCancellation()
                 self.tokenCount = value.map { .counted($0) } ?? .failed
             } catch NativeCaptureFailure.cloudCredentialChanged {
-                try? await self.reviewChangedRoute(input, current: self.services.cloud?.current())
+                do {
+                    try await self.reviewChangedRoute(input, current: self.services.cloud?.current())
+                } catch {
+                    if !Task.isCancelled { self.tokenCount = .failed }
+                }
             } catch {
                 if !Task.isCancelled { self.tokenCount = .failed }
             }

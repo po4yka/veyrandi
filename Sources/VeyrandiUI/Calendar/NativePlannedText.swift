@@ -79,11 +79,9 @@
             return parts.joined(separator: ", ")
         }
 
-        func figure(_ items: [NativePlannedItem], on date: FinancialDate) -> String {
-            let count = localizer("\(items.count) planned items")
-            guard let day = try? NativePlannedDay(date: date, items: items), let total = total(day) else {
-                return count
-            }
+        func figure(_ day: NativePlannedDay) -> String {
+            let count = localizer("\(day.items.count) planned items")
+            guard let total = total(day) else { return count }
             return "\(total) · \(count)"
         }
     }

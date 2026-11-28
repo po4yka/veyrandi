@@ -20,9 +20,8 @@
         }
 
         private var folder: URL? {
-            var stale = false
-            guard !bookmark.isEmpty else { return nil }
-            return try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale)
+            guard case .available(let url) = NativeSpreadsheetFolder.resolve(bookmark) else { return nil }
+            return url
         }
 
         var body: some View {
@@ -72,7 +71,11 @@
                 guard case .success(let url) = result else { return }
                 let access = url.startAccessingSecurityScopedResource()
                 defer { if access { url.stopAccessingSecurityScopedResource() } }
-                preferences.set((try? url.bookmarkData()) ?? Data(), forKey: Self.folderKey)
+                do {
+                    preferences.set(try url.bookmarkData(), forKey: Self.folderKey)
+                } catch {
+                    preferences.set(Data?.none, forKey: Self.folderKey)
+                }
             }
         }
 
@@ -95,9 +98,14 @@
 
         private func deliver() async {
             guard let folder, let book = ledger.book,
-                let today = SystemSurfaceDisplay.financialDay(Date(), timeZone: .current),
-                let start = try? FinancialDate(year: today.year, month: today.month, day: 1)
+                let today = SystemSurfaceDisplay.financialDay(Date(), timeZone: .current)
             else { failed = true; return }
+            let start: FinancialDate
+            do {
+                start = try NativeStoryMonth(containing: today).first
+            } catch {
+                failed = true; return
+            }
             busy = true
             defer { busy = false }
             let access = folder.startAccessingSecurityScopedResource()
