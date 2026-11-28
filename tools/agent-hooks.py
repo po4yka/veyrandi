@@ -130,21 +130,27 @@ def tasks_done(path):
 
 
 def merged_worktrees(root):
-    """Return the session worktrees under .claude/worktrees/ whose branch or detached commit is merged into HEAD."""
+    """Return the session worktrees under .claude/worktrees/ whose branch or detached commit is merged into HEAD.
+
+    A worktree whose commit is on the first-parent line of HEAD has no commits of its own: it can be a new session
+    that still runs, so it is not named, as tools/clean-worktrees.py keeps it too.
+    """
     sessions = root / ".claude" / "worktrees"
     listed, listing = run(["git", "worktree", "list", "--porcelain"], root, timeout=10, limit=None)
     found, merged = run(["git", "branch", "--merged", "HEAD", "--format=%(refname:short)"], root, timeout=10,
                         limit=None)
-    if listed != 0 or found != 0:
+    walked, line_of_head = run(["git", "rev-list", "--first-parent", "HEAD"], root, timeout=10, limit=None)
+    if listed != 0 or found != 0 or walked != 0:
         return []
     merged_branches = set(merged.split())
+    first_parent = set(line_of_head.split())
     names, path, commit = [], None, None
     for line in listing.splitlines():
         if line.startswith("worktree "):
             path = Path(line[len("worktree "):]).resolve()
         elif line.startswith("HEAD "):
             commit = line[len("HEAD "):]
-        elif path is None or path.parent != sessions:
+        elif path is None or path.parent != sessions or commit in first_parent:
             continue
         elif line.startswith("branch refs/heads/") and line[len("branch refs/heads/"):] in merged_branches:
             names.append(path.name)

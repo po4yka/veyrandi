@@ -107,14 +107,16 @@ class SessionStartTests(HookTestCase):
     def test_names_worktrees_whose_branch_is_merged(self):
         self.checkout.write("docs/notes.md", "Notes\n")
         self.checkout.commit()
-        for name in ("merged-work", "open-work"):
+        for name in ("merged-work", "open-work", "new-session"):
             subprocess.run(["git", "worktree", "add", "-q", "-b", name, str(self.checkout.root / ".claude/worktrees" / name)],
                            cwd=self.checkout.root, check=True)
-        open_tree = self.checkout.root / ".claude/worktrees/open-work"
-        (open_tree / "docs/notes.md").write_text("More notes\n")
-        subprocess.run(["git", "commit", "-q", "-am", "Open"], cwd=open_tree, check=True)
-        subprocess.run(["git", "worktree", "add", "-q", "--detach", str(self.checkout.root / ".claude/worktrees/detached")],
-                       cwd=self.checkout.root, check=True)
+        for name in ("merged-work", "open-work"):
+            tree = self.checkout.root / ".claude/worktrees" / name
+            (tree / "docs/notes.md").write_text(f"Notes of {name}\n")
+            subprocess.run(["git", "commit", "-q", "-am", name], cwd=tree, check=True)
+        subprocess.run(["git", "merge", "-q", "--no-ff", "-m", "Merge", "merged-work"], cwd=self.checkout.root, check=True)
+        subprocess.run(["git", "worktree", "add", "-q", "--detach", str(self.checkout.root / ".claude/worktrees/detached"),
+                        "merged-work"], cwd=self.checkout.root, check=True)
         with tempfile.TemporaryDirectory() as outside:
             subprocess.run(["git", "worktree", "add", "-q", "--detach", str(Path(outside) / "elsewhere")],
                            cwd=self.checkout.root, check=True)
