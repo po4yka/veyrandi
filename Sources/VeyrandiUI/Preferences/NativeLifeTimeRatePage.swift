@@ -34,8 +34,9 @@
                         TextField(text: $minutes) { Text.shell("Minutes") }
                             .keyboardType(.decimalPad)
                             .accessibilityIdentifier("native.timeRate.minutes")
-                        if let text = moneyText(rate) {
-                            Text(verbatim: text).monospacedDigit().accessibilityIdentifier("native.timeRate.money")
+                        if let money = Self.money(forMinutes: minutes, at: rate, locale: locale) {
+                            Text(verbatim: Localizer(locale: locale).money(money)).monospacedDigit()
+                                .accessibilityIdentifier("native.timeRate.money")
                         }
                     }
                 } else {
@@ -92,11 +93,12 @@
             return Localizer(locale: locale).lifeOfYours(value)
         }
 
-        private func moneyText(_ rate: MoneyTimeRate) -> String? {
-            guard let minutes = entered(minutes, rate.currency),
-                let money = rate.shownMoney(forMinutes: minutes.amount)
+        static func money(forMinutes text: String, at rate: MoneyTimeRate, locale: Locale) -> Money? {
+            guard
+                let minutes = try? NativeLocalizedDecimalInput.parse(
+                    text, maximumFractionDigits: 128, localeIdentifier: locale.identifier), !minutes.isNegative
             else { return nil }
-            return Localizer(locale: locale).money(money)
+            return rate.shownMoney(forMinutes: minutes)
         }
     }
 #endif
