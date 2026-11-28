@@ -1,0 +1,372 @@
+# Lumen elements: the sentence chip (2026-11-28)
+
+Status: a dated design record with an audit and a refactoring plan. It is not a rule. It changes no production code and no contract file. The [Lumen elements plan](lumen-elements-plan.md) owns the grammar, the owner decisions, and R1; this record applies them to one element. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
+
+## Question
+
+Why does the gem prototype of the sentence chip not read as a better element than the sticker of today, and how must the chip be built from zero so that it agrees with the light optics grammar and has a good finish?
+
+## Method and limits
+
+- Read: `Sources/VeyrandiUI/SummaryCard/SummarySentence.swift`, `SummaryChip.swift`, `DifferenceSentence+Text.swift`, `Localizer.swift`, `Sources/VeyrandiUI/DesignSystem/LumenGemPaint.swift`, `LumenSurface.swift` (`LumenBadge`, `lumenCard(hue:)`), `Sources/VeyrandiUI/Marks/NativeEntityMark.swift`, the gem page of `LumenLabGallery.swift`, each call site of `SummarySentence`, the sticker paragraph of section 9, the Summary sentence card rules of section 4, and Part 1.3, R1, 3.5, and 4.4 of the plan.
+- Measured: pixel values of `sim/gem-light.png` and `sim/gem-dark.png` (iPhone 17 Pro Max Simulator, 3 px for each point, default text size) in the evidence folder of the plan session. Each geometry value of Part 1 comes from these two images.
+- Compared: the 13 reference images of `DifferenceCardSnapshotTests` with the 13 images that the plan session rendered on the base commit `7d6edf548`.
+- Tested on the host: a five-case SwiftUI probe for the text color defect, and the currency format of eight locales.
+- Built: three throwaway target looks in the debug gallery (`LumenLabChip.swift`), rendered on the iPhone 18 Pro Simulator in light and dark appearance.
+- Not done: no render on a device, no tilt from a real device attitude, no frame measurement, no reference research in other products (the owner decisions fix the direction, and the variants differ only in the place of the caustic), and no test file for the lab code.
+
+## Summary
+
+1. The gem prototype is the sticker with three edges changed by less than 2 pt each. Its one new part, the caustic, is not visible, so the four gallery rows are one picture.
+2. The caustic fails in the drawing, not only in the alpha value. The light vector throws it down, out of a capsule that is a horizontal strip; its limit is the flat value of today, so it can only remove color; and it uses the dark body color, which gives a gray stain on a light page.
+3. The gray name and the gray amounts are a code defect on `main` since commit `be9e22a50` (2026-11-26). The reference images are correct for the data spans. The correction is small and must come first.
+4. The line with "€." alone is a defect of the gallery text only. An amount of the product has no break point.
+5. No code selects the flat chip for Increase Contrast or Reduce Transparency, and no code mirrors the tilt or the light for a right-to-left layout.
+6. The plan keeps the `TextRenderer` and builds the chip from one geometry type and one paint type. The recommended look is a pool inside the capsule in the lit color of the category, with a smaller gem that is concentric with the round cap. It was rendered in light and dark appearance, in four hues, with the label tone, and in a right-to-left layout. The name on the pool has a contrast of 9.6:1 or more in light appearance and 5.15:1 or more in dark appearance.
+
+## Part 1. Audit
+
+### 1.1 What the code draws today
+
+`SummarySentence` builds one `Text`. The chip is a run group with the `ChipMark` attribute: a no-break space with a kerning of 1.4 pt, the glyph image (`ChipGlyphMark`), a no-break space, the name with a word joiner between each two characters, and a second no-break space with kerning. `ChipRenderer` (a `TextRenderer`) fills a capsule behind the run group and draws the tile under the glyph run. `ViewThatFits` selects this form only when the chip and the punctuation after it fit on one line; if not, the sentence shows the plain form: the glyph in the category color and the words, with no capsule and no renderer.
+
+Measured values at the lead size (sentence: Geist SemiBold 22 pt; chip: Geist Medium 19 pt):
+
+| Part | Value | Source in the code |
+| --- | --- | --- |
+| Cap height of the sentence text | 15.7 pt | The font |
+| Cap height of the chip name | 13.3 pt | The font |
+| Capsule height | 23.3 pt | The typographic bounds of the chip runs (ascent plus descent of the 19 pt font) |
+| Space above the cap line of the name | 6.0 pt | The same bounds |
+| Space below the baseline of the name | 4.0 pt | The same bounds |
+| Capsule width for "Housing" | 111 pt | The run widths |
+| Tile side | 18.2 pt | 0.92 of the height of the glyph run |
+| Box of the tilted tile | 20.0 pt to 20.7 pt | The tilt of 6 degrees |
+| Space between the tilted tile and the top or the bottom of the capsule | 1.7 pt | No rule |
+| Space between the tilted tile and the leading end of the capsule | 6.7 pt | The no-break space and its kerning |
+| Space between the tile and the name | 6.3 pt | The no-break space |
+| Space between the name and the trailing end | 8.3 pt | The no-break space and its kerning |
+| Tile corner radius | 0.34 of the side | `drawSticker` |
+| Glyph | 0.68 of its text size, Medium weight | `NativeStickerStyle.glyphScale` |
+
+Colors in the gallery image, sRGB, light appearance. The page is (223, 227, 249).
+
+| Row | Capsule near the tile | Capsule at the trailing end | Name |
+| --- | --- | --- | --- |
+| Sticker | (210, 202, 222) | (210, 202, 222) | (95, 93, 103) |
+| Gem, 1 times | (213, 206, 228) | (218, 217, 241) | (96, 95, 106) |
+| Gem, 2 times | (204, 191, 211) | (219, 217, 239) | (95, 92, 103) |
+| Gem, 3 times | (195, 176, 193) | (218, 218, 239) | (93, 90, 100) |
+
+Dark appearance. The page is (15, 25, 49). Sticker capsule: (60, 48, 72). Gem at 1 times: (48, 41, 60) near the tile and (28, 33, 55) at the trailing end. Gem at 3 times: (105, 66, 78) and (26, 28, 45). Name: (173, 169, 184).
+
+### 1.2 Why the four rows are one picture
+
+1. **The differences are smaller than 2 pt.** Between the sticker and the gem, these parts change: a keyline of 1.5 pt, a shadow of 3 pt, and a rim of 1 pt. These parts do not change: the capsule shape and size, the tile size, color, radius, and tilt, the glyph, the name, and each space. On a tile of 18 pt in a sentence of 22 pt, the eye sees the same block.
+2. **The one new idea is not visible.** The caustic is the only part that the sticker does not have. At the value of today it makes the capsule weaker, not stronger ([1.5](#15-the-caustic)).
+3. **The three strengths change only a small area.** The strength multiplies the peak only. The peak is below the tile and at the bottom edge of the capsule. The far value does not change, so the trailing two thirds of the capsule are equal in the three rows: (218, 217, 241), (219, 217, 239), and (218, 218, 239).
+4. **The row has one gray.** The name and the two amounts have the same gray as the connective words ([1.6](#16-the-text-color)). The chip does not stand out as data, and the tile is the only color in the row. The tile is a dark red square, so the row does not become more colorful with the gem.
+5. **The gem lost two edges and got none that the eye can see.** The keyline and the shadow separated the tile from the capsule. The rim is white at 60 % on a stroke that is half outside the tile, on a page that is almost white. In light appearance it shows only as a soft top edge.
+
+### 1.3 The capsule
+
+- **Color.** The fill is the category color at 14 % (light) or 22 % (dark), with normal blending. In light appearance the category color is dark, because the white glyph on the tile needs contrast: Housing is `#86323E`. A dark red at 14 % on the page (223, 227, 249) gives (210, 202, 222). The red channel goes down by 13, the green by 25, and the blue by 27. The result is darker than the page and has less blue. It reads as a gray stain on a lavender page, not as a tint of red. This is the "gray and muddy" look. A wash made from the body color cannot be colorful in light appearance at a low strength; a caustic needs a lighter color with more chroma than the body.
+- **Height.** 23.3 pt is the sum of the ascent and the descent of the chip font. No rule sets it. It is 1.06 of the sentence size and 1.48 of the sentence cap height. It leaves about 3 pt to the descenders of the line above and about 6 pt to the cap line of the line below, which is sufficient.
+- **Baseline.** The name is 1 pt below the optical center: 6.0 pt above its cap line and 4.0 pt below its baseline. The descender of "g" comes to less than 0.5 pt from the bottom edge of the capsule.
+- **Inner space.** The tile is 6.7 pt from the leading end and 1.7 pt from the top and the bottom. The center of the tile is 16.9 pt from the leading end, and the center of the round cap is 11.7 pt from it. The tile is thus not concentric with the cap: it is tight to the long edges and loose to the end. The trailing space of 8.3 pt is correct for a cap radius of 11.7 pt.
+- **Radius.** The capsule has a full radius, which is correct. `rect.height / 2` with the continuous style gives a circle cap.
+- **Two type sizes.** The name is Geist Medium at 19 pt next to Geist SemiBold at 22 pt. Section 4 sets this (0.86 of the sentence size). With the gray of [1.6](#16-the-text-color) the name looks weaker than each word around it, which is the opposite of the rule "data spans use the label color".
+
+### 1.4 The tile
+
+- **Size.** The side is 18.2 pt: 1.16 of the sentence cap height and 1.37 of the cap height of the name. The tilted tile fills 0.86 of the capsule height. A tilted body needs free space around it; with 1.7 pt the corners almost touch the capsule edge, and the tilt reads as an alignment defect. The owner keeps the tilt, so the tile must be smaller or the space must be larger.
+- **Glyph.** The glyph is the chip text size multiplied by 0.68, at the Medium weight. The scale also makes the stroke thinner: 1.0 pt (3 px), next to stems of 2.2 pt in the name and 2.7 pt in the sentence text. The symbol files have the Ultralight, Regular, and Black masters, so a heavier weight is available with no new artwork.
+- **Tilt.** -6 degrees with no mirror for a right-to-left layout. At this size the tilt moves the end of each edge by about 1 pt. It reads as intended only when the tile has an equal free space on each side.
+- **Rim.** `LumenGemPaint.rim` strokes the full tile path with a line of 1 pt, centered on the path, with a linear gradient from white at 60 % (light) or 35 % (dark) to clear. R1 and the grammar ask 1 px at 35 % and 20 %. Half of the line is outside the tile. In light appearance the outer half is white on an almost white capsule; the inner half makes the top edge of the tile soft. In dark appearance the tile is `#D57981` and a white line at 35 % on it is not visible.
+- **The lost keyline.** In light appearance the dark tile on the light capsule has sufficient contrast with no keyline. In dark appearance the sticker has a keyline of `#1C1C1E` around a light tile on a dark capsule, so the keyline was a weak dark line there before the gem. The loss is real only for the neutral tile (`#6C6C70` light, `#A1A1A6` dark) on the neutral capsule: there the tile has a weak edge.
+
+### 1.5 The caustic
+
+The caustic of the prototype is `LumenGemPaint.caustic`: a radial gradient with two stops, from the peak at its center to 35 % of the peak at a radius of 2.2 tile sides (40 pt). Its center is the tile center moved by 0.6 of the side along the light vector (0.26, 0.97).
+
+1. **The throw goes out of the container.** The light vector is 15 degrees from the vertical, so the center moves 2.8 pt to the trailing side and 10.6 pt down. The capsule is a horizontal strip, and its bottom edge is 11.7 pt below the tile center. The peak is thus 1 pt from the bottom edge and below the tile. The capsule clips it and the tile covers it. A strip that is 1.3 tile sides high has no room for a throw of 0.6 sides down.
+2. **The gradient can only remove color.** The peak has the limit of the flat value (R1: "its strongest value is the tile mix of today"). The first pixel that is visible, at the trailing edge of the tile, is 12 pt from the center: 80 % of the peak. At 40 pt it is 35 % of the peak, and it stays there to the trailing end. At the value of today the alpha thus goes from 0.11 to 0.05, where the flat capsule has 0.14 at each pixel. The measured colors agree: (213, 206, 228) near the tile against (210, 202, 222) for the flat capsule. The gem capsule is paler than the sticker capsule at each point.
+3. **The capsule loses its form.** At the trailing end the alpha is 0.05. The capsule is then (218, 217, 241) on a page of (223, 227, 249): a difference of 5 to 10 levels. The trailing end of the capsule is almost not visible, at each strength.
+4. **The ramp has no core and no edge.** Two stops over 40 pt give a slope of 0.2 % of alpha for each point at the value of today. A caustic is a small bright area with a clear end. A linear ramp over the full capsule reads as an uneven fill.
+5. **The color is the body color.** See [1.3](#13-the-capsule). Light that goes through a colored body is lighter than the body and has more chroma. The prototype uses the dark body color at a low alpha, which is a shadow of the body, not its light.
+
+At three times the value the prototype reads as "light from the gem" in dark appearance only, because there the category color is light (`#D57981`) and the page is dark.
+
+### 1.6 The text color
+
+**Finding: a code defect on `main`, in the style and not in the text renderer.** The reference images are correct for the data spans.
+
+- Section 4 states: "Data spans use the label color, and connective words use the secondary label color", and "The chip text uses the label color". The reference images of 2026-11-08 show this.
+- Until 2026-11-26 the paragraph had `.foregroundStyle(.secondary)`, and each data span (`SentenceSpans.money`, `SentenceSpans.data`, the chip name) had `.foregroundStyle(.primary)`. The two are levels of one hierarchical style, so a span got the first level, which is the label color.
+- Commit `be9e22a50` (2026-11-26, "put the other pushed pages and the Settings cover on the neutral light and the veil") replaced `.secondary` with `Lumen.secondaryInk`, a fixed color, in the paragraph. Commit `d868fede3` then used the `ShellSecondaryLabel` asset for the host build. `.primary` in a span is `HierarchicalShapeStyle.primary`: the first level of the current foreground style. The current style is now the fixed gray, so each span resolves to the same gray.
+- The commit message of `be9e22a50` states that each `.secondary` text style uses the new ink. It does not state a change of the data spans, and no decision removes the rule of section 4. The change of the connective words is deliberate; the loss of the label color in the spans is a side effect.
+
+Evidence:
+
+1. The pairs of reference image and base render of `testCardEstimate`, `testCardAccessibility3`, `testCardLongNameNarrow`, `testCardUncategorized`, `testCardPageDark`, and `testSentenceAccountChip`. In each pair the geometry is equal, and the amounts and the name change from the label color to the gray.
+2. `testCardLongNameNarrow` shows the plain form, which has no `TextRenderer`. Its amounts and its name are gray also. Thus the renderer path is not the cause.
+3. In `testCardEstimate` the word "Estimate" of the caption stays in the label color. Its code is `.foregroundStyle(Color.primary)` (`DifferenceCard+Parts.swift`), a color and not a hierarchy level.
+4. A host probe with `ImageRenderer` (the SwiftUI of the same toolchain): a span with `.foregroundStyle(.primary)` in a text with `.foregroundStyle(.secondary)` renders in the label color; the same span in a text with a fixed `Color` renders in that color; a span with `Color.primary` in a text with a fixed `Color` renders in the label color.
+
+Consequences:
+
+- The correction is small: each data span uses `Color.primary` in place of `.primary`. The files are `DifferenceSentence+Text.swift`, `SummarySentence.swift` (the name, and the glyph of the label tone), `NativeSummarySentences.swift`, `NativeMonthStoryBody.swift`, `NativeBudgetEnvelopeFiguresSection.swift`, and `DifferenceCard+Parts.swift` line 61. Other files that got `Lumen.secondaryInk` in the same commit can have the same defect; this record did not examine them.
+- The 13 reference images stay stale after the correction for one reason only: the connective words changed from the system secondary color to the darker `ShellSecondaryLabel` (`#3C3C43` at 77 %). That part is deliberate, so the images must be recorded again after the correction, not before it.
+- In the gallery, the two amounts are gray for a second reason: the gallery text gives them no style.
+- With the gray, the name on the capsule has a contrast of 4.1:1 today. With the label color it has 13:1. Each contrast value of [2.7](#27-the-contrast-test) needs the correction first.
+
+### 1.7 The line that is "€." alone
+
+**Only the gallery text does it.** The gallery writes the amount as the literal "752,50 €." with a common space (U+0020), so the line can break before the currency sign. The product formats an amount with `Decimal.FormatStyle.Currency` in `Localizer.money`. In the eight locales of the host check (de_DE, ru_RU, fr_FR, sv_SE, ar_SA, he_IL, en_US, en_GB) the space between the number and the sign is U+00A0, the group separator is U+00A0 or U+202F, and a locale with the sign first has no space. An amount of the product thus has no break point. No test states this rule ("An amount never breaks", section 4); [2.8](#28-tests-and-snapshot-work) adds one.
+
+The gallery differs from the product in two more points: it passes the amount in the `trailing` parameter, so its fit probe measures the chip together with the amount, and the product passes the punctuation only; and its sentence has no data span style.
+
+### 1.8 States and settings
+
+| Case | What happens today | Assessment |
+| --- | --- | --- |
+| Dark appearance | Capsule at 22 % of the light category color; a light tile with a dark glyph; the sticker has no shadow and a dark keyline that is weak on the dark capsule | The tile is a bright block. The gem at three times the value reads as emission; at the value of today it does not |
+| Increase Contrast | The color assets change to their Increase Contrast values. No code selects the flat treatment. The capsule stays at 14 % or 22 %, and the tile keeps its tilt and its keyline | Not as the grammar states (a flat tile with an outline; no rim and no caustic) |
+| Reduce Transparency | No change. The capsule stays a translucent fill | Not as the grammar states (a flat tile; no caustic) |
+| Accessibility text size | No rule moves the chip. It wraps as one word. `testCardAccessibility3` shows it alone on a line, with its capsule. The tile and the capsule scale with the font; the keyline of 1.5 pt and the shadow do not scale | Correct. Fixed stroke values look thin at a large size |
+| Long name | When the chip and the punctuation do not fit on one line, the plain form shows: the glyph as a line icon in the category color, then the words, which can wrap | Correct, and it stays |
+| Right-to-left layout | The runs follow the text direction. The tilt is always -6 degrees. No code mirrors `lumenLight`. No snapshot uses a right-to-left layout | The caustic would fall away from the name. Not built |
+| Label tone (account, trip, uncategorized) | A neutral tile (`OverviewCategoryUncat`) on a capsule with the tertiary fill. The gem treatment gives it a rim and no caustic | Acceptable. The tile has a weak edge on the neutral capsule |
+| Hidden amounts | The Difference sentence becomes "Amounts are hidden." with no chip | Correct |
+| A chip on two lines | Cannot occur: the name has a word joiner between each two characters. If it did occur, the renderer would draw the glyph in the on-identity color with no tile, which is white on a light page | A latent defect of the code path; the rebuild removes the path |
+
+### 1.9 The same mark in other places
+
+| Mark | File | Size | Radius | Body | Glyph | Edge | Shadow | Tilt |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sentence chip tile | `SummarySentence.swift` | 18.2 pt, scales | 0.34 | Solid category color | On-identity color, 0.68 | Keyline 1.5 pt | 3 pt, 28 %, light only | -6 degrees |
+| Cover sticker | `NativeEntityMark.swift` (`NativeCoverSticker`) | 36 pt, fixed | 12 pt (0.33) | Solid cover color | The literal white, 20 pt | Border 2.5 pt, the literal white | The same, in the two appearances | -6 degrees |
+| Lead mark | `NativeEntityMark` with `.lead` | 56 pt, fixed | 0.32 | Category color at 14 % or 22 % | The category color, 28 pt | None | None | None |
+| Row tile | `NativeEntityMark` with `.tile` | 40 pt, fixed | 0.32 | The same tint | The category color, 22 pt | None | None | None |
+| Card badge | `LumenSurface.swift` (`LumenBadge`) | 30 pt, scales | Circle | The tint at 16 %, or 26 % with Increase Contrast | An SF Symbol in the tint | None | None | None |
+
+One refactor must cover these points:
+
+- One drawing of the gem (body, rim, glyph place) for the sentence chip, the cover mark, the lead mark, and the card badge. The row tile stays flat.
+- One radius (0.32), one glyph ratio, and the on-identity token in place of the literal white.
+- The caustic of each place falls into its own container: the capsule for the chip, the cover ground for the cover mark, the card veil for the badge (`lumenCard(hue:)` moves its wash to the badge), and the header veil for the lead mark.
+- `NativeStickerStyle` loses the shadow and keyline values; `NativeEntityMarkTests.aStickerUsesTheAcceptedTiltAndShadow` asserts them and must change.
+- The mirror of the tilt and of the light vector, in one place.
+
+### 1.10 The gem prototype against the grammar
+
+| Rule of Part 1.3 | Prototype | Status |
+| --- | --- | --- |
+| A solid body with the glyph in the on-identity color | Yes | Agrees |
+| Radius 0.32 of the side | 0.34 | Differs |
+| A rim of 1 px on the lit side: white at 35 % (light), 20 % (dark) | 1 pt, centered on the path, 60 % and 35 % | Differs |
+| The tilt of 6 degrees, no keyline, no shadow | Yes | Agrees |
+| The caustic is a pool on the far side of the gem, inside its container | The center is at the edge of the container and below the gem | Fails |
+| A highlight faces the light; no second direction | Yes | Agrees |
+| The light vector mirrors in a right-to-left layout | No code | Not built |
+| Reduce Transparency: a flat tile, no caustic. Increase Contrast: a flat tile with an outline | No code selects the flat treatment | Not built |
+| A gem is lit only where it is the subject | The plain form and the row tile stay flat | Agrees |
+| A color has a source | The capsule of a category has its gem as the source | Agrees in principle; the color does not read as light from the gem |
+
+### 1.11 Other findings
+
+1. **The connector after the chip.** Section 4 (owner decision 2026-10-14) states that a colon flush to the chip connects the chip and the amount, in English and in Russian: "The largest share went to Housing: €752.50." The Russian string has the colon. The English string is "The largest share went to %@ %@." with a space, and the reference images show it with no colon. The history of the string catalog has no English value with a colon. This record does not change it; it is a question for the owner in [2.11](#211-questions-for-the-owner).
+2. **A limit of R1 that must change.** "The strongest value of the caustic is the tile mix of today" is a start value of R1, not an owner decision. Finding 4.4.4 of the plan and [1.5](#15-the-caustic) show that it makes the caustic impossible.
+3. **The lab controls.** `lumenGemBoost` and the three treatments of `SummaryChipTreatment` are a public environment surface for a prototype question. The rebuild removes them.
+
+## Part 2. Refactoring plan
+
+### 2.1 Target looks
+
+Three looks were built as throwaway code in the debug gallery (`-lumen-lab gem`) and rendered on the iPhone 18 Pro Simulator. The three use the same gem, the same geometry, and the same text; they differ only in the place where the caustic falls. The label color of the data spans is on in each look.
+
+| Look | The caustic | Result in the render | Cost |
+| --- | --- | --- | --- |
+| **A. Pool in the capsule** | An elliptical pool inside the capsule. It starts next to the gem, on the side of the name, and fades to a floor value that keeps the capsule form | The capsule reads as a tint that comes from the gem, in the two appearances and in each of the four hues that were rendered. The form of the chip of today stays. It is the smallest change | One gradient fill |
+| **B. Pool and crescent** | Look A, and a bright line on the bottom edge of the capsule, where light collects at the far edge | Dark appearance: the line reads as emission, but below the name it reads as an underline. Section 9 does not permit a sticker treatment that becomes a text decoration. Light appearance: a sharp line reads as a second border, and a soft line is almost not visible | One more stroke; in light appearance one blur filter |
+| **C. Open pool, no capsule** | No capsule. A pool on the page below the gem and the start of the name | The name has no container, so the chip is no longer one unit. In light appearance the pool reads as a stain on the page. The fit rule and the flat fallback of section 4 are written for a capsule and would change | One gradient fill; the largest change of the contracts |
+
+**Recommendation: look A.** It makes the one new idea visible, it is the most colorful of the three at the same contrast, it keeps each rule of section 4, and it has the fewest parts. Look B is an option only if the owner wants more emission in dark appearance; then the line must not go below the name. Look C is rejected.
+
+The other parts of this plan describe look A.
+
+### 2.2 Geometry
+
+Each value is a ratio, so the chip scales with the text size. `em` is the point size of the chip font after the Dynamic Type scale (19 pt at the lead size, 17 pt at the card size). The values in points are for the lead size at the default text size. The lab code uses these values.
+
+| Part | Rule | Lead size | Today |
+| --- | --- | --- | --- |
+| Cap height of the chip font | 0.70 em (Geist Medium) | 13.3 pt | The same |
+| Capsule height | The cap height and 0.26 em above and below it: 1.22 em | 23.2 pt | 23.3 pt |
+| Capsule place | From 0.26 em above the cap line to 0.26 em below the baseline | Centered on the cap height | 1 pt low |
+| Capsule radius | Half of the height, continuous | 11.6 pt | The same |
+| Gem side | 0.75 of the capsule height | 17.4 pt | 18.2 pt |
+| Gem corner radius | 0.32 of the side | 5.6 pt | 0.34 |
+| Gem tilt | 6 degrees, counter-clockwise in a left-to-right layout | | The same, no mirror |
+| Gem place | Its center is the center of the leading round cap of the capsule | Concentric | 5 pt off the cap center |
+| Free space around the tilted gem | (capsule height - 1.10 gem side) / 2 at the sides, and 1.6 pt at the corners | 2.0 pt | 1.7 pt and 6.7 pt |
+| Glyph | An ink side of 0.60 of the gem side, Bold weight, in the on-identity color, centered on the gem by its ink | 10.4 pt | 0.68 of the text size, Medium |
+| Space between the gem and the name | A no-break space with a kerning of -1.5 pt | 5.5 pt | 6.3 pt |
+| Space between the name and the trailing end | A no-break space with a kerning of 1.4 pt | 8.3 pt | The same |
+| Rim | An inner line of 1 px, 0.5 pt at the least, on the lit side | 0.5 pt | 1 pt, centered |
+
+Notes:
+
+- The capsule takes its place from the baseline and the cap height, not from the typographic bounds. `Text.Layout.Run.typographicBounds.origin.y` is the baseline. The cap height comes from the font (`CTFontGetCapHeight` of the scaled chip font); a test compares it with the ratio 0.70.
+- The leading end of the capsule comes from the glyph run: the center of the glyph run minus half of the capsule height. The chip text has no leading no-break space. The gem is then concentric by construction, in each text size.
+- The center of the ink of a symbol is 0.084 em below the center of its text run (measured in the first render: the glyph was 1 pt low). The drawing moves the run up by this value. A snapshot test of the enlarged gem holds it.
+- The gem is smaller than today by 0.8 pt. The free space of 2 pt on each side is what makes the tilt read as intended.
+
+### 2.3 Color
+
+- **Gem body.** The category color of the current appearance, solid, as today. The label tone uses `OverviewCategoryUncat`.
+- **Glyph.** The on-identity token, as today.
+- **Rim.** White at 60 % in light appearance and 45 % in dark appearance at the lit point, to clear at 0.05 of the side after the center, along the light vector. The line is inside the tile: clip to the tile path and stroke twice the width. The grammar states 35 % and 20 %; at 1 px these values are not visible in the render, so this plan asks the higher values.
+- **Pool color: the lit color.** The pool uses the dark appearance value of the category color in the two appearances (Housing: `#D57981`). It is lighter than the body and has more chroma, as light that went through a colored body. It needs no new token. The token gate gets one check: the dark value of each category has a higher luminance than its light value (true for the eight categories today).
+- **Pool strength.** Normal blending. Light appearance: a peak alpha of 0.62 and a floor of 0.20. Dark appearance: a peak of 0.46 and a floor of 0.14. The lab used 0.52 in dark appearance; [2.7](#27-the-contrast-test) gives the reason for 0.46.
+- **Pool shape.** A radial gradient with four stops, made elliptical by a scale of 0.5 on the vertical axis: the peak at the center; the floor plus 66 % of the difference at 0.30 of the radius; the floor plus 22 % at 0.66; the floor at the radius and after it. The horizontal radius is 2.6 gem sides. The floor fills the capsule to its trailing end.
+- **Label tone.** The capsule is the tertiary fill, flat, as today. A neutral gem gives no color, so it has no pool.
+- **Measured result** for Housing in light appearance on the lab page: the pool core is (220, 169, 177) on a page of (222, 232, 240), where the sticker capsule of today is (210, 202, 222).
+
+### 2.4 Drawing approach
+
+**Keep the `TextRenderer`.** Reasons:
+
+- The chip must be a part of one wrapped paragraph: it shares the baseline, it obeys the fit rule, it follows the order of a localized string, and it changes with the text in one content transition. Only a text run does this.
+- The renderer draws the capsule and the gem in the same pass as the glyphs, so the chip cannot be out of step with the text.
+- The 13 snapshot tests cover this path.
+
+Alternatives that were examined and rejected:
+
+- **`Text.LayoutKey` with a background and an overlay.** The gem could then be the same SwiftUI view as on a cover. But the capsule and the text become two layers that must stay in step during a transition, and the hidden fit probe of `ChipFitLayout` gives a second layout in the same subtree. It becomes the correct answer in one case only: if a tilt must redraw the pool 60 times each second and the text redraw is too expensive ([2.6](#26-the-tilt-response)).
+- **An image of the chip in the text.** It loses Dynamic Type, the label color, and the localized name.
+- **A flow layout of word views.** It loses the line break rules, the bidirectional text, and the numeric text transition.
+
+Structure:
+
+- **One paint type.** `LumenGemPaint` (in `Sources/VeyrandiUI/DesignSystem`, where the gradient lint rule permits a gradient) owns two functions that take a `GraphicsContext`: the ground (capsule and pool) and the gem (body, rim, glyph). It is not a view type, so a `Canvas` that renders off the main thread can call it.
+- **One geometry type.** A value type computes the capsule, the gem, the direction, and the pool center from the glyph run, the run bounds, the baseline, `em`, and the light vector. It has no SwiftUI view state, so a host test can check it. `LumenLabChipPlan` in the lab is its model.
+- **Two hosts.** `ChipRenderer` calls the paint for the sentence. A `LumenGem` view (a `Canvas`) calls the same gem function for the cover mark, the lead mark, and the card badge. The glyph of the view host is a resolved image; the glyph of the sentence is the text run.
+- **Removed.** The `.sticker` treatment, `SummaryChipTreatment` and its environment value, `lumenGemBoost`, the shadow and keyline values of `NativeStickerStyle`, `NativeCoverSticker`, and the code path for a chip on two lines. The project has no released version, so no compatibility path stays.
+- **The display padding** of the renderer goes from (6, 6, 8, 6) to 2 pt on each side: the gem and the pool are inside the capsule, and only the leading end of the capsule goes 1 pt outside the run bounds.
+
+### 2.5 States and fallbacks
+
+`SummarySentence` reads the environment and selects one of three forms. No caller sets a treatment.
+
+| Case | Form |
+| --- | --- |
+| Default, light and dark | The gem with the pool |
+| Reduce Transparency | The gem with no rim and no pool. The capsule is an opaque fill: the lit color mixed into the surface color at the floor value |
+| Increase Contrast | The gem with no rim and no pool, in the Increase Contrast color. The capsule is the opaque fill with a line of 1 pt in the category color. The name keeps the label color |
+| Reduce Motion, the Tilt effects switch off, Low Power Mode, a serious thermal state | The pool and the rim at the rest vector. The chip has no other motion |
+| Dim Flashing Lights | No change; the chip has no pulse |
+| Differentiate Without Color | No change; the name is next to the gem |
+| Hidden amounts | No chip, as today |
+| Accessibility text size | Each part scales with `em`. The chip wraps as one word, and it is alone on its line when the line has no room, as `testCardAccessibility3` shows |
+| A name that does not fit on one line | The plain form of today: the glyph as flat ink in the category color, then the words. No gem and no pool, because the name has no container |
+| Label tone | The neutral gem with the rim; the flat tertiary capsule |
+| Right-to-left layout | The direction comes from the place of the name relative to the gem. The gem is at the right end, the tilt is +6 degrees, and the horizontal part of the light vector changes its sign, so the pool falls to the left, below the name. Rendered in the lab with an Arabic sentence |
+| VoiceOver | The gem is hidden; the name is in the text, as today |
+| Snapshot test and preview | The rest vector |
+
+The tilt mirror is a proposal of this plan: the owner decision covers the light vector only ([2.11](#211-questions-for-the-owner)).
+
+### 2.6 The tilt response
+
+- **Input.** The light vector of `LumenOptics` (Part 1.3 of the plan), which point 4 of the direction builds. Until that exists, the chip uses the rest vector: 15 degrees from the vertical, (0.26, 0.97).
+- **Rim.** The gradient axis of the rim follows the vector. The drawing turns the vector back by the tilt of the gem, so the lit side stays in screen space.
+- **Pool.** The pool center is the gem center plus the gem side multiplied by (0.35 + 2.0 × dx) along the capsule, and plus 0.22 of the capsule height multiplied by dy down. A capsule is a strip, so only the horizontal part of the vector moves the pool. At rest the center is 0.87 sides from the gem center, below the first letter of the name. Over the tilt range of 20 degrees to each side, dx goes from -0.09 to 0.57, and the center goes from 0.17 to 1.49 sides. The pool never moves to the side of the gem that has no name.
+- **Cost.** A `TextRenderer` draws the full sentence again when its input changes. Finding 4.2 of the plan shows that a redraw at 60 times each second loses frames. The renderer must get the vector in steps of 1 degree (41 values over the range; each step moves the pool by about 0.6 pt), so a slow tilt gives few redraws. With no tilt the chip draws one time, which costs less than the sticker of today: one gradient fill in place of one shadow filter. If the in-app meter shows a frame loss with a tilt, the pool moves to its own layer with `Text.LayoutKey`, and the text does not redraw.
+- **Not rendered.** The lab shows the two ends of the range as still rows. No capture shows the motion, and no frame value exists.
+
+### 2.7 The contrast test
+
+The name on the pool must keep the text floor of the token gate (4.5:1) at the strongest point of the pool, on each surface that can be behind the chip.
+
+- **Rule.** For each category and each appearance: the label color against the lit color at the peak alpha, composited on each surface, has a contrast of 4.5:1 or more. Surfaces: the Lumen page, the Lumen card, the darkest light field and the lightest dark field of the light, and the opaque card of Increase Contrast.
+- **Place.** The gate of `tools/color_tokens.py`, which holds each other contrast floor. The peak alpha values become stored values of `color-tokens.json`, next to `tileMix`. This plan cannot edit that file; the session that owns it must add them.
+- **Computed values** for the eight categories with the values of [2.3](#23-color). Light appearance, peak 0.62: 9.6:1 (Housing) to 14.2:1 (Fees). Dark appearance, peak 0.46: 5.15:1 (Groceries) to 7.8:1 (Housing). At 0.52 in dark appearance, Groceries and Fees are at 4.4:1, below the floor; this is the reason for 0.46.
+- **Measured values** in the lab render (dark peak 0.52, on the lab page): light appearance 10.0:1 (Housing), 12.0:1 (Transport), 13.8:1 (Eating out and Groceries); dark appearance 7.2:1 (Housing), 5.9:1 (Transport), 4.9:1 (Eating out), 4.8:1 (Groceries). The measured values agree with the computed values for the page.
+- **Precondition.** The data spans must use the label color ([1.6](#16-the-text-color)). With the gray of today the name has 3.3:1 to 4.3:1 on the pool in light appearance and fails the floor.
+- **A second value to hold.** The gem body against the pool core has 3.2:1 to 4.1:1 in light appearance and 2.6:1 to 3.3:1 in dark appearance. In dark appearance four hues are below the graphic floor of 3:1. The gem is not the only cue (the name is next to it), and the rim separates its lit side; the owner must judge this on the device.
+
+### 2.8 Tests and snapshot work
+
+| Test | Level | Checks |
+| --- | --- | --- |
+| Geometry | Host unit test | For each text size: the tilted gem is inside the capsule with 1.5 pt or more of free space; the gem is concentric with the cap; the pool center is on the name side for each vector in the tilt range; a right-to-left run order mirrors each value |
+| Cap height | Host unit test | The cap height of the chip font is 0.70 of its size, within 2 % |
+| Amount has no break point | Host unit test | `Localizer.money` gives no U+0020 for a set of locales and currencies |
+| Data span color | Host render test | A data span of a sentence renders in the label color, not in the paragraph color. This is the test that the defect of [1.6](#16-the-text-color) did not have |
+| Contrast | Token gate | [2.7](#27-the-contrast-test) |
+| Form selection | Host unit test | Increase Contrast and Reduce Transparency select the correct form |
+| `NativeEntityMarkTests` | Existing | The sticker test asserts the tilt only; the shadow assertions go |
+| Snapshots | `DifferenceCardSnapshotTests` | Record the 13 images again. Add four: a dark page with a category gem, a right-to-left sentence, Increase Contrast, and Reduce Transparency. Add one enlarged image of the chip, so that a change of 1 pt is visible in a review |
+
+The snapshot work has an order. The 13 images fail today. First correct the data span color and record them: the difference is then the secondary ink only, which a reviewer can confirm. Then build the gem and record them again: the difference is then the chip only.
+
+### 2.9 Order and cost
+
+Cost: S is one day or less. M is two to four days.
+
+| Step | Work | Cost | Depends on |
+| --- | --- | --- | --- |
+| 0 | Correct the data span color in six files; add the host render test; record the 13 images | S | Nothing. It is not a part of the gem, but each later step needs it |
+| 1 | The geometry type and `LumenGemPaint` with the ground and the gem; the geometry and cap height tests | S | Nothing |
+| 2 | `ChipRenderer` on the new paint; the chip text with no leading space; the three forms from the environment; remove the sticker, the treatments, and the lab controls; record the snapshots and add the new ones | M | Steps 0 and 1 |
+| 3 | The contrast check and the peak values in the token source | S | The session that owns `color-tokens.json` |
+| 4 | The `LumenGem` view for the cover mark, the lead mark, and the card badge; the wash of `lumenCard(hue:)` moves to the badge; remove `NativeCoverSticker` | M | Step 1; R4 of the plan for the cover ground |
+| 5 | The tilt response with the 1 degree steps, and a frame measurement on the device | S | `LumenOptics` of point 4 |
+| 6 | The contract text: the sticker paragraph of section 9, the chip rules of section 4, and the decision log | S | The main session |
+
+Steps 0 to 3 give the complete sentence chip: about one week. Step 4 gives the same gem in the other places.
+
+### 2.10 Risks
+
+1. **The field behind the chip changes.** The mood of a root changes the light, and a red pool on a deficit field has less separation than on the neutral field. The lab shows one field. The contrast check covers the name; only a device check on the three moods covers the look.
+2. **The pool on a veil.** On a card the surface is the veil, not the open page. The pool was rendered on the open page only.
+3. **A name in another script.** The capsule takes its height from the cap height of Geist. An Arabic or a Devanagari name uses a fallback font with other metrics. In the lab the Arabic name is inside the capsule; no test holds this for other scripts.
+4. **The glyph center.** The value of 0.084 em comes from one render of four glyphs. A glyph with another ink box can be off by a part of a point.
+5. **The tilt redraw.** See [2.6](#26-the-tilt-response). The cost is not measured.
+6. **The lit color rule.** It is true for the palette of today. A new palette can break it; the gate check of [2.3](#23-color) makes that visible.
+7. **Snapshot churn.** The five element sessions change snapshots at the same time. Step 0 must merge before a second branch records the Difference card images.
+8. **The gem edge in dark appearance.** See the last point of [2.7](#27-the-contrast-test).
+
+### 2.11 Questions for the owner
+
+No owner decision of section 3.5 makes this element worse. The gem with the tilt works when the tile has free space, and the wash as a caustic works when it has its own color. These points need an answer:
+
+1. **The look.** A (recommended), or B with a line that does not go below the name.
+2. **The tilt in a right-to-left layout.** The decision of 2026-11-28 mirrors the light vector. This plan also mirrors the tilt of the gem to +6 degrees, so that the gem leans the same way relative to the reading direction. Confirm or keep -6 degrees.
+3. **The rim values.** 60 % and 45 % in place of the 35 % and 20 % of the grammar, because the lower values are not visible at 1 px.
+4. **The English connector.** The decision of 2026-10-14 asks a colon after the chip. The English string has a space. Restore the colon, or change the rule of section 4.
+5. **The secondary ink of the sentence.** The connective words are now `ShellSecondaryLabel`, which is darker than the system secondary color of the reference images. With the label color back in the data spans, the brightness step between a word and a value is smaller than on 2026-11-08. Confirm that this step is sufficient, on the device.
+
+## Evidence
+
+Local only, in `.local-output/chip/` of the worktree of this branch:
+
+- `sheet-zoom-looks.png`: the sticker, the gem prototype, and the looks A, B, and C, enlarged three times, in light and dark appearance.
+- `sheet-states.png`: the two tilt ends, three more hues, the label tone, and the right-to-left row, in light and dark appearance.
+- `r3-light-1.png`, `r3-light-2.png`, `r3-dark-1.png`, `r3-dark-2.png`: the full screens of the last build. `r1-*` and `r2-*` are the two earlier rounds.
+- `build-1.log` to `build-4.log`: four `xcodebuild build` runs for the iPhone 18 Pro Simulator (iOS 27.0), each with exit 0. The fourth run has the code of this commit; the screenshots are from the third run, and the two differ only in the name of one identifier.
+- `lint.log`, `screen-text.log`, `rules.log`: `tools/lint.sh`, `tools/screen_text_lint.py --check`, and `python3 -m unittest tools.tests.test_repository_rules` (7 tests), each with exit 0.
+
+The lab code is `Sources/VeyrandiUI/DesignSystem/LumenLabChip.swift`, in a DEBUG condition. The gem page of the gallery shows it above the rows of the first prototype. The current renders of the first prototype and the snapshot pairs are in `.local-output/lumen-lab/` of the worktree of the plan session.
+
+## Limits of this evidence
+
+- Each render is from a Simulator. No look was seen on a device, where the light field, the display, and a real tilt differ.
+- The looks were rendered on the open page with one field. A veil card, the three moods, Increase Contrast, Reduce Transparency, and an accessibility text size were not rendered with the new looks; their rows in [2.5](#25-states-and-fallbacks) are rules, not results.
+- The tilt response has two still rows and no motion capture. Its drawing cost is not measured.
+- The lab draws its own sentence. It does not go through `SummarySentence`, the fit rule, or a localized string, so the first build in production can show a difference.
+- The text color finding comes from the commit history, the snapshot pairs, and a host probe on macOS. No test ran on iOS with the correction.
+- The geometry of Part 1 comes from one Simulator image at one text size. Other sizes follow from the ratios and were not measured.
+- The lab code has no test of its own.
+- The judge step of the design review skill did not run on the lab page; the page is throwaway code, and this record is its review.
