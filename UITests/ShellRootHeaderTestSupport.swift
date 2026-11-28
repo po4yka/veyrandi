@@ -116,7 +116,7 @@ extension XCTestCase {
             let periodRow = root.periodIdentifier.map { app.buttons[$0].firstMatch }
             let atStart =
                 periodRow.map {
-                    $0.exists && $0.frame.minY >= viewport.minY && $0.frame.minY < viewport.maxY
+                    $0.exists && $0.frame.minY >= viewport.minY - 1 / scale && $0.frame.minY < viewport.maxY
                 } ?? false
             var upward = towardEndWhenAbsent || (!header.exists && atStart)
             var targetBefore: CGRect?

@@ -110,7 +110,7 @@
         @State private var scroll = LumenScroll()
         @State private var onScreen = false
         @State private var covered = false
-        @State private var inSheet = false
+        @State private var inSheet: Bool?
         @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         @Environment(\.lumenLightBehind) private var lightBehind
 
@@ -126,13 +126,13 @@
 
         @ViewBuilder private func lit(_ content: Content) -> some View {
             let animated = LumenLoop.runs(
-                onScreen: onScreen, sceneActive: scenePhase == .active, covered: covered || inSheet,
+                onScreen: onScreen, sceneActive: scenePhase == .active, covered: covered || inSheet != false,
                 reduceMotion: reduceMotion, lowPower: lowPower)
             content
                 .scrollContentBackground(.hidden)
                 .background {
                     Group {
-                        if !inSheet {
+                        if inSheet == false {
                             Lumen.page.ignoresSafeArea()
                             Light(mood: mood, animated: animated, scroll: scroll)
                                 .opacity(fadesIn && reduceMotion && !onScreen ? 0 : 1)
