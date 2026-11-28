@@ -103,7 +103,7 @@ class CommitMessageHookTests(unittest.TestCase):
         self.repository = Repository(self)
 
     def test_hooks_are_executable(self):
-        for name in ("commit-msg", "pre-push"):
+        for name in ("commit-msg", "pre-push", "post-checkout", "post-commit", "post-merge"):
             self.assertTrue(os.access(HOOKS / name, os.X_OK), name)
 
     def test_accepts_conventional_subjects(self):
@@ -155,6 +155,11 @@ class CommitMessageHookTests(unittest.TestCase):
         self.assertEqual(self.repository.commit_msg(message, GIT_EDITOR=":").returncode, 1)
         self.repository.git("config", "commit.cleanup", "verbatim")
         self.assertEqual(self.repository.commit_msg(message).returncode, 1)
+        self.repository.git("config", "commit.cleanup", "scissors")
+        cut = message + f"# ------------------------ >8 ------------------------\n+let {WORD}_free = 1\n"
+        self.assertEqual(self.repository.commit_msg(cut).returncode, 1)
+        clean = f"feat: add the row\n\n# ------------------------ >8 ------------------------\n+let {WORD} = 1\n"
+        self.assertEqual(self.repository.commit_msg(clean).returncode, 0)
 
     def test_git_commit_and_merge_run_the_hook(self):
         repository = self.repository
@@ -212,6 +217,26 @@ class PrePushHookTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
         self.assertIn(bad[:10], result.stderr)
+
+    def test_git_lfs_uploads_first_in_an_lfs_repository(self):
+        repository = self.repository
+        repository.write(".gitattributes", "*.png filter=lfs diff=lfs merge=lfs -text\n")
+        repository.commit("docs: track images with Git LFS", path="docs/notes.md")
+        lfs_log = repository.log / "lfs"
+        repository.write(
+            "bin/git-lfs",
+            f'#!/bin/sh\necho "$*" >> "{lfs_log}"\ncat >> "{lfs_log}"\nexit "${{FAKE_LFS_EXIT:-0}}"\n',
+            executable=True,
+        )
+        path = f"{repository.root / 'bin'}{os.pathsep}{os.environ['PATH']}"
+        result = repository.push_main(PATH=path)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        logged = lfs_log.read_text()
+        self.assertIn("pre-push origin /nowhere/origin.git", logged)
+        self.assertIn(f"refs/heads/main {repository.git('rev-parse', 'HEAD')}", logged)
+        failed = repository.push_main(PATH=path, FAKE_LFS_EXIT="1")
+        self.assertEqual(failed.returncode, 1)
+        self.assertIn("git lfs pre-push failed", failed.stderr)
 
     def test_rejects_a_forbidden_branch_name(self):
         head = self.repository.commit("docs: add a note")

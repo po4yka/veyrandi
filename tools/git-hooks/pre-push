@@ -3,8 +3,10 @@
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 sys.dont_write_bytecode = True
 from commit_rules import FORBIDDEN_WORD, problems, subject_of  # noqa: E402
@@ -21,11 +23,27 @@ def is_commit(sha: str) -> bool:
     return subprocess.run(["git", "cat-file", "-e", f"{sha}^{{commit}}"], capture_output=True).returncode == 0
 
 
+def lfs_pre_push(updates: str) -> int:
+    """Upload the Git LFS objects first, as the LFS hook in .git/hooks did before core.hooksPath replaced it."""
+    attributes = Path(git("rev-parse", "--show-toplevel").strip()) / ".gitattributes"
+    if not attributes.is_file() or "filter=lfs" not in attributes.read_text(errors="replace"):
+        return 0
+    if shutil.which("git-lfs") is None:
+        print("pre-push: this repository uses Git LFS, but git-lfs is not on PATH; run mise install", file=sys.stderr)
+        return 2
+    return subprocess.run(["git", "lfs", "pre-push", *sys.argv[1:]], input=updates, text=True).returncode
+
+
 def main() -> int:
+    updates = sys.stdin.read()
+    status = lfs_pre_push(updates)
+    if status:
+        print(f"pre-push: git lfs pre-push failed with exit {status}", file=sys.stderr)
+        return status
     failures: list[str] = []
     tips: list[str] = []
     excluded: list[str] = ["--not", "--remotes"]
-    for line in sys.stdin:
+    for line in updates.splitlines():
         fields = line.split()
         if len(fields) != 4:
             continue

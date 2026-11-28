@@ -28,15 +28,18 @@ def comment_prefix() -> str:
 def final_message(text: str) -> str:
     """Drop the comment lines and the verbose diff that Git removes after this hook."""
     # Git sets GIT_EDITOR=: for the hook when no editor runs; then it keeps comment lines in the commit.
-    if os.environ.get("GIT_EDITOR") == ":" or config("commit.cleanup") in ("verbatim", "whitespace"):
+    cleanup = config("commit.cleanup")
+    if os.environ.get("GIT_EDITOR") == ":" or cleanup in ("verbatim", "whitespace"):
         return text
     prefix = comment_prefix()
     scissors = re.compile(re.escape(prefix) + r" -+ >8 -+$")
+    # The scissors mode cuts at the scissors line but keeps the comment lines above it.
+    keep_comments = cleanup == "scissors"
     kept: list[str] = []
     for line in text.splitlines():
         if scissors.match(line):
             break
-        if not line.startswith(prefix):
+        if keep_comments or not line.startswith(prefix):
             kept.append(line)
     return "\n".join(kept)
 
