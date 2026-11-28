@@ -15,6 +15,26 @@ extension XCUIElement {
 }
 
 @MainActor
+enum ShellLazyRows {
+    static var lastAbove: [String: Bool] = [:]
+}
+
+@MainActor
+func pollUntil(
+    timeout: TimeInterval = shellTimeout, holding samples: Int = 1, _ met: () -> Bool
+) -> XCTWaiter.Result {
+    let deadline = Date(timeIntervalSinceNow: timeout)
+    let interval: TimeInterval = samples > 1 ? 0.1 : 0.2
+    var held = 0
+    while true {
+        held = met() ? held + 1 : 0
+        if held >= samples { return .completed }
+        guard Date() < deadline else { return .timedOut }
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: interval))
+    }
+}
+
+@MainActor
 extension XCTestCase {
     func waitForSettled(_ elements: [XCUIElement], timeout: TimeInterval = shellTimeout) -> Bool {
         let deadline = Date(timeIntervalSinceNow: timeout)
@@ -47,9 +67,19 @@ extension XCTestCase {
             let bar = app.tabBars.firstMatch
             return !bar.exists || bar.frame.isEmpty || element.frame.maxY <= bar.frame.minY
         }
-        for step in 0..<24 {
-            if element.waitForExistence(timeout: 1), clear() { return true }
-            let above = element.exists ? element.frame.midY < window.frame.midY : step >= 12
+        let key = element.description
+        var above = ShellLazyRows.lastAbove[key] ?? false
+        var previous: Data?
+        for _ in 0..<24 {
+            if element.waitForExistence(timeout: 0.3), clear() { return true }
+            if element.exists {
+                above = element.frame.midY < window.frame.midY
+                ShellLazyRows.lastAbove[key] = above
+            } else {
+                let screen = window.screenshot().pngRepresentation
+                if screen == previous { above.toggle() }
+                previous = screen
+            }
             let (start, end): (CGFloat, CGFloat) = above ? (0.4, 0.7) : (0.7, 0.4)
             window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start)).press(
                 forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)),
@@ -61,24 +91,21 @@ extension XCTestCase {
     @discardableResult
     func revealRootTop(in app: XCUIApplication) -> XCUIElement {
         let avatar = app.shellElement("shell.toolbar.avatar")
-        for _ in 0..<12 where !avatar.waitForExistence(timeout: 1) { app.swipeDown() }
+        for _ in 0..<12 {
+            guard !avatar.waitForExistence(timeout: 1) else { break }
+            app.swipeDown()
+        }
         return avatar
     }
 
     func waitForValue(_ text: String, of field: XCUIElement) -> Bool {
-        let predicate = NSPredicate { _, _ in MainActor.assumeIsolated { field.value as? String == text } }
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
-        let typed = XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+        let typed = pollUntil { field.value as? String == text } == .completed
         if !typed { print("Field value: \(String(describing: field.value)); expected: \(text)") }
         return typed
     }
 
     func waitForBackground(_ app: XCUIApplication) -> Bool {
-        let predicate = NSPredicate { _, _ in
-            MainActor.assumeIsolated { [.runningBackground, .runningBackgroundSuspended].contains(app.state) }
-        }
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
-        return XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+        pollUntil { [.runningBackground, .runningBackgroundSuspended].contains(app.state) } == .completed
     }
 
     func revealShellSidebarCell(_ control: XCUIElement, in app: XCUIApplication) -> XCUIElement {
@@ -113,17 +140,13 @@ extension XCTestCase {
         opening.typeText(balance)
         XCTAssertTrue(waitForValue(balance, of: opening))
         let save = app.buttons["native.setup.save"]
-        let ready = NSPredicate { _, _ in
-            MainActor.assumeIsolated {
-                guard save.exists, save.isHittable, save.isEnabled,
-                    app.windows.firstMatch.frame.contains(save.frame)
-                else { return false }
-                let keyboard = app.keyboards.firstMatch
-                return !keyboard.exists || !keyboard.frame.intersects(save.frame)
-            }
+        let result = pollUntil(holding: 3) {
+            guard save.exists, save.isHittable, save.isEnabled,
+                app.windows.firstMatch.frame.contains(save.frame)
+            else { return false }
+            let keyboard = app.keyboards.firstMatch
+            return !keyboard.exists || !keyboard.frame.intersects(save.frame)
         }
-        let result = await XCTWaiter.fulfillment(
-            of: [XCTNSPredicateExpectation(predicate: ready, object: nil)], timeout: shellTimeout)
         XCTAssertEqual(result, .completed, "The fixture must save through the visible, enabled Create account action.")
         save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
@@ -135,11 +158,7 @@ extension XCTestCase {
     ) async -> Bool {
         let observation = ShellSetupReadiness(
             identifier: actionIdentifier, requiresEnabled: false, usesHardwareInput: usesHardwareInput)
-        let keyboardPlacement = NSPredicate { _, _ in
-            MainActor.assumeIsolated { observation.evaluate(in: app) }
-        }
-        let keyboardExpectation = XCTNSPredicateExpectation(predicate: keyboardPlacement, object: nil)
-        let placement = await XCTWaiter.fulfillment(of: [keyboardExpectation], timeout: shellTimeout)
+        let placement = pollUntil(holding: 3) { observation.evaluate(in: app) }
         observation.retain(result: placement, name: "Native setup placement same-evaluation readiness", in: self)
         var movements: [String] = []
         if placement == .completed {

@@ -1,7 +1,21 @@
 #if DEBUG
     import Foundation
+    import Observation
     import VeyrandiApplication
     import VeyrandiCore
+
+    @MainActor
+    @Observable
+    final class NativeAutomationCatalogSignal {
+        static let shared = NativeAutomationCatalogSignal()
+        static let requested = ProcessInfo.processInfo.arguments.contains("-native-test-catalog-signal")
+        private(set) var spaceID: UUID?
+
+        func written(spaceID: UUID) {
+            guard Self.requested else { return }
+            self.spaceID = spaceID
+        }
+    }
 
     @MainActor
     enum NativeAutomationTesting {

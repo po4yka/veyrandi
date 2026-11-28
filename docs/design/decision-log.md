@@ -205,6 +205,13 @@ The owner answered the open questions of the period row change (section 3; the `
 - The collapsed bar shows the period as the system navigation subtitle: small and in the secondary style, below the title. The owner compared five SwiftUI variants; the earlier toolbar subtitle item drew the period larger than the title.
 
 
+## 2026-11-26
+
+The owner answered the question of how UI test fixtures reach an accepted book (`docs/testing.md`; the `test-validation` and `development-workflow` contracts; the OpenSpec change `prepare-ui-test-books`).
+
+- The accepted shell fixture, the accepted-root audits, and the toolbar and Search fixtures open a prepared book. The DEBUG app writes that book through the same commands as the setup screen.
+- The real first-account setup stays in the e2e bundle and in the UI tests that check the setup itself.
+
 ## 2026-11-27
 
 The owner answered the open item of the iPad slice of `extend-surface-layers` (section 9, iPad).

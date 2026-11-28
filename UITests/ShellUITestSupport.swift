@@ -159,13 +159,10 @@ extension XCTestCase {
     func waitForNativeKeyboard(in app: XCUIApplication) -> Bool {
         let keyboard = app.keyboards.firstMatch
         let window = app.windows.firstMatch
-        let predicate = NSPredicate { _, _ in
-            MainActor.assumeIsolated {
+        let ready =
+            pollUntil(holding: 3) {
                 keyboard.exists && ShellFrameContainment.contains(keyboard.frame, in: window.frame)
-            }
-        }
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
-        let ready = XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+            } == .completed
         XCTAssertTrue(
             ready,
             "The visible native keyboard must fit inside the application window before financial input; "
@@ -179,13 +176,9 @@ extension XCTestCase {
         _ action: XCUIElement, in app: XCUIApplication, requiresVisibleKeyboard: Bool = false
     ) async -> Bool {
         let observation = NativeActionReadinessObservation()
-        let predicate = NSPredicate { _, _ in
-            MainActor.assumeIsolated {
-                observation.evaluate(action, in: app, requiresVisibleKeyboard: requiresVisibleKeyboard)
-            }
+        let result = pollUntil(holding: 3) {
+            observation.evaluate(action, in: app, requiresVisibleKeyboard: requiresVisibleKeyboard)
         }
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
-        let result = await XCTWaiter.fulfillment(of: [expectation], timeout: shellTimeout)
         let returned = observation.elapsed
         let geometry = XCTAttachment(
             string:
@@ -358,13 +351,9 @@ extension XCTestCase {
     func waitForFullScreenWindow(of app: XCUIApplication) {
         let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard").windows.firstMatch
         let window = app.windows.firstMatch
-        let full = NSPredicate { _, _ in
-            MainActor.assumeIsolated {
-                window.exists && screen.exists && !window.frame.isEmpty && window.frame == screen.frame
-            }
+        let result = pollUntil(timeout: 60) {
+            window.exists && screen.exists && !window.frame.isEmpty && window.frame == screen.frame
         }
-        let result = XCTWaiter.wait(
-            for: [XCTNSPredicateExpectation(predicate: full, object: nil)], timeout: 60)
         XCTAssertEqual(
             result, .completed,
             "The launch animation must end before geometry checks; window: "
@@ -374,6 +363,8 @@ extension XCTestCase {
 
     func launchShell(_ arguments: [String]) -> XCUIApplication {
         continueAfterFailure = false
+        ShellMenuControls.origin = nil
+        ShellLazyRows.lastAbove = [:]
         let bundleIdentifier = "dev.po4yka.veyrandi"
         let app = XCUIApplication(bundleIdentifier: bundleIdentifier)
         app.launchArguments = arguments + ["-native-test-no-animation"]
@@ -391,7 +382,7 @@ extension XCTestCase {
         return app
     }
 
-    func launchAcceptedShell(_ arguments: [String]) async -> XCUIApplication {
+    func launchSetUpShell(_ arguments: [String]) async -> XCUIApplication {
         let app = launchShell(arguments + ["-native-test-store", UUID().uuidString])
         guard await chooseSetupCurrency("EUR", in: app) else { return app }
         let account = app.textFields["native.setup.account"]
@@ -415,32 +406,42 @@ extension XCTestCase {
         let scroll = app.scrollViews["native.accounts"].firstMatch
         XCTAssertTrue(scroll.waitForExistence(timeout: shellTimeout), file: file, line: line)
         var positions: [String] = []
+        let window = app.windows.firstMatch
+        let viewport = scroll.frame.intersection(window.frame.insetBy(dx: 0, dy: 100))
+        let bounds = window.frame
+        var previous: Data?
         for attempt in 0..<32 {
-            let viewport = scroll.frame.intersection(app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100))
-            let exists = element.exists
-            let hittable = exists && element.isHittable
-            let target = exists ? element.frame : .null
-            positions.append("attempt: \(attempt); viewport: \(viewport); target: \(target); hittable: \(hittable)")
-            if exists && hittable && viewport.contains(target) { return }
-            guard exists else { scroll.swipeUp(); continue }
-            guard !viewport.isNull, !viewport.isEmpty, !target.isEmpty, target.height <= viewport.height else {
-                break
+            let target = (try? element.snapshot())?.frame
+            let hittable = target.map { !$0.isEmpty && viewport.contains($0) && element.isHittable } ?? false
+            positions.append(
+                "attempt: \(attempt); viewport: \(viewport); target: \(target ?? .null); hittable: \(hittable)")
+            if hittable { return }
+            guard !viewport.isNull, !viewport.isEmpty else { break }
+            let distance: CGFloat
+            let moveUp: Bool
+            if let target, !target.isEmpty, target.minY < viewport.maxY {
+                guard target.height <= viewport.height else { break }
+                let above = max(0, viewport.minY - target.minY)
+                let below = max(0, target.maxY - viewport.maxY)
+                guard above > 0 || below > 0 else { break }
+                moveUp = below > 0
+                distance = min(viewport.height * 0.35, max(44, (moveUp ? below : above) + 4))
+            } else {
+                let screen = window.screenshot().pngRepresentation
+                if screen == previous { break }
+                previous = screen
+                moveUp = true
+                distance = viewport.height * 0.65
             }
-            let above = max(0, viewport.minY - target.minY)
-            let below = max(0, target.maxY - viewport.maxY)
-            guard above > 0 || below > 0 else { break }
-            let moveUp = below > 0
-            let distance = min(viewport.height * 0.35, max(44, (moveUp ? below : above) + 4))
-            let window = app.windows.firstMatch
+            let fast = distance > viewport.height * 0.35
             let origin = window.coordinate(withNormalizedOffset: .zero)
-            let dragX = min(viewport.minX + 8, viewport.midX) - window.frame.minX
-            let start = origin.withOffset(
-                CGVector(dx: dragX, dy: viewport.midY - window.frame.minY))
-            let end = origin.withOffset(
-                CGVector(
-                    dx: dragX,
-                    dy: viewport.midY - window.frame.minY + (moveUp ? -distance : distance)))
-            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+            let dragX = min(viewport.minX + 8, viewport.midX) - bounds.minX
+            let startY = (fast ? viewport.maxY - 8 : viewport.midY) - bounds.minY
+            let start = origin.withOffset(CGVector(dx: dragX, dy: startY))
+            let end = origin.withOffset(CGVector(dx: dragX, dy: startY + (moveUp ? -distance : distance)))
+            start.press(
+                forDuration: fast ? 0.05 : 0.1, thenDragTo: end, withVelocity: fast ? .fast : .slow,
+                thenHoldForDuration: 0.1)
         }
         let frames = positions.joined(separator: "\n")
         let diagnostics = frames + "\n" + app.debugDescription
@@ -458,8 +459,7 @@ extension XCTestCase {
     }
 
     func shellTabButton(_ root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
-        let shown = NSPredicate { _, _ in MainActor.assumeIsolated { app.shellRootControl(root).exists } }
-        _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: shown, object: nil)], timeout: shellTimeout)
+        _ = pollUntil { app.shellRootControl(root).exists }
         return app.shellRootControl(root)
     }
 
@@ -538,160 +538,20 @@ extension XCTestCase {
         XCTAssertTrue(close.waitForNonExistence(timeout: shellTimeout), "The sheet must close.")
     }
 
-    func openShellMoreMenu(root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
-        let more = app.shellElement("shell.toolbar.more")
-        XCTAssertTrue(more.waitForExistence(timeout: shellTimeout), "More must exist on \(root).")
-        more.tap()
-        let item = app.shellElement("shell.more.amounts")
-        XCTAssertTrue(item.waitForExistence(timeout: shellTimeout), "The More menu must open on \(root).")
-        return item
-    }
-
-    func dismissShellMenu(_ item: XCUIElement, root: ShellRoot, in app: XCUIApplication) {
-        guard let popup = nativeMenuPopup(containing: item, root: root, in: app) else { return }
-        let window = app.windows.firstMatch
-        let bars = window.navigationBars.matching(NSPredicate(format: "identifier IN %@", root.titles))
-        guard bars.count == 1,
-            let target = ShellMenuGeometry.outsideTarget(
-                window: window.frame, navigation: bars.firstMatch.frame, popup: popup.viewport)
-        else {
-            XCTFail(
-                "One native root bar in the window and an outside dismissal region below its top must exist. "
-                    + "window: \(window.frame); viewport: \(popup.viewport); bars: \(app.navigationBarFacts)")
-            return
-        }
-        let sheetIDs = ["shell.sheet.close", "native.settings.form"]
-        let before = sheetIDs.map { app.descendants(matching: .any).matching(identifier: $0).count }
-        let geometry = XCTAttachment(
-            string:
-                "root: \(root); window: \(window.frame); root bar: \(bars.firstMatch.frame); "
-                + "popup content: \(popup.element.frame); "
-                + "viewport: \(popup.viewport); item: \(item.frame); "
-                + "outside target: \(target); sheet IDs: \(sheetIDs); original counts: \(before)\n"
-                + popup.element.debugDescription)
-        geometry.name = "Measured native menu outside dismissal geometry"
-        geometry.lifetime = .keepAlways; add(geometry)
-        let original = XCTAttachment(screenshot: app.screenshot())
-        original.name = "Native popup before one measured outside dismissal"
-        original.lifetime = .keepAlways; add(original)
-        window.coordinate(withNormalizedOffset: .zero).withOffset(
-            CGVector(dx: target.midX - window.frame.minX, dy: target.midY - window.frame.minY)
-        ).tap()
-        let observation = ShellMenuClosureObservation()
-        let closed = observation.waitForClosure(item: item, popup: popup.element, timeout: shellTimeout)
-        let trace = XCTAttachment(string: "closed: \(closed)\n" + observation.report)
-        trace.name = "Original native menu closure observations"
-        trace.lifetime = .keepAlways; add(trace)
-        if !closed {
-            let hierarchy = XCTAttachment(string: "Post-wait diagnostic only\n" + app.debugDescription)
-            hierarchy.name = "Native menu state after original closure timeout"
-            hierarchy.lifetime = .keepAlways; add(hierarchy)
-            let pixels = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-            pixels.name = "Native menu screen after original closure timeout"
-            pixels.lifetime = .keepAlways; add(pixels)
-        }
-        XCTAssertTrue(closed, "The original popup and item must close on \(root).")
-        let after = sheetIDs.map { app.descendants(matching: .any).matching(identifier: $0).count }
-        let outcome = XCTAttachment(
-            string: "sheet IDs: \(sheetIDs); before: \(before); after: \(after)\n" + app.debugDescription)
-        outcome.name = "Native menu dismissal preserves the original sheet state"
-        outcome.lifetime = .keepAlways; add(outcome)
-        XCTAssertEqual(after, before, "Outside dismissal must not choose Settings or open another sheet.")
-        XCTAssertTrue(shellTabButton(root, in: app).isSelected, "Dismissal must keep the selected root.")
-        XCTAssertTrue(app.shellElement(root.containerIdentifier).exists)
-    }
-
-    private func nativeMenuPopup(
-        containing item: XCUIElement, root: ShellRoot, in app: XCUIApplication
-    ) -> (element: XCUIElement, viewport: CGRect)? {
-        guard let actual = try? item.snapshot(), let tree = try? app.snapshot(), !actual.identifier.isEmpty else {
-            XCTFail("The original menu item needs an actual identified native snapshot.")
-            return nil
-        }
-        let matches: (any XCUIElementSnapshot) -> Bool = {
-            $0.identifier == actual.identifier && $0.elementType == actual.elementType && $0.frame == actual.frame
-        }
-        let chain = tree.chain(toFirst: matches)
-        guard tree.allDescendants.filter(matches).count == 1,
-            let ownerIndex = chain.lastIndex(where: { $0.elementType == .collectionView })
-        else {
-            XCTFail("The original item needs one unambiguous native popup collection.")
-            return nil
-        }
-        let owner = chain[ownerIndex]
-        guard owner.identifier != root.containerIdentifier,
-            let viewport = chain[..<ownerIndex].last(where: { $0.elementType == .other })?.frame,
-            !viewport.isNull, !viewport.isInfinite, !viewport.isEmpty,
-            owner.frame.contains(viewport), viewport.contains(actual.frame)
-        else {
-            XCTFail("The original item needs one unambiguous native popup owner distinct from the root List.")
-            return nil
-        }
-        var evaluated: [(identifier: String, frame: CGRect?, matched: Bool)] = []
-        let candidates = app.collectionViews.containing(.any, identifier: actual.identifier)
-            .allElementsBoundByAccessibilityElement
-            .filter { candidate in
-                let identifier = candidate.identifier
-                guard identifier == owner.identifier else {
-                    evaluated.append((identifier, nil, false))
-                    return false
-                }
-                let frame = candidate.frame
-                let matched = ShellFrameContainment.equivalentFrame(frame, owner.frame)
-                evaluated.append((identifier, frame, matched))
-                return matched
-            }
-        guard candidates.count == 1 else {
-            let originalChain = chain.enumerated().map { index, snapshot in
-                "\(index): type=\(snapshot.elementType.rawValue); identifier=\(snapshot.identifier); "
-                    + "frame=\(snapshot.frame)"
-            }.joined(separator: "\n")
-            let liveValues = evaluated.enumerated().map { index, value in
-                let frame = value.frame.map(String.init(describing:)) ?? "not read: identifier mismatch"
-                return "\(index): identifier=\(value.identifier); frame=\(frame); matched=\(value.matched)"
-            }.joined(separator: "\n")
-            let facts = XCTAttachment(
-                string:
-                    "Original item snapshot: type=\(actual.elementType.rawValue); identifier=\(actual.identifier); "
-                    + "frame=\(actual.frame)\n"
-                    + "Original app-snapshot owner index: \(ownerIndex); closest Other viewport: \(viewport)\n"
-                    + "Original app-snapshot chain:\n\(originalChain)\n"
-                    + "Original live filter: evaluated=\(evaluated.count); matched=\(candidates.count)\n\(liveValues)")
-            facts.name = "Original native menu owner binding scalar observations"
-            facts.lifetime = .keepAlways; add(facts)
-            let hierarchy = XCTAttachment(
-                string: "After original owner-binding failure decision only\n" + app.debugDescription)
-            hierarchy.name = "Native menu AX after original owner-binding failure"
-            hierarchy.lifetime = .keepAlways; add(hierarchy)
-            let pixels = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-            pixels.name = "Native menu screen after original owner-binding failure"
-            pixels.lifetime = .keepAlways; add(pixels)
-            XCTFail("The observed closest popup owner must resolve to one actual native collection.")
-            return nil
-        }
-        return (candidates[0], viewport)
-    }
-
-    func chooseShellMenuItem(_ item: XCUIElement, root: ShellRoot) {
-        item.tap()
-        XCTAssertTrue(
-            item.waitForNonExistence(timeout: shellTimeout), "Choosing the item must close the menu on \(root).")
-    }
-
     func waitForShell(_ element: XCUIElement, property: String, equals text: String) -> Bool {
         let predicate = NSPredicate(format: "%K == %@", property, text)
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
-        return XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+        return pollUntil { predicate.evaluate(with: element) } == .completed
     }
 
     func waitForShellWindow(in app: XCUIApplication, landscape: Bool) -> Bool {
         let window = app.windows.firstMatch
-        let predicate = NSPredicate { _, _ in (window.frame.width > window.frame.height) == landscape }
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
-        return XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+        guard pollUntil(holding: 3, { (window.frame.width > window.frame.height) == landscape }) == .completed
+        else { return false }
+        return waitForSettled([window, app.navigationBars.firstMatch])
     }
 
     func setShellSwitch(_ toggle: XCUIElement, to value: String) {
+        XCTAssertTrue(waitForSettled([toggle]), "The Settings row must stop moving before its switch is read.")
         let row = toggle.frame
         let switches = XCUIApplication().switches.allElementsBoundByIndex
         let control = switches.first { $0.identifier.isEmpty && $0.frame.width < row.width && row.contains($0.frame) }
@@ -700,6 +560,7 @@ extension XCTestCase {
             XCTFail("The Settings row must own one switch control: row \(row); candidate switches: \(candidates)")
             return
         }
+        XCTAssertTrue(waitForSettled([control]), "The switch must stop moving before the tap.")
         control.tap()
         XCTAssertTrue(
             waitForShell(toggle, property: "value", equals: value),

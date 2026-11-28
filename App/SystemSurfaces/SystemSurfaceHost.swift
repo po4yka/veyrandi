@@ -243,6 +243,7 @@ extension SystemSurfaceHost {
                 openPendingLink()
                 openEntryRequests()
             }
+            .nativeTestCatalogSignal(input.ledger?.spaceID.rawValue)
     }
 }
 
@@ -266,6 +267,14 @@ final class SystemSurfacePublisher {
         SystemSurfaceSnapshotWriter.invalidate()
     }
 
+    private static func signalCatalog(_ publication: SystemSurfacePublication) {
+        #if DEBUG
+            if case .space(let input) = publication, !input.appLocked {
+                NativeAutomationCatalogSignal.shared.written(spaceID: input.read.ledger.spaceID.rawValue)
+            }
+        #endif
+    }
+
     func publish(_ publication: SystemSurfacePublication, preferences: SystemSurfacePreferences, locale: Locale) {
         let previous = task
         previous?.cancel()
@@ -286,6 +295,7 @@ final class SystemSurfacePublisher {
             guard !Task.isCancelled, let published = try? await writer.publish(publication, generation: generation),
                 !Task.isCancelled
             else { return }
+            Self.signalCatalog(publication)
             let snapshot = published.snapshot
             let appLocked = snapshot.state == .locked
             let timeZone = TimeZone(identifier: snapshot.timeZoneID) ?? .current
@@ -319,5 +329,21 @@ final class SystemSurfacePublisher {
 extension View {
     func systemSurfaces(_ input: SystemSurfaceHostInput) -> some View {
         modifier(SystemSurfaceHost(input))
+    }
+
+    @ViewBuilder
+    fileprivate func nativeTestCatalogSignal(_ space: UUID?) -> some View {
+        #if DEBUG
+            overlay(alignment: .topLeading) {
+                if let space, NativeAutomationCatalogSignal.shared.spaceID == space {
+                    Color.clear.frame(width: 1, height: 1)
+                        .accessibilityElement()
+                        .accessibilityIdentifier("native.test.surfaces.catalog")
+                        .allowsHitTesting(false)
+                }
+            }
+        #else
+            self
+        #endif
     }
 }

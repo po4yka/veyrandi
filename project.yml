@@ -325,6 +325,8 @@ targets:
     sources:
       - path: UITests
         excludes: [.swiftlint.yml]
+      # A test names its prepared book with the same type that the app decodes.
+      - path: App/NativeTestBook.swift
       - path: Tests/VeyrandiShellTests/ShellTextReading.swift
       - path: Tests/VeyrandiShellTests/ShellMenuGeometry.swift
       - path: Tests/VeyrandiShellTests/ShellRootPanGeometry.swift
@@ -349,6 +351,7 @@ targets:
       - path: UITests/NativeActionReadinessObservation.swift
       - path: UITests/ShellSetupReadiness.swift
       - path: UITests/ShellMenuClosureObservation.swift
+      - path: UITests/ShellMenuDismissal.swift
       - path: Tests/VeyrandiShellTests/ShellTextReading.swift
       - path: Tests/VeyrandiShellTests/ShellMenuGeometry.swift
       - path: Tests/VeyrandiShellTests/ShellFrameContainment.swift
