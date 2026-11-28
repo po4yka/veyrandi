@@ -76,15 +76,24 @@
 
         private var due: [NativeReviewablePurchase] {
             guard let book = ledger.book, let today else { return [] }
-            let due = try? NativePurchaseReviews.due(
-                ledger: book, book: session.book, reportingCurrency: currency?.value?.reportingCurrency,
-                rates: currency?.value?.activeRates ?? [], today: today)
-            return due ?? []
+            do {
+                return try NativePurchaseReviews.due(
+                    ledger: book, book: session.book, reportingCurrency: currency?.value?.reportingCurrency,
+                    rates: currency?.value?.activeRates ?? [], today: today)
+            } catch {
+                NativeFailureLog.record("purchase reviews due", error)
+                return []
+            }
         }
 
         private var returns: [NativeReturnReminder] {
             guard let book = ledger.book, let today else { return [] }
-            return (try? NativePurchaseReviews.returnReminders(ledger: book, book: session.book, today: today)) ?? []
+            do {
+                return try NativePurchaseReviews.returnReminders(ledger: book, book: session.book, today: today)
+            } catch {
+                NativeFailureLog.record("purchase return reminders", error)
+                return []
+            }
         }
 
         private func answer(_ event: EntityID<LedgerEvent>, _ answer: NativeWorthAnswer) async {
@@ -188,8 +197,13 @@
             guard let book = ledger.book, let event = book.events.first(where: { $0.id == purchase.event }) else {
                 return nil
             }
-            return try? NativePurchaseRefund.overRefund(
-                of: event, earlier: session.book.review(for: purchase.event).refunds, in: book)
+            do {
+                return try NativePurchaseRefund.overRefund(
+                    of: event, earlier: session.book.review(for: purchase.event).refunds, in: book)
+            } catch {
+                NativeFailureLog.record("purchase over refund", error)
+                return nil
+            }
         }
 
         private func load() {

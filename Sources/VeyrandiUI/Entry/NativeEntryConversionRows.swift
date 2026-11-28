@@ -19,7 +19,12 @@
             guard let basis,
                 let amount = LocalizedMoneyInput.money(draft.amountText, currency: foreign, locale: inputLocale)
             else { return nil }
-            return try? MoneyCalculations.converted(amount, using: basis).money
+            do {
+                return try MoneyCalculations.converted(amount, using: basis).money
+            } catch {
+                NativeFailureLog.record("entry converted amount", error)
+                return nil
+            }
         }
 
         var body: some View {
@@ -42,7 +47,7 @@
         @ViewBuilder private func conversion(
             _ draft: NativeEntryDraft, foreign: Currency, account: Currency
         ) -> some View {
-            let basis = try? NativeEntryRate.basis(
+            let basis = NativeEntryRateReading.basis(
                 for: draft, source: foreign, destination: account, rates: rates, locale: inputLocale)
             NavigationLink {
                 NativeEntryRateLevel(entry: entry, foreign: foreign, account: account, rates: rates)
@@ -70,6 +75,43 @@
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.entry.accountAmount")
+            }
+        }
+    }
+
+    private enum NativeEntryRateReading {
+        static func basis(
+            for draft: NativeEntryDraft, source: Currency, destination: Currency, rates: [ExchangeRateBasis],
+            locale: Locale
+        ) -> ExchangeRateBasis? {
+            do {
+                return try NativeEntryRate.basis(
+                    for: draft, source: source, destination: destination, rates: rates, locale: locale)
+            } catch is DomainValidationError {
+                return nil
+            } catch {
+                NativeFailureLog.record("entry rate basis", error)
+                return nil
+            }
+        }
+
+        static func saved(
+            pair: CurrencyPair, on date: FinancialDate, rates: [ExchangeRateBasis]
+        ) -> ExchangeRateBasis? {
+            do {
+                return try NativeEntryRate.savedRate(pair: pair, on: date, rates: rates)
+            } catch {
+                NativeFailureLog.record("entry saved rate", error)
+                return nil
+            }
+        }
+
+        static func isValid(_ text: String, locale: Locale) -> Bool {
+            do {
+                _ = try NativeEntryRateInput.parse(text, locale: locale)
+                return true
+            } catch {
+                return false
             }
         }
     }
@@ -127,7 +169,11 @@
         private func choose(_ code: String) {
             guard let currency = Currency(isoCode: code), let book = entry.ledger.book else { return }
             entry.updateInput { draft in
-                if let value = try? draft.selectingCurrency(currency, in: book) { draft = value }
+                do {
+                    draft = try draft.selectingCurrency(currency, in: book)
+                } catch {
+                    NativeFailureLog.record("entry currency selection", error)
+                }
             }
             dismiss()
         }
@@ -148,7 +194,7 @@
         }
         private var saved: ExchangeRateBasis? {
             guard let date = entry.draft?.date else { return nil }
-            return try? NativeEntryRate.savedRate(
+            return NativeEntryRateReading.saved(
                 pair: .init(source: foreign, destination: account), on: date, rates: rates)
         }
         private var text: Binding<String> {
@@ -162,7 +208,7 @@
         }
         private var invalid: Bool {
             guard !hidden, let value = entry.draft?.rateText, !value.isEmpty else { return false }
-            return (try? NativeEntryRateInput.parse(value, locale: inputLocale)) == nil
+            return !NativeEntryRateReading.isValid(value, locale: inputLocale)
         }
 
         var body: some View {

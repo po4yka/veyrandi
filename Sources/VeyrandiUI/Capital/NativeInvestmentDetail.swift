@@ -43,7 +43,7 @@
             else {
                 return nil
             }
-            return try? InvestmentEngine.evaluate(source, read: read, cutoff: cutoff, at: Date())
+            return NativeCapitalReading.evaluation(source, read: read, cutoff: cutoff)
         }
         var body: some View {
             let evaluated = calculation
@@ -259,7 +259,7 @@
         }
         private func openOpening(_ source: InvestmentHoldingPlan, asset: InvestmentAsset) {
             guard let cutoff = NativeFinancialDay.current(referenceDate), let read = ledger.financialRead,
-                let original = try? NativeInvestmentOpeningPreparation.originalValues(source)
+                let original = NativeCapitalReading.openingValues(source)
             else { openingUnavailable = true; return }
             let name = shell.capturedSpace.name
             openingUnavailable = false
@@ -330,7 +330,7 @@
         }
         private func openPrice(_ asset: InvestmentAsset, editing: PriceObservation?) {
             guard let cutoff = NativeFinancialDay.current(referenceDate),
-                let input = try? NativeInvestmentPriceInput(source: asset, cutoff: cutoff, editing: editing)
+                let input = NativeCapitalReading.priceInput(asset, cutoff: cutoff, editing: editing)
             else { return }
             priceRoute = .init(input: input, original: editing)
         }
@@ -355,10 +355,7 @@
             _ title: LocalizedStringKey, _ value: ExactQuantity?, id: String,
             missing: LocalizedStringKey = "Unavailable"
         ) -> some View {
-            let projected = value.flatMap { quantity -> QuantizedMoney? in
-                guard case .money(let currency) = quantity.unit else { return nil }
-                return try? MoneyCalculations.quantize(quantity, using: .init(scale: currency.minorUnits))
-            }
+            let projected = value.flatMap { NativeMoneyProjection.quantized($0, stage: "investment detail amount") }
             return LabeledContent {
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)

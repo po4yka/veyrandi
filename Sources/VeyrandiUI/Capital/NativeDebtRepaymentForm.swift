@@ -182,10 +182,13 @@
             guard let book = capturedRead?.ledger ?? ledger.book else {
                 return Localizer(locale: locale)("Unavailable")
             }
-            return
-                (try? NativeAccountUnitLabel.text(
-                    for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
-                ?? Localizer(locale: locale)("Unavailable")
+            do {
+                return try NativeAccountUnitLabel.text(
+                    for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale)
+            } catch {
+                NativeFailureLog.record("debt repayment account label", error)
+                return Localizer(locale: locale)("Unavailable")
+            }
         }
         private var date: Binding<Date> {
             .init(
@@ -362,12 +365,7 @@
             .accessibilityElement(children: .combine).accessibilityIdentifier(id)
         }
         private func quantity(_ title: LocalizedStringKey, _ value: ExactQuantity, id: String) -> some View {
-            let money: QuantizedMoney?
-            if case .money(let currency) = value.unit {
-                money = try? MoneyCalculations.quantize(value, using: .init(scale: currency.minorUnits))
-            } else {
-                money = nil
-            }
+            let money = NativeMoneyProjection.quantized(value, stage: "debt repayment amount")
             return LabeledContent {
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)

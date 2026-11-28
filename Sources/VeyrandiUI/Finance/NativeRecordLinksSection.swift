@@ -73,6 +73,15 @@
                 hidden: hidden, locale: locale)
         }
 
+        private func refundNet(in book: LedgerBook) -> Money? {
+            do {
+                return try NativePurchaseRefund.remaining(of: event, in: book)
+            } catch {
+                NativeFailureLog.record("refund net amount", error)
+                return nil
+            }
+        }
+
         @ViewBuilder private func refunds(_ book: LedgerBook) -> some View {
             let linked = book.linkedRecords(of: event.id).filter { record in
                 record.components.contains { $0.purpose == .refund }
@@ -87,7 +96,7 @@
                         }
                         .buttonStyle(.plain)
                     }
-                    if !hidden, let net = try? NativePurchaseRefund.remaining(of: event, in: book) {
+                    if !hidden, let net = refundNet(in: book) {
                         let displayed = net.isNegative ? net.negated() : net
                         LabeledContent {
                             Text(verbatim: Localizer(locale: locale).money(displayed)).monospacedDigit()

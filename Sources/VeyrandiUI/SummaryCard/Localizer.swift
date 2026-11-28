@@ -1,4 +1,5 @@
 import Foundation
+import VeyrandiApplication
 import VeyrandiCore
 
 struct Localizer {
@@ -33,9 +34,11 @@ struct Localizer {
 
     func capitalAmount(_ quantity: ExactQuantity) -> String? {
         guard case .money(let currency) = quantity.unit else { return nil }
-        let finite = try? MoneyCalculations.quantize(quantity, using: .init(scale: 127))
-        if let finite, !finite.quantization.wasRounded {
-            return capitalAmount(finite.money)
+        do {
+            let finite = try MoneyCalculations.quantize(quantity, using: .init(scale: 127))
+            if !finite.quantization.wasRounded { return capitalAmount(finite.money) }
+        } catch {
+            NativeFailureLog.record("Quantize capital amount", error)
         }
         let value = quantity.value
         return value.canonicalNumerator + "/" + value.canonicalDenominator + " " + currency.code

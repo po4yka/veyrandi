@@ -31,9 +31,14 @@
                 let reporting = current.options.lazy.flatMap(\.costs).compactMap(\.price).first?.currency
                     ?? current.currency ?? currencySession?.value?.reportingCurrency
             else { return nil }
-            return try? NativePlanComparison.compare(
-                current, read: read, cutoff: today, rates: currencySession?.value?.activeRates ?? [],
-                reporting: reporting)
+            do {
+                return try NativePlanComparison.compare(
+                    current, read: read, cutoff: today, rates: currencySession?.value?.activeRates ?? [],
+                    reporting: reporting)
+            } catch {
+                NativeFailureLog.record("Plan comparison", error)
+                return nil
+            }
         }
 
         var body: some View {
@@ -200,10 +205,15 @@
             guard let draft, let reporting, let read = ledger.financialRead,
                 let today = NativeFinancialDay.current(referenceDate)
             else { return nil }
-            return try? NativePlanScenarioRun.evaluate(
-                draft, plan: plan, plans: life?.book?.plans ?? [plan], read: read,
-                market: .init(
-                    cutoff: today, rates: currencySession?.value?.activeRates ?? [], reporting: reporting))
+            do {
+                return try NativePlanScenarioRun.evaluate(
+                    draft, plan: plan, plans: life?.book?.plans ?? [plan], read: read,
+                    market: .init(
+                        cutoff: today, rates: currencySession?.value?.activeRates ?? [], reporting: reporting))
+            } catch {
+                NativeFailureLog.record("Plan scenario", error)
+                return nil
+            }
         }
 
         var body: some View {

@@ -76,11 +76,11 @@
         private func selection(_ review: NativeReviewedLocalBookSelection) -> some View {
             Section {
                 if let target = review.registry.books.first(where: { $0.spaceID == review.target.spaceID }) {
-                    let labels = try? NativeLocalBookLabels(fullRegistryBooks: review.registry.books)
+                    let labels = NativeLocalBookLabels.displayLabels(fullRegistryBooks: review.registry.books)
                     LabeledContent {
                         Text(
-                            verbatim: (try? labels?.label(for: target, hidden: hidden, locale: locale))
-                                ?? Localizer(locale: locale)("Unavailable")
+                            verbatim: NativeLocalBookLabels.displayLabel(
+                                for: target, labels: labels, hidden: hidden, locale: locale)
                         )
                         .accessibilityIdentifier(
                             "native.localBooks.selection.name.\(target.spaceID.rawValue.uuidString)"
@@ -126,15 +126,15 @@
                 NativeDataRestoreLink()
                 NativeDataDeletionPendingCopies()
                 if let value = session.value {
-                    let labels = try? NativeLocalBookLabels(fullRegistryBooks: value.books)
+                    let labels = NativeLocalBookLabels.displayLabels(fullRegistryBooks: value.books)
                     ForEach(value.books, id: \.spaceID) { book in
                         Button {
                             Task { await session.prepare(spaceID: book.spaceID) }
                         } label: {
                             HStack {
                                 Text(
-                                    verbatim: (try? labels?.label(for: book, hidden: hidden, locale: locale))
-                                        ?? Localizer(locale: locale)("Unavailable"))
+                                    verbatim: NativeLocalBookLabels.displayLabel(
+                                        for: book, labels: labels, hidden: hidden, locale: locale))
                                 Spacer()
                                 if value.selectedSpaceID == book.spaceID { Image(systemName: "checkmark") }
                             }

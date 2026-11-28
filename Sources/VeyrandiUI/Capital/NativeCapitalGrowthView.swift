@@ -102,7 +102,12 @@
             input.monthlyContribution = signed
             input.annualReturnPercent = rate; input.annualInflationPercent = inflation
             input.annualFeePercent = fee; input.taxPercent = tax; input.years = years
-            return try? NativeCapitalGrowthProjection.calculate(input, read: read, today: today)
+            do {
+                return try NativeCapitalGrowthProjection.calculate(input, read: read, today: today)
+            } catch {
+                NativeFailureLog.record("capital growth projection", error)
+                return nil
+            }
         }
     }
 

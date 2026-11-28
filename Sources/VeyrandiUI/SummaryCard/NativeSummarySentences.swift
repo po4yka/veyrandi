@@ -62,6 +62,15 @@
             if let text { NativeSentenceText(text: text, identifier: "native.capital.sentence") }
         }
 
+        private var dayBeforePeriod: FinancialDate? {
+            do {
+                return try period.start.adding(days: -1)
+            } catch {
+                NativeFailureLog.record("Find day before net worth period", error)
+                return nil
+            }
+        }
+
         private var text: Text? {
             if hidden { return Text("Net worth: amounts as of \(span(day(capital.asOf))) are hidden.", bundle: bundle) }
             guard capital.netWorth != nil else {
@@ -70,7 +79,7 @@
                     ? Text("Your net worth is incomplete: a current price is unavailable.", bundle: bundle)
                     : Text("Your net worth is incomplete: a current rate is unavailable.", bundle: bundle)
             }
-            guard period.contains(capital.asOf), let baseline = try? period.start.adding(days: -1) else { return nil }
+            guard period.contains(capital.asOf), let baseline = dayBeforePeriod else { return nil }
             guard let change = capital.monthChange else {
                 return Text("Your net worth has no earlier month end to compare with.", bundle: bundle)
             }
@@ -107,11 +116,20 @@
             if let text { NativeSentenceText(text: text, identifier: "native.overview.trip.sentence") }
         }
 
+        private func planDifference(plan: Money, spent: Money) -> Money? {
+            do {
+                return try plan.subtracting(spent)
+            } catch {
+                NativeFailureLog.record("Subtract trip spending from plan", error)
+                return nil
+            }
+        }
+
         private var text: Text? {
             if hidden { return Text("Amounts of this trip or event are hidden.", bundle: bundle) }
             let plan = trip.definition.budget
             guard let spent = projection?.spent, spent.money.currency == plan.currency,
-                let difference = try? plan.subtracting(spent.money)
+                let difference = planDifference(plan: plan, spent: spent.money)
             else { return nil }
             let estimated = projection?.isEstimated == true || spent.quantization.wasRounded
             let money = Localizer(locale: locale)

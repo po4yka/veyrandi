@@ -124,7 +124,7 @@
             } else {
                 cost = nil
             }
-            return try? .init(quantity: quantity, ownershipPercent: ownership, cost: cost)
+            return .entered(quantity: quantity, ownershipPercent: ownership, cost: cost)
         }
     }
 #endif

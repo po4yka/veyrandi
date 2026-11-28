@@ -33,7 +33,11 @@
             return LocalizedMoneyInput.money(amountText, currency: currency, locale: locale)
         }
         private var rate: ExactDecimal? {
-            try? NativeDebtRateInput.parse(rateText, localeIdentifier: locale.identifier)
+            do {
+                return try NativeDebtRateInput.parse(rateText, localeIdentifier: locale.identifier)
+            } catch {
+                return nil
+            }
         }
         private var canReview: Bool {
             guard NativeFinancialDay.from(date) != nil else { return false }

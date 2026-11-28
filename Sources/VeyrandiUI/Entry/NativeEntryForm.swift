@@ -188,14 +188,6 @@
             return draft.purpose == .expense || draft.purpose == .income ? draft : nil
         }
 
-        private func openTemplateEditor(_ draft: NativeEntryDraft) {
-            guard let book = entry.ledger.book,
-                let seed = try? NativeTemplateSeed.template(
-                    from: draft, amount: parsedInputAmount, in: book, at: Date())
-            else { return }
-            templateEditor = .init(prefill: seed, locale: inputLocale)
-        }
-
         @ViewBuilder private var transferTerms: some View {
             if entry.draft?.kind == .transfer {
                 accountPicker(
@@ -217,16 +209,25 @@
     }
 
     extension NativeEntryForm {
+        private func openTemplateEditor(_ draft: NativeEntryDraft) {
+            guard let book = entry.ledger.book else { return }
+            do {
+                guard
+                    let seed = try NativeTemplateSeed.template(
+                        from: draft, amount: parsedInputAmount, in: book, at: Date())
+                else { return }
+                templateEditor = .init(prefill: seed, locale: inputLocale)
+            } catch {
+                NativeFailureLog.record("entry template seed", error)
+            }
+        }
+
         private func evaluateArithmetic() {
             guard entry.defaults?.arithmetic == true, let draft = entry.draft, let source = unit(draft.source),
                 draft.amountText.dropFirst().contains(where: { "+-\u{2212}".contains($0) })
             else { return }
             let currency = draft.foreignCurrency ?? source.currency
-            guard
-                let value = try? NativeEntryArithmetic.evaluate(
-                    draft.amountText, maximumFractionDigits: currency.minorUnits,
-                    localeIdentifier: inputLocale.identifier)
-            else { return }
+            guard let value = NativeEntryArithmetic.value(draft.amountText, currency, inputLocale) else { return }
             entry.updateInput {
                 $0.amountText = LocalizedMoneyInput.text(Money(value, currency: currency), locale: inputLocale)
             }
@@ -313,12 +314,10 @@
             let currency = draft.foreignCurrency ?? source.currency
             var amount = LocalizedMoneyInput.money(draft.amountText, currency: currency, locale: inputLocale)
             if amount == nil, entry.defaults?.arithmetic == true,
-                let value = try? NativeEntryArithmetic.evaluate(
-                    draft.amountText, maximumFractionDigits: currency.minorUnits,
-                    localeIdentifier: inputLocale.identifier)
+                let value = NativeEntryArithmetic.value(draft.amountText, currency, inputLocale)
             {
                 let sum = Money(value, currency: currency)
-                if (try? sum.requireEntryPrecision()) != nil { amount = sum }
+                if sum.hasEntryPrecision { amount = sum }
             }
             guard let amount, amount.isPositive else { return nil }
             return amount
@@ -391,10 +390,8 @@
 
         private func accountUnitLabel(_ unit: AccountUnit) -> String {
             guard let book = entry.ledger.book else { return Localizer(locale: locale)("Unavailable") }
-            return
-                (try? NativeAccountUnitLabel.text(
-                    for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
-                ?? Localizer(locale: locale)("Unavailable")
+            return NativeAccountUnitLabel.displayText(
+                for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale)
         }
         private func amountField(
             _ title: LocalizedStringKey, keyPath: WritableKeyPath<NativeEntryDraft, String>, identifier: String

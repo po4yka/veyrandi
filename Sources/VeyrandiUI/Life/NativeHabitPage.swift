@@ -21,8 +21,13 @@
         var body: some View {
             LumenList {
                 if let habit, let today {
-                    let summary = ledger.financialRead.flatMap {
-                        try? NativeHabitRecords.summary(habit, read: $0, cutoff: today)
+                    let summary = ledger.financialRead.flatMap { read -> NativeHabitRecords.Summary? in
+                        do {
+                            return try NativeHabitRecords.summary(habit, read: read, cutoff: today)
+                        } catch {
+                            NativeFailureLog.record("Habit summary", error)
+                            return nil
+                        }
                     }
                     summarySection(summary)
                     slotsSection(habit, summary: summary)

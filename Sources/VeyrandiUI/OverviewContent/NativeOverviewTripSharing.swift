@@ -10,10 +10,14 @@
         let read: FinancialEngineRead?
 
         func save(_ trip: NativeOverviewTrip, extras: NativeTripExtras) async -> Bool {
-            guard let content, let read, let revision = content.value?.revision,
-                let proposed = try? trip.with(extras: extras)
-            else { return false }
-            return await content.saveTrip(proposed, read: read, expectedRevision: revision)
+            guard let content, let read, let revision = content.value?.revision else { return false }
+            do {
+                let proposed = try trip.with(extras: extras)
+                return await content.saveTrip(proposed, read: read, expectedRevision: revision)
+            } catch {
+                NativeFailureLog.record("overview trip extras", error)
+                return false
+            }
         }
     }
 
@@ -62,8 +66,13 @@
 
         private func conversion(to target: Currency) -> NativeConversion? {
             guard let today = NativeFinancialDay.from(Date()) else { return nil }
-            return try? NativeCurrencyConverter.convert(
-                spent, to: target, rates: currency?.value?.activeRates ?? [], today: today)
+            do {
+                return try NativeCurrencyConverter.convert(
+                    spent, to: target, rates: currency?.value?.activeRates ?? [], today: today)
+            } catch {
+                NativeFailureLog.record("overview trip travel conversion", error)
+                return nil
+            }
         }
     }
 

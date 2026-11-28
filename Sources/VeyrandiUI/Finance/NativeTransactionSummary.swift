@@ -104,30 +104,32 @@
         extension NativeTransactionTotals {
             init(lines: [Line]) { self.lines = lines }
 
-            static func threeCurrencies() throws -> Self {
+            static func threeCurrencies() -> Self {
                 let sides: [(String, String, Currency)] = [
                     ("1234567.89", "234567.80", .eur), ("0", "150.71", .gel), ("98765.40", "100000", .usd),
                 ]
-                return try .init(
-                    lines: sides.map { income, expense, currency in
-                        let income = try Money(income, currency: currency)
-                        let expense = try Money(expense, currency: currency)
-                        return .init(income: income, expense: expense, difference: try income.subtracting(expense))
-                    })
+                do {
+                    return try .init(
+                        lines: sides.map { income, expense, currency in
+                            let income = try Money(income, currency: currency)
+                            let expense = try Money(expense, currency: currency)
+                            return .init(income: income, expense: expense, difference: try income.subtracting(expense))
+                        })
+                } catch {
+                    preconditionFailure("transaction totals preview fixture: \(error)")
+                }
             }
         }
 
         #Preview("Three currencies") {
-            if let totals = try? NativeTransactionTotals.threeCurrencies() {
-                NativeTransactionSummary(count: 128, totals: totals).padding(Lumen.pageMargin)
-            }
+            NativeTransactionSummary(count: 128, totals: NativeTransactionTotals.threeCurrencies())
+                .padding(Lumen.pageMargin)
         }
 
         #Preview("Three currencies, AX 3") {
-            if let totals = try? NativeTransactionTotals.threeCurrencies() {
-                NativeTransactionSummary(count: 128, totals: totals).padding(Lumen.pageMargin)
-                    .dynamicTypeSize(.accessibility3)
-            }
+            NativeTransactionSummary(count: 128, totals: NativeTransactionTotals.threeCurrencies())
+                .padding(Lumen.pageMargin)
+                .dynamicTypeSize(.accessibility3)
         }
     #endif
 
@@ -181,6 +183,15 @@
     struct NativeTransactionDayText {
         let locale: Locale
 
+        private func day(before today: FinancialDate) -> FinancialDate? {
+            do {
+                return try today.adding(days: -1)
+            } catch {
+                NativeFailureLog.record("transaction day label", error)
+                return nil
+            }
+        }
+
         func label(_ date: FinancialDate, today: FinancialDate?) -> String {
             guard let shown = NativeFinancialDay.display(date) else { return Localizer(locale: locale)("Unavailable") }
             var style = Date.FormatStyle().locale(locale).weekday(.abbreviated).day().month(.abbreviated)
@@ -188,7 +199,7 @@
             let text = shown.formatted(style)
             let localizer = Localizer(locale: locale)
             if date == today { return localizer("Today") + " · " + text }
-            if let today, let yesterday = try? today.adding(days: -1), date == yesterday {
+            if let today, let yesterday = day(before: today), date == yesterday {
                 return localizer("Yesterday") + " · " + text
             }
             return text

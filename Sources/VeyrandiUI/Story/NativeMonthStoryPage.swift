@@ -14,7 +14,14 @@
         @State private var story: NativeMonthStory?
         @State private var failed = false
 
-        private var storyMonth: NativeStoryMonth? { try? NativeStoryMonth(year: year, month: month) }
+        private var storyMonth: NativeStoryMonth? {
+            do {
+                return try NativeStoryMonth(year: year, month: month)
+            } catch {
+                NativeFailureLog.record("Resolve story month", error)
+                return nil
+            }
+        }
         private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
 
         private var input: NativeMonthReportInput? {
@@ -70,9 +77,14 @@
             guard let input else { return }
             let report = await input.report()
             guard !Task.isCancelled else { return }
-            if let report, let built = try? NativeMonthStoryCalculation.make(report: report, today: input.today) {
-                story = built
-            } else {
+            guard let report else {
+                failed = true
+                return
+            }
+            do {
+                story = try NativeMonthStoryCalculation.make(report: report, today: input.today)
+            } catch {
+                NativeFailureLog.record("Calculate month story", error)
                 failed = true
             }
         }
@@ -109,8 +121,17 @@
             .accessibilityElement(children: .combine)
         }
 
+        private var isComplete: Bool {
+            do {
+                return try month.isComplete(today: today)
+            } catch {
+                NativeFailureLog.record("Check story month completeness", error)
+                return false
+            }
+        }
+
         @ViewBuilder private var caption: some View {
-            if (try? month.isComplete(today: today)) == true {
+            if isComplete {
                 Text.shell("The month is complete.")
             } else if let date = NativeFinancialDay.display(today) {
                 Text(

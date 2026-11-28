@@ -32,9 +32,7 @@
         }
 
         @ViewBuilder private var allowance: some View {
-            if let line, let today = NativeFinancialDay.current(referenceDate),
-                case .value(let value)? = try? NativePurchaseChecks.allowanceLine(line, today: today)
-            {
+            if case .value(let value)? = allowanceLine {
                 if let short = value.shortBy {
                     Text.shell("\(text.money(value.perDay)) a day · Short by \(text.money(short)) if confirmed")
                 } else {
@@ -43,17 +41,32 @@
             }
         }
 
+        private var allowanceLine: NativeCheckLine<NativeAllowanceAfter>? {
+            guard let line, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            do {
+                return try NativePurchaseChecks.allowanceLine(line, today: today)
+            } catch {
+                NativeFailureLog.record("wallet allowance line", error)
+                return nil
+            }
+        }
+
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
 
         private var line: NativeCheckLine<NativeEnvelopeAfter>? {
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
-                let category = NativePurchaseEnvelopes.category(forMerchant: capture.merchant, ledger: read.ledger),
-                let rates = try? NativeRatesToday.forPurchase(
+                let category = NativePurchaseEnvelopes.category(forMerchant: capture.merchant, ledger: read.ledger)
+            else { return nil }
+            do {
+                let rates = try NativeRatesToday.forPurchase(
                     price: capture.amount, read: read, rates: currencySession?.value?.activeRates,
                     reportingCurrency: currencySession?.value?.reportingCurrency, today: today)
-            else { return nil }
-            return try? NativePurchaseChecks.envelopeLine(
-                .init(price: capture.amount, category: category), read: read, rates: rates, today: today)
+                return try NativePurchaseChecks.envelopeLine(
+                    .init(price: capture.amount, category: category), read: read, rates: rates, today: today)
+            } catch {
+                NativeFailureLog.record("wallet envelope line", error)
+                return nil
+            }
         }
     }
 #endif

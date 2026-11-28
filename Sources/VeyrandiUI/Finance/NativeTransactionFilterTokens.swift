@@ -52,8 +52,12 @@
             _ range: FinancialDateRange, by months: Int, symbol: String, label: LocalizedStringKey, identifier: String
         ) -> some View {
             Button {
-                guard let next = try? NativeMonthStep.step(range, by: months) else { return }
-                query.start = next.start; query.end = next.end
+                do {
+                    let next = try NativeMonthStep.step(range, by: months)
+                    query.start = next.start; query.end = next.end
+                } catch {
+                    NativeFailureLog.record("transaction month step", error)
+                }
             } label: {
                 Image(systemName: symbol).font(.caption.weight(.semibold)).frame(minWidth: 44, minHeight: 44)
             }

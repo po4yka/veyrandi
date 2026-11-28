@@ -192,7 +192,12 @@
             guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
                 return nil
             }
-            return try? NativeSubscriptionPreparation.evaluate(plan, read: read, cutoff: cutoff)
+            do {
+                return try NativeSubscriptionPreparation.evaluate(plan, read: read, cutoff: cutoff)
+            } catch {
+                NativeFailureLog.record("subscription cost calculation", error)
+                return nil
+            }
         }
     }
 #endif

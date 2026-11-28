@@ -17,7 +17,15 @@
             try FinancialDate(year: year, month: month, day: day)
         }
 
-        static var today: FinancialDate? { try? day(2026, 9, 24) }
+        static func built<T>(_ what: String, _ make: () throws -> T) -> T {
+            do {
+                return try make()
+            } catch {
+                preconditionFailure("\(what) fixture: \(error)")
+            }
+        }
+
+        static var today: FinancialDate { built("today") { try day(2026, 9, 24) } }
 
         private static func subscription(
             _ name: String, _ schedule: RecurrenceSchedule, anchor: FinancialDate, steps: [Step]
@@ -65,21 +73,25 @@
             ]
         }
 
-        static func plan(_ plans: [SubscriptionPlan]) -> NativeSubscriptionPlan? {
-            guard let today else { return nil }
-            return try? NativeSubscriptionPlan.make(plans: plans, today: today, reportingCurrency: .eur)
+        static func plan(_ plans: [SubscriptionPlan]) -> NativeSubscriptionPlan {
+            built("subscription plan") {
+                try NativeSubscriptionPlan.make(plans: plans, today: today, reportingCurrency: .eur)
+            }
         }
 
-        static var loaded: NativeSubscriptionPlan? { (try? plans()).flatMap(plan) }
-        static var incomplete: NativeSubscriptionPlan? { (try? plans(missingPrice: true)).flatMap(plan) }
+        static var loaded: NativeSubscriptionPlan { plan(built("plans") { try plans() }) }
+        static var incomplete: NativeSubscriptionPlan { plan(built("plans") { try plans(missingPrice: true) }) }
 
         static var share: NativeSubscriptionMonthShare? {
-            guard let average = loaded?.averageMonth, let month = try? day(2026, 9, 1) else { return nil }
+            guard let average = loaded.averageMonth else { preconditionFailure("average month fixture") }
             func quantity(_ amount: String) -> ExactQuantity? {
                 (Money(exactly: amount, currency: .eur)).map { MoneyCalculations.quantity($0) }
             }
-            return try? NativeSubscriptionMonthShare.make(
-                averageMonth: average, spending: quantity("1378.22"), income: quantity("3410.00"), month: month)
+            return built("month share") {
+                try NativeSubscriptionMonthShare.make(
+                    averageMonth: average, spending: quantity("1378.22"), income: quantity("3410.00"),
+                    month: day(2026, 9, 1))
+            }
         }
     }
 #endif

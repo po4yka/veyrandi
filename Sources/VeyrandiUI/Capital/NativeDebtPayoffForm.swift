@@ -33,11 +33,17 @@
                 onDiscard: { operationID = UUID() }, fields: { fields }, review: reviewFacts
             )
             .onAppear {
-                if let date = (try? NativeDebtPayoffDates.monthly(onDayOf: today, after: today, count: 1))?.first,
-                    let shown = NativeFinancialDay.display(date)
-                {
-                    start = shown
-                }
+                if let shown = firstPaymentDay { start = shown }
+            }
+        }
+
+        private var firstPaymentDay: Date? {
+            do {
+                let dates = try NativeDebtPayoffDates.monthly(onDayOf: today, after: today, count: 1)
+                return dates.first.flatMap(NativeFinancialDay.display)
+            } catch {
+                NativeFailureLog.record("debt payoff first payment date", error)
+                return nil
             }
         }
 

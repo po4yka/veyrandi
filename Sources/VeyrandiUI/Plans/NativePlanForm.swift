@@ -302,10 +302,9 @@
         }
 
         private var liveTotal: Money? {
-            guard !priceUnknown, let price = try? money(amount) else { return nil }
-            let extra = (try? money(fees)) ?? nil
-            return try? NativePlanPurchase(quantity: quantity, price: price, fees: extra, feesIncluded: feesIncluded)
-                .total()
+            guard !priceUnknown, let currency else { return nil }
+            return NativePlanPurchaseInput(amount: amount, fees: fees, quantity: quantity, feesIncluded: feesIncluded)
+                .total(currency: currency, locale: locale)
         }
 
         private var dated: Binding<Bool> {

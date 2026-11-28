@@ -85,7 +85,11 @@
                 }
             }
             guard parsed.allSatisfy({ $0 != nil }) else { return nil }
-            return try? NativeWaitTiers(rows: parsed.compactMap { $0 })
+            do {
+                return try NativeWaitTiers(rows: parsed.compactMap { $0 })
+            } catch {
+                return nil
+            }
         }
 
         private func save() async {

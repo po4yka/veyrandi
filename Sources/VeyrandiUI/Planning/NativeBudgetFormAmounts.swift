@@ -118,7 +118,7 @@ enum NativeBudgetFormAmounts {
         let limit =
             input.envelopes.isEmpty
             ? (LocalizedMoneyInput.money(texts.limit, currency: currency, locale: locale))
-            : (try? sum(limits.values, currency: currency))
+            : recordedSum(limits.values, currency: currency)
         return .init(limit: limit ?? Money(.zero, currency: currency), envelopes: limits)
     }
 
@@ -126,7 +126,16 @@ enum NativeBudgetFormAmounts {
         guard let currency = input.currency else { return nil }
         let limits = envelopes(input, texts: texts, currency: currency, locale: locale)
         guard limits.count == input.envelopes.count else { return nil }
-        return try? sum(limits.values, currency: currency)
+        return recordedSum(limits.values, currency: currency)
+    }
+
+    private static func recordedSum(_ values: some Sequence<Money>, currency: Currency) -> Money? {
+        do {
+            return try sum(values, currency: currency)
+        } catch {
+            NativeFailureLog.record("budget form amounts sum", error)
+            return nil
+        }
     }
 
     private static func envelopes(

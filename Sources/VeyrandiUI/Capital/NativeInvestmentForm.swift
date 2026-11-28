@@ -181,7 +181,7 @@
             } else {
                 cost = nil
             }
-            return try? .init(quantity: quantity, ownershipPercent: ownership, cost: cost)
+            return .entered(quantity: quantity, ownershipPercent: ownership, cost: cost)
         }
         private var currency: Binding<String?> {
             .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap { Currency(isoCode: $0) } })

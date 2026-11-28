@@ -18,7 +18,12 @@
 
         private var days: [NativePlannedDay] {
             guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return [] }
-            return (try? NativePlannedCalendar.runway(in: book, today: today)) ?? []
+            do {
+                return try NativePlannedCalendar.runway(in: book, today: today)
+            } catch {
+                NativeFailureLog.record("overview runway", error)
+                return []
+            }
         }
 
         var body: some View {

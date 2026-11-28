@@ -10,7 +10,7 @@
             try FinancialDate(year: year, month: month, day: day)
         }
 
-        static var today: FinancialDate? { try? day(2026, 9, 24) }
+        static var today: FinancialDate { NativeSubscriptionCostPreviewFixture.built("today") { try day(2026, 9, 24) } }
 
         struct Term {
             let first: FinancialDate
@@ -48,27 +48,37 @@
         }
 
         static var announced: SubscriptionPlan? {
-            try? plan([
-                term([2025, 1, 1], [2026, 11, 21], "12.99"),
-                term([2026, 11, 22], [2027, 9, 30], "15.99"),
-            ])
+            NativeSubscriptionCostPreviewFixture.built("announced") {
+                try plan([
+                    term([2025, 1, 1], [2026, 11, 21], "12.99"),
+                    term([2026, 11, 22], [2027, 9, 30], "15.99"),
+                ])
+            }
         }
 
         static var threeSteps: SubscriptionPlan? {
-            try? plan([
-                term([2025, 1, 1], [2026, 2, 28], "9.99"),
-                term([2026, 3, 1], [2026, 11, 21], "12.99"),
-                term([2026, 11, 22], [2027, 9, 30], "15.99"),
-            ])
+            NativeSubscriptionCostPreviewFixture.built("three steps") {
+                try plan([
+                    term([2025, 1, 1], [2026, 2, 28], "9.99"),
+                    term([2026, 3, 1], [2026, 11, 21], "12.99"),
+                    term([2026, 11, 22], [2027, 9, 30], "15.99"),
+                ])
+            }
         }
 
-        static var oneTerm: SubscriptionPlan? { try? plan([term([2025, 1, 1], [2027, 9, 30], "12.99")]) }
+        static var oneTerm: SubscriptionPlan? {
+            NativeSubscriptionCostPreviewFixture.built("one term") {
+                try plan([term([2025, 1, 1], [2027, 9, 30], "12.99")])
+            }
+        }
 
         static var mixed: SubscriptionPlan? {
-            try? plan([
-                term([2025, 1, 1], [2026, 11, 21], "12.99"),
-                term([2026, 11, 22], [2027, 9, 30], "14.99", currency: .usd),
-            ])
+            NativeSubscriptionCostPreviewFixture.built("mixed") {
+                try plan([
+                    term([2025, 1, 1], [2026, 11, 21], "12.99"),
+                    term([2026, 11, 22], [2027, 9, 30], "14.99", currency: .usd),
+                ])
+            }
         }
     }
 
@@ -77,8 +87,8 @@
 
         var body: some View {
             List {
-                if let plan, let today = PriceHistoryPreview.today {
-                    NativeSubscriptionPriceHistorySection(plan: plan, today: today)
+                if let plan {
+                    NativeSubscriptionPriceHistorySection(plan: plan, today: PriceHistoryPreview.today)
                     Section { Text(verbatim: "Section end") }
                 }
             }

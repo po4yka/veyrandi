@@ -9,10 +9,14 @@
             (fraction.decimalValue * 100).formatted(.number.locale(locale).precision(.fractionLength(0...4))) + "%"
         }
         static func percent(_ fraction: ExactRational, locale: Locale) -> String {
-            guard
-                let value = try? fraction.multiplied(by: ExactRational(ExactDecimal("100")))
+            let value: ExactDecimal
+            do {
+                value = try fraction.multiplied(by: ExactRational(ExactDecimal(integer: 100)))
                     .quantized(using: .init(scale: 1)).value
-            else { return "—" }
+            } catch {
+                NativeFailureLog.record("portfolio percent", error)
+                return "—"
+            }
             return value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...1))) + "%"
         }
     }
@@ -29,22 +33,34 @@
         private var query: NativeOverviewQuery? {
             let day = referenceDate ?? Date()
             guard let currency = currency?.value?.reportingCurrency,
-                let period = OverviewPresentation.month(containing: day), let today = NativeFinancialDay.from(day),
-                let query = try? NativeOverviewQuery(
+                let period = OverviewPresentation.month(containing: day), let today = NativeFinancialDay.from(day)
+            else { return nil }
+            do {
+                return try NativeOverviewQuery(
                     period: period, today: today,
                     firstWeekday: referenceDate == nil ? (locale.calendar.firstWeekday + 5) % 7 + 1 : 1,
                     reportingCurrency: currency,
                     rates: self.currency?.value?.activeRates ?? [], valuationInstant: valuationInstant ?? day,
                     timeZone: .current)
-            else { return nil }
-            return query
+            } catch {
+                NativeFailureLog.record("portfolio review query", error)
+                return nil
+            }
+        }
+
+        private func review(for query: NativeOverviewQuery) -> NativePortfolioReview? {
+            guard let read = ledger.financialRead else { return nil }
+            do {
+                return try NativePortfolioReview.read(read, query: query)
+            } catch {
+                NativeFailureLog.record("portfolio review read", error)
+                return nil
+            }
         }
 
         var body: some View {
             let query = query
-            let review = query.flatMap { query in
-                ledger.financialRead.flatMap { try? NativePortfolioReview.read($0, query: query) }
-            }
+            let review = query.flatMap { review(for: $0) }
             LumenList {
                 if let review, !review.lines.isEmpty {
                     Section {

@@ -7,7 +7,25 @@
     enum OverviewPresentation {
         static func money(_ quantity: ExactQuantity?) -> Money? {
             guard let quantity, case let .money(currency) = quantity.unit else { return nil }
-            return try? MoneyCalculations.quantize(quantity, using: .init(scale: currency.minorUnits)).money
+            return quantized(quantity, currency: currency)?.money
+        }
+
+        private static func quantized(_ quantity: ExactQuantity, currency: Currency) -> QuantizedMoney? {
+            do {
+                return try MoneyCalculations.quantize(quantity, using: .init(scale: currency.minorUnits))
+            } catch {
+                NativeFailureLog.record("overview money quantize", error)
+                return nil
+            }
+        }
+
+        static func chartCategories(_ categories: [NativeOverviewCategory]) -> [NativeOverviewCategory]? {
+            do {
+                return try NativeOverviewProjection.chartCategories(categories)
+            } catch {
+                NativeFailureLog.record("overview chart categories", error)
+                return nil
+            }
         }
 
         static func spoken(_ money: Money, estimated: Bool, locale: Locale, signed: Bool = false) -> String {
@@ -18,8 +36,7 @@
 
         static func wasRounded(_ quantity: ExactQuantity?) -> Bool {
             guard let quantity, case .money(let currency) = quantity.unit else { return false }
-            return (try? MoneyCalculations.quantize(quantity, using: .init(scale: currency.minorUnits)))?
-                .quantization.wasRounded == true
+            return quantized(quantity, currency: currency)?.quantization.wasRounded == true
         }
 
         static func geometry(_ quantity: ExactQuantity?) -> Double {
@@ -40,14 +57,24 @@
 
         static func month(containing date: Date) -> FinancialDateRange? {
             guard let day = NativeFinancialDay.from(date) else { return nil }
-            return try? NativeStoryMonth(containing: day).period
+            do {
+                return try NativeStoryMonth(containing: day).period
+            } catch {
+                NativeFailureLog.record("overview month period", error)
+                return nil
+            }
         }
 
         static func adjacentMonth(to date: Date, step: Int) -> Date? {
             guard let day = NativeFinancialDay.from(date) else { return nil }
             let month = NativeStoryMonth(containing: day)
-            let next = try? step < 0 ? month.previous() : month.next()
-            return next?.displayDate(in: .current)
+            do {
+                let next = try step < 0 ? month.previous() : month.next()
+                return next.displayDate(in: .current)
+            } catch {
+                NativeFailureLog.record("overview adjacent month", error)
+                return nil
+            }
         }
 
         static func monthLabel(_ date: Date, locale: Locale) -> String {
@@ -57,7 +84,8 @@
         }
 
         static func coveredPeriod(_ query: NativeOverviewQuery) -> FinancialDateRange {
-            (try? .init(start: query.period.start, end: min(query.period.end, query.today))) ?? query.period
+            let end = min(query.period.end, query.today)
+            return FinancialDateRange(checkedStart: query.period.start, end: end) ?? query.period
         }
 
         static func period(_ period: FinancialDateRange, locale: Locale) -> String {
@@ -69,6 +97,15 @@
     }
 
     extension NativeOverviewSnapshot {
+        func overviewDifferenceSummary(hidden: Bool, locale: Locale) -> DifferenceSummary? {
+            do {
+                return try differenceSummary(hidden: hidden, locale: locale)
+            } catch {
+                NativeFailureLog.record("overview difference summary", error)
+                return nil
+            }
+        }
+
         func overviewEstimate(_ quantity: ExactQuantity?) -> Bool {
             reportUsesConversion || OverviewPresentation.wasRounded(quantity)
         }

@@ -319,7 +319,13 @@
                 set: { if let day = NativeFinancialDay.from($0) { input.date = day } })
         }
         private var dateRange: ClosedRange<Date> {
-            let lower = (try? input.source.position.basis.asOf.adding(days: 1)).flatMap(NativeFinancialDay.display)
+            let lower: Date?
+            do {
+                lower = NativeFinancialDay.display(try input.source.position.basis.asOf.adding(days: 1))
+            } catch {
+                NativeFailureLog.record("investment action date range", error)
+                lower = nil
+            }
             let upper = NativeFinancialDay.display(input.cutoff) ?? Date()
             return min(lower ?? upper, upper)...upper
         }

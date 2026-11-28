@@ -268,7 +268,7 @@
         private func day(_ date: Date) -> FinancialDate? {
             let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
             guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
-            return try? .init(year: year, month: month, day: day)
+            return FinancialDate(checkedYear: year, month: month, day: day)
         }
         private var rawContent: NativePlanningDraftContent? {
             guard let date = day(deadlineDate) else { return nil }
@@ -279,7 +279,14 @@
         }
 
         private func reviewAgain() async {
-            guard let fresh = try? input.startingFreshReview() else { invalid = true; return }
+            let fresh: NativeGoalInput
+            do {
+                fresh = try input.startingFreshReview()
+            } catch {
+                NativeFailureLog.record("goal form fresh review", error)
+                invalid = true
+                return
+            }
             if let submission, !(await submission.reviewAgain()) { return }
             guard await recovery?.discard() == true else { return }
             input = fresh; invalid = false
@@ -346,9 +353,13 @@
 
         func accountName(_ unit: AccountUnit) -> String {
             guard let book = ledger.book,
-                let name = try? NativeAccountUnitLabel.text(
-                    for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden,
-                    locale: inputLocale)
+                let name = NativeRecordedRead.value(
+                    "goal form account label",
+                    {
+                        try NativeAccountUnitLabel.text(
+                            for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden,
+                            locale: inputLocale)
+                    })
             else { return unit.currency.code }
             return name
         }

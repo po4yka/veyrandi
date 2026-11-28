@@ -68,24 +68,37 @@
         }
 
         private func fillRemaining() {
-            guard amount.isEmpty, let expense, let book = ledger.book,
-                let money = try? NativePurchaseRefund.remaining(of: expense, earlier: earlier, in: book),
-                !money.isNegative, !money.amount.isZero
-            else { return }
-            amount = NativeOverviewInputText.number(money.amount, locale: locale)
+            guard amount.isEmpty, let expense, let book = ledger.book else { return }
+            do {
+                let remaining = try NativePurchaseRefund.remaining(of: expense, earlier: earlier, in: book)
+                guard let money = remaining, !money.isNegative, !money.amount.isZero else { return }
+                amount = NativeOverviewInputText.number(money.amount, locale: locale)
+            } catch {
+                NativeFailureLog.record("refund remaining", error)
+            }
         }
 
         private func record() async {
             guard !saving, let expense, let read = ledger.financialRead, let day = NativeFinancialDay.from(date),
                 let currency = expense.components.first(where: { $0.purpose == .expense })?.amount.currency,
-                let money = LocalizedMoneyInput.money(amount, currency: currency, locale: locale),
-                let command = try? NativePurchaseRefund.prepare(
+                let money = LocalizedMoneyInput.money(amount, currency: currency, locale: locale)
+            else {
+                failed = true
+                return
+            }
+            let command: LedgerCommand
+            do {
+                command = try NativePurchaseRefund.prepare(
                     of: expense, amount: money,
                     credited: creditCurrency.flatMap {
                         LocalizedMoneyInput.money(credited, currency: $0, locale: locale)
-                    }, on: day, read: read, stamp: (ledger.deviceID, Date()), earlier: earlier),
-                case .event(let refund)? = command.operations.first
-            else {
+                    }, on: day, read: read, stamp: (ledger.deviceID, Date()), earlier: earlier)
+            } catch {
+                NativeFailureLog.record("refund prepare", error)
+                failed = true
+                return
+            }
+            guard case .event(let refund)? = command.operations.first else {
                 failed = true
                 return
             }

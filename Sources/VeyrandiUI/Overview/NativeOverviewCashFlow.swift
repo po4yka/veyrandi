@@ -36,7 +36,7 @@
         }
 
         private var summary: DifferenceSummary? {
-            try? snapshot.differenceSummary(hidden: hidden, locale: locale)
+            snapshot.overviewDifferenceSummary(hidden: hidden, locale: locale)
         }
 
         var body: some View {

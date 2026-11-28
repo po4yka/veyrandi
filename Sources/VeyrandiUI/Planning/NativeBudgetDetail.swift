@@ -52,7 +52,7 @@
                 if let plan {
                     ToolbarItem(placement: .primaryAction) {
                         NativeBudgetEditButton(title: Localizer(locale: locale)("Edit")) {
-                            if let input = try? NativeBudgetInput(editing: plan) { editor = .init(input: input) }
+                            editor = editorRoute(plan)
                         }
                     }
                 }
@@ -128,7 +128,7 @@
         private func quantity(
             _ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String
         ) -> some View {
-            let projection = value.flatMap { try? NativeBudgetAnalysis.displayAmount($0) }
+            let projection = value.flatMap { NativeBudgetAnalysis.recordedDisplayAmount($0) }
             return LabeledContent {
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
@@ -151,10 +151,23 @@
             guard let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate) else {
                 return nil
             }
-            return
-                (try? NativeBudgetAnalysis.evaluate(
-                    plan, read: read, cutoff: day, rates: currency?.value?.activeRates ?? []))?
-                .calculation.value
+            do {
+                return try NativeBudgetAnalysis.evaluate(
+                    plan, read: read, cutoff: day, rates: currency?.value?.activeRates ?? []
+                ).calculation.value
+            } catch {
+                NativeFailureLog.record("budget detail evaluation", error)
+                return nil
+            }
+        }
+
+        private func editorRoute(_ plan: BudgetPlan) -> BudgetEditorRoute? {
+            do {
+                return .init(input: try NativeBudgetInput(editing: plan))
+            } catch {
+                NativeFailureLog.record("budget detail editor", error)
+                return editor
+            }
         }
 
         @ViewBuilder private func dateRange(_ range: FinancialDateRange) -> some View {
@@ -277,6 +290,17 @@
             host.willMove(toParent: nil)
             host.view.removeFromSuperview()
             host.removeFromParent()
+        }
+    }
+
+    extension NativeBudgetAnalysis {
+        static func recordedDisplayAmount(_ quantity: ExactQuantity) -> QuantizedMoney? {
+            do {
+                return try displayAmount(quantity)
+            } catch {
+                NativeFailureLog.record("budget display amount", error)
+                return nil
+            }
         }
     }
 

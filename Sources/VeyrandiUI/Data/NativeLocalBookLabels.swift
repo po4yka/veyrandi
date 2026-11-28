@@ -42,7 +42,34 @@ extension NativeLocalBookLabels {
         _ book: NativeLocalBook, labels: NativeLocalBookLabels?, hidden: Bool, locale: Locale
     ) -> String {
         if case .current = book.location { return Localizer(locale: locale)("Personal") }
-        return (try? labels?.label(for: book, hidden: hidden, locale: locale))
-            ?? Localizer(locale: locale)("Unavailable")
+        return displayLabel(for: book, labels: labels, hidden: hidden, locale: locale)
+    }
+
+    static func displayLabels(fullRegistryBooks: [NativeLocalBook]) -> NativeLocalBookLabels? {
+        do { return try NativeLocalBookLabels(fullRegistryBooks: fullRegistryBooks) } catch {
+            NativeFailureLog.record("Build local book labels", error)
+            return nil
+        }
+    }
+
+    static func displayLabel(
+        for book: NativeLocalBook, labels: NativeLocalBookLabels?, hidden: Bool, locale: Locale
+    ) -> String {
+        guard let labels else { return Localizer(locale: locale)("Unavailable") }
+        do { return try labels.label(for: book, hidden: hidden, locale: locale) } catch {
+            NativeFailureLog.record("Label local book", error)
+            return Localizer(locale: locale)("Unavailable")
+        }
+    }
+
+    static func displayOriginalScopeLabel(
+        spaceID: SpaceID, orderedSpaceIDs: [SpaceID], locale: Locale
+    ) -> String {
+        do {
+            return try originalScopeLabel(spaceID: spaceID, orderedSpaceIDs: orderedSpaceIDs, locale: locale)
+        } catch {
+            NativeFailureLog.record("Label original file source", error)
+            return Localizer(locale: locale)("Unavailable")
+        }
     }
 }

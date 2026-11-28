@@ -108,15 +108,20 @@
 
         private func trash() async -> Bool {
             if prepared == nil {
-                guard let read = ledger.financialRead,
-                    let command = try? NativeRecordActions.trash(
-                        [.init(spaceID: ledger.spaceID, id: checkout.eventID)], book: read.ledger,
-                        deviceID: ledger.deviceID, operationID: operationID, at: Date())
-                else {
+                guard let read = ledger.financialRead else {
                     error = "Checkout is unavailable."
                     return false
                 }
-                prepared = (command, read.basis)
+                do {
+                    let command = try NativeRecordActions.trash(
+                        [.init(spaceID: ledger.spaceID, id: checkout.eventID)], book: read.ledger,
+                        deviceID: ledger.deviceID, operationID: operationID, at: Date())
+                    prepared = (command, read.basis)
+                } catch {
+                    NativeFailureLog.record("Checkout reversal command", error)
+                    self.error = "Checkout is unavailable."
+                    return false
+                }
             }
             guard let prepared else { return false }
             if await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date()) {

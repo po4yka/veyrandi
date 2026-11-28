@@ -75,11 +75,20 @@
             }
         }
 
+        private func planTotal(_ payoff: RetainedDebtPayoff) -> Money? {
+            do {
+                return try payoff.rows.reduce(Money(.zero, currency: payoff.budget.currency)) {
+                    try $0.adding($1.total)
+                }
+            } catch {
+                NativeFailureLog.record("debt payoff story total", error)
+                return nil
+            }
+        }
+
         @ViewBuilder private func paragraphs(_ payoff: RetainedDebtPayoff) -> some View {
             let money = Localizer(locale: locale)
-            let total = try? payoff.rows.reduce(Money(.zero, currency: payoff.budget.currency)) {
-                try $0.adding($1.total)
-            }
+            let total = planTotal(payoff)
             Section {
                 if let total, let first = payoff.rows.first, let last = payoff.rows.last {
                     paragraph(

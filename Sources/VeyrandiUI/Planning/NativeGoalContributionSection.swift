@@ -133,8 +133,10 @@
             switch source {
             case .pool: return String(localized: "Unassigned pool", locale: locale)
             case .accountUnit(let unit):
-                return (try? NativeAccountUnitLabel.text(for: unit, in: book, hidden: hidden, locale: locale))
-                    ?? String(localized: "Unavailable", locale: locale)
+                let name = NativeRecordedRead.value("goal contribution source label") {
+                    try NativeAccountUnitLabel.text(for: unit, in: book, hidden: hidden, locale: locale)
+                }
+                return name ?? String(localized: "Unavailable", locale: locale)
             }
         }
     }
@@ -232,10 +234,12 @@
             }
             busy = true
             defer { busy = false }
-            guard
-                let prepared = try? NativeGoalReleasePreparation.prepare(
+            let prepared: NativeGoalReleasePrepared
+            do {
+                prepared = try NativeGoalReleasePreparation.prepare(
                     input, amount: amount, read: read, deviceID: ledger.deviceID, at: instant)
-            else {
+            } catch {
+                NativeFailureLog.record("goal release prepare", error)
                 failure = "Check the amount, the protection, and the minimum reserve."
                 return
             }

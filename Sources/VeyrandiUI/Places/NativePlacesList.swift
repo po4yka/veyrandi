@@ -169,7 +169,11 @@
 
         private func step(_ scope: NativeAnalyticsScope, by delta: Int) -> some View {
             Button {
-                if let next = try? scope.stepped(by: delta) { analytics.anchor = next.period.start }
+                do {
+                    analytics.anchor = try scope.stepped(by: delta).period.start
+                } catch {
+                    NativeFailureLog.record("places period step", error)
+                }
             } label: {
                 delta < 0 ? Text.shell("Previous period") : Text.shell("Next period")
             }

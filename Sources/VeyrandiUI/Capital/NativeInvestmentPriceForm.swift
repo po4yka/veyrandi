@@ -195,11 +195,16 @@
         }
         private func rebuildReview() {
             guard let source = ledger.book?.capital.assets.first(where: { $0.asset.id == input.source.asset.id }),
-                let cutoff = NativeFinancialDay.current(referenceDate),
-                var fresh = try? NativeInvestmentPriceInput(
-                    source: source, cutoff: cutoff, editing: source.quotes.first { $0.id == input.quoteID })
+                let cutoff = NativeFinancialDay.current(referenceDate)
             else { failed = true; return }
-            fresh.currency = input.currency; fresh.date = input.date; input = fresh
+            do {
+                var fresh = try NativeInvestmentPriceInput(
+                    source: source, cutoff: cutoff, editing: source.quotes.first { $0.id == input.quoteID })
+                fresh.currency = input.currency; fresh.date = input.date; input = fresh
+            } catch {
+                NativeFailureLog.record("investment price review rebuild", error)
+                failed = true
+            }
         }
         private func discard(close: Bool) async {
             guard !busy else { return }

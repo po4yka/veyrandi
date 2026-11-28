@@ -237,7 +237,12 @@ public final class NativeAnalysisSession {
 extension NativeAnalysisSession {
     public func loadTrash() async {
         guard let scope else { return }
-        trashed = (try? await service.trashed(spaceID: scope, at: Date())) ?? []
+        do {
+            trashed = try await service.trashed(spaceID: scope, at: Date())
+        } catch {
+            NativeFailureLog.record("analysis trash load", error)
+            trashed = []
+        }
     }
 
     @discardableResult
@@ -245,7 +250,7 @@ extension NativeAnalysisSession {
         guard let scope, !isRunning else { return false }
         do { try await service.trash(runID: runID, spaceID: scope, at: Date()) } catch { return false }
         if case .saved(let record, _) = delivery, record.prepared.request.run.id == runID { delivery = nil }
-        history = (try? await service.records(spaceID: scope)) ?? []
+        await reloadHistory(spaceID: scope)
         await loadTrash()
         return true
     }
@@ -254,9 +259,18 @@ extension NativeAnalysisSession {
     public func restore(runID: EntityID<AnalysisRun>) async -> Bool {
         guard let scope else { return false }
         do { try await service.restore(runID: runID, spaceID: scope, at: Date()) } catch { return false }
-        history = (try? await service.records(spaceID: scope)) ?? []
+        await reloadHistory(spaceID: scope)
         await loadTrash()
         return true
+    }
+
+    private func reloadHistory(spaceID: SpaceID) async {
+        do {
+            history = try await service.records(spaceID: spaceID)
+        } catch {
+            NativeFailureLog.record("analysis history load", error)
+            history = []
+        }
     }
 
     fileprivate func refreshHistory(spaceID: SpaceID, runID: EntityID<AnalysisRun>) async {

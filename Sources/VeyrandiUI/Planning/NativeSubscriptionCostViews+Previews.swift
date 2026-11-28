@@ -10,7 +10,8 @@
         @State var excluded: Set<EntityID<Subscription>> = []
 
         var body: some View {
-            if let plan, let data = try? NativeSubscriptionCostsData(plan: plan, share: share) {
+            if let plan {
+                let data = Fixture.built("costs data") { try NativeSubscriptionCostsData(plan: plan, share: share) }
                 List {
                     NativeSubscriptionCostViews(
                         data: data, selectedMonth: selected, selectMonth: { _ in }, excluded: $excluded)

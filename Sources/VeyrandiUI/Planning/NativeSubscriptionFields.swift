@@ -56,12 +56,12 @@
             self.original = original; ownerID = original?.subscription.id ?? .init()
             ruleID = original?.rule.id ?? .init(); name = original?.subscription.name ?? ""
             currency = original?.reportingCurrency
-            anchor = day; start = day; end = (try? day.adding(days: 364)) ?? day
+            anchor = day; start = day; end = NativeFinancialDay.shifted(day, by: 364) ?? day
             horizonEnd = original?.horizon.end ?? end; accessStart = day; accessEnd = end
             let editStart = original.map { NativeSubscriptionEditing.editStart($0, today: day) } ?? day
             let applied =
                 original.flatMap {
-                    try? NativeSubscriptionEditing.applyStart($0, from: .nextCharge, chosen: editStart, today: day)
+                    Self.appliedStart($0, from: .nextCharge, chosen: editStart, today: day)
                 } ?? editStart
             let priced = original?.terms.filter { $0.metadata.state.hasFinancialEffect } ?? []
             prior = original?.terms(on: applied) ?? priced.last
@@ -100,8 +100,7 @@
 
         private var effectiveStart: FinancialDate {
             guard let original, !reactivating else { return start }
-            return (try? NativeSubscriptionEditing.applyStart(original, from: applyFrom, chosen: start, today: today))
-                ?? start
+            return Self.appliedStart(original, from: applyFrom, chosen: start, today: today) ?? start
         }
 
         private var keptCancellation: SubscriptionCancellation? {
@@ -179,7 +178,7 @@
         mutating func startReactivation() {
             reactivating = true; fixedTerm = false
             start = today; anchor = today; scheduleDay = today.day; scheduleMonth = today.month
-            end = (try? today.adding(days: 364)) ?? today
+            end = NativeFinancialDay.shifted(today, by: 364) ?? today
         }
 
         private func charge(locale: Locale, currency: Currency) throws -> EstimateRange {
@@ -209,5 +208,18 @@
     }
     enum SubscriptionCycle: String, CaseIterable {
         case daily = "Days", weekly = "Weeks", monthly = "Months", yearly = "Years", interval = "Fixed days"
+    }
+
+    extension NativeSubscriptionFields {
+        fileprivate static func appliedStart(
+            _ plan: SubscriptionPlan, from: NativeSubscriptionApplyFrom, chosen: FinancialDate, today: FinancialDate
+        ) -> FinancialDate? {
+            do {
+                return try NativeSubscriptionEditing.applyStart(plan, from: from, chosen: chosen, today: today)
+            } catch {
+                NativeFailureLog.record("subscription start", error)
+                return nil
+            }
+        }
     }
 #endif

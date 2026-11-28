@@ -192,8 +192,13 @@
                 title: localizer("Date"), range: 0...Double(max(1, start.days(to: pace.period.end))),
                 gridlinePositions: []
             ) { offset in
-                (try? start.adding(days: Int(offset))).flatMap(NativeFinancialDay.display)?
-                    .formatted(.dateTime.day().month().year().locale(locale)) ?? ""
+                do {
+                    return NativeFinancialDay.display(try start.adding(days: Int(offset)))?
+                        .formatted(.dateTime.day().month().year().locale(locale)) ?? ""
+                } catch {
+                    NativeFailureLog.record("budget pace chart axis date", error)
+                    return ""
+                }
             }
             let yAxis = AXNumericDataAxisDescriptor(
                 title: localizer("Value"), range: (values.min() ?? 0)...(values.max() ?? 0), gridlinePositions: []

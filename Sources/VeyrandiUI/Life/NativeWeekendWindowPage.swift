@@ -97,8 +97,13 @@
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
                 let unit = window.budget?.currency ?? currency?.value?.reportingCurrency
             else { return nil }
-            return try? NativeWeekendSpending.read(
-                window, read: read, today: today, currency: unit, rates: currency?.value?.activeRates ?? [])
+            do {
+                return try NativeWeekendSpending.read(
+                    window, read: read, today: today, currency: unit, rates: currency?.value?.activeRates ?? [])
+            } catch {
+                NativeFailureLog.record("Weekend window spending", error)
+                return nil
+            }
         }
 
         private func actions(_ window: NativeWeekendWindow) -> some View {

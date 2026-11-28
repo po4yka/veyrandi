@@ -212,7 +212,12 @@
             }
             let payees = NativePurchaseEnvelopes.payees(named: name.trimmingCharacters(in: .whitespaces), in: book)
             let input = NativePurchaseCheckInput(price: price, category: category, payees: payees)
-            return (try? NativePurchaseChecks.similarRecords(input, ledger: book, today: today)) ?? []
+            do {
+                return try NativePurchaseChecks.similarRecords(input, ledger: book, today: today)
+            } catch {
+                NativeFailureLog.record("purchase similar records", error)
+                return []
+            }
         }
 
         private var terms: NativePayInParts? {
@@ -229,9 +234,14 @@
                 price: price, category: category, payees: payees,
                 reportingCurrency: currencySession?.value?.reportingCurrency, repeats: repeats, parts: terms,
                 payJob: payJob)
-            return try? NativePurchaseChecks.evaluate(
-                input, read: read, rates: currencySession?.value?.activeRates, book: session.book, today: today,
-                commitments: Date())
+            do {
+                return try NativePurchaseChecks.evaluate(
+                    input, read: read, rates: currencySession?.value?.activeRates, book: session.book, today: today,
+                    commitments: Date())
+            } catch {
+                NativeFailureLog.record("purchase check evaluate", error)
+                return nil
+            }
         }
     }
 
@@ -242,10 +252,14 @@
 
     extension NativePurchaseCheckForm {
         fileprivate func newBudget() -> NativeBudgetInputItem? {
-            guard let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 365) else {
+            guard let day = NativeFinancialDay.current(referenceDate) else { return nil }
+            do {
+                let end = try day.adding(days: 365)
+                return .init(value: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
+            } catch {
+                NativeFailureLog.record("purchase budget horizon", error)
                 return nil
             }
-            return .init(value: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
         }
 
         private var planID: UUID { plan?.id ?? newPlan }
@@ -282,9 +296,15 @@
         }
 
         private func decide(_ check: NativePurchaseCheck, outcome: NativeWaitOutcome?, days: Int) async {
-            guard let wait = try? wait(check, outcome: outcome, days: days),
-                await session.save(wait, life: life, ledger: ledger, referenceDate: referenceDate)
-            else {
+            let wait: NativePurchaseWait
+            do {
+                wait = try self.wait(check, outcome: outcome, days: days)
+            } catch {
+                NativeFailureLog.record("purchase wait decide", error)
+                failed = true
+                return
+            }
+            guard await session.save(wait, life: life, ledger: ledger, referenceDate: referenceDate) else {
                 failed = true
                 return
             }
@@ -292,9 +312,21 @@
         }
 
         private func saveInstallment(_ check: NativePurchaseCheck) async {
-            guard let terms, let wait = try? wait(check, outcome: .bought(event: nil), days: 0),
-                let plan = try? NativePurchasePlans.installmentPlan(
-                    for: wait, terms: terms, names: names, at: Date()),
+            guard let terms else {
+                failed = true
+                return
+            }
+            let wait: NativePurchaseWait
+            let plan: NativePlan
+            do {
+                wait = try self.wait(check, outcome: .bought(event: nil), days: 0)
+                plan = try NativePurchasePlans.installmentPlan(for: wait, terms: terms, names: names, at: Date())
+            } catch {
+                NativeFailureLog.record("purchase installment plan", error)
+                failed = true
+                return
+            }
+            guard
                 await session.save(wait, installment: plan, life: life, ledger: ledger, referenceDate: referenceDate)
             else {
                 failed = true

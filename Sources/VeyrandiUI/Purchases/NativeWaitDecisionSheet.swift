@@ -50,8 +50,7 @@
         }
 
         @ViewBuilder private var reopen: some View {
-            var open = current
-            if current.outcome != nil, (try? open.reopen()) != nil {
+            if canReopen {
                 Section {
                     Button {
                         Task {
@@ -78,19 +77,6 @@
                     if case .bought(let event) = other.outcome, other.id != wait.id { return event }
                     return nil
                 })
-        }
-
-        private var candidates: [NativeWaitCandidate] {
-            guard let book = ledger.book else { return [] }
-            return (try? NativeWaitDecisions.candidates(for: current, ledger: book, taken: taken)) ?? []
-        }
-
-        private var variance: Money? {
-            guard case .bought(let event?) = current.outcome,
-                let actual = ledger.book?.events.first(where: { $0.id == event })?.components
-                    .first(where: { $0.purpose == .expense })?.amount
-            else { return nil }
-            return try? NativeWaitDecisions.variance(current, actual: actual)
         }
 
         private var summary: some View {
@@ -204,6 +190,42 @@
                 }
                 failed = !saved
                 if saved, outcome != .skipped { dismiss() }
+            }
+        }
+    }
+
+    extension NativeWaitDecisionSheet {
+        fileprivate var canReopen: Bool {
+            guard current.outcome != nil else { return false }
+            var open = current
+            do {
+                try open.reopen()
+                return true
+            } catch {
+                return false
+            }
+        }
+
+        fileprivate var candidates: [NativeWaitCandidate] {
+            guard let book = ledger.book else { return [] }
+            do {
+                return try NativeWaitDecisions.candidates(for: current, ledger: book, taken: taken)
+            } catch {
+                NativeFailureLog.record("wait decision candidates", error)
+                return []
+            }
+        }
+
+        fileprivate var variance: Money? {
+            guard case .bought(let event?) = current.outcome,
+                let actual = ledger.book?.events.first(where: { $0.id == event })?.components
+                    .first(where: { $0.purpose == .expense })?.amount
+            else { return nil }
+            do {
+                return try NativeWaitDecisions.variance(current, actual: actual)
+            } catch {
+                NativeFailureLog.record("wait decision variance", error)
+                return nil
             }
         }
     }

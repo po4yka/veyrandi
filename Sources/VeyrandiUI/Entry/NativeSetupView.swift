@@ -22,6 +22,7 @@
         @State private var date = Date()
         @State private var accountType = AccountType.bank
         @State private var identity = NativeAccountSetup()
+        @State private var commandFailed = false
         @State private var pending: LedgerCommand?
         @State private var saveInstant: Date?
         @State private var pendingBasis: CalculationReadBasis?
@@ -198,6 +199,11 @@
                     .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.setup.lookup")
                 }
+            } else if commandFailed {
+                Section {
+                    Text.shell("Setup was not saved. Your entries remain available.")
+                        .accessibilityIdentifier("native.setup.commandFailed")
+                }
             }
         }
 
@@ -287,10 +293,17 @@
                 guard let year = parts.year, let month = parts.month, let day = parts.day,
                     let financialDate = FinancialDate(checkedYear: year, month: month, day: day)
                 else { return }
-                pending = try? identity.command(
-                    .init(name: name, type: accountType, opening: opening, date: financialDate),
-                    spaceID: ledger.spaceID, deviceID: ledger.deviceID, instant: instant,
-                )
+                do {
+                    pending = try identity.command(
+                        .init(name: name, type: accountType, opening: opening, date: financialDate),
+                        spaceID: ledger.spaceID, deviceID: ledger.deviceID, instant: instant,
+                    )
+                    commandFailed = false
+                } catch {
+                    NativeFailureLog.record("setup account command", error)
+                    pending = nil
+                    commandFailed = true
+                }
                 saveInstant = instant
                 pendingBasis = basis
             }

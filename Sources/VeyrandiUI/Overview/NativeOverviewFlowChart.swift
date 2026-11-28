@@ -23,7 +23,7 @@
         }
 
         private var categories: [NativeOverviewCategory] {
-            (try? NativeOverviewProjection.chartCategories(snapshot.categories)) ?? snapshot.categories
+            OverviewPresentation.chartCategories(snapshot.categories) ?? snapshot.categories
         }
 
         private var currency: Currency {
@@ -163,7 +163,12 @@
             guard snapshot.report.value?.flowTotalsComplete == true,
                 let value = snapshot.report.value?.totals.savings, value.value.isNegative
             else { return nil }
-            return try? value.scaled(by: .one.negated())
+            do {
+                return try value.scaled(by: .one.negated())
+            } catch {
+                NativeFailureLog.record("overview shortfall", error)
+                return nil
+            }
         }
 
         private var source: some View {

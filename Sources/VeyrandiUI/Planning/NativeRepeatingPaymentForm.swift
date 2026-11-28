@@ -253,10 +253,11 @@
 
         private func accountName(_ unit: AccountUnit) -> String {
             guard let book = ledger.book else { return Localizer(locale: locale)("Unavailable") }
-            return
-                (try? NativeAccountUnitLabel.text(
-                    for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
-                ?? Localizer(locale: locale)("Unavailable")
+            let label = NativeRecordedRead.value("repeating payment form account label") {
+                try NativeAccountUnitLabel.text(
+                    for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale)
+            }
+            return label ?? Localizer(locale: locale)("Unavailable")
         }
 
     }
@@ -270,7 +271,9 @@
             unitID = units.first?.id
             if let seed { apply(seed) }
             guard let original, let book = ledger.book,
-                let input = try? NativeOccurrenceCommands.editInput(original, in: book),
+                let input = NativeRecordedRead.value(
+                    "repeating payment form edit input",
+                    { try NativeOccurrenceCommands.editInput(original, in: book) }),
                 let first = NativeFinancialDay.display(input.start)
             else { return }
             name = input.name
@@ -337,11 +340,16 @@
             input.repeats = frequency != .never
             let stamp = NativeOccurrenceStamp(
                 operationID: UUID(), deviceID: ledger.deviceID, instant: Date())
-            if let original {
-                input.id = original
-                return try? NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: stamp)
+            do {
+                if let original {
+                    input.id = original
+                    return try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: stamp)
+                }
+                return try NativeOccurrenceCommands.save(input, read: read, stamp: stamp)
+            } catch {
+                NativeFailureLog.record("repeating payment form prepare", error)
+                return nil
             }
-            return try? NativeOccurrenceCommands.save(input, read: read, stamp: stamp)
         }
     }
 #endif

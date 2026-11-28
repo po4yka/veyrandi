@@ -18,19 +18,28 @@
             guard let read = ledger.financialRead, let currency, let reporting = currency.reportingCurrency,
                 let today = NativeFinancialDay.current(reference)
             else { return nil }
-            let period = wholeMonth ? try? month.period : try? month.coveredPeriod(today: today)
-            guard let period else { return nil }
-            return .init(read: read, period: period, today: today, currency: reporting, rates: currency.activeRates)
+            do {
+                let period = wholeMonth ? try month.period : try month.coveredPeriod(today: today)
+                return .init(
+                    read: read, period: period, today: today, currency: reporting, rates: currency.activeRates)
+            } catch {
+                NativeFailureLog.record("Resolve story report period", error)
+                return nil
+            }
         }
 
         func report() async -> FinancialReport? {
             let input = self
-            let report = try? await offMainActor {
-                try NativeFinancialReport.calculate(
-                    read: input.read, query: .init(period: input.period), cutoff: input.today,
-                    reportingCurrency: input.currency, rates: input.rates)
+            do {
+                return try await offMainActor {
+                    try NativeFinancialReport.calculate(
+                        read: input.read, query: .init(period: input.period), cutoff: input.today,
+                        reportingCurrency: input.currency, rates: input.rates)
+                }.value
+            } catch {
+                NativeFailureLog.record("Calculate story report", error)
+                return nil
             }
-            return report?.value
         }
     }
 #endif

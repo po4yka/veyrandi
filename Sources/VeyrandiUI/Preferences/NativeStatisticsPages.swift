@@ -207,7 +207,7 @@
 
         @ViewBuilder
         private func facts(_ value: NativeStatisticsPreferences, session: NativeStatisticsSession) -> some View {
-            let facts = (try? value.currentFacts()) ?? []
+            let facts = currentFacts(of: value)
             let otherCurrency = value.sources.filter {
                 $0.source.currency != value.profile?.monthlyHouseholdIncome.currency
             }
@@ -253,6 +253,17 @@
             }
         }
 
+        private func currentFacts(of value: NativeStatisticsPreferences) -> [(
+            table: NativeStatisticalTable, fact: NativeIncomeFact
+        )] {
+            do {
+                return try value.currentFacts()
+            } catch {
+                NativeFailureLog.record("statistics current facts", error)
+                return []
+            }
+        }
+
         private func otherCurrencyLine(_ state: NativeStatisticsSourceState) -> Text {
             Text.shell(
                 "\(state.source.localizedPublisher): Not available: its table is in \(state.source.currency.code)"
@@ -264,10 +275,16 @@
         }
 
         private var profile: NativeIncomeProfile? {
-            guard let money = LocalizedMoneyInput.money(income, currency: currency, locale: locale) else {
+            guard let money = LocalizedMoneyInput.money(income, currency: currency, locale: locale), !money.isNegative
+            else {
                 return nil
             }
-            return try? NativeIncomeProfile(monthlyHouseholdIncome: money, adults: adults, children: children)
+            do {
+                return try NativeIncomeProfile(monthlyHouseholdIncome: money, adults: adults, children: children)
+            } catch {
+                NativeFailureLog.record("statistics income profile", error)
+                return nil
+            }
         }
 
         private func fill() {

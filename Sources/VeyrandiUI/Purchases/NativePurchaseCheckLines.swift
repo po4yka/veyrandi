@@ -16,8 +16,12 @@
                 text.trimmingCharacters(in: .whitespaces).isEmpty
                     ? nil : LocalizedMoneyInput.money(text, currency: currency, locale: locale)
             }
-            return try? NativePayInParts(
-                count: count, firstPayment: day, fees: money(fees), interest: money(interest), every: every)
+            do {
+                return try NativePayInParts(
+                    count: count, firstPayment: day, fees: money(fees), interest: money(interest), every: every)
+            } catch {
+                return nil
+            }
         }
     }
 

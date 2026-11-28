@@ -314,7 +314,12 @@
         }
 
         private var minimums: [EntityID<BudgetRule>: Money] {
-            (try? NativeBudgetPreparation.envelopeMinimums(checkInput)) ?? [:]
+            do {
+                return try NativeBudgetPreparation.envelopeMinimums(checkInput)
+            } catch {
+                NativeFailureLog.record("budget form envelope minimums", error)
+                return [:]
+            }
         }
 
         private var saveReasons: [EntityID<BudgetRule>: NativeBudgetFormAmounts.ReasonText] {
@@ -356,7 +361,14 @@
         }
 
         private func reviewAgain() async {
-            guard let fresh = try? input.startingFreshReview() else { invalid = true; return }
+            let fresh: NativeBudgetInput
+            do {
+                fresh = try input.startingFreshReview()
+            } catch {
+                NativeFailureLog.record("budget form fresh review", error)
+                invalid = true
+                return
+            }
             if let submission, !(await submission.reviewAgain()) { return }
             guard await recovery?.discard() == true else { return }
             input = fresh; invalid = false

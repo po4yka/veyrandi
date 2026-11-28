@@ -15,13 +15,21 @@
             var points: [NativeBalanceHistoryPoint] = []
             while cursor <= last {
                 for change in changes where change.0 == cursor.month && change.1 == cursor.day {
-                    if let amount = Money(exactly: change.2, currency: .eur), let next = try? balance.adding(amount) {
-                        balance = next
+                    guard let amount = Money(exactly: change.2, currency: .eur) else {
+                        preconditionFailure("balance history preview amount")
+                    }
+                    do {
+                        balance = try balance.adding(amount)
+                    } catch {
+                        preconditionFailure("balance history preview sum: \(error)")
                     }
                 }
                 points.append(NativeBalanceHistoryPoint(day: cursor, balance: balance, isCurrent: cursor.month == 9))
-                guard let next = try? cursor.adding(days: 1) else { break }
-                cursor = next
+                do {
+                    cursor = try cursor.adding(days: 1)
+                } catch {
+                    preconditionFailure("balance history preview day: \(error)")
+                }
             }
             return NativeBalanceHistory(points: points)
         }

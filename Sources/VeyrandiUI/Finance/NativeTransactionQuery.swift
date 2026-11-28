@@ -1,5 +1,6 @@
 public import Foundation
 import Synchronization
+import VeyrandiApplication
 public import VeyrandiCore
 
 public struct NativeTransactionQuery: Hashable, Sendable {
@@ -220,7 +221,12 @@ extension NativeTransactionQuery {
     func search(
         book: LedgerBook, locale: Locale, hidden: Bool, today: FinancialDate
     ) async -> NativeTransactionResults? {
-        try? investigate(in: book, locale: locale, amountsHidden: hidden, today: today)
+        do {
+            return try investigate(in: book, locale: locale, amountsHidden: hidden, today: today)
+        } catch {
+            NativeFailureLog.record("transaction search", error)
+            return nil
+        }
     }
 
     func firstRecord(in results: NativeTransactionResults?) -> EntityID<LedgerEvent>? {

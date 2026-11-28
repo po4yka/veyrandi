@@ -86,9 +86,14 @@
             guard case .cap(let category, let period, let limit)? = commitment.effectiveRule(at: Date()),
                 let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate), !hidden
             else { return nil }
-            return try? NativeCommitments.status(
-                category, period: period, limit: limit, read: read, rates: currency?.value?.activeRates,
-                today: today)
+            do {
+                return try NativeCommitments.status(
+                    category, period: period, limit: limit, read: read, rates: currency?.value?.activeRates,
+                    today: today)
+            } catch {
+                NativeFailureLog.record("commitment cap status", error)
+                return nil
+            }
         }
 
         @ViewBuilder private func overRecords(_ commitment: NativeSpendingCommitment) -> some View {

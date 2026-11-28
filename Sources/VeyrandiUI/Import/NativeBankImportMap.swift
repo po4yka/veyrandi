@@ -186,10 +186,14 @@
 
         private func ambiguityLabel(_ unit: AccountUnit, name: String, in book: LedgerBook) -> String {
             let localizer = Localizer(locale: locale)
-            let numbered =
-                (try? NativeAccountUnitLabel.text(
-                    for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale))
-                ?? localizer("Unavailable")
+            let numbered: String
+            do {
+                numbered = try NativeAccountUnitLabel.text(
+                    for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale)
+            } catch {
+                NativeFailureLog.record("Label import account unit", error)
+                numbered = localizer("Unavailable")
+            }
             guard !hidden else { return numbered }
             let identity = "\(name) · \(numbered)"
             guard let opening = book.openings.first(where: { $0.accountUnit.id == unit.id }) else { return identity }

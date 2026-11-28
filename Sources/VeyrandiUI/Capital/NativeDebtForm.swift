@@ -281,7 +281,7 @@
                 let current = old.original.map { plan in
                     ledger.book?.capital.debts.first { $0.debt.id == plan.debt.id } ?? plan
                 }
-                if let original = current, var fresh = try? NativeDebtInput(editing: original) {
+                if let original = current, var fresh = editInput(original) {
                     fresh.name = old.name; fresh.direction = old.direction; fresh.currency = old.currency
                     fresh.opened = old.opened; fresh.policy = old.policy; fresh.annualRate = old.annualRate
                     fresh.repayment = old.repayment; fresh.linkedUnit = old.linkedUnit; input = fresh
@@ -291,6 +291,15 @@
                     fresh.policy = old.policy; fresh.annualRate = old.annualRate
                     fresh.repayment = old.repayment; fresh.linkedUnit = old.linkedUnit; input = fresh
                 }
+            }
+        }
+
+        private func editInput(_ plan: DebtPlan) -> NativeDebtInput? {
+            do {
+                return try NativeDebtInput(editing: plan)
+            } catch {
+                NativeFailureLog.record("debt form refresh", error)
+                return nil
             }
         }
     }

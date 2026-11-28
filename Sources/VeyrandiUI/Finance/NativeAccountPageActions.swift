@@ -180,15 +180,29 @@
             guard let book = ledger.book, let day = NativeFinancialDay.from(date),
                 let statement = LocalizedMoneyInput.money(statementText, currency: unit.currency, locale: locale)
             else { return nil }
-            return try? book.reconcile(
-                unit: reference, asOf: day, statement: statement, at: NativeFinancialDay.instant(referenceDate))
+            do {
+                return try book.reconcile(
+                    unit: reference, asOf: day, statement: statement, at: NativeFinancialDay.instant(referenceDate))
+            } catch {
+                NativeFailureLog.record("account reconciliation check", error)
+                return nil
+            }
+        }
+
+        private func difference(of check: Reconciliation) -> Money? {
+            do {
+                return try check.difference
+            } catch {
+                NativeFailureLog.record("account reconciliation difference", error)
+                return nil
+            }
         }
 
         var body: some View {
             NavigationStack {
                 LumenForm {
                     inputSection
-                    if let check, let difference = try? check.difference, !hidden {
+                    if let check, let difference = difference(of: check), !hidden {
                         checkSection(balance: check.ledger, difference: difference)
                     }
                     if let book = ledger.book, !hidden {
@@ -216,7 +230,7 @@
                         Button {
                             Task { await save() }
                         } label: {
-                            if (try? check?.difference.isZero) != false {
+                            if check.flatMap(difference(of:))?.isZero != false {
                                 Text.shell("Done")
                             } else {
                                 Text.shell("Record adjustment")

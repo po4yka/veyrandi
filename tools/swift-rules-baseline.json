@@ -19,10 +19,7 @@
     "Widgets": 1
   },
   "task-detached": {},
-  "try-optional": {
-    "App": 64,
-    "Sources/VeyrandiUI": 487
-  },
+  "try-optional": {},
   "unchecked-sendable": {},
   "unused-private": {}
 }
