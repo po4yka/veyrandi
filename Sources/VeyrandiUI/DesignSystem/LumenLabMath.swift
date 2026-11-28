@@ -16,8 +16,8 @@
             0.5 + reach * min(max(tilt, -1), 1)
         }
 
-        static func gain(at place: Double, tilt: Double) -> Double {
-            let offset = (place - center(tilt: tilt)) / width
+        static func gain(at place: Double, tilt: Double, width: Double = LumenLabBand.width) -> Double {
+            let offset = (place - center(tilt: tilt)) / max(width, 0.01)
             return exp(-offset * offset)
         }
 

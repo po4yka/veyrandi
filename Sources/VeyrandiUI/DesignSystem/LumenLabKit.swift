@@ -5,6 +5,7 @@
     extension EnvironmentValues {
         @Entry var lumenLabTilt: Double?
         @Entry var lumenLabFlows = true
+        @Entry var lumenLabBandWidth = LumenLabBand.width
     }
 
     extension LumenLabMood {
@@ -28,19 +29,21 @@
         let line: CGFloat
         let time: Double?
         let tilt: Double?
+        var bandWidth = LumenLabBand.width
 
         var weight: CGFloat { line + (plain ? 0.6 : 0) }
         var guide: Color { ink.opacity(NativeChartStyle.guideOpacity) }
 
         func strength(_ base: Double, at place: Double) -> Double {
             guard let tilt, !plain else { return base }
-            return LumenLabBand.strength(base, gain: LumenLabBand.gain(at: place, tilt: tilt), dark: dark)
+            let gain = LumenLabBand.gain(at: place, tilt: tilt, width: bandWidth)
+            return LumenLabBand.strength(base, gain: gain, dark: dark)
         }
 
         func shading(_ color: Color, base: Double, width: CGFloat) -> GraphicsContext.Shading {
             guard tilt != nil, !plain, width > 0 else { return .color(color.opacity(base)) }
-            let stops = (0...12).map { step -> Gradient.Stop in
-                let place = Double(step) / 12
+            let stops = (0...32).map { step -> Gradient.Stop in
+                let place = Double(step) / 32
                 return .init(color: color.opacity(strength(base, at: place)), location: place)
             }
             return .linearGradient(Gradient(stops: stops), startPoint: .zero, endPoint: CGPoint(x: width, y: 0))
@@ -137,6 +140,7 @@
         let height: CGFloat
         let draw: @Sendable (Model, LumenLabFrame, inout GraphicsContext, CGSize) -> Void
         @Environment(\.lumenLabTilt) private var tilt
+        @Environment(\.lumenLabBandWidth) private var bandWidth
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -150,7 +154,7 @@
                 let frame = LumenLabFrame(
                     ink: colors.ink, neutral: colors.neutral, tint: Lumen.tint(palette), positive: Lumen.income,
                     negative: Lumen.overspend, dark: colorScheme == .dark, plain: contrast == .increased, line: line,
-                    time: time, tilt: reduceMotion ? nil : tilt)
+                    time: time, tilt: reduceMotion ? nil : tilt, bandWidth: bandWidth)
                 Canvas(rendersAsynchronously: true) { @Sendable [model, draw] context, size in
                     guard size.width > 0 else { return }
                     draw(model, frame, &context, size)

@@ -30,6 +30,19 @@
             }
         }
 
+        @Test("A narrow band keeps the limit and the order", arguments: [0.04, 0.08, 0.2])
+        func bandWidths(width: Double) {
+            for dark in [false, true] {
+                for tilt in Self.tilts {
+                    let gains = Self.places.map { LumenLabBand.gain(at: $0, tilt: tilt, width: width) }
+                    #expect(gains.allSatisfy { $0 >= 0 && $0 <= 1 })
+                    let lit = gains.map { LumenLabBand.strength(LumenLabThread.lit, gain: $0, dark: dark) }.min() ?? 0
+                    let out = gains.map { LumenLabBand.strength(LumenLabThread.out, gain: $0, dark: dark) }.max() ?? 1
+                    #expect(lit > out)
+                }
+            }
+        }
+
         @Test("The band stays on the bundle and follows the tilt")
         func bandCenter() {
             let centers = Self.tilts.map { LumenLabBand.center(tilt: $0) }

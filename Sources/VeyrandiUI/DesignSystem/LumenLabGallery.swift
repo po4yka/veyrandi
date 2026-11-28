@@ -44,6 +44,7 @@
             static var state: String { value("-lumen-lab-state") ?? "" }
             static var measure: Double? { value("-lumen-lab-measure").flatMap(Double.init) }
             static var film: Double? { value("-lumen-lab-film").flatMap(Double.init) }
+            static var band: Double { value("-lumen-lab-band").flatMap(Double.init) ?? LumenLabBand.width }
 
             static var scheme: ColorScheme? {
                 let arguments = ProcessInfo.processInfo.arguments
@@ -111,6 +112,7 @@
             @State private var fixed = LumenLabLaunch.tilt.fixed
             @State private var flows = LumenLabLaunch.flows
             @State private var wave = LumenLabLaunch.wave
+            @State private var band = LumenLabLaunch.band
             @State private var tilt = LumenLabTilt()
             @State private var meter = LumenLabMeter()
 
@@ -147,6 +149,7 @@
                     }
                 }
                 .environment(\.lumenLabFlows, flows)
+                .environment(\.lumenLabBandWidth, band)
                 .navigationTitle(Text(verbatim: item.title))
                 .navigationBarTitleDisplayMode(.inline)
                 .onChange(of: source, initial: true) { _, source in
@@ -171,6 +174,11 @@
                     .accessibilityIdentifier("lumenLab.tilt")
                     if source == .still {
                         Slider(value: $fixed, in: -1...1) { Text(verbatim: "Tilt value") }
+                    }
+                    if source != .off {
+                        Slider(value: $band, in: 0.04...0.2) { Text(verbatim: "Band width") }
+                        Text(verbatim: "Band width \(Int((band * 100).rounded())) % of the bundle")
+                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                     }
                     Toggle(isOn: $flows) { Text(verbatim: "Loops") }
                     Button {
