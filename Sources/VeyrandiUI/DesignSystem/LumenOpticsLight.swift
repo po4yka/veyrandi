@@ -48,6 +48,27 @@
         }
     }
 
+    enum LumenOpticsDay: Int, CaseIterable, Identifiable, Sendable {
+        case clean
+        case paper
+        case bright
+        case both
+
+        var id: Int { rawValue }
+
+        var title: String {
+            switch self {
+            case .clean: "Clean"
+            case .paper: "Paper"
+            case .bright: "Bright"
+            case .both: "Both"
+            }
+        }
+
+        var hasPaper: Bool { self == .paper || self == .both }
+        var isBright: Bool { self == .bright || self == .both }
+    }
+
     enum LumenOpticsPalette {
         static func lines(_ mood: LumenMood, dark: Bool) -> [UInt32]? {
             switch (mood, dark) {
@@ -77,6 +98,8 @@
         var scale: Double
         var still: Bool
         var paused: Bool
+        var edgeShare = 0.4
+        var bright: Color?
 
         static let space = "lumenOptics"
         static let reach = 420.0
@@ -85,6 +108,7 @@
         static let plainLine = 0.3
         static let parallax = 6.0
         static let margin = 0.95
+        static let underBright = 0.4
         private static let epoch = Date()
         private static let seed: (x: Double, y: Double) = {
             guard let fixed = UserDefaults.standard.string(forKey: "light-optics-seed").flatMap(Double.init) else {
@@ -94,6 +118,13 @@
         }()
 
         var stopped: Bool { still || paused }
+
+        var dimmed: LumenOpticsLight {
+            var copy = self
+            copy.look.strength *= Self.underBright
+            copy.bright = nil
+            return copy
+        }
 
         func page(at date: Date, moment: LumenOpticsMoment) -> [Shader.Argument] {
             arguments(at: date) + moves(moment)
@@ -108,7 +139,18 @@
                 .float4(radius, look.bevel, look.thickness, look.index),
                 .float4(veil, look.gain, look.frost, textLimit),
                 .float4(Self.sheen, Self.plainLine, look.rim, look.hairline),
-                .float4(look.guide, look.guideLength, look.white, 0),
+                .float4(look.guide, look.guideLength, look.white, edgeShare),
+            ]
+            return place + arguments(at: date) + glass + moves(moment)
+        }
+
+        func shine(frame: CGRect, radius: Double, at date: Date, moment: LumenOpticsMoment) -> [Shader.Argument] {
+            let place: [Shader.Argument] = [
+                .float4(frame.minX + inset.x, frame.minY + inset.y, frame.width, frame.height)
+            ]
+            let glass: [Shader.Argument] = [
+                .float4(radius, look.bevel, look.thickness, look.index),
+                .float4(Self.sheen, Self.plainLine, look.rim, look.hairline),
             ]
             return place + arguments(at: date) + glass + moves(moment)
         }
@@ -178,8 +220,19 @@
         @Environment(\.lumenOpticsResponses) private var responses
 
         var body: some View {
+            if let bright = light.bright {
+                ZStack {
+                    tint(light.dimmed)
+                    Rectangle().fill(bright).ignoresSafeArea().mask { tint(light) }
+                }
+            } else {
+                tint(light)
+            }
+        }
+
+        private func tint(_ light: LumenOpticsLight) -> some View {
             let function = NativeShaderLibrary.library.lumenOpticsPage
-            TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
+            return TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
                 let moment = responses?.moment(at: context.date) ?? LumenOpticsMoment()
                 let arguments = light.page(at: context.date, moment: moment)
                 Rectangle().fill(.white).colorEffect(Shader(function: function, arguments: arguments))
@@ -192,22 +245,24 @@
 
     private struct LumenOpticsPane: View {
         let light: LumenOpticsLight
+        var shine = false
         @Environment(\.lumenOpticsResponses) private var responses
 
         var body: some View {
-            let function = NativeShaderLibrary.library.lumenOpticsPane
+            let library = NativeShaderLibrary.library
+            let function = shine ? library.lumenOpticsShine : library.lumenOpticsPane
             let radius = Double(Lumen.cardRadius)
             TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
                 let date = context.date
                 let moment = responses?.moment(at: date) ?? LumenOpticsMoment()
                 Rectangle().fill(.white)
-                    .visualEffect { [light] view, proxy in
-                        view.colorEffect(
-                            Shader(
-                                function: function,
-                                arguments: light.pane(
-                                    frame: proxy.frame(in: .named(LumenOpticsLight.space)), radius: radius,
-                                    at: date, moment: moment)))
+                    .visualEffect { [light, shine] view, proxy in
+                        let frame = proxy.frame(in: .named(LumenOpticsLight.space))
+                        let arguments =
+                            shine
+                            ? light.shine(frame: frame, radius: radius, at: date, moment: moment)
+                            : light.pane(frame: frame, radius: radius, at: date, moment: moment)
+                        return view.colorEffect(Shader(function: function, arguments: arguments))
                     }
             }
             .accessibilityHidden(true)
@@ -227,7 +282,12 @@
                 content
                     .padding(padding)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .background { LumenOpticsPane(light: light) }
+                    .background {
+                        LumenOpticsPane(light: light)
+                        if let bright = light.bright {
+                            Rectangle().fill(bright).mask { LumenOpticsPane(light: light, shine: true) }
+                        }
+                    }
                     .contentShape(.rect(cornerRadius: Lumen.cardRadius))
                     .simultaneousGesture(
                         DragGesture(minimumDistance: 0, coordinateSpace: .named(LumenOpticsLight.space))

@@ -137,8 +137,8 @@ static float opticsDither(float2 position, float scale) {
 /// card color in the middle, the gain of the light at the edge, the detail of the light in the middle, and the
 /// largest alpha of a tint under text. `rim` is the weight of the sheen, the part of the top line that does
 /// not depend on the light, the strength of the rim, and the alpha of the hairline. `guide` is the gain of the
-/// light that enters the top edge, the length in points over which it fades in the slab, and the part of white
-/// in that light. `motion` is the tilt; `touch` is the last touch; `sway` is the speed of a scroll.
+/// light that enters the top edge, the length in points over which it fades in the slab, the part of white
+/// in that light, and the share of the card color at the edge as a part of its share in the middle. `motion` is the tilt; `touch` is the last touch; `sway` is the speed of a scroll.
 ///
 /// The light reaches a card in four ways.
 /// 1. Through the slab. The bevel is a quarter circle. Its normal bends a ray that goes down into the slab
@@ -209,7 +209,7 @@ static float opticsDither(float2 position, float scale) {
     float4 through = opticsLight(lensed + shift, light, mix(1.0, look.z, smoothstep(0.5, 1.0, t)));
     through *= min(1.0 + look.y * pow(1.0 - t, 1.5), 1.0 / max(through.a, 0.001));
     float3 back = page.rgb * (1.0 - through.a) + through.rgb;
-    float share = look.x * (0.4 + 0.6 * t);
+    float share = look.x * (guide.w + (1.0 - guide.w) * t);
     float3 body = mix(back, card.rgb, share);
 
     // Way 2: the light in the slab.
@@ -258,4 +258,41 @@ static float opticsDither(float2 position, float scale) {
 
     body = clamp(body + opticsDither(position, clock.w), 0.0, 1.0);
     return half4(half3(body) * half(cover), half(cover)) * color.a;
+}
+
+/// The part of a card that is brighter than white on a display with more range: the top line where the curtain
+/// above it is bright, a glow under that line, the band of a tilt, and the ring of a touch. It returns white with
+/// that part as its alpha. A view with a color that is brighter than white takes it as its mask, so the light on
+/// a light page adds brightness and does not make the page darker.
+[[ stitchable ]] half4 lumenOpticsShine(
+    float2 position, half4 color, float4 frame, float4 clock, float4 shape, float2 form,
+    float4 first, float4 second, float4 third, float4 glass, float4 rim, float4 motion, float4 touch, float sway
+) {
+    OpticsLight light = { clock, shape, form, first, second, third, opticsShift(motion), sway };
+    float2 halfSize = frame.zw * 0.5;
+    float2 p = position - halfSize;
+    float radius = min(glass.x, min(halfSize.x, halfSize.y));
+    float2 q = abs(p) - (halfSize - radius);
+    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+    float cover = clamp(0.5 - d * max(clock.w, 1.0), 0.0, 1.0);
+    if (cover <= 0.0) { return half4(0.0h); }
+    float2 world = frame.xy + position;
+    float2 side = float2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
+    float2 outward = (q.x > 0.0 && q.y > 0.0) ? normalize(q) * side
+                   : (q.x > q.y ? float2(side.x, 0.0) : float2(0.0, side.y));
+
+    float source = shape.x + 0.3 * shape.y;
+    float depth = max(position.y, 0.0);
+    float4 entry = opticsLight(float2(world.x, source), light, exp(-depth / 25.0));
+    float near = 1.0 / (1.0 + max(frame.y - source, 0.0) / 300.0);
+    float lit = clamp(entry.a * 5.0, 0.0, 1.0) * near;
+
+    float edge = 1.0 - smoothstep(0.0, 1.5, -d);
+    float2 lamp = normalize(float2(1.5 * motion.x, -1.0));
+    float line = edge * (pow(clamp(dot(outward, lamp), 0.0, 1.0), 1.5) * lit + opticsRing(world, touch));
+    float glow = 0.5 * lit * exp(-depth / 40.0);
+    float across = (position.x + position.y) / max(frame.z + frame.w, 1.0);
+    float band = (across - 0.5 - 1.2 * (motion.x - motion.y)) / 0.18;
+    float sweep = 0.35 * clamp(length(motion.xy) * 4.0, 0.0, 1.0) * exp(-band * band);
+    return half4(half(clamp(rim.z * line + glow + sweep, 0.0, 1.0) * cover)) * color.a;
 }

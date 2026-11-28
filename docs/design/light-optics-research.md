@@ -259,6 +259,22 @@ The values of the responses in the list above ("Checks of the fixed build") are 
 - Rays and Curtain are one variant in practice.
 - The responses to tilt and touch are clear in dark appearance and under the limit of what a person can see in light appearance.
 
+**Light appearance: light that is brighter than white (2026-11-28).** The owner asked for another technique for light appearance, where the light in a card was near the limit of what a person can see. The cause is physical: a color above white can only make it darker. Two techniques add brightness in place of color, and the gallery has them as options of light appearance (`-light-optics-day`).
+
+- **Paper.** The page is 4.5 % darker than the page token (233, 234, 237), a card has 85 % of the card color, and the colors of the light have 75 % of white. The light makes the paper lighter, and a white card stands above gray paper, as a cell stands above a grouped background.
+- **Bright.** The light has a color that is brighter than white: `Color.exposureAdjust` with 1.2 stops, on a display with a high dynamic range, with the constrained range of `allowedDynamicRange`. The page shader and a new card shader (`lumenOpticsShine`) give only the alpha, and SwiftUI fills the color through that mask. The card part is the top line where the curtain above it is bright, a glow under that line, the band of a tilt, and the ring of a touch; it is under the content of the card. A weak tint of the first technique stays under it for a display with no range left.
+- **Both.** The two together.
+
+| Measure in light appearance (one fixed pattern) | Today | Clean | Bright | Both |
+| --- | --- | --- | --- | --- |
+| Lightness of the lit page against the plain page, in a capture | -2.8 | -1.5 | +1.8 | +5.9 |
+| Card body against the page | 3.5 | 0.7 | 2.5 | 6.3 |
+| Contrast of the secondary text on the darkest part of the card top | 5.0:1 | 5.2:1 | 5.4:1 | 5.5:1 |
+
+- The headroom of the display that the gallery reads went from 1.2 to 2.3 when Bright was on; 2.3 is 1.2 stops. So the display did show the light above white. A capture has no high dynamic range: it clips the light to white, so it shows the lightness and not the hue or the rays of the light. Only a person at the device can judge the real look.
+- In Both, a tilt of 0.1 and 0.2 radians changes the first card by 1.9 (99th percentile 13) in a capture.
+- Limits: a display at its full brightness and Low Power Mode leave no range, and then the light is the weak tint. More range uses more energy; this is not measured. The hem of the curtain is a visible edge between white and gray behind the hero figure. Dark appearance has no bright layer, because light text on a brighter ground has less contrast. The lint passed; no reviewer saw these options, and no test covers them.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.

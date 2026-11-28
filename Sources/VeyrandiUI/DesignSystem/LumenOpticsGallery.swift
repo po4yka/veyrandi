@@ -1,5 +1,6 @@
 #if DEBUG && os(iOS)
     public import SwiftUI
+    import UIKit
     import VeyrandiCore
 
     public struct LumenOpticsGallery: View {
@@ -11,6 +12,7 @@
         @State private var mood = Self.moods[min(max(Int(Self.argument("mood") ?? 0), 0), 2)]
         @State private var lines = Self.argument("lines") == 1
         @State private var tilts = Self.argument("tilt") != 0
+        @State private var day = LumenOpticsDay(rawValue: Int(Self.argument("day") ?? 0)) ?? .clean
         @State private var responses: LumenOpticsResponses
         @State private var position = ScrollPosition()
         @State private var onScreen = false
@@ -34,7 +36,7 @@
             GeometryReader { proxy in
                 let light = light(inset: SIMD2(proxy.safeAreaInsets.leading, proxy.safeAreaInsets.top))
                 ZStack(alignment: .top) {
-                    Lumen.page.ignoresSafeArea()
+                    (light.map { Color($0.page) } ?? Lumen.page).ignoresSafeArea()
                     if let light {
                         LumenOpticsBackdrop(light: light)
                     } else {
@@ -70,6 +72,7 @@
                 if Self.argument("bare") != 1 { controls }
             }
             .preferredColorScheme(Self.argument("dark") == 1 ? .dark : nil)
+            .allowedDynamicRange(day.isBright ? .constrainedHigh : .standard)
             .onAppear {
                 onScreen = true
                 hold()
@@ -140,12 +143,33 @@
                         .accessibilityLabel(Text(verbatim: "Response to the tilt of the device"))
                         .accessibilityIdentifier("optics.tilt")
                 }
+                if colorScheme == .light {
+                    HStack(spacing: 8) {
+                        Picker(selection: $day) {
+                            ForEach(LumenOpticsDay.allCases) { Text(verbatim: $0.title).tag($0) }
+                        } label: {
+                            Text(verbatim: "Light appearance")
+                        }
+                        .accessibilityIdentifier("optics.day")
+                    }
+                    TimelineView(.periodic(from: .now, by: 1)) { _ in
+                        Text(verbatim: Self.headroom).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    }
+                }
             }
             .pickerStyle(.segmented)
             .padding(12)
             .lumenFloating(.block)
             .padding(.horizontal, 16)
             .padding(.bottom, 4)
+        }
+
+        private static var headroom: String {
+            let screens = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.screen }
+            guard let screen = screens.first else { return "HDR –" }
+            let now = Double(screen.currentEDRHeadroom).formatted(.number.precision(.fractionLength(2)))
+            let most = Double(screen.potentialEDRHeadroom).formatted(.number.precision(.fractionLength(1)))
+            return "HDR \(now) of \(most)"
         }
 
         private static func title(_ mood: LumenMood) -> String {
@@ -157,39 +181,12 @@
             }
         }
 
-        private var inks: [Color.Resolved] {
-            [Lumen.secondaryInk, Lumen.income, Lumen.warning, Lumen.overspend, Lumen.tint(palette)]
-                .map { $0.resolve(in: environment) }
-        }
-
-        private func stops(page: Color.Resolved, card: Color.Resolved, veil: Double, dark: Bool) -> [Color.Resolved] {
-            let colors: [Color.Resolved]
-            if lines, let hex = LumenOpticsPalette.lines(mood, dark: dark) {
-                colors = hex.map { LumenOpticsPalette.resolved($0, opacity: 1) }
-            } else {
-                colors = mood.stops.map { $0.resolve(in: environment) }
-            }
-            let part = dark ? (mood == .neutral ? LumenBackdrop.darkNeutral : LumenBackdrop.dark) : 1
-            return colors.map { color in
-                var stop = color
-                let limit = LumenOpticsLight.pageLimit(color, page: page, card: card, veil: veil, inks: inks)
-                stop.opacity = Float(limit * part)
-                return stop
-            }
-        }
-
         private func light(inset: SIMD2<Double>) -> LumenOpticsLight? {
-            let dark = colorScheme == .dark
-            guard var look = LumenOpticsLook.look(variant, dark: dark) else { return nil }
-            if let strength = Self.argument("strength") { look.strength = strength }
-            let page = Lumen.page.resolve(in: environment)
-            let card = Lumen.card.resolve(in: environment)
-            let veil = Double(Lumen.veil.resolve(in: environment).opacity)
-            let stops = stops(page: page, card: card, veil: veil, dark: dark)
-            return LumenOpticsLight(
-                look: look, stops: stops, page: page, card: card, inset: inset, veil: veil,
-                textLimit: LumenOpticsLight.textLimit(stops: stops, page: page, card: card, veil: veil, inks: inks),
-                scale: displayScale, still: reduceMotion, paused: !runs)
+            LumenOpticsRecipe(
+                variant: variant, mood: mood, lines: lines, day: day, dark: colorScheme == .dark,
+                strength: Self.argument("strength"), palette: palette, environment: environment
+            )
+            .light(inset: inset, scale: displayScale, still: reduceMotion, paused: !runs)
         }
     }
 
