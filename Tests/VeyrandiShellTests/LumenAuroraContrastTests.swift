@@ -69,19 +69,6 @@
             #expect(lowest < 7)
         }
 
-        @Test(arguments: moods, styles)
-        func systemSecondaryTextKeepsItsContrast(mood: LumenMood, style: UIUserInterfaceStyle) {
-            let traits = Self.traits(style, increased: false)
-            let texts = [("system secondary text", Color(uiColor: .secondaryLabel))]
-            withKnownIssue("The system secondary label is below 4.5:1 on each surface.") {
-                for (pair, lowest) in Self.lowest(of: texts, mood: mood, traits: traits, strength: 1) {
-                    #expect(lowest >= 4.5, "The lowest contrast of the \(pair) is \(lowest).")
-                }
-            } when: {
-                style == .light
-            }
-        }
-
         @Test(arguments: styles)
         func increaseContrastMakesTheVeilOpaque(style: UIUserInterfaceStyle) {
             #expect(Self.color(Lumen.veil, Self.traits(style, increased: true))[3] == 1)

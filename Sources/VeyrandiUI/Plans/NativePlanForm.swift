@@ -181,7 +181,7 @@
 
         @ViewBuilder private var planSection: some View {
             Section {
-                TextField(text: $name) { Text.shell("Name") }
+                TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.plans.form.name")
                 if kind != .purchase {
                     Picker(selection: $kind) {
@@ -279,7 +279,7 @@
                     Text.shell("Priority")
                 }
                 .accessibilityIdentifier("native.plans.form.priority")
-                TextField(text: $note, axis: .vertical) { Text.shell("Note") }
+                TextField(text: $note, axis: .vertical) { Text.shell("Note").foregroundStyle(Lumen.secondaryInk) }
             }
         }
 

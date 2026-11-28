@@ -18,7 +18,7 @@
                 title: existing == nil ? "New job" : "Edit job", session: session, error: error,
                 identifier: "native.life.job.save", save: save
             ) {
-                TextField(text: $name) { Text.shell("Job name") }
+                TextField(text: $name) { Text.shell("Job name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.life.job.name")
                 if existing == nil {
                     NativeLifeCurrencyPicker(currency: $currency, fallback: currencySession?.value?.reportingCurrency)
@@ -87,21 +87,22 @@
                 DatePicker(selection: $starts, displayedComponents: .date) { Text.shell("Starts") }
                     .accessibilityIdentifier("native.life.terms.starts")
                 if kind == .piece {
-                    TextField(text: $unitName) { Text.shell("Piece name") }
+                    TextField(text: $unitName) { Text.shell("Piece name").foregroundStyle(Lumen.secondaryInk) }
                         .accessibilityIdentifier("native.life.terms.unit")
                 }
                 if kind == .hourly {
-                    TextField(text: $overtime) { Text.shell("Overtime multiplier") }
+                    TextField(text: $overtime) { Text.shell("Overtime multiplier").foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("native.life.terms.overtime")
                 } else {
                     TextField(text: $referenceHours) {
-                        Text.shell(kind == .fixed ? "Hours in one period" : "Hours for one piece")
+                        Text.shell(kind == .fixed ? "Hours in one period" : "Hours for one piece").foregroundStyle(
+                            Lumen.secondaryInk)
                     }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.life.terms.reference")
                 }
-                TextField(text: $deduction) { Text.shell("Deductions, percent") }
+                TextField(text: $deduction) { Text.shell("Deductions, percent").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.life.terms.deduction")
             }
@@ -209,20 +210,24 @@
                     .accessibilityIdentifier("native.life.shift.start")
                 DatePicker(selection: $end) { Text.shell("Ends") }
                     .accessibilityIdentifier("native.life.shift.end")
-                TextField(text: $breakMinutes) { Text.shell("Unpaid break, minutes") }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.life.shift.break")
+                TextField(text: $breakMinutes) {
+                    Text.shell("Unpaid break, minutes").foregroundStyle(Lumen.secondaryInk)
+                }
+                .keyboardType(.decimalPad)
+                .accessibilityIdentifier("native.life.shift.break")
                 switch basis {
                 case .hourly, nil:
-                    TextField(text: $overtimeHours) { Text.shell("Overtime, hours") }
-                        .keyboardType(.decimalPad)
-                        .accessibilityIdentifier("native.life.shift.overtime")
+                    TextField(text: $overtimeHours) {
+                        Text.shell("Overtime, hours").foregroundStyle(Lumen.secondaryInk)
+                    }
+                    .keyboardType(.decimalPad)
+                    .accessibilityIdentifier("native.life.shift.overtime")
                 case .fixed:
-                    TextField(text: $quantity) { Text.shell("Fixed periods") }
+                    TextField(text: $quantity) { Text.shell("Fixed periods").foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("native.life.shift.periods")
                 case .piece:
-                    TextField(text: $quantity) { Text.shell("Piece count") }
+                    TextField(text: $quantity) { Text.shell("Piece count").foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("native.life.shift.pieces")
                 }

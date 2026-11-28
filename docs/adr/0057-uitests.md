@@ -65,6 +65,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### UI test fixtures
 
+- A test can start in the prepared book that it checks. Typing the first-run setup and earlier records through the interface costs most of the time of the lane and checks nothing that the setup tests do not check. `launchAcceptedShell` opens a prepared book (owner decision of 2026-11-26); the e2e bundle keeps the real setup as `launchSetUpShell`. A test that checks a setup flow itself keeps it in the interface. (`UITests/ShellPreparedBook.swift`)
 - A menu picker shows its choice in its accessibility value or after its title in its label. The `shows` helper checks both forms. (`UITests/NativeSettingsScopeTests.swift`)
 - iCloud is synthetic in this test. The test observes only the local access states, not real CloudKit sharing. (`UITests/NativeSharedAccessTests.swift`)
 - The contrast check measures only the pixels of the money glyphs. A dark row label would hide a low-contrast gray value if the check measured the whole row. (`UITests/NativeSubscriptionFactsContrast.swift`)
@@ -205,3 +206,8 @@ the decisions here. Each entry names the file that holds the code.
 
 - Before OCR, the title canvas of a pushed page must be light, not white: the neutral light behind it measures about 227, and a dark canvas is below 50. (`UITests/NativeExactValuePixels.swift`)
 - The system contrast audit gives wrong reports on a translucent surface. assertVeilTextContrast measures each visible text from its own pixels, one line at a time, with a floor of 4.5:1. A text with no readable line fails. A symbol-only button and a disabled control are not measured. (`UITests/NativeExactValuePixels.swift`)
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`ui-test-hardware-key`](../rules.md#source-rules).

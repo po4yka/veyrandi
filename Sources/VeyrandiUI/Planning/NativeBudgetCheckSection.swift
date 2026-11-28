@@ -42,14 +42,9 @@
                 warnings = nil
                 return
             }
-            let task = Task.detached(priority: .userInitiated) {
+            let result = await offMainActor {
                 NativeBudgetCheck.warnings(
                     input: key.input, amounts: key.amounts, read: read, rates: key.rates, today: today)
-            }
-            let result = await withTaskCancellationHandler {
-                await task.value
-            } onCancel: {
-                task.cancel()
             }
             if !Task.isCancelled, ledger.financialRead?.basis == read.basis { warnings = result }
         }

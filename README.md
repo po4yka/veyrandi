@@ -18,7 +18,7 @@ Veyrandi by **po4yka** has two native SwiftUI app targets. The first release is 
 
 | Xcode scheme | Destination | Bundle ID |
 | --- | --- | --- |
-| `Veyrandi` | iPhone and iPad, iOS/iPadOS 26 or later | `dev.po4yka.veyrandi` |
+| `Veyrandi` | iPhone and iPad, iOS/iPadOS 27 or later | `dev.po4yka.veyrandi` |
 | `VeyrandiMac` | My Mac, macOS 26 or later | `dev.po4yka.veyrandi.mac` |
 
 The repository contains a native SwiftUI application shell, portable SwiftPM
@@ -77,6 +77,7 @@ mise install
 git lfs install --local
 git lfs pull
 npm ci --ignore-scripts --no-audit --no-fund
+git config core.hooksPath tools/git-hooks
 ./tools/check.sh
 open Veyrandi.xcodeproj
 ```
@@ -84,6 +85,13 @@ open Veyrandi.xcodeproj
 The setup check above is an initial full gate. For later edits, select checks
 from [the testing procedure](docs/testing.md#select-local-checks); build, test, and
 analysis commands are not a mandatory sequence.
+
+The `core.hooksPath` setting turns on the tracked Git hooks in `tools/git-hooks/`
+for the clone and all its worktrees. They reject commit messages that break the
+Git metadata rules and run the fast checks before a push; see
+[Git hooks](docs/agent-workflow.md#git-hooks). Git then ignores `.git/hooks/`, so the
+tracked `pre-push`, `post-checkout`, `post-commit`, and `post-merge` hooks run the
+Git LFS hooks that `git lfs install --local` writes there.
 
 Graphics and artwork bundles use Git LFS. Install the pinned tool before cloning,
 or run the commands above after a clone made with smudging disabled. Stage intentional
@@ -101,17 +109,31 @@ with the exact iOS 27.0 runtime in `config/snapshot-environments.json`.
 Use a separate dedicated iPhone Duo with iOS 27.1 for display and pose acceptance.
 Earlier rendering profiles retain their original toolchain requirements.
 Screenshot profiles require the exact Xcode builds in
-`config/snapshot-environments.json`:
+`config/snapshot-environments.json`.
+
+Find the UDID of the dedicated Simulator, and write it one time in the ignored
+`.mise.local.toml` at the root of the main checkout. The test scripts read it from mise
+when the shell does not set `VEYRANDI_SIMULATOR_ID`, and the worktrees under
+`.claude/worktrees/` use the file of the main checkout. If mise reports that the
+file is not trusted, run `mise trust .mise.local.toml` one time:
 
 ```sh
 xcrun simctl list devices available
-VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh
+```
+
+```toml
+[env]
+VEYRANDI_SIMULATOR_ID = "<dedicated-simulator-udid>"
+```
+
+```sh
+./tools/test-ios.sh ui VeyrandiUITests/<Class>
 ```
 
 The tools use `.local-output/` for build logs and results. They do not publish or
 sign release artifacts. A paid Apple Developer account is not needed for
 Simulator work. For a physical device, set your own team in an ignored
-`config/Local.xcconfig`. See [signing and platform research](docs/apple-platform-research.md).
+`config/Local.xcconfig`, then follow [physical device](docs/testing.md#physical-device). See [signing and platform research](docs/apple-platform-research.md).
 
 ## Development workflow
 
@@ -168,9 +190,11 @@ Codex reads the same hooks, agents, command rules, and Xcode MCP bridge from
 
 `swift run veyrandi` exercises the ledger and the capture parser from the terminal in a
 local book folder, with JSON in and out; see [the CLI skill](.agents/skills/veyrandi-cli/SKILL.md).
-`./tools/test-ios.sh` runs the iOS and iPadOS lanes. Its optional argument selects `unit`, `ui`,
-`ipad`, `e2e`, or `snapshot` for focused validation of bounded changes. The `ipad`
-lane runs twelve adaptive, rendered-text/ink, and Portrait-cleanup cases on a dedicated iPad Simulator. Normal screenshot
+`./tools/test-ios.sh` runs the iOS and iPadOS lanes. By default it runs targeted tests: a lane
+(`unit`, `ui`, `large-text` for the UI tests at the largest text size, `e2e`, or `snapshot`) and
+the `Target/Class[/method]` filters that cover the change. `--full <lane>` runs a complete lane,
+also `ipad` or `all`, when the owner asks or for release validation. The `ipad`
+lane runs sixteen adaptive, rendered-text/ink, and Portrait-cleanup cases on a dedicated iPad Simulator. Normal screenshot
 tests use exact comparison and never record references. `./tools/record-snapshots.sh` creates candidates for
 manual review. Set `VEYRANDI_TEST_OUTPUT_ROOT` to put test artifacts and unique
 run logs on a volume with enough free space. See [testing commands and baseline review](docs/testing.md) and
@@ -210,7 +234,7 @@ acceptance. The `VeyrandiMac` scheme runs its own desktop UI tests. Watch suppor
 - [Testing framework research](docs/testing-research.md)
 - [Architecture and platform plan](docs/architecture.md)
 - [Apple and Swift research](docs/apple-platform-research.md)
-- [Agent workflow and model guidance](docs/agent-workflow.md)
+- [Agent workflow, hooks, and permissions](docs/agent-workflow.md)
 - [Swift LSP for Claude Code and Codex](docs/swift-lsp.md)
 - [Installed skills and provenance](docs/skills.md)
 - [Continuous integration](docs/ci.md)

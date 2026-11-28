@@ -29,19 +29,6 @@ final class ShellNavigationTests: XCTestCase {
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }
 
-    func testAskAIPageSurvivesATabChange() async {
-        let app = await launchAcceptedShell(ShellLaunch.english)
-
-        openAskAI(in: app)
-        selectShellRoot(.overview, in: app)
-        let overview = app.shellElement("native.accounts")
-        XCTAssertTrue(overview.waitForExistence(timeout: shellTimeout), "Overview must show its root.")
-        XCTAssertTrue(askAIContext(in: app).waitForNonExistence(timeout: shellTimeout), "Overview holds no page.")
-
-        selectShellRoot(.analytics, in: app)
-        XCTAssertTrue(askAIContext(in: app).waitForExistence(timeout: shellTimeout), "The page must be on top again.")
-    }
-
     func testAskAIPageSurvivesRotation() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
         addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
@@ -58,10 +45,18 @@ final class ShellNavigationTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Ask AI"].exists)
     }
 
-    func testAddSheetKeepsSelectionAndOpenPage() async {
+    func testAskAIPageSurvivesATabChangeAndTheAddSheet() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
 
         openAskAI(in: app)
+        selectShellRoot(.overview, in: app)
+        let overview = app.shellElement("native.accounts")
+        XCTAssertTrue(overview.waitForExistence(timeout: shellTimeout), "Overview must show its root.")
+        XCTAssertTrue(askAIContext(in: app).waitForNonExistence(timeout: shellTimeout), "Overview holds no page.")
+
+        selectShellRoot(.analytics, in: app)
+        XCTAssertTrue(askAIContext(in: app).waitForExistence(timeout: shellTimeout), "The page must be on top again.")
+
         selectShellRoot(.planning, in: app)
         openShellSheet(from: "shell.toolbar.add", in: app)
         closeShellSheet(in: app)
@@ -77,29 +72,27 @@ final class ShellNavigationTests: XCTestCase {
         XCTAssertTrue(askAIContext(in: app).waitForExistence(timeout: shellTimeout), "The page must stay open.")
     }
 
-    func testRussianAskAIMessage() async {
-        let app = await launchAcceptedShell(ShellLaunch.russian)
-
-        openAskAI(in: app)
-        XCTAssertEqual(askAIContext(in: app).label, "Этот месяц, Счета: 1")
-    }
-
-    func testRussianAnalysisCommandsAtDefaultTextSize() async {
-        await assertRussianAnalysisCommands(arguments: ShellLaunch.russian)
+    func testRussianAskAIMessageAndAnalysisCommandsAtDefaultTextSize() async {
+        await assertRussianAnalysisCommands(arguments: ShellLaunch.russian, message: "Этот месяц, Счета: 1")
     }
 
     func testRussianAnalysisCommandsAtLargestTextSize() async {
         await assertRussianAnalysisCommands(arguments: ShellLaunch.russian + ShellLaunch.largestText)
     }
 
-    private func assertRussianAnalysisCommands(arguments: [String]) async {
+    private func assertRussianAnalysisCommands(arguments: [String], message: String? = nil) async {
         XCUIDevice.shared.orientation = .portrait
         addTeardownBlock { restoreShellPortrait() }
         let app = await launchAcceptedShell(arguments)
-        selectShellRoot(.analytics, in: app)
-        let askAI = shellContextItem(.analytics, in: app)
-        XCTAssertTrue(askAI.waitForExistence(timeout: shellTimeout))
-        askAI.tap()
+        if let message {
+            openAskAI(in: app)
+            XCTAssertEqual(askAIContext(in: app).label, message)
+        } else {
+            selectShellRoot(.analytics, in: app)
+            let askAI = shellContextItem(.analytics, in: app)
+            XCTAssertTrue(askAI.waitForExistence(timeout: shellTimeout))
+            askAI.tap()
+        }
 
         let language = app.shellElement("native.analysis.language")
         XCTAssertTrue(language.waitForExistence(timeout: shellTimeout))

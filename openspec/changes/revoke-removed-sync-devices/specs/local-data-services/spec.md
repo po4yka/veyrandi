@@ -19,6 +19,11 @@ Remove device SHALL revoke the device in the book's signed rotation chain and SH
 - **WHEN** a removed device joins again with the kit that the latest removal showed
 - **THEN** it syncs under a new sync device ID, and the other devices list it again
 
+#### Scenario: Removal confirmation states the limit
+- **WHEN** the person asks to remove a device
+- **THEN** the confirmation says that the device stops sync when it next connects and can still write records under the keys that it holds, and asks the person to open the app on the other devices
+- **AND** in a shared book it says that the removal gives no confidentiality against that device
+
 ## ADDED Requirements
 
 ### Requirement: Device removal rotates the book key and the kit

@@ -7,7 +7,7 @@ multiple fiat currencies, attachments and file import. Later sync/shared work
 requires E2EE. All external routes remain conditional on a supported backend-free
 mechanism. These planned paths are acceptance inputs, not execution evidence.
 
-Veyrandi planned user journeys: 150 paths. Updated 2026-10-11.
+Veyrandi planned user journeys: 149 paths. Updated 2026-10-11.
 
 These paths connect the scope in the [feature registry](../features/README.md).
 Each journey describes its supported or planned steps. Each path states the starting conditions, user

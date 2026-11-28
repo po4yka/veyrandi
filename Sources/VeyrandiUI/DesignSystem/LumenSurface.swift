@@ -96,6 +96,10 @@
             background { Color.clear.glassEffect(.regular, in: shape).allowsHitTesting(false) }
         }
 
+        func lumenPrimaryAction() -> some View {
+            buttonStyle(.glassProminent)
+        }
+
         func lumenCard(padding: CGFloat = Lumen.cardPadding, hue: Color? = nil) -> some View {
             modifier(LumenCardModifier(padding: padding, hue: hue))
         }

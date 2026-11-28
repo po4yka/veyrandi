@@ -3,9 +3,9 @@ import XCTest
 @MainActor
 final class NativeCorrectionRecoveryTests: XCTestCase {
     func testDiscardFailedAccountCorrectionRemovesTheExactUnfinishedIntent() async {
-        let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(base + ["-native-test-review-save-failure"])
-        await setup(app)
+        let store = UUID().uuidString, base = ShellLaunch.english + ["-native-test-store", store]
+        let app = launchPreparedShell(
+            .intentCash, store: store, ShellLaunch.english + ["-native-test-review-save-failure"])
         shellTabButton(.capital, in: app).tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
@@ -40,21 +40,8 @@ final class NativeCorrectionRecoveryTests: XCTestCase {
     }
 
     func testKeepEditingFailedRecordContextThenDiscardDoesNotReviveTheOldIntent() async {
-        let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(base)
-        await setup(app)
-        app.shellElement("shell.toolbar.add").tap(); app.shellElement("native.entry.manual").tap()
-        app.shellElement("native.entry.account").tap(); app.buttons["Intent cash · EUR"].tap()
-        let amount = app.textFields["native.entry.amount"]
-        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap(); amount.typeText("12.50")
-        let inputDone = app.buttons["native.entry.inputDone"]
-        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
-        inputDone.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
-        let ready = await waitForNativeAction(app.buttons["native.entry.save"], in: app)
-        XCTAssertTrue(ready); guard ready else { return }; app.buttons["native.entry.save"].tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
+        let store = UUID().uuidString, base = ShellLaunch.english + ["-native-test-store", store]
+        let app = launchPreparedShell(.intentCash.expense("12.50"), store: store, ShellLaunch.english)
         app.terminate(); app.launchArguments = base + ["-native-test-review-save-failure"]; app.launch()
         shellTabButton(.transactions, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
@@ -85,24 +72,11 @@ final class NativeCorrectionRecoveryTests: XCTestCase {
         await assertNoUnfinishedIntent(app)
     }
 
-    private func setup(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Intent cash")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("500")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }; app.buttons["native.setup.save"].tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-    }
     private func assertNoUnfinishedIntent(_ app: XCUIApplication) async {
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let reviews = app.buttons["native.settings.reviews"]
-        for _ in 0..<5 where !reviews.exists || !reviews.isHittable { app.swipeUp() }
+        for _ in 0..<5 { guard !reviews.exists || !reviews.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(reviews.waitForExistence(timeout: shellTimeout)); reviews.tap()
         XCTAssertTrue(app.staticTexts["No unfinished changes"].waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.review.")).count, 0)
@@ -114,4 +88,8 @@ final class NativeCorrectionRecoveryTests: XCTestCase {
         let text = XCTAttachment(string: app.debugDescription); text.name = name + " accessibility"
         text.lifetime = .keepAlways; add(text)
     }
+}
+
+extension NativeTestBook {
+    static let intentCash = NativeTestBook(currency: "EUR").account("Intent cash", opening: "500")
 }

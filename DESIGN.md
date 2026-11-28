@@ -1,7 +1,7 @@
 # Veyrandi design
 
-Status: design baseline from the owner's interview on 2026-10-03, with dated owner
-decisions through 2026-11-22.
+Status: design baseline from the owner's interview on 2026-10-03, with the dated owner
+decisions of the [decision log](docs/design/decision-log.md).
 First release: iPhone and iPad. Visual direction: current native Apple design,
 with iOS 27 and iPadOS 27 as the design reference.
 The [native Mac ledger](docs/features/experience/f-087-mac-companion.md) uses a desktop
@@ -95,9 +95,8 @@ uses the lead sheet now.
 uncluttered. Each screen has three layers: the light behind the page, a
 translucent veil for content, and Liquid Glass for controls and each element that
 floats. [Section 9](docs/design/spec/09-visual-system.md#surfaces-glass-and-light)
-owns the rules. The five root screens and the Places report show the layers now.
-Each other screen keeps its system surface until stage 2
-([stage boundary](docs/design/spec/09-visual-system.md#stage-boundary)).
+owns the rules. Each screen shows the layers; the parts that are not built are in
+the [stage boundary](docs/design/spec/09-visual-system.md#stage-boundary).
 
 **Owner decision (2026-11-22, Lumen wins):** where the
 [Lumen foundation](docs/design/overview-visual-foundation.md) and sections 2, 9,
@@ -122,7 +121,7 @@ decision makes the experience better for all three at once and breaks no current
 behavior. A decision that helps one reader at the cost of another is incomplete.
 
 Each word on a screen carries content: a value, a name, a state, a choice, or an
-action. Apply this test to each new screen and to each screen that a change touches:
+action. Apply this screen text test to each new screen and to each screen that a change touches:
 
 - Layout captions: a label that only explains the layout is a defect, and so is a
   note that only repeats what the label or the standard behavior of a control already
@@ -170,3 +169,5 @@ every UI task. Then read only the files whose trigger matches the change. A cita
 | 14 | Implementation acceptance flows | [spec/14-implementation-acceptance-flows.md](docs/design/spec/14-implementation-acceptance-flows.md) | you plan or check an acceptance flow |
 | 15 | Remaining implementation decisions | [spec/15-remaining-implementation-decisions.md](docs/design/spec/15-remaining-implementation-decisions.md) | you look for an open implementation decision |
 | 16 | Widgets | [spec/16-widgets.md](docs/design/spec/16-widgets.md) | a change adds or edits a widget, a Live Activity, or Lock Screen output |
+
+[Rules and their checks](docs/rules.md) maps the design rules to their checks, for example [`spacing-scale`](docs/rules.md#source-rules).

@@ -3,9 +3,9 @@ import XCTest
 @MainActor
 final class NativeRepeatingPaymentTests: XCTestCase {
     func testRuleAndOccurrenceActionsSurviveRelaunch() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createAccount(app)
+        let book = NativeTestBook(currency: "EUR").account("Source", opening: "1000")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        let args = app.launchArguments
         shellTabButton(.planning, in: app).tap()
 
         let new = revealRootMoreItem("native.repeating.new", in: app)
@@ -72,9 +72,9 @@ final class NativeRepeatingPaymentTests: XCTestCase {
     }
 
     func testPauseResumeAndEndKeepThePlanStateAcrossARelaunch() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createAccount(app)
+        let book = NativeTestBook(currency: "EUR").account("Source", opening: "1000")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        let args = app.launchArguments
         shellTabButton(.planning, in: app).tap()
         let new = revealRootMoreItem("native.repeating.new", in: app)
         new.tap()
@@ -114,9 +114,8 @@ final class NativeRepeatingPaymentTests: XCTestCase {
     }
 
     func testUndoAfterApproveReturnsThePendingPayment() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createAccount(app)
+        let book = NativeTestBook(currency: "EUR").account("Source", opening: "1000")
+        let app = launchPreparedShell(book, ShellLaunch.english)
         shellTabButton(.planning, in: app).tap()
         let new = revealRootMoreItem("native.repeating.new", in: app)
         new.tap()
@@ -201,23 +200,7 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         shellTabButton(.planning, in: app).tap()
     }
 
-    private func createAccount(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.buttons["native.setup.continue"].tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Source")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap(); guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("1000")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }
-        save.tap()
-        XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
-    }
-
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<6 where !element.exists || !element.isHittable { app.swipeUp() }
+        for _ in 0..<6 { guard !element.exists || !element.isHittable else { break }; app.swipeUp() }
     }
 }

@@ -2,7 +2,12 @@
 # This command creates review candidates. It is not a regression test pass.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-: "${VEYRANDI_SIMULATOR_ID:?Set VEYRANDI_SIMULATOR_ID to a dedicated Simulator UDID.}"
+# A shell without mise activation does not load the [env] of .mise.local.toml.
+if [ -z "${VEYRANDI_SIMULATOR_ID:-}" ] && command -v mise > /dev/null; then
+    VEYRANDI_SIMULATOR_ID="$(mise env --json 2> /dev/null \
+        | python3 -c 'import json, sys; print(json.load(sys.stdin).get("VEYRANDI_SIMULATOR_ID", ""))' 2> /dev/null || true)"
+fi
+: "${VEYRANDI_SIMULATOR_ID:?Set VEYRANDI_SIMULATOR_ID to a dedicated Simulator UDID, in the shell or in .mise.local.toml (docs/testing.md#run-tests).}"
 python3 tools/verify-project.py
 VEYRANDI_SNAPSHOT_PROFILE="$(python3 tools/snapshot_environment.py "$VEYRANDI_SIMULATOR_ID")"
 export VEYRANDI_SNAPSHOT_PROFILE
@@ -30,5 +35,5 @@ summary_path=".local-output/recording-$run_id.json"
 xcrun xcresulttool get test-results summary --path "$result_path" > "$summary_path"
 python3 tools/verify_recording.py "$summary_path" "SnapshotTests/Baselines/$VEYRANDI_SNAPSHOT_PROFILE"
 echo "Recorded review candidates for $VEYRANDI_SNAPSHOT_PROFILE. Tests failed by design."
-echo "Inspect every PNG file, then run tools/test-ios.sh snapshot in comparison mode."
+echo "Inspect every PNG file, then run tools/test-ios.sh snapshot with the recorded VeyrandiSnapshotTests classes in comparison mode."
 echo "Recording results: $result_path"

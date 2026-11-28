@@ -8,31 +8,12 @@ extension NativeEntryTests {
         XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))
     }
 
-    private func launchWithRecordAndTag(_ extra: [String] = ["-native-test-analysis", "ready"]) async
-        -> XCUIApplication
-    {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString] + extra)
-        await createFirstAccount(app)
-        app.shellElement("shell.toolbar.add").tap()
-        let method = app.shellElement("native.entry.capture.text")
-        XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
-        method.tap()
-        if app.buttons["native.capture.path.device"].waitForExistence(timeout: 2) {
-            app.buttons["native.capture.path.device"].tap()
-        }
-        app.buttons["native.capture.example"].tap()
-        app.buttons["native.capture.analyze"].tap()
-        let save = app.buttons["native.capture.save"]
-        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
-        save.tap()
-        XCTAssertTrue(app.shellElement("native.capture.saved").waitForExistence(timeout: shellTimeout))
-        app.terminate(); app.launch()
+    private func launchWithRecordAndTag(
+        _ extra: [String] = ["-native-test-analysis", "ready"],
+        book: NativeTestBook = .entrySource.capturedExample.tag("Trip")
+    ) async -> XCUIApplication {
+        let app = launchPreparedShell(book, ShellLaunch.english + extra)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-        openShellSheet(from: "shell.toolbar.avatar", in: app)
-        openSettingsPage("catalog", in: app)
-        await createCoreCatalogItem("Trip", button: "native.catalog.tag.new", in: app)
-        app.navigationBars.buttons.firstMatch.tap()
-        closeShellSheet(in: app)
         return app
     }
 
@@ -41,7 +22,10 @@ extension NativeEntryTests {
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.review.")
         ).firstMatch
         XCTAssertTrue(waitForSettled([review]))
-        for _ in 0..<4 where !review.isHittable { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !review.isHittable else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(review.isHittable)
         review.tap()
         XCTAssertTrue(app.buttons["native.analysis.preview.apply"].waitForExistence(timeout: shellTimeout))
@@ -63,27 +47,8 @@ extension NativeEntryTests {
     }
 
     func testAnAccountMoveShowsBothBalanceChangesBeforeApply() async {
-        let app = await launchWithRecordAndTag()
-        let addAccount = app.buttons["native.accounts.add"]
-        revealNativeOverview(addAccount, in: app)
-        addAccount.tap()
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Wallet")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("20")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        app.buttons["native.setup.save"].tap()
-        XCTAssertTrue(
-            app.buttons["native.setup.save"].waitForNonExistence(timeout: shellTimeout),
-            "The account setup must close after Save.")
-        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
-
+        let app = await launchWithRecordAndTag(
+            book: .entrySource.capturedExample.tag("Trip").account("Wallet", opening: "20"))
         openAskAIPage(app)
         askNativeQuestion("Move this to my wallet", in: app)
         openFirstPreview(app)
@@ -114,7 +79,10 @@ extension NativeEntryTests {
         app.buttons["native.ai.key.save"].tap()
         XCTAssertTrue(app.shellElement("native.ai.key.stored").waitForExistence(timeout: shellTimeout))
         let use = app.buttons["native.ai.use"]
-        for _ in 0..<4 where !use.isHittable { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !use.isHittable else { break }
+            app.swipeUp()
+        }
         use.tap()
         XCTAssertTrue(app.shellElement("native.ai.inUse").waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.firstMatch.tap()
@@ -125,7 +93,10 @@ extension NativeEntryTests {
         askNativeQuestion("Tag my trip records", in: app)
         XCTAssertTrue(app.buttons["native.analysis.review.send"].waitForExistence(timeout: shellTimeout))
         let tags = app.shellElement("native.analysis.review.tags")
-        for _ in 0..<4 where !tags.exists { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !tags.exists else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(tags.exists)
         XCTAssertTrue(tags.label.contains("Trip"), tags.label)
         let accounts = app.shellElement("native.analysis.review.accounts")

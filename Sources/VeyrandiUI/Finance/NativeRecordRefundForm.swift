@@ -71,17 +71,21 @@
             LumenForm {
                 NativeRecordCommitFailure(commit: commit) { save() }
                 Section {
-                    TextField(text: binding(.amount, $amount)) { Text.shell("Amount") }
-                        .keyboardType(.decimalPad)
-                        .focused($focused, equals: .amount)
-                        .monospacedDigit()
-                        .accessibilityIdentifier("native.record.linked.amount")
+                    TextField(text: binding(.amount, $amount)) {
+                        Text.shell("Amount").foregroundStyle(Lumen.secondaryInk)
+                    }
+                    .keyboardType(.decimalPad)
+                    .focused($focused, equals: .amount)
+                    .monospacedDigit()
+                    .accessibilityIdentifier("native.record.linked.amount")
                     if creditCurrency != nil {
-                        TextField(text: binding(.credited, $credited)) { Text.shell("Credited to the account") }
-                            .keyboardType(.decimalPad)
-                            .focused($focused, equals: .credited)
-                            .monospacedDigit()
-                            .accessibilityIdentifier("native.record.refund.credited")
+                        TextField(text: binding(.credited, $credited)) {
+                            Text.shell("Credited to the account").foregroundStyle(Lumen.secondaryInk)
+                        }
+                        .keyboardType(.decimalPad)
+                        .focused($focused, equals: .credited)
+                        .monospacedDigit()
+                        .accessibilityIdentifier("native.record.refund.credited")
                     }
                     DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Date") }
                         .accessibilityIdentifier("native.record.linked.date")
@@ -179,7 +183,9 @@
                 }
             }
         }
+    }
 
+    extension NativeRecordRefundForm {
         private func shown(_ money: Money) -> String {
             hidden
                 ? String(HeroFigure.parts(for: .hidden(money.currency), locale: locale).characters)

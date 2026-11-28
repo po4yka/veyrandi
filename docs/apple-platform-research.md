@@ -11,9 +11,9 @@ remain open; this setup does not create a ledger, backend, or sync requirement.
 ## Project baseline
 
 Use Swift 6 language mode, SwiftUI, Observation, local Swift packages, and
-XcodeGen. The current manifests set the deployment floor to iOS 26.0.
+XcodeGen. The current manifests set the deployment floor to iOS 27.0.
 Do not raise the deployment target just because the local compiler is newer.
-This baseline excludes older iPhones that cannot run iOS 26; reconsider it
+This baseline excludes older iPhones that cannot run iOS 27; reconsider it
 before defining the product's supported device audience.
 
 Keep the app entry point small. Put portable value types and rules in a core

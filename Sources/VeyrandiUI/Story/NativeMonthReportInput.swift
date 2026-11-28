@@ -25,16 +25,12 @@
 
         func report() async -> FinancialReport? {
             let input = self
-            let worker = Task.detached(priority: .userInitiated) {
+            let report = try? await offMainActor {
                 try NativeFinancialReport.calculate(
                     read: input.read, query: .init(period: input.period), cutoff: input.today,
                     reportingCurrency: input.currency, rates: input.rates)
             }
-            return await withTaskCancellationHandler {
-                (try? await worker.value)?.value
-            } onCancel: {
-                worker.cancel()
-            }
+            return report?.value
         }
     }
 #endif

@@ -76,7 +76,10 @@ final class ShellSpaceContextTests: XCTestCase {
         XCTAssertTrue(avatar.exists && avatar.isHittable, "The avatar shows at the top of \(root).")
         XCTAssertEqual(bar.staticTexts.matching(NSPredicate(format: "label == %@", "Personal")).count, 0)
 
-        for _ in 0..<8 where period.exists && period.isHittable { scroll.swipeUp(velocity: .slow) }
+        for _ in 0..<8 {
+            guard period.exists && period.isHittable else { break }
+            scroll.swipeUp(velocity: .slow)
+        }
         XCTAssertFalse(period.exists && period.isHittable, "The period row must leave the viewport on \(root).")
         let collapsed = await waitForContext {
             subtitle.firstMatch.exists && bar.frame.contains(subtitle.firstMatch.frame)
@@ -87,7 +90,10 @@ final class ShellSpaceContextTests: XCTestCase {
         XCTAssertEqual(bar.staticTexts.matching(NSPredicate(format: "label == %@", "Personal")).count, 0)
         if root == .transactions { assertCollapsedTransactionsBarFits(bar, in: app) }
 
-        for _ in 0..<12 where !(period.exists && period.isHittable) { scroll.swipeDown(velocity: .slow) }
+        for _ in 0..<12 {
+            guard !(period.exists && period.isHittable) else { break }
+            scroll.swipeDown(velocity: .slow)
+        }
         let expanded = await waitForContext {
             avatar.exists && avatar.isHittable && !subtitle.firstMatch.exists && period.exists && period.isHittable
         }

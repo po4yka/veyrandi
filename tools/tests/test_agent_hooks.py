@@ -104,6 +104,40 @@ class HookTestCase(unittest.TestCase):
 
 
 class SessionStartTests(HookTestCase):
+    def test_names_worktrees_whose_branch_is_merged(self):
+        self.checkout.write("docs/notes.md", "Notes\n")
+        self.checkout.commit()
+        for name in ("merged-work", "open-work", "new-session"):
+            subprocess.run(["git", "worktree", "add", "-q", "-b", name, str(self.checkout.root / ".claude/worktrees" / name)],
+                           cwd=self.checkout.root, check=True)
+        for name in ("merged-work", "open-work"):
+            tree = self.checkout.root / ".claude/worktrees" / name
+            (tree / "docs/notes.md").write_text(f"Notes of {name}\n")
+            subprocess.run(["git", "commit", "-q", "-am", name], cwd=tree, check=True)
+        subprocess.run(["git", "merge", "-q", "--no-ff", "-m", "Merge", "merged-work"], cwd=self.checkout.root, check=True)
+        subprocess.run(["git", "worktree", "add", "-q", "--detach", str(self.checkout.root / ".claude/worktrees/detached"),
+                        "merged-work"], cwd=self.checkout.root, check=True)
+        with tempfile.TemporaryDirectory() as outside:
+            subprocess.run(["git", "worktree", "add", "-q", "--detach", str(Path(outside) / "elsewhere")],
+                           cwd=self.checkout.root, check=True)
+            text = self.context(self.checkout.run("session-start", {"session_id": "s1"}))
+        merged = text.split("Worktrees whose branch is merged: ")[1].split(".")[0].split(", ")
+        self.assertEqual(sorted(merged), ["detached", "merged-work"])
+
+    def test_simulator_from_mise_local_settings(self):
+        self.checkout.fake_tool("bin/mise", "#!/bin/sh\necho '{\"VEYRANDI_SIMULATOR_ID\": \"mise-device\"}'\n")
+        path = str(self.checkout.root / "bin") + os.pathsep + os.environ["PATH"]
+        text = self.context(self.checkout.run("session-start", {"session_id": "s1"}, {"PATH": path}))
+        self.assertIn("VEYRANDI_SIMULATOR_ID comes from .mise.local.toml", text)
+
+    def test_names_changes_with_every_task_done(self):
+        self.checkout.write("openspec/changes/alpha/tasks.md", "- [x] 1.1 One\n- [ ] 1.2 Two\n")
+        self.checkout.write("openspec/changes/beta/tasks.md", "- [x] 1.1 One\n  - [x] 1.2 Two\n")
+        self.checkout.write("openspec/changes/gamma/proposal.md", "No tasks yet\n")
+        text = self.context(self.checkout.run("session-start", {"session_id": "s1"}))
+        self.assertIn("Every task is done in beta.", text)
+        self.assertNotIn("alpha.", text)
+
     def test_reports_active_change_count_and_progress_command(self):
         self.checkout.write("openspec/changes/alpha/tasks.md", "- [x] 1.1 One\n- [ ] 1.2 Two\n- [x] 1.3 Three\n")
         self.checkout.write("openspec/changes/archive/2026-01-01-old/tasks.md", "- [x] 1.1 Done\n")
@@ -139,12 +173,12 @@ class SessionStartTests(HookTestCase):
 class SwiftEditTests(HookTestCase):
     def test_edit_keeps_source_for_batch_validation(self):
         text = "struct Sample {\nlet value: Any = 1\nvar number: Int { value as! Int }\n}\n"
-        result = self.checkout.edit("App/Sample.swift", text)
+        result = self.checkout.edit("Sources/Core/Sample.swift", text)
         self.assertIsNone(self.output(result))
-        self.assertEqual((self.checkout.root / "App/Sample.swift").read_text(), text)
+        self.assertEqual((self.checkout.root / "Sources/Core/Sample.swift").read_text(), text)
 
     def test_clean_file_returns_no_feedback(self):
-        result = self.checkout.edit("App/Clean.swift", "struct Clean {\n    let value = 1\n}\n")
+        result = self.checkout.edit("Sources/Core/Clean.swift", "struct Clean {\n    let value = 1\n}\n")
         self.assertIsNone(self.output(result))
 
     def test_migration_api_adds_policy_reminder_without_block(self):
@@ -187,10 +221,66 @@ class SwiftEditTests(HookTestCase):
                    "tool_input": {"file_path": str(path), "old_string": old, "new_string": new}}
         self.assertIsNone(self.output(self.checkout.run("post-edit", payload)))
 
+    def test_added_comments_get_the_adr_note(self):
+        text = "/// A sample.\nstruct Sample {\n    // Explain the value.\n    let link = \"https://example.com\"\n}\n"
+        context = self.context(self.checkout.edit("Sources/Core/Sample.swift", text))
+        self.assertIn("docs/adr/0001-no-code-comments.md", context)
+        self.assertIn("/// A sample.", context)
+        self.assertIn("// Explain the value.", context)
+        self.assertNotIn("example.com", context)
+
+    def test_codex_patch_that_adds_a_mark_line_gets_the_adr_note(self):
+        self.checkout.write("Sources/Core/Sample.swift", "struct Sample {}\n\n// MARK: - Actions\n")
+        self.checkout.commit()
+        self.checkout.write("Sources/Core/Sample.swift", "struct Sample {}\n\n// MARK: - Actions\n// MARK: - Rows\n")
+        patch = ("*** Begin Patch\n*** Update File: Sources/Core/Sample.swift\n@@\n// MARK: - Actions\n"
+                 "+// MARK: - Rows\n*** End Patch\n")
+        context = self.context(self.checkout.patch(patch))
+        self.assertIn("// MARK: - Rows", context)
+        self.assertNotIn("// MARK: - Actions", context)
+
+    def test_string_slashes_and_tool_directives_have_no_comment_note(self):
+        text = "// swiftlint:disable:next force_unwrapping\nlet link = URL(string: \"https://example.com\")!\n"
+        self.assertIsNone(self.output(self.checkout.edit("Sources/Core/Link.swift", text)))
+
+    def test_edit_that_keeps_an_existing_comment_has_no_comment_note(self):
+        old = "struct Sample {\n    // Keep this.\n}\n"
+        new = "struct Sample {\n    // Keep this.\n    let value = 1\n}\n"
+        path = self.checkout.write("Sources/Core/Sample.swift", new)
+        payload = {"session_id": "s1", "tool_name": "Edit",
+                   "tool_input": {"file_path": str(path), "old_string": old, "new_string": new}}
+        self.assertIsNone(self.output(self.checkout.run("post-edit", payload)))
+
+    def test_rewrite_that_keeps_a_committed_comment_has_no_comment_note(self):
+        self.checkout.write("Sources/Core/Sample.swift", "struct Sample {\n    // Keep this.\n}\n")
+        self.checkout.commit()
+        text = "struct Sample {\n    // Keep this.\n    let value = 1\n}\n"
+        self.assertIsNone(self.output(self.checkout.edit("Sources/Core/Sample.swift", text)))
+
     def test_swift_outside_lint_roots_is_ignored(self):
         text = "struct Loose {\nlet value: Any = 1\n}\n"
         self.assertIsNone(self.output(self.checkout.edit("docs/Loose.swift", text)))
         self.assertEqual((self.checkout.root / "docs/Loose.swift").read_text(), text)
+
+
+class ScreenNoteTests(HookTestCase):
+    def test_first_screen_edit_of_each_session_gets_one_design_note(self):
+        context = self.context(self.checkout.edit("App/Screen.swift", "struct Screen {}\n"))
+        self.assertIn("App/Screen.swift is the first screen file", context)
+        self.assertIn("DESIGN.md", context)
+        self.assertIn("design-review", context)
+        self.assertIn("ios-accessibility", context)
+        self.assertIsNone(self.output(self.checkout.edit("Mac/Other.swift", "struct Other {}\n")))
+        self.assertIn("design-review", self.context(self.checkout.edit("Mac/Other.swift", "struct Other {}\n", "s2")))
+
+    def test_screen_text_in_the_interface_module_gets_the_design_note(self):
+        text = json.dumps({"sourceLanguage": "en", "strings": {"Amounts are hidden": {}}}) + "\n"
+        context = self.context(self.checkout.edit("Sources/VeyrandiUI/Localizable.xcstrings", text))
+        self.assertIn("design-review", context)
+
+    def test_core_source_and_screen_resource_get_no_design_note(self):
+        self.assertIsNone(self.output(self.checkout.edit("Sources/Core/Model.swift", "struct Model {}\n")))
+        self.assertIsNone(self.output(self.checkout.edit("App/Info.plist", "<plist/>\n")))
 
 
 class ProjectAndContractEditTests(HookTestCase):
@@ -204,7 +294,7 @@ class ProjectAndContractEditTests(HookTestCase):
         for tool in ("verify-project.py", "openspec.sh", "verify-skills.py"):
             self.checkout.fake_tool("tools/" + tool, sentinel)
         files = {
-            "App/Loose.swift": "struct Loose {\nlet value = 1\n}  \n",
+            "Sources/Core/Loose.swift": "struct Loose {\nlet value = 1\n}  \n",
             "project.yml": "name: Veyrandi  \n",
             "openspec/changes/alpha/proposal.md": "# Proposal  \n",
             "openspec/changes/alpha/design.md": "# Design  \n",
@@ -224,7 +314,7 @@ class ProjectAndContractEditTests(HookTestCase):
         calls = self.checkout.root / "validators-called"
         self.assertFalse(calls.exists(), calls.read_text() if calls.exists() else "")
         self.assertIsNone(self.output(result))
-        self.assertEqual((self.checkout.root / "App/Loose.swift").read_text(), files["App/Loose.swift"])
+        self.assertEqual((self.checkout.root / "Sources/Core/Loose.swift").read_text(), files["Sources/Core/Loose.swift"])
         reason = self.reason(self.checkout.stop())
         for path in files:
             self.assertIn(path, reason)
@@ -274,6 +364,23 @@ class StopTests(HookTestCase):
         self.assertIn(f"{MARKER} fix the frame", reason)
         self.assertNotIn("owned note", reason)
         self.assertIsNone(self.output(self.checkout.stop()))
+
+    def test_xcode_mcp_update_reaches_the_stop_review(self):
+        self.checkout.write("SnapshotTests/CardTests.swift", "struct CardTests {\n    let mode = Mode(record: .all)\n}\n")
+        payload = {"session_id": "s1", "hook_event_name": "PostToolUse", "tool_name": "mcp__xcode__XcodeUpdate",
+                   "cwd": str(self.checkout.root),
+                   "tool_input": {"filePath": "Veyrandi/SnapshotTests/CardTests.swift",
+                                  "oldString": "let name = \"card\"", "newString": "let mode = Mode(record: .all)"}}
+        self.output(self.checkout.run("post-edit", payload))
+        self.assertIn("record: .all", self.reason(self.checkout.stop()))
+
+    def test_new_finding_is_reported_without_the_earlier_ones(self):
+        self.checkout.edit("SnapshotTests/CardTests.swift", "struct CardTests {\n    let mode = Mode(record: .all)\n}\n")
+        self.assertIn("record: .all", self.reason(self.checkout.stop()))
+        self.checkout.edit("docs/notes.md", "Notes  \n")
+        reason = self.reason(self.checkout.stop())
+        self.assertIn("trailing whitespace", reason)
+        self.assertNotIn("record: .all", reason)
 
     def test_new_untracked_file_with_disabled_test_is_reported(self):
         self.checkout.edit("Tests/NewTests.swift", "@Test(.disabled(\"flaky\")) func sample() {}\n")
@@ -346,8 +453,8 @@ class StopScopeTests(HookTestCase):
         self.assertIn("docs/notes.md", reason)
         self.assertIn("docs/new.md", reason)
         calls = [json.loads(line) for line in (self.checkout.root / "git-calls.jsonl").read_text().splitlines()]
-        # One HEAD check, one classification per path, and both whitespace checks.
-        self.assertLessEqual(len(calls), 5, calls)
+        # One root check, one HEAD check, one classification per path, and both whitespace checks.
+        self.assertLessEqual(len(calls), 6, calls)
 
     def test_parallel_edits_keep_every_path(self):
         names = [f"docs/parallel-{index}.md" for index in range(16)]
@@ -362,23 +469,6 @@ class UncommittedRepositoryTests(HookTestCase):
     def test_repository_without_commits_returns_no_feedback(self):
         self.checkout.edit("docs/notes.md", "Notes\n")
         self.assertIsNone(self.output(self.checkout.stop()))
-
-
-class VerifyProjectTests(unittest.TestCase):
-    def test_xcodegen_failure_prints_its_error(self):
-        with tempfile.TemporaryDirectory(prefix="verify-project-") as directory:
-            checkout = Path(directory)
-            (checkout / "tools").mkdir()
-            shutil.copy2(ROOT / "tools/verify-project.py", checkout / "tools")
-            (checkout / "project.yml").write_text("name: Veyrandi\ntargets:\n  App:\n    type: unknown-type\n")
-            (checkout / "Package.swift").write_text("")
-            for name in ("App", "Sources", "Tests", "UITests", "E2ETests", "SnapshotTests", "Widgets", "Share", "Mac", "MacUITests", "config"):
-                (checkout / name).mkdir()
-            result = subprocess.run([sys.executable, str(checkout / "tools/verify-project.py")],
-                                    capture_output=True, text=True, timeout=120, check=False)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("xcodegen generate failed:", result.stderr)
-        self.assertNotIn("Traceback", result.stderr)
 
 
 class CodexPatchTests(HookTestCase):
@@ -447,11 +537,11 @@ class CodexPatchEdgeTests(HookTestCase):
 
     def test_repeated_path_is_recorded_once(self):
         self.checkout.commit()
-        self.checkout.write("App/Bad.swift", f"// {MARKER} fix the frame\n")
-        section = "*** Update File: App/Bad.swift\n@@\n-// old\n+// new\n"
+        self.checkout.write("Sources/Core/Bad.swift", f"// {MARKER} fix the frame\n")
+        section = "*** Update File: Sources/Core/Bad.swift\n@@\n-// old\n+// new\n"
         result = self.checkout.patch(f"*** Begin Patch\n{section}{section}*** End Patch\n")
         self.assertIsNone(self.output(result))
-        self.assertEqual(self.reason(self.checkout.stop()).count("App/Bad.swift"), 1)
+        self.assertEqual(self.reason(self.checkout.stop()).count("Sources/Core/Bad.swift"), 1)
 
     def test_indented_patch_header_is_recognized(self):
         self.checkout.commit()
@@ -499,6 +589,23 @@ class RootDetectionTests(HookTestCase):
         result = self.checkout.run("session-start", {"session_id": "s1", "cwd": str(subdirectory)},
                                    project_variable=False, cwd=subdirectory)
         self.assertIn("Active OpenSpec changes: 1.", self.context(result))
+
+    def test_nested_session_worktree_is_its_own_root(self):
+        self.checkout.write("openspec/changes/alpha/tasks.md", "- [ ] 1.1 One\n")
+        worktree = self.checkout.root / ".claude/worktrees/feature"
+        (worktree / "openspec/changes/beta").mkdir(parents=True)
+        (worktree / "openspec/changes/gamma").mkdir()
+        subprocess.run(["git", "init", "-q"], cwd=worktree, check=True)
+        result = self.checkout.run("session-start", {"session_id": "s1", "cwd": str(worktree)}, cwd=worktree)
+        self.assertIn("Active OpenSpec changes: 2.", self.context(result))
+
+
+class MacScopeTests(HookTestCase):
+    def test_mac_source_gets_the_owner_check(self):
+        self.checkout.write("Mac/MacLedger.swift", "struct MacLedger {\n}\n")
+        self.checkout.commit()
+        self.checkout.edit("Mac/MacLedger.swift", f"struct MacLedger {{\n    // {MARKER} sort rows\n}}\n")
+        self.assertIn("without an owner", self.reason(self.checkout.stop()))
 
 
 class UsageTests(unittest.TestCase):

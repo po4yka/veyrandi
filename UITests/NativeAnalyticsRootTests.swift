@@ -17,7 +17,8 @@ final class NativeAnalyticsRootTests: XCTestCase {
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<15 where !(element.exists && element.isHittable) {
+        for _ in 0..<15 {
+            guard !(element.exists && element.isHittable) else { break }
             app.swipeUp()
             _ = element.waitForExistence(timeout: 1)
         }
@@ -86,7 +87,10 @@ final class NativeAnalyticsRootTests: XCTestCase {
         back(in: app)
         XCTAssertTrue(app.shellElement("native.story.page").waitForExistence(timeout: shellTimeout))
         back(in: app)
-        for _ in 0..<15 where !(caption.exists && caption.isHittable) { app.swipeDown() }
+        for _ in 0..<15 {
+            guard !(caption.exists && caption.isHittable) else { break }
+            app.swipeDown()
+        }
         XCTAssertEqual(caption.label, month, "The scope is the month of the story, not the month before it.")
     }
 

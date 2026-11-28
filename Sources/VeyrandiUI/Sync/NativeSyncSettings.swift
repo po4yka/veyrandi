@@ -5,7 +5,6 @@
 
     struct NativeSyncSettings: View {
         let session: NativeSyncSession
-        @Environment(\.locale) private var locale
         @State private var confirmingOff = false
         @State private var joining = false
         @Environment(\.nativeSharingSession) private var sharing
@@ -260,7 +259,7 @@
                         }
                     }
                     Section {
-                        TextField(text: $check) { Text.shell("Last 6 characters") }
+                        TextField(text: $check) { Text.shell("Last 6 characters").foregroundStyle(Lumen.secondaryInk) }
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
                             .accessibilityIdentifier("native.sync.kitCheck")
                     } header: {
@@ -294,10 +293,12 @@
             NavigationStack {
                 LumenForm {
                     Section {
-                        TextField(text: $text, axis: .vertical) { Text.shell("Recovery kit") }
-                            .font(.body.monospaced())
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
-                            .accessibilityIdentifier("native.sync.joinText")
+                        TextField(text: $text, axis: .vertical) {
+                            Text.shell("Recovery kit").foregroundStyle(Lumen.secondaryInk)
+                        }
+                        .font(.body.monospaced())
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .accessibilityIdentifier("native.sync.joinText")
                     } footer: {
                         VStack(alignment: .leading, spacing: 6) {
                             Text.shell("Paste the kit from the device that turned on sync.")

@@ -70,7 +70,7 @@
 
         var body: some View {
             LumenForm {
-                TextField(text: $name) { Text.shell("Name") }
+                TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.ai.review.name")
                 Picker(selection: $cadence) {
                     ForEach(NativeAIReviewCadence.allCases, id: \.self) { value in

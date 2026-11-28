@@ -88,13 +88,8 @@
         private func reload() async {
             guard let input else { snapshot = nil; return }
             do {
-                let calculation = Task.detached(priority: .userInitiated) {
+                let result = try await offMainActor {
                     try NativeOverviewProjection.calculate(read: input.read, query: input.query)
-                }
-                let result = try await withTaskCancellationHandler {
-                    try await calculation.value
-                } onCancel: {
-                    calculation.cancel()
                 }
                 try Task.checkCancellation()
                 snapshot = result; failed = false

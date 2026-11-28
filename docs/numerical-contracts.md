@@ -181,3 +181,8 @@ unit mismatches and outward intervals. Numeric red/green evidence is in the
 active OpenSpec change. These checks prove pure Core behavior. Persistence,
 provider-rate correctness, database coverage and UI disclosure require their
 own validation. Stored schema compatibility is not part of this unreleased app.
+
+## Checks
+
+[Rules and their checks](rules.md) maps the rules of this document to these checks:
+[`decimal-to-double`](rules.md#source-rules), [`money-double`](rules.md#source-rules), [`core-sendable`](rules.md#source-rules), [`quantized-public-init`](rules.md#source-rules).

@@ -4,27 +4,14 @@ import XCTest
 @MainActor
 final class NativeExportScopeTests: XCTestCase {
     func testDeselectingAllBooksKeepsScopeSelectionAvailableWithoutDelivery() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Export scope account")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        guard ready else { return }
-        save.tap()
+        let store = UUID().uuidString, args = ShellLaunch.english + ["-native-test-store", store]
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Export scope account", opening: "500"), store: store,
+            ShellLaunch.english)
         assertAcceptedOpening(in: app, phase: "After accepted setup")
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let data = app.buttons["native.settings.data"]
-        for _ in 0..<8 where !data.isHittable { app.swipeUp() }
+        for _ in 0..<8 { guard !data.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(data.isHittable)
         data.tap()
         let scope = app.switches.firstMatch

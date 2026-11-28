@@ -10,7 +10,6 @@ Use this for widgets that do not require user configuration.
 import SwiftUI
 import WidgetKit
 
-/// A widget that displays {description}.
 struct MyWidget: Widget {
     let kind = "MyWidget"
 
@@ -32,7 +31,7 @@ struct MyWidget: Widget {
             .accessoryRectangular,
             .accessoryInline
         ])
-        .contentMarginsDisabled() // Optional: remove default content margins
+        .contentMarginsDisabled()
     }
 }
 ```
@@ -45,7 +44,6 @@ Use this for configurable and interactive widgets (iOS 17+). The user can long-p
 import SwiftUI
 import WidgetKit
 
-/// A configurable widget that displays {description}.
 struct MyWidget: Widget {
     let kind = "MyWidget"
 
@@ -80,7 +78,6 @@ iOS 27 and macOS 27 add `.systemExtraLargePortrait`, an extra-large widget in a 
 import WidgetKit
 
 extension MyWidget {
-    /// The supported families, with the portrait extra-large family where the system has it.
     var supportedFamilies: [WidgetFamily] {
         var families: [WidgetFamily] = [
             .systemSmall,
@@ -108,27 +105,19 @@ The data model that the timeline provider produces and the views consume.
 import WidgetKit
 import Foundation
 
-/// A single entry in the widget timeline.
 struct MyWidgetEntry: TimelineEntry {
-    /// The date at which the widget should be displayed.
     let date: Date
 
-    /// The data to display. Use an enum or optional to handle loading/error states.
     let title: String
     let value: String
     let subtitle: String?
     let progress: Double?
     let iconName: String
 
-    /// The identifier of the shown item. The widget URL uses it to open the item.
     let itemID: String
 
-    /// Whether this is placeholder data for the widget gallery.
     let isPlaceholder: Bool
 
-    // MARK: - Convenience Initializers
-
-    /// Placeholder entry shown in the widget gallery before data loads.
     static var placeholder: MyWidgetEntry {
         MyWidgetEntry(
             date: .now,
@@ -142,7 +131,6 @@ struct MyWidgetEntry: TimelineEntry {
         )
     }
 
-    /// Snapshot entry for the widget picker and gallery.
     static var snapshot: MyWidgetEntry {
         MyWidgetEntry(
             date: .now,
@@ -160,29 +148,19 @@ struct MyWidgetEntry: TimelineEntry {
 
 ## Timeline Provider (Static)
 
-For `StaticConfiguration` widgets with no user configuration.
+For `StaticConfiguration` widgets with no user configuration. The system calls `placeholder` at once for the redacted gallery preview, `getSnapshot` for the gallery and transitions, and `getTimeline` when the widget needs new data. The placeholder returns representative data at once. The timeline has a reload policy, so the system knows when to ask for new data. For known future states, return one entry for each state with the policy `.atEnd`.
 
 ```swift
 import WidgetKit
 import Foundation
 
-/// Provides timeline entries for the widget.
-///
-/// The system calls these methods at different times:
-/// - `placeholder`: Immediately, for the widget gallery redacted preview.
-/// - `getSnapshot`: When showing the widget in the gallery or during transitions.
-/// - `getTimeline`: When the widget needs fresh data. The system manages call frequency.
 struct MyTimelineProvider: TimelineProvider {
     typealias Entry = MyWidgetEntry
 
-    /// Provides a placeholder entry used in the widget gallery.
-    /// This is displayed with a redacted modifier. Return instantly with representative data.
     func placeholder(in context: Context) -> MyWidgetEntry {
         .placeholder
     }
 
-    /// Provides a snapshot for the widget gallery and transient situations.
-    /// Should return quickly. Use sample data if real data is not immediately available.
     func getSnapshot(in context: Context, completion: @escaping (MyWidgetEntry) -> Void) {
         if context.isPreview {
             completion(.snapshot)
@@ -195,38 +173,18 @@ struct MyTimelineProvider: TimelineProvider {
         }
     }
 
-    /// Provides a timeline of entries for the widget to display over time.
-    /// Include a reload policy so the system knows when to ask for new data.
     func getTimeline(in context: Context, completion: @escaping (Timeline<MyWidgetEntry>) -> Void) {
         Task {
             let currentEntry = await fetchCurrentEntry()
 
-            // Option 1: Single entry, refresh after a fixed interval
             let nextUpdate = Calendar.current.date(byAdding: .hour, value: 1, to: .now)!
             let timeline = Timeline(entries: [currentEntry], policy: .after(nextUpdate))
-
-            // Option 2: Multiple entries for known future states
-            // var entries: [MyWidgetEntry] = []
-            // for hourOffset in 0..<5 {
-            //     let entryDate = Calendar.current.date(byAdding: .hour, value: hourOffset, to: .now)!
-            //     let entry = MyWidgetEntry(date: entryDate, ...)
-            //     entries.append(entry)
-            // }
-            // let timeline = Timeline(entries: entries, policy: .atEnd)
 
             completion(timeline)
         }
     }
 
-    // MARK: - Data Fetching
-
-    /// Fetch the current data for the widget.
     private func fetchCurrentEntry() async -> MyWidgetEntry {
-        // Replace with real data fetching logic:
-        // - Read from App Group shared UserDefaults
-        // - Query a local database (SwiftData, Core Data)
-        // - Make a network request (keep it fast)
-
         let sharedDefaults = UserDefaults(suiteName: "group.com.yourcompany.yourapp")
         let title = sharedDefaults?.string(forKey: "widgetTitle") ?? "No Data"
         let value = sharedDefaults?.string(forKey: "widgetValue") ?? "--"
@@ -255,10 +213,6 @@ import WidgetKit
 import AppIntents
 import Foundation
 
-/// Provides timeline entries for a configurable widget.
-///
-/// The `configuration` parameter on each method gives access to the user's
-/// chosen intent values (e.g., which category to display).
 struct MyAppIntentTimelineProvider: AppIntentTimelineProvider {
     typealias Entry = MyWidgetEntry
     typealias Intent = MyWidgetConfigurationIntent
@@ -280,13 +234,9 @@ struct MyAppIntentTimelineProvider: AppIntentTimelineProvider {
         return Timeline(entries: [entry], policy: .after(nextUpdate))
     }
 
-    // MARK: - Data Fetching
-
     private func fetchEntry(for configuration: MyWidgetConfigurationIntent) async -> MyWidgetEntry {
-        // Use configuration.category (or other intent parameters) to filter data
         let category = configuration.category
 
-        // Fetch data based on the user's configuration choice
         return MyWidgetEntry(
             date: .now,
             title: category.displayName,
@@ -309,9 +259,6 @@ Each widget family gets its own view struct to keep the type checker fast and la
 import SwiftUI
 import WidgetKit
 
-// MARK: - Entry View Router
-
-/// Routes to the correct view based on the widget family.
 struct MyWidgetEntryView: View {
     let entry: MyWidgetEntry
 
@@ -337,10 +284,6 @@ struct MyWidgetEntryView: View {
     }
 }
 
-// MARK: - System Small
-
-/// Compact view for the small home screen widget.
-/// Design: Single focused piece of information with an icon.
 struct SmallWidgetView: View {
     let entry: MyWidgetEntry
 
@@ -366,16 +309,11 @@ struct SmallWidgetView: View {
     }
 }
 
-// MARK: - System Medium
-
-/// Horizontal layout for the medium home screen widget.
-/// Design: Icon and value on the left, details on the right.
 struct MediumWidgetView: View {
     let entry: MyWidgetEntry
 
     var body: some View {
         HStack(spacing: 16) {
-            // Left: icon and primary value
             VStack(alignment: .leading, spacing: 4) {
                 Image(systemName: entry.iconName)
                     .font(.title2)
@@ -393,7 +331,6 @@ struct MediumWidgetView: View {
 
             Divider()
 
-            // Right: additional details
             VStack(alignment: .leading, spacing: 8) {
                 if let subtitle = entry.subtitle {
                     Text(subtitle)
@@ -416,16 +353,11 @@ struct MediumWidgetView: View {
     }
 }
 
-// MARK: - System Large
-
-/// Full-size view for the large home screen widget.
-/// Design: Header with value, then a content area with detailed information.
 struct LargeWidgetView: View {
     let entry: MyWidgetEntry
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // Header
             HStack {
                 Image(systemName: entry.iconName)
                     .font(.title2)
@@ -449,7 +381,6 @@ struct LargeWidgetView: View {
 
             Divider()
 
-            // Content area
             if let progress = entry.progress {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Progress")
@@ -468,10 +399,6 @@ struct LargeWidgetView: View {
     }
 }
 
-// MARK: - Accessory Circular (Lock Screen)
-
-/// Circular lock screen widget.
-/// Design: Gauge or single icon with a small label.
 struct AccessoryCircularView: View {
     let entry: MyWidgetEntry
 
@@ -499,10 +426,6 @@ struct AccessoryCircularView: View {
     }
 }
 
-// MARK: - Accessory Rectangular (Lock Screen)
-
-/// Rectangular lock screen widget.
-/// Design: Small label with a value, optionally a gauge bar.
 struct AccessoryRectangularView: View {
     let entry: MyWidgetEntry
 
@@ -526,10 +449,6 @@ struct AccessoryRectangularView: View {
     }
 }
 
-// MARK: - Accessory Inline (Lock Screen)
-
-/// Inline lock screen widget (single line of text above the clock).
-/// Design: Icon and short text, very constrained space.
 struct AccessoryInlineView: View {
     let entry: MyWidgetEntry
 
@@ -541,8 +460,6 @@ struct AccessoryInlineView: View {
         }
     }
 }
-
-// MARK: - Previews
 
 #Preview("Small", as: .systemSmall) {
     MyWidget()
@@ -592,14 +509,10 @@ import SwiftUI
 import AppIntents
 import WidgetKit
 
-// MARK: - App Intent for Button Action
-
-/// An intent that performs an action when the user taps a button on the widget.
 struct ToggleTaskIntent: AppIntent {
     static let title: LocalizedStringResource = "Toggle Task"
     static let description: IntentDescription = "Marks a task as complete or incomplete."
 
-    /// The ID of the task to toggle. Passed from the widget button.
     @Parameter(title: "Task ID")
     var taskID: String
 
@@ -610,30 +523,23 @@ struct ToggleTaskIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        // 1. Read current state from shared storage
         let sharedDefaults = UserDefaults(suiteName: "group.com.yourcompany.yourapp")
         var completedTasks = sharedDefaults?.stringArray(forKey: "completedTasks") ?? []
 
-        // 2. Toggle the task
         if completedTasks.contains(taskID) {
             completedTasks.removeAll { $0 == taskID }
         } else {
             completedTasks.append(taskID)
         }
 
-        // 3. Write updated state back
         sharedDefaults?.set(completedTasks, forKey: "completedTasks")
 
-        // 4. Reload the widget timeline to reflect the change
         WidgetCenter.shared.reloadTimelines(ofKind: "MyTaskWidget")
 
         return .result()
     }
 }
 
-// MARK: - Interactive Widget View
-
-/// A widget view with tappable buttons that execute App Intents.
 struct InteractiveTaskWidgetView: View {
     let entry: TaskWidgetEntry
 
@@ -670,7 +576,6 @@ import SwiftUI
 import AppIntents
 import WidgetKit
 
-/// An intent that toggles a boolean setting.
 struct ToggleFeatureIntent: AppIntent {
     static let title: LocalizedStringResource = "Toggle Feature"
     static let description: IntentDescription = "Turns a feature on or off."
@@ -694,7 +599,6 @@ struct ToggleFeatureIntent: AppIntent {
     }
 }
 
-/// A widget with a toggle control.
 struct ToggleWidgetView: View {
     let entry: ToggleWidgetEntry
 
@@ -724,26 +628,17 @@ Allows the user to choose what the widget displays via the long-press edit inter
 import AppIntents
 import Foundation
 
-/// Configuration intent that lets users choose what the widget displays.
-///
-/// When the user long-presses the widget and taps "Edit Widget", the system
-/// presents UI generated from these parameters.
 struct MyWidgetConfigurationIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Configure Widget"
     static let description: IntentDescription = "Choose what information the widget shows."
 
-    /// The category to display in the widget.
     @Parameter(title: "Category", default: .general)
     var category: WidgetCategory
 
-    /// Whether to show detailed information.
     @Parameter(title: "Show Details", default: true)
     var showDetails: Bool
 }
 
-// MARK: - Category Enum
-
-/// The categories available for widget configuration.
 enum WidgetCategory: String, AppEnum {
     case general
     case fitness
@@ -763,7 +658,6 @@ enum WidgetCategory: String, AppEnum {
         ]
     }
 
-    /// The SF Symbol icon for this category.
     var iconName: String {
         switch self {
         case .general: return "star.fill"
@@ -773,7 +667,6 @@ enum WidgetCategory: String, AppEnum {
         }
     }
 
-    /// Display name for UI.
     var displayName: String {
         switch self {
         case .general: return "General"
@@ -793,7 +686,6 @@ For configuration parameters that load options dynamically (e.g., from a databas
 import AppIntents
 import Foundation
 
-/// A selectable item for widget configuration, loaded from the app's data store.
 struct SelectableItem: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Item"
     static let defaultQuery = SelectableItemQuery()
@@ -810,16 +702,13 @@ struct SelectableItem: AppEntity {
     }
 }
 
-/// Query that provides selectable items for the widget configuration UI.
 struct SelectableItemQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [SelectableItem] {
-        // Load items matching the given IDs from your data store
         let allItems = loadItems()
         return allItems.filter { identifiers.contains($0.id) }
     }
 
     func suggestedEntities() async throws -> [SelectableItem] {
-        // Return all available items for the picker
         loadItems()
     }
 
@@ -828,9 +717,6 @@ struct SelectableItemQuery: EntityQuery {
     }
 
     private func loadItems() -> [SelectableItem] {
-        // Load from App Group shared storage, database, etc.:
-        // let sharedDefaults = UserDefaults(suiteName: "group.com.yourcompany.yourapp")
-        // Decode and return items...
         return [
             SelectableItem(id: "1", name: "Item One", iconName: "1.circle"),
             SelectableItem(id: "2", name: "Item Two", iconName: "2.circle"),
@@ -841,25 +727,17 @@ struct SelectableItemQuery: EntityQuery {
 
 ## WidgetBundle Registration
 
-Register multiple widgets in a single widget extension.
+Register multiple widgets in a single widget extension. A widget extension has only one `@main` entry point, so add all widgets and Live Activities to the bundle.
 
 ```swift
 import SwiftUI
 import WidgetKit
 
-/// The widget bundle that registers all widgets in this extension.
-///
-/// Only one `@main` entry point is allowed per widget extension.
-/// Add all widgets and Live Activities here.
 @main
 struct MyAppWidgets: WidgetBundle {
     var body: some Widget {
-        // Home screen widgets
         MyWidget()
         MySecondWidget()
-
-        // Live Activities (if applicable)
-        // MyLiveActivity()
     }
 }
 ```
@@ -896,9 +774,6 @@ Read and write data shared between the main app and the widget extension using A
 import Foundation
 import WidgetKit
 
-/// Provides write access to shared data for the widget.
-///
-/// Use this from the main app to update data that the widget reads.
 final class WidgetDataWriter {
     private let suiteName: String
     private let sharedDefaults: UserDefaults?
@@ -908,11 +783,6 @@ final class WidgetDataWriter {
         self.sharedDefaults = UserDefaults(suiteName: suiteName)
     }
 
-    /// Write widget data and trigger a timeline reload.
-    /// - Parameters:
-    ///   - data: The data to encode and store.
-    ///   - key: The UserDefaults key.
-    ///   - widgetKind: The widget kind string to reload. Pass nil to reload all.
     func write<T: Encodable>(_ data: T, forKey key: String, widgetKind: String? = nil) {
         guard let encoded = try? JSONEncoder().encode(data) else { return }
         sharedDefaults?.set(encoded, forKey: key)
@@ -931,9 +801,6 @@ final class WidgetDataWriter {
 ```swift
 import Foundation
 
-/// Provides read access to shared data in the widget extension.
-///
-/// Use this from the timeline provider to read data written by the main app.
 struct WidgetDataReader {
     private let sharedDefaults: UserDefaults?
 
@@ -941,11 +808,6 @@ struct WidgetDataReader {
         self.sharedDefaults = UserDefaults(suiteName: suiteName)
     }
 
-    /// Read and decode widget data.
-    /// - Parameters:
-    ///   - type: The type to decode.
-    ///   - key: The UserDefaults key.
-    /// - Returns: The decoded data, or nil if not found or decoding fails.
     func read<T: Decodable>(_ type: T.Type, forKey key: String) -> T? {
         guard let data = sharedDefaults?.data(forKey: key) else { return nil }
         return try? JSONDecoder().decode(type, from: data)
@@ -960,23 +822,19 @@ For larger data (images, databases), use the shared container directory:
 ```swift
 import Foundation
 
-/// Access the shared App Group container for file-based data.
 struct SharedContainer {
     static let appGroupID = "group.com.yourcompany.yourapp"
 
-    /// The shared container directory URL.
     static var containerURL: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID)
     }
 
-    /// Write an image to the shared container for the widget to display.
     static func writeImage(_ imageData: Data, named filename: String) {
         guard let containerURL else { return }
         let fileURL = containerURL.appendingPathComponent(filename)
         try? imageData.write(to: fileURL)
     }
 
-    /// Read an image from the shared container.
     static func readImageData(named filename: String) -> Data? {
         guard let containerURL else { return nil }
         let fileURL = containerURL.appendingPathComponent(filename)
@@ -987,16 +845,11 @@ struct SharedContainer {
 
 ## containerBackground Usage (iOS 17+)
 
-All widget views must apply a `containerBackground` so the system can remove or replace the background in StandBy mode, Lock Screen, and other contexts.
+All widget views must apply a `containerBackground` so the system can remove or replace the background in StandBy mode, Lock Screen, and other contexts. The examples show, in this order, the standard fill, a gradient, a color, and a custom view.
 
 ```swift
-// MARK: - Standard Background
-
-/// Apply to the outermost view in your widget entry view.
 MyWidgetEntryView(entry: entry)
     .containerBackground(.fill.tertiary, for: .widget)
-
-// MARK: - Gradient Background
 
 MyWidgetEntryView(entry: entry)
     .containerBackground(for: .widget) {
@@ -1007,16 +860,12 @@ MyWidgetEntryView(entry: entry)
         )
     }
 
-// MARK: - Color Background
-
 MyWidgetEntryView(entry: entry)
     .containerBackground(.blue.gradient, for: .widget)
 
-// MARK: - Custom View Background
-
 MyWidgetEntryView(entry: entry)
     .containerBackground(for: .widget) {
-        Color.clear // Transparent, system manages background
+        Color.clear
     }
 ```
 
@@ -1030,7 +879,6 @@ When the user picks a tinted or clear Home Screen appearance, the system renders
 import SwiftUI
 import WidgetKit
 
-/// A header that stays readable in the tinted and clear Home Screen appearances.
 struct AccentedHeaderView: View {
     let entry: MyWidgetEntry
 
@@ -1038,7 +886,6 @@ struct AccentedHeaderView: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            // Accent group: the system tints it separately from the primary group.
             Image(systemName: entry.iconName)
                 .widgetAccentable()
 
@@ -1047,7 +894,6 @@ struct AccentedHeaderView: View {
 
             Spacer()
 
-            // Full-color decoration only in full-color mode.
             if renderingMode == .fullColor {
                 Circle()
                     .fill(.blue.gradient)
@@ -1057,7 +903,6 @@ struct AccentedHeaderView: View {
     }
 }
 
-/// Media artwork, such as an album cover, can keep its colors in accented mode.
 struct CoverArtView: View {
     let cover: Image
 
@@ -1074,15 +919,12 @@ Use `.desaturated`, `.accentedDesaturated`, or `.accented` for other images so t
 
 ## Widget URL / Deep Linking
 
-Open the main app to a specific view when the user taps the widget.
+Open the main app to a specific view when the user taps the widget. A small widget has one tap target, so it uses `widgetURL`. Medium and large widgets can use `Link` for more tap targets.
 
 ```swift
 import SwiftUI
 import WidgetKit
 
-// MARK: - On the Widget View
-
-/// Apply a URL to the entire widget (systemSmall only supports one tap target).
 struct SmallWidgetView: View {
     let entry: MyWidgetEntry
 
@@ -1095,7 +937,6 @@ struct SmallWidgetView: View {
     }
 }
 
-/// For medium and large widgets, use Link for multiple tap targets.
 struct MediumWidgetView: View {
     let entry: MyWidgetEntry
 
@@ -1111,26 +952,19 @@ struct MediumWidgetView: View {
     }
 }
 
-// MARK: - Handling in the Main App
-
-/// In your App struct, handle the widget URL.
 @main
 struct MyApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .onOpenURL { url in
-                    // Parse the URL and navigate to the relevant view
-                    // e.g., url.pathComponents to extract the item ID
                     handleWidgetURL(url)
                 }
         }
     }
 
     private func handleWidgetURL(_ url: URL) {
-        // Route based on URL path
         guard url.scheme == "myapp" else { return }
-        // Navigate to the appropriate view
     }
 }
 ```
@@ -1139,35 +973,43 @@ struct MyApp: App {
 
 ### containerBackground
 
+**Good:** Always provide containerBackground for iOS 17+
+
 ```swift
-// ✅ Good: Always provide containerBackground for iOS 17+
 MyWidgetEntryView(entry: entry)
     .containerBackground(.fill.tertiary, for: .widget)
+```
 
-// ❌ Bad: No containerBackground -- widget shows default placeholder background
+**Bad:** No containerBackground -- widget shows default placeholder background
+
+```swift
 MyWidgetEntryView(entry: entry)
 ```
 
 ### Timeline Entries
 
+**Good:** Return meaningful placeholder data instantly
+
 ```swift
-// ✅ Good: Return meaningful placeholder data instantly
 func placeholder(in context: Context) -> MyEntry {
     MyEntry(date: .now, title: "Steps", value: "1,234", iconName: "figure.walk", isPlaceholder: true)
 }
+```
 
-// ❌ Bad: Fetching data in placeholder (this must return synchronously)
+**Bad:** Fetching data in placeholder (this must return synchronously)
+
+```swift
 func placeholder(in context: Context) -> MyEntry {
-    // WRONG: Cannot do async work here
-    let data = fetchDataSynchronously() // Blocks the main thread
+    let data = fetchDataSynchronously()
     return MyEntry(date: .now, data: data)
 }
 ```
 
 ### View Complexity
 
+**Good:** Separate view struct for each family
+
 ```swift
-// ✅ Good: Separate view struct for each family
 struct MyWidgetEntryView: View {
     @Environment(\.widgetFamily) var family
     let entry: MyEntry
@@ -1180,53 +1022,56 @@ struct MyWidgetEntryView: View {
         }
     }
 }
-
-// ❌ Bad: All families in one massive body with inline conditionals
-var body: some View {
-    if family == .systemSmall {
-        // 50 lines of layout...
-    } else if family == .systemMedium {
-        // 80 lines of layout...
-    } else {
-        // 100 lines of layout...
-    }
-}
 ```
+
+**Bad:** one large `body` that holds the layout of each family in inline `if family ==` branches.
 
 ### Data Access
 
+**Good:** Use App Groups for shared data
+
 ```swift
-// ✅ Good: Use App Groups for shared data
 let sharedDefaults = UserDefaults(suiteName: "group.com.yourcompany.yourapp")
 let value = sharedDefaults?.string(forKey: "widgetData")
+```
 
-// ❌ Bad: Use standard UserDefaults (widget cannot access main app's container)
+**Bad:** Use standard UserDefaults (widget cannot access main app's container)
+
+```swift
 let value = UserDefaults.standard.string(forKey: "widgetData")
 ```
 
 ### Interactive Widgets
 
+**Good:** Use Button with AppIntent for interactivity (iOS 17+)
+
 ```swift
-// ✅ Good: Use Button with AppIntent for interactivity (iOS 17+)
 Button(intent: ToggleIntent(itemID: item.id)) {
     Label("Complete", systemImage: "checkmark.circle")
 }
+```
 
-// ❌ Bad: Try to use onTapGesture (not supported in widgets)
+**Bad:** Try to use onTapGesture (not supported in widgets)
+
+```swift
 Text("Tap me")
-    .onTapGesture { /* This does nothing in a widget */ }
+    .onTapGesture { toggle(item) }
 ```
 
 ### Memory Usage
 
+**Good:** Load small, optimized thumbnails
+
 ```swift
-// ✅ Good: Load small, optimized thumbnails
 if let imageData = SharedContainer.readImageData(named: "widget-thumb-small.jpg") {
     Image(uiImage: UIImage(data: imageData)!)
         .resizable()
 }
+```
 
-// ❌ Bad: Load full-resolution images (risks exceeding the memory limit)
+**Bad:** Load full-resolution images (risks exceeding the memory limit)
+
+```swift
 if let imageData = SharedContainer.readImageData(named: "original-photo-12MB.heic") {
     Image(uiImage: UIImage(data: imageData)!)
 }

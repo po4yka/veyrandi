@@ -255,7 +255,7 @@ class MetadataInspectionTests(unittest.TestCase):
         ]:
             with self.subTest(command=command):
                 expected = base | {command: value}
-                def metadata(arguments, **kwargs):
+                def metadata(arguments, *, expected=expected, **kwargs):
                     self.assertIn(tuple(arguments), expected, "A mismatch must fail before further work.")
                     return expected[tuple(arguments)]
                 with patch.dict(os.environ, {"GITHUB_REPOSITORY": "po4yka/veyrandi", "GITHUB_REPOSITORY_ID": "123",
@@ -1114,7 +1114,7 @@ class AdmittedPhaseTests(unittest.TestCase):
                      "wrong-pid", "wrong-group", "unknown-state", "denied", "timeout"):
             with self.subTest(kind=kind):
                 proofs = []
-                def metadata(command, **kwargs):
+                def metadata(command, *, kind=kind, proofs=proofs, **kwargs):
                     if command[:2] != ["ps", "-p"]:
                         return original(command, **kwargs)
                     proofs.append(command)
@@ -1150,17 +1150,17 @@ class AdmittedPhaseTests(unittest.TestCase):
         for boundary in ("deadline", "signal"):
             with self.subTest(boundary=boundary):
                 children = []; proofs = []; initial_arms = []
-                def spawn(*args, **kwargs):
+                def spawn(*args, children=children, **kwargs):
                     child = original_spawn(*args, **kwargs)
                     if kwargs.get("start_new_session"): children.append(child)
                     return child
-                def timer(which, seconds, *args):
+                def timer(which, seconds, *args, initial_arms=initial_arms):
                     # Arm at the proof boundary; process creation must not consume the test's 30 ms.
                     if which == signal.ITIMER_REAL and seconds > 0 and not initial_arms:
                         initial_arms.append((which, seconds, args))
                         return (0.0, 0.0)
                     return original_timer(which, seconds, *args)
-                def metadata(command, **kwargs):
+                def metadata(command, *, proofs=proofs, boundary=boundary, **kwargs):
                     if command[:2] == ["ps", "-p"]:
                         proofs.append(command)
                         if boundary == "deadline": original_timer(signal.ITIMER_REAL, self.module.PHASE_SECONDS["native"])
@@ -1222,7 +1222,7 @@ class AdmittedPhaseTests(unittest.TestCase):
         for case in cases:
             with self.subTest(event=case):
                 proofs = []
-                def metadata(command, **kwargs):
+                def metadata(command, *, proofs=proofs, **kwargs):
                     if command[:2] == ["ps", "-p"]: proofs.append(command)
                     return original(command, **kwargs)
                 with patch.object(self.module.select, "kqueue", return_value=self.observation_error_queue(**case)), \
@@ -1234,11 +1234,11 @@ class AdmittedPhaseTests(unittest.TestCase):
                 self.assertEqual(proofs, [])
 
     def test_completed_commands_do_not_signal_a_reaped_or_zombie_only_group(self):
+        original = self.module.subprocess.Popen
         for code in (0, 7):
             with self.subTest(code=code):
-                original = self.module.subprocess.Popen
                 children = []
-                def spawn(*args, **kwargs):
+                def spawn(*args, children=children, **kwargs):
                     child = original(*args, **kwargs)
                     children.append(child)
                     return child
@@ -1271,7 +1271,7 @@ class AdmittedPhaseTests(unittest.TestCase):
                         child = original_spawn(*args, **kwargs)
                         if kwargs.get("start_new_session"): children.append(child)
                         return child
-                    def narrow_only(command, **kwargs):
+                    def narrow_only(command, *, queries=queries, **kwargs):
                         expected = ["ps", "-g", str(children[-1].pid), "-o", "pid=,pgid=,uid=,stat="]
                         if command != expected or kwargs.get("env", {}).get("COMMAND_MODE") != "unix2003":
                             raise subprocess.TimeoutExpired(command, kwargs.get("timeout"), output="Broad metadata refused")
@@ -1397,15 +1397,15 @@ class AdmittedPhaseTests(unittest.TestCase):
                 child.wait(timeout=3)
 
     def test_unknown_or_foreign_group_metadata_fails_closed_and_reaps_the_child(self):
+        original = self.module.subprocess.Popen
         for kind in ("malformed", "missing", "foreign", "unknown-state", "other-group"):
             with self.subTest(kind=kind):
                 children = []
-                original = self.module.subprocess.Popen
-                def spawn(*args, **kwargs):
+                def spawn(*args, children=children, **kwargs):
                     child = original(*args, **kwargs)
                     if kwargs.get("start_new_session"): children.append(child)
                     return child
-                def metadata(*args, **kwargs):
+                def metadata(*args, kind=kind, children=children, **kwargs):
                     pid = children[0].pid
                     rows = {"malformed": "not process metadata", "missing": "",
                             "foreign": f"{pid} {pid} {os.geteuid()+1} Z",
@@ -1546,7 +1546,7 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp()
         for number in (signal.SIGTERM, signal.SIGINT):
             with self.subTest(signal=number), tempfile.TemporaryDirectory() as directory:
                 receipt = pathlib.Path(directory) / "owned-descendant"
-                def cancel_and_deny(group, operation):
+                def cancel_and_deny(group, operation, *, number=number):
                     os.kill(os.getpid(), number)
                     raise PermissionError("controlled cleanup denial after cancellation")
                 previous = {value: signal.signal(value, self.module.cancel) for value in (signal.SIGINT, signal.SIGTERM)}
@@ -1625,14 +1625,14 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp()
                     seen = []
                     identities = []
                     previous = signal.getsignal(signal.SIGALRM)
-                    def current_identity():
+                    def current_identity(*, phase=phase, previous=previous, identities=identities):
                         identities.append(os.getpid())
                         self.assertEqual(self.module._active_deadline["phase"], phase)
                         self.assertEqual(self.module._active_deadline["seconds"], 0.03)
-                        timer.assert_called_once_with(signal.ITIMER_REAL, 0.03)
+                        self.module.signal.setitimer.assert_called_once_with(signal.ITIMER_REAL, 0.03)
                         self.assertIsNot(signal.getsignal(signal.SIGALRM), previous)
                         return {}
-                    def work(*args):
+                    def work(*args, seen=seen, identities=identities):
                         seen.append(os.getpid())
                         self.assertEqual(identities, [os.getpid()])
                         signal.getsignal(signal.SIGALRM)(signal.SIGALRM, None)
@@ -1661,11 +1661,11 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp()
                     if command == "execute": arguments += ["--lane", "ui-0"]
                     seen = []
                     previous = signal.getsignal(signal.SIGALRM)
-                    def expire_identity():
+                    def expire_identity(*, seen=seen, phase=phase, previous=previous):
                         seen.append(os.getpid())
                         self.assertEqual(self.module._active_deadline["phase"], phase)
                         self.assertEqual(self.module._active_deadline["seconds"], 0.03)
-                        timer.assert_called_once_with(signal.ITIMER_REAL, 0.03)
+                        self.module.signal.setitimer.assert_called_once_with(signal.ITIMER_REAL, 0.03)
                         self.assertIsNot(signal.getsignal(signal.SIGALRM), previous)
                         signal.getsignal(signal.SIGALRM)(signal.SIGALRM, None)
                         self.fail("The installed handler must expire identity validation.")
@@ -1703,7 +1703,7 @@ class WorkflowContractTests(unittest.TestCase):
     def jobs(self):
         text = (ROOT / ".github/workflows/ci.yml").read_text()
         chunks = re.split(r"^  ([a-z][a-z0-9-]*):\n", text.split("\njobs:\n", 1)[1], flags=re.MULTILINE)
-        return dict(zip(chunks[1::2], chunks[2::2]))
+        return dict(zip(chunks[1::2], chunks[2::2], strict=True))
 
     def test_normal_workflow_has_twelve_serial_children_and_separate_source_analysis(self):
         jobs = self.jobs()
@@ -1746,17 +1746,21 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertEqual(set(jobs), {"source", "prepare", "native", "finalize", "record"})
         for name, job in jobs.items():
             with self.subTest(name=name):
-                if name in ("prepare", "native", "finalize"):
-                    # Native jobs never run for pull requests, so no fork or bot PR reaches the private Mac.
-                    self.assertIn("(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')", job)
+                if name in ("prepare", "native", "finalize", "record"):
+                    # Native and recording jobs never run for pull requests, so no fork or bot PR reaches the private Mac.
+                    trigger = (
+                        "github.event_name == 'workflow_dispatch' && inputs.record_snapshots"
+                        if name == "record"
+                        else "(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')"
+                    )
+                    self.assertIn(trigger, job)
                     condition = re.search(r"(?m)^    if: (.+)$", job)[1]
                     self.assertNotIn("pull_request", condition)
                     self.assertNotIn("'push'", condition)
                 else:
                     self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", job)
-                    if name != "record":
-                        self.assertTrue("!github.event.pull_request.draft" in job,
-                                        f"{name} must defer heavy draft-PR execution")
+                    self.assertTrue("!github.event.pull_request.draft" in job,
+                                    f"{name} must defer heavy draft-PR execution")
                     self.assertIn("dependabot[bot]", job)
                     self.assertIn("renovate[bot]", job)
                 self.assertIn("runs-on: xcode-27", job)
@@ -1906,7 +1910,7 @@ class ExecutionSelectionTests(unittest.TestCase):
         for lane, staged, code in (("ui-0", True, 0), ("ui-0", True, 1), ("unit", False, 0)):
             commands = []
 
-            def record(command, _path, _environment=None):
+            def record(command, _path, _environment=None, *, commands=commands, code=code):
                 commands.append(command)
                 if len(commands) == 1 and code:
                     return code
@@ -1944,6 +1948,153 @@ class ExecutionSelectionTests(unittest.TestCase):
                 with patch.object(self.module, "owned_command", side_effect=subprocess.TimeoutExpired("collector", deadline)):
                     with self.assertRaises(subprocess.TimeoutExpired):
                         self.module.collect_diagnostics(phase, "source")
+
+
+class NativeCoverageTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = pathlib.Path(self.temporary.name).resolve()
+        spec = importlib.util.spec_from_file_location("native_coverage", ROOT / "tools/ci-ios.py")
+        self.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.module)
+        self.module.ROOT = self.root
+
+    def report(self, *files):
+        return {"targets": [{"name": "Veyrandi.app", "files": [
+            {"path": str(self.root / path), "coveredLines": covered, "executableLines": executable}
+            for path, covered, executable in files]}]}
+
+    def test_report_keeps_only_app_extension_files_inside_the_checkout(self):
+        report = self.report(("App/A.swift", 3, 10), ("Widgets/W.swift", 1, 4), ("Sources/VeyrandiUI/V.swift", 9, 9))
+        report["targets"][0]["files"].append({"path": "/elsewhere/App/B.swift", "coveredLines": 1, "executableLines": 1})
+        self.assertEqual(self.module.coverage_files(report), {"App/A.swift": [3, 10], "Widgets/W.swift": [1, 4]})
+
+    def test_files_without_executable_lines_are_skipped(self):
+        self.assertEqual(self.module.coverage_files(self.report(("Share/Protocols.swift", 0, 0))), {})
+
+    def lane_fixture(self):
+        cache = self.root / "cache"
+        (cache / "Products").mkdir(parents=True)
+        (cache / "Products/master.xctestrun").write_text("controlled configuration")
+        (self.root / ".local-output").mkdir(exist_ok=True)
+        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"}}
+        plan = {"batches": [], "lanes": {"unit": inventory("Rules/testOriginal()")}}
+        return cache, owner, plan
+
+    def run_lane(self, cache, owner, plan, xccov_code):
+        report = self.report(("App/A.swift", 2, 4))
+
+        class Simulator:
+            device = "controlled-device"
+            def __init__(self, *_args): pass
+            def __enter__(self): return self
+            def __exit__(self, *_args): pass
+
+        def logged(command, path, _environment=None):
+            if command[:3] == ["xcrun", "xcresulttool", "get"]:
+                path.write_text("{}")
+            return 0
+
+        def owned(command, stdout=None, **_kwargs):
+            self.assertEqual(command[:4], ["xcrun", "xccov", "view", "--report"])
+            json.dump(report, stdout)
+            return xccov_code
+
+        verifier = type("Verifier", (), {"verify": lambda *_args: 1})()
+        with patch.object(self.module, "require_gate"), \
+             patch.object(self.module, "check_cache", return_value=(cache, owner)), \
+             patch.object(self.module, "owned_cache", return_value=(cache, owner)), \
+             patch.object(self.module, "cached_plan", return_value=plan), \
+             patch.object(self.module, "configure_run"), \
+             patch.object(self.module, "execution_command", return_value=["native"]), \
+             patch.object(self.module, "OwnedSimulator", Simulator), \
+             patch.object(self.module, "load_verifier", return_value=verifier), \
+             patch.object(self.module, "logged", side_effect=logged), \
+             patch.object(self.module, "owned_command", side_effect=owned):
+            self.module.execute(self.root / "cache-base", {}, "unit")
+        return json.loads((cache / "results/unit.json").read_text())
+
+    def test_a_passed_lane_keeps_its_app_coverage_in_the_receipt(self):
+        cache, owner, plan = self.lane_fixture()
+        receipt = self.run_lane(cache, owner, plan, 0)
+        self.assertEqual(receipt["exit_code"], 0)
+        self.assertEqual(receipt["coverage"], {"App/A.swift": [2, 4]})
+
+    def test_a_failed_coverage_extraction_fails_the_lane_and_keeps_the_receipt(self):
+        cache, owner, plan = self.lane_fixture()
+        with self.assertRaises(ValueError):
+            self.run_lane(cache, owner, plan, 1)
+        receipt = json.loads((cache / "results/unit.json").read_text())
+        self.assertNotEqual(receipt["exit_code"], 0)
+        self.assertIn("coverage extraction failed", receipt["error"])
+
+    def test_finalize_checks_the_floor_after_the_result_union(self):
+        cache = self.root / "cache"
+        (cache / "results").mkdir(parents=True)
+        (cache / "results/unit.json").write_text(json.dumps({"id": "unit", "coverage": {"App/A.swift": [1, 4]}}))
+        (self.root / "config").mkdir()
+        environment = {"VEYRANDI_SOURCE_RESULT": "success", "VEYRANDI_PREPARE_RESULT": "success",
+                       "VEYRANDI_NATIVE_RESULT": "success"}
+        for floor, failure in ((None, "Set its floor"), (30, "below the floor"), (25, None)):
+            (self.root / "config/native-coverage-floor.json").write_text(json.dumps({"areas": {"App": floor}}))
+            with self.subTest(floor=floor), \
+                 patch.dict(os.environ, environment), \
+                 patch.object(self.module, "require_gate"), \
+                 patch.object(self.module, "owned_cache", return_value=(cache, {})), \
+                 patch.object(self.module, "retain_analysis"), \
+                 patch.object(self.module, "retain_facts"), \
+                 patch.object(self.module, "check_cache"), \
+                 patch.object(self.module, "cached_plan", return_value={}), \
+                 patch.object(self.module, "aggregate", return_value=1) as aggregate, \
+                 patch.object(self.module, "purge_cache") as purge, \
+                 contextlib.redirect_stdout(io.StringIO()):
+                if failure:
+                    with self.assertRaisesRegex(ValueError, failure):
+                        self.module.finalize(self.root / "cache-base", {})
+                else:
+                    self.module.finalize(self.root / "cache-base", {})
+                aggregate.assert_called_once()
+                purge.assert_called_once()
+
+    def test_invalid_line_counts_fail(self):
+        for covered, executable in ((5, 4), (-1, 4), (1.5, 4)):
+            with self.subTest(covered=covered), self.assertRaises(ValueError):
+                self.module.coverage_files(self.report(("App/A.swift", covered, executable)))
+
+    def test_each_file_counts_its_best_lane(self):
+        children = [{"coverage": {"App/A.swift": [3, 10], "App/B.swift": [0, 5]}},
+                    {"coverage": {"App/A.swift": [6, 10], "Widgets/W.swift": [2, 4]}}]
+        self.assertEqual(self.module.native_coverage(children), {"App": (6, 15), "Widgets": (2, 4)})
+        with self.assertRaises(ValueError):
+            self.module.native_coverage([{"summary": {}}])
+
+    def test_floor_errors_name_the_next_step(self):
+        areas = {"App": (1, 3), "Widgets": (2, 4)}
+        self.assertEqual(self.module.coverage_errors(areas, {"App": 33, "Widgets": 50}), [])
+        errors = self.module.coverage_errors(areas, {"App": 34, "Share": 10})
+        self.assertEqual(len(errors), 3)
+        self.assertIn("App: 33.33% of 3 lines is below the floor 34%.", errors)
+        self.assertTrue(any(error.startswith("Share: no native coverage data.") for error in errors))
+        self.assertIn("Widgets: 50.0% of 4 lines has no floor. Add it to config/native-coverage-floor.json.", errors)
+        self.assertEqual(self.module.coverage_errors({"App": (1, 3)}, {"App": None}),
+                         ["App: 33.33% of 3 lines. Set its floor in config/native-coverage-floor.json to 33."])
+
+    def test_build_and_lanes_collect_coverage(self):
+        command = self.module.execution_command(self.root / "execution.xctestrun", self.root, "owned-uuid", "unit",
+                                                [{"bundle": name, "identifier": "Rules/testOriginal()"}
+                                                 for name in self.module.UNIT_BUNDLES], self.root / "tests.xcresult")
+        self.assertEqual(command[command.index("-enableCodeCoverage") + 1], "YES")
+        source = (ROOT / "tools/ci-ios.py").read_text()
+        build = source[source.index("def prepare("):source.index('"build-for-testing"]')]
+        self.assertIn('"-enableCodeCoverage", "YES"', build)
+
+    def test_repository_floor_names_known_areas(self):
+        floors = json.loads((ROOT / "config/native-coverage-floor.json").read_text())["areas"]
+        self.assertTrue(floors)
+        self.assertLessEqual(set(floors), set(self.module.COVERAGE_AREAS))
+        for value in floors.values():
+            self.assertTrue(value is None or 0 <= value <= 100)
 
 
 if __name__ == "__main__":

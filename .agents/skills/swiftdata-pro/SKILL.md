@@ -13,7 +13,7 @@ Review process:
 
 1. Check for core SwiftData issues using `references/core-rules.md`.
 1. Check that predicates are safe and supported using `references/predicates.md`.
-1. If the project uses CloudKit, check for CloudKit-specific constraints using `references/cloudkit.md`.
+1. Skip `references/cloudkit.md`: Veyrandi forbids SwiftData CloudKit sync of plaintext financial models.
 1. If the project targets iOS 18+, check for indexing opportunities using `references/indexing.md`.
 1. If the project targets iOS 26+, check for class inheritance patterns using `references/class-inheritance.md`.
 

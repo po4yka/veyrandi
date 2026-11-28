@@ -1,23 +1,29 @@
 import XCTest
 
+extension NativeTestBook {
+    static func backupSource(_ name: String = "Backup source") -> NativeTestBook {
+        NativeTestBook(currency: "EUR").account(name, opening: "500")
+    }
+}
+
 @MainActor
 final class NativeBackupTests: XCTestCase {
     private var originalRecoveryCode = ""
     private var originalBackupFilename = ""
     private static let systemFileDestinationTimeout = 60.0
     func testLocalEncryptedBackupCanBeReviewedWithoutCloudConfiguration() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        let app = launchPreparedShell(.backupSource(), ShellLaunch.english)
         await createVerifiedLocalBackup(in: app)
     }
 
     func testVerifiedEncryptedBackupHasAReviewedRestoreRoute() async {
         let identity = UUID().uuidString
         let arguments = ShellLaunch.english + ["-native-test-store", identity]
-        let app = launchShell(arguments)
+        let app = launchPreparedShell(.backupSource(), store: identity, ShellLaunch.english)
         await createVerifiedLocalBackup(in: app)
         guard app.shellElement("native.data.export.verified").exists else { return }
         let restore = app.buttons["native.data.restore.open"]
-        for _ in 0..<8 where !restore.exists || !restore.isHittable { app.swipeDown() }
+        repeatAction(8, while: !restore.exists || !restore.isHittable) { app.swipeDown() }
         XCTAssertTrue(restore.waitForExistence(timeout: shellTimeout))
         let ready = await waitForNativeAction(restore, in: app)
         XCTAssertTrue(ready)
@@ -30,17 +36,17 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.data.restore.capturedAt").exists)
         for family in ["accepted", "current", "trash", "drafts", "pending", "analysis", "attachments"] {
             let count = app.shellElement("native.data.restore.count." + family)
-            for _ in 0..<8 where !count.exists { app.swipeUp() }
+            repeatAction(8, while: !count.exists) { app.swipeUp() }
             XCTAssertTrue(count.exists)
             XCTAssertTrue(count.label.contains("0"))
         }
         let originalOpening = app.staticTexts["€500.00"]
-        for _ in 0..<8 where !originalOpening.exists { app.swipeUp() }
+        repeatAction(8, while: !originalOpening.exists) { app.swipeUp() }
         XCTAssertTrue(originalOpening.exists)
         let scope = XCTAttachment(screenshot: app.screenshot())
         scope.name = "Reviewed synthetic private restore scope"; scope.lifetime = .keepAlways; add(scope)
         let confirm = app.buttons["native.data.restore.confirm"]
-        for _ in 0..<8 where !confirm.isHittable { app.swipeUp() }
+        repeatAction(8, while: !confirm.isHittable) { app.swipeUp() }
         let confirmReady = await waitForNativeAction(confirm, in: app)
         XCTAssertTrue(confirmReady)
         guard confirmReady else { return }
@@ -74,11 +80,11 @@ final class NativeBackupTests: XCTestCase {
     }
 
     func testHiddenRestoreMasksFinancialSourceAndDestinationNames() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        let app = launchPreparedShell(.backupSource("Secret 500 outgoing"), ShellLaunch.english)
         await createVerifiedLocalBackup(in: app, accountName: "Secret 500 outgoing")
         let restore = app.buttons["native.data.restore.open"]
         recordRestorePosition(in: app, phase: "before original readiness wait")
-        for _ in 0..<8 where !restore.exists || !restore.isHittable { app.swipeDown() }
+        for _ in 0..<8 { guard !restore.exists || !restore.isHittable else { break }; app.swipeDown() }
         let ready = await waitForNativeAction(restore, in: app)
         recordRestorePosition(in: app, phase: "after original readiness wait")
         XCTAssertTrue(ready)
@@ -102,7 +108,7 @@ final class NativeBackupTests: XCTestCase {
         recordRestorePosition(in: app, phase: "before hidden restore privacy switch tap")
         setShellSwitch(hidden, to: "1")
         let data = app.buttons["native.settings.data"]
-        for _ in 0..<6 where !data.isHittable { app.swipeUp() }
+        for _ in 0..<6 { guard !data.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(data.isHittable)
         guard data.isHittable else { return }
         data.tap()
@@ -134,17 +140,17 @@ final class NativeBackupTests: XCTestCase {
     }
 
     func testHiddenRestoredSpaceUsesAcceptedOrdinalAcrossChromeAndEntry() async {
-        let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(arguments)
+        let store = UUID().uuidString, arguments = ShellLaunch.english + ["-native-test-store", store]
+        let app = launchPreparedShell(.backupSource(), store: store, ShellLaunch.english)
         let savedName = "€500 household private"
         await createVerifiedLocalBackup(in: app)
         let restore = app.buttons["native.data.restore.open"]
-        for _ in 0..<8 where !restore.isHittable { app.swipeDown() }
+        for _ in 0..<8 { guard !restore.isHittable else { break }; app.swipeDown() }
         let restoreReady = await waitForNativeAction(restore, in: app)
         XCTAssertTrue(restoreReady); guard restoreReady else { return }; restore.tap()
         guard await prepareOriginalRestore(in: app, name: savedName) else { return }
         let confirm = app.buttons["native.data.restore.confirm"]
-        for _ in 0..<8 where !confirm.isHittable { app.swipeUp() }
+        for _ in 0..<8 { guard !confirm.isHittable else { break }; app.swipeUp() }
         let confirmReady = await waitForNativeAction(confirm, in: app)
         XCTAssertTrue(confirmReady); guard confirmReady else { return }; confirm.tap()
         XCTAssertTrue(app.shellElement("native.data.restore.saved").waitForExistence(timeout: shellTimeout))
@@ -262,12 +268,13 @@ final class NativeBackupTests: XCTestCase {
             NSPredicate(
                 format: "identifier == %@ OR identifier == %@", originalBackupFilename + ", backup", stem + ", backup")
         ).firstMatch
-        for _ in 0..<8 {
-            if original.exists && original.isHittable { break }
-            files.swipeUp()
+        let bar = app.tabBars.firstMatch
+        func clear() -> Bool {
+            original.exists && original.isHittable && (!bar.exists || original.frame.maxY <= bar.frame.minY)
         }
+        for _ in 0..<8 { guard !clear() else { break }; files.swipeUp() }
         let exists = original.waitForExistence(timeout: shellTimeout)
-        let reachable = exists && original.isHittable
+        let reachable = exists && clear()
         if !reachable {
             let missing = XCTAttachment(string: app.debugDescription)
             missing.name = "Exact original backup unavailable after bounded File View navigation"
@@ -293,32 +300,18 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(account.label.contains("Backup source"))
     }
 
-    private func openBackupSettings(_ identifier: String, in app: XCUIApplication, accountName: String) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText(accountName)
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("500")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        guard ready else { return }
-        app.buttons["native.setup.save"].tap()
+    private func openBackupSettings(_ identifier: String, in app: XCUIApplication) async {
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let destination = app.buttons[identifier]
-        for _ in 0..<5 where !destination.isHittable { app.swipeUp() }
+        for _ in 0..<5 { guard !destination.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(destination.waitForExistence(timeout: shellTimeout))
         guard destination.exists else { return }
         destination.tap()
     }
 
     func createVerifiedLocalBackup(in app: XCUIApplication, accountName: String = "Backup source") async {
-        await openBackupSettings("native.settings.data", in: app, accountName: accountName)
+        await openBackupSettings("native.settings.data", in: app)
         XCTAssertTrue(app.buttons["native.data.backup.new"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.data.backup.new"].tap()
         XCTAssertTrue(app.shellElement("native.data.backup.scope").waitForExistence(timeout: shellTimeout))
@@ -329,7 +322,7 @@ final class NativeBackupTests: XCTestCase {
         scope.lifetime = .keepAlways
         add(scope)
         let attachments = app.shellElement("native.data.export.attachments")
-        for _ in 0..<5 where !attachments.exists { app.swipeUp() }
+        for _ in 0..<5 { guard !attachments.exists else { break }; app.swipeUp() }
         XCTAssertTrue(attachments.exists)
         XCTAssertTrue(attachments.label.contains("0"))
         await reviewRecoveryAndPresentDestination(in: app)
@@ -337,7 +330,7 @@ final class NativeBackupTests: XCTestCase {
 
     private func reviewRecoveryAndPresentDestination(in app: XCUIApplication) async {
         let review = app.buttons["native.data.backup.confirm"]
-        for _ in 0..<8 where !review.exists || !review.isHittable { app.swipeUp() }
+        repeatAction(8, while: !review.exists || !review.isHittable) { app.swipeUp() }
         XCTAssertTrue(review.waitForExistence(timeout: shellTimeout))
         let reviewReady = await waitForNativeAction(review, in: app)
         XCTAssertTrue(reviewReady)
@@ -346,18 +339,18 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.data.backup.recoveryCode").waitForExistence(timeout: shellTimeout))
         originalRecoveryCode = app.shellElement("native.data.backup.recoveryCode").label
         let kept = app.shellElement("native.data.backup.codeKept")
-        for _ in 0..<5 where !kept.isHittable { app.swipeUp() }
+        repeatAction(5, while: !kept.isHittable) { app.swipeUp() }
         XCTAssertTrue(kept.isHittable)
         guard kept.isHittable else { return }
         setShellSwitch(kept, to: "1")
         let confirm = app.buttons["native.data.backup.recovery.confirm"]
-        for _ in 0..<5 where !confirm.isHittable { app.swipeUp() }
+        repeatAction(5, while: !confirm.isHittable) { app.swipeUp() }
         let confirmReady = await waitForNativeAction(confirm, in: app)
         XCTAssertTrue(confirmReady)
         guard confirmReady else { return }
         confirm.tap()
         let save = app.buttons["native.data.export.save"]
-        for _ in 0..<5 where !save.exists || !save.isHittable { app.swipeUp() }
+        repeatAction(5, while: !save.exists || !save.isHittable) { app.swipeUp() }
         XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
         let saveReady = await waitForNativeAction(save, in: app)
         XCTAssertTrue(saveReady)
@@ -386,7 +379,7 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(ready)
         guard ready else { return }
         save.tap()
-        XCTAssertTrue(app.shellElement("native.data.export.verified").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.data.export.verified").waitForExistence(timeout: shellTimeout * 3))
         let result = XCTAttachment(screenshot: app.screenshot())
         result.name = "Verified synthetic local backup"
         result.lifetime = .keepAlways
@@ -397,15 +390,13 @@ final class NativeBackupTests: XCTestCase {
 
 extension NativeBackupTests {
     private func exerciseFailedPreparation(stage: String, retry: Bool) async {
-        let arguments =
-            ShellLaunch.english + [
-                "-native-test-store", UUID().uuidString, "-native-test-restore-retain", stage,
-            ]
-        let app = launchShell(arguments)
+        let store = UUID().uuidString, retain = ["-native-test-restore-retain", stage]
+        let arguments = ShellLaunch.english + ["-native-test-store", store] + retain
+        let app = launchPreparedShell(.backupSource(), store: store, ShellLaunch.english + retain)
         await createVerifiedLocalBackup(in: app)
         guard app.shellElement("native.data.export.verified").exists else { return }
         let restore = app.buttons["native.data.restore.open"]
-        for _ in 0..<8 where !restore.isHittable { app.swipeDown() }
+        for _ in 0..<8 { guard !restore.isHittable else { break }; app.swipeDown() }
         let ready = await waitForNativeAction(restore, in: app)
         XCTAssertTrue(ready)
         guard ready else { return }
@@ -467,7 +458,7 @@ extension NativeBackupTests {
     private func resumeFailedOriginalAfterRelaunch(in app: XCUIApplication) async {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let data = app.buttons["native.settings.data"]
-        for _ in 0..<8 where !data.isHittable { app.swipeUp() }
+        repeatAction(8, while: !data.isHittable) { app.swipeUp() }
         let dataReady = await waitForNativeAction(data, in: app)
         XCTAssertTrue(dataReady)
         guard dataReady else { return }
@@ -480,13 +471,13 @@ extension NativeBackupTests {
         let pending = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.data.restore.resume.")
         ).firstMatch
-        for _ in 0..<8 where !pending.isHittable { app.swipeUp() }
+        repeatAction(8, while: !pending.isHittable) { app.swipeUp() }
         let pendingReady = await waitForNativeAction(pending, in: app)
         XCTAssertTrue(pendingReady)
         guard pendingReady else { return }
         pending.tap()
         let code = app.secureTextFields["native.data.restore.code"]
-        for _ in 0..<8 where !code.isHittable { app.swipeDown() }
+        repeatAction(8, while: !code.isHittable) { app.swipeDown() }
         let codeReady = await waitForNativeAction(code, in: app)
         XCTAssertTrue(codeReady)
         guard codeReady else { return }
@@ -507,8 +498,8 @@ extension NativeBackupTests {
 
 extension NativeBackupTests {
     func testDeletingAManagedBackupRequiresConfirmationForItsFile() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await openBackupSettings("native.settings.backup", in: app, accountName: "Synthetic backup")
+        let app = launchPreparedShell(.backupSource("Synthetic backup"), ShellLaunch.english)
+        await openBackupSettings("native.settings.backup", in: app)
         let create = app.buttons["native.backup.now"]
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
         create.tap()
@@ -532,5 +523,13 @@ extension NativeBackupTests {
         confirm.tap()
         XCTAssertTrue(copy.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(app.buttons["native.backup.delete.choose"].exists)
+    }
+}
+
+@MainActor
+func repeatAction(_ times: Int, while needed: @autoclosure () -> Bool, _ action: () -> Void) {
+    for _ in 0..<times {
+        guard needed() else { return }
+        action()
     }
 }

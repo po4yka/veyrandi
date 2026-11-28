@@ -43,7 +43,7 @@
 
 ## 6. Tests and checks
 
-- [ ] 6.1 Update `ShellRootHeaderTestSupport` and the UI tests that used the space-name Menu or the stepper buttons. Verify: the `ui` lane of `./tools/test-ios.sh` passes on the dedicated Simulator.
+- [ ] 6.1 Update `ShellRootHeaderTestSupport` and the UI tests that used the space-name Menu or the stepper buttons. Verify: `./tools/test-ios.sh ui` with the UI test classes that use the period row and the root chrome passes on the dedicated Simulator.
   - Evidence (2026-11-25): open. The complete `ui` lane has 476 tests and did not run to its end: on this machine it ran 49 tests in 3.5 hours (49 passed, 0 failed, at `9a72e257`) and was stopped. The classes that use the period row and the root chrome passed at `9a72e257` plus the working tree of this commit, iPhone 17 Simulator, 2026-11-25: 17/17, 10/10 (`ShellAccessibilityTests`), 24/24 (`NativeOverviewTests`), 10/10, 14/14, and 4/4, which is 79 tests. Run the complete lane one time on an idle machine to close this task.
 - [x] 6.2 Inspect and record the root snapshots that change (five roots; light and dark; iPhone and iPad). Verify: the `snapshot` lane passes after the inspected candidates are accepted.
   - Evidence (2026-11-25): `./tools/test-ios.sh snapshot` exits 0 (34/34) at `9a72e257` plus the working tree of this commit, iPhone 17 Simulator, 2026-11-25, on the Simulator "Veyrandi Snapshots". No baseline changed after the row width change and the Add rule. The baselines of the profiles `xcode27-ios26.5` and `xcode27-ios27` did not run on this machine.

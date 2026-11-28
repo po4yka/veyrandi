@@ -69,7 +69,7 @@
 
         @ViewBuilder private var fields: some View {
             Section {
-                TextField(text: $amount) { Text.shell("Actual checkout") }
+                TextField(text: $amount) { Text.shell("Actual checkout").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.life.checkout.amount")
                 Picker(selection: $unitID) {

@@ -43,12 +43,14 @@
                     }
                     .accessibilityIdentifier("native.purchases.check.partsEvery")
                     DatePicker(selection: $fields.first, displayedComponents: .date) { Text.shell("First payment") }
-                    TextField(text: $fields.fees) { Text.shell("Fees in total") }
+                    TextField(text: $fields.fees) { Text.shell("Fees in total").foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("native.purchases.check.fees")
-                    TextField(text: $fields.interest) { Text.shell("Interest in total") }
-                        .keyboardType(.decimalPad)
-                        .accessibilityIdentifier("native.purchases.check.interest")
+                    TextField(text: $fields.interest) {
+                        Text.shell("Interest in total").foregroundStyle(Lumen.secondaryInk)
+                    }
+                    .keyboardType(.decimalPad)
+                    .accessibilityIdentifier("native.purchases.check.interest")
                 }
             } footer: {
                 if enabled {

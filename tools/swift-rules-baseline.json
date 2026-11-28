@@ -1,0 +1,172 @@
+{
+  "accessibility-unhide": {},
+  "ad-hoc-formatter": {
+    "Sources/VeyrandiUI": 5
+  },
+  "ai-key-owner": {},
+  "ai-sparkle-symbol": {},
+  "approx-space": {
+    "App": 1,
+    "Sources/VeyrandiUI": 7
+  },
+  "audio-file-write": {},
+  "color-picker": {},
+  "console-log": {},
+  "continuous-corners": {},
+  "core-codable": {
+    "Sources/VeyrandiCore": 6
+  },
+  "core-device-clock": {
+    "Sources/VeyrandiCore": 2
+  },
+  "core-sendable": {
+    "Sources/VeyrandiCore": 121
+  },
+  "corner-radius-literal": {
+    "App": 1,
+    "Sources/VeyrandiUI": 19,
+    "Widgets": 3
+  },
+  "data-migration": {},
+  "debug-only-file": {},
+  "decimal-to-double": {
+    "App": 2,
+    "Sources/VeyrandiApplication": 7,
+    "Sources/VeyrandiCore": 1,
+    "Sources/VeyrandiIntegrations": 1,
+    "Sources/VeyrandiUI": 16,
+    "Widgets": 1
+  },
+  "device-idiom": {
+    "App": 1,
+    "Sources/VeyrandiUI": 2
+  },
+  "direct-haptic": {
+    "Sources/VeyrandiUI": 2
+  },
+  "dynamic-code": {},
+  "fixed-sleep": {
+    "UITests": 2
+  },
+  "insecure-crypto": {},
+  "integrations-ledger-write": {},
+  "key-material-owner": {
+    "App": 1,
+    "Sources/VeyrandiApplication": 4,
+    "Sources/VeyrandiIntegrations": 2,
+    "Sources/VeyrandiPersistence": 2
+  },
+  "keychain-scope": {
+    "Sources/VeyrandiIntegrations": 1
+  },
+  "literal-text-color": {
+    "Sources/VeyrandiUI": 2,
+    "Widgets": 1
+  },
+  "live-ai-flag": {},
+  "locale-current": {
+    "Sources/VeyrandiUI": 4,
+    "Widgets": 5
+  },
+  "log-public-value": {
+    "App": 4
+  },
+  "mac-ui-import": {},
+  "minimum-scale-factor": {
+    "Sources/VeyrandiUI": 4,
+    "Widgets": 1
+  },
+  "model-container-owner": {},
+  "money-double": {},
+  "network-outside-integrations": {},
+  "nonisolated-unsafe": {},
+  "norn-mark": {},
+  "observable-off-main-actor": {},
+  "obsolete-availability": {
+    "Sources/VeyrandiIntegrations": 3
+  },
+  "orb-playback-timer": {},
+  "overview-install-owner": {},
+  "pasteboard-local-only": {},
+  "quantized-public-init": {},
+  "runtime-type-name": {},
+  "screen-blur": {
+    "Sources/VeyrandiUI": 2
+  },
+  "spacing-scale": {
+    "App": 1,
+    "Mac": 7,
+    "Sources/VeyrandiUI": 161,
+    "Widgets": 17
+  },
+  "static-shared": {
+    "Sources/VeyrandiApplication": 1,
+    "Sources/VeyrandiIntegrations": 1,
+    "Sources/VeyrandiUI": 2
+  },
+  "store-log-step-name": {
+    "App": 4
+  },
+  "store-restore-owner": {},
+  "swift-testing-in-ui-tests": {},
+  "swiftdata-cloud-sync": {},
+  "swiftlint-disable": {
+    "App": 5,
+    "Sources/VeyrandiApplication": 56,
+    "Sources/VeyrandiCore": 6,
+    "Sources/VeyrandiPersistence": 8,
+    "Sources/VeyrandiUI": 20,
+    "Tests": 9,
+    "Widgets": 1
+  },
+  "system-text-style": {
+    "App": 1,
+    "Mac": 13,
+    "Share": 1,
+    "Sources/VeyrandiUI": 229,
+    "Widgets": 29
+  },
+  "system-text-weight": {
+    "App": 1,
+    "Mac": 3,
+    "Sources/VeyrandiUI": 100,
+    "Widgets": 19
+  },
+  "tap-gesture": {
+    "Sources/VeyrandiUI": 2
+  },
+  "task-detached": {},
+  "test-api-in-production": {},
+  "time-zone-identifier": {
+    "App": 1,
+    "Sources/VeyrandiApplication": 7,
+    "Sources/VeyrandiUI": 2,
+    "Widgets": 4
+  },
+  "try-optional": {
+    "App": 67,
+    "Mac": 4,
+    "Share": 2,
+    "Sources/VeyrandiApplication": 189,
+    "Sources/VeyrandiCLI": 1,
+    "Sources/VeyrandiCore": 11,
+    "Sources/VeyrandiIntegrations": 45,
+    "Sources/VeyrandiPersistence": 32,
+    "Sources/VeyrandiUI": 642,
+    "Widgets": 12
+  },
+  "ui-bundle-module": {
+    "Sources/VeyrandiUI": 4
+  },
+  "ui-test-hardware-key": {
+    "UITests": 5
+  },
+  "unchecked-sendable": {},
+  "unused-private": {},
+  "widget-control": {},
+  "widget-entry": {},
+  "widget-file-write": {},
+  "widget-motion": {},
+  "xctest-in-unit-tests": {},
+  "xml-external-entities": {}
+}

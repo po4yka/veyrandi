@@ -224,12 +224,12 @@ Tests that write to a Keychain SHALL use a temporary file Keychain that the test
 
 ### Requirement: Accepted-root semantic audits
 
-The two every-root semantic accessibility fixtures SHALL reach the actual accepted application through real first-account setup and inspect current native content before auditing each of five roots. They SHALL preserve all original enforced semantic audit types.
+The two every-root semantic accessibility fixtures SHALL reach the actual accepted application through the prepared accepted book and inspect current native content before auditing each of five roots. They SHALL preserve all original enforced semantic audit types.
 
 #### Scenario: Normal and largest accepted roots
 
 - **WHEN** either every-root method runs in normal or largest English text
-- **THEN** it saves the synthetic first account through native UI in a fresh store and selects all five roots
+- **THEN** it opens the synthetic first account from a prepared book in a fresh store and selects all five roots
 - **AND** each actual accepted content identity must exist before elementDetection, hitRegion, sufficientElementDescription and trait audit
 
 #### Scenario: Menu boundary remains separate
@@ -340,7 +340,7 @@ The all-root More inventory fixture MUST require Hide amounts first and exactly 
 
 ### Requirement: Accepted toolbar and native Search fixtures
 
-Toolbar and Search fixtures SHALL establish the accepted application through real first-account UI in a fresh per-case store. They SHALL inspect actual native destination facts and preserve existing chrome, localized labels and control reachability checks.
+Toolbar and Search fixtures SHALL establish the accepted application through the prepared accepted book in a fresh per-case store. They SHALL inspect actual native destination facts and preserve existing chrome, localized labels and control reachability checks.
 
 #### Scenario: Accepted roots in both languages
 
@@ -711,3 +711,214 @@ Installed-app adaptive validation SHALL establish a fresh accepted account and e
 - **THEN** the fixture preserves exact setter and observed bitmap-orientation checks with full-device captures
 - **AND** cleanup returns the actual app window and Overview dashboard to canonical Portrait
 - **AND** its accepted account remains reachable on Capital before the fixture returns to the selected Overview
+
+### Requirement: Prepared UI test books
+
+In DEBUG builds only, a UI test SHALL start in an accepted book that the app writes from `-native-test-book` into the empty isolated store of `-native-test-store`, through the application commands that the screens use. A relaunch with the same store SHALL write nothing. A test that checks a setup flow itself SHALL keep that flow in the interface.
+
+#### Scenario: First open of a prepared book
+
+- **WHEN** a UI test launches a fresh isolated store with a prepared book of two EUR accounts, a category, and one expense
+- **THEN** Overview shows exactly the two accounts with their opening balances less the expense
+- **AND** Transactions shows the one expense with its category
+
+#### Scenario: Relaunch of a prepared book
+
+- **WHEN** the same test relaunches the same store with the same prepared book
+- **THEN** the accounts, balances, and the one expense are unchanged and nothing is written twice
+
+#### Scenario: Release build
+
+- **WHEN** the Release app is built
+- **THEN** it contains no prepared-book type and does not read the launch argument
+
+### Requirement: Complete local UI lane on Simulator clones
+
+The complete local `ui` lane SHALL run as one command with one build on four clones of the dedicated Simulator unless `VEYRANDI_TEST_WORKERS` sets another count from 1 to 8. A filtered run and every other lane SHALL use one device unless that variable sets the count for the `ui` lane. CI SHALL keep one worker.
+
+#### Scenario: Complete and filtered runs
+
+- **WHEN** `tools/test-ios.sh --full ui` runs with no worker count
+- **THEN** xcodebuild receives parallel testing with four workers
+- **AND** a filtered `ui` run without a worker count receives parallel testing disabled
+
+### Requirement: Largest text size tests in their own lane
+
+The `large-text` lane SHALL run each UI test whose own body launches the largest text size, on four clones like the complete `ui` lane. The `ui` lane SHALL leave out those tests. A large-text lane that finds no such test SHALL fail before xcodebuild starts. The owner runs the `large-text` lane on request or for release validation (owner decision of 2026-11-28).
+
+#### Scenario: The two lanes split the UI bundle
+
+- **WHEN** `tools/test-ios.sh --full ui` runs
+- **THEN** xcodebuild selects `VeyrandiUITests` and skips each largest text size test by name
+- **AND** `tools/test-ios.sh --full large-text` selects only those tests
+
+### Requirement: Targeted local Simulator runs by default
+
+`tools/test-ios.sh` SHALL run targeted tests by default: a lane and one or more `Target/Class[/method]` filters of that lane. A complete lane SHALL need `--full <lane>`. Each other form SHALL fail with exit status 2 before the Simulator check or a build (owner decision of 2026-11-28).
+
+#### Scenario: Targeted run
+
+- **WHEN** `tools/test-ios.sh ui VeyrandiUITests/SampleTests` runs
+- **THEN** xcodebuild selects only `VeyrandiUITests/SampleTests`
+
+#### Scenario: Lane without filters
+
+- **WHEN** `tools/test-ios.sh ui`, `tools/test-ios.sh ipad`, or `tools/test-ios.sh all` runs with no `--full`
+- **THEN** the script exits with status 2 and names `--full`
+- **AND** it does not ask for `VEYRANDI_SIMULATOR_ID`
+
+#### Scenario: Bare target
+
+- **WHEN** `tools/test-ios.sh ui VeyrandiUITests` runs
+- **THEN** the script exits with status 2 before a build
+
+#### Scenario: Complete lane on request
+
+- **WHEN** `tools/test-ios.sh --full ipad` or `tools/test-ios.sh ipad --full` runs
+- **THEN** the script runs the complete `ipad` lane
+
+#### Scenario: Full flag with a filter
+
+- **WHEN** `tools/test-ios.sh --full ui VeyrandiUITests/SampleTests` runs
+- **THEN** the script exits with status 2 before a build
+
+### Requirement: Bounded parallel Python source-check runner
+
+The complete source-check Python runner SHALL execute every discovered test ID with at most the smaller of eight and the host CPU count concurrent worker processes. It SHALL reject zero discovered tests and continue to reject test failures, import errors, count mismatches and missing worker results. It SHALL retain parallel batching and SHALL NOT narrow test selection or change application behavior. This requirement replaces "Bounded nonempty Python source-check runner" of the `add-app-navigation-shell` change.
+
+#### Scenario: High-core host
+
+- **WHEN** the public runner starts on a host reporting more than eight CPUs
+- **THEN** a bounded concurrency regression observes no more than eight simultaneous test workers
+- **AND** all discovered test IDs still execute
+
+#### Scenario: Low-core host
+
+- **WHEN** the public runner starts on a host reporting two CPUs
+- **THEN** a bounded concurrency regression observes no more than two simultaneous test workers
+
+#### Scenario: Empty discovery
+
+- **WHEN** the selected source-test directory discovers zero tests
+- **THEN** the runner exits nonzero with an explicit diagnostic
+- **AND** it does not report a successful complete Source check
+
+### Requirement: Concurrent independent source checks
+
+The local check command SHALL first check the pinned tool versions. It SHALL then start every independent source check at the same time and wait for all of them to finish. It SHALL keep the output of each check apart from the output of the other checks. When one or more checks fail, it SHALL print the name and the complete output of each failed check to standard error, exit nonzero, and not start the package tests. When all checks pass, it SHALL run the package tests and the coverage floor in the same order and with the same arguments as before. It SHALL run every source check that it ran before, and it SHALL NOT retry a failed check or report a pass for a check that stopped without an exit status.
+
+#### Scenario: All source checks pass
+
+- **WHEN** every source check exits zero
+- **THEN** the package tests start only after the last source check has finished
+- **AND** the package test, coverage export, and coverage floor commands are unchanged
+
+#### Scenario: One source check fails
+
+- **WHEN** one source check exits nonzero while other checks still run
+- **THEN** the command waits for the other checks, prints the failed check's name and its complete standard output and standard error to standard error, and exits nonzero
+- **AND** it does not start the package tests
+
+#### Scenario: Several source checks fail
+
+- **WHEN** two or more source checks exit nonzero
+- **THEN** the command names each failed check with its own output, not mixed with the output of another check
+
+#### Scenario: A tool version differs
+
+- **WHEN** a pinned tool reports a different version
+- **THEN** the command exits nonzero before it starts any source check
+
+### Requirement: Source checks reuse unchanged artifact results
+
+A source check MAY skip work only when its inputs are provably unchanged since a passing run. The icon validator SHALL skip only the pixel comparisons, and only when a stamp from a passing run matches a digest of the validator script and both icon manifests. It SHALL still read every icon file, check its pinned SHA-256, and decode its PNG structure. The artwork LFS check SHALL use Git's comparison of working files with the index instead of a full rehash, and it SHALL reject artwork entries that Git does not compare because they are marked assume-unchanged or skip-worktree. A reused result SHALL be reported as reused.
+
+#### Scenario: Unchanged icon manifests
+
+- **WHEN** the validator script and both icon manifests equal those of the last passing run
+- **THEN** the icon validator skips the pixel comparisons, still checks every hash and PNG structure, and says that the pixels match the last pass
+
+#### Scenario: A refreshed hash after a passing run
+
+- **WHEN** a layer image changes and its manifest hash is updated after a passing run
+- **THEN** the stamp does not match and the icon validator compares the pixels again and rejects the drift
+
+#### Scenario: An edited artwork file
+
+- **WHEN** the bytes of a hydrated artwork file differ from its staged LFS object
+- **THEN** the artwork LFS check fails and names the file
+
+#### Scenario: A hidden artwork entry
+
+- **WHEN** an artwork entry is marked assume-unchanged or skip-worktree
+- **THEN** the artwork LFS check fails and names the entry
+
+### Requirement: Measured outside-menu dismissal
+
+Native menu-dismissal fixtures MUST use one measured native-window-relative tap
+outside the complete owning menu collection and every command frame. They MUST
+retain the original screenshot, AX, geometry and chosen point before the tap.
+
+#### Scenario: Complete native menu bounds exceed the painted popup
+
+- **WHEN** the menu collection extends beyond the visibly painted popup
+- **THEN** the dismissal point lies outside its complete measured frame and every menu command
+- **AND** one native tap must make the original menu item disappear within the original bound
+
+#### Scenario: The free top strip belongs to the system status area
+
+- **WHEN** a native menu viewport leaves space above the actual root navigation bar
+- **THEN** the fixture binds one matching native root bar in the same window and excludes the system area above its measured top from candidate targets
+- **AND** without a complete 44-point outside band, the largest outside band inset by one point from each edge supplies the target
+- **AND** the target still lies outside the complete viewport, with the same single tap and original disappearance deadline
+- **AND** missing, ambiguous or invalid native bar geometry fails before any tap
+
+### Requirement: Outside-menu dismissal fails closed and keeps original assertions
+
+Missing, ambiguous, non-finite, empty or unsafe geometry MUST fail without a
+tap. The original ten-second menu disappearance assertion and existing privacy,
+root and navigation assertions MUST remain unchanged. Fixtures MUST NOT retry or
+select a command as a dismissal substitute.
+
+#### Scenario: No verified free point exists
+
+- **WHEN** the owning collection is ambiguous or invalid, or no safe point exists inside the measured window
+- **THEN** original pixels, AX and available geometry are retained
+- **AND** the fixture fails without tapping or treating missing geometry as successful closure
+
+### Requirement: Accepted native Menu fixture journeys
+
+The five remaining sheet/Menu fixtures SHALL use real first-account setup in fresh stores before accepted-shell commands. They SHALL retain their original Menu, Settings, privacy and semantic-audit checks and require the current localized Manual chooser rather than unavailable-feature copy.
+
+#### Scenario: Three semantic-audit journeys
+
+- **WHEN** the English normal, English largest or Russian largest sheet/Menu audit runs
+- **THEN** it reaches the accepted Overview and opens Add, Settings, More and the space Menu
+- **AND** elementDetection, hitRegion, sufficientElementDescription and trait remain enforced at every original audit point
+
+#### Scenario: Active-space commands on every root
+
+- **WHEN** the English Menu journey visits all five accepted roots
+- **THEN** each Menu retains the selected current space and exactly two rows
+- **AND** the Overview Menu Settings command opens the actual Settings sheet
+
+#### Scenario: Russian sheets and Menu
+
+- **WHEN** the Russian journey opens Add from accepted Overview
+- **THEN** the actual Manual button has the localized title Вручную
+- **AND** Settings privacy checks and the selected-space Menu assertions remain intact
+
+### Requirement: Lifecycle fixtures exercise accepted native content
+
+Lifecycle fixtures SHALL create the first account through real native setup in an isolated namespace. They SHALL retain original scene-state and app-switcher privacy assertions and SHALL inspect current account and analysis content.
+
+#### Scenario: Account and analysis context survive lifecycle transitions
+
+- **WHEN** the accepted app backgrounds, resumes and then relaunches with the same test namespace
+- **THEN** analysis context and hidden state survive resume
+- **AND** process relaunch returns to Overview with amounts shown and the saved account present
+
+#### Scenario: Accepted content receives the app-switcher privacy cover
+
+- **WHEN** an accepted root or Settings sheet enters the app switcher with amounts hidden
+- **THEN** the original positive control, real system-card capture and image assertions execute unchanged

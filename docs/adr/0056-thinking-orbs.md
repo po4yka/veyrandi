@@ -24,3 +24,8 @@ the decisions here. Each entry names the file that holds the code.
 - OrbVoiceLevel rises to 1 when a word arrives and falls to rest when none arrives. Audio never reaches it. Only the time of the last word does. (`Sources/VeyrandiUI/ThinkingOrbs/OrbVoiceLevel.swift`)
 - ThinkingOrb is decorative. The caller must provide a separate readable status and must deactivate work that another presentation or workflow covers. (`Sources/VeyrandiUI/ThinkingOrbs/ThinkingOrb.swift`)
 - One layout keeps one orb identity, so a layout change does not reset the orb phase. (`Sources/VeyrandiUI/ThinkingOrbs/ThinkingOrbStatusRow.swift`)
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`orb-playback-timer`](../rules.md#source-rules).

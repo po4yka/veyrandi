@@ -4,8 +4,7 @@ import XCTest
 @MainActor
 final class NativeEntryTests: XCTestCase {
     func testNewBookWeekTilesSayThereAreNoRecords() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         let week = app.buttons["native.overview.tile.week"]
         XCTAssertTrue(week.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["No records this week"].waitForExistence(timeout: shellTimeout))
@@ -14,8 +13,7 @@ final class NativeEntryTests: XCTestCase {
     }
 
     func testManualCancelKeepsIncompleteRawInputUntilExplicitDiscard() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         openShellSheet(from: "shell.toolbar.add", in: app)
         let manual = app.shellElement("native.entry.manual")
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout))
@@ -48,8 +46,7 @@ final class NativeEntryTests: XCTestCase {
     func testManualDraftSurvivesPauseAndRelaunch() async {
         let identity = UUID().uuidString
         let args = ShellLaunch.english + ["-native-test-store", identity]
-        let app = launchShell(args)
-        await createFirstAccount(app)
+        let app = launchEntryShell(args)
         app.shellElement("shell.toolbar.add").tap()
         XCTAssertTrue(app.shellElement("native.entry.chooser").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.entry.manual").tap()
@@ -74,8 +71,7 @@ final class NativeEntryTests: XCTestCase {
     }
 
     func testManualExpenseReachesSavedAndAddAnother() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         app.shellElement("shell.toolbar.add").tap()
         XCTAssertTrue(app.shellElement("native.entry.chooser").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.buttons["shell.sheet.close"].exists)
@@ -101,8 +97,7 @@ final class NativeEntryTests: XCTestCase {
     }
 
     func testSecondSameAmountShowsDuplicateHintAndSavedShowsTheSignedAmount() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         app.shellElement("shell.toolbar.add").tap()
         XCTAssertTrue(app.shellElement("native.entry.chooser").waitForExistence(timeout: shellTimeout))
         let importFile = app.buttons["native.entry.import"]
@@ -135,8 +130,7 @@ final class NativeEntryTests: XCTestCase {
     }
 
     func testRepeatRecentRequiresConfirmationBeforeCreatingAnotherRecord() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         app.shellElement("shell.toolbar.add").tap()
         XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.entry.manual").tap()
@@ -209,8 +203,7 @@ final class NativeEntryTests: XCTestCase {
     }
 
     func testHiddenEditDoesNotExposePrefilledAmountOrOriginalDirection() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         app.shellElement("shell.toolbar.add").tap()
         XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.entry.manual").tap()
@@ -258,24 +251,8 @@ final class NativeEntryTests: XCTestCase {
     }
 
     func testFilledTransferKeepsLabelsAndPersistsBothBalancesAndFeeOnce() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
-        let addAccount = app.buttons["native.accounts.add"]
-        revealNativeOverview(addAccount, in: app)
-        addAccount.tap()
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Transfer destination")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("100")
-        let setupSave = app.buttons["native.setup.save"]
-        let setupReady = await waitForNativeAction(setupSave, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(setupReady); setupSave.tap()
-        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        let book = NativeTestBook.entrySource.account("Transfer destination", opening: "100")
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString], book: book)
         app.shellElement("shell.toolbar.add").tap()
         XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.entry.manual").tap()
@@ -308,8 +285,7 @@ final class NativeEntryTests: XCTestCase {
 
     func testFullFormAndChooserPreferencesSurviveRelaunch() async {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createFirstAccount(app)
+        let app = launchEntryShell(args)
         await setEntryMode("Full form", in: app)
         app.terminate(); app.launchArguments = args; app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
@@ -360,6 +336,12 @@ final class NativeEntryTests: XCTestCase {
         add(image)
     }
 
+    func launchEntryShell(_ arguments: [String], book: NativeTestBook = .entrySource) -> XCUIApplication {
+        let app = launchShell(arguments + book.launchArguments)
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        return app
+    }
+
     func createFirstAccount(_ app: XCUIApplication) async {
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
         let currency = app.buttons["EUR"].firstMatch
@@ -390,8 +372,7 @@ final class NativeEntryTests: XCTestCase {
 extension NativeEntryTests {
     func testUnreadableDraftsCannotOpenConfiguredFormOrRepeatRecent() async {
         let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(base)
-        await createFirstAccount(app)
+        let app = launchEntryShell(base)
         app.shellElement("shell.toolbar.add").tap()
         app.buttons["native.entry.manual"].tap()
         chooseAccount(app)
@@ -420,7 +401,10 @@ extension NativeEntryTests {
         let recent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.recent."))
             .firstMatch
         let chooser = app.shellElement("native.entry.chooser")
-        for _ in 0..<4 where !recent.exists { chooser.swipeUp() }
+        for _ in 0..<4 {
+            guard !recent.exists else { break }
+            chooser.swipeUp()
+        }
         if !recent.exists {
             let hierarchy = XCTAttachment(string: app.debugDescription)
             hierarchy.name = "Unreadable drafts chooser after bounded Recent positioning"
@@ -456,9 +440,8 @@ extension NativeEntryTests {
 extension NativeEntryTests {
     func testRussianCrossCurrencyTransferRetainsCommaInputAndExactBalances() async throws {
         let args = ShellLaunch.russian + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createFirstAccount(app)
-        await createRussianTransferDestination(in: app)
+        let app = launchEntryShell(
+            args, book: .entrySource.account("Transfer destination", currency: "USD", opening: "100"))
         openShellSheet(from: "shell.toolbar.add", in: app)
         let manual = app.shellElement("native.entry.manual")
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout))
@@ -523,31 +506,6 @@ extension NativeEntryTests {
         capture(app, name: "Russian cross-currency transfer accepted once after exact raw draft restoration")
     }
 
-    private func createRussianTransferDestination(in app: XCUIApplication) async {
-        let create = app.buttons["native.accounts.add"]
-        revealNativeOverview(create, in: app)
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
-        create.tap()
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        let currency = app.buttons["USD"].firstMatch
-        XCTAssertTrue(currency.waitForExistence(timeout: shellTimeout))
-        currency.tap()
-        app.buttons["native.setup.continue"].tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Transfer destination")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("100")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        guard ready else { return }
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-    }
-
     private func revealRussianTransferField(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         let field = app.textFields[identifier]
         let list = app.collectionViews.firstMatch
@@ -583,9 +541,8 @@ extension NativeEntryTests {
 
 extension NativeEntryTests {
     func testRussianLargestEntryNativeBarBeforeFocusAndAfterDone() async {
-        let app = launchShell(
+        let app = launchEntryShell(
             ShellLaunch.russian + ShellLaunch.largestText + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
         openShellSheet(from: "shell.toolbar.add", in: app)
         let manual = app.shellElement("native.entry.manual")
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout))
@@ -617,9 +574,8 @@ extension NativeEntryTests {
     func testRussianLargestFocusedEntryActionsAcrossRotation() async throws {
         restoreShellPortrait()
         addTeardownBlock { restoreShellPortrait() }
-        let app = launchShell(
+        let app = launchEntryShell(
             ShellLaunch.russian + ShellLaunch.largestText + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
         openShellSheet(from: "shell.toolbar.add", in: app)
         let manual = app.shellElement("native.entry.manual")
         XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout))
@@ -817,4 +773,10 @@ extension NativeEntryTests {
         return valid
     }
 
+}
+
+extension NativeTestBook {
+    static let entrySource = NativeTestBook(currency: "EUR").account("Entry source", opening: "500")
+
+    var capturedExample: Self { expense("4.50", note: "Coffee").expense("12.00", note: "lunch") }
 }

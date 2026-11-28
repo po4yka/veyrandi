@@ -17,7 +17,7 @@ context: |
   Implement the smallest complete slice. Test-first work is selected, not mandatory for every edit.
   No database migrations or backward compatibility before confirmed App Store publication.
   OpenSpec templates about migration never override this pre-release policy.
-  Publishing, signing, account changes, commits, and pushes follow explicit user authority.
+  Commits, pushes, and pull requests follow the standing Git authority in AGENTS.md; signing, account changes, and other publishing need explicit user authority.
 
 rules:
   proposal:

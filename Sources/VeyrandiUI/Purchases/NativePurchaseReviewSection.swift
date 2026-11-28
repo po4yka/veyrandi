@@ -123,7 +123,7 @@
                         } label: {
                             Text.shell("Was it worth it?")
                         }
-                        TextField(text: binding.reason) { Text.shell("Reason") }
+                        TextField(text: binding.reason) { Text.shell("Reason").foregroundStyle(Lumen.secondaryInk) }
                         Toggle(isOn: $hasReturn) { Text.shell("Return window") }
                         if hasReturn {
                             DatePicker(selection: $returnBy, displayedComponents: .date) { Text.shell("Return by") }

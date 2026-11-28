@@ -99,7 +99,7 @@
         private var editor: some View {
             LumenForm {
                 Section {
-                    TextField(text: nameText) { Text.shell("Name") }
+                    TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                         .focused($focused, equals: "native.debt.name").accessibilityIdentifier("native.debt.name")
                     Picker(selection: direction) {
                         Text.shell("Choose direction").tag(Optional<DebtDirection>.none)
@@ -148,7 +148,7 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glassProminent)
+                .lumenPrimaryAction()
                 .disabled(
                     busy || ledger.isLoading || ledger.isSaving
                         || (pending == nil && (principal == nil || composed == nil))
@@ -180,7 +180,7 @@
                             typed = true
                         }
                     )
-                ) { Text.shell(hidden ? "Amounts are hidden" : "Principal") }
+                ) { Text.shell(hidden ? "Amounts are hidden" : "Principal").foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.decimalPad).focused($focused, equals: "native.debt.principal").accessibilityIdentifier(
                     "native.debt.principal")
             } label: {

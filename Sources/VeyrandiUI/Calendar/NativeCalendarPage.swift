@@ -244,13 +244,8 @@
         private func loadPlanned() async {
             plannedFailed = false
             guard let plannedRequest else { planned = nil; return }
-            let task = Task.detached(priority: .userInitiated) { try plannedRequest.calculate() }
             do {
-                let data = try await withTaskCancellationHandler {
-                    try await task.value
-                } onCancel: {
-                    task.cancel()
-                }
+                let data = try await offMainActor { try plannedRequest.calculate() }
                 guard !Task.isCancelled else { return }
                 planned = data
             } catch {

@@ -53,9 +53,15 @@
         var separate: Bool
 
         func body(content: Content) -> some View {
-            if !active {
+            if active {
+                rows(content).labeledContentStyle(LumenLabeledContentStyle())
+            } else {
                 content
-            } else if separate {
+            }
+        }
+
+        @ViewBuilder private func rows(_ content: Content) -> some View {
+            if separate {
                 content.lumenListRow(.only, separate: true)
             } else {
                 ForEach(sections: content) { section in
@@ -76,6 +82,17 @@
                     }
                 }
             }
+        }
+    }
+
+    private struct LumenLabeledContentStyle: LabeledContentStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            LabeledContent {
+                configuration.content.foregroundStyle(Lumen.secondaryInk)
+            } label: {
+                configuration.label
+            }
+            .labeledContentStyle(.automatic)
         }
     }
 
@@ -121,22 +138,17 @@
         @State private var trailingShown = false
 
         func body(content: Content) -> some View {
-            let row = content.lumenListRow(place, separate: separate || leadingShown || trailingShown)
-            if #available(iOS 27, *) {
-                row
-                    .swipeActions(edge: .trailing) {
-                        trailing
-                    } onPresentationChanged: {
-                        trailingShown = $0
-                    }
-                    .swipeActions(edge: .leading) {
-                        leading
-                    } onPresentationChanged: {
-                        leadingShown = $0
-                    }
-            } else {
-                row.swipeActions(edge: .trailing) { trailing }.swipeActions(edge: .leading) { leading }
-            }
+            content.lumenListRow(place, separate: separate || leadingShown || trailingShown)
+                .swipeActions(edge: .trailing) {
+                    trailing
+                } onPresentationChanged: {
+                    trailingShown = $0
+                }
+                .swipeActions(edge: .leading) {
+                    leading
+                } onPresentationChanged: {
+                    leadingShown = $0
+                }
         }
     }
 

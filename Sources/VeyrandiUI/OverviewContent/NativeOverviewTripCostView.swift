@@ -59,15 +59,10 @@
         }
 
         private func calculate(_ request: NativeOverviewTripCostInput) async {
-            let calculation = Task.detached(priority: .userInitiated) {
+            let projection = try? await offMainActor {
                 try Task.checkCancellation()
                 return try NativeOverviewTripProjection.calculate(
                     trip: request.key.trip, read: request.read, today: request.key.cutoff, rates: request.key.rates)
-            }
-            let projection = try? await withTaskCancellationHandler {
-                try await calculation.value
-            } onCancel: {
-                calculation.cancel()
             }
             guard !Task.isCancelled, input?.key == request.key else { return }
             result = projection; acceptedKey = request.key

@@ -37,9 +37,14 @@ class Comment:
         return bool(DIRECTIVE.match(self.text))
 
 
-def scan(source: str) -> list[Comment]:
+def scan(source: str, strings: list[tuple[int, int]] | None = None) -> list[Comment]:
+    """Return the comments; append to strings the (start, end) span of each literal text segment.
+
+    The code of an interpolation is not part of a segment.
+    """
     comments: list[Comment] = []
     stack: list[tuple[str, int]] = [("code", 0)]
+    opened: list[int] = []
     i, n, line = 0, len(source), 1
 
     def add(start: int, end: int, start_line: int) -> None:
@@ -83,6 +88,7 @@ def scan(source: str) -> list[Comment]:
             if match and (match.group(1) or ch == '"'):
                 hashes, quote = match.group(1), match.group(2)
                 stack.append(("s" + quote + hashes, 0))
+                opened.append(i)
                 i = match.end()
                 continue
             if ch == "(":
@@ -90,6 +96,7 @@ def scan(source: str) -> list[Comment]:
             elif ch == ")" and len(stack) > 1:
                 if depth == 0:
                     stack.pop()
+                    opened[-1] = i
                 else:
                     stack[-1] = (mode, depth - 1)
             line += ch == "\n"
@@ -101,6 +108,8 @@ def scan(source: str) -> list[Comment]:
         if source.startswith("\\" + hashes, i):
             after = i + 1 + len(hashes)
             if after < n and source[after] == "(":
+                if strings is not None:
+                    strings.append((opened[-1], i))
                 stack.append(("code", 0))
                 i = after + 1
                 continue
@@ -110,6 +119,9 @@ def scan(source: str) -> list[Comment]:
         if source.startswith(quote + hashes, i):
             stack.pop()
             i += len(quote + hashes)
+            start = opened.pop()
+            if strings is not None:
+                strings.append((start, i))
             continue
         line += ch == "\n"
         i += 1

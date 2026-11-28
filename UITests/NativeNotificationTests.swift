@@ -25,7 +25,8 @@ final class NativeNotificationTests: XCTestCase {
     private func verifyAuthorizationRoute(
         arguments: [String], notRequested: String, authorized: String, pendingLabel: String, off: String
     ) async {
-        let app = launchShell(arguments + ["-native-test-store", UUID().uuidString])
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Synthetic notification account"), arguments)
         guard let optIn = await prepareNotificationAccount(in: app) else { return }
         XCTAssertTrue(optIn.waitForExistence(timeout: shellTimeout))
         guard optIn.exists else { return }
@@ -71,19 +72,6 @@ final class NativeNotificationTests: XCTestCase {
     }
 
     private func prepareNotificationAccount(in app: XCUIApplication) async -> XCUIElement? {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Synthetic notification account")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return nil }
-        app.textFields["native.setup.opening"].typeText("0")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        save.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("notifications", in: app)

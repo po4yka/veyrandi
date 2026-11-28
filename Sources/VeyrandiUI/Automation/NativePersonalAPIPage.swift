@@ -147,7 +147,7 @@
                 }
             } else {
                 Section {
-                    TextField(text: $name) { Text.shell("Name") }
+                    TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                         .accessibilityIdentifier("native.api.name")
                     Picker(selection: $scope) {
                         Text.shell("Read").tag(NativePersonalAPIScope.read)

@@ -17,7 +17,8 @@ files, rerun jobs, or change workflows.
    log does not name the failed tests: `gh run download <id> --pattern 'ios-compact-diagnostics-*' --dir .local-output/ci-<id>`.
 4. Map each failure to the local command that covers it, from `docs/testing.md`
    and `README.md`: for example `./tools/check.sh`, `./tools/analyze.sh`,
-   `./tools/build.sh`, or `./tools/test-ios.sh <lane>`.
+   `./tools/build.sh`, or `./tools/test-ios.sh <lane> <Target/Class>` for the
+   failed test classes.
 
 Return at most 40 lines:
 

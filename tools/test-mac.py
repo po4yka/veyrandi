@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Run the Mac tests and keep grant tokens out of XCTest results."""
+
+import argparse
+from contextlib import ExitStack
+import json
+import os
+from pathlib import Path
+import plistlib
+import platform
+import re
+import stat
+import subprocess
+import tempfile
+import uuid
+
+
+def request(executable, env, tool, arguments):
+    message = {
+        "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": tool, "arguments": arguments, "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+        }},
+    }
+    result = subprocess.run(
+        [executable, "mcp"], input=json.dumps(message) + "\n", text=True,
+        capture_output=True, env=env, timeout=30, check=True,
+    )
+    if result.stderr:
+        raise RuntimeError("The agent wrote to standard error")
+    return json.loads(result.stdout)
+
+
+def handoff_env(book, fifo):
+    fd = os.open(fifo, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    with os.fdopen(fd) as stream:
+        info = os.fstat(fd)
+        if not stat.S_ISFIFO(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+            raise RuntimeError("The handoff requires an owner-only FIFO")
+        token = stream.readline().strip()
+    if not re.fullmatch(r"vyr_[a-zA-Z0-9_-]{43}", token):
+        raise RuntimeError("Missing grant in handoff")
+    return dict(os.environ, VEYRANDI_AGENT_TOKEN=token, VEYRANDI_MAC_TEST_BOOK=str(uuid.UUID(book)))
+
+
+def add_records(executable, env, reason, notes, status):
+    overview = request(executable, env, "overview", {})["result"]["structuredContent"]
+    rows = [{"kind": "expense", "date": overview["today"], "account": overview["accounts"][0]["id"],
+             "amount": f"{index}.00", "note": note} for index, note in enumerate(notes, start=1)]
+    result = request(executable, env, "add_records", {
+        "operationId": str(uuid.uuid4()), "reason": reason, "records": rows,
+    })
+    if result["result"].get("structuredContent", {}).get("status") != status:
+        raise RuntimeError(f"The agent records did not get the status {status}")
+
+
+def add_expense(executable, book, fifo):
+    env = handoff_env(book, fifo)
+    add_records(executable, env, "Mac UI test", ["Agent expense"], "committed")
+    return env
+
+
+def propose_first_account(executable, book, fifo):
+    env = handoff_env(book, fifo)
+    overview = request(executable, env, "overview", {})["result"]["structuredContent"]
+    if overview["accounts"]:
+        raise RuntimeError("The first account test requires an empty book")
+    account, unit = str(uuid.uuid4()), str(uuid.uuid4())
+    space = overview["book"]
+    year, month, day = map(int, overview["today"].split("-"))
+    operations = [
+        {"kind": "account", "value": {"id": account, "name": "First cash", "type": "cash",
+                                     "liquid": True, "inTotals": True}},
+        {"kind": "unit", "value": {"id": unit, "account": {"space": space, "id": account}, "currency": "EUR"}},
+        {"kind": "opening", "value": {"unit": {"space": space, "id": unit}, "amount": {"amount": "15", "currency": "EUR"},
+                                     "day": {"year": year, "month": month, "day": day}}},
+    ]
+    result = request(executable, env, "apply", {
+        "operationId": str(uuid.uuid4()), "reason": "First account", "operations": operations,
+    })
+    if result["result"].get("structuredContent", {}).get("status") != "proposed":
+        raise RuntimeError("The first account did not become a proposal")
+    return env
+
+
+def propose_records(executable, book, fifo):
+    env = handoff_env(book, fifo)
+    add_records(executable, env, "Three lunches", ["Lunch 1", "Lunch 2", "Lunch 3"], "proposed")
+    add_records(executable, env, "One taxi", ["Taxi"], "proposed")
+    add_records(executable, env, "One coffee", ["Coffee"], "proposed")
+    record = request(executable, env, "search_records", {})["result"]["structuredContent"]["records"][0]
+    for reason in ("Remove an expense", "Remove it again"):
+        result = request(executable, env, "trash_records", {
+            "operationId": str(uuid.uuid4()), "reason": reason,
+            "records": [{"id": record["id"], "revision": record["revision"]}],
+        })
+        if result["result"].get("structuredContent", {}).get("status") != "proposed":
+            raise RuntimeError("The agent removal did not get the status proposed")
+    return env
+
+
+def queue_fault(action, book, account_test, fault_id, cleanup):
+    if not account_test or account_test[0] != str(uuid.UUID(book)).upper():
+        raise RuntimeError("A queue fault requires the synthetic first-account book")
+    queue = (Path.home() / "Library/Containers/dev.po4yka.veyrandi.mac/Data/Library"
+             / "Application Support/Veyrandi/UITests" / account_test[0] / "Automation/Proposals")
+    path = queue / fault_id
+    if action == "INSTALL":
+        with path.open("xb") as invalid:
+            cleanup.callback(path.unlink, missing_ok=True)
+            invalid.write(b"{")
+        subprocess.run(["/usr/bin/notifyutil", "-p", "dev.po4yka.veyrandi.mac.agent-change"], check=True)
+    else:
+        path.unlink()
+    with os.fdopen(os.open(account_test[1], os.O_WRONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "wb") as ack:
+        ack.write(bytes([1]))
+
+
+def grant_tests(plan, results, command, selection):
+    products = plan.resolve().parent
+    config = plistlib.loads(plan.read_bytes())
+    target = config["VeyrandiMacUITests"]
+    target["SystemAttachmentLifetime"] = "keepNever"
+    target["UserAttachmentLifetime"] = "keepNever"
+    target["PreferredScreenCaptureFormat"] = "screenshots"
+    target["EnvironmentVariables"]["VEYRANDI_PRIVATE_GRANT_TESTS"] = "1"
+    executable = Path(target["UITargetAppPath"].replace("__TESTROOT__", str(products))) / "Contents/MacOS/Veyrandi"
+    with tempfile.NamedTemporaryFile(dir=products, suffix=".xctestrun") as private_run, \
+            tempfile.TemporaryDirectory(prefix="veyrandi-grant-test-") as private_results, ExitStack() as cleanup:
+        plistlib.dump(config, private_run)
+        private_run.flush()
+        bundle = Path(private_results) / "grants.xcresult"
+        arguments = ["-xctestrun", private_run.name, "-only-testing:" + selection,
+                     "-collect-test-diagnostics", "never", "-resultBundlePath", str(bundle)]
+        granted = []
+        account_test = None
+        fault_id = str(uuid.uuid4()).upper() + ".json"
+        agents = {"HANDOFF": add_expense, "PROPOSAL": propose_records, "ACCOUNT": propose_first_account}
+        with subprocess.Popen(command + arguments, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as build:
+            for line in build.stdout:
+                print(re.sub(r"vyr_[a-zA-Z0-9_-]{43}", "[redacted]", line), end="", flush=True)
+                handoff = re.search(r"VEYRANDI_AGENT_(HANDOFF|PROPOSAL|ACCOUNT) book=([a-fA-F0-9-]+) fifo=(.+)", line)
+                if handoff:
+                    book, fifo = handoff[2], handoff[3].strip()
+                    granted.append(agents[handoff[1]](executable, book, fifo))
+                    if handoff[1] == "ACCOUNT":
+                        account_test = (str(uuid.UUID(book)).upper(), fifo)
+                fault = re.search(r"VEYRANDI_REVIEW_QUEUE_(INSTALL|REMOVE) book=([a-fA-F0-9-]+)", line)
+                if fault:
+                    queue_fault(fault[1], fault[2], account_test, fault_id, cleanup)
+            status = build.wait()
+        if bundle.exists():
+            summary = json.loads(subprocess.check_output(
+                ["xcrun", "xcresulttool", "get", "test-results", "summary", "--path", str(bundle)]))
+            counts = {key: summary[key] for key in ("result", "passedTests", "failedTests", "skippedTests")}
+            (results / "grants.json").write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8")
+        if status:
+            return status
+        if len(granted) != len(agents):
+            raise RuntimeError("The tests did not hand off each grant")
+        for env in granted:
+            reply = request(executable, env, "overview", {})
+            if reply.get("error", {}).get("data", {}).get("reason") != "token-revoked":
+                raise RuntimeError("The agent accepted a revoked grant")
+        print("The agent committed the expense, made the proposals, and was refused after each revocation.")
+        return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("xctestrun", type=Path)
+    parser.add_argument("--results", type=Path, required=True)
+    args = parser.parse_args()
+    args.results.mkdir(parents=True, exist_ok=False)
+    destination = f"platform=macOS,arch={platform.machine()}"
+    command = ["xcodebuild", "test-without-building", "-destination", destination,
+               "-parallel-testing-enabled", "NO"]
+    selection = "VeyrandiMacUITests/MacAgentAccessTests"
+    ledger = subprocess.run(command + ["-xctestrun", str(args.xctestrun), "-skip-testing:" + selection,
+                                        "-resultBundlePath", str(args.results / "ledger.xcresult")])
+    grant_status = grant_tests(args.xctestrun, args.results, command, selection)
+    return ledger.returncode or grant_status
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

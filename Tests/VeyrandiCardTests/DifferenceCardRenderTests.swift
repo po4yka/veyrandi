@@ -9,22 +9,21 @@
         func actualCardPixelsRetainReadableValuesAndStateWithoutHiddenDisclosure(name: String) throws {
             let fixture = try DifferenceRenderFixture.make(name)
             let result = try DifferenceRenderSupport.render(fixture, name: name)
-            let actual = DifferenceRenderSupport.normalized(result.text)
             #expect(result.image.width == 367 * 3)
             for expected in fixture.expected {
                 #expect(
-                    actual.contains(DifferenceRenderSupport.normalized(expected)),
-                    "Missing rendered phrase \(expected): \(result.text)")
+                    result.contains(expected),
+                    "Missing rendered phrase \(expected): \(result.readings)")
             }
             for forbidden in fixture.forbidden {
                 #expect(
-                    !actual.contains(DifferenceRenderSupport.normalized(forbidden)),
-                    "Rendered disclosure \(forbidden): \(result.text)")
+                    !result.contains(forbidden),
+                    "Rendered disclosure \(forbidden): \(result.readings)")
             }
             for line in result.lines {
                 #expect(
                     line.boundingBox.minX > 0 && line.boundingBox.maxX < 1,
-                    "Recognized text meets the image edge: \(result.text)")
+                    "Recognized text meets the image edge: \(result.readings)")
             }
         }
 
@@ -34,9 +33,8 @@
             let wide = try DifferenceRenderSupport.render(fixture, name: "long-wide", width: 600)
             #expect(narrow.image.height > wide.image.height)
             for result in [narrow, wide] {
-                let text = DifferenceRenderSupport.normalized(result.text)
-                #expect(text.contains("householdutilitiesandhomeinsurance"))
-                #expect(text.contains("€752.50"))
+                #expect(result.contains("Household utilities and home insurance"))
+                #expect(result.contains("€752.50"))
             }
         }
     }

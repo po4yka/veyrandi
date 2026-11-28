@@ -129,4 +129,11 @@
             }
         }
     }
+
+    extension NativeEntryForm {
+        func keyboard(for keyPath: WritableKeyPath<NativeEntryDraft, String>) -> UIKeyboardType {
+            guard keyPath == \.amountText, let defaults = entry.defaults else { return .numbersAndPunctuation }
+            return defaults.keypad == .decimal && !defaults.arithmetic ? .decimalPad : .numbersAndPunctuation
+        }
+    }
 #endif

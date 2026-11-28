@@ -52,7 +52,7 @@ def table(header):
 
 
 def modes(row):
-    return dict(zip(MODES, row[-4:]))
+    return dict(zip(MODES, row[-4:], strict=True))
 
 
 class DesignColorTableTests(unittest.TestCase):

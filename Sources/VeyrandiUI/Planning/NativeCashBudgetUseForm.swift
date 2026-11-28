@@ -169,7 +169,7 @@
                     .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glassProminent)
+                .lumenPrimaryAction()
                 .disabled(busy || ledger.isSaving || ledger.isLoading || (prepared == nil && amount == nil))
                 .accessibilityIdentifier("native.budget.cash.use.confirm").padding()
             }
@@ -184,7 +184,7 @@
                             guard !hidden || focused else { return }
                             typedAmount = true; amountText = value
                         })
-                ) { Text.shell("Amount") }
+                ) { Text.shell("Amount").foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                 .focused($focused).accessibilityIdentifier("native.budget.cash.use.amount")
             } label: {

@@ -12,7 +12,7 @@ Plan optional Apple cloud analysis for eligible installations with explicit auth
 - Require an explicit cloud choice and F-076 consent that names Apple Private Cloud Compute as recipient and shows the selected minimized context.
 - Check network availability, model language support, context capacity, and the user quota before each request. Quota availability does not promise completion.
 - Apply the same read-only tools, deterministic calculations, source checks, and cancellation boundaries as other analysis paths.
-- Preserve the iOS 26 application floor. Explain unsupported, offline, quota, entitlement, and lost-eligibility states without automatic provider switching.
+- Preserve the iOS 27 application floor. Explain unsupported, offline, quota, entitlement, and lost-eligibility states without automatic provider switching.
 
 ## Acceptance
 

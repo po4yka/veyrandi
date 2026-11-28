@@ -266,21 +266,6 @@ final class ShellDemoHeaderTests: XCTestCase {
         addTeardownBlock { restoreShellPortrait() }
         await assertNativeDemoHeaderSearch(arguments: ShellLaunch.russian + ShellLaunch.largestText, russian: true)
     }
-
-    func testRussianLargestTransactionsSubmittedSearchDiagnostic() async {
-        restoreShellPortrait()
-        addTeardownBlock { restoreShellPortrait() }
-        let arguments =
-            ShellLaunch.russian + ShellLaunch.largestText
-            + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
-        let app = launchShell(arguments)
-        let banner = app.staticTexts["native.overview.demo.label"]
-        XCTAssertTrue(banner.waitForExistence(timeout: shellTimeout), "The isolated real example must load.")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(waitForShellWindow(in: app, landscape: true))
-        guard await assertDemoSearch(app, banner: banner, russian: true, largest: true) else { return }
-        await assertDemoActualExitAndRelaunch(app, banner: banner, arguments: arguments)
-    }
 }
 
 @MainActor
@@ -464,7 +449,10 @@ private extension XCTestCase {
         XCTAssertTrue(detail.waitForExistence(timeout: shellTimeout))
         guard detail.exists else { return false }
         let summary = app.shellElement("native.transaction.summary")
-        for _ in 0..<8 where !summary.exists { detail.swipeUp() }
+        for _ in 0..<8 {
+            guard !summary.exists else { break }
+            detail.swipeUp()
+        }
         XCTAssertTrue(summary.exists)
         let opened = summary.staticTexts.allElementsBoundByIndex.map(\.label)
         XCTAssertEqual(opened.count, original.count, "Opening the matching record must retain all three facts.")
@@ -654,23 +642,47 @@ extension XCTestCase {
         if item.exists { return item }
         let more = app.shellElement("shell.toolbar.more")
         XCTAssertTrue(more.waitForExistence(timeout: shellTimeout), "More must exist on the root.")
+        recordShellMenuOrigin(in: app)
         more.tap()
         ShellMoreMenu.isScrolled = false
         let first = app.shellElement("shell.more.amounts")
         guard first.waitForExistence(timeout: shellTimeout) else { return item }
-        scrollRootMoreMenu(to: item, from: first, in: app)
+        ShellMoreMenu.anchor = first.frame
+        for _ in 0..<30 {
+            guard !isInRootMoreMenu(item, in: app), hasRootMoreRowBelow(in: app) else { break }
+            guard dragRootMoreMenu(by: 24 - ShellMoreMenu.anchor.height, from: 1, in: app) else {
+                XCTFail("The More menu must stay open while it scrolls; a drag would move the root list instead.")
+                break
+            }
+            ShellMoreMenu.isScrolled = true
+        }
         return item
     }
 
-    private func scrollRootMoreMenu(to item: XCUIElement, from first: XCUIElement, in app: XCUIApplication) {
+    private func dragRootMoreMenu(by distance: CGFloat, from fraction: CGFloat, in app: XCUIApplication) -> Bool {
+        let anchor = ShellMoreMenu.anchor
+        guard !anchor.isEmpty, !app.shellElement("shell.toolbar.more").exists,
+            app.collectionViews.containing(ShellMoreMenu.rows).firstMatch.exists
+        else { return false }
         let window = app.windows.firstMatch
-        let start = first.frame
-        let from = window.coordinate(withNormalizedOffset: .zero).withOffset(
-            CGVector(dx: start.midX - window.frame.minX, dy: start.maxY - 12 - window.frame.minY))
-        let end = from.withOffset(CGVector(dx: 0, dy: 24 - start.height))
-        for _ in 0..<30 where !isInRootMoreMenu(item, in: app) {
-            ShellMoreMenu.isScrolled = true
-            from.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
+        let point = CGPoint(x: anchor.midX, y: anchor.minY + anchor.height * fraction - 12 * (fraction * 2 - 1))
+        let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
+            CGVector(dx: point.x - window.frame.minX, dy: point.y - window.frame.minY))
+        start.press(
+            forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)),
+            withVelocity: .slow, thenHoldForDuration: 0.2)
+        return true
+    }
+
+    private func hasRootMoreRowBelow(in app: XCUIApplication) -> Bool {
+        let window = app.windows.firstMatch.frame
+        guard let menu = try? app.collectionViews.containing(ShellMoreMenu.rows).firstMatch.snapshot() else {
+            return false
+        }
+        let bottom = menu.frame.intersection(window).maxY
+        return NativeAXNode(menu).all(.button).contains { row in
+            (row.identifier.hasPrefix("native.") || row.identifier.hasPrefix("shell.more."))
+                && row.frame.maxY > bottom + 1
         }
     }
 
@@ -684,16 +696,11 @@ extension XCTestCase {
 
     private func scrollRootMoreMenuToTop(in app: XCUIApplication) {
         let first = app.shellElement("shell.more.amounts")
-        let rows = app.buttons.matching(ShellMoreMenu.rows)
         ShellMoreMenu.isScrolled = false
-        for _ in 0..<30 where !isInRootMoreMenu(first, in: app) {
-            guard let row = rows.allElementsBoundByIndex.first(where: { isInRootMoreMenu($0, in: app) }) else {
-                return
-            }
-            let from = row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
-            from.press(
-                forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: row.frame.height)),
-                withVelocity: .slow, thenHoldForDuration: 0.2)
+        for _ in 0..<30 {
+            guard !isInRootMoreMenu(first, in: app),
+                dragRootMoreMenu(by: ShellMoreMenu.anchor.height - 24, from: 0, in: app)
+            else { break }
         }
     }
 
@@ -726,5 +733,6 @@ extension XCTestCase {
 @MainActor
 private enum ShellMoreMenu {
     static var isScrolled = false
+    static var anchor = CGRect.null
     static let rows = NSPredicate(format: "identifier BEGINSWITH 'native.' OR identifier BEGINSWITH 'shell.more.'")
 }

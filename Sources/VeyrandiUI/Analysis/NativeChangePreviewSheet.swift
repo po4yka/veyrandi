@@ -30,7 +30,8 @@
             NavigationStack {
                 List($rows) { $row in
                     NativeChangePreviewRow(
-                        row: $row, record: record, blocker: blocker(row), result: results?[row.id],
+                        row: $row, record: record, blocker: applying || results != nil ? nil : blocker(row),
+                        result: results?[row.id],
                         locked: applying || results != nil
                     )
                     .lumenListRow(.init(index: rows.firstIndex { $0.id == row.id } ?? 0, count: rows.count))
@@ -74,7 +75,7 @@
                     .accessibilityIdentifier("native.analysis.preview.apply")
                 }
             }
-            .buttonStyle(.glassProminent).padding()
+            .lumenPrimaryAction().padding()
         }
 
         private func actionLabel(_ text: Text) -> some View {

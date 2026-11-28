@@ -53,6 +53,18 @@ Each text token, including secondary and caption labels, SHALL have at least 4.5
 - **WHEN** the Ink lead renders in the light appearance
 - **THEN** the tint, on-tint, status, and category tokens inside the lead use their dark-appearance values and meet the floors on the lead surface
 
+#### Scenario: Active manual-rate provenance caption
+
+- **WHEN** a user saves a manual rate and reopens Settings with that rate active
+- **THEN** the Manual provenance text has at least 4.5:1 contrast against its actual normal-appearance row surface
+- **AND** the exact rate, reporting currency, original account amount, and native editing route remain intact
+
+#### Scenario: Active manual-rate date caption
+
+- **WHEN** Settings shows the dated fact for an active saved manual rate
+- **THEN** the complete displayed date has at least 4.5:1 contrast against its actual normal-appearance row surface
+- **AND** the date remains the same persisted fact exposed by the row's accessible description
+
 ### Requirement: Category identity separation
 
 Each category SHALL have one identity color per appearance and contrast mode, taken only from the validated set. A category color SHALL differ from each status color by at least 0.07 and from each chromatic palette tint by at least 0.04 in OKLab. Two category hues SHALL differ by at least 25 degrees in every mode. Under normal vision and simulated protanopia, deuteranopia, and tritanopia, any two category colors, Uncategorized included, SHALL differ by at least 0.035. Category text SHALL use the label color.

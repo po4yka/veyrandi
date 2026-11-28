@@ -169,7 +169,7 @@
             LumenForm {
                 Section {
                     LabeledContent {
-                        TextField(text: text) { Text.shell("Rate") }
+                        TextField(text: text) { Text.shell("Rate").foregroundStyle(Lumen.secondaryInk) }
                             .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                             .focused($focused)
                             .accessibilityIdentifier("native.entry.rate")

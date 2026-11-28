@@ -163,14 +163,7 @@
                 return
             }
             let rates = currency?.value?.activeRates ?? []
-            let task = Task.detached(priority: .userInitiated) {
-                NativePlanningLead.make(read: read, today: today, rates: rates)
-            }
-            let result = await withTaskCancellationHandler {
-                await task.value
-            } onCancel: {
-                task.cancel()
-            }
+            let result = await offMainActor { NativePlanningLead.make(read: read, today: today, rates: rates) }
             if !Task.isCancelled, ledger.financialRead?.basis == read.basis {
                 lead = result
                 leadPending = false

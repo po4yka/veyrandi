@@ -118,7 +118,7 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glassProminent)
+                .lumenPrimaryAction()
                 .disabled(
                     busy || ledger.isSaving || ledger.isLoading
                         || (prepared == nil && (input.unit == nil || parsed == nil))
@@ -156,7 +156,7 @@
                             guard !hidden || focused == id else { return }; text.wrappedValue = value; typed.insert(id)
                         }
                     )
-                ) { Text.shell(hidden ? "Amounts are hidden" : title) }
+                ) { Text.shell(hidden ? "Amounts are hidden" : title).foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.decimalPad).focused($focused, equals: id).accessibilityIdentifier(id)
             } label: {
                 Text.shell(title)

@@ -49,7 +49,6 @@
         let plan: NativePlan
         let figures: NativePlanFigures?
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @State private var amount = ""
@@ -330,7 +329,7 @@
         var body: some View {
             NativePlanEditor(title: title, message: message, canSave: life?.isSaving == false, save: save) {
                 Section {
-                    TextField(text: $reason) { Text.shell("Reason (optional)") }
+                    TextField(text: $reason) { Text.shell("Reason (optional)").foregroundStyle(Lumen.secondaryInk) }
                         .accessibilityIdentifier("native.plan.status.reason")
                 } footer: {
                     if status == .cancelled {

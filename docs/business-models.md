@@ -82,9 +82,9 @@ reject records outside archive coverage or explicitly excluded from the archive.
 
 ## Model inventory
 
-Each row lists all public types in that source file, including embedded values
-and policy enums. Every durable record named in the logical model has a code
-entry. Small embedded values do not require separate database tables.
+Each row lists the main public types of a source file, including embedded values
+and policy enums. The table does not list each source file of `Sources/VeyrandiCore`;
+the source is the full inventory. Small embedded values do not require separate database tables.
 
 | Source | Public models and values |
 | --- | --- |
@@ -220,3 +220,8 @@ red/green cycles, aggregate checks, static analysis and the complete Simulator
 suite in its OpenSpec evidence. Existing UI, e2e and screenshot tests still cover
 the shell, not future financial workflows. No physical device, signing, paid
 service or external financial connection is part of this validation.
+
+## Checks
+
+[Rules and their checks](rules.md) maps the rules of this document to these checks:
+[`core-device-clock`](rules.md#source-rules), [`core-codable`](rules.md#source-rules).

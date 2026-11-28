@@ -64,9 +64,30 @@ class TestLaneCommandTests(unittest.TestCase):
             ["bash", str(ROOT / "tools/test-ios.sh"), "unknown"],
             env=environment, capture_output=True, text=True, check=False,
         )
-        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.returncode, 2)
         self.assertIn("Unknown test lane", result.stderr)
         self.assertNotIn("VEYRANDI_SIMULATOR_ID", result.stderr)
+
+    def test_complete_lane_needs_the_full_flag_before_device_selection(self):
+        environment = os.environ.copy()
+        environment.pop("VEYRANDI_SIMULATOR_ID", None)
+        for arguments, message in (
+            ((), "Usage"),
+            (("ui",), "needs --full"),
+            (("ipad",), "needs --full"),
+            (("all",), "needs --full"),
+            (("ui", "VeyrandiUITests"), "Test filters need"),
+            (("--full", "ui", "VeyrandiUITests/SampleTests"), "takes no test filters"),
+            (("ui", "VeyrandiUITests/SampleTests", "--full"), "takes no test filters"),
+        ):
+            with self.subTest(arguments=arguments):
+                result = subprocess.run(
+                    ["bash", str(ROOT / "tools/test-ios.sh"), *arguments],
+                    env=environment, capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn(message, result.stderr)
+                self.assertNotIn("VEYRANDI_SIMULATOR_ID", result.stderr)
 
 
 class AdaptiveLaneCommandTests(unittest.TestCase):
@@ -87,6 +108,19 @@ class AdaptiveLaneCommandTests(unittest.TestCase):
         )
         (self.root / "tools/snapshot_environment.py").write_text(
             "print('xcode27-ios27')\n", encoding="utf-8",
+        )
+        (self.root / "UITests").mkdir()
+        (self.root / "UITests/SampleTests.swift").write_text(
+            "final class SampleTests: XCTestCase {\n"
+            "    func testNormal() async {\n        launch(ShellLaunch.english)\n    }\n\n"
+            "    func testLargest() async {\n        launch(ShellLaunch.english + ShellLaunch.largestText)\n    }\n}\n",
+            encoding="utf-8",
+        )
+        (self.root / "UITests/OtherTests.swift").write_text(
+            "final class OtherTests: XCTestCase {}\n\n"
+            "extension SampleTests {\n"
+            "    func testLargestInExtension() async {\n        launch(ShellLaunch.largestText)\n    }\n}\n",
+            encoding="utf-8",
         )
         (self.root / "tools/stage-ui-fixtures.py").write_text(
             "import sys\nfrom pathlib import Path\nPath('.fixtures-staged').write_text(sys.argv[1])\n",
@@ -154,8 +188,9 @@ fi
             "udid": "dedicated-device", "isAvailable": available,
             "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType." + device_type,
         }]}})
+        selection = [lane, *filters] if filters else [lane, "--full"]
         return subprocess.run(
-            ["bash", str(self.root / "tools/test-ios.sh"), lane, *filters],
+            ["bash", str(self.root / "tools/test-ios.sh"), *selection],
             env=environment, capture_output=True, text=True, check=False,
         )
 
@@ -264,7 +299,8 @@ done
                 self.assertEqual([argument for argument in arguments if argument.startswith("-only-testing:")],
                                  ["-only-testing:" + bundle for bundle in bundles])
                 skips = [argument for argument in arguments if argument.startswith("-skip-testing:")]
-                self.assertEqual(skips, [])
+                self.assertEqual(skips, ["-skip-testing:VeyrandiUITests/SampleTests/testLargestInExtension",
+                                         "-skip-testing:VeyrandiUITests/SampleTests/testLargest"] if lane == "ui" else [])
     def test_external_output_root_routes_all_artifacts_with_spaces(self):
         output = self.root / "external artifact volume" / "native results"
         self.environment.pop("VEYRANDI_DERIVED_DATA", None)
@@ -436,11 +472,51 @@ done
         self.assertIn("requires a dedicated iPad Simulator", result.stderr)
         self.assertFalse(self.arguments.exists())
 
-    def test_ui_lane_keeps_the_complete_ui_bundle(self):
+    def test_ui_lane_keeps_the_ui_bundle_without_the_largest_text_tests(self):
         result = self.run_lane("ui", "iPhone-17")
         self.assertEqual(result.returncode, 0, result.stderr)
-        selections = [line for line in self.arguments.read_text().splitlines() if line.startswith("-only-testing:")]
-        self.assertEqual(selections, ["-only-testing:VeyrandiUITests"])
+        selections = [line for line in self.arguments.read_text().splitlines() if line.startswith(("-only-testing:", "-skip-testing:"))]
+        self.assertEqual(selections, ["-only-testing:VeyrandiUITests",
+                                      "-skip-testing:VeyrandiUITests/SampleTests/testLargestInExtension",
+                                      "-skip-testing:VeyrandiUITests/SampleTests/testLargest"])
+
+    def test_large_text_lane_selects_only_the_largest_text_tests_on_four_clones(self):
+        result = self.run_lane("large-text", "iPhone-17")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        arguments = self.arguments.read_text().splitlines()
+        self.assertEqual([line for line in arguments if line.startswith(("-only-testing:", "-skip-testing:"))],
+                         ["-only-testing:VeyrandiUITests/SampleTests/testLargestInExtension",
+                          "-only-testing:VeyrandiUITests/SampleTests/testLargest"])
+        self.assertIn("-parallel-testing-worker-count", arguments)
+        self.assertTrue((self.root / ".fixtures-staged").exists())
+
+    def test_large_text_lane_without_cases_cannot_start_native_execution(self):
+        (self.root / "UITests/SampleTests.swift").unlink()
+        (self.root / "UITests/OtherTests.swift").unlink()
+        result = self.run_lane("large-text", "iPhone-17")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must select its test methods", result.stderr)
+        self.assertFalse(self.arguments.exists())
+
+    def test_complete_ui_lane_uses_four_clones_and_a_filtered_run_uses_one_device(self):
+        cases = [((), None, ["-parallel-testing-enabled", "YES", "-parallel-testing-worker-count", "4"]),
+                 (("VeyrandiUITests/LaunchTests",), None, ["-parallel-testing-enabled", "NO"]),
+                 ((), "1", ["-parallel-testing-enabled", "NO"]),
+                 (("VeyrandiUITests/LaunchTests",), "3",
+                  ["-parallel-testing-enabled", "YES", "-parallel-testing-worker-count", "3"])]
+        for filters, workers, expected in cases:
+            with self.subTest(filters=filters, workers=workers):
+                environment = dict(self.environment)
+                environment.pop("VEYRANDI_TEST_WORKERS", None)
+                if workers is not None:
+                    environment["VEYRANDI_TEST_WORKERS"] = workers
+                result = self.run_lane("ui", "iPhone-17", environment=environment, filters=filters)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                arguments = self.arguments.read_text().splitlines()
+                parallel = [argument for index, argument in enumerate(arguments)
+                            if argument.startswith("-parallel-testing")
+                            or arguments[index - 1].startswith("-parallel-testing")]
+                self.assertEqual(parallel, expected)
 
     def test_filters_replace_the_lane_selection(self):
         result = self.run_lane("ui", "iPhone-17", filters=(
@@ -449,6 +525,20 @@ done
         selections = [line for line in self.arguments.read_text().splitlines() if line.startswith("-only-testing:")]
         self.assertEqual(selections, ["-only-testing:VeyrandiUITests/NativeTransactionsTests",
                                       "-only-testing:VeyrandiUITests/ShellPrivacyTests/testHidden"])
+
+    def test_the_shell_device_wins_and_an_unset_one_comes_from_the_mise_environment(self):
+        self.command("mise", 'test "$*" = "env --json"\nprintf \'{"VEYRANDI_SIMULATOR_ID": "mise-device"}\'\n')
+        without = dict(self.environment)
+        without.pop("VEYRANDI_SIMULATOR_ID")
+        for environment, expected in ((self.environment, "dedicated-device"), (without, "mise-device")):
+            with self.subTest(expected=expected):
+                result = self.run_lane("unit", environment=environment, filters=("VeyrandiCoreTests/MoneyTests",))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f"platform=iOS Simulator,id={expected}", self.arguments.read_text().splitlines())
+        self.command("mise", "exit 1\n")
+        result = self.run_lane("unit", environment=without, filters=("VeyrandiCoreTests/MoneyTests",))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(".mise.local.toml", result.stderr)
 
     def test_only_the_lanes_with_capture_tests_stage_their_fixtures(self):
         staged = self.root / ".fixtures-staged"
@@ -515,7 +605,7 @@ class PackageCheckCommandTests(unittest.TestCase):
         self.assertIn("          .local-output/tests-*-tests.json\n", retention)
 
     def assert_check_command(self, coverage_status=0, probe_status=0, failing_probes=None,
-                             xcodegen_version="Version: 2.46.0"):
+                             xcodegen_version="Version: 2.49.0"):
         probes = {"screen-text": "tools/screen_text_lint.py", "project": "tools/verify-project.py",
                   "color-tokens": "tools/color_tokens.py"}
         failing_probes = failing_probes or (list(probes) if probe_status else [])
@@ -568,7 +658,7 @@ class PackageCheckCommandTests(unittest.TestCase):
                 "    sys.exit(int(os.environ['CHECK_COVERAGE_STATUS']))\n", encoding="utf-8",
             )
             stub.chmod(0o755)
-            for name in ("xcodegen", "actionlint", "zizmor", "gitleaks", "python3", "plutil", "swift", "xcrun"):
+            for name in ("xcodegen", "actionlint", "zizmor", "gitleaks", "ruff", "shellcheck", "python3", "plutil", "swift", "xcrun"):
                 (root / "bin" / name).symlink_to(stub)
             environment = os.environ.copy()
             environment.update({
@@ -587,9 +677,9 @@ class PackageCheckCommandTests(unittest.TestCase):
                 capture_output=True, text=True, check=False,
             )
             invocations = [json.loads(line) for line in calls.read_text().splitlines()]
-            if xcodegen_version != "Version: 2.46.0":
+            if xcodegen_version != "Version: 2.49.0":
                 self.assertEqual(result.returncode, 1, result.stderr)
-                self.assertIn("Use XcodeGen 2.46.0.", result.stderr)
+                self.assertIn("Use XcodeGen 2.49.0.", result.stderr)
                 self.assertEqual(invocations, [["xcodegen", "--version"]])
                 return
             self.assertEqual(result.returncode, probe_status or coverage_status, result.stderr)
@@ -604,7 +694,7 @@ class PackageCheckCommandTests(unittest.TestCase):
                                "Share/PrivacyInfo.xcprivacy"], invocations, "checks after the failed ones still run")
                 # Each failed check prints its own log in one block, apart from the other checks.
                 blocks = re.split(r"^(" + "|".join(probes) + r") failed:\n", result.stderr, flags=re.M)[1:]
-                reported = dict(zip(blocks[::2], blocks[1::2]))
+                reported = dict(zip(blocks[::2], blocks[1::2], strict=True))
                 self.assertEqual(sorted(reported), sorted(failing_probes))
                 for probe in failing_probes:
                     self.assertEqual(sorted(reported[probe].splitlines()), sorted([

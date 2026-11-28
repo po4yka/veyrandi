@@ -25,7 +25,7 @@
             NavigationStack {
                 LumenForm {
                     Section {
-                        TextField(text: $amount) { Text.shell("Amount") }
+                        TextField(text: $amount) { Text.shell("Amount").foregroundStyle(Lumen.secondaryInk) }
                             .keyboardType(.decimalPad)
                             .accessibilityIdentifier("native.converter.amount")
                         currencyPicker("From currency", selection: $source, identifier: "native.converter.from")
@@ -43,7 +43,7 @@
                     }
                     result
                     lifeTimeLine
-                    rateEntry
+                    rateSection
                 }
                 .navigationTitle(Text.shell("Currency converter"))
                 .toolbarTitleDisplayMode(.inline)
@@ -58,6 +58,18 @@
                 }
                 .accessibilityIdentifier("native.converter")
                 .task { if session?.hasLoaded == false { await session?.load() } }
+            }
+        }
+
+        private var rateSection: some View {
+            Section {
+                TextField(text: $enteredRate) {
+                    Text.shell("Rate for this calculation").foregroundStyle(Lumen.secondaryInk)
+                }
+                .keyboardType(.decimalPad)
+                .accessibilityIdentifier("native.converter.rate")
+            } footer: {
+                Text.shell("Leave it empty to use the saved rates. An estimate adds no record.")
             }
         }
 
@@ -98,16 +110,6 @@
                 let value = try? NativeCurrencyConverter.convert(money, to: targetCurrency, rates: rates, today: today)
             else { return .unavailable }
             return .value(value)
-        }
-
-        private var rateEntry: some View {
-            Section {
-                TextField(text: $enteredRate) { Text.shell("Rate for this calculation") }
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("native.converter.rate")
-            } footer: {
-                Text.shell("Leave it empty to use the saved rates. An estimate adds no record.")
-            }
         }
 
         @ViewBuilder private var lifeTimeLine: some View {

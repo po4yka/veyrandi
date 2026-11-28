@@ -190,3 +190,8 @@ An icon supports a readable name; it does not carry essential meaning through
 shape, color, or movement alone. Match optical size, stroke weight, and alignment
 to the surrounding content. See [iconography](../../iconography.md) for asset
 preparation, licenses, and native integration requirements.
+
+## Checks
+
+[Rules and their checks](../../rules.md) maps the rules of this document to these checks:
+[`system-text-style`](../../rules.md#source-rules), [`system-text-weight`](../../rules.md#source-rules), [`literal-text-color`](../../rules.md#source-rules), [`approx-space`](../../rules.md#source-rules), [`bundled-fonts`](../../rules.md#repository-rules), [`one-app-icon`](../../rules.md#repository-rules).

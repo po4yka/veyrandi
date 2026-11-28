@@ -649,3 +649,20 @@ aggregate gates remain open. No deadline or assertion was changed.
 ## Bookkeeping (2026-11-02)
 
 - Task 10.1 came from fix-ci-owned-process-group-lifetime task 1.4. Its evidence before the move stays in that change.
+
+## Final check (2026-11-28)
+
+Source: branch `claude/close-stalled-changes-bc2d49` at `1cb37ccc7`. Destination: dedicated
+iPhone 17 `54BE9129-5CD3-4539-9E81-A63BF92CA2E2`, iOS 27.0 (24A434), Xcode 27.2 (27B52).
+Logs are in `.local-output/close-stalled/`.
+
+- `./tools/lint.sh`: exit 0.
+- `build-gate -- swift test --jobs 4 --filter 'NativeSpokenMoneyTests|ShellFrameContainmentTests|ShellCatalogTests|NativeNotification|ShellMenuGeometryTests|NativeInvestmentPriceOriginLabelTests'`: exit 0; 104 tests in 17 suites passed. `ShellFrameContainmentTests` passed.
+- `build-gate -- ./tools/test-ios.sh ui` with the classes of eleven stalled changes (result `.local-output/tests-ui-20261128T090842Z-46334.xcresult`): exit 1; 26 of 33 tests passed. The ordinary Goal methods passed: `NativeGoalTests` (1 method), `NativeGoalFundingTests/testExplicitGoalAssignmentIsRetainedAndDoesNotMoveCash`, all three `NativeOverviewRecoveryTests` and all three `NativePlanningContrastTests` methods. `NativeGoalFundingTests/testLargestGoalInputsKeepRawAmountsAndActionsAcrossRotation` failed: "The complete focused amount and its separate caption must be visible and clear."
+- `build-gate -- ./tools/test-ios.sh large-text VeyrandiUITests/NativeGoalFundingTests/testLargestGoalInputsKeepRawAmountsAndActionsAcrossRotation VeyrandiUITests/ShellDemoHeaderTests/testRussianLargestExampleHeaderAndSearchPreserveTheExistingExit` (result `.local-output/tests-large-text-20261128T112711Z-88212.xcresult`): exit 1; 0 of 2 passed. The Goal case failed again with the same message (1 min 21 s).
+
+Result: failed.
+- The largest-text Goal input case fails in two runs.
+- The requirement rejects every native runtime warning. Each Goal test of both runs reported the SDK runtime warning `Modifying state during view update, this will cause undefined behavior.` The same warning is in every UI test of the run, including `LaunchTests`, so it comes from the shared app shell and not from the Goal editor alone.
+
+The final check stays open; no product code was changed in this check.

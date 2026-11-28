@@ -69,7 +69,7 @@ again only for a custom gesture that settles on release.
 | Confirmed save | The Saved state draws its checkmark once after success; optional semantic haptic; the new row enters the list after Done | Clear saved state; optional haptic remains |
 | Goal reached | Once, when the person's own confirmed funding reaches the target and the goal is on screen as the save surface closes: the ring fills, a checkmark replaces the percentage, the icon scales once; a rate change, sync, import, or later first view shows the static reached state | Static reached state with its date |
 | Lumen press and tile | The press scale of a card and a row, and the lit slab of a pressed tile, follow the [Lumen foundation](../overview-visual-foundation.md#motion) (owner decision 2026-11-22: "Lumen wins" covers them) | As the Lumen foundation states |
-| Light in a transition | **Owner decision (2026-11-22):** each page has its own light, and the light moves with its page in a transition, as an ordinary background does. **Owner decisions (2026-11-23):** the aurora loop also runs on a pushed page, as on a root; while a sheet is open, the light of the page below stays visible and its loop stops, and it continues from the same frame when the sheet closes. The design system has this behavior; no pushed page shows the light yet (section 9, Stage boundary) | The light of the old page cross-fades to the light of the new page with no movement, in the reduced duration; the loop does not run |
+| Light in a transition | **Owner decision (2026-11-22):** each page of a navigation stack has its own light, and the light moves with its page in a transition, as an ordinary background does. On iPad, a split view has one light behind its columns, and a page in a column has no light of its own (section 9, iPad). **Owner decisions (2026-11-23):** the aurora loop also runs on a pushed page, as on a root; while a sheet is open, the light of the page below stays visible and its loop stops, and it continues from the same frame when the sheet closes. | The light of the old page cross-fades to the light of the new page with no movement, in the reduced duration; the loop does not run |
 | AI package preview | Local highlighting of changed fields; per-change results after Apply | Before/after text and static emphasis |
 
 ### Icon motion and interactive feedback
@@ -148,5 +148,10 @@ once and tunes them on the device.
 | Reduced | 0.1 s | The one crossfade left when Reduce Motion is on |
 | Stagger | 0.018 s per item | The delay between the Over time columns when they rise (section 5) |
 | Settle curve | cubic-bezier(0.22, 0.61, 0.36, 1) | Every move without overshoot |
-| Select curve | cubic-bezier(0.3, 1.2, 0.5, 1) | A selection indicator only; a peak overshoot of about 1% of the travel (the small bounce above) |
+| Select curve | spring, bounce 0.1 over Medium | A selection indicator only; the small bounce above |
 | Menu start scale | 0.92 | The scale a menu grows from |
+
+## Checks
+
+[Rules and their checks](../../rules.md) maps the rules of this document to these checks:
+[`direct-haptic`](../../rules.md#source-rules), [`ai-sparkle-symbol`](../../rules.md#source-rules), [`motion-tokens`](../../rules.md#repository-rules).

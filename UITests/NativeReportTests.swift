@@ -3,32 +3,7 @@ import XCTest
 @MainActor
 final class NativeReportTests: XCTestCase {
     func testDifferenceOpensAcceptedSourcesAndHiddenProjection() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Report source")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("500")
-        let setup = app.buttons["native.setup.save"]
-        let setupReady = await waitForNativeAction(setup, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(setupReady); setup.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-        app.shellElement("shell.toolbar.add").tap()
-        app.shellElement("native.entry.manual").tap()
-        app.shellElement("native.entry.account").tap(); app.buttons["Report source · EUR"].tap()
-        let amount = app.textFields["native.entry.amount"]
-        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
-        amount.tap(); amount.typeText("12.50")
-        app.buttons["native.entry.inputDone"].tap()
-        let save = app.buttons["native.entry.save"]
-        let saveReady = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(saveReady); save.tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
-        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
+        let app = launchPreparedShell(.reportSource.expense("12.50"), ShellLaunch.english)
         let difference = app.buttons["summary.difference"]
         XCTAssertTrue(difference.waitForExistence(timeout: shellTimeout))
         await assertAmount("12.50", on: difference)
@@ -89,32 +64,7 @@ final class NativeReportTests: XCTestCase {
     }
 
     func testDifferenceIsIncompleteWithoutARateAndExactAfterAManualRate() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Report source")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("500")
-        let setup = app.buttons["native.setup.save"]
-        let setupReady = await waitForNativeAction(setup, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(setupReady); setup.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-        app.shellElement("shell.toolbar.add").tap()
-        app.shellElement("native.entry.manual").tap()
-        app.shellElement("native.entry.account").tap(); app.buttons["Report source · EUR"].tap()
-        let amount = app.textFields["native.entry.amount"]
-        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
-        amount.tap(); amount.typeText("12.40")
-        app.buttons["native.entry.inputDone"].tap()
-        let save = app.buttons["native.entry.save"]
-        let saveReady = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(saveReady); save.tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
-        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
+        let app = launchPreparedShell(.reportSource.expense("12.40"), ShellLaunch.english)
         let difference = app.buttons["summary.difference"]
         XCTAssertTrue(difference.waitForExistence(timeout: shellTimeout))
         await assertAmount("12.40", on: difference)
@@ -122,7 +72,10 @@ final class NativeReportTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("currency", in: app)
         let currency = app.shellElement("native.settings.reportingCurrency")
-        for _ in 0..<4 where !(currency.exists && currency.isHittable) { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !(currency.exists && currency.isHittable) else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(currency.waitForExistence(timeout: shellTimeout)); guard currency.exists else { return }
         currency.tap()
         app.buttons["native.settings.reportingCurrency.USD"].tap()
@@ -138,7 +91,10 @@ final class NativeReportTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("currency", in: app)
         let addRate = app.buttons["native.settings.addManualRate"]
-        for _ in 0..<4 where !(addRate.exists && addRate.isHittable) { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !(addRate.exists && addRate.isHittable) else { break }
+            app.swipeUp()
+        }
         addRate.tap()
         XCTAssertTrue(app.shellElement("native.settings.manualRate.source").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.settings.manualRate.source").tap()
@@ -204,4 +160,8 @@ final class NativeReportTests: XCTestCase {
         XCTAssertEqual(result, .completed)
         XCTAssertTrue(element.label.contains(amount))
     }
+}
+
+extension NativeTestBook {
+    static let reportSource = NativeTestBook(currency: "EUR").account("Report source", opening: "500")
 }

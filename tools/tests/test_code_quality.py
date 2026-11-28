@@ -127,6 +127,17 @@ class NativeDesignRuleTests(unittest.TestCase):
             "let chip = Text(name).glassEffect()",
             "let fill = Material.thin",
             "let footer = Text(name).background(.bar)",
+            "let strip = Text(name).background(.background)",
+            "let card = Rectangle().fill(.background.secondary)",
+            "let page = Text(name).background { Color(uiColor: .systemGroupedBackground) }",
+            "let row = Text(name).listRowBackground(Color(.secondarySystemGroupedBackground))",
+            "let sheet = Text(name).presentationBackground(.background)",
+            "let page = Text(name).background(Color(UIColor.systemBackground))",
+            "let plain = Text(name).background()",
+            "let chip = Text(name).background(in: .capsule)",
+            "func paint(_ view: UIView) { view.backgroundColor = .systemBackground }",
+            "let save = Button(name) { }.buttonStyle(.glassProminent)",
+            "let style = GlassProminentButtonStyle()",
         ],
         "native_repeat_forever": ["let pulse = Motion.short.repeatForever(autoreverses: true)"],
         "native_spacing_scale": [
@@ -174,6 +185,11 @@ class NativeDesignRuleTests(unittest.TestCase):
         "let mask = Color.clear.mask { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom) }",
         "let mask = Color.clear.mask {\n    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)\n}",
         "let ink = Color(uiColor: .systemBackground)",
+        "let label = Text(name).foregroundStyle(selected ? Color(uiColor: .systemBackground) : .primary)",
+        "let row = Text(name).listRowBackground(Color.clear)",
+        "let save = Button(name) { }.lumenPrimaryAction()",
+        "let chip = Button(name) { }.buttonStyle(.glass)",
+        "let bubble = Text(name).background(Color(.tertiarySystemFill), in: .capsule)",
         "let row = Text(name).padding(4).padding(.horizontal, 12).padding(.vertical, 8)",
         "let row = Text(name).padding(16).padding(.bottom, 24).padding(.top, 32)",
         "let row = Text(name).transition(.scale(Motion.menuFrom).combined(with: .opacity))",
@@ -223,9 +239,11 @@ class NativeDesignRuleTests(unittest.TestCase):
         return {(item["rule_id"], item["line"]) for item in violations if item["rule_id"].startswith("native_")}
 
     def test_each_rule_hits_view_code(self):
-        for directory in ("Sources/VeyrandiUI", "App", "Widgets"):
+        for directory in ("Sources/VeyrandiUI", "App", "Mac", "Share", "Widgets"):
             lines, expected = [], set()
             for rule, cases in self.HITS.items():
+                if directory == "Mac" and rule == "native_surface_material":
+                    continue
                 for case in cases:
                     lines.append(case)
                     expected.add((rule, len(lines)))
@@ -248,6 +266,18 @@ class NativeDesignRuleTests(unittest.TestCase):
         self.assertEqual(motion, set())
         previews = self.native_hits(self.HITS["native_color_literal"], "Sources/VeyrandiUI/Card+Previews.swift")
         self.assertEqual(previews, set())
+        surfaces = self.HITS["native_surface_material"]
+        for path in (
+            "Sources/VeyrandiUI/DesignSystem/LumenSurface.swift",
+            "Sources/VeyrandiUI/Privacy/PrivacyCover.swift",
+            "Sources/VeyrandiUI/Privacy/NativeLockView.swift",
+            "Widgets/SurfaceChrome.swift",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(self.native_hits(surfaces, path), set())
+        self.assertEqual(self.native_hits(surfaces, "Mac/QualityCase.swift"), set())
+        other = self.native_hits(surfaces, "Sources/VeyrandiUI/Privacy/PrivacySettings.swift")
+        self.assertEqual(len(other), len(surfaces))
 
 
 class SemanticQualityTests(unittest.TestCase):

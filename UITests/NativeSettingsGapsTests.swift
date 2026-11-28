@@ -75,10 +75,7 @@ final class NativeSettingsGapsTests: XCTestCase {
         app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
         let field = app.textFields["native.setup.account"]
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout)); field.tap(); field.typeText("Home cash")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("10")
+        guard await typeSetupOpening("10", in: app) else { return }
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready); guard ready else { return }; save.tap()

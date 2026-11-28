@@ -145,13 +145,15 @@ struct LedgerWireCommand: Codable {
     let device: UUID
     let detailed: Bool
     let reason: String?
+    let agentReceipt: LedgerAgentReceipt?
     init(_ value: LedgerCommand) {
         identity = .init(value.identity); operations = value.operations.map(LedgerWireOperation.init)
         device = value.authorDeviceID; detailed = value.detailedHistory; reason = value.reason
+        agentReceipt = value.agentReceipt
     }
     func value(units: [UUID: AccountUnit]) throws -> LedgerCommand {
         try .init(
             identity: identity.value(), operations: operations.map { try $0.value(units: units) },
-            authorDeviceID: device, detailedHistory: detailed, reason: reason)
+            authorDeviceID: device, detailedHistory: detailed, reason: reason, agentReceipt: agentReceipt)
     }
 }

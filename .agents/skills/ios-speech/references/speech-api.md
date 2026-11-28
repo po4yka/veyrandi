@@ -5,7 +5,7 @@ Simulator SDK and from Apple's Speech documentation, read on 2026-10-12. Each
 snippet typechecks for `arm64-apple-ios26.0-simulator` and
 `arm64-apple-ios27.0-simulator` with the project settings: Swift 6 language
 mode, warnings as errors, and the upcoming features in `Package.swift`. The
-deployment floor is iOS 26.0, so APIs marked iOS 27 need `#available`.
+deployment floor is iOS 27.0, so APIs marked iOS 27 need no `#available`.
 
 ## Types
 

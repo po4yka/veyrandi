@@ -1,0 +1,4 @@
+#!/bin/sh
+# core.hooksPath replaces .git/hooks, so this tracked hook runs the Git LFS hook that Git LFS installs there.
+command -v git-lfs >/dev/null 2>&1 || { echo >&2 "post-commit: this repository uses Git LFS, but git-lfs is not on PATH; run mise install"; exit 2; }
+exec git lfs post-commit "$@"

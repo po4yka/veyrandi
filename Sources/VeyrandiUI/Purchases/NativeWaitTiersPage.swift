@@ -21,7 +21,7 @@
                 Section {
                     ForEach($rows) { $row in
                         HStack {
-                            TextField(text: $row.from) { Text.shell("Price from") }
+                            TextField(text: $row.from) { Text.shell("Price from").foregroundStyle(Lumen.secondaryInk) }
                                 .keyboardType(.decimalPad)
                                 .accessibilityIdentifier("native.purchases.tiers.from")
                             Text(verbatim: currency.code).foregroundStyle(Lumen.secondaryInk)

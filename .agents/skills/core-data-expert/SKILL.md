@@ -1,6 +1,6 @@
 ---
 name: core-data-expert
-description: 'Core Data guidance for the Veyrandi storage evaluation and a selected Core Data adapter: stack setup, fetch requests and NSFetchedResultsController, saving and merge conflicts, threading and Swift Concurrency, batch operations, persistent history, and performance. Use only when docs/architecture/storage-and-sync.md needs Core Data behavior or selects a Core Data adapter.'
+description: 'Core Data guidance for Core Data behavior under the Veyrandi SwiftData ledger adapter and for a selected Core Data adapter: stack setup, fetch requests and NSFetchedResultsController, saving and merge conflicts, threading and Swift Concurrency, batch operations, persistent history, and performance. Use only when a change depends on Core Data behavior under SwiftData, or docs/architecture/storage-and-sync.md selects a Core Data adapter.'
 ---
 # Core Data Expert
 

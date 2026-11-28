@@ -1,11 +1,13 @@
 [tools]
-xcodegen = "2.46.0"
+xcodegen = "2.49.0"
 swiftlint = "0.65.1"
 node = "26.13.1"
 python = "3.15.2"
 actionlint = "1.7.12"
-zizmor = "1.32.0"
+zizmor = "1.33.1"
 gitleaks = "8.30.1"
+ruff = "0.17.6"
+shellcheck = "0.11.0"
 git-lfs = "3.8.1"
 # AXe: agent Simulator inspection and input; never part of a test gate (docs/testing.md).
-"github:cameroncooke/AXe" = { version = "2.0.4", asset_pattern = "AXe-macOS-v*-universal.tar.gz" }
+"github:cameroncooke/AXe" = { version = "2.2.0", asset_pattern = "AXe-macOS-v*-universal.tar.gz" }

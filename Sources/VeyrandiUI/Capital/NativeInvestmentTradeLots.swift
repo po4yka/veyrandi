@@ -23,11 +23,13 @@
                             Text.shell("Available quantity")
                         }
                         Text.shell("Selected lot quantity").fixedSize(horizontal: false, vertical: true)
-                        TextField(text: lotBinding(lot)) { Text.shell("Selected lot quantity") }
-                            .keyboardType(.decimalPad)
-                            .focused($focused, equals: lot.lot.id.rawValue.uuidString)
-                            .accessibilityIdentifier("native.investment.trade.lot." + lot.lot.id.rawValue.uuidString)
-                            .accessibilityLabel(Text.shell("Selected lot quantity"))
+                        TextField(text: lotBinding(lot)) {
+                            Text.shell("Selected lot quantity").foregroundStyle(Lumen.secondaryInk)
+                        }
+                        .keyboardType(.decimalPad)
+                        .focused($focused, equals: lot.lot.id.rawValue.uuidString)
+                        .accessibilityIdentifier("native.investment.trade.lot." + lot.lot.id.rawValue.uuidString)
+                        .accessibilityLabel(Text.shell("Selected lot quantity"))
                     }
                 }
                 Text.shell("Selected lot quantities must match the trade quantity.").font(.footnote)

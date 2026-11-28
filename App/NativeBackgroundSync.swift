@@ -11,13 +11,13 @@ import VeyrandiUI
 
 @MainActor
 enum NativeBackgroundSync {
-    static let refreshIdentifier = "dev.po4yka.veyrandi.sync"
+    nonisolated static let refreshIdentifier = "dev.po4yka.veyrandi.sync"
 
-    static func scheduleRefresh() {
+    @concurrent nonisolated static func scheduleRefresh() async {
         guard (try? NativeStoreConfiguration.current())?.isolatedNamespace == nil else { return }
         let request = BGAppRefreshTaskRequest(identifier: refreshIdentifier)
         request.earliestBeginDate = NativeSyncSchedule.nextBackgroundRefresh(after: Date())
-        try? BGTaskScheduler.shared.submit(request)
+        try? await BGTaskScheduler.shared.submitTaskRequest(request)
     }
 
     @discardableResult

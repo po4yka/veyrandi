@@ -68,7 +68,7 @@
 
         @ViewBuilder private var detailsSection: some View {
             Section {
-                TextField(text: $name) { Text.shell("Name") }
+                TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.plan.stage.name")
                 Picker(selection: $kind) {
                     ForEach(NativePlanStageKind.allCases, id: \.self) {
@@ -98,7 +98,7 @@
                 Toggle(isOn: $booked) { Text.shell("Booked") }
                     .accessibilityIdentifier("native.plan.stage.booked")
                 if booked {
-                    TextField(text: $note) { Text.shell("Booking note") }
+                    TextField(text: $note) { Text.shell("Booking note").foregroundStyle(Lumen.secondaryInk) }
                         .accessibilityIdentifier("native.plan.stage.note")
                 }
             } footer: {

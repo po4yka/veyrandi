@@ -92,7 +92,7 @@ else:
         self.assertEqual(len(calls), 3)
         self.assertTrue(all(call[call.index('--path') + 1] == str(bundle) for call in calls))
         self.assertEqual(calls[0][:4], ['xcresulttool', 'get', 'test-results', 'summary'])
-        for call, extension in zip(calls[1:], ('*.png', '*.txt')):
+        for call, extension in zip(calls[1:], ('*.png', '*.txt'), strict=True):
             self.assertEqual(call[call.index('--test-id') + 1], 'test://bundle/Original/testFailed')
             self.assertEqual(call[call.index('--filter') + 1], extension)
             self.assertNotIn('--only-failures', call)
@@ -200,7 +200,7 @@ class DiagnosticExportTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(len(calls), 3)
         self.assertEqual(calls[0][:4], ['xcresulttool', 'get', 'test-results', 'summary'])
-        for call, glob in zip(calls[1:], ("*.png", "*.txt")):
+        for call, glob in zip(calls[1:], ("*.png", "*.txt"), strict=True):
             self.assertEqual(call[:3], ["xcresulttool", "export", "attachments"])
             self.assertEqual(call[call.index('--test-id') + 1], "test://bundle/Root/testTitle")
             self.assertEqual(call[call.index('--filter') + 1], glob)

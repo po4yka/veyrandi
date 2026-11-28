@@ -98,7 +98,7 @@
 
         private var fields: some View {
             Section {
-                TextField(text: nameText) { Text.shell("Account name") }
+                TextField(text: nameText) { Text.shell("Account name").foregroundStyle(Lumen.secondaryInk) }
                     .focused($focused, equals: "name").id("name")
                 LabeledContent {
                     Text.shell(LocalizedStringKey(source.account.type.rawValue.capitalized)).foregroundStyle(
@@ -112,8 +112,11 @@
                 } label: {
                     Text.shell("Currency")
                 }
-                TextField(text: amountBinding, prompt: openingMasked ? Text(verbatim: "••••") : nil) {
-                    Text.shell("Opening balance")
+                TextField(
+                    text: amountBinding,
+                    prompt: openingMasked ? Text(verbatim: "••••").foregroundStyle(Lumen.secondaryInk) : nil
+                ) {
+                    Text.shell("Opening balance").foregroundStyle(Lumen.secondaryInk)
                 }
                 .keyboardType(.numbersAndPunctuation).focused($focused, equals: "amount")
                 .accessibilityLabel(Text.shell("Opening balance"))

@@ -91,22 +91,21 @@
 
         private var tabs: some View {
             @Bindable var state = state
-            return adaptivePlacement(
-                TabView(selection: $state.selection) {
-                    ForEach(RootDestination.allCases, id: \.self) { destination in
-                        Tab(value: destination) {
-                            DestinationStack(destination: destination)
-                        } label: {
-                            Label {
-                                Text.shell(LocalizedStringKey(destination.titleKey))
-                            } icon: {
-                                Image(systemName: destination.symbolName)
-                            }
+            return TabView(selection: $state.selection) {
+                ForEach(RootDestination.allCases, id: \.self) { destination in
+                    Tab(value: destination) {
+                        DestinationStack(destination: destination)
+                    } label: {
+                        Label {
+                            Text.shell(LocalizedStringKey(destination.titleKey))
+                        } icon: {
+                            Image(systemName: destination.symbolName)
                         }
-                        .accessibilityIdentifier(destination.accessibilityIdentifier)
                     }
+                    .accessibilityIdentifier(destination.accessibilityIdentifier)
                 }
-            )
+            }
+            .defaultTabBarPlacement(.sidebar)
             .focusedSceneValue(
                 \.shellCommands,
                 ShellCommandContext(
@@ -128,15 +127,6 @@
                     SettingsSheet()
                 }
                 .onAppear { settingsPresentationActive = true }
-            }
-        }
-
-        @ViewBuilder
-        private func adaptivePlacement(_ content: some View) -> some View {
-            if #available(iOS 27.0, *) {
-                content.defaultTabBarPlacement(.sidebar)
-            } else {
-                content
             }
         }
     }

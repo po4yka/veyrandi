@@ -9,4 +9,5 @@ test "$(swiftlint version)" = '0.65.1' || { echo 'Use SwiftLint 0.65.1 from mise
 # An explicit --config suppresses nested test configs. Use root discovery.
 swiftlint lint --strict --quiet
 python3 tools/swift_comments.py check
+python3 tools/swift_rules.py check
 xcrun swift-format lint --strict --parallel --recursive App Sources Tests UITests E2ETests SnapshotTests Widgets Share Mac MacUITests Package.swift

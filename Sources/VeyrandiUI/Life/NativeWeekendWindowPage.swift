@@ -152,7 +152,7 @@
                 title: existing == nil ? "New weekend budget" : "Edit weekend budget", session: session,
                 error: error, identifier: "native.life.window.save", save: save
             ) {
-                TextField(text: $name) { Text.shell("Name") }
+                TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.life.window.name")
                 DatePicker(selection: $from, displayedComponents: .date) { Text.shell("Weekend from") }
                 DatePicker(selection: $through, displayedComponents: .date) { Text.shell("Weekend through") }

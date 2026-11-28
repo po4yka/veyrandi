@@ -32,23 +32,18 @@
             let filteredInput = NativeAnalyticsInput(
                 read: input.read, scope: input.scope, today: input.today, reportingCurrency: input.reportingCurrency,
                 rates: input.rates, filter: filter)
-            let calculation = Task.detached(priority: .userInitiated) {
-                try Task.checkCancellation()
-                let lead = try NativeAnalyticsProjection.calculate(input)
-                let narrowed = filter.isEmpty ? nil : try NativeAnalyticsProjection.calculate(filteredInput)
-                let query = try NativeOverviewQuery(
-                    period: input.scope.chartPeriod(today: input.today), today: input.today,
-                    firstWeekday: input.scope.firstWeekday, reportingCurrency: input.reportingCurrency,
-                    rates: input.rates, valuationInstant: Date(), timeZone: .current)
-                let snapshot = try NativeOverviewProjection.calculate(read: input.read, query: query)
-                let places = try NativePlacesProjection.calculate(input, places: input.read.ledger.catalog.places)
-                return (lead, narrowed, snapshot, places)
-            }
             do {
-                let (lead, narrowed, snapshot, places) = try await withTaskCancellationHandler {
-                    try await calculation.value
-                } onCancel: {
-                    calculation.cancel()
+                let (lead, narrowed, snapshot, places) = try await offMainActor {
+                    try Task.checkCancellation()
+                    let lead = try NativeAnalyticsProjection.calculate(input)
+                    let narrowed = filter.isEmpty ? nil : try NativeAnalyticsProjection.calculate(filteredInput)
+                    let query = try NativeOverviewQuery(
+                        period: input.scope.chartPeriod(today: input.today), today: input.today,
+                        firstWeekday: input.scope.firstWeekday, reportingCurrency: input.reportingCurrency,
+                        rates: input.rates, valuationInstant: Date(), timeZone: .current)
+                    let snapshot = try NativeOverviewProjection.calculate(read: input.read, query: query)
+                    let places = try NativePlacesProjection.calculate(input, places: input.read.ledger.catalog.places)
+                    return (lead, narrowed, snapshot, places)
                 }
                 try Task.checkCancellation()
                 report = lead; filtered = narrowed; filteredBy = filter; snapshots.publish(snapshot)

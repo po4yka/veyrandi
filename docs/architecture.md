@@ -86,6 +86,7 @@ inputs, and exclusions.
 | `VeyrandiPersistence` | Durable records, attachments, atomic writes, and recovery |
 | `VeyrandiIntegrations` | Source adapters, model routes, statistics, and prices |
 | `VeyrandiUI` | Views, presentation state, navigation, and graphics |
+| `VeyrandiCLI` | The `veyrandi` command over a local book folder |
 | `App/` | Concrete dependency composition, scenes, and platform setup |
 
 Add interfaces only when a selected slice needs them. Domain calculations do not
@@ -108,6 +109,12 @@ The dependency rules and contributor paths are in
   separately handle entry points that execute in other processes.
 - Sync and shared roles need their own contract. Automatic model sync is not proof
   of unique operations, atomic related records, or fine-grained authority.
+- A local agent reaches the book through `NativeAgentServer` in
+  `VeyrandiPersistence`, the lowest module that sees the repository, the command
+  builders, and the canonical JSON. The server maps one JSON-RPC message to at
+  most one reply and writes only through `LedgerRepository`. Its hosts, the Mac
+  app in agent mode and the `veyrandi` tool, own the standard streams. It opens
+  no network listener.
 
 ## Acceptance and remaining decisions
 

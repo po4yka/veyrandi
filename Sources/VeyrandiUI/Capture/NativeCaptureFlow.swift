@@ -297,7 +297,7 @@
             Button(action: action) {
                 label().frame(maxWidth: .infinity)
             }
-            .buttonStyle(.glassProminent)
+            .lumenPrimaryAction()
             .controlSize(.large)
             .disabled(!enabled)
             .padding(.horizontal)

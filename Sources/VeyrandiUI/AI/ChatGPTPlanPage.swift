@@ -14,7 +14,7 @@
         }
 
         var body: some View {
-            Form {
+            LumenForm {
                 accountSection
                 if session.planAccount?.permitsUsage == true {
                     Section {
@@ -23,6 +23,7 @@
                         } label: {
                             LabeledContent {
                                 Text(verbatim: session.preferences.models[.chatGPTPlan] ?? "")
+                                    .foregroundStyle(Lumen.secondaryInk)
                             } label: {
                                 Text.shell("Model")
                             }
@@ -77,7 +78,7 @@
             Section {
                 if let account = session.planAccount {
                     LabeledContent {
-                        Text(verbatim: account.label).privacySensitive()
+                        Text(verbatim: account.label).foregroundStyle(Lumen.secondaryInk).privacySensitive()
                     } label: {
                         Text.shell("ChatGPT account")
                     }

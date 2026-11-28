@@ -278,7 +278,7 @@
         }
 
         @ViewBuilder private var keyEntry: some View {
-            SecureField(text: $key, prompt: Text.shell("Paste your API key")) {
+            SecureField(text: $key, prompt: Text.shell("Paste your API key").foregroundStyle(Lumen.secondaryInk)) {
                 Text.shell("API key")
             }
             .textInputAutocapitalization(.never)

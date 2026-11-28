@@ -67,7 +67,7 @@ final class NativePurchaseRateTests: XCTestCase {
 
         await addRate(rate, editor: editor, pair: pair, in: app)
         let left = text(containing: result, in: app)
-        revealInSheet(left, in: app)
+        revealInSheet(left, in: app, upward: true)
         retain("Check after the rate", in: app)
         XCTAssertTrue(left.exists)
         XCTAssertFalse(gap.exists)
@@ -131,10 +131,7 @@ final class NativePurchaseRateTests: XCTestCase {
         let name = app.textFields["native.setup.account"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Dollars")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        _ = waitForNativeKeyboard(in: app)
-        opening.typeText("100")
+        guard await typeSetupOpening("100", in: app) else { return app }
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
@@ -216,7 +213,7 @@ final class NativePurchaseRateTests: XCTestCase {
         }
     }
 
-    private func revealInSheet(_ element: XCUIElement, in app: XCUIApplication) {
+    private func revealInSheet(_ element: XCUIElement, in app: XCUIApplication, upward: Bool = false) {
         let lower = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let upper = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
         for step in 0..<40 {
@@ -224,7 +221,7 @@ final class NativePurchaseRateTests: XCTestCase {
                 let keyboard = app.keyboards.firstMatch
                 if !keyboard.exists || element.frame.maxY <= keyboard.frame.minY { return }
             }
-            if step < 14 {
+            if (step < 14) != upward {
                 lower.press(forDuration: 0.05, thenDragTo: upper)
             } else {
                 upper.press(forDuration: 0.05, thenDragTo: lower)

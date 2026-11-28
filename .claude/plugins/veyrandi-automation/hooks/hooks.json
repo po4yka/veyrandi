@@ -15,12 +15,12 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|NotebookEdit",
+        "matcher": "Edit|Write|NotebookEdit|mcp__xcode__XcodeWrite|mcp__xcode__XcodeUpdate",
         "hooks": [
           {
             "type": "command",
             "command": "f=\"${CLAUDE_PROJECT_DIR}/tools/agent-hooks.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" post-edit",
-            "timeout": 360
+            "timeout": 30
           }
         ]
       }
@@ -31,7 +31,7 @@
           {
             "type": "command",
             "command": "f=\"${CLAUDE_PROJECT_DIR}/tools/agent-hooks.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" stop",
-            "timeout": 60
+            "timeout": 120
           }
         ]
       }

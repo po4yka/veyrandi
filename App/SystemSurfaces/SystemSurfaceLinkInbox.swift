@@ -49,7 +49,6 @@ final class VeyrandiAppDelegate: NSObject, UIApplicationDelegate {
     ) -> Bool {
         UNUserNotificationCenter.current().delegate = notifications
         NativeDiagnosticsSubscriber.shared.start()
-        NativeAutomaticBackupComposition.register()
         application.registerForRemoteNotifications()
         Task { await NativeBackgroundSync.subscribe() }
         return true

@@ -205,6 +205,13 @@ The owner answered the open questions of the period row change (section 3; the `
 - The collapsed bar shows the period as the system navigation subtitle: small and in the secondary style, below the title. The owner compared five SwiftUI variants; the earlier toolbar subtitle item drew the period larger than the title.
 
 
+## 2026-11-26
+
+The owner answered the question of how UI test fixtures reach an accepted book (`docs/testing.md`; the `test-validation` and `development-workflow` contracts; the OpenSpec change `prepare-ui-test-books`).
+
+- The accepted shell fixture, the accepted-root audits, and the toolbar and Search fixtures open a prepared book. The DEBUG app writes that book through the same commands as the setup screen.
+- The real first-account setup stays in the e2e bundle and in the UI tests that check the setup itself.
+
 ## 2026-11-27
 
 The owner answered the open item of the iPad slice of `extend-surface-layers` (section 9, iPad).
@@ -221,3 +228,12 @@ The owner changed the positioning of work-time values and added the display unit
 - Section 10: the display unit change is the one effect that covers the whole screen: a band of light from the unit switch, with a cross-fade for Reduce Motion and Low Power Mode. The band does not refract the content, because a SwiftUI layer effect does not draw a `ScrollView` or a `List`.
 - The unit switch is a glass capsule with two glyphs, the currency sign and the hourglass, above the period row of Overview. While the life-time unit is selected, each root shows it in the same place.
 - A life-time value shows whole minutes below 1 hour, hours below 48 hours, and days from 48 hours.
+
+## 2026-11-28
+
+The owner accepted a known defect at the largest text size and gave its tests a lower priority (`docs/testing.md`).
+
+- In landscape at the largest text size, the keyboard can cover the focused field of three forms: the investment
+  quantity, the account opening during an edit, and the goal amount. The owner accepts this as known behavior.
+- The UI tests at the largest text size move to the `large-text` lane. The `ui` lane leaves them out. Run the
+  `large-text` lane on the owner's request or for release validation.

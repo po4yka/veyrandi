@@ -1,7 +1,7 @@
 # Integrations and system entry points
 
-Status: target architecture. These interfaces and flows are planned. This document
-does not claim an implemented connector, permission flow, import, or system action.
+Status: target architecture. Currency rates, statistics, file import, the personal
+API, widgets, and App Intents are implemented; the connector flows remain planned.
 
 Use the [architecture overview](../architecture.md), [module contracts](module-contracts.md),
 [financial model](financial-model.md), [storage and sync](storage-and-sync.md), and
@@ -148,7 +148,7 @@ A system trigger or shortcut callback is workflow evidence, not settled payment
 or proof of a successful app commit. External handoff needs reviewed routes and
 pending-request validation; missing return remains unknown.
 
-Keep the iOS 26 floor. Gate 26.4 and 27 APIs by exact SDK and runtime availability.
+Keep the iOS 27 floor. Gate APIs newer than 27.0 by exact SDK and runtime availability.
 iOS 27 execution targets, entity metadata and testing facilities are candidates,
 not a promise to adopt every new API. Exact versions, source limits and future
 device checks belong in [platform capabilities](../automation/platform-capabilities.md)
@@ -200,3 +200,8 @@ exchange carries a quote expiry.
 
 An outcome record that links an accepted ledger event must also reference its source
 evidence, and it validates only against an authorization result that is not trashed.
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`dynamic-code`](../rules.md#source-rules).

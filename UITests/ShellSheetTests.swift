@@ -9,27 +9,25 @@ final class ShellSheetTests: XCTestCase {
 
     func testAddAndSettingsCloseRetainOriginAndReturnVoiceOverFocusWhenAvailable() async throws {
         let app = await launchAcceptedShell(ShellLaunch.english)
-        if #available(iOS 27, *) {
-            let voiceOver = XCUIDevice.shared.voiceOverService
-            let wasEnabled = voiceOver.isEnabled
-            addTeardownBlock { @MainActor in
-                do {
-                    if voiceOver.isEnabled != wasEnabled {
-                        if wasEnabled { try voiceOver.enable() } else { try voiceOver.disable() }
-                    }
-                    XCTAssertEqual(voiceOver.isEnabled, wasEnabled, "Restore the initial VoiceOver state.")
-                    let state = XCTAttachment(
-                        string: "Initial VoiceOver enabled: \(wasEnabled); restored: \(voiceOver.isEnabled)")
-                    state.name = "VoiceOver state restored before app termination"
-                    state.lifetime = .keepAlways
-                    self.add(state)
-                } catch {
-                    XCTFail("Restoring the original VoiceOver state failed: \(error)")
+        let voiceOver = XCUIDevice.shared.voiceOverService
+        let wasEnabled = voiceOver.isEnabled
+        addTeardownBlock { @MainActor in
+            do {
+                if voiceOver.isEnabled != wasEnabled {
+                    if wasEnabled { try voiceOver.enable() } else { try voiceOver.disable() }
                 }
+                XCTAssertEqual(voiceOver.isEnabled, wasEnabled, "Restore the initial VoiceOver state.")
+                let state = XCTAttachment(
+                    string: "Initial VoiceOver enabled: \(wasEnabled); restored: \(voiceOver.isEnabled)")
+                state.name = "VoiceOver state restored before app termination"
+                state.lifetime = .keepAlways
+                self.add(state)
+            } catch {
+                XCTFail("Restoring the original VoiceOver state failed: \(error)")
             }
-            if !wasEnabled { try voiceOver.enable() }
-            XCTAssertTrue(voiceOver.isEnabled)
         }
+        if !wasEnabled { try voiceOver.enable() }
+        XCTAssertTrue(voiceOver.isEnabled)
         for (identifier, label, modal) in [
             ("shell.toolbar.add", "Add", "native.entry.chooser"),
             ("shell.toolbar.avatar", "Settings · Personal", "shell.settings.amounts"),
@@ -42,35 +40,27 @@ final class ShellSheetTests: XCTestCase {
             XCTAssertTrue(origin.isEnabled)
             XCTAssertTrue(origin.isHittable)
             origin.tap()
-            if #available(iOS 27, *) {
-                try await assertCurrentVoiceOverSpeech(label, in: app, checkpoint: "origin selected")
-                origin.doubleTap()
-            }
+            try await assertCurrentVoiceOverSpeech(label, in: app, checkpoint: "origin selected")
+            origin.doubleTap()
             let presented = app.shellElement(modal)
             XCTAssertTrue(presented.waitForExistence(timeout: shellTimeout))
             let closes = app.buttons.matching(identifier: "shell.sheet.close")
             XCTAssertTrue(closes.firstMatch.waitForExistence(timeout: shellTimeout))
             XCTAssertEqual(closes.count, 1)
-            if #available(iOS 27, *) {
-                try await assertCurrentVoiceOverSpeech(
-                    label, in: app, expectingOrigin: false, checkpoint: "before Close")
-            }
-            if #available(iOS 27, *) {
-                let close = closes.firstMatch
-                XCTAssertEqual(close.label, "Close")
-                close.tap()
-                try await assertCurrentVoiceOverSpeech("Close", in: app, checkpoint: "Close selected")
-                close.doubleTap()
-                XCTAssertTrue(close.waitForNonExistence(timeout: shellTimeout), "The modal must close.")
-            } else {
-                closeShellSheet(in: app)
-            }
+            try await assertCurrentVoiceOverSpeech(
+                label, in: app, expectingOrigin: false, checkpoint: "before Close")
+            let close = closes.firstMatch
+            XCTAssertEqual(close.label, "Close")
+            close.tap()
+            try await assertCurrentVoiceOverSpeech("Close", in: app, checkpoint: "Close selected")
+            close.doubleTap()
+            XCTAssertTrue(close.waitForNonExistence(timeout: shellTimeout), "The modal must close.")
             XCTAssertTrue(presented.waitForNonExistence(timeout: shellTimeout))
             XCTAssertTrue(shellTabButton(.overview, in: app).isSelected)
             XCTAssertEqual(origins.count, 1)
             XCTAssertTrue(origin.isEnabled)
             XCTAssertTrue(origin.isHittable)
-            if #available(iOS 27, *) { try await assertCurrentVoiceOverSpeech(label, in: app) }
+            try await assertCurrentVoiceOverSpeech(label, in: app)
         }
     }
 
@@ -157,7 +147,6 @@ final class ShellSheetTests: XCTestCase {
             title: "Вручную", spaceName: "Личное", language: "ru-RU")
     }
 
-    @available(iOS 27, *)
     private func assertCurrentVoiceOverSpeech(
         _ label: String, in app: XCUIApplication, expectingOrigin: Bool = true,
         checkpoint: String = "after Close"

@@ -3,21 +3,9 @@ import XCTest
 @MainActor
 final class NativeCashBudgetTests: XCTestCase {
     func testExplicitCategoryCashBudgetOwnerSurvivesRelaunchWithoutAssigningMoney() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); account.typeText("Cash backing")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("500")
-        let setupReady = await waitForNativeAction(
-            app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(setupReady); guard setupReady else { return }
-        app.buttons["native.setup.save"].tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Cash backing", opening: "500"), ShellLaunch.english)
+        let args = app.launchArguments
         shellTabButton(.planning, in: app).tap()
         let create = revealRootMoreItem("native.budget.cash.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }

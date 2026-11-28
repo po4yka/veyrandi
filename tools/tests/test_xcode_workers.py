@@ -19,6 +19,7 @@ class XcodeWorkerCommandTests(unittest.TestCase):
             prerequisites = {
                 "verify-project.py": "",
                 "stage-ui-fixtures.py": "",
+                "verify-test-results.py": "print('SampleTests/testLargest')\n",
                 "snapshot_environment.py": "print('xcode27-ios27')\n",
                 "analysis_scope.py": "",
                 "install-xcode-build-server.py": (
@@ -45,6 +46,7 @@ class XcodeWorkerCommandTests(unittest.TestCase):
             environment.update({
                 "PATH": str(root / "bin") + os.pathsep + environment["PATH"],
                 "VEYRANDI_SIMULATOR_ID": "dedicated-device",
+                "VEYRANDI_TEST_WORKERS": "1",
                 "XCODE_ARGUMENTS": str(captured),
             })
             result = subprocess.run(
@@ -85,7 +87,7 @@ class XcodeWorkerCommandTests(unittest.TestCase):
         self.assert_worker_limit("analyze.sh", "build-for-testing", "Debug")
 
     def test_ios_tests_limit_workers(self):
-        self.assert_worker_limit("test-ios.sh", "test", "Debug", ("ui",))
+        self.assert_worker_limit("test-ios.sh", "test", "Debug", ("--full", "ui"))
 
     def test_recording_limits_workers(self):
         self.assert_worker_limit("record-snapshots.sh", "test", "Debug")

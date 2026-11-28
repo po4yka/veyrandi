@@ -6,19 +6,10 @@ final class NativePendingReviewTests: XCTestCase {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
-        let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(base + ["-native-test-review-save-failure"])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Recovery backing")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("500")
-        let setupReady = await waitForNativeAction(
-            app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(setupReady); guard setupReady else { return }
-        app.buttons["native.setup.save"].tap()
+        let store = UUID().uuidString, base = ShellLaunch.english + ["-native-test-store", store]
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Recovery backing", opening: "500"), store: store,
+            ShellLaunch.english + ["-native-test-review-save-failure"])
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         shellTabButton(.planning, in: app).tap()
         chooseRootMoreItem("native.goal.new", in: app)
@@ -35,7 +26,7 @@ final class NativePendingReviewTests: XCTestCase {
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let reviews = app.buttons["native.settings.reviews"]
-        for _ in 0..<5 where !reviews.isHittable { app.swipeUp() }
+        for _ in 0..<5 { guard !reviews.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(reviews.waitForExistence(timeout: shellTimeout)); reviews.tap()
         let retained = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.review."))
             .firstMatch

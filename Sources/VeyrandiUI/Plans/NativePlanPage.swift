@@ -9,7 +9,6 @@
         @Environment(\.nativeLifeSession) private var life
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
-        @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currencySession
         @State private var form: NativePlanFormRoute?

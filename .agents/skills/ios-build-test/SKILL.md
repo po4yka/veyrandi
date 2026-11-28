@@ -22,7 +22,8 @@ For launch, memory, networking, or code speed measurements, use
 | `./tools/lint.sh` | SwiftLint and swift-format only (also part of `check.sh`) |
 | `./tools/analyze.sh` | Fresh compiler logs and semantic checks; select through [local acceptance](../../../docs/testing.md#select-local-checks) and [code quality](../../../docs/code-quality.md#semantic-analysis) |
 | `./tools/build.sh` | Ad-hoc signed iOS Simulator app build that can launch |
-| `./tools/test-ios.sh <lane> [Target/Class[/method] ...]` | Simulator tests: `all` (the default and the full Simulator gate), `unit`, `ui`, `ipad`, `e2e`, or `snapshot`. Pass the classes or methods that cover the change; the complete `ui` lane takes hours, so run it or `all` only on the owner's request or for release validation |
+| `./tools/test-ios.sh <lane> Target/Class[/method] ...` | Targeted Simulator tests, the default; [Run tests](../../../docs/testing.md#run-tests) owns the lanes |
+| `./tools/test-ios.sh --full <lane>` | A complete lane, only on the owner's request or for release validation |
 | `./tools/record-snapshots.sh` | Explicit screenshot recording; creates review candidates, never a test pass |
 
 `project.yml` owns the
@@ -39,14 +40,14 @@ Earlier profiles require their original toolchain. The `ipad`
 lane needs a dedicated iPad Simulator and rejects a phone before it builds. Run:
 
 ```sh
-VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh <lane>
+VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh <lane> <Target/Class>
 ```
 
 A chosen Simulator must not contain unrelated work. Keep build and test results
 in `.local-output/`. Inspect the exact diagnostic before retrying a failed lane.
 The aggregate lane includes screenshot comparisons and needs an exact rendering
 profile. Select focused or full acceptance through `docs/testing.md`; a bounded
-change can complete with the relevant lane. Explicit recording produces
+change can complete with its targeted tests. Explicit recording produces
 review candidates; verify comparison mode after image review.
 A SwiftPM test pass proves portable behavior; a Simulator build proves compilation;
 a Simulator test proves only the flows and assertions that ran on that runtime.

@@ -103,7 +103,7 @@
 
         private var fields: some View {
             Group {
-                TextField(text: $input.name) { Text.shell("Name") }
+                TextField(text: $input.name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .focused($focused, equals: .name).accessibilityIdentifier("native.catalog.name")
                 if route.isCategory { categoryFields }
                 if route.kind == .template, let book = source?.ledger {
@@ -162,7 +162,7 @@
                 Text.shell("Review").font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.glassProminent)
+            .lumenPrimaryAction()
             .disabled(
                 input.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || source == nil
                     || templateHint != nil

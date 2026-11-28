@@ -73,9 +73,11 @@
                 } label: {
                     Text.shell("Missing day")
                 }
-                TextField(text: $fields.timeZoneIdentifier) { Text.shell("Time zone") }
-                    .autocorrectionDisabled().textInputAutocapitalization(.never)
-                    .focused(focus, equals: "native.subscription.timezone")
+                TextField(text: $fields.timeZoneIdentifier) {
+                    Text.shell("Time zone").foregroundStyle(Lumen.secondaryInk)
+                }
+                .autocorrectionDisabled().textInputAutocapitalization(.never)
+                .focused(focus, equals: "native.subscription.timezone")
                 if fields.original != nil {
                     Text.shell("Earlier dated terms remain in history.").font(.footnote).foregroundStyle(
                         Lumen.secondaryInk)
@@ -178,7 +180,10 @@
                         set: {
                             text.wrappedValue = $0; typed.insert(id)
                         })
-                ) { Text.shell(hidden ? "Hidden value; enter a replacement" : "Enter value") }
+                ) {
+                    Text.shell(hidden ? "Hidden value; enter a replacement" : "Enter value").foregroundStyle(
+                        Lumen.secondaryInk)
+                }
                 .keyboardType(money ? .decimalPad : .default).focused(focus, equals: id)
                 .accessibilityIdentifier(id)
             } label: {

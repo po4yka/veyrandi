@@ -147,9 +147,11 @@
                     DatePicker(selection: $end, displayedComponents: .date) { Text.shell("End date") }
                     NativeInvestmentFieldLayout {
                         Text.shell("Currency code").fixedSize(horizontal: false, vertical: true)
-                        TextField(text: $currencyCode) { Text.shell("Currency code") }
-                            .textInputAutocapitalization(.characters).autocorrectionDisabled()
-                            .accessibilityLabel(Text.shell("Currency code"))
+                        TextField(text: $currencyCode) {
+                            Text.shell("Currency code").foregroundStyle(Lumen.secondaryInk)
+                        }
+                        .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                        .accessibilityLabel(Text.shell("Currency code"))
                     }
                     NativeOverviewPrivateField(
                         title: "Planned budget", text: $budget, identifier: "native.overview.trip.budget",

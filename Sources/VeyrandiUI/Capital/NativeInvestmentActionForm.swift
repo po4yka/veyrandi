@@ -99,7 +99,7 @@
                         .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glassProminent)
+                .lumenPrimaryAction()
                 .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && kind == nil))
                 .accessibilityIdentifier(retained ? "native.investment.action.save" : "native.investment.action.review")
                 .padding()
@@ -135,11 +135,13 @@
             .disabled(busy)
             if route.kind != .distribution {
                 Section {
-                    TextField(text: $input.reason, axis: .vertical) { Text.shell("Correction reason") }
-                        .onChange(of: input.reason) { _, value in
-                            if value.count > 200 { input.reason = String(value.prefix(200)) }
-                        }
-                        .accessibilityIdentifier("native.investment.action.reason")
+                    TextField(text: $input.reason, axis: .vertical) {
+                        Text.shell("Correction reason").foregroundStyle(Lumen.secondaryInk)
+                    }
+                    .onChange(of: input.reason) { _, value in
+                        if value.count > 200 { input.reason = String(value.prefix(200)) }
+                    }
+                    .accessibilityIdentifier("native.investment.action.reason")
                 } header: {
                     Text.shell("Correction reason")
                 }
@@ -153,7 +155,8 @@
                 TextField(
                     text: Binding(get: { hidden && !focused ? "" : text.wrappedValue }, set: { text.wrappedValue = $0 })
                 ) {
-                    Text.shell(hidden ? "Amounts are hidden" : optional ? "Optional" : "Value")
+                    Text.shell(hidden ? "Amounts are hidden" : optional ? "Optional" : "Value").foregroundStyle(
+                        Lumen.secondaryInk)
                 }
                 .keyboardType(.decimalPad).focused($focused).multilineTextAlignment(.trailing)
                 .accessibilityIdentifier(id).accessibilityLabel(Text.shell(title))

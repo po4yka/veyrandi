@@ -69,9 +69,9 @@
 
         @ViewBuilder private var itemSection: some View {
             Section {
-                TextField(text: $name) { Text.shell("Item") }
+                TextField(text: $name) { Text.shell("Item").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.purchases.wait.name")
-                TextField(text: $amount) { Text.shell("Price") }
+                TextField(text: $amount) { Text.shell("Price").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.purchases.wait.price")
                 Picker(selection: $currency) {
@@ -88,7 +88,7 @@
                 } label: {
                     Text.shell("Category")
                 }
-                TextField(text: $payee) { Text.shell("Shop") }
+                TextField(text: $payee) { Text.shell("Shop").foregroundStyle(Lumen.secondaryInk) }
             }
         }
 
@@ -101,7 +101,7 @@
                     Text.shell("How much do you want it?")
                 }
                 NativeWaitReasonChips(selection: $reasons)
-                TextField(text: $note, axis: .vertical) { Text.shell("Note") }
+                TextField(text: $note, axis: .vertical) { Text.shell("Note").foregroundStyle(Lumen.secondaryInk) }
             } footer: {
                 tierText
             }

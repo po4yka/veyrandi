@@ -210,7 +210,7 @@ def index_blobs(repo, oids):
     require(len(lines) == len(oids), 'incomplete Git index object inventory')
     batches = []
     batch, batch_bytes = [], 0
-    for oid, line in zip(oids, lines):
+    for oid, line in zip(oids, lines, strict=True):
         fields = line.decode('ascii').split()
         require(len(fields) == 3 and fields[:2] == [oid, 'blob'], f'invalid Git index object: {oid}')
         size = int(fields[2])

@@ -31,7 +31,8 @@ These commands do not record images or execute UI tests.
 - **SwiftLint analyze:** type-checked `unused_import` checks from a fresh compiler
   log. Syntax lint alone does not execute analyzer rules.
 
-Lint and format include `App`, `Sources`, every test layer and `Package.swift`.
+Lint and format include `App`, `Mac`, `Widgets`, `Share`, `Sources`, every test layer and
+`Package.swift`.
 Generated project files, vendored skills, dependencies and build output are out
 of scope. SwiftLint refuses an empty source inventory. The commands fail on
 warnings and errors; no baseline suppresses existing findings. They do not edit
@@ -44,22 +45,12 @@ A toolchain upgrade requires rerunning formatting and semantic regression checks
 
 ## Native design rules
 
-The `custom_rules` of `.swiftlint.yml` keep view code on the DESIGN.md decisions. They check `App`, `Sources/VeyrandiUI` and
-`Widgets`, and they skip comments and strings. Each message names the DESIGN.md
+The `custom_rules` of `.swiftlint.yml` keep view code on the DESIGN.md decisions. They check `App`, `Mac`, `Share`,
+`Sources/VeyrandiUI` and `Widgets`, and they skip comments and strings. Each message names the DESIGN.md
 section and the token to use.
 
-| Rule | Finds | Exemption |
-| --- | --- | --- |
-| `native_gradient` | A SwiftUI gradient type, `Gradient(`, `.conicGradient(` or `.gradient` | A gradient directly in `.mask`: the alpha masks of the 2026-10-12 and 2026-10-17 owner decisions |
-| `native_color_literal` | `Color(red:`, `Color(.sRGB`, `Color(hex:`, `UIColor(red:`, `#colorLiteral` | `*+Previews.swift` sample data |
-| `native_shadow` | `.shadow(` | None; the sticker modifier gets an exemption when it exists |
-| `native_surface_material` | `.glassEffect(`, a system material fill such as `.regularMaterial` or `Material.thin`, or `.bar` as the first argument of a call, such as `.background(.bar)` (DESIGN.md section 9, Surfaces, glass, and light) | `Sources/VeyrandiUI/DesignSystem`, which owns the veil and the floating glass surface; four edge bars with a suppression, until pushed pages and sheets move to the surface layers |
-| `native_repeat_forever` | `.repeatForever(` | None; a loop that a workflow state starts and stops uses `phaseAnimator` or a `TimelineView` |
-| `native_spacing_scale` | `.padding(` with a value outside the scale 4, 8, 12, 16, 20, 24, 28, 32 (DESIGN.md section 9) | An inset that follows a stroke or mark size, with a `swiftlint:disable:next` suppression |
-| `native_bare_scale_transition` | A scale transition that does not start from a `Motion` value, also in a ternary, an `AnyTransition` value or `ScaleTransition(` | None |
-| `native_ease_in` | `.easeIn` or `.curveEaseIn` as a whole token | None |
-| `native_animation_without_value` | A modifier `.animation(` with no `value:` and no `body` closure | `TimelineView(.animation(...))`; a binding (`$flag.animation(`) and a transition (`.opacity.animation(`), which take no `value:` |
-| `native_motion_literal` | A curve name, `.default` in an animation, a bare `withAnimation {`, `Spring(`, or a number after `duration:`, `withDuration:`, `delay:`, `bounce:` and similar labels | `Motion.swift`; `.interpolationMethod(.linear)`; `.progressViewStyle(.linear)`; a chart scale `type: .linear` |
+[Rules and their checks](rules.md#native-design-rules) lists each rule with what it finds
+and its exemption.
 
 Asset catalogs hold the generated colors, so no Swift file needs a color
 exemption. `SwiftUI.AnyTransition.scale` starts at a scale of 1e-5 in the iOS 27
@@ -122,7 +113,55 @@ when a budget is exceeded. Do not scatter code across arbitrary extensions or
 increase a global limit to hide a finding. For a real framework constraint, use
 one named `swiftlint:disable:next <rule>`, and give the concrete reason in the
 commit message. Keep the suppression local and review it with the change's test evidence.
+The `swiftlint-disable` rule of the [source rules](#source-rules) keeps the number of
+suppressions from growing.
 A SwiftLint suppression does not disable compiler or formatter safety checks.
+
+## Source rules
+
+`tools/swift_rules.py check` runs in `tools/lint.sh`. It reads the production
+Swift files in `Sources`, `App`, `Mac`, `Widgets` and `Share`, and the test folders
+for the suppression rule and the test rules. Comments other than tool directives and
+string literals do not count; the code of a string interpolation counts. A rule that
+looks for a string, such as a symbol name, reads the string literals. Each finding names the
+file or area and the next step.
+
+**Module imports.** [config/module-imports.json](../config/module-imports.json)
+lists the modules and frameworks that each `Sources` module can import, under the
+[module contracts](architecture/module-contracts.md). SwiftPM blocks only a
+first-party module that is not a declared dependency; this check also blocks a
+framework. Core imports only `Foundation`. Core, Application and UI cannot import
+`SwiftData`, so no storage model can cross their public interfaces. The `files`
+section holds known boundary leaks, one file and one framework each:
+`Observation` in `NativeAccessSession.swift` and `Security` in
+`NativePersonalAPI.swift`. An exception applies only to its file. A new module,
+an allowed framework that no file imports, and an unused exception fail.
+Change the policy only with the module contract, in the same change.
+
+**Ratchet.** [tools/swift-rules-baseline.json](../tools/swift-rules-baseline.json)
+records how often each pattern occurs in each area (`Sources/<module>` or a
+top-level folder). A count above the baseline fails. A count below the baseline
+also fails until `python3 tools/swift_rules.py update` shrinks the baseline; the
+command refuses to raise a count. A new rule enters the baseline with its current counts.
+
+[Rules and their checks](rules.md#source-rules) lists each rule with its home document.
+
+`python3 tools/swift_rules.py list <rule> [path]` prints each occurrence. Counts are
+per area, so a rename inside an area keeps its count. The two amount rules apply
+[numerical contracts](numerical-contracts.md): `money-double` has no allowed
+occurrence, and `decimal-to-double` lists the chart conversions that remain.
+When code moves to another
+area, edit the two counts by hand in the same change and keep the sum.
+
+## Python and shell tools
+
+`./tools/check.sh` runs `ruff check tools` and `shellcheck` on `tools/*.sh` and
+`tools/ci-host/*.sh`. [ruff.toml](../ruff.toml) selects the pyflakes rules (`F`:
+undefined names, unused imports and variables), the bugbear rules (`B`: for
+example a closure that reads a loop variable, or a `zip()` without `strict=`), and
+syntax errors (`E9`). shellcheck uses its default rules. Both tools have exact
+versions in `.mise.toml`. Vendored skill scripts under `.agents` are out of scope.
+Style rules are not selected.
 
 ## Semantic analysis
 
@@ -197,3 +236,8 @@ Primary references checked on 2026-10-03:
 [rule directory](https://realm.github.io/SwiftLint/rule-directory.html),
 [unused import](https://realm.github.io/SwiftLint/unused_import.html),
 [Swift formatter](https://github.com/swiftlang/swift-format).
+
+## Checks
+
+[Rules and their checks](rules.md) maps the rules of this document to these checks:
+[`try-optional`](rules.md#source-rules), [`unused-private`](rules.md#source-rules), [`swiftlint-disable`](rules.md#source-rules), [`test-lint-config`](rules.md#repository-rules), [`swiftlint-analyzer`](rules.md#repository-rules).

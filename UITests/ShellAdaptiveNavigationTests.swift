@@ -168,7 +168,7 @@ final class ShellAdaptiveNavigationTests: XCTestCase {
             XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
             XCTAssertTrue(waitForShellWindow(in: app, landscape: landscape))
             XCTAssertTrue(page.waitForExistence(timeout: shellTimeout), "The Analytics task must survive resizing.")
-            if #available(iOS 27.0, *), UIDevice.current.userInterfaceIdiom == .phone {
+            if UIDevice.current.userInterfaceIdiom == .phone {
                 let model = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
                 if landscape && model == "iPhone19,3" {
                     let toggle = app.shellSidebarToggle()

@@ -3,10 +3,7 @@ import XCTest
 @MainActor
 extension NativeRecordPageTests {
     func testSplitPartMovesMoneyToAnotherAccount() async {
-        let app = launchShell(args)
-        await createAccount(app)
-        await createSecondAccount("Savings", in: app)
-        await createExpense("60", in: app)
+        let app = launchRecordBook(.recordSource.account("Savings", opening: "100").expense("60"))
         openFirstRecord(app)
         openMore(app, action: "native.transaction.split.open")
         let first = app.textFields["native.record.split.amount.0"]
@@ -35,9 +32,7 @@ extension NativeRecordPageTests {
     }
 
     func testRefundOfASplitPurchaseStartsWithItsShares() async {
-        let app = launchShell(args)
-        await createAccount(app)
-        await createExpense("60", in: app)
+        let app = launchRecordBook(.recordSource.expense("60"))
         openFirstRecord(app)
         openMore(app, action: "native.transaction.split.open")
         let first = app.textFields["native.record.split.amount.0"]
@@ -73,9 +68,7 @@ extension NativeRecordPageTests {
     }
 
     func testForeignRefundMovesTheCreditedAmount() async {
-        let app = launchShell(args)
-        await createAccount(app)
-        await createExpense("100", in: app, currency: "USD", rate: "0.5")
+        let app = launchRecordBook(.recordSource.expense("100", account: "Record source", currency: "USD", rate: "0.5"))
         openFirstRecord(app)
         openMore(app, action: "native.transaction.refund")
         let credited = app.textFields["native.record.refund.credited"]
@@ -92,7 +85,10 @@ extension NativeRecordPageTests {
         XCTAssertTrue(app.shellElement("native.transaction.refundNet").waitForExistence(timeout: shellTimeout))
         app.shellRootControl(.overview).tap()
         let balance = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "495.80")).firstMatch
-        for _ in 0..<4 where !balance.exists { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !balance.exists else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(balance.waitForExistence(timeout: shellTimeout))
     }
 

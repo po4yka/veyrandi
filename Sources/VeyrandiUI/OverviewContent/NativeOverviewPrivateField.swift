@@ -21,7 +21,7 @@
                                 text = accepted
                             }
                         })
-                ) { Text.shell(title) }
+                ) { Text.shell(title).foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(decimal ? .decimalPad : .default)
                 .focused(focus, equals: identifier)
                 .submitLabel(.done)

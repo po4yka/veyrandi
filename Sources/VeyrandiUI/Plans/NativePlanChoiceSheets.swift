@@ -212,11 +212,11 @@
                 canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty && life?.isSaving == false, save: save
             ) {
                 Section {
-                    TextField(text: $name) { Text.shell("Name") }
+                    TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                         .accessibilityIdentifier("native.plan.scenario.name")
                     Stepper(value: $months, in: 1...24) { Text.shell("Over \(months) months") }
                         .accessibilityIdentifier("native.plan.scenario.months")
-                    TextField(text: $floor) { Text.shell("Lowest balance to keep") }
+                    TextField(text: $floor) { Text.shell("Lowest balance to keep").foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.numbersAndPunctuation)
                         .accessibilityIdentifier("native.plan.scenario.floor")
                 }
@@ -282,7 +282,7 @@
                     }
                 }
                 .onDelete { receipts.remove(atOffsets: $0) }
-                TextField(text: $receiptName) { Text.shell("Name") }
+                TextField(text: $receiptName) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.plan.scenario.receipt.name")
                 NativeLifeAmountField(
                     title: "Amount", text: $receiptAmount, identifier: "native.plan.scenario.receipt.amount")

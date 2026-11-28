@@ -102,7 +102,7 @@
                 NativeRuleActionFields(input: $input, book: book)
                 Section {
                     LabeledContent {
-                        TextField(text: $input.rank) { Text.shell("Priority") }
+                        TextField(text: $input.rank) { Text.shell("Priority").foregroundStyle(Lumen.secondaryInk) }
                             .keyboardType(.numbersAndPunctuation).focused($focused)
                             .accessibilityIdentifier("native.rules.rank")
                     } label: {
@@ -130,7 +130,7 @@
                     Text.shell("Review").font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.glassProminent).disabled(!input.canReview || source == nil)
+                .lumenPrimaryAction().disabled(!input.canReview || source == nil)
                 .accessibilityIdentifier("native.rules.review").padding()
             }
         }

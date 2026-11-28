@@ -100,7 +100,7 @@
                 } else {
                     Section {
                         TextField(text: $reason, axis: .vertical) {
-                            Text.shell("Correction reason")
+                            Text.shell("Correction reason").foregroundStyle(Lumen.secondaryInk)
                         }
                         .focused($reasonFocused)
                         .onChange(of: reason) { _, value in
@@ -154,7 +154,7 @@
                     .font(.headline.weight(.bold)).foregroundStyle(retained ? .white : ShellTint.ink(for: palette))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.glassProminent)
+            .lumenPrimaryAction()
             .tint(retained ? .red : nil)
             .disabled(busy || ledger.isSaving || ledger.isLoading)
             .accessibilityIdentifier(
