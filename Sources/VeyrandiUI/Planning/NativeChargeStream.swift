@@ -45,7 +45,7 @@
 
         init(stream: NativeSubscriptionStream) {
             let first = NativeFinancialDay.display(stream.window.start) ?? Date.distantPast
-            let after = (try? stream.window.end.adding(days: 1)).flatMap(NativeFinancialDay.display) ?? first
+            let after = stream.window.end.addingDaysIfInRange(1).flatMap(NativeFinancialDay.display) ?? first
             domain = first...max(after, first.addingTimeInterval(86400))
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = .current
@@ -132,7 +132,7 @@
 
         private var spanDates: (Date, Date)? {
             guard let first = NativeFinancialDay.display(row.first),
-                let last = (try? row.last.adding(days: 1)).flatMap(NativeFinancialDay.display)
+                let last = row.last.addingDaysIfInRange(1).flatMap(NativeFinancialDay.display)
             else { return nil }
             return (first, last)
         }
@@ -196,7 +196,7 @@
             let xAxis = AXNumericDataAxisDescriptor(
                 title: text.localized("Date"), range: 0...(offsets.max() ?? 0), gridlinePositions: []
             ) { offset in
-                let day = try? row.first.adding(days: Int(offset.rounded(.down)))
+                let day = row.first.addingDaysIfInRange(Int(offset.rounded(.down)))
                 return day.flatMap { NativeFinancialDay.display($0) }?
                     .formatted(.dateTime.day().month().year().locale(locale)) ?? ""
             }

@@ -25,7 +25,7 @@
         private var text: NativeRepeatingPaymentText { .init(locale: locale, hidden: hidden) }
         private var candidates: [NativeOccurrenceLinkCandidate] {
             guard let book = ledger.book else { return [] }
-            return (try? NativeOccurrenceAgenda.linkCandidates(for: occurrence, in: book)) ?? []
+            return NativeOccurrenceAgenda.linkCandidatesIfAvailable(for: occurrence, in: book)
         }
 
         var body: some View {
@@ -162,7 +162,7 @@
             switch level {
             case .postpone:
                 let base = max(today ?? occurrence.dueDate, occurrence.dueDate)
-                date = (try? base.adding(days: 1)).flatMap(NativeFinancialDay.display) ?? Date()
+                date = base.addingDaysIfInRange(1).flatMap(NativeFinancialDay.display) ?? Date()
             case .record:
                 amountText = hidden ? "" : LocalizedMoneyInput.text(occurrence.unlinked, locale: locale)
                 date = referenceDate ?? Date()
@@ -179,7 +179,7 @@
 
         private func moveBy(days: Int) async {
             let base = max(today ?? occurrence.dueDate, occurrence.dueDate)
-            guard let target = try? base.adding(days: days) else { return }
+            guard let target = base.addingDaysIfInRange(days) else { return }
             await move(to: target)
         }
 
@@ -202,10 +202,15 @@
     extension NativeOccurrenceLevel {
         private func move(to target: FinancialDate) async {
             guard await clearFailedCommand() else { return }
-            guard let read = ledger.financialRead,
-                let prepared = try? NativeOccurrenceCommands.postpone(
+            guard let read = ledger.financialRead else { invalid = true; return }
+            let prepared: NativeOccurrencePrepared
+            do {
+                prepared = try NativeOccurrenceCommands.postpone(
                     occurrence, to: target, read: read, stamp: stamp())
-            else { invalid = true; return }
+            } catch {
+                invalid = true
+                return
+            }
             invalid = false
             if await submission.submit(prepared, at: Date()) { dismiss() }
         }
@@ -214,29 +219,35 @@
             guard await clearFailedCommand() else { return }
             guard let read = ledger.financialRead,
                 let amount = LocalizedMoneyInput.amount(
-                    amountText, currency: occurrence.amount.currency, locale: locale),
-                let prepared = prepared(amount: amount, read: read)
+                    amountText, currency: occurrence.amount.currency, locale: locale)
             else { invalid = true; return }
+            let command: NativeOccurrencePrepared
+            do {
+                command = try prepared(amount: amount, read: read)
+            } catch {
+                invalid = true
+                return
+            }
             invalid = false
-            if await submission.submit(prepared, at: Date()) { dismiss() }
+            if await submission.submit(command, at: Date()) { dismiss() }
         }
 
-        private func prepared(amount: Money, read: FinancialEngineRead) -> NativeOccurrencePrepared? {
+        private func prepared(amount: Money, read: FinancialEngineRead) throws -> NativeOccurrencePrepared {
             let day = NativeFinancialDay.from(date)
             switch level {
             case .record:
-                guard let day else { return nil }
-                return try? NativeOccurrenceCommands.record(
+                guard let day else { throw NativeOccurrenceInputError.missing }
+                return try NativeOccurrenceCommands.record(
                     occurrence, amount: amount, on: day, read: read, stamp: stamp())
             case .link:
-                guard let chosenRecord else { return nil }
-                return try? NativeOccurrenceCommands.link(
+                guard let chosenRecord else { throw NativeOccurrenceInputError.missing }
+                return try NativeOccurrenceCommands.link(
                     occurrence, record: chosenRecord, amount: amount, read: read, stamp: stamp())
             case .change:
-                guard let day else { return nil }
-                return try? NativeOccurrenceCommands.change(
+                guard let day else { throw NativeOccurrenceInputError.missing }
+                return try NativeOccurrenceCommands.change(
                     occurrence, amount: amount, dueDate: day, read: read, stamp: stamp())
-            case .postpone: return nil
+            case .postpone: throw NativeOccurrenceInputError.missing
             }
         }
     }
