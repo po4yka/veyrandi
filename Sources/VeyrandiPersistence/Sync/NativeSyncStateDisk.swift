@@ -110,10 +110,10 @@ struct Retired: Codable, Equatable {
         let book = try LedgerBook(
             spaceID: spaceID, execution: .init(purgedEventIDs: Set(events.map(EntityID<LedgerEvent>.init))))
         var clean = state
-        clean.held = try state.held.filter {
+        clean.held = state.held.filter {
             if operations.contains($0.operationID) { return false }
             guard let command = NativeSyncPayloadWire.decodeHeld($0.payload, known: []) else { return true }
-            return try !book.referencesPurgedEvent(command)
+            return !book.referencesPurgedEvent(command)
         }
         let removed = Set(state.held.map(\.operationID)).subtracting(clean.held.map(\.operationID))
         clean.conflicts.removeAll { removed.contains($0.operationID) }

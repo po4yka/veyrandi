@@ -99,14 +99,18 @@ extension LedgerBook {
         return nextRevisions
     }
 
-    public func referencesPurgedEvent(_ command: LedgerCommand) throws -> Bool {
+    public func referencesPurgedEvent(_ command: LedgerCommand) -> Bool {
         guard !execution.purgedEventIDs.isEmpty else { return false }
         let expected = command.identity.expectedRevisions.map(\.target)
-        let affected = try commandTargets(command)
+        let affected = command.operations.flatMap(resolvableTargets)
         return (expected + affected).contains { target in
             guard case .event(let reference) = target else { return false }
             return execution.purgedEventIDs.contains(reference.id)
         }
+    }
+
+    private func resolvableTargets(of operation: LedgerCommandOperation) -> [LedgerEntityReference] {
+        do { return try targets(of: operation) } catch { return [] }
     }
 
     public func commandTargets(_ command: LedgerCommand) throws -> [LedgerEntityReference] {
