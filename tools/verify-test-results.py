@@ -10,6 +10,7 @@ LARGE_TEXT_MARKERS = (
     "ShellLaunch.largestText", "UICTContentSizeCategoryAccessibilityXXXL", "largestText: true", "largest: true")
 TEST_METHOD = re.compile(r"^\s*func (test\w+)\(\)[^{\n]*\{", re.MULTILINE)
 TEST_CLASS = re.compile(r"^(?:final )?class (\w+)\s*:\s*XCTestCase", re.MULTILINE)
+TEST_OWNER = re.compile(r"^(?:(?:final )?class|extension) (\w+)", re.MULTILINE)
 
 IPAD_CASES = {
     "ShellIPadTests/testEveryNativeDestinationAndItsChromeSurviveRotation()",
@@ -33,10 +34,11 @@ IPAD_CASES = {
 
 def large_text_cases(source_root):
     """Return Class/method for each UI test whose own body launches the largest text size."""
+    sources = [path.read_text(encoding="utf-8") for path in sorted(pathlib.Path(source_root).glob("*.swift"))]
+    test_classes = {match.group(1) for source in sources for match in TEST_CLASS.finditer(source)}
     cases = []
-    for path in sorted(pathlib.Path(source_root).glob("*.swift")):
-        source = path.read_text(encoding="utf-8")
-        classes = [(match.start(), match.group(1)) for match in TEST_CLASS.finditer(source)]
+    for source in sources:
+        classes = [(match.start(), match.group(1)) for match in TEST_OWNER.finditer(source)]
         for match in TEST_METHOD.finditer(source):
             depth, index = 1, match.end()
             while depth and index < len(source):
@@ -44,7 +46,7 @@ def large_text_cases(source_root):
                 index += 1
             body = source[match.end():index]
             owner = next((name for start, name in reversed(classes) if start < match.start()), None)
-            if owner and any(marker in body for marker in LARGE_TEXT_MARKERS):
+            if owner in test_classes and any(marker in body for marker in LARGE_TEXT_MARKERS):
                 cases.append(f"{owner}/{match.group(1)}")
     return cases
 
