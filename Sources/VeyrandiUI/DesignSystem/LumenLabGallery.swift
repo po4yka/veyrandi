@@ -240,7 +240,11 @@
                 case .spectrum: LumenLabSpectrumHero(hidden: hidden)
                 case .hem: LumenLabHemHero(preset: hem)
                 case .dayLine: LumenLabDayLineHero(hidden: hidden)
-                case .gem: gems
+                case .gem:
+                    VStack(alignment: .leading, spacing: 28) {
+                        LumenLabChipPage(light: light)
+                        gems
+                    }
                 case .goal: LumenLabGoalCard()
                 case .current: LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, wave: wave, refill: 0)
                 case .loops: loops
