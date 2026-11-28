@@ -1,4 +1,3 @@
-// swiftlint:disable:next unused_import
 import Foundation
 
 extension DifferenceSentence {
@@ -38,10 +37,11 @@ extension DifferenceSentence {
     }
 
     private func incomplete(_ text: Localizer, _ missing: DifferenceTotals.MissingRates) -> String {
+        let currencyCount: String.LocalizationValue = "\(missing.currencyCodes.count) currencies"
         let records =
             missing.currencyCodes.count == 1
             ? text("\(missing.recordCount) records in \(missing.currencyCodes[0])")
-            : text("\(missing.recordCount) records in \(text("\(missing.currencyCodes.count) currencies"))")
+            : text("\(missing.recordCount) records in \(text(currencyCount))")
         switch missing.side {
         case .expense: return text("The expense is incomplete: no current rate for \(records).")
         case .income: return text("The income is incomplete: no current rate for \(records).")

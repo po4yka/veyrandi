@@ -78,7 +78,7 @@
                 }
                 .accessibilityElement(children: .combine)
             }
-            let items = (try? NativeSubscriptionStatus.comingUp(plan, on: today)) ?? []
+            let items = NativeSubscriptionStatus.comingUpIfAvailable(plan, on: today) ?? []
             if !items.isEmpty {
                 Section {
                     ForEach(Array(items.enumerated()), id: \.offset) { _, item in row(item) }
@@ -87,7 +87,7 @@
                 }
             }
             if let read = ledger.financialRead {
-                let paid = try? NativeSubscriptionStatus.paidThisYear(
+                let paid = NativeSubscriptionStatus.paidThisYearIfAvailable(
                     plan, read: read, on: today, rates: currency?.value?.activeRates ?? [])
                 Section {
                     LabeledContent {
@@ -324,7 +324,7 @@
             defer { saving = false }
             let instant = NativeFinancialDay.instant(referenceDate)
             guard
-                let edited = try? original.changingChargeLink(
+                let edited = original.changingChargeLinkIfAvailable(
                     component, linked: linked, book: book, on: today, at: instant)
             else { failed = true; return }
             failed = await !NativeSubscriptionQuickSave.save(
