@@ -88,6 +88,13 @@ class AdaptiveLaneCommandTests(unittest.TestCase):
         (self.root / "tools/snapshot_environment.py").write_text(
             "print('xcode27-ios27')\n", encoding="utf-8",
         )
+        (self.root / "UITests").mkdir()
+        (self.root / "UITests/SampleTests.swift").write_text(
+            "final class SampleTests: XCTestCase {\n"
+            "    func testNormal() async {\n        launch(ShellLaunch.english)\n    }\n\n"
+            "    func testLargest() async {\n        launch(ShellLaunch.english + ShellLaunch.largestText)\n    }\n}\n",
+            encoding="utf-8",
+        )
         (self.root / "tools/stage-ui-fixtures.py").write_text(
             "import sys\nfrom pathlib import Path\nPath('.fixtures-staged').write_text(sys.argv[1])\n",
             encoding="utf-8",
@@ -264,7 +271,7 @@ done
                 self.assertEqual([argument for argument in arguments if argument.startswith("-only-testing:")],
                                  ["-only-testing:" + bundle for bundle in bundles])
                 skips = [argument for argument in arguments if argument.startswith("-skip-testing:")]
-                self.assertEqual(skips, [])
+                self.assertEqual(skips, ["-skip-testing:VeyrandiUITests/SampleTests/testLargest"] if lane == "ui" else [])
     def test_external_output_root_routes_all_artifacts_with_spaces(self):
         output = self.root / "external artifact volume" / "native results"
         self.environment.pop("VEYRANDI_DERIVED_DATA", None)
@@ -436,11 +443,28 @@ done
         self.assertIn("requires a dedicated iPad Simulator", result.stderr)
         self.assertFalse(self.arguments.exists())
 
-    def test_ui_lane_keeps_the_complete_ui_bundle(self):
+    def test_ui_lane_keeps_the_ui_bundle_without_the_largest_text_tests(self):
         result = self.run_lane("ui", "iPhone-17")
         self.assertEqual(result.returncode, 0, result.stderr)
-        selections = [line for line in self.arguments.read_text().splitlines() if line.startswith("-only-testing:")]
-        self.assertEqual(selections, ["-only-testing:VeyrandiUITests"])
+        selections = [line for line in self.arguments.read_text().splitlines() if line.startswith(("-only-testing:", "-skip-testing:"))]
+        self.assertEqual(selections, ["-only-testing:VeyrandiUITests",
+                                      "-skip-testing:VeyrandiUITests/SampleTests/testLargest"])
+
+    def test_large_text_lane_selects_only_the_largest_text_tests_on_four_clones(self):
+        result = self.run_lane("large-text", "iPhone-17")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        arguments = self.arguments.read_text().splitlines()
+        self.assertEqual([line for line in arguments if line.startswith(("-only-testing:", "-skip-testing:"))],
+                         ["-only-testing:VeyrandiUITests/SampleTests/testLargest"])
+        self.assertIn("-parallel-testing-worker-count", arguments)
+        self.assertTrue((self.root / ".fixtures-staged").exists())
+
+    def test_large_text_lane_without_cases_cannot_start_native_execution(self):
+        (self.root / "UITests/SampleTests.swift").unlink()
+        result = self.run_lane("large-text", "iPhone-17")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must select its test methods", result.stderr)
+        self.assertFalse(self.arguments.exists())
 
     def test_complete_ui_lane_uses_four_clones_and_a_filtered_run_uses_one_device(self):
         cases = [((), None, ["-parallel-testing-enabled", "YES", "-parallel-testing-worker-count", "4"]),

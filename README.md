@@ -169,7 +169,7 @@ Codex reads the same hooks, agents, command rules, and Xcode MCP bridge from
 `swift run veyrandi` exercises the ledger and the capture parser from the terminal in a
 local book folder, with JSON in and out; see [the CLI skill](.agents/skills/veyrandi-cli/SKILL.md).
 `./tools/test-ios.sh` runs the iOS and iPadOS lanes. Its optional argument selects `unit`, `ui`,
-`ipad`, `e2e`, or `snapshot` for focused validation of bounded changes. The `ipad`
+`large-text` (the UI tests at the largest text size), `ipad`, `e2e`, or `snapshot` for focused validation of bounded changes. The `ipad`
 lane runs twelve adaptive, rendered-text/ink, and Portrait-cleanup cases on a dedicated iPad Simulator. Normal screenshot
 tests use exact comparison and never record references. `./tools/record-snapshots.sh` creates candidates for
 manual review. Set `VEYRANDI_TEST_OUTPUT_ROOT` to put test artifacts and unique

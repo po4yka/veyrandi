@@ -55,7 +55,8 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 | Lane | Target | Current boundary |
 | --- | --- | --- |
 | `unit` | Core, Typography, Card, Shell, Motion, Application, Integrations, and Persistence test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, and the shell model and catalog through Swift Testing |
-| `ui` | `VeyrandiUITests` | Installed native setup and journey fixtures, accepted shell destinations, toolbar and menus, Manual chooser and Settings, Search and analysis context, Hide amounts, Russian strings and semantic accessibility audits; the processing indicator gallery behind `-show-thinking-orbs` |
+| `ui` | `VeyrandiUITests` without the `large-text` cases | Installed native setup and journey fixtures, accepted shell destinations, toolbar and menus, Manual chooser and Settings, Search and analysis context, Hide amounts, Russian strings and semantic accessibility audits; the processing indicator gallery behind `-show-thinking-orbs` |
+| `large-text` | Selected `VeyrandiUITests` cases | Each UI test whose own body launches the largest text size (`ShellLaunch.largestText`, `largestText: true`, or `largest: true`). The owner decision of 2026-11-28 gives these tests a lower priority: run this lane on the owner's request or for release validation, and run a single test of it by name when a change affects it |
 | `ipad` | Selected `VeyrandiUITests` cases | Sixteen installed-app cases on a dedicated iPad: three adaptive scenarios, four workspace scenarios (record panes, Trash in the pane, readable columns, Overview block columns), four native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
 | `e2e` | `VeyrandiE2ETests` | Real first-account setup, background/resume, process relaunch with the saved account, scene-local privacy state, and actual app-switcher images |
 | `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted shell-reference renders (the earlier empty-state component and privacy cover), its Vision title check, thirteen Difference card and eleven processing indicator image comparisons; these do not render the current installed native account or transaction roots |
@@ -198,10 +199,10 @@ export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
 ./tools/test-ios.sh ui
 ```
 
-The complete local `ui` lane is one command with one build. Xcode runs its test
+The complete local `ui` and `large-text` lanes are each one command with one build. Xcode runs their test
 classes on four clones of the dedicated Simulator. A filtered run and every other
 lane use the dedicated Simulator alone. `VEYRANDI_TEST_WORKERS` (1 to 8) sets
-another count for the `ui` lane, for example 1 to reproduce a failure on one
+another count for these two lanes, for example 1 to reproduce a failure on one
 device. CI does not use this script and keeps one worker. Each clone is a copy of
 the dedicated Simulator when the run starts, so it has the staged fixtures. A test
 that changes a system setting or the orientation changes only its own clone.
@@ -272,8 +273,8 @@ import error, or a worker without a result fails the command and names the test
 or module. For one module, run
 `python3 -m unittest discover -s tools/tests -p 'test_name.py'`.
 
-`test-ios.sh` accepts an optional lane: `all`, `unit`, `ui`, `ipad`, `e2e`, or
-`snapshot`. After `unit`, `ui`, `e2e`, or `snapshot`, optional `Target/Class[/method]`
+`test-ios.sh` accepts an optional lane: `all`, `unit`, `ui`, `large-text`, `ipad`, `e2e`, or
+`snapshot`. After `unit`, `ui`, `large-text`, `e2e`, or `snapshot`, optional `Target/Class[/method]`
 filters (Swift Testing names end with `()`) replace the lane selection; each filter must name a target of that lane. The `ipad` lane rejects a phone before building and runs the sixteen adaptive, workspace, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
 or device action. A focused pass proves its tested boundary. Release
 acceptance requires the full Simulator gate; the nightly CI run verifies its complete compiled

@@ -224,12 +224,12 @@ Tests that write to a Keychain SHALL use a temporary file Keychain that the test
 
 ### Requirement: Accepted-root semantic audits
 
-The two every-root semantic accessibility fixtures SHALL reach the actual accepted application through real first-account setup and inspect current native content before auditing each of five roots. They SHALL preserve all original enforced semantic audit types.
+The two every-root semantic accessibility fixtures SHALL reach the actual accepted application through the prepared accepted book and inspect current native content before auditing each of five roots. They SHALL preserve all original enforced semantic audit types.
 
 #### Scenario: Normal and largest accepted roots
 
 - **WHEN** either every-root method runs in normal or largest English text
-- **THEN** it saves the synthetic first account through native UI in a fresh store and selects all five roots
+- **THEN** it opens the synthetic first account from a prepared book in a fresh store and selects all five roots
 - **AND** each actual accepted content identity must exist before elementDetection, hitRegion, sufficientElementDescription and trait audit
 
 #### Scenario: Menu boundary remains separate
@@ -340,7 +340,7 @@ The all-root More inventory fixture MUST require Hide amounts first and exactly 
 
 ### Requirement: Accepted toolbar and native Search fixtures
 
-Toolbar and Search fixtures SHALL establish the accepted application through real first-account UI in a fresh per-case store. They SHALL inspect actual native destination facts and preserve existing chrome, localized labels and control reachability checks.
+Toolbar and Search fixtures SHALL establish the accepted application through the prepared accepted book in a fresh per-case store. They SHALL inspect actual native destination facts and preserve existing chrome, localized labels and control reachability checks.
 
 #### Scenario: Accepted roots in both languages
 
@@ -711,3 +711,43 @@ Installed-app adaptive validation SHALL establish a fresh accepted account and e
 - **THEN** the fixture preserves exact setter and observed bitmap-orientation checks with full-device captures
 - **AND** cleanup returns the actual app window and Overview dashboard to canonical Portrait
 - **AND** its accepted account remains reachable on Capital before the fixture returns to the selected Overview
+
+### Requirement: Prepared UI test books
+
+In DEBUG builds only, a UI test SHALL start in an accepted book that the app writes from `-native-test-book` into the empty isolated store of `-native-test-store`, through the application commands that the screens use. A relaunch with the same store SHALL write nothing. A test that checks a setup flow itself SHALL keep that flow in the interface.
+
+#### Scenario: First open of a prepared book
+
+- **WHEN** a UI test launches a fresh isolated store with a prepared book of two EUR accounts, a category, and one expense
+- **THEN** Overview shows exactly the two accounts with their opening balances less the expense
+- **AND** Transactions shows the one expense with its category
+
+#### Scenario: Relaunch of a prepared book
+
+- **WHEN** the same test relaunches the same store with the same prepared book
+- **THEN** the accounts, balances, and the one expense are unchanged and nothing is written twice
+
+#### Scenario: Release build
+
+- **WHEN** the Release app is built
+- **THEN** it contains no prepared-book type and does not read the launch argument
+
+### Requirement: Complete local UI lane on Simulator clones
+
+The complete local `ui` lane SHALL run as one command with one build on four clones of the dedicated Simulator unless `VEYRANDI_TEST_WORKERS` sets another count from 1 to 8. A filtered run and every other lane SHALL use one device unless that variable sets the count for the `ui` lane. CI SHALL keep one worker.
+
+#### Scenario: Complete and filtered runs
+
+- **WHEN** `tools/test-ios.sh ui` runs with no filter and no worker count
+- **THEN** xcodebuild receives parallel testing with four workers
+- **AND** a filtered `ui` run without a worker count receives parallel testing disabled
+
+### Requirement: Largest text size tests in their own lane
+
+The `large-text` lane SHALL run each UI test whose own body launches the largest text size, on four clones like the complete `ui` lane. The `ui` lane SHALL leave out those tests. A large-text lane that finds no such test SHALL fail before xcodebuild starts. The owner runs the `large-text` lane on request or for release validation (owner decision of 2026-11-28).
+
+#### Scenario: The two lanes split the UI bundle
+
+- **WHEN** `tools/test-ios.sh ui` runs with no filter
+- **THEN** xcodebuild selects `VeyrandiUITests` and skips each largest text size test by name
+- **AND** `tools/test-ios.sh large-text` selects only those tests

@@ -219,3 +219,12 @@ The owner answered the open item of the iPad slice of `extend-surface-layers` (s
 - On iOS 27, `NavigationSplitView` puts a system glass panel behind the list column. The owner accepts it: the
   native split view stays, and the one light of the window shows through that glass. The soft edge at the column
   divider is not a defect.
+
+## 2026-11-28
+
+The owner accepted a known defect at the largest text size and gave its tests a lower priority (`docs/testing.md`).
+
+- In landscape at the largest text size, the keyboard can cover the focused field of three forms: the investment
+  quantity, the account opening during an edit, and the goal amount. The owner accepts this as known behavior.
+- The UI tests at the largest text size move to the `large-text` lane. The `ui` lane leaves them out. Run the
+  `large-text` lane on the owner's request or for release validation.

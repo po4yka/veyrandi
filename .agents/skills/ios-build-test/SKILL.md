@@ -22,7 +22,7 @@ For launch, memory, networking, or code speed measurements, use
 | `./tools/lint.sh` | SwiftLint and swift-format only (also part of `check.sh`) |
 | `./tools/analyze.sh` | Fresh compiler logs and semantic checks; select through [local acceptance](../../../docs/testing.md#select-local-checks) and [code quality](../../../docs/code-quality.md#semantic-analysis) |
 | `./tools/build.sh` | Ad-hoc signed iOS Simulator app build that can launch |
-| `./tools/test-ios.sh <lane> [Target/Class[/method] ...]` | Simulator tests: `all` (the default and the full Simulator gate), `unit`, `ui`, `ipad`, `e2e`, or `snapshot`. Pass the classes or methods that cover the change; the complete `ui` lane takes hours, so run it or `all` only on the owner's request or for release validation |
+| `./tools/test-ios.sh <lane> [Target/Class[/method] ...]` | Simulator tests: `all` (the default and the full Simulator gate), `unit`, `ui`, `large-text` (the UI tests at the largest text size, which `ui` leaves out), `ipad`, `e2e`, or `snapshot`. Pass the classes or methods that cover the change; the complete `ui` lane takes hours, so run it, `large-text`, or `all` only on the owner's request or for release validation |
 | `./tools/record-snapshots.sh` | Explicit screenshot recording; creates review candidates, never a test pass |
 
 `project.yml` owns the
