@@ -170,6 +170,16 @@ occurrence, and `decimal-to-double` lists the chart conversions that remain.
 When code moves to another
 area, edit the two counts by hand in the same change and keep the sum.
 
+## Python and shell tools
+
+`./tools/check.sh` runs `ruff check tools` and `shellcheck` on `tools/*.sh` and
+`tools/ci-host/*.sh`. [ruff.toml](../ruff.toml) selects the pyflakes rules (`F`:
+undefined names, unused imports and variables) and syntax errors (`E9`).
+shellcheck uses its default rules. Both tools have exact versions in `.mise.toml`.
+Vendored skill scripts under `.agents` are out of scope. Style rules are not
+selected; the bugbear findings that remain (`B023`, `B905`) need review one by one
+before `B` joins the selection.
+
 ## Semantic analysis
 
 `./tools/analyze.sh` creates a fresh `.local-output/static-analysis.<id>/DerivedData`

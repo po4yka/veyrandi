@@ -1,0 +1,5 @@
+# Python tools lint (docs/code-quality.md, Python and shell tools).
+extend-exclude = [".agents", ".claude", ".codex", ".local-output", "node_modules"]
+
+[lint]
+select = ["E9", "F"]

@@ -84,7 +84,8 @@ local CI lanes for every push. The history scan does not inspect uncommitted
 files. Apple CI fetches the full history for pushes to `main`. A detected secret must be revoked; removing
 it from the next commit does not remove it from history.
 
-No Swift, script, or Actions code scanning runs. zizmor covers workflow security.
+No Swift or Actions code scanning runs. zizmor covers workflow security. ruff and
+shellcheck lint the Python and shell tools ([code quality](code-quality.md#python-and-shell-tools)).
 CodeQL needs GitHub Code Security on private repositories, and the Xcode 27
 tracer was unsupported upstream on 2026-10-06
 ([issue 22742](https://github.com/github/codeql/issues/22742#issuecomment-5949040893)).
