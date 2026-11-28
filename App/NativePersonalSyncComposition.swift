@@ -7,8 +7,8 @@ import VeyrandiPersistence
 enum NativePersonalSyncComposition {
     static func engine(
         spaceID: SpaceID, repository: SwiftDataLedgerRepository?, root: URL, deviceID: UUID, name: String
-    ) -> NativeSyncEngine {
-        let sharedZone = try? NativeSpaceAccessDisk(root: root).read(spaceID: spaceID)?.sharedZone
+    ) throws -> NativeSyncEngine {
+        let sharedZone = try NativeSpaceAccessDisk(root: root).read(spaceID: spaceID)?.sharedZone
         let sharing = sharing(root: root)
         let transport = CloudKitSyncTransport(sharedZone: sharedZone)
         return NativeSyncEngine(
@@ -23,8 +23,8 @@ enum NativePersonalSyncComposition {
                 )))
     }
 
-    static func attachmentSource(spaceID: SpaceID, root: URL) -> NativeRelatedAttachmentSource {
-        let sharedZone = try? NativeSpaceAccessDisk(root: root).read(spaceID: spaceID)?.sharedZone
+    static func attachmentSource(spaceID: SpaceID, root: URL) throws -> NativeRelatedAttachmentSource {
+        let sharedZone = try NativeSpaceAccessDisk(root: root).read(spaceID: spaceID)?.sharedZone
         return .init(transport: CloudKitSyncTransport(sharedZone: sharedZone), keys: NativeSyncKeychain())
     }
 

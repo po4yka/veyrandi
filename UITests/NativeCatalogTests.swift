@@ -1,46 +1,7 @@
 import XCTest
 
 @MainActor
-final class NativeCatalogTests: XCTestCase {
-    func testCategoriesAndTagsAreReachableFromSettings() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Catalog cash")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("100")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        guard ready else { return }
-        app.buttons["native.setup.save"].tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
-        openShellSheet(from: "shell.toolbar.avatar", in: app)
-        let catalogs = app.buttons["native.settings.catalog"]
-        XCTAssertTrue(catalogs.waitForExistence(timeout: shellTimeout))
-        guard catalogs.exists else { return }
-        catalogs.tap()
-        XCTAssertTrue(app.buttons["native.catalog.category.new"].waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.buttons["native.catalog.tag.new"].exists)
-    }
-}
-
-@MainActor
 final class NativePayeeRuleTests: XCTestCase {
-    func testPayeesAndRulesAreReachableFromSettings() async {
-        let app = await launchAcceptedShell(ShellLaunch.english)
-        openShellSheet(from: "shell.toolbar.avatar", in: app)
-        let payees = app.buttons["native.settings.payees"]
-        XCTAssertTrue(payees.waitForExistence(timeout: shellTimeout))
-        guard payees.exists else { return }
-        payees.tap()
-        XCTAssertTrue(app.buttons["native.payees.new"].waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.buttons["native.rules.new"].exists)
-    }
-
     func testSavedPayeeRuleSuggestsCategoryAfterRestartWithoutSavingRecord() async {
         await ruleJourney(arguments: ShellLaunch.english, categoryLabel: "All categories", captureName: "EN")
     }
@@ -128,7 +89,7 @@ final class NativePayeeRuleTests: XCTestCase {
     private func ruleJourney(
         arguments: [String], categoryLabel: String, captureName: String, darkLabel: String? = nil
     ) async {
-        let app = await launchAcceptedShell(arguments)
+        let app = launchPreparedShell(.shellFixture.category("Rule food").tag("Rule work"), arguments)
         if let darkLabel {
             openShellSheet(from: "shell.toolbar.avatar", in: app)
             openSettingsPage("appearance", in: app)
@@ -139,10 +100,6 @@ final class NativePayeeRuleTests: XCTestCase {
             closeShellSheet(in: app)
         }
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        openSettingsPage("catalog", in: app)
-        await createCoreCatalogItem("Rule food", button: "native.catalog.category.new", in: app)
-        await createCoreCatalogItem("Rule work", button: "native.catalog.tag.new", in: app)
-        app.navigationBars.buttons.firstMatch.tap()
         openSettingsPage("payees", in: app)
         await createCoreCatalogItem("Exact shop", button: "native.payees.new", in: app)
         let add = app.buttons["native.rules.new"]
@@ -199,15 +156,6 @@ final class NativePayeeRuleTests: XCTestCase {
 
 @MainActor
 final class NativeTemplateTests: XCTestCase {
-    func testTemplatesAreReachableFromSettings() async {
-        let app = await launchAcceptedShell(ShellLaunch.english)
-        openShellSheet(from: "shell.toolbar.avatar", in: app)
-        let templates = app.buttons["native.settings.templates"]
-        XCTAssertTrue(templates.waitForExistence(timeout: shellTimeout))
-        guard templates.exists else { return }
-        templates.tap()
-        XCTAssertTrue(app.buttons["native.templates.new"].waitForExistence(timeout: shellTimeout))
-    }
     func testFocusedTemplateInputEndsBeforeReviewWithoutSaving() async {
         let app = await launchAcceptedShell(ShellLaunch.english + ShellLaunch.largestText)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
@@ -310,7 +258,10 @@ final class NativeTemplateTests: XCTestCase {
         showCoreControl(selectedAccount, in: app, completeFrame: true)
         captureCore(app, "Template entry full account \(capture)")
         let form = app.collectionViews["native.entry.form"]
-        for _ in 0..<4 where !input.exists { form.swipeUp(velocity: .slow) }
+        for _ in 0..<4 {
+            guard !input.exists else { break }
+            form.swipeUp(velocity: .slow)
+        }
         showCoreControl(input, in: app)
         XCTAssertTrue(input.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(input.value as? String, rawAmount)

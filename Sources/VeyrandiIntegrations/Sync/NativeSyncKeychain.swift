@@ -33,7 +33,11 @@ public actor NativeSyncKeychain: NativeSyncKeyStore {
         try write(kit.code, account: kitAccount)
         do { try write(key.bytes, account: account(kit.spaceID, "key")) } catch {
             if let previous {
-                try? write(previous, account: kitAccount)
+                do {
+                    try write(previous, account: kitAccount)
+                } catch let restoreError {
+                    NativeFailureLog.record("sync kit rollback", restoreError)
+                }
             } else {
                 _ = SecItemDelete(identity(kitAccount) as CFDictionary)
             }
@@ -43,7 +47,10 @@ public actor NativeSyncKeychain: NativeSyncKeyStore {
 
     public func epochKeys(spaceID: SpaceID) throws -> [Int: NativeSyncKey] {
         guard let data = try read(account(spaceID, "epochs")) else { return [:] }
-        guard let stored = try? JSONDecoder().decode([Int: Data].self, from: data) else {
+        let stored: [Int: Data]
+        do {
+            stored = try JSONDecoder().decode([Int: Data].self, from: data)
+        } catch {
             throw NativeSyncError.missingKey
         }
         return try stored.mapValues(NativeSyncKey.init(bytes:))

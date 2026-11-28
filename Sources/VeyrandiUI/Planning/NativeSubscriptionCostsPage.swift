@@ -50,13 +50,8 @@
                 state = .unavailable
                 return
             }
-            let task = Task.detached(priority: .userInitiated) { try request.calculate() }
             do {
-                let data = try await withTaskCancellationHandler {
-                    try await task.value
-                } onCancel: {
-                    task.cancel()
-                }
+                let data = try await offMainActor { try request.calculate() }
                 guard !Task.isCancelled else { return }
                 state = .loaded(data)
             } catch {
@@ -109,8 +104,14 @@
             guard plan.isComplete, let average = plan.averageMonth, let planCurrency = plan.currency else {
                 return try .init(plan: plan, share: nil)
             }
-            let share = try? NativeSubscriptionMonthShare.calculate(
-                read: read, today: today, currency: planCurrency, rates: rates, averageMonth: average)
+            let share: NativeSubscriptionMonthShare?
+            do {
+                share = try NativeSubscriptionMonthShare.calculate(
+                    read: read, today: today, currency: planCurrency, rates: rates, averageMonth: average)
+            } catch {
+                NativeFailureLog.record("subscription month share", error)
+                share = nil
+            }
             return try .init(plan: plan, share: share)
         }
     }

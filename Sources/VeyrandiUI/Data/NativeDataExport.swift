@@ -92,7 +92,7 @@
     private extension NativeDataExport {
         private var creation: some View {
             Section {
-                let labels = try? NativeLocalBookLabels(fullRegistryBooks: session.books)
+                let labels = NativeLocalBookLabels.displayLabels(fullRegistryBooks: session.books)
                 ForEach(session.books, id: \.spaceID) { book in
                     Toggle(
                         isOn: Binding(
@@ -106,8 +106,8 @@
                             })
                     ) {
                         Text(
-                            verbatim: (try? labels?.label(for: book, hidden: hidden, locale: locale))
-                                ?? Localizer(locale: locale)("Unavailable"))
+                            verbatim: NativeLocalBookLabels.displayLabel(
+                                for: book, labels: labels, hidden: hidden, locale: locale))
                     }
                     .disabled(session.isBusy)
                     .accessibilityIdentifier("native.data.export.book.\(book.spaceID.rawValue.uuidString)")
@@ -206,11 +206,10 @@
                 ForEach(delivery.prepared.archive.books, id: \.source.basis.spaceID) { book in
                     if hidden {
                         Text(
-                            verbatim: (try? NativeLocalBookLabels.originalScopeLabel(
+                            verbatim: NativeLocalBookLabels.displayOriginalScopeLabel(
                                 spaceID: book.source.basis.spaceID,
                                 orderedSpaceIDs: delivery.prepared.archive.books.map { $0.source.basis.spaceID },
-                                locale: locale))
-                                ?? Localizer(locale: locale)("Unavailable")
+                                locale: locale)
                         )
                         .accessibilityIdentifier(
                             "native.data.export.scope.\(book.source.basis.spaceID.rawValue.uuidString)")

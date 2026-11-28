@@ -243,6 +243,7 @@ extension SystemSurfaceHost {
                 openPendingLink()
                 openEntryRequests()
             }
+            .nativeTestCatalogSignal(input.ledger?.spaceID.rawValue)
     }
 }
 
@@ -266,51 +267,83 @@ final class SystemSurfacePublisher {
         SystemSurfaceSnapshotWriter.invalidate()
     }
 
+    private static func signalCatalog(_ publication: SystemSurfacePublication) {
+        #if DEBUG
+            if case .space(let input) = publication, !input.appLocked {
+                NativeAutomationCatalogSignal.shared.written(spaceID: input.read.ledger.spaceID.rawValue)
+            }
+        #endif
+    }
+
     func publish(_ publication: SystemSurfacePublication, preferences: SystemSurfacePreferences, locale: Locale) {
         let previous = task
         previous?.cancel()
         let generation = SystemSurfaceSnapshotWriter.generation
         let writer = self.writer
-        let namespace = self.namespace
-        let reminders = self.reminders
-        let warnings = self.warnings
         task = Task {
             await previous?.value
             guard !Task.isCancelled else { return }
-            if !revokedNotificationDetails {
-                do {
-                    try await NativeFinancialNotificationPrivacy.revoke(namespace: namespace)
-                    revokedNotificationDetails = true
-                } catch {}
-            }
-            guard !Task.isCancelled, let published = try? await writer.publish(publication, generation: generation),
-                !Task.isCancelled
-            else { return }
-            let snapshot = published.snapshot
-            let appLocked = snapshot.state == .locked
-            let timeZone = TimeZone(identifier: snapshot.timeZoneID) ?? .current
-            let activity = SystemSurfaceTripActivity.content(
-                appLocked ? nil : published.content, day: snapshot.day, now: snapshot.generatedAt,
-                palette: snapshot.palette)
-            var trip: SystemSurfaceLiveActivity.Trip?
-            if let content = published.content, let activity, let value = content.trip {
-                trip = .init(tripID: value.tripID, spaceID: content.spaceID, content: activity)
+            await revokeNotificationDetails()
+            guard !Task.isCancelled else { return }
+            let published: SystemSurfacePublished
+            do {
+                published = try await writer.publish(publication, generation: generation)
+            } catch {
+                NativeFailureLog.record("system surface publish", error)
+                return
             }
             guard !Task.isCancelled else { return }
-            await SystemSurfaceLiveActivity.apply(
-                trip, now: snapshot.generatedAt, timeZone: timeZone,
-                foreground: UIApplication.shared.applicationState == .active)
-            VeyrandiShortcuts.updateAppShortcutParameters()
-            guard !Task.isCancelled else { return }
-            let due = SystemSurfaceDueReminder.reminders(
-                published.content, day: snapshot.day, amountsHidden: snapshot.amountsHidden,
-                appLocked: appLocked, showAmounts: false, plan: .init(preferences))
-            try? await reminders.replaceUpcomingDue(due, locale: locale, timeZone: timeZone, now: snapshot.generatedAt)
-            if preferences.budgetWarnings, let content = published.content, !Task.isCancelled {
-                let over = SystemSurfaceBudgetWarning.warnings(
-                    content.budgets, spaceID: content.spaceID, appLocked: appLocked,
-                    showAmounts: false)
-                try? await warnings.send(over, locale: locale)
+            Self.signalCatalog(publication)
+            await announce(published, preferences: preferences, locale: locale)
+        }
+    }
+
+    private func revokeNotificationDetails() async {
+        guard !revokedNotificationDetails else { return }
+        do {
+            try await NativeFinancialNotificationPrivacy.revoke(namespace: namespace)
+            revokedNotificationDetails = true
+        } catch {
+            NativeFailureLog.record("notification privacy revoke", error)
+        }
+    }
+
+    private func announce(
+        _ published: SystemSurfacePublished, preferences: SystemSurfacePreferences, locale: Locale
+    ) async {
+        let snapshot = published.snapshot
+        let appLocked = snapshot.state == .locked
+        let timeZone = TimeZone(identifier: snapshot.timeZoneID) ?? .current
+        let activity = SystemSurfaceTripActivity.content(
+            appLocked ? nil : published.content, day: snapshot.day, now: snapshot.generatedAt,
+            palette: snapshot.palette)
+        var trip: SystemSurfaceLiveActivity.Trip?
+        if let content = published.content, let activity, let value = content.trip {
+            trip = .init(tripID: value.tripID, spaceID: content.spaceID, content: activity)
+        }
+        guard !Task.isCancelled else { return }
+        await SystemSurfaceLiveActivity.apply(
+            trip, now: snapshot.generatedAt, timeZone: timeZone,
+            foreground: UIApplication.shared.applicationState == .active)
+        VeyrandiShortcuts.updateAppShortcutParameters()
+        guard !Task.isCancelled else { return }
+        let due = SystemSurfaceDueReminder.reminders(
+            published.content, day: snapshot.day, amountsHidden: snapshot.amountsHidden,
+            appLocked: appLocked, showAmounts: false, plan: .init(preferences))
+        do {
+            try await reminders.replaceUpcomingDue(
+                due, locale: locale, timeZone: timeZone, now: snapshot.generatedAt)
+        } catch {
+            NativeFailureLog.record("system surface due reminders", error)
+        }
+        if preferences.budgetWarnings, let content = published.content, !Task.isCancelled {
+            let over = SystemSurfaceBudgetWarning.warnings(
+                content.budgets, spaceID: content.spaceID, appLocked: appLocked,
+                showAmounts: false)
+            do {
+                try await warnings.send(over, locale: locale)
+            } catch {
+                NativeFailureLog.record("system surface budget warnings", error)
             }
         }
     }
@@ -319,5 +352,21 @@ final class SystemSurfacePublisher {
 extension View {
     func systemSurfaces(_ input: SystemSurfaceHostInput) -> some View {
         modifier(SystemSurfaceHost(input))
+    }
+
+    @ViewBuilder
+    fileprivate func nativeTestCatalogSignal(_ space: UUID?) -> some View {
+        #if DEBUG
+            overlay(alignment: .topLeading) {
+                if let space, NativeAutomationCatalogSignal.shared.spaceID == space {
+                    Color.clear.frame(width: 1, height: 1)
+                        .accessibilityElement()
+                        .accessibilityIdentifier("native.test.surfaces.catalog")
+                        .allowsHitTesting(false)
+                }
+            }
+        #else
+            self
+        #endif
     }
 }

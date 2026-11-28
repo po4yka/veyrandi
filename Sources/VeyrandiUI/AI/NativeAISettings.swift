@@ -183,11 +183,41 @@
         }
     }
 
+    struct NativeOpenRouterSignInButton: View {
+        let session: NativeAISettingsSession
+        let working: Bool
+        @Environment(\.webAuthenticationSession) private var webAuthentication
+
+        var body: some View {
+            Button {
+                Task {
+                    let url = session.beginOpenRouterSignIn()
+                    let callback: URL?
+                    do {
+                        callback = try await webAuthentication.authenticate(
+                            using: url, callback: .customScheme(NativeOpenRouterSignIn.callbackScheme),
+                            preferredBrowserSession: .ephemeral, additionalHeaderFields: [:])
+                    } catch {
+                        callback = nil
+                    }
+                    await session.finishOpenRouterSignIn(callback: callback)
+                }
+            } label: {
+                Label {
+                    Text.shell("Sign in with OpenRouter")
+                } icon: {
+                    Image(systemName: "person.badge.key")
+                }
+            }
+            .disabled(working)
+            .accessibilityIdentifier("native.ai.signin")
+        }
+    }
+
     struct NativeAIRoutePage: View {
         let session: NativeAISettingsSession
         let provider: NativeAIProvider
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.webAuthenticationSession) private var webAuthentication
         @State private var key = ""
         @State private var replacing = false
         @State private var askRemove = false
@@ -308,23 +338,7 @@
         }
 
         private var signIn: some View {
-            Button {
-                Task {
-                    let url = session.beginOpenRouterSignIn()
-                    let callback = try? await webAuthentication.authenticate(
-                        using: url, callback: .customScheme(NativeOpenRouterSignIn.callbackScheme),
-                        preferredBrowserSession: .ephemeral, additionalHeaderFields: [:])
-                    await session.finishOpenRouterSignIn(callback: callback)
-                }
-            } label: {
-                Label {
-                    Text.shell("Sign in with OpenRouter")
-                } icon: {
-                    Image(systemName: "person.badge.key")
-                }
-            }
-            .disabled(working)
-            .accessibilityIdentifier("native.ai.signin")
+            NativeOpenRouterSignInButton(session: session, working: working)
         }
 
         private var modelSection: some View {

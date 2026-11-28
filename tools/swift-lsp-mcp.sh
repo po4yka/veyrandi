@@ -14,4 +14,6 @@ if [ ! -f node_modules/lsp-mcp-server/dist/index.js ]; then
     echo 'Run npm ci --ignore-scripts --no-audit --no-fund first.' >&2
     exit 1
 fi
+# A Codex MCP server starts without the mise environment; mise selects the pinned Node.
+if command -v mise >/dev/null; then exec mise exec -- node node_modules/lsp-mcp-server/dist/index.js; fi
 exec node node_modules/lsp-mcp-server/dist/index.js

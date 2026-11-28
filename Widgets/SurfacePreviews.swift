@@ -11,12 +11,12 @@
         static let space = UUID(uuidString: "00000000-0000-0000-0000-000000000001") ?? UUID()
 
         static func day(_ month: Int, _ day: Int) -> FinancialDate? {
-            try? FinancialDate(year: 2026, month: month, day: day)
+            FinancialDate(checkedYear: 2026, month: month, day: day)
         }
 
         static func range(_ start: FinancialDate?, _ end: FinancialDate?) -> FinancialDateRange? {
             guard let start, let end else { return nil }
-            return try? FinancialDateRange(start: start, end: end)
+            return FinancialDateRange(checkedStart: start, end: end)
         }
 
         static func entry(
@@ -36,7 +36,7 @@
         }
 
         func value(_ text: String, _ estimated: Bool = false) -> SystemSurfaceAmount? {
-            guard !hidden, let money = try? Money(text, currency: .eur) else { return nil }
+            guard !hidden, let money = Money(exactly: text, currency: .eur) else { return nil }
             return SystemSurfaceAmount(money, isEstimated: estimated)
         }
 

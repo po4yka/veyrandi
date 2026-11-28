@@ -2,44 +2,21 @@ import XCTest
 
 @MainActor
 final class NativeInvestmentMetadataTests: XCTestCase {
-    func testAssetMetadataEditIsReachableAfterAcceptedNoncashHoldingCreation() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createCash(in: app)
-        guard await createHolding(in: app) else { return }
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
-            .firstMatch
-        lifeReveal(row, in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+    func testReviewedAssetDetailsRetainPricedHoldingAndCashAfterRelaunch() async {
+        let store = UUID().uuidString, args = ShellLaunch.english + ["-native-test-store", store]
+        let app = launchPreparedShell(.investmentCash.holding("Editable asset"), store: store, ShellLaunch.english)
+        openHolding(in: app)
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         assertValue("native.investment.currentOwnership", includes: "50%", in: app)
         assertValue("native.investment.currentCost", includes: "€100.00", in: app)
-        let edit = app.buttons["native.investment.asset.edit"]
-        for _ in 0..<4 where !edit.exists || !edit.isHittable { app.swipeUp() }
-        XCTAssertTrue(edit.waitForExistence(timeout: shellTimeout))
-        guard edit.exists else {
-            let hierarchy = XCTAttachment(string: app.debugDescription)
-            hierarchy.name = "Missing asset metadata Edit after accepted holding"
-            hierarchy.lifetime = .keepAlways; add(hierarchy)
-            return
-        }
-        edit.tap()
-        let name = app.textFields["native.investment.asset.name"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(name.value as? String, "Editable asset")
-        XCTAssertEqual(app.textFields["native.investment.asset.unitName"].value as? String, "shares")
-    }
-
-    func testReviewedAssetDetailsRetainPricedHoldingAndCashAfterRelaunch() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createCash(in: app)
-        guard await createHolding(in: app) else { return }
-        openHolding(in: app)
         await addPrice(in: app)
         assertValue("native.investment.currentValue", includes: "€100.00", in: app)
         let edit = app.buttons["native.investment.asset.edit"]
         reach(edit, in: app); edit.tap()
+        let name = app.textFields["native.investment.asset.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(name.value as? String, "Editable asset")
+        XCTAssertEqual(app.textFields["native.investment.asset.unitName"].value as? String, "shares")
         await replace("Corrected asset", field: "native.investment.asset.name", in: app)
         await fillMetadata("CORR", field: "native.investment.asset.symbol", in: app)
         await replace("units", field: "native.investment.asset.unitName", in: app)
@@ -91,10 +68,8 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         XCTAssertEqual(app.textFields["native.investment.asset.unitName"].value as? String, "units")
     }
     func testPriceHistoryChoosesThePriceThatValuesTheHolding() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createCash(in: app)
-        guard await createHolding(in: app) else { return }
+        let store = UUID().uuidString, args = ShellLaunch.english + ["-native-test-store", store]
+        let app = launchPreparedShell(.investmentCash.holding("Editable asset"), store: store, ShellLaunch.english)
         openHolding(in: app)
         await addPrice("20", in: app)
         await addPrice("25", in: app)
@@ -115,10 +90,8 @@ final class NativeInvestmentMetadataTests: XCTestCase {
     }
 
     func testAManualPriceOlderThanTheFreshnessLimitIsMarkedStale() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createCash(in: app)
-        guard await createHolding(in: app) else { return }
+        let store = UUID().uuidString, args = ShellLaunch.english + ["-native-test-store", store]
+        let app = launchPreparedShell(.investmentCash.holding("Editable asset"), store: store, ShellLaunch.english)
         openHolding(in: app)
         let edit = app.buttons["native.investment.asset.edit"]
         reach(edit, in: app); edit.tap()
@@ -157,7 +130,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
     }
     private func assertHolding(in app: XCUIApplication) {
         let quantity = app.shellElement("native.investment.currentQuantity")
-        for _ in 0..<4 where !quantity.exists { app.swipeDown() }
+        for _ in 0..<4 { guard !quantity.exists else { break }; app.swipeDown() }
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         assertValue("native.investment.currentOwnership", includes: "50%", in: app)
         assertValue("native.investment.currentCost", includes: "€100.00", in: app)
@@ -232,57 +205,10 @@ final class NativeInvestmentMetadataTests: XCTestCase {
     private func attach(_ app: XCUIApplication, named name: String) {
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = name; screenshot.lifetime = .keepAlways; add(screenshot)
-        let hierarchy = XCTAttachment(string: app.debugDescription)
-        hierarchy.name = name + " hierarchy"; hierarchy.lifetime = .keepAlways; add(hierarchy)
     }
 
-    private func createHolding(in app: XCUIApplication) async -> Bool {
-        shellTabButton(.capital, in: app).tap()
-        let create = revealRootMoreItem("native.investment.new", in: app)
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return false }
-        create.tap()
-        await enter("Editable asset", field: "native.investment.name", in: app)
-        await enter("shares", field: "native.investment.unitName", in: app)
-        guard chooseHoldingCurrency(in: app) else { return false }
-        await enter("10", field: "native.investment.quantity", in: app)
-        await enter("50", field: "native.investment.ownership", in: app)
-        let known = app.switches["native.investment.knownCost"]
-        guard positionHoldingControl("native.investment.knownCost", in: app) else { return false }
-        setShellSwitch(known, to: "1")
-        await enter("100", field: "native.investment.cost", in: app)
-        let save = app.buttons["native.investment.save"]
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready); guard ready else { return false }
-        save.tap()
-        XCTAssertTrue(app.shellElement("native.investment.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.investment.done"].tap()
-        return true
-    }
-
-    private func createCash(in app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
-        let opening = app.textFields["native.setup.opening"]; account.typeText("Investment cash"); opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-    }
-    private func enter(_ text: String, field: String, in app: XCUIApplication) async {
-        let target = app.textFields[field]
-        guard positionHoldingControl(field, in: app) else { return }
-        target.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)); target.typeText(text)
-        let done = app.buttons["native.investment.inputDone"]
-        let ready = await waitForNativeAction(done, in: app)
-        XCTAssertTrue(ready); if ready { done.tap() }
-    }
     private func reach(_ target: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<4 where !target.exists || !target.isHittable { app.swipeUp() }
+        for _ in 0..<4 { guard !target.exists || !target.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(target.exists); XCTAssertTrue(target.isHittable)
     }
     private func assertValue(_ id: String, includes expected: String, in app: XCUIApplication) {

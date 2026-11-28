@@ -36,9 +36,18 @@
         init(original: SubscriptionPlan, choice: SubscriptionLifecycleChoice, day: FinancialDate) {
             self.original = original; self.choice = choice
             _start = State(initialValue: day); _end = State(initialValue: max(day, original.horizon.end))
-            let next = try? NativeSubscriptionStatus.nextCharge(original, after: day)
-            periodEnd = next.flatMap { try? $0.adding(days: -1) }.map { max($0, day) }
+            let next = Self.nextCharge(original, after: day)
+            periodEnd = next.flatMap { NativeFinancialDay.shifted($0, by: -1) }.map { max($0, day) }
             _cancelEnd = State(initialValue: next == nil ? .today : .periodEnd)
+        }
+
+        private static func nextCharge(_ plan: SubscriptionPlan, after day: FinancialDate) -> FinancialDate? {
+            do {
+                return try NativeSubscriptionStatus.nextCharge(plan, after: day)
+            } catch {
+                NativeFailureLog.record("next subscription charge", error)
+                return nil
+            }
         }
 
         var body: some View {
@@ -292,7 +301,12 @@
             guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
                 return nil
             }
-            return try? NativeSubscriptionPreparation.evaluate(plan, read: read, cutoff: cutoff)
+            do {
+                return try NativeSubscriptionPreparation.evaluate(plan, read: read, cutoff: cutoff)
+            } catch {
+                NativeFailureLog.record("subscription cost calculation", error)
+                return nil
+            }
         }
     }
 #endif

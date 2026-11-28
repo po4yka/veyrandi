@@ -40,7 +40,11 @@ public final class NativeSyncSession {
     }
 
     public func join(text: String) async -> Bool {
-        guard let kit = try? NativeSyncRecoveryKit(text: text) else { failure = .wrongRecoveryKit; return false }
+        let kit: NativeSyncRecoveryKit
+        do { kit = try NativeSyncRecoveryKit(text: text) } catch {
+            failure = .wrongRecoveryKit
+            return false
+        }
         guard kit.spaceID == engine.spaceID else {
             guard !busy else { return false }
             running = true
@@ -147,7 +151,12 @@ public final class NativeSyncSession {
             return false
         } catch {
             failure = error as? NativeSyncError ?? .transport
-            if let current = try? await engine.status(), turnOffs == before, !turningOff { publish(current) }
+            do {
+                let current = try await engine.status()
+                if turnOffs == before, !turningOff { publish(current) }
+            } catch {
+                NativeFailureLog.record("Refresh sync status after failure", error)
+            }
             return false
         }
     }

@@ -133,19 +133,36 @@
         private var result: FinancialCalculationResult<FinancialEquivalent>? {
             guard let content, let read = ledger.financialRead,
                 let today = NativeFinancialDay.from(referenceDate ?? Date()),
-                (try? content.scope.require(read)) != nil
+                content.scope.accepts(read)
             else { return nil }
-            return try? work.calculate(read: read, cutoff: today, rates: currency?.value?.activeRates ?? [])
+            do {
+                return try work.calculate(read: read, cutoff: today, rates: currency?.value?.activeRates ?? [])
+            } catch {
+                NativeFailureLog.record("overview work insight calculation", error)
+                return nil
+            }
         }
 
         private var shownHours: QuantizedDecimal? {
-            try? result?.value?.workHours?.quantized(using: .init(scale: 2))
+            guard let hours = result?.value?.workHours else { return nil }
+            do {
+                return try hours.quantized(using: .init(scale: 2))
+            } catch {
+                NativeFailureLog.record("overview work hours", error)
+                return nil
+            }
         }
 
         private var progress: Double? { NativeOverviewHoursFraction.value(of: result?.value?.incomePeriods) }
         private var incomeEquivalent: QuantizedDecimal? {
-            try? result?.value?.incomePeriods?
-                .multiplied(by: ExactRational(ExactDecimal("100"))).quantized(using: .init(scale: 2))
+            guard let periods = result?.value?.incomePeriods else { return nil }
+            do {
+                return try periods.multiplied(by: ExactRational(ExactDecimal("100")))
+                    .quantized(using: .init(scale: 2))
+            } catch {
+                NativeFailureLog.record("overview income equivalent", error)
+                return nil
+            }
         }
 
         private var paidHours: String {

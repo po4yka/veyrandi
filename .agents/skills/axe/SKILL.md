@@ -1,9 +1,17 @@
 ---
 name: axe
-description: Official skill for the AXe CLI, which gives agents eyes and hands on iOS apps. Sees and operates app UI, takes screenshots and changes device settings on iOS Simulators and physical iPhones and iPads. Use when checking, testing or validating an iOS app after building or changing it, or whenever an iOS app's screen needs to be seen or driven.
+description: Official skill for the AXe CLI, which gives agents eyes and hands on iOS apps. Sees and operates app UI, including web pages in Safari and web views, takes screenshots and changes device settings on the dedicated iOS Simulator; a physical iPhone or iPad only on explicit request. Use when checking, testing or validating an iOS app after building or changing it, or whenever an iOS app's screen needs to be seen or driven. Also use when the user explicitly asks to see or touch a simulator from their own iPhone or iPad, or to pair that device (axe remote).
 ---
 
 # AXe
+
+**Veyrandi project note:** These rules come before the steps below.
+- Install the AXe CLI that `.mise.toml` pins with `mise install`, not with Homebrew.
+- Use the dedicated Simulator of `VEYRANDI_SIMULATOR_ID` and pass its UDID to each command. The owner allows each Simulator action. A physical device needs an explicit request.
+- Never run `axe agent`: it sends the accessibility tree to external model services. Agent mode (`--agent`) runs locally and is permitted.
+- Run `axe remote` and its subcommands only on the user's explicit request: they stream the Simulator to the user's device, can go through an external relay, and can install builds on that device.
+- Write screenshots and recordings to `.local-output/`.
+- AXe output is evidence for an agent, not test acceptance; [testing](../../../docs/testing.md#inspect-the-running-app) owns these rules.
 
 Use agent mode (`--agent`) for every app read and input. An agent call checks the target is still the control you saw, sends the input and returns the settled screen; if the screen changed, it sends nothing. The same commands without `--agent` are for scripts written by people: no target check, no returned screen. Never add `sleep`, `--pre-delay` or `--post-delay`.
 
@@ -13,9 +21,8 @@ Use agent mode (`--agent`) for every app read and input. An agent call checks th
 axe describe-ui --help | grep -- --agent
 ```
 
-- Not found: `brew install cameroncooke/axe/axe`.
-- Found but no `--agent` (older than AXe 2.0): `brew upgrade cameroncooke/axe/axe`.
-- Ask the user first if you may not install software. AXe needs macOS with Xcode.
+- Not found, or found but no `--agent` (older than AXe 2.0): run `mise install` in the repository.
+- AXe needs macOS with Xcode.
 
 ## Step 2: Find the simulator and capture
 
@@ -24,7 +31,7 @@ axe list-simulators
 axe describe-ui --agent --view navigation --udid <UDID>
 ```
 
-- Use a booted simulator's UDID.
+- Use the UDID of the dedicated Simulator, `$VEYRANDI_SIMULATOR_ID`; boot it first if it is not booted.
 - `data.capture` has a `snapshotID` and rows `ref|actions|role|label|value`, for example `e12|tap|button|Save|`.
 - Use only the actions a row advertises: `tap`, `typeText`, `swipe`, `sliderEndpoint`, `pinchWithin`.
 - Refs belong to one snapshot and expire after 60 seconds. After Home or an app switch, capture again; refs never carry over to another app.
@@ -62,7 +69,8 @@ axe type 'London' --agent --view navigation --focus --udid <UDID> --snapshot-id 
 ```
 
 - `--focus` taps the field, checks it took focus and types. Without it, the field must already be focused. Several fields on one screen: one batch of focus steps.
-- Typing does not clear existing text. At most 256 UTF-8 bytes per call, US keyboard mapping.
+- Typing does not clear existing text. At most 256 UTF-8 bytes per call.
+- AXe picks the keys from the simulator's own keyboard layout (German, French, British and so on), so pass the text as it should read. A character that keyboard has no key for fails before anything is typed. If text arrives as other characters, the app was already typing when the simulator's keyboard changed: relaunch the app, or name the layout with `--layout <name>` on a non-agent `type`. `--layout us` sends US key positions.
 - Return, Backspace and shortcuts on a focused field: `key 40`, `key 42`, `key-sequence --keycodes ...` or `key-combo`, with `--agent --snapshot-id <SNAPSHOT_ID> --ref <FIELD_REF>`. Codes: [cli-quick-reference.md](references/cli-quick-reference.md#common-keycodes).
 - Fill every field the task needs before Save or Done. Never tap Done just to hide the keyboard: it can commit the form.
 
@@ -79,6 +87,15 @@ axe type 'London' --agent --view navigation --focus --udid <UDID> --snapshot-id 
 - Refs are exact. Use them on a stable screen and for anonymous or duplicate controls.
 - For a named control that may move (a scrolling list, after an animation), use a selector, which finds it on the current screen: `axe tap --agent --view navigation --udid <UDID> --label 'Save' --element-type Button`.
 - Selectors: exact `--id`, `--label` or `--value`, or `--label-contains` and `--label-regex '^(Save|Done)$'`, narrowed with `--element-type` and `--frame 'minY=400'`. A selector must match exactly one control. Use only IDs and labels seen in a capture.
+
+## Step 7b: A tap that does nothing
+
+A tap is a real touch at the control's centre. Some rows are one Button with the real action on a small button at one edge ("Ada Lovelace, Call"): the centre is empty space, the tap succeeds and the returned screen is unchanged.
+
+- Only then, press it through accessibility, as VoiceOver does: `axe tap --agent --semantic-press --view navigation --udid <UDID> --snapshot-id <SNAPSHOT_ID> --ref e12` (or `--id <ID>`).
+- It sends no touch and works on a Button or CheckBox with an accessibility ID, on a simulator. Other controls refuse and send nothing.
+- `buttonPressAccepted` means the app took the press, not that anything happened: check the returned capture.
+- Never press first. A tap does what a finger does; a press can run an action no finger could reach.
 
 ## Step 8: Handle refusals
 
@@ -100,6 +117,21 @@ Also:
 - Success proves delivery, not the app effect. Check the effect in the returned capture or a reading view.
 - When verification must be read-only, use `describe-ui` and screenshots only, no taps.
 - For visual facts the accessibility tree lacks: `axe screenshot --udid <UDID> --output shot.png`, then open the PNG.
+
+## Web pages
+
+A web view, Safari or a Safari sheet shows a page as one area. Add `--web` to list its controls as `w` rows:
+
+```bash
+axe describe-ui --agent --web --view navigation --udid <UDID>
+```
+
+- Tap a `w` row like any ref. A pop-up button's options and search suggestions come back as `w` rows to tap.
+- Type only with `--focus`: `axe type 'ada@example.com' --agent --focus --udid <UDID> --snapshot-id <SNAPSHOT_ID> --ref w2`.
+- `key`, `key-combo` and `key-sequence` on a `w` field tap it first, leaving the caret at the end of a one-line field. Clear one with a single `key-sequence` of one 42 (Backspace) per character of its value; check other fields in a screenshot first.
+- Only controls a tap would reach now are listed. Read page text from a screenshot. Tap click-only text and a Safari sheet's Close button by coordinates.
+- Scroll with the web view's own `swipe` row (an `e` ref). Actions on a `--web` snapshot keep returning `w` rows.
+- Batches do not take `w` refs. Details: [agent-reference.md](references/agent-reference.md#web-pages).
 
 ## Coordinates (fallback)
 
@@ -138,3 +170,4 @@ Agent mode covers app reads and input on every simulator, including the iPhone D
 | run a command with no UI target (`list-simulators`, `displays`, `screenshot`, `button`, `shutdown`) or a gesture with no agent form | [cli-quick-reference.md](references/cli-quick-reference.md) |
 | record or stream video | [recording-reference.md](references/recording-reference.md) |
 | stage text on the clipboard | [clipboard-reference.md](references/clipboard-reference.md) |
+| show a simulator live on the user's iPhone or iPad, or pair that device (`axe remote`, long-running, prints JSON events), or put a build of their app on it (`axe remote build`) | [mirror-reference.md](references/mirror-reference.md) |

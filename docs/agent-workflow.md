@@ -6,15 +6,8 @@
 `docs/development-workflow.md` owns OpenSpec mechanics; `docs/testing.md` owns
 test value, check selection, result reuse and stopping. Follow those sources
 instead of maintaining a second task checklist.
-Use separate worktrees for concurrent sessions.
-A new worktree has no installed tools. Before the Python suite, run
-`npm ci --ignore-scripts --no-audit --no-fund` in it, and run commands through
-`mise exec --` when the shell does not use the pinned Node. Without this setup the
-suite reports import errors that are not defects of the change.
-Uncommitted files of another session in a shared checkout also fail the CI cache
-guard tests (`test_ci_ios`); run the suite in a clean worktree.
-Publication follows the [shared Git policy](../AGENTS.md#work-and-authority):
-one branch owner publishes an authorized complete batch; local checkpoints stay local.
+
+Git authority and publication follow the [shared Git policy](../AGENTS.md#work-and-authority).
 
 Both clients load one tracked skill tree:
 
@@ -28,6 +21,43 @@ purpose and provenance; `skills-lock.json` pins content and licenses. After
 changes, run `python3 tools/verify-skills.py`. Refresh client discovery in a new
 session if needed. Client trust and runtime permissions remain separate from
 project authority.
+
+## Concurrent sessions and disk space
+
+Concurrent sessions either share the main checkout or each use a worktree under
+`.claude/worktrees/`. In a shared checkout, another session can edit, commit, or
+push the same branch while you work: stage explicit paths, commit only your own
+files, and never revert a change that you did not make.
+
+A worktree with its builds takes several gigabytes, and full disks stopped
+builds with `ENOSPC`. The session that starts worktree sessions owns their
+cleanup: after it merges a branch and that session ends, it runs
+`python3 tools/clean-worktrees.py`. The script lists each worktree under
+`.claude/worktrees/` whose branch or detached commit is merged into `main`, with
+its size, and changes nothing. With `--apply` it runs `git worktree remove` and
+deletes the merged branch. It keeps a worktree with uncommitted changes, the
+worktree that runs it, and a worktree whose commit is on the first-parent line
+of `main`, because a new session has no commits of its own yet. Make sure that
+the session of each listed worktree ended before `--apply`. The session start
+hook names each worktree under `.claude/worktrees/` whose branch is merged, and
+warns below 40 GB of free space. Keep logs and results in the `.local-output/`
+folder of the checkout that runs the command, never in `.claude/worktrees/` itself.
+
+At most three subagents run at the same time; the client refuses more. Start a
+fourth only after one of them ends. A subagent that stops at its turn limit keeps
+its context: continue it with `SendMessage` and ask for its report first. Do not
+start a new agent for the same task.
+
+Xcode `RenderPreview` fails in a worktree with `SourceFileNotFoundInProjectError`,
+because Xcode has the project of the main checkout open. In a worktree, use the
+snapshot tests or the app on the Simulator instead (`docs/testing.md`).
+
+A new worktree has no installed tools. Before the Python suite, run
+`npm ci --ignore-scripts --no-audit --no-fund` in it, and run commands through
+`mise exec --` when the shell does not use the pinned Node. Without this setup the
+suite reports import errors that are not defects of the change.
+Uncommitted files of another session in a shared checkout also fail the CI cache
+guard tests (`test_ci_ios`); run the suite in a clean worktree.
 
 ## Ponytail
 
@@ -65,12 +95,13 @@ writes a duplicate skill into `.claude/commands`, which competes with the real o
 
 `tools/agent-hooks.py` serves both clients. Command tests live in
 `tools/tests/test_agent_hooks.py`. Hooks report feedback and never deny a tool
-call. Stop feedback appears once for each distinct finding set.
+call. When the stop hook has a new finding, it blocks the end of the turn one
+time and names only the findings that it did not report before.
 
 | Event | Feedback |
 | --- | --- |
-| Session start | Active change count and on-demand progress command; Simulator, tool, and Swift index warnings |
-| Edit | Record session paths; add a pre-release reminder for new Swift migration APIs; report new String Catalog text that explains the layout (EN) or reads as generated copy (EN and RU) (`tools/screen_text_lint.py`) |
+| Session start | Active change count, changes whose tasks are all done, and on-demand progress command; merged session worktrees and low free space; Simulator, tool, and Swift index warnings |
+| Edit (Claude `Edit`, `Write`, `NotebookEdit`, and the Xcode MCP `XcodeWrite` and `XcodeUpdate`; Codex `apply_patch`) | Record session paths; add a pre-release reminder for new Swift migration APIs; report new Swift comment lines (ADR 0001, `tools/swift_comments.py`); on the first screen file of a session (`.swift` or `.xcstrings` under `Sources/VeyrandiUI/`, `App/`, `Widgets/`, `Share/`, `Mac/`), add one note to read the `DESIGN.md` sections, run `design-review`, and use `ios-accessibility`; report new String Catalog text that explains the layout (EN) or reads as generated copy (EN and RU) (`tools/screen_text_lint.py`) |
 | Stop | Added snapshot recording, skipped tests, unowned TODO/FIXME in applicable Swift files, and whitespace errors in edited files |
 
 Edit hooks do not format files, regenerate the project, or start validators.
@@ -94,10 +125,43 @@ The plugin's `agents/` directory owns `simulator-runner`, `ci-triager`,
 `.codex/agents/*.toml` files refer to those same files. Assign a subagent only
 when authorized; the parent owns combined verification.
 
-`.claude/settings.json` and `.codex/rules/veyrandi.rules` permit repository
-commands without changing Git or device authority. Rules have no globs; add
-new tool scripts explicitly. Check a rule with
+The owner explicitly allows all Git, GitHub CLI, and Simulator commands with no
+prompt, for the main session and for subagents; [AGENTS.md](../AGENTS.md#work-and-authority)
+records this authority. `.claude/settings.json` and `.codex/rules/veyrandi.rules`
+allow `git`, `gh`, `xcrun simctl`, and the repository tools. Codex rules have no
+globs; add new tool scripts there explicitly. Check a rule with
 `codex execpolicy check --rules .codex/rules/veyrandi.rules -- <command>`.
+
+`build-gate` is the machine-wide build slot of the owner's Mac and of the CI
+host (`~/.local/bin/build-gate`); the repository does not contain it. Run heavy
+work in it, such as Simulator tests, analysis, and the full check, so that
+concurrent sessions do not build at the same time:
+`build-gate -- ./tools/test-ios.sh ui VeyrandiUITests/<Class>`. Both clients
+allow it around the repository tools and Swift package builds. When the command
+is not on `PATH`, run the inner command directly.
+
+## Git hooks
+
+`tools/git-hooks/` holds tracked Git hooks for all clients and people. Turn them
+on one time for the clone with `git config core.hooksPath tools/git-hooks`. The
+setting is in the shared `.git/config`, so it applies to all worktrees at once;
+each worktree runs the hooks of its own checkout. Tests live in
+`tools/tests/test_git_hooks.py`.
+
+| Hook | Rejects or runs |
+| --- | --- |
+| `commit-msg` | A subject that is not `type(scope): subject` with a type from `feat`, `fix`, `docs`, `test`, `build`, `chore`, `refactor`, `perf`, `ci`, `style`, or `revert`; the default `Merge branch` and `Revert "..."` subjects; a line that contains `codex` in any case; a `Co-Authored-By` trailer; a CI-skip marker such as `[skip ci]` or `skip-checks: true` |
+| `pre-push` | The same message rules for each commit that no remote-tracking ref has, and a branch or tag name that contains `codex`; then `./tools/lint.sh` when Swift files or lint settings changed, and `python3 tools/verify-project.py` when `project.yml` or the Xcode project changed |
+
+The commit hook accepts a `fixup!`, `squash!`, or `amend!` subject on a
+Conventional subject, because `git commit --fixup` and `git rebase --autosquash`
+need it for local work. The push hook rejects these subjects: squash them before
+publication. Each failure prints one line. `pre-push` stops before the checks
+when a message fails. `lint.sh` takes no paths, so it checks the whole working
+tree (about 100 seconds), not the pushed commits. A push to a remote with no
+remote-tracking refs checks all of the history, and old commits can fail. Run Git
+from a shell with the mise tools. `--no-verify` skips the hooks; use it only when
+the owner asks.
 
 ## Language and Xcode tools
 
@@ -106,8 +170,12 @@ For SourceKit-LSP setup, Swift navigation, and index freshness, read
 Verify the runtime tool catalog; configuration alone does not prove availability.
 
 `.mcp.json` and `.codex/config.toml` register `xcrun mcpbridge`. Xcode must run
-with external agent access enabled. Select models and reasoning effort in the
-client; this repository does not pin them or change permission settings.
+with external agent access enabled. Select the model and reasoning effort of
+the main session in the client. The Claude plugin agents name a default model
+in their front matter: `opus` for `design-reviewer` and `money-reviewer`, and
+`sonnet` for the other four. A client agent setting overrides it. The Codex
+agents set no model. [Shared automation](#shared-automation) lists the command
+permissions that the repository allows.
 
 ## Skill maintenance
 

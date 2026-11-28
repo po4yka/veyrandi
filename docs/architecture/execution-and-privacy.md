@@ -1,7 +1,7 @@
 # Execution and privacy
 
-Status: proposed contracts. No financial command, permission system, background
-worker, or external data flow is implemented by this document. See the
+Status: accepted contracts. The ledger commands, the opt-in personal sync, and the
+provider routes follow them in code; the other flows here are planned. See the
 [overview](../architecture.md) and [module contracts](module-contracts.md).
 
 ## Commands and queries
@@ -116,3 +116,8 @@ These are planned checks. Follow [AI privacy](../features/experience/f-076-ai-co
 [testing](../testing.md). Update manifests and usage descriptions when actual data
 use changes. End-to-end encryption is a required sync contract, with implementation evidence
 needed before enabling sync. Do not claim remote erasure beyond observed scope.
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`network-outside-integrations`](../rules.md#source-rules), [`observable-off-main-actor`](../rules.md#source-rules).

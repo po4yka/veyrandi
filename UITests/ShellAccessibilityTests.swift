@@ -23,20 +23,6 @@ final class ShellAccessibilityTests: XCTestCase {
         try await auditSheetsAndMenus(launching: ShellLaunch.english)
     }
 
-    func testPopulatedAddCanExpandUsingTheNativeGrabber() async throws {
-        let app = launchShell(ShellLaunch.english)
-        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
-        openShellSheet(from: "shell.toolbar.add", in: app)
-        XCTAssertTrue(
-            app.buttons["native.entry.manual"].waitForExistence(timeout: shellTimeout), "The actual chooser must open.")
-        try await expandAddSheet(in: app)
-        let recent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.recent."))
-            .firstMatch
-        XCTAssertTrue(
-            recent.waitForExistence(timeout: shellTimeout), "The large chooser must show its populated recent records.")
-        try auditPresentedSurface(in: app)
-    }
-
     func testPopulatedLargeAddShowsAllRecentRowsAndPassesTheAudit() async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }

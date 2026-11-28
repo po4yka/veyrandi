@@ -96,7 +96,7 @@
         private var weekPeriod: FinancialDateRange {
             let period = snapshot.week.period
             guard snapshot.query.today >= period.start else { return period }
-            return (try? .init(start: period.start, end: min(period.end, snapshot.query.today))) ?? period
+            return FinancialDateRange(checkedStart: period.start, end: min(period.end, snapshot.query.today)) ?? period
         }
 
         private var goalTarget: Money? {
@@ -220,10 +220,6 @@
             }
         }
 
-        private var colors: OverviewColors {
-            .init(palette: palette)
-        }
-
         private var hue: Color {
             switch kind {
             case .topSpending: snapshot.week.categories.first.map(OverviewColors.category) ?? Lumen.tint(palette)
@@ -284,7 +280,12 @@
 
         private var nextDebtPayment: NativeDebtPaymentStep? {
             guard let read = ledger.financialRead, let plans = ledger.book?.capital.debts else { return nil }
-            return try? NativeDebtPaymentTimeline.next(of: plans, read: read, cutoff: snapshot.query.today)
+            do {
+                return try NativeDebtPaymentTimeline.next(of: plans, read: read, cutoff: snapshot.query.today)
+            } catch {
+                NativeFailureLog.record("overview next debt payment", error)
+                return nil
+            }
         }
     }
 
@@ -311,7 +312,7 @@
                 let text = Localizer(locale: locale)
                 let since = date.formatted(.dateTime.locale(locale).day().month().year())
                 let magnitude =
-                    (try? change.amount.isNegative ? change.amount.negated() : change.amount) ?? change.amount
+                    change.amount.isNegative ? change.amount.negated() : change.amount
                 let value = (change.isEstimated ? "≈\u{00A0}" : "") + text.money(magnitude)
                 let sentence =
                     change.amount.isZero && !change.isEstimated

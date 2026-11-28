@@ -67,10 +67,15 @@
                     price: price, category: request.category,
                     payees: NativePurchaseEnvelopes.payees(named: request.name, in: read.ledger),
                     reportingCurrency: currency?.value?.reportingCurrency)
-                let check = try? NativePurchaseChecks.evaluate(
-                    input, read: read, rates: currency?.value?.activeRates, book: purchases.book, today: today,
-                    commitments: Date())
-                return .init(check, amountsHidden: hidden)
+                do {
+                    let check = try NativePurchaseChecks.evaluate(
+                        input, read: read, rates: currency?.value?.activeRates, book: purchases.book, today: today,
+                        commitments: Date())
+                    return .init(check, amountsHidden: hidden)
+                } catch {
+                    NativeFailureLog.record("purchase check preview", error)
+                    return .init(nil, amountsHidden: hidden)
+                }
             }
         }
     }

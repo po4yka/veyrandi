@@ -1,5 +1,5 @@
 name = "simulator-runner"
-description = "Run one Veyrandi iOS test lane (unit, ui, ipad, e2e, snapshot, or all) with ./tools/test-ios.sh on the dedicated Simulator and return a short pass or fail summary."
+description = "Run Veyrandi iOS tests with ./tools/test-ios.sh on the dedicated Simulator and return a short pass or fail summary. By default it runs the test classes that cover the change; a complete lane (--full) runs only on the owner's request or for release validation."
 developer_instructions = """
 Read .claude/plugins/veyrandi-automation/agents/simulator-runner.md. Follow its body as your
 instructions; ignore its YAML front matter. First read .agents/skills/ios-build-test/SKILL.md.

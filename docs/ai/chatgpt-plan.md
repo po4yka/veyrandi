@@ -4,7 +4,7 @@ The integration uses a Safari browser sheet and an HTTP listener bound to the
 device loopback address. It supports one connected account for text in Ask AI.
 OpenAI receives the selected context and associates usage with that account.
 The device stores rotating credentials in Keychain. Financial history uses a
-local credential handle. See the [implementation checks](../../openspec/changes/connect-chatgpt-plan/evidence.md)
+local credential handle. See the [implementation checks](../../openspec/changes/archive/2026-11-28-connect-chatgpt-plan/evidence.md)
 for native and account acceptance.
 
 ## Confirmed provider capability

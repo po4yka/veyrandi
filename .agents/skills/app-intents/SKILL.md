@@ -12,6 +12,7 @@ os_version: iOS 27 / macOS 27
 > **Veyrandi override.** `App/SystemSurfaces/Intents/` holds the current intents.
 > An intent that exposes a financial value sets an authentication policy and follows hidden mode (`docs/design/spec/12-setup-spaces-and-privacy.md`) and `../ios-privacy/SKILL.md`.
 > Strings go to the catalogs `App/SystemSurfaces/AppIntents.xcstrings` and `App/SystemSurfaces/AppShortcuts.xcstrings`.
+> The snippets in this skill have comments. Remove each comment when you copy a snippet into Swift code (`docs/adr/0001-no-code-comments.md`).
 
 Build intents that expose your app's functionality to Siri, Shortcuts, Spotlight, and Apple Intelligence. Covers the full App Intents framework from basic actions through advanced features like interactive snippets, intent modes, visual intelligence integration, and Spotlight entity indexing.
 
@@ -110,7 +111,7 @@ What do you need?
 | Entity identifiers on notifications, Now Playing, AlarmKit | iOS 27 | UserNotifications, NowPlaying, AlarmKit |
 | AppIntentsTesting framework | iOS 27 (Xcode 27); tests need an iOS 27 Simulator runtime | AppIntentsTesting |
 
-Gate every API newer than the deployment target. Veyrandi targets iOS 26.0: put iOS 26.4 APIs (`CancellableIntent`, `IntentCancellationReason`) behind `@available(iOS 26.4, *)` and iOS 27 APIs behind `@available(iOS 27, *)` or `if #available`. APIs at iOS 26.0 or lower need no gate.
+Gate every API newer than the deployment target. Veyrandi targets iOS 27.0: iOS 26.4 and iOS 27.0 APIs (`CancellableIntent`, `IntentCancellationReason`) need no gate on iOS. Put APIs newer than iOS 27.0 behind `@available` or `if #available`. On macOS the target is 26.0, so gate macOS 26.4 and macOS 27 APIs.
 
 ## Quick Reference
 
@@ -166,9 +167,8 @@ Apply patterns from the reference files. Check for common mistakes (see Top Mist
 
 ### 4. Cross-Reference
 
-- For **Visual Intelligence camera search**, see `apple-intelligence/visual-intelligence/`
-- For **Foundation Models on-device LLM**, see `apple-intelligence/foundation-models/`
-- For **deep linking from intents**, see `generators/deep-linking/` skill
+- For **Visual Intelligence camera search**, see the Visual Intelligence section of `advanced-features.md`
+- For **Foundation Models on-device LLM**, see `../foundation-models/SKILL.md`
 
 ## Top Mistakes
 

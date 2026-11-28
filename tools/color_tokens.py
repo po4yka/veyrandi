@@ -58,7 +58,7 @@ def rgb(h):
 
 def over(fg, bg, alpha):
     """fg at alpha over an opaque bg, in sRGB as CSS composites it."""
-    return '#%02X%02X%02X' % tuple(round((alpha * f + (1 - alpha) * b) * 255) for f, b in zip(rgb(fg), rgb(bg)))
+    return '#%02X%02X%02X' % tuple(round((alpha * f + (1 - alpha) * b) * 255) for f, b in zip(rgb(fg), rgb(bg), strict=True))
 
 
 def contrast(a, b):
@@ -78,7 +78,7 @@ CVD = {
 def oklab(h, kind=None):
     v = [_lin(c) for c in rgb(h)]
     if kind:
-        v = [max(0.0, min(1.0, sum(m * x for m, x in zip(row, v)))) for row in CVD[kind]]
+        v = [max(0.0, min(1.0, sum(m * x for m, x in zip(row, v, strict=True)))) for row in CVD[kind]]
     r, g, b = v
     l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
     m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
@@ -108,9 +108,9 @@ def load(path):
     try:
         data = json.loads(Path(path).read_text())
     except FileNotFoundError:
-        raise InputError(f'{path}: token source not found')
+        raise InputError(f'{path}: token source not found') from None
     except json.JSONDecodeError as error:
-        raise InputError(f'{path}: invalid JSON ({error})')
+        raise InputError(f'{path}: invalid JSON ({error})') from error
     missing = [k for k in REQUIRED if k not in data]
     if missing:
         raise InputError(f'{path}: missing required keys: {", ".join(missing)}')

@@ -16,9 +16,9 @@ final class NativeAutomationEntryInbox {
         pending = store?.pending() ?? []
     }
 
-    func receive(_ request: NativeAutomationEntryRequest) {
+    func receive(_ request: NativeAutomationEntryRequest) throws {
+        try store?.add(request)
         pending.append(request)
-        try? store?.add(request)
     }
 
     func take(spaceID: UUID) -> [NativeAutomationEntryRequest] {
@@ -28,17 +28,24 @@ final class NativeAutomationEntryInbox {
     }
 
     func finished(_ requests: [NativeAutomationEntryRequest]) {
-        try? store?.remove(requests)
+        do {
+            try store?.remove(requests)
+        } catch {
+            NativeFailureLog.record("automation request remove", error)
+        }
     }
 
     private static var file: NativeAutomationRequestStore? {
-        (try? FileManager.default.url(
-            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true))
-            .map {
-                NativeAutomationRequestStore(
-                    url: $0.appendingPathComponent("Automation", isDirectory: true)
-                        .appendingPathComponent("requests.json", isDirectory: false))
-            }
+        do {
+            let support = try FileManager.default.url(
+                for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            return NativeAutomationRequestStore(
+                url: support.appendingPathComponent("Automation", isDirectory: true)
+                    .appendingPathComponent("requests.json", isDirectory: false))
+        } catch {
+            NativeFailureLog.record("automation request store location", error)
+            return nil
+        }
     }
 }
 
@@ -68,7 +75,12 @@ enum RecordEntryHandoff {
             }
             return .done(failure(error))
         }
-        NativeAutomationEntryInbox.shared.receive(request)
+        do {
+            try NativeAutomationEntryInbox.shared.receive(request)
+        } catch {
+            NativeFailureLog.record("automation entry handoff", error)
+            return .done(unavailable)
+        }
         return .done(
             IntentDialog(LocalizedStringResource("Review it in Veyrandi. Not saved yet.", table: "AppIntents")))
     }

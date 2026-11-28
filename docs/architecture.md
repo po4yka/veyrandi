@@ -86,6 +86,7 @@ inputs, and exclusions.
 | `VeyrandiPersistence` | Durable records, attachments, atomic writes, and recovery |
 | `VeyrandiIntegrations` | Source adapters, model routes, statistics, and prices |
 | `VeyrandiUI` | Views, presentation state, navigation, and graphics |
+| `VeyrandiCLI` | The `veyrandi` command over a local book folder |
 | `App/` | Concrete dependency composition, scenes, and platform setup |
 
 Add interfaces only when a selected slice needs them. Domain calculations do not

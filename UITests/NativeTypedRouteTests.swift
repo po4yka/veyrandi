@@ -29,7 +29,10 @@ final class NativeTypedRouteTests: XCTestCase {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         let link = app.buttons["native.overview.unavailable"]
-        for _ in 0..<12 where !link.exists { app.swipeUp() }
+        for _ in 0..<12 {
+            guard !link.exists else { break }
+            app.swipeUp()
+        }
         guard link.exists else {
             XCTAssertFalse(app.shellElement("native.overview.unavailable.page").exists)
             return

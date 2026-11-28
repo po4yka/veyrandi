@@ -23,7 +23,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `swiftui-pro` | SwiftUI code review: deprecated API, data flow, navigation, accessibility, localization, performance | [twostraws/SwiftUI-Agent-Skill 2.0.0](https://github.com/twostraws/SwiftUI-Agent-Skill/tree/f9800713b24580bc444931949aad4519128605e8/swiftui-pro), MIT |
 | `swiftdata-pro` | SwiftData review: autosave, relationships, delete rules, predicates, CloudKit limits, indexes | [twostraws/SwiftData-Agent-Skill 1.0](https://github.com/twostraws/SwiftData-Agent-Skill/tree/922d989473a9914210b41529a1ac5636aff4b8c1/swiftdata-pro), MIT |
 | `core-data-expert` | Core Data stack, contexts, saving and rollback, fetching, persistent history, constraints | [AvdLee/Core-Data-Agent-Skill 1.0.0](https://github.com/AvdLee/Core-Data-Agent-Skill/tree/855ca7d0df50e82b00c12881dd9cd23c19ef5f49/core-data-expert), MIT |
-| `axe` | Read, operate, and capture the running app on the dedicated Simulator with the AXe CLI | [cameroncooke/AXe 2.0.4](https://github.com/cameroncooke/AXe/tree/3e4100f6805b78a2b457935afa086e95d1c8cf7d/agent-plugin/skills/axe), MIT |
+| `axe` | Read, operate, and capture the running app on the dedicated Simulator with the AXe CLI | [cameroncooke/AXe 2.2.0](https://github.com/cameroncooke/AXe/tree/581c5b78960cd3f088f4f99a4e9fe12d4fb960fb/agent-plugin/skills/axe), GPL-3.0 |
 | `ux-writing` | Interface text: labels, alerts, empty states, errors, feature names | [Apple platform skills](#apple-platform-skills), MIT |
 | `typography` | Text styles, Dynamic Type, San Francisco and custom font scaling | [Apple platform skills](#apple-platform-skills), MIT |
 | `sf-symbols` | Symbol selection, rendering modes, custom symbols, symbol animation | [Apple platform skills](#apple-platform-skills), MIT |
@@ -33,6 +33,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `fitness-functions` | Tests that enforce documented architecture rules, such as module boundaries | [Apple platform skills](#apple-platform-skills), MIT |
 | `ios-app-icons` | Identity discovery, icon concepts and comparison, 24 material profiles, flat illustrations, safe export, and Icon Composer 27 | Waterlemon Icon Skills 1.0.30 archive, adapted for this project; purchased by the owner with the right to modify and redistribute (`LicenseRef-Waterlemon-Purchase`) |
 | `ios-build-test` | Local check, XcodeGen, unsigned builds, dedicated Simulator tests | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `merge-session-branch` | Merge a finished child session branch into main, check and push the batch, remove the worktree and branch | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-accessibility` | Dynamic Type, VoiceOver, focus, contrast, motion, adaptive layout | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `veyrandi-cli` | Business logic from the terminal: `swift run veyrandi` reads, commits, and parses capture text against the real ledger store, makes a grant, and serves the agent tools on stdin and stdout | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `delete-comment` | Classify the remaining Swift comments, move decisions to ADRs, list excuses as issues, strip the comments, and shrink the comment baseline | Project-authored, PolyForm-Noncommercial-1.0.0 |
@@ -64,7 +65,7 @@ second `SKILL.md` and a symbolic link to the references. The project does not co
 it: one `SKILL.md` and one reference set avoid a duplicate skill name and drift. Use `swiftui-pro` to review SwiftUI
 code against its checklist, and use `swiftui-expert-skill` to write or restructure
 SwiftUI code. The skill states that iOS 27 is the default deployment target. For
-Veyrandi, the deployment target is iOS 26.0, so gate iOS 27 APIs as described below.
+Veyrandi, the deployment target is iOS 27.0, so gate only APIs newer than 27.0.
 
 Veyrandi supports Dynamic Type from the start. Cloud skills can be selected
 after a concrete synchronization contract exists.
@@ -84,34 +85,30 @@ encrypted transport. The pre-release policy in `AGENTS.md` applies to every
 schema change.
 
 `core-data-expert` is the upstream folder at the pinned revision, with a copy of
-the upstream root license. SwiftData remains the persistence candidate. Use this
-skill for two tasks: to examine the Core Data behavior under SwiftData during the
-commit evaluation in the storage document, and to build a Core Data adapter if
-that evaluation selects one. Apply its stack, context, and DAO patterns only
+the upstream root license. The storage document selects the SwiftData ledger
+adapter. Use this skill for two tasks: to examine the Core Data behavior under
+that adapter, such as persistent history, merge policies, and contexts, and to
+build a Core Data adapter if the storage document selects one. Apply its stack,
+context, and DAO patterns only
 inside the app-specific persistence adapter. Its `migration.md` reference and its
 rule to prefer lightweight or staged migration do not apply before the first App
 Store publication. Do not use its `cloudkit-integration.md` reference: the storage
 document forbids automatic sync of plaintext financial models.
 
-`axe` is the upstream `agent-plugin/skills/axe` folder at the v2.0.4 commit, with
-a copy of the upstream root license. The project does not copy the upstream
-plugin manifests. `.mise.toml` pins the matching AXe CLI; install it with
-`mise install`, not with the Homebrew commands in step 1 of the skill. These
-project rules have priority over the skill:
-
-- Use only the dedicated Simulator of `VEYRANDI_SIMULATOR_ID`; pass its UDID to
-  each command. Never use a personal Simulator or a physical device without an
-  explicit request.
-- Do not run `axe agent`. It sends the accessibility tree to external model
-  services. Agent mode (`--agent`) runs locally and is permitted.
-- Write screenshots and recordings to `.local-output/`.
-- AXe output is evidence for an agent, not test acceptance. Tests, lanes, and CI
-  continue to use XCTest; [testing](testing.md#inspect-the-running-app) owns these rules.
+`axe` is the upstream `agent-plugin/skills/axe` folder at the v2.2.0 commit, with
+a copy of the upstream root license. From AXe 2.1.0 that license is GPL-3.0, not
+MIT; it applies to this folder only, and the rest of the repository keeps its PolyForm Noncommercial
+1.0.0 license. The project does not copy the upstream plugin manifests.
+`.mise.toml` pins the matching AXe CLI. The project note at the top of the skill
+holds the project rules, because an agent that loads the skill does not load this
+document: `mise install` instead of Homebrew, the dedicated Simulator of
+`VEYRANDI_SIMULATOR_ID`, no `axe agent`, `axe remote` only on explicit request,
+and output in `.local-output/`.
 
 SwiftUI 5.2.1 replaced the setup pin 4.2.0 on user request. It adds guidance
 for resizable layouts, safe areas, display scale, toolbars, and soft deprecation.
 Some references describe iOS 27 and iOS 27.1 APIs. The deployment target is
-iOS 26.0. Verify each API against the installed SDK and gate it with
+iOS 27.0. Verify each API against the installed SDK and gate it with
 `#available` before use. The iOS 27.1 APIs (iPhone Duo layouts and vertical bars)
 need the Xcode 27.1 SDK or later; with Xcode 27.0 they do not compile, even under
 `#available`. The project pins Xcode 27.2, whose SDK declares them: gate each use
@@ -185,8 +182,9 @@ Use these procedures for distinct design and investigation tasks:
 
 The local skills use original project instructions. External research and media
 stay in ignored local output. No external UI library is needed for these skills.
-Imported specialist skills remain pinned. They are unchanged, except for the
-recorded frontmatter change in the [Apple platform skills](#apple-platform-skills).
+Imported specialist skills remain pinned. They differ from upstream only by the
+recorded frontmatter change in the [Apple platform skills](#apple-platform-skills)
+and the [local audit corrections](#local-audit-corrections).
 
 For native controls, typography, input, materials, or operation feedback, read
 [native UI quality](../.agents/skills/ios-build-test/references/native-ui-quality.md).
@@ -251,7 +249,7 @@ The project documents own the decisions. Use each skill for API and technique on
 The skills also name upstream skills that are not installed, for example
 `design/animation-patterns` or `foundation/attributed-string`. Use the project
 routes above and `swiftui-expert-skill` instead. Some text states that iOS 27 is
-the default deployment target. For Veyrandi, the target is iOS 26.0: verify each
+the default deployment target. For Veyrandi, the target is iOS 27.0: verify each
 API against the installed SDK and gate it with `#available`.
 
 ## User-level Apple references
@@ -342,6 +340,12 @@ status and file reads within a batch instead of a refresh after each artifact or
 task. After a regeneration, apply these changes again: the diff from the stock
 generated files to the locked copies is the record.
 
+Local change: the six generated skills do not contain the store-selection,
+project-check, and missing-root paragraphs. Those paragraphs told the agent to
+run `openspec store list` and to offer `openspec init`, against the project note
+in the same file; this repository always has its local root. After a
+regeneration, remove these paragraphs again.
+
 ## Local SDK 27 corrections
 
 On 2026-10-12 an audit checked every Apple skill against the Xcode 27.0 SDK
@@ -397,10 +401,21 @@ revision by these corrections, in addition to the SDK 27 corrections. After an
 upstream update, keep a correction only when upstream has not fixed it, and record
 the result here.
 
-- `app-intents`: the availability rule gates iOS 26.4 APIs for the iOS 26.0
-  deployment target.
+- `app-intents`: the availability rule gates only APIs newer than the iOS 27.0
+  deployment target on iOS, and macOS 26.4 or later APIs on macOS.
+- `appllama-usage`: the description starts the skill for reference research with
+  the MCP, not for each screen task while the MCP is connected.
+- `foundation-models`: the description limits the skill to the Apple on-device
+  model and points other providers to the project note.
+- `ponytail-review`: the description sends a SwiftUI checklist review, a screen
+  design review, and a motion review to their skills.
+- `axe`: a project note states the installation, Simulator, `axe agent`,
+  `axe remote`, and output rules; step 1 installs with `mise install`; step 2
+  uses the dedicated Simulator; the description limits physical devices and
+  `axe remote` to an explicit request.
 - `core-data-expert`: a project override block; the description limits the skill to
-  the storage evaluation and a selected adapter; the migration and CloudKit rules
+  Core Data behavior under the SwiftData adapter and a selected Core Data adapter;
+  the migration and CloudKit rules
   and routes state the pre-release and no-sync policy.
 - `swiftdata-pro`: the description does not select SwiftData; the SwiftData
   preference line and the migration schema rule are replaced by the storage,
@@ -449,7 +464,7 @@ regeneration, apply a correction again only when the source has not fixed it.
   `openspec-apply-change` marks a task only after its check passed.
   `openspec-propose` validates the change with `--strict`. `openspec-sync-specs`
   uses `npm run spec:check`.
-- `swiftui-expert-skill`: `#available` only for APIs newer than iOS 26.0; no gates
+- `swiftui-expert-skill`: `#available` only for APIs newer than iOS 27.0; no gates
   or fallbacks in the Liquid Glass, chart, and layout references. The Liquid Glass
   reference keeps glass on the control layer and on floating elements (DESIGN.md
   section 9) and uses system toolbars and button
@@ -463,12 +478,15 @@ regeneration, apply a correction again only when the source has not fixed it.
   isolation settings (a nonisolated async function runs on the actor of its
   caller; `@concurrent` leaves it); snippets that did not compile in Swift 6 mode;
   package additions marked as not approved; the migration and CloudKit routes of
-  `core-data-expert` removed; test value belongs to `docs/testing.md`.
+  `core-data-expert` marked as not used before publication and not used in Veyrandi;
+  test value belongs to `docs/testing.md`.
 - `fitness-functions`: the network sentinel uses
   `URLSessionConfiguration.protocolClasses`, because `URLProtocol.registerClass`
   reaches `URLSession.shared` only; the import fence matches imports that have an
   attribute, an access modifier, or a kind keyword; contract pins cite the
-  contract, not a history.
+  contract in the test name and failure message, not in a comment or a history; a
+  project note forbids comments in copied tests (ADR 0001); the examples use
+  Veyrandi root destinations instead of another project's types.
 - `app-intents`: the balance example sets an authentication policy; the pointer to
   a file in the user's Downloads folder is removed.
 
@@ -506,8 +524,8 @@ vendored skills below differ from their source by these corrections also.
 - `swiftui-expert-skill`: a project block at the top of `SKILL.md` states that the
   surface examples of the references are generic, that a screen uses the
   design-system surfaces, that only the one prominent action has tinted glass, and
-  that iOS 26.0 APIs need no gate. `references/charts-accessibility.md` has no
-  `#available` gate or fallback chart for iOS 26.0 APIs. The material, list
+  that iOS 27.0 APIs need no gate. `references/charts-accessibility.md` has no
+  `#available` gate or fallback chart for iOS 27.0 APIs. The material, list
   background, plot background, and sheet background examples are unchanged.
 - `swiftui-pro`: a project block at the top of `SKILL.md` with the same surface rule;
   the material card example in `references/performance.md` is unchanged.
@@ -535,6 +553,24 @@ The local skills had the same audit:
   content and links to section 9. The Places report reference states that its
   mockup test is retired.
 
+Local corrections on 2026-11-28. An audit of the agent harness found these debts:
+
+- `app-intents`: the Visual Intelligence pointers go to the section in
+  `advanced-features.md` and to the Apple documentation, the Foundation Models
+  pointer goes to `../foundation-models/SKILL.md`, and the pointer to the
+  uninstalled deep-linking skill is removed. The project block tells agents to
+  remove the comments when they copy a snippet (ADR 0001). The snippets keep their
+  comments, because the Good and Wrong labels and the WWDC rules in them are the
+  content of the reference.
+- `widget-generator`: `templates.md` has no comments in its snippets, because
+  agents copy the templates whole. The provider call order, the multiple-entry
+  timeline, the bundle rule, and the tap-target rule are prose before the
+  snippets; the Good and Bad labels are prose between them.
+  `veyrandi-live-activity.md` no longer names the retired handoff or its Python
+  tests, and the mockup fixture audit of 2026-10-11 is removed.
+- `ios-mapkit`: the Places report reference no longer names the retired handoff,
+  the root mockup, or the retired mockup test; it keeps the native tests.
+
 ## Integrity and updates
 
 `skills-lock.json` records full GitHub commit revisions, source paths, licenses,
@@ -559,7 +595,7 @@ or run Instruments recording. It also checks these limits:
   "Use after", or "Use on" clause, and `SKILL.md` or a file that it reaches names
   each `references/*.md` file.
 - Neighbors: the confusable pairs in the verifier (the motion pair, the SwiftUI
-  pair, and `design-review`) send the neighbor's
+  pair, `design-review`, and `ponytail-review`) send the neighbor's
   task to the neighbor with "use <name>".
 - Routing: each skill folder is in the first column of a skill table in this
   file or in the OpenSpec list, each such entry names a folder, each link to

@@ -109,7 +109,11 @@
                 .accessibilityElement(children: .contain)
                 Section {
                     Button {
-                        if let input = try? NativeBudgetInput(editing: plan) { editor = .init(input: input) }
+                        do {
+                            editor = .init(input: try NativeBudgetInput(editing: plan))
+                        } catch {
+                            NativeFailureLog.record("planning lead budget edit input", error)
+                        }
                     } label: {
                         Text.shell("Edit budget")
                     }

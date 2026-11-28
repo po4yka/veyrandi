@@ -4,7 +4,7 @@ import VeyrandiApplication
 import VeyrandiCore
 
 private enum MacPage: Hashable {
-    case overview, journal
+    case overview, journal, review
 }
 
 struct MacLedgerWindow: View {
@@ -111,51 +111,23 @@ struct MacLedgerWindow: View {
 
     @ViewBuilder private var content: some View {
         if let book = ledger.read?.ledger {
-            let units = entryUnits
-            if let unit = units.first(where: { $0.id == selectedUnit }) ?? units.first,
-                let account = book.accounts.first(where: { $0.id == unit.account.id })
-            {
-                NavigationSplitView {
-                    List(selection: $page) {
-                        Label("Overview", systemImage: "chart.bar").tag(MacPage.overview)
-                        Label("Journal", systemImage: "list.bullet").tag(MacPage.journal)
-                    }
-                    .navigationSplitViewColumnWidth(min: 150, ideal: 180, max: 260)
-                } detail: {
-                    VStack(spacing: 0) {
-                        if units.count > 1 && (page != .journal || enteringExpense) {
-                            Picker("Account", selection: Binding(get: { unit.id }, set: { selectedUnit = $0 })) {
-                                ForEach(units, id: \.id) { item in
-                                    let name = book.accounts.first { $0.id == item.account.id }?.name ?? ""
-                                    Text(verbatim: name + " · " + item.currency.code).tag(item.id)
-                                }
-                            }
-                            .padding(.horizontal)
-                        }
-                        if enteringExpense {
-                            MacEntryForm(ledger: ledger, unit: unit, input: $entryInput) { saved in
-                                enteringExpense = false
-                                if saved { page = .journal }
-                            }
-                        } else if page == .journal {
-                            journal(book)
-                        } else {
-                            overview(book, unit: unit, account: account)
-                        }
-                    }
+            NavigationSplitView {
+                List(selection: $page) {
+                    Label("Overview", systemImage: "chart.bar").tag(MacPage.overview)
+                    Label("Journal", systemImage: "list.bullet").tag(MacPage.journal)
+                    Label("Review", systemImage: "checklist").badge(ledger.waitingProposals).tag(MacPage.review)
                 }
-                .onChange(of: page) { _, _ in enteringExpense = false }
-            } else {
-                if book.accounts.isEmpty && (!ledger.status.enabled || ledger.status.lastSync != nil) {
-                    MacEntryForm(ledger: ledger, unit: nil, input: $entryInput) { _ in entryInput = MacEntryInput() }
-                } else if book.accounts.isEmpty {
-                    Button("Sync now") { Task { await ledger.sync() } }
-                } else if page == .journal {
+                .navigationSplitViewColumnWidth(min: 150, ideal: 180, max: 260)
+            } detail: {
+                if page == .review && !enteringExpense {
+                    MacAgentReviewView(ledger: ledger).id(book.spaceID)
+                } else if page == .journal && !enteringExpense {
                     journal(book)
                 } else {
-                    Button("Journal") { page = .journal }
+                    accountPage(book)
                 }
             }
+            .onChange(of: page) { _, _ in enteringExpense = false }
         } else if ledger.openFailed {
             ContentUnavailableView {
                 Label("Could not open the book", systemImage: "exclamationmark.triangle")
@@ -169,16 +141,46 @@ struct MacLedgerWindow: View {
 }
 
 extension MacLedgerWindow {
+    @ViewBuilder private func accountPage(_ book: LedgerBook) -> some View {
+        let units = entryUnits
+        if let unit = units.first(where: { $0.id == selectedUnit }) ?? units.first,
+            let account = book.accounts.first(where: { $0.id == unit.account.id })
+        {
+            VStack(spacing: 0) {
+                if units.count > 1 {
+                    Picker("Account", selection: Binding(get: { unit.id }, set: { selectedUnit = $0 })) {
+                        ForEach(units, id: \.id) { item in
+                            let name = book.accounts.first { $0.id == item.account.id }?.name ?? ""
+                            Text(verbatim: name + " · " + item.currency.code).tag(item.id)
+                        }
+                    }
+                    .padding(.horizontal)
+                }
+                if enteringExpense {
+                    MacEntryForm(ledger: ledger, unit: unit, input: $entryInput) { saved in
+                        enteringExpense = false
+                        if saved { page = .journal }
+                    }
+                } else {
+                    overview(book, unit: unit, account: account)
+                }
+            }
+        } else if book.accounts.isEmpty && (!ledger.status.enabled || ledger.status.lastSync != nil) {
+            MacEntryForm(ledger: ledger, unit: nil, input: $entryInput) { _ in entryInput = MacEntryInput() }
+        } else if book.accounts.isEmpty {
+            Button("Sync now") { Task { await ledger.sync() } }
+        } else {
+            Button("Journal") { page = .journal }
+        }
+    }
+
     private func overview(_ book: LedgerBook, unit: AccountUnit, account: Account) -> some View {
         TimelineView(.everyMinute) { context in
             VStack(alignment: .leading, spacing: 10) {
                 Text(account.name).font(.title2)
                 Text(context.date, format: .dateTime.day().month(.wide).year())
                     .foregroundStyle(.secondary)
-                if let day = try? DomainTimeZone.day(of: context.date, in: TimeZone.current.identifier),
-                    let balance = try? book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: day),
-                    case .anchored(let amount) = balance.basis
-                {
+                if let amount = anchoredBalance(book, unit: unit, at: context.date) {
                     MacMoneyText(money: amount)
                         .font(.system(.largeTitle, design: .rounded, weight: .semibold))
                         .accessibilityIdentifier("accountBalance")
@@ -190,6 +192,18 @@ extension MacLedgerWindow {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .navigationTitle("Overview")
+    }
+
+    private func anchoredBalance(_ book: LedgerBook, unit: AccountUnit, at date: Date) -> Money? {
+        do {
+            guard let day = try DomainTimeZone.day(of: date, in: TimeZone.current.identifier) else { return nil }
+            let balance = try book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: day)
+            guard case .anchored(let amount) = balance.basis else { return nil }
+            return amount
+        } catch {
+            NativeFailureLog.record("mac overview balance", error)
+            return nil
+        }
     }
 
     private func displayDate(_ day: FinancialDate) -> Date? {
@@ -226,7 +240,7 @@ extension MacLedgerWindow {
                             MacMoneyText(money: movement.amount)
                         }
                     }
-                    .padding(.vertical, 6)
+                    .padding(.vertical, 4)
                 }
             }
         }
@@ -234,7 +248,7 @@ extension MacLedgerWindow {
     }
 }
 
-private struct MacMoneyText: View {
+struct MacMoneyText: View {
     let money: Money
     @Environment(\.locale) private var locale
 

@@ -59,7 +59,11 @@ public actor NativeAutomaticBackupDisk: NativeAutomaticBackupStore {
         do {
             try backup.bytes.write(to: url, options: Self.writeOptions)
         } catch {
-            try? await codes.remove(id: backup.artifactID)
+            do {
+                try await codes.remove(id: backup.artifactID)
+            } catch {
+                NativeFailureLog.record("automatic backup code cleanup", error)
+            }
             throw error
         }
         return .init(id: backup.artifactID, createdAt: Date(timeIntervalSince1970: Double(millis) / 1000), url: url)

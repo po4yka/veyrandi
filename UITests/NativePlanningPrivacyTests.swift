@@ -3,9 +3,9 @@ import XCTest
 @MainActor
 final class NativePlanningPrivacyTests: XCTestCase {
     func testHiddenGoalNameIsNeutralInRowDetailAndFundingReviewAndReturnsWhenShown() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await setup(app)
+        let book = NativeTestBook(currency: "EUR").account("Private planning", opening: "500")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        let args = app.launchArguments
         shellTabButton(.planning, in: app).tap()
         chooseRootMoreItem("native.goal.new", in: app)
         let original = "Goal EUR 900 spent"
@@ -42,9 +42,9 @@ final class NativePlanningPrivacyTests: XCTestCase {
     }
 
     func testHiddenCashBudgetNameIsNeutralAcrossRetainedDetailAndAssignment() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await setup(app)
+        let book = NativeTestBook(currency: "EUR").account("Private planning", opening: "500")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        let args = app.launchArguments
         shellTabButton(.planning, in: app).tap()
         chooseRootMoreItem("native.budget.cash.new", in: app)
         let original = "Budget EUR 1200 left"
@@ -73,7 +73,7 @@ final class NativePlanningPrivacyTests: XCTestCase {
         XCTAssertFalse(pool.label.contains("€"), "The unassigned pool must not show money: \(pool.label).")
         let assign = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.assign."))
             .firstMatch
-        for _ in 0..<5 where !assign.exists || !assign.isHittable { app.swipeUp() }
+        for _ in 0..<5 { guard !assign.exists || !assign.isHittable else { break }; app.swipeUp() }
         XCTAssertTrue(assign.waitForExistence(timeout: shellTimeout)); assign.tap()
         XCTAssertTrue(app.staticTexts["Budget"].firstMatch.waitForExistence(timeout: shellTimeout))
         assertHidden(original, in: app); capture(app, name: "Hidden cash budget assignment header")
@@ -87,20 +87,6 @@ final class NativePlanningPrivacyTests: XCTestCase {
         assertCash500(in: app)
     }
 
-    private func setup(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
-        account.typeText("Private planning")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("500")
-        let ready = await waitForNativeAction(app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }; app.buttons["native.setup.save"].tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-    }
     private func hide(_ value: Bool, in app: XCUIApplication) async {
         shellTabButton(.overview, in: app).tap()
         openShellSheet(from: "shell.toolbar.avatar", in: app)

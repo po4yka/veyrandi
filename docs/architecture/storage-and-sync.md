@@ -128,7 +128,7 @@ concurrent failure cases. Future writers remain a separate implementation gate.
 
 ## Optional personal synchronization
 
-Synchronization is a separate later phase with mandatory end-to-end encryption
+Synchronization is opt-in, with mandatory end-to-end encryption
 and visible opt-in account, container, status, pending work, and local-only alternatives. Local save success is distinct from
 upload acknowledgement and from another device receiving the change. Sync must
 not overwrite a reviewed correction or label an unresolved conflict as current.
@@ -261,3 +261,8 @@ Until first confirmed App Store publication, change the current design directly
 and use fresh development/test stores. Do not add migrations, legacy decoders,
 or backward compatibility paths. This rule does not authorize deleting existing
 local records or another contributor's stores.
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`keychain-scope`](../rules.md#source-rules), [`swiftdata-cloud-sync`](../rules.md#source-rules), [`model-container-owner`](../rules.md#source-rules), [`cloudkit-container`](../rules.md#repository-rules).

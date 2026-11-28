@@ -153,9 +153,7 @@
 
         private var rowName: String {
             guard hidden else { return account?.name ?? unit.currency.code }
-            return
-                (try? NativeAccountUnitLabel.text(
-                    for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale))
+            return recordedAccountLabel(book: book, unit: unit.id, hidden: true, locale: locale)
                 ?? Localizer(locale: locale)("Unavailable")
         }
 
@@ -175,8 +173,23 @@
         private var balance: Money? {
             guard let day = cutoff else { return nil }
             let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
-            guard let read = try? book.balance(for: reference, asOf: day) else { return nil }
-            if case .anchored(let money) = read.basis { return money }
+            do {
+                if case .anchored(let money) = try book.balance(for: reference, asOf: day).basis { return money }
+            } catch {
+                NativeFailureLog.record("account row balance", error)
+            }
+            return nil
+        }
+    }
+
+    private func recordedAccountLabel(
+        book: LedgerBook, unit: EntityID<AccountUnit>, hidden: Bool, locale: Locale
+    ) -> String? {
+        do {
+            return try NativeAccountUnitLabel.text(
+                for: .init(spaceID: book.spaceID, id: unit), in: book, hidden: hidden, locale: locale)
+        } catch {
+            NativeFailureLog.record("account label", error)
             return nil
         }
     }
@@ -210,7 +223,7 @@
             calendar.timeZone = .current
             let parts = calendar.dateComponents([.year, .month, .day], from: date)
             guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
-            return try? FinancialDate(year: year, month: month, day: day)
+            return FinancialDate(checkedYear: year, month: month, day: day)
         }
 
         static func display(_ day: FinancialDate) -> Date? {
@@ -341,11 +354,15 @@
         }
 
         private func deficit(book: LedgerBook, unit: AccountUnit) -> Money? {
-            guard let today = NativeFinancialDay.current(referenceDate),
-                let balance = try? book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: today),
-                case .anchored(let value) = balance.basis, value.isNegative
-            else { return nil }
-            return try? value.negated()
+            guard let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            do {
+                let balance = try book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: today)
+                guard case .anchored(let value) = balance.basis, value.isNegative else { return nil }
+                return value.negated()
+            } catch {
+                NativeFailureLog.record("account deficit", error)
+                return nil
+            }
         }
 
         private func statement(book: LedgerBook, unit: AccountUnit) -> NativePDFDocument? {
@@ -376,17 +393,14 @@
         }
 
         private func accountName(book: LedgerBook, unit: AccountUnit) -> String {
-            (try? NativeAccountUnitLabel.text(
-                for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
+            recordedAccountLabel(book: book, unit: unit.id, hidden: hidden, locale: locale)
                 ?? Localizer(locale: locale)("Account")
         }
 
         private var title: String {
             guard hidden else { return Localizer(locale: locale)("Account") }
             guard let (book, unit) = resolved else { return Localizer(locale: locale)("Unavailable") }
-            return
-                (try? NativeAccountUnitLabel.text(
-                    for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale))
+            return recordedAccountLabel(book: book, unit: unit.id, hidden: true, locale: locale)
                 ?? Localizer(locale: locale)("Unavailable")
         }
 
@@ -403,16 +417,14 @@
             }
             let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
             let locale = key.locale
-            let task = Task.detached(priority: .userInitiated) { () -> NativeBalanceHistoryLoad in
-                guard let history = try? NativeBalanceHistory.make(book: book, unit: reference, today: today) else {
+            let result = await offMainActor { () -> NativeBalanceHistoryLoad in
+                do {
+                    let history = try NativeBalanceHistory.make(book: book, unit: reference, today: today)
+                    return .loaded(history, NativeBalanceHistoryPlot.make(history, locale: locale))
+                } catch {
+                    NativeFailureLog.record("account balance history", error)
                     return .unavailable
                 }
-                return .loaded(history, NativeBalanceHistoryPlot.make(history, locale: locale))
-            }
-            let result = await withTaskCancellationHandler {
-                await task.value
-            } onCancel: {
-                task.cancel()
             }
             guard !Task.isCancelled, ledger.financialRead?.basis == key.basis else { return }
             balanceHistory = result

@@ -5,7 +5,6 @@
 
     struct NativeSubscriptionFoundReview: View {
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -52,7 +51,12 @@
 
         private func refresh() {
             guard let read = ledger.financialRead, let today else { found = []; return }
-            found = (try? NativeSubscriptionDiscoveryReview.found(read: read, today: today, dismissed: dismissed)) ?? []
+            do {
+                found = try NativeSubscriptionDiscoveryReview.found(read: read, today: today, dismissed: dismissed)
+            } catch {
+                NativeFailureLog.record("Find subscriptions in records", error)
+                found = []
+            }
         }
 
         private func row(_ item: NativeSubscriptionFound) -> some View {
@@ -98,9 +102,16 @@
             defer { saving = false }
             failed = false
             for item in found where chosen.contains(item.id) {
+                let plan: SubscriptionPlan
+                do {
+                    plan = try NativeSubscriptionDiscoveryReview.plan(
+                        item, spaceID: ledger.spaceID, today: today, at: instant)
+                } catch {
+                    NativeFailureLog.record("Plan found subscription", error)
+                    failed = true
+                    continue
+                }
                 guard
-                    let plan = try? NativeSubscriptionDiscoveryReview.plan(
-                        item, spaceID: ledger.spaceID, today: today, at: instant),
                     await NativeSubscriptionQuickSave.save(
                         plan, original: nil, ledger: ledger, today: today, at: instant)
                 else {

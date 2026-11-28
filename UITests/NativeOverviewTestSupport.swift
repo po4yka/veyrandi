@@ -124,7 +124,20 @@ extension NativeOverviewTests {
         XCTAssertTrue(app.buttons["native.overview.trip.new"].waitForExistence(timeout: shellTimeout))
     }
 
+    func approachOverviewCommand(_ owner: XCUIElement, in app: XCUIApplication) {
+        guard app.scrollViews["native.accounts"].firstMatch.waitForExistence(timeout: shellTimeout) else { return }
+        let window = app.windows.firstMatch
+        let bottom = window.frame.maxY - 100
+        for _ in 0..<10 {
+            guard !owner.exists || owner.frame.minY >= bottom else { return }
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.8)).press(
+                forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.2)),
+                withVelocity: .fast, thenHoldForDuration: 0.1)
+        }
+    }
+
     func overviewInputCommand(_ owner: XCUIElement, largest: Bool, in app: XCUIApplication) -> XCUIElement? {
+        approachOverviewCommand(owner, in: app)
         if !largest {
             revealNativeOverview(owner, in: app)
             return owner
@@ -653,28 +666,10 @@ extension NativeOverviewTests {
             ready, "The same complete Overview input must stay above its keyboard with its original raw value.")
         return ready
     }
-
 }
 
 @MainActor
 extension NativeOverviewTests {
-    func createAccount(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.buttons["native.setup.continue"].tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Overview source")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap(); guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("1000")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        guard ready else { return }
-        save.tap()
-        XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
-    }
-
     func revealTripLinkedRecord(_ row: XCUIElement, in app: XCUIApplication) -> Bool {
         let identifier = row.identifier, label = row.label, value = row.value as? String
         guard let value,

@@ -3,38 +3,11 @@ import XCTest
 @MainActor
 final class NativeEntryCategoryTests: XCTestCase {
     func testExplicitCategorySurvivesDraftAndExpenseCorrection() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); account.typeText("Cash backing")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("500")
-        let setupReady = await waitForNativeAction(
-            app.buttons["native.setup.save"], in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(setupReady); guard setupReady else { return }
-        app.buttons["native.setup.save"].tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-        shellTabButton(.planning, in: app).tap()
-        let create = revealRootMoreItem("native.budget.cash.new", in: app)
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
-        create.tap()
-        let name = app.textFields["native.budget.cash.name"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Food envelope")
-        app.shellElement("native.budget.cash.currency").tap(); app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.budget.cash.category").tap(); app.buttons["native.budget.cash.category.new"].tap()
-        let category = app.textFields["native.budget.cash.categoryName"]
-        XCTAssertTrue(category.waitForExistence(timeout: shellTimeout)); category.tap(); category.typeText("Groceries")
-        let save = app.buttons["native.budget.cash.save"]
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready)
-        guard ready else { return }
-        save.tap()
-        XCTAssertTrue(app.shellElement("native.budget.cash.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.budget.cash.done"].tap()
+        let store = UUID().uuidString
+        let args = ShellLaunch.english + ["-native-test-store", store]
+        let book = NativeTestBook(currency: "EUR").account("Cash backing", opening: "500")
+            .cashBudget("Food envelope", category: "Groceries")
+        let app = launchPreparedShell(book, store: store, ShellLaunch.english)
         app.shellElement("shell.toolbar.add").tap()
         XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
         app.shellElement("native.entry.manual").tap()

@@ -1,6 +1,6 @@
 ---
 name: foundation-models
-description: On-device LLM integration using Apple's Foundation Models framework. Use when implementing AI text generation, structured output, or tool calling.
+description: Apple's on-device Foundation Models framework in Veyrandi, with LanguageModelSession, guided generation, tools, availability, and limits. Use when code calls the Apple on-device model. Private Cloud Compute and third-party providers follow the project note in the skill.
 last_verified: 2026-07-16
 review_by: 2027-06-22
 os_version: iOS 27 / macOS 27

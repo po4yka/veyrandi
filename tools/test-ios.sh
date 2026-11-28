@@ -1,31 +1,54 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-lane="${1:-all}"
+usage="Usage: tools/test-ios.sh <unit|ui|large-text|e2e|snapshot> Target/Class[/method] ...
+       tools/test-ios.sh --full <all|unit|ui|large-text|ipad|e2e|snapshot>"
+full=0
+arguments=()
+for argument in "$@"; do
+    if [ "$argument" = --full ]; then full=1; else arguments+=("$argument"); fi
+done
+set -- ${arguments[@]+"${arguments[@]}"}
+lane="${1:-}"
 case "$lane" in
-    all|unit|ui|ipad|e2e|snapshot) ;;
-    *) echo "Unknown test lane: $lane. Use all, unit, ui, ipad, e2e, or snapshot." >&2; exit 2 ;;
+    all|unit|ui|large-text|ipad|e2e|snapshot) ;;
+    "") echo "$usage" >&2; exit 2 ;;
+    *) echo "Unknown test lane: $lane. Use all, unit, ui, large-text, ipad, e2e, or snapshot." >&2; exit 2 ;;
 esac
-[ "$#" -gt 0 ] && shift
-# Optional Target/Class[/method] filters replace the lane selection for a targeted local run.
+shift
+# Target/Class[/method] filters select a targeted run; --full runs the complete lane on request.
 filters=("$@")
+if [ "$full" = 1 ] && [ "${#filters[@]}" -gt 0 ]; then
+    echo "--full runs the complete lane and takes no test filters." >&2
+    exit 2
+fi
+if [ "$full" = 0 ] && [ "${#filters[@]}" -eq 0 ]; then
+    echo "$usage" >&2
+    echo "Run the test classes that cover the change. A complete lane needs --full: the owner asks for it, or release validation needs it." >&2
+    exit 2
+fi
 case "$lane" in
     unit) targets=" VeyrandiCoreTests VeyrandiMotionTests VeyrandiTypographyTests VeyrandiCardTests VeyrandiShellTests VeyrandiApplicationTests VeyrandiIntegrationsTests VeyrandiPersistenceTests " ;;
-    ui) targets=" VeyrandiUITests " ;;
+    ui|large-text) targets=" VeyrandiUITests " ;;
     e2e) targets=" VeyrandiE2ETests " ;;
     snapshot) targets=" VeyrandiSnapshotTests " ;;
     *) targets="" ;;
 esac
 for filter in ${filters[@]+"${filters[@]}"}; do
     # Swift Testing names end with "()" and can sit in nested suites.
-    if [[ ! "$filter" =~ ^[A-Za-z][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*(\(\))?){0,3}$ ]] \
+    if [[ ! "$filter" =~ ^[A-Za-z][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*(\(\))?){1,3}$ ]] \
         || [[ "$targets" != *" ${filter%%/*} "* ]]; then
-        echo "Usage: tools/test-ios.sh [all|unit|ui|ipad|e2e|snapshot] [Target/Class[/method] ...]" >&2
-        echo "Test filters need the unit, ui, e2e, or snapshot lane and one of its targets; ipad and all keep their exact inventory." >&2
+        echo "$usage" >&2
+        echo "Test filters need the unit, ui, large-text, e2e, or snapshot lane and a Target/Class of that lane; ipad and all keep their exact inventory." >&2
         exit 2
     fi
 done
-: "${VEYRANDI_SIMULATOR_ID:?Set VEYRANDI_SIMULATOR_ID to a dedicated supported iOS Simulator UDID.}"
+# A shell without mise activation does not load the [env] of .mise.local.toml.
+if [ -z "${VEYRANDI_SIMULATOR_ID:-}" ] && command -v mise > /dev/null; then
+    VEYRANDI_SIMULATOR_ID="$(mise env --json 2> /dev/null \
+        | python3 -c 'import json, sys; print(json.load(sys.stdin).get("VEYRANDI_SIMULATOR_ID", ""))' 2> /dev/null || true)"
+fi
+: "${VEYRANDI_SIMULATOR_ID:?Set VEYRANDI_SIMULATOR_ID to a dedicated supported iOS Simulator UDID, in the shell or in .mise.local.toml (docs/testing.md#run-tests).}"
 if [ "$lane" = ipad ]; then
     python3 - "$VEYRANDI_SIMULATOR_ID" <<'PY'
 import json
@@ -54,7 +77,16 @@ fi
 selection=(-parallel-testing-enabled NO)
 case "$lane" in
     unit) selection+=(-only-testing:VeyrandiCoreTests -only-testing:VeyrandiMotionTests -only-testing:VeyrandiTypographyTests -only-testing:VeyrandiCardTests -only-testing:VeyrandiShellTests -only-testing:VeyrandiApplicationTests -only-testing:VeyrandiIntegrationsTests -only-testing:VeyrandiPersistenceTests) ;;
-    ui) selection+=(-only-testing:VeyrandiUITests) ;;
+    ui|large-text)
+        # The large-text lane owns the UI tests at the largest text size; the ui lane runs all other UI tests.
+        large_text_cases="$(python3 tools/verify-test-results.py large-text-cases)"
+        if [ -z "$large_text_cases" ]; then
+            echo "The large-text lane must select its test methods." >&2
+            exit 1
+        fi
+        if [ "$lane" = ui ]; then selection+=(-only-testing:VeyrandiUITests); option=-skip-testing; else option=-only-testing; fi
+        while IFS= read -r case_name; do selection+=("$option:VeyrandiUITests/$case_name"); done <<< "$large_text_cases"
+        ;;
     ipad)
         # Assignment preserves generator failures; process substitution would hide them.
         ipad_selectors="$(python3 tools/verify-test-results.py ipad-selectors)"
@@ -76,15 +108,18 @@ if [ "${#filters[@]}" -gt 0 ]; then
     selection=(-parallel-testing-enabled NO)
     for filter in "${filters[@]}"; do selection+=("-only-testing:$filter"); done
 fi
-# Local opt-in: UI test classes run on this many clones of the dedicated Simulator. CI keeps one worker.
-workers="${VEYRANDI_TEST_WORKERS:-1}"
+# The complete local ui and large-text lanes run their test classes on four clones of the dedicated Simulator.
+# A filtered run and every other lane use one device; CI does not use this script and keeps one worker.
+default_workers=1
+if { [ "$lane" = ui ] || [ "$lane" = large-text ]; } && [ "${#filters[@]}" -eq 0 ]; then default_workers=4; fi
+workers="${VEYRANDI_TEST_WORKERS:-$default_workers}"
 case "$workers" in
     [1-8]) ;;
     *) echo "VEYRANDI_TEST_WORKERS must be a number from 1 to 8." >&2; exit 1 ;;
 esac
 if [ "$workers" -gt 1 ]; then
-    if [ "$lane" != ui ]; then
-        echo "VEYRANDI_TEST_WORKERS applies only to the ui lane." >&2
+    if [ "$lane" != ui ] && [ "$lane" != large-text ]; then
+        echo "VEYRANDI_TEST_WORKERS applies only to the ui and large-text lanes." >&2
         exit 1
     fi
     selection[1]=YES
@@ -95,7 +130,7 @@ if [ "$lane" = all ] || [ "$lane" = snapshot ]; then
     export VEYRANDI_SNAPSHOT_PROFILE
 fi
 # The file and photo capture tests open synthetic files and a receipt with the system pickers.
-if [ "$lane" = all ] || [ "$lane" = ui ]; then
+if [ "$lane" = all ] || [ "$lane" = ui ] || [ "$lane" = large-text ]; then
     python3 tools/stage-ui-fixtures.py "$VEYRANDI_SIMULATOR_ID"
 fi
 # Normal validation always compares; recording has a separate explicit command.

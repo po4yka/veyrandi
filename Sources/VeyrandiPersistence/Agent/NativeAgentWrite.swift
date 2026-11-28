@@ -127,7 +127,10 @@ struct NativeAgentWrite {
             fields["preview"] = nil
             content = .object(fields)
         }
-        guard let bytes = try? content.encoded() else {
+        let bytes: Data
+        do {
+            bytes = try content.encoded()
+        } catch {
             throw NativeAgentToolError(.invalid, "The arguments could not be encoded.")
         }
         let digest = SHA256.hash(data: Data("\(tool)\n".utf8) + bytes).map { String(format: "%02x", $0) }.joined()
@@ -235,7 +238,10 @@ extension NativeAgentWrite {
     private func propose(
         _ command: LedgerCommand, _ request: Request, _ change: NativeAgentChange, at instant: Date
     ) async throws(NativeAgentToolError) -> NativeAgentJSON {
-        guard let bytes = try? NativeLedgerJSON.encode(command) else {
+        let bytes: Data
+        do {
+            bytes = try NativeLedgerJSON.encode(command)
+        } catch {
             throw NativeAgentToolError(.unavailable, "The proposal could not be encoded.")
         }
         let proposal = try await book.proposals.create(

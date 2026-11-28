@@ -35,14 +35,19 @@
         }
 
         private var amount: Money? {
-            try? LocalizedMoneyInput.parse(amountText, currency: currency, locale: inputLocale)
+            LocalizedMoneyInput.money(amountText, currency: currency, locale: inputLocale)
         }
         private var destinations: [NativeCashBudgetSource] {
             ledger.book.map { NativeCashBudgetMovePreparation.destinations(for: input, in: $0) } ?? []
         }
         private var preview: NativeCashBudgetMovePreview? {
             guard let read = ledger.financialRead, let amount else { return nil }
-            return try? NativeCashBudgetMovePreparation.preview(input, amount: amount, read: read)
+            do {
+                return try NativeCashBudgetMovePreparation.preview(input, amount: amount, read: read)
+            } catch {
+                NativeFailureLog.record("cash budget move preview", error)
+                return nil
+            }
         }
         private var refused: Bool {
             guard let preview else { return true }
@@ -318,8 +323,7 @@
 
         private func reviewAgain() async {
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
-                let fresh = try? input.startingFreshReview(
-                    read: read, cutoff: today, timeZoneIdentifier: TimeZone.current.identifier)
+                let fresh = freshInput(read: read, today: today)
             else { invalid = true; return }
             if let submission, !(await submission.reviewAgain()) { return }
             guard await recovery?.discard() == true else { return }
@@ -327,6 +331,16 @@
             let model = NativePlanningDraftSession(ledger: ledger)
             recovery = model
             await model.start(content: .cashMove(fresh, amountText: amountText), locale: inputLocale)
+        }
+
+        private func freshInput(read: FinancialEngineRead, today: FinancialDate) -> NativeCashBudgetMoveInput? {
+            do {
+                return try input.startingFreshReview(
+                    read: read, cutoff: today, timeZoneIdentifier: TimeZone.current.identifier)
+            } catch {
+                NativeFailureLog.record("cash budget move fresh review", error)
+                return nil
+            }
         }
 
         private var clock: Date { NativeFinancialDay.instant(referenceDate) }

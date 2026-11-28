@@ -33,8 +33,9 @@ Rubric, in this order:
    currency and period stay visible. Other text uses the system text set of DESIGN.md section 2, and
    custom views use the metrics table of section 9.
 4. **Color.** Neutral first. The palette tint marks interactive controls, the current period of a trend,
-   and context covers only. Each color cue has a non-color cue. Use a `tint-spread` advisory of the render
-   audit as measured input, and cite the DESIGN.md section 9 rule that owns the tint.
+   and context covers only. Each color cue has a non-color cue. On a render, count the elements in the tint
+   outside controls (the `tint-spread` tell of the taste review); report more than two. Cite the DESIGN.md
+   section 9 rule that owns the tint.
 5. **States.** Empty, loading, error, partial, and hidden states name the state and offer the next action;
    no zero or invented figure stands in for a missing value.
 6. **Fit.** At xxL and in Russian nothing clips, overlaps, or truncates a value; touch targets keep 44 pt.

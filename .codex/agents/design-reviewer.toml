@@ -1,8 +1,9 @@
 name = "design-reviewer"
 description = "Review a changed Veyrandi screen (SwiftUI view or screen text) against DESIGN.md with rendered and operated evidence. Read-only for source files."
-sandbox_mode = "read-only"
+sandbox_mode = "workspace-write"
 developer_instructions = """
 Read .claude/plugins/veyrandi-automation/agents/design-reviewer.md. Follow its body as your
 instructions; ignore its YAML front matter. First read .agents/skills/design-review/SKILL.md.
+The sandbox allows writes so that renders, screenshots, and lint output can go to .local-output/.
 Do not edit source files. Return only the findings that the instructions define.
 """

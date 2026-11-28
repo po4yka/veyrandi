@@ -134,11 +134,20 @@
         private func refresh() {
             guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return }
             let owners = book.planning.subscriptions
-            types = (try? NativeSubscriptionTypeCosts.make(plan: plan, owners: owners)) ?? []
-            comparison = try? NativeSubscriptionTypeCosts.comparison(
-                plan: plan, owners: owners, ledger: book, today: today)
-            parts = (try? NativeSubscriptionTypeCosts.monthly(plan: plan, owners: owners)) ?? []
-            lines = try? NativeSubscriptionTypeCosts.cumulative(plan: plan, owners: owners, ledger: book, today: today)
+            do {
+                types = try NativeSubscriptionTypeCosts.make(plan: plan, owners: owners)
+                comparison = try NativeSubscriptionTypeCosts.comparison(
+                    plan: plan, owners: owners, ledger: book, today: today)
+                parts = try NativeSubscriptionTypeCosts.monthly(plan: plan, owners: owners)
+                lines = try NativeSubscriptionTypeCosts.cumulative(
+                    plan: plan, owners: owners, ledger: book, today: today)
+            } catch {
+                NativeFailureLog.record("Build subscription type costs", error)
+                types = []
+                comparison = nil
+                parts = []
+                lines = nil
+            }
         }
     }
 #endif

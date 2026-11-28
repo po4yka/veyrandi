@@ -233,7 +233,7 @@
                 !(income.amount.isZero && spending.amount.isZero),
                 !spending.amount.isNegative
             else { return nil }
-            let parts = (try? NativeOverviewProjection.chartCategories(snapshot.categories)) ?? []
+            let parts = OverviewPresentation.chartCategories(snapshot.categories) ?? []
             let known = parts.allSatisfy { $0.percent != nil }
             return NativeOverviewHeroTotals(
                 income: income, spending: spending,

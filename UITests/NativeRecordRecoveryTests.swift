@@ -3,9 +3,10 @@ import XCTest
 @MainActor
 final class NativeRecordRecoveryTests: XCTestCase {
     func testReviewedTrashAndRestoreSurviveRelaunch() async {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        await createExpense(app)
+        let store = UUID().uuidString
+        let args = ShellLaunch.english + ["-native-test-store", store]
+        let book = NativeTestBook(currency: "EUR").account("Recovery source", opening: "100").expense("12.50")
+        let app = launchPreparedShell(book, store: store, ShellLaunch.english)
         app.shellRootControl(.transactions).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
             .firstMatch
@@ -43,43 +44,6 @@ final class NativeRecordRecoveryTests: XCTestCase {
             app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
                 .count, 1)
     }
-
-    private func createExpense(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.buttons["native.setup.continue"].tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Recovery source")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("100")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
-        app.shellElement("shell.toolbar.add").tap()
-        XCTAssertTrue(app.buttons["native.entry.manual"].waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.manual"].tap()
-        app.shellElement("native.entry.account").tap()
-        app.buttons["Recovery source · EUR"].tap()
-        let amount = app.textFields["native.entry.amount"]
-        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
-        amount.tap(); amount.typeText("12.50")
-        XCTAssertEqual(amount.value as? String, "12.50")
-        let inputDone = app.buttons["native.entry.inputDone"]
-        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
-        inputDone.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
-        let entrySave = app.shellElement("native.entry.save")
-        let entryReady = await waitForNativeAction(entrySave, in: app)
-        XCTAssertTrue(entryReady)
-        entrySave.tap()
-        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.entry.done"].tap()
-    }
 }
 
 extension NativeEntryTests {
@@ -97,8 +61,7 @@ extension NativeEntryTests {
 
     func testFailedManualSaveRecoversFromItsDraftAfterRelaunchAndSavesOnce() async throws {
         let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(base + ["-native-test-review-save-failure"])
-        await createFirstAccount(app)
+        let app = launchEntryShell(base + ["-native-test-review-save-failure"])
         app.shellElement("shell.toolbar.add").tap()
         app.buttons["native.entry.manual"].tap()
         chooseAccount(app)
@@ -160,8 +123,7 @@ extension NativeEntryTests {
     private func assertFailedPreparedSaveCanBeDiscarded(arguments: [String]) async throws {
         let russian = arguments.contains("ru_RU")
         let base = arguments + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(base + ["-native-test-review-save-failure"])
-        await createFirstAccount(app)
+        let app = launchEntryShell(base + ["-native-test-review-save-failure"])
         app.shellElement("shell.toolbar.add").tap()
         app.buttons["native.entry.manual"].tap()
         chooseAccount(app)

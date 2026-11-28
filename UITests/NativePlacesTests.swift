@@ -14,7 +14,8 @@ final class NativePlacesTests: XCTestCase {
 
     private func openReport(in app: XCUIApplication) {
         let row = app.shellElement("native.analytics.report.places")
-        for _ in 0..<15 where !(row.exists && row.isHittable) {
+        for _ in 0..<15 {
+            guard !(row.exists && row.isHittable) else { break }
             app.swipeUp()
             _ = row.waitForExistence(timeout: 1)
         }
@@ -110,7 +111,8 @@ final class NativePlacesTests: XCTestCase {
         XCTAssertTrue(waitForLabel(of: row, containing: "Corner Cafe"), row.label)
 
         let toggle = app.shellElement("native.places.toggle")
-        for _ in 0..<3 where !toggle.exists {
+        for _ in 0..<3 {
+            guard !toggle.exists else { break }
             app.navigationBars.buttons.element(boundBy: 0).tap()
             _ = toggle.waitForExistence(timeout: shellTimeout)
         }
@@ -132,7 +134,10 @@ final class NativePlacesTests: XCTestCase {
 
         let row = app.buttons["native.entry.location"]
         let bar = app.buttons["native.entry.save"]
-        for _ in 0..<6 where !(row.isHittable && row.frame.maxY < bar.frame.minY) { app.swipeUp() }
+        for _ in 0..<6 {
+            guard !(row.isHittable && row.frame.maxY < bar.frame.minY) else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(row.label.contains("Add location"), row.label)
         row.tap()
         let name = app.textFields["native.record.location.name"]

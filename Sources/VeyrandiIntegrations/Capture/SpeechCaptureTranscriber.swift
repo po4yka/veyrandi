@@ -176,7 +176,11 @@
             engine = nil; analyzer = nil; analyzerStarted = false
             if audioActive {
                 audioActive = false
-                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+                do {
+                    try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+                } catch {
+                    NativeFailureLog.record("speech audio session deactivate", error)
+                }
             }
         }
 
@@ -218,7 +222,7 @@
             let converter = input == format ? nil : AVAudioConverter(from: input, to: format)
             guard input == format || converter != nil else { throw NativeCaptureFailure.audio }
             node.installTap(onBus: 0, bufferSize: 4096, format: input) { buffer, _ in
-                if let converted = try? convert(buffer, to: format, with: converter) {
+                if let converted = convert(buffer, to: format, with: converter) {
                     continuation.yield(AnalyzerInput(buffer: converted))
                 }
             }
@@ -226,15 +230,13 @@
 
         private nonisolated static func convert(
             _ buffer: AVAudioPCMBuffer, to format: AVAudioFormat, with converter: AVAudioConverter?
-        ) throws -> AVAudioPCMBuffer {
+        ) -> AVAudioPCMBuffer? {
             if buffer.format == format { return buffer }
-            guard let converter else { throw NativeCaptureFailure.audio }
+            guard let converter else { return nil }
             let ratio = format.sampleRate / buffer.format.sampleRate
             let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up))
-            guard let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else {
-                throw NativeCaptureFailure.audio
-            }
-            nonisolated(unsafe) var consumed = false
+            guard let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { return nil }
+            var consumed = false
             var error: NSError?
             let status = converter.convert(to: output, error: &error) { _, inputStatus in
                 if consumed {
@@ -245,7 +247,7 @@
                 inputStatus.pointee = .haveData
                 return buffer
             }
-            if status == .error { throw NativeCaptureFailure.audio }
+            if status == .error { return nil }
             return output
         }
 

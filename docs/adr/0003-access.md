@@ -38,3 +38,8 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Access layout
 
 - The outcome is the last text of the page, below the last action. On a tall screen Restore shows above the fold with its outcome below, so the page scrolls to its end. (`Sources/VeyrandiUI/Access/NativeAccessPage.swift`)
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`store-restore-owner`](../rules.md#source-rules).

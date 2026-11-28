@@ -36,8 +36,12 @@ final class NativeAutomationActionTests: XCTestCase {
     }
 
     func testARequestSurvivesTheEndOfTheAppBeforeTheBookOpens() async {
-        let app = await launchAcceptedShell(ShellLaunch.english + ["-native-test-auth", "authenticated"])
+        let app = await launchAcceptedShell(
+            ShellLaunch.english + ["-native-test-auth", "authenticated", "-native-test-catalog-signal"])
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(
+            app.shellElement("native.test.surfaces.catalog").waitForExistence(timeout: shellTimeout),
+            "The open book must write its automation catalog before the app ends.")
         app.terminate()
         app.launchArguments.append("-native-test-record-action-then-end")
         app.launch()

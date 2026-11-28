@@ -3,10 +3,10 @@
 Veyrandi has four test layers. Select local checks for the changed
 boundary and risk. Focused validation can complete a bounded change, including
 its merge; release validation and the nightly CI run use the full Simulator gate.
-The local full Simulator gate is `./tools/test-ios.sh all` (the default lane) on a
+The local full Simulator gate is `./tools/test-ios.sh --full all` on a
 dedicated supported Simulator: all eleven test targets with snapshot comparison.
 The nightly and manual CI runs verify the same complete compiled target inventory through eight
-class-atomic UI batches and complete unit/e2e/snapshot lanes, plus the ten-case
+class-atomic UI batches and complete unit/e2e/snapshot lanes, plus the sixteen-case
 iPad lane. Its final gate requires the exact discovered passed union. See
 [CI execution and cache rules](ci.md#shared-host-coordination).
 It does not include `./tools/check.sh`, `./tools/build.sh`, or
@@ -55,7 +55,8 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 | Lane | Target | Current boundary |
 | --- | --- | --- |
 | `unit` | Core, Typography, Card, Shell, Motion, Application, Integrations, and Persistence test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, and the shell model and catalog through Swift Testing |
-| `ui` | `VeyrandiUITests` | Installed native setup and journey fixtures, accepted shell destinations, toolbar and menus, Manual chooser and Settings, Search and analysis context, Hide amounts, Russian strings and semantic accessibility audits; the processing indicator gallery behind `-show-thinking-orbs` |
+| `ui` | `VeyrandiUITests` without the `large-text` cases | Installed native setup and journey fixtures, accepted shell destinations, toolbar and menus, Manual chooser and Settings, Search and analysis context, Hide amounts, Russian strings and semantic accessibility audits; the processing indicator gallery behind `-show-thinking-orbs` |
+| `large-text` | Selected `VeyrandiUITests` cases | Each UI test whose own body launches the largest text size (`ShellLaunch.largestText`, `largestText: true`, or `largest: true`). The owner decision of 2026-11-28 gives these tests a lower priority: run this lane on the owner's request or for release validation, and run a single test of it by name when a change affects it |
 | `ipad` | Selected `VeyrandiUITests` cases | Sixteen installed-app cases on a dedicated iPad: three adaptive scenarios, four workspace scenarios (record panes, Trash in the pane, readable columns, Overview block columns), four native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
 | `e2e` | `VeyrandiE2ETests` | Real first-account setup, background/resume, process relaunch with the saved account, scene-local privacy state, and actual app-switcher images |
 | `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted shell-reference renders (the earlier empty-state component and privacy cover), its Vision title check, thirteen Difference card and eleven processing indicator image comparisons; these do not render the current installed native account or transaction roots |
@@ -162,9 +163,18 @@ a UI test that types Latin letters under a different keyboard layout sends Comma
 shortcuts. The runner runs this group with a private test configuration.
 A direct test action skips the grant tests to protect the token.
 
-The runner starts the app in agent mode outside the test sandbox. It reads the
-grant from a temporary owner-only FIFO, adds an expense, and checks that the
-app refuses the revoked grant. The window tests keep their result bundle.
+The runner starts the app in agent mode outside the test sandbox. It reads each
+grant from a temporary owner-only FIFO. For the edit grant it adds an expense.
+One grant proposes three additions and two removals of one expense. The test
+checks the privacy cover, saves an expense in the window, rejects
+one proposal, approves an addition and one removal, sees the other removal as
+outdated, revokes the grant with proposals waiting, and reads the Journal. A
+separate test starts with an empty book. Its grant proposes the first account, a
+EUR unit and an opening balance of 15.00. The runner adds an unreadable proposal
+to that test book. The test checks that Review hides the pending change and
+its actions. After the runner removes the unreadable file, the test uses Retry,
+approves the proposal, checks the balance in Overview and revokes the grant. The runner checks
+that the app refuses each revoked grant. The window tests keep their result bundle.
 The grant tests use a temporary result bundle because XCTest can attach a
 view hierarchy on failure. The runner saves only the test status and counts
 in `grants.json` and deletes the temporary bundle. The handoff line holds the
@@ -188,26 +198,70 @@ The registered Xcode 27.0 profiles remain available with their original toolchai
 Duo display and pose acceptance uses a separate iPhone Duo with iOS 27.1
 (`24A94425`). That runtime supports only Duo; keep reference phone and iPad tests
 on their exact iOS 27.0 runtime.
-Keep personal and unrelated Simulators out of this lane. For example, after
-selecting the UI lane:
+Keep personal and unrelated Simulators out of this lane. For example, for the
+UI classes that cover a change:
 
 ```sh
 xcrun simctl list devices available
 xcrun simctl list runtimes
-export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
-./tools/test-ios.sh ui
+./tools/test-ios.sh ui VeyrandiUITests/<Class>
 ```
 
-For a faster local `ui` run, set `VEYRANDI_TEST_WORKERS` to a number from 2 to 8.
-Xcode then runs the UI test classes on that many clones of the dedicated
-Simulator. Each clone is a separate booted device, so use only as many workers
-as memory and CPU allow. The default is one worker, and CI keeps one worker.
+Set the UDID one time in the ignored `.mise.local.toml` of the main checkout; the
+worktrees under `.claude/worktrees/` use it too:
+
+```toml
+[env]
+VEYRANDI_SIMULATOR_ID = "<dedicated-simulator-udid>"
+```
+
+Agent shells and hooks often do not activate mise, so they do not load this
+value. When `VEYRANDI_SIMULATOR_ID` is not set, `tools/test-ios.sh` and
+`tools/record-snapshots.sh` read it from `mise env`. A value in the shell has
+priority, for example `VEYRANDI_SIMULATOR_ID=<udid>` for the separate Duo or iPad
+Simulator. mise reads the configuration of each parent folder, so the worktrees
+under `.claude/worktrees/` use the file of the main checkout.
+
+A run that takes more than a few minutes goes to the background: start it as a
+background command of the client and continue when the client reports that it
+ended. The script prints its log path first; read the log or its
+`-summary.json` after the end. Do not poll with `sleep`: the clients block it,
+and a fixed wait either ends before the run or wastes time after it.
+
+The complete local `ui` and `large-text` lanes are each one command with one build. Xcode runs their test
+classes on four clones of the dedicated Simulator. A filtered run and every other
+lane use the dedicated Simulator alone. `VEYRANDI_TEST_WORKERS` (1 to 8) sets
+another count for these two lanes, for example 1 to reproduce a failure on one
+device. CI does not use this script and keeps one worker. Each clone is a copy of
+the dedicated Simulator when the run starts, so it has the staged fixtures. A test
+that changes a system setting or the orientation changes only its own clone.
+
+Four is the measured default on the reference Mac (14 cores, 48 GB) while other
+sessions also run builds and Simulators. On 2026-11-27, three and four clones
+passed every Shell class test except one, and eight clones failed 63 of 104 tests
+at a load average near 850. A clone can give no VoiceOver speech, so
+`ShellSheetTests/testAddAndSettingsCloseRetainOriginAndReturnVoiceOverFocusWhenAvailable`
+can fail on a clone. Run it again on the dedicated Simulator alone before you report
+a failure of it in a complete run.
 
 The `ui` and `all` lanes first run `tools/stage-ui-fixtures.py`. It boots the
 dedicated Simulator, copies the synthetic files of `tools/ui-test-fixtures/` into
 its On My iPhone storage, and adds the synthetic receipt to its photo library one
 time. The file and photo capture tests open them with the system pickers.
 `tools/ci-ios.py` runs the same step on the fresh device of each UI batch.
+
+### Physical device
+
+A physical iPhone needs a paid Apple Developer Program team. Put its Team ID in the ignored `config/Local.xcconfig` (copy `config/Local.xcconfig.example`). `config/Signing.xcconfig` applies to every target of the project, so the app, its extensions, and the test bundles use the same team. With `-allowProvisioningUpdates`, Xcode registers the device and creates the identifiers, the App Group, the iCloud container, and the development profiles. Enable Developer Mode on the device, and find its identifier with `xcrun devicectl list devices`.
+
+```sh
+xcodebuild -project Veyrandi.xcodeproj -scheme Veyrandi -destination "platform=iOS,id=<device-udid>" \
+  -derivedDataPath .local-output/device-dd -allowProvisioningUpdates build
+xcrun devicectl device install app --device <device-udid> .local-output/device-dd/Build/Products/Debug-iphoneos/Veyrandi.app
+xcrun devicectl device process launch --device <device-udid> --terminate-existing dev.po4yka.veyrandi
+```
+
+To run tests on the device, use the same `xcodebuild` arguments with `-only-testing:VeyrandiUITests/<Class>` and `test`. `tools/test-ios.sh` does not support a physical device: it signs ad hoc and stages fixtures for the Simulator only, so tests that need the staged files or photo fail on a device.
 
 ### Inspect the running app
 
@@ -224,7 +278,9 @@ axe screenshot --udid "$VEYRANDI_SIMULATOR_ID" --output .local-output/axe/state.
 ```
 
 Use only the dedicated Simulator, and do not run `axe agent`, which sends the
-screen to external model services. Restore each setting that you change. AXe
+screen to external model services. Run `axe remote` only on the user's explicit
+request: it streams the Simulator to the user's device and can use an external
+relay. Restore each setting that you change. AXe
 results do not replace a test: tests, lanes, and CI use XCTest, and an AXe
 observation proves only the state that it captured.
 
@@ -251,8 +307,17 @@ notifications, on-device models, device authentication). Exclude only such an
 adapter, by its exact path under `Sources/`; the check fails when a listed file does
 not exist. Do not exclude a file to make a change pass, and keep financial logic
 out of these adapters so that the floor still measures it.
-The Simulator test action collects no code coverage; the package floor is the
-coverage gate.
+The nightly Simulator run measures the app targets that package tests cannot reach.
+Its signed build and every native lane use `-enableCodeCoverage YES`. Each lane keeps
+the covered and executable lines of each file under `App`, `Widgets` and `Share`.
+The final job counts each file with the lane that covers the most of its lines,
+adds the files of each area, and compares the result with
+`config/native-coverage-floor.json`. This is a lower bound of the union. An area
+without a floor, a floor without data, and a value below its floor fail. A `null`
+floor fails with the measured value: set the floor to the whole percent that the
+message names, in a separate change. Raise a floor when tests raise the coverage;
+never lower it to make a change pass. The Mac ledger tests run only locally, so
+`Mac` has no native floor. Local `./tools/test-ios.sh` lanes collect no coverage.
 
 `./tools/check.sh` runs the Python tool tests with `tools/run-python-tests.py`.
 It runs batches of test IDs in at most eight parallel worker processes, or fewer
@@ -261,10 +326,14 @@ import error, or a worker without a result fails the command and names the test
 or module. For one module, run
 `python3 -m unittest discover -s tools/tests -p 'test_name.py'`.
 
-`test-ios.sh` accepts an optional lane: `all`, `unit`, `ui`, `ipad`, `e2e`, or
-`snapshot`. After `unit`, `ui`, `e2e`, or `snapshot`, optional `Target/Class[/method]`
-filters (Swift Testing names end with `()`) replace the lane selection; each filter must name a target of that lane. The `ipad` lane rejects a phone before building and runs the sixteen adaptive, workspace, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
-or device action. A focused pass proves its tested boundary. Release
+`test-ios.sh` runs targeted tests by default. After `unit`, `ui`, `large-text`, `e2e`, or
+`snapshot`, give one or more `Target/Class[/method]` filters (Swift Testing names end with `()`);
+each filter must name a target and a class of that lane. A complete lane needs `--full <lane>`,
+where the lane is `all`, `unit`, `ui`, `large-text`, `ipad`, `e2e`, or `snapshot`; `--full` takes
+no filters. Give `--full` only when the owner asks or for release validation. The `ipad` lane
+rejects a phone before it builds. It runs the sixteen adaptive, workspace, rendered-text/ink, and
+Portrait-cleanup cases in the existing UI target. A missing lane, a lane without filters or
+`--full`, and an unknown lane fail before a build or device action. A focused pass proves its tested boundary. Release
 acceptance requires the full Simulator gate; the nightly CI run verifies its complete compiled
 inventory in bounded children. `VEYRANDI_DERIVED_DATA` selects the local build
 directory; the default is `.local-output/DerivedData`. `VEYRANDI_TEST_OUTPUT_ROOT`
@@ -285,13 +354,20 @@ are supported. This setting does not change DerivedData, the selected tests, or
 strict result acceptance. Concurrent runs still need distinct DerivedData and
 dedicated Simulators.
 
+On the reference Mac, a host tool deletes each top-level entry of `.local-output`
+when no file in it changed for 60 minutes and no file in it is open. A long UI
+run does not change DerivedData after the build, and a run that waits for the
+shared build slot can look idle. For a run that can take more than an hour, set
+`VEYRANDI_DERIVED_DATA` and `VEYRANDI_TEST_OUTPUT_ROOT` to a directory outside
+`.local-output`, for example under `~/Library/Caches`.
+
 ```sh
-./tools/test-ios.sh unit
-./tools/test-ios.sh ui
-./tools/test-ios.sh ipad
-./tools/test-ios.sh e2e
-./tools/test-ios.sh snapshot
-./tools/test-ios.sh all
+./tools/test-ios.sh unit VeyrandiCoreTests/<Suite>
+./tools/test-ios.sh ui VeyrandiUITests/<Class>/<testMethod>
+./tools/test-ios.sh e2e VeyrandiE2ETests/<Class>
+./tools/test-ios.sh snapshot VeyrandiSnapshotTests/<Class>
+./tools/test-ios.sh --full ipad
+./tools/test-ios.sh --full all
 ```
 
 `swift test` is the fast host lane for shared unit behavior. It does not prove
@@ -333,6 +409,69 @@ Use separate synthetic state for each test. Use Swift Testing assertions for
 unit tests and XCTest assertions for app and screenshot tests. Keep test APIs
 out of production sources. Use accessibility identifiers and bounded condition
 waits for UI actions; do not use fixed sleeps to hide a timing problem.
+
+### Start a UI test in a prepared book
+
+A UI test starts in the state that it checks. It does not build that state
+through the interface first. `launchPreparedShell` in
+`UITests/ShellPreparedBook.swift` launches the app with an isolated store and a
+prepared book, and waits for Overview:
+
+```swift
+let app = launchPreparedShell(
+    NativeTestBook(currency: "EUR")
+        .account("Everyday", opening: "1200")
+        .category("Groceries")
+        .expense("12.50", account: "Everyday", category: "Groceries"),
+    ShellLaunch.english)
+```
+
+`NativeTestBook` (`App/NativeTestBook.swift`, DEBUG only, compiled into the app
+and the UI test bundle) names the reporting currency, accounts, categories,
+expenses and incomes (dated a number of days before today), goals, and debts.
+The app reads it from the `-native-test-book` launch argument together with
+`-native-test-store`. On the first open of that empty isolated store,
+`App/NativeTestBookSeeding.swift` writes the book through the application
+commands (account setup, catalog, entry, goal, and debt preparation) into the
+real store, then opens it. A relaunch with the same store opens the saved book
+and writes nothing. Pass `store:` to relaunch the same book.
+`ShellPreparedBookTests` checks the mechanism.
+
+`launchAcceptedShell` is the prepared book `NativeTestBook.shellFixture`: one
+EUR account, "Shell fixture account", with a zero opening balance (owner
+decision of 2026-11-26, `docs/design/decision-log.md`). A test that checks a
+setup flow itself keeps that flow in the interface: the first-run setup,
+account creation, and keyboard behavior. `NativeSetupTests` checks the
+first-account screen, and the e2e bundle uses `launchSetUpShell`, which does
+the real first-account setup. To request a new
+part of a prepared book, add one item to `NativeTestBook`, write it with the
+application command that the screen uses, and extend `ShellPreparedBookTests`.
+
+### Reveal an element that is out of view
+
+The shared reveal helpers use one policy: `revealNativeOverview` and
+`revealLazyRow` (`UITests/ShellUITestSupport.swift`,
+`UITests/ShellUITestWaits.swift`), and `revealRootMoreItem`
+(`UITests/ShellRootHeaderTestSupport.swift`).
+
+- Move far while the target is absent or lies fully below the visible area.
+  The Overview moves 65% of its visible height at fast velocity with a 0.1 s
+  hold that stops the fling. A target below the visible area cannot pass the
+  top in one such move.
+- The More menu is the exception: it moves less than one row on each drag. Each
+  drag starts and ends inside the first row, at the place where that row was
+  when the menu opened. Longer drags from other rows closed the menu at the
+  largest text size, and in landscape the menu shows only two or three rows.
+- Move precisely for the last step, by the distance that the target lies
+  outside the visible area.
+- Look for the target after each move. When a screenshot of the window does
+  not change, the list is at its end: `revealNativeOverview` stops, and
+  `revealLazyRow` turns back and keeps the last direction for that element.
+- Read the target once for each pass, with a snapshot, not with separate
+  queries for existence, frame, and hit point.
+- Drag only inside the container that scrolls. Before each More menu drag, the
+  helper checks that the menu is open and fails when it is closed, so a drag
+  never scrolls the root list behind the menu.
 
 Shell identifiers have the form `shell.<area>.<element>` and do not depend on the
 language. The system exposes the tab identifiers to XCUITest late or not at all,
@@ -501,7 +640,8 @@ references. The nightly and manual runs use comparison mode.
    spacing, light/dark appearance, large text, and both tablet dimensions.
 2. Compare intentional changes with the specification and existing references.
 3. Accept only the reviewed profile images through the normal Git workflow.
-4. Run `./tools/test-ios.sh snapshot` in comparison mode for that profile.
+4. Run `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/<Class>` in comparison mode for the
+   recorded classes of that profile.
 5. Run the relevant local checks. Use the full Simulator gate for full app validation.
 
 Keep baseline changes separate from unexplained rendering drift. A toolchain
@@ -584,3 +724,8 @@ Status snapshots cover English and Russian at accessibility text size. They use
 `isActive: false` to select the same initial frame without a test-only clock
 in the production view. Motion itself needs live Simulator inspection; still
 images do not establish pause/resume, VoiceOver speech, or device energy use.
+
+## Checks
+
+[Rules and their checks](rules.md) maps the rules of this document to these checks:
+[`test-api-in-production`](rules.md#source-rules), [`xctest-in-unit-tests`](rules.md#source-rules), [`swift-testing-in-ui-tests`](rules.md#source-rules), [`fixed-sleep`](rules.md#source-rules), [`debug-only-file`](rules.md#source-rules), [`gate-scripts`](rules.md#repository-rules).

@@ -14,9 +14,14 @@
             rates: [ExchangeRateBasis]
         ) -> NativeBudgetPaceOutcome {
             guard let held = NativeBudgetPace.resolve(budget: budget, period: period, in: read) else { return .absent }
-            let made = try? NativeBudgetPace.make(
-                plan: held.plan, period: held.period, read: read, today: today, rates: rates)
-            return made.map(Self.pace) ?? .failed
+            do {
+                return .pace(
+                    try NativeBudgetPace.make(
+                        plan: held.plan, period: held.period, read: read, today: today, rates: rates))
+            } catch {
+                NativeFailureLog.record("budget pace days page", error)
+                return .failed
+            }
         }
     }
 
@@ -71,14 +76,9 @@
             let budgetID = budgetID
             let periodID = periodID
             let rates = currency?.value?.activeRates ?? []
-            let task = Task.detached(priority: .userInitiated) {
+            let outcome = await offMainActor {
                 NativeBudgetPaceOutcome.load(
                     budget: budgetID, period: periodID, read: read, today: today, rates: rates)
-            }
-            let outcome = await withTaskCancellationHandler {
-                await task.value
-            } onCancel: {
-                task.cancel()
             }
             guard !Task.isCancelled, ledger.financialRead?.basis == read.basis else { return }
             switch outcome {

@@ -5,7 +5,7 @@
 
     private enum BalanceBarPreviewFixture {
         static func shares(_ assets: String?, _ debts: String?, _ net: String?) -> NativeCapitalBalanceShares? {
-            func money(_ amount: String?) -> Money? { amount.flatMap { try? Money($0, currency: .eur) } }
+            func money(_ amount: String?) -> Money? { amount.flatMap { Money(exactly: $0, currency: .eur) } }
             return NativeCapitalBalanceShares(assets: money(assets), liabilities: money(debts), netWorth: money(net))
         }
 

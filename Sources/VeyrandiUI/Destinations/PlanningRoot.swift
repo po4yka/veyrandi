@@ -111,7 +111,7 @@
                 canCreate: ledger.financialRead != nil,
                 budget: {
                     notice?.clear()
-                    if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 365) {
+                    if let day = NativeFinancialDay.current(referenceDate), let end = horizonEnd(day, days: 365) {
                         editor = .init(input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
                     }
                 },
@@ -163,14 +163,7 @@
                 return
             }
             let rates = currency?.value?.activeRates ?? []
-            let task = Task.detached(priority: .userInitiated) {
-                NativePlanningLead.make(read: read, today: today, rates: rates)
-            }
-            let result = await withTaskCancellationHandler {
-                await task.value
-            } onCancel: {
-                task.cancel()
-            }
+            let result = await offMainActor { NativePlanningLead.make(read: read, today: today, rates: rates) }
             if !Task.isCancelled, ledger.financialRead?.basis == read.basis {
                 lead = result
                 leadPending = false
@@ -211,9 +204,18 @@
             }
         }
 
+        private func horizonEnd(_ day: FinancialDate, days: Int) -> FinancialDate? {
+            do {
+                return try day.adding(days: days)
+            } catch {
+                NativeFailureLog.record("planning budget horizon", error)
+                return nil
+            }
+        }
+
         private func newCashBudget() {
             notice?.clear()
-            if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 13) {
+            if let day = NativeFinancialDay.current(referenceDate), let end = horizonEnd(day, days: 13) {
                 var input = NativeCashBudgetInput(spaceID: ledger.spaceID, anchor: day, horizonEnd: end)
                 input.cycle = .weeks(1)
                 cashEditor = .init(input: input)
@@ -293,8 +295,13 @@
         private var toReview: Int {
             guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return 0 }
             let plans = book.planning.subscriptions.filter { $0.subscription.metadata.state.isActive }
-            let decisions =
-                (try? SubscriptionDecisionPoints.evaluate(plans, accounts: book.accounts, today: today)) ?? []
+            let decisions: [SubscriptionDecisionPoint]
+            do {
+                decisions = try SubscriptionDecisionPoints.evaluate(plans, accounts: book.accounts, today: today)
+            } catch {
+                NativeFailureLog.record("planning subscription decisions", error)
+                decisions = []
+            }
             let usage = SubscriptionPortfolio.dueForUsageReview(plans, today: today)
             return Set(decisions.map(\.subscription) + usage.map(\.subscription.id)).count
         }

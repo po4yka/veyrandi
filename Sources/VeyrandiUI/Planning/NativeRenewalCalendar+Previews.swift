@@ -2,12 +2,16 @@
     import SwiftUI
     import VeyrandiApplication
 
+    private typealias Fixture = NativeSubscriptionCostPreviewFixture
+
     private struct RenewalCalendarPreviewHost: View {
         let plan: NativeSubscriptionPlan?
         @State var selected: String?
 
         var body: some View {
-            if let plan, let calendar = try? NativeSubscriptionCalendar.make(plan: plan) {
+            if let plan,
+                let calendar = Fixture.built("calendar", { try NativeSubscriptionCalendar.make(plan: plan) })
+            {
                 List {
                     Section {
                         NativeRenewalCalendar(calendar: calendar, selected: selected) { key in

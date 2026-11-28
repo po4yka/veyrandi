@@ -49,10 +49,14 @@ public actor NativeSyncEngine {
         let account = try await ownerAccount()
         try await ledger().requireRebuildable(spaceID: spaceID)
         if let existing = try await services.transport.keyRecord(spaceID: spaceID) {
-            guard let kit = try await services.keys.kit(spaceID: spaceID),
-                let key = try? services.crypto.open(existing, epoch: 1, with: kit),
-                try await services.keys.key(spaceID: spaceID) == key
-            else { throw NativeSyncError.alreadyEnabled }
+            guard let kit = try await services.keys.kit(spaceID: spaceID) else { throw NativeSyncError.alreadyEnabled }
+            let key: NativeSyncKey
+            do {
+                key = try services.crypto.open(existing, epoch: 1, with: kit)
+            } catch {
+                throw NativeSyncError.alreadyEnabled
+            }
+            guard try await services.keys.key(spaceID: spaceID) == key else { throw NativeSyncError.alreadyEnabled }
             try await remember(existing, account: account)
             let state = try await services.state.read(spaceID: spaceID) ?? freshState()
             try await services.state.save(state, spaceID: spaceID)
@@ -66,7 +70,11 @@ public actor NativeSyncEngine {
         do {
             try await services.transport.createKeyRecord(record, spaceID: spaceID)
         } catch NativeSyncError.alreadyEnabled {
-            try? await services.keys.remove(spaceID: spaceID)
+            do {
+                try await services.keys.remove(spaceID: spaceID)
+            } catch {
+                NativeFailureLog.record("Sync key cleanup", error)
+            }
             throw NativeSyncError.alreadyEnabled
         }
         try await remember(record, account: account)
@@ -232,9 +240,14 @@ extension NativeSyncEngine {
             }
             throw NativeSyncError.cloudCopyRemoved
         }
-        guard let kit = try await services.keys.kit(spaceID: spaceID),
-            let current = try? services.crypto.open(record, epoch: 1, with: kit), current == key
-        else { throw NativeSyncError.keyReplaced }
+        guard let kit = try await services.keys.kit(spaceID: spaceID) else { throw NativeSyncError.keyReplaced }
+        let current: NativeSyncKey
+        do {
+            current = try services.crypto.open(record, epoch: 1, with: kit)
+        } catch {
+            throw NativeSyncError.keyReplaced
+        }
+        guard current == key else { throw NativeSyncError.keyReplaced }
     }
 
     private func upload(_ current: NativeSyncState, ring: [Int: NativeSyncKey]) async throws -> NativeSyncState {
@@ -336,9 +349,17 @@ extension NativeSyncEngine {
         let waiting = missing.filter { state.keyWaits[$0, default: 0] < Self.keyWaitLimit }
         for epoch in waiting { state.keyWaits[epoch, default: 0] += 1 }
         for epoch in missing.subtracting(waiting) { state.keyWaits[epoch] = Self.keyWaitLimit }
-        if !missing.isEmpty { try? await services.access?.refreshKeys(spaceID: spaceID) }
+        if !missing.isEmpty { await refreshKeys() }
         if waiting.isEmpty { state.token = fetched.token }
         return state
+    }
+
+    private func refreshKeys() async {
+        do {
+            try await services.access?.refreshKeys(spaceID: spaceID)
+        } catch {
+            NativeFailureLog.record("Sync key refresh", error)
+        }
     }
 
     private func record(_ rejected: [NativeSyncCommand], in current: NativeSyncState) -> NativeSyncState {
@@ -355,32 +376,8 @@ extension NativeSyncEngine {
         return state
     }
 
-    private func seal(_ command: NativeSyncCommand, key: NativeSyncKey, epoch: Int) throws -> NativeSyncEnvelope {
-        var plaintext = Data()
-        withUnsafeBytes(of: command.order.bigEndian) { plaintext.append(contentsOf: $0) }
-        withUnsafeBytes(of: command.committedAt.timeIntervalSinceReferenceDate.bitPattern.bigEndian) {
-            plaintext.append(contentsOf: $0)
-        }
-        plaintext.append(command.payload)
-        let header = NativeSyncHeader(spaceID: spaceID, objectID: command.operationID, epoch: epoch)
-        return try services.crypto.seal(plaintext, header: header, key: key)
-    }
-
     private func freshState() -> NativeSyncState { .init(deviceID: services.device.id ?? UUID()) }
 
-    private func open(_ envelope: NativeSyncEnvelope, ring: [Int: NativeSyncKey]) -> NativeSyncCommand? {
-        guard envelope.header.spaceID == spaceID, envelope.header.format == NativeSyncHeader.format,
-            let key = ring[envelope.header.epoch], let plaintext = try? services.crypto.open(envelope, key: key),
-            plaintext.count > 16
-        else { return nil }
-        let order = plaintext.prefix(8).reduce(UInt64(0)) { $0 << 8 | UInt64($1) }
-        let bits = plaintext.dropFirst(8).prefix(8).reduce(UInt64(0)) { $0 << 8 | UInt64($1) }
-        let seconds = Double(bitPattern: bits)
-        guard seconds.isFinite, order <= NativeSyncCommand.maximumOrder else { return nil }
-        return .init(
-            operationID: envelope.header.objectID, order: order,
-            committedAt: Date(timeIntervalSinceReferenceDate: seconds), payload: Data(plaintext.dropFirst(16)))
-    }
 }
 
 extension NativeSyncEngine {

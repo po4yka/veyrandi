@@ -76,9 +76,18 @@
     private struct NativeDiagnosticsReport: View {
         let report: NativeDiagnosticsStore.Report
 
+        private var text: String {
+            do {
+                return try String(contentsOf: report.url, encoding: .utf8)
+            } catch {
+                NativeFailureLog.record("diagnostics report read", error)
+                return ""
+            }
+        }
+
         var body: some View {
             ScrollView {
-                Text(verbatim: (try? String(contentsOf: report.url, encoding: .utf8)) ?? "")
+                Text(verbatim: text)
                     .font(.caption.monospaced()).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading).padding()
             }

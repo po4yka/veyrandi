@@ -11,7 +11,14 @@ public struct NativeSubscriptionYearComparison: Hashable, Sendable {
     public let next: Money
     public let last: Money
     public let lastOtherCurrency: Int
-    public var change: Money? { try? next.subtracting(last) }
+    public var change: Money? {
+        do {
+            return try next.subtracting(last)
+        } catch {
+            NativeFailureLog.record("subscription year change", error)
+            return nil
+        }
+    }
 }
 
 public struct NativeSubscriptionTypeMonth: Hashable, Sendable, Identifiable {

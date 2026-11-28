@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-test "$(xcodegen --version)" = 'Version: 2.46.0' || { echo 'Use XcodeGen 2.46.0.' >&2; exit 1; }
+test "$(xcodegen --version)" = 'Version: 2.49.0' || { echo 'Use XcodeGen 2.49.0.' >&2; exit 1; }
 test "$(node --version)" = 'v26.13.1' || { echo 'Use Node 26.13.1: mise exec -- ./tools/check.sh.' >&2; exit 1; }
 
 # The source checks are independent and write no shared file, so they run at the same time.
@@ -46,6 +46,8 @@ start specs ./tools/check-specs.sh
 start actionlint actionlint
 start zizmor zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github
 start gitleaks gitleaks git --no-banner --redact --exit-code 1 --config .gitleaks.toml .
+start ruff ruff check --quiet tools
+start shellcheck shellcheck tools/*.sh tools/ci-host/*.sh
 start python-tests python3 tools/run-python-tests.py
 start project python3 tools/verify-project.py
 start skills python3 tools/verify-skills.py

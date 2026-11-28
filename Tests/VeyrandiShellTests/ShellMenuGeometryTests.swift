@@ -12,6 +12,37 @@ struct ShellMenuGeometryTests {
                 == CGRect(x: 179, y: 218, width: 44, height: 44))
     }
 
+    @Test("The outside tap moves off a tappable row and fails when no empty point exists")
+    func outsideTapAvoidsControls() {
+        let window = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let popup = CGRect(x: 16, y: 480, width: 370, height: 200)
+        let row = CGRect(x: 0, y: 200, width: 402, height: 80)
+        let target = ShellMenuGeometry.outsideTarget(
+            window: window, navigation: top(window), popup: popup, avoiding: [row])
+        #expect(target == CGRect(x: 180, y: 156, width: 44, height: 44))
+        let cards = [CGRect(x: 16, y: 0, width: 370, height: 480), CGRect(x: 16, y: 680, width: 370, height: 194)]
+        let gutter = ShellMenuGeometry.outsideTarget(
+            window: window, navigation: top(window), popup: popup, avoiding: cards)
+        #expect(gutter.map { found in cards.allSatisfy { !$0.intersects(found) } } == true)
+        #expect(gutter?.width == 10)
+        let covered = [CGRect(x: 0, y: 0, width: 402, height: 480), CGRect(x: 0, y: 680, width: 402, height: 194)]
+        #expect(
+            ShellMenuGeometry.outsideTarget(window: window, navigation: top(window), popup: popup, avoiding: covered)
+                == nil)
+    }
+
+    @Test("A root bar beside the popup gives an outside target clear of its toolbar buttons")
+    func outsideTapStaysInTheRootBar() throws {
+        let bar = CGRect(x: 0, y: 62, width: 402, height: 106)
+        let popup = CGRect(x: 48, y: 62, width: 250, height: 104)
+        let buttons = [CGRect(x: 20, y: 66, width: 56, height: 36), CGRect(x: 306, y: 66, width: 76, height: 36)]
+        let target = try #require(
+            ShellMenuGeometry.outsideTarget(window: bar, navigation: bar, popup: popup, avoiding: buttons))
+        #expect(bar.contains(target))
+        #expect(!target.intersects(popup))
+        #expect(buttons.allSatisfy { !$0.intersects(target) })
+    }
+
     @Test(arguments: [
         (CGRect(x: 80, y: 0, width: 220, height: 200), CGRect(x: 18, y: 78, width: 44, height: 44)),
         (CGRect(x: 0, y: 0, width: 220, height: 200), CGRect(x: 238, y: 78, width: 44, height: 44)),

@@ -79,18 +79,27 @@
 
         private var target: NativeBudgetEnvelopeFigures? {
             guard let context else { return nil }
-            return try? NativeBudgetEnvelopeAnalysis.envelopes(
-                context.plan, period: context.period, read: context.read, cutoff: today,
-                rates: currency?.value?.activeRates ?? []
-            ).first { $0.ruleID == input.destination }
+            do {
+                return try NativeBudgetEnvelopeAnalysis.envelopes(
+                    context.plan, period: context.period, read: context.read, cutoff: today,
+                    rates: currency?.value?.activeRates ?? []
+                ).first { $0.ruleID == input.destination }
+            } catch {
+                NativeFailureLog.record("budget cover target", error)
+                return nil
+            }
         }
 
         private var donors: [NativeBudgetEnvelopeFigures] {
             guard let context else { return [] }
-            return
-                (try? NativeBudgetCoverPreparation.donors(
+            do {
+                return try NativeBudgetCoverPreparation.donors(
                     context.plan, period: context.period, destination: input.destination, read: context.read,
-                    cutoff: today, rates: currency?.value?.activeRates ?? [])) ?? []
+                    cutoff: today, rates: currency?.value?.activeRates ?? [])
+            } catch {
+                NativeFailureLog.record("budget cover donors", error)
+                return []
+            }
         }
 
         @ViewBuilder private var form: some View {
@@ -159,18 +168,29 @@
         private func review() {
             amountFocused = false
             guard let context, let source,
-                let amount = try? LocalizedMoneyInput.parse(
+                let amount = LocalizedMoneyInput.money(
                     amountText, currency: context.plan.budget.definition.currency, locale: locale),
                 amount.isPositive,
-                let value = try? NativeBudgetCoverPreparation.prepare(
-                    input, source: source, amount: amount, read: context.read, deviceID: ledger.deviceID, at: Date(),
-                    cutoff: today, rates: currency?.value?.activeRates ?? [])
+                let value = prepare(source: source, amount: amount, read: context.read)
             else {
                 invalid = true
                 AccessibilityNotification.Announcement(Localizer(locale: locale)(Self.invalidText)).post()
                 return
             }
             invalid = false; prepared = value
+        }
+
+        private func prepare(
+            source: EntityID<BudgetRule>, amount: Money, read: FinancialEngineRead
+        ) -> NativeBudgetCoverPrepared? {
+            do {
+                return try NativeBudgetCoverPreparation.prepare(
+                    input, source: source, amount: amount, read: read, deviceID: ledger.deviceID, at: Date(),
+                    cutoff: today, rates: currency?.value?.activeRates ?? [])
+            } catch {
+                NativeFailureLog.record("budget cover prepare", error)
+                return nil
+            }
         }
 
         private func preview(_ value: NativeBudgetCoverPrepared) -> some View {

@@ -154,3 +154,17 @@ class RepositoryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PunctuationTests(unittest.TestCase):
+    def test_english_punctuation_and_emoji_break_their_rules(self):
+        for text, rule in (("Saved!", "exclamation-mark"), ("Rent \u2014 paid", "em-dash"),
+                           ("Great \U0001F389", "emoji"), ("Готово \U0001F389", "emoji"), ("Star \u2B50", "emoji"),
+                           ("Flag \U0001F1EC\U0001F1EA", "emoji"), ("Sun \u2600\uFE0F", "emoji")):
+            with self.subTest(text=text):
+                self.assertIn(rule, [name for name, _ in lint.check_text(text)])
+
+    def test_russian_dash_and_plain_text_pass(self):
+        for text in ("Срок оплаты \u2014 %@.", "Rent is paid.", "Rent: paid", "Done \u2713", "Rated \u2605"):
+            with self.subTest(text=text):
+                self.assertEqual(lint.check_text(text), [])

@@ -32,17 +32,17 @@
 
         @ViewBuilder private func content(_ position: NoncashPosition, day: FinancialDate) -> some View {
             let current = position.valuation(asOf: day)
-            let share = try? position.ownedValue(asOf: day)
+            let share = ownedValue(position, day: day)
             Section {
                 LabeledContent {
                     OverviewAmount(
-                        money: OverviewPresentation.money(share ?? nil),
-                        estimated: OverviewPresentation.wasRounded(share ?? nil))
+                        money: OverviewPresentation.money(share),
+                        estimated: OverviewPresentation.wasRounded(share))
                 } label: {
                     Text.shell(position.definition.direction == .asset ? "Owned value" : "Owed amount")
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier("native.noncash.value")
-                if (try? position.isStale(asOf: day)) == true {
+                if isStale(position, day: day) {
                     Text.shell("This value is older than its freshness limit.")
                         .accessibilityIdentifier("native.noncash.stale")
                 }
@@ -53,6 +53,24 @@
             if position.metadata.state.isActive { actions(position, day: day) }
             NativeNoncashArchiveSection(position: position, day: day)
             history(position, current: current)
+        }
+
+        private func ownedValue(_ position: NoncashPosition, day: FinancialDate) -> ExactQuantity? {
+            do {
+                return try position.ownedValue(asOf: day)
+            } catch {
+                NativeFailureLog.record("noncash detail owned value", error)
+                return nil
+            }
+        }
+
+        private func isStale(_ position: NoncashPosition, day: FinancialDate) -> Bool {
+            do {
+                return try position.isStale(asOf: day)
+            } catch {
+                NativeFailureLog.record("noncash detail staleness", error)
+                return false
+            }
         }
 
         private func actions(_ position: NoncashPosition, day: FinancialDate) -> some View {

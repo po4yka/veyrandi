@@ -11,13 +11,26 @@ import VeyrandiUI
 
 @MainActor
 enum NativeBackgroundSync {
-    static let refreshIdentifier = "dev.po4yka.veyrandi.sync"
+    nonisolated static let refreshIdentifier = "dev.po4yka.veyrandi.sync"
 
-    static func scheduleRefresh() {
-        guard (try? NativeStoreConfiguration.current())?.isolatedNamespace == nil else { return }
+    @concurrent nonisolated static func scheduleRefresh() async {
+        guard await isLive() else { return }
         let request = BGAppRefreshTaskRequest(identifier: refreshIdentifier)
         request.earliestBeginDate = NativeSyncSchedule.nextBackgroundRefresh(after: Date())
-        try? BGTaskScheduler.shared.submit(request)
+        do {
+            try await BGTaskScheduler.shared.submitTaskRequest(request)
+        } catch {
+            NativeFailureLog.record("background sync schedule", error)
+        }
+    }
+
+    @concurrent nonisolated private static func isLive() async -> Bool {
+        do {
+            return try NativeStoreConfiguration.current().isolatedNamespace == nil
+        } catch {
+            NativeFailureLog.record("background sync configuration", error)
+            return false
+        }
     }
 
     @discardableResult
@@ -34,9 +47,7 @@ enum NativeBackgroundSync {
         } catch {
             return .failed
         }
-        let state = NativeSyncStateDisk(root: base.rootURL)
-        var syncing: Set<SpaceID> = []
-        for book in books where (try? await state.read(spaceID: book.spaceID)) != nil { syncing.insert(book.spaceID) }
+        let syncing = await syncingSpaces(books, base: base)
         let selected = NativeSyncSchedule.backgroundBooks(
             books.map(\.spaceID), syncing: syncing, lowPower: false)
         var changed = false
@@ -55,6 +66,21 @@ enum NativeBackgroundSync {
         }
     }
 
+    private static func syncingSpaces(
+        _ books: [NativeLocalBook], base: NativeStoreConfiguration
+    ) async -> Set<SpaceID> {
+        let state = NativeSyncStateDisk(root: base.rootURL)
+        var syncing: Set<SpaceID> = []
+        for book in books {
+            do {
+                if try await state.read(spaceID: book.spaceID) != nil { syncing.insert(book.spaceID) }
+            } catch {
+                NativeFailureLog.record("background sync state read", error)
+            }
+        }
+        return syncing
+    }
+
     private static func syncBook(
         _ book: NativeLocalBook, base: NativeStoreConfiguration
     ) async -> (changed: Bool, failed: Bool) {
@@ -68,7 +94,7 @@ enum NativeBackgroundSync {
                 access: NativeSpaceAccessDisk(root: base.rootURL),
                 attachmentsURL: book.storeURL(.attachments, in: base.rootURL), syncRoot: base.rootURL)
             let before = try await repository.read(spaceID: spaceID).basis
-            let engine = NativeSyncComposition.engine(
+            let engine = try NativeSyncComposition.engine(
                 spaceID: spaceID, repository: repository, configuration: configuration)
             var failed = false
             do { _ = try await engine.sync() } catch { failed = true }
@@ -86,8 +112,12 @@ enum NativeBackgroundSync {
     }
 
     static func subscribe() async {
-        guard (try? NativeStoreConfiguration.current())?.isolatedNamespace == nil else { return }
-        try? await CloudKitSyncTransport().subscribeToChanges()
+        guard await isLive() else { return }
+        do {
+            try await CloudKitSyncTransport().subscribeToChanges()
+        } catch {
+            NativeFailureLog.record("sync change subscription", error)
+        }
     }
 }
 

@@ -112,7 +112,7 @@ struct Retired: Codable, Equatable {
         var clean = state
         clean.held = state.held.filter {
             if operations.contains($0.operationID) { return false }
-            guard let command = try? NativeSyncPayloadWire.decode($0.payload, known: []) else { return true }
+            guard let command = NativeSyncPayloadWire.decodeHeld($0.payload, known: []) else { return true }
             return !book.referencesPurgedEvent(command)
         }
         let removed = Set(state.held.map(\.operationID)).subtracting(clean.held.map(\.operationID))

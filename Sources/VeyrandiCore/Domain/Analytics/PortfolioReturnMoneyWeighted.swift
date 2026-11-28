@@ -113,13 +113,16 @@ extension PortfolioReturnEngine {
                     absoluteError: policy.normalizedEvaluationError)
             }
             return .conditionallyUnique(root)
-        } catch let error as AnalyticError {
-            if case .uncertainEvaluation(let evidence) = error {
-                if let estimate = try? boundedResidual(evidence, policy: policy) {
-                    return .conditionallyUnique(estimate)
+        } catch let failure as AnalyticError {
+            guard case .uncertainEvaluation(let evidence) = failure else { return .numericalFailure(failure) }
+            do {
+                guard let estimate = try boundedResidual(evidence, policy: policy) else {
+                    return .numericalFailure(failure)
                 }
+                return .conditionallyUnique(estimate)
+            } catch {
+                return .numericalFailure(failure)
             }
-            return .numericalFailure(error)
         }
     }
 

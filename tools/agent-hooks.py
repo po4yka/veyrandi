@@ -2,7 +2,7 @@
 """Veyrandi agent hooks for Claude Code and Codex. Track edits and report context, migration reminders, and stop findings.
 
 Usage: agent-hooks.py session-start|post-edit|stop   (hook JSON on stdin)
-The checkout root is CLAUDE_PROJECT_DIR (Claude Code), else the Git top level of the hook directory (Codex).
+The checkout root is the Git top level of the session directory, else CLAUDE_PROJECT_DIR when it contains that directory.
 A Claude Code edit names one file; a Codex apply_patch edit names its files in the patch text.
 The script uses only the standard library and runs on Python 3.9, the macOS system version,
 because Claude Code can start a hook without the mise environment. Edit hooks do not run validators.
@@ -22,8 +22,17 @@ from pathlib import Path
 from typing import Optional
 
 EVENTS = ("session-start", "post-edit", "stop")
-LINT_ROOTS = ("App/", "Sources/", "Tests/", "UITests/", "E2ETests/", "SnapshotTests/", "Widgets/", "Share/")
-TEST_ROOTS = ("Tests/", "UITests/", "E2ETests/", "SnapshotTests/")
+LINT_ROOTS = ("App/", "Mac/", "Sources/", "Tests/", "UITests/", "MacUITests/", "E2ETests/", "SnapshotTests/",
+              "Widgets/", "Share/")
+TEST_ROOTS = ("Tests/", "UITests/", "MacUITests/", "E2ETests/", "SnapshotTests/")
+SCREEN_ROOTS = ("Sources/VeyrandiUI/", "App/", "Widgets/", "Share/", "Mac/")
+SCREEN_NOTE = (
+    "{path} is the first screen file that this session edits. Read the DESIGN.md sections that its section map "
+    "names for this screen. Before you report that the work is done, run the design-review skill "
+    "(.agents/skills/design-review/SKILL.md). Use the ios-accessibility skill "
+    "(.agents/skills/ios-accessibility/SKILL.md) when labels, colors, input, privacy, or motion change."
+)
+COMMENT_LIMIT = 3
 MIGRATION_API = re.compile(
     r"\b(SchemaMigrationPlan|VersionedSchema|MigrationStage|NSMigrationManager|NSMappingModel|"
     r"NSEntityMigrationPolicy|shouldMigrateStoreAutomatically|shouldInferMappingModelAutomatically)\b"
@@ -35,6 +44,7 @@ TEST_PATTERNS = (
 )
 OWNER_PATTERN = (re.compile(r"\b(TODO|FIXME)\b(?!\()"), "TODO or FIXME without an owner, such as TODO(name)")
 STATE_DAYS = 7
+MIN_FREE_GB = 40
 OUTPUT_LIMIT = 3000
 LINE_LIMIT = 200
 
@@ -45,13 +55,16 @@ def session_directory(data):
 
 def project_root(data):
     directory = session_directory(data)
+    # A session worktree under .claude/worktrees/ is inside the main checkout, so the Git top level of the
+    # session directory comes first. A process started from a Claude Code hook can inherit the variable
+    # for another checkout; trust it only when the session directory is inside it.
+    status, output = run(["git", "rev-parse", "--show-toplevel"], directory)
+    if status == 0 and output:
+        return Path(output).resolve()
     declared = os.environ.get("CLAUDE_PROJECT_DIR")
-    # A process started from a Claude Code hook can inherit the variable for another checkout; trust it
-    # only when the session directory is inside it.
     if declared and (directory == Path(declared).resolve() or Path(declared).resolve() in directory.parents):
         return Path(declared).resolve()
-    status, output = run(["git", "rev-parse", "--show-toplevel"], directory)
-    return Path(output if status == 0 and output else directory).resolve()
+    return directory
 
 
 def emit(payload):
@@ -66,7 +79,7 @@ def shorten(text, limit=OUTPUT_LIMIT):
     return text if len(text) <= limit else text[:limit] + " [shortened]"
 
 
-def run(command, root, timeout=120, limit: Optional[int] = OUTPUT_LIMIT):
+def run(command, root, timeout=30, limit: Optional[int] = OUTPUT_LIMIT):
     """Run a command in the checkout. Return (exit status, output); the status is None when it cannot start."""
     try:
         result = subprocess.run(command, cwd=root, capture_output=True, text=True, errors="replace",
@@ -96,7 +109,9 @@ def locked_state(path):
             saved = {}
         if not isinstance(saved, dict):
             saved = {}
-        state = {"paths": list(saved.get("paths", [])), "reported": saved.get("reported", "")}
+        reported = saved.get("reported")
+        state = {"paths": list(saved.get("paths", [])), "reported": list(reported) if isinstance(reported, list) else [],
+                 "screen_noted": saved.get("screen_noted") is True}
         before = json.dumps(state)
         yield state
         if json.dumps(state) != before:
@@ -106,16 +121,74 @@ def locked_state(path):
             os.replace(temporary, path)
 
 
+def tasks_done(path):
+    try:
+        text = path.read_text(errors="replace")
+    except OSError:
+        return False
+    return bool(re.search(r"^\s*- \[x\]", text, re.MULTILINE)) and not re.search(r"^\s*- \[ \]", text, re.MULTILINE)
+
+
+def merged_worktrees(root):
+    """Return the session worktrees under .claude/worktrees/ whose branch or detached commit is merged into HEAD.
+
+    A worktree whose commit is on the first-parent line of HEAD has no commits of its own: it can be a new session
+    that still runs, so it is not named, as tools/clean-worktrees.py keeps it too.
+    """
+    sessions = root / ".claude" / "worktrees"
+    listed, listing = run(["git", "worktree", "list", "--porcelain"], root, timeout=10, limit=None)
+    found, merged = run(["git", "branch", "--merged", "HEAD", "--format=%(refname:short)"], root, timeout=10,
+                        limit=None)
+    walked, line_of_head = run(["git", "rev-list", "--first-parent", "HEAD"], root, timeout=10, limit=None)
+    if listed != 0 or found != 0 or walked != 0:
+        return []
+    merged_branches = set(merged.split())
+    first_parent = set(line_of_head.split())
+    names, path, commit = [], None, None
+    for line in listing.splitlines():
+        if line.startswith("worktree "):
+            path = Path(line[len("worktree "):]).resolve()
+        elif line.startswith("HEAD "):
+            commit = line[len("HEAD "):]
+        elif path is None or path.parent != sessions or commit in first_parent:
+            continue
+        elif line.startswith("branch refs/heads/") and line[len("branch refs/heads/"):] in merged_branches:
+            names.append(path.name)
+        elif line == "detached" and run(["git", "merge-base", "--is-ancestor", commit, "HEAD"], root, timeout=10)[0] == 0:
+            names.append(path.name)
+    return names
+
+
+def mise_simulator(root):
+    """Return the Simulator UDID that the [env] of .mise.local.toml gives, as tools/test-ios.sh reads it."""
+    if shutil.which("mise") is None:
+        return ""
+    try:
+        result = subprocess.run(["mise", "env", "--json"], cwd=root, capture_output=True, text=True, timeout=10,
+                                check=False)
+        value = json.loads(result.stdout).get("VEYRANDI_SIMULATOR_ID", "") if result.returncode == 0 else ""
+    except (OSError, subprocess.TimeoutExpired, ValueError, AttributeError):
+        return ""
+    return value if isinstance(value, str) else ""
+
+
 def session_start(root, data):
     lines = []
     changes = root / "openspec" / "changes"
-    active = sum(1 for folder in changes.iterdir() if folder.is_dir() and folder.name != "archive") \
-        if changes.is_dir() else 0
-    lines.append(f"Active OpenSpec changes: {active}. Run ./tools/openspec.sh list --json for task progress.")
+    folders = sorted(folder for folder in changes.iterdir() if folder.is_dir() and folder.name != "archive") \
+        if changes.is_dir() else []
+    lines.append(f"Active OpenSpec changes: {len(folders)}. Run ./tools/openspec.sh list --json for task progress.")
+    ready = [folder.name for folder in folders if tasks_done(folder / "tasks.md")]
+    if ready:
+        lines.append(shorten(f"Every task is done in {', '.join(ready)}. Verify the evidence and archive "
+                             "(docs/development-workflow.md#3-verify-and-archive).", LINE_LIMIT * 2))
     if os.environ.get("VEYRANDI_SIMULATOR_ID"):
         lines.append("VEYRANDI_SIMULATOR_ID is set; ./tools/test-ios.sh uses that dedicated Simulator.")
+    elif mise_simulator(root):
+        lines.append("VEYRANDI_SIMULATOR_ID comes from .mise.local.toml; ./tools/test-ios.sh uses that dedicated Simulator.")
     else:
-        lines.append("VEYRANDI_SIMULATOR_ID is not set; set it to a dedicated Simulator before ./tools/test-ios.sh.")
+        lines.append("VEYRANDI_SIMULATOR_ID is not set. Write it one time in the ignored .mise.local.toml of the "
+                     "main checkout (docs/testing.md#run-tests).")
     missing = [tool for tool in ("xcodegen", "swiftlint", "actionlint", "zizmor", "gitleaks")
                if shutil.which(tool) is None]
     if missing:
@@ -123,6 +196,13 @@ def session_start(root, data):
     if (root / "project.yml").is_file() and not (root / "buildServer.json").is_file():
         lines.append("The Swift LSP index is not prepared. Run ./tools/prepare-swift-lsp.sh (docs/swift-lsp.md).")
     lines.append("Other sessions can share this checkout. Stage explicit paths when you commit.")
+    merged = merged_worktrees(root)
+    if merged:
+        lines.append(shorten(f"Worktrees whose branch is merged: {', '.join(merged)}. Remove each one with "
+                             "`git worktree remove` after its session ends (docs/agent-workflow.md).", LINE_LIMIT * 2))
+    free = shutil.disk_usage(root).free // 10**9
+    if free < MIN_FREE_GB:
+        lines.append(f"Free disk space is {free} GB. Remove merged worktrees and unused DerivedData before a build.")
     cutoff = time.time() - STATE_DAYS * 86400
     for old in (root / ".local-output" / "claude-hooks").glob("*.*"):
         try:
@@ -152,10 +232,10 @@ def patch_edits(patch):
 def requested_edits(data):
     tool_input = data.get("tool_input")
     tool_input = tool_input if isinstance(tool_input, dict) else {}
-    raw = tool_input.get("file_path") or tool_input.get("notebook_path")
+    raw = tool_input.get("file_path") or tool_input.get("notebook_path") or tool_input.get("filePath")
     if isinstance(raw, str) and raw:
-        added = str(tool_input.get("content") or tool_input.get("new_string") or "")
-        return [(raw, added, str(tool_input.get("old_string") or ""))]
+        added = str(tool_input.get("content") or tool_input.get("new_string") or tool_input.get("newString") or "")
+        return [(raw, added, str(tool_input.get("old_string") or tool_input.get("oldString") or ""))]
     command = tool_input.get("command")
     if isinstance(command, str) and "*** Begin Patch" in command:
         return patch_edits(command)
@@ -168,6 +248,9 @@ def post_edit(root, data):
     merged = {}
     for raw, added, removed in requested_edits(data):
         path = Path(raw) if os.path.isabs(raw) else base / raw
+        # An Xcode MCP path starts with the project group, such as Veyrandi/Sources/File.swift.
+        if not path.is_file() and not os.path.isabs(raw) and "/" in raw:
+            path = base / raw.split("/", 1)[1]
         try:
             relative = path.resolve().relative_to(root).as_posix()
         except ValueError:
@@ -179,14 +262,15 @@ def post_edit(root, data):
     edits = [(relative, added, removed) for relative, (added, removed) in merged.items()]
     if not edits:
         return
+    screens = [relative for relative, _, _ in edits
+               if relative.startswith(SCREEN_ROOTS) and relative.endswith((".swift", ".xcstrings"))]
     with locked_state(state_path(root, data.get("session_id"))) as state:
         for relative, _, _ in edits:
             if relative not in state["paths"]:
                 state["paths"].append(relative)
     notes = []
-    for relative, added, removed in edits:
-        if not relative.endswith(".swift") or (relative != "Package.swift" and not relative.startswith(LINT_ROOTS)):
-            continue
+    sources = [edit for edit in edits if linted_swift(edit[0])]
+    for relative, added, removed in sources:
         found = sorted(set(MIGRATION_API.findall(added)) - set(MIGRATION_API.findall(removed)))
         if found:
             notes.append(
@@ -194,9 +278,53 @@ def post_edit(root, data):
                 "and compatibility paths until the first App Store publication. Change the schema directly unless "
                 "the user asked for this."
             )
+    notes.extend(comment_notes(root, sources))
     notes.extend(screen_text_notes(root, edits))
+    if screens:
+        with locked_state(state_path(root, data.get("session_id"))) as state:
+            if not state["screen_noted"]:
+                state["screen_noted"] = True
+                notes.append(SCREEN_NOTE.format(path=screens[0]))
     if notes:
         context("PostToolUse", "\n\n".join(notes))
+
+
+def linted_swift(relative):
+    return relative.endswith(".swift") and (relative == "Package.swift" or relative.startswith(LINT_ROOTS))
+
+
+def comment_notes(root, sources):
+    """Report the Swift comment lines that this edit adds; ADR 0001 bans comments in Swift code."""
+    sources = [(relative, added, removed) for relative, added, removed in sources if "//" in added or "/*" in added]
+    if not sources:
+        return []
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import swift_comments  # noqa: PLC0415 - load only when an edit can add a comment.
+    notes = []
+    for relative, added, removed in sources:
+        replaced = comment_lines(swift_comments, removed)
+        lines = [line for line in comment_lines(swift_comments, (root / relative).read_text(errors="replace"))
+                 if line in added and line not in replaced]
+        if lines:
+            status, committed = run(["git", "show", f"HEAD:{relative}"], root, limit=None)
+            kept = comment_lines(swift_comments, committed) if status == 0 else []
+            lines = [line for line in lines if line not in kept]
+        if lines:
+            shown = "\n".join(shorten(line, LINE_LIMIT) for line in lines[:COMMENT_LIMIT])
+            more = f"\n(and {len(lines) - COMMENT_LIMIT} more)" if len(lines) > COMMENT_LIMIT else ""
+            notes.append(
+                f"{relative} adds Swift comments:\n{shown}{more}\nSwift code has no comments, also no `///` doc "
+                "comments and no MARK lines (docs/adr/0001-no-code-comments.md). Remove them. Put the meaning in "
+                "names, types, or tests, a decision in an ADR, and a known defect in an issue."
+            )
+    return notes
+
+
+def comment_lines(swift_comments, source):
+    """Return the distinct stripped lines of the comments in a Swift source, tool directives excluded."""
+    lines = (line.strip() for comment in swift_comments.scan(source) if not comment.directive
+             for line in comment.text.splitlines())
+    return list(dict.fromkeys(line for line in lines if line))
 
 
 def screen_text_notes(root, edits):
@@ -271,14 +399,13 @@ def stop(root, data):
             code, output = run(["git", "diff", "HEAD", "--check", "--", *tracked_paths], root)
             if code and output:
                 findings.append(f"git diff --check:\n{output}")
-        if not findings:
+        digests = {finding: hashlib.sha256(finding.encode()).hexdigest() for finding in findings}
+        fresh = [finding for finding in findings if digests[finding] not in state["reported"]]
+        if not fresh:
             return
-        digest = hashlib.sha256("\n".join(findings).encode()).hexdigest()
-        if digest == state["reported"]:
-            return
-        state["reported"] = digest
+        state["reported"].extend(digests[finding] for finding in fresh)
     emit({"decision": "block", "reason": "Review the files that this session edited before you finish. "
-          "Fix each item, or state why it is intended:\n" + "\n".join(findings)})
+          "Fix each item, or state why it is intended:\n" + "\n".join(fresh)})
 
 
 def main():

@@ -18,7 +18,7 @@
             guard let goal = ledger.book?.planning.goals.first(where: { $0.id == goalID }),
                 let target = ledger.book?.planning.targets.first(where: { $0.id == goal.target.id })
             else { return nil }
-            return try? .init(goal: goal, target: target)
+            return NativeRecordedRead.value("goal detail source") { try NativeGoalSource(goal: goal, target: target) }
         }
 
         var body: some View {
@@ -54,7 +54,7 @@
             )
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
-                if let source, let input = try? NativeGoalInput(editing: source) {
+                if let source, let input = editInput(source) {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
                             editor = .init(input: input)
@@ -71,13 +71,15 @@
             }
         }
 
-        private func open(_ source: NativeGoalSource, amount: Money? = nil, month: FinancialDateRange? = nil) {
-            guard let day = NativeFinancialDay.current(referenceDate) else { return }
-            var input = NativeGoalAssignmentInput(
-                goal: source, cutoff: day, timeZoneIdentifier: TimeZone.current.identifier)
-            input.source = source.goal.account.map { .accountUnit($0) }
-            input.period = month
-            assignment = .init(input: input, amount: amount.map { NativeGoalForm.text($0, locale: locale) })
+        private func editInput(_ source: NativeGoalSource) -> NativeGoalInput? {
+            NativeRecordedRead.value("goal detail edit input") { try NativeGoalInput(editing: source) }
+        }
+
+        private func accountName(_ source: NativeGoalSource) -> String? {
+            guard let account = source.goal.account, let book = ledger.book else { return nil }
+            return NativeRecordedRead.value("goal detail account label") {
+                try NativeAccountUnitLabel.text(for: account, in: book, hidden: hidden, locale: locale)
+            }
         }
 
         private func terms(_ source: NativeGoalSource) -> some View {
@@ -96,9 +98,7 @@
                         Text.shell("Goal deadline")
                     }
                 }
-                if let account = source.goal.account, let book = ledger.book,
-                    let name = try? NativeAccountUnitLabel.text(for: account, in: book, hidden: hidden, locale: locale)
-                {
+                if let name = accountName(source) {
                     LabeledContent {
                         Text(verbatim: name).foregroundStyle(Color.primary)
                     } label: {
@@ -135,8 +135,10 @@
         private var evaluation: NativeGoalEvaluation? {
             guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.from(referenceDate ?? Date())
             else { return nil }
-            return try? NativeGoalAnalysis.evaluate(
-                goalID: goalID, read: read, cutoff: cutoff, rates: currency?.value?.activeRates ?? [])
+            return NativeRecordedRead.value("goal detail evaluation") {
+                try NativeGoalAnalysis.evaluate(
+                    goalID: goalID, read: read, cutoff: cutoff, rates: currency?.value?.activeRates ?? [])
+            }
         }
 
         private var completeProgress: GoalProgress.Result? {
@@ -151,7 +153,9 @@
 
         private func projection(_ value: ExactQuantity) -> QuantizedMoney? {
             guard case .money(let currency) = value.unit else { return nil }
-            return try? MoneyCalculations.quantize(value, using: DecimalQuantization(scale: currency.minorUnits))
+            return NativeRecordedRead.value("goal detail projection") {
+                try MoneyCalculations.quantize(value, using: DecimalQuantization(scale: currency.minorUnits))
+            }
         }
 
         private func quantity(_ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String) -> some View {
@@ -206,6 +210,17 @@
             } else {
                 Text.shell("Unavailable").foregroundStyle(Color.primary)
             }
+        }
+    }
+
+    extension NativeGoalDetail {
+        private func open(_ source: NativeGoalSource, amount: Money? = nil, month: FinancialDateRange? = nil) {
+            guard let day = NativeFinancialDay.current(referenceDate) else { return }
+            var input = NativeGoalAssignmentInput(
+                goal: source, cutoff: day, timeZoneIdentifier: TimeZone.current.identifier)
+            input.source = source.goal.account.map { .accountUnit($0) }
+            input.period = month
+            assignment = .init(input: input, amount: amount.map { NativeGoalForm.text($0, locale: locale) })
         }
     }
 #endif

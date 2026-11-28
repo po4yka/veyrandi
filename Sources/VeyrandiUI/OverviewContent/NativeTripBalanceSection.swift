@@ -17,7 +17,12 @@
         private var sharing: NativeTripSharing { trip.extras.sharing }
         private var balances: [NativeTripCurrencyBalance]? {
             guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return nil }
-            return try? NativeTripBalance.balances(trip, ledger: book, today: today)
+            do {
+                return try NativeTripBalance.balances(trip, ledger: book, today: today)
+            } catch {
+                NativeFailureLog.record("overview trip balances", error)
+                return nil
+            }
         }
 
         var body: some View {
@@ -166,11 +171,17 @@
 
         private func confirm() async {
             let sharing = trip.extras.sharing
-            guard let day = NativeFinancialDay.from(Date()),
-                let next = try? NativeTripSharing(
+            guard let day = NativeFinancialDay.from(Date()) else { failed = true; return }
+            let next: NativeTripSharing
+            do {
+                next = try NativeTripSharing(
                     members: sharing.members, payers: sharing.payers,
                     settlements: sharing.settlements + [.init(day: day, transfers: transfers)])
-            else { failed = true; return }
+            } catch {
+                NativeFailureLog.record("overview trip settlement", error)
+                failed = true
+                return
+            }
             let extras = NativeTripExtras(
                 travelCurrency: trip.extras.travelCurrency, sharing: next, categoryPlan: trip.extras.categoryPlan)
             if await NativeTripExtrasWriter(content: content, read: ledger.financialRead).save(trip, extras: extras) {

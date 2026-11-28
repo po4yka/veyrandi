@@ -107,8 +107,15 @@
                 return localizer("Expense did not change from \(first) to \(second).")
             }
             let rose = comparison.change.value.isPositive
-            let magnitude = try? ExactQuantity(value: .zero, unit: comparison.change.unit).subtracting(
-                comparison.change)
+            var magnitude: ExactQuantity?
+            if !rose {
+                do {
+                    magnitude = try ExactQuantity(value: .zero, unit: comparison.change.unit).subtracting(
+                        comparison.change)
+                } catch {
+                    NativeFailureLog.record("Negate analytics week change", error)
+                }
+            }
             let money = OverviewPresentation.money(rose ? comparison.change : magnitude)
             let amount =
                 (comparison.isEstimated ? "≈\u{00A0}" : "") + (money.map { localizer.money($0, signed: false) } ?? "")
@@ -129,7 +136,12 @@
 
         private var bounds: NativeAnalyticsBounds? {
             guard let read = ledger.financialRead, let today else { return nil }
-            return try? .init(read: read, today: today)
+            do {
+                return try .init(read: read, today: today)
+            } catch {
+                NativeFailureLog.record("Build analytics bounds", error)
+                return nil
+            }
         }
 
         var body: some View {
@@ -163,7 +175,12 @@
 
         private var menuScopes: [NativeAnalyticsScope] {
             let firstWeekday = NativeAnalyticsSession.firstWeekday(referenceDate: referenceDate, locale: locale)
-            return (try? bounds?.scopes(range: session.range, firstWeekday: firstWeekday)) ?? []
+            do {
+                return try bounds?.scopes(range: session.range, firstWeekday: firstWeekday) ?? []
+            } catch {
+                NativeFailureLog.record("List analytics period scopes", error)
+                return []
+            }
         }
     }
 
@@ -174,10 +191,15 @@
 
         func scope(today: FinancialDate?, referenceDate: Date?, locale: Locale) -> NativeAnalyticsScope? {
             guard let today else { return nil }
-            return try? .init(
-                range: range, containing: anchor ?? today,
-                firstWeekday: Self.firstWeekday(referenceDate: referenceDate, locale: locale)
-            )
+            do {
+                return try .init(
+                    range: range, containing: anchor ?? today,
+                    firstWeekday: Self.firstWeekday(referenceDate: referenceDate, locale: locale)
+                )
+            } catch {
+                NativeFailureLog.record("Resolve analytics period scope", error)
+                return nil
+            }
         }
     }
 #endif

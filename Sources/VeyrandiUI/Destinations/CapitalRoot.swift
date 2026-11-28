@@ -33,14 +33,19 @@
             let day = referenceDate ?? now
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
                 let period = OverviewPresentation.month(containing: day),
-                let today = NativeFinancialDay.from(day),
-                let query = try? NativeOverviewQuery(
+                let today = NativeFinancialDay.from(day)
+            else { return nil }
+            do {
+                let query = try NativeOverviewQuery(
                     period: period, today: today,
                     firstWeekday: referenceDate == nil ? (locale.calendar.firstWeekday + 5) % 7 + 1 : 1,
                     reportingCurrency: currency, rates: self.currency?.value?.activeRates ?? [],
                     valuationInstant: valuationInstant ?? now, timeZone: .current)
-            else { return nil }
-            return .init(read: read, query: query)
+                return .init(read: read, query: query)
+            } catch {
+                NativeFailureLog.record("capital overview query", error)
+                return nil
+            }
         }
 
         var body: some View {
@@ -88,13 +93,8 @@
         private func reload() async {
             guard let input else { snapshot = nil; return }
             do {
-                let calculation = Task.detached(priority: .userInitiated) {
+                let result = try await offMainActor {
                     try NativeOverviewProjection.calculate(read: input.read, query: input.query)
-                }
-                let result = try await withTaskCancellationHandler {
-                    try await calculation.value
-                } onCancel: {
-                    calculation.cancel()
                 }
                 try Task.checkCancellation()
                 snapshot = result; failed = false
@@ -170,7 +170,11 @@
             }
             var result: [EntityID<Debt>: NativeDebtPaymentTimeline] = [:]
             for plan in ledger.book?.capital.debts ?? [] {
-                result[plan.debt.id] = try? NativeDebtPaymentTimeline.evaluate(plan, read: read, cutoff: today)
+                do {
+                    result[plan.debt.id] = try NativeDebtPaymentTimeline.evaluate(plan, read: read, cutoff: today)
+                } catch {
+                    NativeFailureLog.record("capital debt timeline", error)
+                }
             }
             return result
         }

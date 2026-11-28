@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Check each commit that a push adds, then run the fast checks for the files that it changes."""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+from commit_rules import FORBIDDEN_WORD, problems, subject_of  # noqa: E402
+
+LINT_CONFIGS = (".swiftlint.yml", ".swift-format")
+
+
+def git(*args: str) -> str:
+    command = ["git", "-c", "log.showSignature=false", *args]
+    return subprocess.run(command, check=True, capture_output=True, text=True, errors="replace").stdout
+
+
+def is_commit(sha: str) -> bool:
+    return subprocess.run(["git", "cat-file", "-e", f"{sha}^{{commit}}"], capture_output=True).returncode == 0
+
+
+def lfs_pre_push(updates: str) -> int:
+    """Upload the Git LFS objects first, as the LFS hook in .git/hooks did before core.hooksPath replaced it."""
+    attributes = Path(git("rev-parse", "--show-toplevel").strip()) / ".gitattributes"
+    if not attributes.is_file() or "filter=lfs" not in attributes.read_text(errors="replace"):
+        return 0
+    if shutil.which("git-lfs") is None:
+        print("pre-push: this repository uses Git LFS, but git-lfs is not on PATH; run mise install", file=sys.stderr)
+        return 2
+    return subprocess.run(["git", "lfs", "pre-push", *sys.argv[1:]], input=updates, text=True).returncode
+
+
+def main() -> int:
+    updates = sys.stdin.read()
+    status = lfs_pre_push(updates)
+    if status:
+        print(f"pre-push: git lfs pre-push failed with exit {status}", file=sys.stderr)
+        return status
+    failures: list[str] = []
+    tips: list[str] = []
+    excluded: list[str] = ["--not", "--remotes"]
+    for line in updates.splitlines():
+        fields = line.split()
+        if len(fields) != 4:
+            continue
+        _, local_sha, remote_ref, remote_sha = fields
+        if not local_sha.strip("0"):
+            continue
+        tips.append(local_sha)
+        if FORBIDDEN_WORD.search(remote_ref):
+            failures.append(f'{remote_ref}: the branch or tag name contains the forbidden word "codex"')
+        if remote_sha.strip("0") and is_commit(remote_sha):
+            excluded.append(remote_sha)
+    if tips:
+        for record in git("log", "-z", "--format=%H%n%B", *tips, *excluded).split("\0"):
+            sha, _, message = record.partition("\n")
+            if not sha:
+                continue
+            for reason in problems(message, allow_autosquash=False):
+                failures.append(f'{sha[:10]} "{subject_of(message)}": {reason}')
+    for failure in failures:
+        print(f"pre-push: {failure}", file=sys.stderr)
+    if failures:
+        return 1
+    if not tips:
+        return 0
+
+    log = git("log", "-z", "--format=", "--name-only", "--diff-merges=first-parent", *tips, *excluded)
+    paths = {path.strip("\n") for path in log.split("\0")} - {""}
+    checks: list[list[str]] = []
+    if any(path.endswith(".swift") or path.rsplit("/", 1)[-1] in LINT_CONFIGS for path in paths):
+        # shortcut: lint.sh takes no paths, so it checks the whole working tree, not only the pushed commits.
+        checks.append(["./tools/lint.sh"])
+    if any(path == "project.yml" or ".xcodeproj/" in path for path in paths):
+        checks.append(["python3", "tools/verify-project.py"])
+    status = 0
+    for command in checks:
+        result = subprocess.run(command)
+        if result.returncode:
+            print(f"pre-push: {' '.join(command)} failed with exit {result.returncode}", file=sys.stderr)
+            status = 1
+    return status
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except subprocess.CalledProcessError as error:
+        print(f"pre-push: {' '.join(error.cmd)} failed: {(error.stderr or '').strip()}", file=sys.stderr)
+        sys.exit(1)

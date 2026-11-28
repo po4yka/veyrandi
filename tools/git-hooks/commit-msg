@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Reject a commit message that breaks the repository rules for Git metadata."""
+
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+from commit_rules import problems  # noqa: E402
+
+
+def config(key: str) -> str:
+    return subprocess.run(["git", "config", key], capture_output=True, text=True).stdout.strip()
+
+
+def comment_prefix() -> str:
+    for key in ("core.commentString", "core.commentChar"):
+        value = config(key)
+        if value and value != "auto":
+            return value
+    return "#"
+
+
+def final_message(text: str) -> str:
+    """Drop the comment lines and the verbose diff that Git removes after this hook."""
+    # Git sets GIT_EDITOR=: for the hook when no editor runs; then it keeps comment lines in the commit.
+    cleanup = config("commit.cleanup")
+    if os.environ.get("GIT_EDITOR") == ":" or cleanup in ("verbatim", "whitespace"):
+        return text
+    prefix = comment_prefix()
+    scissors = re.compile(re.escape(prefix) + r" -+ >8 -+$")
+    # The scissors mode cuts at the scissors line but keeps the comment lines above it.
+    keep_comments = cleanup == "scissors"
+    kept: list[str] = []
+    for line in text.splitlines():
+        if scissors.match(line):
+            break
+        if keep_comments or not line.startswith(prefix):
+            kept.append(line)
+    return "\n".join(kept)
+
+
+def main() -> int:
+    message = final_message(Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace"))
+    found = problems(message, allow_autosquash=True)
+    for reason in found:
+        print(f"commit-msg: {reason}", file=sys.stderr)
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -15,7 +15,9 @@
         private var text: NativeRepeatingPaymentText { .init(locale: locale, hidden: hidden) }
         private var links: [NativeRecordOccurrenceLink] {
             guard let book = ledger.book else { return [] }
-            return (try? NativeOccurrenceAgenda.payments(of: event, in: book)) ?? []
+            return NativeRecordedRead.value("record occurrence payments") {
+                try NativeOccurrenceAgenda.payments(of: event, in: book)
+            } ?? []
         }
 
         var body: some View {
@@ -61,16 +63,16 @@
             let model = submission ?? NativeOccurrenceSubmission(ledger: ledger)
             submission = model
             guard let read = ledger.financialRead else { return }
-            guard
-                let prepared = try? NativeOccurrenceCommands.unlink(
+            do {
+                let prepared = try NativeOccurrenceCommands.unlink(
                     link.payment, of: link.occurrence, read: read,
                     stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: Date()))
-            else {
+                notPrepared = false
+                await model.submit(prepared, at: Date())
+            } catch {
+                NativeFailureLog.record("record occurrence unlink prepare", error)
                 notPrepared = true
-                return
             }
-            notPrepared = false
-            await model.submit(prepared, at: Date())
         }
     }
 #endif

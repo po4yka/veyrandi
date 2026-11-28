@@ -3,20 +3,9 @@ import XCTest
 @MainActor
 final class NativeGoalTests: XCTestCase {
     func testGoalTargetCanBeCreatedCorrectedAndReopenedWithoutChangingCash() async throws {
-        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(args)
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); account.typeText("Goal backing")
-        app.textFields["native.setup.opening"].tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText("500")
-        let setupSave = app.buttons["native.setup.save"]
-        let setupReady = await waitForNativeAction(setupSave, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(setupReady); guard setupReady else { return }; setupSave.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Goal backing", opening: "500"), ShellLaunch.english)
+        let args = app.launchArguments
         shellTabButton(.planning, in: app).tap()
         let newGoal = revealRootMoreItem("native.goal.new", in: app)
         XCTAssertTrue(newGoal.waitForExistence(timeout: shellTimeout))

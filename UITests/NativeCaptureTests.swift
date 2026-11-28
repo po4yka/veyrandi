@@ -3,8 +3,7 @@ import XCTest
 
 extension NativeEntryTests {
     func testTextCardReviewSavesEveryCheckedCard() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         app.shellElement("shell.toolbar.add").tap()
         let method = app.shellElement("native.entry.capture.text")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
@@ -26,9 +25,8 @@ extension NativeEntryTests {
     }
 
     func testCloudRouteShowsTheDataBeforeAnythingIsSent() async {
-        let app = launchShell(
+        let app = launchEntryShell(
             ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-capture-cloud"])
-        await createFirstAccount(app)
         app.shellElement("shell.toolbar.add").tap()
         let method = app.shellElement("native.entry.capture.text")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
@@ -55,8 +53,7 @@ extension NativeEntryTests {
     }
 
     func testARepeatSavesAsAPlannedPaymentNotARecord() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         app.shellElement("shell.toolbar.add").tap()
         let method = app.shellElement("native.entry.capture.text")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
@@ -78,8 +75,7 @@ extension NativeEntryTests {
     }
 
     func testADuplicateWaitsForKeepBothAndTwoAmountsAskForACheck() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createFirstAccount(app)
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         func analyze(_ words: String) {
             app.shellElement("shell.toolbar.add").tap()
             let method = app.shellElement("native.entry.capture.text")
@@ -117,12 +113,11 @@ extension NativeEntryTests {
     }
 
     func testAnOfflineCloudRunSaysSoAndTheNextRunWorks() async {
-        let app = launchShell(
+        let app = launchEntryShell(
             ShellLaunch.english + [
                 "-native-test-store", UUID().uuidString, "-native-test-capture-cloud",
                 "-native-test-capture-cloud-offline",
             ])
-        await createFirstAccount(app)
         app.shellElement("shell.toolbar.add").tap()
         let method = app.shellElement("native.entry.capture.text")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))

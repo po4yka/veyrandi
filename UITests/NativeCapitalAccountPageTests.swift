@@ -3,19 +3,8 @@ import XCTest
 
 extension NativeCapitalTests {
     func testAccountPageReconcilesLeavesTotalsAndArchives() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Everyday")
-        let initial = app.textFields["native.setup.opening"]
-        initial.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        initial.typeText("500")
-        let setupSave = app.buttons["native.setup.save"]
-        let setupReady = await waitForNativeAction(setupSave, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(setupReady); guard setupReady else { return }; setupSave.tap()
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Everyday", opening: "500"), ShellLaunch.english)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         app.shellRootControl(.capital).tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))

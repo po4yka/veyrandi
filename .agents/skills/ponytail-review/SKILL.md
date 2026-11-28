@@ -6,6 +6,8 @@ description: >
   needed. Reads the connected code, not only the diff. Each finding is
   explained in plain English. Use for "review this", "code review", "review
   the last commit", "review my PR", "is this over-engineered", /ponytail-review.
+  For a SwiftUI checklist review, use swiftui-pro; for a screen against
+  DESIGN.md, use design-review; for implemented motion, use ios-motion-review.
 ---
 
 Review a change like the senior developer who will be paged when it breaks.

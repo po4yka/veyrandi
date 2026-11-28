@@ -10,9 +10,14 @@
         static func session(owner: EntityID<LocalIdentity>) -> NativeAccessSession? {
             let arguments = ProcessInfo.processInfo.arguments
             guard let index = arguments.firstIndex(of: "-native-test-access-fixture"),
-                arguments.indices.contains(index + 1), arguments[index + 1] == "1",
-                (try? NativeStoreConfiguration.current())?.isolatedNamespace != nil
+                arguments.indices.contains(index + 1), arguments[index + 1] == "1"
             else { return nil }
+            do {
+                guard try NativeStoreConfiguration.current().isolatedNamespace != nil else { return nil }
+            } catch {
+                NativeFailureLog.record("access fixture configuration", error)
+                return nil
+            }
             return NativeAccessSession(
                 store: NativeAccessFixtureStore(), catalog: .init(productIDs: products.map { "test.\($0)" }),
                 owner: owner)

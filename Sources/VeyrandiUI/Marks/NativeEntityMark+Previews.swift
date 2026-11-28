@@ -41,7 +41,7 @@
             .subscription(.subscriptions), .subscription(nil),
         ]
         private static var today: FinancialDate {
-            guard let date = try? FinancialDate(year: 2026, month: 10, day: 3) else { preconditionFailure("date") }
+            guard let date = FinancialDate(checkedYear: 2026, month: 10, day: 3) else { preconditionFailure("date") }
             return date
         }
         private static var days: [NativePlannedDay] {
@@ -54,18 +54,21 @@
                     name: name, date: date, amount: try Money(amount, currency: .eur), isEstimate: false, status: nil,
                     identity: identity)
             }
-            let days = try? [
-                NativePlannedDay(date: .init(year: 2026, month: 10, day: 1), items: []),
-                .init(
-                    date: .init(year: 2026, month: 10, day: 3),
-                    items: [
-                        item("Rent", "12.00", .category(category, .house, .housing), day: 3),
-                        item("Service", "8.00", nil, day: 3),
-                    ]),
-                .init(date: .init(year: 2026, month: 10, day: 4), items: [item("Service", "8.00", nil, day: 4)]),
-                .init(date: .init(year: 2026, month: 10, day: 5), items: []),
-            ]
-            return days ?? []
+            do {
+                return try [
+                    NativePlannedDay(date: .init(year: 2026, month: 10, day: 1), items: []),
+                    .init(
+                        date: .init(year: 2026, month: 10, day: 3),
+                        items: [
+                            item("Rent", "12.00", .category(category, .house, .housing), day: 3),
+                            item("Service", "8.00", nil, day: 3),
+                        ]),
+                    .init(date: .init(year: 2026, month: 10, day: 4), items: [item("Service", "8.00", nil, day: 4)]),
+                    .init(date: .init(year: 2026, month: 10, day: 5), items: []),
+                ]
+            } catch {
+                preconditionFailure("preview fixture: \(error)")
+            }
         }
     }
 

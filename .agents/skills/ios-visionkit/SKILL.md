@@ -52,7 +52,7 @@ skill for it. PDF input belongs to F-016.
 | Live Text over a stored image | `ImageAnalyzer` (VisionKit, iOS 16) | Gives a transcript only, no regions. Not a parser input. |
 | PDF from Files or the share sheet | `PDFDocument` (PDFKit) | Text pages give text; scanned pages go to Vision as images. |
 
-The app floor is iOS 26.0, so `RecognizeDocumentsRequest` needs no availability check.
+The app floor is iOS 27.0, so `RecognizeDocumentsRequest` needs no availability check.
 The package also declares watchOS 26: put VisionKit code in `#if os(iOS)`, and keep
 Vision document requests out of watchOS builds.
 

@@ -77,7 +77,11 @@ public enum NativePlanDiscovery {
     public static func plans(
         _ book: NativeLifeBook, view: View, search: String, filters: Filters, locale: Locale
     ) -> [NativePlan] {
-        guard (try? filters.validate()) != nil else { return [] }
+        do {
+            try filters.validate()
+        } catch {
+            return []
+        }
         let query = fold(search.trimmingCharacters(in: .whitespacesAndNewlines), locale: locale)
         return book.plans.filter { plan in
             view.contains(plan.kind) && filters.matches(plan)

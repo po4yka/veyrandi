@@ -6,7 +6,7 @@ description: Use when writing or refactoring SwiftUI code for iOS or macOS (for 
 # SwiftUI Expert Skill
 
 > **Veyrandi override.** The surface examples in the references are generic: a material, an opaque card or list background, a plot background, a custom sheet background, and tinted glass. In Veyrandi a screen uses the design-system surfaces and never a material or an opaque fill as a surface; `../ios-build-test/references/native-ui-quality.md` names the modifiers, and DESIGN.md section 9 (`docs/design/spec/09-visual-system.md`, Surfaces, glass, and light) owns the rule.
-> Only the one prominent action has tinted glass. iOS 26.0 APIs need no `#available` gate and no fallback, also where a reference such as `references/charts-accessibility.md` shows one.
+> Only the one prominent action has tinted glass. iOS 27.0 APIs need no `#available` gate and no fallback, also where a reference such as `references/charts-accessibility.md` shows one.
 
 ## Operating Rules
 
@@ -19,7 +19,7 @@ description: Use when writing or refactoring SwiftUI code for iOS or macOS (for 
 - Follow Apple's Human Interface Guidelines and API design patterns
 - Use Liquid Glass for controls and each element that floats above content, and not for content (see `references/liquid-glass.md`)
 - Present performance optimizations as suggestions, not requirements
-- Gate only APIs newer than iOS 26.0 (for example iOS 26.4, 27.0, and 27.1) with `#available`. Do not gate or add fallbacks for iOS 26.0-or-earlier APIs. `#available` cannot make an API from a newer SDK compile: the iOS 27.1 APIs (`ArrangementView`, `ReservedRegion`, `onHingeChange`, vertical-bar toolbar APIs) need the Xcode 27.1 SDK or later and cannot be used with Xcode 27.0. The project pins Xcode 27.2, whose SDK declares them, so they compile behind `#available(iOS 27.1, *)`; check the installed SDK first
+- Gate only APIs newer than iOS 27.0 (for example iOS 27.1) with `#available`. Do not gate or add fallbacks for iOS 27.0-or-earlier APIs. `#available` cannot make an API from a newer SDK compile: the iOS 27.1 APIs (`ArrangementView`, `ReservedRegion`, `onHingeChange`, vertical-bar toolbar APIs) need the Xcode 27.1 SDK or later and cannot be used with Xcode 27.0. The project pins Xcode 27.2, whose SDK declares them, so they compile behind `#available(iOS 27.1, *)`; check the installed SDK first
 - For layout and rendering inputs, read the value nearest the SwiftUI view that consumes it; do not substitute process-global screen state
 
 ## Task Workflow
@@ -28,7 +28,7 @@ description: Use when writing or refactoring SwiftUI code for iOS or macOS (for 
 - Read the code under review and identify which topics apply
 - Flag deprecated APIs (compare against `references/latest-apis.md`); replace hard-deprecated APIs, and flag soft-deprecated APIs without rewriting them unless the user asked to migrate
 - Run the Topic Router below for each relevant topic
-- Validate `#available` gating for APIs newer than iOS 26.0; flag gates and fallbacks for iOS 26.0-or-earlier APIs
+- Validate `#available` gating for APIs newer than iOS 27.0; flag gates and fallbacks for iOS 27.0-or-earlier APIs
 - For broad codebase reviews, first identify smaller focus areas and present them one at a time; if the user requests a whole-codebase review, divide it into a TODO list
 
 ### Improve existing SwiftUI code
@@ -43,7 +43,7 @@ description: Use when writing or refactoring SwiftUI code for iOS or macOS (for 
 - Structure views for optimal diffing (extract subviews early)
 - Apply correct animation patterns (implicit vs explicit, transitions)
 - Use `Button` for all tappable elements; add accessibility grouping and labels
-- Gate only APIs newer than iOS 26.0 with `#available`; do not add fallbacks for older APIs
+- Gate only APIs newer than iOS 27.0 with `#available`; do not add fallbacks for older APIs
 
 ### Record a new Instruments trace
 Trigger when the user asks to "record a trace", "profile the app", "capture a session", etc. Full reference: `references/trace-recording.md`.
@@ -160,7 +160,7 @@ These are hard rules -- violations are always bugs:
 - [ ] `.animation(_:value:)` always includes the `value` parameter
 - [ ] `@FocusState` properties are `private`
 - [ ] No redundant `@FocusState` writes inside tap gesture handlers on `.focusable()` views
-- [ ] Only APIs newer than iOS 26.0 are gated with `#available`; iOS 26.0-or-earlier APIs have no gate or fallback
+- [ ] Only APIs newer than iOS 27.0 are gated with `#available`; iOS 27.0-or-earlier APIs have no gate or fallback
 - [ ] Animations read `accessibilityReduceMotion` and replace movement with a short fade or no animation (`references/animation-basics.md`)
 - [ ] `import Charts` present in files using chart types
 - [ ] Previews use self-contained mock data; no dependency on live services or network

@@ -87,7 +87,10 @@ final class ShellIPadWorkspaceTests: XCTestCase {
         let newest = rows.element(boundBy: 0).identifier
         let trash = app.buttons["native.transaction.trash"]
         XCTAssertTrue(trash.waitForExistence(timeout: shellTimeout))
-        for _ in 0..<8 where !trash.isHittable { app.shellElement("native.transaction.detail").swipeUp() }
+        for _ in 0..<8 {
+            guard !trash.isHittable else { break }
+            app.shellElement("native.transaction.detail").swipeUp()
+        }
         trash.tap()
         let confirm = app.buttons["native.records.confirm"]
         XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
@@ -140,7 +143,10 @@ final class ShellIPadWorkspaceTests: XCTestCase {
         let accounts = app.shellElement("native.overview.block.accounts")
         XCTAssertTrue(accounts.waitForExistence(timeout: shellTimeout))
         let upcoming = app.shellElement("native.overview.block.upcomingPayments")
-        for _ in 0..<6 where !upcoming.exists { app.swipeUp() }
+        for _ in 0..<6 {
+            guard !upcoming.exists else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(upcoming.waitForExistence(timeout: shellTimeout))
         revealNativeOverview(upcoming, in: app)
         keep("Overview block columns")
@@ -155,10 +161,16 @@ final class ShellIPadWorkspaceTests: XCTestCase {
 
         let large = launchExample(ShellLaunch.english + ShellLaunch.largestText)
         let largeAccounts = large.shellElement("native.overview.block.accounts")
-        for _ in 0..<20 where !largeAccounts.exists { large.swipeUp() }
+        for _ in 0..<20 {
+            guard !largeAccounts.exists else { break }
+            large.swipeUp()
+        }
         XCTAssertTrue(largeAccounts.waitForExistence(timeout: shellTimeout))
         let largeUpcoming = large.shellElement("native.overview.block.upcomingPayments")
-        for _ in 0..<20 where !largeUpcoming.exists { large.swipeUp() }
+        for _ in 0..<20 {
+            guard !largeUpcoming.exists else { break }
+            large.swipeUp()
+        }
         XCTAssertTrue(largeUpcoming.exists)
         keep("Overview one column at the largest text size")
         XCTAssertGreaterThanOrEqual(

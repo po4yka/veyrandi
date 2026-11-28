@@ -138,7 +138,7 @@ extension LedgerBook {
             throw DomainValidationError.missingReference("reconciliation unit")
         }
         let metadata = try RecordMetadata(spaceID: spaceID, createdAt: instant)
-        let magnitude = try difference.isNegative ? difference.negated() : difference
+        let magnitude = difference.isNegative ? difference.negated() : difference
         let eventID = reconciliation.adjustment?.id ?? .init(reconciliation.id.rawValue)
         let component = try EventComponent(
             id: .init(eventID.rawValue), metadata: metadata, purpose: .reconciliation, amount: magnitude)

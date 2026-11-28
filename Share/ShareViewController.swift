@@ -1,3 +1,4 @@
+import CoreTransferable
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -14,11 +15,11 @@ final class ShareViewController: UIViewController {
         var texts: [String] = []
         for provider in items.flatMap({ $0.attachments ?? [] }) {
             if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier),
-                let text = try? await provider.loadItem(forTypeIdentifier: UTType.plainText.identifier) as? String
+                let text = await provider.load(String.self)
             {
                 texts.append(text)
             } else if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier),
-                let url = try? await provider.loadItem(forTypeIdentifier: UTType.url.identifier) as? URL
+                let url = await provider.load(URL.self)
             {
                 texts.append(url.absoluteString)
             }
@@ -27,7 +28,13 @@ final class ShareViewController: UIViewController {
         let saved: Bool
         let request = NativeMessageCaptureRequest(spaceID: nil, text: text, receivedAt: Date())
         if !text.isEmpty, request.holdsAmount, let store = NativeMessageCaptureStore.shared {
-            saved = (try? store.add(request)) != nil
+            do {
+                try store.add(request)
+                saved = true
+            } catch {
+                NativeFailureLog.record("share capture save", error)
+                saved = false
+            }
         } else {
             saved = false
         }
@@ -44,6 +51,21 @@ final class ShareViewController: UIViewController {
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(host.view)
         host.didMove(toParent: self)
+    }
+}
+
+extension NSItemProvider {
+    fileprivate func load<Value: Transferable & Sendable>(_ type: Value.Type) async -> Value? {
+        await withCheckedContinuation { continuation in
+            _ = loadTransferable(type: type) { result in
+                switch result {
+                case .success(let value): continuation.resume(returning: value)
+                case .failure(let error):
+                    NativeFailureLog.record("share item load", error)
+                    continuation.resume(returning: nil)
+                }
+            }
+        }
     }
 }
 

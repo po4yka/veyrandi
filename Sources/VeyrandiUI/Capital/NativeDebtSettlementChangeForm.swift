@@ -35,7 +35,7 @@
             guard let currency = source?.debt.definition.principal.currency else { return nil }
             return text.isEmpty
                 ? Money(.zero, currency: currency)
-                : try? LocalizedMoneyInput.parse(text, currency: currency, locale: locale)
+                : LocalizedMoneyInput.money(text, currency: currency, locale: locale)
         }
         private var canReview: Bool {
             guard !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }

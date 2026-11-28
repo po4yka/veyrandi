@@ -59,4 +59,4 @@ diagnostic field and any data that leaves the device with
 Facts in the references come from the Xcode 27.0 SDK headers and Swift interfaces
 (MetricKit, XCTest, Foundation, os, ImageIO), `xcrun xctrace list templates`, and
 Apple developer documentation. Verify an API against the installed SDK before use,
-and gate APIs newer than the iOS 26.0 deployment target with `#available`.
+and gate APIs newer than the iOS 27.0 deployment target with `#available`.

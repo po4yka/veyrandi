@@ -8,7 +8,7 @@ extension NativeEntryTests {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("currency", in: app)
         let feedRow = app.buttons["native.settings.rateFeed"]
-        for _ in 0..<4 where !(feedRow.exists && feedRow.isHittable) { app.swipeUp() }
+        for _ in 0..<4 { guard !(feedRow.exists && feedRow.isHittable) else { break }; app.swipeUp() }
         XCTAssertTrue(feedRow.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(feedRow.label.contains("Off"), "No feed is on by default: \(feedRow.label)")
         feedRow.tap()

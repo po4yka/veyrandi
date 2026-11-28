@@ -109,7 +109,7 @@ Chart(weeklyRevenue) { week in
 
 ## Fallback Strategies
 
-The deployment target is iOS 26.0: call the APIs below directly, with no `#available` gate and no fallback chart. Gate only an API newer than iOS 26.0. Because chart modifiers like `.chartXSelection` change the return type, such a gate must duplicate the entire `Chart` — you cannot conditionally apply the modifier:
+The deployment target is iOS 27.0: call the APIs below directly, with no `#available` gate and no fallback chart. Gate only an API newer than iOS 27.0. Because chart modifiers like `.chartXSelection` change the return type, such a gate must duplicate the entire `Chart` — you cannot conditionally apply the modifier:
 
 ### Version Breakdown
 
@@ -141,5 +141,5 @@ The deployment target is iOS 26.0: call the APIs below directly, with no `#avail
 - [ ] Single-value selection uses `chartXSelection(value:)` or `chartYSelection(value:)`
 - [ ] Range selection uses `chartXSelection(range:)` or `chartYSelection(range:)`
 - [ ] `SectorMark` selection uses `chartAngleSelection(value:)`
-- [ ] Only APIs newer than iOS 26.0 are guarded with `#available`; iOS 17, iOS 18, and iOS 26.0 APIs have no gate
+- [ ] Only APIs newer than iOS 27.0 are guarded with `#available`; iOS 17, iOS 18, iOS 26, and iOS 27.0 APIs have no gate
 - [ ] `.value()` labels are descriptive for VoiceOver and Audio Graph accessibility

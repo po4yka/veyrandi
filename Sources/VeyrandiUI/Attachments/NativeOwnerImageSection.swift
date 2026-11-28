@@ -77,7 +77,7 @@
                 do {
                     try await change(to: added.id, removing: image?.id, in: store)
                 } catch {
-                    if ledger.failure != .unknownOutcome { try? await store.remove(added.id) }
+                    if ledger.failure != .unknownOutcome { await discard(added.id, in: store) }
                     throw error
                 }
             }
@@ -93,7 +93,15 @@
             guard await ledger.commitOnce(prepared.command, expectedBasis: prepared.expectedBasis, at: instant) else {
                 throw NativeAttachmentFailure.storeUnavailable
             }
-            if let old { try? await store.remove(old) }
+            if let old { await discard(old, in: store) }
+        }
+
+        private func discard(_ id: EntityID<Attachment>, in store: any NativeAttachmentStore) async {
+            do { try await store.remove(id) } catch {
+                if (error as? CocoaError)?.code != .fileNoSuchFile {
+                    NativeFailureLog.record("Remove owner image", error)
+                }
+            }
         }
 
         private func run(_ work: @escaping () async throws -> Void) {

@@ -86,6 +86,6 @@ enum NativeAgentValue {
         guard parts.count == 3, parts[0].count == 4, parts[1].count == 2, parts[2].count == 2,
             let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2])
         else { return nil }
-        return try? FinancialDate(year: year, month: month, day: day)
+        return FinancialDate(checkedYear: year, month: month, day: day)
     }
 }

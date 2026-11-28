@@ -55,7 +55,7 @@
             calendar.timeZone = .current
             let components = calendar.dateComponents([.year, .month, .day], from: date)
             guard let year = components.year, let month = components.month, let day = components.day else { return nil }
-            return try? .init(year: year, month: month, day: day)
+            return FinancialDate(checkedYear: year, month: month, day: day)
         }
     }
 #endif

@@ -516,3 +516,8 @@ Use original, context-relevant artwork. Category identity combines icon, name,
 and color. Income/expense direction, due/paid status, warnings, and errors retain
 text or symbol equivalents. Artwork and palette never determine access or the
 calculation result.
+
+## Checks
+
+[Rules and their checks](../../rules.md) maps the rules of this document to these checks:
+[`screen-blur`](../../rules.md#source-rules), [`color-picker`](../../rules.md#source-rules), [`continuous-corners`](../../rules.md#source-rules), [`norn-mark`](../../rules.md#source-rules).

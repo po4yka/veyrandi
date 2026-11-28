@@ -106,8 +106,13 @@
         }
 
         private func warrantySection(_ item: NativeOwnedItem, today: FinancialDate) -> some View {
-            let summary = ledger.financialRead.flatMap {
-                try? NativeOwnedItems.warrantySummary(item, read: $0, cutoff: today)
+            let summary = ledger.financialRead.flatMap { read -> WarrantyDateSummary? in
+                do {
+                    return try NativeOwnedItems.warrantySummary(item, read: read, cutoff: today)
+                } catch {
+                    NativeFailureLog.record("Warranty summary", error)
+                    return nil
+                }
             }
             return Section {
                 if let warranty = item.warranty {

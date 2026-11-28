@@ -15,8 +15,9 @@ final class NativeAnalysisContrastTests: XCTestCase {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
-        let app = launchShell(arguments + ["-native-test-store", UUID().uuidString, "-native-test-analysis", "ready"])
-        await createAccount(app, opening: opening)
+        let book = NativeTestBook(currency: "EUR").account("Synthetic contrast account", opening: "100.25")
+        let app = launchPreparedShell(book, arguments + ["-native-test-analysis", "ready"])
+        assertOpening(opening, in: app)
         app.shellRootControl(.analytics).tap()
         app.shellElement("shell.toolbar.askAI").tap()
         show(app.shellElement("native.analysis.scope"), in: app)
@@ -51,34 +52,15 @@ final class NativeAnalysisContrastTests: XCTestCase {
             "Contrast correction must not introduce a marker-only row.")
     }
 
-    private func showSwitch(_ control: XCUIElement, in app: XCUIApplication) {
-        let visible = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 140)
-        for _ in 0..<12 {
-            if control.exists && visible.contains(CGPoint(x: control.frame.maxX - 30, y: control.frame.midY)) {
-                break
-            }
-            if control.exists && control.frame.midY < visible.midY {
-                app.swipeDown(velocity: .slow)
-            } else {
-                app.swipeUp(velocity: .slow)
-            }
-        }
-        XCTAssertTrue(control.exists)
-        XCTAssertTrue(visible.contains(CGPoint(x: control.frame.maxX - 30, y: control.frame.midY)))
-    }
-
     private func show(_ text: XCUIElement, in app: XCUIApplication) {
-        if !text.exists {
-            for index in 0..<8 {
-                recordPosition(text, in: app, phase: "missing target before down \(index)")
-                app.swipeDown()
-            }
+        let visible = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100)
+        for _ in 0..<8 {
+            guard !text.exists else { break }
+            drag(app, distance: visible.height * 0.6)
         }
-        for index in 0..<8 {
-            let visible = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100)
+        for _ in 0..<8 {
             if text.exists && visible.contains(text.frame) { break }
-            recordPosition(text, in: app, phase: "before positioning swipe \(index)")
-            guard text.exists else { app.swipeUp(); continue }
+            guard text.exists else { drag(app, distance: -visible.height * 0.6); continue }
             let scroll = app.collectionViews.containing(.any, identifier: text.identifier).firstMatch
             guard scroll.exists else { break }
             let viewport = scroll.frame.intersection(visible)
@@ -97,10 +79,18 @@ final class NativeAnalysisContrastTests: XCTestCase {
                     dy: viewport.midY - window.frame.minY + (moveUp ? -distance : distance)))
             start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
         }
+        guard !(text.exists && visible.contains(text.frame)) else { return }
         recordPosition(text, in: app, phase: "positioning boundary")
         XCTAssertTrue(text.exists)
-        XCTAssertTrue(
-            app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100).contains(text.frame), "Measure complete visible text.")
+        XCTAssertTrue(visible.contains(text.frame), "Measure complete visible text.")
+    }
+
+    private func drag(_ app: XCUIApplication, distance: CGFloat) {
+        let window = app.windows.firstMatch
+        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(
+            forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)), withVelocity: .fast,
+            thenHoldForDuration: 0.1)
     }
 
     private func recordPosition(_ text: XCUIElement, in app: XCUIApplication, phase: String) {
@@ -138,17 +128,7 @@ final class NativeAnalysisContrastTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(ratio, 4.5, "Regular read-only text must meet the DESIGN.md floor.")
     }
 
-    private func createAccount(_ app: XCUIApplication, opening: String) async {
-        guard await chooseSetupCurrency("EUR", in: app) else { return }
-        let account = app.textFields["native.setup.account"]
-        account.tap(); account.typeText("Synthetic contrast account")
-        guard await typeSetupOpening(opening, in: app) else { return }
-        let save = app.buttons["native.setup.save"]
-        for _ in 0..<6 { if save.exists && save.isHittable { break }; app.swipeUp() }
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+    private func assertOpening(_ opening: String, in app: XCUIApplication) {
         let accountRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
         revealNativeOverview(accountRow, in: app)

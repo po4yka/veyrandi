@@ -16,21 +16,9 @@ final class NativeCurrencyTests: XCTestCase {
     }
 
     func testReportingChoiceAndManualRateSurviveRelaunchWithoutChangingOriginalBalance() async throws {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Original euro account")
-        let amount = app.textFields["native.setup.opening"]
-        amount.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        amount.typeText("100")
-        let saveAccount = app.buttons["native.setup.save"]
-        let accountReady = await waitForNativeAction(saveAccount, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(accountReady)
-        saveAccount.tap()
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Original euro account", opening: "100"),
+            ShellLaunch.english)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("currency", in: app)
@@ -162,7 +150,7 @@ final class NativeCurrencyTests: XCTestCase {
         crop.name = name + " original native pixels"; crop.lifetime = .keepAlways; add(crop)
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = name + " actual Settings screen"; screen.lifetime = .keepAlways; add(screen)
-        let ratio = try NativeExactValuePixels.contrast(XCTUnwrap(screenshot.image.cgImage))
+        let ratio = try NativeExactValuePixels.veilContrast(XCTUnwrap(screenshot.image.cgImage))
         let reading = XCTAttachment(
             string: "Actual native core-glyph contrast: \(ratio); floor: 4.5; "
                 + "caption: \(caption.frame); window: \(app.windows.firstMatch.frame)\n" + app.debugDescription)

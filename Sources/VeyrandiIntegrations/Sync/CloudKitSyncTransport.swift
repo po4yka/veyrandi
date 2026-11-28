@@ -146,7 +146,7 @@
             }
             let staging = FileManager.default.temporaryDirectory.appending(
                 path: UUID().uuidString, directoryHint: .isDirectory)
-            defer { try? FileManager.default.removeItem(at: staging) }
+            defer { NativeSyncTemporaryFile.remove(staging) }
             let zoneID = try await activeZone(spaceID)
             let records = try envelopes.map { envelope in
                 let record = CKRecord(
@@ -168,7 +168,15 @@
         public func fetch(
             spaceID: SpaceID, after token: Data?
         ) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
-            try await Self.restarting(after: token.flatMap { try? Self.decodeToken($0) }) {
+            var decoded: CKServerChangeToken?
+            if let token {
+                do {
+                    decoded = try Self.decodeToken(token)
+                } catch {
+                    NativeFailureLog.record("sync change token decode", error)
+                }
+            }
+            return try await Self.restarting(after: decoded) {
                 try await changes(spaceID: spaceID, after: $0)
             }
         }

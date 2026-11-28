@@ -261,7 +261,7 @@
         }
 
         private var currency: Binding<String?> {
-            Binding(get: { input.currency?.code }, set: { input.currency = $0.flatMap { try? Currency(code: $0) } })
+            Binding(get: { input.currency?.code }, set: { input.currency = $0.flatMap { Currency(isoCode: $0) } })
         }
         private var categories: [VeyrandiCore.Category] {
             ledger.book?.catalog.categories.filter { $0.metadata.state.isActive && $0.applicability != .income } ?? []
@@ -274,7 +274,7 @@
         private func day(_ date: Date) -> FinancialDate? {
             let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
             guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
-            return try? .init(year: year, month: month, day: day)
+            return FinancialDate(checkedYear: year, month: month, day: day)
         }
         private var rawContent: NativePlanningDraftContent? {
             guard let anchor = day(anchorDate), let end = day(horizonDate) else { return nil }
@@ -298,14 +298,14 @@
             var texts = [input.rule.targetText, input.rule.minimumText]
             if input.rule.kind == .fixed || input.rule.kind == .recurring { texts.append(input.rule.contributionText) }
             return texts.allSatisfy {
-                $0.isEmpty || (try? LocalizedMoneyInput.parse($0, currency: currency, locale: inputLocale)) != nil
+                $0.isEmpty || (LocalizedMoneyInput.money($0, currency: currency, locale: inputLocale)) != nil
             }
         }
         private func parsedRule(_ raw: NativeCashBudgetRule) -> NativeCashBudgetRule {
             var rule = raw
             func money(_ text: String) -> Money? {
                 guard let currency = input.currency else { return nil }
-                return try? LocalizedMoneyInput.parse(text, currency: currency, locale: inputLocale)
+                return LocalizedMoneyInput.money(text, currency: currency, locale: inputLocale)
             }
             rule.target = money(rule.targetText)
             rule.minimumReserve = money(rule.minimumText)
@@ -315,7 +315,14 @@
         }
 
         private func reviewAgain() async {
-            guard let fresh = try? input.startingFreshReview() else { invalid = true; return }
+            let fresh: NativeCashBudgetInput
+            do {
+                fresh = try input.startingFreshReview()
+            } catch {
+                NativeFailureLog.record("cash budget form fresh review", error)
+                invalid = true
+                return
+            }
             if let submission, !(await submission.reviewAgain()) { return }
             guard await recovery?.discard() == true else { return }
             input = fresh; invalid = false

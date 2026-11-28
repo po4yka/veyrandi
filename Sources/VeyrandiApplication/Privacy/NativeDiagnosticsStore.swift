@@ -33,7 +33,15 @@ public struct NativeDiagnosticsStore: Sendable {
     }
 
     public func reports() -> [Report] {
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+        let names: [String]
+        do {
+            names = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+        } catch CocoaError.fileReadNoSuchFile, CocoaError.fileNoSuchFile {
+            names = []
+        } catch {
+            NativeFailureLog.record("Diagnostics listing", error)
+            names = []
+        }
         return names.compactMap { name -> Report? in
             guard name.hasSuffix(".json"), let millis = name.split(separator: "-").first.flatMap({ Int64($0) })
             else { return nil }

@@ -5,10 +5,26 @@
     import VeyrandiCore
 
     private func drawingRatio(_ value: ExactRational, of whole: ExactRational) -> Double {
-        guard whole.isPositive, !value.isNegative, let share = try? value.divided(by: whole),
-            let top = Double(share.canonicalNumerator), let bottom = Double(share.canonicalDenominator), bottom > 0
-        else { return 0 }
-        return min(1, top / bottom)
+        guard whole.isPositive, !value.isNegative else { return 0 }
+        do {
+            let share = try value.divided(by: whole)
+            guard let top = Double(share.canonicalNumerator), let bottom = Double(share.canonicalDenominator),
+                bottom > 0
+            else { return 0 }
+            return min(1, top / bottom)
+        } catch {
+            NativeFailureLog.record("Divide story drawing ratio", error)
+            return 0
+        }
+    }
+
+    private func drawingOrder(_ value: ExactRational, _ other: ExactRational) -> ComparisonResult? {
+        do {
+            return try value.compared(to: other)
+        } catch {
+            NativeFailureLog.record("Compare story drawing values", error)
+            return nil
+        }
     }
 
     struct NativeStoryCoverageTrack: View {
@@ -34,7 +50,7 @@
         @Environment(\.locale) private var locale
 
         private var whole: ExactRational {
-            let order = try? story.income.value.compared(to: story.spending.value)
+            let order = drawingOrder(story.income.value, story.spending.value)
             return order == .orderedAscending ? story.spending.value : story.income.value
         }
 
@@ -108,7 +124,7 @@
 
         private var largest: ExactRational {
             weeks.reduce(ExactRational.zero) { best, week in
-                (try? week.spending.value.compared(to: best)) == .orderedDescending ? week.spending.value : best
+                drawingOrder(week.spending.value, best) == .orderedDescending ? week.spending.value : best
             }
         }
 

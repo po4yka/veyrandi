@@ -28,9 +28,15 @@ public final class NativeLifeSession {
     }
 
     public func rescheduleReminders(today: FinancialDate) async {
-        guard let reminders, let book,
-            let requests = try? NativeOwnedItems.reminderRequests(book, today: today), requests != scheduled
-        else { return }
+        guard let reminders, let book else { return }
+        let requests: [NativeWarrantyReminderRequest]
+        do {
+            requests = try NativeOwnedItems.reminderRequests(book, today: today)
+        } catch {
+            NativeFailureLog.record("Owned item reminder requests", error)
+            return
+        }
+        guard requests != scheduled else { return }
         scheduled = await reminders.replace(requests) ? requests : nil
     }
 

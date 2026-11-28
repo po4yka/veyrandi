@@ -195,3 +195,8 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Voice
 
 - The speech model download comes from Apple servers. It starts only after the person asks. (`Sources/VeyrandiUI/Capture/NativeCaptureVoiceInput.swift`)
+
+## Checks
+
+[Rules and their checks](../rules.md) maps the rules of this document to these checks:
+[`audio-file-write`](../rules.md#source-rules).

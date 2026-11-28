@@ -16,13 +16,11 @@ Watch is a future target. Implement the current request only.
 ## Simplicity standard
 
 Aim for the finish of Linear's website and Apple Notes: a simple purpose,
-architecture, design, and implementation. Three readers open every screen and
-file: the user (UX), the developer (DX), and the agent that edits it next (AX).
-Make each decision better for all three at once and break no current behavior;
-a change that helps one reader at the cost of another is incomplete.
-Each word on a screen carries content. A label that only explains the layout is
-a defect: fix the layout and remove the label. Apply the screen text test in
-`DESIGN.md` section 1 to each screen that a change adds or touches.
+architecture, design, and implementation. Make each decision better at once for
+the user (UX), the developer (DX), and the agent that edits it next (AX), and
+break no current behavior. The [simplicity standard](DESIGN.md#simplicity-standard)
+in `DESIGN.md` section 1 owns this rule and its screen text test; apply the test
+to each screen that a change adds or touches.
 
 ## Work and authority
 
@@ -37,20 +35,29 @@ Reuse it while unchanged. Keep project rules here;
 do not copy Ponytail into another guide. A requested audit or review reports
 findings; an explicit implementation request also authorizes scoped fixes.
 
-Commit only on request, stage explicit paths, and inspect the staged diff. Use
-Conventional Commits without attribution. Use purpose-based Git metadata; omit
-`codex` (case-insensitive) from branches, commits, tags, and PR/MR text.
-Pushes, PRs, destructive operations, history rewrites, external writes, purchases,
-account changes, signing, and deployment need explicit authorization. Explain a
-new production dependency's purpose and impact, then ask for approval.
+The owner explicitly authorizes all Git and GitHub CLI work. This includes
+commits, branches, merges, pushes, pull requests, `gh` API calls, and local
+destructive Git commands. They need no separate request, and the permission
+rules run them with no prompt. Subagents have the same authority. Stage
+explicit paths and inspect the staged diff. Before a destructive command such
+as `reset --hard`, `clean`, or a branch deletion, inspect its target and keep
+the work of other sessions in the checkout. A force push or another rewrite of
+published history needs an explicit request. Use Conventional Commits without
+attribution, also for merge commits: a merge of a session branch gets a message
+that states its purpose, for example
+`git merge --no-ff -m "test(ui): merge the faster planning tests" <branch>`,
+because generated `claude/<name>` branch names carry no purpose. Use
+purpose-based Git metadata; omit `codex` (case-insensitive) from branches,
+commits, tags, and PR/MR text. Other external writes, purchases, account changes, signing, and
+deployment need explicit authorization. Explain a new production dependency's
+purpose and impact, then ask for approval.
 
-Keep logical commits and checkpoints local. When publication is authorized,
-finish the agreed reviewable batch and appropriate local checks, then push once.
-One owner publishes each branch; subagents return local results and never push
-independently. Batch later fixes and review responses before the next push.
-A commit, worker completion or session end does not trigger publication.
-Earlier authorized publication needs a concrete collaboration or remote-only
-validation reason. Reuse current CI results; rerun only for changed inputs,
+Commit each finished logical change. Finish a reviewable batch and its local
+checks, then push it once. Each branch has one publisher at a time; a subagent
+pushes only a branch that it owns. Batch later fixes and review responses before
+the next push. A commit, worker completion or session end alone does not trigger
+publication. Push an incomplete batch only for a concrete collaboration or
+remote-only validation reason. Reuse current CI results; rerun only for changed inputs,
 a concrete failure reason or a required gate. Keep final-revision checks;
 use no blanket CI-skip marker or shared-history rewrite to reduce runs.
 
@@ -88,7 +95,7 @@ Load only the sources relevant to that boundary:
 | Agent setup, skills, hooks | `docs/agent-workflow.md`, `docs/skills.md` |
 | Swift symbol navigation and LSP setup | `docs/swift-lsp.md`; verify source and index freshness |
 | Why code is the way it is; comments in Swift | `docs/adr/`; Swift code has no comments (`docs/adr/0001-no-code-comments.md`) |
-| Read, operate, or capture the running app on the Simulator | `.agents/skills/axe/SKILL.md`; `docs/testing.md` owns its limits; never run `axe agent` |
+| Read, operate, or capture the running app on the Simulator | `.agents/skills/axe/SKILL.md`; `docs/testing.md` owns its limits; never run the `axe agent` subcommand (the `--agent` flag is permitted) |
 
 ## Specifications and tests
 
@@ -111,10 +118,11 @@ main actor; honor cancellation. Add a module or interface only for a current use
 `Package.swift` owns shared modules; `project.yml` owns the Xcode graph. Change
 the graph there first, then run `python3 tools/verify-project.py --write`.
 
-The deployment targets are iOS 26.0 and macOS 26.0. Use the native Mac scheme
+The deployment targets are iOS 27.0 and macOS 26.0. Use the native Mac scheme
 and desktop test command in [testing.md](docs/testing.md#mac-ledger) for Mac UI changes.
 The iOS app builds with the iOS 27 SDK. Gate newer APIs with
-`#available` or `@available`; do not add gates or fallbacks for iOS 26.0 APIs.
+`#available` or `@available`; do not add gates or fallbacks for iOS 27.0 APIs.
+On macOS, gate APIs newer than macOS 26.0.
 Screens are light, translucent, and uncluttered. Use the three surface layers of
 `DESIGN.md` section 9: the light behind the page, the veil for content, and
 Liquid Glass for controls and each element that floats. Glass is not a content
@@ -139,15 +147,18 @@ distribution need an explicit request and access.
 
 Batch related edits, then select checks and reuse passed results under
 `docs/testing.md`. `check.sh` already includes package tests.
-Run Simulator tests by name: `./tools/test-ios.sh ui VeyrandiUITests/Class[/method]`
-for the classes that cover the changed behavior (also `unit`, `e2e`, `snapshot`).
-One UI test takes 1 to 10 minutes, and the complete `ui` lane takes hours, so run
-a lane with no filter, or `all`, only when the owner asks or for release validation.
-Analysis already supplies compilation evidence for the affected targets.
-List Simulators before installation/tests and use a dedicated destination;
-ask before a device action that can affect unrelated work or personal data.
+Targeted tests come first: `./tools/test-ios.sh ui VeyrandiUITests/Class[/method]`
+runs the classes that cover the changed behavior, and the script refuses a lane
+without test filters. The complete `ui` lane takes hours, so give `--full` only
+when the owner asks or for release validation; [testing](docs/testing.md#run-tests)
+owns the lanes. List Simulators before installation/tests and use a dedicated destination. The
+owner allows each Simulator action, including create, erase, and delete, with no
+question.
 
 Review the final diff. Report changes, exact checks and outcomes, and material
 gaps. A build proves compilation, not UI behavior, signing, or store readiness.
 Shared skills live in `.agents/skills`; `.claude/skills` links to that directory.
 Read matching skills on demand and retain one source for each instruction.
+
+[Rules and their checks](docs/rules.md) maps the checkable rules of this guide to their
+checks: `data-migration`, `obsolete-availability`, `console-log`, `log-public-value`, `dev-warning`, `deployment-target`, `signing-local`, `openspec-wrapper`, `privacy-reasons`. It also lists the rules that only a review checks.

@@ -32,7 +32,9 @@ struct NativeAgentFixture {
     func remove() { try? FileManager.default.removeItem(at: folder) }
 
     var proposals: NativeAgentProposalStore {
-        NativeAgentProposalStore(folder: folder.appending(path: "Proposals"), grants: grants)
+        NativeAgentProposalStore(folder: folder.appending(path: "Proposals"), grants: grants) { space in
+            try await repository.read(spaceID: space).ledger
+        }
     }
 
     var book: NativeAgentBook { book(at: Self.instant) }

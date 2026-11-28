@@ -24,6 +24,7 @@
         @State private var accountType = AccountType.bank
         @FocusState private var focus: SetupField?
         @State private var identity = NativeAccountSetup()
+        @State private var commandFailed = false
         @State private var pending: LedgerCommand?
         @State private var saveInstant: Date?
         @State private var pendingBasis: CalculationReadBasis?
@@ -101,7 +102,7 @@
         private func currencyRows(_ codes: [String]) -> some View {
             ForEach(codes, id: \.self) { code in
                 Button {
-                    currency = try? Currency(code: code)
+                    currency = Currency(isoCode: code)
                 } label: {
                     HStack {
                         Text(verbatim: code)
@@ -116,11 +117,6 @@
                 .accessibilityLabel(Text(verbatim: code))
                 .accessibilityAddTraits(currency?.code == code ? .isSelected : [])
             }
-        }
-
-        private var parsedOpening: Money? {
-            guard let currency else { return nil }
-            return try? LocalizedMoneyInput.parse(opening, currency: currency, locale: locale)
         }
 
         private var accountForm: some View {
@@ -204,16 +200,26 @@
                     .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.setup.lookup")
                 }
+            } else if commandFailed {
+                Section {
+                    Text.shell("Setup was not saved. Your entries remain available.")
+                        .accessibilityIdentifier("native.setup.commandFailed")
+                }
             }
+        }
+    }
+
+    extension NativeSetupView {
+        private var parsedOpening: Money? {
+            guard let currency else { return nil }
+            return LocalizedMoneyInput.money(opening, currency: currency, locale: locale)
         }
 
         private var canSave: Bool {
             !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && parsedOpening != nil
                 && !ledger.isSaving && ledger.failure != .unknownOutcome
         }
-    }
 
-    extension NativeSetupView {
         private func primary(
             _ key: LocalizedStringKey, identifier: String, enabled: Bool, reason: LocalizedStringKey? = nil,
             action: @escaping () -> Void,
@@ -291,12 +297,19 @@
                 calendar.timeZone = .current
                 let parts = calendar.dateComponents([.year, .month, .day], from: date)
                 guard let year = parts.year, let month = parts.month, let day = parts.day,
-                    let financialDate = try? FinancialDate(year: year, month: month, day: day)
+                    let financialDate = FinancialDate(checkedYear: year, month: month, day: day)
                 else { return }
-                pending = try? identity.command(
-                    .init(name: name, type: accountType, opening: opening, date: financialDate),
-                    spaceID: ledger.spaceID, deviceID: ledger.deviceID, instant: instant,
-                )
+                do {
+                    pending = try identity.command(
+                        .init(name: name, type: accountType, opening: opening, date: financialDate),
+                        spaceID: ledger.spaceID, deviceID: ledger.deviceID, instant: instant,
+                    )
+                    commandFailed = false
+                } catch {
+                    NativeFailureLog.record("setup account command", error)
+                    pending = nil
+                    commandFailed = true
+                }
                 saveInstant = instant
                 pendingBasis = basis
             }

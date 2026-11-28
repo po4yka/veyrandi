@@ -6,17 +6,14 @@ final class NativeTripLiveActivityTests: XCTestCase {
     private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     private let surfaceTimeout: TimeInterval = 30
 
-    func testTripActivityKeepsPrivacyAndOpensItsTripFromEachSurface() async {
+    func testTripActivityKeepsPrivacyAndOpensItsTripFromEachSurface() {
         XCUIDevice.shared.press(.home)
         unlockIfNeeded()
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createAccountFixture(named: "Shell fixture account", balance: "0", in: app)
+        let app = launchPreparedShell(.shellFixture, ShellLaunch.english)
         createTripForToday(in: app)
 
-        try? await Task.sleep(for: .seconds(3))
-        XCUIDevice.shared.press(.home)
         let island = activity(containing: "Day 1")
-        XCTAssertTrue(island.waitForExistence(timeout: surfaceTimeout), "The started activity must show the trip.")
+        XCTAssertTrue(showStartedActivity(island, from: app), "The started activity must show the trip.")
         assertGenericActivity()
         attach("Started activity in the Dynamic Island")
 
@@ -59,7 +56,6 @@ final class NativeTripLiveActivityTests: XCTestCase {
         assertTripOpens(in: app, from: "the hidden Lock Screen")
 
         removeOpenTrip(in: app)
-        try? await Task.sleep(for: .seconds(3))
         XCUIDevice.shared.press(.home)
         lockAndWake()
         XCTAssertTrue(
@@ -91,7 +87,8 @@ final class NativeTripLiveActivityTests: XCTestCase {
     private func createTripForToday(in app: XCUIApplication) {
         selectShellRoot(.overview, in: app)
         let new = app.buttons["native.overview.trip.new"].firstMatch
-        for _ in 0..<10 where !(new.exists && new.isHittable) {
+        for _ in 0..<10 {
+            guard !(new.exists && new.isHittable) else { break }
             app.scrollViews.firstMatch.swipeUp(velocity: .slow)
         }
         attach("Overview before a new trip", app: app)
@@ -116,7 +113,8 @@ final class NativeTripLiveActivityTests: XCTestCase {
 
     private func removeOpenTrip(in app: XCUIApplication) {
         let remove = app.buttons["native.overview.trip.remove"]
-        for _ in 0..<10 where !(remove.exists && remove.isHittable) {
+        for _ in 0..<10 {
+            guard !(remove.exists && remove.isHittable) else { break }
             app.swipeUp(velocity: .slow)
         }
         remove.tap()
@@ -144,6 +142,16 @@ final class NativeTripLiveActivityTests: XCTestCase {
         XCTAssertTrue(opened, "\(surface) must open the trip page.")
     }
 
+    private func showStartedActivity(_ island: XCUIElement, from app: XCUIApplication) -> Bool {
+        for _ in 0..<3 {
+            XCUIDevice.shared.press(.home)
+            if island.waitForExistence(timeout: surfaceTimeout / 3) { return true }
+            app.activate()
+            XCTAssertTrue(app.wait(for: .runningForeground, timeout: shellTimeout))
+        }
+        return island.exists
+    }
+
     private func activity(containing text: String) -> XCUIElement {
         springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
@@ -157,7 +165,7 @@ final class NativeTripLiveActivityTests: XCTestCase {
     private func lockAndWake() {
         let device = XCUIDevice.shared
         device.perform(NSSelectorFromString("pressLockButton"))
-        Thread.sleep(forTimeInterval: 1)
+        _ = springboard.descendants(matching: .any)["lockscreen-date-view"].waitForExistence(timeout: 1)
         device.perform(NSSelectorFromString("pressLockButton"))
         XCTAssertTrue(springboard.wait(for: .runningForeground, timeout: shellTimeout))
         let allow = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["Always Allow", "Allow"]))
@@ -168,8 +176,11 @@ final class NativeTripLiveActivityTests: XCTestCase {
     private func revealApp(_ app: XCUIApplication) {
         let controls = [app.buttons["native.overview.trip.edit"], app.buttons["shell.toolbar.more"]]
         for _ in 0..<4 {
-            Thread.sleep(forTimeInterval: 1.5)
-            if controls.contains(where: { $0.exists && $0.isHittable }) { return }
+            let deadline = Date(timeIntervalSinceNow: 1.5)
+            while Date() < deadline {
+                if controls.contains(where: { $0.exists && $0.isHittable }) { return }
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+            }
             swipeUpFromBottom()
         }
     }
@@ -182,9 +193,10 @@ final class NativeTripLiveActivityTests: XCTestCase {
 
     private func unlockIfNeeded() {
         let locked = springboard.descendants(matching: .any)["lockscreen-date-view"]
-        for _ in 0..<3 where locked.waitForExistence(timeout: 2) {
+        for _ in 0..<3 {
+            guard locked.waitForExistence(timeout: 2) else { break }
             swipeUpFromBottom()
-            Thread.sleep(forTimeInterval: 1)
+            _ = locked.waitForNonExistence(timeout: 1)
         }
     }
 

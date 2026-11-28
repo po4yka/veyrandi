@@ -17,8 +17,8 @@ extension NativeCaptureParser {
     static func dateCandidates(in text: String, reading: Reading) -> [DateCandidate] {
         var result: [DateCandidate] = []
         func add(_ pattern: String, _ make: @escaping ([String], FinancialDate) -> FinancialDate?) {
-            guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return }
-            for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            let whole = NSRange(text.startIndex..., in: text)
+            for match in regex(pattern, caseInsensitive: true).matches(in: text, range: whole) {
                 guard let range = Range(match.range, in: text),
                     !result.contains(where: { $0.range.overlaps(range) })
                 else { continue }
@@ -46,17 +46,25 @@ extension NativeCaptureParser {
             month(parts[1]).flatMap { day(parts[3], String($0), parts[2]) }
         }
         add(#"(?<!\p{L})(today|сегодня)(?!\p{L})"#) { _, today in today }
-        add(#"(?<!\p{L})(day before yesterday|позавчера)(?!\p{L})"#) { _, today in try? today.adding(days: -2) }
-        add(#"(?<!\p{L})(yesterday|вчера)(?!\p{L})"#) { _, today in try? today.adding(days: -1) }
-        add(#"(?<!\p{L})(tomorrow|завтра)(?!\p{L})"#) { _, today in try? today.adding(days: 1) }
-        let reference = try? FinancialDate(year: 2001, month: 1, day: 1)
+        add(#"(?<!\p{L})(day before yesterday|позавчера)(?!\p{L})"#) { _, today in shifted(today, days: -2) }
+        add(#"(?<!\p{L})(yesterday|вчера)(?!\p{L})"#) { _, today in shifted(today, days: -1) }
+        add(#"(?<!\p{L})(tomorrow|завтра)(?!\p{L})"#) { _, today in shifted(today, days: 1) }
+        let reference = FinancialDate(checkedYear: 2001, month: 1, day: 1)
         return result.filter { candidate in reference.map { candidate.resolve($0) != nil } ?? true }
             .sorted { $0.range.lowerBound < $1.range.lowerBound }
     }
 
+    private static func shifted(_ day: FinancialDate, days: Int) -> FinancialDate? {
+        do {
+            return try day.adding(days: days)
+        } catch {
+            return nil
+        }
+    }
+
     private static func day(_ year: String, _ month: String, _ day: String) -> FinancialDate? {
         guard let year = Int(year), let month = Int(month), let day = Int(day) else { return nil }
-        return try? FinancialDate(year: year, month: month, day: day)
+        return FinancialDate(checkedYear: year, month: month, day: day)
     }
 
     private static func month(_ word: String) -> Int? {

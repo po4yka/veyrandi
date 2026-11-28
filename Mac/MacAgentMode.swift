@@ -26,7 +26,16 @@ enum MacAgentFiles {
 
     static func proposals(root: URL) -> NativeAgentProposalStore {
         NativeAgentProposalStore(
-            folder: root.appending(path: "Automation").appending(path: "Proposals"), grants: grants(root: root))
+            folder: root.appending(path: "Automation").appending(path: "Proposals"), grants: grants(root: root)
+        ) { space in
+            let store = try await MacBookStore.open()
+            guard store.root.standardizedFileURL == root.standardizedFileURL else {
+                throw DomainValidationError.scopeMismatch
+            }
+            let books = try await store.registry.read().books
+            guard let book = books.first(where: { $0.spaceID == space }) else { return nil }
+            return try await store.repository(for: book).read(spaceID: space).ledger
+        }
     }
 }
 

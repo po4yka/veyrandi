@@ -3,9 +3,10 @@ import XCTest
 @MainActor
 final class NativeOverviewTests: XCTestCase {
     func testOverviewChartModeAndCustomizationSurviveRelaunch() async {
-        let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
-        let app = launchShell(arguments)
-        await createAccount(app)
+        let store = UUID().uuidString
+        let arguments = ShellLaunch.english + ["-native-test-store", store]
+        let book = NativeTestBook(currency: "EUR").account("Overview source", opening: "1000")
+        let app = launchPreparedShell(book, store: store, ShellLaunch.english)
         let mode = app.segmentedControls["native.overview.mode"]
         XCTAssertTrue(mode.waitForExistence(timeout: shellTimeout), "Overview must expose both real chart modes.")
         guard mode.exists else { return }
@@ -94,8 +95,7 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         guard name.exists else { return }
         name.tap(); name.typeText("Replacement example account")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap(); guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("100")
+        guard await typeSetupOpening("100", in: app) else { return }
         let save = app.buttons["native.setup.save"]
         guard await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true) else {
             XCTFail("Account review must be ready"); return
@@ -263,6 +263,7 @@ extension NativeOverviewTests {
         capture(app, name: "Native trip retains edited budget and accepted event link")
         if largest { verifyTripLinkedRecordAmountPixels(in: app) }
         if !largest {
+            app.navigationBars["Link existing records"].buttons.firstMatch.tap()
             verifyHiddenOverviewInput(
                 in: app, editor: editor, arguments: arguments,
                 values: [("name", "Lake weekend revised"), ("budget", "350.25")])
@@ -430,7 +431,10 @@ extension NativeOverviewTests {
         }
         deletionReview.tap()
         let confirmation = app.buttons["native.data.delete.requestConfirmation"]
-        for _ in 0..<10 where !confirmation.isHittable { app.swipeUp() }
+        for _ in 0..<10 {
+            guard !confirmation.isHittable else { break }
+            app.swipeUp()
+        }
         guard await waitForNativeAction(confirmation, in: app) else {
             XCTFail("Deletion review must be ready"); return false
         }
@@ -684,8 +688,10 @@ private extension NativeOverviewTests {
     func verifyHiddenOverviewInput(
         in app: XCUIApplication, editor: String, arguments: [String], values: [(String, String)]
     ) {
-        app.terminate(); app.launchArguments = arguments; app.launch()
-        openAcceptedOverviewEditor(editor, in: app)
+        if !app.shellElement(editor).exists {
+            app.terminate(); app.launchArguments = arguments; app.launch()
+            openAcceptedOverviewEditor(editor, in: app)
+        }
         let saveID = editor.replacingOccurrences(of: ".editor", with: ".save")
         let visibleBars = app.navigationBars.containing(.button, identifier: saveID)
         XCTAssertEqual(visibleBars.count, 1); guard visibleBars.count == 1 else { return }
@@ -762,6 +768,7 @@ private extension NativeOverviewTests {
             app.buttons["native.overview.trip.edit"].tap()
         } else {
             let insight = app.buttons["native.overview.insight.open"]
+            approachOverviewCommand(insight, in: app)
             revealNativeOverview(insight, in: app)
             XCTAssertTrue(insight.label.contains("Studio laptop")); insight.tap()
             XCTAssertTrue(

@@ -17,7 +17,9 @@
 
         private var rows: [NativeRepeatingPaymentRow] {
             guard let book = ledger.book, let day = NativeFinancialDay.current(referenceDate) else { return [] }
-            return (try? NativeOccurrenceAgenda.rules(in: book, asOf: day)) ?? []
+            return NativeRecordedRead.value("repeating payments rules") {
+                try NativeOccurrenceAgenda.rules(in: book, asOf: day)
+            } ?? []
         }
 
         var body: some View {

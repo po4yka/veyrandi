@@ -100,11 +100,19 @@
         }
 
         private func save() {
-            let value =
-                if let review { try? review.with(name: name, cadence: cadence) } else {
-                    try? NativeAIReviewPolicy(spaceID: ledger.spaceID, name: name, cadence: cadence)
-                }
-            guard let value, !saving else { return }
+            let value: NativeAIReviewPolicy
+            do {
+                value =
+                    if let review {
+                        try review.with(name: name, cadence: cadence)
+                    } else {
+                        try NativeAIReviewPolicy(spaceID: ledger.spaceID, name: name, cadence: cadence)
+                    }
+            } catch {
+                NativeFailureLog.record("ai review form", error)
+                return
+            }
+            guard !saving else { return }
             saving = true
             Task {
                 let saved = await session.saveReview(value)
@@ -129,7 +137,21 @@
 
         private var period: NativeAIReviewPeriod? {
             guard let review, let today = NativeAnalysisConsent.day(Date()) else { return nil }
-            return try? review.period(today: today, firstWeekday: Calendar.current.firstWeekday)
+            do {
+                return try review.period(today: today, firstWeekday: Calendar.current.firstWeekday)
+            } catch {
+                NativeFailureLog.record("ai review period", error)
+                return nil
+            }
+        }
+
+        private func togglePause(_ review: NativeAIReviewPolicy) {
+            do {
+                let toggled = try review.with(paused: !review.paused)
+                Task { await session.saveReview(toggled) }
+            } catch {
+                NativeFailureLog.record("ai review pause", error)
+            }
         }
 
         private var completed: NativeAnalysisRecord? {
@@ -154,7 +176,7 @@
                         }
                         .accessibilityIdentifier("native.ai.review.edit")
                         Button {
-                            Task { await session.saveReview((try? review.with(paused: !review.paused)) ?? review) }
+                            togglePause(review)
                         } label: {
                             Text.shell(review.paused ? "Resume reviews" : "Pause reviews")
                         }

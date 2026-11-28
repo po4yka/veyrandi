@@ -126,8 +126,8 @@ final class NativeBudgetVisibleEdit {
             ordinary: UIApplication.shared.preferredContentSizeCategory == .large
                 && !arguments.contains("-UIPreferredContentSizeCategoryName")
                 && app.launchEnvironment["UIPreferredContentSizeCategoryName"] == nil,
-            english: arguments.count == 6 && arguments.starts(with: ShellLaunch.english)
-                && arguments[4] == "-native-test-store" && UUID(uuidString: arguments[5]) != nil
+            english: arguments.filter { ["-AppleLanguages", "-AppleLocale"].contains($0) }.count == 2
+                && arguments.starts(with: ShellLaunch.english)
                 && app.launchEnvironment["AppleLanguages"] == nil && app.launchEnvironment["AppleLocale"] == nil,
             dark: darkCanvas && XCUIDevice.shared.appearance == .dark)
     }
@@ -153,7 +153,6 @@ final class NativeBudgetVisibleEdit {
 
     func revalidate() async throws {
         guard let original = admitted else { return }
-        guard #available(iOS 27, *) else { throw failure("Public VoiceOver proof is unavailable.") }
         guard Self.currentProfile(in: app, darkCanvas: profile.dark) == profile else {
             throw failure("The intrinsic current native profile changed after the original audit.")
         }
@@ -266,7 +265,7 @@ private extension NativeBudgetVisibleEdit {
             throw failure("The unique native editor is missing.")
         }
         let name = app.textFields["native.budget.name"]
-        for _ in 0..<10 where !name.exists || !name.isHittable { forms.firstMatch.swipeDown() }
+        for _ in 0..<10 { guard !name.exists || !name.isHittable else { break }; forms.firstMatch.swipeDown() }
         guard
             app.navigationBars.matching(identifier: "Edit budget").count == 1,
             app.textFields.matching(identifier: "native.budget.name").count == 1,
@@ -370,7 +369,6 @@ private extension NativeBudgetVisibleEdit {
 
 @MainActor
 private extension NativeBudgetVisibleEdit {
-    @available(iOS 27, *)
     func activateWithVoiceOver(_ original: BudgetEditBinding, proof: inout BudgetEditProof) async throws {
         guard sameControl(original), !app.shellElement("native.budget.form").exists else {
             throw failure("The original native Edit route changed before VO selection.")
@@ -399,7 +397,6 @@ private extension NativeBudgetVisibleEdit {
         }
     }
 
-    @available(iOS 27, *)
     func waitForSpeech(_ accepts: @escaping ([String]) -> Bool) async throws {
         speech = ""; matched = false; speechError = nil
         let expected = XCTNSPredicateExpectation(
@@ -428,7 +425,6 @@ private extension NativeBudgetVisibleEdit {
         guard result == .completed, matched else { throw failure("Native exact speech proof did not complete.") }
     }
 
-    @available(iOS 27, *)
     @discardableResult
     func restoreVoiceOver(to requested: Bool? = nil) -> Bool {
         guard let initial = initialVoiceOver else { return false }
@@ -452,7 +448,7 @@ private extension NativeBudgetVisibleEdit {
         proof.editorBudget = original.budget; proof.originalFacts = true
         let form = app.collectionViews["native.budget.form"]
         let amount = app.textFields["native.budget.limit"]
-        for _ in 0..<10 where !amount.exists || !amount.isHittable { form.swipeDown() }
+        for _ in 0..<10 { guard !amount.exists || !amount.isHittable else { break }; form.swipeDown() }
         guard amount.exists, amount.isHittable else { throw failure("The exact original limit is not actionable.") }
         amount.tap()
         await test.replaceSoftwareBudgetInput(amount, with: "200", previous: "150.00", in: app)

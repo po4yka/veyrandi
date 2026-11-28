@@ -119,3 +119,8 @@ owns the scope and platform gates.
   decision (2026-11-22):** the sign of a difference stays with the digits, as
   section 2 states, in widgets too. The proposal of a sign at the currency size
   is closed.
+
+## Checks
+
+[Rules and their checks](../../rules.md) maps the rules of this document to these checks:
+[`widget-entry`](../../rules.md#source-rules), [`widget-control`](../../rules.md#source-rules), [`widget-motion`](../../rules.md#source-rules), [`widget-families`](../../rules.md#repository-rules).

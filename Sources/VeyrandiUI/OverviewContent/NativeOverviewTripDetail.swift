@@ -189,10 +189,14 @@
         }
 
         private func toggleClosed(_ trip: NativeOverviewTrip, revision: Revision?) async {
-            guard let revision, let read = ledger.financialRead,
-                let proposed = try? trip.with(isClosed: !trip.isClosed)
-            else { failed = true; return }
-            failed = await content?.saveTrip(proposed, read: read, expectedRevision: revision) != true
+            guard let revision, let read = ledger.financialRead else { failed = true; return }
+            do {
+                let proposed = try trip.with(isClosed: !trip.isClosed)
+                failed = await content?.saveTrip(proposed, read: read, expectedRevision: revision) != true
+            } catch {
+                NativeFailureLog.record("overview trip close toggle", error)
+                failed = true
+            }
         }
     }
 #endif

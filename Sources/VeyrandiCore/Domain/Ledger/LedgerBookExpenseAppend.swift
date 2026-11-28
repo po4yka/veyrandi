@@ -82,7 +82,7 @@ extension LedgerBook {
             let revision = revisions[base.revisions.count + offset]
             guard record.matchesExpenseCreation(saved, revision: revision, in: working) else { return nil }
             if start + offset < receiptCount {
-                guard (try? bounds.add(saved)) != nil else { return nil }
+                do { try bounds.add(saved) } catch { return nil }
             }
         }
         return prefix(removing: journal.count - receiptCount, bounds: bounds)
@@ -107,8 +107,7 @@ extension LedgerCommandRecord {
             && working.preservesOnCreation(saved.metadata, at: stamp.createdAt)
             && working.preservesOnCreation(saved.components[0].metadata, at: stamp.createdAt)
             && working.preservesOnCreation(saved.movements[0].metadata, at: stamp.createdAt)
-        guard matches || (try? working.rebasedEvent(submitted, previous: nil, at: stamp.createdAt)) == saved
-        else { return false }
+        guard matches || working.rebasesToSaved(submitted, saved, at: stamp.createdAt) else { return false }
         let target = LedgerEntityReference.event(.init(spaceID: saved.metadata.spaceID, id: saved.id))
         return stamp.state == .active && stamp.revision == .initial && stamp.updatedAt == stamp.createdAt
             && result.outcome == .committed([target]) && revision.target == target
@@ -119,6 +118,10 @@ extension LedgerCommandRecord {
 
 extension LedgerCommandWorkingRead {
     fileprivate func preservesOnCreation(_ metadata: RecordMetadata, at instant: Date) -> Bool {
-        (try? rebasedMetadata(metadata, previous: nil, at: instant)) == metadata
+        do { return try rebasedMetadata(metadata, previous: nil, at: instant) == metadata } catch { return false }
+    }
+
+    fileprivate func rebasesToSaved(_ submitted: LedgerEvent, _ saved: LedgerEvent, at instant: Date) -> Bool {
+        do { return try rebasedEvent(submitted, previous: nil, at: instant) == saved } catch { return false }
     }
 }

@@ -62,7 +62,14 @@
             .interactiveDismissDisabled(busy || unknown || (prepared != nil && !saved))
         }
 
-        private var estimate: Money? { (try? NativeShoppingEstimate(list))?.total }
+        private var estimate: Money? {
+            do {
+                return try NativeShoppingEstimate(list).total
+            } catch {
+                NativeFailureLog.record("Shopping checkout estimate", error)
+                return nil
+            }
+        }
         private var units: [(unit: AccountUnit, name: String)] { NativeLifeFormat.units(ledger.book) }
         private var unit: AccountUnit? { units.first { $0.unit.id == unitID }?.unit }
         private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
@@ -168,7 +175,7 @@
                 error = "Choose a valid date."
                 return
             }
-            guard let money = try? LocalizedMoneyInput.parse(amount, currency: unit.currency, locale: locale) else {
+            guard let money = LocalizedMoneyInput.money(amount, currency: unit.currency, locale: locale) else {
                 error = "Enter a valid amount."
                 return
             }

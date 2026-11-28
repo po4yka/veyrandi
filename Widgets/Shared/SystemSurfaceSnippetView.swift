@@ -146,8 +146,8 @@ struct SystemSurfaceSnippetAnswer {
 
     private func budgetHero(_ content: SystemSurfaceContent) -> Hero? {
         guard let snapshot, let budget = content.budget,
-            let elapsed = try? FinancialDateRange(
-                start: budget.period.start, end: min(snapshot.day, budget.period.end))
+            let elapsed = FinancialDateRange(
+                checkedStart: budget.period.start, end: min(snapshot.day, budget.period.end))
         else { return nil }
         let today = Self.today(snapshot) ?? snapshot.day
         let daysPhrase = text("\(SystemSurfaceDisplay.daysLeft(in: budget.period, on: today)) days left")
@@ -184,9 +184,8 @@ struct SystemSurfaceSnippetAnswer {
         } else {
             sentence = Sentence(amount: nil, category: name, nothing: true)
         }
-        guard let sentence, let amount = sentence.amount, amount.money.isNegative,
-            let excess = try? amount.money.negated()
-        else { return sentence }
+        guard let sentence, let amount = sentence.amount, amount.money.isNegative else { return sentence }
+        let excess = amount.money.negated()
         return Sentence(
             amount: SystemSurfaceAmount(excess, isEstimated: amount.isEstimated), category: sentence.category,
             refundsExceed: true)

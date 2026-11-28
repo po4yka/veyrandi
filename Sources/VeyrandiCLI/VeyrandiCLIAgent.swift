@@ -49,15 +49,22 @@ extension VeyrandiCLI {
         return Output(text: text)
     }
 
-    static func server(book: URL, token: String?) throws -> NativeAgentServer {
+    private static func server(book: URL, token: String?) async throws -> NativeAgentServer {
         let (repository, identity) = try Book.open(book)
+        let proposals = NativeAgentProposalStore(
+            folder: automation(book).appending(path: "Proposals"), grants: grants(book)
+        ) { space in
+            guard identity.spaceID == space else { return nil }
+            return try await repository.read(spaceID: space).ledger
+        }
+        try await proposals.cleanUp(at: Date())
         let access = NativeAgentAccess(store: grants(book), token: token)
-        let grant = try? access.grant()
+        let grant: NativePersonalAPIGrant?
+        do { grant = try access.grant() } catch { grant = nil }
         let context = NativeAgentBook(
             repository: repository, space: identity.spaceID, grant: grant?.id ?? UUID(), agent: grant?.name ?? "",
             device: identity.owner,
-            proposals: NativeAgentProposalStore(
-                folder: automation(book).appending(path: "Proposals"), grants: grants(book)),
+            proposals: proposals,
             today: {
                 let parts = Calendar.current.dateComponents([.year, .month, .day], from: Date())
                 return try FinancialDate(year: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0)
@@ -71,10 +78,7 @@ extension VeyrandiCLI {
     static func serve(
         book: URL, token: String?, lines: some AsyncSequence<String, any Error>, write: (Data) -> Void
     ) async throws {
-        try await NativeAgentProposalStore(
-            folder: automation(book).appending(path: "Proposals"), grants: grants(book)
-        ).cleanUp(at: Date())
-        let server = try server(book: book, token: token)
+        let server = try await server(book: book, token: token)
         for try await line in lines where !line.isEmpty {
             if let reply = await server.handle(Data(line.utf8)) { write(reply + Data("\n".utf8)) }
         }

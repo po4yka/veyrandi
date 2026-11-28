@@ -53,7 +53,12 @@
             guard let read = ledger.financialRead, let reporting = currency?.value?.reportingCurrency,
                 let today = NativeFinancialDay.from(referenceDate ?? shell.now)
             else { return nil }
-            return try? .make(plans: read.ledger.planning.subscriptions, today: today, reportingCurrency: reporting)
+            do {
+                return try .make(plans: read.ledger.planning.subscriptions, today: today, reportingCurrency: reporting)
+            } catch {
+                NativeFailureLog.record("Build yearly subscription cost", error)
+                return nil
+            }
         }
 
         var body: some View {
@@ -139,10 +144,15 @@
             guard let purchases, purchases.loaded, let book = ledger.book,
                 let today = NativeFinancialDay.from(referenceDate ?? Date())
             else { return nil }
-            let due = try? NativePurchaseReviews.due(
-                ledger: book, book: purchases.book, reportingCurrency: currency?.value?.reportingCurrency,
-                rates: currency?.value?.activeRates ?? [], today: today)
-            return due?.count
+            do {
+                return try NativePurchaseReviews.due(
+                    ledger: book, book: purchases.book, reportingCurrency: currency?.value?.reportingCurrency,
+                    rates: currency?.value?.activeRates ?? [], today: today
+                ).count
+            } catch {
+                NativeFailureLog.record("Count purchase reviews due", error)
+                return nil
+            }
         }
 
         var body: some View {

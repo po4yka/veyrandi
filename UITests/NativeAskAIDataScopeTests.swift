@@ -17,7 +17,10 @@ extension NativeEntryTests {
         app.buttons["native.ai.key.save"].tap()
         XCTAssertTrue(app.shellElement("native.ai.key.stored").waitForExistence(timeout: shellTimeout))
         let use = app.buttons["native.ai.use"]
-        for _ in 0..<4 where !use.isHittable { app.swipeUp() }
+        for _ in 0..<4 {
+            guard !use.isHittable else { break }
+            app.swipeUp()
+        }
         use.tap()
         XCTAssertTrue(app.shellElement("native.ai.inUse").waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.firstMatch.tap()
@@ -34,7 +37,10 @@ extension NativeEntryTests {
         XCTAssertFalse(space.isEnabled, "Only the open space is read.")
         XCTAssertTrue(app.staticTexts["Other spaces are not read."].exists)
         let subscriptions = app.switches["native.analysis.domain.subscriptions"]
-        for _ in 0..<6 where !subscriptions.isHittable { app.swipeUp() }
+        for _ in 0..<6 {
+            guard !subscriptions.isHittable else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(subscriptions.waitForExistence(timeout: shellTimeout))
         let records = app.switches["native.analysis.domain.records"]
         XCTAssertEqual(records.value as? String, "1", "Records are always read.")
@@ -50,7 +56,10 @@ extension NativeEntryTests {
         let send = app.buttons["native.analysis.review.send"]
         XCTAssertTrue(send.waitForExistence(timeout: shellTimeout))
         let named = app.shellElement("native.analysis.review.subscriptions")
-        for _ in 0..<6 where !named.exists { app.swipeUp() }
+        for _ in 0..<6 {
+            guard !named.exists else { break }
+            app.swipeUp()
+        }
         XCTAssertTrue(named.exists, "The review names each subscription that the request sends.")
         XCTAssertTrue(named.label.hasPrefix("Subscriptions: next charge"), named.label)
         XCTAssertFalse(app.shellElement("native.analysis.review.budgets").exists, "A domain that is off sends nothing.")

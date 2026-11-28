@@ -49,7 +49,6 @@
         let plan: NativePlan
         let figures: NativePlanFigures?
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @State private var amount = ""
@@ -66,7 +65,12 @@
 
         private var held: Money? {
             guard let read = ledger.financialRead, let currency else { return nil }
-            return try? NativePlanFundingPreparation.held(plan, currency: currency, read: read)
+            do {
+                return try NativePlanFundingPreparation.held(plan, currency: currency, read: read)
+            } catch {
+                NativeFailureLog.record("Plan held amount", error)
+                return nil
+            }
         }
 
         private var unassigned: Money? {
@@ -77,14 +81,18 @@
             records.targets = read.ledger.planning.targets
             records.allocations = read.ledger.planning.allocations
             records.uses = read.ledger.planning.uses
-            guard let captured = try? read.fundingRead(cutoff: today, reportingCurrency: currency, records: records)
-            else { return nil }
-            return (try? FundingEngine.evaluate(read: captured, currentReadBasis: read.basis))?.unassigned
+            do {
+                let captured = try read.fundingRead(cutoff: today, reportingCurrency: currency, records: records)
+                return try FundingEngine.evaluate(read: captured, currentReadBasis: read.basis).unassigned
+            } catch {
+                NativeFailureLog.record("Plan unassigned funds", error)
+                return nil
+            }
         }
 
         private var entered: Money? {
             guard let currency else { return nil }
-            return try? LocalizedMoneyInput.parse(amount, currency: currency, locale: locale)
+            return LocalizedMoneyInput.money(amount, currency: currency, locale: locale)
         }
 
         var body: some View {
@@ -267,7 +275,7 @@
             if let pendingLink { return await write(pendingLink) }
             guard let chosen, let event = read.ledger.events.first(where: { $0.id == chosen }),
                 let candidate = candidates.first(where: { $0.event == chosen }),
-                let money = try? LocalizedMoneyInput.parse(amount, currency: candidate.amount.currency, locale: locale)
+                let money = LocalizedMoneyInput.money(amount, currency: candidate.amount.currency, locale: locale)
             else {
                 message = "Enter a valid amount."
                 return false
@@ -323,8 +331,13 @@
         private var held: Money? {
             guard let read = ledger.financialRead, let currency = plan.currency ?? figures?.cost.currency
             else { return nil }
-            return (try? NativePlanFundingPreparation.held(plan, currency: currency, read: read))
-                .flatMap { $0.amount.isZero ? nil : $0 }
+            do {
+                let amount = try NativePlanFundingPreparation.held(plan, currency: currency, read: read)
+                return amount.amount.isZero ? nil : amount
+            } catch {
+                NativeFailureLog.record("Plan held amount", error)
+                return nil
+            }
         }
 
         var body: some View {
@@ -369,10 +382,16 @@
                 let context = NativePlanFundingContext(
                     cutoff: today, timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID,
                     at: instant)
-                guard
-                    let prepared = try? NativePlanFundingPreparation.release(
-                        plan, amount: held, read: read, context: context),
-                    await ledger.commitOnce(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
+                let prepared: NativePlanFundingPrepared
+                do {
+                    prepared = try NativePlanFundingPreparation.release(
+                        plan, amount: held, read: read, context: context)
+                } catch {
+                    NativeFailureLog.record("Plan funds release", error)
+                    message = "Could not save"
+                    return false
+                }
+                guard await ledger.commitOnce(prepared.command, expectedBasis: prepared.expectedBasis, at: instant)
                 else { return false }
                 released = true
             }

@@ -12,7 +12,7 @@
         var body: some View {
             Section {
                 if let value = session.value {
-                    let labels = try? NativeLocalBookLabels(fullRegistryBooks: value.books)
+                    let labels = NativeLocalBookLabels.displayLabels(fullRegistryBooks: value.books)
                     ForEach(value.books, id: \.spaceID) { book in
                         let selected = value.selectedSpaceID == book.spaceID
                         Button {

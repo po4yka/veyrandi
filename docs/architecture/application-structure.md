@@ -11,7 +11,7 @@ and [journey registry](../journeys/README.md) own functional scope. The
 ## Current structure and platform scope
 
 The `Veyrandi` scheme opens `NativeFirstLaunchView` from [VeyrandiApp.swift](../../App/VeyrandiApp.swift).
-Its universal target supports iPhone and iPad from iOS 26. The five destinations
+Its universal target supports iPhone and iPad from iOS 27. The five destinations
 below describe the mobile interface. EN and RU are the first-release languages.
 
 The `VeyrandiMac` scheme opens [VeyrandiMacApp.swift](../../Mac/VeyrandiMacApp.swift)
@@ -107,7 +107,7 @@ state owns its draft, validation, progress, and recoverable errors.
 
 Do not use one global observable object for the full ledger, every screen, and
 every provider session. Consume scoped Application results through the
-[planned module contracts](module-contracts.md). Finance calculations, storage,
+[module contracts](module-contracts.md). Finance calculations, storage,
 networking, and processing execute through their owning modules.
 
 Use structured asynchronous work. Cancel obsolete queries and bind each response

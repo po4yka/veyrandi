@@ -73,7 +73,7 @@ public enum NativeDeposit {
             return try LedgerCommand(
                 identity: .init(
                     operationID: operationID,
-                    payloadDigest: digest(kind, of: deposit, amount: amount, day: day, event: event, stamp: stamp)),
+                    payloadDigest: try digest(kind, of: deposit, amount: amount, day: day, event: event, stamp: stamp)),
                 operations: [.event(event)], authorDeviceID: stamp.deviceID, detailedHistory: true
             )
             .accepted(by: book, at: stamp.instant)
@@ -116,8 +116,8 @@ public enum NativeDeposit {
     private static func digest(  // swiftlint:disable:this function_parameter_count
         _ kind: NativeDepositSettlementKind, of deposit: LedgerEvent, amount: Money, day: FinancialDate,
         event: LedgerEvent, stamp: (deviceID: UUID, instant: Date)
-    ) -> String {
-        NativeRecordCommand.digest([
+    ) throws -> String {
+        try NativeRecordCommand.digest([
             kind == .returned ? "return" : "retain", deposit.id.rawValue.uuidString, event.id.rawValue.uuidString,
             amount.amount.canonicalString, amount.currency.code, "\(day.year)-\(day.month)-\(day.day)",
             stamp.deviceID.uuidString, String(stamp.instant.timeIntervalSinceReferenceDate),

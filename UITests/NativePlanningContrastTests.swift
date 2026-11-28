@@ -115,8 +115,8 @@ final class NativePlanningContrastTests: XCTestCase {
         captureScreen(app, name: "Light budget exact limit and meaningful caption")
         try await observation.nativeChrome(in: app, test: self)
         try auditOriginalBudgetDetail(in: app, amount: amount, caption: caption)
-        try confirmBudgetTraversalOpening(in: app, acceptedDates: acceptedDates)
-        try await assertAllBudgetText(in: app, acceptedDates: acceptedDates, observation: observation)
+        let expected = try confirmBudgetTraversalOpening(in: app, acceptedDates: acceptedDates)
+        try await assertAllBudgetText(in: app, expected: expected, observation: observation)
     }
 
     func testDarkBudgetRegularLimitAndMeaningfulCaptionVisualAudit() async throws {
@@ -242,23 +242,9 @@ final class NativePlanningContrastTests: XCTestCase {
     private func createBackingAccount(
         arguments: [String] = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
     ) async -> XCUIApplication {
-        let app = launchShell(arguments)
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap()
-        name.typeText("Contrast backing")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return app }
-        opening.typeText("500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        if ready { save.tap() }
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        let book = NativeTestBook(currency: "EUR").account("Contrast backing", opening: "500")
+        let app = launchShell(arguments + book.launchArguments)
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         return app
     }
 
@@ -350,12 +336,10 @@ extension NativePlanningContrastTests {
     }
 
     private func assertAllBudgetText(
-        in app: XCUIApplication, acceptedDates: (anchor: Date, horizon: Date),
-        observation: NativeObservationRequestSupport
+        in app: XCUIApplication, expected: [[String]], observation: NativeObservationRequestSupport
     ) async throws {
         let list = app.collectionViews["native.budget.detail"]
         XCTAssertTrue(list.exists)
-        let expected = try budgetTextInventory(in: list, acceptedDates: acceptedDates)
         try app.performAccessibilityAudit(for: Self.budgetElementAudits) { self.admitPaceDataPoint($0, in: app) }
         var measured = Set<Int>()
         var previousBottom: [String]?
@@ -375,10 +359,10 @@ extension NativePlanningContrastTests {
             }
             previousBottom = measured.count == expected.count ? signature : nil
             let start = app.coordinate(withNormalizedOffset: .zero).withOffset(
-                CGVector(dx: viewport.midX, dy: viewport.midY + viewport.height / 6))
+                CGVector(dx: viewport.midX, dy: viewport.midY + viewport.height / 3))
             start.press(
                 forDuration: 0.1,
-                thenDragTo: start.withOffset(CGVector(dx: 0, dy: -viewport.height / 3)),
+                thenDragTo: start.withOffset(CGVector(dx: 0, dy: -viewport.height * 2 / 3)),
                 withVelocity: .slow, thenHoldForDuration: 0.1)
         }
         XCTAssertTrue(reachedBottom, "A bounded native traversal must reach the actual stable List end.")
@@ -642,7 +626,7 @@ private extension NativePlanningContrastTests {
 
     func confirmBudgetTraversalOpening(
         in app: XCUIApplication, acceptedDates: (anchor: Date, horizon: Date)
-    ) throws {
+    ) throws -> [[String]] {
         let list = app.collectionViews["native.budget.detail"]
         let expected = try budgetTextInventory(in: list, acceptedDates: acceptedDates)
         let firstInterval = try XCTUnwrap(expected.dropFirst(7).first?.first)
@@ -657,6 +641,7 @@ private extension NativePlanningContrastTests {
                 "The complete original caption, Limit and first interval must precede monotonic traversal.")
         }
         captureScreen(app, name: "Budget original opening rows before complete text traversal")
+        return expected
     }
 }
 

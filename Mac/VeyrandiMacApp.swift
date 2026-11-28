@@ -4,7 +4,7 @@ import SwiftUI
 enum VeyrandiMacMain {
     @MainActor static func main() {
         guard CommandLine.arguments.dropFirst().first == "mcp" else { return VeyrandiMacApp.main() }
-        Task.detached {
+        Task { @concurrent in
             await MacAgentMode.run()
             exit(0)
         }

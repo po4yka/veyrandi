@@ -50,7 +50,7 @@ public struct BudgetPeriodCalculation: Hashable, Sendable {
                 continue
             }
             let code = gap.hasPrefix(Self.missingRateGap) ? gap.dropFirst(Self.missingRateGap.count) : ""
-            if let currency = try? Currency(code: String(code.prefix { $0 != " " })) {
+            if let currency = Currency(isoCode: String(code.prefix { $0 != " " })) {
                 causes.missingRates.insert(currency)
             } else {
                 causes.hasOther = true

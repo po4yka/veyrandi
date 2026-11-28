@@ -25,7 +25,10 @@
         private var text: NativeRepeatingPaymentText { .init(locale: locale, hidden: hidden) }
         private var row: NativeRepeatingPaymentRow? {
             guard let book = ledger.book, let today else { return nil }
-            return (try? NativeOccurrenceAgenda.rules(in: book, asOf: today))?.first { $0.id == id }
+            let rules = NativeRecordedRead.value("repeating payment rules") {
+                try NativeOccurrenceAgenda.rules(in: book, asOf: today)
+            }
+            return rules?.first { $0.id == id }
         }
 
         var body: some View {
@@ -93,27 +96,13 @@
                     row.current.isEstimate ? text.estimate(row.current.amount) : text.money(row.current.amount))
                 if !row.isOnce { cell("Repeats", text.schedule(row.current.recurrence.terms.settings.schedule)) }
                 if let next = row.next { cell("Next payment", text.date(next.dueDate)) }
-                if let book = ledger.book,
-                    let account = try? NativeAccountUnitLabel.text(
-                        for: row.current.account, in: book, hidden: hidden, locale: locale)
-                {
-                    cell("Account", account)
-                }
+                if let account = accountLabel(row) { cell("Account", account) }
                 if let note = row.current.note, !hidden { cell("Note", note) }
             }
         }
 
         @ViewBuilder private var upcoming: some View {
-            if let book = ledger.book, let today, let row, let near = try? today.adding(days: -31),
-                let far = try? today.adding(days: 92), let first = try? today.adding(days: -400),
-                let last = try? today.adding(days: 800), let window = try? FinancialDateRange(start: first, end: last)
-            {
-                let rows = ((try? NativeOccurrenceAgenda.occurrences(in: book, window: window, asOf: today)) ?? [])
-                    .filter { value in
-                        guard value.plan == id else { return false }
-                        return (value.dueDate >= near && value.dueDate <= far) || value.id == row.next?.id
-                            || (value.isOpen && value.dueDate < today) || (value.isOpen && value.dueDate != value.slot)
-                    }
+            if let rows = upcomingRows() {
                 if !rows.isEmpty {
                     Section {
                         ForEach(rows) { occurrence in
@@ -192,12 +181,14 @@
 
         private func resume() async {
             guard let read = ledger.financialRead, let today, let submission else { return }
-            guard let prepared = try? NativeOccurrenceCommands.resume(id, on: today, read: read, stamp: stamp()) else {
+            do {
+                let prepared = try NativeOccurrenceCommands.resume(id, on: today, read: read, stamp: stamp())
+                notPrepared = false
+                await submission.submit(prepared, at: Date())
+            } catch {
+                NativeFailureLog.record("repeating payment resume", error)
                 notPrepared = true
-                return
             }
-            notPrepared = false
-            await submission.submit(prepared, at: Date())
         }
 
         private var earliest: FinancialDate? {
@@ -207,16 +198,46 @@
 
         private func change(_ level: Level, first: FinancialDate, last: FinancialDate?) async -> Bool {
             guard let read = ledger.financialRead, let submission else { return false }
-            let prepared: NativeOccurrencePrepared?
-            switch level {
-            case .pause:
-                prepared = try? NativeOccurrenceCommands.pause(
-                    id, from: first, through: last, read: read, stamp: stamp())
-            case .end:
-                prepared = try? NativeOccurrenceCommands.end(id, after: first, read: read, stamp: stamp())
+            let prepared: NativeOccurrencePrepared
+            do {
+                switch level {
+                case .pause:
+                    prepared = try NativeOccurrenceCommands.pause(
+                        id, from: first, through: last, read: read, stamp: stamp())
+                case .end:
+                    prepared = try NativeOccurrenceCommands.end(id, after: first, read: read, stamp: stamp())
+                }
+            } catch {
+                NativeFailureLog.record("repeating payment change", error)
+                return false
             }
-            guard let prepared else { return false }
             return await submission.submit(prepared, at: Date())
+        }
+    }
+
+    extension NativeRepeatingPaymentSheet {
+        private func accountLabel(_ row: NativeRepeatingPaymentRow) -> String? {
+            guard let book = ledger.book else { return nil }
+            return NativeRecordedRead.value("repeating payment account label") {
+                try NativeAccountUnitLabel.text(for: row.current.account, in: book, hidden: hidden, locale: locale)
+            }
+        }
+
+        private func upcomingRows() -> [NativeOccurrence]? {
+            guard let book = ledger.book, let today, let row else { return nil }
+            return NativeRecordedRead.value("repeating payment upcoming") {
+                let near = try today.adding(days: -31)
+                let far = try today.adding(days: 92)
+                let first = try today.adding(days: -400)
+                let last = try today.adding(days: 800)
+                guard let window = FinancialDateRange(checkedStart: first, end: last) else { return [] }
+                return try NativeOccurrenceAgenda.occurrences(in: book, window: window, asOf: today)
+                    .filter { value in
+                        guard value.plan == id else { return false }
+                        return (value.dueDate >= near && value.dueDate <= far) || value.id == row.next?.id
+                            || (value.isOpen && value.dueDate < today) || (value.isOpen && value.dueDate != value.slot)
+                    }
+            }
         }
     }
 

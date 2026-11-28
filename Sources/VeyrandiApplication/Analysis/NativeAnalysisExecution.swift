@@ -169,7 +169,7 @@ extension NativeAnalysisService {
 
     func retain(_ outcome: NativeAnalysisRecord, started: NativeAnalysisRecord) async -> NativeAnalysisDelivery {
         let repository = repository, history = history
-        return await Task.detached {
+        return await Task { @concurrent in
             let prepared = outcome.prepared, id = prepared.request.run.id
             let retained: NativeAnalysisRecord?
             do { retained = try await history.save(outcome, expectedRevision: started.revision) } catch {

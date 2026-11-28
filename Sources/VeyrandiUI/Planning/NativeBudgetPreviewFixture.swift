@@ -23,61 +23,81 @@
             Expense(amount: "200.00", month: 9, day: 2), Expense(amount: "150.00", month: 9, day: 20),
         ]
 
-        static func day(_ month: Int, _ day: Int) throws -> FinancialDate {
-            try FinancialDate(year: 2026, month: month, day: day)
+        static func day(_ month: Int, _ day: Int) -> FinancialDate {
+            guard let value = FinancialDate(checkedYear: 2026, month: month, day: day) else {
+                preconditionFailure("fixture day \(month)/\(day) is not valid")
+            }
+            return value
         }
 
         static func pace(
             limit: String?, expenses: [Expense], periodMonth: Int = 9, today: (month: Int, day: Int) = (9, 24),
             inactive: Bool = false
         ) -> NativeBudgetPace? {
-            guard let built = try? book(limit: limit, expenses: expenses, inactive: inactive),
-                let cutoff = try? day(today.month, today.day),
-                let start = try? day(periodMonth, 1),
-                let period = built.plan.periods.first(where: { $0.definition.dates.start == start })
-            else { return nil }
-            return try? NativeBudgetPace.make(plan: built.plan, period: period, read: built.read, today: cutoff)
+            do {
+                let built = try book(limit: limit, expenses: expenses, inactive: inactive)
+                let start = day(periodMonth, 1)
+                guard let period = built.plan.periods.first(where: { $0.definition.dates.start == start }) else {
+                    return nil
+                }
+                return try NativeBudgetPace.make(
+                    plan: built.plan, period: period, read: built.read, today: day(today.month, today.day))
+            } catch {
+                preconditionFailure("fixture pace: \(error)")
+            }
         }
 
         static func bar(
             limit: String?, spent: String?, category: Bool = false, inactive: Bool = false
         ) -> NativeBudgetBarShares? {
             let expenses = spent.map { [Expense(amount: $0, month: 9, day: 5)] } ?? []
-            guard let built = try? book(limit: limit, expenses: expenses, category: category, inactive: inactive),
-                let cutoff = try? day(9, 24),
-                let start = try? day(9, 1),
-                let period = built.plan.periods.first(where: { $0.definition.dates.start == start }),
-                let evaluation = try? NativeBudgetAnalysis.evaluate(built.plan, read: built.read, cutoff: cutoff)
-            else { return nil }
-            return NativeBudgetBarShares.make(
-                plan: built.plan, calculation: evaluation.calculation.value?.first { $0.period == period.id },
-                catalog: built.read.ledger.catalog)
+            do {
+                let built = try book(limit: limit, expenses: expenses, category: category, inactive: inactive)
+                let start = day(9, 1)
+                guard let period = built.plan.periods.first(where: { $0.definition.dates.start == start }) else {
+                    return nil
+                }
+                let evaluation = try NativeBudgetAnalysis.evaluate(built.plan, read: built.read, cutoff: day(9, 24))
+                return NativeBudgetBarShares.make(
+                    plan: built.plan, calculation: evaluation.calculation.value?.first { $0.period == period.id },
+                    catalog: built.read.ledger.catalog)
+            } catch {
+                preconditionFailure("fixture bar: \(error)")
+            }
         }
 
         static func lead(
             limit: String = "400", expenses: [Expense], planned: (amount: String, currency: Currency)? = nil
         ) -> (lead: NativePlanningLead, plan: BudgetPlan, shares: NativeBudgetBarShares?)? {
-            guard let built = try? book(limit: limit, expenses: expenses, planned: planned),
-                let today = try? day(9, 24),
-                let start = try? day(9, 1),
-                let period = built.plan.periods.first(where: { $0.definition.dates.start == start }),
-                let lead = NativePlanningLead.make(read: built.read, today: today),
-                let evaluation = try? NativeBudgetAnalysis.evaluate(built.plan, read: built.read, cutoff: today)
-            else { return nil }
-            let shares = NativeBudgetBarShares.make(
-                plan: built.plan, calculation: evaluation.calculation.value?.first { $0.period == period.id },
-                catalog: built.read.ledger.catalog)
-            return (lead, built.plan, shares)
+            do {
+                let built = try book(limit: limit, expenses: expenses, planned: planned)
+                let today = day(9, 24)
+                let start = day(9, 1)
+                guard let period = built.plan.periods.first(where: { $0.definition.dates.start == start }),
+                    let lead = NativePlanningLead.make(read: built.read, today: today)
+                else { return nil }
+                let evaluation = try NativeBudgetAnalysis.evaluate(built.plan, read: built.read, cutoff: today)
+                let shares = NativeBudgetBarShares.make(
+                    plan: built.plan, calculation: evaluation.calculation.value?.first { $0.period == period.id },
+                    catalog: built.read.ledger.catalog)
+                return (lead, built.plan, shares)
+            } catch {
+                preconditionFailure("fixture lead: \(error)")
+            }
         }
 
         static func plan() -> BudgetPlan? {
-            guard let metadata = try? RecordMetadata(spaceID: space, createdAt: instant),
-                let definition = try? BudgetDefinition(name: "Food", mode: .expenseLimit, currency: .eur),
-                let schedule = try? BudgetSchedule(
+            do {
+                let metadata = try RecordMetadata(spaceID: space, createdAt: instant)
+                let definition = try BudgetDefinition(name: "Food", mode: .expenseLimit, currency: .eur)
+                let schedule = try BudgetSchedule(
                     anchor: day(9, 1), cycle: .months(1), horizon: .init(start: day(9, 1), end: day(12, 31)),
                     limit: Money("400", currency: .eur), rollover: BudgetRollover())
-            else { return nil }
-            return try? BudgetPlan.make(budget: Budget(metadata: metadata, definition: definition), schedule: schedule)
+                let budget = Budget(metadata: metadata, definition: definition)
+                return try BudgetPlan.make(budget: budget, schedule: schedule)
+            } catch {
+                preconditionFailure("fixture plan: \(error)")
+            }
         }
 
         private static func book(
@@ -146,7 +166,7 @@
         private static func payment(
             _ amount: Money, unit: AccountUnit, metadata: RecordMetadata
         ) throws -> RepeatingPaymentPlan {
-            let start = try day(9, 1)
+            let start = day(9, 1)
             let terms = try RecurrenceTerms(
                 metadata: metadata, effective: .init(start: start, end: start.adding(days: 365)),
                 settings: .init(

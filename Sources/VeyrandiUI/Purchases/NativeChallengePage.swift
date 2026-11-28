@@ -24,14 +24,17 @@
                     Section {
                         Text(verbatim: "\(text.day(challenge.period.start)) – \(text.day(challenge.period.end))")
                         NativeChallengeStatusText(session: session, challenge: challenge, read: read, today: today)
-                        let expenses =
-                            (try? NativeChallenges.expenses(challenge, ledger: book, through: today)) ?? []
-                        NavigationLink {
-                            NativeOverviewSourceRecords(eventIDs: Set(expenses.map(\.event)), title: "Source records")
-                        } label: {
-                            Text.shell("Records that count: \(expenses.count)")
+                        if let expenses = challengeExpenses(challenge, book: book, today: today) {
+                            NavigationLink {
+                                NativeOverviewSourceRecords(
+                                    eventIDs: Set(expenses.map(\.event)), title: "Source records")
+                            } label: {
+                                Text.shell("Records that count: \(expenses.count)")
+                            }
+                            .accessibilityIdentifier("native.purchases.challenge.records")
+                        } else {
+                            Text.shell("Unavailable")
                         }
-                        .accessibilityIdentifier("native.purchases.challenge.records")
                     }
                     days(challenge, book: book, today: today)
                 } else {
@@ -57,12 +60,22 @@
             .accessibilityIdentifier("native.purchases.challenge.page")
         }
 
+        private func challengeExpenses(
+            _ challenge: NativeSpendingChallenge, book: LedgerBook, today: FinancialDate
+        ) -> [NativeChallengeExpense]? {
+            do {
+                return try NativeChallenges.expenses(challenge, ledger: book, through: today)
+            } catch {
+                NativeFailureLog.record("challenge expenses", error)
+                return nil
+            }
+        }
+
         @ViewBuilder private func days(
             _ challenge: NativeSpendingChallenge, book: LedgerBook, today: FinancialDate
         ) -> some View {
             let states =
-                (try? NativeChallenges.days(challenge, ledger: book, captures: session.book.captures, today: today))
-                ?? []
+                challengeDays(challenge, book: book, captures: session.book.captures, today: today) ?? []
             Section {
                 ForEach(states, id: \.day) { item in
                     LabeledContent {

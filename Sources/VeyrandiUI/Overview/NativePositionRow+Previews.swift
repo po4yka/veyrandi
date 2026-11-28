@@ -46,8 +46,8 @@
 
         private func rowView(_ row: PositionRowPreviewFixture.Row, showsShare: Bool) -> some View {
             NativePositionRow(
-                name: row.name, amount: try? Money(row.amount, currency: .eur), isEstimated: false,
-                showsShare: showsShare, percent: row.percent.flatMap { try? ExactDecimal($0) })
+                name: row.name, amount: Money(exactly: row.amount, currency: .eur), isEstimated: false,
+                showsShare: showsShare, percent: row.percent.flatMap { ExactDecimal(exactly: $0) })
         }
     }
 

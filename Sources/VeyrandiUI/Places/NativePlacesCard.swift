@@ -95,7 +95,6 @@
         let access: NativeLocationAccess
         let session: NativePlacesSession
         @Environment(\.locale) private var locale
-        @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
@@ -188,7 +187,12 @@
 
         private var total: ExactQuantity? {
             guard let noPlace = report.noPlace.total, let noPosition = report.noMapPosition.total else { return nil }
-            return try? noPlace.adding(noPosition)
+            do {
+                return try noPlace.adding(noPosition)
+            } catch {
+                NativeFailureLog.record("places not on map total", error)
+                return nil
+            }
         }
 
         var body: some View {

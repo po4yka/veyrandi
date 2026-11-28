@@ -1,6 +1,6 @@
 ---
 name: appllama-usage
-description: Use the Appllama MCP (mcp.appllama.io) well — research real top-grossing mobile apps, their screens, flows, and UI elements, then build from what you learn. Load when the Appllama MCP is connected and the task involves building a mobile app or screen, researching app design patterns, studying onboarding/paywall/feature flows, improving an existing screen, or whenever an appllama_* / search_apps / list_app_screens tool is available. Covers the tool map, pagination, expiring media, and the full build-from-research playbooks.
+description: Use the Appllama MCP (mcp.appllama.io) well — research real top-grossing mobile apps, their screens, flows, and UI elements, then build from what you learn. Use when a task asks to research reference apps, screens, onboarding, paywall, or feature flows, or UI elements with the Appllama MCP; build the result in SwiftUI under DESIGN.md. Not for screen work that needs no outside reference, even when the MCP is connected. Covers the tool map, pagination, expiring media, and the full build-from-research playbooks.
 license: MIT
 metadata:
   author: Appllama (appllama.io)

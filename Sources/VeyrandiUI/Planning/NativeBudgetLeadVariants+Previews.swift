@@ -14,7 +14,7 @@
         ("Transport", "75.00", .transport),
     ]
     .compactMap { name, amount, color in
-        (try? Money(amount, currency: .eur)).map { PrototypeCategory(id: name, money: $0, color: color) }
+        (Money(exactly: amount, currency: .eur)).map { PrototypeCategory(id: name, money: $0, color: color) }
     }
 
     private struct PrototypeShareStrip: View {

@@ -23,7 +23,7 @@ extension NativeEntryTests {
         choose.tap()
         app.navigationBars.buttons.firstMatch.tap()
         let use = app.buttons["native.ai.use"]
-        for _ in 0..<4 where !use.isHittable { app.swipeUp() }
+        for _ in 0..<4 { guard !use.isHittable else { break }; app.swipeUp() }
         use.tap()
         XCTAssertTrue(app.shellElement("native.ai.inUse").waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.firstMatch.tap()
@@ -46,7 +46,7 @@ extension NativeEntryTests {
         openSettingsPage("aiAnalysis", in: app)
         app.buttons["native.ai.route.openrouter"].tap()
         let total = app.shellElement("native.ai.total")
-        for _ in 0..<4 where !total.exists { app.swipeUp() }
+        for _ in 0..<4 { guard !total.exists else { break }; app.swipeUp() }
         XCTAssertTrue(total.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(total.label.contains("Requests with an unknown charge: 1"), total.label)
         XCTAssertTrue(total.label.contains("About $0.0375 by the key's usage"), total.label)

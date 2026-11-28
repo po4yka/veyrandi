@@ -170,7 +170,7 @@ A record row SHALL show "Waiting to sync" while iCloud has not acknowledged its 
 - **THEN** its row shows the marker until the next sync uploads it
 
 ### Requirement: Device removal
-Remove device SHALL stop sync on the removed device at its next download, even when that device was syncing while it was removed. A sync SHALL download before it uploads, so a removed device uploads no waiting command. Only a removal from the iCloud account that owns the device SHALL stop it; another account's removal SHALL change nothing and SHALL count as one unreadable record. Remove device SHALL refuse a device of another account. Join with the kit SHALL let a removed device sync again.
+Remove device SHALL stop sync on the removed device at its next download, even when that device was syncing while it was removed. Only a removal from the iCloud account that owns the device SHALL stop it; another account's removal SHALL change nothing and SHALL count as one unreadable record. Join with the kit SHALL let a removed device sync again. A removal SHALL NOT change the book key, and its confirmation SHALL say that a device that ignores the removal can keep reading and changing the space.
 
 #### Scenario: Removal during a sync of the removed device
 - **WHEN** device A removes device B while B's sync is between its download and its own device record write
@@ -187,6 +187,10 @@ Remove device SHALL stop sync on the removed device at its next download, even w
 #### Scenario: Join after a removal
 - **WHEN** a removed device joins again with the kit of the book
 - **THEN** it syncs, and the other devices list it again
+
+#### Scenario: Removal confirmation states the limit
+- **WHEN** the person asks to remove a device
+- **THEN** the confirmation says that the device stops sync and deletes its keys when it next connects, and that a device that someone else holds can ignore this and keep reading and changing the space
 
 ### Requirement: Complete declared native local snapshot
 

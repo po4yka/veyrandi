@@ -15,7 +15,8 @@ extension NativeInvestmentTests {
         let top = max(window.minY, navigation ?? window.maxY) + 8
         let bottom = min(window.maxY, tabs.frame.minY) - 8
         let viewport = CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
-        for _ in 0..<8 where !quantity.exists || !viewport.contains(quantity.frame) {
+        for _ in 0..<8 {
+            guard !quantity.exists || !viewport.contains(quantity.frame) else { break }
             app.swipeDown()
         }
         let dateRow = app.shellElement("native.investment.positionDate")
@@ -58,9 +59,7 @@ extension NativeInvestmentTests {
         for _ in 0..<16 {
             if element.exists && viewport.contains(element.frame) { break }
             let moveDown = element.exists && element.frame.minY < viewport.minY
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            start.press(
-                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: moveDown ? 120 : -120)))
+            dragInvestmentForm(toward: element, viewport: viewport, absentStep: 120, down: moveDown, in: app)
         }
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(

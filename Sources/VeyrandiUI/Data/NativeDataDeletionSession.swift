@@ -64,7 +64,7 @@ public final class NativeDataDeletionSession {
         do {
             let current = try await services.registry.read()
             let pending = try await services.cleanup.pendingDeletionCleanup()
-            let copies = try? await resumeCopies(current)
+            let copies = await resumedCopies(current)
             guard mayDisclose() else { throw CancellationError() }
             value = current; pendingCleanup = pending; pendingCopies = copies ?? pendingCopies; failed = copies == nil
         } catch { failed = true }
@@ -120,7 +120,12 @@ extension NativeDataDeletionSession {
             return cleanup != nil
         } catch {
             failed = true; unknown = dispatched && accepted == nil
-            if !dispatched { try? await services.copies?.cancel(operationID: review.operationID); copyResult = nil }
+            if !dispatched {
+                do { try await services.copies?.cancel(operationID: review.operationID) } catch {
+                    NativeFailureLog.record("Cancel cloud copy deletion", error)
+                }
+                copyResult = nil
+            }
             return false
         }
     }
@@ -196,7 +201,11 @@ extension NativeDataDeletionSession {
     private func completedCleanup(
         _ result: NativeLocalBookDeletionAcceptance
     ) async throws -> NativeLocalBookDeletionAcceptance? {
-        guard let cleanup = try? await services.cleanup.completeDeletion(result) else { return nil }
+        let cleanup: NativeLocalBookDeletionAcceptance
+        do { cleanup = try await services.cleanup.completeDeletion(result) } catch {
+            NativeFailureLog.record("Complete local book deletion", error)
+            return nil
+        }
         guard cleanup.receipt == result.receipt, cleanup.registry == result.registry else {
             throw DomainValidationError.conflict
         }
@@ -206,7 +215,9 @@ extension NativeDataDeletionSession {
         guard let copies = services.copies else { return }
         do { try await present(copies.deleteCloudCopy(receipt)) } catch {
             failed = true
-            pendingCopies = (try? await copies.pending()) ?? pendingCopies
+            do { pendingCopies = try await copies.pending() } catch {
+                NativeFailureLog.record("Read pending cloud copy deletions", error)
+            }
             copyResult = pendingCopies.first { $0.operationID == receipt.operationID } ?? copyResult
         }
     }
@@ -215,11 +226,28 @@ extension NativeDataDeletionSession {
         pendingCopies = try await services.copies?.pending() ?? []
     }
     private func copyReceipt(operationID: UUID) async -> NativeLocalBookDeletionReceipt? {
-        guard let receipt = try? await services.registry.deletionReceipt(operationID: operationID),
-            let current = try? await services.registry.read(),
-            !current.books.contains(where: { $0.spaceID == receipt.deletedSpaceID })
-        else { failed = true; return nil }
-        return receipt
+        do {
+            guard let receipt = try await services.registry.deletionReceipt(operationID: operationID) else {
+                failed = true
+                return nil
+            }
+            let current = try await services.registry.read()
+            guard !current.books.contains(where: { $0.spaceID == receipt.deletedSpaceID }) else {
+                failed = true
+                return nil
+            }
+            return receipt
+        } catch {
+            NativeFailureLog.record("Read cloud copy deletion receipt", error)
+            failed = true
+            return nil
+        }
+    }
+    private func resumedCopies(_ current: NativeLocalRegistryRead) async -> [NativeSyncCopyDeletion]? {
+        do { return try await resumeCopies(current) } catch {
+            NativeFailureLog.record("Resume cloud copy deletions", error)
+            return nil
+        }
     }
     private func resumeCopies(_ current: NativeLocalRegistryRead) async throws -> [NativeSyncCopyDeletion] {
         guard let copies = services.copies else { return [] }

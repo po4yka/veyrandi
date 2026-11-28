@@ -75,14 +75,32 @@
             }
             .accessibilityIdentifier("native.entry.payee")
         }
+        private func suggestionResult(_ draft: NativeEntryDraft, in book: LedgerBook) -> NativeRuleSuggestion? {
+            do {
+                return try NativeRuleSuggestion.resolve(draft, in: book)
+            } catch {
+                NativeFailureLog.record("entry rule suggestion", error)
+                return nil
+            }
+        }
+
+        private func effectiveRules(_ draft: NativeEntryDraft, in book: LedgerBook) -> [ClassificationRule] {
+            do {
+                return try NativeRuleSuggestion.effectiveRules(draft, in: book)
+            } catch {
+                NativeFailureLog.record("entry effective rules", error)
+                return []
+            }
+        }
+
         @ViewBuilder private func suggestion(_ book: LedgerBook) -> some View {
-            if let draft = entry.draft, let result = try? NativeRuleSuggestion.resolve(draft, in: book) {
+            if let draft = entry.draft, let result = suggestionResult(draft, in: book) {
                 switch result {
                 case .none: EmptyView()
                 case .suggested(let action):
                     VStack(alignment: .leading) {
                         Text.shell("Matching rules suggest these details:")
-                        ForEach((try? NativeRuleSuggestion.effectiveRules(draft, in: book)) ?? [], id: \.id) { rule in
+                        ForEach(effectiveRules(draft, in: book), id: \.id) { rule in
                             LabeledContent {
                                 Text(rule.rank, format: .number).foregroundStyle(Lumen.secondaryInk)
                             } label: {

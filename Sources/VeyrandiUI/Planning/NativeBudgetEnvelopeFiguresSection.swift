@@ -16,11 +16,16 @@
         private var figures: (period: BudgetPeriod, rows: [NativeBudgetEnvelopeFigures], today: FinancialDate)? {
             guard plan.hasEnvelopes, plan.budget.metadata.state.isActive, let read = ledger.financialRead,
                 let today = NativeFinancialDay.current(referenceDate),
-                let period = NativeBudgetEnvelopeAnalysis.currentPeriod(plan, today: today),
-                let rows = try? NativeBudgetEnvelopeAnalysis.envelopes(
-                    plan, period: period, read: read, cutoff: today, rates: currency?.value?.activeRates ?? [])
+                let period = NativeBudgetEnvelopeAnalysis.currentPeriod(plan, today: today)
             else { return nil }
-            return (period, rows, today)
+            do {
+                let rows = try NativeBudgetEnvelopeAnalysis.envelopes(
+                    plan, period: period, read: read, cutoff: today, rates: currency?.value?.activeRates ?? [])
+                return (period, rows, today)
+            } catch {
+                NativeFailureLog.record("budget envelope figures", error)
+                return nil
+            }
         }
 
         var body: some View {
@@ -79,7 +84,7 @@
         }
 
         private func sentence(_ row: NativeBudgetEnvelopeFigures) -> NativeBudgetOverSentence? {
-            guard let over = try? row.remaining?.negated() else { return nil }
+            guard let over = row.remaining?.negated() else { return nil }
             return .init(
                 categoryID: row.categoryID, name: row.name, icon: stored(row.categoryID)?.icon ?? .tag, over: over,
                 color: OverviewColors.category(stored(row.categoryID)?.color), hidden: hidden)
@@ -93,7 +98,8 @@
                         Text.shell("Amounts are hidden")
                     } else if let remaining = row.remaining {
                         let localizer = Localizer(locale: locale)
-                        if row.isOver, let over = try? remaining.negated() {
+                        if row.isOver {
+                            let over = remaining.negated()
                             Text.shell("Over \(localizer.money(over))")
                         } else {
                             Text.shell("\(localizer.money(remaining)) left")
@@ -113,10 +119,12 @@
 
         private func mostOver(_ rows: [NativeBudgetEnvelopeFigures]) -> NativeBudgetEnvelopeFigures? {
             rows.filter(\.isOver).min { first, second in
-                guard let one = first.remaining, let two = second.remaining,
-                    let difference = try? one.subtracting(two)
-                else { return false }
-                return difference.isNegative
+                guard let one = first.remaining, let two = second.remaining else { return false }
+                do {
+                    return try one.subtracting(two).isNegative
+                } catch {
+                    return false
+                }
             }
         }
 

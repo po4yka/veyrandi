@@ -90,14 +90,22 @@ final class NativeAdditionalAccountTests: XCTestCase {
 
     private func createAccount(_ app: XCUIApplication, name: String, opening: String) async {
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
+        let currency = app.buttons["EUR"].firstMatch
+        guard await prepareNativeSetupControl(currency, before: "native.setup.continue", in: app) else { return }
+        currency.tap()
+        let next = app.buttons["native.setup.continue"]
+        let nextReady = await waitForNativeAction(next, in: app)
+        XCTAssertTrue(nextReady)
+        guard nextReady else { return }
+        next.tap()
         let account = app.textFields["native.setup.account"]
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         account.tap(); account.typeText(name)
-        app.textFields["native.setup.opening"].tap()
+        let field = app.textFields["native.setup.opening"]
+        guard await prepareNativeSetupControl(field, before: "native.setup.save", in: app) else { return }
+        field.tap()
         guard waitForNativeKeyboard(in: app) else { return }
-        app.textFields["native.setup.opening"].typeText(opening)
+        field.typeText(opening)
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)

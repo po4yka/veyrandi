@@ -28,7 +28,11 @@ public final class NativeSharingSession {
     }
 
     public func reloadAccess() async {
-        access = try? await service.access(spaceID: spaceID)
+        do { access = try await service.access(spaceID: spaceID) } catch {
+            NativeFailureLog.record("Read space access", error)
+            access = nil
+            failure = error as? NativeSharingError ?? .transport
+        }
     }
 
     public func load() async {
@@ -70,7 +74,9 @@ public final class NativeSharingSession {
     }
 
     private func refreshOverview() async {
-        if let current = try? await service.overview(spaceID: spaceID, at: Date()) { overview = current }
+        do { overview = try await service.overview(spaceID: spaceID, at: Date()) } catch {
+            NativeFailureLog.record("Refresh sharing overview", error)
+        }
     }
 
     public func leave() async {
@@ -79,7 +85,10 @@ public final class NativeSharingSession {
     }
 
     public func acknowledgeChange() async {
-        try? await service.acknowledgeChange(spaceID: spaceID)
+        do { try await service.acknowledgeChange(spaceID: spaceID) } catch {
+            NativeFailureLog.record("Acknowledge sharing change", error)
+            failure = error as? NativeSharingError ?? .transport
+        }
         await reloadAccess()
     }
 
