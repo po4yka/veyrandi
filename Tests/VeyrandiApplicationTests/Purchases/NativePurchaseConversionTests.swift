@@ -91,9 +91,15 @@ struct NativePurchaseConversionTests {
     func hoursExact() throws {
         var book = NativePurchaseBook()
         book.settings.payPerHour = try fixture.money("10.00")
-        #expect(try check(dollars("1.63"), book: book).workHours == .value(try ExactDecimal("0.1")))
+        let small = try check(dollars("1.63"), book: book).workHours
+        let expected = ExactRational(try ExactDecimal("0.14996"))
+        #expect(small == .value(expected))
+        guard case .value(let hours) = small else { return }
+        let time = try NativeLifeTimeValue(hours: hours)
+        #expect(time.unit == .minutes)
+        #expect(time.number == ExactDecimal(integer: 9))
         book.settings.payPerHour = try fixture.money("18.00")
-        #expect(try check(dollars("90.00"), book: book).workHours == .value(try ExactDecimal("4.6")))
+        #expect(try check(dollars("90.00"), book: book).workHours == .value(ExactRational(try ExactDecimal("4.6"))))
         book.settings.payPerHour = nil
         #expect(try check(dollars("90.00"), rates: [], book: book).workHours == .unavailable(.setPayBasis))
     }

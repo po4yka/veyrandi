@@ -12,7 +12,7 @@
             case veil
         }
 
-        nonisolated static let moods: [LumenMood] = [.surplus, .deficit, .neutral]
+        nonisolated static let moods: [LumenMood] = [.surplus, .deficit, .neutral, .life]
         nonisolated static let styles: [UIUserInterfaceStyle] = [.light, .dark]
 
         @Test(arguments: moods, styles)

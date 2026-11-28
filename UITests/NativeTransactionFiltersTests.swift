@@ -49,6 +49,21 @@ final class NativeTransactionFiltersTests: XCTestCase {
         attach("Filters summary and day group", app)
     }
 
+    func testTransactionSearchCanReturnToMoneyInOneAction() {
+        let app = launchPreparedShell(.filterSource, ShellLaunch.english + ["-native-test-pay-rate", "20", "EUR"])
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        selectShellRoot(.transactions, in: app)
+        openEmptySearch(in: app)
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        app.buttons["shell.unitSwitch.money"].tap()
+        XCTAssertTrue(unit.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.searchFields.firstMatch.exists)
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+    }
+
     func testRecentSearchesRunAgainAndHideAmountsWhileHidden() async {
         let app = launchPreparedShell(.filterSource.expense("12.50", note: "Lunch note"), ShellLaunch.english)
         selectShellRoot(.transactions, in: app)

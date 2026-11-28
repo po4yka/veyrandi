@@ -161,7 +161,7 @@
             Button {
                 shell.open(.accountUnit(root: .overview, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue))
             } label: {
-                LumenAccountRow(book: book, unit: unit, cutoff: snapshot.query.today)
+                LumenAccountRow(book: book, unit: unit, cutoff: snapshot.query.today).lumenUnitPhase()
             }
             .buttonStyle(.lumenRowPress)
             .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")

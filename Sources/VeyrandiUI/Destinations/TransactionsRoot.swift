@@ -11,6 +11,8 @@
         @Environment(\.nativeBookWritable) private var writable
         @Environment(\.nativeAttachmentStore) private var attachmentStore
         @Environment(\.verticalSizeClass) private var verticalSizeClass
+        @Environment(\.nativeLifeTime) private var lifeTime
+        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
         var besideRecordPane = false
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -31,6 +33,7 @@
             let locale: Locale
             let hidden: Bool
             let today: FinancialDate
+            let lifeTime: NativeLifeTime?
         }
 
         private struct DraftsKey: Hashable {
@@ -47,7 +50,7 @@
             return ResultsKey(
                 query: query.scoped(to: month, searching: isSearchPresented), spaceID: book.spaceID,
                 generation: book.generation, locale: locale, hidden: hidden,
-                today: today)
+                today: today, lifeTime: lifeTimeUnit && !hidden ? lifeTime : nil)
         }
 
         private var recents: [String] {
@@ -136,7 +139,8 @@
                     try? await Task.sleep(for: .milliseconds(150))
                 }
                 let results = await key.query.search(
-                    book: book, locale: key.locale, hidden: key.hidden, today: key.today)
+                    book: book, locale: key.locale, hidden: key.hidden, today: key.today,
+                    lifeTime: key.lifeTime.map { .init(time: $0, refunds: ledger.lifeTimeRefunds) })
                 guard !Task.isCancelled, resultsKey == key else { return }
                 memo = (key, results)
                 shell.transactions.firstRecord = key.query.firstRecord(in: results)
@@ -207,15 +211,18 @@
                     veil { if query == NativeTransactionQuery() { draftsBlock } }
                     if results.days.isEmpty { Group { noResults }.lumenOpenRows() }
                     if !results.days.isEmpty {
-                        NativeTransactionSummary(count: results.count, totals: results.totals).lumenOpenRows()
+                        NativeTransactionSummary(count: results.count, totals: results.totals, days: results.days)
+                            .lumenUnitPhase()
+                            .lumenOpenRows()
                     }
                     ForEach(results.days) { day in
                         Section {
                             ForEach(Array(day.records.enumerated()), id: \.element.id) { index, event in
                                 recordRow(event, book: book, place: .init(index: index, count: day.records.count))
+                                    .lumenUnitPhase()
                             }
                         } header: {
-                            NativeTransactionDayHeader(day: day, today: today)
+                            NativeTransactionDayHeader(day: day, today: today).lumenUnitPhase()
                         }
                     }
                 }

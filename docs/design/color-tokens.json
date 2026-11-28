@@ -402,6 +402,24 @@
       "icl": "#D2ECFB",
       "icd": "#10537A"
     },
+    "lifeA": {
+      "light": "#B48CFF",
+      "dark": "#6A35C8",
+      "icl": "#DCCBFE",
+      "icd": "#3A1D6E"
+    },
+    "lifeB": {
+      "light": "#E08CE6",
+      "dark": "#A03A9E",
+      "icl": "#F1CBF4",
+      "icd": "#582057"
+    },
+    "lifeC": {
+      "light": "#C9CCD8",
+      "dark": "#9097AD",
+      "icl": "#E6E8EE",
+      "icd": "#4F5360"
+    },
     "deficitA": {
       "light": "#FFC978",
       "dark": "#FF9F1C",

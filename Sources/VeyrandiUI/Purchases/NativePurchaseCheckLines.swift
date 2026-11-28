@@ -78,7 +78,7 @@
             Section {
                 row("Envelope after") { envelope }
                 row("Daily allowance after") { allowance }
-                row("Work hours") { hours }
+                row("Time") { hours }
                 row("Goal delay") { goalDelay }
                 if similarRecords.isEmpty {
                     row("Similar purchases in 90 days") { similar }
@@ -191,9 +191,8 @@
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else {
-                    VStack(alignment: .trailing) {
-                        Text.shell("\(NativeOverviewInputText.number(value, locale: locale)) hours")
-                        Text.shell("Shown in money terms").font(.caption).foregroundStyle(Lumen.secondaryInk)
+                    if let time = NativeLifeTimeValue.shown(value) {
+                        Text(verbatim: Localizer(locale: locale).lifeOfYours(time))
                     }
                 }
             case .unavailable(let reason): gap(reason)

@@ -1,11 +1,30 @@
 #if os(iOS)
     import Testing
+    import VeyrandiApplication
+    import VeyrandiCore
     @testable import VeyrandiUI
 
     struct LumenHeroThreadsTests {
         @Test func differenceIsItsPartOfTheLargerTotal() {
             #expect(LumenHeroThreads.lit(income: 3410, spending: 1378.22) == 14)
             #expect(LumenHeroThreads.lit(income: 2900, spending: 3312.80) == 3)
+        }
+
+        @MainActor @Test func lifeTimeCurrentUsesHoursForSidesAndCategoryWeights() async throws {
+            let snapshot = try await SeededOverview.snapshot()
+            let hours = try ExactRational(ExactDecimal("10"))
+            let category = try #require(snapshot.categories.first)
+            var weights = Dictionary(
+                uniqueKeysWithValues: snapshot.categories.map { ($0.categoryID, ExactRational.zero) })
+            weights[category.categoryID] = hours
+            let life = try DifferenceTotals.Life(
+                income: .init(hours: hours.adding(hours)), expense: .init(hours: hours),
+                difference: .init(hours: hours), categoryHours: weights)
+            let flow = try #require(NativeOverviewHero.flow(of: snapshot, hidden: false, life: life))
+            #expect(flow.pace == 0.5)
+            #expect(flow.litThreads == 12)
+            #expect(flow.spent.first?.fraction == 1)
+            #expect(NativeOverviewHero.flow(of: snapshot, hidden: true, life: life) == nil)
         }
 
         @Test func smallDifferenceKeepsOneThread() {

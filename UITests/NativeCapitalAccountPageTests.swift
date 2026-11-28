@@ -2,6 +2,26 @@ import Foundation
 import XCTest
 
 extension NativeCapitalTests {
+    func testAccountRowAndDetailShowStoredTime() {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Everyday", opening: "120"),
+            ShellLaunch.english + ["-native-test-pay-rate", "20", "EUR"])
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        app.shellRootControl(.capital).tap()
+        let row = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "native.account.", "6 hours stored")
+        ).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        guard positionNativeRootControl(row, root: .capital, in: app, towardEndWhenAbsent: true) else { return }
+        row.tap()
+        let balance = app.shellElement("native.account.detail.balance")
+        XCTAssertTrue(balance.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(balance.label.contains("6 hours stored"), balance.label)
+    }
+
     func testAccountPageReconcilesLeavesTotalsAndArchives() async {
         let app = launchPreparedShell(
             NativeTestBook(currency: "EUR").account("Everyday", opening: "500"), ShellLaunch.english)
