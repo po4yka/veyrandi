@@ -12,7 +12,7 @@ Why does the gem prototype of the sentence chip not read as a better element tha
 - Measured: pixel values of `sim/gem-light.png` and `sim/gem-dark.png` (iPhone 17 Pro Max Simulator, 3 px for each point, default text size) in the evidence folder of the plan session. Each geometry value of Part 1 comes from these two images.
 - Compared: the 13 reference images of `DifferenceCardSnapshotTests` with the 13 images that the plan session rendered on the base commit `7d6edf548`.
 - Tested on the host: a five-case SwiftUI probe for the text color defect, and the currency format of eight locales.
-- Built: three throwaway target looks in the debug gallery (`LumenLabChip.swift`), rendered on the iPhone 18 Pro Simulator in light and dark appearance.
+- Built: six throwaway target looks in the debug gallery (`LumenLabChip.swift`, `LumenLabChipPage.swift`) in two rounds, rendered on the iPhone 18 Pro Simulator in light and dark appearance.
 - Not done: no render on a device, no tilt from a real device attitude, no frame measurement, no reference research in other products (the owner decisions fix the direction, and the variants differ only in the place of the caustic), and no test file for the lab code.
 
 ## Summary
@@ -23,6 +23,7 @@ Why does the gem prototype of the sentence chip not read as a better element tha
 4. The line with "€." alone is a defect of the gallery text only. An amount of the product has no break point.
 5. No code selects the flat chip for Increase Contrast or Reduce Transparency, and no code mirrors the tilt or the light for a right-to-left layout.
 6. The plan keeps the `TextRenderer` and builds the chip from one geometry type and one paint type. The recommended look is a pool inside the capsule in the lit color of the category, with a smaller gem that is concentric with the round cap. It was rendered in light and dark appearance, in four hues, with the label tone, and in a right-to-left layout. The name on the pool has a contrast of 9.6:1 or more in light appearance and 5.15:1 or more in dark appearance.
+7. A second round ([Part 3](#part-3-directions-after-look-a-second-round-2026-11-28)) proposes a stronger target: no capsule, and the name in a slab of light that the gem casts, with the lean of the light vector. It also proposes four behaviors that make the chip the legend and the readout of the hero.
 
 ## Part 1. Audit
 
@@ -348,17 +349,91 @@ No owner decision of section 3.5 makes this element worse. The gem with the tilt
 4. **The English connector.** The decision of 2026-10-14 asks a colon after the chip. The English string has a space. Restore the colon, or change the rule of section 4.
 5. **The secondary ink of the sentence.** The connective words are now `ShellSecondaryLabel`, which is darker than the system secondary color of the reference images. With the label color back in the data spans, the brightness step between a word and a value is smaller than on 2026-11-08. Confirm that this step is sufficient, on the device.
 
+## Part 3. Directions after look A (second round, 2026-11-28)
+
+The owner looked at the first round and asked how to make the element more its own and closer to the system, with the same essence: a part of the sentence that the data changes. This part is a proposal. Look A of Part 2 stays the smallest correct build; this part proposes a stronger target.
+
+### 3.1 What look A does not solve
+
+The chip is a slot in a sentence. It has three jobs: it marks a word as an object, it links the sentence to the mark above it and to the rows below it, and it changes when the data changes. Look A corrects the drawing. These points stay:
+
+1. **A capsule is the shape of a button.** Section 4 states that a chip is not a separate control. A filled pill in a text tells the person that it can be pressed, and it cannot.
+2. **The capsule is not a material of the grammar.** It is not light, not a veil, not ink, and not a gem. Each finance product has the same pill, so the form gives the product nothing of its own.
+3. **The chip is the legend of the hero, and nothing shows it.** The outgoing threads of the current already have the category colors (`LumenHeroThreads.split` gives each spent part its threads). The gem has the color of one thread group. Only the color links the two.
+4. **The name is the weakest data span.** It is Geist Medium at 0.86 of the sentence size, next to amounts in Geist SemiBold at the full size.
+5. **A change has no form.** When the category changes, the sentence fades to the new sentence.
+
+### 3.2 Three forms
+
+Three more looks were built in the lab and rendered on the same Simulator. Each keeps the gem, its tilt, the lit color, and the data span color of Part 2.
+
+| Look | Form | Result in the render | Verdict |
+| --- | --- | --- | --- |
+| **D. Cast light** | No capsule. The name stands in a slab of light that starts at the gem. The ends of the slab lean with the light vector, as the light of a window on a floor. The light is clear below the gem, strongest at its trailing edge, and at half strength at the end | It reads as light from the gem, not as a button, in the two appearances. The lean is the lean of the curtain, so the chip and the hero use one angle. A tilt changes the lean, which is visible in a still image; the pool shift of look A is not. It works in three more hues, with the label tone, and in a right-to-left layout | **Recommended** |
+| D with the name at the sentence size | The same, and the name in Geist SemiBold at the size of the sentence | The name, the gem, and the amount read as one statement of data. This is the strongest row of the two rounds | **Recommended**, with an owner decision |
+| E. Track and share | The capsule is the neutral track of each bar of the product. The lit color fills it from the gem to the share of the category (53 % in the lab) | The decoration becomes data. But the edge of the fill goes through the name, the scale is the width of a name, and only a sentence about a share can have it. It reads as a progress bar | Rejected |
+| F. Gem on a thread | No container. One thread of the category color, with a head, runs below the name | It uses the primitive of the system, and it is the lightest form. But a line below a word is a link in each product, and section 9 does not permit a sticker treatment that becomes a text decoration | Rejected as the chip. It is correct only if the chip becomes a control |
+
+### 3.3 Look D: geometry and color
+
+The values are the lab values. `em`, the gem, the glyph, the lit color, and the peak values are those of Part 2.
+
+| Part | Rule | Lead size |
+| --- | --- | --- |
+| Slab height | The cap height and 0.26 em above and below it; 0.20 em when the name has the sentence size | 23.2 pt; 24.2 pt |
+| Slab start | The center of the gem | |
+| Slab end | 2 pt after the trailing no-break space | |
+| Lean | Each end moves by the shear multiplied by half of the height: to the leading side at the top and to the trailing side at the bottom. The shear is dx / dy of the light vector, with a limit of 0.5 | 0.27 at rest: 3.1 pt |
+| Corner radius | 0.20 of the height | 4.6 pt |
+| Fill | A linear gradient along the line: clear at the gem center, the peak at half of a gem side, 50 % of the peak at the end | |
+| Edge | A blur of 0.25 pt, so that the edge is the edge of light and not of a shape | |
+| Gem | 0.75 of the slab height; half of it is outside the slab, on the leading side | 17.4 pt; 18.2 pt |
+| Label tone | The slab in the tertiary fill, with no gradient | |
+| Right-to-left layout | The gem is at the right end, and the lean and the tilt change their sign | |
+
+- **Tilt.** Over the tilt range the shear goes from -0.09 to the limit of 0.5, so the trailing end goes from almost vertical to a lean of 6 pt. The limit keeps the top of the end 2 pt or more from the last letter.
+- **Contrast.** Measured in the render: the name on the slab has 9.9:1 in light appearance and 7.6:1 in dark appearance (Housing, dark peak 0.52). The color and the peak are those of look A, so the computed values of [2.7](#27-the-contrast-test) apply.
+- **Fallbacks.** As [2.5](#25-states-and-fallbacks), with the slab in place of the capsule: an opaque slab at the rest lean for Reduce Transparency, and the same with a line of 1 pt for Increase Contrast. The plain form for a long name does not change.
+- **Fit rule.** The rule of section 4 stays, with the slab in place of the capsule: the slab shows only when the chip and the punctuation fit on one line.
+- **Cost.** The same paint type and the same renderer as look A. One gradient fill with one small blur replaces the capsule and the pool. It is not more expensive than the shadow filter of the sticker of today.
+
+### 3.4 Behavior: the slot that changes
+
+These four points are proposals. None is built.
+
+1. **The hold on the hero shows what the sentence names.** A press and hold on the current shows the exact amounts today. During the hold, the thread group of the chip category keeps its strength and the other outgoing threads go to 30 %, as the selection rule of the grammar states. The person then sees that the gem and these threads are one thing. Cost: S. It needs one parameter of the current.
+2. **The sentence is the readout of the hero.** A scrub across the outgoing threads selects a category, and the chip and the amount of the sentence change to that category for the time of the scrub. The grammar asks "a caret or a readout" for a selection; the sentence is that readout, and the chip is then a live slot in the full sense. This is product behavior: it needs the rules of sections 4 and 5 and an OpenSpec change. Cost: M.
+3. **A change is a new cast.** When the category changes, the light goes back into the gem (Fast), the gem turns to its new color through its edge, the light goes out again along the new name (Medium, no bounce), and the name fades. The renderer is `Animatable` and a custom transition drives it, in place of the opacity transition of today. With Reduce Motion the sentence fades as today. The first view has no reveal, as section 4 states. Cost: S to M. The lean and the cast are geometry, so the motion has something to move; look A has only a gradient.
+4. **One language for "this is the subject".** `NativeTitleChip` uses the chip as a page title, where a pill is not correct; the gem with its cast light is. The same form can be the selected row of a legend, such as a row of the spectrum. The rule is then one: where an entity is the subject, it stands in the light of its gem.
+
+### 3.5 Owner decisions that this direction touches
+
+| Decision | Effect |
+| --- | --- |
+| 2026-10-06, section 4: "a capsule around an icon and short text" | The capsule becomes the slab. The fit rule, the one-chip limit, and the plain form stay |
+| 2026-10-06 and 2026-10-07, section 4: the chip uses Geist Medium at 0.86 of the sentence size | The name takes the sentence size and weight, as each other data span. The value 0.86 gave the capsule its inner space; a slab needs none |
+| Section 9: no text decoration | Look D is a ground behind a word, as the capsule is. Look F is rejected by this rule |
+| 2026-11-28, rows 1, 9, and 12 of the plan | Kept: the gem with its tilt, a wash only as the caustic of a gem, and the mirror of the light vector. Look D is the most direct form of row 9 |
+
+### 3.6 Questions for the owner
+
+1. Look A (the pill with a pool) or look D (the cast light)?
+2. With look D: the name at the sentence size, or at 0.86 as today?
+3. Which of the four behaviors of [3.4](#34-behavior-the-slot-that-changes) go into the plan? Points 1 and 3 need no contract change of the product; point 2 does.
+
 ## Evidence
 
 Local only, in `.local-output/chip/` of the worktree of this branch:
 
 - `sheet-zoom-looks.png`: the sticker, the gem prototype, and the looks A, B, and C, enlarged three times, in light and dark appearance.
 - `sheet-states.png`: the two tilt ends, three more hues, the label tone, and the right-to-left row, in light and dark appearance.
+- `sheet-zoom-directions.png`: the looks A, D, D with the name at the sentence size, E, and F, enlarged three times, in light and dark appearance (second round).
+- `sheet-directions-states.png`: look D at the two tilt ends, in two more hues, with the label tone, and in a right-to-left layout; look F in one more hue (second round). `r6-*` are the full screens.
 - `r3-light-1.png`, `r3-light-2.png`, `r3-dark-1.png`, `r3-dark-2.png`: the full screens of the last build. `r1-*` and `r2-*` are the two earlier rounds.
-- `build-1.log` to `build-4.log`: four `xcodebuild build` runs for the iPhone 18 Pro Simulator (iOS 27.0), each with exit 0. The fourth run has the code of this commit; the screenshots are from the third run, and the two differ only in the name of one identifier.
+- `build-1.log` to `build-6.log`: six `xcodebuild build` runs for the iPhone 18 Pro Simulator (iOS 27.0), each with exit 0. The first-round screenshots (`r3-*`) are from the third run. The sixth run has the lab code of the second round.
 - `lint.log`, `screen-text.log`, `rules.log`: `tools/lint.sh`, `tools/screen_text_lint.py --check`, and `python3 -m unittest tools.tests.test_repository_rules` (7 tests), each with exit 0.
 
-The lab code is `Sources/VeyrandiUI/DesignSystem/LumenLabChip.swift`, in a DEBUG condition. The gem page of the gallery shows it above the rows of the first prototype. The current renders of the first prototype and the snapshot pairs are in `.local-output/lumen-lab/` of the worktree of the plan session.
+The lab code is `Sources/VeyrandiUI/DesignSystem/LumenLabChip.swift` and `LumenLabChipPage.swift`, in a DEBUG condition. The gem page of the gallery shows the second round first, then the first round, then the rows of the first prototype. The current renders of the first prototype and the snapshot pairs are in `.local-output/lumen-lab/` of the worktree of the plan session.
 
 ## Limits of this evidence
 
@@ -368,5 +443,6 @@ The lab code is `Sources/VeyrandiUI/DesignSystem/LumenLabChip.swift`, in a DEBUG
 - The lab draws its own sentence. It does not go through `SummarySentence`, the fit rule, or a localized string, so the first build in production can show a difference.
 - The text color finding comes from the commit history, the snapshot pairs, and a host probe on macOS. No test ran on iOS with the correction.
 - The geometry of Part 1 comes from one Simulator image at one text size. Other sizes follow from the ratios and were not measured.
+- Part 3 has the same limits: a Simulator, the open page, one field, and still rows for the tilt. Its four behaviors are text only.
 - The lab code has no test of its own.
 - The judge step of the design review skill did not run on the lab page; the page is throwaway code, and this record is its review.
