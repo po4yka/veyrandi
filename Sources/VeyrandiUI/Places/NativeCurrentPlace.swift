@@ -110,7 +110,13 @@
             return await withTaskCancellationHandler {
                 await withCheckedContinuation { continuation in
                     let waiter = Waiter(continuation)
-                    let task = Task { @MainActor in waiter.finish(try? await work()) }
+                    let task = Task { @MainActor in
+                        do {
+                            waiter.finish(try await work())
+                        } catch {
+                            waiter.finish(nil)
+                        }
+                    }
                     stop.run = {
                         task.cancel()
                         waiter.finish(nil)

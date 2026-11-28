@@ -76,10 +76,11 @@ public final class NativeCurrencySession {
             read = try await feeds.latest(state.feed, asOf: today)
         } catch {
             feedFailed = true
-            if let checked = try? state.checked(at: Date()),
-                let saved = try? await store.saveFeed(checked, expectedRevision: current.revision)
-            {
-                value = saved
+            do {
+                let checked = try state.checked(at: Date())
+                value = try await store.saveFeed(checked, expectedRevision: current.revision)
+            } catch {
+                failed = true
             }
             return false
         }

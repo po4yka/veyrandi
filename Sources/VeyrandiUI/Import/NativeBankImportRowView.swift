@@ -37,10 +37,20 @@
             .accessibilityElement(children: .combine)
         }
 
+        private var signedAmount: Money? {
+            guard let money = row.amount else { return nil }
+            if row.isIncome { return money }
+            do {
+                return try money.negated()
+            } catch {
+                return nil
+            }
+        }
+
         @ViewBuilder private var amount: some View {
             if hidden {
                 Text.shell("Amounts are hidden")
-            } else if let money = row.amount, let signed = row.isIncome ? money : try? money.negated() {
+            } else if let signed = signedAmount {
                 Text(verbatim: Localizer(locale: locale).money(signed, signed: true)).monospacedDigit()
             }
         }

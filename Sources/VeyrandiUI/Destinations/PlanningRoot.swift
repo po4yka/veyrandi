@@ -111,8 +111,12 @@
                 canCreate: ledger.financialRead != nil,
                 budget: {
                     notice?.clear()
-                    if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 365) {
-                        editor = .init(input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
+                    guard let day = NativeFinancialDay.current(referenceDate) else { return }
+                    do {
+                        editor = .init(
+                            input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: try day.adding(days: 365)))
+                    } catch {
+                        editor = nil
                     }
                 },
                 cashBudget: newCashBudget,
@@ -206,10 +210,14 @@
 
         private func newCashBudget() {
             notice?.clear()
-            if let day = NativeFinancialDay.current(referenceDate), let end = try? day.adding(days: 13) {
-                var input = NativeCashBudgetInput(spaceID: ledger.spaceID, anchor: day, horizonEnd: end)
+            guard let day = NativeFinancialDay.current(referenceDate) else { return }
+            do {
+                var input = NativeCashBudgetInput(
+                    spaceID: ledger.spaceID, anchor: day, horizonEnd: try day.adding(days: 13))
                 input.cycle = .weeks(1)
                 cashEditor = .init(input: input)
+            } catch {
+                cashEditor = nil
             }
         }
 
@@ -286,8 +294,12 @@
         private var toReview: Int {
             guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return 0 }
             let plans = book.planning.subscriptions.filter { $0.subscription.metadata.state.isActive }
-            let decisions =
-                (try? SubscriptionDecisionPoints.evaluate(plans, accounts: book.accounts, today: today)) ?? []
+            let decisions: [SubscriptionDecisionPoint]
+            do {
+                decisions = try SubscriptionDecisionPoints.evaluate(plans, accounts: book.accounts, today: today)
+            } catch {
+                decisions = []
+            }
             let usage = SubscriptionPortfolio.dueForUsageReview(plans, today: today)
             return Set(decisions.map(\.subscription) + usage.map(\.subscription.id)).count
         }

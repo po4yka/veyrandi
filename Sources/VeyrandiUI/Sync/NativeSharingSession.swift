@@ -28,7 +28,11 @@ public final class NativeSharingSession {
     }
 
     public func reloadAccess() async {
-        access = try? await service.access(spaceID: spaceID)
+        do {
+            access = try await service.access(spaceID: spaceID)
+        } catch {
+            access = nil
+        }
     }
 
     public func load() async {
@@ -37,40 +41,41 @@ public final class NativeSharingSession {
     }
 
     public func invite(contact text: String, role: NativeSpaceRole) async {
-        await run {
+        let invited = await run {
             createdLink = try await service.invite(
                 try NativeSharingContact(text), role: role, bookName: bookName, spaceID: spaceID, at: Date())
-            await refreshOverview()
         }
+        if invited { await refreshOverview() }
         await reloadAccess()
     }
 
     public func clearCreatedLink() { createdLink = nil }
 
     public func revoke(_ invitation: NativeSharingOverview.Invitation) async {
-        await run {
+        let revoked = await run {
             try await service.revoke(invitationID: invitation.id, spaceID: spaceID, at: Date())
-            await refreshOverview()
         }
+        if revoked { await refreshOverview() }
     }
 
     public func setRole(_ role: NativeSpaceRole, member: NativeShareParticipant) async {
-        await run {
+        let changed = await run {
             try await service.setRole(role, participantID: member.id, spaceID: spaceID, at: Date())
-            await refreshOverview()
         }
+        if changed { await refreshOverview() }
     }
 
     @discardableResult
     public func remove(_ member: NativeShareParticipant) async -> Bool {
-        await run {
+        let removed = await run {
             try await service.remove(participantID: member.id, spaceID: spaceID, at: Date())
-            await refreshOverview()
         }
+        if removed { await refreshOverview() }
+        return removed
     }
 
     private func refreshOverview() async {
-        if let current = try? await service.overview(spaceID: spaceID, at: Date()) { overview = current }
+        await run { overview = try await service.overview(spaceID: spaceID, at: Date()) }
     }
 
     public func leave() async {
@@ -79,7 +84,7 @@ public final class NativeSharingSession {
     }
 
     public func acknowledgeChange() async {
-        try? await service.acknowledgeChange(spaceID: spaceID)
+        await run { try await service.acknowledgeChange(spaceID: spaceID) }
         await reloadAccess()
     }
 

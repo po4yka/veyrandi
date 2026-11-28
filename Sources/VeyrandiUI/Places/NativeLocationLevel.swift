@@ -216,7 +216,12 @@
             currentPlaceFailed = false
             locating = true
             resolving = Task {
-                let value = try? await NativeCurrentPlace.resolve()
+                let value: NativeRecordPlaceResult?
+                do {
+                    value = try await NativeCurrentPlace.resolve()
+                } catch {
+                    value = nil
+                }
                 guard !Task.isCancelled else { return }
                 locating = false
                 guard let value else {
@@ -378,12 +383,16 @@
             let search = MKLocalSearch(request: .init(completion: completion))
             activeSearch = search
             defer { if activeSearch === search { activeSearch = nil } }
-            guard let item = try? await search.start().mapItems.first, !Task.isCancelled else { return nil }
-            let coordinate = item.location.coordinate
-            return NativeRecordPlaceResult(
-                name: item.name ?? completion.title,
-                location: try? GeoLocation(latitude: coordinate.latitude, longitude: coordinate.longitude),
-                address: item.address?.fullAddress)
+            do {
+                guard let item = try await search.start().mapItems.first, !Task.isCancelled else { return nil }
+                let coordinate = item.location.coordinate
+                return NativeRecordPlaceResult(
+                    name: item.name ?? completion.title,
+                    location: try GeoLocation(latitude: coordinate.latitude, longitude: coordinate.longitude),
+                    address: item.address?.fullAddress)
+            } catch {
+                return nil
+            }
         }
     }
 #endif

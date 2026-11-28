@@ -41,3 +41,16 @@ enum Motion {
         Spring(duration: seconds(duration), bounce: 0)
     }
 }
+
+#if canImport(UIKit)
+    import UIKit
+
+    extension Motion {
+        @MainActor
+        static func fadeOutAnimator(duration: TimeInterval, _ animations: @escaping () -> Void)
+            -> UIViewPropertyAnimator
+        {
+            UIViewPropertyAnimator(duration: duration, curve: .easeOut, animations: animations)
+        }
+    }
+#endif

@@ -69,7 +69,13 @@ final class NativeBankImportSession {
         else { return }
         isReading = true
         defer { isReading = false }
-        guard let opened = try? await Self.read(bytes, name: current.name, encoding: encoding) else { return }
+        let opened: NativeImportFile
+        do {
+            opened = try await Self.read(bytes, name: current.name, encoding: encoding)
+        } catch {
+            readFailure = error as? NativeBankFileError ?? .unreadable
+            return
+        }
         file = opened
         var suggested = NativeImportSettings.suggested(for: opened, target: settings.target)
         suggested.currency = settings.currency
@@ -93,10 +99,16 @@ final class NativeBankImportSession {
         isEvaluating = true
         let settings = settings
         evaluation = Task { [weak self] in
-            let result = try? await Self.evaluated(file, settings: settings, book: book)
-            guard let self, let result, !Task.isCancelled else { return }
-            preview = result
-            isEvaluating = false
+            do {
+                let result = try await Self.evaluated(file, settings: settings, book: book)
+                guard let self, !Task.isCancelled else { return }
+                preview = result
+                isEvaluating = false
+            } catch {
+                guard let self, !Task.isCancelled else { return }
+                preview = nil
+                isEvaluating = false
+            }
         }
     }
 
@@ -113,7 +125,13 @@ final class NativeBankImportSession {
         guard let read = ledger.financialRead else { return }
         let instant = Date()
         let settings = settings, shown = preview
-        guard let current = try? await Self.evaluated(file, settings: settings, book: read.ledger) else { return }
+        let current: NativeImportPreview
+        do {
+            current = try await Self.evaluated(file, settings: settings, book: read.ledger)
+        } catch {
+            prepareFailed = true
+            return
+        }
         guard settings == self.settings, shown == preview, submission == nil else { return }
         guard current == shown else {
             preview = current

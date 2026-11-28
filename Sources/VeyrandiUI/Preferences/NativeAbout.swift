@@ -25,7 +25,12 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
         let url =
             Bundle.module.url(forResource: resource, withExtension: "txt")
             ?? Bundle.module.url(forResource: resource, withExtension: "txt", subdirectory: "Fonts")
-        return url.flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+        guard let url else { return nil }
+        do {
+            return try String(contentsOf: url, encoding: .utf8)
+        } catch {
+            return nil
+        }
     }
 }
 

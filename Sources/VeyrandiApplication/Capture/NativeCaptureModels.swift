@@ -171,9 +171,18 @@ public struct NativeCaptureDocumentText: Hashable, Sendable {
 public struct NativeCaptureCrop: Hashable, Sendable {
     public let left: Double, top: Double, width: Double, height: Double
     public static let full = NativeCaptureCrop(uncheckedLeft: 0, top: 0, width: 1, height: 1)
+    private static func fits(left: Double, top: Double, width: Double, height: Double) -> Bool {
+        left >= 0 && top >= 0 && width > 0.05 && height > 0.05 && left + width <= 1.000_001
+            && top + height <= 1.000_001
+    }
+
+    public init?(area left: Double, top: Double, width: Double, height: Double) {
+        guard Self.fits(left: left, top: top, width: width, height: height) else { return nil }
+        self.init(uncheckedLeft: left, top: top, width: min(width, 1 - left), height: min(height, 1 - top))
+    }
+
     public init(left: Double, top: Double, width: Double, height: Double) throws {
-        guard left >= 0, top >= 0, width > 0.05, height > 0.05, left + width <= 1.000_001, top + height <= 1.000_001
-        else {
+        guard Self.fits(left: left, top: top, width: width, height: height) else {
             throw DomainValidationError.outOfRange("crop area")
         }
         self.init(uncheckedLeft: left, top: top, width: min(width, 1 - left), height: min(height, 1 - top))

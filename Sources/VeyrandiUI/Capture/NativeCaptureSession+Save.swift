@@ -3,7 +3,7 @@ import VeyrandiApplication
 public import VeyrandiCore
 
 extension NativeCaptureSession {
-    public func save(today: FinancialDate, locale: Locale) async {  // swiftlint:disable:this cyclomatic_complexity
+    public func save(today: FinancialDate, locale: Locale) async {
         guard !busy, phase == .review else { return }
         guard let unit else { failure = .noAccount; return }
         saving = true
@@ -41,15 +41,18 @@ extension NativeCaptureSession {
         if let retained = plans[card.id] {
             prepared = retained
         } else {
-            guard let read = ledger.financialRead,
-                let input = try? NativeCaptureReview.plan(
-                    card, unit: unit, timeZoneIdentifier: TimeZone.current.identifier),
-                let made = try? NativeOccurrenceCommands.save(
+            guard let read = ledger.financialRead else { failure = .unsaved; return false }
+            do {
+                let input = try NativeCaptureReview.plan(
+                    card, unit: unit, timeZoneIdentifier: TimeZone.current.identifier)
+                let made = try NativeOccurrenceCommands.save(
                     input, read: read,
                     stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: Date()))
-            else { failure = .unsaved; return false }
-            plans[card.id] = made
-            prepared = made
+                plans[card.id] = made
+                prepared = made
+            } catch {
+                failure = .unsaved; return false
+            }
         }
         if await !ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: Date()) {
             switch await release(prepared.command, basis: prepared.expectedBasis) {
@@ -113,13 +116,15 @@ extension NativeCaptureSession {
 
     private func keepImage(for draft: NativeEntryDraft) async {
         guard keepsImage, let image, let attachments else { return }
-        guard let jpeg = await NativeAttachmentImage.photo(image, crop: imageCrop),
-            (try? await attachments.add(
-                jpeg, contentType: NativeAttachmentContent.jpeg, to: .event(draft.eventID), at: Date()))
-                != nil
-        else {
+        guard let jpeg = await NativeAttachmentImage.photo(image, crop: imageCrop) else {
             imageNotKept = true
             return
+        }
+        do {
+            _ = try await attachments.add(
+                jpeg, contentType: NativeAttachmentContent.jpeg, to: .event(draft.eventID), at: Date())
+        } catch {
+            imageNotKept = true
         }
     }
 

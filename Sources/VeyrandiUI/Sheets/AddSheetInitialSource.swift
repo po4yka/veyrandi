@@ -4,7 +4,7 @@
     import VeyrandiCore
 
     extension AddSheet.InitialSource {
-        @MainActor func begin(  // swiftlint:disable:this cyclomatic_complexity
+        @MainActor func begin(
             in entry: NativeEntrySession?, today: FinancialDate?, locale: Locale
         ) async {
             switch self {
@@ -12,16 +12,28 @@
                 await entry?.beginEdit(event, locale: locale)
             case .draft(let id):
                 _ = await entry?.resumeSavedDraft(id: id)
+            case .template, .duplicate, .planPayment, .purchase, .account:
+                guard let today else { return }
+                await beginDated(in: entry, today: today, locale: locale)
+            }
+        }
+
+        @MainActor private func beginDated(
+            in entry: NativeEntrySession?, today: FinancialDate, locale: Locale
+        ) async {
+            switch self {
+            case .edit, .draft:
+                break
             case .template(let template):
-                if let today { await entry?.startTemplate(template, date: today, locale: locale) }
+                await entry?.startTemplate(template, date: today, locale: locale)
             case .duplicate(let event):
-                if let today { await entry?.duplicate(event, date: today, locale: locale) }
+                await entry?.duplicate(event, date: today, locale: locale)
             case .planPayment(let seed):
-                if let today { await entry?.startPlanPayment(seed, date: today, locale: locale) }
+                await entry?.startPlanPayment(seed, date: today, locale: locale)
             case .purchase(let seed):
-                if let today { await entry?.startFilled(seed, date: today, locale: locale) }
+                await entry?.startFilled(seed, date: today, locale: locale)
             case .account(let unit, let cover):
-                guard let today, let entry else { return }
+                guard let entry else { return }
                 await Self.beginAccount(unit, cover: cover, in: entry, today: today, locale: locale)
             }
         }

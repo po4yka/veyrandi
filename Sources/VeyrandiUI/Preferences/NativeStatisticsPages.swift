@@ -205,9 +205,19 @@
             }
         }
 
+        private func currentFacts(
+            _ value: NativeStatisticsPreferences
+        ) -> [(table: NativeStatisticalTable, fact: NativeIncomeFact)] {
+            do {
+                return try value.currentFacts()
+            } catch {
+                return []
+            }
+        }
+
         @ViewBuilder
         private func facts(_ value: NativeStatisticsPreferences, session: NativeStatisticsSession) -> some View {
-            let facts = (try? value.currentFacts()) ?? []
+            let facts = currentFacts(value)
             let otherCurrency = value.sources.filter {
                 $0.source.currency != value.profile?.monthlyHouseholdIncome.currency
             }
@@ -267,7 +277,11 @@
             guard let money = LocalizedMoneyInput.amount(income, currency: currency, locale: locale) else {
                 return nil
             }
-            return try? NativeIncomeProfile(monthlyHouseholdIncome: money, adults: adults, children: children)
+            do {
+                return try NativeIncomeProfile(monthlyHouseholdIncome: money, adults: adults, children: children)
+            } catch {
+                return nil
+            }
         }
 
         private func fill() {
