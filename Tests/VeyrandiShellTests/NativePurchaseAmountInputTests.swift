@@ -11,6 +11,13 @@ struct NativePurchaseAmountInputTests {
     private let russian = Locale(identifier: "ru_RU")
 
     #if os(iOS)
+        @Test("A positive rate below one minute per yen keeps its fractional minutes")
+        @MainActor func subminuteRate() throws {
+            let rate = try MoneyTimeRate(
+                perHour: ExactRational(ExactDecimal(integer: 1200)), currency: Currency(code: "JPY"))
+            #expect(NativeLifeTimeRatePage.minutesPerUnit(rate, locale: russian) == "0,05")
+        }
+
         @Test("The converter accepts fractional minutes in a currency with no minor units")
         @MainActor func fractionalMinutes() throws {
             let yen = try Currency(code: "JPY")

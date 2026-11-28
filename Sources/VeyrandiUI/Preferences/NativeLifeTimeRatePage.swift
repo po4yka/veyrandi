@@ -61,12 +61,11 @@
             let text = Localizer(locale: locale)
             let unit = Money(.one, currency: rate.currency)
             Section {
-                if let value = rate.shownTime(for: unit) {
+                if let minutes = Self.minutesPerUnit(rate, locale: locale) {
                     LabeledContent {
-                        Text(verbatim: text.lifeTime(value)).monospacedDigit()
-                            .accessibilityLabel(Text(verbatim: text.lifeTimeLong(value)))
+                        Text(verbatim: minutes).monospacedDigit()
                     } label: {
-                        Text(verbatim: text.money(unit))
+                        Text(verbatim: text("Minutes for \(text.money(unit))"))
                     }
                     .accessibilityIdentifier("native.timeRate.perUnit")
                 }
@@ -79,6 +78,14 @@
                     .accessibilityIdentifier("native.timeRate.perHour")
                 }
             }
+        }
+
+        static func minutesPerUnit(_ rate: MoneyTimeRate, locale: Locale) -> String? {
+            guard let minutes = try? rate.minutesForOneUnit() else { return nil }
+            if let rounded = try? minutes.quantized(using: .init(scale: 6)), rounded.value.isPositive {
+                return rounded.value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...6)))
+            }
+            return minutes.canonicalNumerator + "/" + minutes.canonicalDenominator
         }
 
         private func entered(_ text: String, _ currency: Currency) -> Money? {

@@ -62901,6 +62901,23 @@
         }
       }
     },
+    "Minutes for %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes for %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Минуты за %@"
+          }
+        }
+      }
+    },
     "Money and time" : {
       "extractionState" : "manual",
       "localizations" : {
