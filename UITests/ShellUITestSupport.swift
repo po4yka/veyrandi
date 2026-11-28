@@ -156,6 +156,18 @@ extension XCTestCase {
         }
     }
 
+    func focusTextField(_ field: XCUIElement, in app: XCUIApplication) -> Bool {
+        var focused = false
+        for _ in 0..<3 {
+            guard !focused else { break }
+            field.tap()
+            focused =
+                pollUntil(timeout: 3) { (field.value(forKey: "hasKeyboardFocus") as? Bool) == true } == .completed
+        }
+        XCTAssertTrue(focused, "The tapped field must take keyboard focus: \(field.identifier).")
+        return focused && waitForNativeKeyboard(in: app)
+    }
+
     func waitForNativeKeyboard(in app: XCUIApplication) -> Bool {
         let keyboard = app.keyboards.firstMatch
         let window = app.windows.firstMatch
@@ -624,8 +636,7 @@ extension XCTestCase {
         let opening = app.textFields["native.setup.opening"]
         XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
         guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return false }
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return false }
+        guard focusTextField(opening, in: app) else { return false }
         opening.typeText(text)
         let typed = waitForValue(text, of: opening)
         XCTAssertTrue(typed)

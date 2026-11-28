@@ -32,7 +32,7 @@
                         .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
                         .accessibilityIdentifier("native.entry.failure")
                 }
-                .id("native.entry.failure")
+                .lumenSectionID("native.entry.failure")
             }
         }
 

@@ -95,8 +95,7 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         guard name.exists else { return }
         name.tap(); name.typeText("Replacement example account")
-        let opening = app.textFields["native.setup.opening"]
-        opening.tap(); guard waitForNativeKeyboard(in: app) else { return }; opening.typeText("100")
+        guard await typeSetupOpening("100", in: app) else { return }
         let save = app.buttons["native.setup.save"]
         guard await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true) else {
             XCTFail("Account review must be ready"); return

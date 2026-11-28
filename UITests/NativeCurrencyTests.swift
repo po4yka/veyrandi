@@ -150,7 +150,7 @@ final class NativeCurrencyTests: XCTestCase {
         crop.name = name + " original native pixels"; crop.lifetime = .keepAlways; add(crop)
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = name + " actual Settings screen"; screen.lifetime = .keepAlways; add(screen)
-        let ratio = try NativeExactValuePixels.contrast(XCTUnwrap(screenshot.image.cgImage))
+        let ratio = try NativeExactValuePixels.veilContrast(XCTUnwrap(screenshot.image.cgImage))
         let reading = XCTAttachment(
             string: "Actual native core-glyph contrast: \(ratio); floor: 4.5; "
                 + "caption: \(caption.frame); window: \(app.windows.firstMatch.frame)\n" + app.debugDescription)

@@ -204,7 +204,7 @@ final class ShellPrivacyTests: XCTestCase {
         let crop = XCTAttachment(screenshot: measured)
         crop.name = name + " complete native caption"; crop.lifetime = .keepAlways; add(crop)
         let pixels = try XCTUnwrap(measured.image.cgImage)
-        let ratio = try NativeExactValuePixels.contrast(pixels)
+        let ratio = try NativeExactValuePixels.veilContrast(pixels)
         let reading = XCTAttachment(
             string: "Actual native core-glyph contrast: \(ratio); floor: 4.5; "
                 + "caption: \(caption.frame); window: \(app.windows.firstMatch.frame)\n" + app.debugDescription)
