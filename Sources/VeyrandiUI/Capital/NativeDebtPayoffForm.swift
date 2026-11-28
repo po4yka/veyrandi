@@ -33,7 +33,7 @@
                 onDiscard: { operationID = UUID() }, fields: { fields }, review: reviewFacts
             )
             .onAppear {
-                if let date = (try? NativeDebtPayoffDates.monthly(onDayOf: today, after: today, count: 1))?.first,
+                if let date = NativeDebtPayoffDates.firstMonthly(onDayOf: today, after: today),
                     let shown = NativeFinancialDay.display(date)
                 {
                     start = shown

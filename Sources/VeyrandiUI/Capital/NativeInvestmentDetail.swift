@@ -43,7 +43,7 @@
             else {
                 return nil
             }
-            return try? InvestmentEngine.evaluate(source, read: read, cutoff: cutoff, at: Date())
+            return NativeInvestmentCalculation.value(source, read: read, cutoff: cutoff, at: Date())
         }
         var body: some View {
             let evaluated = calculation

@@ -68,9 +68,17 @@
             }
         }
         func openOpening(_ source: InvestmentHoldingPlan, asset: InvestmentAsset) {
-            guard let cutoff = NativeFinancialDay.current(referenceDate), let read = ledger.financialRead,
-                let original = try? NativeInvestmentOpeningPreparation.originalValues(source)
-            else { openingUnavailable = true; return }
+            guard let cutoff = NativeFinancialDay.current(referenceDate), let read = ledger.financialRead else {
+                openingUnavailable = true
+                return
+            }
+            let original: NativeInvestmentOpeningValues
+            do {
+                original = try NativeInvestmentOpeningPreparation.originalValues(source)
+            } catch {
+                openingUnavailable = true
+                return
+            }
             let name = shell.capturedSpace.name
             openingUnavailable = false
             openingRoute = .init(
@@ -140,7 +148,7 @@
         }
         func openPrice(_ asset: InvestmentAsset, editing: PriceObservation?) {
             guard let cutoff = NativeFinancialDay.current(referenceDate),
-                let input = try? NativeInvestmentPriceInput(source: asset, cutoff: cutoff, editing: editing)
+                let input = NativeInvestmentPriceInput.value(source: asset, cutoff: cutoff, editing: editing)
             else { return }
             priceRoute = .init(input: input, original: editing)
         }

@@ -30,12 +30,8 @@
         private var source: DebtPlan? { ledger.book?.capital.debts.first { $0.debt.id == debtID } }
         private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
         private var position: DebtPosition? {
-            guard let source, let read = ledger.financialRead, let cutoff = today,
-                let context = try? FinancialCalculationContext(
-                    basis: read.basis, cutoff: cutoff, reportingCurrency: source.debt.definition.principal.currency),
-                let input = try? source.calculation(events: read.ledger.events)
-            else { return nil }
-            return try? DebtEngine.evaluate(input, context: context, currentBasis: read.basis).value
+            guard let source, let read = ledger.financialRead, let cutoff = today else { return nil }
+            return NativeDebtPositionRead.value(for: source, read: read, cutoff: cutoff)
         }
         private var isActive: Bool { source?.debt.metadata.state.isActive == true }
 
@@ -72,7 +68,7 @@
         }
         private var currentTimeline: NativeDebtPaymentTimeline? {
             guard let source, let read = ledger.financialRead, let today else { return nil }
-            return try? NativeDebtPaymentTimeline.evaluate(source, read: read, cutoff: today)
+            return NativeDebtPaymentTimeline.value(source, read: read, cutoff: today)
         }
 
         private var more: some View {
@@ -246,7 +242,7 @@
 
         private func settlementRow(_ value: DatedDebtSettlement) -> some View {
             let amounts = value.settlement.amounts
-            let total = try? amounts.principal.adding(amounts.interest).adding(amounts.fees)
+            let total = amounts.total
             let reversed = !value.settlement.metadata.state.hasFinancialEffect
             return VStack(alignment: .leading, spacing: 4) {
                 LabeledContent {
@@ -278,7 +274,7 @@
             if let source, let today {
                 switch route {
                 case .edit:
-                    if let input = try? NativeDebtInput(editing: source) {
+                    if let input = NativeDebtInput.value(editing: source) {
                         NativeDebtForm(input: input, locale: locale)
                     }
                 case .repay:

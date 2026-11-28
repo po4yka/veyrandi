@@ -181,7 +181,7 @@
             } else {
                 cost = nil
             }
-            return try? .init(quantity: quantity, ownershipPercent: ownership, cost: cost)
+            return NativeInvestmentOpening.value(quantity: quantity, ownershipPercent: ownership, cost: cost)
         }
         var currency: Binding<String?> {
             .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap(Currency.init(supportedCode:)) })

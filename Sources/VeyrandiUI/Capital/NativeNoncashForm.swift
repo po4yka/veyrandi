@@ -50,7 +50,7 @@
             guard
                 let percent = NativeLocalizedDecimalInput.value(
                     ownershipText, maximumFractionDigits: 4, localeIdentifier: locale.identifier),
-                let fraction = try? ExactDecimal("\(percent.decimalValue / 100)"), fraction.isPositive, fraction <= .one
+                let fraction = NativePercentFraction.value(percent: percent), fraction.isPositive, fraction <= .one
             else { return nil }
             return fraction
         }
