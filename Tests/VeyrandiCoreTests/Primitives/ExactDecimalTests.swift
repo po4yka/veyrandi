@@ -62,7 +62,7 @@ struct ExactDecimalTests {
         #expect(product.canonicalString == "99999999999999999899000000000000000001")
         #expect(try ExactDecimal("0.5").multiplied(by: ExactDecimal("0.5")) == ExactDecimal("0.25"))
         #expect(try ExactDecimal("-3").negated() == ExactDecimal("3"))
-        #expect(try ExactDecimal.zero.negated() == .zero)
+        #expect(ExactDecimal.zero.negated() == .zero)
     }
     @Test("Multiplication cannot wrap the decimal exponent")
     func exponentRange() throws {

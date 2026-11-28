@@ -25,7 +25,7 @@ struct ManualConversionLedgerTests {
                 components: [component], movements: [movement],
                 annotations: .init(conversionRates: [basis])))
         #expect(event.content.conversionRates == [basis])
-        #expect(event.movements[0].amount == (try converted.money.negated()))
+        #expect(event.movements[0].amount == converted.money.negated())
     }
 }
 
