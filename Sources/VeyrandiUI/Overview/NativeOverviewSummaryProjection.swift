@@ -50,27 +50,35 @@
         {
             let refunds = NativeLifeTimeRefunds(events: report.read.source.ledger.events)
             var parts: [NativeLifeTimePart] = []
+            var completeIncome = true
+            var completeExpense = true
             for row in report.rows where row.income || row.expense || row.refund {
                 if row.refund {
-                    guard
-                        let covered = try? refunds.parts(
-                            component: row.component.id, original: row.original, date: row.date, share: row.share,
-                            category: row.category?.id)
-                    else { return .init(income: nil, expense: nil, difference: nil) }
-                    parts.append(contentsOf: covered)
-                } else {
-                    guard
-                        let part = NativeLifeTimePart(
-                            kind: row.income ? .income : .expense, original: row.original, share: row.share,
-                            date: row.date, category: row.category?.id)
-                    else { return .init(income: nil, expense: nil, difference: nil) }
+                    do {
+                        let covered = try refunds.parts(
+                            component: row.component.id, original: row.original, date: row.date,
+                            share: row.share, category: row.category?.id)
+                        parts.append(contentsOf: covered)
+                    } catch {
+                        completeExpense = false
+                    }
+                } else if let part = NativeLifeTimePart(
+                    kind: row.income ? .income : .expense, original: row.original, share: row.share,
+                    date: row.date, category: row.category?.id)
+                {
                     parts.append(part)
+                } else if row.income {
+                    completeIncome = false
+                } else {
+                    completeExpense = false
                 }
             }
             let flow = time.flow(parts)
             return .init(
-                income: value(flow.income), expense: value(flow.expense), difference: value(flow.difference),
-                largest: lifeShares(flow, locale: locale), categoryHours: flow.categories)
+                income: completeIncome ? value(flow.income) : nil, expense: completeExpense ? value(flow.expense) : nil,
+                difference: completeIncome && completeExpense ? value(flow.difference) : nil,
+                largest: completeExpense ? lifeShares(flow, locale: locale) : [],
+                categoryHours: completeExpense ? flow.categories : [:])
         }
 
         private func value(_ hours: ExactRational?) -> NativeLifeTimeValue? {

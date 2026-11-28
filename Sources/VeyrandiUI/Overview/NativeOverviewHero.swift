@@ -252,7 +252,7 @@
                 else { return nil }
                 incomeWeight = earnedWeight
                 spendingWeight = spentWeight
-                parts = timeParts(life, categories: snapshot.categories)
+                parts = timeParts(life, categories: snapshot.categories, spending: spentWeight)
             } else {
                 incomeWeight = OverviewPresentation.geometry(income)
                 spendingWeight = OverviewPresentation.geometry(spending)
@@ -270,15 +270,15 @@
         }
 
         private static func timeParts(
-            _ life: DifferenceTotals.Life, categories: [NativeOverviewCategory]
+            _ life: DifferenceTotals.Life, categories: [NativeOverviewCategory], spending: Double
         ) -> [LumenHeroPart] {
-            guard let expense = life.expense?.hours, expense.isPositive else { return [] }
+            guard spending > 0 else { return [] }
             var parts: [LumenHeroPart] = []
             for category in categories {
                 guard let hours = life.categoryHours[category.categoryID], !hours.isNegative,
-                    let ratio = try? hours.divided(by: expense), let share = OverviewChartGeometry.number(ratio)
+                    let weight = OverviewChartGeometry.number(hours)
                 else { return [] }
-                parts.append(.init(fraction: share, color: OverviewColors.category(category)))
+                parts.append(.init(fraction: weight / spending, color: OverviewColors.category(category)))
             }
             parts.sort { $0.fraction > $1.fraction }
             guard parts.count > 5 else { return parts }
