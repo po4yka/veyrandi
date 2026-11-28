@@ -644,7 +644,7 @@ class PackageCheckCommandTests(unittest.TestCase):
                 "    sys.exit(int(os.environ['CHECK_COVERAGE_STATUS']))\n", encoding="utf-8",
             )
             stub.chmod(0o755)
-            for name in ("xcodegen", "actionlint", "zizmor", "gitleaks", "python3", "plutil", "swift", "xcrun"):
+            for name in ("xcodegen", "actionlint", "zizmor", "gitleaks", "ruff", "shellcheck", "python3", "plutil", "swift", "xcrun"):
                 (root / "bin" / name).symlink_to(stub)
             environment = os.environ.copy()
             environment.update({
