@@ -133,7 +133,8 @@ struct NativeLifeTimeTests {
         let february = try fixture.day(2, 15)
         let march = try fixture.day(3, 15)
         let (book, events) = try fixture.book([
-            .init(amount: "40", day: january), .init(amount: "60", day: february, currency: .usd),
+            .init(amount: "40", day: january, category: fixture.shopping),
+            .init(amount: "60", day: february, category: fixture.eatingOut, currency: .usd),
         ])
         let expense = try #require(book.events.first { $0.id == events[0] })
         let command = try NativePurchaseRefund.prepare(
@@ -156,6 +157,14 @@ struct NativeLifeTimeTests {
         #expect(try result.hours == ExactRational(ExactDecimal("6.5")))
         let half = try refunds.parts(component: refund.id, original: eur("50"), date: march)
         #expect(try time.flow(half).expense == ExactRational(ExactDecimal("-3.25")))
+        let shopping = try refunds.parts(
+            component: refund.id, original: eur("40"), date: march, category: fixture.shopping.id)
+        let food = try refunds.parts(
+            component: refund.id, original: eur("50"), date: march, category: fixture.eatingOut.id)
+        let unassigned = try refunds.parts(component: refund.id, original: eur("10"), date: march, category: nil)
+        #expect(try time.flow(shopping).expense == ExactRational(ExactDecimal("-4")))
+        #expect(try time.flow(food).expense == ExactRational(ExactDecimal("-2")))
+        #expect(try time.flow(unassigned).expense == ExactRational(ExactDecimal("-0.5")))
     }
 
     @Test func differentRatesCanChangeTheLargestCategory() throws {

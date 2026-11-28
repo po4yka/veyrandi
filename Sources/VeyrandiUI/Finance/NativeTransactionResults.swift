@@ -11,12 +11,19 @@ public struct NativeTransactionTimeBasis: Sendable {
         self.refunds = refunds
     }
 
-    func parts(for component: EventComponent, amount: ExactDecimal, on date: FinancialDate, flow: ReportFlow) throws
+    func parts(
+        for component: EventComponent, amount: ExactDecimal, on date: FinancialDate, flow: ReportFlow,
+        category: ScopedReference<VeyrandiCore.Category>?
+    ) throws
         -> [NativeLifeTimePart]
     {
         let currency = component.amount.currency
         if flow.refund {
-            return try refunds.parts(component: component.id, original: Money(amount, currency: currency), date: date)
+            let original = Money(amount, currency: currency)
+            if let category {
+                return try refunds.parts(component: component.id, original: original, date: date, category: category.id)
+            }
+            return try refunds.parts(component: component.id, original: original, date: date)
         }
         return [
             .init(kind: flow.income ? .income : .expense, amount: ExactRational(amount), currency: currency, date: date)
@@ -68,7 +75,7 @@ public struct NativeTransactionTotals: Hashable, Sendable {
                 sides[component.amount.currency] = side
                 if let lifeTime {
                     parts += try lifeTime.parts(
-                        for: component, amount: amount, on: event.dates.financialDate, flow: flow)
+                        for: component, amount: amount, on: event.dates.financialDate, flow: flow, category: category)
                 }
             }
         }
