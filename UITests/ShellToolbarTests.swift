@@ -29,16 +29,12 @@ final class ShellToolbarTests: XCTestCase {
         XCTAssertTrue(add.staticTexts["Добавить"].exists, "Add must keep its text label.")
     }
 
-    func testControlsReachableAtLargestTextSize() async {
-        let app = await launchAcceptedShell(ShellLaunch.english + ShellLaunch.largestText)
-
-        assertControlsReachable(in: app)
-    }
-
-    func testRussianControlsReachableAtLargestTextSize() async {
-        let app = await launchAcceptedShell(ShellLaunch.russian + ShellLaunch.largestText)
-
-        assertControlsReachable(in: app)
+    func testControlsReachableAtLargestTextSizeInEnglishAndRussian() async {
+        for language in [ShellLaunch.english, ShellLaunch.russian] {
+            let app = await launchAcceptedShell(language + ShellLaunch.largestText)
+            assertControlsReachable(in: app)
+            app.terminate()
+        }
     }
 
     private func showRoot(_ root: ShellRoot, language: Int, in app: XCUIApplication) {

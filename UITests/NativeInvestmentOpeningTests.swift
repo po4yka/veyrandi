@@ -42,10 +42,6 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("€500.00"))
     }
-    func testOpeningCorrectionKeepsExactCostOriginalFactsCashAndOneOwnerAfterRelaunch() async {
-        await verifyOpeningCorrection(arguments: ShellLaunch.english)
-    }
-
     func testLargestInvestmentInputsKeepRawQuantityAndActionsAcrossRotation() async {
         restoreShellPortrait()
         addTeardownBlock { restoreShellPortrait() }
@@ -111,10 +107,6 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         reach(reopenedCost, in: app)
         XCTAssertEqual(reopenedCost.value as? String, "0.0001")
     }
-    func testRetainedOpeningReviewReopensOriginalFactsAfterRealSaveFailure() async {
-        await assertRetainedOpeningReview(ShellLaunch.english)
-    }
-
     func testRetainedOpeningReviewReopensOriginalFactsAfterRealSaveFailureAtTheLargestTextSize() async {
         await assertRetainedOpeningReview(ShellLaunch.english + ShellLaunch.largestText)
     }

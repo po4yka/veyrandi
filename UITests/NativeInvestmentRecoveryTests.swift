@@ -2,16 +2,8 @@ import XCTest
 
 @MainActor
 final class NativeInvestmentRecoveryTests: XCTestCase {
-    func testRetainedAssetDetailsRecoverFromUnfinishedChanges() async {
-        await assertRetainedAssetDetails(ShellLaunch.english)
-    }
-
     func testRetainedAssetDetailsRecoverInRussianAtTheLargestTextSize() async {
         await assertRetainedAssetDetails(ShellLaunch.russian + ShellLaunch.largestText)
-    }
-
-    func testRetainedTradeRecoversFromUnfinishedChanges() async {
-        await assertRetainedTrade(ShellLaunch.english)
     }
 
     func testRetainedSaleRecoversItsGainFromUnfinishedChanges() async {

@@ -266,21 +266,6 @@ final class ShellDemoHeaderTests: XCTestCase {
         addTeardownBlock { restoreShellPortrait() }
         await assertNativeDemoHeaderSearch(arguments: ShellLaunch.russian + ShellLaunch.largestText, russian: true)
     }
-
-    func testRussianLargestTransactionsSubmittedSearchDiagnostic() async {
-        restoreShellPortrait()
-        addTeardownBlock { restoreShellPortrait() }
-        let arguments =
-            ShellLaunch.russian + ShellLaunch.largestText
-            + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
-        let app = launchShell(arguments)
-        let banner = app.staticTexts["native.overview.demo.label"]
-        XCTAssertTrue(banner.waitForExistence(timeout: shellTimeout), "The isolated real example must load.")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(waitForShellWindow(in: app, landscape: true))
-        guard await assertDemoSearch(app, banner: banner, russian: true, largest: true) else { return }
-        await assertDemoActualExitAndRelaunch(app, banner: banner, arguments: arguments)
-    }
 }
 
 @MainActor

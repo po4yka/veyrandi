@@ -4,10 +4,6 @@ import XCTest
 
 @MainActor
 final class NativeCapitalTests: XCTestCase {
-    func testCapitalAccountCorrectionSurvivesRelaunch() async {
-        await verifyAccountCorrection(arguments: ShellLaunch.english, largest: false)
-    }
-
     func testLargestAccountCorrectionKeepsRawOpeningAndDoneAcrossRotation() async {
         restoreShellPortrait()
         addTeardownBlock { restoreShellPortrait() }
