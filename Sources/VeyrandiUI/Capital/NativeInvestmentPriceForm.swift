@@ -145,7 +145,7 @@
         }
         private var price: Money? {
             guard let currency = input.currency,
-                let value = try? NativeLocalizedDecimalInput.parse(
+                let value = NativeLocalizedDecimalInput.value(
                     priceText, maximumFractionDigits: 128, localeIdentifier: locale.identifier)
             else { return nil }
             return Money(value, currency: currency)
@@ -158,7 +158,7 @@
                 })
         }
         private var currency: Binding<String?> {
-            .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap { try? Currency(code: $0) } })
+            .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap { Currency(isoCode: $0) } })
         }
         private var dated: Binding<Date> {
             .init(

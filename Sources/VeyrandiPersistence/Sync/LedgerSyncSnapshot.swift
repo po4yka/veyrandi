@@ -200,7 +200,7 @@ extension SwiftDataLedgerRepository {
         let tail = try remaining.filter { command in
             guard seen.insert(command.operationID).inserted else { return false }
             if let decoded = try? NativeSyncPayloadWire.decode(command.payload, known: basis.book.units),
-                basis.book.referencesPurgedEvent(decoded)
+                try basis.book.referencesPurgedEvent(decoded)
             {
                 if heldIDs.contains(command.operationID) { return false }
                 throw NativeSyncError.operationConflict

@@ -175,10 +175,7 @@ extension MacLedgerWindow {
                 Text(account.name).font(.title2)
                 Text(context.date, format: .dateTime.day().month(.wide).year())
                     .foregroundStyle(.secondary)
-                if let day = try? DomainTimeZone.day(of: context.date, in: TimeZone.current.identifier),
-                    let balance = try? book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: day),
-                    case .anchored(let amount) = balance.basis
-                {
+                if let amount = anchoredBalance(book, unit: unit, at: context.date) {
                     MacMoneyText(money: amount)
                         .font(.system(.largeTitle, design: .rounded, weight: .semibold))
                         .accessibilityIdentifier("accountBalance")
@@ -190,6 +187,18 @@ extension MacLedgerWindow {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .navigationTitle("Overview")
+    }
+
+    private func anchoredBalance(_ book: LedgerBook, unit: AccountUnit, at date: Date) -> Money? {
+        do {
+            guard let day = try DomainTimeZone.day(of: date, in: TimeZone.current.identifier) else { return nil }
+            let balance = try book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: day)
+            guard case .anchored(let amount) = balance.basis else { return nil }
+            return amount
+        } catch {
+            NativeFailureLog.record("mac overview balance", error)
+            return nil
+        }
     }
 
     private func displayDate(_ day: FinancialDate) -> Date? {

@@ -39,7 +39,7 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
         let parts = calendar.dateComponents([.year, .month, .day], from: receivedAt)
-        guard let day = try? FinancialDate(year: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0),
+        guard let day = FinancialDate(checkedYear: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0),
             let input = try? NativeCaptureInput(
                 source: .text, text: text, today: day, localeIdentifier: Locale.current.identifier)
         else { return false }
@@ -54,7 +54,7 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
         let calendar = calendar ?? gregorian
         if let spaceID, spaceID != book.spaceID.rawValue { throw DomainValidationError.scopeMismatch }
         let parts = calendar.dateComponents([.year, .month, .day], from: receivedAt)
-        let came = try? FinancialDate(year: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0)
+        let came = FinancialDate(checkedYear: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0)
         let day = came.map { min($0, today) } ?? today
         let input = try NativeCaptureInput(
             source: .text, text: Self.limited(text), today: day,

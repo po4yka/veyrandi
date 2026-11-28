@@ -23,7 +23,7 @@ public struct NativeStoryMonth: Hashable, Codable, Sendable {
     public var last: FinancialDate {
         get throws {
             var day = 31
-            while day > 28, (try? FinancialDate(year: year, month: month, day: day)) == nil { day -= 1 }
+            while day > 28, (FinancialDate(checkedYear: year, month: month, day: day)) == nil { day -= 1 }
             return try FinancialDate(year: year, month: month, day: day)
         }
     }
@@ -62,11 +62,11 @@ extension NativeStoryMonth {
         calendar.timeZone = zone
         let parts = calendar.dateComponents([.year, .month, .day], from: instant)
         guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
-        return try? FinancialDate(year: year, month: month, day: day)
+        return FinancialDate(checkedYear: year, month: month, day: day)
     }
 
     public static func weekday(of day: FinancialDate) -> Int {
-        guard let monday = try? FinancialDate(year: 1970, month: 1, day: 5) else { return 1 }
+        guard let monday = FinancialDate(checkedYear: 1970, month: 1, day: 5) else { return 1 }
         let fromMonday = (monday.days(to: day) % 7 + 7) % 7
         return (fromMonday + 1) % 7 + 1
     }

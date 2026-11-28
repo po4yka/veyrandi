@@ -76,7 +76,7 @@
         static var share: NativeSubscriptionMonthShare? {
             guard let average = loaded?.averageMonth, let month = try? day(2026, 9, 1) else { return nil }
             func quantity(_ amount: String) -> ExactQuantity? {
-                (try? Money(amount, currency: .eur)).map { MoneyCalculations.quantity($0) }
+                (Money(exactly: amount, currency: .eur)).map { MoneyCalculations.quantity($0) }
             }
             return try? NativeSubscriptionMonthShare.make(
                 averageMonth: average, spending: quantity("1378.22"), income: quantity("3410.00"), month: month)

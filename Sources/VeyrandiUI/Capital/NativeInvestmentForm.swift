@@ -166,15 +166,15 @@
         }
         private var opening: NativeInvestmentOpening? {
             guard let currency = input.currency,
-                let quantity = try? NativeLocalizedDecimalInput.parse(
+                let quantity = NativeLocalizedDecimalInput.value(
                     quantityText, maximumFractionDigits: input.quantityPrecision, localeIdentifier: locale.identifier),
-                let ownership = try? NativeLocalizedDecimalInput.parse(
+                let ownership = NativeLocalizedDecimalInput.value(
                     ownershipText, maximumFractionDigits: 126, localeIdentifier: locale.identifier)
             else { return nil }
             let cost: Money?
             if knownCost {
                 guard
-                    let amount = try? NativeLocalizedDecimalInput.parse(
+                    let amount = NativeLocalizedDecimalInput.value(
                         costText, maximumFractionDigits: 128, localeIdentifier: locale.identifier)
                 else { return nil }
                 cost = Money(amount, currency: currency)
@@ -184,7 +184,7 @@
             return try? .init(quantity: quantity, ownershipPercent: ownership, cost: cost)
         }
         private var currency: Binding<String?> {
-            .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap { try? Currency(code: $0) } })
+            .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap { Currency(isoCode: $0) } })
         }
         private var anchored: Binding<Date> {
             .init(

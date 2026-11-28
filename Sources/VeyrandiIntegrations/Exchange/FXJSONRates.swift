@@ -52,7 +52,7 @@ extension FXNormalization {
             guard let value = try Int(root.required(key).text) else { throw FXError.invalidResponse }
             return value
         }
-        guard let requestedDate, let date = try? FinancialDate(year: parts[0], month: parts[1], day: parts[2]),
+        guard let requestedDate, let date = FinancialDate(checkedYear: parts[0], month: parts[1], day: parts[2]),
             date == requestedDate
         else { throw FXError.invalidResponse }
         return try table(try midpoints(root, date, FXPublication(dateRole: .observation)))

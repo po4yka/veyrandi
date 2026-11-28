@@ -49,6 +49,6 @@ public struct NativeCentralBankRates: NativeRateFeedReader {
         guard var rest = Int(quote.nominal.canonicalString), rest > 0 else { return nil }
         for factor in [2, 5] { while rest % factor == 0 { rest /= factor } }
         guard rest == 1 else { return nil }
-        return try? ExactDecimal("\(quote.value.decimalValue / quote.nominal.decimalValue)")
+        return ExactDecimal(exactly: "\(quote.value.decimalValue / quote.nominal.decimalValue)")
     }
 }

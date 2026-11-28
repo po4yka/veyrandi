@@ -91,9 +91,9 @@
 
         private var outcome: Outcome {
             guard !amount.trimmingCharacters(in: .whitespaces).isEmpty else { return .empty }
-            guard let source, let target, source != target, let from = try? Currency(code: source),
-                let targetCurrency = try? Currency(code: target),
-                let money = try? LocalizedMoneyInput.parse(amount, currency: from, locale: locale)
+            guard let source, let target, source != target, let from = Currency(isoCode: source),
+                let targetCurrency = Currency(isoCode: target),
+                let money = LocalizedMoneyInput.money(amount, currency: from, locale: locale)
             else { return .invalid }
             if !enteredRate.trimmingCharacters(in: .whitespaces).isEmpty {
                 guard let rate = try? NativeEntryRateInput.parse(enteredRate, locale: locale),

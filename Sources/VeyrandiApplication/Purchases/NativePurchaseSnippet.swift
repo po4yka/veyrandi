@@ -24,8 +24,8 @@ public enum NativePurchaseSnippet: Hashable, Sendable {
     }
 
     public static func amount(_ amount: String?, currency: String?) -> Money? {
-        guard let amount, let currency, let code = try? Currency(code: currency),
-            let money = try? Money(amount, currency: code), money.isPositive
+        guard let amount, let currency, let code = Currency(isoCode: currency),
+            let money = Money(exactly: amount, currency: code), money.isPositive
         else { return nil }
         return money
     }

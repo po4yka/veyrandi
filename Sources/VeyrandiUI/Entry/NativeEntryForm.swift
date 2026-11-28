@@ -311,7 +311,7 @@
         private var parsedInputAmount: Money? {
             guard let draft = entry.draft, let source = unit(draft.source) else { return nil }
             let currency = draft.foreignCurrency ?? source.currency
-            var amount = try? LocalizedMoneyInput.parse(draft.amountText, currency: currency, locale: inputLocale)
+            var amount = LocalizedMoneyInput.money(draft.amountText, currency: currency, locale: inputLocale)
             if amount == nil, entry.defaults?.arithmetic == true,
                 let value = try? NativeEntryArithmetic.evaluate(
                     draft.amountText, maximumFractionDigits: currency.minorUnits,
@@ -373,7 +373,7 @@
                 set: { value in
                     let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: value)
                     guard let year = parts.year, let month = parts.month, let day = parts.day,
-                        let date = try? FinancialDate(year: year, month: month, day: day)
+                        let date = FinancialDate(checkedYear: year, month: month, day: day)
                     else { return }
                     entry.updateInput { $0.date = date }
                 })

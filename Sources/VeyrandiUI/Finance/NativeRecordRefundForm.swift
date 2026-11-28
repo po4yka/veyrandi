@@ -55,10 +55,10 @@
         }
 
         private var money: Money? {
-            try? LocalizedMoneyInput.parse(amount, currency: remaining.currency, locale: locale)
+            LocalizedMoneyInput.money(amount, currency: remaining.currency, locale: locale)
         }
         private var creditedMoney: Money? {
-            creditCurrency.flatMap { try? LocalizedMoneyInput.parse(credited, currency: $0, locale: locale) }
+            creditCurrency.flatMap { LocalizedMoneyInput.money(credited, currency: $0, locale: locale) }
         }
         private var shares: [NativePurchaseRefund.CategoryShare] {
             guard NativeRecordSplit.isSplit(purchase), let money, money.isPositive, let book = ledger.book else {

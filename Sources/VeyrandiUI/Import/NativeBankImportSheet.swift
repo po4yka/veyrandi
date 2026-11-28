@@ -46,7 +46,7 @@
                 let parts = Calendar(identifier: .gregorian).dateComponents(
                     [.year, .month, .day], from: referenceDate ?? Date())
                 if let year = parts.year, let month = parts.month, let day = parts.day {
-                    model.balanceDate = try? FinancialDate(year: year, month: month, day: day)
+                    model.balanceDate = FinancialDate(checkedYear: year, month: month, day: day)
                 }
                 session = model
             }

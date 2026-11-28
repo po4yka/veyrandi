@@ -7,10 +7,10 @@ private enum PreviewSummary {
         calendar.timeZone = .gmt
         guard let start = calendar.date(from: DateComponents(year: 2026, month: 9, day: 1)),
             let end = calendar.date(from: DateComponents(year: 2026, month: 9, day: 24)),
-            let difference = try? Money("2031.78", currency: .eur),
-            let income = try? Money("3410.00", currency: .eur),
-            let expense = try? Money("1378.22", currency: .eur),
-            let housing = try? Money("752.50", currency: .eur)
+            let difference = Money(exactly: "2031.78", currency: .eur),
+            let income = Money(exactly: "3410.00", currency: .eur),
+            let expense = Money(exactly: "1378.22", currency: .eur),
+            let housing = Money(exactly: "752.50", currency: .eur)
         else { return nil }
         let chip = SummaryChip(
             kind: .category(EntityID(), color: Color(red: 0.49, green: 0.36, blue: 0.26)), name: "Housing",

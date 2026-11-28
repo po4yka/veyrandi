@@ -9,8 +9,8 @@
             ("A missing value", nil),
         ]
 
-        static var month: Money? { try? Money("1920.00", currency: .eur) }
-        static var change: Money? { try? Money("-120.00", currency: .eur) }
+        static var month: Money? { Money(exactly: "1920.00", currency: .eur) }
+        static var change: Money? { Money(exactly: "-120.00", currency: .eur) }
     }
 
     private struct ChartKitPreviewHost: View {

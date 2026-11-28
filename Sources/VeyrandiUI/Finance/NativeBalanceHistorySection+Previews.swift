@@ -5,17 +5,17 @@
 
     private enum BalanceHistoryPreviewFixture {
         static func day(_ month: Int, _ day: Int) -> FinancialDate? {
-            try? FinancialDate(year: 2026, month: month, day: day)
+            FinancialDate(checkedYear: 2026, month: month, day: day)
         }
 
         static func history(start: (Int, Int), opening: String, changes: [(Int, Int, String)]) -> NativeBalanceHistory {
             guard var cursor = day(start.0, start.1), let last = day(9, 24),
-                var balance = try? Money(opening, currency: .eur)
+                var balance = Money(exactly: opening, currency: .eur)
             else { return NativeBalanceHistory(points: []) }
             var points: [NativeBalanceHistoryPoint] = []
             while cursor <= last {
                 for change in changes where change.0 == cursor.month && change.1 == cursor.day {
-                    if let amount = try? Money(change.2, currency: .eur), let next = try? balance.adding(amount) {
+                    if let amount = Money(exactly: change.2, currency: .eur), let next = try? balance.adding(amount) {
                         balance = next
                     }
                 }

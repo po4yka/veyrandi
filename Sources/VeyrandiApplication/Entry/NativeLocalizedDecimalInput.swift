@@ -5,15 +5,27 @@ public enum NativeLocalizedDecimalInput {
     public static func parse(
         _ text: String, maximumFractionDigits: Int, localeIdentifier: String
     ) throws -> ExactDecimal {
-        guard (0...128).contains(maximumFractionDigits) else {
-            throw DomainValidationError.outOfRange("input fraction scale")
-        }
-        let canonical = try canonicalText(
-            text, maximumFractionDigits: maximumFractionDigits, locale: Locale(identifier: localeIdentifier))
+        let canonical = try canonical(
+            text, maximumFractionDigits: maximumFractionDigits, localeIdentifier: localeIdentifier
+        ).get()
         return try ExactDecimal(canonical)
     }
 
-    private static func canonicalText(_ text: String, maximumFractionDigits: Int, locale: Locale) throws -> String {
+    public static func value(
+        _ text: String, maximumFractionDigits: Int, localeIdentifier: String
+    ) -> ExactDecimal? {
+        guard
+            case .success(let canonical) = canonical(
+                text, maximumFractionDigits: maximumFractionDigits, localeIdentifier: localeIdentifier)
+        else { return nil }
+        return ExactDecimal(exactly: canonical)
+    }
+
+    private static func canonical(
+        _ text: String, maximumFractionDigits: Int, localeIdentifier: String
+    ) -> Result<String, DomainValidationError> {
+        guard (0...128).contains(maximumFractionDigits) else { return .failure(.outOfRange("input fraction scale")) }
+        let locale = Locale(identifier: localeIdentifier)
         var value = String(
             text.unicodeScalars.filter { !["\u{200E}", "\u{200F}", "\u{061C}"].contains($0) }
         ).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -21,26 +33,27 @@ public enum NativeLocalizedDecimalInput {
         if negative { value.removeFirst() }
         let decimal = locale.decimalSeparator ?? "."
         let parts = value.components(separatedBy: decimal)
-        guard (1...2).contains(parts.count) else { throw DomainValidationError.invalidValue("amount separators") }
-        let integer = try integerText(parts[0], locale: locale)
-        if parts.count == 1 { return (negative ? "-" : "") + integer }
-        guard let fraction = digits(parts[1], locale: locale), fraction.count <= maximumFractionDigits else {
-            throw DomainValidationError.invalidValue("amount fraction digits")
+        guard (1...2).contains(parts.count) else { return .failure(.invalidValue("amount separators")) }
+        guard let integer = integerText(parts[0], locale: locale) else {
+            return .failure(.invalidValue("amount grouping"))
         }
-        return (negative ? "-" : "") + integer + "." + fraction
+        if parts.count == 1 { return .success((negative ? "-" : "") + integer) }
+        guard let fraction = digits(parts[1], locale: locale), fraction.count <= maximumFractionDigits else {
+            return .failure(.invalidValue("amount fraction digits"))
+        }
+        return .success((negative ? "-" : "") + integer + "." + fraction)
     }
 
-    private static func integerText(_ text: String, locale: Locale) throws -> String {
+    private static func integerText(_ text: String, locale: Locale) -> String? {
         let grouping = locale.groupingSeparator ?? ","
         var value = text
         if [" ", "\u{00A0}", "\u{202F}"].contains(grouping) {
             for space in [" ", "\u{00A0}", "\u{202F}"] { value = value.replacingOccurrences(of: space, with: grouping) }
         }
-        let groups = try value.components(separatedBy: grouping).map { group in
-            guard let group = digits(group, locale: locale) else {
-                throw DomainValidationError.invalidValue("amount grouping")
-            }
-            return group
+        var groups: [String] = []
+        for group in value.components(separatedBy: grouping) {
+            guard let digits = digits(group, locale: locale) else { return nil }
+            groups.append(digits)
         }
         guard groups.count > 1 else { return groups[0] }
         let formatter = NumberFormatter()
@@ -50,7 +63,7 @@ public enum NativeLocalizedDecimalInput {
         let other = formatter.secondaryGroupingSize > 0 ? formatter.secondaryGroupingSize : last
         guard groups[groups.count - 1].count == last, (1...other).contains(groups[0].count),
             groups.dropFirst().dropLast().allSatisfy({ $0.count == other })
-        else { throw DomainValidationError.invalidValue("amount grouping") }
+        else { return nil }
         return groups.joined()
     }
 

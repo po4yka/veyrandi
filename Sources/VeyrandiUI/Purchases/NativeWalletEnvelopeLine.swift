@@ -15,7 +15,8 @@
             Group {
                 switch line {
                 case .value(let value)? where !hidden:
-                    if value.after.isNegative, let over = try? value.after.negated() {
+                    if value.after.isNegative {
+                        let over = value.after.negated()
                         Text.shell("Over \(value.envelope.name) by \(text.money(over)) if confirmed")
                     } else {
                         Text.shell("\(text.money(value.after)) left in \(value.envelope.name) if confirmed")

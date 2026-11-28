@@ -217,7 +217,7 @@ public enum NativeCommitments {
 
 public enum NativePurchaseDays {
     public static func weekdayIndex(_ day: FinancialDate) -> Int {
-        let reference = (try? FinancialDate(year: 2001, month: 1, day: 1)) ?? day
+        let reference = (FinancialDate(checkedYear: 2001, month: 1, day: 1)) ?? day
         let offset = reference.days(to: day) % 7
         return offset < 0 ? offset + 7 : offset
     }

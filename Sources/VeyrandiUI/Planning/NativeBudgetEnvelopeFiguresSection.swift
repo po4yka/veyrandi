@@ -79,7 +79,7 @@
         }
 
         private func sentence(_ row: NativeBudgetEnvelopeFigures) -> NativeBudgetOverSentence? {
-            guard let over = try? row.remaining?.negated() else { return nil }
+            guard let over = row.remaining?.negated() else { return nil }
             return .init(
                 categoryID: row.categoryID, name: row.name, icon: stored(row.categoryID)?.icon ?? .tag, over: over,
                 color: OverviewColors.category(stored(row.categoryID)?.color), hidden: hidden)
@@ -93,7 +93,8 @@
                         Text.shell("Amounts are hidden")
                     } else if let remaining = row.remaining {
                         let localizer = Localizer(locale: locale)
-                        if row.isOver, let over = try? remaining.negated() {
+                        if row.isOver {
+                            let over = remaining.negated()
                             Text.shell("Over \(localizer.money(over))")
                         } else {
                             Text.shell("\(localizer.money(remaining)) left")

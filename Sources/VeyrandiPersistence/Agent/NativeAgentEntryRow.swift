@@ -14,7 +14,7 @@ struct NativeAgentEntryRow {
             throw NativeAgentRowFailure(field: "date", reason: "The date has the form YYYY-MM-DD.")
         }
         let source = try Self.unit(row, account: "account", currency: "currency", book: book)
-        guard let text = row["amount"]?.text, let amount = try? Money(text, currency: source.currency),
+        guard let text = row["amount"]?.text, let amount = Money(exactly: text, currency: source.currency),
             (try? amount.requirePositive()) != nil, (try? amount.requireEntryPrecision()) != nil
         else {
             throw NativeAgentRowFailure(
@@ -79,7 +79,7 @@ struct NativeAgentEntryRow {
             }
             return nil
         }
-        guard let money = try? Money(text, currency: destination.currency) else {
+        guard let money = Money(exactly: text, currency: destination.currency) else {
             throw NativeAgentRowFailure(field: "received", reason: "The received amount is a decimal string.")
         }
         return money

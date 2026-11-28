@@ -212,7 +212,7 @@
         }
 
         private func startsWeek(_ day: NativeOverviewDay) -> Bool {
-            let monday = try? FinancialDate(year: 1970, month: 1, day: 5)
+            let monday = FinancialDate(checkedYear: 1970, month: 1, day: 5)
             let weekday = monday.map { (($0.days(to: day.date) % 7 + 7) % 7) + 1 }
             return weekday == snapshot.query.firstWeekday
         }

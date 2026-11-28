@@ -33,7 +33,7 @@
 
         @ViewBuilder private var monthStepper: some View {
             if let start = query.start, let end = query.end,
-                let range = try? FinancialDateRange(start: start, end: end)
+                let range = FinancialDateRange(checkedStart: start, end: end)
             {
                 HStack(spacing: 0) {
                     step(range, by: -1, symbol: "chevron.backward", label: "Previous month", identifier: "previous")

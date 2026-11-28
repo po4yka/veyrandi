@@ -195,7 +195,7 @@
         }
 
         private var price: Money? {
-            guard let currency, let money = try? LocalizedMoneyInput.parse(amount, currency: currency, locale: locale),
+            guard let currency, let money = LocalizedMoneyInput.money(amount, currency: currency, locale: locale),
                 money.amount > .zero
             else { return nil }
             return money

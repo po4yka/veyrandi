@@ -20,16 +20,11 @@
   },
   "task-detached": {},
   "try-optional": {
-    "App": 67,
-    "Mac": 4,
-    "Share": 2,
-    "Sources/VeyrandiApplication": 189,
-    "Sources/VeyrandiCLI": 1,
-    "Sources/VeyrandiCore": 11,
-    "Sources/VeyrandiIntegrations": 45,
-    "Sources/VeyrandiPersistence": 32,
-    "Sources/VeyrandiUI": 642,
-    "Widgets": 12
+    "App": 64,
+    "Sources/VeyrandiApplication": 156,
+    "Sources/VeyrandiIntegrations": 40,
+    "Sources/VeyrandiPersistence": 28,
+    "Sources/VeyrandiUI": 487
   },
   "unchecked-sendable": {},
   "unused-private": {}

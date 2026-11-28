@@ -49,14 +49,14 @@ extension NativeCaptureParser {
         add(#"(?<!\p{L})(day before yesterday|позавчера)(?!\p{L})"#) { _, today in try? today.adding(days: -2) }
         add(#"(?<!\p{L})(yesterday|вчера)(?!\p{L})"#) { _, today in try? today.adding(days: -1) }
         add(#"(?<!\p{L})(tomorrow|завтра)(?!\p{L})"#) { _, today in try? today.adding(days: 1) }
-        let reference = try? FinancialDate(year: 2001, month: 1, day: 1)
+        let reference = FinancialDate(checkedYear: 2001, month: 1, day: 1)
         return result.filter { candidate in reference.map { candidate.resolve($0) != nil } ?? true }
             .sorted { $0.range.lowerBound < $1.range.lowerBound }
     }
 
     private static func day(_ year: String, _ month: String, _ day: String) -> FinancialDate? {
         guard let year = Int(year), let month = Int(month), let day = Int(day) else { return nil }
-        return try? FinancialDate(year: year, month: month, day: day)
+        return FinancialDate(checkedYear: year, month: month, day: day)
     }
 
     private static func month(_ word: String) -> Int? {

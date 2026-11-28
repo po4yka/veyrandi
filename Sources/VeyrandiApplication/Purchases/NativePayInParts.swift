@@ -95,7 +95,7 @@ public enum NativePayInPartsSchedule {
         let year = index / 12
         let month = index % 12 + 1
         var value = min(day.day, 31)
-        while value > 28, (try? FinancialDate(year: year, month: month, day: value)) == nil { value -= 1 }
+        while value > 28, (FinancialDate(checkedYear: year, month: month, day: value)) == nil { value -= 1 }
         return try FinancialDate(year: year, month: month, day: value)
     }
 }

@@ -93,7 +93,7 @@
         private func deliver() async {
             guard let folder, let book = ledger.book,
                 let today = SystemSurfaceDisplay.financialDay(Date(), timeZone: .current),
-                let start = try? FinancialDate(year: today.year, month: today.month, day: 1)
+                let start = FinancialDate(checkedYear: today.year, month: today.month, day: 1)
             else { failed = true; return }
             busy = true
             defer { busy = false }

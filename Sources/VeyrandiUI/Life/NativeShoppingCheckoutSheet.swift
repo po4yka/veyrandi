@@ -168,7 +168,7 @@
                 error = "Choose a valid date."
                 return
             }
-            guard let money = try? LocalizedMoneyInput.parse(amount, currency: unit.currency, locale: locale) else {
+            guard let money = LocalizedMoneyInput.money(amount, currency: unit.currency, locale: locale) else {
                 error = "Enter a valid amount."
                 return
             }

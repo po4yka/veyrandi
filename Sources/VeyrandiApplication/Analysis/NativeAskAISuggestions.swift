@@ -35,7 +35,7 @@ public enum NativeAskAISuggestions {
         if let previous = try? facts.previous, !previous.isZero {
             guard let top = named.first, let change = try? top.change, !change.isZero else { return nil }
             guard change.isNegative else { return .rose(category: top.name, change: change) }
-            return (try? change.negated()).map { .fell(category: top.name, change: $0) }
+            return .fell(category: top.name, change: change.negated())
         }
         guard let top = named.filter({ !$0.current.isZero }).max(by: { $0.current.amount < $1.current.amount })
         else { return nil }
@@ -44,7 +44,7 @@ public enum NativeAskAISuggestions {
 
     private static func subscriptions(read: FinancialEngineRead, cutoff: FinancialDate) -> Money? {
         guard let end = try? cutoff.adding(days: subscriptionDays - 1),
-            let window = try? FinancialDateRange(start: cutoff, end: end)
+            let window = FinancialDateRange(checkedStart: cutoff, end: end)
         else { return nil }
         let charges = read.ledger.planning.subscriptions
             .filter { $0.subscription.metadata.state.isActive }

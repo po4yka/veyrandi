@@ -47,7 +47,7 @@
 
         private var weekDays: [NativePlannedDay] {
             guard let week, let book = ledger.book, let today, let first = week.days.first, let last = week.days.last,
-                let window = try? FinancialDateRange(start: first, end: last),
+                let window = FinancialDateRange(checkedStart: first, end: last),
                 let items = try? NativePlannedCalendar.items(in: book, window: window, asOf: today)
             else { return [] }
             return week.days.compactMap { date in

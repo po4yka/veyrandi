@@ -186,7 +186,7 @@ public struct NativeAutomationCatalog: Hashable, Sendable, Codable {
     }
 
     private static func signed(_ operation: NativeEntryRecentOperation) -> Money? {
-        operation.kind == .expense ? try? operation.amount.negated() : operation.amount
+        operation.kind == .expense ? operation.amount.negated() : operation.amount
     }
 
     private static func recordName(_ event: LedgerEvent, book: LedgerBook) -> String {

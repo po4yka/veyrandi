@@ -15,12 +15,15 @@ public struct SubscriptionDecisionPoint: Hashable, Sendable {
     public let decideBy: FinancialDate
 
     public var percentChange: Int? {
-        guard case .priceChange(let old, let new, _) = kind, !old.isZero,
-            let change = try? ExactRational(new.amount).subtracting(ExactRational(old.amount))
+        guard case .priceChange(let old, let new, _) = kind, !old.isZero else { return nil }
+        do {
+            let change = try ExactRational(new.amount).subtracting(ExactRational(old.amount))
                 .divided(by: ExactRational(old.amount)).multiplied(by: ExactRational(ExactDecimal(integer: 100)))
                 .quantized(using: DecimalQuantization(scale: 0))
-        else { return nil }
-        return Int(change.value.canonicalString)
+            return Int(change.value.canonicalString)
+        } catch {
+            return nil
+        }
     }
 }
 

@@ -129,7 +129,7 @@
         }
 
         private func definition() -> (PayDefinition, ExactDecimal?)? {
-            guard let money = try? LocalizedMoneyInput.parse(amount, currency: job.currency, locale: locale),
+            guard let money = LocalizedMoneyInput.money(amount, currency: job.currency, locale: locale),
                 money.isPositive
             else {
                 error = "Enter an amount."

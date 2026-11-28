@@ -178,7 +178,7 @@
 
         private var check: Reconciliation? {
             guard let book = ledger.book, let day = NativeFinancialDay.from(date),
-                let statement = try? LocalizedMoneyInput.parse(statementText, currency: unit.currency, locale: locale)
+                let statement = LocalizedMoneyInput.money(statementText, currency: unit.currency, locale: locale)
             else { return nil }
             return try? book.reconcile(
                 unit: reference, asOf: day, statement: statement, at: NativeFinancialDay.instant(referenceDate))
@@ -347,7 +347,7 @@
 
         private func add(_ code: String) async {
             guard !ledger.isSaving else { return }
-            guard let read = ledger.financialRead, let currency = try? Currency(code: code),
+            guard let read = ledger.financialRead, let currency = Currency(isoCode: code),
                 let today = NativeFinancialDay.current(referenceDate)
             else { failed = true; return }
             let instant = NativeFinancialDay.instant(referenceDate)

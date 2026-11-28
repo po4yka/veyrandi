@@ -19,7 +19,7 @@ extension NativeImportEvaluation {
         let signed = try? NativeImportValues.amount(cell(.amount, index), decimalSeparator: settings.decimalSeparator)
         if signed == nil || signed?.isZero == true { issues.append(.amount) }
         let code = cell(.currency, index).uppercased()
-        let currency = code.isEmpty ? nil : try? Currency(code: code)
+        let currency = code.isEmpty ? nil : Currency(isoCode: code)
         if !code.isEmpty, currency == nil { issues.append(.currency) }
         let account = cell(.account, index)
         return NativeImportRowDraft(
@@ -87,8 +87,8 @@ extension NativeImportEvaluation {
         if let issue = resolved.issue { issues.append(issue) }
         var amount: Money?
         if let signed = draft.signed, !signed.isZero, let currency = resolved.currency {
-            amount = try? Money(signed.isNegative ? signed.negated() : signed, currency: currency)
-            if (try? amount?.requireEntryPrecision()) == nil { issues.append(.precision); amount = nil }
+            let money = Money(signed.isNegative ? signed.negated() : signed, currency: currency)
+            if money.hasEntryPrecision { amount = money } else { issues.append(.precision) }
         }
         let category = catalog.resolve(draft.index, income: income)
         if category.failed { issues.append(.category) }

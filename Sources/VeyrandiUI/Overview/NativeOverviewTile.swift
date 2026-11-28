@@ -307,7 +307,7 @@
                 let text = Localizer(locale: locale)
                 let since = date.formatted(.dateTime.locale(locale).day().month().year())
                 let magnitude =
-                    (try? change.amount.isNegative ? change.amount.negated() : change.amount) ?? change.amount
+                    change.amount.isNegative ? change.amount.negated() : change.amount
                 let value = (change.isEstimated ? "≈\u{00A0}" : "") + text.money(magnitude)
                 let sentence =
                     change.amount.isZero && !change.isEstimated

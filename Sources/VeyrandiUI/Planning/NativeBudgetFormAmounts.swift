@@ -117,7 +117,7 @@ enum NativeBudgetFormAmounts {
         let limits = envelopes(input, texts: texts, currency: currency, locale: locale)
         let limit =
             input.envelopes.isEmpty
-            ? (try? LocalizedMoneyInput.parse(texts.limit, currency: currency, locale: locale))
+            ? (LocalizedMoneyInput.money(texts.limit, currency: currency, locale: locale))
             : (try? sum(limits.values, currency: currency))
         return .init(limit: limit ?? Money(.zero, currency: currency), envelopes: limits)
     }
@@ -135,7 +135,7 @@ enum NativeBudgetFormAmounts {
         var result: [EntityID<BudgetRule>: Money] = [:]
         for envelope in input.envelopes {
             guard let text = texts.envelopes[envelope.ruleID],
-                let money = try? LocalizedMoneyInput.parse(text, currency: currency, locale: locale),
+                let money = LocalizedMoneyInput.money(text, currency: currency, locale: locale),
                 !money.isNegative
             else { continue }
             result[envelope.ruleID] = money

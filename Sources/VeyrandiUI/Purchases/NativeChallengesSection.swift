@@ -239,7 +239,7 @@
 
         private func save() async {
             guard let currency, let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end),
-                let money = try? LocalizedMoneyInput.parse(allowance, currency: currency, locale: locale)
+                let money = LocalizedMoneyInput.money(allowance, currency: currency, locale: locale)
             else { failed = true; return }
             let saved = await session.update { book in
                 let challenge = try NativeSpendingChallenge(

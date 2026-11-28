@@ -189,13 +189,13 @@
         }
         private var principal: Money? {
             guard let currency = input.currency else { return nil }
-            return try? LocalizedMoneyInput.parse(principalText, currency: currency, locale: locale)
+            return LocalizedMoneyInput.money(principalText, currency: currency, locale: locale)
         }
         private var direction: Binding<DebtDirection?> {
             .init(get: { hidden ? nil : input.direction }, set: { input.direction = $0 })
         }
         private var currency: Binding<String?> {
-            .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap { try? Currency(code: $0) } })
+            .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap { Currency(isoCode: $0) } })
         }
         private var accrual: Binding<DebtAccrualPolicy?> {
             .init(

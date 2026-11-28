@@ -106,7 +106,7 @@
         @ViewBuilder private var upcoming: some View {
             if let book = ledger.book, let today, let row, let near = try? today.adding(days: -31),
                 let far = try? today.adding(days: 92), let first = try? today.adding(days: -400),
-                let last = try? today.adding(days: 800), let window = try? FinancialDateRange(start: first, end: last)
+                let last = try? today.adding(days: 800), let window = FinancialDateRange(checkedStart: first, end: last)
             {
                 let rows = ((try? NativeOccurrenceAgenda.occurrences(in: book, window: window, asOf: today)) ?? [])
                     .filter { value in

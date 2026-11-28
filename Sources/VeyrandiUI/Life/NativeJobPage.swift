@@ -183,7 +183,7 @@
         }
 
         private func enteredPrice(_ job: NativeJob) -> Money? {
-            guard let money = try? LocalizedMoneyInput.parse(price, currency: job.currency, locale: locale) else {
+            guard let money = LocalizedMoneyInput.money(price, currency: job.currency, locale: locale) else {
                 return nil
             }
             return money.isPositive ? money : nil

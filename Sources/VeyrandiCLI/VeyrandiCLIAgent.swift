@@ -52,7 +52,8 @@ extension VeyrandiCLI {
     static func server(book: URL, token: String?) throws -> NativeAgentServer {
         let (repository, identity) = try Book.open(book)
         let access = NativeAgentAccess(store: grants(book), token: token)
-        let grant = try? access.grant()
+        let grant: NativePersonalAPIGrant?
+        do { grant = try access.grant() } catch { grant = nil }
         let context = NativeAgentBook(
             repository: repository, space: identity.spaceID, grant: grant?.id ?? UUID(), agent: grant?.name ?? "",
             device: identity.owner,

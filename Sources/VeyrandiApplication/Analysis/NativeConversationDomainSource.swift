@@ -79,7 +79,7 @@ enum NativeConversationDomainSource {
     }
 
     static func subscriptions(read: FinancialEngineRead, cutoff: FinancialDate) -> [NativeConversationCharge] {
-        guard let end = try? cutoff.adding(days: 366), let window = try? FinancialDateRange(start: cutoff, end: end)
+        guard let end = try? cutoff.adding(days: 366), let window = FinancialDateRange(checkedStart: cutoff, end: end)
         else { return [] }
         let next = read.ledger.planning.subscriptions
             .filter { $0.subscription.metadata.state.isActive }

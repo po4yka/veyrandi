@@ -74,7 +74,7 @@ public enum NativeMonthStoryCalculation {
         }
         let monthDays =
             (28...31).last { day in
-                (try? FinancialDate(year: period.start.year, month: period.start.month, day: day)) != nil
+                (FinancialDate(checkedYear: period.start.year, month: period.start.month, day: day)) != nil
             } ?? length
         let covered = today < period.start ? 0 : period.start.days(to: min(today, period.end)) + 1
         return .init(

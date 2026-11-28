@@ -210,7 +210,7 @@
             calendar.timeZone = .current
             let parts = calendar.dateComponents([.year, .month, .day], from: date)
             guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
-            return try? FinancialDate(year: year, month: month, day: day)
+            return FinancialDate(checkedYear: year, month: month, day: day)
         }
 
         static func display(_ day: FinancialDate) -> Date? {
@@ -345,7 +345,7 @@
                 let balance = try? book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: today),
                 case .anchored(let value) = balance.basis, value.isNegative
             else { return nil }
-            return try? value.negated()
+            return value.negated()
         }
 
         private func statement(book: LedgerBook, unit: AccountUnit) -> NativePDFDocument? {

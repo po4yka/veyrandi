@@ -81,7 +81,7 @@ extension NativeImportRepeat {
         let total = date.year * 12 + date.month - 1 + months
         let year = total / 12, month = total % 12 + 1
         let days = stride(from: date.day, through: 28, by: -1)
-        return try days.lazy.compactMap { try? FinancialDate(year: year, month: month, day: $0) }.first
+        return try days.lazy.compactMap { FinancialDate(checkedYear: year, month: month, day: $0) }.first
             ?? FinancialDate(year: year, month: month, day: date.day)
     }
 }

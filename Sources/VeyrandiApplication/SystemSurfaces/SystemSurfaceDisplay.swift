@@ -44,7 +44,7 @@ public enum SystemSurfaceDisplay {
         calendar.timeZone = timeZone
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
-        return try? FinancialDate(year: year, month: month, day: day)
+        return FinancialDate(checkedYear: year, month: month, day: day)
     }
 
     public static func items(_ upcoming: SystemSurfaceUpcoming, on day: FinancialDate) -> [SystemSurfaceUpcoming.Item] {

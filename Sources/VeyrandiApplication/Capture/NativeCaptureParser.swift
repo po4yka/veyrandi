@@ -75,7 +75,7 @@ public enum NativeCaptureParser {
             let assumed = repeatRule == .yearly && dates.isEmpty
             let date =
                 dates.first?.date
-                ?? (assumed ? (try? FinancialDate(year: input.today.year, month: 12, day: 31)) : nil) ?? input.today
+                ?? (assumed ? (FinancialDate(checkedYear: input.today.year, month: 12, day: 31)) : nil) ?? input.today
             var issues: [NativeCaptureIssue] = amounts.count > 1 ? [.severalAmounts] : []
             if repeatRule != nil { issues.append(.repeats) } else if date > input.today { issues.append(.futureDate) }
             if assumed { issues.append(.assumedDate) }
@@ -234,7 +234,7 @@ extension NativeCaptureParser {
             guard let range = Range(match.range, in: text),
                 !excluded.contains(where: { $0.overlaps(range) }),
                 let canonical = canonicalNumber(String(text[range]), decimalSeparator: reading.decimalSeparator),
-                let value = try? ExactDecimal(canonical)
+                let value = ExactDecimal(exactly: canonical)
             else { continue }
             if isWeight(after: range.upperBound, in: text) { continue }
             let suffix = currencyAfter(range.upperBound, in: text, home: reading.homeCurrency)

@@ -72,7 +72,7 @@ public struct SystemSurfaceDueReminder: Hashable, Sendable {
     private static func monthlyReviews(day: FinancialDate, hour: Int, spaceID: UUID) -> [SystemSurfaceDueReminder] {
         let upcoming = (0..<6).compactMap { offset -> FinancialDate? in
             let months = day.year * 12 + day.month + offset
-            return try? FinancialDate(year: months / 12, month: months % 12 + 1, day: 1)
+            return FinancialDate(checkedYear: months / 12, month: months % 12 + 1, day: 1)
         }
         return ((day.day == 1 ? [day] : []) + upcoming).map { first in
             .init(

@@ -30,7 +30,7 @@
         private var currency: Currency? { source?.debt.definition.principal.currency }
         private var amount: Money? {
             guard let currency else { return nil }
-            return try? LocalizedMoneyInput.parse(amountText, currency: currency, locale: locale)
+            return LocalizedMoneyInput.money(amountText, currency: currency, locale: locale)
         }
         private var rate: ExactDecimal? {
             try? NativeDebtRateInput.parse(rateText, localeIdentifier: locale.identifier)

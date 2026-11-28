@@ -31,8 +31,8 @@
         }
 
         private func money(_ text: String) -> Money? {
-            guard let currency = try? Currency(code: "EUR") else { return nil }
-            return try? Money(text, currency: currency)
+            guard let currency = Currency(isoCode: "EUR") else { return nil }
+            return Money(exactly: text, currency: currency)
         }
     }
 

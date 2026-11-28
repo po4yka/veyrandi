@@ -215,7 +215,7 @@ public enum NativeOccurrenceAgenda {
         var result: [FinancialDateRange] = []
         for pause in sorted {
             if let last = result.last, let next = try? last.end.adding(days: 1), pause.start <= next,
-                let joined = try? FinancialDateRange(start: last.start, end: max(last.end, pause.end))
+                let joined = FinancialDateRange(checkedStart: last.start, end: max(last.end, pause.end))
             {
                 result[result.count - 1] = joined
             } else {

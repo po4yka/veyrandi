@@ -80,7 +80,8 @@ struct CheckPurchaseIntent: AppIntent {
         switch envelope {
         case .value(let value):
             let (name, left) = (value.envelope.name, money(value.envelope.remaining))
-            if value.after.isNegative, let over = try? value.after.negated() {
+            if value.after.isNegative {
+                let over = value.after.negated()
                 return LocalizedStringResource(
                     "\(name): \(left) left · Over by \(money(over)) after.", table: "AppIntents")
             } else {

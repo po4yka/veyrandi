@@ -4,16 +4,25 @@ public struct ExactDecimal: Hashable, Comparable, Sendable {
     let value: Decimal
 
     public init(_ string: String) throws {
-        let normalized = try DecimalText.normalize(string)
-        try Self.requireSupportedShape(normalized)
-        guard let decimal = Decimal(string: normalized, locale: Locale(identifier: "en_US_POSIX")),
-            !decimal.isNaN
-        else { throw DomainValidationError.outOfRange("decimal") }
-        guard DecimalText.string(decimal) == normalized else { throw DomainValidationError.precisionLoss }
-        value = decimal
+        self = try Self.parsed(string).get()
     }
 
-    private static func requireSupportedShape(_ normalized: String) throws {
+    public init?(exactly string: String) {
+        guard case .success(let decimal) = Self.parsed(string) else { return nil }
+        self = decimal
+    }
+
+    private static func parsed(_ string: String) -> Result<Self, DomainValidationError> {
+        guard let normalized = DecimalText.normalized(string) else { return .failure(.invalidValue("decimal")) }
+        if let failure = unsupportedShape(normalized) { return .failure(failure) }
+        guard let decimal = Decimal(string: normalized, locale: Locale(identifier: "en_US_POSIX")),
+            !decimal.isNaN
+        else { return .failure(.outOfRange("decimal")) }
+        guard DecimalText.string(decimal) == normalized else { return .failure(.precisionLoss) }
+        return .success(Self(value: decimal))
+    }
+
+    private static func unsupportedShape(_ normalized: String) -> DomainValidationError? {
         let unsigned = normalized.hasPrefix("-") ? normalized.dropFirst() : Substring(normalized)
         let parts = unsigned.split(separator: ".", omittingEmptySubsequences: false)
         let fraction = parts.count == 2 ? parts[1] : ""
@@ -26,8 +35,9 @@ public struct ExactDecimal: Hashable, Comparable, Sendable {
                 exponent = trailing
             }
         }
-        guard (-128...127).contains(exponent) else { throw DomainValidationError.outOfRange("decimal") }
-        guard digits.count <= 38 else { throw DomainValidationError.precisionLoss }
+        guard (-128...127).contains(exponent) else { return .outOfRange("decimal") }
+        guard digits.count <= 38 else { return .precisionLoss }
+        return nil
     }
 
     public init(integer: Int64) { value = Decimal(integer) }

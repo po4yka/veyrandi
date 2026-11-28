@@ -83,7 +83,7 @@ extension LedgerBook {
         resultReference: ScopedReference<CommandResult>
     ) throws -> [RevisionRecord] {
         var nextRevisions = revisions
-        let lifecycleTargets = lifecycleTargets(of: command)
+        let lifecycleTargets = try lifecycleTargets(of: command)
         for target in targets {
             guard let updated = next.metadata(for: target) else {
                 throw DomainValidationError.missingReference("command target")
@@ -99,10 +99,10 @@ extension LedgerBook {
         return nextRevisions
     }
 
-    public func referencesPurgedEvent(_ command: LedgerCommand) -> Bool {
+    public func referencesPurgedEvent(_ command: LedgerCommand) throws -> Bool {
         guard !execution.purgedEventIDs.isEmpty else { return false }
         let expected = command.identity.expectedRevisions.map(\.target)
-        let affected = command.operations.flatMap { (try? targets(of: $0)) ?? [] }
+        let affected = try commandTargets(command)
         return (expected + affected).contains { target in
             guard case .event(let reference) = target else { return false }
             return execution.purgedEventIDs.contains(reference.id)
@@ -166,7 +166,7 @@ extension LedgerBook {
         }
     }
 
-    private func lifecycleTargets(of command: LedgerCommand) -> Set<LedgerEntityReference> {
+    private func lifecycleTargets(of command: LedgerCommand) throws -> Set<LedgerEntityReference> {
         var targets = Set<LedgerEntityReference>()
         for operation in command.operations {
             switch operation {
@@ -179,7 +179,7 @@ extension LedgerBook {
             case .reviewedInvestmentReversal, .reviewedInvestmentActionReversal:
                 if let id = reversedCash(operation) { targets.insert(.event(.init(spaceID: spaceID, id: id))) }
             case .reviewedDebtSettlementChange(let review):
-                if let event = try? review.cashEvent(in: self) {
+                if let event = try review.cashEvent(in: self) {
                     targets.insert(.event(.init(spaceID: spaceID, id: event.id)))
                 }
             default: break

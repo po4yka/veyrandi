@@ -261,7 +261,7 @@
         }
 
         private var currency: Binding<String?> {
-            Binding(get: { input.currency?.code }, set: { input.currency = $0.flatMap { try? Currency(code: $0) } })
+            Binding(get: { input.currency?.code }, set: { input.currency = $0.flatMap { Currency(isoCode: $0) } })
         }
         private var categories: [VeyrandiCore.Category] {
             ledger.book?.catalog.categories.filter { $0.metadata.state.isActive && $0.applicability != .income } ?? []
@@ -298,14 +298,14 @@
             var texts = [input.rule.targetText, input.rule.minimumText]
             if input.rule.kind == .fixed || input.rule.kind == .recurring { texts.append(input.rule.contributionText) }
             return texts.allSatisfy {
-                $0.isEmpty || (try? LocalizedMoneyInput.parse($0, currency: currency, locale: inputLocale)) != nil
+                $0.isEmpty || (LocalizedMoneyInput.money($0, currency: currency, locale: inputLocale)) != nil
             }
         }
         private func parsedRule(_ raw: NativeCashBudgetRule) -> NativeCashBudgetRule {
             var rule = raw
             func money(_ text: String) -> Money? {
                 guard let currency = input.currency else { return nil }
-                return try? LocalizedMoneyInput.parse(text, currency: currency, locale: inputLocale)
+                return LocalizedMoneyInput.money(text, currency: currency, locale: inputLocale)
             }
             rule.target = money(rule.targetText)
             rule.minimumReserve = money(rule.minimumText)

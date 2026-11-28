@@ -3,14 +3,17 @@ public struct Currency: Hashable, Sendable {
     public let code: String
     public let minorUnits: Int
 
-    public init(code: String) throws {
+    public init?(isoCode code: String) {
         guard code.utf8.count == 3, code.utf8.allSatisfy({ (65...90).contains($0) }),
             let minorUnits = CurrencyCatalog.minorUnits(for: code)
-        else {
-            throw DomainValidationError.invalidValue("currency code")
-        }
+        else { return nil }
         self.code = code
         self.minorUnits = minorUnits
+    }
+
+    public init(code: String) throws {
+        guard let currency = Self(isoCode: code) else { throw DomainValidationError.invalidValue("currency code") }
+        self = currency
     }
 
     public init(code: String, minorUnits: Int) throws {

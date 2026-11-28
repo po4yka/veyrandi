@@ -3,7 +3,7 @@ struct LedgerAmountBounds: Hashable, Sendable {
     private var components: [Currency: Money] = [:]
 
     mutating func add(_ amount: Money, to unit: EntityID<AccountUnit>) throws {
-        let magnitude = amount.isNegative ? try amount.negated() : amount
+        let magnitude = amount.isNegative ? amount.negated() : amount
         units[unit] = try (units[unit] ?? Money(.zero, currency: amount.currency)).adding(magnitude)
     }
 

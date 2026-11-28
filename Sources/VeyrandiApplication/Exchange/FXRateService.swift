@@ -229,7 +229,7 @@ public actor FXRateService {
         calendar.timeZone = .gmt
         let parts = calendar.dateComponents([.year, .month, .day], from: table.retrievedAt)
         guard let year = parts.year, let month = parts.month, let day = parts.day,
-            let retrievalDay = try? FinancialDate(year: year, month: month, day: day),
+            let retrievalDay = FinancialDate(checkedYear: year, month: month, day: day),
             let limit = try? asOf.adding(days: 1)
         else { return asOf }
         return min(max(asOf, retrievalDay), limit)

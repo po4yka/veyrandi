@@ -258,7 +258,7 @@
                     selection: Binding<String?>(
                         get: { input.currency?.code },
                         set: { code in
-                            input.currency = code.flatMap { try? Currency(code: $0) }
+                            input.currency = code.flatMap { Currency(isoCode: $0) }
                         })
                 ) {
                     Text.shell("Choose currency").tag(Optional<String>.none)
@@ -407,7 +407,7 @@
                 set: { value in
                     let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: value)
                     guard let year = parts.year, let month = parts.month, let day = parts.day else { return }
-                    guard let date = try? FinancialDate(year: year, month: month, day: day) else { return }
+                    guard let date = FinancialDate(checkedYear: year, month: month, day: day) else { return }
                     input[keyPath: path] = date
                 })
         }

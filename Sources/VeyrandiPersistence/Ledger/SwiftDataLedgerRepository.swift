@@ -233,12 +233,12 @@ extension SwiftDataLedgerRepository {
         let commands = try Self.syncCommands(old, orders: header.orders)
         let canSync = try Self.canRebuild(old, commands: commands, snapshot: header.syncSnapshot)
         let held = try Self.heldCommands(header.rejectedCommands)
-        let survivingHeld = held.filter { command in
+        let survivingHeld = try held.filter { command in
             guard !book.execution.purgedOperationIDs.contains(command.operationID) else { return false }
             guard let decoded = try? NativeSyncPayloadWire.decode(command.payload, known: book.units) else {
                 return true
             }
-            return !book.referencesPurgedEvent(decoded)
+            return try !book.referencesPurgedEvent(decoded)
         }
         header.rejectedCommands = try JSONEncoder().encode(survivingHeld)
         if canSync {

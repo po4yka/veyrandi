@@ -104,6 +104,6 @@ public enum SystemSurfaceLink: Hashable, Sendable {
             parts.allSatisfy({ $0.allSatisfy(\.isASCII) && $0.allSatisfy(\.isNumber) }),
             let year = Int(parts[0]), let month = Int(parts[1])
         else { return nil }
-        return try? FinancialDate(year: year, month: month, day: 1)
+        return FinancialDate(checkedYear: year, month: month, day: 1)
     }
 }
