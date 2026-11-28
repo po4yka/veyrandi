@@ -26,9 +26,13 @@ enum SystemSurfaceLiveActivity {
         }) {
             await current.update(state)
         } else if foreground {
-            _ = try? Activity.request(
-                attributes: TripActivityAttributes(tripID: trip.tripID, spaceID: trip.spaceID), content: state,
-                pushType: nil)
+            do {
+                _ = try Activity.request(
+                    attributes: TripActivityAttributes(tripID: trip.tripID, spaceID: trip.spaceID), content: state,
+                    pushType: nil)
+            } catch {
+                NativeFailureLog.record("trip live activity request", error)
+            }
         }
     }
 

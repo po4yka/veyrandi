@@ -8,6 +8,12 @@ final class NativeDiagnosticsSubscriber: NSObject, MXMetricManagerSubscriber, Se
 
     nonisolated func didReceive(_ payloads: [MXDiagnosticPayload]) {
         guard let store = NativeDiagnosticsStore.standard else { return }
-        for payload in payloads { try? store.receive(payload.jsonRepresentation(), at: payload.timeStampEnd) }
+        for payload in payloads {
+            do {
+                try store.receive(payload.jsonRepresentation(), at: payload.timeStampEnd)
+            } catch {
+                NativeFailureLog.record("diagnostics receive", error)
+            }
+        }
     }
 }

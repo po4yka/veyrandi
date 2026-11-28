@@ -30,8 +30,12 @@ struct CheckPurchaseIntent: AppIntent {
         }
         var chosen = category
         if chosen == nil {
-            chosen = try? await $category.requestValue(
-                IntentDialog(LocalizedStringResource("Which category?", table: "AppIntents")))
+            do {
+                chosen = try await $category.requestValue(
+                    IntentDialog(LocalizedStringResource("Which category?", table: "AppIntents")))
+            } catch {
+                NativeFailureLog.record("purchase check category prompt", error)
+            }
         }
         let request = NativePurchaseCheckPrefill(
             name: item.trimmingCharacters(in: .whitespacesAndNewlines), price: money,

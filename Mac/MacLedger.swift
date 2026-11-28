@@ -47,7 +47,7 @@ final class MacLedger {
             let repository = try await store.repository(for: book)
             let current = try await repository.read(spaceID: book.spaceID)
             self.repository = repository
-            engine = store.engine(for: book.spaceID, repository: repository)
+            engine = try store.engine(for: book.spaceID, repository: repository)
             read = current
         } catch {
             openFailed = true
@@ -111,7 +111,7 @@ final class MacLedger {
             let kit = try NativeSyncRecoveryKit(text: text)
             if kit.spaceID == engine.spaceID {
                 try await engine.join(kit)
-            } else if let remote = store.engine(for: kit.spaceID, repository: nil) {
+            } else if let remote = try store.engine(for: kit.spaceID, repository: nil) {
                 let registry = try await store.registry.joinSyncedBook(kit, using: remote)
                 try await load(registry, from: store)
             }
