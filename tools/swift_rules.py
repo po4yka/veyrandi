@@ -34,12 +34,30 @@ IMPORT = re.compile(
 PRIVATE_DECLARATION = re.compile(
     r"(?<!\w)(?:private|fileprivate)\s+"
     r"(?:(?:static|class|final|override|lazy|nonisolated|mutating|dynamic|weak|unowned|indirect)\s+)*"
-    r"(?:func|var|let|struct|class|enum|actor|protocol|typealias)\s+`?(\w+)"
+    r"(func|var|let|struct|class|enum|actor|protocol|typealias)\s+`?(\w+)"
 )
-REGISTERING_WRAPPER = re.compile(r"@(?:UI|NS|WK)ApplicationDelegateAdaptor\b[^\n]*$")
-
-
+REGISTERING_WRAPPER = re.compile(r"@(?:UI|NS|WK)ApplicationDelegateAdaptor\b")
+PROPERTY_WRAPPER = re.compile(
+    r"@(?:Environment|EnvironmentObject|State|StateObject|ObservedObject|Binding|Bindable|AppStorage|SceneStorage"
+    r"|FocusState|AccessibilityFocusState|GestureState|Namespace|ScaledMetric|FetchRequest|Query)\b"
+)
+COMPUTED = re.compile(r"\s*:[^=\n]*\{\s*$")
 IDENTIFIER = re.compile(r"(?<!\w)[_$]?(\w+)")
+DECLARATION_KEYWORD = re.compile(r"\b(?:func|var|let|struct|class|enum|actor|protocol|typealias|case|init)\b")
+MONEY_WORDS = {"amount", "amounts", "balance", "balances", "price", "prices", "total", "totals", "cost", "costs",
+               "fee", "fees", "spent", "remaining", "money"}
+MONEY_DECLARATION = re.compile(r"\b(\w+)\s*:\s*\[?\s*(?:Double|Float|CGFloat)\b")
+
+
+def attribute_start(text: str, line_start: int) -> int:
+    start = line_start
+    while start > 0:
+        previous = text.rfind("\n", 0, start - 1) + 1
+        line = text[previous : start - 1]
+        if not line.lstrip().startswith("@") or DECLARATION_KEYWORD.search(line):
+            break
+        start = previous
+    return start
 
 
 def unused_private(text: str) -> Iterator[re.Match[str]]:
@@ -48,13 +66,25 @@ def unused_private(text: str) -> Iterator[re.Match[str]]:
         return
     names = Counter(IDENTIFIER.findall(text))
     for match in declarations:
-        name = match.group(1)
+        kind, name = match.group(1), match.group(2).removeprefix("_")
         line_start = text.rfind("\n", 0, match.start()) + 1
         line_end = text.find("\n", match.end())
-        line = text[line_start : len(text) if line_end < 0 else line_end]
-        if name == "CodingKeys" or REGISTERING_WRAPPER.search(text, line_start, match.start()):
+        line_end = len(text) if line_end < 0 else line_end
+        start = attribute_start(text, line_start)
+        attached = text[start : match.start()]
+        if name == "CodingKeys" or REGISTERING_WRAPPER.search(attached):
             continue
-        if names[name] == Counter(IDENTIFIER.findall(line))[name]:
+        if kind in ("var", "let") and not PROPERTY_WRAPPER.search(attached) \
+                and not COMPUTED.match(text, match.end(), line_end):
+            continue
+        if names[name] == Counter(IDENTIFIER.findall(text[start:line_end]))[name]:
+            yield match
+
+
+def money_double(text: str) -> Iterator[re.Match[str]]:
+    for match in MONEY_DECLARATION.finditer(text):
+        words = re.findall(r"[a-z]+|[A-Z][a-z]*", match.group(1))
+        if words and words[-1].lower() in MONEY_WORDS:
             yield match
 
 
@@ -97,12 +127,10 @@ RULES: dict[str, Rule] = {
         "Keep amounts exact; reuse an existing plotted value for chart geometry (docs/numerical-contracts.md).",
     ),
     "money-double": Rule(
-        re.compile(
-            r"\b\w*(?:[Aa]mount|[Bb]alance|[Pp]rice|[Tt]otal|[Cc]ost|[Ff]ee|[Ss]pent|[Rr]emaining|[Mm]oney)\w*"
-            r"\s*:\s*\[?\s*(?:Double|Float|CGFloat)\b"
-        ),
+        None,
         "Store an amount as Money or ExactDecimal, never as binary floating point (docs/numerical-contracts.md).",
         tuple(f"Sources/Veyrandi{name}" for name in ("Core", "Application", "Persistence", "Integrations", "CLI")),
+        money_double,
     ),
     "unused-private": Rule(
         None,

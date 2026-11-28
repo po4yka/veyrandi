@@ -283,8 +283,17 @@ notifications, on-device models, device authentication). Exclude only such an
 adapter, by its exact path under `Sources/`; the check fails when a listed file does
 not exist. Do not exclude a file to make a change pass, and keep financial logic
 out of these adapters so that the floor still measures it.
-The Simulator test action collects no code coverage; the package floor is the
-coverage gate.
+The nightly Simulator run measures the app targets that package tests cannot reach.
+Its signed build and every native lane use `-enableCodeCoverage YES`. Each lane keeps
+the covered and executable lines of each file under `App`, `Widgets` and `Share`.
+The final job counts each file with the lane that covers the most of its lines,
+adds the files of each area, and compares the result with
+`config/native-coverage-floor.json`. This is a lower bound of the union. An area
+without a floor, a floor without data, and a value below its floor fail. A `null`
+floor fails with the measured value: set the floor to the whole percent that the
+message names, in a separate change. Raise a floor when tests raise the coverage;
+never lower it to make a change pass. The Mac ledger tests run only locally, so
+`Mac` has no native floor. Local `./tools/test-ios.sh` lanes collect no coverage.
 
 `./tools/check.sh` runs the Python tool tests with `tools/run-python-tests.py`.
 It runs batches of test IDs in at most eight parallel worker processes, or fewer
