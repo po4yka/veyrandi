@@ -186,6 +186,8 @@
         final class Probe: UIView {
             var onChange: ((Bool) -> Void)?
             var onSheet: ((Bool) -> Void)?
+            private var reportedDimmed: Bool?
+            private var reportedSheet: Bool?
 
             override var accessibilityIdentifier: String? {
                 get { nil }
@@ -194,12 +196,19 @@
 
             override func tintColorDidChange() {
                 super.tintColorDidChange()
-                onChange?(tintAdjustmentMode == .dimmed)
+                let dimmed = tintAdjustmentMode == .dimmed
+                guard dimmed != reportedDimmed else { return }
+                reportedDimmed = dimmed
+                Task { @MainActor [weak self] in self?.onChange?(dimmed) }
             }
 
             override func didMoveToWindow() {
                 super.didMoveToWindow()
-                if window != nil { onSheet?(isInSheet) }
+                guard window != nil else { return }
+                let sheet = isInSheet
+                guard sheet != reportedSheet else { return }
+                reportedSheet = sheet
+                Task { @MainActor [weak self] in self?.onSheet?(sheet) }
             }
 
             private var isInSheet: Bool {
