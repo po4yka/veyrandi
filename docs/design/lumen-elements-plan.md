@@ -526,6 +526,8 @@ Production code got three parts that change no default. The sentence chip has a 
 
 Checks: `swift test --build-system native --filter LumenLabMathTests` on the host, 8 tests, exit 0; `tools/lint.sh`, exit 0; `xcodebuild build` for the device and for an iOS 27.0 Simulator, each succeeded. The default host build system stops at the Metal compile step for each `.metal` file of the package; that failure is older than this work.
 
+The chip code of `SummarySentence.swift` changed, so the Difference card snapshot tests ran as a check of the default look: `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/DifferenceCardSnapshotTests`. The 13 tests fail on this branch and also on the base commit `7d6edf548`, with "Snapshot does not match reference". The 13 images of this branch are equal to the 13 images of the base commit, pixel for pixel. Thus the change did not move the default look, and the reference images of that class are older than the code of `main`. This record does not correct them. The card unit tests did not run on the Simulator.
+
 Evidence, local only, in `.local-output/lumen-lab/` of this worktree: 45 device screenshots (`shots/`), 40 Simulator screenshots and the frames of three interactions (`sim/`), the contact sheets (`sheets/`), the measurement files (`measure/`, `measure-sim/`), and the exported trace tables (`traces/`).
 
 Operated on the Simulator with AXe: the goal button with the film pass, a row of the spectrum, and a day of the day line. Not operated: the scrub of the reserve and of the hem, the tilt from the device attitude, and each haptic.
