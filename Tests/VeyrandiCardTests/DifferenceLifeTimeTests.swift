@@ -2,20 +2,21 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiUI
+@testable import VeyrandiUI
 
 private func time(_ hours: String) throws -> NativeLifeTimeValue {
     try NativeLifeTimeValue(hours: ExactRational(ExactDecimal(hours)))
 }
 
 private func totals(
-    income: String?, expense: String?, life: DifferenceTotals.Life, estimatedExpense: Bool = false
+    income: String?, expense: String?, life: DifferenceTotals.Life, estimatedIncome: Bool = false,
+    estimatedExpense: Bool = false
 ) throws -> DifferenceTotals {
     let earned = try Fixture.eur(income ?? "0")
     let spent = try Fixture.eur(expense ?? "0")
     return DifferenceTotals(
         difference: try earned.subtracting(spent),
-        income: try income.map { try Fixture.side($0) },
+        income: try income.map { try Fixture.side($0, estimated: estimatedIncome) },
         expense: try expense.map { try Fixture.side($0, estimated: estimatedExpense) },
         largest: [.init(chip: Fixture.housing, amount: spent)], life: life)
 }
@@ -144,6 +145,102 @@ struct DifferenceLifeTimeTests {
             #expect(!masked.accessibilityLabel.contains(fragment))
         }
     }
+
+    @Test("Income, expenses and credits have the correct unit and sign on screen and in VoiceOver")
+    func rowUnits() throws {
+        let local = Localizer(locale: Fixture.english)
+        let income = try local.lifeTimeRow(time("0.75"), cost: false, equivalent: true)
+        #expect(income.shown == "equivalent of +45 min")
+        #expect(income.spoken == "equivalent of +45 minutes")
+        let cost = try local.lifeTimeRow(time("-30.5"), cost: true, equivalent: false)
+        #expect(cost.shown == "30.5 h")
+        #expect(cost.spoken == "30.5 hours")
+        let credit = try local.lifeTimeRow(time("60"), cost: false, equivalent: false)
+        #expect(credit.shown == "+2.5 d")
+        #expect(credit.spoken == "+2.5 days")
+    }
+
+    @Test(
+        "Russian cost details use the unit and grammatical form of the displayed value",
+        arguments: [
+            ("0.1", "6 минут вашей жизни"), ("1", "1 час вашей жизни"), ("1.5", "1,5 часа вашей жизни"),
+            ("48", "2 дня вашей жизни"), ("60", "2,5 дня вашей жизни"),
+        ])
+    func russianCostDetail(hours: String, expected: String) throws {
+        let result = try Localizer(locale: Fixture.russian).lifeOfYours(time(hours))
+        #expect(result.replacingOccurrences(of: "\u{00a0}", with: " ") == expected)
+    }
+
+    #if os(macOS)
+        @MainActor
+        private func checkRender(
+            _ totals: DifferenceTotals, name: String, locale: Locale = Fixture.english,
+            hero: String, spokenHero: String, phrases: [String]
+        ) throws {
+            let summary = try Fixture.summary(.loaded(totals))
+            let card = DifferenceCardContent(summary: summary, locale: locale)
+            let fixture = DifferenceRenderFixture(
+                summary: summary, locale: locale, dynamicType: .large, surface: .lead, scheme: .light,
+                expected: [hero] + phrases, forbidden: [])
+            let render = try DifferenceRenderSupport.render(fixture, name: name)
+            for phrase in fixture.expected {
+                #expect(render.contains(phrase), "Expected \(phrase) in \(render.readings)")
+            }
+            #expect(card.accessibilityLabel.contains(spokenHero))
+            let spoken = card.accessibilityLabel.replacingOccurrences(of: "\u{00a0}", with: " ")
+            for phrase in phrases {
+                #expect(spoken.contains(phrase), "Expected \(phrase) in \(spoken)")
+            }
+        }
+
+        @MainActor @Test func estimateShowsOnlyThePresentSideInBothLanguages() throws {
+            let income = try totals(
+                income: "15", expense: nil,
+                life: .init(income: time("0.75"), expense: time("0"), difference: time("0.75")), estimatedIncome: true)
+            try checkRender(
+                income, name: "estimated-time-income", hero: "+45 min", spokenHero: "+45 minutes",
+                phrases: ["equivalent of an estimated 45 minutes", "recorded no expense"])
+            let expense = try totals(
+                income: nil, expense: "1200",
+                life: .init(income: time("0"), expense: time("60"), difference: time("-60")), estimatedExpense: true)
+            try checkRender(
+                expense, name: "estimated-time-expense-ru", locale: Fixture.russian,
+                hero: "−2,5 дн.", spokenHero: "−2,5\u{00a0}дня",
+                phrases: ["Доходов не учтено", "примерно 2,5 дня вашей жизни"])
+        }
+
+        @MainActor @Test func unavailableIncomeKeepsTheExpenseTimeAndCategoryVisibleAndSpoken() throws {
+            let data = try totals(
+                income: "200", expense: "100",
+                life: .init(
+                    income: nil, expense: time("5"), difference: nil,
+                    largest: [.init(chip: Fixture.housing, value: time("4"))]))
+            try checkRender(
+                data, name: "time-missing-income", hero: "Unavailable", spokenHero: "Unavailable",
+                phrases: ["You earned €200.00", "You spent 5 hours of your life", "Housing", "4 hours"])
+        }
+
+        @MainActor @Test func tiedCategoriesNameTheLeadersOrGiveTheirCountInTime() throws {
+            let fourHours = try time("4")
+            let leaders = [
+                Fixture.housing, Fixture.groceries, SummaryChip(kind: .uncategorized, name: "Uncategorized"),
+            ]
+            for count in [2, 3] {
+                let expense = count * 4
+                let data = try totals(
+                    income: "400", expense: String(expense * 20),
+                    life: .init(
+                        income: time("20"), expense: time(String(expense)), difference: time(String(20 - expense)),
+                        largest: leaders.prefix(count).map { .init(chip: $0, value: fourHours) }),
+                    estimatedIncome: true, estimatedExpense: count == 3)
+                let names = count == 2 ? "Housing and Groceries" : "3 categories"
+                let qualifier = count == 2 ? "spent 8 hours" : "spent an estimated 12 hours"
+                try checkRender(
+                    data, name: "time-tie-\(count)", hero: "+\(20 - expense) h", spokenHero: "+\(20 - expense) hours",
+                    phrases: ["equivalent of an estimated 20 hours", qualifier, names, "4 hours each"])
+            }
+        }
+    #endif
 
     @Test("The period, the status and the menu stay the same in both units")
     func sameRecordsInBothUnits() throws {
