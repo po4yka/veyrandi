@@ -5,31 +5,31 @@
     import VeyrandiCore
 
     struct NativeBudgetForm: View {
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(ShellState.self) private var shell
-        @Environment(\.dismiss) private var dismiss
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.locale) private var displayLocale
-        @Environment(\.verticalSizeClass) private var verticalSizeClass
-        @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
-        @State private var input: NativeBudgetInput
-        @State private var limitText: String
-        @State private var capText: String
-        @State private var envelopeTexts: [EntityID<BudgetRule>: String]
-        @State private var warnings: [NativeBudgetWarning]?
-        @State private var interval: Int
-        @State private var cycleUnit: BudgetCycleUnit
-        @State private var repeats: Bool
-        @State private var submission: NativeBudgetSubmission?
-        @State private var invalid = false
-        @State private var askDiscard = false
-        @State private var nameDisplay = NativeRetainedNameInput()
-        @FocusState private var focused: String?
-        @State private var typedFields: Set<String> = []
-        @State private var recovery: NativePlanningDraftSession?
-        @State private var removeLocked = false
-        private let restoring: NativePlanningDraft?
-        private let inputLocale: Locale
+        @Environment(NativeLedgerSession.self) var ledger
+        @Environment(ShellState.self) var shell
+        @Environment(\.dismiss) var dismiss
+        @Environment(\.amountsHidden) var hidden
+        @Environment(\.locale) var displayLocale
+        @Environment(\.verticalSizeClass) var verticalSizeClass
+        @Environment(NativeBudgetUndoNotice.self) var notice: NativeBudgetUndoNotice?
+        @State var input: NativeBudgetInput
+        @State var limitText: String
+        @State var capText: String
+        @State var envelopeTexts: [EntityID<BudgetRule>: String]
+        @State var warnings: [NativeBudgetWarning]?
+        @State var interval: Int
+        @State var cycleUnit: BudgetCycleUnit
+        @State var repeats: Bool
+        @State var submission: NativeBudgetSubmission?
+        @State var invalid = false
+        @State var askDiscard = false
+        @State var nameDisplay = NativeRetainedNameInput()
+        @FocusState var focused: String?
+        @State var typedFields: Set<String> = []
+        @State var recovery: NativePlanningDraftSession?
+        @State var removeLocked = false
+        let restoring: NativePlanningDraft?
+        let inputLocale: Locale
 
         init(input: NativeBudgetInput, locale: Locale, draft: NativePlanningDraft?) {
             _input = State(initialValue: input); inputLocale = locale; restoring = draft
@@ -125,7 +125,7 @@
             }
         }
 
-        private var editor: some View {
+        var editor: some View {
             ScrollViewReader { proxy in
                 LumenForm {
                     identitySection
@@ -150,11 +150,11 @@
     }
 
     extension NativeBudgetForm {
-        private func effectiveCycle(_ value: NativeBudgetInput) -> BudgetCycle {
+        func effectiveCycle(_ value: NativeBudgetInput) -> BudgetCycle {
             repeats ? cycleUnit.cycle(interval) : value.singleCycle
         }
 
-        private var scheduleSection: some View {
+        var scheduleSection: some View {
             Section {
                 NativeBudgetCycleFields(
                     repeats: $repeats, unit: $cycleUnit, interval: $interval, anchor: date(\.anchor),
@@ -164,7 +164,7 @@
             .disabled(busy || prepared != nil)
         }
 
-        @ViewBuilder private var rolloverFields: some View {
+        @ViewBuilder var rolloverFields: some View {
             Picker(selection: $input.rollover) {
                 Text.shell("No rollover").tag(RolloverMode.none)
                 Text.shell("Positive rollover").tag(RolloverMode.positiveOnly)
@@ -178,7 +178,7 @@
             }
         }
 
-        @ViewBuilder private var draftSections: some View {
+        @ViewBuilder var draftSections: some View {
             NativeBudgetEnvelopeSection(
                 envelopes: $input.envelopes, texts: $envelopeTexts, focused: $focused,
                 typedFields: $typedFields, reasons: saveReasons.mapValues(\.row)
@@ -224,13 +224,13 @@
     }
 
     extension NativeBudgetForm {
-        private var usesCompactInputActions: Bool { verticalSizeClass == .compact && focused != nil }
+        var usesCompactInputActions: Bool { verticalSizeClass == .compact && focused != nil }
 
-        private var saveUnavailable: Bool {
+        var saveUnavailable: Bool {
             busy || ledger.isSaving || ledger.isLoading || (prepared == nil && amounts == nil)
         }
 
-        private var inputDoneAction: some View {
+        var inputDoneAction: some View {
             Button {
                 focused = nil
             } label: {
@@ -241,13 +241,13 @@
             .accessibilityIdentifier("native.budget.inputDone")
         }
 
-        private var footer: some View {
+        var footer: some View {
             NativeBudgetInputFooter(
                 showDone: focused != nil, retrying: prepared != nil, saveUnavailable: saveUnavailable,
                 reason: saveReason, done: { focused = nil }, save: save)
         }
 
-        private var identitySection: some View {
+        var identitySection: some View {
             Section {
                 Text(verbatim: shell.space.name)
                 Text.shell("Expense limit").font(.footnote).foregroundStyle(Lumen.secondaryInk)
@@ -281,16 +281,16 @@
             .disabled(busy || prepared != nil)
         }
 
-        private var prepared: NativeBudgetPrepared? { submission?.pending }
-        private var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
-        private var failure: NativeLedgerSession.Failure? { submission?.failure }
-        private func clearPrivateInputPermission() {
+        var prepared: NativeBudgetPrepared? { submission?.pending }
+        var saved: Bool { submission?.saved == true || recovery?.saved == true }
+        var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        var failure: NativeLedgerSession.Failure? { submission?.failure }
+        func clearPrivateInputPermission() {
             typedFields.removeAll()
             nameDisplay.reset()
         }
 
-        private var nameText: Binding<String> {
+        var nameText: Binding<String> {
             Binding(
                 get: { nameDisplay.text(input.name, hidden: hidden, focused: focused == "native.budget.name") },
                 set: { value in
@@ -302,116 +302,6 @@
                 })
         }
 
-    }
-
-    extension NativeBudgetForm {
-        private var texts: NativeBudgetFormAmounts.Texts {
-            .init(limit: limitText, cap: capText, envelopes: envelopeTexts)
-        }
-
-        private var amounts: NativeBudgetAmounts? {
-            NativeBudgetFormAmounts.save(input, texts: texts, locale: inputLocale, minimums: minimums)
-        }
-
-        private var minimums: [EntityID<BudgetRule>: Money] {
-            NativeBudgetPreparation.envelopeMinimumsIfAvailable(checkInput) ?? [:]
-        }
-
-        private var saveReasons: [EntityID<BudgetRule>: NativeBudgetFormAmounts.ReasonText] {
-            NativeBudgetFormAmounts.reasonTexts(
-                checkInput, texts: texts, locale: inputLocale, minimums: minimums,
-                shown: .init(
-                    categories: ledger.book?.catalog.categories ?? [], locale: displayLocale, hidden: hidden))
-        }
-
-        private var saveReason: String? { NativeBudgetFormAmounts.first(saveReasons, in: input) }
-
-        private var rawContent: NativePlanningDraftContent? {
-            var value = input; value.cycle = effectiveCycle(value)
-            return .budget(value, limitText: limitText, capText: capText, envelopeTexts: envelopeTexts)
-        }
-
-        private var checkInput: NativeBudgetInput {
-            var value = input; value.cycle = effectiveCycle(value)
-            return value
-        }
-
-        private var checkAmounts: NativeBudgetAmounts? {
-            NativeBudgetFormAmounts.check(input, texts: texts, locale: inputLocale)
-        }
-
-        private var envelopeTotal: some View {
-            LabeledContent {
-                if hidden {
-                    Text.shell("Amounts are hidden")
-                } else if let total = NativeBudgetFormAmounts.total(input, texts: texts, locale: inputLocale) {
-                    Text(verbatim: Localizer(locale: inputLocale).money(total)).monospacedDigit()
-                } else {
-                    Text.shell("Unavailable")
-                }
-            } label: {
-                Text.shell("Budget limit")
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("native.budget.limit.total")
-        }
-
-        private func reviewAgain() async {
-            guard let fresh = input.startingFreshReviewIfAvailable() else { invalid = true; return }
-            if let submission, !(await submission.reviewAgain()) { return }
-            guard await recovery?.discard() == true else { return }
-            input = fresh; invalid = false
-            if let rawContent {
-                let model = NativePlanningDraftSession(ledger: ledger)
-                recovery = model
-                await model.start(content: rawContent, locale: inputLocale)
-            }
-        }
-        private func save() {
-            guard !busy else { return }
-            focused = nil; nameDisplay.reset()
-            do {
-                let model = submission ?? NativeBudgetSubmission(ledger: ledger)
-                guard model.ledger === ledger else { invalid = true; return }
-                submission = model
-                if prepared == nil {
-                    guard let read = ledger.financialRead, let amounts else { invalid = true; return }
-                    input.cycle = effectiveCycle(input)
-                    let review = try NativeBudgetPreparation.prepare(
-                        input, amounts: amounts, read: read,
-                        deviceID: ledger.deviceID, at: Date())
-                    guard model.prepare(review) else { invalid = true; return }
-                }
-                focused = nil; invalid = false
-                Task {
-                    guard let recovery, let review = model.pending else { invalid = true; return }
-                    if let rawContent { recovery.updateInput(rawContent) }
-                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: Date()) else {
-                        invalid = true; return
-                    }
-                    await model.submit(at: Date())
-                    guard model.saved else { return }
-                    await recovery.finishAccepted()
-                }
-            } catch { invalid = true }
-        }
-
-        private func moneyField(_ title: LocalizedStringKey, text: Binding<String>, identifier: String) -> some View {
-            NativeBudgetMoneyField(
-                label: Text.shell(title), text: text, identifier: identifier, focused: $focused,
-                typedFields: $typedFields)
-        }
-
-        private func date(_ path: WritableKeyPath<NativeBudgetInput, FinancialDate>) -> Binding<Date> {
-            Binding(
-                get: { NativeFinancialDay.display(input[keyPath: path]) ?? Date() },
-                set: { value in
-                    let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: value)
-                    guard let year = parts.year, let month = parts.month, let day = parts.day else { return }
-                    guard let date = FinancialDate.ifValid(year: year, month: month, day: day) else { return }
-                    input[keyPath: path] = date
-                })
-        }
     }
 
 #endif

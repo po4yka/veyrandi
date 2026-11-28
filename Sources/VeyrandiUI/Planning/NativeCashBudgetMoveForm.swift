@@ -5,28 +5,28 @@
     import VeyrandiCore
 
     struct NativeCashBudgetMoveForm: View {
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.dismiss) private var dismiss
-        @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
-        @Environment(\.nativePalette) private var palette
-        @Environment(\.amountsHidden) private var hidden
-        @State private var input: NativeCashBudgetMoveInput
-        @State private var amountText = ""
-        @State private var typedAmount = false
-        @State private var submission: NativeCashBudgetReviewSubmission?
-        @State private var invalid = false
-        @State private var askDiscard = false
-        @State private var askProtected = false
-        @FocusState private var focused: Bool
-        @State private var recovery: NativePlanningDraftSession?
-        private let restoring: NativePlanningDraft?
-        private let inputLocale: Locale
-        private var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
-        private var prepared: NativeCashBudgetReviewSubmission.Pending? { submission?.pending }
-        private var failure: NativeLedgerSession.Failure? { submission?.failure }
-        private var currency: Currency { input.budget.plan.budget.definition.currency }
+        @Environment(\.nativeOverviewReferenceDate) var referenceDate
+        @Environment(NativeLedgerSession.self) var ledger
+        @Environment(\.dismiss) var dismiss
+        @Environment(NativeBudgetUndoNotice.self) var notice: NativeBudgetUndoNotice?
+        @Environment(\.nativePalette) var palette
+        @Environment(\.amountsHidden) var hidden
+        @State var input: NativeCashBudgetMoveInput
+        @State var amountText = ""
+        @State var typedAmount = false
+        @State var submission: NativeCashBudgetReviewSubmission?
+        @State var invalid = false
+        @State var askDiscard = false
+        @State var askProtected = false
+        @FocusState var focused: Bool
+        @State var recovery: NativePlanningDraftSession?
+        let restoring: NativePlanningDraft?
+        let inputLocale: Locale
+        var saved: Bool { submission?.saved == true || recovery?.saved == true }
+        var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        var prepared: NativeCashBudgetReviewSubmission.Pending? { submission?.pending }
+        var failure: NativeLedgerSession.Failure? { submission?.failure }
+        var currency: Currency { input.budget.plan.budget.definition.currency }
 
         init(input: NativeCashBudgetMoveInput, locale: Locale, draft: NativePlanningDraft?) {
             var value = input; value.confirmedProtectedRelease = false
@@ -34,21 +34,21 @@
             if case .cashMove(_, let text) = draft?.content { _amountText = State(initialValue: text) }
         }
 
-        private var amount: Money? {
+        var amount: Money? {
             LocalizedMoneyInput.amount(amountText, currency: currency, locale: inputLocale)
         }
-        private var destinations: [NativeCashBudgetSource] {
+        var destinations: [NativeCashBudgetSource] {
             ledger.book.map { NativeCashBudgetMovePreparation.destinations(for: input, in: $0) } ?? []
         }
-        private var preview: NativeCashBudgetMovePreview? {
+        var preview: NativeCashBudgetMovePreview? {
             guard let read = ledger.financialRead, let amount else { return nil }
             return NativeCashBudgetMovePreparation.previewIfAvailable(input, amount: amount, read: read)
         }
-        private var refused: Bool {
+        var refused: Bool {
             guard let preview else { return true }
             return preview.breachesMinimumReserve || preview.backingShortage.isPositive
         }
-        private var rawContent: NativePlanningDraftContent? { .cashMove(input, amountText: amountText) }
+        var rawContent: NativePlanningDraftContent? { .cashMove(input, amountText: amountText) }
 
         var body: some View {
             NavigationStack {
@@ -94,7 +94,7 @@
             }
         }
 
-        @ViewBuilder private var stackContent: some View {
+        @ViewBuilder var stackContent: some View {
             Group {
                 if saved {
                     LumenForm {
@@ -144,7 +144,7 @@
 
         }
 
-        private var editor: some View {
+        var editor: some View {
             LumenForm {
                 Section {
                     amountField
@@ -176,7 +176,7 @@
             }
         }
 
-        private var amountField: some View {
+        var amountField: some View {
             LabeledContent {
                 TextField(
                     text: Binding(
@@ -196,7 +196,7 @@
     }
 
     extension NativeCashBudgetMoveForm {
-        private var destinationPicker: some View {
+        var destinationPicker: some View {
             Picker(
                 selection: Binding(
                     get: { input.destinationBudget?.plan.budget.id },
@@ -218,7 +218,7 @@
             .accessibilityIdentifier("native.budget.cash.move.destination")
         }
 
-        private var periodPicker: some View {
+        var periodPicker: some View {
             Picker(selection: $input.destinationPeriod) {
                 Text.shell("Choose period").tag(Optional<BudgetPeriod>.none)
                 ForEach(destinationPeriods, id: \.id) { period in
@@ -231,7 +231,7 @@
             .accessibilityIdentifier("native.budget.cash.move.period")
         }
 
-        private var destinationPeriods: [BudgetPeriod] {
+        var destinationPeriods: [BudgetPeriod] {
             (input.destinationBudget?.plan.periods ?? []).filter {
                 $0.metadata.state.isActive && $0.id != input.period.id
             }
@@ -240,57 +240,7 @@
     }
 
     extension NativeCashBudgetMoveForm {
-        @ViewBuilder private func previewSection(_ value: NativeCashBudgetMovePreview) -> some View {
-            Section {
-                beforeAfter("From envelope", value.sourceBefore, value.sourceAfter)
-                beforeAfter("To envelope", value.destinationBefore, value.destinationAfter)
-                if !hidden {
-                    if let shortfall = value.newShortfall { money("New target shortfall", shortfall) }
-                    if value.breachesMinimumReserve { Text.shell("This move goes below the minimum reserve.") }
-                    if value.backingShortage.isPositive {
-                        money(
-                            "Funding shortage", value.backingShortage,
-                            identifier: "native.budget.cash.move.shortage")
-                    }
-                }
-            }
-        }
-
-        private func beforeAfter(_ title: LocalizedStringKey, _ before: Money, _ after: Money) -> some View {
-            LabeledContent {
-                if hidden {
-                    Text.shell("Amounts are hidden")
-                } else {
-                    let format = Localizer(locale: inputLocale)
-                    Text(verbatim: format.money(before) + " → " + format.money(after)).monospacedDigit()
-                }
-            } label: {
-                Text.shell(title)
-            }
-            .accessibilityElement(children: .combine)
-        }
-
-        private func money(_ title: LocalizedStringKey, _ value: Money, identifier: String = "") -> some View {
-            LabeledContent {
-                if hidden {
-                    Text.shell("Amounts are hidden")
-                } else {
-                    Text(verbatim: Localizer(locale: inputLocale).money(value)).monospacedDigit()
-                }
-            } label: {
-                Text.shell(title)
-            }
-            .accessibilityElement(children: .combine).accessibilityIdentifier(identifier)
-        }
-
-        private func periodTitle(_ range: FinancialDateRange) -> String {
-            guard let start = NativeFinancialDay.display(range.start), let end = NativeFinancialDay.display(range.end)
-            else { return "" }
-            return start.formatted(.dateTime.locale(inputLocale).year().month().day()) + " – "
-                + end.formatted(.dateTime.locale(inputLocale).year().month().day())
-        }
-
-        private var failureSection: some View {
+        var failureSection: some View {
             Section {
                 Text.shell(
                     failure == .unknownOutcome
@@ -308,7 +258,7 @@
             .accessibilityIdentifier("native.budget.cash.move.failure")
         }
 
-        private func confirm() {
+        func confirm() {
             if prepared == nil, input.allocation.assignment.protected, !input.confirmedProtectedRelease {
                 askProtected = true
             } else {
@@ -316,7 +266,7 @@
             }
         }
 
-        private func reviewAgain() async {
+        func reviewAgain() async {
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
                 let fresh = input.startingFreshReviewIfAvailable(
                     read: read, cutoff: today, timeZoneIdentifier: TimeZone.current.identifier)
@@ -329,9 +279,9 @@
             await model.start(content: .cashMove(fresh, amountText: amountText), locale: inputLocale)
         }
 
-        private var clock: Date { NativeFinancialDay.instant(referenceDate) }
+        var clock: Date { NativeFinancialDay.instant(referenceDate) }
 
-        private func save() {
+        func save() {
             guard !busy else { return }
             do {
                 let model = submission ?? NativeCashBudgetReviewSubmission(ledger: ledger)
