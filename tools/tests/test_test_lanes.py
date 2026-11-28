@@ -605,7 +605,7 @@ class PackageCheckCommandTests(unittest.TestCase):
         self.assertIn("          .local-output/tests-*-tests.json\n", retention)
 
     def assert_check_command(self, coverage_status=0, probe_status=0, failing_probes=None,
-                             xcodegen_version="Version: 2.46.0"):
+                             xcodegen_version="Version: 2.49.0"):
         probes = {"screen-text": "tools/screen_text_lint.py", "project": "tools/verify-project.py",
                   "color-tokens": "tools/color_tokens.py"}
         failing_probes = failing_probes or (list(probes) if probe_status else [])
@@ -677,9 +677,9 @@ class PackageCheckCommandTests(unittest.TestCase):
                 capture_output=True, text=True, check=False,
             )
             invocations = [json.loads(line) for line in calls.read_text().splitlines()]
-            if xcodegen_version != "Version: 2.46.0":
+            if xcodegen_version != "Version: 2.49.0":
                 self.assertEqual(result.returncode, 1, result.stderr)
-                self.assertIn("Use XcodeGen 2.46.0.", result.stderr)
+                self.assertIn("Use XcodeGen 2.49.0.", result.stderr)
                 self.assertEqual(invocations, [["xcodegen", "--version"]])
                 return
             self.assertEqual(result.returncode, probe_status or coverage_status, result.stderr)

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-test "$(xcodegen --version)" = 'Version: 2.46.0' || { echo 'Use XcodeGen 2.46.0.' >&2; exit 1; }
+test "$(xcodegen --version)" = 'Version: 2.49.0' || { echo 'Use XcodeGen 2.49.0.' >&2; exit 1; }
 test "$(node --version)" = 'v26.13.1' || { echo 'Use Node 26.13.1: mise exec -- ./tools/check.sh.' >&2; exit 1; }
 
 # The source checks are independent and write no shared file, so they run at the same time.
