@@ -110,8 +110,9 @@ layers makes the light quieter on the open page and more effective in the
 surfaces above it. The veil refracts the light, and the light and the veil
 respond to the tilt of the device, to a touch, and to a scroll. The technical
 level of the shaders and of the procedural generation goes up, and the app stays
-native to iOS 27. The stage is planned and not built: the current rules stay in
-force until a part is built and accepted. The
+native to iOS 27. The Overview root in a compact width has the light and the
+veil (2026-11-29); for each other part the current rules stay in
+force until that part is built and accepted. The
 [Lumen foundation](docs/design/overview-visual-foundation.md#light-optics) owns
 the direction, [section 9](docs/design/spec/09-visual-system.md#stage-boundary)
 owns the stages, and the

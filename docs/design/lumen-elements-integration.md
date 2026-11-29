@@ -20,7 +20,7 @@ The lab is `Sources/VeyrandiUI/DesignSystem/LumenLab*.swift`: 29 files with abou
 | The day line | The lead of the Transactions root | The first prototype only | [plan 2.2](lumen-elements-plan.md#22-transactions-the-day-line) | No audit was made, as the other four hero marks had |
 | The current | The lead of the Overview root | Built in production | [plan R8](lumen-elements-plan.md#r8-the-hero-current) | The slow wave waits for the owner. It is the most expensive loop |
 
-Also in the tree, from another line of work: the light optics field (`LumenOptics*.swift`, about 1,000 lines, gallery argument `-show-light-optics`) with its own tilt filter, scroll response, and device motion read.
+Also in the tree, from another line of work: the light optics field (`LumenOptics*.swift`, about 1,000 lines, gallery argument `-show-light-optics`) with its own tilt filter and device motion read (its scroll response was removed on 2026-11-29: the light stays in place while its page scrolls).
 
 ## 2. Principles
 
@@ -127,7 +127,7 @@ The owner answered four questions of section 8 on 2026-11-29, each from a list o
 
 Question 2 (the order) has no answer and needs none: the chip, the day line, and the compact goal forms do not need the shared kit, so they start at the same time as the kit. The reserve, the spectrum, the hem, and the large goal form start when the kit is on `main`. Question 5 (the decision log) follows the [design guide](AGENTS.md): each element change adds its own dated entries to the log.
 
-Step 0, the color of the data spans, is merged (commit `c2147fa5f`).
+Step 0, the color of the data spans, is merged (commit `c2147fa5f`). The shared work S1 to S8 is merged also: the hero kit (`LumenHero*.swift`, `LumenThreadPaint.swift`) with the current as its first user. The kit reads the tilt with `moment(at:)` of the light optics responses.
 
 ## Limits of this evidence
 

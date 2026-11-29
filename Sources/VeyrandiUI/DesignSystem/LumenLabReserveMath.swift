@@ -140,13 +140,13 @@
 
     enum LumenLabReserveBand {
         static let limits = 0.15...0.4
-        static let chosen = 0.25
+        static let chosen = LumenHeroBand.limit
 
         static func cover(
-            at place: Double, tilt: Double, width: Double = LumenLabBand.width, limit: Double = LumenLabBand.limit
+            at place: Double, tilt: Double, width: Double = LumenHeroBand.width, limit: Double = LumenHeroBand.limit
         ) -> Double {
             let most = min(max(limit, limits.lowerBound), limits.upperBound)
-            return most * min(max(LumenLabBand.gain(at: place, tilt: tilt, width: width), 0), 1)
+            return most * min(max(LumenHeroBand.gain(at: place, tilt: tilt, width: width), 0), 1)
         }
 
         static func strength(_ base: Double, cover: Double) -> Double {
