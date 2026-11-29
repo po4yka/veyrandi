@@ -18,7 +18,7 @@
     struct LumenOpticsLook: Equatable, Sendable {
         var edge: Double
         var decay: Double
-        var strength = 1.0
+        var strength: Double
         var rays: Double
         var bevel = 11.0
         var thickness = 14.0
@@ -35,14 +35,17 @@
         static func look(_ variant: LumenOpticsVariant, dark: Bool, tuning: [String: Double]) -> LumenOpticsLook? {
             guard variant == .optics else { return nil }
             var look = LumenOpticsLook(
-                edge: 0.45, decay: 1.8, rays: 0.8, rim: dark ? 0.55 : 0.8, hairline: dark ? 0.08 : 0.1,
-                white: dark ? 0 : 0.55)
+                edge: 0.45, decay: 1.8, strength: strength(dark: dark), rays: rays(dark: dark), rim: dark ? 0.55 : 0.8,
+                hairline: dark ? 0.08 : 0.1, white: dark ? 0 : 0.55)
             look.edge = tuning["edge"] ?? look.edge
             look.decay = tuning["decay"] ?? look.decay
             look.rays = tuning["rays"] ?? look.rays
             look.strength = tuning["strength"] ?? look.strength
             return look
         }
+
+        static func strength(dark: Bool) -> Double { dark ? 1 : 4 }
+        static func rays(dark: Bool) -> Double { dark ? 0.8 : 1 }
     }
 
     enum LumenOpticsDay: Int, CaseIterable, Identifiable, Sendable {
@@ -97,6 +100,7 @@
         var paused: Bool
         var edgeShare = 0.4
         var bright: Color?
+        var brightIsLight = true
 
         static let space = "lumenOptics"
         static let reach = 420.0

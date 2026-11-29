@@ -13,6 +13,7 @@
         @State private var lines = Self.argument("lines") == 1
         @State private var tilts = Self.argument("tilt") != 0
         @State private var day = LumenOpticsDay(rawValue: Int(Self.argument("day") ?? 3)) ?? .both
+        @State private var knobs = Self.tuning
         @State private var responses: LumenOpticsResponses
         @State private var position = ScrollPosition()
         @State private var onScreen = false
@@ -30,7 +31,7 @@
 
         private static var tuning: [String: Double] {
             var values: [String: Double] = [:]
-            for name in ["edge", "decay", "rays", "strength"] { values[name] = argument(name) }
+            for name in ["edge", "decay", "rays", "strength", "lift", "stops"] { values[name] = argument(name) }
             return values
         }
 
@@ -149,17 +150,19 @@
                         .accessibilityLabel(Text(verbatim: "Response to the tilt of the device"))
                         .accessibilityIdentifier("optics.tilt")
                 }
+                LumenOpticsKnobs(values: $knobs, dark: colorScheme == .dark)
                 if colorScheme == .light {
-                    HStack(spacing: 8) {
-                        Picker(selection: $day) {
-                            ForEach(LumenOpticsDay.allCases) { Text(verbatim: $0.title).tag($0) }
-                        } label: {
-                            Text(verbatim: "Light appearance")
-                        }
-                        .accessibilityIdentifier("optics.day")
+                    Picker(selection: $day) {
+                        ForEach(LumenOpticsDay.allCases) { Text(verbatim: $0.title).tag($0) }
+                    } label: {
+                        Text(verbatim: "Light appearance")
                     }
+                    .accessibilityIdentifier("optics.day")
                     TimelineView(.periodic(from: .now, by: 1)) { _ in
-                        Text(verbatim: Self.headroom).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        let low = light(inset: SIMD2(0, 0))?.brightIsLight == false
+                        Text(verbatim: Self.headroom + (low ? " · light is darker than the page" : ""))
+                            .font(.footnote)
+                            .foregroundStyle(low ? Lumen.overspend : Lumen.secondaryInk)
                     }
                 }
             }
@@ -190,9 +193,44 @@
         private func light(inset: SIMD2<Double>) -> LumenOpticsLight? {
             LumenOpticsRecipe(
                 variant: variant, mood: mood, lines: lines, day: day, dark: colorScheme == .dark,
-                tuning: Self.tuning, hasRange: !lowPower, palette: palette, environment: environment
+                tuning: knobs, hasRange: !lowPower, palette: palette, environment: environment
             )
             .light(inset: inset, scale: displayScale, still: reduceMotion, paused: !runs)
+        }
+    }
+
+    private struct LumenOpticsKnobs: View {
+        @Binding var values: [String: Double]
+        let dark: Bool
+
+        var body: some View {
+            HStack(spacing: 12) {
+                knob("Light", key: "strength", in: 0.5...8, step: 0.5, start: LumenOpticsLook.strength(dark: dark))
+                knob("Rays", key: "rays", in: 0...1, step: 0.1, start: LumenOpticsLook.rays(dark: dark))
+            }
+            if !dark {
+                HStack(spacing: 12) {
+                    knob("White", key: "lift", in: 0...1, step: 0.05, start: LumenOpticsRecipe.brightLift)
+                    knob("HDR", key: "stops", in: 0...2, step: 0.1, start: LumenOpticsRecipe.brightStops)
+                }
+            }
+        }
+
+        private func knob(
+            _ title: String, key: String, in range: ClosedRange<Double>, step: Double, start: Double
+        ) -> some View {
+            let value = Binding {
+                values[key] ?? start
+            } set: {
+                values[key] = $0
+            }
+            return VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: "\(title) \(value.wrappedValue.formatted(.number.precision(.fractionLength(2))))")
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(Lumen.secondaryInk)
+                Slider(value: value, in: range, step: step) { Text(verbatim: title) }
+                    .accessibilityIdentifier("optics.\(key)")
+            }
         }
     }
 

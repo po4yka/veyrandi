@@ -17,9 +17,9 @@
         private static let paperVeil = 0.85
         private static let paperLift = 0.4
         private static let paperMost: Float = 0.9
-        private static let brightLift = 0.3
+        static let brightLift = 0.35
+        static let brightStops = 1.2
         private static let darkNeutral = 0.6
-        private static let brightStops = 1.2
         private static let white = Color.Resolved(red: 1, green: 1, blue: 1)
         private static let black = Color.Resolved(red: 0, green: 0, blue: 0)
 
@@ -32,10 +32,16 @@
             let veil = paper ? Self.paperVeil : Double(Lumen.veil.resolve(in: environment).opacity)
             var stops = stops(page: page, card: card, veil: veil, lift: paper ? Self.paperLift : 0)
             var bright: Color?
-            if !dark, day.isBright, hasRange, let first = stops.first {
-                var plain = Self.mixed(first, with: Self.white, by: Self.brightLift)
+            var brightIsLight = true
+            let pure = self.stops(page: page, card: card, veil: veil, lift: 0).first
+            if !dark, day.isBright, hasRange, let pure {
+                var plain = Self.mixed(pure, with: Self.white, by: tuning["lift"] ?? Self.brightLift)
                 plain.opacity = 1
-                bright = Color(plain).exposureAdjust(Self.brightStops)
+                let exposure = tuning["stops"] ?? Self.brightStops
+                bright = Color(plain).exposureAdjust(exposure)
+                brightIsLight =
+                    LumenOpticsContrast.luminance(Self.plain(plain), gain: pow(2, exposure))
+                    >= LumenOpticsContrast.luminance(Self.plain(page))
             }
             if paper {
                 stops = stops.map { stop in
@@ -50,7 +56,12 @@
                 scale: scale, still: still, paused: paused)
             if paper { light.edgeShare = 1 }
             light.bright = bright
+            light.brightIsLight = brightIsLight
             return light
+        }
+
+        private static func plain(_ color: Color.Resolved) -> SIMD3<Double> {
+            SIMD3(Double(color.red), Double(color.green), Double(color.blue))
         }
 
         private var inks: [Color.Resolved] {

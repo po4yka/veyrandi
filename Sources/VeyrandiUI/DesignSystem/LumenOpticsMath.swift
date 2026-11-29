@@ -72,6 +72,13 @@
             0.2126 * linear(color.x) + 0.7152 * linear(color.y) + 0.0722 * linear(color.z)
         }
 
+        static func luminance(_ color: SIMD3<Double>, gain: Double) -> Double {
+            let red = min(linear(color.x) * gain, 1)
+            let green = min(linear(color.y) * gain, 1)
+            let blue = min(linear(color.z) * gain, 1)
+            return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+        }
+
         static func over(_ color: SIMD3<Double>, alpha: Double, on ground: SIMD3<Double>) -> SIMD3<Double> {
             color * alpha + ground * (1 - alpha)
         }

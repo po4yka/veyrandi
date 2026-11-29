@@ -316,6 +316,13 @@ The trace tool did not find the app process on the device after these runs, so d
 - The changes add no read of the light function, so the cost of a frame is the same by design. No trace ran after them: the trace tool does not find the app process.
 - The lint passed. No reviewer saw these changes.
 
+**The owner at the device (2026-11-29).** The owner looked at the fixed build in light appearance and said that the light is almost not visible. Two causes:
+
+- The light used 10 to 25 % of the alpha that its colors permit. The form of the light (the decay above the hem, the rays, the folds, two curtains) holds it there, and the old strength had a limit of 1.
+- The bright color was made from the paper tint, which has a part of white already, so it had 58 % of white and not the 30 % of the value.
+
+The changes: a strength above 1 makes the light stronger, and a soft limit holds its alpha under the smallest alpha of the three colors; the bright color comes from the pure color of the mood. The start values in light appearance are a strength of 4, the rays at 1, 35 % of white, and 1.2 stops; dark appearance does not change (its capture is the same in each pixel region that was measured). The gallery has a slider for each of the four values, and it shows a warning when the bright color is darker than the page, because the dark text then loses contrast. The owner selects the values at the device; the values above are not a decision yet.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.

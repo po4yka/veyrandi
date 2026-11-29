@@ -76,7 +76,8 @@ static float2 opticsCurtain(float2 point, OpticsLight light, float depth, float 
 
 /// The light at a point of the screen, as a premultiplied tint. Two curtains and a weak tint under the bars.
 /// The color depends on the height above the hem only, so time moves the luminance and not the hue. The
-/// weights sum to 1, so the tint is never stronger than its colors permit.
+/// weights sum to 1, so the tint is never stronger than its colors permit. A strength above 1 makes the light
+/// stronger; a soft limit then holds its alpha under the smallest alpha of the three colors.
 static float4 opticsLight(float2 point, OpticsLight light, float detail) {
     point += light.shift;
     float4 sum = float4(0.0);
@@ -92,7 +93,10 @@ static float4 opticsLight(float2 point, OpticsLight light, float detail) {
     }
     float fall = 1.0 - smoothstep(0.0, 1.0, max(point.y - light.shape.x, 0.0) / max(light.shape.y * 1.6, 1.0));
     sum += light.second * (0.1 * fall);
-    return sum * clamp(light.form.x, 0.0, 1.0);
+    float gain = max(light.form.x, 0.0);
+    if (gain <= 1.0) { return sum * gain; }
+    float most = max(min(light.first.a, min(light.second.a, light.third.a)), 0.001);
+    return sum * (most * (1.0 - exp(-sum.a * gain / most)) / max(sum.a, 0.0001));
 }
 
 /// A ring that goes out from a touch and fades. `touch` is the point of the screen, the seconds since the touch,

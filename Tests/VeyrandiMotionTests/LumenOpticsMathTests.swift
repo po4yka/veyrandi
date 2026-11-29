@@ -141,4 +141,12 @@ struct LumenOpticsContrastTests {
         let pale = SIMD3<Double>(0.9, 0.9, 0.9)
         #expect(LumenOpticsContrast.limit(inks: [Self.black], tints: [pale], grounds: [Self.white]) == 1)
     }
+
+    @Test("A gain makes a color lighter, and each channel stops at the white of the display")
+    func gain() {
+        let mint = SIMD3<Double>(0.5, 0.9, 0.8)
+        #expect(LumenOpticsContrast.luminance(mint, gain: 1) == LumenOpticsContrast.luminance(mint))
+        #expect(LumenOpticsContrast.luminance(mint, gain: 2) > LumenOpticsContrast.luminance(mint))
+        #expect(LumenOpticsContrast.luminance(mint, gain: 100) == 1)
+    }
 }
