@@ -421,6 +421,19 @@ Carry changed in two points:
 
 The check device had two sessions on it. A session on the branch `main` installed its build at 13:08, and that build has no lab, so the reserve page did not open. The device screenshots of this record are `device/wedge-under.png` and `device/installed.png` only.
 
+### 8.1 Owner decision: Wedge
+
+The owner looked at the new Carry and at Wedge on the iPhone on 2026-11-29 and selected **Wedge**. After today the mark shows only the tracks that the even pace keeps, with no light. The decision "nothing extrapolates after today" stays as it is. Carry stays in the lab as the rejected comparison; no production work uses it.
+
+The form of the reserve after the answers of this record:
+
+- Wedge, with the thread edge and its thin exact curve.
+- A pitch of 4 pt, a smooth dashed line for a planned payment, and room below the baseline only when something is there.
+- Neutral threads above the even pace, the exact scale below the baseline, and a running light on the overspend.
+- A highlight band of 25 %.
+
+The weak first day stays: on the first days the mark is mostly the dim wedge. The owner accepted this with the choice of Wedge.
+
 ## Not verified
 
 - No variant ran on a device. The owner saw three contact sheets and no variant in motion. Each judgment of this record is from Simulator screenshots.
