@@ -27,7 +27,7 @@ While Search is off, Transactions SHALL show the day line below the period row: 
 
 ### Requirement: Day line period
 
-The period of the day line SHALL be the selected month, or the date range of the filters when the range has a start and an end. A period of 62 days or less SHALL have one slot for each day. A longer period SHALL have one slot for each calendar week, with the first weekday of the locale. Transactions SHALL show no day line for a period of more than 366 days, for a date range with one open end, and for the Draft and Planned states.
+The period of the day line SHALL be the selected month, or the date range of the filters when the range has a start and an end. A period of 62 days or less SHALL have one slot for each day. A longer period SHALL have one slot for each calendar week, with the first weekday of the locale. Transactions SHALL show no day line for a period of more than 366 days, for a date range with one open end, and for the Draft, Planned, and Dated after today states.
 
 #### Scenario: Date range of one year
 
@@ -47,7 +47,7 @@ The longest strand SHALL be the largest expense of a slot, and the longest stem 
 
 - **WHEN** one day has an expense of 940 EUR and the next largest day has 88 EUR
 - **THEN** the strand of 88 EUR has the full length
-- **AND** the strand of 940 EUR has the full length with a break mark and the amount "940 €"
+- **AND** the strand of 940 EUR has the full length with a break mark and its amount with no fraction digits in the format of the locale
 
 ### Requirement: Day line selection
 
@@ -77,7 +77,7 @@ A tap on the day line SHALL select the nearest day that has a record on or befor
 
 ### Requirement: Day line states
 
-While amounts are hidden, each day with a record SHALL show one short mark of one length, and the day line SHALL show no amount. A slot that has a record with no rate SHALL show no strand and no stem, and the thread across it SHALL be dashed. A period with no record SHALL show the thread alone at a lower height. With Increase Contrast the day line SHALL use the label color with heavier strokes and no category color. In a right-to-left layout the first day SHALL be at the right.
+While amounts are hidden, each day with a record SHALL show one short mark of one length, and the day line SHALL show no amount. A slot that has a record with no rate SHALL show no strand and no stem, and the thread across it SHALL be dashed. A period with no record SHALL show the thread alone at a lower height.
 
 #### Scenario: Hidden amounts
 
@@ -94,9 +94,24 @@ While amounts are hidden, each day with a record SHALL show one short mark of on
 - **WHEN** the selected month has no record
 - **THEN** the day line shows the thread and no strand, above the text "No records in" with the month
 
+### Requirement: Day line appearance
+
+The end of a strand SHALL take the color of the category with the largest expense of its slot, and a stem SHALL use the positive color. With Increase Contrast the thread, the strands, and the stems SHALL use the label color with heavier strokes and no category color. In a right-to-left layout the first day SHALL be at the right.
+
+#### Scenario: Increase Contrast
+
+- **WHEN** Increase Contrast is on
+- **THEN** each strand and each stem uses the label color
+- **AND** an income is above the thread and an expense is below it
+
+#### Scenario: Right to left
+
+- **WHEN** the layout is right to left
+- **THEN** the first day of the period is at the right end of the thread
+
 ### Requirement: Day line accessibility
 
-The day line SHALL be one adjustable accessibility element with the label "Days of the period". With no selected day its value SHALL be the count of the days that have records. With a selected day its value SHALL be the date, the count of its records, and its expense and its income; it SHALL have no amount while amounts are hidden or while the unit is time. An increment SHALL select the next day with a record, and a decrement the day before.
+The day line SHALL be one adjustable accessibility element with the label "Days of the period". With no selected day its value SHALL be the count of the days, or of the weeks for a period in weeks, that have records. With a selected day its value SHALL be the date, the count of its records, and its expense and its income; it SHALL have no amount while amounts are hidden or while the unit is time. An increment SHALL select the next day with a record, and a decrement the day before.
 
 #### Scenario: Value at rest
 

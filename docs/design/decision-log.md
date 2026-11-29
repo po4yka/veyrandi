@@ -301,3 +301,9 @@ The owner answered the questions of the [integration record](lumen-elements-inte
 
 - The highlight band of a tilt changes a hero thread by 25 % at most, for each hero bundle. This is one value. It replaces the start value of 30 % of the entry above, the 15 % of the first limit, and the separate value of the spectrum. The [Lumen foundation](overview-visual-foundation.md#motion) has the rule; `LumenHeroBand.limit` has the value.
 - Only the hero of a root moves in a loop. Each other mark moves only as the result of an event. The aurora stays a loop: it is the light, not a mark. The [Lumen foundation](overview-visual-foundation.md#motion) and [section 10](spec/10-motion-and-feedback.md) have the rule.
+
+The owner looked at the Simulator sheets of four variants of the day line, the hero mark of the Transactions root, and answered the three questions of the [day line record](lumen-elements-dayline.md#owner-selection-2026-11-29). Two answers change a rule.
+
+- The day line is the form Fringe: one thread for the period, a strand below it for the expense of each day that ends in the color of its largest category, and a stem above it for the income. It replaces the first form of the [Lumen elements plan](lumen-elements-plan.md#22-transactions-the-day-line), which was ink only at 44 pt. [Section 6](spec/06-entry-editing-and-review.md) has the rule.
+- A tap on a day of the day line filters the list to that day, and the line stays on the screen. It replaces the scroll of the list to that day.
+- The day line has no loop. This keeps the decision of 2026-11-28.

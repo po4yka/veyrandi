@@ -647,6 +647,11 @@ Russian), the long category name at 335 and 400 pt, AX3, Estimate, Incomplete,
 Error, hidden mode, the page card in the dark appearance, Uncategorized, an
 account chip in a sentence, and a wide hero at AX3.
 
+Five day line contracts render one board of nine synthetic states (a usual month,
+one large day, expense above the income, the first days, one year in weeks, no
+records, a selected day, hidden amounts, and two days with no rate) at 362 pt and 3x:
+light, dark, Increase Contrast, the AX3 text size, and a right-to-left layout.
+
 Normal test runs use recording mode `.never`. The runner checks for all reference
 files before invoking Xcode. A missing reference or changed
 image must fail without accepting a baseline. UI screenshot attachments help

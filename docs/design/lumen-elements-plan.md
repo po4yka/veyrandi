@@ -290,15 +290,15 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 ### 2.2 Transactions: the day line
 
 - **Value.** For each day of the period: the amount that went out and the amount that came in. Today the lead is the period row only; the contract adds one summary row (Income, Expense, Difference) and no chart.
-- **Picture.** One thread across the page is the period. The spending of a day hangs below the thread as a short ink thread. The income of a day rises above it in the positive color. This is "gains rise, losses hang" of section 5, and the side is the cue with no color. A future day is a ghost stub and today has the quiet slot, as in the Over time chart. It is the Over time chart in one line, with the same data.
+- **Picture (owner selection 2026-11-29: the form Fringe of the [day line record](lumen-elements-dayline.md)).** One thread across the page is the period: ink to today, and a track after today. The spending of a day hangs below the thread as a strand that ends in the color of its largest category. The income of a day rises above it as a stem with a head in the positive color. This is "gains rise, losses hang" of section 5, and the side is the cue with no color. Today is a head at the end of the ink. One large day has the break mark and its amount, with the scale rule of the Over time chart. It is the Over time chart in one line, with the same data. A period of more than 62 days shows one slot for each calendar week.
 - **Why this picture.** The list below is the same period in rows. The line shows where the weight of the period is before a scroll, and it is the index of the list.
-- **At rest.** Static ink. Height 44 pt.
-- **Touch.** A tap on a day scrolls the list to that day. A drag scrubs the days with the scrub lens of section 10 and a selection haptic for each day with records; on release the list scrolls to the selected day. A filter or a search changes the line to the result set.
+- **At rest.** Static, with no loop (owner selection 2026-11-29). Height 64 pt, and 24 pt for a period with no records.
+- **Touch (owner selection 2026-11-29).** A tap on a day sets the day filter of the list to the nearest day with records, with a selection haptic. The list does not scroll, and the line stays on the screen with each day of the period. A second tap on the selected day removes the filter. A tap on a week sets the date range of the filters to that week. A drag does not scrub the days. A filter changes the line to the result set. Search hides the line, and so do the Draft, Planned, and Dated after today states. This replaces the first text of 2026-11-28, in which a tap scrolled the list and a drag scrubbed the days.
 - **Tilt.** None.
 - **Scroll.** It leaves with the lead. The collapsed bar keeps the period as its subtitle.
-- **Reduce Motion.** No lens; the selected day gets a head. **Increase Contrast.** Heavier threads and a 2 pt baseline. **Reduce Transparency.** No change. **Accessibility text size.** The line keeps 44 pt below the summary row; it has no text.
-- **States.** Hidden amounts: the baseline only; a tap on a day still scrolls. Incomplete: a dashed baseline for the days with no total. Empty: the baseline.
-- **Accessibility.** One adjustable element. Each step moves one day with records and speaks the date and the two amounts.
+- **Reduce Motion.** No change: the line does not move, and the selected day gets a head. **Increase Contrast.** Ink only, with heavier strokes and no category color. **Reduce Transparency.** No change. **Accessibility text size.** The strokes follow the text size and the line keeps its height above the summary tiles; its only text is the amount of a large day.
+- **States.** Hidden amounts: the thread and one short mark of one length for each day with records; a tap on a day still filters. Incomplete: a dashed part of the thread for the days with no total. Empty: the thread and the head of today.
+- **Accessibility.** One adjustable element. Each step moves one day with records and speaks the date, the count of its records, and the two amounts.
 - **Cost.** M: one `Canvas`, the daily totals that the Over time chart has, and the scroll link through `lumenSectionID`. **Risk.** The scroll link in a long `List`. The owner accepted the mark on this root on 2026-11-28; it stays static, with no loop and no tilt response, because a person opens this root many times a day.
 
 ### 2.3 Planning: the reserve
@@ -525,7 +525,7 @@ The prototypes are SwiftUI code in `Sources/VeyrandiUI/DesignSystem/LumenLab*.sw
 | Analytics: the spectrum | `spectrum` | The lead bundle, the wedge, the five groups, the legend rows, a selection, and the hidden state |
 | Capital: the hem | `hem` | The assets and liabilities rays, the hem, the light on the hem, a scrub, and five states (`growth`, `slow`, `negative`, `single`, `hidden`). From 2026-11-29 the page shows the Sheet of [the hem record](lumen-elements-hem.md), with a range control and more states |
 | Capital: the lead on the optics light | `capital` | Added on 2026-11-29: the hem lead on the light optics prototype of `main`, with the range control, the press and hold, sample cards, and the hand-off on a scroll |
-| Transactions: the day line | `dayLine` | The line, the day ticks, the income marks, and the scroll of a list to a day |
+| Transactions: the day line | None; the page `dayLine` left the lab on 2026-11-29 | The form Fringe is in the Transactions root; the [day line record](lumen-elements-dayline.md) has the audit and the variants |
 | Sentence chip: the gem | `gem` | The sticker of today, the gem with three caustic strengths, and the flat chip |
 | Goal moment: the film pass | `goal` | The ring that closes and the film pass on the ring and on the card edge |
 | Overview: the current and its wave | `current` | The hero current with a switch for its slow wave |
@@ -596,7 +596,7 @@ Not measured: the energy (no power trace was recorded; the CPU share is the near
 4. **The caustic of the gem is not visible at the value of today.** At 14 % (light) and 22 % (dark) the capsule looks like the flat capsule of today. At twice that value the color reads as light from the gem, and at three times it is clear. The proposal of [R1](#r1-the-gem-and-its-caustic) held the strongest value at the value of today to keep the contrast; a visible caustic needs a higher value and a contrast test for the chip name.
 5. **The gem reads cleaner than the sticker at the size of the sentence.** With the tilt and with no keyline and no shadow, the tile has a clear edge on the page in light and dark appearance.
 6. **The spectrum works as drawn.** The groups, the rows, and the selection agree. The fan uses 56 % of the width and the rows use the other part.
-7. **The day line scrolls the list, and then it is not on the screen.** A tap on a day moved the list to that day, and the line left with the lead, as [2.2](#22-transactions-the-day-line) states. The person cannot use it again before a scroll to the top.
+7. **The day line scrolls the list, and then it is not on the screen.** A tap on a day moved the list to that day, and the line left with the lead, as the first text of [2.2](#22-transactions-the-day-line) stated. The person cannot use it again before a scroll to the top. The owner selection of 2026-11-29 replaced the scroll with a filter.
 8. **The film pass is strong.** In the frozen frames the whole ring has the film colors. This is the form that the owner selected.
 
 ### 4.5 What stays open

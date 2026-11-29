@@ -4,7 +4,7 @@
 
 - [ ] 1.1 `LumenDayLine` in `Sources/VeyrandiUI/DesignSystem`, with no DEBUG condition: the day and week slots, the scale with the break rule, the nearest slot with records, and the step of the adjustable action
 - [ ] 1.2 `NativeTransactionDayLine`: the period of the query, the report rows of the records of the result set, and the dates of a slot
-- [ ] 1.3 Host tests of the math
+- [ ] 1.3 Host tests of the math and of the data of a day
 
 ## 2. The mark and the root
 

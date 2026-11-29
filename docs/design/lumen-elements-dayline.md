@@ -1,6 +1,6 @@
 # Lumen elements: the day line (2026-11-29)
 
-Status: a dated design record and a proposal, not a rule. It audits the first prototype of the day line, the hero mark of the Transactions root, it records four new variants, and it records the owner selection of 2026-11-29: [Fringe](#owner-selection-2026-11-29). The variants are DEBUG prototypes with synthetic data. The production design is not built. [The Lumen elements plan](lumen-elements-plan.md) owns the shared grammar, the owner decisions, and the first prototype; this record does not change it. [The integration plan](lumen-elements-integration.md) owns the order of the production work. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
+Status: a dated design record and a proposal, not a rule. It audits the first prototype of the day line, the hero mark of the Transactions root, it records four new variants, and it records the owner selection of 2026-11-29: [Fringe](#owner-selection-2026-11-29). The variants were DEBUG prototypes with synthetic data. Fringe is in the Transactions root since the change `add-transactions-day-line` of 2026-11-29, and the lab page and its code are removed; [Part 6](#part-6-the-production-build-2026-11-29) has the production build. Parts 1 to 5 keep the text of the round, so they name lab code that is in the commits `e8ca98450` and `8b065d52f` and not in the tree. [The Lumen elements plan](lumen-elements-plan.md) owns the shared grammar, the owner decisions, and the first prototype; this record does not change it. [The integration plan](lumen-elements-integration.md) owns the order of the production work. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
 
 ## Question
 
@@ -21,7 +21,7 @@ The reserve, the spectrum, the hem, and the current each had an audit and a seco
 3. Four new variants are in the lab: Fringe, Pulse, Course, and Loom. They differ in structure, and each has six states, a selection with a readout, a filter of the list, a hidden form, and the mirror for right to left.
 4. This record recommended Fringe with the filter and with no loop. The owner selected these three on 2026-11-29.
 5. The math of the variants is in types that host tests reach, with 12 tests. No frame time was measured: the selected form is static.
-6. The production work needs four answers that the lab does not give. [Part 5](#part-5-the-production-work) has them.
+6. The production work needs four answers that the lab does not give. [Part 5](#part-5-the-production-work) has them, and [Part 6](#part-6-the-production-build-2026-11-29) has the answers of the production build.
 
 ## Part 1. Audit of the first prototype
 
@@ -304,6 +304,41 @@ Four points have no answer in the lab:
 3. **Incomplete days.** The plan requires a dashed part for the days with no total. The lab has no incomplete state.
 4. **The height of the empty form** (point 13 of 3.2).
 
+## Part 6. The production build (2026-11-29)
+
+The change `add-transactions-day-line` puts Fringe into the Transactions root. Its requirements are in the `app-shell` contract of `openspec/`; this part states what the build took from the lab and what it changed.
+
+### 6.1 What is built
+
+- **Place.** A row of the list below the period row and above the filter tokens, the record count, and the summary tiles. Search hides it with the period row.
+- **Data.** The rows of the report that the Over time chart uses, in the reporting currency (`NativeFinancialReport`), for the records that the query of the root returns. With a category filter the line has only the rows of that category. The line has its own load with a key that has no day filter, so a tap does not load it again.
+- **Period.** The selected month, or the date range of the filters when the range has two ends. A period of more than 62 days has one slot for each calendar week with the first weekday of the locale. A period of more than 366 days, a date range with one open end, and the Draft, Planned, and Dated after today states show no line.
+- **Selection.** A tap selects the nearest day with records and sets the day filter. A second tap removes it. A tap on a week sets the date range of the filters to that week.
+- **Drawing.** One static `Canvas` on `LumenThreadPaint` of the shared hero kit, with no clock, no band, and no response to a tilt. The values of the lab stay: 64 pt, the thread 20 pt from the top, strands of 40 pt at most, stems of 15 pt at most, the ink at 70 %, the track and the days that are not selected at 22 %, and a stroke 0.8 pt above the line of the kit.
+
+### 6.2 The four open points of Part 5
+
+| Point | Answer of the build |
+| --- | --- |
+| More than one currency | The lengths are in the reporting currency, as in the Over time chart. An amount that came from a conversion has "≈" in the caption of a large day and "About" in the spoken value |
+| The life-time unit | The lengths stay in money, because a length is a share of the period. The caption of a large day and the spoken amounts are absent while the unit is time |
+| Incomplete days | A slot that has a record with no rate has no strand and no stem; the thread across it is dashed, and its spoken value is "Incomplete" |
+| The height of the empty form | 24 pt: the track and the head of today, above the text "No records in" with the month |
+
+### 6.3 What the build does not have
+
+- **No drag.** A drag does not scrub the days: each step changes the filter and loads the list again, and the list has its own gestures. The scrub lens is not used.
+- **No month slot.** The report has a limit of 366 days, so calendar weeks are sufficient.
+- **No mood.** The light of the Transactions root does not take the difference of the period (S7 of the integration plan). The task of this element limits the kit to S5.
+- **A week tap replaces the date range.** The range that the person set before is not kept.
+- **A filtered line and the tiles use different units.** The tiles show each currency; the line shows the reporting currency.
+
+### 6.4 Tests and what the device look must show
+
+The math and the data of a day have host tests (`LumenDayLineMathTests`, `NativeTransactionDayLineDataTests`). Five snapshot contracts render one board of nine states in light and dark appearance, with Increase Contrast, at the AX3 text size, and right to left (`DayLineSnapshotTests`). One UI test taps a day, reads the spoken value and the Day token, and removes the filter (`NativeTransactionDayLineTests`). The `evidence.md` of the change has each command and its result.
+
+No build ran on a device. For the look of the owner (gate 7 of the integration plan), open the Transactions root of a book with records in the selected month, in light and dark appearance. The line has no loop, so gates 4 and 5 (the trace with a loop, the cost of a loop) do not apply; a trace of a scroll of the root with the line on the screen is sufficient. The states to look at: the month at rest, a tap on a day and a second tap, a month with one large day, and Hide amounts.
+
 ## Not verified
 
 - No variant ran on a device. Each image is from the Simulator.
@@ -320,7 +355,7 @@ Four points have no answer in the lab:
 
 ## Sources
 
-- Code: `LumenLabDayLine.swift`, `LumenLabDayMath.swift`, `LumenLabDayPaint.swift`, `LumenLabDayForms.swift`, `LumenLabDayHero.swift`, and `LumenLabGallery.swift` in `Sources/VeyrandiUI/DesignSystem/`; `Tests/VeyrandiMotionTests/LumenLabDayMathTests.swift`; the files that Method names, at commit `4183ed447`.
+- Code of the round (removed from the tree with the production build): `LumenLabDayLine.swift`, `LumenLabDayMath.swift`, `LumenLabDayPaint.swift`, `LumenLabDayForms.swift`, `LumenLabDayHero.swift`, and `LumenLabGallery.swift` in `Sources/VeyrandiUI/DesignSystem/`; `Tests/VeyrandiMotionTests/LumenLabDayMathTests.swift`; the files that Method names, at commit `4183ed447`. Code of the production build: `LumenDayLineMath.swift` and `LumenDayLineMark.swift` in `Sources/VeyrandiUI/DesignSystem/`, `NativeTransactionDayLine.swift` in `Sources/VeyrandiUI/Finance/`, and `NativeTransactionDayLineRow.swift` and `TransactionsRoot+DayLine.swift` in `Sources/VeyrandiUI/Destinations/`.
 - [The Lumen elements plan](lumen-elements-plan.md), sections 2.1, 2.2, 4.1, and 4.4; [the integration plan](lumen-elements-integration.md), sections 4, 6, and 9; [the reserve record](lumen-elements-reserve.md).
 - [DESIGN.md](../../DESIGN.md) section 1; sections [5](spec/05-cash-flow-and-chart-language.md), [9](spec/09-visual-system.md), and [10](spec/10-motion-and-feedback.md).
 - AppLlama, screens by reference (app id and screen id), viewed on 2026-11-29: `1525179720/oth_qbsdt` (the month calendar of a transactions root), `936422955/oth_rb8tn` (the line of the month with a scrub), `1525179720/oth_o7uuh` (the line with one spike), `486312413/oth_evk2m`, `471112395/oth_wa746`, `6751181747/oth_e0z7p`, `471713959/oth_wte2o`, `1434284824/oth_kt7o1`.
