@@ -20,7 +20,7 @@ What is wrong with the spectrum prototype, and what must a developer build in it
 2. The largest defects are these. The lead bundle is a gray block that has no data and uses one quarter of the width. The wedge is a needle outline, and the colors start inside it. The group colors are at 70 % with no glow and no head. The running lights of the fan are solid pieces with no fade. The percents add up to 101. A category of 60 % or more goes out of the canvas. The hidden state shows the real shares and the category names. A row is 32 pt high.
 3. The plan gives three target forms. This record recommends **form A, the prism fan**: a short lead that fades in, a glass slab that leans with the light, straight rays with soft shoulders that keep their pitch, one head for each group, and a two-line label at each head. Form B puts a wide, shallow fan above its rows. Form C is form A with no prism.
 4. The geometry of the three forms is in tests: no thread comes nearer to the next thread than one pitch in 165 layouts, each group stays in the mark, and the slope stays below 45 degrees on a phone.
-5. The owner found the threads too harsh in each form. The cause is a grating: parallel lines at full strength with the bare page between them. The fix keeps the thread and lowers its contrast to one third to one half: a body under each group, a strength that grows along the thread, and strong threads at the two edges of a group only ([Part 4](#part-4-owner-review-the-threads-and-the-ui-2026-11-28)).
+5. The owner found the threads too harsh in each form. The cause is a grating: parallel lines at full strength with the bare page between them. The fix keeps the thread and lowers its contrast to one third to one half: a body under each group, a strength that grows along the thread, and strong threads at the two edges of a group only. The owner selected this soft treatment on 2026-11-29 ([Part 4](#part-4-owner-review-the-threads-and-the-ui-2026-11-28)).
 6. Only the light moves, so the threads are drawn one time. The light is one soft front for each group, white before the prism and in the group color after it. With that light the variant costs 9.7 % to 12.5 % of one core on the Simulator against 11.9 % to 18.0 % for the prototype. No device measured it.
 7. Nine points need an owner answer. They are in [Questions for the owner](#questions-for-the-owner). One of them is a decision of section 3.5 that does not work on this mark: the highlight band at 15 % is not visible.
 
@@ -522,7 +522,7 @@ The variant has three treatments with one geometry (`lines`, `soft`, `dense` in 
 | Modulation | 1.0 | 0.32 at the prism to 0.51 at the head | 0.24 to 0.36 |
 | In the renders | A grating in light appearance | A soft band with a fine texture and a clean edge | The most color; the threads are hard to count |
 
-**Recommendation: soft.** It lowers the modulation to one third at the place where the lines are nearest, it keeps each thread visible, and its color mass is larger than that of the lines. The body strength is the one value to tune: from 18 % (more thread) to 42 % (more color).
+**Owner decision (2026-11-29): the soft treatment.** The owner saw the sheet of the three treatments and selected soft, which was the recommendation of this record. It lowers the modulation to one third at the place where the lines are nearest, it keeps each thread visible, and its color mass is larger than that of the lines. The body strength is the one value to tune on a device: from 18 % (more thread) to 42 % (more color). The owner saw still frames from the Simulator, not the mark on a device. The `lines` and `dense` treatments stay in the variant for a comparison only.
 
 ### 4.3 The fix: a soft thread
 
@@ -588,7 +588,7 @@ The meter on the Simulator, 12 seconds for each run, two runs for each case, wit
 
 Each run kept 59.8 to 60 frames each second. The variant is at the cost of the light field alone, and below the prototype in three of the four pairs; the ranges meet at 11.9 % to 12.5 %. The values of [3.3](#33-the-meter-on-the-simulator) are higher for the same prototype, because other sessions built the app during those runs: only the values of one table can be compared.
 
-Not verified in this review: the owner did not see the soft threads or the front; no device measured them; the solid band of Increase Contrast, the one action for a group, and the fitted text zone are not built; the highlight band was not rendered on the soft threads; no contrast was measured for a label next to a body.
+Not verified in this review: the owner selected the soft threads from still frames and did not see the front in motion; no device measured them; the solid band of Increase Contrast, the one action for a group, and the fitted text zone are not built; the highlight band was not rendered on the soft threads; no contrast was measured for a label next to a body.
 
 ## Questions for the owner
 
@@ -611,7 +611,7 @@ Not verified in this review: the owner did not see the soft threads or the front
 - **The states that the variant does not have:** the period change, the incomplete total, the negative category, the ranked list, the pointer, VoiceOver, the ring.
 - **The appearances and settings that were not rendered:** Increase Contrast, Reduce Motion, Reduce Transparency, a right-to-left layout, an accessibility text size, a wide pane, and form C in dark appearance.
 - **Contrast.** No category color was measured against the light page or the dark page.
-- **The owner.** The owner saw the still frames of the first round and found the threads too harsh. The owner did not see the soft threads, the slab, or the front. Each reading claim ("reads as a prism", "reads as one object") is the assessment of this record from still frames.
+- **The owner.** The owner saw the still frames of the first round and found the threads too harsh, then saw the still frames of the second round and selected the soft threads. The owner did not see the mark in motion or on a device, and gave no answer on the slab, the front, or the form. Each reading claim ("reads as a prism", "reads as one object") is the assessment of this record from still frames.
 - **References.** This record ran no new reference research. The plan viewed 12 screens of 10 finance apps and found no thread mark.
 - **The audit values** come from the constants of the prototype and from its renders. The prototype was rendered again on the iPhone 17e Simulator for a comparison on one device; it was not measured on a device in this session.
 
