@@ -364,6 +364,38 @@ The bright color with these values is lighter than the paper page in each mood, 
 - **Owner decision (2026-11-29):** the owner looked at dark appearance on the device and selected the start values: a strength of 1, the rays at 0.8, and a glow of 3.
 - Not measured after this change: the frames of a scroll. The glow adds no read of the light function.
 
+**On the Overview root (2026-11-29).** The owner asked to move the selected look to the real Overview root and to make the card shader cheaper. The OpenSpec change `build-light-optics-on-overview` holds the contract and the tasks.
+
+- The page backdrop of the Overview root draws the curtain and puts the light in the environment, and `lumenCard` draws the optical surface when the light is there. No call site of `lumenCard` changed. A sheet and a pushed page get the environment of the root, so a card also tests that it is on the root itself.
+- The light takes its time from the loop clock of the aurora (`LumenLoop`), so it continues from the same frame after a sheet. A card gives its frame in window coordinates.
+- Reduce Transparency and Increase Contrast keep the opaque card and the calm aurora. The Overview root in a regular width (an iPad at its full size), each other root, a pushed page, and a sheet keep the current light and veil.
+- An independent review found two defects, and both are fixed. The optics also applied to the Overview root on an iPad, which no check covered; they apply in a compact width now. The hue of a tile was above the optical surface and not in the text limit; an optical card draws no hue. The review also found a step in the light of a card where the fold noise starts, a lean of the folds that could jump after a stop, and a test that read the flag of the recipe; the folds now start over a range of the detail, the lean uses the loop clock, and the test calculates the luminance.
+- The responses to a tilt and to a touch are not on the Overview root. The gallery keeps them.
+- A capture of the Overview root on the device in light appearance shows the curtain, the paper page, and the tint in the top of the first card.
+
+Cost of a frame, from 12 second traces of the gallery during an automatic scroll. The values change much from trace to trace, so a single trace is not a result.
+
+| Build | Appearance | Hitches in 12 seconds |
+| --- | --- | --- |
+| Today's look | light | 0 and 1 |
+| Optics, before this stage | light | 19 |
+| Optics, card in two views (the inside at one half of the size, the bevel band at the full size) | light | 118 |
+| Optics, no fold noise where frost removes the rays | light | 12 and 15 |
+| Optics, before this stage | dark | 14 |
+| Optics, no fold noise where frost removes the rays | dark | 8, 22, and 37 |
+
+- The card in two views was worse, because each card then has one more pass off the screen. It is not used.
+- The shader reads no fold noise where frost removes the rays, which is most of a card. The light there has the mean of the folds.
+- A scroll keeps 55 to 60 displayed frames in a second in each trace. The frames that draw the cards again take 20 to 29 ms on the GPU (95th percentile), so the cost of the card shader stays an open point.
+- Checked on the Overview root itself, on the iPhone 17e Simulator with a touch tool: dark appearance, a scroll, a pushed page, a sheet, Increase Contrast, Reduce Transparency, and Reduce Motion; and a regular width on the iPad Air Simulator, which keeps the aurora. A Simulator has no range above white, so the bright cores have a check on the device only. Not checked: a trace of the Overview root during a scroll, because the device takes a capture but no touch.
+
+**The scroll lean is removed (2026-11-29).** The owner looked at the Overview root on the device and said that the light jumps to each side during a scroll and is not native. The owner then named what moves: the folds of the page light go to a side that depends on the direction of the scroll, mostly in light appearance.
+
+- The cause was the scroll response: the folds leaned with the speed of the scroll, up to 180 pt at the top of the curtain at the full speed, and the speed of a finger changes its value and its sign. The light draws 30 times in a second, so each change was a step. The speed of the scroll was the only scroll input of the page light.
+- The lean is removed from the shaders, the responses, the gallery, and the tests, with the stretch of the refraction at the edges. The page light now has no input from a scroll. It stays in place while its page scrolls, as section 9 states for the aurora, and the response to a scroll is the card that moves under the light.
+- Limits of the measures. A first measure, the sideways match of the light under the status bar between video frames of the Simulator, gave moves of up to 27 pt; it was wrong, because content passes under the status bar during a scroll, and the same measure gave similar values after the lean was removed. A second measure, the light in the page margin beside the cards, did not show the lean in dark appearance on the Simulator before the change (median change of one frame 0.00, 90th percentile 0.08 levels), and it can see a move (10 seconds of drift change it by 3.9). So the Simulator with a synthetic swipe did not reproduce what the owner saw on the device, and the owner's observation is the evidence for the cause. The device takes no touch from the tools and is not a video source, so no measure of the device exists.
+- In the gallery during its automatic scroll, the light in a moving card changed in each video frame (60 frames in a second), so a card does not keep an old light between the draws of the page light.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.

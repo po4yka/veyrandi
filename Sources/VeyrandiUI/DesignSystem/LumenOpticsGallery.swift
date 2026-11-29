@@ -3,6 +3,14 @@
     import UIKit
     import VeyrandiCore
 
+    private enum LumenOpticsVariant: Int, CaseIterable, Identifiable {
+        case today
+        case optics
+
+        var id: Int { rawValue }
+        var title: String { self == .today ? "Today" : "Optics" }
+    }
+
     public struct LumenOpticsGallery: View {
         public init(motion: (any LumenOpticsMotion)? = nil) {
             _responses = State(initialValue: LumenOpticsResponses(motion: motion))
@@ -18,6 +26,7 @@
         @State private var position = ScrollPosition()
         @State private var onScreen = false
         @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+        @State private var loop = LumenLoop()
         @Environment(\.self) private var environment
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.displayScale) private var displayScale
@@ -41,7 +50,7 @@
 
         public var body: some View {
             GeometryReader { proxy in
-                let light = light(inset: SIMD2(proxy.safeAreaInsets.leading, proxy.safeAreaInsets.top))
+                let light = light(top: proxy.safeAreaInsets.top)
                 ZStack(alignment: .top) {
                     (light.map { Color($0.page) } ?? Lumen.page).ignoresSafeArea()
                     if let light {
@@ -55,13 +64,7 @@
                             .padding(.bottom, 32)
                     }
                     .scrollPosition($position)
-                    .onScrollGeometryChange(for: Double.self) { geometry in
-                        geometry.contentOffset.y
-                    } action: { _, offset in
-                        responses.scrolled(to: offset)
-                    }
                 }
-                .coordinateSpace(.named(LumenOpticsLight.space))
                 .background {
                     if Self.argument("autoscroll") == 1 {
                         TimelineView(.animation(paused: !runs)) { context in
@@ -89,6 +92,7 @@
                 onScreen = false
                 responses.stop()
             }
+            .onChange(of: runs, initial: true) { loop.set(running: runs, at: .now) }
             .onChange(of: moves, initial: true) { _, moves in
                 if !moves {
                     responses.stop()
@@ -120,7 +124,6 @@
             if let across = Self.argument("touch-x"), let down = Self.argument("touch-y") {
                 responses.heldTouch = SIMD4(across, down, Self.argument("touch-age") ?? 0.2, 1)
             }
-            responses.heldSway = Self.argument("sway")
         }
 
         private var controls: some View {
@@ -159,7 +162,7 @@
                     }
                     .accessibilityIdentifier("optics.day")
                     TimelineView(.periodic(from: .now, by: 1)) { _ in
-                        let low = light(inset: SIMD2(0, 0))?.brightIsLight == false
+                        let low = light(top: 0)?.brightIsLight == false
                         Text(verbatim: Self.headroom + (low ? " · light is darker than the page" : ""))
                             .font(.footnote)
                             .foregroundStyle(low ? Lumen.overspend : Lumen.secondaryInk)
@@ -190,12 +193,15 @@
             }
         }
 
-        private func light(inset: SIMD2<Double>) -> LumenOpticsLight? {
-            LumenOpticsRecipe(
-                variant: variant, mood: mood, lines: lines, day: day, dark: colorScheme == .dark,
-                tuning: knobs, hasRange: !lowPower, palette: palette, environment: environment
-            )
-            .light(inset: inset, scale: displayScale, still: reduceMotion, paused: !runs)
+        private func light(top: Double) -> LumenOpticsLight? {
+            guard variant == .optics else { return nil }
+            let recipe = LumenOpticsRecipe(
+                mood: mood, lines: lines, day: day, dark: colorScheme == .dark, tuning: knobs, hasRange: !lowPower,
+                palette: palette, environment: environment)
+            var light = recipe.light(
+                place: LumenOpticsPlace(top: top), scale: displayScale, still: reduceMotion, paused: !runs)
+            light.loop = loop
+            return light
         }
     }
 

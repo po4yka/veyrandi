@@ -9,38 +9,6 @@
         case device
     }
 
-    public struct LumenLabMotion: Sendable {
-        let start: @MainActor @Sendable (@escaping @MainActor @Sendable (Double) -> Void) -> Bool
-        let stop: @MainActor @Sendable () -> Void
-
-        public init(
-            start: @escaping @MainActor @Sendable (@escaping @MainActor @Sendable (Double) -> Void) -> Bool,
-            stop: @escaping @MainActor @Sendable () -> Void
-        ) {
-            self.start = start
-            self.stop = stop
-        }
-
-        public static let none = LumenLabMotion(start: { _ in false }, stop: {})
-    }
-
-    @MainActor @Observable final class LumenLabTilt {
-        private(set) var value = 0.0
-
-        func start(_ motion: LumenLabMotion) {
-            _ = motion.start { [weak self] roll in
-                guard let self else { return }
-                let target = min(max(roll / (.pi / 6), -1), 1)
-                value += (target - value) * 0.18
-            }
-        }
-
-        func stop(_ motion: LumenLabMotion) {
-            motion.stop()
-            value = 0
-        }
-    }
-
     struct LumenLabConditions: Equatable, Sendable {
         let thermalStart: Int
         let thermalEnd: Int

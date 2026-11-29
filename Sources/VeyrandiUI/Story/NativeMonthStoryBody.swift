@@ -14,7 +14,7 @@
 
         private func span(_ quantity: ExactQuantity) -> Text {
             guard let money = OverviewPresentation.money(quantity) else { return Text.shell("Unavailable") }
-            return Text(verbatim: localizer.money(money)).foregroundStyle(.primary).monospacedDigit()
+            return Text(verbatim: localizer.money(money)).foregroundStyle(Color.primary).monospacedDigit()
         }
 
         var body: some View {
@@ -95,7 +95,7 @@
                 kind: kind, name: top.name ?? localizer("Uncategorized"), glyph: top.icon?.rawValue)
             return VStack(alignment: .leading, spacing: 12) {
                 SummarySentence(chip: chip, trailing: ".", size: .lead) { chipText in
-                    let share = Text(verbatim: "\(percent)%").foregroundStyle(.primary)
+                    let share = Text(verbatim: "\(percent)%").foregroundStyle(Color.primary)
                     return Text(
                         "\(share) of the spending went to \(chipText) \(span(top.amount)).",
                         bundle: VeyrandiTypography.localizationBundle)

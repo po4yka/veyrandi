@@ -1,4 +1,4 @@
-#if os(iOS) && DEBUG
+#if os(iOS)
     public import Foundation
 
     @MainActor
@@ -10,7 +10,6 @@
     struct LumenOpticsMoment: Sendable {
         var tilt = SIMD2<Double>.zero
         var touch = SIMD4<Double>.zero
-        var sway = 0.0
     }
 
     @MainActor
@@ -21,9 +20,7 @@
         private var stamp: TimeInterval?
         private var filters = (x: LumenTiltFilter(), y: LumenTiltFilter())
         private var touch: (point: SIMD2<Double>, start: Date)?
-        private var sway = LumenScrollSway()
         var heldTouch: SIMD4<Double>?
-        var heldSway: Double?
 
         static let settle = 4.0
         static let limit = 0.5
@@ -35,7 +32,6 @@
 
         func moment(at date: Date) -> LumenOpticsMoment {
             var moment = LumenOpticsMoment(tilt: tilt)
-            moment.sway = heldSway ?? sway.value(at: date.timeIntervalSinceReferenceDate)
             if let heldTouch {
                 moment.touch = heldTouch
             } else if let touch {
@@ -47,10 +43,6 @@
 
         func touched(at point: SIMD2<Double>) {
             touch = (point, Date())
-        }
-
-        func scrolled(to offset: Double) {
-            sway.move(to: offset, at: Date().timeIntervalSinceReferenceDate)
         }
 
         func hold(_ tilt: SIMD2<Double>) {

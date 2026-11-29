@@ -29,7 +29,7 @@
                     if let sentence = mostOver(figures.rows).flatMap(sentence) {
                         SummarySentence(chip: sentence.chip, trailing: ".", size: .card) { chip in
                             let amount = Text(verbatim: Localizer(locale: locale).money(sentence.over))
-                                .foregroundStyle(.primary)
+                                .foregroundStyle(Color.primary)
                             return Text("Over by \(amount) in \(chip).", bundle: VeyrandiTypography.localizationBundle)
                         }
                         .accessibilityIdentifier("native.budget.sentence")

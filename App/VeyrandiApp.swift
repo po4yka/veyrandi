@@ -1,6 +1,3 @@
-#if DEBUG
-    import CoreMotion
-#endif
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiUI
@@ -28,7 +25,7 @@ struct VeyrandiApp: App {
                     if ProcessInfo.processInfo.arguments.contains("-show-thinking-orbs") {
                         ThinkingOrbGallery()
                     } else if ProcessInfo.processInfo.arguments.contains("-lumen-lab") {
-                        LumenLabGallery(motion: LumenLabDeviceMotion.motion)
+                        LumenLabGallery(motion: NativeLightOpticsMotion())
                     } else if ProcessInfo.processInfo.arguments.contains("-show-light-optics") {
                         LumenOpticsGallery(motion: NativeLightOpticsMotion())
                     } else {
@@ -68,24 +65,3 @@ struct VeyrandiApp: App {
         }
     }
 }
-
-#if DEBUG
-    @MainActor
-    enum LumenLabDeviceMotion {
-        private static let manager = CMMotionManager()
-
-        static var motion: LumenLabMotion {
-            LumenLabMotion(
-                start: { receive in
-                    guard manager.isDeviceMotionAvailable else { return false }
-                    manager.deviceMotionUpdateInterval = 1.0 / 60.0
-                    manager.startDeviceMotionUpdates(to: .main) { motion, _ in
-                        guard let roll = motion?.attitude.roll else { return }
-                        MainActor.assumeIsolated { receive(roll) }
-                    }
-                    return true
-                },
-                stop: { manager.stopDeviceMotionUpdates() })
-        }
-    }
-#endif
