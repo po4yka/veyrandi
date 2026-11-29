@@ -31,7 +31,7 @@
 
         private var colors: [Color] {
             let stored = Dictionary(uniqueKeysWithValues: book.catalog.categories.map { ($0.id, $0.color) })
-            return data.categories.map { OverviewPresentation.category(stored[$0]) }
+            return data.categories.map { OverviewColors.category(stored[$0]) }
         }
 
         private var peak: String? {
