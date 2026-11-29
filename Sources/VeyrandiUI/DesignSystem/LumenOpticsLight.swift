@@ -103,7 +103,7 @@
         static let frame = 1.0 / 30.0
         static let sheen = 0.35
         static let plainLine = 0.3
-        static let parallax = 6.0
+        static let parallax = 16.0
         static let margin = 0.95
         static let shineHeight = 96.0
         static let noBottom = 4000.0
@@ -141,7 +141,7 @@
             ]
             let glass: [Shader.Argument] = [
                 .float4(radius, look.bevel, look.thickness, look.index),
-                .float4(Self.sheen, Self.plainLine, look.rim, look.hairline),
+                .float4(Self.sheen, Self.plainLine, look.rim, Self.shineHeight),
             ]
             return place + arguments(at: date) + glass + moves(moment)
         }
@@ -275,6 +275,7 @@
                         if let bright = light.bright {
                             Rectangle().fill(bright).mask { LumenOpticsPane(light: light, shine: true) }
                                 .frame(maxHeight: LumenOpticsLight.shineHeight)
+                                .frame(maxHeight: .infinity, alignment: .top)
                         }
                     }
                     .contentShape(.rect(cornerRadius: Lumen.cardRadius))

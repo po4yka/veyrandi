@@ -298,6 +298,24 @@ The ray measure is the standard deviation of the column means in the strip under
 
 The trace tool did not find the app process on the device after these runs, so dark appearance has no trace for the last build. Its earlier trace, on a hot device, had 55 to 61 frames and 43 hitches, which is not a clean value.
 
+**Visual audit and its fixes (2026-11-29).** An audit of 18 device states of the last build found one layout defect and five weak points. The owner asked to fix them. The table has the measures of a capture with one fixed pattern, before and after. The chroma is the CIELAB chroma of the page strip beside the title. The ray measure here is the standard deviation of the column means of the lightness in that strip after the slow trend is removed, so its values do not compare with the table above.
+
+| Finding | Cause | Change | Before | After |
+| --- | --- | --- | --- | --- |
+| A white rounded form in the middle of each light card | The bright strip of 96 pt was in the vertical center of the card, not at its top | The strip is at the top, and its glow ends above its lower edge | A step of 4 levels 63 pt below the top | No step |
+| The mood does not show in light appearance | The bright color had 60 % of white, so a capture clips each channel to white; the colors of the paper tint had 75 % of white | The bright color has 30 % of white, and the paper tint has 40 % | Chroma 1.2, 0.5, 1.6 (surplus, deficit, neutral) | 2.5, 1.7, 4.4 |
+| The rays are weak | The squared noise changed the light by a factor of 1.5 only | A curve gives each ray a clear edge; the light changes by a factor of 4, and its mean is the same as the light with no rays | Ray measure 0.16 light, 0.14 dark | 0.39 light, 0.28 dark |
+| The dark neutral mood has almost no light | It had 40 % of its limit, as the production light has | 60 % of the limit | Chroma 6.8, ray measure 0.04 | 10.5 and 0.19 |
+| The dark deficit mood looks brown | Amber and orange at a low luminance on the near-black page | The body of the light is the middle of the orange and the magenta, the top is the magenta, and the amber is only the line at the hem | Page strip (21, 15, 15), chroma 2.7 | (24, 13, 22), chroma 7.2 |
+| A tilt and a touch do not show in light appearance | The band had a part of white, and the ring was only in the top of the slab and on the rim | The band and the ring keep the color of the light; the ring is a band on the front of the card also; the light of the page shifts by 16 pt at most (was 6) | Change of the first card: tilt 0.2 (99th percentile 1), touch 0.2 (1) | Tilt 1.5 (4), touch 1.6 (5) |
+
+- Dark appearance: the touch went from 2.9 (99th percentile 11) to 4.8 (14); the tilt is 2.9 (8), as before.
+- The bright color is lighter than the paper page in each mood, also when a display clips it to white (luminance 0.97 to 1.0 against 0.80), so the dark text on the page does not lose contrast. On a display with the range, its luminance is 1.4 to 1.7 times white. A capture cannot show that light, so only a person at the device can judge its hue and strength.
+- In light appearance the responses stay small. The text limit of a card holds the band and the ring, and a color on white is only darker. A stronger response there needs the bright layer, which was too costly over a whole card.
+- The dark deficit colors use the tokens in a different order and one mix of two tokens. A production stage must decide if the mix becomes a token.
+- The changes add no read of the light function, so the cost of a frame is the same by design. No trace ran after them: the trace tool does not find the app process.
+- The lint passed. No reviewer saw these changes.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.

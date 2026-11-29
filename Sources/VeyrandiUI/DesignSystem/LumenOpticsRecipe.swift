@@ -15,9 +15,10 @@
 
         private static let paperShade = 0.045
         private static let paperVeil = 0.85
-        private static let paperLift = 0.75
+        private static let paperLift = 0.4
         private static let paperMost: Float = 0.9
-        private static let brightLift = 0.6
+        private static let brightLift = 0.3
+        private static let darkNeutral = 0.6
         private static let brightStops = 1.2
         private static let white = Color.Resolved(red: 1, green: 1, blue: 1)
         private static let black = Color.Resolved(red: 0, green: 0, blue: 0)
@@ -63,9 +64,12 @@
                 colors = hex.map { LumenOpticsPalette.resolved($0, opacity: 1) }
             } else {
                 colors = mood.stops.map { $0.resolve(in: environment) }
+                if dark, mood == .deficit {
+                    colors = [Self.mixed(colors[1], with: colors[2], by: 0.5), colors[2], colors[0]]
+                }
             }
             if lift > 0 { colors = colors.map { Self.mixed($0, with: Self.white, by: lift) } }
-            let part = dark ? (mood == .neutral ? LumenBackdrop.darkNeutral : LumenBackdrop.dark) : 1
+            let part = dark ? (mood == .neutral ? Self.darkNeutral : LumenBackdrop.dark) : 1
             return colors.map { color in
                 var stop = color
                 let limit = LumenOpticsLight.pageLimit(color, page: page, card: card, veil: veil, inks: inks)

@@ -68,8 +68,8 @@ static float2 opticsCurtain(float2 point, OpticsLight light, float depth, float 
     float rx = point.x / 30.0 + warp * 10.0 + h * (1.5 + 6.0 * light.sway);
     float rays = 0.6 * opticsNoise(float2(rx, t * 0.12), seed + 23u)
                + 0.4 * opticsNoise(float2(rx * 2.7, t * 0.2), seed + 29u);
-    // 0.28 is the mean of the squared rays, so the light with no rays has the same amount.
-    rays = mix(0.28, rays * rays, detail);
+    // The curve gives each ray a clear edge. Its mean is 0.5, so the light with no rays has the same amount.
+    rays = mix(0.5, smoothstep(0.3, 0.7, rays), detail);
     float folds = 0.4 + 0.6 * smoothstep(0.25, 0.75, opticsNoise(float2(x * 2.2 - t * 0.015, 7.0), seed + 37u));
     return float2(body * mix(0.62, 0.25 + 0.75 * rays, light.form.y) * folds, h);
 }
@@ -226,9 +226,11 @@ static float opticsDither(float2 position, float scale) {
         float4 seen = opticsLight(float2(lensed.x + motion.x * 900.0, source), light, 0.0);
         gloss = seen * min(motion.w * lean * exp(-band * band), 1.0 / max(seen.a, 0.001));
     }
+    // The ring of a touch is a band of the same light on the front. The band and the ring keep the color of
+    // the light, so a white card shows them as a tint.
+    gloss += entry * min(1.5 * ring, 1.0 / max(entry.a, 0.001));
 
     inside.rgb = mix(inside.rgb, float3(inside.a), guide.z);
-    gloss.rgb = mix(gloss.rgb, float3(gloss.a), guide.z);
 
     // The soft limit: the light behind the card takes its part first, and the veil lets a part of it through.
     float room = mix(2.0 * look.w, max(look.w - through.a * (1.0 - share), 0.0), smoothstep(0.0, 1.0, t));
@@ -292,6 +294,7 @@ static float opticsDither(float2 position, float scale) {
     float edge = 1.0 - smoothstep(0.0, 1.5, -d);
     float2 lamp = normalize(float2(1.5 * motion.x, -1.0));
     float line = edge * pow(clamp(dot(outward, lamp), 0.0, 1.0), 1.5) * lit;
-    float glow = 0.5 * lit * exp(-depth / 40.0);
+    // `rim.w` is the height of the strip; the glow ends above its lower edge.
+    float glow = 0.5 * lit * exp(-depth / 40.0) * (1.0 - smoothstep(0.5 * rim.w, rim.w, depth));
     return half4(half(clamp(rim.z * line + glow, 0.0, 1.0) * cover)) * color.a;
 }

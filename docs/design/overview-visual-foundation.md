@@ -269,7 +269,9 @@ shows it on the device and the owner accepts it.
   display with a high dynamic range, and the page is a little darker than
   white, so that a white card stands above it. The shaders give the form of
   the light as a mask, and the color fills it. A display with no range left
-  (full brightness, Low Power Mode) shows a weak tint in its place. The start
+  (full brightness, Low Power Mode) shows a weak tint in its place. The
+  bright color keeps the hue of the mood: one of its channels stays under
+  white, so a display with little range shows the mood also. The start
   values are in the [research record](light-optics-research.md). Dark
   appearance is the aurora in the night
   ([section 9](spec/09-visual-system.md#surfaces-glass-and-light)), and it
@@ -310,12 +312,13 @@ shows it on the device and the owner accepts it.
     stronger; with no tilt a card has no reflection. A reflection with the
     rays of the page made the card look transparent. The sheen of the rim
     leans to the side of the tilt, and the
-    light of the page shifts by 6 pt at most. Each way to hold the device
+    light of the page shifts by 16 pt at most. Each way to hold the device
     becomes the neutral position in some seconds, and a filter removes the
     shake of the hand.
   - Touch: a ring that fades goes through the light of the page, the light
-    in each slab, and each edge; the card bends the light under the finger,
-    and one haptic plays.
+    in each slab, the front of each card, and each edge; the card bends the
+    light under the finger, and one haptic plays. The band of a tilt and the
+    ring keep the color of the light, so a white card shows them as a tint.
   - Scroll: the speed of the scroll makes the rays lean and makes the
     refraction at the edges longer.
   Reduce Motion and Low Power Mode stop each response. The stop conditions of
