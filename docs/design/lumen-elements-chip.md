@@ -12,7 +12,7 @@ Why does the gem prototype of the sentence chip not read as a better element tha
 - Measured: pixel values of `sim/gem-light.png` and `sim/gem-dark.png` (iPhone 17 Pro Max Simulator, 3 px for each point, default text size) in the evidence folder of the plan session. Each geometry value of Part 1 comes from these two images.
 - Compared: the 13 reference images of `DifferenceCardSnapshotTests` with the 13 images that the plan session rendered on the base commit `7d6edf548`.
 - Tested on the host: a five-case SwiftUI probe for the text color defect, and the currency format of eight locales.
-- Built: throwaway target looks in the debug gallery (`LumenLabChip.swift`, `LumenLabChipPage.swift`) in four rounds, rendered on the iPhone 18 Pro Simulator in light and dark appearance.
+- Built: throwaway target looks in the debug gallery (`LumenLabChip.swift`, `LumenLabChipPage.swift`) in five rounds, rendered on the iPhone 18 Pro Simulator in light and dark appearance.
 - Not done: no render on a device, no tilt from a real device attitude, no frame measurement, no reference research in other products (the owner decisions fix the direction, and the variants differ only in the place of the caustic), and no test file for the lab code.
 
 ## Summary
@@ -24,8 +24,9 @@ Why does the gem prototype of the sentence chip not read as a better element tha
 5. No code selects the flat chip for Increase Contrast or Reduce Transparency, and no code mirrors the tilt or the light for a right-to-left layout.
 6. The plan keeps the `TextRenderer` and builds the chip from one geometry type and one paint type. The recommended look is a pool inside the capsule in the lit color of the category, with a smaller gem that is concentric with the round cap. It was rendered in light and dark appearance, in four hues, with the label tone, and in a right-to-left layout. The name on the pool has a contrast of 9.6:1 or more in light appearance and 5.15:1 or more in dark appearance.
 7. A second round ([Part 3](#part-3-directions-after-look-a-second-round-2026-11-28)) proposes a stronger target: no capsule, and the name in a slab of light that the gem casts, with the lean of the light vector. It also proposes four behaviors that make the chip the legend and the readout of the hero.
-8. A third round ([Part 4](#part-4-soft-native-forms-third-round-2026-11-29)) answers the owner finding that the tilted tile and the leaning slab are angular and not native. It recommends the capsule with its pool and a round gem that is concentric with the cap, with no tilt. This is the current recommendation for the form.
+8. A third round ([Part 4](#part-4-soft-native-forms-third-round-2026-11-29)) answers the owner finding that the tilted tile and the leaning slab are angular and not native. It recommends the capsule with its pool and a round gem that is concentric with the cap, with no tilt.
 9. A fourth round ([Part 5](#part-5-the-spacing-of-the-gem-fourth-round-2026-11-29)) measures each space of that form and corrects three defects: the glyph was too large for a circle, it was 1.2 pt above the center, and the space to the name was too wide.
+10. A fifth round ([Part 6](#part-6-identity-and-motion-fifth-round-2026-11-29)) answers the owner finding that the corrected form looks default. The identity comes from the material and the behavior, not from the outline: the gem is a glass bead, the capsule is an open trail of light, and a change of the category plays a new cast. This is the current recommendation.
 
 ## Part 1. Audit
 
@@ -531,6 +532,91 @@ Notes:
 - The stroke width of the glyph after the correction was not measured.
 - The row with the name at 0.86 was not captured in this round.
 
+## Part 6. Identity and motion (fifth round, 2026-11-29)
+
+The owner looked at look G with the corrected spacing and said that it now looks too default, with no identity, and asked how to correct this and which motion effects to add. This part gives the cause, a form with the identity of the product in a soft shape, and three motion effects. It replaces the form of [Part 4](#part-4-soft-native-forms-third-round-2026-11-29); the geometry of [Part 5](#part-5-the-spacing-of-the-gem-fourth-round-2026-11-29) stays.
+
+### 6.1 Why look G reads as default
+
+A tinted capsule with a round icon and a label is the token of the system: a recipient in Mail, a variable in Shortcuts, a tag in Reminders. The round gem and the capsule removed each angle, and with the angles they removed each part that was the product: the gem became a flat disc, and the light became a weak gradient in a closed pill. The identity cannot come back through the outline, because the owner rejected the angular outlines. It must come from the material and from the behavior:
+
+- **The material.** The direction of the product is light optics. A gem is a body that light goes through, and a caustic is light that falls on a surface. A flat disc and a closed tint show neither.
+- **The behavior.** The chip is the one part of the sentence that the data changes. A default token changes with a fade.
+
+### 6.2 Forms that were rendered
+
+Each form keeps the capsule shape, the round gem, and the spacing of Part 5.
+
+| Look | Form | Result in the render | Verdict |
+| --- | --- | --- | --- |
+| **J. Bead and light trail** | The gem is a glass bead: the body color, the rim on the lit side, and an inner light on the far side, where light collects in a glass ball. The capsule is open: its color is strongest at the gem and goes to clear before the trailing end, so it has no trailing cap | The gem reads as glass, not as a disc. The light reads as light that leaves the gem, not as a container, so the chip no longer reads as a button. No angle and no blur. Name contrast: 9.8:1 in light appearance and 7.4:1 in dark appearance (Housing) | **Recommended** |
+| K. Bead and thread light | Look J at half strength, and five threads of the lit color from the gem through the capsule, as the threads of the hero current | It is the form with the most of the product in it. But the threads go through the letters and read as speed lines, and in dark appearance the name contrast is 5.1:1 | Rejected as the still form |
+| K with threads only | The threads with almost no fill | The same, and the name contrast in dark appearance is 4.0:1, below the floor | Rejected |
+
+### 6.3 Look J: the drawing
+
+| Part | Rule |
+| --- | --- |
+| Bead body | The category color, as before |
+| Bead inner light | A radial gradient inside the circle. Its center is 0.42 of the diameter from the gem center, along the light vector (the far side). Its radius is half of the diameter. Light appearance: the lit color at 80 % to clear. Dark appearance: white at 60 % to clear |
+| Bead rim | As [2.3](#23-color) |
+| Light trail | A linear gradient along the capsule, clipped to the capsule shape: the peak at the gem center, 42 % of the peak at half of the reach, clear at the reach. At rest the reach is the full length, so the color is clear at the trailing end. The lab peak is 0.71 in light appearance and 0.60 in dark appearance, at the gem center, which the gem covers |
+| Label tone | The flat tertiary capsule, closed, as before. A neutral gem has no light |
+
+The trailing end has no edge. This is correct for light, and it was a defect of the first prototype only because there the color was 5 % at each point. In look J the color under the first letter is about 0.5 in light appearance and about 0.43 in dark appearance.
+
+### 6.4 Motion
+
+The motion plan follows section 10: each effect has a purpose and a frequency row, each value is a token of `Motion`, and each effect has a Reduce Motion form.
+
+| Effect | Trigger and frequency | What moves | Tokens | Reduce Motion |
+| --- | --- | --- | --- | --- |
+| **1. The new cast** | The category of the chip changes: a period or a filter change. Sometimes | Leave: the light goes back into the gem and the old name goes out of focus. Turn: the gem turns through its edge and takes the new color. Arrive: the light goes out along the capsule, and the new name comes into focus letter by letter behind the front of the light | Leave: `Motion.settle(Motion.fast)`. Arrive: `Motion.settle(Motion.medium)`. 0.47 s in total, no overshoot | One fade over `Motion.reduced` |
+| **2. The hero is held** | The press and hold on the hero current, which shows the exact amounts today. Sometimes | The light goes to the trailing end and fills the capsule, and it goes back at the release. With behavior 1 of [3.4](#34-behavior-the-slot-that-changes), the threads of the same category stay lit in the hero | `Motion.settle(Motion.fast)`, under the limit of 150 ms for a press | The filled capsule with no transition |
+| **3. The tilt** | The device attitude. Continuous | The inner light of the bead and the rim turn with the light vector. The trail does not move | The light vector of `LumenOptics`, in steps of 1 degree | The rest vector |
+
+Purpose of each effect: the new cast explains changed data; the hold shows a selection; the tilt is the common response of the gem material.
+
+**The new cast is the one signature moment of the chip.** It uses three motifs that the product has: light that is cast, a gem that turns, and a text that comes into focus, which is the same family as the frost reveal of hidden amounts. The amount next to the chip keeps the numeric text roll of today.
+
+Rules for the new cast:
+
+- **Interruption.** A second change during a cast starts the leave again from the current reach of the light. The gem does not turn back.
+- **First view.** No cast plays when the sentence first shows, as section 4 states for a hero. It plays only when a value that was on screen changes.
+- **Hidden amounts.** The sentence has no chip, so no cast.
+- **Haptic.** None. The period control is a native control and has its own feedback.
+- **Build.** The renderer is `Animatable` with one progress value, and two chained animations drive it. In the lab a view that is `Animatable` selects the old or the new chip from the progress.
+
+Effects that this plan does not add:
+
+| Effect | Reason |
+| --- | --- |
+| A loop: a pulse, a shimmer, or a light that runs along the trail | Section 10 permits a loop only for a data mark whose motion shows the direction or the pace of its data. The chip is an identity mark |
+| A press scale on the chip | The chip is not a control; the card has the press |
+| A glint | The plan rejects glints (section 2.8) |
+| A reveal on first view | Section 4 |
+| Threads during the cast | Possible, and not built: the light can go out as threads that settle into the trail. It needs its own render before a decision |
+
+### 6.5 What was verified
+
+- The three forms, the storyboard of the new cast at eight progress values, the filled capsule, the two tilt ends, three more hues, and a right-to-left layout were rendered in light and dark appearance.
+- The new cast was played on the Simulator: AXe pressed the lab button, and a screen recording was cut into frames. The frames show each phase, and the cast takes 0.40 s to 0.47 s from the press to the last frame that changes.
+
+### 6.6 Limits and open points
+
+- **The line moves at the swap.** The new name has another width, so the text after the chip moves in one frame when the gem is at its edge. The frames show it. Production must decide: the amount fades with the swap, or the chip keeps the larger width until the cast ends.
+- No frame measurement was made. The cast redraws the sentence for 0.47 s, which is short; the tilt cost is the open point of [2.6](#26-the-tilt-response).
+- The hold was shown with a lab switch on `Motion.short`, not with the hero and not on `Motion.fast`.
+- The interruption rule is text only.
+- A Simulator only; the open page; one field.
+- The peak values of look J are lab values. The contrast check of [2.7](#27-the-contrast-test) must use the color under the first letter, not the peak at the gem center.
+
+### 6.7 Questions for the owner
+
+1. Look J as the form of the chip?
+2. The new cast as the one signature motion of the chip, with the two smaller effects?
+3. The threads: only in the hero, or also during the cast?
+
 ## Evidence
 
 Local only, in `.local-output/chip/` of the worktree of this branch:
@@ -542,11 +628,13 @@ Local only, in `.local-output/chip/` of the worktree of this branch:
 - `sheet-zoom-native.png`: look D, look G with the round gem, look H with the round gem, the upright tile, the tilted tile, and the soft gem, and look G with the soft gem, enlarged three times, in light and dark appearance (third round, first build).
 - `sheet-native-states.png` and `sheet-native-more.png`: look G with the solid and the soft round gem, in four hues, with the label tone, in a right-to-left layout, and with the name at 0.86 (third round, last build). `r7-*` and `r8-*` are the full screens.
 - `sheet-spacing.png`: look G before and after the spacing correction, the soft gem, three more hues, the form in a line, and a right-to-left layout, in light and dark appearance (fourth round). `sheet-zoom-spacing.png`: the before and after rows at the start of a line and in a line, enlarged three times. `r11-*` are the full screens.
+- `sheet-zoom-identity.png`: look G and the looks J, K, and K with threads only, enlarged three times, in light and dark appearance (fifth round). `sheet-motion-storyboard.png`: the storyboard of the new cast, the filled capsule, and the two tilt ends, in light and dark appearance. `r12-*` are the full screens.
+- `cast-light.mp4`: the screen recording of the new cast on the Simulator. `cast-clip.mp4` is the part with the cast, and `cast-clip-slow.mp4` is the same part at one fifth of the speed. `sheet-cast-frames.png`: 15 frames of the recording, each third frame.
 - `r3-light-1.png`, `r3-light-2.png`, `r3-dark-1.png`, `r3-dark-2.png`: the full screens of the last build. `r1-*` and `r2-*` are the two earlier rounds.
-- `build-1.log` to `build-11.log`: eleven `xcodebuild build` runs for the iPhone 18 Pro Simulator (iOS 27.0), each with exit 0. The first-round screenshots (`r3-*`) are from the third run, the second round (`r6-*`) from the sixth, the third round (`r8-*`) from the eighth, and the fourth round (`r11-*`) from the eleventh, which has the lab code of the last commit.
+- `build-1.log` to `build-12.log`: twelve `xcodebuild build` runs for the iPhone 18 Pro Simulator (iOS 27.0), each with exit 0. The first-round screenshots (`r3-*`) are from the third run, the second round (`r6-*`) from the sixth, the third round (`r8-*`) from the eighth, the fourth round (`r11-*`) from the eleventh, and the fifth round (`r12-*`) from the twelfth, which has the lab code of the last commit.
 - `lint.log`, `screen-text.log`, `rules.log`: `tools/lint.sh`, `tools/screen_text_lint.py --check`, and `python3 -m unittest tools.tests.test_repository_rules` (7 tests), each with exit 0.
 
-The lab code is `Sources/VeyrandiUI/DesignSystem/LumenLabChip.swift` and `LumenLabChipPage.swift`, in a DEBUG condition. The gem page of the gallery shows the fourth round first, then the third round, the second round, the first round, and the rows of the first prototype. The current renders of the first prototype and the snapshot pairs are in `.local-output/lumen-lab/` of the worktree of the plan session.
+The lab code is `Sources/VeyrandiUI/DesignSystem/LumenLabChip.swift`, `LumenLabChipPage.swift`, and `LumenLabChipMotion.swift`, in a DEBUG condition. The gem page of the gallery shows the fifth round first, with a button that plays the new cast, then the earlier rounds and the rows of the first prototype. The current renders of the first prototype and the snapshot pairs are in `.local-output/lumen-lab/` of the worktree of the plan session.
 
 ## Limits of this evidence
 
