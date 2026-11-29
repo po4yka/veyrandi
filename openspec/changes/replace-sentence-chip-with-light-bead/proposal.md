@@ -1,6 +1,6 @@
 ## Why
 
-The inline chip of a summary sentence is a sticker today: a tilted tile with a keyline and a shadow in a capsule with a flat tint. The owner selected a new form in the Lumen lab on 2026-11-29: a round glass bead with a trail of light, and a cast when the category changes ([chip record](../../../docs/design/lumen-elements-chip.md), [integration record](../../../docs/design/lumen-elements-integration.md) sections 4 and 9). The form is DEBUG code in the lab only. This change puts it into each summary sentence of the app.
+The inline chip of a summary sentence is a sticker today: a tilted tile with a keyline and a shadow in a capsule with a flat tint. The owner selected a new form in the Lumen lab on 2026-11-29: a round bead with a trail of light, and a cast when the category changes ([chip record](../../../docs/design/lumen-elements-chip.md), [integration record](../../../docs/design/lumen-elements-integration.md) sections 4 and 9). The form is DEBUG code in the lab only. This change puts it into each summary sentence of the app.
 
 ## What Changes
 
@@ -29,8 +29,8 @@ None.
 ## Impact
 
 - `Sources/VeyrandiUI/SummaryCard/SummarySentence.swift`, `DifferenceCard+Parts.swift`, `DifferenceSentence+Text.swift`, `DifferenceSentence+String.swift`, `Story/NativeMonthStoryBody.swift`, `Resources/Localizable.xcstrings`.
-- New files in `Sources/VeyrandiUI/DesignSystem`: the chip geometry, the chip paint, and the cast. `LumenGemPaint.swift` keeps only the light vector value.
-- `Sources/VeyrandiUI/VeyrandiTypography.swift`, `Marks/NativeEntityMark.swift` (the sticker values of the trip cover move to it), `DesignSystem/NativeStickerShadow.swift`.
+- New files in `Sources/VeyrandiUI/DesignSystem`: the chip geometry and cast math, the chip paint, and the text renderer. `LumenGemPaint.swift` keeps only the light vector value.
+- `Sources/VeyrandiUI/VeyrandiTypography.swift` and `DesignSystem/NativeStickerShadow.swift`, which now holds the sticker values of the trip cover.
 - `docs/design/color-tokens.json`, `tools/color_tokens.py`, and its tests.
 - `docs/design/spec/02`, `04`, `09`, `10`, `docs/design/decision-log.md`.
 - The lab files `LumenLabChip*.swift` and the gem rows of `LumenLabGallery.swift`.

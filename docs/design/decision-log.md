@@ -297,7 +297,8 @@ The owner looked at the Simulator images of the hem, the hero mark of the Capita
 
 The owner looked at the sentence chip in the Lumen lab over six rounds and answered the questions of the [chip record](lumen-elements-chip.md) and of the [integration record](lumen-elements-integration.md#9-owner-answers-2026-11-29). The chip of a summary sentence gets a new form in production (section 4, Chip; section 9; section 10, Chip change).
 
-- The chip is not a sticker. Its mark is a round glass bead with a trail of light that has no trailing edge (look J of the record). The sticker stays on the trip cover.
+- The chip is not a sticker. Its mark is a round bead with a trail of light that has no trailing edge (look J of the record). The sticker stays on the trip cover.
+- The owner looked at the glass bead of the record in the production sentence and found it out of the style of the app. The bead is a solid disc of the category color with a thin rim of light. The reflection, the colored edge, the inner light, and the focus spot of Part 7 of the record are not in the app.
 - The gem in the chip is round and has no tilt. The tilt of 6 degrees stays only on a trip cover. This replaces decision 1 of the Lumen elements plan for the chip.
 - A change of the chip plays the cast: one motion with one front. It takes 0.45 s, the long duration, not the 0.9 s of the Lumen duration.
 - Only the hero of a root moves in a loop. The chip moves only as the result of an event.

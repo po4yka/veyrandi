@@ -120,9 +120,8 @@ struct DifferenceCardText: View {
             }
             .frame(maxWidth: 720, alignment: .leading)
             .contentTransition(.numericText())
-            .id([content.motionIdentity] + content.sentences.map(\.form))
-            .id(content.chip)
             .transition(.opacity)
+            .id([content.motionIdentity] + content.sentences.map(\.form))
         }
     }
 }
@@ -132,12 +131,12 @@ extension DifferenceSentence {
         switch self {
         case .flow(let income, let expense):
             "flow-\(String(describing: income?.isEstimated))-\(String(describing: expense?.isEstimated))"
-        case .largest(let chip, _): "largest-\(chip.name)"
+        case .largest: "largest"
         case .tie: "tie"
         case .tieCount: "tieCount"
         case .lifeFlow(let income, let expense, let estimated):
             "lifeFlow-\(income != nil)-\(expense != nil)-\(estimated)"
-        case .lifeLargest(let chip, _): "lifeLargest-\(chip.name)"
+        case .lifeLargest: "lifeLargest"
         case .lifeTie: "lifeTie"
         case .lifeTieCount: "lifeTieCount"
         case .reflection: "reflection"

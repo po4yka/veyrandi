@@ -16,7 +16,7 @@ Each case builds a fixed `ShellState` and hosts the content with the environment
 
 A separate test, `testLargestTextTitleIsReadable`, uses Apple's Vision text recognition on the maximum-text render of the Overview root. It checks that the title "Overview" is readable at that size. Two more tests check the reading order of the recognized text.
 
-`DifferenceCardSnapshotTests` adds thirteen cases for the Difference card of the `add-summary-card` change. Each renders at its content size at 3x with synthetic
+`DifferenceCardSnapshotTests` adds seventeen cases for the Difference card of the `add-summary-card` change and the sentence chip. Each renders at its content size at 3x with synthetic
 data, `en_GB` or `ru_RU`, UTC, and exact comparison; `docs/testing.md` lists them.
 
 The bundle also includes the orb image cases in `ThinkingOrbSnapshotTests` and

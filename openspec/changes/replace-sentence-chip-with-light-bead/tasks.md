@@ -11,7 +11,7 @@
 ## 3. Sentence
 
 - [ ] 3.1 Draw the chip of `SummarySentence` with the new types; select the form from the environment; remove the treatments, `lumenGemBoost`, and the chip typography styles. Verify: the package tests of `VeyrandiCardTests` and `VeyrandiTypographyTests` pass.
-- [ ] 3.2 Add the cast transition and use it for a chip change of the Difference text. Verify: a host test of the transition identity, and a screen recording of the lab page cut into frames.
+- [ ] 3.2 Add the cast to `SummarySentence` and keep the crossfade of the Difference text for a change of state. Verify: a host test of the kept entry, and a screen recording of the lab page cut into frames.
 - [ ] 3.3 Change the English strings to the colon. Verify: the sentence tests of `VeyrandiCardTests` pass with the new text.
 
 ## 4. Lab
@@ -20,6 +20,6 @@
 
 ## 5. Evidence
 
-- [ ] 5.1 Record the Difference card snapshot candidates, inspect each image, add the new cases (a dark page with a category chip, a right-to-left sentence, Increase Contrast, Reduce Transparency), and run the class in comparison mode. Verify: `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/DifferenceCardSnapshotTests` exit 0.
+- [ ] 5.1 Record the Difference card snapshot candidates, inspect each image, add the new cases (Values in dark appearance, a category chip at AX3, a right-to-left sentence, Increase Contrast); Reduce Transparency has no trait for a hosted render, so a host test holds its form selection, and run the class in comparison mode. Verify: `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/DifferenceCardSnapshotTests` exit 0.
 - [ ] 5.2 Capture the chip on each root that has a sentence in light and dark appearance on a Simulator.
 - [ ] 5.3 Run `mise exec -- ./tools/lint.sh` and write `evidence.md`.

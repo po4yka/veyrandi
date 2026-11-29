@@ -219,7 +219,7 @@ class GateTests(unittest.TestCase):
         self.assert_fails(mutate, "housing", "--neg")
 
     def test_chip_light_too_strong_for_the_name(self):
-        # The lab values of the dark chip light (0.60 and 0.55) gave the white name 2.0:1 on #2C2C2E.
+        # The lab value of the dark chip light (0.60) gave the white name 3.3:1 on #2C2C2E.
         def mutate(d): d["chipLight"]["trail"]["dark"] = 0.6
         self.assert_fails(mutate, "--label on the chip light of --c-groceries", "[dark]", "on #")
 

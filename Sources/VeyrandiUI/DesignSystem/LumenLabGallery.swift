@@ -252,11 +252,7 @@
                 case .hem: LumenLabHemHero(preset: hem)
                 case .capital: EmptyView()
                 case .dayLine: LumenLabDayLineHero(hidden: hidden)
-                case .gem:
-                    VStack(alignment: .leading, spacing: 28) {
-                        LumenLabChipPage(light: light)
-                        gems
-                    }
+                case .gem: LumenLabChipPage().environment(\.lumenLight, light)
                 case .goal: LumenLabGoalLab()
                 case .current: LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, wave: wave, refill: 0)
                 case .loops: loops
@@ -276,31 +272,6 @@
             private var light: CGVector {
                 let turn = (15 + 20 * (tilt ?? 0)) * Double.pi / 180
                 return CGVector(dx: sin(turn), dy: cos(turn))
-            }
-
-            private var gems: some View {
-                let chip = SummaryChip(
-                    kind: .category(EntityID(), color: OverviewColors.category(CategoryColor.housing)), name: "Housing",
-                    glyph: "house")
-                let lead = "You spent an estimated 1.430,97 €. The largest share went to"
-                let treatments: [(SummaryChipTreatment, String, Double)] = [
-                    (.sticker, "Sticker (today)", 1), (.gem, "Gem, caustic at the value of today", 1),
-                    (.gem, "Gem, caustic at twice the value of today", 2),
-                    (.gem, "Gem, caustic at three times the value of today", 3), (.flat, "Flat", 1),
-                ]
-                return VStack(alignment: .leading, spacing: 28) {
-                    ForEach(treatments, id: \.1) { treatment, name, boost in
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(verbatim: name).font(.caption).foregroundStyle(Lumen.secondaryInk)
-                            SummarySentence(chip: chip, trailing: " 752,50 €.") { chip in
-                                Text("\(Text(verbatim: lead)) \(chip) \(Text(verbatim: "752,50 €."))")
-                            }
-                            .environment(\.summaryChipTreatment, treatment)
-                            .environment(\.lumenGemBoost, boost)
-                        }
-                    }
-                }
-                .environment(\.lumenLight, light)
             }
 
             static func text(_ result: LumenLabMeasurement) -> String {

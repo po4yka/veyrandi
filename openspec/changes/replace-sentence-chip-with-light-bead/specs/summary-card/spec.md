@@ -2,7 +2,7 @@
 
 ### Requirement: Chip mark and light
 
-A category chip SHALL show its glyph in the on-identity color on a round bead of the category color, with no tilt, and a trail of light of the category that starts at the bead and is clear at the trailing end of the name. A chip of the Uncategorized category, an account, or a trip SHALL show a neutral bead in a closed capsule with the neutral fill. In a right-to-left layout the bead SHALL be at the right end and the light SHALL go to the left.
+A category chip SHALL show its glyph in the on-identity color on a round bead, a solid disc of the category color with a thin rim of light and no tilt, and a trail of light of the category that starts at the bead and is clear at the trailing end of the name. A chip of the Uncategorized category, an account, or a trip SHALL show a neutral bead in a closed capsule with the neutral fill. In a right-to-left layout the bead SHALL be at the right end and the light SHALL go to the left.
 
 #### Scenario: Category chip
 
@@ -22,7 +22,7 @@ A category chip SHALL show its glyph in the on-identity color on a round bead of
 
 ### Requirement: Chip forms for accessibility settings
 
-With Increase Contrast or Reduce Transparency, a category chip SHALL show no trail of light and no light inside the bead. The bead SHALL be a flat disc of the category color of that mode, and the capsule SHALL be a closed opaque fill. With Increase Contrast the capsule SHALL also have a line of 1 pt in the category color. The name SHALL keep the label color. The chip SHALL keep its form with Differentiate Without Color, because the name is next to the mark.
+With Increase Contrast or Reduce Transparency, a category chip SHALL show no trail of light and no rim on the bead. The bead SHALL be a flat disc of the category color of that mode, and the capsule SHALL be a closed opaque fill. With Increase Contrast the capsule SHALL also have a line of 1 pt in the category color. The name SHALL keep the label color. The chip SHALL keep its form with Differentiate Without Color, because the name is next to the mark.
 
 #### Scenario: Increase Contrast
 

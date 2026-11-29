@@ -324,15 +324,7 @@
   "chipLight": {
     "trail": {
       "light": 0.71,
-      "dark": 0.38
-    },
-    "focus": {
-      "light": 0.85,
-      "dark": 0.1
-    },
-    "focusWhite": {
-      "light": 0.4,
-      "dark": 0.25
+      "dark": 0.44
     },
     "flat": {
       "light": 0.2,

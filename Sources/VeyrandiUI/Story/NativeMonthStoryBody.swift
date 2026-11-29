@@ -97,7 +97,7 @@
                 SummarySentence(chip: chip, trailing: ".", size: .lead) { chipText in
                     let share = Text(verbatim: "\(percent)%").foregroundStyle(Color.primary)
                     return Text(
-                        "\(share) of the spending went to \(chipText) \(span(top.amount)).",
+                        "\(share) of the spending went to \(chipText): \(span(top.amount)).",
                         bundle: VeyrandiTypography.localizationBundle)
                 }
                 NativeStoryShareStrip(categories: Array(story.categories.prefix(5)), locale: locale)
