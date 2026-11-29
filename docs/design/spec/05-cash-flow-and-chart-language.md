@@ -220,14 +220,11 @@ records and indicate missing or stale valuation/rate inputs.
 
 **Design defaults:**
 
-- The main budget block keeps Remaining (after overspend) as its main figure. It
-  shows a compact pace chart with cumulative actual spending, an Even pace line, the
-  limit as a rule, and a today marker. The series is a daily step line. The chart
-  labels the amount ahead of or behind the even pace at today, and the block states
-  the even-pace amount once, outside the sentence. With the forecast on,
-  only known planned items after today show, as dashed steps; the chart does not
-  extrapolate. The chart rules above give the even-pace basis.
-- **Owner decision (2026-10-17):** under the figures, the main budget block shows a 14 pt spent-versus-limit bar: the ink for the spent part on the neutral track, the negative color for the part over the limit, and no even-pace marker, because the chart carries the pace. When a save or a Cover flips the budget from within to over its limit, the over part plays the ink bleed of section 10 once; the envelope rows update at once.
+- The main budget block keeps Remaining (after overspend) as its main figure. **Owner decision (2026-11-29):** below the figure and the sentence it shows one mark, the reserve, in place of the compact pace chart and the 14 pt spent bar. The block states the even-pace amount once, outside the sentence, and the amount ahead of the even pace at today.
+- The reserve is a bundle of 24 threads that is the limit, across the days of the period. The count of lit threads at today is the remaining part of the limit, with one thread at least while an amount remains. A thread has its light from the first day to the place where the cumulative spending passed its part; the spending of a day goes across the slot of that day on a curve through the exact total of each day, and one hairline at that exact level goes through the ends of the threads. A spent thread ends in a short trace that lifts from the bundle and fades. After its light a thread is a dim track to the day on which the even pace takes its part, so the bundle narrows to the last day and a planned payment takes its threads on its own day; nothing extrapolates the spending. The lit threads have the mood colors of the root: the surplus colors when the spending is not ahead of the even pace, the tint when it is ahead and within the limit, and the deficit colors over the limit. The side of the lit front against the tracks is the cue with no color.
+- Spending over the limit shows in the reserve as threads below the baseline in the negative color, on the same scale as the bundle, with one thread at least. The reserve has room below the baseline only while such a thread shows. When a save or a Cover flips the budget from within to over its limit, that part plays the ink bleed of section 10 once; the envelope rows update at once.
+- A tap on a day of the reserve, or a press and a drag, selects that day: the main figure shows the amount that remained after the day with its date, one line shows the spending of the day, and the part after the day is dim. With hidden amounts the reserve shows its tracks only. The reserve is one accessibility element with the adjustable action; its value states the spending, the limit, and the date, or the selected day.
+- The budget detail keeps the pace chart with cumulative actual spending, an Even pace line, the limit as a rule, and a today marker. The series is a daily step line. With the forecast on, only known planned items after today show, as dashed steps; the chart does not extrapolate. The chart rules above give the even-pace basis.
 - An envelope bar uses its category color, or the ink for a total budget, on a
   neutral track. It has the even-pace marker of the chart rules above. An over
   envelope uses the negative color with its symbol and Over.
