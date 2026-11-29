@@ -250,7 +250,39 @@ struct NativeOverviewDemoBanner: View {
     @State private var detailsExpanded = false
     let action: () -> Void
     var disabled = false
+    var accessory = false
     var body: some View {
+        if accessory { line.padding(.horizontal, 16) } else { boxed }
+    }
+    private var line: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) { labelContent }
+                Spacer(minLength: 0)
+                startButton
+            }
+            HStack(spacing: 12) {
+                name
+                Spacer(minLength: 0)
+                startButton
+            }
+            Menu {
+                startButton
+            } label: {
+                HStack(spacing: 8) {
+                    name
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.up.chevron.down").font(.subheadline)
+                }
+                .frame(minHeight: 44).contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+        }
+        .lineLimit(1)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .accessibilityShowsLargeContentViewer()
+    }
+    private var boxed: some View {
         Group {
             if textSize.isAccessibilitySize {
                 DisclosureGroup(isExpanded: $detailsExpanded) {
@@ -289,9 +321,12 @@ struct NativeOverviewDemoBanner: View {
     private var stackedLabel: some View {
         VStack(alignment: .leading, spacing: 2) { labelContent }
     }
-    @ViewBuilder private var labelContent: some View {
+    private var name: some View {
         Text("Example data", bundle: VeyrandiTypography.localizationBundle)
             .font(.subheadline.bold()).accessibilityIdentifier("native.overview.demo.label")
+    }
+    @ViewBuilder private var labelContent: some View {
+        name
         if let referenceDate {
             Text(referenceDate, format: exampleDateFormat)
                 .font(.caption).foregroundStyle(

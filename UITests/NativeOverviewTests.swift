@@ -333,15 +333,20 @@ extension NativeOverviewTests {
         dismissOverviewSidebar(in: app)
         capture(app, name: "Overview Russian AX5")
         let exampleDetails = app.buttons.containing(.staticText, identifier: "native.overview.demo.label").firstMatch
-        XCTAssertTrue(exampleDetails.waitForExistence(timeout: shellTimeout))
-        exampleDetails.tap()
         let startOwn = app.buttons["native.overview.demo.startOwn"]
+        let menu = !startOwn.exists
+        if menu {
+            XCTAssertTrue(exampleDetails.waitForExistence(timeout: shellTimeout))
+            exampleDetails.tap()
+        }
         guard await waitForNativeAction(startOwn, in: app) else {
             XCTFail("The example exit must remain reachable at AX5"); return
         }
         capture(app, name: "Overview example exit Russian AX5")
-        exampleDetails.tap()
-        XCTAssertTrue(startOwn.waitForNonExistence(timeout: shellTimeout))
+        if menu {
+            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
+            XCTAssertTrue(startOwn.waitForNonExistence(timeout: shellTimeout))
+        }
         let mode = app.buttons["native.overview.mode.overTime"]
         revealNativeOverview(mode, in: app); XCTAssertTrue(mode.exists)
         let hidden = shellContextItem(.overview, in: app)

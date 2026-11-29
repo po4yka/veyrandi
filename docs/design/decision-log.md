@@ -295,3 +295,10 @@ The owner looked at the Simulator images of the hem, the hero mark of the Capita
 - A thread of a hero bundle can have a fall of brightness that is not data, the two mood colors along its length, and a glow in dark appearance. This is a named exception of the grammar of the [Lumen elements plan](lumen-elements-plan.md#13-the-shared-grammar).
 - The highlight band of a tilt changes a hero thread by 30 % at most. This is a start value; the final value comes from the device. The first limit was 15 %.
 - On the hem the lit part of the selected ray is the dotted guide of the scrub marker.
+
+The owner compared four SwiftUI variants of the Overview header on the Simulator and selected the header with no row that holds one control only (OpenSpec change `compact-root-header`). On an iPhone 18 Pro the caption of the hero moves from 398 points to 257 points from the top.
+
+- The display unit switch is at the trailing edge of the period row. This replaces "above the period row" of 2026-11-27. A root with no visible period row, and each root at an accessibility text size, keeps the switch in a row of its own.
+- The owner then selected the switch in the large title row, which gives the period row its full width. It was built and is not used: on iOS 27.0 assistive technology cannot reach a control in that place.
+- The example notice and its exit are in the bottom accessory of the tab bar, and no root holds the notice in its content. This replaces the rule of 2026-11-23 for the example banner. [Section 3](spec/03-information-architecture.md) holds the two rules.
+- A variant with the period row in the large subtitle of the navigation bar was not selected: its text does not grow at an accessibility text size.
