@@ -60,14 +60,14 @@ struct DifferenceCardHero: View {
             case .time(let value):
                 Text(verbatim: Localizer(locale: content.locale).lifeTime(value, signed: true))
                     .font(VeyrandiTypography.font(large ? .heroLead : .hero)).monospacedDigit()
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Color.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             case .hidden(let currency):
                 HeroFigure(.hidden(currency), size: large ? .lead : .card)
             case .word(let word):
                 Text(verbatim: word).font(VeyrandiTypography.font(large ? .stateWordLead : .stateWord))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Color.primary)
                     .fixedSize(horizontal: false, vertical: true)
             case .placeholder:
                 RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.fill.tertiary)
