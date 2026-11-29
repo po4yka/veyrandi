@@ -120,8 +120,8 @@ struct DifferenceCardText: View {
             }
             .frame(maxWidth: 720, alignment: .leading)
             .contentTransition(.numericText())
-            .transition(.opacity)
             .id([content.motionIdentity] + content.sentences.map(\.form))
+            .transition(.opacity)
         }
     }
 }
