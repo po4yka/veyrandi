@@ -128,7 +128,7 @@
                 switch item {
                 case .reserve: reserve.mood.lumen
                 case .hem: hem.mood.lumen
-                case .current, .loops: .surplus
+                case .current, .loops, .goal: .surplus
                 default: .neutral
                 }
             }
@@ -254,7 +254,7 @@
                         LumenLabChipPage(light: light)
                         gems
                     }
-                case .goal: LumenLabGoalCard()
+                case .goal: LumenLabGoalLab()
                 case .current: LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, wave: wave, refill: 0)
                 case .loops: loops
                 case .aurora: Color.clear.frame(height: 320)
