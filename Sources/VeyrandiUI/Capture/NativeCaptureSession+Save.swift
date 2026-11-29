@@ -123,6 +123,8 @@ extension NativeCaptureSession {
             try await ledger.draftStore.save(fresh)
             reviewed[card.id] = fresh
         } catch {
+            NativeFailureLog.record("capture review again", error)
+            reviewed[card.id] = nil
         }
     }
 

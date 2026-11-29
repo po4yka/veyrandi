@@ -20,7 +20,7 @@ public struct NativeBudgetFigure: Hashable, Sendable {
         exact = quantity
     }
 
-    public var plotted: Double { NSDecimalNumber(decimal: money.amount.decimalValue).doubleValue }
+    public var plotted: Double { money.amount.doubleApproximation }
 }
 
 public struct NativeBudgetEvenPace: Hashable, Sendable {
@@ -366,7 +366,7 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
 
     private static func geometry(_ share: ExactRational) throws -> Double {
         let shown = try share.quantized(using: DecimalQuantization(scale: 6))
-        return NSDecimalNumber(decimal: shown.value.decimalValue).doubleValue
+        return shown.value.doubleApproximation
     }
 
     private static func singleCategory(of rules: [BudgetRule]) -> ScopedReference<VeyrandiCore.Category>? {

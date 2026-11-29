@@ -251,7 +251,7 @@ RULES: dict[str, Rule] = {
             r"\.(?:double|float)Value\b|\b(?:Double|Float|CGFloat)\s*\(\s*truncating:"
             r"|\b(?:Double|Float|CGFloat)\s*\([^()\n]*canonicalString"
         ),
-        "Keep amounts exact; reuse an existing plotted value for chart geometry (docs/numerical-contracts.md).",
+        "Keep amounts exact; for chart geometry use ExactDecimal.doubleApproximation (docs/numerical-contracts.md).",
     ),
     "money-double": Rule(
         None,

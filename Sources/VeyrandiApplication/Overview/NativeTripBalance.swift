@@ -14,9 +14,9 @@ public struct NativeTripCurrencyBalance: Hashable, Sendable {
     public let owed: Money
 
     public var settledShare: Double? {
-        let total = (owed.amount.decimalValue as NSDecimalNumber).doubleValue
+        let total = owed.amount.doubleApproximation
         guard total > 0 else { return nil }
-        return min(1, (settled.amount.decimalValue as NSDecimalNumber).doubleValue / total)
+        return min(1, settled.amount.doubleApproximation / total)
     }
 }
 

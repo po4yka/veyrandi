@@ -13,7 +13,7 @@ public struct NativeBalanceHistoryPoint: Hashable, Sendable, Identifiable {
         self.isCurrent = isCurrent
     }
 
-    public var plotted: Double { NSDecimalNumber(decimal: balance.amount.decimalValue).doubleValue }
+    public var plotted: Double { balance.amount.doubleApproximation }
 }
 
 public struct NativeBalanceHistory: Hashable, Sendable {

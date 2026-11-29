@@ -52,7 +52,7 @@ public struct NativeShiftDetails: Hashable, Sendable {
     }
 
     public static func seconds(minutes: ExactDecimal) -> TimeInterval {
-        NSDecimalNumber(decimal: minutes.decimalValue).doubleValue * 60
+        minutes.doubleApproximation * 60
     }
 }
 

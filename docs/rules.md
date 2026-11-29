@@ -42,7 +42,7 @@ bad sample, a good sample and an exempt path.
 | `unchecked-sendable` | No `@unchecked Sendable` | [module-contracts](architecture/module-contracts.md#adapter-and-isolation-rules) |
 | `nonisolated-unsafe` | No `nonisolated(unsafe)` | [module-contracts](architecture/module-contracts.md#adapter-and-isolation-rules) |
 | `try-optional` | Handle or throw an error; `try?` discards it (`try? Task.sleep` does not count) | [code-quality](code-quality.md) |
-| `decimal-to-double` | Amounts stay exact; only chart geometry converts to `Double` | [numerical-contracts](numerical-contracts.md) |
+| `decimal-to-double` | Amounts stay exact; only chart geometry converts to `Double`, through `ExactDecimal.doubleApproximation` | [numerical-contracts](numerical-contracts.md) |
 | `money-double` | A money name (amount, balance, total and similar) never has a binary floating-point type in Core, Application, Persistence, Integrations and CLI | [numerical-contracts](numerical-contracts.md) |
 | `unused-private` | No private declaration that its file does not use | [code-quality](code-quality.md) |
 | `ui-storage` | No `UserDefaults` or `@AppStorage` in `Sources/VeyrandiUI`; use `NativeDevicePreferenceStore` | [module-contracts](architecture/module-contracts.md#responsibilities-and-exclusions) |

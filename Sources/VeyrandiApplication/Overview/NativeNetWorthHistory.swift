@@ -19,7 +19,7 @@ public struct NativeNetWorthHistory: Hashable, Sendable {
         }
 
         public var isComplete: Bool { netWorth != nil }
-        public var plotted: Double? { netWorth.map { NSDecimalNumber(decimal: $0.amount.decimalValue).doubleValue } }
+        public var plotted: Double? { netWorth?.amount.doubleApproximation }
     }
 
     public struct Summary: Hashable, Sendable {
@@ -135,7 +135,7 @@ public struct NativeCapitalBalanceShares: Hashable, Sendable {
     private static func weight(_ share: ExactRational) -> Double {
         do {
             let rounded = try share.quantized(using: DecimalQuantization(scale: 6))
-            return NSDecimalNumber(decimal: rounded.value.decimalValue).doubleValue
+            return rounded.value.doubleApproximation
         } catch {
             NativeFailureLog.record("capital balance share weight", error)
             return 0

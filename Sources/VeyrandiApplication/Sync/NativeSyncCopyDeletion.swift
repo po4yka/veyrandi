@@ -191,7 +191,9 @@ public actor NativeSyncCopyDeletionService {
             try await services.state.setCopyTarget(nil, spaceID: current.spaceID)
             try services.access?.remove(spaceID: current.spaceID)
             deletion.localSyncRemoved = true
-        } catch {}
+        } catch {
+            NativeFailureLog.record("sync copy local retire", error)
+        }
         return deletion
     }
 

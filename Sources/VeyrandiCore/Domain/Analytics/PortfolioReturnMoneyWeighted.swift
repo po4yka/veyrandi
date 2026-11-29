@@ -153,7 +153,8 @@ extension PortfolioReturnEngine {
         let scale = try magnitudes.sorted { try $0.compared(to: $1) == .orderedAscending }.last ?? .one
         return try values.map { entry in
             let normalized = try entry.value.divided(by: scale).quantized(using: DecimalQuantization(scale: 15))
-            guard let scalar = Double(normalized.value.canonicalString), scalar.isFinite else {
+            let scalar = normalized.value.doubleApproximation
+            guard scalar.isFinite else {
                 throw AnalyticError.nonfiniteValue
             }
             return (scalar, Double(start.days(to: entry.date)) / 365)

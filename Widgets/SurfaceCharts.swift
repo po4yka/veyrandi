@@ -5,7 +5,7 @@ import VeyrandiCore
 import WidgetKit
 
 extension SystemSurfaceAmount {
-    var plotted: Double { NSDecimalNumber(decimal: money.amount.decimalValue).doubleValue }
+    var plotted: Double { money.amount.doubleApproximation }
 }
 
 enum SurfaceSum {

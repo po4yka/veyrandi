@@ -2,7 +2,7 @@ import Foundation
 import VeyrandiCore
 
 enum NativeChartValue {
-    static func plotted(_ value: Decimal) -> Double { NSDecimalNumber(decimal: value).doubleValue }
+    static func plotted(_ value: Decimal) -> Double { value.doubleApproximation }
 
     static func plotted(_ value: ExactDecimal) -> Double { plotted(value.decimalValue) }
 

@@ -52,6 +52,7 @@ public struct ExactDecimal: Hashable, Comparable, Sendable {
     }
 
     public var decimalValue: Decimal { value }
+    public var doubleApproximation: Double { Double(canonicalString) ?? .nan }
 
     public var isZero: Bool { self == .zero }
     public var isPositive: Bool { self > .zero }
@@ -62,4 +63,8 @@ public struct ExactDecimal: Hashable, Comparable, Sendable {
     }
 
     public static func < (lhs: Self, rhs: Self) -> Bool { lhs.value < rhs.value }
+}
+
+extension Decimal {
+    public var doubleApproximation: Double { ExactDecimal(value: self).doubleApproximation }
 }
