@@ -11,7 +11,7 @@
         var incomplete = false
         var parts: [[Double]] = []
 
-        var mood: LumenLabMood { hidden || incomplete ? .neutral : reserve.mood }
+        var mood: LumenHeroMood { hidden || incomplete ? .neutral : reserve.mood }
     }
 
     enum LumenLabReserveMetrics {
@@ -227,7 +227,7 @@
             return LumenLabReserve(limit: limit, days: days, spent: spent)
         }
 
-        var mood: LumenLabMood { plan(cut: nil).mood }
+        var mood: LumenHeroMood { plan(cut: nil).mood }
 
         func plan(cut: Int?) -> LumenLabReservePlan {
             LumenLabReservePlan(
