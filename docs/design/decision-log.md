@@ -275,6 +275,8 @@ The owner asked for one form of the light in place of the two prototype variants
 The owner looked at light appearance of the prototype on the device and said that the light is too weak: its color is pale, its rays do not show, and the glass of the cards is weak.
 
 - In light appearance the light has color and brightness together: a curtain in the colors of the mood with clear rays, and the cores of the rays are brighter than white on a display with the range. The [Lumen foundation](overview-visual-foundation.md#light-optics) holds the rule.
+- The rays are soft folds of the curtain, not lines, and they do not flicker.
+- The owner selected the values of light appearance at the device: a strength of 5, the rays at 0.7, 65 % of white in the bright color, and 1.4 stops. The [light optics research](light-optics-research.md) holds them.
 
 The owner also decided that each screen supports a right-to-left layout and long text before a language needs it, so that languages such as Arabic, Japanese, and Chinese can enter later with their translation only (section 11).
 

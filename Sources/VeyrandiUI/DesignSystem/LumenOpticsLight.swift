@@ -45,8 +45,8 @@
             return look
         }
 
-        static func strength(dark: Bool) -> Double { dark ? 1 : 4 }
-        static func rays(dark: Bool) -> Double { dark ? 0.8 : 0.75 }
+        static func strength(dark: Bool) -> Double { dark ? 1 : 5 }
+        static func rays(dark: Bool) -> Double { dark ? 0.8 : 0.7 }
     }
 
     enum LumenOpticsDay: Int, CaseIterable, Identifiable, Sendable {

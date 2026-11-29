@@ -344,7 +344,17 @@ The changes: a strength above 1 makes the light stronger, and a soft limit holds
 - The noise gives its slope with the same four hash reads, so a fold costs the same as the old ray.
 - The displayed frames each second were 57 to 60 in light appearance and 55 to 60 in dark appearance. Two seconds of each trace show 41 to 46: the automatic scroll stands still at its turn, and today's look shows the same two values with 1 hitch, so they are not lost frames.
 - Dark appearance had 14 hitches, and today's look had 1. The frames that draw the cards again take about 24 ms on the GPU (95th percentile); the card shader reads the light two times for each pixel at the full size. A production stage must make that part cheaper.
-- The owner did not judge the folds yet.
+
+**Values of light appearance (owner decision, 2026-11-29).** The owner set the four sliders of the gallery at the device and selected these values. They are the start values of the gallery now.
+
+| Value | Selected | Before |
+| --- | --- | --- |
+| Strength of the light | 5 | 4 |
+| Part of the rays | 0.7 | 0.75 |
+| Part of white in the bright color | 65 % | 35 % |
+| Exposure of the bright color | 1.4 stops | 1.2 stops |
+
+The bright color with these values is lighter than the paper page in each mood, also when a display clips it to white, so the dark text keeps its contrast. Dark appearance keeps its values; the owner did not look at it in this round.
 
 **Not fixed.**
 

@@ -288,7 +288,7 @@ xcrun devicectl device process launch --device <device-udid> --terminate-existin
 | `-light-optics-day` | The light in light appearance: `0` clean, `1` paper, `2` bright (a color brighter than white), `3` both (the default, the owner's selection) |
 | `-light-optics-scroll` | The scroll offset in points at launch |
 | `-light-optics-bare` | `1` hides the selector |
-| `-light-optics-strength` | The strength of the light. A value above 1 makes the light stronger under a soft limit; the default is 4 in light appearance and 1 in dark appearance |
+| `-light-optics-strength` | The strength of the light. A value above 1 makes the light stronger under a soft limit; the default is 5 in light appearance (the owner's selection) and 1 in dark appearance |
 | `-light-optics-lift`, `-light-optics-stops` | The bright color of light appearance: its part of white (0 to 1) and its exposure in stops. The gallery has a slider for each, and for the strength and the rays |
 | `-light-optics-seed` | A number that fixes the pattern of the light, for captures that you compare |
 | `-light-optics-tilt` | `0` turns off the response to the tilt of the device |

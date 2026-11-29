@@ -17,8 +17,8 @@
         private static let paperVeil = 0.75
         private static let paperLift = 0.0
         private static let paperMost: Float = 0.9
-        static let brightLift = 0.35
-        static let brightStops = 1.2
+        static let brightLift = 0.65
+        static let brightStops = 1.4
         private static let darkNeutral = 0.6
         private static let white = Color.Resolved(red: 1, green: 1, blue: 1)
         private static let black = Color.Resolved(red: 0, green: 0, blue: 0)
