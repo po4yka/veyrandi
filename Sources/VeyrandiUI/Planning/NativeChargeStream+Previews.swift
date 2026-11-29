@@ -3,19 +3,25 @@
     import VeyrandiApplication
 
     private struct ChargeStreamPreviewHost: View {
-        let plan: NativeSubscriptionPlan?
+        let plan: () throws -> NativeSubscriptionPlan
+
+        private func makeFixture() throws -> NativeSubscriptionStream? {
+            try NativeSubscriptionStream.make(plan: plan())
+        }
 
         var body: some View {
-            if let plan, let stream = try? NativeSubscriptionStream.make(plan: plan) {
-                List {
-                    Section {
-                        NativeChargeStream(stream: stream)
-                    } header: {
-                        Text.shell("Charge stream")
+            NativePreviewFixture(makeFixture) { stream in
+                if let stream {
+                    List {
+                        Section {
+                            NativeChargeStream(stream: stream)
+                        } header: {
+                            Text.shell("Charge stream")
+                        }
                     }
+                } else {
+                    Text(verbatim: "The plan has no charge stream.")
                 }
-            } else {
-                Text(verbatim: "Preview fixture unavailable")
             }
         }
     }

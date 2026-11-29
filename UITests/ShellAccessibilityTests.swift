@@ -19,6 +19,17 @@ final class ShellAccessibilityTests: XCTestCase {
         try auditEveryRoot(of: app)
     }
 
+    func testEveryRootPassesTheAuditRightToLeftWithDoubleLengthText() async throws {
+        let app = await launchAcceptedShell(ShellLaunch.english + ShellLaunch.rightToLeftDoubleLength)
+        let avatar = app.buttons["shell.toolbar.avatar"]
+        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
+        XCTAssertGreaterThan(
+            avatar.frame.midX, app.windows.firstMatch.frame.midX,
+            "The leading avatar must move to the right in a right-to-left layout.")
+
+        try auditEveryRoot(of: app)
+    }
+
     func testSheetsAndMenusPassTheAudit() async throws {
         try await auditSheetsAndMenus(launching: ShellLaunch.english)
     }
@@ -356,7 +367,10 @@ final class ShellAccessibilityTests: XCTestCase {
             selectShellRoot(root, in: app)
             let content = app.shellElement(root.acceptedContentIdentifier)
             XCTAssertTrue(content.waitForExistence(timeout: shellTimeout), "\(root) must show its state.")
-            try app.performAccessibilityAudit(for: Self.enforced)
+            try app.performAccessibilityAudit(for: Self.enforced) { issue in
+                self.captureSettingsIssue(issue, in: app)
+                return false
+            }
         }
     }
 }

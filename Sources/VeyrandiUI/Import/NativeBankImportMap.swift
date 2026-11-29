@@ -187,7 +187,7 @@
         private func ambiguityLabel(_ unit: AccountUnit, name: String, in book: LedgerBook) -> String {
             let localizer = Localizer(locale: locale)
             let numbered =
-                (try? NativeAccountUnitLabel.text(
+                (NativeAccountUnitLabel.textIfInBook(
                     for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale))
                 ?? localizer("Unavailable")
             guard !hidden else { return numbered }
@@ -196,7 +196,7 @@
             return "\(identity) · \(localizer("Opening balance")) \(localizer.money(opening.amount))"
         }
 
-        static let currencies: [Currency] = Locale.commonISOCurrencyCodes.compactMap { try? Currency(code: $0) }
+        static let currencies: [Currency] = Locale.commonISOCurrencyCodes.compactMap(Currency.init(supportedCode:))
 
         private func column(_ target: NativeImportTarget) -> Binding<String?> {
             Binding(

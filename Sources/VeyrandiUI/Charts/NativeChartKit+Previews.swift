@@ -1,5 +1,6 @@
 #if os(iOS) && DEBUG
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     private enum ChartKitPreviewFixture {
@@ -9,8 +10,8 @@
             ("A missing value", nil),
         ]
 
-        static var month: Money? { try? Money("1920.00", currency: .eur) }
-        static var change: Money? { try? Money("-120.00", currency: .eur) }
+        static var month: Money? { Money.ifValid("1920.00", currency: .eur) }
+        static var change: Money? { Money.ifValid("-120.00", currency: .eur) }
     }
 
     private struct ChartKitPreviewHost: View {

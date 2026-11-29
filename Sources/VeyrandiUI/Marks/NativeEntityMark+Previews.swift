@@ -4,6 +4,9 @@
     import VeyrandiCore
 
     struct NativeMarkGallery: View {
+        let days: [NativePlannedDay]
+        let today: FinancialDate
+
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
                 ForEach([NativeEntityMark.Form.tile, .ring, .disc, .lead], id: \.self) { form in
@@ -12,9 +15,9 @@
                     }
                 }
                 HStack(spacing: 6) {
-                    ForEach(Self.days.indices, id: \.self) { index in
+                    ForEach(days.indices, id: \.self) { index in
                         NativeCalendarDayTile(
-                            day: Self.days[index], today: Self.today, isSelected: index == 1, select: {})
+                            day: days[index], today: today, isSelected: index == 1, select: {})
                     }
                 }
                 NativeRankShareStrip(percents: [52, 30, 18])
@@ -24,7 +27,7 @@
                         name: "Groceries", glyph: "shopping-basket"),
                     trailing: ".", size: .card
                 ) { chip in
-                    let amount = Text(verbatim: "€12.50").foregroundStyle(.primary)
+                    let amount = Text(verbatim: "€12.50").foregroundStyle(Color.primary)
                     return Text("Over by \(amount) in \(chip).", bundle: VeyrandiTypography.localizationBundle)
                 }
                 NativeCoverSticker(mid: Color("ShellCoverMid", bundle: .module)).background(
@@ -40,21 +43,18 @@
             .income, .transfer,
             .subscription(.subscriptions), .subscription(nil),
         ]
-        private static var today: FinancialDate {
-            guard let date = try? FinancialDate(year: 2026, month: 10, day: 3) else { preconditionFailure("date") }
-            return date
-        }
-        private static var days: [NativePlannedDay] {
+        static func fixture() throws -> NativeMarkGallery {
+            let today = try FinancialDate(year: 2026, month: 10, day: 3)
             func item(_ name: String, _ amount: String, _ identity: NativeEntityIdentity?, day: Int) throws
                 -> NativePlannedItem
             {
                 let date = try FinancialDate(year: 2026, month: 10, day: day)
                 return .init(
                     source: identity == nil ? .subscription(.init()) : .payment(plan: .init(), slot: date),
-                    name: name, date: date, amount: try Money(amount, currency: .eur), isEstimate: false, status: nil,
-                    identity: identity)
+                    name: name, date: date, amount: try Money(amount, currency: Currency.eur), isEstimate: false,
+                    status: nil, identity: identity)
             }
-            let days = try? [
+            let days = try [
                 NativePlannedDay(date: .init(year: 2026, month: 10, day: 1), items: []),
                 .init(
                     date: .init(year: 2026, month: 10, day: 3),
@@ -65,10 +65,22 @@
                 .init(date: .init(year: 2026, month: 10, day: 4), items: [item("Service", "8.00", nil, day: 4)]),
                 .init(date: .init(year: 2026, month: 10, day: 5), items: []),
             ]
-            return days ?? []
+            return NativeMarkGallery(days: days, today: today)
         }
     }
 
-    #Preview("Marks") { NativeMarkGallery() }
-    #Preview("Marks dark") { NativeMarkGallery().preferredColorScheme(.dark) }
+    #Preview("Marks") {
+        NativePreviewFixture {
+            try NativeMarkGallery.fixture()
+        } content: {
+            $0
+        }
+    }
+    #Preview("Marks dark") {
+        NativePreviewFixture {
+            try NativeMarkGallery.fixture()
+        } content: {
+            $0.preferredColorScheme(.dark)
+        }
+    }
 #endif

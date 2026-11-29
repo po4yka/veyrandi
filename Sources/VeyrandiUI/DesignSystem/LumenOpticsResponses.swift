@@ -1,0 +1,77 @@
+#if os(iOS)
+    public import Foundation
+
+    @MainActor
+    public protocol LumenOpticsMotion: AnyObject {
+        func start(_ sample: @escaping @MainActor (_ gravity: SIMD3<Double>, _ time: TimeInterval) -> Void)
+        func stop()
+    }
+
+    struct LumenOpticsMoment: Sendable {
+        var tilt = SIMD2<Double>.zero
+        var touch = SIMD4<Double>.zero
+    }
+
+    @MainActor
+    final class LumenOpticsResponses {
+        private let motion: (any LumenOpticsMotion)?
+        private var tilt = SIMD2<Double>.zero
+        private var rest: SIMD2<Double>?
+        private var stamp: TimeInterval?
+        private var filters = (x: LumenTiltFilter(), y: LumenTiltFilter())
+        private var touch: (point: SIMD2<Double>, start: Date)?
+        var heldTouch: SIMD4<Double>?
+
+        static let settle = 4.0
+        static let limit = 0.5
+        static let ring = 2.0
+
+        init(motion: (any LumenOpticsMotion)?) {
+            self.motion = motion
+        }
+
+        func moment(at date: Date) -> LumenOpticsMoment {
+            var moment = LumenOpticsMoment(tilt: tilt)
+            if let heldTouch {
+                moment.touch = heldTouch
+            } else if let touch {
+                let age = date.timeIntervalSince(touch.start)
+                if age >= 0, age < Self.ring { moment.touch = SIMD4(touch.point.x, touch.point.y, age, 1) }
+            }
+            return moment
+        }
+
+        func touched(at point: SIMD2<Double>) {
+            touch = (point, Date())
+        }
+
+        func hold(_ tilt: SIMD2<Double>) {
+            stop()
+            self.tilt = tilt
+        }
+
+        func start() {
+            motion?.start { [weak self] gravity, time in self?.take(gravity, at: time) }
+        }
+
+        func stop() {
+            motion?.stop()
+            rest = nil
+            stamp = nil
+            filters = (LumenTiltFilter(), LumenTiltFilter())
+            tilt = .zero
+        }
+
+        private func take(_ gravity: SIMD3<Double>, at time: TimeInterval) {
+            let interval = stamp.map { time - $0 } ?? 0
+            stamp = time
+            let angles = LumenTiltAngle.angles(gravity: gravity)
+            let still = rest ?? angles
+            let moved = still + LumenTiltAngle.lean(from: still, to: angles) * min(interval / Self.settle, 1)
+            rest = moved
+            let bound = SIMD2(repeating: Self.limit)
+            let lean = LumenTiltAngle.lean(from: moved, to: angles).clamped(lowerBound: -bound, upperBound: bound)
+            tilt = SIMD2(filters.x.next(lean.x, after: interval), filters.y.next(lean.y, after: interval))
+        }
+    }
+#endif

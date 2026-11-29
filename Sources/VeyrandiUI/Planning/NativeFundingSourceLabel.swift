@@ -16,7 +16,7 @@
         }
         private func accountName(_ reference: ScopedReference<AccountUnit>) -> String? {
             guard let book else { return nil }
-            return try? NativeAccountUnitLabel.text(for: reference, in: book, hidden: hidden, locale: locale)
+            return NativeAccountUnitLabel.textIfInBook(for: reference, in: book, hidden: hidden, locale: locale)
         }
     }
 #endif

@@ -8,6 +8,7 @@
             case spectrum
             case fan
             case hem
+            case capital
             case dayLine
             case gem
             case goal
@@ -23,6 +24,7 @@
                 case .spectrum: "Analytics: the spectrum"
                 case .fan: "Analytics: the spectrum, target forms"
                 case .hem: "Capital: the hem"
+                case .capital: "Capital: the lead on the optics light"
                 case .dayLine: "Transactions: the day line"
                 case .gem: "Sentence chip: the gem"
                 case .goal: "Goal moment: the film pass"
@@ -46,7 +48,7 @@
             static var state: String { value("-lumen-lab-state") ?? "" }
             static var measure: Double? { value("-lumen-lab-measure").flatMap(Double.init) }
             static var film: Double? { value("-lumen-lab-film").flatMap(Double.init) }
-            static var band: Double { value("-lumen-lab-band").flatMap(Double.init) ?? LumenLabBand.width }
+            static var band: Double { value("-lumen-lab-band").flatMap(Double.init) ?? LumenHeroBand.width }
 
             static var scheme: ColorScheme? {
                 let arguments = ProcessInfo.processInfo.arguments
@@ -65,10 +67,10 @@
 
         public struct LumenLabGallery: View {
             @State private var path: [LumenLabCase] = LumenLabLaunch.opened.map { [$0] } ?? []
-            private let motion: LumenLabMotion
+            @State private var responses: LumenOpticsResponses
 
-            public init(motion: LumenLabMotion = .none) {
-                self.motion = motion
+            public init(motion: (any LumenOpticsMotion)? = nil) {
+                _responses = State(initialValue: LumenOpticsResponses(motion: motion))
             }
 
             public var body: some View {
@@ -78,7 +80,13 @@
                             .accessibilityIdentifier("lumenLab.case.\(item.rawValue)")
                     }
                     .navigationTitle(Text(verbatim: "Lumen lab"))
-                    .navigationDestination(for: LumenLabCase.self) { LumenLabPage(item: $0, motion: motion) }
+                    .navigationDestination(for: LumenLabCase.self) { item in
+                        if item == .capital {
+                            LumenLabCapitalPage()
+                        } else {
+                            LumenLabPage(item: item, responses: responses)
+                        }
+                    }
                 }
                 .preferredColorScheme(LumenLabLaunch.scheme)
             }
@@ -87,26 +95,39 @@
         private struct LumenLabTiltProvider<Content: View>: View {
             let source: LumenLabTiltSource
             let fixed: Double
-            let tilt: LumenLabTilt
+            let responses: LumenOpticsResponses
             @ViewBuilder let content: Content
+
+            static func held(_ tilt: Double) -> SIMD2<Double> {
+                SIMD2(tilt * LumenOpticsResponses.limit, .leastNonzeroMagnitude)
+            }
 
             var body: some View {
                 switch source {
                 case .off: content.environment(\.lumenLabTilt, nil)
-                case .still: content.environment(\.lumenLabTilt, fixed)
-                case .device: content.environment(\.lumenLabTilt, tilt.value)
-                case .sweep:
+                case .still:
+                    content.environment(\.lumenLabTilt, fixed).environment(\.lumenOpticsResponses, responses)
+                case .sweep, .device:
                     TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { timeline in
-                        content.environment(
-                            \.lumenLabTilt, sin(timeline.date.timeIntervalSinceReferenceDate * 0.9))
+                        content.environment(\.lumenLabTilt, tilt(at: timeline.date))
+                            .environment(\.lumenOpticsResponses, responses)
                     }
                 }
+            }
+
+            private func tilt(at date: Date) -> Double {
+                guard source == .sweep else {
+                    return min(max(responses.moment(at: date).tilt.x / LumenOpticsResponses.limit, -1), 1)
+                }
+                let tilt = sin(date.timeIntervalSinceReferenceDate * 0.9)
+                responses.hold(Self.held(tilt))
+                return tilt
             }
         }
 
         struct LumenLabPage: View {
             let item: LumenLabCase
-            let motion: LumenLabMotion
+            let responses: LumenOpticsResponses
             @State private var reserve = LumenLabReservePreset(rawValue: LumenLabLaunch.state) ?? .under
             @State private var hem = LumenLabHemPreset(rawValue: LumenLabLaunch.state) ?? .growth
             @State private var hidden = LumenLabLaunch.state == "hidden"
@@ -115,14 +136,13 @@
             @State private var flows = LumenLabLaunch.flows
             @State private var wave = LumenLabLaunch.wave
             @State private var band = LumenLabLaunch.band
-            @State private var tilt = LumenLabTilt()
             @State private var meter = LumenLabMeter()
 
             private var mood: LumenMood {
                 switch item {
                 case .reserve: reserve.mood.lumen
                 case .hem: hem.mood.lumen
-                case .current, .loops: .surplus
+                case .current, .loops, .goal: .surplus
                 default: .neutral
                 }
             }
@@ -139,7 +159,7 @@
                 ZStack(alignment: .top) {
                     Lumen.page.ignoresSafeArea()
                     LumenBackdrop(mood: mood, animated: flows)
-                    LumenLabTiltProvider(source: source, fixed: fixed, tilt: tilt) {
+                    LumenLabTiltProvider(source: source, fixed: fixed, responses: responses) {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 24) {
                                 LumenLabContent(item: item, reserve: reserve, hem: hem, hidden: hidden, wave: wave)
@@ -154,9 +174,16 @@
                 .environment(\.lumenLabBandWidth, band)
                 .navigationTitle(Text(verbatim: item.title))
                 .navigationBarTitleDisplayMode(.inline)
-                .onChange(of: source, initial: true) { _, source in
-                    if source == .device { tilt.start(motion) } else { tilt.stop(motion) }
+                .onChange(of: [source.rawValue, String(fixed)], initial: true) {
+                    switch source {
+                    case .device:
+                        responses.stop()
+                        responses.start()
+                    case .still: responses.hold(LumenLabTiltProvider<EmptyView>.held(fixed))
+                    case .off, .sweep: responses.stop()
+                    }
                 }
+                .onDisappear { responses.stop() }
                 .task {
                     guard let seconds = LumenLabLaunch.measure else { return }
                     try? await Task.sleep(for: .seconds(3))
@@ -242,9 +269,14 @@
                 case .spectrum: LumenLabSpectrumHero(hidden: hidden)
                 case .fan: LumenLabFanHero()
                 case .hem: LumenLabHemHero(preset: hem)
+                case .capital: EmptyView()
                 case .dayLine: LumenLabDayLineHero(hidden: hidden)
-                case .gem: gems
-                case .goal: LumenLabGoalCard()
+                case .gem:
+                    VStack(alignment: .leading, spacing: 28) {
+                        LumenLabChipPage(light: light)
+                        gems
+                    }
+                case .goal: LumenLabGoalLab()
                 case .current: LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, wave: wave, refill: 0)
                 case .loops: loops
                 case .aurora: Color.clear.frame(height: 320)
@@ -256,7 +288,7 @@
                     LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, refill: 0)
                     LumenLabReserveMark(plan: LumenLabReservePlan(reserve: LumenLabReservePreset.under.reserve))
                     LumenLabSpectrumMark(plan: LumenLabSpectrumPlan(groups: LumenLabSpectrumGroup.sample(palette)))
-                    LumenLabHemMark(plan: LumenLabHemPlan(snapshots: LumenLabHemPreset.growth.snapshots))
+                    LumenLabHemCurtain(plan: LumenLabHemPlan(snapshots: LumenLabHemPreset.growth.snapshots))
                 }
             }
 

@@ -90,7 +90,7 @@
                 let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= relatedAssetLimit
             else { throw NativeSyncError.damaged }
             let handle = try FileHandle(forReadingFrom: url)
-            defer { try? handle.close() }
+            defer { NativeSyncTemporaryFile.close(handle) }
             var data = Data()
             while data.count <= size, let chunk = try handle.read(upToCount: min(1024 * 1024, size + 1 - data.count)),
                 !chunk.isEmpty
@@ -143,7 +143,7 @@
         ) async throws -> Value {
             guard epoch > 0 else { throw NativeSyncError.damaged }
             let file = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
-            defer { try? FileManager.default.removeItem(at: file) }
+            defer { NativeSyncTemporaryFile.remove(file) }
             try bytes.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             record["keyEpoch"] = NSNumber(value: epoch)
             record["relatedAsset"] = CKAsset(fileURL: file)

@@ -43,7 +43,7 @@ public struct NativeSubscriptionPriceSteps: Hashable, Sendable {
         for (index, step) in steps.enumerated() {
             current.append(.init(day: step.start, amount: step.amount))
             let next = steps.indices.contains(index + 1) ? steps[index + 1] : nil
-            let covered = next.flatMap { next in (try? step.end.adding(days: 1)).map { $0 >= next.start } } ?? false
+            let covered = next.map { step.end.days(to: $0.start) <= 1 } ?? false
             if !covered {
                 current.append(.init(day: step.end, amount: step.amount))
                 runs.append(current)

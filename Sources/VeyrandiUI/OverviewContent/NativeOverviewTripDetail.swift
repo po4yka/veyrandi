@@ -190,7 +190,7 @@
 
         private func toggleClosed(_ trip: NativeOverviewTrip, revision: Revision?) async {
             guard let revision, let read = ledger.financialRead,
-                let proposed = try? trip.with(isClosed: !trip.isClosed)
+                let proposed = trip.togglingClosedIfAvailable()
             else { failed = true; return }
             failed = await content?.saveTrip(proposed, read: read, expectedRevision: revision) != true
         }

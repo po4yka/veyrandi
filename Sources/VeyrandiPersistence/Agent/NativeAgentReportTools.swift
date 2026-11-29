@@ -137,7 +137,7 @@ struct NativeAgentReportRequest {
                 .invalid, "The fields from and through are dates, and from is not after through.",
                 items: ["from", "through"])
         }
-        guard let code = arguments["currency"]?.text, let currency = try? Currency(code: code) else {
+        guard let code = arguments["currency"]?.text, let currency = Currency(isoCode: code) else {
             throw NativeAgentToolError(
                 .invalid, "The field currency is a currency code, such as EUR.", items: ["currency"])
         }

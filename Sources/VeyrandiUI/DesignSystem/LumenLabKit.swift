@@ -5,17 +5,7 @@
     extension EnvironmentValues {
         @Entry var lumenLabTilt: Double?
         @Entry var lumenLabFlows = true
-        @Entry var lumenLabBandWidth = LumenLabBand.width
-    }
-
-    extension LumenLabMood {
-        var lumen: LumenMood {
-            switch self {
-            case .surplus: .surplus
-            case .neutral: .neutral
-            case .deficit: .deficit
-            }
-        }
+        @Entry var lumenLabBandWidth = LumenHeroBand.width
     }
 
     struct LumenLabFrame: Sendable {
@@ -29,15 +19,15 @@
         let line: CGFloat
         let time: Double?
         let tilt: Double?
-        var bandWidth = LumenLabBand.width
+        var bandWidth = LumenHeroBand.width
 
         var weight: CGFloat { line + (plain ? 0.6 : 0) }
         var guide: Color { ink.opacity(NativeChartStyle.guideOpacity) }
 
         func strength(_ base: Double, at place: Double) -> Double {
             guard let tilt, !plain else { return base }
-            let gain = LumenLabBand.gain(at: place, tilt: tilt, width: bandWidth)
-            return LumenLabBand.strength(base, gain: gain, dark: dark)
+            let gain = LumenHeroBand.gain(at: place, tilt: tilt, width: bandWidth)
+            return LumenHeroBand.strength(base, gain: gain, dark: dark)
         }
 
         func shading(_ color: Color, base: Double, width: CGFloat) -> GraphicsContext.Shading {
@@ -106,32 +96,10 @@
 
     struct LumenLabClock<Content: View>: View {
         @ViewBuilder let content: (Double?) -> Content
-        @State private var origin = Date()
-        @State private var visible = true
-        @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
-        @State private var hot = LumenLabClock.isHot
         @Environment(\.lumenLabFlows) private var flows
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @Environment(\.scenePhase) private var scenePhase
-
-        private static var isHot: Bool {
-            let state = ProcessInfo.processInfo.thermalState
-            return state == .serious || state == .critical
-        }
 
         var body: some View {
-            let moves = flows && !reduceMotion
-            let runs = moves && visible && scenePhase == .active && !lowPower && !hot
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !runs)) { timeline in
-                content(moves ? timeline.date.timeIntervalSince(origin) : nil)
-            }
-            .onScrollVisibilityChange(threshold: 0.05) { visible = $0 }
-            .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
-                Task { @MainActor in lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: ProcessInfo.thermalStateDidChangeNotification)) { _ in
-                Task { @MainActor in hot = Self.isHot }
-            }
+            LumenHeroClock(enabled: flows, content: content)
         }
     }
 

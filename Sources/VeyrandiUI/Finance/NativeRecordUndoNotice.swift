@@ -119,17 +119,16 @@ public final class NativeRecordUndoNotice {
         switch reversal {
         case .trash(let records):
             command = NativeRecordUndo.trashGroup(of: records, in: book).flatMap {
-                try? NativeRecordActions.restore(
+                NativeRecordActions.restoreIfAvailable(
                     $0, book: book, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
             }
         case .edit(let prior, let edited):
-            command = try? NativeRecordActions.revert(
+            command = NativeRecordActions.revertIfAvailable(
                 (edited: edited, prior: prior), book: book, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
         case .approval(let approval):
-            command =
-                (try? NativeOccurrenceCommands.undoApproval(
-                    approval, read: read,
-                    stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: instant)))?.command
+            command = NativeOccurrenceCommands.undoApprovalCommandIfAvailable(
+                approval, read: read,
+                stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: instant))
         }
         return command.map { .init(command: $0, basis: read.basis, instant: instant, ledger: ledger) }
     }

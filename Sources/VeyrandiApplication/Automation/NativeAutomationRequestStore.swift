@@ -6,8 +6,12 @@ public struct NativeAutomationRequestStore: Sendable {
     public init(url: URL) { self.url = url }
 
     public func pending() -> [NativeAutomationEntryRequest] {
-        guard let data = try? Data(contentsOf: url) else { return [] }
-        return (try? JSONDecoder().decode([NativeAutomationEntryRequest].self, from: data)) ?? []
+        do {
+            return try stored()
+        } catch {
+            NativeFailureLog.record("automation request read", error)
+            return []
+        }
     }
 
     public func add(_ request: NativeAutomationEntryRequest) throws {
@@ -22,7 +26,7 @@ public struct NativeAutomationRequestStore: Sendable {
     private func stored() throws -> [NativeAutomationEntryRequest] {
         guard FileManager.default.fileExists(atPath: url.path) else { return [] }
         let data = try Data(contentsOf: url)
-        return (try? JSONDecoder().decode([NativeAutomationEntryRequest].self, from: data)) ?? []
+        return try JSONDecoder().decode([NativeAutomationEntryRequest].self, from: data)
     }
 
     private func write(_ requests: [NativeAutomationEntryRequest]) throws {

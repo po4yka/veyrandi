@@ -39,16 +39,33 @@ enum NativePurchaseComposition {
         let inbox = NativeWalletInboxLocation.inbox(namespace: namespace)
         #if DEBUG
             if namespace != nil, ProcessInfo.processInfo.arguments.contains("-native-test-wallet-payment") {
-                try? inbox?.append(
-                    .init(
-                        amount: "12.50", currency: "EUR", merchant: "Synthetic Cafe", card: "", capturedAt: Date(),
-                        timeZoneIdentifier: TimeZone.current.identifier, spaceID: spaceID))
+                do {
+                    try inbox?.append(
+                        .init(
+                            amount: "12.50", currency: "EUR", merchant: "Synthetic Cafe", card: "",
+                            capturedAt: Date(), timeZoneIdentifier: TimeZone.current.identifier, spaceID: spaceID))
+                } catch {
+                    preconditionFailure("fixture: \(error)")
+                }
             }
         #endif
         let session = NativePurchaseSession(
             store: store, inbox: inbox, spaceID: spaceID,
             reminders: isExample ? nil : UserNotificationsPurchaseReminderCenter(locale: locale))
         await session.load()
+        #if DEBUG
+            let arguments = ProcessInfo.processInfo.arguments
+            if namespace != nil, let index = arguments.firstIndex(of: "-native-test-pay-rate"),
+                arguments.indices.contains(index + 2)
+            {
+                do {
+                    let rate = try Money(arguments[index + 1], currency: Currency(code: arguments[index + 2]))
+                    await session.update { $0.settings.payPerHour = rate }
+                } catch {
+                    assertionFailure("-native-test-pay-rate needs an amount and a currency code")
+                }
+            }
+        #endif
         await session.receiveWalletPayments()
         return session
     }

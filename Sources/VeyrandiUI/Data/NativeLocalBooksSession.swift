@@ -105,14 +105,19 @@ public final class NativeLocalBooksSession {
         guard !isBusy else { return false }
         if let kept = creationReview, kept.book.name != name {
             isBusy = true
-            var landed = true
+            let landed: Bool
             do {
                 if case .accepted = try await registry.creationReceipt(operationID: kept.operationID) {
                     landed = true
                 } else {
                     landed = false
                 }
-            } catch {}
+            } catch {
+                NativeFailureLog.record("local book creation receipt", error)
+                failed = true
+                isBusy = false
+                return false
+            }
             isBusy = false
             if !landed { creationReview = nil }
         }

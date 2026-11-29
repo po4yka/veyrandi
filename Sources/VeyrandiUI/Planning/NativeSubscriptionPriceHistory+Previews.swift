@@ -10,7 +10,7 @@
             try FinancialDate(year: year, month: month, day: day)
         }
 
-        static var today: FinancialDate? { try? day(2026, 9, 24) }
+        static func today() throws -> FinancialDate { try day(2026, 9, 24) }
 
         struct Term {
             let first: FinancialDate
@@ -47,38 +47,42 @@
                 terms: priced, access: [], reportingCurrency: .eur, horizon: .init(start: start, end: end))
         }
 
-        static var announced: SubscriptionPlan? {
-            try? plan([
-                term([2025, 1, 1], [2026, 11, 21], "12.99"),
-                term([2026, 11, 22], [2027, 9, 30], "15.99"),
+        static func announced() throws -> SubscriptionPlan {
+            try plan([
+                try term([2025, 1, 1], [2026, 11, 21], "12.99"),
+                try term([2026, 11, 22], [2027, 9, 30], "15.99"),
             ])
         }
 
-        static var threeSteps: SubscriptionPlan? {
-            try? plan([
-                term([2025, 1, 1], [2026, 2, 28], "9.99"),
-                term([2026, 3, 1], [2026, 11, 21], "12.99"),
-                term([2026, 11, 22], [2027, 9, 30], "15.99"),
+        static func threeSteps() throws -> SubscriptionPlan {
+            try plan([
+                try term([2025, 1, 1], [2026, 2, 28], "9.99"),
+                try term([2026, 3, 1], [2026, 11, 21], "12.99"),
+                try term([2026, 11, 22], [2027, 9, 30], "15.99"),
             ])
         }
 
-        static var oneTerm: SubscriptionPlan? { try? plan([term([2025, 1, 1], [2027, 9, 30], "12.99")]) }
+        static func oneTerm() throws -> SubscriptionPlan { try plan([term([2025, 1, 1], [2027, 9, 30], "12.99")]) }
 
-        static var mixed: SubscriptionPlan? {
-            try? plan([
-                term([2025, 1, 1], [2026, 11, 21], "12.99"),
-                term([2026, 11, 22], [2027, 9, 30], "14.99", currency: .usd),
+        static func mixed() throws -> SubscriptionPlan {
+            try plan([
+                try term([2025, 1, 1], [2026, 11, 21], "12.99"),
+                try term([2026, 11, 22], [2027, 9, 30], "14.99", currency: .usd),
             ])
         }
     }
 
     private struct PriceHistoryPreviewHost: View {
-        let plan: SubscriptionPlan?
+        let plan: () throws -> SubscriptionPlan
+
+        private func makeFixture() throws -> (plan: SubscriptionPlan, today: FinancialDate) {
+            (plan: try plan(), today: try PriceHistoryPreview.today())
+        }
 
         var body: some View {
-            List {
-                if let plan, let today = PriceHistoryPreview.today {
-                    NativeSubscriptionPriceHistorySection(plan: plan, today: today)
+            NativePreviewFixture(makeFixture) { fixture in
+                List {
+                    NativeSubscriptionPriceHistorySection(plan: fixture.plan, today: fixture.today)
                     Section { Text(verbatim: "Section end") }
                 }
             }

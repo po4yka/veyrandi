@@ -1,6 +1,5 @@
 public import Foundation
 import SwiftData
-import Synchronization
 public import VeyrandiApplication
 public import VeyrandiCore
 
@@ -80,7 +79,15 @@ public actor SwiftDataAIPreferencesStore: NativeAIPreferencesStore {
                 throw DomainValidationError.conflict
             }
             let existing = try row(Self.catalogID(catalog.provider), in: context)
-            if let existing, let stored = try? JSONDecoder().decode(NativeAIModelCatalog.self, from: existing.contents),
+            var storedCatalog: NativeAIModelCatalog?
+            if let existing {
+                do {
+                    storedCatalog = try JSONDecoder().decode(NativeAIModelCatalog.self, from: existing.contents)
+                } catch {
+                    NativeFailureLog.record("Decode the stored model catalog", error)
+                }
+            }
+            if let stored = storedCatalog,
                 stored.provider == catalog.provider, stored.credentialHandle == catalog.credentialHandle,
                 stored.fetchedAt >= catalog.fetchedAt
             {

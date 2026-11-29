@@ -192,7 +192,7 @@
                 title: localizer("Date"), range: 0...Double(max(1, start.days(to: pace.period.end))),
                 gridlinePositions: []
             ) { offset in
-                (try? start.adding(days: Int(offset))).flatMap(NativeFinancialDay.display)?
+                start.addingDaysIfInRange(Int(offset)).flatMap(NativeFinancialDay.display)?
                     .formatted(.dateTime.day().month().year().locale(locale)) ?? ""
             }
             let yAxis = AXNumericDataAxisDescriptor(

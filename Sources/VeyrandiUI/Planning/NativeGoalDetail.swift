@@ -18,7 +18,7 @@
             guard let goal = ledger.book?.planning.goals.first(where: { $0.id == goalID }),
                 let target = ledger.book?.planning.targets.first(where: { $0.id == goal.target.id })
             else { return nil }
-            return try? .init(goal: goal, target: target)
+            return NativeGoalSource.ifValid(goal: goal, target: target)
         }
 
         var body: some View {
@@ -54,7 +54,7 @@
             )
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
-                if let source, let input = try? NativeGoalInput(editing: source) {
+                if let source, let input = NativeGoalInput.editingIfAvailable(source) {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
                             editor = .init(input: input)
@@ -97,7 +97,8 @@
                     }
                 }
                 if let account = source.goal.account, let book = ledger.book,
-                    let name = try? NativeAccountUnitLabel.text(for: account, in: book, hidden: hidden, locale: locale)
+                    let name = NativeAccountUnitLabel.textIfInBook(
+                        for: account, in: book, hidden: hidden, locale: locale)
                 {
                     LabeledContent {
                         Text(verbatim: name).foregroundStyle(Color.primary)
@@ -135,7 +136,7 @@
         private var evaluation: NativeGoalEvaluation? {
             guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.from(referenceDate ?? Date())
             else { return nil }
-            return try? NativeGoalAnalysis.evaluate(
+            return NativeGoalAnalysis.evaluateIfAvailable(
                 goalID: goalID, read: read, cutoff: cutoff, rates: currency?.value?.activeRates ?? [])
         }
 
@@ -150,8 +151,7 @@
         }
 
         private func projection(_ value: ExactQuantity) -> QuantizedMoney? {
-            guard case .money(let currency) = value.unit else { return nil }
-            return try? MoneyCalculations.quantize(value, using: DecimalQuantization(scale: currency.minorUnits))
+            NativeBudgetAnalysis.displayAmountIfAvailable(value)
         }
 
         private func quantity(_ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String) -> some View {

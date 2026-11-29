@@ -64,7 +64,9 @@ other form in the table, no type is confirmed: run the command above before you 
   (`Money`, `ExactDecimal`) into chart rows: the plotted value as `Decimal`
   (`ExactDecimal.decimalValue`), the selection key, the color role, and the shown
   and spoken text. `Decimal` is `Plottable`; Swift Charts converts it to `Double`
-  for geometry only. Never format a chart label from a `Double`.
+  for geometry only. When a shape or share needs a `Double`, get it from
+  `NativeChartValue`, the one UI adapter that converts. Never format a chart
+  label from a `Double`.
 - **Text comes from the amount formatter.** Readouts, annotations, axis amounts,
   and accessibility values use the formatter of
   [ios-amount-display](../ios-amount-display/SKILL.md). Axis labels, count phrases,

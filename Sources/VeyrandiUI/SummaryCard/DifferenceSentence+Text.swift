@@ -1,12 +1,15 @@
 import SwiftUI
+import VeyrandiApplication
 import VeyrandiCore
 
 struct SentenceSpans {
     let text: Localizer
 
-    func money(_ money: Money) -> Text { Text(verbatim: text.money(money)).foregroundStyle(.primary).monospacedDigit() }
-    func data(_ string: String) -> Text { Text(verbatim: string).foregroundStyle(.primary) }
-    func data(_ phrase: Text) -> Text { phrase.foregroundStyle(.primary) }
+    func money(_ money: Money) -> Text {
+        Text(verbatim: text.money(money)).foregroundStyle(Color.primary).monospacedDigit()
+    }
+    func data(_ string: String) -> Text { Text(verbatim: string).foregroundStyle(Color.primary) }
+    func data(_ phrase: Text) -> Text { phrase.foregroundStyle(Color.primary) }
 }
 
 extension DifferenceSentence {
@@ -22,10 +25,19 @@ extension DifferenceSentence {
                 bundle: .module)
         case .tieCount(let count, let amount):
             tieCount(spans, count: count, amount: amount)
+        case .lifeSide(let value, let income, let estimated):
+            Text(verbatim: lifeSide(spans.text, value, income: income, estimated: estimated))
         case .earned(let side), .spent(let side):
             complete(spans, side)
         case .incomplete(let missing):
             incomplete(spans, missing)
+        default:
+            stateText(spans, chip: chip)
+        }
+    }
+
+    private func stateText(_ spans: SentenceSpans, chip: Text) -> Text {
+        switch self {
         case .empty(let period):
             Text("No records for \(spans.data(period)). Add a transaction or import a statement.", bundle: .module)
         case .future(let month):
@@ -34,6 +46,8 @@ extension DifferenceSentence {
             Text("Records could not be loaded. Your saved records are unchanged.", bundle: .module)
         case .hidden:
             Text("Amounts are hidden.", bundle: .module)
+        default:
+            lifeText(spans, chip: chip)
         }
     }
 
@@ -50,6 +64,62 @@ extension DifferenceSentence {
         case (true, nil): return Text("You earned an estimated \(earned) and recorded no expense.", bundle: .module)
         case (nil, false): return Text("You recorded no income and spent \(spent).", bundle: .module)
         case (nil, true): return Text("You recorded no income and spent an estimated \(spent).", bundle: .module)
+        case (nil, nil): return Text(verbatim: "")
+        }
+    }
+
+    private func lifeText(_ spans: SentenceSpans, chip: Text) -> Text {
+        switch self {
+        case .lifeFlow(let income, let expense, let estimated):
+            return lifeFlow(spans, income: income, expense: expense, estimated: estimated)
+        case .lifeLargest(_, let value):
+            let time = spans.data(spans.text.lifeTimeLong(value))
+            return Text("Most of the time went to \(chip): \(time).", bundle: .module)
+        case .lifeTie(let first, let second, let value):
+            return lifeTie(spans, spans.data(first), spans.data(second), value)
+        case .lifeTieCount(let count, let value):
+            return lifeTieCount(spans, count: count, value: value)
+        default:
+            return Text("Was it worth the time?", bundle: .module)
+        }
+    }
+
+    private func lifeTie(_ spans: SentenceSpans, _ first: Text, _ second: Text, _ value: NativeLifeTimeValue) -> Text {
+        let time = spans.data(spans.text.lifeTimeLong(value))
+        return Text("\(first) and \(second) share the largest amount, \(time) each.", bundle: .module)
+    }
+
+    private func lifeTieCount(_ spans: SentenceSpans, count: Int, value: NativeLifeTimeValue) -> Text {
+        let categories = spans.data(Text("\(count) categories", bundle: .module))
+        let time = spans.data(spans.text.lifeTimeLong(value))
+        return Text("\(categories) share the largest amount, \(time) each.", bundle: .module)
+    }
+
+    private func lifeFlow(
+        _ spans: SentenceSpans, income: NativeLifeTimeValue?, expense: NativeLifeTimeValue?, estimated: [Bool]
+    ) -> Text {
+        let earned = income.map { spans.data(spans.text.lifeTimeLong($0)) } ?? Text(verbatim: "")
+        let spent = expense.map { spans.data(spans.text.lifeTimeLong($0)) } ?? Text(verbatim: "")
+        switch (income.map { _ in estimated[0] }, expense.map { _ in estimated[1] }) {
+        case (false, false):
+            return Text("You earned the equivalent of \(earned) and spent \(spent) of your life.", bundle: .module)
+        case (false, true):
+            return Text(
+                "You earned the equivalent of \(earned) and spent an estimated \(spent) of your life.", bundle: .module)
+        case (true, false):
+            return Text(
+                "You earned the equivalent of an estimated \(earned) and spent \(spent) of your life.", bundle: .module)
+        case (true, true):
+            return Text(
+                "You earned the equivalent of an estimated \(earned) and spent an estimated \(spent) of your life.",
+                bundle: .module)
+        case (false, nil):
+            return Text("You earned the equivalent of \(earned) and recorded no expense.", bundle: .module)
+        case (true, nil):
+            return Text("You earned the equivalent of an estimated \(earned) and recorded no expense.", bundle: .module)
+        case (nil, false): return Text("You recorded no income and spent \(spent) of your life.", bundle: .module)
+        case (nil, true):
+            return Text("You recorded no income and spent an estimated \(spent) of your life.", bundle: .module)
         case (nil, nil): return Text(verbatim: "")
         }
     }

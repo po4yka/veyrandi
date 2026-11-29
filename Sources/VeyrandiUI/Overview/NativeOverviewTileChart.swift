@@ -64,9 +64,7 @@
                     id: index,
                     name: category.name ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized"),
                     percent: OverviewPresentation.percentage(category.compactPercent, locale: locale, compact: true),
-                    share: category.compactPercent.map {
-                        max(0, NSDecimalNumber(decimal: $0.decimalValue).doubleValue)
-                    },
+                    share: category.compactPercent.map { max(0, NativeChartValue.plotted($0)) },
                     color: OverviewColors.category(category))
             }
         }
@@ -100,7 +98,7 @@
             let assets = snapshot.capital.assets
             guard assets.allSatisfy({ $0.compactPercent != nil }) else { return [] }
             return assets.enumerated().map { index, asset in
-                let percent = asset.compactPercent.map { NSDecimalNumber(decimal: $0.decimalValue).doubleValue } ?? 0
+                let percent = asset.compactPercent.map(NativeChartValue.plotted) ?? 0
                 return LumenTileShare(
                     id: "\(asset.id)", share: percent / 100, color: Self.assetColor(index, palette: palette))
             }
@@ -108,7 +106,7 @@
 
         private var goal: some View {
             let percent = snapshot.firstGoal?.compactPercent
-            let fraction = percent.map { NSDecimalNumber(decimal: $0.decimalValue).doubleValue / 100 } ?? 0
+            let fraction = percent.map(NativeChartValue.fraction(percent:)) ?? 0
             return GeometryReader { geometry in
                 let diameter = Double(min(geometry.size.width, geometry.size.height) - 10)
                 let trim = OverviewChartGeometry.progressRingTrim(fraction: fraction, diameter: diameter, lineWidth: 10)

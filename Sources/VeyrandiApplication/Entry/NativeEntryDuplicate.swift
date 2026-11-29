@@ -6,9 +6,19 @@ public enum NativeEntryDuplicate {
             let unit = book.units.first(where: { $0.id == source.id })
         else { return nil }
         let digits = (draft.foreignCurrency ?? unit.currency).minorUnits
-        let read = arithmetic ? NativeEntryArithmetic.evaluate : NativeLocalizedDecimalInput.parse
-        guard let value = try? read(draft.amountText, digits, draft.inputLocaleIdentifier), value.isPositive
-        else { return nil }
+        let parsed: ExactDecimal?
+        if arithmetic {
+            do {
+                parsed = try NativeEntryArithmetic.evaluate(
+                    draft.amountText, maximumFractionDigits: digits, localeIdentifier: draft.inputLocaleIdentifier)
+            } catch {
+                parsed = nil
+            }
+        } else {
+            parsed = NativeLocalizedDecimalInput.value(
+                draft.amountText, maximumFractionDigits: digits, localeIdentifier: draft.inputLocaleIdentifier)
+        }
+        guard let value = parsed, value.isPositive else { return nil }
         let amount = Money(value, currency: draft.foreignCurrency ?? unit.currency)
         let excluded = Set([draft.original?.id, draft.repeatedEvent?.id].compactMap { $0 })
         func same(_ component: EventComponent) -> Bool {

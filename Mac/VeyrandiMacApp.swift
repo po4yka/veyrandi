@@ -3,6 +3,7 @@ import SwiftUI
 @main
 enum VeyrandiMacMain {
     @MainActor static func main() {
+        NativeFailureLogSink.install()
         guard CommandLine.arguments.dropFirst().first == "mcp" else { return VeyrandiMacApp.main() }
         Task { @concurrent in
             await MacAgentMode.run()

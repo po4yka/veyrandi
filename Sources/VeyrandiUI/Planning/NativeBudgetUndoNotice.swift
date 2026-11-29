@@ -58,14 +58,17 @@ public final class NativeBudgetUndoNotice {
         original: BudgetPlan?, originalTarget: FundingTarget? = nil, budgetID: EntityID<Budget>,
         read: FinancialEngineRead?
     ) {
-        guard let read,
-            let receipt = try? NativeBudgetUndo.afterSave(
-                original: original, originalTarget: originalTarget, budgetID: budgetID, read: read)
-        else {
+        guard let read else {
             clear()
             return
         }
-        post(receipt)
+        do {
+            post(
+                try NativeBudgetUndo.afterSave(
+                    original: original, originalTarget: originalTarget, budgetID: budgetID, read: read))
+        } catch {
+            clear()
+        }
     }
 
     public func post(_ value: Message) {

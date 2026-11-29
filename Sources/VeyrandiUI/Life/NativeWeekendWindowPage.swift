@@ -97,7 +97,7 @@
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
                 let unit = window.budget?.currency ?? currency?.value?.reportingCurrency
             else { return nil }
-            return try? NativeWeekendSpending.read(
+            return NativeWeekendSpending.readIfAvailable(
                 window, read: read, today: today, currency: unit, rates: currency?.value?.activeRates ?? [])
         }
 
@@ -202,12 +202,12 @@
                 return
             }
             guard let start = NativeFinancialDay.from(from), let end = NativeFinancialDay.from(through),
-                let dates = try? FinancialDateRange(start: start, end: end)
+                let dates = FinancialDateRange.ifValid(start: start, end: end)
             else { error = "The date range is inconsistent."; return }
             var amount: Money?
             if NativeLifeFormat.optionalText(budget) != nil {
                 guard let currency,
-                    let parsed = try? LocalizedMoneyInput.parse(budget, currency: currency, locale: locale),
+                    let parsed = LocalizedMoneyInput.money(budget, currency: currency, locale: locale),
                     !parsed.isNegative
                 else { error = "Enter a valid amount."; return }
                 amount = parsed

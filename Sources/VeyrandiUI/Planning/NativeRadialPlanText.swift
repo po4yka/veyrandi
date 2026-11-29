@@ -1,4 +1,5 @@
 import Foundation
+import VeyrandiApplication
 import VeyrandiCore
 
 enum NativeRadialPlanText {
@@ -8,7 +9,7 @@ enum NativeRadialPlanText {
             let halves = (step * Double(ring) * 2).rounded()
             guard halves.isFinite, halves < 1e15 else { return nil }
             let count = Int64(halves)
-            return try? ExactDecimal(count.isMultiple(of: 2) ? "\(count / 2)" : "\(count / 2).5")
+            return ExactDecimal.ifValid(count.isMultiple(of: 2) ? "\(count / 2)" : "\(count / 2).5")
         }
     }
 

@@ -10,11 +10,19 @@
         var received = ""
         var covered = ""
 
-        static func allocations(  // swiftlint:disable:this function_parameter_count
+        struct Context {
+            let primary: LedgerEvent
+            let total: Money
+            let allowExcess: Bool
+            let read: LedgerBook
+            let locale: Locale
+            let day: FinancialDate
+        }
 
-            _ values: [Self], primary: LedgerEvent, total: Money, allowExcess: Bool,
-            read: LedgerBook, locale: Locale, day: FinancialDate
-        ) throws -> [NativeRefundPurchaseAllocation]? {
+        static func allocations(_ values: [Self], in context: Context) throws -> [NativeRefundPurchaseAllocation]? {
+            let (primary, total, allowExcess, read, locale, day) = (
+                context.primary, context.total, context.allowExcess, context.read, context.locale, context.day
+            )
             guard !values.isEmpty || allowExcess else { return nil }
             var remainder = total
             var result = try values.map { value in
@@ -100,9 +108,14 @@
 
         private var remainder: Money? {
             guard let received else { return nil }
-            return try? purchases.reduce(received) {
-                try $0.subtracting(LocalizedMoneyInput.parse($1.received, currency: currency, locale: locale))
+            var left = received
+            for part in purchases {
+                guard let amount = LocalizedMoneyInput.money(part.received, currency: currency, locale: locale),
+                    let next = left.subtractingIfAvailable(amount)
+                else { return nil }
+                left = next
             }
+            return left
         }
 
         private func amount(_ binding: Binding<String>, currency: Currency, id: String) -> some View {

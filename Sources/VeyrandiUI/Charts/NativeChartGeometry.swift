@@ -1,11 +1,10 @@
-// swiftlint:disable:next unused_import
 import Darwin
 
 enum NativeChartGeometry {
     static func axisStep(span: Double, targetIntervals: Double = 3.2, minimum: Double = 1) -> Double {
         guard span.isFinite, span > 0, targetIntervals > 0 else { return max(minimum, 1) }
         let raw = max(span / targetIntervals, minimum)
-        let magnitude = pow(10, (log10(raw)).rounded(.down))
+        let magnitude = Darwin.pow(10, Darwin.log10(raw).rounded(.down))
         for factor in [1.0, 2.0, 2.5, 5.0] where factor * magnitude >= raw {
             return factor * magnitude
         }

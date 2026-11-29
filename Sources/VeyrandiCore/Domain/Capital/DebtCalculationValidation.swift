@@ -154,7 +154,7 @@ enum DebtCalculationValidation {
         }
         guard net.isZero else { throw DomainValidationError.invalidValue("unbalanced debt settlement") }
         let amount = try linked.reduce(Money(.zero, currency: component.amount.currency)) { try $0.adding($1.amount) }
-        return try amount.isNegative ? amount.negated() : amount
+        return amount.isNegative ? amount.negated() : amount
     }
 
     private static func resolvedPortion(

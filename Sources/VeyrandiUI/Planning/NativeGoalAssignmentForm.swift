@@ -276,14 +276,14 @@
         private func accountName(_ unit: AccountUnit) -> String {
             guard let book = ledger.book else { return Localizer(locale: displayLocale)("Unavailable") }
             return
-                (try? NativeAccountUnitLabel.text(
+                (NativeAccountUnitLabel.textIfInBook(
                     for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden,
                     locale: displayLocale))
                 ?? Localizer(locale: displayLocale)("Unavailable")
         }
         private var amount: Money? {
             guard let currency, input.source != nil else { return nil }
-            return try? LocalizedMoneyInput.parse(amountText, currency: currency, locale: inputLocale)
+            return LocalizedMoneyInput.money(amountText, currency: currency, locale: inputLocale)
         }
         private var rawContent: NativePlanningDraftContent? { .goalAssignment(input, amountText: amountText) }
 
@@ -292,7 +292,7 @@
             guard let book = ledger.book,
                 let goal = book.planning.goals.first(where: { $0.id == input.goal.goal.id }),
                 let target = book.planning.targets.first(where: { $0.id == goal.target.id }),
-                let owner = try? NativeGoalSource(goal: goal, target: target)
+                let owner = NativeGoalSource.ifValid(goal: goal, target: target)
             else { invalid = true; return }
             let source = input.source
             let protected = input.protected, period = input.period, transferFrom = input.transferFrom

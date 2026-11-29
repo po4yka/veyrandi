@@ -17,8 +17,11 @@ public enum NativeCommitmentRule: Hashable, Sendable {
             guard oldCategory == newCategory, old.currency == new.currency else { return true }
             guard oldPeriod != newPeriod else { return new.amount > old.amount }
             let periods: Int64 = newPeriod == .monthly ? 2 : 6
-            guard let maximum = try? new.amount.multiplied(by: ExactDecimal(integer: periods)) else { return true }
-            return maximum > old.amount
+            do {
+                return try new.amount.multiplied(by: ExactDecimal(integer: periods)) > old.amount
+            } catch {
+                return true
+            }
         default: return true
         }
     }
@@ -93,20 +96,30 @@ public struct NativeCapStatus: Hashable, Sendable {
     public let limit: Money
     public let forecast: NativeNetTotal?
     public var forecastOver: Money? {
-        guard over == nil, case .value(let total)? = forecast, let difference = try? total.subtracting(limit),
-            difference.amount > .zero
-        else { return nil }
-        return difference
+        guard over == nil, case .value(let total)? = forecast else { return nil }
+        return Self.excess(total, over: limit)
     }
     public var over: Money? {
-        guard case .value(let spent) = spent, let difference = try? spent.subtracting(limit),
-            difference.amount > .zero
-        else { return nil }
-        return difference
+        guard case .value(let spent) = spent else { return nil }
+        return Self.excess(spent, over: limit)
     }
     public var left: Money? {
         guard case .value(let spent) = spent, over == nil else { return nil }
-        return try? limit.subtracting(spent)
+        do {
+            return try limit.subtracting(spent)
+        } catch {
+            NativeFailureLog.record("spending cap left", error)
+            return nil
+        }
+    }
+    private static func excess(_ amount: Money, over limit: Money) -> Money? {
+        do {
+            let difference = try amount.subtracting(limit)
+            return difference.amount > .zero ? difference : nil
+        } catch {
+            NativeFailureLog.record("spending cap excess", error)
+            return nil
+        }
     }
 }
 
@@ -217,7 +230,7 @@ public enum NativeCommitments {
 
 public enum NativePurchaseDays {
     public static func weekdayIndex(_ day: FinancialDate) -> Int {
-        let reference = (try? FinancialDate(year: 2001, month: 1, day: 1)) ?? day
+        let reference = (FinancialDate(checkedYear: 2001, month: 1, day: 1)) ?? day
         let offset = reference.days(to: day) % 7
         return offset < 0 ? offset + 7 : offset
     }

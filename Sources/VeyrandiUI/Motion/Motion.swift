@@ -37,7 +37,28 @@ enum Motion {
     static let lumenDuration = Duration.milliseconds(900)
     static let lumen = settle(lumenDuration)
 
+    static let unitCurve = UnitCurve.bezier(
+        startControlPoint: UnitPoint(x: settleCurve.firstX, y: settleCurve.firstY),
+        endControlPoint: UnitPoint(x: settleCurve.secondX, y: settleCurve.secondY))
+
+    static func settleTime(reaching progress: Double) -> Double {
+        unitCurve.inverse.value(at: min(max(progress, 0), 1))
+    }
+
     static func calmSpring(_ duration: Duration = medium) -> Spring {
         Spring(duration: seconds(duration), bounce: 0)
     }
 }
+
+#if canImport(UIKit)
+    import UIKit
+
+    extension Motion {
+        @MainActor
+        static func fadeOutAnimator(duration: TimeInterval, _ animations: @escaping () -> Void)
+            -> UIViewPropertyAnimator
+        {
+            UIViewPropertyAnimator(duration: duration, curve: .easeOut, animations: animations)
+        }
+    }
+#endif

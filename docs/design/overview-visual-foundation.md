@@ -10,7 +10,8 @@ Settings cover show them too; the parts that are not built are in the
 [stage boundary](spec/09-visual-system.md#stage-boundary).
 This brief replaces the "no gradients" rule of DESIGN.md section 9 for the
 surfaces that it names. The gradient is not decoration: it encodes the state
-of the month.
+of the month. On 2026-11-28 the owner set the next direction,
+[light optics](#light-optics); the Overview root in a compact width has it.
 
 **Owner decision (2026-11-22, Lumen wins):** where this brief and DESIGN.md
 sections 2, 9, and 10 conflict, the value here is the current rule on a screen
@@ -32,6 +33,8 @@ data is the light:
   root its color tells the state of the month before the person reads a
   number. The other four roots show it in the neutral mood (owner decision
   2026-11-18), and so does each pushed page (owner decision 2026-11-22).
+  While the life-time unit is selected, each of the five roots shows the
+  `life` mood (owner decision 2026-11-27).
 - The **current** is the one bright object on the screen (owner decision
   2026-11-18; it replaces the arc). It shows the cash flow as 24 fine threads
   of light, the rays of the aurora. The current is the larger of the income
@@ -54,6 +57,7 @@ data is the light:
 | `surplus` | income is equal to or more than spending | mint, azure, violet |
 | `deficit` | spending is more than income | amber, coral, magenta |
 | `neutral` | no records, a future month, hidden amounts, an error, loading; each other root | azure, violet, sky |
+| `life` | the life-time unit is selected and amounts are visible; each root | violet, orchid, cool silver |
 
 The aurora stays in place while its page scrolls. It is a part of its page, so
 in a transition the light moves with its page (owner decision 2026-11-22,
@@ -120,7 +124,8 @@ each with light, dark, and two Increase Contrast values. The veil opacity is
   expense); warning `OverviewWarning`; an overspend only uses
   `OverviewNegative`.
 - Aurora stops, dark: surplus `#19C3A6`, `#2F7BFF`, `#6B4BFF`; deficit
-  `#FF9F1C`, `#FF5A3C`, `#C2337A`; the sky of the neutral mood `#1E9BD8`.
+  `#FF9F1C`, `#FF5A3C`, `#C2337A`; the sky of the neutral mood `#1E9BD8`;
+  life `#6A35C8`, `#A03A9E`, `#9097AD`.
   The light values are the pastel forms.
 - A tile can carry a wash of the color of its subject (`lumenCard(hue:)`):
   the top category, income green for Net worth, warning for Liabilities, the
@@ -195,6 +200,18 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   while a sheet is open above the page and continues from the same frame when
   the sheet closes. `LumenLoop` holds the time of the loop; `LumenPageBackdrop`
   holds the conditions.
+- **Owner decision (2026-11-29):** only the hero of a root moves in a loop.
+  Each other mark moves only as the result of an event: a tap, a scrub, a
+  change of data, a change of period, or the first show. A hero loop has the
+  stop conditions of the aurora, and it also stops in a thermal state of
+  serious or critical (`LumenLoopGate`). `LumenLoop` holds its time.
+- A tilt moves one highlight band across a hero thread bundle. **Owner
+  decision (2026-11-29):** the band changes a thread by 25 % at most, for each
+  hero bundle (`LumenHeroBand.limit`). The band is one gradient above the
+  thread layer; a tilt moves the gradient and draws no thread again. With no
+  live tilt, with Reduce Motion, or with Increase Contrast the band is not
+  drawn. The tilt comes from the responses of the light optics, so the app has
+  one read of the device attitude.
 - The hero current is the second loop: it flows (owner decision 2026-11-18).
   This is an exception to the rule of DESIGN.md section 10 against loops and
   moving chart marks, for this mark only. A slow wave moves through the
@@ -221,6 +238,126 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
 
 VoiceOver reads the spoken amount form
 (the full currency name, "About" for an estimate), not the shown text.
+
+## Light optics
+
+Status (2026-11-29): the Overview root in a compact width has the page light
+and the optical veil, with the values that the owner selected. Not built: the responses to a tilt and to a touch, and the light
+optics on each other root, on a pushed page, in a sheet, and in a regular
+width. Until a part is built, the values of the other sections of this brief
+stay in force for it.
+[Section 9](spec/09-visual-system.md#stage-boundary) owns the stages. The
+[light optics research](light-optics-research.md) holds the audit, the
+measured values, and the verdict for each technique.
+
+**Owner decision (2026-11-28):**
+
+1. The aurora becomes less distracting and less bright, and more effective
+   where it reflects and refracts in the surfaces above it.
+2. The cards become more interesting in their look and in their response to
+   the movement of the phone, to a touch, and to a scroll. The same applies
+   to the light.
+3. The technical level of the algorithms goes up: the Metal effects and the
+   procedural generation.
+
+The app stays native to iOS 27. The points below are the proposal that the
+owner asked to record on the same day. A value becomes a rule when a prototype
+shows it on the device and the owner accepts it.
+
+- **One light.** The light is one function in the shader language. Each
+  surface reads this function, and no surface has a light of its own. A copy
+  of the function in Swift, for a test of each pixel, is not built; the
+  prototype has the calculated text limits below in its place.
+- **A quiet page.** On the open page the light at rest has about one third
+  of its strength today. The hue does not change in a month; only the
+  luminance moves. The hue changes with the mood, in the crossfade of a month
+  change. The light has the form of a curtain with a hem, rays, and folds,
+  not soft areas. It has one form (owner decision 2026-11-29): the lower edge
+  is soft, and the light is stronger near that edge than at the top, so the
+  rays stay visible. A ray is a fold of the curtain, not a line: it has soft
+  sides, it bends with the height, and it has its own length. Time moves the
+  folds along the curtain; no ray appears or goes out in its place.
+- **Optics in light appearance, emission in dark appearance.** A light page
+  cannot emit light. In light appearance the effect comes from the edges of
+  the surfaces: refraction, a dispersion fringe, a rim, a highlight, and a
+  caustic. The prototype showed that a color above white is only darker, so
+  the light there must add brightness. **Owner decision (2026-11-28):** in
+  light appearance the light has a color that is brighter than white on a
+  display with a high dynamic range, and the page is a little darker than
+  white, so that a white card stands above it. Brightness alone gave a pale
+  light with no rays. **Owner decision (2026-11-29):** the light has color
+  and brightness together. The curtain is a tint in the colors of the mood,
+  as strong as the text limit permits, with dark gaps between its rays; the
+  quiet page of the first point does not apply to light appearance. Above
+  it, the cores of the rays have a color that is brighter than white: a
+  shader gives them as a mask, and the color fills it. A display with no
+  range left (full brightness, Low Power Mode) shows the tint only. The start
+  values are in the [research record](light-optics-research.md). Dark
+  appearance is the aurora in the night
+  ([section 9](spec/09-visual-system.md#surfaces-glass-and-light)), and it
+  shows the curtain itself.
+- **A lamp above the page (owner decision 2026-11-28).** The curtain is a
+  lamp that hangs above the page, not a picture behind it. A slab that faces
+  the viewer cannot reflect a light that is behind it, so the light reaches a
+  card in these ways:
+  - Through the slab. The bevel at the edge refracts the light behind the
+    card; the middle is frosted and shows that light with its fine detail
+    removed, with no blur. A card shows this while it is over the light.
+  - Into the top edge. The light of the curtain enters the top edge, travels
+    in the slab, and the frost shows it as a tint that fades with the depth.
+    The frost removes the rays in a short distance. A card nearer to the
+    curtain gets more light, so each card on a screen shows the light, and a
+    card gets brighter as it scrolls to the curtain. On a light page a color
+    can only make a white card darker, which looks like dirt, so there the
+    tint has a part of white: the card stays as light as its page and takes
+    the hue of the light. The effect in a card is small in light appearance
+    for this reason.
+  - On the rim. The top line of a card is bright where the curtain above it
+    is bright. No highlight has a fixed direction.
+  - On the front, with a tilt (Responses, below).
+  The veil is not Liquid Glass, and glass stays out of the content layer.
+  Reduce Transparency and Increase Contrast keep the opaque card of today.
+  The prototype showed no color fringe at the edge: the light has no detail
+  as small as the difference between the color channels, so a card has one
+  refracted ray.
+- **Text limit.** Swift calculates the limits from the text colors
+  (`LumenOpticsContrast`): the largest alpha of each color on the page, and
+  one budget for the text area of a card. The light behind the card, the
+  tint in the slab, and the reflection share that budget, so each text color
+  keeps 4.5:1. The limit is soft, so the fade with the depth stays visible.
+  The bevel has no text; its limit is twice as large.
+- **Responses.** One small state on the CPU goes to each shader.
+  - Tilt: the front of a card is polished. A tilt moves one wide band of
+    the color of the curtain across the card, and a larger tilt makes it
+    stronger; with no tilt a card has no reflection. A reflection with the
+    rays of the page made the card look transparent. The sheen of the rim
+    leans to the side of the tilt, and the
+    light of the page shifts by 16 pt at most. Each way to hold the device
+    becomes the neutral position in some seconds, and a filter removes the
+    shake of the hand.
+  - Touch: a ring that fades goes through the light of the page, the light
+    in each slab, the front of each card, and each edge; the card bends the
+    light under the finger, and one haptic plays. The band of a tilt and the
+    ring keep the color of the light, so a white card shows them as a tint.
+  - Scroll: the light stays in place while its page scrolls. A card changes
+    as it moves under the curtain: its edge shows the light behind it, and
+    its top takes more light near the curtain. The speed of the scroll moves
+    nothing (owner decision 2026-11-29): a lean of the folds with that speed
+    made the light jump to each side.
+  Reduce Motion and Low Power Mode stop each response. The stop conditions of
+  the loops in [Motion](#motion) apply.
+- **Mood colors from the aurora lines.** The surplus mood uses the green
+  line of oxygen, the deficit mood uses the red line of oxygen, and the
+  neutral mood uses the palette tint. This replaces the mint, azure, and
+  violet stops. The new values go into `color-tokens.json` with their
+  contrast limits; they are not selected.
+- **A Metal layer by measurement.** The first build uses SwiftUI shaders. A
+  separate Metal layer comes only for highlights brighter than white, or
+  when a measurement on the device shows that the shaders do not keep the
+  frame time.
+- **Check device.** The owner's iPhone 17 Pro Max
+  ([physical device](../testing.md#physical-device)). Each stage records the
+  frame time and the screenshots in light and dark appearance.
 
 ## Widgets
 

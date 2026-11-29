@@ -77,7 +77,7 @@ public struct StatementBasis: Hashable, Sendable {
         guard balance.currency == minimumPayment.currency else { throw DomainValidationError.currencyMismatch }
         try balance.requireEntryPrecision()
         try minimumPayment.requireEntryPrecision()
-        let debt = try balance.isNegative ? balance.negated() : Money(.zero, currency: balance.currency)
+        let debt = balance.isNegative ? balance.negated() : Money(.zero, currency: balance.currency)
         guard minimumPayment.amount <= debt.amount else {
             throw DomainValidationError.outOfRange("statement minimum payment")
         }

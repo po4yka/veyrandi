@@ -50,8 +50,8 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Privacy cover
 
 - The opaque cover shows only the app name. It shows no space, destination, amount, or chrome. (`Sources/VeyrandiUI/Privacy/PrivacyCover.swift`)
-- PrivacyWindowCoordinator owns one opaque window of the anchored scene. UIKit scene notifications show it before an inactive snapshot, above native sheets and their dimming views. It never replaces the key window of the scene. (`Sources/VeyrandiUI/Privacy/PrivacyCover.swift`)
-- The representable can attach during SwiftUI rendering. The code protects the native window at once and reconciles observable lock state outside that update. Scene notifications stay synchronous. (`Sources/VeyrandiUI/Privacy/PrivacyCover.swift`)
-- The code reads the model at once because the SwiftUI update for a last-moment toggle may still be pending. (`Sources/VeyrandiUI/Privacy/PrivacyCover.swift`)
-- The amountsHidden value invalidates the representable when the model changes. Native notifications read the model directly. (`Sources/VeyrandiUI/Privacy/PrivacyCover.swift`)
+- PrivacyWindowCoordinator owns one opaque window of the anchored scene. UIKit scene notifications show it before an inactive snapshot, above native sheets and their dimming views. It never replaces the key window of the scene. (`Sources/VeyrandiUI/Privacy/PrivacyWindowCoordinator.swift`)
+- The representable can attach during SwiftUI rendering. The code protects the native window at once and reconciles observable lock state outside that update. Scene notifications stay synchronous. (`Sources/VeyrandiUI/Privacy/PrivacyWindowCoordinator.swift`)
+- The code reads the model at once because the SwiftUI update for a last-moment toggle may still be pending. (`Sources/VeyrandiUI/Privacy/PrivacyWindowCoordinator.swift`)
+- The amountsHidden value invalidates the representable when the model changes. Native notifications read the model directly. (`Sources/VeyrandiUI/Privacy/PrivacyWindowCoordinator.swift`)
 - isCovered is not a switch. ScenePhase is not frozen, so a later phase must also cover. (`Sources/VeyrandiUI/Privacy/PrivacyCoverPolicy.swift`)

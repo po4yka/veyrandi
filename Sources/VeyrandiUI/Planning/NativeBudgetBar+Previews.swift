@@ -4,16 +4,14 @@
     import VeyrandiCore
 
     private struct BudgetBarPreviewHost: View {
-        let rows: [(name: String, shares: NativeBudgetBarShares?)]
+        let rows: () throws -> [(name: String, shares: NativeBudgetBarShares)]
 
         var body: some View {
-            List {
-                Section {
-                    ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                        if let shares = row.shares {
-                            NativeBudgetRowLabel(name: row.name, shares: shares)
-                        } else {
-                            Text(verbatim: "The preview data could not be built.")
+            NativePreviewFixture(rows) { rows in
+                List {
+                    Section {
+                        ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                            NativeBudgetRowLabel(name: row.name, shares: row.shares)
                         }
                     }
                 }
@@ -22,19 +20,19 @@
     }
 
     private enum BudgetBarPreviewRows {
-        static var loaded: [(name: String, shares: NativeBudgetBarShares?)] {
+        static func loaded() throws -> [(name: String, shares: NativeBudgetBarShares)] {
             [
-                ("Groceries and household", NativeBudgetPreviewFixture.bar(limit: "250", spent: "243.10")),
-                ("Eating out", NativeBudgetPreviewFixture.bar(limit: "120", spent: "168.40")),
-                ("Travel", NativeBudgetPreviewFixture.bar(limit: "250", spent: nil)),
-                ("Groceries", NativeBudgetPreviewFixture.bar(limit: "250", spent: "180", category: true)),
+                ("Groceries and household", try NativeBudgetPreviewFixture.bar(limit: "250", spent: "243.10")),
+                ("Eating out", try NativeBudgetPreviewFixture.bar(limit: "120", spent: "168.40")),
+                ("Travel", try NativeBudgetPreviewFixture.bar(limit: "250", spent: nil)),
+                ("Groceries", try NativeBudgetPreviewFixture.bar(limit: "250", spent: "180", category: true)),
             ]
         }
 
-        static var incomplete: [(name: String, shares: NativeBudgetBarShares?)] {
+        static func incomplete() throws -> [(name: String, shares: NativeBudgetBarShares)] {
             [
-                ("Food", NativeBudgetPreviewFixture.bar(limit: nil, spent: "10")),
-                ("Old budget", NativeBudgetPreviewFixture.bar(limit: "250", spent: nil, inactive: true)),
+                ("Food", try NativeBudgetPreviewFixture.bar(limit: nil, spent: "10")),
+                ("Old budget", try NativeBudgetPreviewFixture.bar(limit: "250", spent: nil, inactive: true)),
             ]
         }
     }

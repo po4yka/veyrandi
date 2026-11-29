@@ -50,7 +50,11 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
             content.userInfo = ["link": request.link.url.absoluteString]
             let notification = UNNotificationRequest(
                 identifier: Self.prefix + request.id, content: content, trigger: trigger)
-            try? await center.add(notification)
+            do {
+                try await center.add(notification)
+            } catch {
+                NativeFailureLog.record("purchase reminder add", error)
+            }
         }
         return true
     }

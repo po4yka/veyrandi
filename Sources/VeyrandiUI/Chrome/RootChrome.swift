@@ -7,18 +7,22 @@
         var placement: Placement = .list
         var isSearchPresented = false
         var period: AnyView?
+        var showsUnitSwitch = false
+        @Environment(ShellState.self) private var shell: ShellState?
         @Environment(\.nativeRootHeader) private var rootHeader
         @Environment(\.nativeRootTitleEdge) private var titleEdge
         @State private var leadingEdge: CGFloat?
 
         var body: some View {
             Group {
-                if !isSearchPresented, let period {
+                if let period = lead {
                     if placement == .list {
                         Section {
                             EmptyView()
                         } header: {
-                            measured(period).listRowInsets(EdgeInsets())
+                            measured(period)
+                                .accessibilityElement(children: .contain)
+                                .listRowInsets(EdgeInsets())
                         }
                         .listSectionSpacing(.custom(12))
                     } else {
@@ -27,6 +31,20 @@
                 }
                 if let rootHeader { rootHeader.listRowBackground(Color.clear) }
             }
+        }
+
+        private var lead: AnyView? {
+            let visiblePeriod = isSearchPresented ? nil : period
+            guard showsUnitSwitch || shell?.lifeTimeUnit == true else { return visiblePeriod }
+            return AnyView(
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        NativeUnitSwitch()
+                    }
+                    .padding(.horizontal, placement == .list ? 0 : 16)
+                    if let visiblePeriod { visiblePeriod }
+                })
         }
 
         private func measured(_ period: AnyView) -> some View {
@@ -68,11 +86,12 @@
         @State private var inlineTitleWidth: CGFloat = 0
         @State private var barWidth: CGFloat = 0
         @State private var itemWidths = RootBarItemWidths()
+        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
 
         func body(content: Content) -> some View {
             content
                 .modifier(RootTopGeometry(isRegularWidth: horizontalSizeClass == .regular, isPastTitle: $isPastTitle))
-                .modifier(LumenRootBackdrop(mood: mood))
+                .modifier(LumenRootBackdrop(mood: lifeTimeUnit ? .life : mood, optics: destination == .overview))
                 .transformAnchorPreference(key: NativeRootHeaderGeometry.self, value: .bounds) { value, anchor in
                     value.viewport = anchor
                 }

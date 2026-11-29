@@ -101,7 +101,7 @@
                 self.error = "Enter a valid amount."
                 return nil
             }
-            guard (try? NativeShoppingEstimate.discountExceedsLine(item)) == false else {
+            guard NativeShoppingEstimate.discountExceedsLineIfAvailable(item) == false else {
                 error = "The discount exceeds the line amount."
                 return nil
             }

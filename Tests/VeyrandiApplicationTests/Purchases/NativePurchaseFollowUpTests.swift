@@ -70,7 +70,7 @@ struct NativePurchaseFollowUpTests {
                     .init(
                         days: 11, before: try Money("4.55", currency: .eur), perDay: try Money("0.00", currency: .eur),
                         shortBy: try Money("40.00", currency: .eur))))
-        #expect(check.workHours == .value(try ExactDecimal("5")))
+        #expect(check.workHours == .value(ExactRational(try ExactDecimal("5"))))
         #expect(check.similar == .value(.init(count: 0, total: .value(try Money("0", currency: .eur)))))
         #expect(check.yearlyCost == (try Money("1080.00", currency: .eur)))
         #expect(check.waitDays == .value(1))

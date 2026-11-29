@@ -89,9 +89,7 @@
         }
 
         static func hours(_ value: ExactRational, locale: Locale) -> String {
-            guard let policy = try? DecimalQuantization(scale: 2),
-                let rounded = try? value.quantized(using: policy).value
-            else { return "" }
+            guard let rounded = value.quantizedValueIfRepresentable(using: .hundredths) else { return "" }
             return rounded.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
         }
 
@@ -100,9 +98,7 @@
         }
 
         static func scaled(_ value: ExactDecimal, times factor: Int64 = 1, over divisor: Int64 = 1) -> ExactDecimal? {
-            guard let policy = try? DecimalQuantization(scale: 10) else { return nil }
-            return try? ExactRational(value).multiplied(by: ExactRational(ExactDecimal(integer: factor)))
-                .divided(by: ExactRational(ExactDecimal(integer: divisor))).quantized(using: policy).value
+            value.scaledIfRepresentable(times: factor, over: divisor)
         }
 
         static func parseDecimal(_ text: String, locale: Locale, empty: ExactDecimal) -> ExactDecimal? {
@@ -114,7 +110,7 @@
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return .some(nil) }
             guard
-                let value = try? NativeLocalizedDecimalInput.parse(
+                let value = NativeLocalizedDecimalInput.value(
                     trimmed, maximumFractionDigits: 6, localeIdentifier: locale.identifier),
                 !value.isNegative
             else { return nil }

@@ -67,8 +67,17 @@ public struct NativeAIStructuredRequest: Hashable, Sendable {
 }
 
 extension NativeAIStructuredRequest {
+    private var schemaBytes: Int {
+        do {
+            return try JSONEncoder().encode(schema).count
+        } catch {
+            NativeFailureLog.record("AI request schema size", error)
+            return 0
+        }
+    }
+
     public var estimateBytes: Int {
-        instructions.utf8.count + ((try? JSONEncoder().encode(schema).count) ?? 0) + input.utf8.count
+        instructions.utf8.count + schemaBytes + input.utf8.count
     }
 }
 

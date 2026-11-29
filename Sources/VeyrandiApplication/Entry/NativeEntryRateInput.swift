@@ -14,4 +14,8 @@ public enum NativeEntryRateInput {
         guard value.isPositive else { throw DomainValidationError.invalidValue("rate input") }
         return value
     }
+
+    public static func value(_ text: String, locale: Locale) -> ExactDecimal? {
+        do { return try parse(text, locale: locale) } catch { return nil }
+    }
 }

@@ -80,7 +80,7 @@ public actor NativeAutomaticBackupService {
 
     public func runIfDue(at instant: Date, calendar: Calendar) async throws -> Bool {
         if let dueRun {
-            _ = try? await dueRun.value
+            _ = await dueRun.result
             return false
         }
         let run = Task { try await self.backUpIfDue(at: instant, calendar: calendar) }
@@ -107,16 +107,22 @@ public actor NativeAutomaticBackupService {
         do {
             made = try await store.keep(try await seal(instant), at: instant)
         } catch {
-            if var value = try? await store.settings() {
+            do {
+                var value = try await store.settings()
                 value.lastFailure = instant
-                try? await store.save(value)
+                try await store.save(value)
+            } catch {
+                NativeFailureLog.record("Automatic backup failure marking", error)
             }
             throw error
         }
-        if var value = try? await store.settings() {
+        do {
+            var value = try await store.settings()
             value.lastBackup = instant
             value.lastFailure = nil
-            try? await store.save(value)
+            try await store.save(value)
+        } catch {
+            NativeFailureLog.record("Automatic backup success marking", error)
         }
         let earlier = try await store.backups().filter { $0.id != made.id }
         for old in earlier.dropFirst(Self.kept - 1) { try await store.remove(old.id) }

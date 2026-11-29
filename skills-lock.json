@@ -34,21 +34,21 @@
     },
     "ios-motion-design": {
       "files_sha256": {
-        "SKILL.md": "2b0f91eb7efcb95b0c9a648308f296dc43290355d96d1e0e65633f1e4910e98a",
+        "SKILL.md": "8551073ffb9806d8cf1da81da19126c8b7b8fff731df86d56d0cb02d0fca69f0",
         "references/native-crosswalk.md": "407189b4416e766aee2cd2642dcf9248a42bd54b9354712da21445f2007502d2",
         "references/vocabulary.md": "f5a45cf5e326b9432e5e673138ab829f0e7620d2b9d141068a794147a46b207f",
-        "scripts/motion_frames.swift": "1c04a511c4e5c78f7ffee1a77c33ec565b6904ecf4a148fbd937288446f91df2"
+        "scripts/motion_frames.swift": "4e77d9d034fc8295a6d3e03c49d0f2b7e3881c9d09fbfea2293bc7ccf6212201"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "68d2560448681d3ecf57818b9e7ff80a12d91eae313bbb6b40a15bc8ae8f8817"
+      "tree_sha256": "23e28822cfac41ca3dacdf932db61720f403047dfc6404d6dadaf3907846c16c"
     },
     "ios-motion-review": {
       "files_sha256": {
-        "SKILL.md": "7fd9770d66da1ca72f1bf498f831651413338a2efd215e7a1571506c696f4b8c",
+        "SKILL.md": "2a0f324ad1a3817b3157d9de27595106fe9303bb959d9629d9cd54fe581a2faa",
         "references/review-method.md": "79feb9515346486f9ab81949e463996d4d6665f7f5b9fc6e7f6e5e3142b25123"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -56,7 +56,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "3a13098879cc9c1446a56e18c00a77fc92d30e35fb85dbcedf0baa85eca548f2"
+      "tree_sha256": "2a34d7a40123b9846d91629aaa5c1b714bd42ff3cf2305b4fa89dcb4696c656d"
     },
     "ios-privacy": {
       "files_sha256": {
@@ -71,8 +71,8 @@
     },
     "ios-ui-prototype": {
       "files_sha256": {
-        "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "06187f04088bd2a927b0e8c0769ab466962ff76affd8c1a68e6091347dd0f728",
+        "LICENSE": "89c552b7ca3efbe8a862c4c6857c7df82c365a036437a0e64b690c332298dd1b",
+        "SKILL.md": "ec7910792a62925977e07fe744295602dad56276c0258b92f2cf0e302c1c4800",
         "agents/openai.yaml": "1c9a3b48cb4365676c6490ae0efe639d672bce6008623cc066779ab8dee593a9"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -80,14 +80,14 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "2998df63de9cf8125803d08d1bcd8c4bc3ae8e6d02344054f25e489096e5f0c7"
+      "tree_sha256": "5501070f820fbdb3a674e832f86726303da34d5624490b003acce101aa99c40f"
     },
     "ios-ui-stress-test": {
       "files_sha256": {
-        "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "6aa66dff306887e08c2181c084d0e19b40345d9250eda9959701618b46cd6478",
+        "LICENSE": "89c552b7ca3efbe8a862c4c6857c7df82c365a036437a0e64b690c332298dd1b",
+        "SKILL.md": "39ed67c60e6d33750ff999a54bdcdbc1f9d1806ff12e20ada257abb20535036b",
         "agents/openai.yaml": "ca483ec5656144f0a471d3673642d373b8abfdeea3ba009c70eba7f22e54ee4a",
-        "references/failure-signatures.md": "e85da3d3298a88997493947d9c8f54e0cb4bee488fc816e61a6bb163af991fdc",
+        "references/failure-signatures.md": "4eb68cbcbc563820c843f06037adfe5a62ecf592bbe489bf5e592b41cec32db6",
         "references/financial-cases.md": "0516271ab789be054e99a73d72d161508ffecde0ddde0448a7389f2d7e8a1b7d"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -95,7 +95,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "d9bea55ed97653afcf38c7772034c9b532e566f7fb22c114905ea13be58d2d56"
+      "tree_sha256": "7f5625d3188ce7a348a00f12007531a7531bc342bc06cc33c62677d31e72bc1e"
     },
     "openspec-apply-change": {
       "files_sha256": {
@@ -595,7 +595,7 @@
     },
     "ios-charts": {
       "files_sha256": {
-        "SKILL.md": "19b5bde694f35a83188956f64672d2a3c1834ce1299f849a5d70a2b9b76ae249",
+        "SKILL.md": "9a9e01a11b33ea0e5f71bb4b597758e00bba396a9ad95e81fe66ced0354646f9",
         "references/chart-forms.md": "62fbdf8f1c329d3113fe043522993f38006441a84bf32f9a6750667ed3ac956b",
         "references/interaction-and-checks.md": "5e0a3f501d815b27e698247e2810f56334fc99c64941f70416d1189c6c21ed22"
       },
@@ -604,11 +604,11 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "2c340725c8ae0879be1a5a5f6c4a3986cd882d992c93bea5184210c61c4ab532"
+      "tree_sha256": "7a0f45fc9fde6b2041ca4cc902c4cb1da288f4512ca7e4dd4af5a2bdc3f5495d"
     },
     "ios-amount-display": {
       "files_sha256": {
-        "SKILL.md": "fa9733eafa7f5d74434f474bdbbdd3067e9ad439bf54a06f435b84a61addf4ca",
+        "SKILL.md": "2df5a430957424c1f2220a8723f0494d1a6f4111cd0f3801bcdcdb04b44658e9",
         "references/observed-formats.md": "fd18d281f448fefeb1bcd64d4c3967750c10b89fb0d569db2f879a5261246460"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -616,7 +616,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "9ef3aca87d270586e4156f4ef7e3f483c3bdc0007a69c3ea21890b0e44383539"
+      "tree_sha256": "c2dacce480917174f02c49a79eb1f232f9d7d905ca6604991b0eab1b80fc5eaa"
     },
     "ios-localization": {
       "files_sha256": {
@@ -720,14 +720,14 @@
         "type": "local"
       },
       "files_sha256": {
-        "SKILL.md": "7f99ab6eebe5abc5f8501eb7d3aff9dd2bcb68121e442ed9cb71b1718bde0c07",
+        "SKILL.md": "5c15f1318ab7eb6a38b5bde018f4b1492d8d652a983f3b3a331f2d0d86ba50b4",
         "references/critique.md": "025ebaf03d80cf8dc7112f9ab199af99238152b46792b8e1998d8430c0816393",
         "references/design-research.md": "c399ccc043fa212cf2c4f3163d493e0110c3b47e121172ab957b7dfcc879a8c8",
         "references/removed-signals.md": "f23531e5778532188be314eba4da6bcc343520660890486cb27b428385736be1",
         "references/selling-screens.md": "737fa9118dee64a072167a9e0473e1c5bd5ddd1256c928a2afcf4312a24992fd",
         "references/taste-review.md": "0e7f73741c42ec210dc916627aa00e8b770afaa1fb5138457c5215f28d13aff7"
       },
-      "tree_sha256": "9fb677279674ddd338d604cf560edb8ce16947fa5f8f9f349165b56337369af8"
+      "tree_sha256": "963c0beb40cddde0c43cef767a0961f02130efd19ae966f9335fcd353fb9cbe7"
     },
     "merge-session-branch": {
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -736,9 +736,9 @@
         "type": "local"
       },
       "files_sha256": {
-        "SKILL.md": "280cc58f705605be7edaba68c88b614fc1556585b7090ccb04fc953f9ce9f019"
+        "SKILL.md": "02b664ce9a2e671c1e63db0b0387f9f68b116f9f71bc2dfbbe7f4371ea4bb0e1"
       },
-      "tree_sha256": "d2c5722def33f361bdb12eff71dda9044e61bd4e3fac0fe01cc8e0d46bb3f250"
+      "tree_sha256": "74e3bdc53a828fdb98e16a4de3b1b89c7b9f5e3d24524119e2e7640c3275612b"
     },
     "veyrandi-cli": {
       "files_sha256": {

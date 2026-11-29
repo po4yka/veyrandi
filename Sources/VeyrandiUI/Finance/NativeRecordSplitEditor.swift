@@ -37,11 +37,11 @@
         private var currency: Currency? { event.components.first?.amount.currency }
         private var amounts: [Money?] {
             parts.map { part in
-                currency.flatMap { try? LocalizedMoneyInput.parse(part.amount, currency: $0, locale: locale) }
+                currency.flatMap { LocalizedMoneyInput.money(part.amount, currency: $0, locale: locale) }
             }
         }
         private var remainder: Money? {
-            try? NativeRecordSplit.remainder(of: event, amounts: amounts.compactMap(\.self))
+            NativeRecordSplit.remainderIfAvailable(of: event, amounts: amounts.compactMap(\.self))
         }
         private var complete: Bool {
             remainder?.isZero == true && amounts.allSatisfy { $0?.isPositive == true }
@@ -161,7 +161,7 @@
 
         private func useRemainder(_ index: Int) {
             let others = amounts.enumerated().filter { $0.offset != index }.compactMap(\.element)
-            guard let left = try? NativeRecordSplit.remainder(of: event, amounts: others), left.isPositive else {
+            guard let left = NativeRecordSplit.remainderIfAvailable(of: event, amounts: others), left.isPositive else {
                 parts[index].amount = ""
                 return
             }
@@ -317,65 +317,5 @@
                 .accessibilityIdentifier("native.record.split.note.\(index)")
             }
         }
-    }
-
-    struct NativeRecordUndoSplitSheet: View {
-        let event: LedgerEvent
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.dismiss) private var dismiss
-        @State private var commit = NativeRecordCommit()
-
-        var body: some View {
-            NavigationStack {
-                LumenList {
-                    NativeRecordCommitFailure(commit: commit) {
-                        Task { await finish(commit.retry(ledger: ledger)) }
-                    }
-                    Section {
-                        NativeTransactionRow(event: event)
-                        Text.shell("The original returns as it was.")
-                    }
-                    if commit.rejected {
-                        Text.shell("The records changed. Close this review and check the current records.")
-                    }
-                    Button(role: .destructive) {
-                        undo()
-                    } label: {
-                        Text.shell("Undo split")
-                    }
-                    .disabled(commit.saving)
-                    .accessibilityIdentifier("native.record.split.undoConfirm")
-                }
-                .navigationTitle(Text.shell("Undo split"))
-                .toolbarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Text.shell("Cancel")
-                        }
-                        .disabled(commit.saving || commit.failure == .unknownOutcome)
-                    }
-                }
-            }
-            .interactiveDismissDisabled(commit.saving || commit.failure == .unknownOutcome)
-            .onDisappear { Task { await commit.release(ledger: ledger) } }
-        }
-
-        private func undo() {
-            Task {
-                await finish(
-                    commit.submit(ledger: ledger) { read, instant, id in
-                        guard let current = read.ledger.events.first(where: { $0.id == event.id }) else {
-                            throw DomainValidationError.conflict
-                        }
-                        return try NativeRecordSplit.undo(
-                            current, book: read.ledger, deviceID: ledger.deviceID, operationID: id, at: instant)
-                    })
-            }
-        }
-
-        private func finish(_ accepted: Bool) { if accepted { dismiss() } }
     }
 #endif

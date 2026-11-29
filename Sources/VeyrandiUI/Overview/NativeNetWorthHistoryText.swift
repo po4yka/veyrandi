@@ -24,7 +24,7 @@
         }
 
         static func period(from first: FinancialDate, to last: FinancialDate, locale: Locale) -> String {
-            guard let range = try? FinancialDateRange(start: first, end: last) else {
+            guard let range = FinancialDateRange.ifValid(start: first, end: last) else {
                 return date(first, locale: locale)
             }
             return OverviewPresentation.period(range, locale: locale)

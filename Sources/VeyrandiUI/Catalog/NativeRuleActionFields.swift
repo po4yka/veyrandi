@@ -43,7 +43,7 @@
             NativeAccountUnitPicker(
                 title: "Account", placeholder: "Not set", selection: $input.accountUnit, units: units,
                 unitLabel: { unit in
-                    (try? NativeAccountUnitLabel.text(
+                    (NativeAccountUnitLabel.textIfInBook(
                         for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: false, locale: locale))
                         ?? Localizer(locale: locale)("Unavailable")
                 }

@@ -7,19 +7,19 @@
     struct NativeEntryForm: View {
         let entry: NativeEntrySession
         var finishPlanned: () -> Void = {}
-        @Environment(\.locale) private var locale
+        @Environment(\.locale) var locale
         @Environment(\.verticalSizeClass) private var verticalSizeClass
-        @Environment(ShellState.self) private var shell
-        @Environment(\.amountsHidden) private var hidden
-        @FocusState private var focusedField: String?
+        @Environment(ShellState.self) var shell
+        @Environment(\.amountsHidden) var hidden
+        @FocusState var focusedField: String?
         @State private var typedFields: Set<String> = []
         @State private var templateEditor: NativeCatalogEditorRoute?
         @State private var planning = false
         @State private var planSaved = false
         @State private var moreDetails = false
         @State private var attachmentRemoval: NativeAttachmentRemoval?
-        @Environment(\.nativeCurrencySession) private var currencySession
-        @Environment(\.nativeLifeSession) private var life
+        @Environment(\.nativeCurrencySession) var currencySession
+        @Environment(\.nativeLifeSession) var life
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
@@ -190,7 +190,7 @@
 
         private func openTemplateEditor(_ draft: NativeEntryDraft) {
             guard let book = entry.ledger.book,
-                let seed = try? NativeTemplateSeed.template(
+                let seed = NativeTemplateSeed.templateIfAvailable(
                     from: draft, amount: parsedInputAmount, in: book, at: Date())
             else { return }
             templateEditor = .init(prefill: seed, locale: inputLocale)
@@ -223,7 +223,7 @@
             else { return }
             let currency = draft.foreignCurrency ?? source.currency
             guard
-                let value = try? NativeEntryArithmetic.evaluate(
+                let value = NativeEntryArithmetic.evaluateIfAvailable(
                     draft.amountText, maximumFractionDigits: currency.minorUnits,
                     localeIdentifier: inputLocale.identifier)
             else { return }
@@ -256,7 +256,7 @@
                 date: draft.date)
         }
 
-        private func projectedInput(
+        func projectedInput(
             _ path: WritableKeyPath<NativeEntryDraft, String>, identifier: String
         ) -> Binding<String> {
             Binding(
@@ -283,141 +283,5 @@
             }
         }
 
-        private var planCurrency: Currency? {
-            guard let payment = entry.draft?.planPayment else { return nil }
-            let plan = life?.book?.plans.first { $0.id == payment.plan }
-            return plan?.stages.first { $0.id == payment.stage }?.amount.currency
-        }
-
-        private var units: [AccountUnit] {
-            entry.ledger.book?.units.filter { unit in
-                (planCurrency == nil || unit.currency == planCurrency) && unit.metadata.state.isActive
-                    && entry.ledger.book?.accounts.contains(where: {
-                        $0.id == unit.account.id && $0.metadata.state.isActive
-                    }) == true
-            } ?? []
-        }
-        private func unit(_ ref: ScopedReference<AccountUnit>?) -> AccountUnit? {
-            entry.ledger.book?.units.first { $0.id == ref?.id && $0.metadata.spaceID == ref?.spaceID }
-        }
-        private var crossCurrency: Bool {
-            guard let source = unit(entry.draft?.source), let destination = unit(entry.draft?.destination) else {
-                return false
-            }
-            return source.currency != destination.currency
-        }
-        private var inputLocale: Locale { .init(identifier: entry.draft?.inputLocaleIdentifier ?? locale.identifier) }
-        private var rates: [ExchangeRateBasis] { currencySession?.value?.activeRates ?? [] }
-        private var parsedInputAmount: Money? {
-            guard let draft = entry.draft, let source = unit(draft.source) else { return nil }
-            let currency = draft.foreignCurrency ?? source.currency
-            var amount = try? LocalizedMoneyInput.parse(draft.amountText, currency: currency, locale: inputLocale)
-            if amount == nil, entry.defaults?.arithmetic == true,
-                let value = try? NativeEntryArithmetic.evaluate(
-                    draft.amountText, maximumFractionDigits: currency.minorUnits,
-                    localeIdentifier: inputLocale.identifier)
-            {
-                let sum = Money(value, currency: currency)
-                if (try? sum.requireEntryPrecision()) != nil { amount = sum }
-            }
-            guard let amount, amount.isPositive else { return nil }
-            return amount
-        }
-        private var parsedAmounts: NativeEntryAmounts? {
-            guard let draft = entry.draft, let source = unit(draft.source), let amount = parsedInputAmount else {
-                return nil
-            }
-            do {
-                guard draft.kind == .transfer else {
-                    guard amount.currency != source.currency else { return .init(amount: amount) }
-                    return .init(
-                        amount: amount,
-                        rate: try NativeEntryRate.basis(
-                            for: draft, source: amount.currency, destination: source.currency, rates: rates,
-                            locale: inputLocale))
-                }
-                guard let destination = unit(draft.destination) else { return nil }
-                let received =
-                    crossCurrency
-                    ? try LocalizedMoneyInput.parse(
-                        draft.receivedText, currency: destination.currency, locale: inputLocale)
-                    : nil
-                let fee =
-                    draft.feeText.isEmpty
-                    ? nil : try LocalizedMoneyInput.parse(draft.feeText, currency: source.currency, locale: inputLocale)
-                let rate =
-                    crossCurrency
-                    ? try NativeEntryRate.basis(
-                        for: draft, source: source.currency, destination: destination.currency, rates: [],
-                        locale: inputLocale) : nil
-                return .init(amount: amount, received: received, fee: fee, rate: rate)
-            } catch { return nil }
-        }
-
-        private func binding<Value>(_ keyPath: WritableKeyPath<NativeEntryDraft, Value>, fallback: Value) -> Binding<
-            Value
-        > {
-            Binding(
-                get: { entry.draft?[keyPath: keyPath] ?? fallback },
-                set: { value in
-                    entry.updateInput { $0[keyPath: keyPath] = value }
-                })
-        }
-        private var dateBinding: Binding<Date> {
-            Binding(
-                get: {
-                    guard let date = entry.draft?.date else { return Date() }
-                    return Calendar(identifier: .gregorian).date(
-                        from: .init(year: date.year, month: date.month, day: date.day)) ?? Date()
-                },
-                set: { value in
-                    let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: value)
-                    guard let year = parts.year, let month = parts.month, let day = parts.day,
-                        let date = try? FinancialDate(year: year, month: month, day: day)
-                    else { return }
-                    entry.updateInput { $0.date = date }
-                })
-        }
-        private func accountPicker(
-            _ title: LocalizedStringKey, selection: WritableKeyPath<NativeEntryDraft, ScopedReference<AccountUnit>?>,
-            identifier: String
-        ) -> some View {
-            NativeAccountUnitPicker(
-                title: title, placeholder: "Choose account", selection: binding(selection, fallback: nil),
-                units: units, unitLabel: accountUnitLabel
-            )
-            .accessibilityIdentifier(identifier)
-        }
-
-        private func accountUnitLabel(_ unit: AccountUnit) -> String {
-            guard let book = entry.ledger.book else { return Localizer(locale: locale)("Unavailable") }
-            return
-                (try? NativeAccountUnitLabel.text(
-                    for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
-                ?? Localizer(locale: locale)("Unavailable")
-        }
-        private func amountField(
-            _ title: LocalizedStringKey, keyPath: WritableKeyPath<NativeEntryDraft, String>, identifier: String
-        ) -> some View {
-            LabeledContent {
-                HStack {
-                    TextField(text: projectedInput(keyPath, identifier: identifier)) {
-                        Text.shell(title).foregroundStyle(Lumen.secondaryInk)
-                    }
-                    .keyboardType(keyboard(for: keyPath)).multilineTextAlignment(.trailing)
-                    .accessibilityIdentifier(identifier)
-                    .focused($focusedField, equals: identifier).id(identifier)
-                    Text(
-                        verbatim: (keyPath == \.amountText ? entry.draft?.foreignCurrency?.code : nil)
-                            ?? unit(keyPath == \.receivedText ? entry.draft?.destination : entry.draft?.source)?
-                            .currency.code ?? (keyPath == \.amountText ? entry.draft?.amountCurrency?.code : nil) ?? ""
-                    )
-                    .foregroundStyle(Color.primary)
-                }
-            } label: {
-                Text.shell(title)
-            }
-            .labeledContentStyle(NativeEntryCompactLabeledContentStyle())
-        }
     }
 #endif

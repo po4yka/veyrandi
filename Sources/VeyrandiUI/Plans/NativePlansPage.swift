@@ -221,7 +221,7 @@
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
                 let reporting = currencySession?.value?.reportingCurrency ?? plans.lazy.compactMap(\.currency).first
             else { return nil }
-            return try? NativePlanAnalysis.portfolio(
+            return NativePlanAnalysis.portfolioResult(
                 plans, read: read, cutoff: today, rates: currencySession?.value?.activeRates ?? [],
                 reporting: reporting)
         }

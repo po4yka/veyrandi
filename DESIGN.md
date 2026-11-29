@@ -20,7 +20,10 @@ expenses, income, investments, subscriptions, planning, and AI-supported analysi
 The tone is curious and lively. Clear data, interesting comparisons, expressive
 graphics, and responsive motion work together. Test for the tone of copy: an insight
 names one specific fact with its period and basis. It uses no judging word and
-follows the copy rules of section 2.
+follows the copy rules of section 2. Life-time text names the work time of a
+cost as life that the person spent ("6 hours of your life"). No text says or
+implies that a purchase shortens life, changes the time of death, or that saving
+extends life (2026-11-27).
 
 | Area | Owner decision |
 | --- | --- |
@@ -61,7 +64,7 @@ follows the copy rules of section 2.
 
 Each section marks its owner decisions as **Owner decision (date)** and keeps them in
 force. The [decision log](docs/design/decision-log.md) lists by date what each round of
-decisions covered, from 2026-10-03 to 2026-11-22.
+decisions covered, from 2026-10-03 to 2026-11-28.
 
 The [product decisions](docs/product-decisions.md) record full-scope defaults and
 conditional service gates. Account balances can be negative and multi-currency;
@@ -101,6 +104,19 @@ and 10 conflict, the Lumen value is the current rule on a screen that shows the
 light. The older rule stays for each other screen. The section that owns the topic
 names the exception and links to the Lumen foundation, which is the one home of
 the value.
+
+**Owner decision (2026-11-28, light optics):** the next stage of the three
+layers makes the light quieter on the open page and more effective in the
+surfaces above it. The veil refracts the light, and the light and the veil
+respond to the tilt of the device, to a touch, and to a scroll. The technical
+level of the shaders and of the procedural generation goes up, and the app stays
+native to iOS 27. The Overview root in a compact width has the light and the
+veil (2026-11-29); for each other part the current rules stay in
+force until that part is built and accepted. The
+[Lumen foundation](docs/design/overview-visual-foundation.md#light-optics) owns
+the direction, [section 9](docs/design/spec/09-visual-system.md#stage-boundary)
+owns the stages, and the
+[light optics research](docs/design/light-optics-research.md) holds the audit.
 
 **Owner decision (2026-11-15):** SwiftUI code is the only design source. Design
 and review a screen in SwiftUI previews, snapshot tests, and the Simulator. The
@@ -158,7 +174,7 @@ every UI task. Then read only the files whose trigger matches the change. A cita
 | 7 | Reports, facts, and AI dialogue | [spec/07-reports-facts-and-ai-dialogue.md](docs/design/spec/07-reports-facts-and-ai-dialogue.md) | a change touches reports, facts, stories, or AI dialogue |
 | 8 | Trips and other contexts | [spec/08-trips-and-other-contexts.md](docs/design/spec/08-trips-and-other-contexts.md) | a change touches a trip or another context |
 | 9 | Visual system | [spec/09-visual-system.md](docs/design/spec/09-visual-system.md) | a change touches color, type, icon, cover, sticker, or any visual token |
-| — | Lumen foundation: the light, the veil, the surface components, and the Lumen values that replace values of sections 2, 9, and 10 | [overview-visual-foundation.md](docs/design/overview-visual-foundation.md) | a change touches a screen that shows the light, a card, a list surface, the aurora, or the hero |
+| — | Lumen foundation: the light, the veil, the surface components, and the Lumen values that replace values of sections 2, 9, and 10 | [overview-visual-foundation.md](docs/design/overview-visual-foundation.md) | a change touches a screen that shows the light, a card, a list surface, the aurora, or the hero; a shader, Metal, or device motion change of the light or the veil (also read the [light optics research](docs/design/light-optics-research.md)) |
 | 10 | Motion and feedback | [spec/10-motion-and-feedback.md](docs/design/spec/10-motion-and-feedback.md) | a change adds or edits motion, haptics, or feedback |
 | 11 | iPhone, iPad, accessibility, and localization | [spec/11-iphone-ipad-accessibility-and-localization.md](docs/design/spec/11-iphone-ipad-accessibility-and-localization.md) | a change touches layout size, iPad, accessibility, or localization |
 | 12 | Setup, spaces, and privacy | [spec/12-setup-spaces-and-privacy.md](docs/design/spec/12-setup-spaces-and-privacy.md) | a change touches setup, spaces, sharing, or private display |

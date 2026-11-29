@@ -7,22 +7,22 @@ Show a period result as a hero figure and a summary sentence with an inline chip
 
 ### Requirement: Hero figure
 
-A hero figure SHALL show one amount on one line. The digits and their separators SHALL use Geist Bold with tabular figures. The sign SHALL use the digit size and weight and the label color: "+" for a positive value, U+2212 for a negative value, and no sign for zero. The currency symbol or code SHALL use Geist Medium at 0.58 of the digit size in the caption color and SHALL sit on the digit baseline. The locale SHALL set the order of the sign, the symbol, and the digits, as the system currency format writes it; a no-break space SHALL join a trailing symbol to the digits. The digits SHALL keep the label color at every sign. When the figure is wider than the available width, the whole figure SHALL become smaller by one factor; it SHALL NOT wrap or truncate. When amounts are hidden, the figure SHALL show the currency symbol and four dots (U+2022) in the locale order, with no sign and no digits. In place of a value, a state word (No records, Incomplete, Unavailable) SHALL use the system font and can wrap.
+A hero figure SHALL show one value on one line. In life-time mode the Difference SHALL use the signed difference of the income and expense time totals. Its localized time unit SHALL replace the currency marker. The currency formatting rules below apply in money mode. Both modes use the same sign, digit style, fit, hidden figure and state words. If a time equivalent is missing on either side, the life-time hero shows an unavailable value. A complete monetary Difference remains available in money mode. The digits and their separators SHALL use Geist Bold with tabular figures. The sign SHALL use the digit size and weight and the label color: "+" for a positive value, U+2212 for a negative value, and no sign for zero. The currency symbol or code SHALL use Geist Medium at 0.58 of the digit size in the caption color and SHALL sit on the digit baseline. The locale SHALL set the order of the sign, the symbol, and the digits, as the system currency format writes it; a no-break space SHALL join a trailing symbol to the digits. The digits SHALL keep the label color at every sign. When the figure is wider than the available width, the whole figure SHALL become smaller by one factor; it SHALL NOT wrap or truncate. When amounts are hidden, the figure SHALL show the currency symbol and four dots (U+2022) in the locale order, with no sign and no digits. In place of a value, a state word (No records, Incomplete, Unavailable) SHALL use the system font and can wrap.
 
 #### Scenario: Positive value in English
 
-- **WHEN** the Difference is +2031.78 EUR and the locale is English (United Kingdom)
+- **WHEN** money is selected, the Difference is +2031.78 EUR and the locale is English (United Kingdom)
 - **THEN** the hero shows "+€2,031.78"
 - **AND** "+" and the digits use the hero size, and "€" uses 0.58 of that size in the caption color
 
 #### Scenario: Negative value in Russian
 
-- **WHEN** the Difference is -412.33 EUR and the locale is Russian
+- **WHEN** money is selected, the Difference is -412.33 EUR and the locale is Russian
 - **THEN** the hero shows "−412,33" followed by U+00A0 and "€", with U+2212 as the sign
 
 #### Scenario: Zero
 
-- **WHEN** the Difference is 0.00 EUR in English
+- **WHEN** money is selected, the Difference is 0.00 EUR in English
 - **THEN** the hero shows "€0.00" with no sign
 
 #### Scenario: Hidden figure
@@ -41,6 +41,18 @@ A hero figure SHALL show one amount on one line. The digits and their separators
 - **WHEN** the Difference is 9876543.21 EUR on a 375 pt wide screen at the AX3 text size
 - **THEN** the figure stays on one line with all digits, the sign, and the symbol visible
 - **AND** all parts of the figure become smaller by the same factor
+
+#### Scenario: Difference in life-time mode
+
+- **WHEN** visible income represents 10 hours and expenses represent 5 hours
+- **THEN** the hero shows a positive Difference of 5 hours with a localized unit
+- **AND** a return to money shows the original signed money Difference at its pinned precision
+
+#### Scenario: Zero in both display units
+
+- **WHEN** visible income and expense are each EUR 100 at EUR 20 per hour in English
+- **THEN** the life-time hero shows zero hours without a sign and VoiceOver reads zero hours
+- **AND** switching to money shows "€0.00"
 
 ### Requirement: Difference card states
 
@@ -91,7 +103,9 @@ The caption SHALL be one localized string for each shape. It SHALL use the syste
 
 ### Requirement: Summary sentence forms
 
-The summary text SHALL be one or two sentences. Each sentence SHALL be one localized string with typed placeholders; code SHALL NOT join translated parts inside a sentence. Amounts, names, counts, the period, and the month SHALL use the label color; the other words SHALL use the secondary label color. Amounts SHALL be exact, SHALL use tabular digits, and SHALL NOT break across lines. The text SHALL NOT repeat the Difference. A count phrase SHALL be its own localized plural string, so that no other word of the sentence depends on the count. A Russian chip SHALL follow a dash or a colon, so that the entered name keeps its typed form. In the Russian strings, a U+00A0 SHALL precede each dash, so that a dash does not start a line. Because a Russian period can end with an abbreviation dot ("сент."), no Russian sentence SHALL end with the period, and no text or label SHALL contain a doubled dot.
+The summary text SHALL be one or two sentences. Each sentence SHALL be one localized string with typed placeholders; code SHALL NOT join translated parts inside a sentence. Amounts, names, counts, the period, and the month SHALL use the label color; the other words SHALL use the secondary label color. Reporting amounts in money mode SHALL be exact, SHALL use tabular digits, and SHALL NOT break across lines. The text SHALL NOT repeat the Difference. A count phrase SHALL be its own localized plural string, so that no other word of the sentence depends on the count. A Russian chip SHALL follow a dash or a colon, so that the entered name keeps its typed form. In the Russian strings, a U+00A0 SHALL precede each dash, so that a dash does not start a line. Because a Russian period can end with an abbreviation dot ("сент."), no Russian sentence SHALL end with the period, and no text or label SHALL contain a doubled dot.
+
+In life-time mode each available reporting value uses its work-time equivalent. Income text SHALL describe an equivalent at the selected basis. Expense text SHALL state the time spent. The top category and ties SHALL use totals in the selected unit before display rounding. Incomplete sides and estimate status keep their existing rules. The period total SHALL appear once in the expense slot. The following money-mode examples specify the localized forms.
 
 In the Values and Estimate states, the first sentence states income and expense, and "an estimated" marks each side that contains a converted record at an accepted older rate:
 
@@ -168,6 +182,18 @@ The other states have one form each:
 - **WHEN** 4 expense records in GEL and TRY have no rate
 - **THEN** the second sentence reads "The expense is incomplete: no current rate for 4 records in 2 currencies."
 
+#### Scenario: Time summary for income and expenses
+
+- **WHEN** the unit is life time, amounts are visible, income is 200, expenses are 80 for Housing and 20 for Food, and the rate for all records is 20 per hour
+- **THEN** the first sentence gives an income equivalent of 10 hours and spending of 5 hours
+- **AND** the second names Housing with 4 hours and the action to open Housing
+
+#### Scenario: Different rates change the largest category
+
+- **WHEN** Housing cost 80 at 20 per hour and Food cost 40 at 5 per hour
+- **THEN** money mode names Housing as the largest category
+- **AND** life-time mode shows 12 hours of expenses, names Food with 8 hours, and offers the action to open Food
+
 ### Requirement: Inline chip fit rule
 
 A summary text SHALL contain at most one chip. A chip SHALL name a category, an account, or a trip. The chip SHALL show a glyph and the name in the label color. A category glyph SHALL use the category color, and the capsule SHALL be tinted with the category color; the Uncategorized category, an account, and a trip SHALL use the label color for the glyph on the neutral fill. A category whose glyph is not bundled SHALL use the generic category glyph. The glyph SHALL scale with the text. The chip SHALL show its capsule only when the whole chip and the punctuation after it fit on one line; then the chip SHALL NOT break. When they do not fit, the chip SHALL show its glyph and words without the capsule, the glyph SHALL stay with the first word, and the line can break between the words of the name. The capsule SHALL NOT be taller than the text line. The chip SHALL NOT be a separate control.
@@ -230,7 +256,7 @@ The card SHALL show a tappable region with the hero, the caption, and the summar
 
 ### Requirement: Difference card accessibility
 
-The tappable region SHALL be one accessibility element. Its label SHALL be one localized string for each shape: "Difference", the exact signed value or the state word (Loading while the values load), the period, and the status when present, followed by the summary text with exact values and no icon names. The resolving action and the block header SHALL be separate accessibility elements. The menu actions of the state SHALL be custom accessibility actions of the region. Text SHALL wrap at all Dynamic Type sizes, and names and amounts SHALL NOT truncate.
+The tappable region SHALL be one accessibility element. Its label SHALL be one localized string for each shape: "Difference", the signed value and localized unit shown on the card or the state word (Loading while the values load), the period, and the status when present, followed by the summary text with the same values and units as the visible text and no icon names. The resolving action and the block header SHALL be separate accessibility elements. The menu actions of the state SHALL be custom accessibility actions of the region. Text SHALL wrap at all Dynamic Type sizes, and names and amounts SHALL NOT truncate.
 
 #### Scenario: VoiceOver label
 
@@ -248,9 +274,15 @@ The tappable region SHALL be one accessibility element. Its label SHALL be one l
 - **WHEN** VoiceOver focuses the region while the values for 1–24 Sep load
 - **THEN** it reads "Difference, Loading, 1 – 24 Sep." with the period as the system format writes it
 
+#### Scenario: VoiceOver after switching units
+
+- **WHEN** the visible region changes from money to life time
+- **THEN** its label reads the signed time Difference and the time values of the visible summary in the current language
+- **AND** the period, status, category name and actions still describe the same records
+
 ### Requirement: Difference card hidden mode
 
-When amounts are hidden, the card SHALL show no amount, no sign, no direction word, and no chip in the visible text, the accessibility label, the menu, or the actions. In the Values and Estimate states, the hero SHALL show the hidden figure and the summary text SHALL use the Hidden form. In the Incomplete state, the hero SHALL keep the word Incomplete, the summary text SHALL use the Hidden form, and Add rate SHALL stay. The Empty, Future, Error, and Loading states SHALL keep their hero, text, and action, because they show no amount. In every state, the menu and the actions SHALL contain Open Cash flow and Show amounts only. The caption SHALL stay as in the state.
+When amounts are hidden, the card SHALL show no amount, time value, sign, direction word, chip, or reflection question in either display mode in the visible text, the accessibility label, the menu, or the actions. In the Values and Estimate states, the hero SHALL show the hidden figure and the summary text SHALL use the Hidden form. In the Incomplete state, the hero SHALL keep the word Incomplete, the summary text SHALL use the Hidden form, and Add rate SHALL stay. The Empty, Future, Error, and Loading states SHALL keep their hero, text, and action, because they show no amount. In every state, the menu and the actions SHALL contain Open Cash flow and Show amounts only. The caption SHALL stay as in the state.
 
 #### Scenario: Hidden values
 
@@ -263,6 +295,12 @@ When amounts are hidden, the card SHALL show no amount, no sign, no direction wo
 
 - **WHEN** amounts are hidden in the Incomplete state
 - **THEN** the hero shows "Incomplete", the text uses the Hidden form, and Add rate stays
+
+#### Scenario: Hide the life-time summary
+
+- **WHEN** the Values or Estimate card shows the time summary and the person enables Hide amounts
+- **THEN** the hero uses the same four-dot currency mask as money mode, and the summary uses the Hidden form
+- **AND** no time unit, period chip, entity chip, or reflection question remains in the card, its VoiceOver label, or its actions
 
 ### Requirement: Difference card motion
 
@@ -285,7 +323,7 @@ The card SHALL NOT add an animation of its own to a value change: values that th
 
 ### Requirement: Pinned precision for card amounts
 
-The hero, summary amounts, and accessibility text SHALL use the reporting currency's pinned fractional precision. Operating-system currency defaults SHALL NOT remove valid fractional digits or turn a nonzero amount into zero. Hidden amounts SHALL keep the existing four-dot form.
+In money mode the hero, summary amounts, and accessibility text SHALL use the reporting currency's pinned fractional precision. Operating-system currency defaults SHALL NOT remove valid fractional digits or turn a nonzero amount into zero. Hidden amounts SHALL keep the existing four-dot form.
 
 #### Scenario: System and catalog precision differ
 

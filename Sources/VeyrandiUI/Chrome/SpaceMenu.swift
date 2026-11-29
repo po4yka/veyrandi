@@ -14,7 +14,7 @@
             Menu {
                 if let localBooks, let value = localBooks.value, value.books.count > 1 {
                     Picker(selection: selection(localBooks, value: value)) {
-                        let labels = try? NativeLocalBookLabels(fullRegistryBooks: value.books)
+                        let labels = NativeLocalBookLabels(validating: value.books)
                         ForEach(value.books, id: \.spaceID) { book in
                             Text(
                                 verbatim: NativeLocalBookLabels.spaceName(

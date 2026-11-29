@@ -1,4 +1,5 @@
 public import Foundation
+public import VeyrandiApplication
 public import VeyrandiCore
 
 public struct DifferencePeriod: Hashable, Sendable {
@@ -53,15 +54,47 @@ public struct DifferenceTotals: Hashable, Sendable {
         }
     }
 
+    public struct LifeShare: Hashable, Sendable {
+        public let chip: SummaryChip
+        public let value: NativeLifeTimeValue
+
+        public init(chip: SummaryChip, value: NativeLifeTimeValue) {
+            self.chip = chip
+            self.value = value
+        }
+    }
+
+    public struct Life: Hashable, Sendable {
+        public let income: NativeLifeTimeValue?
+        public let expense: NativeLifeTimeValue?
+        public let difference: NativeLifeTimeValue?
+        public let largest: [LifeShare]
+        let categoryHours: [EntityID<VeyrandiCore.Category>?: ExactRational]
+
+        public init(
+            income: NativeLifeTimeValue?, expense: NativeLifeTimeValue?, difference: NativeLifeTimeValue?,
+            largest: [LifeShare] = [], categoryHours: [EntityID<VeyrandiCore.Category>?: ExactRational] = [:]
+        ) {
+            self.income = income
+            self.expense = expense
+            self.difference = difference
+            self.largest = largest
+            self.categoryHours = categoryHours
+        }
+    }
+
     public let difference: Money
     public let income: Side?
     public let expense: Side?
     public let largest: [Share]
     public let missingRates: MissingRates?
+    public let life: Life?
 
     public init(
-        difference: Money, income: Side?, expense: Side?, largest: [Share] = [], missingRates: MissingRates? = nil
+        difference: Money, income: Side?, expense: Side?, largest: [Share] = [], missingRates: MissingRates? = nil,
+        life: Life? = nil
     ) {
+        self.life = life
         self.difference = difference
         self.income = income
         self.expense = expense

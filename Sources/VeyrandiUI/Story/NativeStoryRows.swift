@@ -10,7 +10,7 @@
         var body: some View {
             if let today = NativeFinancialDay.current(referenceDate) {
                 let current = NativeStoryMonth(containing: today)
-                if let previous = try? current.previous() {
+                if let previous = current.previousIfAvailable {
                     row(previous, key: "story", identifier: "last")
                 }
                 row(current, key: "storySoFar", identifier: "current")

@@ -129,8 +129,8 @@ struct NativeBudgetFormAmountsBehaviorTests {
             limit: "", cap: "", envelopes: [ids[0]: "10", ids[1]: "ab", ids[2]: ""])
         let minimums = [ids[0]: try eur("25")]
         let shown = NativeBudgetFormAmounts.reasonTexts(
-            value, texts: texts, locale: englishLocale, minimums: minimums, categories: [groceries, cafe],
-            display: englishLocale, hidden: false)
+            value, texts: texts, locale: englishLocale, minimums: minimums,
+            shown: .init(categories: [groceries, cafe], locale: englishLocale, hidden: false))
         let below = "Groceries needs at least €25.00 for confirmed limit moves."
         #expect(shown.count == 3)
         #expect(shown[ids[0]] == .init(row: below, hint: below))
@@ -140,16 +140,16 @@ struct NativeBudgetFormAmountsBehaviorTests {
         #expect(shown[ids[2]]?.hint.contains("Groceries") == false)
         #expect(NativeBudgetFormAmounts.first(shown, in: value) == below)
         let hidden = NativeBudgetFormAmounts.reasonTexts(
-            value, texts: texts, locale: englishLocale, minimums: minimums, categories: [groceries, cafe],
-            display: russianLocale, hidden: true)
+            value, texts: texts, locale: englishLocale, minimums: minimums,
+            shown: .init(categories: [groceries, cafe], locale: russianLocale, hidden: true))
         let hiddenBelow = try #require(hidden[ids[0]])
         #expect(!hiddenBelow.row.contains("25") && !hiddenBelow.hint.contains("25"))
         #expect(hiddenBelow.row.contains("••••"))
         let valid = NativeBudgetFormAmounts.Texts(
             limit: "", cap: "", envelopes: [ids[0]: "30", ids[1]: "1", ids[2]: "2"])
         let none = NativeBudgetFormAmounts.reasonTexts(
-            value, texts: valid, locale: englishLocale, minimums: minimums, categories: [groceries, cafe],
-            display: englishLocale, hidden: false)
+            value, texts: valid, locale: englishLocale, minimums: minimums,
+            shown: .init(categories: [groceries, cafe], locale: englishLocale, hidden: false))
         #expect(none.isEmpty)
         let noHint = NativeBudgetFormAmounts.first(none, in: value)
         #expect(noHint == nil)

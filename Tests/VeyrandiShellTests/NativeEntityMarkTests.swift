@@ -52,7 +52,7 @@
                 ("dark-ru-ax3", .dark, "ru", .accessibility3),
             ] {
                 let renderer = ImageRenderer(
-                    content: NativeMarkGallery()
+                    content: try NativeMarkGallery.fixture()
                         .environment(\.colorScheme, scheme)
                         .environment(\.locale, .init(identifier: language))
                         .environment(\.dynamicTypeSize, size))

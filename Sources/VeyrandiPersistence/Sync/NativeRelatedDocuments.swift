@@ -23,11 +23,13 @@ struct NativeRelatedDocuments {
         }
 
         var isEmpty: Bool {
-            switch self {
-            case .life(let value): value == .empty
-            case .purchases(let value): value == NativePurchaseBook()
-            case .overview(let value): value == (try? NativeOverviewState(scope: value.scope))
-            case .attachments(let values): values.isEmpty
+            get throws {
+                switch self {
+                case .life(let value): return value == .empty
+                case .purchases(let value): return value == NativePurchaseBook()
+                case .overview(let value): return try value == NativeOverviewState(scope: value.scope)
+                case .attachments(let values): return values.isEmpty
+                }
             }
         }
     }

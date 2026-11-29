@@ -4,63 +4,66 @@
     import VeyrandiCore
 
     struct TransactionsRoot: View {
-        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(NativeLedgerSession.self) var ledger
         @Environment(ShellState.self) var shell
         @Environment(\.locale) private var locale
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativeBookWritable) private var writable
+        @Environment(\.amountsHidden) var hidden
+        @Environment(\.nativeBookWritable) var writable
         @Environment(\.nativeAttachmentStore) private var attachmentStore
-        @Environment(\.verticalSizeClass) private var verticalSizeClass
+        @Environment(\.verticalSizeClass) var verticalSizeClass
+        @Environment(\.nativeLifeTime) private var lifeTime
+        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
         var besideRecordPane = false
-        @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.dynamicTypeSize) var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var filtersPresented = false
         @State private var importPresented = false
-        @State private var reviewingSelection = false
-        @State private var batchEditing = false
+        @State var reviewingSelection = false
+        @State var batchEditing = false
         @State var rowTrash: LedgerEvent?
         @State var rowEditing = false
         @State var rowAdd: AddSheet.InitialSource?
-        @State private var drafts: NativeEntrySession?
-        @State private var memo: (key: ResultsKey, results: NativeTransactionResults?)?
+        @State var drafts: NativeEntrySession?
+        @State var memo: (key: ResultsKey, results: NativeTransactionResults?)?
 
-        private struct ResultsKey: Equatable, Sendable {
+        struct ResultsKey: Equatable, Sendable {
             let query: NativeTransactionQuery
             let spaceID: SpaceID
             let generation: Revision
             let locale: Locale
             let hidden: Bool
             let today: FinancialDate
+            let lifeTime: NativeLifeTime?
         }
 
-        private struct DraftsKey: Hashable {
+        struct DraftsKey: Hashable {
             let spaceID: SpaceID
             let generation: Revision?
             let sheet: ShellSheet?
             let rowEditing: Bool
         }
 
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate ?? shell.now) }
+        var today: FinancialDate? { NativeFinancialDay.current(referenceDate ?? shell.now) }
 
-        private var resultsKey: ResultsKey? {
+        var resultsKey: ResultsKey? {
             guard let book = ledger.book, let today else { return nil }
             return ResultsKey(
                 query: query.scoped(to: month, searching: isSearchPresented), spaceID: book.spaceID,
                 generation: book.generation, locale: locale, hidden: hidden,
-                today: today)
+                today: today, lifeTime: lifeTimeUnit && !hidden ? lifeTime : nil)
         }
 
-        private var recents: [String] {
+        var recents: [String] {
             shell.transactions.recentSearches(space: ledger.spaceID, amountsHidden: hidden)
         }
 
-        private var query: NativeTransactionQuery { shell.transactions.query }
-        private var monthDate: Date { shell.transactions.monthDate(referenceDate: referenceDate ?? shell.now) }
+        var query: NativeTransactionQuery { shell.transactions.query }
+        var monthDate: Date { shell.transactions.monthDate(referenceDate: referenceDate ?? shell.now) }
         private var month: FinancialDateRange? { OverviewPresentation.month(containing: monthDate) }
-        private var monthScoped: Bool { query.scoped(to: month, searching: isSearchPresented) != query }
+        var monthScoped: Bool { query.scoped(to: month, searching: isSearchPresented) != query }
         private var isSearchPresented: Bool { shell.transactions.isSearchPresented }
-        private var selecting: Bool { shell.transactions.selecting }
-        private var selected: Set<EntityID<LedgerEvent>> { shell.transactions.selected }
+        var selecting: Bool { shell.transactions.selecting }
+        var selected: Set<EntityID<LedgerEvent>> { shell.transactions.selected }
 
         var body: some View {
             @Bindable var shell = shell
@@ -136,7 +139,8 @@
                     try? await Task.sleep(for: .milliseconds(150))
                 }
                 let results = await key.query.search(
-                    book: book, locale: key.locale, hidden: key.hidden, today: key.today)
+                    book: book, locale: key.locale, hidden: key.hidden, today: key.today,
+                    lifeTime: key.lifeTime.map { .init(time: $0, refunds: ledger.lifeTimeRefunds) })
                 guard !Task.isCancelled, resultsKey == key else { return }
                 memo = (key, results)
                 shell.transactions.firstRecord = key.query.firstRecord(in: results)
@@ -181,199 +185,9 @@
                 })
         }
 
-        private var shownResults: NativeTransactionResults? {
+        var shownResults: NativeTransactionResults? {
             guard let memo, memo.key == resultsKey else { return nil }
             return memo.results
-        }
-    }
-
-    extension TransactionsRoot {
-        @ViewBuilder fileprivate func results(_ book: LedgerBook) -> some View {
-            if let results = shownResults {
-                switch query.state {
-                case .planned:
-                    if results.plans.isEmpty {
-                        Group { noResults }.lumenOpenRows()
-                    } else {
-                        veil { NativeTransactionPlanRows(plans: results.plans) }
-                    }
-                case .draft:
-                    if drafts?.retained.isEmpty != false {
-                        Group { noResults }.lumenOpenRows()
-                    } else {
-                        veil { draftsBlock }
-                    }
-                case .recorded, .future, nil:
-                    veil { if query == NativeTransactionQuery() { draftsBlock } }
-                    if results.days.isEmpty { Group { noResults }.lumenOpenRows() }
-                    if !results.days.isEmpty {
-                        NativeTransactionSummary(count: results.count, totals: results.totals).lumenOpenRows()
-                    }
-                    ForEach(results.days) { day in
-                        Section {
-                            ForEach(Array(day.records.enumerated()), id: \.element.id) { index, event in
-                                recordRow(event, book: book, place: .init(index: index, count: day.records.count))
-                            }
-                        } header: {
-                            NativeTransactionDayHeader(day: day, today: today)
-                        }
-                    }
-                }
-            } else if let memo, memo.key == resultsKey {
-                Text.shell("Choose a valid date range and current-space filters.").lumenOpenRows()
-            }
-        }
-
-        fileprivate func veil(@ViewBuilder _ rows: () -> some View) -> some View {
-            Group(content: rows).lumenListRows(separate: besideRecordPane)
-        }
-
-        @ViewBuilder fileprivate var draftsBlock: some View {
-            if let drafts {
-                NativeEntryRetainedDrafts(entry: drafts, hidden: hidden) { draft in
-                    rowAdd = .draft(draft.id)
-                    rowEditing = true
-                }
-            }
-        }
-
-        fileprivate var recentSearches: some View {
-            NativeTransactionRecentSearches(
-                searches: recents,
-                run: { search in
-                    shell.transactions.query.text = search
-                    shell.transactions.rememberSearch(search, space: ledger.spaceID, amountsHidden: hidden)
-                },
-                remove: { shell.transactions.removeRecentSearch($0, space: ledger.spaceID) },
-                clear: { shell.transactions.clearRecentSearches(space: ledger.spaceID) })
-        }
-
-        @ViewBuilder fileprivate var noResults: some View {
-            if monthScoped, query.appliedFilters(amountsHidden: hidden).isEmpty, query.text.isEmpty {
-                let name = monthDate.formatted(.dateTime.year().month(.abbreviated))
-                ContentUnavailableView {
-                    Text.shell("No records in \(name)")
-                }
-            } else if let day = query.day, query.appliedFilters(amountsHidden: hidden) == [.day], query.text.isEmpty {
-                Text.shell("No records on this day")
-                Button {
-                    shell.presentAdd(on: day, from: "native.transactions.dayAdd")
-                } label: {
-                    Text.shell("Add a record")
-                }
-                .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.transactions.dayAdd")
-                .nativeWriteControl()
-            } else {
-                ContentUnavailableView {
-                    if verticalSizeClass == .compact && textSize.isAccessibilitySize {
-                        Text.shell("No matching records")
-                    } else {
-                        Label {
-                            Text.shell("No matching records")
-                        } icon: {
-                            Image(systemName: "magnifyingglass")
-                        }
-                    }
-                }
-            }
-        }
-
-        fileprivate func recordRow(_ event: LedgerEvent, book: LedgerBook, place: LumenRowPlace) -> some View {
-            Button {
-                if selecting {
-                    if !shell.transactions.selected.insert(event.id).inserted {
-                        shell.transactions.selected.remove(event.id)
-                    }
-                } else {
-                    shell.openRecord(spaceID: book.spaceID.rawValue, eventID: event.id.rawValue)
-                }
-            } label: {
-                HStack {
-                    if selecting {
-                        Image(systemName: selected.contains(event.id) ? "checkmark.circle.fill" : "circle")
-                            .accessibilityHidden(true)
-                    }
-                    NativeTransactionRow(event: event, showsDate: false)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .tag(event.id)
-            .modifier(
-                NativeTransactionSelectionValue(
-                    selecting: selecting, selected: selected.contains(event.id),
-                    open: besideRecordPane && shell.shownRecordID == event.id.rawValue)
-            )
-            .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
-            .lumenSwipeRow(
-                selecting || !(besideRecordPane && shell.shownRecordID == event.id.rawValue) ? place : nil,
-                separate: besideRecordPane
-            ) {
-                if writable, !selecting {
-                    if NativeRecordActions.canEdit(event) { editAction(event) }
-                    selectAction(event)
-                }
-            } trailing: {
-                if writable, !selecting { trashAction(event) }
-            }
-            .contextMenu {
-                if writable, !selecting {
-                    if NativeRecordActions.canEdit(event) {
-                        editAction(event)
-                        duplicateAction(event)
-                    }
-                    selectAction(event)
-                    trashAction(event)
-                }
-            }
-        }
-
-        @ViewBuilder fileprivate var selectionActions: some View {
-            Button {
-                shell.transactions.selecting.toggle()
-                if !selecting { shell.transactions.selected.removeAll() }
-            } label: {
-                Text.shell(selecting ? "Done" : "Select")
-            }
-            .buttonStyle(.actionCapsule)
-            .accessibilityIdentifier("native.transactions.select")
-            if selecting {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) {
-                        selectionEdit; selectionTrash
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        selectionEdit; selectionTrash
-                    }
-                }
-            }
-        }
-
-        fileprivate var selectionEdit: some View {
-            Button {
-                batchEditing = true
-            } label: {
-                Text.shell("Edit")
-            }
-            .buttonStyle(.actionCapsule)
-            .disabled(selected.isEmpty)
-            .accessibilityLabel(Text.shell("Edit selected records"))
-            .accessibilityIdentifier("native.transactions.editSelection")
-        }
-
-        fileprivate var selectionTrash: some View {
-            Button(role: .destructive) {
-                reviewingSelection = true
-            } label: {
-                Text.shell("Move to Trash")
-            }
-            .buttonStyle(.actionCapsule)
-            .disabled(selected.isEmpty)
-            .accessibilityLabel(Text.shell("Move selected records to Trash"))
-            .accessibilityInputLabels([Text.shell("Move to Trash")])
-            .accessibilityIdentifier("native.transactions.trashSelection")
         }
     }
 #endif

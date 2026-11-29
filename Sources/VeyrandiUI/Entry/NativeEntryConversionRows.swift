@@ -17,9 +17,9 @@
 
         private func moved(_ draft: NativeEntryDraft, foreign: Currency, basis: ExchangeRateBasis?) -> Money? {
             guard let basis,
-                let amount = try? LocalizedMoneyInput.parse(draft.amountText, currency: foreign, locale: inputLocale)
+                let amount = LocalizedMoneyInput.money(draft.amountText, currency: foreign, locale: inputLocale)
             else { return nil }
-            return try? MoneyCalculations.converted(amount, using: basis).money
+            return MoneyCalculations.convertedMoneyIfAvailable(amount, using: basis)
         }
 
         var body: some View {
@@ -42,7 +42,7 @@
         @ViewBuilder private func conversion(
             _ draft: NativeEntryDraft, foreign: Currency, account: Currency
         ) -> some View {
-            let basis = try? NativeEntryRate.basis(
+            let basis = NativeEntryRate.basisIfAvailable(
                 for: draft, source: foreign, destination: account, rates: rates, locale: inputLocale)
             NavigationLink {
                 NativeEntryRateLevel(entry: entry, foreign: foreign, account: account, rates: rates)
@@ -125,9 +125,9 @@
         }
 
         private func choose(_ code: String) {
-            guard let currency = try? Currency(code: code), let book = entry.ledger.book else { return }
+            guard let currency = Currency(supportedCode: code), let book = entry.ledger.book else { return }
             entry.updateInput { draft in
-                if let value = try? draft.selectingCurrency(currency, in: book) { draft = value }
+                if let value = draft.selectingCurrencyIfAvailable(currency, in: book) { draft = value }
             }
             dismiss()
         }
@@ -148,7 +148,7 @@
         }
         private var saved: ExchangeRateBasis? {
             guard let date = entry.draft?.date else { return nil }
-            return try? NativeEntryRate.savedRate(
+            return NativeEntryRate.savedRateIfAvailable(
                 pair: .init(source: foreign, destination: account), on: date, rates: rates)
         }
         private var text: Binding<String> {
@@ -162,7 +162,7 @@
         }
         private var invalid: Bool {
             guard !hidden, let value = entry.draft?.rateText, !value.isEmpty else { return false }
-            return (try? NativeEntryRateInput.parse(value, locale: inputLocale)) == nil
+            return (NativeEntryRateInput.value(value, locale: inputLocale)) == nil
         }
 
         var body: some View {

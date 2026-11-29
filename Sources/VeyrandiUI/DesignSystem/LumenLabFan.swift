@@ -5,7 +5,7 @@
 
     private struct LumenLabFanBand: View {
         let width: CGFloat
-        var limit = LumenLabBand.limit
+        var limit = LumenHeroBand.limit
         @Environment(\.lumenLabTilt) private var tilt
         @Environment(\.lumenLabBandWidth) private var bandWidth
         @Environment(\.colorScheme) private var scheme
@@ -17,7 +17,7 @@
             let moves = tilt != nil && contrast != .increased && !reduceMotion
             let stops = (0...32).map { step -> Gradient.Stop in
                 let place = Double(step) / 32
-                let gain = moves ? LumenLabBand.gain(at: place, tilt: tilt ?? 0, width: bandWidth) : 0
+                let gain = moves ? LumenHeroBand.gain(at: place, tilt: tilt ?? 0, width: bandWidth) : 0
                 return .init(
                     color: .black.opacity(dark ? limit * (1 - gain) / (1 + limit) : limit * gain), location: place)
             }

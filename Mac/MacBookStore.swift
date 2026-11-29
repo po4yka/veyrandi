@@ -53,9 +53,9 @@ struct MacBookStore: Sendable {
             syncRoot: root)
     }
 
-    func engine(for space: SpaceID, repository: SwiftDataLedgerRepository?) -> NativeSyncEngine? {
+    func engine(for space: SpaceID, repository: SwiftDataLedgerRepository?) throws -> NativeSyncEngine? {
         guard cloudAvailable else { return nil }
-        return NativePersonalSyncComposition.engine(
+        return try NativePersonalSyncComposition.engine(
             spaceID: space, repository: repository, root: root, deviceID: deviceID, name: "Mac")
     }
 }

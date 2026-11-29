@@ -714,6 +714,7 @@ extension NativeCaptureSessionFlowTests {
         await review(harness.session)
         await harness.session.save(today: today, locale: locale)
         #expect(harness.session.savedCount == 2)
+        #expect(harness.session.savedRecordCount == 2 - harness.session.savedPlanCount)
         #expect(!harness.session.tripLinkPending)
         #expect(harness.session.phase == .saved)
         #expect(await harness.drafts.values.isEmpty)
@@ -736,5 +737,33 @@ extension NativeCaptureSessionFlowTests {
         CGImageDestinationAddImage(destination, image, nil)
         #expect(CGImageDestinationFinalize(destination))
         return output as Data
+    }
+}
+
+extension NativeCaptureSessionFlowTests {
+    @Test func extractorReportingAChangedCredentialOpensTheDataReviewAgain() async throws {
+        let harness = try harness(
+            cloud: .init(isDefault: true),
+            cloudOutcomes: [.failure(NativeCaptureFailure.cloudCredentialChanged)])
+        await harness.session.loadDefaults()
+        await review(harness.session)
+        let shown = try #require(harness.session.envelope)
+        harness.session.send(shown)
+        await settle { harness.session.failure == .capture(.cloudCredentialChanged) }
+        #expect(harness.session.envelope?.input == shown.input)
+        #expect(harness.session.phase == .input)
+        #expect(harness.session.tokenCount == nil)
+    }
+
+    @Test func countReportingAChangedCredentialOpensTheDataReviewAgain() async throws {
+        let harness = try harness(
+            cloud: .init(isDefault: true, count: { _ in throw NativeCaptureFailure.cloudCredentialChanged }))
+        await harness.session.loadDefaults()
+        await review(harness.session)
+        let shown = try #require(harness.session.envelope)
+        harness.session.countTokens(shown)
+        await settle { harness.session.failure == .capture(.cloudCredentialChanged) }
+        #expect(harness.session.envelope?.input == shown.input)
+        #expect(harness.session.tokenCount == nil)
     }
 }

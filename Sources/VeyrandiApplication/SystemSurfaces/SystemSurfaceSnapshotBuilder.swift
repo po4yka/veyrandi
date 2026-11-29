@@ -81,7 +81,15 @@ public enum SystemSurfaceSnapshotBuilder {
             }
         }
         var others: [SystemSurfaceContent] = []
-        if case .ready = state { others = input.otherSpaces.compactMap { try? content(input.replacing($0)) } }
+        if case .ready = state {
+            for space in input.otherSpaces {
+                do {
+                    if let other = try content(input.replacing(space)) { others.append(other) }
+                } catch {
+                    NativeFailureLog.record("system surface other space", error)
+                }
+            }
+        }
         return .init(
             generatedAt: input.now, day: input.today, timeZoneID: input.timeZone.identifier,
             localeIdentifier: input.localeIdentifier, amountsHidden: input.amountsHidden,

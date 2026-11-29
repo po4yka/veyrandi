@@ -14,14 +14,14 @@ public final class NativeEntrySession {
     public private(set) var draftReadState: DraftReadState = .notLoaded
     public private(set) var defaults: NativeEntryDefaults?
     public private(set) var defaultsUnavailable = false
-    public private(set) var inputMode: NativeEntryMode = .fullForm
-    public private(set) var defaultSelection: NativeEntryDefaultSelection = .unassigned
-    public private(set) var draft: NativeEntryDraft?
+    public internal(set) var inputMode: NativeEntryMode = .fullForm
+    public internal(set) var defaultSelection: NativeEntryDefaultSelection = .unassigned
+    public internal(set) var draft: NativeEntryDraft?
     public private(set) var retained: [NativeEntryDraft] = []
-    public private(set) var saved = false
+    public internal(set) var saved = false
     public private(set) var saveWasBlocked = false
-    public private(set) var busy = false
-    public private(set) var failure: Failure?
+    public internal(set) var busy = false
+    public internal(set) var failure: Failure?
     @ObservationIgnored private var pendingInput: NativeEntryDraft?
     @ObservationIgnored private var inputWriter: Task<Void, Never>?
     public let ledger: NativeLedgerSession
@@ -154,7 +154,6 @@ public final class NativeEntrySession {
         await flushInput()
     }
 
-    // swiftlint:disable:next cyclomatic_complexity
     public func save(amounts: NativeEntryAmounts?) async {
         guard !busy, !saved, var value = draft, ledger.financialRead != nil else { return }
         busy = true
@@ -174,24 +173,7 @@ public final class NativeEntrySession {
                 draft = value
             }
             guard let prepared = value.prepared else { return }
-            let accepted = await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date())
-            if accepted {
-                saved = true; failure = nil
-                if value.overviewTripID == nil, value.planPayment == nil {
-                    do { try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID) } catch {
-                        failure = .draftStorage
-                    }
-                }
-            } else if ledger.storageFull {
-                failure = .storageFull
-            } else {
-                failure =
-                    switch ledger.failure {
-                    case .unknownOutcome: .unresolved
-                    case .conflict: .changedSource
-                    default: .notSaved
-                    }
-            }
+            await commit(prepared, of: value)
         } catch {
             failure =
                 NativeStorageFull.matches(error)
@@ -199,6 +181,25 @@ public final class NativeEntrySession {
         }
     }
 
+    private func commit(_ prepared: NativeEntryPrepared, of value: NativeEntryDraft) async {
+        let accepted = await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date())
+        guard accepted else { failure = rejectedCommitFailure; return }
+        saved = true
+        failure = nil
+        guard value.overviewTripID == nil, value.planPayment == nil else { return }
+        do { try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID) } catch {
+            failure = .draftStorage
+        }
+    }
+
+    private var rejectedCommitFailure: Failure {
+        if ledger.storageFull { return .storageFull }
+        switch ledger.failure {
+        case .unknownOutcome: return .unresolved
+        case .conflict: return .changedSource
+        default: return .notSaved
+        }
+    }
 }
 
 extension NativeEntrySession {
@@ -258,8 +259,8 @@ extension NativeEntrySession {
     }
 
     private func removeAttachments(of event: EntityID<LedgerEvent>) async {
-        guard let attachments, let items = try? await attachments.attachments(for: .event(event)) else { return }
-        for item in items { try? await attachments.remove(item.id) }
+        guard let attachments, let items = await attachments.attachmentsIfReadable(for: .event(event)) else { return }
+        for item in items { await attachments.removeOrKeepOrphan(item.id) }
     }
 }
 
@@ -285,7 +286,7 @@ extension NativeEntrySession {
         }
     }
 
-    private func persist(_ value: NativeEntryDraft) async {
+    func persist(_ value: NativeEntryDraft) async {
         do { try await ledger.draftStore.save(value); failure = nil } catch { failure = .draftStorage }
     }
 
@@ -311,7 +312,7 @@ extension NativeEntrySession {
     public func finishOverviewLink(accepted: NativeOverviewState) async -> Bool {
         guard !busy, saved, let value = draft else { return false }
         guard let tripID = value.overviewTripID else { return true }
-        guard let read = ledger.financialRead, (try? accepted.scope.require(read)) != nil,
+        guard let read = ledger.financialRead, accepted.scope.accepts(read),
             accepted.trips.contains(where: { $0.id == tripID && $0.linkedEventIDs.contains(value.eventID.rawValue) })
         else { return false }
         return await abandonOverviewLink()
@@ -327,97 +328,4 @@ extension NativeEntrySession {
         } catch { failure = .draftStorage; return false }
     }
 
-}
-
-extension NativeEntrySession {
-    public var editConflict: LedgerEvent? {
-        guard !saved, let original = draft?.original,
-            let current = ledger.book?.events.first(where: { $0.id == original.id }), current != original
-        else { return nil }
-        return current
-    }
-
-    public func keepMine(amounts: NativeEntryAmounts?) async {
-        guard !busy, let current = editConflict, current.metadata.state.isActive, current.isEditableInEntryForm else {
-            return
-        }
-        if draft?.prepared != nil {
-            await reviewAgain()
-            guard !saved, draft?.prepared == nil else { return }
-        }
-        guard var value = draft else { return }
-        value.original = current
-        draft = value
-        failure = nil
-        await save(amounts: amounts)
-    }
-
-    public func beginEdit(_ event: LedgerEvent, locale: Locale) async {
-        guard !busy, let book = ledger.book, draft == nil || saved else { return }
-        do {
-            var value = try NativeEntryDraft.editing(event, book: book, inputLocaleIdentifier: locale.identifier)
-            func amountText(_ money: Money) -> String { LocalizedMoneyInput.text(money, locale: locale) }
-            if let principal = event.components.first(where: { $0.purpose != .fee }) {
-                value.amountText = amountText(principal.amount)
-            }
-            if value.kind == .transfer,
-                let received = event.movements.first(where: {
-                    $0.component.id == value.componentID && $0.amount.isPositive
-                })
-            {
-                value.receivedText = amountText(received.amount)
-            }
-            if let fee = event.components.first(where: { $0.purpose == .fee }) {
-                value.feeText = amountText(fee.amount)
-            }
-            value.rateText = value.rateText.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
-            draft = value; saved = false; inputMode = .fullForm
-            await persist(value)
-        } catch { failure = .changedSource }
-    }
-
-}
-
-extension NativeEntrySession {
-    public func startTemplate(_ template: EntryTemplate, date: FinancialDate, locale: Locale) async {
-        guard draftReadState == .ready, !busy, draft == nil || saved else { return }
-        busy = true
-        defer { busy = false }
-        do {
-            guard await loadDefaults(), let book = ledger.book else { return }
-            let value = try NativeTemplateUse.draft(template, in: book, date: date, locale: locale, defaults: defaults)
-            defaultSelection = defaults?.selection(in: book) ?? .unassigned
-            inputMode = defaults?.mode == .amountFirst ? .amountFirst : .fullForm
-            draft = value; saved = false
-            await persist(value)
-        } catch { failure = .changedSource }
-    }
-}
-
-extension NativeEntrySession {
-    public func duplicate(_ event: LedgerEvent, date: FinancialDate, locale: Locale) async {
-        guard draftReadState == .ready, !busy, draft == nil || saved, let book = ledger.book else { return }
-        busy = true
-        defer { busy = false }
-        do {
-            let operation = try NativeEntryRecentOperation(event: event, book: book)
-            let value = try repeatedDraft(operation, book: book, date: date, locale: locale)
-            inputMode = .fullForm; defaultSelection = .unassigned
-            draft = value; saved = false
-            await persist(value)
-        } catch { failure = .changedSource }
-    }
-
-    private func repeatedDraft(
-        _ operation: NativeEntryRecentOperation, book: LedgerBook, date: FinancialDate, locale: Locale
-    ) throws -> NativeEntryDraft {
-        var value = try NativeEntryDraft.repeating(
-            operation, book: book, date: date, inputLocaleIdentifier: locale.identifier)
-        func amountText(_ money: Money) -> String { LocalizedMoneyInput.text(money, locale: locale) }
-        value.amountText = amountText(operation.amount)
-        value.receivedText = operation.received.map(amountText) ?? ""
-        value.feeText = operation.fee.map(amountText) ?? ""
-        value.rateText = value.rateText.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
-        return value
-    }
 }

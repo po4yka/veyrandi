@@ -29,7 +29,12 @@ public struct NativeArchivedAttachment: Hashable, Sendable {
             owner = .holding(try restored.reference(for: ScopedReference(spaceID: source, id: id)).id)
         case .goal(let id): owner = .goal(try restored.reference(for: ScopedReference(spaceID: source, id: id)).id)
         }
-        let linked = try? restored.reference(for: ScopedReference<Attachment>(spaceID: source, id: attachment.id))
+        let linked: ScopedReference<Attachment>?
+        do {
+            linked = try restored.reference(for: ScopedReference<Attachment>(spaceID: source, id: attachment.id))
+        } catch DomainValidationError.missingReference {
+            linked = nil
+        }
         let original = attachment.attachment
         return try .init(
             attachment: .init(

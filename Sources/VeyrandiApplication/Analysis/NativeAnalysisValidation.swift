@@ -181,7 +181,7 @@ public extension NativeAnalysisPrepared {
         switch fact.balance {
         case .anchored(let money):
             try money.require(currency: fact.unit.currency)
-            let deficit = try money.isNegative ? money.negated() : Money(.zero, currency: money.currency)
+            let deficit = money.isNegative ? money.negated() : Money(.zero, currency: money.currency)
             guard fact.deficit == deficit else { throw NativeAnalysisFailure.invalidOutput }
             value = .money(name: "balance", value: money)
         case .unknownBeforeOpening, .unavailableOpening:
