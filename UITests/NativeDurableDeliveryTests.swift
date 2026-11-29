@@ -85,7 +85,7 @@ final class NativeDurableDeliveryTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["On My iPhone"].firstMatch.exists)
         let presented = await waitForNativeAction(systemSave, in: app)
         XCTAssertTrue(presented); guard presented else { return }; systemSave.tap()
-        XCTAssertTrue(app.shellElement("native.data.export.verified").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForFileStep("native.data.export.verified", in: app))
     }
     private func reach(_ element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<8 { guard !element.exists || !element.isHittable else { break }; app.swipeUp() }

@@ -250,7 +250,12 @@ let shellTimeout: TimeInterval = 10
 
 @MainActor
 func waitForPreparedFileScope(in app: XCUIApplication) -> Bool {
-    app.shellElement("native.data.backup.scope").waitForExistence(timeout: shellTimeout * 4)
+    waitForFileStep("native.data.backup.scope", in: app)
+}
+
+@MainActor
+func waitForFileStep(_ identifier: String, in app: XCUIApplication) -> Bool {
+    app.shellElement(identifier).waitForExistence(timeout: shellTimeout * 4)
 }
 
 nonisolated func restoreShellPortrait() {
