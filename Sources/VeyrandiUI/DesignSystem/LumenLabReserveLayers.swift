@@ -10,6 +10,7 @@
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.layoutDirection) private var direction
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.nativePalette) private var palette
         @ScaledMetric(relativeTo: .body) private var line: CGFloat = 1.4
 
@@ -42,6 +43,7 @@
                 }
             }
             .frame(height: look.height)
+            .animation(reduceMotion ? nil : Motion.settle(), value: look.height)
             .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
             .accessibilityHidden(true)
         }

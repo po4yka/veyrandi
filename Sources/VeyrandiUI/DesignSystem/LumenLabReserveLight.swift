@@ -4,7 +4,7 @@
     import VeyrandiCore
 
     extension EnvironmentValues {
-        @Entry var lumenLabReserveBand = LumenLabBand.limit
+        @Entry var lumenLabReserveBand = LumenLabReserveBand.chosen
     }
 
     struct LumenLabReserveLook: Equatable, Sendable {
@@ -23,9 +23,16 @@
         let plain: Bool
         let line: CGFloat
 
-        var pitch: CGFloat { max(3, line * 2.1) }
+        var pitch: CGFloat { min(max(4, line * 2.86), 6) }
+        var below: CGFloat {
+            let reserve = plan.reserve
+            let waits = shows && plan.plannedDay.map { $0 >= reserve.elapsed } == true
+            let planned = waits ? reserve.depth(reserve.total + plan.planned) - Double(LumenLabThread.count) : 0
+            let most = max(Double(starts.count), planned)
+            return most > 0 ? CGFloat(most.rounded(.up)) + 1 : 0
+        }
         var height: CGFloat {
-            LumenLabReserveScene.pad * 2 + pitch * CGFloat(LumenLabThread.count + LumenLabReserve.overLimit + 1)
+            LumenLabReserveScene.pad * 2 + pitch * (CGFloat(LumenLabThread.count) + below)
         }
         var shows: Bool { plan.reserve.hasData && !plan.hidden && !plan.incomplete }
         var lit: Int { shows ? plan.reserve.lit(spent: plan.reserve.total) : 0 }
@@ -212,15 +219,16 @@
         private func drawGuides(in context: inout GraphicsContext) {
             frame.hairline(line(base, 0, width), in: &context)
             guard reserve.hasData, !look.plan.hidden else { return }
-            if !look.flow || look.plan.incomplete {
-                var above = context
-                above.clip(to: Path(CGRect(x: 0, y: 0, width: width, height: base + 0.5)))
-                above.stroke(
-                    look.flow ? curve : edge, with: .color(look.ink.opacity(NativeChartStyle.outlineOpacity)),
-                    style: StrokeStyle(
-                        lineWidth: look.plain ? 2 : 1, lineJoin: .round,
-                        dash: look.plan.incomplete ? NativeChartStyle.dash : []))
-            }
+            let quiet = look.flow && !look.plan.incomplete
+            var above = context
+            above.clip(to: Path(CGRect(x: 0, y: 0, width: width, height: base + 0.5)))
+            above.stroke(
+                look.flow ? curve : edge,
+                with: .color(
+                    look.ink.opacity(quiet ? NativeChartStyle.guideOpacity : NativeChartStyle.outlineOpacity)),
+                style: StrokeStyle(
+                    lineWidth: look.plain ? 2 : 1, lineJoin: .round,
+                    dash: look.plan.incomplete ? NativeChartStyle.dash : []))
             guard look.shows else { return }
             if !look.flow {
                 var marker = Path()
@@ -230,12 +238,19 @@
             }
             if !look.flow || !look.variant.wedge { drawPace(in: &context) }
             if let day = look.plan.plannedDay, day >= reserve.elapsed {
-                let step = place(Double(day))
+                let (step, next) = (place(Double(day)), place(Double(day + 1)))
                 let (now, then) = (depth(reserve.total), depth(reserve.total + look.plan.planned))
                 var planned = Path()
                 planned.move(to: CGPoint(x: today, y: now))
                 planned.addLine(to: CGPoint(x: step, y: now))
-                planned.addLine(to: CGPoint(x: step, y: then))
+                if look.flow {
+                    let middle = (step + next) / 2
+                    planned.addCurve(
+                        to: CGPoint(x: next, y: then), control1: CGPoint(x: middle, y: now),
+                        control2: CGPoint(x: middle, y: then))
+                } else {
+                    planned.addLine(to: CGPoint(x: step, y: then))
+                }
                 planned.addLine(to: CGPoint(x: width, y: then))
                 frame.hairline(planned, in: &context, dash: NativeChartStyle.dash)
             }
@@ -315,14 +330,12 @@
             context.stroke(
                 line(base, place(first), today), with: .color(color),
                 style: StrokeStyle(lineWidth: look.plain ? 2.5 : 1.5, lineCap: .round))
-            if !look.flow {
-                var below = context
-                below.clip(to: Path(CGRect(x: 0, y: base + 0.5, width: width, height: look.height - base)))
-                below.stroke(
-                    edge, with: .color(color.opacity(NativeChartStyle.outlineOpacity)),
-                    style: StrokeStyle(lineWidth: look.plain ? 2 : 1, lineJoin: .round))
-                context.fill(beads, with: .color(color))
-            }
+            var below = context
+            below.clip(to: Path(CGRect(x: 0, y: base + 0.5, width: width, height: look.height - base)))
+            below.stroke(
+                look.flow ? curve : edge, with: .color(color.opacity(NativeChartStyle.outlineOpacity)),
+                style: StrokeStyle(lineWidth: look.plain ? 2 : 1, lineJoin: .round))
+            if !look.flow { context.fill(beads, with: .color(color)) }
             if let day = look.plan.cut, reserve.spent.indices.contains(day) { dim(after: day, in: &context) }
         }
 

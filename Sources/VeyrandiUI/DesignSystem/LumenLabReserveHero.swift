@@ -8,7 +8,7 @@
         }
 
         static var band: Double {
-            LumenLabLaunch.value("-lumen-lab-band-limit").flatMap(Double.init) ?? LumenLabBand.limit
+            LumenLabLaunch.value("-lumen-lab-band-limit").flatMap(Double.init) ?? LumenLabReserveBand.chosen
         }
 
         var title: String {

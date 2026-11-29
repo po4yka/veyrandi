@@ -105,6 +105,7 @@
         @Test("A stronger band keeps the order of a lit thread and a track", arguments: [0.15, 0.25, 0.4, 0.9])
         func bandLimits(limit: Double) {
             let most = min(limit, LumenLabReserveBand.limits.upperBound)
+            #expect(LumenLabReserveBand.limits.contains(LumenLabReserveBand.chosen))
             for tilt in LumenLabMathTests.tilts {
                 for place in LumenLabMathTests.places {
                     let cover = LumenLabReserveBand.cover(at: place, tilt: tilt, limit: limit)
