@@ -180,6 +180,8 @@ The token table of section 10 stays. The Lumen values that are literals today be
 
 #### Press, tilt, and scroll
 
+**Owner rule (2026-11-29), entry in `decision-log.md`:** the speed of a scroll does not move the light; the light stays in place while its page scrolls. This replaces "Shears" in the material table, the token "Shear limit and settle", and the shear of the field in the tables of this section. The hero hand-off and the entrance of a card follow the position of the scroll, not its speed, and stay.
+
 | Event | Response | Frequency gate of section 10 |
 | --- | --- | --- |
 | Press on a veil that opens a detail (a card, a tile, a trip cover) | The lens under the finger and one soft impact. No ring (owner decision 2026-11-28). The scale of today stays until the prototype shows that the lens is sufficient alone | Sometimes |
