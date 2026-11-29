@@ -12,7 +12,7 @@ Why does the gem prototype of the sentence chip not read as a better element tha
 - Measured: pixel values of `sim/gem-light.png` and `sim/gem-dark.png` (iPhone 17 Pro Max Simulator, 3 px for each point, default text size) in the evidence folder of the plan session. Each geometry value of Part 1 comes from these two images.
 - Compared: the 13 reference images of `DifferenceCardSnapshotTests` with the 13 images that the plan session rendered on the base commit `7d6edf548`.
 - Tested on the host: a five-case SwiftUI probe for the text color defect, and the currency format of eight locales.
-- Built: throwaway target looks in the debug gallery (`LumenLabChip.swift`, `LumenLabChipPage.swift`) in three rounds, rendered on the iPhone 18 Pro Simulator in light and dark appearance.
+- Built: throwaway target looks in the debug gallery (`LumenLabChip.swift`, `LumenLabChipPage.swift`) in four rounds, rendered on the iPhone 18 Pro Simulator in light and dark appearance.
 - Not done: no render on a device, no tilt from a real device attitude, no frame measurement, no reference research in other products (the owner decisions fix the direction, and the variants differ only in the place of the caustic), and no test file for the lab code.
 
 ## Summary
@@ -25,6 +25,7 @@ Why does the gem prototype of the sentence chip not read as a better element tha
 6. The plan keeps the `TextRenderer` and builds the chip from one geometry type and one paint type. The recommended look is a pool inside the capsule in the lit color of the category, with a smaller gem that is concentric with the round cap. It was rendered in light and dark appearance, in four hues, with the label tone, and in a right-to-left layout. The name on the pool has a contrast of 9.6:1 or more in light appearance and 5.15:1 or more in dark appearance.
 7. A second round ([Part 3](#part-3-directions-after-look-a-second-round-2026-11-28)) proposes a stronger target: no capsule, and the name in a slab of light that the gem casts, with the lean of the light vector. It also proposes four behaviors that make the chip the legend and the readout of the hero.
 8. A third round ([Part 4](#part-4-soft-native-forms-third-round-2026-11-29)) answers the owner finding that the tilted tile and the leaning slab are angular and not native. It recommends the capsule with its pool and a round gem that is concentric with the cap, with no tilt. This is the current recommendation for the form.
+9. A fourth round ([Part 5](#part-5-the-spacing-of-the-gem-fourth-round-2026-11-29)) measures each space of that form and corrects three defects: the glyph was too large for a circle, it was 1.2 pt above the center, and the space to the name was too wide.
 
 ## Part 1. Audit
 
@@ -473,6 +474,63 @@ Each form has the name at the sentence size. The lab page shows them first.
 2. Confirm that the tilt leaves the chip. Does it stay on the trip cover?
 3. The name: at the sentence size, or at 0.86?
 
+## Part 5. The spacing of the gem (fourth round, 2026-11-29)
+
+The owner looked at look G and said that the icon in the element still has a problem, and asked for better paddings and margins. This part measures each space of look G, gives the cause of each defect, and sets the rules. The lab page shows the form before and after the correction.
+
+### 5.1 Measured spaces
+
+Look G at the lead size, with the name at the sentence size: a capsule of 24.3 pt and a gem of 18.3 pt. Each value is in points, from the pixels of the Simulator image in light appearance. One pixel is 0.33 pt.
+
+| Space | Before | After | Rule |
+| --- | --- | --- | --- |
+| Gem to the capsule edge: leading, top, bottom | 3.0, 3.3, 3.0 | The same | One eighth of the capsule height, equal on the three sides |
+| Glyph ink, house | 11.7 by 12.3 | 9.3 by 9.7 | The largest ink side is 0.55 of the gem diameter at most |
+| Glyph ink, cutlery | 11.7 by 13.0 | 9.3 by 10.0 | |
+| Glyph ink, bus | 13.0 by 9.7 | 10.0 by 7.3 | |
+| Glyph to the gem edge, at the sides | 3.3 and 3.7 | 4.7 and 4.7 | Equal |
+| Glyph to the gem edge, top and bottom (house) | 1.7 and 4.0 | 4.3 and 4.0 | Equal within one pixel |
+| Glyph center below the gem center | -1.2 to -1.5 | 0.0 to 0.2 | Centered by the ink |
+| Corner of the glyph box to the circle | 0.4 to 1.1 | 2.3 to 3.0 | One eighth of the diameter or more |
+| Gem to the name | 8.0 | 6.3 (5.0 before a "T") | About a quarter of the capsule height |
+| Name to the trailing end | 8.3 | 8.3 | About a third of the capsule height |
+| Cap line to the top, baseline to the bottom | 4.3 and 4.3 | The same | Equal |
+| Descender of "g" to the bottom edge | 1.0 | The same | See the note |
+
+The spaces outside the capsule were read from the enlarged image, not from the pixel script: about 6.4 pt from the word before the capsule and about 6.4 pt to the word after it, and the capsule starts at the paragraph margin when it starts a line. These spaces were correct before, and they do not change.
+
+### 5.2 The three defects
+
+1. **The glyph was too large for a circle.** Its size came from the square tile: 0.60 of the side by the rule, and 0.64 to 0.71 of the diameter in the render. In a square the space is at the sides. In a circle it is at the corners of the glyph box: a box of 0.66 of the diameter has its corners at 0.47 of the diameter from the center, and the circle is at 0.50. The house and the cutlery were less than 1 pt from the edge.
+2. **The glyph was 1.2 pt to 1.5 pt above the center.** The correction of 0.084 em of the first round came from an enlarged image of a tilted tile, judged by eye. Measured, it moves the glyph up by 1.1 pt too much. The measured correction is small and has the opposite sign: the glyph moves down by 0.027 em of its text size (0.3 pt).
+3. **The space between the gem and the name was the largest inner space.** 8.0 pt, against 3.0 pt from the gem to the capsule edge. The name did not read as a part of the same token.
+
+### 5.3 The rules
+
+One unit sets each inner space: `i`, one eighth of the capsule height (3.0 pt at the lead size).
+
+| Part | Rule | Lead size |
+| --- | --- | --- |
+| Gem to the capsule edge | `i` on the leading side, the top, and the bottom. The gem center is half of the capsule height from the start of the chip runs | 3.0 pt |
+| Glyph size | The glyph box is 0.47 of the gem diameter in the lab scale, which gives a largest ink side of 0.51 to 0.55 of the diameter | 9.3 pt to 10.0 pt |
+| Glyph place | Centered on the gem by its ink: the center of its text run, moved down by 0.027 em | Within 0.2 pt |
+| Glyph weight | Bold, because the smaller scale makes the stroke thinner | |
+| Gem to the name | `2 i`, as ink to ink | 6.3 pt |
+| Name to the trailing end | `2.75 i` | 8.3 pt |
+| Word to capsule, capsule to word | One word space of the sentence on each side. The capsule starts at the start of the chip runs and ends at their end | About 6.4 pt |
+
+Notes:
+
+- **The descender.** With the name at the sentence size, the descender of "g" is 1.0 pt from the bottom edge. More space is not possible: 1 pt more at the top and the bottom gives a capsule of 26.3 pt in a line of 26.4 pt. The name at 0.86 of the sentence size has 1.6 pt, which is one more input for the question of the name size in [4.5](#45-questions-for-the-owner).
+- **The text reserve.** The space between the gem and the name is a no-break space with a kerning of -3.2 pt at 22 pt in the lab. In production the value is a ratio of the font size, and a geometry test holds the result of `2 i`.
+- **A test for each glyph.** The product has 11 bundled glyphs with different ink boxes. A snapshot of the enlarged gem for each glyph must show the center within 0.5 pt and the corner space of the table.
+
+### 5.4 Limits
+
+- Three glyphs were measured (house, cutlery, bus), in light appearance only. The wallet was judged on the enlarged image. Dark appearance was rendered and not measured.
+- The stroke width of the glyph after the correction was not measured.
+- The row with the name at 0.86 was not captured in this round.
+
 ## Evidence
 
 Local only, in `.local-output/chip/` of the worktree of this branch:
@@ -483,11 +541,12 @@ Local only, in `.local-output/chip/` of the worktree of this branch:
 - `sheet-directions-states.png`: look D at the two tilt ends, in two more hues, with the label tone, and in a right-to-left layout; look F in one more hue (second round). `r6-*` are the full screens.
 - `sheet-zoom-native.png`: look D, look G with the round gem, look H with the round gem, the upright tile, the tilted tile, and the soft gem, and look G with the soft gem, enlarged three times, in light and dark appearance (third round, first build).
 - `sheet-native-states.png` and `sheet-native-more.png`: look G with the solid and the soft round gem, in four hues, with the label tone, in a right-to-left layout, and with the name at 0.86 (third round, last build). `r7-*` and `r8-*` are the full screens.
+- `sheet-spacing.png`: look G before and after the spacing correction, the soft gem, three more hues, the form in a line, and a right-to-left layout, in light and dark appearance (fourth round). `sheet-zoom-spacing.png`: the before and after rows at the start of a line and in a line, enlarged three times. `r11-*` are the full screens.
 - `r3-light-1.png`, `r3-light-2.png`, `r3-dark-1.png`, `r3-dark-2.png`: the full screens of the last build. `r1-*` and `r2-*` are the two earlier rounds.
-- `build-1.log` to `build-8.log`: eight `xcodebuild build` runs for the iPhone 18 Pro Simulator (iOS 27.0), each with exit 0. The first-round screenshots (`r3-*`) are from the third run, the second round (`r6-*`) from the sixth, and the third round (`r8-*`) from the eighth, which has the lab code of the last commit.
+- `build-1.log` to `build-11.log`: eleven `xcodebuild build` runs for the iPhone 18 Pro Simulator (iOS 27.0), each with exit 0. The first-round screenshots (`r3-*`) are from the third run, the second round (`r6-*`) from the sixth, the third round (`r8-*`) from the eighth, and the fourth round (`r11-*`) from the eleventh, which has the lab code of the last commit.
 - `lint.log`, `screen-text.log`, `rules.log`: `tools/lint.sh`, `tools/screen_text_lint.py --check`, and `python3 -m unittest tools.tests.test_repository_rules` (7 tests), each with exit 0.
 
-The lab code is `Sources/VeyrandiUI/DesignSystem/LumenLabChip.swift` and `LumenLabChipPage.swift`, in a DEBUG condition. The gem page of the gallery shows the third round first, then the second round, the first round, and the rows of the first prototype. The current renders of the first prototype and the snapshot pairs are in `.local-output/lumen-lab/` of the worktree of the plan session.
+The lab code is `Sources/VeyrandiUI/DesignSystem/LumenLabChip.swift` and `LumenLabChipPage.swift`, in a DEBUG condition. The gem page of the gallery shows the fourth round first, then the third round, the second round, the first round, and the rows of the first prototype. The current renders of the first prototype and the snapshot pairs are in `.local-output/lumen-lab/` of the worktree of the plan session.
 
 ## Limits of this evidence
 
