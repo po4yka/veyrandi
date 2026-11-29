@@ -340,7 +340,7 @@ The owner saw the sheets of round 2 (Focus at rest, in the film, and reached, in
 
 What this decision does not settle: the compact form for the Overview tile and the widget, the film color, the mood of the goal page, the place of the lens, and each other question below. `docs/design/decision-log.md` does not have this decision; another session owns that file.
 
-Not selected, and ready for removal from the lab on the word of the owner: Gate (a branch of `LumenLabGoalStrip` in `LumenLabGoalThreads.swift`), Orbit and Lens (`LumenLabGoalDraw` and `LumenLabGoalLens` in `LumenLabGoalRing.swift`, and the ring layout in `LumenLabGoalVariants.swift`), and "Before" (`LumenLabGoal.swift` and the `lumenFilm` function). Their images stay in `.local-output/goal/round1/` and `.local-output/goal/round2/`.
+**Removal (2026-11-29, on the word of the owner).** The forms that were not selected left the lab: Gate, Orbit, Lens, and "Before" with `LumenLabGoal.swift` and the `lumenFilm` shader function. The goal page of the lab now shows Focus only, with Replay, Reset, the moment picker, the film switch, and the hidden switch. Commit `ca8cbf9ab` has the code of each form of round 2, of Lens, and of "Before"; commit `481eda8ea` has Arc and Rays. Their images stay in `.local-output/goal/round1/` and `.local-output/goal/round2/`. Parts 2 to 6 describe those forms as they were. `docs/design/lumen-elements-plan.md` still names `lumenFilm` and the old goal page in its section 4.1; another session owns that file.
 
 ## Questions for the owner
 
@@ -375,13 +375,15 @@ Questions 1 to 3, 5, and 7 are also open for the thread mark of round 2. Questio
 
 ## Code
 
-- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalVariants.swift`: the card, the layers of the moment, and the lab controls.
-- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalThreads.swift`: the straight thread marks, Focus and Gate (round 2).
-- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalRing.swift`: the shared thread paint, the ring marks Orbit and Lens, the lens, and the film modifier.
+After the removal of 2026-11-29:
+
+- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalVariants.swift`: the card of Focus, the layers of the moment, and the lab controls.
+- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalThreads.swift`: the Focus mark: the threads, the lens, the head, and the target.
+- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalPaint.swift`: the thread paint and the film modifier.
 - `Sources/VeyrandiUI/DesignSystem/LumenLabGoalMath.swift` and `Tests/VeyrandiMotionTests/LumenLabGoalMathTests.swift`: the gap of a bundle, the lens, the close, the front of the wave, and their tests.
-- `Sources/VeyrandiUI/DesignSystem/LumenEffects.metal`: the function `lumenGoalFilm`. `lumenFilm` stays for the "Before" entry.
+- `Sources/VeyrandiUI/DesignSystem/LumenEffects.metal`: the function `lumenGoalFilm`.
 - `Sources/VeyrandiUI/DesignSystem/LumenLabGallery.swift`: two lines, `case .goal: LumenLabGoalLab()` and the surplus mood for the goal page.
 
-Launch arguments, after `-lumen-lab goal`: `-lumen-lab-goal focus|gate|orbit|lens|before`; `-lumen-lab-film <value>`, where a value from 0 to 1 is the phase of the pass, 1 is the reached state, and a value from -1 to 0 is the close; `-lumen-lab-goal-film field` for the film in the colors of the light; `-lumen-lab-goal-form full|dim|still`; `-lumen-lab-state hidden`.
+Launch arguments, after `-lumen-lab goal`: `-lumen-lab-film <value>`, where a value from 0 to 1 is the phase of the pass, 1 is the reached state, and a value from -1 to 0 is the close; `-lumen-lab-goal-film field` for the film in the colors of the light; `-lumen-lab-goal-form full|dim|still`; `-lumen-lab-state hidden`. The argument `-lumen-lab-goal <form>` of the earlier commits has no effect now.
 
-When the owner selects a form, remove the other cases from `LumenLabGoalBuild` and their drawing, remove the "Before" entry with `LumenLabGoal.swift`, and remove `lumenFilm` or `lumenGoalFilm`.
+The render scripts `all.sh`, `rest.sh`, and `sheets.sh` in `.local-output/goal/` are for the build of round 2 with its three forms. `check.sh` renders Focus from the build after the removal, into `.local-output/goal/after-removal/`.
