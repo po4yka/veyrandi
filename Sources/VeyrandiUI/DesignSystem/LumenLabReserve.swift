@@ -8,6 +8,10 @@
         var planned = 0.0
         var hidden = false
         var cut: Int?
+        var incomplete = false
+        var parts: [[Double]] = []
+
+        var mood: LumenLabMood { hidden || incomplete ? .neutral : reserve.mood }
     }
 
     enum LumenLabReserveMetrics {
@@ -145,10 +149,14 @@
         case overLimit
         case empty
         case hidden
+        case firstDay
+        case lastDay
+        case fewDays
+        case incomplete
 
-        static let limit = 1200.0
-        static let days = 30
         static let daily: [Double] = [22, 0, 35, 18, 0, 64, 12, 41, 9, 0, 27, 55, 0, 16, 38, 0, 71, 24]
+        static let kinds = [1, 1, 2, 3, 3, 0, 3, 1, 2, 2, 1, 0, 0, 3, 2, 2, 0, 1]
+        static let names = ["Housing", "Groceries", "Eating out", "Transport"]
 
         var title: String {
             switch self {
@@ -157,64 +165,74 @@
             case .overLimit: "Over the limit"
             case .empty: "No budget"
             case .hidden: "Hidden amounts"
+            case .firstDay: "The first day"
+            case .lastDay: "The last day"
+            case .fewDays: "A period of five days"
+            case .incomplete: "Incomplete"
+            }
+        }
+
+        var limit: Double {
+            switch self {
+            case .empty: 0
+            case .fewDays: 300
+            default: 1200
+            }
+        }
+
+        var days: Int { self == .fewDays ? 5 : 30 }
+
+        var elapsed: Int {
+            switch self {
+            case .empty: 0
+            case .firstDay: 1
+            case .lastDay: 30
+            case .fewDays: 3
+            default: 18
             }
         }
 
         private var factor: Double {
             switch self {
-            case .under, .hidden: 1
             case .overPace: 1.9
             case .overLimit: 2.9
-            case .empty: 0
+            case .lastDay: 1.6
+            case .fewDays: 2.2
+            default: 1
+            }
+        }
+
+        var plannedDay: Int? {
+            switch self {
+            case .under, .overPace, .overLimit, .hidden, .firstDay: 24
+            default: nil
+            }
+        }
+
+        var parts: [[Double]] {
+            (0..<elapsed).map { day in
+                let index = day % Self.daily.count
+                var part = Array(repeating: 0.0, count: Self.names.count)
+                part[Self.kinds[index]] = Self.daily[index] * factor
+                return part
             }
         }
 
         var reserve: LumenLabReserve {
-            guard self != .empty else { return LumenLabReserve(limit: 0, days: Self.days, spent: []) }
             var sum = 0.0
-            let spent = Self.daily.map { day -> Double in
-                sum += day * factor
+            let spent = parts.map { part -> Double in
+                sum += part.reduce(0, +)
                 return sum
             }
-            return LumenLabReserve(limit: Self.limit, days: Self.days, spent: spent)
+            return LumenLabReserve(limit: limit, days: days, spent: spent)
         }
 
-        var mood: LumenLabMood { self == .hidden ? .neutral : reserve.mood }
-    }
+        var mood: LumenLabMood { plan(cut: nil).mood }
 
-    struct LumenLabReserveHero: View {
-        let preset: LumenLabReservePreset
-        @State private var selection: Int?
-
-        var body: some View {
-            let reserve = preset.reserve
-            let chosen = selection.flatMap { reserve.spent.indices.contains($0) ? reserve.spent[$0] : nil }
-            let spent = chosen ?? reserve.total
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: caption(reserve)).font(.subheadline).foregroundStyle(Lumen.secondaryInk)
-                LumenMoneyText(money: LumenLabText.money(reserve.limit - spent), size: .hero)
-                    .environment(\.amountsHidden, preset == .hidden)
-                LumenLabReserveMark(
-                    plan: LumenLabReservePlan(
-                        reserve: reserve, plannedDay: 24, planned: 180, hidden: preset == .hidden, cut: selection)
-                )
-                .lumenLabScrub(count: max(reserve.elapsed, 1), selection: $selection)
-                .padding(.top, 12)
-                HStack {
-                    Text(verbatim: "1 Sep")
-                    Spacer()
-                    Text(verbatim: reserve.hasData ? "Day \(reserve.elapsed) of \(reserve.days)" : "No budget")
-                    Spacer()
-                    Text(verbatim: "30 Sep")
-                }
-                .font(.caption).foregroundStyle(Lumen.secondaryInk)
-            }
-        }
-
-        private func caption(_ reserve: LumenLabReserve) -> String {
-            guard reserve.hasData else { return "Budget · September" }
-            if let selection { return "Left on \(selection + 1) Sep" }
-            return reserve.remaining < 0 ? "Over the limit · September" : "Left · September"
+        func plan(cut: Int?) -> LumenLabReservePlan {
+            LumenLabReservePlan(
+                reserve: reserve, plannedDay: plannedDay, planned: 180, hidden: self == .hidden, cut: cut,
+                incomplete: self == .incomplete, parts: parts)
         }
     }
 
