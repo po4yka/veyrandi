@@ -261,9 +261,11 @@ static float opticsDither(float2 position, float scale) {
 }
 
 /// The part of a card that is brighter than white on a display with more range: the top line where the curtain
-/// above it is bright, a glow under that line, the band of a tilt, and the ring of a touch. It returns white with
-/// that part as its alpha. A view with a color that is brighter than white takes it as its mask, so the light on
-/// a light page adds brightness and does not make the page darker.
+/// above it is bright, and a glow under that line. It returns white with that part as its alpha. A view with a
+/// color that is brighter than white takes it as its mask, so the light on a light page adds brightness and does
+/// not make the page darker. The view is only the top strip of the card, and `frame` has a large height, so the
+/// shape has no bottom edge. The band of a tilt and the ring of a touch were in this mask over the whole card;
+/// a scroll then lost up to 15 of 60 frames in a second, and the device got hot.
 [[ stitchable ]] half4 lumenOpticsShine(
     float2 position, half4 color, float4 frame, float4 clock, float4 shape, float2 form,
     float4 first, float4 second, float4 third, float4 glass, float4 rim, float4 motion, float4 touch, float sway
@@ -289,10 +291,7 @@ static float opticsDither(float2 position, float scale) {
 
     float edge = 1.0 - smoothstep(0.0, 1.5, -d);
     float2 lamp = normalize(float2(1.5 * motion.x, -1.0));
-    float line = edge * (pow(clamp(dot(outward, lamp), 0.0, 1.0), 1.5) * lit + opticsRing(world, touch));
+    float line = edge * pow(clamp(dot(outward, lamp), 0.0, 1.0), 1.5) * lit;
     float glow = 0.5 * lit * exp(-depth / 40.0);
-    float across = (position.x + position.y) / max(frame.z + frame.w, 1.0);
-    float band = (across - 0.5 - 1.2 * (motion.x - motion.y)) / 0.18;
-    float sweep = 0.35 * clamp(length(motion.xy) * 4.0, 0.0, 1.0) * exp(-band * band);
-    return half4(half(clamp(rim.z * line + glow + sweep, 0.0, 1.0) * cover)) * color.a;
+    return half4(half(clamp(rim.z * line + glow, 0.0, 1.0) * cover)) * color.a;
 }

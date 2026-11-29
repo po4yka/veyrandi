@@ -277,6 +277,27 @@ The values of the responses in the list above ("Checks of the fixed build") are 
 
 **Selection (2026-11-28).** The owner looked at the options on the device and selected Both for light appearance. The gallery opens with it. The options Clean, Paper, and Bright stay in the gallery for a comparison until the owner asks to remove them. Not selected yet: the form of the light and the look of dark appearance.
 
+**One form of the light (2026-11-29).** The owner asked for one form. Four candidates ran on the device with one fixed pattern, in light appearance (the selected option) and in dark appearance. The form values are launch arguments, so a candidate needs no new build.
+
+| Candidate | Lower edge | Decay above the edge | Part of the rays | Result |
+| --- | --- | --- | --- | --- |
+| A, the old Rays | 0.5 | 0.2 | 1 | In light appearance the top of the page is one white area with no rays (ray measure 0.16) |
+| B, the old Curtain | 0.1 | 2.6 | 0.25 | Rays show (1.76), but the hem makes gray forms behind the hero figure |
+| C, the middle | 0.3 | 1.0 | 0.6 | One white area with no rays (0.00) |
+| D | 0.45 | 1.8 | 0.8 | Rays show (1.25), and the lower edge is soft. Selected |
+
+The ray measure is the standard deviation of the column means in the strip under the status bar, in levels of 255. In dark appearance the four candidates are near each other (1.18 to 1.66). The gallery has two states now: Today (the control) and Optics.
+
+**Cost of the bright layer (2026-11-29).** The first bright layer was too costly. It drew the page light two times and had a mask over each whole card. In light appearance a scroll then had 45 to 56 frames in a second with 267 hitches in 12 seconds, and the thermal state went to serious. Two changes: the page has one pass (the bright light, or the tint when Low Power Mode is on), and the bright part of a card is a strip of 96 pt at its top with the top line and the glow only; the band of a tilt and the ring of a touch stay in the usual range of the card shader.
+
+| 12 second trace during a scroll, light appearance, option Both | Displayed frames each second | Hitches | Thermal state |
+| --- | --- | --- | --- |
+| Before the change | 45 to 56 | 267 | Fair to serious |
+| After the change | 55 to 60 | 2 | Nominal |
+| Today, the control | 56 to 60 | 1 | Fair |
+
+The trace tool did not find the app process on the device after these runs, so dark appearance has no trace for the last build. Its earlier trace, on a hot device, had 55 to 61 frames and 43 hitches, which is not a clean value.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.

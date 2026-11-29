@@ -8,7 +8,7 @@
             _responses = State(initialValue: LumenOpticsResponses(motion: motion))
         }
 
-        @State private var variant = LumenOpticsVariant(rawValue: Int(Self.argument("variant") ?? 1)) ?? .rays
+        @State private var variant = LumenOpticsVariant(rawValue: Int(Self.argument("variant") ?? 1)) ?? .optics
         @State private var mood = Self.moods[min(max(Int(Self.argument("mood") ?? 0), 0), 2)]
         @State private var lines = Self.argument("lines") == 1
         @State private var tilts = Self.argument("tilt") != 0
@@ -27,6 +27,12 @@
         private static let moods: [LumenMood] = [.surplus, .deficit, .neutral]
         private static let glide = 6.0
         private static let travel = 350.0
+
+        private static var tuning: [String: Double] {
+            var values: [String: Double] = [:]
+            for name in ["edge", "decay", "rays", "strength"] { values[name] = argument(name) }
+            return values
+        }
 
         private static func argument(_ name: String) -> Double? {
             LumenLaunchArgument.double("light-optics-\(name)")
@@ -184,7 +190,7 @@
         private func light(inset: SIMD2<Double>) -> LumenOpticsLight? {
             LumenOpticsRecipe(
                 variant: variant, mood: mood, lines: lines, day: day, dark: colorScheme == .dark,
-                strength: Self.argument("strength"), palette: palette, environment: environment
+                tuning: Self.tuning, hasRange: !lowPower, palette: palette, environment: environment
             )
             .light(inset: inset, scale: displayScale, still: reduceMotion, paused: !runs)
         }

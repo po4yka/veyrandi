@@ -265,6 +265,13 @@ The owner selected the light of light appearance from the prototype on that devi
 - Open after this selection: the form of the light (Rays and Curtain differ by 2 to 3 levels), dark appearance, and the
   points of section 15. The [Lumen foundation](overview-visual-foundation.md#light-optics) holds the rule.
 
+## 2026-11-29
+
+The owner asked for one form of the light in place of the two prototype variants, which differed by 2 to 3 levels.
+
+- The light has one form: a soft lower edge, more light near that edge than at the top, and clear rays. The values are
+  in the [light optics research](light-optics-research.md).
+
 The owner also decided that each screen supports a right-to-left layout and long text before a language needs it, so that languages such as Arabic, Japanese, and Chinese can enter later with their translation only (section 11).
 
 The owner answered three open questions of the life-time display review (2026-11-28).

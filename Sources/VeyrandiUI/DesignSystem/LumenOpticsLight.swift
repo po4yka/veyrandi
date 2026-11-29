@@ -3,16 +3,14 @@
 
     enum LumenOpticsVariant: Int, CaseIterable, Identifiable, Sendable {
         case today
-        case rays
-        case curtain
+        case optics
 
         var id: Int { rawValue }
 
         var title: String {
             switch self {
             case .today: "Today"
-            case .rays: "Rays"
-            case .curtain: "Curtain"
+            case .optics: "Optics"
             }
         }
     }
@@ -34,17 +32,16 @@
         var white: Double
         var gloss = 1.5
 
-        static func look(_ variant: LumenOpticsVariant, dark: Bool) -> LumenOpticsLook? {
-            let hairline = dark ? 0.08 : 0.1
-            let white = dark ? 0 : 0.55
-            let rim = dark ? 0.55 : 0.8
-            switch variant {
-            case .today: return nil
-            case .rays:
-                return LumenOpticsLook(edge: 0.5, decay: 0.2, rays: 1, rim: rim, hairline: hairline, white: white)
-            case .curtain:
-                return LumenOpticsLook(edge: 0.1, decay: 2.6, rays: 0.25, rim: rim, hairline: hairline, white: white)
-            }
+        static func look(_ variant: LumenOpticsVariant, dark: Bool, tuning: [String: Double]) -> LumenOpticsLook? {
+            guard variant == .optics else { return nil }
+            var look = LumenOpticsLook(
+                edge: 0.45, decay: 1.8, rays: 0.8, rim: dark ? 0.55 : 0.8, hairline: dark ? 0.08 : 0.1,
+                white: dark ? 0 : 0.55)
+            look.edge = tuning["edge"] ?? look.edge
+            look.decay = tuning["decay"] ?? look.decay
+            look.rays = tuning["rays"] ?? look.rays
+            look.strength = tuning["strength"] ?? look.strength
+            return look
         }
     }
 
@@ -108,7 +105,8 @@
         static let plainLine = 0.3
         static let parallax = 6.0
         static let margin = 0.95
-        static let underBright = 0.4
+        static let shineHeight = 96.0
+        static let noBottom = 4000.0
         private static let epoch = Date()
         private static let seed: (x: Double, y: Double) = {
             guard let fixed = LumenLaunchArgument.double("light-optics-seed") else {
@@ -118,13 +116,6 @@
         }()
 
         var stopped: Bool { still || paused }
-
-        var dimmed: LumenOpticsLight {
-            var copy = self
-            copy.look.strength *= Self.underBright
-            copy.bright = nil
-            return copy
-        }
 
         func page(at date: Date, moment: LumenOpticsMoment) -> [Shader.Argument] {
             arguments(at: date) + moves(moment)
@@ -146,7 +137,7 @@
 
         func shine(frame: CGRect, radius: Double, at date: Date, moment: LumenOpticsMoment) -> [Shader.Argument] {
             let place: [Shader.Argument] = [
-                .float4(frame.minX + inset.x, frame.minY + inset.y, frame.width, frame.height)
+                .float4(frame.minX + inset.x, frame.minY + inset.y, frame.width, Self.noBottom)
             ]
             let glass: [Shader.Argument] = [
                 .float4(radius, look.bevel, look.thickness, look.index),
@@ -221,10 +212,7 @@
 
         var body: some View {
             if let bright = light.bright {
-                ZStack {
-                    tint(light.dimmed)
-                    Rectangle().fill(bright).ignoresSafeArea().mask { tint(light) }
-                }
+                Rectangle().fill(bright).ignoresSafeArea().mask { tint(light) }
             } else {
                 tint(light)
             }
@@ -282,10 +270,11 @@
                 content
                     .padding(padding)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .background {
+                    .background(alignment: .top) {
                         LumenOpticsPane(light: light)
                         if let bright = light.bright {
                             Rectangle().fill(bright).mask { LumenOpticsPane(light: light, shine: true) }
+                                .frame(maxHeight: LumenOpticsLight.shineHeight)
                         }
                     }
                     .contentShape(.rect(cornerRadius: Lumen.cardRadius))

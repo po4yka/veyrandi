@@ -280,7 +280,8 @@ xcrun devicectl device process launch --device <device-udid> --terminate-existin
 
 | Argument | Value |
 | --- | --- |
-| `-light-optics-variant` | `0` the current light and veil, `1` Rays, `2` Curtain |
+| `-light-optics-variant` | `0` the current light and veil, `1` the light optics (the default) |
+| `-light-optics-edge`, `-light-optics-decay`, `-light-optics-rays` | The form of the light: the softness of its lower edge, the decay above that edge, and the part of the rays (0 to 1). They replace the built-in values for one launch |
 | `-light-optics-mood` | `0` surplus, `1` deficit, `2` neutral |
 | `-light-optics-lines` | `1` uses the aurora line colors |
 | `-light-optics-dark` | `1` forces dark appearance |

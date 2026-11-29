@@ -8,7 +8,8 @@
         var lines: Bool
         var day: LumenOpticsDay
         var dark: Bool
-        var strength: Double?
+        var tuning: [String: Double]
+        var hasRange = true
         var palette: NativePalette
         var environment: EnvironmentValues
 
@@ -22,8 +23,7 @@
         private static let black = Color.Resolved(red: 0, green: 0, blue: 0)
 
         func light(inset: SIMD2<Double>, scale: Double, still: Bool, paused: Bool) -> LumenOpticsLight? {
-            guard var look = LumenOpticsLook.look(variant, dark: dark) else { return nil }
-            if let strength { look.strength = strength }
+            guard let look = LumenOpticsLook.look(variant, dark: dark, tuning: tuning) else { return nil }
             let paper = !dark && day.hasPaper
             var page = Lumen.page.resolve(in: environment)
             if paper { page = Self.mixed(page, with: Self.black, by: Self.paperShade) }
@@ -31,7 +31,7 @@
             let veil = paper ? Self.paperVeil : Double(Lumen.veil.resolve(in: environment).opacity)
             var stops = stops(page: page, card: card, veil: veil, lift: paper ? Self.paperLift : 0)
             var bright: Color?
-            if !dark, day.isBright, let first = stops.first {
+            if !dark, day.isBright, hasRange, let first = stops.first {
                 var plain = Self.mixed(first, with: Self.white, by: Self.brightLift)
                 plain.opacity = 1
                 bright = Color(plain).exposureAdjust(Self.brightStops)
