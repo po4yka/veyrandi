@@ -404,6 +404,16 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - The privacy review passed with notes: no permission and no usage description for device motion, no required-reason API, no stored, logged, or sent value, and the reader is not in the Mac target or an extension. The gallery ran the same read on the device with no usage description, which agrees. One note is fixed: the reader gives its samples to the latest caller. One note is not from this change: the scenario "Privacy declarations" of the shell contract says that the manifest declares no collected data, and the manifest declares six types.
 - Not built: a Settings switch (Reduce Motion stops the responses), a response of the hero threads, and the responses in a regular width.
 
+**Aurora in a lit sky (2026-11-30).** The owner looked at the light on the device and said that the blue streaks can look like defects of the display: bright long bands. The owner asked for more of a background, more fill, and the structure of an aurora in the sky.
+
+- The cause: the form drew each ray as the density of a folded sheet, a few bright soft streaks on a dim body, and the glow of dark appearance moved those peaks to the limit. Nothing filled the sky between them.
+- The new form has three parts. A glow of the sky: a wide soft field from the top of the screen, with a color that changes slowly along the width (35 % of the light). Two bands: each has a bent lower edge of about 34 pt, is brightest above it, and fades to the top; the second band is 67 pt lower. Rays: a fine texture of two noises with cells of 30 and 12 pt and a small contrast, in place of the density of a sheet.
+- In light appearance the color brighter than white was first the whole band, which a capture shows as wide white areas; it is now only the part of a band just above its lower edge, as in an aurora.
+- Start values: the lower edge 0.08, the decay 3, the level of the first band 0.45 in dark appearance and 0.42 in light appearance, the contrast of the rays 0.9 and 0.4, the part of the rays 0.8 and 0.5, the part of the band with no areas 0.6. Each is a launch argument, so a variant needs no build.
+- The weights of the bands and the glow sum to 1, so the alpha of the light stays under the alpha that its colors permit, as before. The contrast tests did not run again for this form.
+- Captures of the gallery and of the Overview root on the device show a filled sky in dark appearance in each mood and bright ribbons above a colored glow in light appearance. The owner did not judge this form yet.
+- The values of light appearance that the owner selected (strength 5, exposure 1.4 stops, 65 % of white) stay. The part of the rays went from 0.7 to 0.5, because the texture has a different meaning in the new form.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.

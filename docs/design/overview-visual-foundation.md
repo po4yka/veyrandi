@@ -272,11 +272,14 @@ shows it on the device and the owner accepts it.
   of its strength today. The hue does not change in a month; only the
   luminance moves. The hue changes with the mood, in the crossfade of a month
   change. The light has the form of a curtain with a hem, rays, and folds,
-  not soft areas. It has one form (owner decision 2026-11-29): the lower edge
-  is soft, and the light is stronger near that edge than at the top, so the
-  rays stay visible. A ray is a fold of the curtain, not a line: it has soft
-  sides, it bends with the height, and it has its own length. Time moves the
-  folds along the curtain; no ray appears or goes out in its place.
+  not soft areas. It has one form, an aurora in a lit sky (owner decision
+  2026-11-30): a wide soft glow in the colors of the mood fills the sky from
+  the top of the screen; two bands cross it, each with a clear lower edge,
+  brightest above that edge, with a fade to the top; and the rays are a fine,
+  soft texture in a band, not single streaks. Time moves the rays along a
+  band; no ray appears or goes out in its place. The earlier forms, a
+  curtain with clear rays and then folds of a sheet, showed a few bright long
+  streaks on an empty page, which the owner saw as defects of the display.
 - **Optics in light appearance, emission in dark appearance.** A light page
   cannot emit light. In light appearance the effect comes from the edges of
   the surfaces: refraction, a dispersion fringe, a rim, a highlight, and a
