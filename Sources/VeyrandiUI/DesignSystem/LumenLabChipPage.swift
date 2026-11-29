@@ -10,45 +10,96 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 22) {
-                ForEach([LumenLabChipLook.pool, .slab], id: \.self) { look in
-                    row(look.title) { sentence(look, chip(.housing, "Housing", "house"), light) }
-                }
-                row("D. Cast light, the name at the sentence size") {
-                    LumenLabChipSentence(
-                        chip: chip(.housing, "Housing", "house"), look: .slab, light: light, lead: Self.lead,
-                        amount: Self.amount, full: true)
-                }
-                ForEach([LumenLabChipLook.share, .thread], id: \.self) { look in
-                    row(look.title) { sentence(look, chip(.housing, "Housing", "house"), light) }
-                }
-                row("D. Tilt to the leading side") {
-                    sentence(.slab, chip(.housing, "Housing", "house"), Self.vector(-1))
-                }
-                row("D. Tilt to the trailing side") {
-                    sentence(.slab, chip(.housing, "Housing", "house"), Self.vector(1))
-                }
-                row("D and F. Other hues") {
+                row("G. Capsule and pool, round gem") { native(.pool, .round) }
+                row("G. Capsule and pool, soft round gem") { native(.pool, .soft) }
+                row("D. Cast light (second round)") { native(.slab, .tilted) }
+                row("G. Other hues, round gem") {
                     VStack(alignment: .leading, spacing: 10) {
-                        sentence(.slab, chip(.eating, "Eating out", "utensils"), light)
-                        sentence(.slab, chip(.transport, "Transport", "bus"), light)
-                        sentence(.thread, chip(.groceries, "Groceries", "shopping-basket"), light)
+                        native(.pool, .round, chip(.eating, "Eating out", "utensils"))
+                        native(.pool, .round, chip(.transport, "Transport", "bus"))
+                        native(.pool, .round, chip(.groceries, "Groceries", "shopping-basket"))
                     }
                 }
-                row("D. Label tone: an account") {
-                    LumenLabChipSentence(
-                        chip: SummaryChip(kind: .account, name: "Main card"), look: .slab, light: light,
-                        lead: "Paid from", amount: Self.amount)
+                row("G. Other hues, soft round gem") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        native(.pool, .soft, chip(.eating, "Eating out", "utensils"))
+                        native(.pool, .soft, chip(.transport, "Transport", "bus"))
+                        native(.pool, .soft, chip(.groceries, "Groceries", "shopping-basket"))
+                    }
                 }
-                row("D. Right-to-left") {
+                row("G. Label tone: an account") {
                     LumenLabChipSentence(
-                        chip: chip(.housing, "السكن", "house"), look: .slab, light: light,
-                        lead: "أكبر حصة ذهبت إلى", amount: Self.amount
+                        chip: SummaryChip(kind: .account, name: "Main card"), look: .pool, light: light,
+                        lead: "Paid from", amount: Self.amount, full: true, gem: .round)
+                }
+                row("G. Right-to-left") {
+                    LumenLabChipSentence(
+                        chip: chip(.housing, "السكن", "house"), look: .pool, light: light,
+                        lead: "أكبر حصة ذهبت إلى", amount: Self.amount, full: true, gem: .round
                     )
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .environment(\.layoutDirection, .rightToLeft)
                 }
+                row("G. The name at 0.86 of the sentence size") { native(.pool, .round, full: false) }
+                softRound
+                secondRound
                 firstRound
             }
+        }
+
+        @ViewBuilder private var softRound: some View {
+            row("H. Soft light, round gem") { native(.soft, .round) }
+            row("H. Soft light, upright tile") { native(.soft, .upright) }
+            row("H. Soft light, tilted tile") { native(.soft, .tilted) }
+            row("H. Soft light, soft round gem") { native(.soft, .soft) }
+        }
+
+        @ViewBuilder private var secondRound: some View {
+            ForEach([LumenLabChipLook.pool, .slab], id: \.self) { look in
+                row(look.title) { sentence(look, chip(.housing, "Housing", "house"), light) }
+            }
+            row("D. Cast light, the name at the sentence size") {
+                LumenLabChipSentence(
+                    chip: chip(.housing, "Housing", "house"), look: .slab, light: light, lead: Self.lead,
+                    amount: Self.amount, full: true)
+            }
+            ForEach([LumenLabChipLook.share, .thread], id: \.self) { look in
+                row(look.title) { sentence(look, chip(.housing, "Housing", "house"), light) }
+            }
+            row("D. Tilt to the leading side") {
+                sentence(.slab, chip(.housing, "Housing", "house"), Self.vector(-1))
+            }
+            row("D. Tilt to the trailing side") {
+                sentence(.slab, chip(.housing, "Housing", "house"), Self.vector(1))
+            }
+            row("D and F. Other hues") {
+                VStack(alignment: .leading, spacing: 10) {
+                    sentence(.slab, chip(.eating, "Eating out", "utensils"), light)
+                    sentence(.slab, chip(.transport, "Transport", "bus"), light)
+                    sentence(.thread, chip(.groceries, "Groceries", "shopping-basket"), light)
+                }
+            }
+            row("D. Label tone: an account") {
+                LumenLabChipSentence(
+                    chip: SummaryChip(kind: .account, name: "Main card"), look: .slab, light: light,
+                    lead: "Paid from", amount: Self.amount)
+            }
+            row("D. Right-to-left") {
+                LumenLabChipSentence(
+                    chip: chip(.housing, "السكن", "house"), look: .slab, light: light,
+                    lead: "أكبر حصة ذهبت إلى", amount: Self.amount
+                )
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .environment(\.layoutDirection, .rightToLeft)
+            }
+        }
+
+        private func native(
+            _ look: LumenLabChipLook, _ gem: LumenLabChipGem, _ chip: SummaryChip? = nil, full: Bool = true
+        ) -> some View {
+            LumenLabChipSentence(
+                chip: chip ?? self.chip(.housing, "Housing", "house"), look: look, light: light, lead: Self.lead,
+                amount: Self.amount, full: full, gem: gem)
         }
 
         @ViewBuilder private var firstRound: some View {

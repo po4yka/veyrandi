@@ -3,7 +3,7 @@
     import VeyrandiCore
 
     enum LumenLabChipLook: String, CaseIterable, Sendable {
-        case pool, crescent, open, slab, share, thread
+        case pool, crescent, open, slab, share, thread, soft
 
         var title: String {
             switch self {
@@ -13,8 +13,13 @@
             case .slab: "D. Cast light"
             case .share: "E. Track and share"
             case .thread: "F. Gem on a thread"
+            case .soft: "H. Soft light"
             }
         }
+    }
+
+    enum LumenLabChipGem: Sendable {
+        case tilted, upright, round, soft
     }
 
     struct LumenLabChipPlan: Sendable {
@@ -94,6 +99,7 @@
         let body: Color
         let lit: Color?
         let pixel: CGFloat
+        var kind = LumenLabChipGem.tilted
         var share = 0.53
 
         private var peak: Double { dark ? 0.52 : 0.62 }
@@ -105,6 +111,7 @@
             case .slab: return slab(plan, in: context)
             case .share: return track(plan, capsule: capsule, in: context)
             case .thread: return thread(plan, in: context)
+            case .soft: return softLight(plan, in: context)
             case .pool, .crescent, .open: break
             }
             guard let lit else {
@@ -129,6 +136,25 @@
                 Path(ellipseIn: CGRect(x: -span, y: -span, width: 2 * span, height: 2 * span)),
                 with: .radialGradient(Gradient(stops: stops), center: .zero, startRadius: 0, endRadius: reach))
             if look == .crescent { crescent(plan, lit: lit, in: context) }
+        }
+
+        private func softLight(_ plan: LumenLabChipPlan, in context: GraphicsContext) {
+            let rect = plan.capsule.insetBy(dx: 1.5, dy: 1.5)
+            let shape = Path(roundedRect: rect, cornerRadius: rect.height / 2, style: .continuous)
+            var soft = context
+            soft.addFilter(.blur(radius: plan.capsule.height * 0.09))
+            guard let lit else { return soft.fill(shape, with: .style(.fill.tertiary)) }
+            let top = min(peak * 1.1, 1)
+            let stops: [Gradient.Stop] = [
+                .init(color: lit.opacity(top), location: 0),
+                .init(color: lit.opacity(top * 0.75), location: 0.5),
+                .init(color: lit.opacity(top * 0.45), location: 1),
+            ]
+            soft.fill(
+                shape,
+                with: .linearGradient(
+                    Gradient(stops: stops), startPoint: CGPoint(x: plan.gem.midX, y: rect.midY),
+                    endPoint: CGPoint(x: plan.trail, y: rect.midY)))
         }
 
         private func slab(_ plan: LumenLabChipPlan, in context: GraphicsContext) {
@@ -219,15 +245,23 @@
         }
 
         func gem(_ plan: LumenLabChipPlan, glyph: Text.Layout.Run, in context: GraphicsContext) {
-            let tile = plan.gem
+            let grow = kind == .tilted ? 0 : plan.capsule.height * 0.015
+            let tile = plan.gem.insetBy(dx: -grow, dy: -grow)
             let center = CGPoint(x: tile.midX, y: tile.midY)
-            let shape = Path(roundedRect: tile, cornerRadius: tile.width * LumenLabChipPlan.corner, style: .continuous)
+            let shape: Path =
+                switch kind {
+                case .round, .soft: Path(ellipseIn: tile)
+                case .upright: Path(roundedRect: tile, cornerRadius: tile.width * 0.3, style: .continuous)
+                case .tilted:
+                    Path(roundedRect: tile, cornerRadius: tile.width * LumenLabChipPlan.corner, style: .continuous)
+                }
+            let turn: Angle = kind == .tilted ? plan.turn : .zero
             var tilted = context
             tilted.translateBy(x: center.x, y: center.y)
-            tilted.rotate(by: plan.turn)
+            tilted.rotate(by: turn)
             tilted.translateBy(x: -center.x, y: -center.y)
-            tilted.fill(shape, with: .color(body))
-            let back = -plan.turn.radians
+            tilted.fill(shape, with: .color(kind == .soft && !dark ? (lit ?? body) : body))
+            let back = -turn.radians
             let ray = CGVector(
                 dx: plan.light.dx * cos(back) - plan.light.dy * sin(back),
                 dy: plan.light.dx * sin(back) + plan.light.dy * cos(back))
@@ -286,6 +320,7 @@
         let lead: String
         let amount: String
         var full = false
+        var gem = LumenLabChipGem.tilted
         @Environment(\.self) private var environment
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.displayScale) private var displayScale
@@ -295,8 +330,12 @@
 
         var body: some View {
             let glyph = Text(Image(decorative: chip.style.glyph, bundle: SummaryChip.glyphBundle))
-                .fontWeight(.bold)
-                .foregroundStyle(Color("OverviewOnIdentity", bundle: SummaryChip.glyphBundle))
+                .fontWeight(gem == .tilted ? .bold : .semibold)
+                .foregroundStyle(
+                    gem == .soft && colorScheme == .light
+                        ? tile.mix(with: .black, by: 0.22)
+                        : Color("OverviewOnIdentity", bundle: SummaryChip.glyphBundle)
+                )
                 .customAttribute(ChipGlyphMark())
             let name = Text(verbatim: SummaryChip.capsuleName(chip.name)).foregroundStyle(Color.primary)
             let gap = Text(verbatim: "\u{00A0}").kerning(-1.5 * scale)
@@ -314,7 +353,8 @@
                 .textRenderer(
                     LumenLabChipRenderer(
                         paint: LumenLabChipPaint(
-                            look: look, dark: colorScheme == .dark, body: tile, lit: lit, pixel: 1 / displayScale),
+                            look: look, dark: colorScheme == .dark, body: tile, lit: lit, pixel: 1 / displayScale,
+                            kind: gem),
                         light: light, unit: full ? large : small, inset: full ? 0.2 : LumenLabChipPlan.pad))
         }
 
