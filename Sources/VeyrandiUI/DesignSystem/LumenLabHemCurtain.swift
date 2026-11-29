@@ -33,7 +33,6 @@
 
     struct LumenLabHemScene: Equatable, Sendable {
         let plan: LumenLabHemPlan
-        let variant: LumenLabHemVariant
         let paint: LumenLabHemPaint
 
         var speed: Double { LumenLabHem.speed(plan.complete.map(\.net)) }
@@ -41,8 +40,7 @@
         func layout(_ size: CGSize) -> LumenLabHemLayout {
             LumenLabHemLayout(
                 snapshots: plan.snapshots.enumerated().map { plan.missing.contains($0.offset) ? nil : $0.element },
-                spread: variant.spread, owedBelow: variant.owedBelow, width: size.width, height: size.height,
-                scale: paint.scale)
+                width: size.width, height: size.height, scale: paint.scale)
         }
 
         func draw(_ part: LumenLabHemPart, in context: inout GraphicsContext, size: CGSize) {
@@ -371,7 +369,6 @@
 
     struct LumenLabHemCurtain: View {
         let plan: LumenLabHemPlan
-        let variant: LumenLabHemVariant
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -393,8 +390,8 @@
                 rise: LumenMood.surplus.arc(tint: tint),
                 fall: LumenMood.deficit.arc(tint: tint), dark: colorScheme == .dark, plain: contrast == .increased,
                 line: line, scale: scale)
-            let scene = LumenLabHemScene(plan: plan, variant: variant, paint: paint)
-            let rest = LumenLabHemScene(plan: plan.resting, variant: variant, paint: paint)
+            let scene = LumenLabHemScene(plan: plan, paint: paint)
+            let rest = LumenLabHemScene(plan: plan.resting, paint: paint)
             let dim = contrast == .increased ? 0.6 : NativeChartStyle.dimOpacity + 0.1
             ZStack {
                 LumenLabHemSheet(scene: rest).opacity(plan.selection == nil ? 1 : dim)

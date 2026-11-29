@@ -4,20 +4,13 @@
     enum LumenLabHemVariant: String, CaseIterable, Sendable {
         case prototype
         case sheet
-        case beams
-        case stack
 
         var title: String {
             switch self {
             case .prototype: "First"
             case .sheet: "Sheet"
-            case .beams: "Beams"
-            case .stack: "Stack"
             }
         }
-
-        var spread: Bool { self != .beams }
-        var owedBelow: Bool { self != .stack }
     }
 
     struct LumenLabHemThread: Equatable, Sendable {
@@ -35,14 +28,10 @@
         static let pad = 8.0
         static let least = 3.0
         static let base = 0.3
-        static let sheetReach = 0
         static let sheetFrom = 3
         static let thinFrom = 40
-        static let beamReach = 2
 
         let snapshots: [LumenLabSnapshot?]
-        let spread: Bool
-        let owedBelow: Bool
         let width: Double
         let height: Double
         var scale = 3.0
@@ -60,10 +49,7 @@
         var thin: Bool { complete.count > Self.thinFrom }
         var above: Double { max(complete.map(\.snapshot.assets).max() ?? 0, nets.max() ?? 0, 0) }
 
-        var below: Double {
-            let debt = owedBelow ? complete.map(\.snapshot.liabilities).max() ?? 0 : 0
-            return max(debt, -(nets.min() ?? 0), 0)
-        }
+        var below: Double { max(complete.map(\.snapshot.liabilities).max() ?? 0, -(nets.min() ?? 0), 0) }
 
         var unit: Double {
             let span = above + below
@@ -71,7 +57,6 @@
         }
 
         var zero: Double { Self.pad + above * unit }
-        var reach: Int { spread ? Self.sheetReach : Self.beamReach }
 
         private func snap(_ value: Double) -> Double { (value * scale).rounded(.down) / max(scale, 1) }
 
@@ -108,7 +93,7 @@
 
         func down(_ snapshot: LumenLabSnapshot) -> ClosedRange<Double>? {
             let from = min(snapshot.net, 0)
-            guard owedBelow, snapshot.liabilities > -from else { return nil }
+            guard snapshot.liabilities > -from else { return nil }
             return -max(snapshot.liabilities, -from + Self.least / max(unit, 1e-9))...from
         }
 
@@ -127,14 +112,12 @@
         var threads: [LumenLabHemThread] {
             var result: [LumenLabHemThread] = []
             for run in runs {
-                guard let first = run.first, let last = run.last else { continue }
-                result += edge(first, side: -1)
+                guard let last = run.last else { continue }
                 for (left, right) in zip(run, run.dropFirst()) {
                     result.append(ray(left))
                     result += between(left, right)
                 }
                 result.append(ray(last))
-                result += edge(last, side: 1)
             }
             return result
         }
@@ -145,29 +128,13 @@
             LumenLabHemThread(place: place(index), value: net(index), fold: 1, ray: index)
         }
 
-        private func edge(_ index: Int, side: Double) -> [LumenLabHemThread] {
-            guard reach > 0 else { return [] }
-            let orders = side < 0 ? Array((1...reach).reversed()) : Array(1...reach)
-            return orders.map { order in
-                LumenLabHemThread(
-                    place: place(index) + side * Double(order) * step, value: net(index),
-                    fold: Self.fall(Double(order) / Double(reach + 1)), ray: nil)
-            }
-        }
-
         private func between(_ left: Int, _ right: Int) -> [LumenLabHemThread] {
-            guard count > 1, !spread || complete.count >= Self.sheetFrom else { return [] }
-            return (1..<count).compactMap { order in
+            guard count > 1, complete.count >= Self.sheetFrom else { return [] }
+            return (1..<count).map { order in
                 let part = Double(order) / Double(count)
-                let near = Double(min(order, count - order))
-                let fold =
-                    spread
-                    ? Self.base + (1 - Self.base) * Self.fall(1 - abs(1 - part * 2))
-                    : Self.fall(near / Double(reach + 1))
-                guard fold > 0.02 else { return nil }
                 return LumenLabHemThread(
                     place: place(left) + step * Double(order), value: net(left) + (net(right) - net(left)) * part,
-                    fold: fold, ray: nil)
+                    fold: Self.base + (1 - Self.base) * Self.fall(1 - abs(1 - part * 2)), ray: nil)
             }
         }
     }

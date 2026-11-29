@@ -195,7 +195,7 @@
                     if variant == .prototype {
                         LumenLabHemFirst(preset: preset)
                     } else {
-                        LumenLabHemLead(preset: preset, variant: variant)
+                        LumenLabHemLead(preset: preset)
                     }
                 }
                 .id(preset)
@@ -259,7 +259,6 @@
 
     struct LumenLabHemLead: View {
         let preset: LumenLabHemPreset
-        let variant: LumenLabHemVariant
         @State private var selection: Int?
 
         private var hidden: Bool { preset == .hidden }
@@ -290,16 +289,15 @@
                     .environment(\.amountsHidden, hidden)
                 Group {
                     if !hidden {
-                        Text(verbatim: variant.owedBelow ? assets : "\(assets) · \(liabilities)")
-                            .padding(.top, 8)
+                        Text(verbatim: assets).padding(.top, 8)
                     }
-                    LumenLabHemCurtain(plan: plan, variant: variant)
+                    LumenLabHemCurtain(plan: plan)
                         .lumenLabScrub(count: plan.snapshots.count, selection: $selection)
                         .accessibilityElement()
                         .accessibilityLabel(Text(verbatim: "Net worth history"))
                         .accessibilityValue(Text(verbatim: spoken(plan, shown)))
                         .accessibilityAdjustableAction { step(plan, $0) }
-                    if variant.owedBelow, !hidden { Text(verbatim: liabilities) }
+                    if !hidden { Text(verbatim: liabilities) }
                 }
                 .font(.caption).foregroundStyle(Lumen.secondaryInk)
                 .frame(maxWidth: .infinity, alignment: .trailing)

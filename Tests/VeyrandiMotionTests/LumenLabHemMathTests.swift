@@ -12,19 +12,16 @@
         static let negative = zip([3.2, 3.4, 3.1, 3.8, 4.1, 4.4], [9.4, 9.1, 8.9, 8.6, 8.2, 7.9])
             .map { LumenLabSnapshot(assets: $0 * 1000, liabilities: $1 * 1000) }
 
-        static func layout(
-            _ snapshots: [LumenLabSnapshot?], _ variant: LumenLabHemVariant = .sheet, width: Double = 362
-        ) -> LumenLabHemLayout {
-            LumenLabHemLayout(
-                snapshots: snapshots, spread: variant.spread, owedBelow: variant.owedBelow, width: width, height: 164)
+        static func layout(_ snapshots: [LumenLabSnapshot?], width: Double = 362) -> LumenLabHemLayout {
+            LumenLabHemLayout(snapshots: snapshots, width: width, height: 164)
         }
 
         static func near(_ left: Double, _ right: Double) -> Bool { abs(left - right) < 1e-6 }
 
-        @Test("Each snapshot has its true lengths on one scale", arguments: [LumenLabHemVariant.sheet, .beams])
-        func trueLengths(variant: LumenLabHemVariant) {
+        @Test("Each snapshot has its true lengths on one scale")
+        func trueLengths() {
             for snapshots in [Self.growth, Self.negative] {
-                let layout = Self.layout(snapshots, variant)
+                let layout = Self.layout(snapshots)
                 #expect(layout.unit > 0)
                 for snapshot in snapshots {
                     #expect(Self.near(layout.zero - layout.level(snapshot.assets), snapshot.assets * layout.unit))
@@ -76,33 +73,6 @@
             #expect(middle < LumenLabHemLayout.base + 0.05)
         }
 
-        @Test("The beams keep the rays and leave the page between them empty")
-        func beams() {
-            let sheet = Self.layout(Self.growth).threads
-            let beams = Self.layout(Self.growth, .beams).threads
-            #expect(beams.filter { $0.ray != nil }.count == Self.growth.count)
-            #expect(beams.count < sheet.count)
-            #expect(beams.count == Self.growth.count * (1 + LumenLabHemLayout.beamReach * 2))
-        }
-
-        @Test("The stack puts the owed part on the ray and gives the height to the assets")
-        func stack() {
-            let below = Self.layout(Self.growth)
-            let stack = Self.layout(Self.growth, .stack)
-            #expect(Self.near(stack.zero, stack.height - LumenLabHemLayout.pad))
-            #expect(stack.unit > below.unit)
-            for snapshot in Self.growth {
-                #expect(stack.down(snapshot) == nil)
-                let above = stack.up(snapshot)
-                #expect(Self.near((above?.upperBound ?? 0) - (above?.lowerBound ?? 0), snapshot.liabilities))
-            }
-            let deficit = Self.layout(Self.negative, .stack)
-            #expect(deficit.zero < deficit.height - LumenLabHemLayout.pad)
-            for snapshot in Self.negative {
-                #expect(deficit.level(snapshot.net) <= deficit.height - LumenLabHemLayout.pad + 1e-6)
-            }
-        }
-
         @Test("An incomplete snapshot breaks the hem and gets no thread")
         func gap() {
             var snapshots: [LumenLabSnapshot?] = Self.growth
@@ -122,7 +92,6 @@
             let pair = Self.layout(Array(Self.growth.prefix(2)))
             #expect(pair.threads.count == 2)
             #expect(Self.layout(Array(Self.growth.prefix(3))).threads.count > 3)
-            #expect(Self.layout([Self.growth[0]], .beams).threads.count == 1 + LumenLabHemLayout.beamReach * 2)
             #expect(abs(single.place(0) - single.width / 2) < 0.5)
             #expect(single.step * 3 == (single.step * 3).rounded())
             let small = LumenLabSnapshot(assets: 34600, liabilities: 200)
