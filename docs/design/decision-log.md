@@ -278,6 +278,8 @@ The owner looked at light appearance of the prototype on the device and said tha
 - The rays are soft folds of the curtain, not lines, and they do not flicker.
 - The owner selected the values of light appearance at the device: a strength of 5, the rays at 0.7, 65 % of white in the bright color, and 1.4 stops. The [light optics research](light-optics-research.md) holds them.
 - The owner selected the values of dark appearance at the device: a strength of 1, the rays at 0.8, and a glow of 3. The glow moves the light to the alpha that the text limit permits.
+- The owner asked to move the selected look to the real Overview root. The Overview root in a compact width has the light and the optical veil; the responses to a tilt and to a touch stay in the gallery until their own stage.
+- The owner looked at the Overview root on the device and said that the light jumps to each side during a scroll and does not feel native. The lean of the folds with the speed of the scroll is removed: the light stays in place while its page scrolls, and a card changes as it moves under the light.
 
 The owner also decided that each screen supports a right-to-left layout and long text before a language needs it, so that languages such as Arabic, Japanese, and Chinese can enter later with their translation only (section 11).
 
@@ -294,3 +296,8 @@ The owner looked at the Simulator images of the hem, the hero mark of the Capita
 - A thread of a hero bundle can have a fall of brightness that is not data, the two mood colors along its length, and a glow in dark appearance. This is a named exception of the grammar of the [Lumen elements plan](lumen-elements-plan.md#13-the-shared-grammar).
 - The highlight band of a tilt changes a hero thread by 30 % at most. This is a start value; the final value comes from the device. The first limit was 15 %.
 - On the hem the lit part of the selected ray is the dotted guide of the scrub marker.
+
+The owner answered the questions of the [integration record](lumen-elements-integration.md#9-owner-answers-2026-11-29) of the Lumen elements. Two answers change a rule.
+
+- The highlight band of a tilt changes a hero thread by 25 % at most, for each hero bundle. This is one value. It replaces the start value of 30 % of the entry above, the 15 % of the first limit, and the separate value of the spectrum. The [Lumen foundation](overview-visual-foundation.md#motion) has the rule; `LumenHeroBand.limit` has the value.
+- Only the hero of a root moves in a loop. Each other mark moves only as the result of an event. The aurora stays a loop: it is the light, not a mark. The [Lumen foundation](overview-visual-foundation.md#motion) and [section 10](spec/10-motion-and-feedback.md) have the rule.

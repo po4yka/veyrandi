@@ -289,25 +289,13 @@
 
     private struct HeroSurface: ViewModifier {
         let lead: Bool
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @Environment(\.dynamicTypeSize) private var textSize
 
         func body(content: Content) -> some View {
             if lead {
-                let large = textSize.isAccessibilitySize
-                let moves = !reduceMotion && !large
                 content
                     .padding(.horizontal, 4).padding(.bottom, 12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .scrollTransition(.interactive, axis: .vertical) { view, phase in
-                        let leaving = phase == .topLeading ? -phase.value : 0
-                        return
-                            view
-                            .opacity(large ? 1 : 1 - 0.55 * leaving)
-                            .scaleEffect(moves ? 1 - 0.06 * leaving : 1, anchor: .bottom)
-                            .offset(y: moves ? LumenHeroMotion.handOff * leaving : 0)
-                            .blur(radius: moves ? 6 * leaving : 0)
-                    }
+                    .lumenHeroHandOff()
             } else {
                 content
             }

@@ -7,30 +7,39 @@
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+        @Environment(\.lumenOpticsLight) private var optics
+        @Environment(\.isPresented) private var isPresented
 
         func body(content: Content) -> some View {
             let shape = RoundedRectangle(cornerRadius: Lumen.cardRadius, style: .continuous)
             let light = colorScheme == .light
             let strong = contrast == .increased
+            let pane = optics.flatMap { $0.presented == isPresented ? $0 : nil }
             content
                 .padding(padding)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background {
-                    shape.fill(Lumen.surface(reduceTransparency: reduceTransparency))
-                        .overlay {
-                            if let hue, !strong {
-                                shape.fill(
-                                    RadialGradient(
-                                        colors: [hue.opacity(light ? 0.16 : 0.22), hue.opacity(0)],
-                                        center: .topLeading, startRadius: 0, endRadius: 190))
-                            }
+                    Group {
+                        if let pane {
+                            LumenOpticsSurface(light: pane)
+                        } else {
+                            shape.fill(Lumen.surface(reduceTransparency: reduceTransparency))
                         }
+                    }
+                    .overlay {
+                        if let hue, !strong, pane == nil {
+                            shape.fill(
+                                RadialGradient(
+                                    colors: [hue.opacity(light ? 0.16 : 0.22), hue.opacity(0)],
+                                    center: .topLeading, startRadius: 0, endRadius: 190))
+                        }
+                    }
                 }
                 .overlay {
                     Group {
                         if strong {
                             shape.strokeBorder(Color.primary.opacity(0.3), lineWidth: 1.5)
-                        } else {
+                        } else if pane == nil {
                             shape.strokeBorder(
                                 LinearGradient(
                                     colors: [

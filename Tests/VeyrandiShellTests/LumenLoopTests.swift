@@ -54,5 +54,20 @@
                 onScreen: true, sceneActive: state[0], covered: false, reduceMotion: state[1], lowPower: state[2])
             #expect(!runs)
         }
+
+        @Test(arguments: 0..<32)
+        func aHeroLoopRunsOnlyWithNoStopCondition(mask: Int) {
+            let flags = (0..<5).map { mask & (1 << $0) != 0 }
+            let runs = LumenLoop.runs(
+                onScreen: flags[0], sceneActive: flags[1], reduceMotion: flags[2], lowPower: flags[3], hot: flags[4])
+            #expect(runs == (flags[0] && flags[1] && !flags[2] && !flags[3] && !flags[4]))
+        }
+
+        @Test func onlyASeriousOrCriticalThermalStateIsHot() {
+            #expect(!LumenLoop.isHot(.nominal))
+            #expect(!LumenLoop.isHot(.fair))
+            #expect(LumenLoop.isHot(.serious))
+            #expect(LumenLoop.isHot(.critical))
+        }
     }
 #endif

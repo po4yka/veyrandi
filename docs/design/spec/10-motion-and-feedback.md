@@ -26,9 +26,10 @@ decisions in this section are not gated again.
 that shows the light, and that document is the one home of its values. It has
 four exceptions to this section:
 
-- The aurora and the hero current are loops. They are exceptions to "no decorative
-  loops" and to stable chart marks, with the stop conditions of the Lumen
-  foundation.
+- The aurora and the hero mark of a root are loops. They are exceptions to "no
+  decorative loops" and to stable chart marks, with the stop conditions of the
+  Lumen foundation. **Owner decision (2026-11-29):** only the hero of a root
+  moves in a loop. Each other mark moves only as the result of an event.
 - A Lumen card enters the viewport with a scroll transition. It is an exception to
   the platform-only level of the frequency gate and to "no reveal on first view"
   of section 4.
@@ -41,7 +42,11 @@ of the device, to a touch, and to a scroll
 ([light optics](../overview-visual-foundation.md#light-optics)). This reverses
 the verdict of 2026-10-17 against a device motion read for these two layers
 only; a cover and a chart mark get no parallax. Reduce Motion and Low Power Mode
-stop each response. The responses are planned and not built, and a device
+stop each response. **Owner decision (2026-11-29):** the speed of a scroll does
+not move the light. The first build made the folds lean with that speed; the
+light then jumped to each side, and the owner rejected it. The light stays in
+place while its page scrolls (section 9), and a card changes as it moves under
+the light. The responses to a tilt and to a touch are not built, and a device
 motion read needs the privacy review of the root guide before it ships.
 
 **Owner decision (2026-10-04):** "soft and spring-like" means a soft spring with no
