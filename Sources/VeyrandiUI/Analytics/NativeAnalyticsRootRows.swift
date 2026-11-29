@@ -53,7 +53,8 @@
             guard let read = ledger.financialRead, let reporting = currency?.value?.reportingCurrency,
                 let today = NativeFinancialDay.from(referenceDate ?? shell.now)
             else { return nil }
-            return try? .make(plans: read.ledger.planning.subscriptions, today: today, reportingCurrency: reporting)
+            return NativeSubscriptionPlan.ifAvailable(
+                plans: read.ledger.planning.subscriptions, today: today, reportingCurrency: reporting)
         }
 
         var body: some View {
@@ -139,7 +140,7 @@
             guard let purchases, purchases.loaded, let book = ledger.book,
                 let today = NativeFinancialDay.from(referenceDate ?? Date())
             else { return nil }
-            let due = try? NativePurchaseReviews.due(
+            let due = NativePurchaseReviews.dueIfAvailable(
                 ledger: book, book: purchases.book, reportingCurrency: currency?.value?.reportingCurrency,
                 rates: currency?.value?.activeRates ?? [], today: today)
             return due?.count

@@ -18,7 +18,7 @@ struct SystemSurfaceFigure: View {
         _ amount: SystemSurfaceAmount?, currencyCode: String, text: SystemSurfaceText,
         precision: SystemSurfaceText.Precision, size: CGFloat, signed: Bool = false
     ) {
-        let currency = amount?.money.currency ?? (try? Currency(code: currencyCode))
+        let currency = amount?.money.currency ?? (Currency(isoCode: currencyCode))
         self.runs =
             currency.map { text.runs(amount?.money, currency: $0, precision: precision, signed: signed) }
             ?? [SystemSurfaceText.Run(text: "••••", isSymbol: false)]

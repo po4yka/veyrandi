@@ -105,8 +105,8 @@
             if imageData != nil {
                 NativeCaptureDock(enabled: !session.busy, identifier: "native.capture.image.use") {
                     guard let imageData,
-                        let area = try? NativeCaptureCrop(
-                            left: crop.minX, top: crop.minY, width: crop.width, height: crop.height)
+                        let area = NativeCaptureCrop(
+                            area: crop.minX, top: crop.minY, width: crop.width, height: crop.height)
                     else { return }
                     session.readImage(imageData, crop: area, today: today, locale: locale)
                 } label: {
@@ -119,11 +119,17 @@
             guard let item else { return }
             inputFailure = nil
             Task {
-                let data = try? await item.loadTransferable(type: Data.self)
-                guard self.item == item else { return }
-                if let data {
-                    imageData = data; crop = CGRect(x: 0, y: 0, width: 1, height: 1)
-                } else {
+                do {
+                    let data = try await item.loadTransferable(type: Data.self)
+                    guard self.item == item else { return }
+                    if let data {
+                        imageData = data; crop = CGRect(x: 0, y: 0, width: 1, height: 1)
+                    } else {
+                        self.item = nil
+                        inputFailure = .unreadable
+                    }
+                } catch {
+                    guard self.item == item else { return }
                     self.item = nil
                     inputFailure = .unreadable
                 }

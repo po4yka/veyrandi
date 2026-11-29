@@ -4,7 +4,7 @@ Status: Planned. This document defines future scope, not implemented behavior.
 
 ## Purpose
 
-Explain purchase or period cost as an earnings equivalent, without treating it as lost life.
+Explain purchase or period cost as an earnings equivalent. The interface names its work time as life that the person spent ("6 hours of your life", owner decision of 2026-11-27). No text says that a purchase shortens life.
 
 ## Scope
 

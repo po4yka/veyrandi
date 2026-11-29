@@ -21,11 +21,13 @@
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.nativeOverviewSnapshotSession) private var snapshots
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(ShellState.self) private var shell
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.locale) private var locale
-        @Environment(\.dynamicTypeSize) private var textSize
-        @Environment(\.nativePalette) private var palette
+        @Environment(ShellState.self) var shell
+        @Environment(\.amountsHidden) var hidden
+        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
+        @Environment(\.nativeLifeTime) private var lifeTime
+        @Environment(\.locale) var locale
+        @Environment(\.dynamicTypeSize) var textSize
+        @Environment(\.nativePalette) var palette
         @State private var selected: FinancialDate?
         @State private var preview: FinancialDate?
         @State private var parts: [NativeOverviewCategory] = []
@@ -36,7 +38,18 @@
         }
 
         private var summary: DifferenceSummary? {
-            try? snapshot.differenceSummary(hidden: hidden, locale: locale)
+            do {
+                return try snapshot.differenceSummary(
+                    hidden: hidden, locale: locale, lifeTime: lifeTimeUnit ? lifeTime : nil)
+            } catch {
+                NativeFailureLog.record("overview difference summary", error)
+                return nil
+            }
+        }
+
+        var showsHeroFlow: Bool {
+            guard case let .loaded(totals)? = summary?.phase else { return false }
+            return NativeOverviewHero.showsFlow(of: snapshot, hidden: hidden, life: totals.life)
         }
 
         var body: some View {
@@ -242,7 +255,7 @@
                             }
                         }
                     }
-                } else if !showSummary || !NativeOverviewHero.showsFlow(of: snapshot, hidden: hidden) {
+                } else if !showSummary || !showsHeroFlow {
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .firstTextBaseline, spacing: 14) { monthParts }
                         VStack(alignment: .leading, spacing: 4) { monthParts }
@@ -251,73 +264,6 @@
             }
         }
 
-    }
-
-    private struct NativeOverviewReadoutPart: View {
-        let label: LocalizedStringKey
-        let money: Money?
-        let estimated: Bool
-        var positive = false
-        @Environment(\.locale) private var locale
-        @Environment(\.nativePalette) private var palette
-        @Environment(\.dynamicTypeSize) private var textSize
-        @ScaledMetric(relativeTo: .body) private var lineHeight: CGFloat = 24
-
-        private var color: Color { positive ? OverviewColors(palette: palette).positive : .primary }
-        var body: some View {
-            Group {
-                if textSize.isAccessibilitySize {
-                    vertical
-                } else {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            name.fixedSize(horizontal: true, vertical: true)
-                            value.fixedSize(horizontal: true, vertical: true)
-                        }
-                        vertical
-                    }
-                }
-            }
-            .font(.subheadline)
-            .accessibilityElement(children: .combine)
-        }
-
-        private var name: some View {
-            HStack(spacing: 6) {
-                if positive { Circle().fill(color).frame(width: 7, height: 7).accessibilityHidden(true) }
-                Text.shell(label)
-            }
-            .foregroundStyle(color)
-        }
-
-        private var vertical: some View {
-            VStack(alignment: .leading, spacing: 4) {
-                name
-                ViewThatFits(in: .horizontal) {
-                    value.fixedSize(horizontal: true, vertical: true)
-                    ScrollView(.horizontal) { value.fixedSize(horizontal: true, vertical: true) }
-                        .scrollIndicators(.hidden).frame(height: lineHeight)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-
-        private var value: some View {
-            Group {
-                if let money {
-                    Text(verbatim: (estimated ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(money))
-                } else {
-                    Text.shell("Unavailable")
-                }
-            }
-            .monospacedDigit().lineLimit(1).foregroundStyle(color)
-            .accessibilityLabel(Text(verbatim: spoken))
-        }
-
-        private var spoken: String {
-            guard let money else { return Localizer(locale: locale)("Unavailable") }
-            return OverviewPresentation.spoken(money, estimated: estimated, locale: locale)
-        }
     }
 
     private extension NativeOverviewCashFlow {

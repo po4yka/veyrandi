@@ -67,7 +67,7 @@
                 ForEach(sections: content) { section in
                     let rebuilt = Section {
                         let rows = Self.placed(section.content)
-                        ForEach(rows, id: \.key) { row in
+                        ForEach(rows, id: \.identity) { row in
                             if let place = row.place { row.view.lumenListRow(place) } else { row.view }
                         }
                     } header: {
@@ -96,6 +96,35 @@
         }
     }
 
+    private struct LumenFocusRevealModifier<Value: Hashable>: ViewModifier {
+        let focus: Value?
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State private var pending = false
+
+        func body(content: Content) -> some View {
+            ScrollViewReader { proxy in
+                content
+                    .onChange(of: focus) {
+                        pending = focus != nil
+                        reveal(in: proxy)
+                    }
+                    .onScrollGeometryChange(for: CGFloat.self) {
+                        $0.contentInsets.bottom
+                    } action: { _, _ in
+                        reveal(in: proxy)
+                    }
+                    .onScrollPhaseChange { _, phase in
+                        if phase == .interacting { pending = false }
+                    }
+            }
+        }
+
+        private func reveal(in proxy: ScrollViewProxy) {
+            guard pending, let focus else { return }
+            withAnimation(reduceMotion ? nil : Motion.settle()) { proxy.scrollTo(focus, anchor: .top) }
+        }
+    }
+
     private struct LumenPlacedRow {
         struct Key: Hashable {
             let id: Subview.ID
@@ -105,6 +134,8 @@
         let key: Key
         let view: Subview
         let place: LumenRowPlace?
+
+        var identity: AnyHashable { view.containerValues.lumenRowID ?? AnyHashable(key) }
     }
 
     extension LumenListRowsModifier {
@@ -127,6 +158,7 @@
     extension ContainerValues {
         @Entry fileprivate var lumenOpenRow = false
         @Entry fileprivate var lumenSectionID: AnyHashable?
+        @Entry fileprivate var lumenRowID: AnyHashable?
     }
 
     private struct LumenSwipeRowModifier<Leading: View, Trailing: View>: ViewModifier {
@@ -177,6 +209,10 @@
                 LumenSwipeRowModifier(place: place, separate: separate, leading: leading(), trailing: trailing()))
         }
 
+        func lumenRevealsFocus<Value: Hashable>(_ focus: Value?) -> some View {
+            modifier(LumenFocusRevealModifier(focus: focus))
+        }
+
         func lumenListRows(_ active: Bool = true, separate: Bool = false) -> some View {
             modifier(LumenListRowsModifier(active: active, separate: separate))
         }
@@ -191,6 +227,10 @@
 
         func lumenOpenRows() -> some View {
             listRowBackground(Color.clear).listRowSeparator(.hidden).containerValue(\.lumenOpenRow, true)
+        }
+
+        func lumenRowID(_ id: some Hashable) -> some View {
+            self.id(id).containerValue(\.lumenRowID, AnyHashable(id))
         }
 
         func lumenSectionID(_ id: some Hashable) -> some View {

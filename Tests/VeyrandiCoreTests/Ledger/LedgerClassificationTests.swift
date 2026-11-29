@@ -176,7 +176,7 @@ struct LedgerClassificationTests {
         let category = try Category(
             metadata: fixture.metadata, name: "Synthetic", applicability: scenario.applicability, color: .housing)
         let signed = try Money(scenario.signed, currency: .eur)
-        let magnitude = signed.isNegative ? try signed.negated() : signed
+        let magnitude = signed.isNegative ? signed.negated() : signed
         let component = try EventComponent(metadata: fixture.metadata, purpose: scenario.purpose, amount: magnitude)
         let reference = ScopedReference<EventComponent>(spaceID: fixture.metadata.spaceID, id: component.id)
         let movement = try AccountMovement(

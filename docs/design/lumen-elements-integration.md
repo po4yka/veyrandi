@@ -1,0 +1,137 @@
+# Lumen elements: integration into the app (2026-11-29)
+
+Status: a dated record and a proposal, not a rule. It follows the [Lumen elements plan](lumen-elements-plan.md) and the five element records. The owner asked for it on 2026-11-29, together with the merge of the element branches into `main`. Nothing of this record is built: each element is still DEBUG code in the Lumen lab.
+
+## Question
+
+The lab has a selected form for five elements. How do these forms become production screens, in which order, with which shared code, and what must be decided first?
+
+## 1. What is on main after the merge
+
+The lab is `Sources/VeyrandiUI/DesignSystem/LumenLab*.swift`: 29 files with about 5,800 lines, each in a DEBUG condition, with 44 host tests in 5 suites. The app opens it with the `-lumen-lab` argument.
+
+| Element | Place in the app | Selected form | Record | State of the decisions |
+| --- | --- | --- | --- | --- |
+| The reserve | The lead of the Planning root | Wedge, with the thread edge and a pitch of 4 pt | [reserve](lumen-elements-reserve.md) | Each question has an owner answer. The motion of a data change is not designed |
+| The spectrum | The lead of the Analytics root | Form A, the prism fan, with the soft thread treatment | [spectrum](lumen-elements-spectrum.md) | Nine owner answers. The record has nine build steps |
+| The hem | The lead of the Capital root | The Sheet | [hem](lumen-elements-hem.md) | The owner answers are in the decision log and in section 5. The record has no build steps |
+| The sentence chip | The summary sentence of each root that has one | The bead with the light trail (look J) and a cast of 0.45 s on a category change | [chip](lumen-elements-chip.md) | The direction is accepted. About eleven points are open, and no dated decision names the final look |
+| The goal mark | The goal tile of Overview, the goal page | Focus: 24 threads through a lens to one target point, with one pass of 1.5 s | [goal](lumen-elements-goal.md) | The form is selected. The mark is not a ring, and sections 4 and 10 require a ring. The compact form for a tile and a widget is not decided |
+| The day line | The lead of the Transactions root | The first prototype only | [plan 2.2](lumen-elements-plan.md#22-transactions-the-day-line) | No audit was made, as the other four hero marks had |
+| The current | The lead of the Overview root | Built in production | [plan R8](lumen-elements-plan.md#r8-the-hero-current) | The slow wave waits for the owner. It is the most expensive loop |
+
+Also in the tree, from another line of work: the light optics field (`LumenOptics*.swift`, about 1,000 lines, gallery argument `-show-light-optics`) with its own tilt filter, scroll response, and device motion read.
+
+## 2. Principles
+
+1. **Lab code is the evidence, not the product.** A production element is new code in `Sources/VeyrandiUI/DesignSystem`. It takes two things from the lab: the math types that have host tests, and the measured values. It does not take the lab pages, the presets, the launch arguments, or a drawing type that a record calls throwaway.
+2. **One element, one bounded change.** Each element changes the contract of a root, so each gets one OpenSpec change as the [development workflow](../development-workflow.md) states: the rule text of the sections first, then the code, then the evidence. The change replaces the old mark in the same change. The app keeps no second path and no switch between the old mark and the new mark.
+3. **The shared code comes first.** Four elements are thread bundles. Today each has its own band, its own loop clock, and its own paint. A production element must not copy them a fifth time.
+4. **The lab gets smaller with each element.** When an element ships, its lab variant goes in the same change. One lab page stays for it: the production component with the synthetic presets, for a review and for a measurement.
+5. **A device trace is a gate.** The plan measured that a hitch table alone does not show a lost frame. Each element has the gate values of [section 6](#6-gates-for-each-element) before it replaces a production mark.
+6. **The heroes do not wait for the light.** A hero is ink on the open page. It needs the light optics only for three inputs: the tilt, the mood of the root, and the glow layer. Each has a value today, so the two lines of work go in parallel.
+
+## 3. Shared work before the first element
+
+| # | Work | Why | Size |
+| --- | --- | --- | --- |
+| S1 | **One highlight band.** One production type draws the band as one composited gradient above a thread layer, with no redraw of the canvas | The lab has four band types (the first kit, the reserve, the fan, the hem). The first one lost one third of the frames. The spectrum record found the composited form; no device trace confirms it | M |
+| S2 | **One band limit.** One constant with one owner value | Three values exist: 30 % as the shared start value (the hem, in the decision log), 25 % for the reserve, and 15 % on the threads with a band on the glow layer for the spectrum. See [section 7](#7-conflicts-between-the-records) | S, after a look on the device |
+| S3 | **One tilt source.** The heroes read the tilt from the light optics responses | The tree has two reads of the device attitude: `App/NativeLightOpticsMotion.swift` of the light optics and the DEBUG read of the lab in `App/VeyrandiApp.swift`. The Tilt effects switch of Settings must stop one source | S |
+| S4 | **One loop clock.** One type owns the stop conditions of a hero loop: on screen, scene active, Reduce Motion, Low Power Mode, and the thermal state | The current, the first kit, and each element have a copy. The thermal state is only in the lab copy | S |
+| S5 | **One thread kit.** The stroke set, the head, the running light for the two appearances, and the mood colors of a thread | The paint of the reserve, the fan, the hem, and the goal are four files with the same idea. The running light in light appearance needs one answer, and each record gave its own | M |
+| S6 | **One hand-off modifier.** The fall of a hero when it leaves the top of the screen | The three values are literals in the Overview hero, and the hem lab has a copy | S |
+| S7 | **The mood of a root from its hero.** `LumenRootBackdrop` takes the state of the hero of its root | Owner decision 7 of the plan. Planning has three states by the pace; Capital reads the sign of the net worth | S for each root, with its element |
+| S8 | **The thread split in a shared place.** `LumenHeroThreads.split` moves out of its iOS file, with a parameter for the least count | The spectrum, the reserve, and the goal need it in host tests | S |
+
+S1, S3, S4, S5, and S6 are one change with no visible effect: the current is their first user, so its picture must stay equal, pixel for pixel, in the snapshot tests. This change is also the place to make the current cheaper: it costs 23 % to 26 % of one core, about two times the cost of the reserve prototype.
+
+## 4. The elements
+
+The paths of this table are below `Sources/VeyrandiUI/`.
+
+| Order | Element | Production files that change | Data that it reads | What is not there today |
+| --- | --- | --- | --- | --- |
+| 0 | The color of the data spans | The branch `fix/sentence-data-span-color` (commit `669b007e1`), not merged | None | Nothing. It is ready and it is the first step of the chip record |
+| 1 | The reserve | `Planning/NativeBudgetLeadCard.swift`, `NativeBudgetPacePlot.swift`, `NativeBudgetPaceChart.swift`, `NativeBudgetBar.swift` | `NativeBudgetPace` of `VeyrandiApplication`. The even pace that knows the planned payments gives the end of each track | The motion of a data change (a save, a Cover); the ink bleed in clear frames; the spoken value of the adjustable element (AXe shows "nan") |
+| 2 | The spectrum | `Analytics/NativeAnalyticsLead.swift`; the grouping that the category strip and the Flow bands also use | The four largest categories and Other of the report, from one shared grouping | The ranked list for an accessibility text size; the period change; the incomplete total; a negative category; Increase Contrast |
+| 3 | The hem | `Capital/NativeCapitalLead.swift`, `Overview/NativeNetWorthHistoryChart.swift`; `Overview/NativeCapitalBalanceBar.swift` leaves the lead | The monthly points of the capital snapshot (`capital.monthly`), with assets and liabilities for each point | The build steps; the ring of the press and hold; a long range on a device |
+| 4 | The chip | `SummaryCard/SummarySentence.swift`, `Marks/NativeEntityMark.swift`, `DesignSystem/LumenSurface.swift` (the badge and the wash), the token source for the peak values | None new | The final look; the forms for Increase Contrast and Reduce Transparency; the mirror of the light; the cast between two layouts |
+| 5 | The goal mark | `DesignSystem/LumenTileRing.swift`, `Overview/NativeOverviewTileChart.swift` (its one caller), the goal page | The funded share and the target of a goal | The compact form; the rule text of sections 4 and 10; the film color; the mood of a goal page |
+| 6 | The day line | `Destinations/TransactionsRoot.swift` and its period row | The daily totals that the Over time chart has | An audit and a second round, as the other four heroes had |
+
+Reasons for the order:
+
+- **The reserve is first.** Each of its questions has an answer, its data type exists, and it replaces two marks with one. It is the best test of the shared kit.
+- **The spectrum is second.** Its record has the most complete build steps, and its grouping work also corrects the agreement of three marks.
+- **The hem is third.** It has the most new rules (they are in the decision log), and it needs the series of snapshots with its range control.
+- **The chip is fourth,** although it is small. It is on each root that has a sentence, so an error shows on each root, and its final look is not dated.
+- **The goal mark is fifth.** The selected form breaks a contract (a ring), and the place that a person sees most often, the Overview tile, has no form.
+- **Step 0 can go at once.** It is a correction of `main`, not a part of the design work.
+
+## 5. Dependencies
+
+| Element | Needs the shared work | Needs the light optics | Needs an owner answer first |
+| --- | --- | --- | --- |
+| The reserve | S1 to S7 | The tilt (S3); the surplus and deficit colors of the mood palette | S2 |
+| The spectrum | S1 to S5, S8 | The tilt; the glow layer for the band in dark appearance | S2 |
+| The hem | S1 to S7 | The tilt; the mood colors; the bright color of the light for the earlier periods | S2 |
+| The chip | None of S1 to S8 | The light vector for the rim and the trail; the veil, because a sentence in a card is on a veil | The final look, and the tilt question of section 7 |
+| The goal mark | S4, S5, S8 | The colors of the light for the film, if the owner selects them; the fringe of the veil edge | The contract of the ring, the compact form, the film color |
+| The day line | S5 | None | An audit |
+
+The light optics change of the Overview root can land before, between, or after these elements. The only hard order is S3: the tilt source must be the one of the light optics before an element reads a tilt in production.
+
+## 6. Gates for each element
+
+An element replaces a production mark only when each line holds:
+
+1. The host tests of its math pass, and the math types are not in a DEBUG condition.
+2. Snapshot images exist for each state of its record in light and dark appearance, with Increase Contrast, and at an accessibility text size.
+3. A UI test operates its scrub or its selection, and VoiceOver speaks its value.
+4. A trace on the iPhone 17 Pro Max with the Animation Hitches template shows 58 or more displayed frames each second with the loop, and the same with a tilt that changes 60 times each second. The plan measured 39 to 41 for the first band.
+5. Its loop costs no more of one core than the first reserve prototype did: 12.5 %. The current costs 23 % to 26 % today and has the same target.
+6. One hero loop is on a screen. The plan measured three loops at about one third of one core; that is a proposal of the plan, not an owner decision.
+7. The owner saw it on the device in motion. Each selected form was selected from Simulator images or from one look; no form has a device trace.
+8. The lab variant of the element is removed in the same change.
+
+## 7. Conflicts between the records
+
+The five sessions worked at the same time. The merge showed these points; each needs one answer before the build.
+
+1. **The highlight band has three limits.** The plan had 15 % (decision 18). The reserve record selected 25 % with a control from 15 % to 40 %. The hem record raised the shared start value to 30 % "for each hero bundle" and wrote it into the decision log. The spectrum record keeps 15 % on the threads and adds a band on the glow layer in dark appearance. On the merged tree the shared constant is 30 %, the reserve keeps 25 %, and the spectrum follows the shared constant. The merge also broke one reserve test for this reason; commit `9bac2abf6` corrected it.
+2. **The tilt of the gem.** Plan decision 1 keeps the tilt of 6 degrees. The chip record replaces it for the chip with a round gem that has no tilt, and it has no dated owner sentence for that change.
+3. **The goal mark is not a ring.** Section 4 names "a progress ring", section 10 names "the ring fills", and plan decisions 11 and 22 name "the goal ring". Focus is a bundle of threads with a target point.
+4. **The plan record has two authors now.** The hem session wrote decisions 25 to 31 into the plan, the decision log, and section 5. The decisions of the reserve, the spectrum, the chip, and the goal are only in their own records, and the decision log does not have them.
+5. **The file length limit of `main` is lower than the one of the lab branch.** One lab file was over it after the merge; commit `d8dfa8bca` split it.
+
+## 8. Questions for the owner
+
+1. **The band limit.** One value for each hero bundle, from one look at the reserve, the spectrum, and the hem on the device. Or a value for each mark, which this record does not recommend.
+2. **The order.** Reserve, spectrum, hem, chip, goal, day line, with the shared work first. Or the chip first, because it is on the first screen.
+3. **The gem.** Round with no tilt in the chip, as the chip record has it, and the tilt only on a trip cover?
+4. **The goal mark.** Does Focus replace the ring in the Overview tile also, or does a compact place keep a ring?
+5. **The decision log.** Who writes the decisions of the four records into it? The log has one owner session, and that session did not see these decisions.
+6. **One loop on a screen.** Is this proposal a rule?
+
+## 9. Owner answers (2026-11-29)
+
+The owner answered four questions of section 8 on 2026-11-29, each from a list of options.
+
+| Question | Answer |
+| --- | --- |
+| 1. The band limit | **25 % for each hero bundle.** One value. It replaces the 30 % of the hem record, the 15 % of plan decision 18, and the separate value of the spectrum. The session of the shared kit writes the constant and corrects the decision log and section 5 |
+| 3. The gem | **Round, with no tilt, in the chip.** The tilt of 6 degrees stays only on a trip cover. This replaces plan decision 1 for the chip |
+| 4. The goal mark | **Show compact variants first.** The goal session draws two or three compact forms of Focus for the Overview tile and the owner selects one before the tile changes. The large form goes into the app with no more questions |
+| 6. One loop on a screen | **It is a rule.** Only the hero of a root moves in a loop. Each other mark moves only as the result of an event |
+
+Question 2 (the order) has no answer and needs none: the chip, the day line, and the compact goal forms do not need the shared kit, so they start at the same time as the kit. The reserve, the spectrum, the hem, and the large goal form start when the kit is on `main`. Question 5 (the decision log) follows the [design guide](AGENTS.md): each element change adds its own dated entries to the log.
+
+Step 0, the color of the data spans, is merged (commit `c2147fa5f`).
+
+## Limits of this evidence
+
+- No element ran in production code. Each size in this record is an estimate.
+- The summaries of the five records came from a read of each record by a helper agent with a limit of tool calls. The goal and the hem records have no build steps, so their rows in section 4 are the proposal of this record.
+- The production data types of section 4 were found by name in the code. No adapter was written, so a missing value (for example the assets of each monthly point) is possible.
+- The merged tree was checked with the lint, the 44 host tests, a Simulator build, and one screenshot of each lab page. No snapshot test, no UI test, and no device trace ran on it.

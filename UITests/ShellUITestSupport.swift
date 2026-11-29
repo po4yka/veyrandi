@@ -8,6 +8,10 @@ enum ShellLaunch {
     static let russian = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
 
     static let largestText = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+
+    static let rightToLeftDoubleLength = [
+        "-AppleTextDirection", "YES", "-NSForceRightToLeftWritingDirection", "YES", "-NSDoubleLocalizedStrings", "YES",
+    ]
 }
 
 @MainActor
@@ -243,6 +247,16 @@ enum ShellRoot: Int, CaseIterable {
 }
 
 let shellTimeout: TimeInterval = 10
+
+@MainActor
+func waitForPreparedFileScope(in app: XCUIApplication) -> Bool {
+    waitForFileStep("native.data.backup.scope", in: app)
+}
+
+@MainActor
+func waitForFileStep(_ identifier: String, in app: XCUIApplication) -> Bool {
+    app.shellElement(identifier).waitForExistence(timeout: shellTimeout * 4)
+}
 
 nonisolated func restoreShellPortrait() {
     precondition(Thread.isMainThread, "XCTest orientation cleanup must run on its documented main thread.")

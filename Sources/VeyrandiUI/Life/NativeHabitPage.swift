@@ -22,7 +22,7 @@
             LumenList {
                 if let habit, let today {
                     let summary = ledger.financialRead.flatMap {
-                        try? NativeHabitRecords.summary(habit, read: $0, cutoff: today)
+                        NativeHabitRecords.summaryIfAvailable(habit, read: $0, cutoff: today)
                     }
                     summarySection(summary)
                     slotsSection(habit, summary: summary)

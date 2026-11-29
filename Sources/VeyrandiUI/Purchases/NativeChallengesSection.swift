@@ -58,7 +58,7 @@
             _ challenge: NativeSpendingChallenge, book: LedgerBook, today: FinancialDate
         ) -> some View {
             let captures = session.book.captures
-            let result = try? NativeChallenges.days(challenge, ledger: book, captures: captures, today: today)
+            let result = NativeChallenges.daysIfAvailable(challenge, ledger: book, captures: captures, today: today)
             if let states = result {
                 let avoided = states.filter { $0.state == .avoided }.count
                 let consumed = states.filter { $0.state == .consumed }.count
@@ -80,7 +80,7 @@
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
 
         var body: some View {
-            let status = try? NativeChallenges.status(
+            let status = NativeChallenges.statusIfAvailable(
                 challenge, read: read, rates: currency?.value?.activeRates, captures: session.book.captures,
                 today: today)
             switch status {
@@ -239,7 +239,7 @@
 
         private func save() async {
             guard let currency, let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end),
-                let money = try? LocalizedMoneyInput.parse(allowance, currency: currency, locale: locale)
+                let money = LocalizedMoneyInput.money(allowance, currency: currency, locale: locale)
             else { failed = true; return }
             let saved = await session.update { book in
                 let challenge = try NativeSpendingChallenge(

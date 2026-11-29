@@ -32,17 +32,17 @@
 
         @ViewBuilder private func content(_ position: NoncashPosition, day: FinancialDate) -> some View {
             let current = position.valuation(asOf: day)
-            let share = try? position.ownedValue(asOf: day)
+            let share = position.ownedValueIfKnown(asOf: day)
             Section {
                 LabeledContent {
                     OverviewAmount(
-                        money: OverviewPresentation.money(share ?? nil),
-                        estimated: OverviewPresentation.wasRounded(share ?? nil))
+                        money: OverviewPresentation.money(share),
+                        estimated: OverviewPresentation.wasRounded(share))
                 } label: {
                     Text.shell(position.definition.direction == .asset ? "Owned value" : "Owed amount")
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier("native.noncash.value")
-                if (try? position.isStale(asOf: day)) == true {
+                if position.isStaleIfKnown(asOf: day) {
                     Text.shell("This value is older than its freshness limit.")
                         .accessibilityIdentifier("native.noncash.stale")
                 }

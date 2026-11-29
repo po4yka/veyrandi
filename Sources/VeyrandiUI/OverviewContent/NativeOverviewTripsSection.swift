@@ -158,14 +158,13 @@
 
         private func share(_ spent: Money, scale: Int) -> Decimal? {
             guard trip.definition.budget.isPositive,
-                let share = try? ExactRational(spent.amount).divided(by: ExactRational(trip.definition.budget.amount)),
-                let value = try? share.quantized(using: .init(scale: scale))
+                let value = spent.amount.shareIfAvailable(of: trip.definition.budget.amount, scale: scale)
             else { return nil }
-            return value.value.decimalValue
+            return value.decimalValue
         }
 
         private static func fraction(_ share: Decimal) -> Double {
-            min(1, max(0, NSDecimalNumber(decimal: share).doubleValue))
+            NativeChartValue.unit(share)
         }
 
         private func percent(_ share: Decimal, approximate: Bool) -> String {

@@ -1,0 +1,392 @@
+# Light optics research (2026-11-28)
+
+Status: a dated record, not a rule. It holds the audit of the light and the veil on 2026-11-28, the review of three research reports, and the verdict for each technique. The direction that came from it is in the [Lumen foundation](overview-visual-foundation.md#light-optics). [Section 9](spec/09-visual-system.md#stage-boundary) owns the stage boundary. Nothing of the direction is built.
+
+## Question
+
+How can the light and the veil look less generic, have a higher quality, and give a strong first impression, and stay native to iOS 27?
+
+**Owner request (2026-11-28):**
+
+1. Make the aurora less distracting and less bright, and more effective where it reflects and refracts in glass.
+2. Make the cards more interesting in their look and in their response to the movement of the phone, to a touch, and to a scroll. The same applies to the background.
+3. Raise the technical level of each algorithm and calculation: the Metal effects and the procedural generation go one level up.
+
+The owner set no limit on the complexity of an idea or on the size of a design or code change. The owner permits changes to `AGENTS.md`, `DESIGN.md`, and the color palette for this work. The connected iPhone 17 Pro Max is the check device.
+
+## Inputs
+
+| Input | What it is |
+| --- | --- |
+| "Стекло и свет в iOS 26/27: преломление, дифракция, процедурная аврора" (<https://claude.ai/artifact/UFCpzqadFdugRfuaHbYwTH>) | The first report: system Liquid Glass, SwiftUI shaders, a lens from a signed distance function, a procedural aurora |
+| "Математика стекла и света: алгоритмы и формулы" (<https://claude.ai/artifact/BXobbnJYVbdWgf8pajfpRB>) | The math report: formulas and numeric checks for refraction, dispersion, thin films, diffraction, caustics, filters, and springs |
+| "Metal в iOS 27: возможности для стекла, света и авроры" (<https://claude.ai/artifact/7vqMnyGzTK2D2T2uTLW4cW>) | The Metal report: Metal 4, one render pass on a tile-based GPU, extended dynamic range, tools |
+| `aurora_lens.py`, `math_checks.py`, `slop_metrics.py` | The CPU reference scripts of the reports. They are not in the repository |
+| The installed app on an iPhone 17 Pro Max | Four screenshots of the Overview root in light appearance, about 3 seconds apart |
+
+## Audit of the current state
+
+### Measured on the device
+
+Method: `xcrun devicectl device capture screenshot` on the launched app, then the `metrics` function of `slop_metrics.py` on the top 30 % of the frame (the aurora zone) and the mean absolute difference between frames. The installed build can be older than `main`.
+
+| Measure | Value | Meaning |
+| --- | --- | --- |
+| Mean chroma of the aurora zone (OKLab) | 0.031 | The color is weak. Brightness is not the problem |
+| Mean difference between frames about 3 seconds apart | 3.6 to 10.3 of 255 levels | The whole background changes color. This is the distraction |
+| Hue of the zone, weighted by chroma | 53 % in 180° to 210°; 46 % in 210° to 300° | Mint, azure, and violet: the most common generated gradient |
+| Structure of the zone (fine detail against coarse detail) | 0.92 with status bar text; the field alone has no edge | Soft areas with no form |
+
+In about 10 seconds the top of the screen changed from mint to blue-lavender. No frame shows a shape.
+
+### Found in the code
+
+- `lumenAurora` in `LumenEffects.metal` mixes three mood colors with five value-noise reads for each pixel. It has no curtain model. Its hash is `fract(sin(...))`, which can differ between GPUs.
+- `lumenCard` in `LumenSurface.swift` is a flat fill at the veil opacity, a radial wash of the hue in one corner, and a hairline with a linear gradient. The card does not read the light behind it.
+- The light and the veil share no data. The aurora does not know where a card is, and a card does not know what light is behind it.
+- No file imports Core Motion. A touch gives a scale of 0.97 and a fill. A scroll gives only the card entrance.
+- `LumenHeroCurrent` (24 threads) is the one custom element that no other product has. Keep it.
+- These parts are correct and stay: the stop conditions of the loops, `LumenAuroraContrastTests`, and the dither at the end of the shader.
+
+## Review of the reports
+
+### What the scripts confirm
+
+- `math_checks.py`: each of its ten blocks gives the numbers of the math report.
+- `aurora_lens.py`: the mean luminance of the aurora (1.7 % to 2.0 %, linear) and the largest lens sample offset (33.2 px) agree with the first report.
+- `slop_metrics.py`: the luminance, the colored area, the detail ratio, and the share of the blue-violet band agree with the report.
+
+### What they do not confirm
+
+- **Anisotropy.** The report gives 0.94 for blobs against 0.58 to 0.63 for the aurora. The script gives 0.17 against 0.11 to 0.21. The report used another version of the measure. Its conclusion stays: this measure does not separate the two images. A local measure with an energy weight is necessary.
+- **The 8 % threshold.** The report says that 99 % of the pixels are darker than 8 %. For seed 7 the 99th percentile is 8.3 %.
+- **White point.** The report says that the spectral method does not shift white. The script prints that a flat spectrum becomes (1.20, 0.95, 0.91) in linear sRGB. A port must divide each channel by the sum of its weights.
+- **Two luminance spaces.** The 1.7 % to 2.0 % values are linear, before the tone curve. A screenshot gives 2.7 % to 3.1 %, and its 99th percentile reaches 11.8 %. A check of screenshots needs thresholds from the screenshot space.
+- **Boundaries of the wave simulation.** The script uses a grid that wraps at its edges. A glass shape needs a boundary that reflects or absorbs.
+
+### Assessment
+
+- **The reports describe light that emits on a dark base.** A light page cannot emit. On white, color is possible only as a tint. In light appearance the strong effect must come from optics: refraction at an edge, a dispersion fringe, a rim, a highlight, a caustic. The curtain of the reports belongs to dark appearance.
+- **The physical aurora colors agree with the meaning of the moods.** The green line of oxygen (557.7 nm) is the surplus. The red line of oxygen (630 nm) is the deficit. This gives the palette a reason that the mint, azure, and violet triad does not have.
+- **A SwiftUI shader cannot read the content behind its view.** `layerEffect` samples only the layer of its own view (Apple documentation, checked on 2026-11-28). The light is procedural, so a card shader can compute the same light again at the refracted point. This gives refraction with no backdrop capture and no blur pass.
+- **A structured light also helps system glass.** Liquid Glass refracts its backdrop. A light with form gives the system bars and controls something to refract, with no change to them.
+
+## Technique verdicts
+
+| Technique | Source | Verdict | Reason |
+| --- | --- | --- | --- |
+| Integer hash (PCG) in place of `fract(sin())` | math report | Adopt | Stable between GPUs; the CPU copy gives the same values |
+| Curtain model: hem, rays, folds, domain warp | first report, `aurora_lens.py` | Adopt | Gives the light a form; the script shows the structure |
+| Height profile of the curtain (Lazarev) | math report | Adopt for dark appearance | The emissive curtain is correct only on a dark base |
+| Rounded-rectangle distance function with a bevel height | first report | Adopt | The shape of the optical veil |
+| Refraction (Snell) of the light at the bevel | first report, math report | Adopt | The main effect of the veil; computed from the light function, not from a backdrop |
+| Dispersion with the Cauchy model, three samples at the edge band only | math report | Adopt, with the weight sum for each channel | The fringe at the edge; the weight sum keeps white neutral |
+| Fresnel rim (Schlick) and a darker edge | first report | Adopt | Depth with no shadow |
+| One Euro filter for the device attitude | math report | Adopt | 0.66 mrad of jitter at 17 ms of lag in the script, against 117 ms for a plain low-pass filter |
+| Spring in closed form | math report | Adopt | One state for the scroll and touch response, with no integration error |
+| Triangular dither at the output | first report | Keep | The shader has it; compare with `Shader.dithersColor` |
+| Analytic frost: the light function with its high frequencies removed | this research | Adopt | A frosted middle of a card with no blur pass |
+| Damped ring in closed form for a touch | this research | Adopt | Replaces the wave simulation; needs no buffer between frames |
+| Wave equation with a caustic from the Jacobian | math report | Reject for the veil | Needs state between frames, which a SwiftUI shader does not have, and a non-periodic boundary |
+| Stable fluids | math report | Reject | State between frames; a curl-noise warp of the light function gives the flow |
+| Dual-filter blur | math report | Not necessary | The analytic frost replaces it |
+| Starburst from a Fourier transform of an aperture | math report | Reject | The result is mostly gray; color shows only in the fine fringes |
+| Thin film (Airy sum), anisotropic GGX, glints | math report | Open | For single elements, not for the page; the elements plan decides |
+| One Metal layer: `rgba16Float`, extended dynamic range highlights, the Metal 4 compiler and pipelines | Metal report | Later, by measurement | Necessary only for highlights brighter than white, or if the SwiftUI shaders do not keep the frame time |
+| Synchronised Metal layer that also draws the cards | Metal report | Reject | A separate layer can be one frame behind the SwiftUI content during a scroll; a shader on the card has no lag |
+| MetalFX, ray tracing, mesh shaders, machine learning in a shader | Metal report | Not necessary | No use in a two-dimensional light |
+
+## Prototype results
+
+The Debug gallery `LumenOpticsGallery` shows an Overview-like page with three states: Today (the current light and veil, as the control), Rays, and Curtain. The two variants have the same optical card and differ in the form of the light: Rays has light from the top with a soft lower end, and Curtain has a hem with a decay above it. A switch selects the mood and the aurora line colors. `LumenOptics.metal` holds the one light function, the page shader, and the card shader. The prototype has no response to tilt, touch, or scroll speed; the lamp direction is fixed.
+
+Measured on the iPhone 17 Pro Max on 2026-11-28:
+
+| Measure | Today | Rays | Curtain |
+| --- | --- | --- | --- |
+| Mean change of the top 30 % of the screen between captures about 4 seconds apart, of 255 levels | 3.6 to 10.3 | 0.6 to 0.7 | 0.4 to 0.5 |
+| Mean distance of the strip under the status bar from the page color, light appearance, of 255 levels | 34.6 | 14.7 | 7.6 |
+| The same in dark appearance | 63.1 | 31.2 | 22.5 |
+| Contrast of the "Difference" caption against the brightest pixel behind it, light and dark (reviewer estimate) | 4.77:1 and 6.98:1 | 5.1:1 and 7.33:1 | 5.13:1 and 7.13:1 |
+
+The strength values are from the build before the review fixes. A 12 second Animation Hitches trace of Curtain in dark appearance at rest gave no hitch, a render time of 4.1 ms median and 6.1 ms maximum, a GPU time of 0.6 ms median and 7.1 ms at the 95th percentile, and a nominal thermal state.
+
+An independent design review of the first build found a soft pillow edge in light appearance, a bright outline with a second border in dark appearance, a colored glow border, and a light with too little form in light appearance. The build after it removes the shade, puts a hairline of the label color at each edge, keeps the mirror line on the edges that face the lamp only, limits the color in the rim and lets it fade with the distance from the curtain, and gives the rays more contrast.
+
+Not done in the prototype, for the production stages:
+
+- The corners of the card shader are circular; the design asks for continuous corners.
+- Each card has its own 30 Hz loop, and only Reduce Motion stops it. Production needs one loop with the stop conditions of the Lumen foundation.
+- A card reads the light in window coordinates. A page in a push transition or an iPad detail pane needs the coordinate space of its backdrop.
+- The share of the card color is a constant, not the `veilAlpha` token.
+- The gain of the light in the bevel can pass the contrast limit of text. Text stays off the bevel today because the card padding is larger than the bevel.
+- The dark appearance after the review fixes was not captured, and no trace exists during a scroll. A scroll runs the card shader at the display rate, and 7 ms of GPU time is near the 8.3 ms frame of a 120 Hz display.
+- The dispersion fringe is not visible in the captures at the tested values.
+
+### Audit of the prototype (2026-11-28)
+
+Method: the OKLab distance times 100 between two areas of a device capture. A distance of about 2 is just visible, and 5 is clear. The values of the build after the review fixes are in light appearance only.
+
+| Measure, light appearance, card at rest | Today | Prototype after the fixes |
+| --- | --- | --- |
+| Middle of the first card against the page | 4.6 | 1.6 |
+| Strongest line at the top edge of the card against the page | 4.1 | 1.6 to 2.0 |
+| Largest chroma in the rim and the bevel | 2.0 | 0.8 to 1.1 |
+| Bevel against the middle of the card | 0.7 | 0.6 to 0.7 |
+| Part of the flat open page above the cards where the light is visible | 100 % | 15 % to 28 % |
+
+- In light appearance at rest the optics of the card is not visible. The card is also less distinct than the card of today: the veil is 40 % of the card color above the page, and it separated the card from the page only because the page had a tint. A quiet page needs a stronger veil or a stronger edge.
+- A card under the light, in the build before the fixes, had a bevel at 2.7 to 3.0 against its middle and a chroma of 2.6 to 4.5: just visible.
+- In dark appearance, in the build before the fixes, the card was clear: the bevel at 5.5 to 9.7 against the middle, and the edge line at 48 to 60 against the page.
+- Cause in the shader: each of the two ways in which a card uses the light needs the light near the card. The refraction reads the light at most 8 pt from the pixel, and the light ends at 190 pt to 400 pt from the top, above the first card. The mirror line reads one far point, but it is 1.5 pt wide and gets at most 22 % of the light color at the first card. The lamp direction is a constant that does not follow the light.
+- A slab that faces the viewer cannot reflect a light that is behind it. The physical ways for that light to show in a card are transmission through the slab and light that enters an edge and travels inside the slab (an edge-lit panel). A reflection shows what is in front of the slab, so it belongs to the tilt response.
+
+### Edge-lit card (2026-11-28)
+
+The owner accepted the model of the audit, and the prototype has it. The curtain is a lamp above the page, and its light reaches a card in three ways.
+
+1. Through the slab, as before: refraction at the bevel and a frosted middle. This needs the light behind the card, so it shows in a scroll.
+2. Into the top edge. The light of the curtain above the card enters the top edge, travels in the slab, and the frost shows it as a tint that fades with the depth (150 pt). The rays of the curtain continue in the card and get softer with the depth. A card nearer to the curtain gets more light, so a card gets brighter as it scrolls to the light. The light that is left at the bottom edge falls on the page as a small pool.
+3. On the rim. The lamp direction comes from the light: the top line of a card is bright where the curtain above it is bright, and the sheen leans to the brighter side. The constant lamp direction is gone.
+
+The slab collects light along its edge, so the tint in a card can be stronger than the light on the open page. In the area with text its alpha stays under the smallest text limit of the three colors, or under the alpha of the light itself. The hairline at the edge is stronger than before.
+
+| Measure, first card at rest | Today | First fix build | Edge-lit build |
+| --- | --- | --- | --- |
+| Edge line against the page, light appearance | 3.9 | 1.7 | 6.0 to 7.2 |
+| Top of the card against the page, light appearance | 3.7 | 1.6 | 2.0 to 2.9 |
+| Rays in the top band of the card, range in levels of 255, light appearance | no rays | 0.7 | 7.1 to 8.2 |
+| Top of the card against the page, dark appearance | 1.1 | not captured | 11.9 to 14.7 |
+| Rays in the top band of the card, dark appearance | no rays | not captured | 10.6 to 25.6 |
+| Contrast of the secondary label color on the most tinted row of the card, light and dark | 9.8:1 and 15.9:1 | 10.2:1 in light | 9.1:1 and 12.0:1 |
+
+A 12 second Animation Hitches trace of Curtain in dark appearance at rest gave no hitch, a render time of 5.3 ms median and 13.1 ms maximum, a GPU time of 0.8 ms median and 6.9 ms at the 95th percentile, and a nominal thermal state.
+
+Still open: a card that is near the curtain with the aurora line colors in dark appearance gets a tint at the limit over its whole area, which can compete with its content (the gain is the `guide` value of the variant); the reflection of the curtain on the front of a card belongs to the tilt response and is not built; no trace exists during a scroll.
+
+### Tilt response (2026-11-28)
+
+The prototype has the response to the tilt of the device. The App target reads the gravity of the device motion service (Core Motion) at 60 Hz and gives it to the gallery; `VeyrandiUI` cannot import Core Motion (`config/module-imports.json`). The tilt is the gravity against a rest value that follows the device with a time of 4 seconds, so each way to hold the phone becomes the neutral position. `LumenTiltFilter` (a One Euro filter) removes the shake of the hand; its test checks a steady value, a shake, and a quick tilt.
+
+The tilt does three things in the shaders:
+
+- The front of a card reflects a sky that holds the same curtain. A tilt moves the reflection across the card, and a larger tilt makes it stronger. In the text area the tint in the slab and the reflection together stay under the text limit.
+- The sheen of the rim leans to the side of the tilt.
+- The light of the page shifts by 6 pt at most.
+
+Measured with a fixed tilt and one fixed pattern of the light (`-light-optics-seed`):
+
+| Change against no tilt, of 255 levels | Tilt 0.15 (about 9°) | Tilt 0.3 (about 17°) |
+| --- | --- | --- |
+| Top of the first card, dark appearance | 5.1 | 13.2 |
+| Top of the first card, light appearance | 1.6 | 4.6 |
+| Open page | 0.2 to 0.4 | 0.7 to 1.0 |
+| Contrast of the secondary label color on the most tinted pixel, light and dark | 8.9:1 and 11.7:1 | 8.8:1 and 11.3:1 |
+
+Load, not settled:
+
+- The first build with the tilt drew at 60 Hz and read the noise at each pixel of the screen. A 12 second trace gave a GPU time of 29.9 ms median and 351 hitches, and the thermal state went from nominal to fair and then to serious.
+- Two changes followed. The light function reads no noise below the lowest hem, which changes no pixel. The gallery draws at 30 Hz again; the sensor stays at 60 Hz.
+- Three traces after the first change gave 0 to 2 hitches, but the device was hot, on a charger, and its screen was shared, so the values are not a clean measure. A trace on a cool device, at rest and with the device in motion, is necessary before a production stage.
+- The last build (30 Hz, the live sensor, the device at rest) gave 1 hitch in 12 seconds, a GPU time of 1.2 ms median and 6.0 ms at the 95th percentile, and a thermal state that fell from fair to nominal during the trace.
+- A unit test target cannot run on a device ("tool-hosted testing is unavailable"), and the host package build does not find the Metal tool. The filter test ran on the host in a separate package with the same two source files: 3 tests passed with warnings as errors.
+
+Not done: the hero threads do not respond to the tilt; no module owns Core Motion for production; the privacy review of the motion read is not done; a Settings switch for the response does not exist (the gallery has a toggle).
+
+### Audit of the whole prototype and its fixes (2026-11-28)
+
+The audit read the code again, compared the prototype with the direction, and checked the doubtful points by calculation.
+
+**Corrections to earlier values in this record.** The contrast values above used an opaque secondary label color. The real color has an alpha of 0.77 in light appearance and 0.65 in dark appearance, so those ratios are too high. The first parser of the hitch tables read only a part of the rows; the corrected values differ little (a GPU time of 6.7 ms and not 6.9 ms at the 95th percentile for the edge-lit build). A median GPU time near 1 ms in each trace shows that this table is not a measure of the shader cost.
+
+**Found and fixed.**
+
+| Finding | Fix |
+| --- | --- |
+| The limit of the tint in a card was a guess (0.9 of the smallest page limit), and the dark appearance did not have the strength factor of production. With the worst light behind the card, the overspend color fell to about 2:1 in dark appearance | `LumenOpticsContrast` calculates the limits from the text colors: the page limit of each color, with the veil above it, and one budget for the text area of a card. The light behind the card, the tint in the slab, and the reflection share the budget. The calculated page limits agree with the production table (0.34, 0.46, 0.56 against 0.33, 0.45, 0.53 for the surplus mood in dark appearance). The dark factor of production applies |
+| The line colors used the limits of other colors | The same calculation gives their limits. The switch is off for the neutral mood, which has no line colors |
+| The tilt came from two parts of gravity. A device that stands upright gave the same value for a lean back and a lean forward | The tilt is the change of two angles from the three parts of gravity (`LumenTiltAngle`), with tests for the sign and for each way to hold the device |
+| Touch and scroll speed had no response | A touch on a card sends a ring through the light, bends the light under the finger for a part of a second, and plays one haptic through the Haptics switch. The scroll speed (`LumenScrollSway`) makes the rays lean and the refraction longer |
+| Three reads of the light for each bevel pixel gave a color fringe that no capture showed: the channels differ by 1.8 pt at most, and the light has no detail of that size | One refracted ray |
+| The loops stopped only for Reduce Motion | The gallery uses the stop conditions of production: on screen, active scene, Reduce Motion, and Low Power Mode with its notification. The motion sensor stops with them |
+| A card read the light in window coordinates | A named coordinate space with the offset of the safe area |
+| The share of the card color was a number | The opacity of the veil color |
+| The frosted light was 10 % stronger than the light with rays | The mean of the squared rays (0.28) |
+| The pool under a card is a darker band on a light page and can look like a shadow | No pool in light appearance |
+| The App target made a motion manager at each evaluation of the scene | The manager is made at the first start |
+| The filter and the math were in the Release build with no caller | Debug only. The Release check looks for the gallery and its launch argument |
+
+**Checked and found correct.** The line that feeds the cards has 74 % to 80 % of the strongest light of the same column. The filter lags 21 ms to 57 ms behind a tilt. CI on `main` failed for the coverage floor (95.41 % against 95.75 %) and for a compile error in other tests, not for the prototype; the tests of the prototype passed there.
+
+**Checks of the fixed build (2026-11-28).**
+
+- `LumenAuroraContrastTests` has a case for the optical card: for each mood and appearance, each text color keeps 4.5:1 on the page at the calculated page limit, on the veil above it, and in a card at the calculated budget. It passed on the iPhone 18 Pro Simulator (7 tests in the suite). The 12 tests of the tilt angles, the scroll speed, the filter, and the contrast math passed on the host in a separate package with the same source files.
+- The calculated budget for the text area of a card is 0.38 in light appearance and 0.29 to 0.39 in dark appearance, for the mood colors and the line colors.
+- Responses, measured as the change against the same frame with no response (one fixed pattern, of 255 levels): a touch changes the first card by 3.3 in dark appearance and 1.9 in light appearance (99th percentile 15 and 9); a tilt of 0.2 and 0.3 radians changes it by 12.3; the full scroll speed changes the open page by 1.7.
+- Frames during a scroll. The gallery moved its page down and up without a hand, one step for each frame, and `displayed-surfaces-per-second` of an Animation Hitches trace counted the frames. A hitch table alone does not show lost frames.
+
+| 12 second trace on the iPhone 17 Pro Max | Displayed frames each second | Hitches | Thermal state |
+| --- | --- | --- | --- |
+| Today, dark appearance, scroll | 58 to 60 | 1 | Nominal |
+| Curtain, dark appearance, scroll | 54 to 60 | 5 | Nominal |
+| Curtain, light appearance, scroll | 50 to 60 | 4 | Nominal |
+| Curtain, dark appearance, at rest with the motion sensor | 28 to 32 (the loop draws at 30 Hz) | 1 | Nominal |
+
+  The prototype loses up to 10 of 60 frames in a second during a scroll, and the current light loses up to 2. The app draws at 60 Hz in these traces; a 120 Hz scroll is not measured.
+- Reference research ran on AppLlama with two searches by meaning (finance screens with frosted cards above a light, and dark screens with panels lit from the top). The results are static screens of other products; none shows light in a slab or a tilt response, so they changed no variant. The 60fps server, which has motion, needs an authorization.
+
+**Second independent review and its fixes (2026-11-28).** The design reviewer judged the fixed build not ready for a selection. Its findings and the changes:
+
+| Finding | Change | Measured after the change |
+| --- | --- | --- |
+| In light appearance the tint makes the card darker than its page; it looks like dirt and like a pressed surface | The tint and the reflection have a part of white (0.55) on a light page | The card body is 241 to 243, 245, 249 against the page 241, 242, 246. The effect in the card is near the limit of what a person can see |
+| The hard limit made a flat area and a line where the bevel ends | A soft limit: `room * (1 - exp(-a / room))` | In dark appearance the body goes from 16, 29, 44 under the lip to 16, 26, 41 at 60 pt lower |
+| In dark appearance a bright outline and a glowing top lip look like Liquid Glass | A weaker hairline (0.08), a weaker gain at the bevel (0.5), a weaker rim (0.55) | The edge line is 94 to 104 against 131 to 138 before and 61 for the current card; the lip is 26 to 30 against 36 before |
+| The light in the card showed the rays as vertical stripes | The frost removes the rays in 25 pt | — |
+| The tilt reflection showed the rays of the page, so the card looked transparent; it was also present with no tilt | One wide band of the curtain color that moves from corner to corner; none with no tilt | A tilt of 0.1 and 0.2 radians changes the first card by 4.0 in dark appearance (99th percentile 13) and by 0.7 in light appearance |
+| The ring did not look like a ring | The ring acts on the light in the slab under the soft limit and on each edge | A touch changes the first card by 4.1 in dark appearance (99th percentile 13) and by 0.7 in light appearance |
+| The pool under a card was 1 to 3 levels | Removed, with its extra height of the view | — |
+| The limit tested only the pure colors; a mix of two colors can be darker | The pair mixes at 0.25, 0.5, and 0.75 are in the calculation | The budget changes by 0.002 at most |
+| A touch could make the top bevel the solid color for a moment | The bevel has a limit of twice the budget | — |
+| Two reads of the light for the lamp direction of the rim | Removed; the sheen leans only with the tilt | — |
+| Rays and Curtain look the same | Curtain has a sharper hem and a quarter of the rays | The frames still differ by 2.1 levels in light appearance and 3.4 in dark appearance: the two variants are not a real choice |
+
+The values of the responses in the list above ("Checks of the fixed build") are from before these changes. The frames during a scroll were not measured again, and the reviewer did not see the changed build. `LumenAuroraContrastTests` did not run again after the pair mixes; the budget moved by 0.002 at most in a calculation from the token values, and the lowest budget is 0.29 against the 0.2 that the test needs.
+
+**Conclusions of the audit and the two reviews.**
+
+- In light appearance the light in a card cannot be clean and clear at the same time, because a color on white is only darker. The strong effect of this direction is in dark appearance. In light appearance the difference from the current look is a quiet page and a clean card.
+- Rays and Curtain are one variant in practice.
+- The responses to tilt and touch are clear in dark appearance and under the limit of what a person can see in light appearance.
+
+**Light appearance: light that is brighter than white (2026-11-28).** The owner asked for another technique for light appearance, where the light in a card was near the limit of what a person can see. The cause is physical: a color above white can only make it darker. Two techniques add brightness in place of color, and the gallery has them as options of light appearance (`-light-optics-day`).
+
+- **Paper.** The page is 4.5 % darker than the page token (233, 234, 237), a card has 85 % of the card color, and the colors of the light have 75 % of white. The light makes the paper lighter, and a white card stands above gray paper, as a cell stands above a grouped background.
+- **Bright.** The light has a color that is brighter than white: `Color.exposureAdjust` with 1.2 stops, on a display with a high dynamic range, with the constrained range of `allowedDynamicRange`. The page shader and a new card shader (`lumenOpticsShine`) give only the alpha, and SwiftUI fills the color through that mask. The card part is the top line where the curtain above it is bright, a glow under that line, the band of a tilt, and the ring of a touch; it is under the content of the card. A weak tint of the first technique stays under it for a display with no range left.
+- **Both.** The two together.
+
+| Measure in light appearance (one fixed pattern) | Today | Clean | Bright | Both |
+| --- | --- | --- | --- | --- |
+| Lightness of the lit page against the plain page, in a capture | -2.8 | -1.5 | +1.8 | +5.9 |
+| Card body against the page | 3.5 | 0.7 | 2.5 | 6.3 |
+| Contrast of the secondary text on the darkest part of the card top | 5.0:1 | 5.2:1 | 5.4:1 | 5.5:1 |
+
+- The headroom of the display that the gallery reads went from 1.2 to 2.3 when Bright was on; 2.3 is 1.2 stops. So the display did show the light above white. A capture has no high dynamic range: it clips the light to white, so it shows the lightness and not the hue or the rays of the light. Only a person at the device can judge the real look.
+- In Both, a tilt of 0.1 and 0.2 radians changes the first card by 1.9 (99th percentile 13) in a capture.
+- Limits: a display at its full brightness and Low Power Mode leave no range, and then the light is the weak tint. More range uses more energy; this is not measured. The hem of the curtain is a visible edge between white and gray behind the hero figure. Dark appearance has no bright layer, because light text on a brighter ground has less contrast. The lint passed; no reviewer saw these options, and no test covers them.
+
+**Selection (2026-11-28).** The owner looked at the options on the device and selected Both for light appearance. The gallery opens with it. The options Clean, Paper, and Bright stay in the gallery for a comparison until the owner asks to remove them. Not selected yet: the form of the light and the look of dark appearance.
+
+**One form of the light (2026-11-29).** The owner asked for one form. Four candidates ran on the device with one fixed pattern, in light appearance (the selected option) and in dark appearance. The form values are launch arguments, so a candidate needs no new build.
+
+| Candidate | Lower edge | Decay above the edge | Part of the rays | Result |
+| --- | --- | --- | --- | --- |
+| A, the old Rays | 0.5 | 0.2 | 1 | In light appearance the top of the page is one white area with no rays (ray measure 0.16) |
+| B, the old Curtain | 0.1 | 2.6 | 0.25 | Rays show (1.76), but the hem makes gray forms behind the hero figure |
+| C, the middle | 0.3 | 1.0 | 0.6 | One white area with no rays (0.00) |
+| D | 0.45 | 1.8 | 0.8 | Rays show (1.25), and the lower edge is soft. Selected |
+
+The ray measure is the standard deviation of the column means in the strip under the status bar, in levels of 255. In dark appearance the four candidates are near each other (1.18 to 1.66). The gallery has two states now: Today (the control) and Optics.
+
+**Cost of the bright layer (2026-11-29).** The first bright layer was too costly. It drew the page light two times and had a mask over each whole card. In light appearance a scroll then had 45 to 56 frames in a second with 267 hitches in 12 seconds, and the thermal state went to serious. Two changes: the page has one pass (the bright light, or the tint when Low Power Mode is on), and the bright part of a card is a strip of 96 pt at its top with the top line and the glow only; the band of a tilt and the ring of a touch stay in the usual range of the card shader.
+
+| 12 second trace during a scroll, light appearance, option Both | Displayed frames each second | Hitches | Thermal state |
+| --- | --- | --- | --- |
+| Before the change | 45 to 56 | 267 | Fair to serious |
+| After the change | 55 to 60 | 2 | Nominal |
+| Today, the control | 56 to 60 | 1 | Fair |
+
+The trace tool did not find the app process on the device after these runs, so dark appearance has no trace for the last build. Its earlier trace, on a hot device, had 55 to 61 frames and 43 hitches, which is not a clean value.
+
+**Visual audit and its fixes (2026-11-29).** An audit of 18 device states of the last build found one layout defect and five weak points. The owner asked to fix them. The table has the measures of a capture with one fixed pattern, before and after. The chroma is the CIELAB chroma of the page strip beside the title. The ray measure here is the standard deviation of the column means of the lightness in that strip after the slow trend is removed, so its values do not compare with the table above.
+
+| Finding | Cause | Change | Before | After |
+| --- | --- | --- | --- | --- |
+| A white rounded form in the middle of each light card | The bright strip of 96 pt was in the vertical center of the card, not at its top | The strip is at the top, and its glow ends above its lower edge | A step of 4 levels 63 pt below the top | No step |
+| The mood does not show in light appearance | The bright color had 60 % of white, so a capture clips each channel to white; the colors of the paper tint had 75 % of white | The bright color has 30 % of white, and the paper tint has 40 % | Chroma 1.2, 0.5, 1.6 (surplus, deficit, neutral) | 2.5, 1.7, 4.4 |
+| The rays are weak | The squared noise changed the light by a factor of 1.5 only | A curve gives each ray a clear edge; the light changes by a factor of 4, and its mean is the same as the light with no rays | Ray measure 0.16 light, 0.14 dark | 0.39 light, 0.28 dark |
+| The dark neutral mood has almost no light | It had 40 % of its limit, as the production light has | 60 % of the limit | Chroma 6.8, ray measure 0.04 | 10.5 and 0.19 |
+| The dark deficit mood looks brown | Amber and orange at a low luminance on the near-black page | The body of the light is the middle of the orange and the magenta, the top is the magenta, and the amber is only the line at the hem | Page strip (21, 15, 15), chroma 2.7 | (24, 13, 22), chroma 7.2 |
+| A tilt and a touch do not show in light appearance | The band had a part of white, and the ring was only in the top of the slab and on the rim | The band and the ring keep the color of the light; the ring is a band on the front of the card also; the light of the page shifts by 16 pt at most (was 6) | Change of the first card: tilt 0.2 (99th percentile 1), touch 0.2 (1) | Tilt 1.5 (4), touch 1.6 (5) |
+
+- Dark appearance: the touch went from 2.9 (99th percentile 11) to 4.8 (14); the tilt is 2.9 (8), as before.
+- The bright color is lighter than the paper page in each mood, also when a display clips it to white (luminance 0.97 to 1.0 against 0.80), so the dark text on the page does not lose contrast. On a display with the range, its luminance is 1.4 to 1.7 times white. A capture cannot show that light, so only a person at the device can judge its hue and strength.
+- In light appearance the responses stay small. The text limit of a card holds the band and the ring, and a color on white is only darker. A stronger response there needs the bright layer, which was too costly over a whole card.
+- The dark deficit colors use the tokens in a different order and one mix of two tokens. A production stage must decide if the mix becomes a token.
+- The changes add no read of the light function, so the cost of a frame is the same by design. No trace ran after them: the trace tool does not find the app process.
+- The lint passed. No reviewer saw these changes.
+
+**The owner at the device (2026-11-29).** The owner looked at the fixed build in light appearance and said that the light is almost not visible. Two causes:
+
+- The light used 10 to 25 % of the alpha that its colors permit. The form of the light (the decay above the hem, the rays, the folds, two curtains) holds it there, and the old strength had a limit of 1.
+- The bright color was made from the paper tint, which has a part of white already, so it had 58 % of white and not the 30 % of the value.
+
+The changes: a strength above 1 makes the light stronger, and a soft limit holds its alpha under the smallest alpha of the three colors; the bright color comes from the pure color of the mood. The start values in light appearance are a strength of 4, the rays at 1, 35 % of white, and 1.2 stops; dark appearance does not change (its capture is the same in each pixel region that was measured). The gallery has a slider for each of the four values, and it shows a warning when the bright color is darker than the page, because the dark text then loses contrast. The owner selects the values at the device; the values above are not a decision yet.
+
+**Color and brightness together (2026-11-29).** The owner said that the stronger light is still weak: the color is pale, the rays do not show, and the glass of the cards is weak. A capture agrees. Today's light has a channel spread of 29 to 51 levels in the top of the page; the bright light had 13 to 17, and 28 at the largest slider values, where it is one flat area with no rays. The cause: a light that is only brighter than white has one hue and clips to white, and a strength that fills the light also fills the gaps between the rays. The owner selected color and brightness together.
+
+- The page has two layers. The first is the tint of the curtain in the pure colors of the mood (no part of white), with the alpha that the text limit permits. The second is the cores of the rays in the bright color, through a mask of a new shader (`lumenOpticsCore`); it covers only the height of the light.
+- A strength above 1 fills the body of the curtain before the rays are applied, so the gaps stay dark at each strength. The rays go from 10 % to 100 % of the body (was 25 % to 100 %), and the part of the rays is 0.75 in light appearance, so a part of the color stays between the rays.
+- The color changes along the curtain: a slow noise along the page width moves the light between the first and the second color.
+- A card on the paper page has 75 % of the card color (was 85 %), and its bevel shows the light behind it again. The light in the slab has a gain of 6 and a fade of 200 pt in light appearance (was 4 and 150), and 35 % of white (was 55 %).
+- Dark appearance keeps its strength; its rays have deeper gaps from the new range.
+- Display with no range: the page shows the first layer only, which now has the color and the rays.
+- The lint passed and the math tests passed (13); no reviewer saw this build.
+
+**Folds in place of lines (2026-11-29).** The owner saw the build above and said that the light shows now, but it looks like vertical lines that flicker. A trace also showed that the second page layer costs too much. Three causes, each with a measure of a capture or of a trace:
+
+| Problem | Cause | Change | Before | After |
+| --- | --- | --- | --- | --- |
+| The light flickers | The ray noise changed in its place with the time, and a steep curve made each small change a ray that appears or goes out | Time moves the folds along the curtain (about 2 pt each second); the pattern changes slowly | Change of the top of the page between two captures: 99th percentile 20 levels | 5 levels |
+| The rays are lines | A ray was a function of the page width only, with a steep curve: straight, parallel, with hard sides | A ray is a fold of the curtain. The slope of a noise folds a sheet, and the light is the density of the sheet: 0.6 / sqrt((1 + 1.6 slope)^2 + 0.36). The folds change with the height, and each ray has its own length | Steepest edge 5.8 levels for each pixel | 0.9 |
+| A scroll loses frames | The second page layer ran the light function on each pixel a second time | The page tint is drawn at one half of the size and the cores at one third, then made larger; the light has no fine detail | GPU median 22.4 ms, 214 hitches in 12 seconds | 1.8 ms, 19 hitches |
+
+- The noise gives its slope with the same four hash reads, so a fold costs the same as the old ray.
+- The displayed frames each second were 57 to 60 in light appearance and 55 to 60 in dark appearance. Two seconds of each trace show 41 to 46: the automatic scroll stands still at its turn, and today's look shows the same two values with 1 hitch, so they are not lost frames.
+- Dark appearance had 14 hitches, and today's look had 1. The frames that draw the cards again take about 24 ms on the GPU (95th percentile); the card shader reads the light two times for each pixel at the full size. A production stage must make that part cheaper.
+
+**Values of light appearance (owner decision, 2026-11-29).** The owner set the four sliders of the gallery at the device and selected these values. They are the start values of the gallery now.
+
+| Value | Selected | Before |
+| --- | --- | --- |
+| Strength of the light | 5 | 4 |
+| Part of the rays | 0.7 | 0.75 |
+| Part of white in the bright color | 65 % | 35 % |
+| Exposure of the bright color | 1.4 stops | 1.2 stops |
+
+The bright color with these values is lighter than the paper page in each mood, also when a display clips it to white, so the dark text keeps its contrast. Dark appearance keeps its values; the owner did not look at it in this round.
+
+**Dark appearance (2026-11-29).** The owner asked for the same work on dark appearance. A capture showed the same weak point: the light was a dim haze, also at a strength of 6. Top of the page: today (15, 38, 61), the optics (10, 21, 34). The cause: the form of the light (the folds, the rays, two curtains) has about one third of the alpha that the text limit permits, and the strength fills only the body of the curtain.
+
+- A new value, the glow, moves the light to its limit. The weights of the two curtains give the part of the permitted alpha at a point; a glow above 1 moves that part to 1 with a soft limit, so the alpha stays under the alpha that the colors of the point permit. Light appearance has a glow of 1 and does not change.
+- Top of the page with a glow of 2.5: (13, 29, 51); with 4: (15, 37, 63), which is the level of today. The top of the first card goes from (19, 30, 44) to (25, 47, 74) with a glow of 4; today it is (14, 22, 31). So the cards show more light than today at each of these values.
+- The start value is 3. The gallery has a slider for the glow in dark appearance, beside the strength and the rays.
+- **Owner decision (2026-11-29):** the owner looked at dark appearance on the device and selected the start values: a strength of 1, the rays at 0.8, and a glow of 3.
+- Not measured after this change: the frames of a scroll. The glow adds no read of the light function.
+
+**Not fixed.**
+
+- The corners of the card shader are circular.
+- Each card has its own loop.
+- The shaders of the prototype are in the Release shader library, because a shader file has no Debug condition.
+- The noise has no copy in Swift.
+- The hero threads do not respond to the tilt, and Settings has no switch for the responses; both are production parts.
+- A touch that starts a scroll also sends a ring.
+- The gallery is a page with synthetic content, not the Overview root.
+- The landscape orientation and iPad are not handled in the tilt.
+- No module owns Core Motion, and the privacy review is not done.
+
+## Limits of this evidence
+
+- The device evidence is one screen: the Overview root in light appearance. Dark appearance, the other roots, and a scroll were not seen. `devicectl` can launch the app and capture the screen; it cannot tap.
+- Extended dynamic range for the output of a SwiftUI shader is not confirmed.
+- The privacy review of a device motion read is not done ([ios-privacy](../../.agents/skills/ios-privacy/SKILL.md)).
+- No frame time, energy, or temperature value exists for a shader on each card. A prototype on the device must measure them.
+- The effect of refraction under text on the contrast is not measured. The text floor stays 4.5:1.
+
+## Sources
+
+- The three reports and the three scripts in the table above.
+- Apple, `layerEffect(_:maxSampleOffset:isEnabled:)`, `Shader`, `Glass`, and `Image.DynamicRange` documentation (Xcode documentation search, 2026-11-28).
+- [Shader motion research](shader-motion-research.md) of 2026-10-17, which rejected a gyroscope parallax on covers. The owner request above reverses that verdict for the light and the veil only ([section 10](spec/10-motion-and-feedback.md)).
+- Device screenshots: `.local-output/lumen-audit/` (local only).

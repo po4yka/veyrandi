@@ -87,11 +87,10 @@
                         }
                         .buttonStyle(.plain)
                     }
-                    if !hidden, let net = try? NativePurchaseRefund.remaining(of: event, in: book),
-                        let displayed = try? net.isNegative ? net.negated() : net
-                    {
+                    if !hidden, let net = NativePurchaseRefund.remainingIfAvailable(of: event, in: book) {
                         LabeledContent {
-                            Text(verbatim: Localizer(locale: locale).money(displayed)).monospacedDigit()
+                            Text(verbatim: Localizer(locale: locale).money(net.isNegative ? net.negated() : net))
+                                .monospacedDigit()
                                 .foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell(net.isNegative ? "Over-refund" : "Net")

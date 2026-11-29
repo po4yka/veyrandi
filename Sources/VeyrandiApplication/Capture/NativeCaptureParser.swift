@@ -75,7 +75,7 @@ public enum NativeCaptureParser {
             let assumed = repeatRule == .yearly && dates.isEmpty
             let date =
                 dates.first?.date
-                ?? (assumed ? (try? FinancialDate(year: input.today.year, month: 12, day: 31)) : nil) ?? input.today
+                ?? (assumed ? (FinancialDate(checkedYear: input.today.year, month: 12, day: 31)) : nil) ?? input.today
             var issues: [NativeCaptureIssue] = amounts.count > 1 ? [.severalAmounts] : []
             if repeatRule != nil { issues.append(.repeats) } else if date > input.today { issues.append(.futureDate) }
             if assumed { issues.append(.assumedDate) }
@@ -102,8 +102,9 @@ public enum NativeCaptureParser {
         for (words, rule) in patterns {
             let slash = rule == .monthly ? #"|/\s*month(?!\p{L})"# : ""
             let pattern = #"(?<!\p{L})(?:"# + words + #")(?!\p{L})"# + slash
-            guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
-                let match = regex.firstMatch(in: quote, range: NSRange(quote.startIndex..., in: quote)),
+            guard
+                let match = regex(pattern, caseInsensitive: true).firstMatch(
+                    in: quote, range: NSRange(quote.startIndex..., in: quote)),
                 let range = Range(match.range, in: quote)
             else { continue }
             return (quote.replacingCharacters(in: range, with: " "), rule)
@@ -114,9 +115,7 @@ public enum NativeCaptureParser {
     static func segments(of text: String) -> [Range<String.Index>] {
         let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
         let pattern = #"\n|;|,(?=\s)"# + inDate + #"|(?<=\s)(?:and|then|plus|и|потом|плюс)(?=\s)"#
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
-            return [text.startIndex..<text.endIndex]
-        }
+        let regex = regex(pattern, caseInsensitive: true)
         var result: [Range<String.Index>] = []
         var start = text.startIndex
         for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
@@ -193,8 +192,9 @@ public enum NativeCaptureParser {
 
     static func balanceStart(in text: String) -> String.Index? {
         let pattern = #"(?<!\p{L})(balance|available|остаток|баланс|доступно)(?!\p{L})"#
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
-            let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text))
+        guard
+            let match = regex(pattern, caseInsensitive: true).firstMatch(
+                in: text, range: NSRange(text.startIndex..., in: text))
         else { return nil }
         return Range(match.range, in: text)?.lowerBound
     }
@@ -220,155 +220,6 @@ public enum NativeCaptureParser {
 }
 
 extension NativeCaptureParser {
-    static func amounts(
-        in text: String, excluding excluded: [Range<String.Index>], reading: Reading
-    ) -> [AmountMatch] {
-        let integer = reading.spaceGroups ? #"(?:\d{1,3}(?:[ \u00A0\u202F]\d{3})+|\d+)"# : #"\d+"#
-        let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате):)"#
-        let before = #"(?:(?<![\p{L}\d.,:/*•])|(?<=\p{Lu}{3})|"# + afterTotal + ")"
-        let pattern = before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%])"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
-        var result: [AmountMatch] = []
-        var weights: [Int] = []
-        for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
-            guard let range = Range(match.range, in: text),
-                !excluded.contains(where: { $0.overlaps(range) }),
-                let canonical = canonicalNumber(String(text[range]), decimalSeparator: reading.decimalSeparator),
-                let value = try? ExactDecimal(canonical)
-            else { continue }
-            if isWeight(after: range.upperBound, in: text) { continue }
-            let suffix = currencyAfter(range.upperBound, in: text, home: reading.homeCurrency)
-            if suffix == nil, let next = text[range.upperBound...].first, next.isLetter { continue }
-            let prefix = currencyBefore(range.lowerBound, in: text, home: reading.homeCurrency)
-            if prefix == nil, range.lowerBound > text.startIndex,
-                text[text.index(before: range.lowerBound)].isLetter
-            {
-                continue
-            }
-            let lower = prefix?.start ?? range.lowerBound
-            let upper = suffix?.end ?? range.upperBound
-            if prefix == nil, isProductWeight(after: range.upperBound, in: text) { weights.append(result.count) }
-            result.append(.init(range: lower..<upper, value: value, currencyCode: prefix?.code ?? suffix?.code))
-        }
-        let hasPrice = result.indices.contains { index in
-            !weights.contains(index)
-                && (result[index].currencyCode != nil || text[result[index].range].contains { $0 == "." || $0 == "," })
-        }
-        if hasPrice { result = result.indices.filter { !weights.contains($0) }.map { result[$0] } }
-        return result
-    }
-
-    static func canonicalNumber(_ token: String, decimalSeparator: Character? = nil) -> String? {
-        let digits = token.filter { ![" ", "\u{00A0}", "\u{202F}"].contains($0) }
-        let separators = digits.indices.filter { digits[$0] == "." || digits[$0] == "," }
-        guard let last = separators.last else { return digits }
-        let groups = digits.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "." || $0 == "," })
-        guard groups.allSatisfy({ group in !group.isEmpty && group.allSatisfy { $0.isASCII } }) else { return nil }
-        let kinds = Set(separators.map { digits[$0] })
-        let tail = digits[digits.index(after: last)...]
-        let decimal: Bool
-        if kinds.count == 2 {
-            guard separators.dropLast().allSatisfy({ digits[$0] != digits[last] }) else { return nil }
-            decimal = true
-        } else if separators.count > 1 {
-            guard tail.count == 3 else { return nil }
-            decimal = false
-        } else if tail.count == 3 {
-            guard digits[last] != decimalSeparator else { return nil }
-            decimal = false
-        } else {
-            decimal = true
-        }
-        let integerGroups = decimal ? groups.dropLast() : groups[...]
-        if integerGroups.count > 1 {
-            guard (1...3).contains(integerGroups.first?.count ?? 0),
-                integerGroups.dropFirst().allSatisfy({ $0.count == 3 })
-            else { return nil }
-        }
-        let integer = integerGroups.joined()
-        return decimal ? integer + "." + tail : integer
-    }
-
-    private static let symbols: [Character: String] = ["€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL"]
-    private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
-    private static let wordCodes: Set<String> = ["ALL", "TOP", "CUP", "PEN", "MOP", "COP", "BAM", "MAD", "SOS", "BOB"]
-
-    private static func isCode(_ word: String, home: String?) -> Bool {
-        word == word.uppercased() && isoCodes.contains(word) && (!wordCodes.contains(word) || word == home)
-    }
-
-    private static func isWeight(after index: String.Index, in text: String) -> Bool {
-        matches(#"^[ \u00A0]?pounds?\s+of(?!\p{L})"#, in: String(text[index...].prefix(16)))
-    }
-
-    private static func isProductWeight(after index: String.Index, in text: String) -> Bool {
-        let words = #"of|for|on|at|in|to|from|per|each|and|or|a|an|the|by|with"#
-        return matches(
-            #"^[ \u00A0]?pounds?[ \u00A0]+(?!(?:"# + words + #")(?!\p{L}))\p{L}"#,
-            in: String(text[index...].prefix(24)))
-    }
-
-    private static func currencyBefore(
-        _ index: String.Index, in text: String, home: String?
-    ) -> (start: String.Index, code: String)? {
-        var cursor = index
-        if cursor > text.startIndex, text[text.index(before: cursor)] == " " { cursor = text.index(before: cursor) }
-        guard cursor > text.startIndex else { return nil }
-        let symbolIndex = text.index(before: cursor)
-        if let code = symbolCode(text[symbolIndex]) { return (symbolIndex, code) }
-        let word = text[..<cursor].reversed().prefix { $0.isLetter }
-        guard word.count == 3 else { return nil }
-        let start = text.index(cursor, offsetBy: -3)
-        let code = String(text[start..<cursor])
-        guard isCode(code, home: home) else { return nil }
-        return (start, code)
-    }
-
-    private static func currencyAfter(
-        _ index: String.Index, in text: String, home: String?
-    ) -> (end: String.Index, code: String)? {
-        var cursor = index
-        while cursor < text.endIndex, [" ", "\u{00A0}", "\u{202F}"].contains(text[cursor]) {
-            cursor = text.index(after: cursor)
-        }
-        guard cursor < text.endIndex else { return nil }
-        if let code = symbolCode(text[cursor]) { return (text.index(after: cursor), code) }
-        let word = text[cursor...].prefix { $0.isLetter }
-        guard !word.isEmpty else { return nil }
-        let code: String
-        if let known = currencyWord(word.lowercased()) {
-            code = known
-        } else if word.count == 3, isCode(String(word), home: home) {
-            code = String(word)
-        } else {
-            return nil
-        }
-        var end = word.endIndex
-        if end < text.endIndex, text[end] == "." { end = text.index(after: end) }
-        return (end, code)
-    }
-
-    private static func symbolCode(_ character: Character) -> String? {
-        if let code = symbols[character] { return code }
-        let currencySymbol = character.unicodeScalars.first?.properties.generalCategory == .currencySymbol
-        return currencySymbol ? unknownCurrencyCode : nil
-    }
-
-    private static func currencyWord(_ word: String) -> String? {
-        if ["eur", "usd", "rub", "gbp", "gel", "pln", "chf"].contains(word) { return word.uppercased() }
-        if ["euro", "euros", "евро"].contains(word) { return "EUR" }
-        if ["dollar", "dollars", "доллар", "доллара", "долларов"].contains(word) { return "USD" }
-        if ["руб", "рубль", "рубля", "рублей", "р"].contains(word) { return "RUB" }
-        if ["lari", "лари"].contains(word) { return "GEL" }
-        if ["pound", "pounds"].contains(word) { return "GBP" }
-        if ["zł", "zl", "złoty"].contains(word) { return "PLN" }
-        if ["kr", "fr", "lei", "lira", "yen", "yuan", "rupee", "rupees"].contains(word) { return unknownCurrencyCode }
-        return nil
-    }
-
-}
-
-extension NativeCaptureParser {
     static func cleanName(_ text: String, removing ranges: [Range<String.Index>]) -> String {
         var value = ""
         var cursor = text.startIndex
@@ -380,17 +231,22 @@ extension NativeCaptureParser {
         let filler =
             #"(?<!\p{L})(for|on|at|spent|paid|pay|bought|cost|costs|about|"#
             + #"за|на|потратил\p{L}?|заплатил\p{L}?|купил\p{L}?|стоил\p{L}?|около)(?!\p{L})"#
-        if let regex = try? NSRegularExpression(pattern: filler, options: [.caseInsensitive]) {
-            value = regex.stringByReplacingMatches(
-                in: value, range: NSRange(value.startIndex..., in: value), withTemplate: " ")
-        }
+        value = regex(filler, caseInsensitive: true).stringByReplacingMatches(
+            in: value, range: NSRange(value.startIndex..., in: value), withTemplate: " ")
         let words = value.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         return words.trimmingCharacters(in: .punctuationCharacters.union(.whitespaces).union(.symbols))
     }
 
     static func matches(_ pattern: String, in text: String) -> Bool {
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return false }
-        return regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+        regex(pattern, caseInsensitive: true).firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+    }
+
+    static func regex(_ pattern: String, caseInsensitive: Bool = false) -> NSRegularExpression {
+        do {
+            return try NSRegularExpression(pattern: pattern, options: caseInsensitive ? [.caseInsensitive] : [])
+        } catch {
+            preconditionFailure("capture pattern: \(error)")
+        }
     }
 }
 

@@ -73,7 +73,7 @@ enum NativeAgentApply {
             }
         default: break
         }
-        value = filled(value, book: book, instant: instant)
+        value = try filled(value, index: index, book: book, instant: instant)
         do {
             return try JSONDecoder().decode(
                 LedgerWireOperation.self, from: NativeAgentJSON.object([kind: ["_0": value]]).encoded())
@@ -84,13 +84,19 @@ enum NativeAgentApply {
         }
     }
 
-    private static func filled(_ value: NativeAgentJSON, book: LedgerBook, instant: Date) -> NativeAgentJSON {
+    private static func filled(_ value: NativeAgentJSON, index: Int, book: LedgerBook, instant: Date)
+        throws(NativeAgentToolError) -> NativeAgentJSON
+    {
         if case .object(var fields) = value {
             if fields["id"] == nil { fields["id"] = NativeAgentValue.id(UUID()) }
-            let fresh = try? RecordMetadata(spaceID: book.spaceID, createdAt: instant)
-            if fields["metadata"] == nil, let fresh {
-                fields["metadata"] = try? JSONDecoder().decode(
-                    NativeAgentJSON.self, from: JSONEncoder().encode(LedgerWireMetadata(fresh)))
+            if fields["metadata"] == nil {
+                do {
+                    let fresh = try RecordMetadata(spaceID: book.spaceID, createdAt: instant)
+                    fields["metadata"] = try JSONDecoder().decode(
+                        NativeAgentJSON.self, from: JSONEncoder().encode(LedgerWireMetadata(fresh)))
+                } catch {
+                    throw failure(.invalid, index, "value", "The record metadata could not be made.")
+                }
             }
             return .object(fields)
         }

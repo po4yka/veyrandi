@@ -71,7 +71,7 @@ struct LedgerCommandReplay {
         guard !expenses.isEmpty else { return }
         if expenses.count > 1, expenses.count > 8 || expenses.count >= book.events.count,
             book.capital == .init(), book.planning == .init(),
-            let result = try? applyingExpenses()
+            let result = batchedExpenses()
         {
             book = result.book
             newest = result.order
@@ -79,6 +79,14 @@ struct LedgerCommandReplay {
             for entry in expenses { apply(entry) }
         }
         expenses.removeAll(keepingCapacity: true)
+    }
+
+    private func batchedExpenses() -> (book: LedgerBook, order: UInt64)? {
+        do {
+            return try applyingExpenses()
+        } catch {
+            return nil
+        }
     }
 
     private mutating func apply(_ entry: Entry) {

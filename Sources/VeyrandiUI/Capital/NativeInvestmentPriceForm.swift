@@ -145,7 +145,7 @@
         }
         private var price: Money? {
             guard let currency = input.currency,
-                let value = try? NativeLocalizedDecimalInput.parse(
+                let value = NativeLocalizedDecimalInput.value(
                     priceText, maximumFractionDigits: 128, localeIdentifier: locale.identifier)
             else { return nil }
             return Money(value, currency: currency)
@@ -158,7 +158,7 @@
                 })
         }
         private var currency: Binding<String?> {
-            .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap { try? Currency(code: $0) } })
+            .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap(Currency.init(supportedCode:)) })
         }
         private var dated: Binding<Date> {
             .init(
@@ -196,7 +196,7 @@
         private func rebuildReview() {
             guard let source = ledger.book?.capital.assets.first(where: { $0.asset.id == input.source.asset.id }),
                 let cutoff = NativeFinancialDay.current(referenceDate),
-                var fresh = try? NativeInvestmentPriceInput(
+                var fresh = NativeInvestmentPriceInput.value(
                     source: source, cutoff: cutoff, editing: source.quotes.first { $0.id == input.quoteID })
             else { failed = true; return }
             fresh.currency = input.currency; fresh.date = input.date; input = fresh

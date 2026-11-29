@@ -52,7 +52,7 @@
             #expect(label.contains("2 planned items"))
             #expect(!label.contains("900"))
             #expect(!label.contains("€"))
-            #expect(text.figure(day.items, on: today) == "2 planned items")
+            #expect(text.figure(day) == "2 planned items")
         }
 
         @Test func visibleRowSaysItIsPlannedAndNotPaid() throws {

@@ -29,6 +29,40 @@ public struct NativeAIReviewPolicy: Hashable, Sendable, Identifiable {
             paused: paused ?? self.paused)
     }
 
+    public static func validated(
+        spaceID: SpaceID, name: String, cadence: NativeAIReviewCadence
+    ) -> Self? {
+        do {
+            return try .init(spaceID: spaceID, name: name, cadence: cadence)
+        } catch {
+            return nil
+        }
+    }
+
+    public func updated(name: String, cadence: NativeAIReviewCadence) -> Self? {
+        do {
+            return try with(name: name, cadence: cadence)
+        } catch {
+            return nil
+        }
+    }
+
+    public func paused(_ value: Bool) -> Self {
+        .init(id: id, spaceID: spaceID, checkedName: name, cadence: cadence, paused: value)
+    }
+
+    private init(id: UUID, spaceID: SpaceID, checkedName: String, cadence: NativeAIReviewCadence, paused: Bool) {
+        self.id = id; self.spaceID = spaceID; self.name = checkedName; self.cadence = cadence; self.paused = paused
+    }
+
+    public func currentPeriod(today: FinancialDate, firstWeekday: Int) -> NativeAIReviewPeriod? {
+        do {
+            return try period(today: today, firstWeekday: firstWeekday)
+        } catch {
+            return nil
+        }
+    }
+
     public func period(today: FinancialDate, firstWeekday: Int) throws -> NativeAIReviewPeriod {
         guard (1...7).contains(firstWeekday) else { throw DomainValidationError.invalidValue("first weekday") }
         switch cadence {

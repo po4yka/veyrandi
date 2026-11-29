@@ -25,8 +25,16 @@ extension NativeImportPreview {
             guard
                 let opening = book.openings.first(where: {
                     $0.accountUnit == reference && $0.metadata.state.hasFinancialEffect
-                }),
-                case .anchored(let before)? = try? book.balance(for: reference, asOf: cutoff).basis,
+                })
+            else { return nil }
+            let basis: BalanceBasis?
+            do {
+                basis = try book.balance(for: reference, asOf: cutoff).basis
+            } catch {
+                NativeFailureLog.record("import balance preview", error)
+                return nil
+            }
+            guard case .anchored(let before)? = basis,
                 let after = total(
                     before, from: opening.date, to: cutoff,
                     rows: readyRows.filter {
@@ -53,8 +61,12 @@ extension NativeImportPreview {
         var total = start
         for row in rows {
             guard let date = row.date, date >= opening, date <= cutoff, let amount = row.amount else { continue }
-            guard let next = try? total.adding(row.isIncome ? amount : amount.negated()) else { return nil }
-            total = next
+            do {
+                total = try total.adding(row.isIncome ? amount : amount.negated())
+            } catch {
+                NativeFailureLog.record("import balance total", error)
+                return nil
+            }
         }
         return total
     }

@@ -108,6 +108,6 @@ struct RationalResourceTests {
         #expect(down.wasRounded && away.wasRounded && nearest.wasRounded)
         #expect(nearest.value == down.value || nearest.value == away.value)
         let mirrored = try left.negated().quantized(using: DecimalQuantization(scale: 20, rounding: .towardZero))
-        #expect(try mirrored.value == down.value.negated())
+        #expect(mirrored.value == down.value.negated())
     }
 }

@@ -1,0 +1,132 @@
+import UIKit
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiPersistence
+import VeyrandiUI
+
+extension NativeAppView {
+    var mayDisclose: Bool {
+        lock.isSceneActive && protectedDataAvailable && UIApplication.shared.applicationState == .active
+            && !lock.shouldCover && UIApplication.shared.isProtectedDataAvailable
+    }
+
+    func mount(
+        _ value: NativeLocalRegistryRead, registry: SwiftDataLocalDataRegistry,
+        configuration: NativeStoreConfiguration
+    ) async throws {
+        let preferences = try await configuration.personServices()
+        await configure(preferences, namespace: configuration.isolatedNamespace)
+        access = NativeAccessComposition.session(owner: configuration.localOwner.id)
+        dataExport = nil
+        try configureRestore(registry: registry, configuration: configuration)
+        let deliveries = try await NativeStoreLog.step("deferred deliveries") { try configuration.deliveryStore() }
+        configureDeletion(
+            registry: registry, configuration: configuration, deliveries: deliveries,
+            aiPreferences: preferences.aiPreferences)
+        guard let book = value.books.first(where: { $0.spaceID == value.selectedSpaceID }) else {
+            guard value.books.isEmpty, value.selectedSpaceID == nil else {
+                NativeStoreLog.failure("store local-registry.sqlite selection", DomainValidationError.conflict)
+                throw DomainValidationError.conflict
+            }
+            emptyLocalRegistry = true
+            await loadLocalBooks(registry: registry, ledger: nil, configuration: configuration)
+            return
+        }
+        var selected = configuration
+        selected.selectedBook = book
+        let repository = try await selected.open()
+        let acceptedSpaceRead = try await repository.ledger.read(spaceID: book.spaceID)
+        try Task.checkCancellation()
+        try await NativeStoreLog.step("local-registry.sqlite recheck") {
+            guard try await registry.read() == value else { throw DomainValidationError.conflict }
+        }
+        let locale = interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale
+        let acceptedSpace = try ShellSpace.accepted(registry: value, source: acceptedSpaceRead, locale: locale)
+        try await configureData(
+            value, registry: registry, configuration: configuration, preferences: preferences, deliveries: deliveries)
+        try Task.checkCancellation()
+        let assistant = try NativeAIComposition.stack(
+            preferences: preferences.aiPreferences, ledger: repository, keyNamespace: configuration.isolatedNamespace)
+        let mounted = try mountedSessions(repository, preferences, registry, (configuration, selected), book.name)
+        aiSettings = assistant.settings; attachments = repository.attachments
+        attachmentsUnavailable = repository.attachments == nil
+        capture = assistant.capture; analysis = assistant.analysis
+        overview = await NativeMountComposition.overviewSession(
+            store: repository.overview, read: acceptedSpaceRead, namespace: selected.isolatedNamespace)
+        purchases = await NativePurchaseComposition.session(
+            repository.purchases, in: selected, locale: locale, isExample: demoAction != nil)
+        life = await NativeLifeComposition.session(repository.life, locale: locale, isExample: demoAction != nil)
+        ledger = mounted.ledger; sync = mounted.sync; sharing = mounted.sharing
+        deviceServices.mount(configuration, isExample: demoAction != nil)
+        otherSpaces = .init(registry: registry, configuration: configuration, mounted: book.spaceID)
+        let hidden = shell.amountsHidden
+        shell = ShellState(space: acceptedSpace); shell.setAmountsHidden(hidden)
+        NativeDisplayUnitPreference.attach(to: shell, namespace: configuration.isolatedNamespace)
+        emptyLocalRegistry = false
+        await loadLocalBooks(registry: registry, ledger: ledger, configuration: configuration)
+    }
+
+    private func mountedSessions(
+        _ repository: NativeLocalServices, _ preferences: NativePersonServices, _ registry: SwiftDataLocalDataRegistry,
+        _ configurations: (base: NativeStoreConfiguration, selected: NativeStoreConfiguration), _ bookName: String
+    ) throws -> (ledger: NativeLedgerSession?, sync: NativeSyncSession?, sharing: NativeSharingSession?) {
+        let configuration = configurations.base
+        let ledger = NativeLedgerComposition.session(
+            repository, preferences: preferences, configuration: configurations.selected)
+        let sync = try NativeSyncComposition.session((ledger, repository), registry, configurations, demoAction) {
+            await select($0, registry: registry, configuration: configuration)
+        }
+        let sharing = NativeSyncComposition.sharingSession(registry, configurations, bookName: bookName, demoAction) {
+            await select($0, registry: registry, configuration: configuration)
+        }
+        return (ledger, sync, sharing)
+    }
+
+    private func loadLocalBooks(
+        registry: SwiftDataLocalDataRegistry, ledger: NativeLedgerSession?, configuration: NativeStoreConfiguration
+    ) async {
+        localBooks = NativeLocalBooksSession(registry: registry, ledger: ledger) {
+            await select($0, registry: registry, configuration: configuration)
+        }
+        await localBooks?.load()
+    }
+
+    private func configureData(
+        _ value: NativeLocalRegistryRead, registry: SwiftDataLocalDataRegistry,
+        configuration: NativeStoreConfiguration, preferences: NativePersonServices,
+        deliveries: SwiftDataDeferredDeliveryStore
+    ) async throws {
+        let capture = try await NativeStoreLog.step("data capture") {
+            try await configuration.dataCapture(
+                registry: registry, books: value.books, preferences: preferences, deliveries: deliveries)
+        }
+        dataExport = NativeDataExportSession(
+            registry: registry, source: { try await capture.resolver.source(spaceID: $0) },
+            services: NativeLedgerComposition.exportServices(deliveries: deliveries),
+            capture: { try await capture.service.capture(spaceIDs: $0, at: $1, format: $2) },
+            mayDisclose: { mayDisclose })
+    }
+
+    func select(
+        _ value: NativeLocalRegistryRead, registry: SwiftDataLocalDataRegistry,
+        configuration: NativeStoreConfiguration
+    ) async {
+        while opening, !leavingExample { try? await Task.sleep(for: .milliseconds(50)) }
+        guard !leavingExample else { return }
+        opening = true
+        defer { opening = false }
+        ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
+        localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
+        purchases = nil; sync = nil; sharing = nil; life = nil
+        overviewSnapshots.publish(nil)
+        emptyLocalRegistry = false
+        failed = false
+        do {
+            guard try await registry.read() == value else { throw DomainValidationError.conflict }
+            try await mount(value, registry: registry, configuration: configuration)
+        } catch {
+            NativeStoreLog.failure("book switch", error)
+            failed = true
+        }
+    }
+}

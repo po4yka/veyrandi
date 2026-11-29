@@ -87,9 +87,14 @@ struct NativePurchaseFixture {
             metadata: metadata, purpose: row.purpose, amount: money,
             counterparty: row.payee.map { .init(spaceID: space, id: $0.id) })
         let reference = ScopedReference<EventComponent>(spaceID: space, id: component.id)
+        let movementAmount: Money =
+            switch row.purpose {
+            case .retainedDeposit: Money(.zero, currency: row.currency)
+            case .income, .refund: money
+            default: money.negated()
+            }
         let movement = try AccountMovement(
-            metadata: metadata, component: reference, unit: unit(row.currency),
-            amount: [.income, .refund].contains(row.purpose) ? money : money.negated())
+            metadata: metadata, component: reference, unit: unit(row.currency), amount: movementAmount)
         let split = try row.category.map {
             try ClassificationSplit(
                 metadata: metadata, component: reference, amount: money, category: .init(spaceID: space, id: $0.id))

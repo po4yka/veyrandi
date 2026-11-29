@@ -208,7 +208,7 @@
 
         private var savesTo: String? {
             guard let unit = session.unit, let book = session.ledger.book else { return nil }
-            return try? NativeAccountUnitLabel.text(
+            return NativeAccountUnitLabel.textIfInBook(
                 for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale)
         }
 

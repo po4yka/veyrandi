@@ -73,7 +73,7 @@ public struct NativeAutomationEntryRequest: Hashable, Sendable, Codable {
                 guard permitted == true else { throw .missingCategory }
             }
         }
-        guard let code = try? Currency(code: currency) else { throw .unsupportedCurrency }
+        guard let code = Currency(isoCode: currency) else { throw .unsupportedCurrency }
         guard source.currency == code.code else { throw .currencyMismatch }
         do {
             let money = try Money(amountText, currency: code)

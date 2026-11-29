@@ -52,16 +52,27 @@ struct ReadRecordsAPIIntent: AppIntent {
         guard !NativePersonalAPILocation.appLocked else {
             return .result(value: "", dialog: NativePersonalAPILocation.lockedDialog)
         }
+        let unavailable = IntentDialog(LocalizedStringResource("Open Veyrandi, then try again.", table: "AppIntents"))
         guard let start = SystemSurfaceDisplay.financialDay(from, timeZone: .current),
-            let end = SystemSurfaceDisplay.financialDay(through, timeZone: .current),
-            let book = try? await Self.openBook()
-        else {
-            return .result(
-                value: "",
-                dialog: IntentDialog(LocalizedStringResource("Open Veyrandi, then try again.", table: "AppIntents")))
+            let end = SystemSurfaceDisplay.financialDay(through, timeZone: .current)
+        else { return .result(value: "", dialog: unavailable) }
+        let book: LedgerBook
+        do {
+            book = try await Self.openBook()
+        } catch {
+            NativeFailureLog.record("personal API open book", error)
+            return .result(value: "", dialog: unavailable)
         }
         let rows = NativePersonalAPIRecords.rows(in: book, from: start, through: end)
-        let json = (try? NativePersonalAPIRecords.json(rows)).flatMap { String(bytes: $0, encoding: .utf8) } ?? "[]"
+        let json: String
+        do {
+            let data: Data = try NativePersonalAPIRecords.json(rows)
+            guard let text = String(bytes: data, encoding: .utf8) else { throw DomainValidationError.scopeMismatch }
+            json = text
+        } catch {
+            NativeFailureLog.record("personal API records encoding", error)
+            return .result(value: "", dialog: unavailable)
+        }
         return .result(
             value: json,
             dialog: IntentDialog(LocalizedStringResource("\(rows.count) records", table: "AppIntents")))
@@ -136,13 +147,17 @@ struct ExportRecordsIntent: AppIntent {
                 value: IntentFile(data: Data(), filename: "Veyrandi.csv", type: .commaSeparatedText),
                 dialog: NativePersonalAPILocation.lockedDialog)
         }
+        let empty = IntentFile(data: Data(), filename: "Veyrandi.csv", type: .commaSeparatedText)
+        let unavailable = IntentDialog(LocalizedStringResource("Open Veyrandi, then try again.", table: "AppIntents"))
         guard let start = SystemSurfaceDisplay.financialDay(from, timeZone: .current),
-            let end = SystemSurfaceDisplay.financialDay(through, timeZone: .current),
-            let book = try? await ReadRecordsAPIIntent.openBook()
-        else {
-            return .result(
-                value: IntentFile(data: Data(), filename: "Veyrandi.csv", type: .commaSeparatedText),
-                dialog: IntentDialog(LocalizedStringResource("Open Veyrandi, then try again.", table: "AppIntents")))
+            let end = SystemSurfaceDisplay.financialDay(through, timeZone: .current)
+        else { return .result(value: empty, dialog: unavailable) }
+        let book: LedgerBook
+        do {
+            book = try await ReadRecordsAPIIntent.openBook()
+        } catch {
+            NativeFailureLog.record("personal API open book", error)
+            return .result(value: empty, dialog: unavailable)
         }
         let rows = NativePersonalAPIRecords.rows(in: book, from: start, through: end)
         let name = "Veyrandi \(NativePersonalAPIRecords.dateText(start)) \(NativePersonalAPIRecords.dateText(end)).csv"

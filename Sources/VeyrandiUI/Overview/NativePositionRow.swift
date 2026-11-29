@@ -15,7 +15,7 @@
         @Environment(\.dynamicTypeSize) private var textSize
 
         private var fraction: Double? {
-            percent.map { NSDecimalNumber(decimal: $0.decimalValue).doubleValue / 100 }
+            percent.map(NativeChartValue.fraction(percent:))
         }
 
         var body: some View {

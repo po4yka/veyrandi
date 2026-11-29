@@ -83,7 +83,7 @@
                     LabeledContent {
                         if let book = ledger.book {
                             Text(
-                                verbatim: (try? NativeAccountUnitLabel.text(
+                                verbatim: (NativeAccountUnitLabel.textIfInBook(
                                     for: reference, in: book, hidden: false, locale: locale))
                                     ?? Localizer(locale: locale)("Unavailable")
                             ).foregroundStyle(.primary)

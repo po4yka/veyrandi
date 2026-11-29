@@ -41,7 +41,12 @@ public struct NativePersonalAPIStore: Sendable {
     public init(url: URL) { self.url = url }
 
     public func grants() -> [NativePersonalAPIGrant] {
-        ((try? stored()) ?? []).sorted { $0.createdAt > $1.createdAt }
+        do {
+            return try stored().sorted { $0.createdAt > $1.createdAt }
+        } catch {
+            NativeFailureLog.record("personal API grants read", error)
+            return []
+        }
     }
 
     public func grant(id: UUID) throws -> NativePersonalAPIGrant {
@@ -107,7 +112,21 @@ public struct NativePersonalAPIStore: Sendable {
     }
 
     public func lastUse(_ id: UUID) -> Date? {
-        (try? String(contentsOf: usage(id), encoding: .utf8)).flatMap { try? Date($0, strategy: .iso8601) }
+        let text: String
+        do {
+            text = try String(contentsOf: usage(id), encoding: .utf8)
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        } catch {
+            NativeFailureLog.record("personal API last use read", error)
+            return nil
+        }
+        do {
+            return try Date(text, strategy: .iso8601)
+        } catch {
+            NativeFailureLog.record("personal API last use parse", error)
+            return nil
+        }
     }
 
     private func usage(_ id: UUID) -> URL {

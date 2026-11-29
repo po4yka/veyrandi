@@ -73,7 +73,7 @@ struct SystemSurfaceText {
     }
 
     func mask(currencyCode: String) -> String {
-        guard let currency = try? Currency(code: currencyCode) else { return "••••" }
+        guard let currency = Currency(isoCode: currencyCode) else { return "••••" }
         return runs(nil, currency: currency, precision: .whole).map(\.text).joined()
     }
 

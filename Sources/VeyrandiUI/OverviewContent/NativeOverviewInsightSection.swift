@@ -133,19 +133,18 @@
         private var result: FinancialCalculationResult<FinancialEquivalent>? {
             guard let content, let read = ledger.financialRead,
                 let today = NativeFinancialDay.from(referenceDate ?? Date()),
-                (try? content.scope.require(read)) != nil
+                content.scope.accepts(read)
             else { return nil }
-            return try? work.calculate(read: read, cutoff: today, rates: currency?.value?.activeRates ?? [])
+            return work.calculateIfAvailable(read: read, cutoff: today, rates: currency?.value?.activeRates ?? [])
         }
 
         private var shownHours: QuantizedDecimal? {
-            try? result?.value?.workHours?.quantized(using: .init(scale: 2))
+            result?.value?.workHours?.quantizedIfRepresentable(scale: 2)
         }
 
         private var progress: Double? { NativeOverviewHoursFraction.value(of: result?.value?.incomePeriods) }
         private var incomeEquivalent: QuantizedDecimal? {
-            try? result?.value?.incomePeriods?
-                .multiplied(by: ExactRational(ExactDecimal("100"))).quantized(using: .init(scale: 2))
+            result?.value?.incomePeriods?.percentIfRepresentable(scale: 2)
         }
 
         private var paidHours: String {
@@ -234,7 +233,7 @@
         }
 
         func hoursNumber(_ shown: QuantizedDecimal) -> some View {
-            let hint = NSDecimalNumber(decimal: shown.value.decimalValue).doubleValue
+            let hint = NativeChartValue.plotted(shown.value)
             return Text(verbatim: formatted(shown)).tracking(VeyrandiTypography.tracking(.hero, scale: heroScale))
                 .font(VeyrandiTypography.font(.hero)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(min(1, bodyPointSize / heroPointSize))

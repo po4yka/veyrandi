@@ -25,11 +25,11 @@ public final class NativeFileSyncSession {
     private var writing = false
     private var loaded = false
     private let services: Services
-    private let defaults: UserDefaults
+    private let preferences: any NativeDevicePreferenceStore
     private static let folderKey = "native.fileSync.folder", stateKey = "native.fileSync.state"
 
-    public init(services: Services, defaults: UserDefaults = .standard) {
-        self.services = services; self.defaults = defaults
+    public init(services: Services, preferences: any NativeDevicePreferenceStore) {
+        self.services = services; self.preferences = preferences
     }
 
     public var fileURL: URL? { folder?.appending(path: NativeFileSync.fileName) }
@@ -37,14 +37,19 @@ public final class NativeFileSyncSession {
     public func load() async {
         guard !loaded else { await refresh(); return }
         let version = folderVersion
-        let data = defaults.data(forKey: Self.folderKey)
-        let resolved = await Self.resolve(data)
+        let data = preferences.value(Data.self, forKey: Self.folderKey)
+        var resolved: URL?
+        var unresolved = false
+        do {
+            resolved = try await Self.resolve(data)
+        } catch {
+            unresolved = true
+        }
         guard !Task.isCancelled, folderVersion == version else { return }
         loaded = true
         folder = resolved
-        state = defaults.data(forKey: Self.stateKey).flatMap {
-            try? JSONDecoder().decode(NativeFileSyncState.self, from: $0)
-        }
+        if unresolved { folderFailed = true }
+        state = preferences.value(NativeFileSyncState.self, forKey: Self.stateKey)
         await refresh()
     }
 
@@ -56,8 +61,8 @@ public final class NativeFileSyncSession {
             let bookmark = try await Self.bookmark(url)
             guard !Task.isCancelled, folderVersion == version, !writing else { return }
             loaded = true
-            defaults.set(bookmark, forKey: Self.folderKey)
-            defaults.removeObject(forKey: Self.stateKey)
+            preferences.set(bookmark, forKey: Self.folderKey)
+            preferences.set(NativeFileSyncState?.none, forKey: Self.stateKey)
             folder = url
             state = nil
             failed = false
@@ -72,8 +77,8 @@ public final class NativeFileSyncSession {
         guard !writing else { return }
         folderVersion += 1
         loaded = true
-        defaults.removeObject(forKey: Self.folderKey)
-        defaults.removeObject(forKey: Self.stateKey)
+        preferences.set(Data?.none, forKey: Self.folderKey)
+        preferences.set(NativeFileSyncState?.none, forKey: Self.stateKey)
         folder = nil
         state = nil
         status = .neverUploaded
@@ -102,7 +107,7 @@ public final class NativeFileSyncSession {
             defer { writing = false }
             let next = try await Self.write(sealed, to: folder, previous: state, replacing: replacing)
             state = next
-            defaults.set(try? JSONEncoder().encode(next), forKey: Self.stateKey)
+            preferences.set(next, forKey: Self.stateKey)
             failed = false
         } catch NativeFileSyncError.changedElsewhere {
             failed = false
@@ -123,10 +128,10 @@ public final class NativeFileSyncSession {
     }
 
     @concurrent
-    private static func resolve(_ bookmark: Data?) async -> URL? {
+    private static func resolve(_ bookmark: Data?) async throws -> URL? {
         guard let bookmark else { return nil }
         var stale = false
-        return try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale)
+        return try URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale)
     }
 
     @concurrent
@@ -146,5 +151,12 @@ public final class NativeFileSyncSession {
         return try NativeFileSync.upload(sealed, to: folder, after: previous, at: Date(), replacing: replacing)
     }
 
-    public func code() async -> NativeBackupRecoveryCode? { try? await services.code() }
+    public func code() async -> NativeBackupRecoveryCode? {
+        do {
+            return try await services.code()
+        } catch {
+            failed = true
+            return nil
+        }
+    }
 }

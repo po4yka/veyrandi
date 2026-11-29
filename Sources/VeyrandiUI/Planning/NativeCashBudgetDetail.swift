@@ -24,12 +24,12 @@
                 let categoryReference = plan.rules.first?.selection.categories.first,
                 let category = book.catalog.categories.first(where: { $0.id == categoryReference.id })
             else { return nil }
-            return try? .init(plan: plan, target: target, category: category)
+            return NativeCashBudgetSource.ifValid(plan: plan, target: target, category: category)
         }
         private var evaluation: NativeBudgetEvaluation? {
             guard let source, let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate)
             else { return nil }
-            return try? NativeBudgetAnalysis.evaluate(
+            return NativeBudgetAnalysis.evaluateIfAvailable(
                 source.plan, read: read, cutoff: day, rates: rateSession?.value?.activeRates ?? [])
         }
 
@@ -52,7 +52,7 @@
             .navigationTitle(Text(verbatim: ownerName))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
-                if let source, let input = try? NativeCashBudgetInput(editing: source) {
+                if let source, let input = NativeCashBudgetInput.editingIfAvailable(source) {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
                             editor = .init(input: input)
@@ -108,7 +108,7 @@
                 }
             }
             if let funding, let book = ledger.book,
-                let pool = try? NativeCashBudgetPool.make(run: funding, book: book)
+                let pool = NativeCashBudgetPool.makeIfAvailable(run: funding, book: book)
             {
                 poolSources(pool)
             }
@@ -272,7 +272,7 @@
         private func quantity(
             _ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String = ""
         ) -> some View {
-            let projection = value.flatMap { try? NativeBudgetAnalysis.displayAmount($0) }
+            let projection = value.flatMap(NativeBudgetAnalysis.displayAmountIfAvailable)
             return money(
                 title, projection?.money, rounded: projection?.quantization.wasRounded == true, identifier: identifier)
         }
@@ -296,7 +296,7 @@
     extension NativeCashBudgetDetail {
         @ViewBuilder private var fundAction: some View {
             if let source, let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate),
-                let input = try? NativeCashBudgetProposalInput(
+                let input = NativeCashBudgetProposalInput.ifAvailable(
                     currency: source.plan.budget.definition.currency, read: read, cutoff: day,
                     timeZoneIdentifier: TimeZone.current.identifier), !input.lines.isEmpty
             {
@@ -316,7 +316,7 @@
         }
 
         private func remaining(_ allocation: FundingAllocation) -> Money? {
-            try? allocation.remaining(
+            allocation.remainingIfAvailable(
                 after: ledger.book?.planning.uses.filter { $0.allocation.id == allocation.id } ?? [])
         }
 

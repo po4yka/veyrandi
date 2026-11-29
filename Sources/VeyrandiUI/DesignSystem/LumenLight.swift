@@ -38,6 +38,7 @@
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+        @Environment(\.amountsHidden) private var hidden
         @Environment(\.displayScale) private var displayScale
         @State private var loop = LumenLoop()
 
@@ -45,8 +46,8 @@
         private static let period = 14400.0
         static let crown = 1.0
         static let base = 0.7
-        static let dark = 0.75
-        static let darkNeutral = 0.4
+        nonisolated static let dark = 0.75
+        nonisolated static let darkNeutral = 0.4
         static let increasedContrast = 0.4
         static let reducedTransparency = 0.4
 
@@ -69,7 +70,7 @@
                     .id(mood)
                     .transition(.opacity)
                 }
-                .animation(reduceMotion ? Motion.fade : Motion.lumen, value: mood)
+                .animation(hidden ? nil : reduceMotion ? Motion.fade : Motion.lumen, value: mood)
                 .ignoresSafeArea()
             }
             .onChange(of: paused, initial: true) { loop.set(running: !paused, at: .now) }
@@ -109,7 +110,7 @@
         @State private var scroll = LumenScroll()
         @State private var onScreen = false
         @State private var covered = false
-        @State private var inSheet = false
+        @State private var inSheet: Bool?
         @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         @Environment(\.lumenLightBehind) private var lightBehind
 
@@ -125,13 +126,13 @@
 
         @ViewBuilder private func lit(_ content: Content) -> some View {
             let animated = LumenLoop.runs(
-                onScreen: onScreen, sceneActive: scenePhase == .active, covered: covered || inSheet,
+                onScreen: onScreen, sceneActive: scenePhase == .active, covered: covered || inSheet != false,
                 reduceMotion: reduceMotion, lowPower: lowPower)
             content
                 .scrollContentBackground(.hidden)
                 .background {
                     Group {
-                        if !inSheet {
+                        if inSheet == false {
                             Lumen.page.ignoresSafeArea()
                             Light(mood: mood, animated: animated, scroll: scroll)
                                 .opacity(fadesIn && reduceMotion && !onScreen ? 0 : 1)
@@ -185,6 +186,8 @@
         final class Probe: UIView {
             var onChange: ((Bool) -> Void)?
             var onSheet: ((Bool) -> Void)?
+            private var reportedDimmed: Bool?
+            private var reportedSheet: Bool?
 
             override var accessibilityIdentifier: String? {
                 get { nil }
@@ -193,12 +196,19 @@
 
             override func tintColorDidChange() {
                 super.tintColorDidChange()
-                onChange?(tintAdjustmentMode == .dimmed)
+                let dimmed = tintAdjustmentMode == .dimmed
+                guard dimmed != reportedDimmed else { return }
+                reportedDimmed = dimmed
+                Task { @MainActor [weak self] in self?.onChange?(dimmed) }
             }
 
             override func didMoveToWindow() {
                 super.didMoveToWindow()
-                if window != nil { onSheet?(isInSheet) }
+                guard window != nil else { return }
+                let sheet = isInSheet
+                guard sheet != reportedSheet else { return }
+                reportedSheet = sheet
+                Task { @MainActor [weak self] in self?.onSheet?(sheet) }
             }
 
             private var isInSheet: Bool {

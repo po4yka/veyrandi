@@ -29,7 +29,7 @@
     struct NativeSpendingPeriodPicker: View {
         static func range(_ cutoff: Date) -> ClosedRange<Date> {
             guard let day = NativeAnalysisConsent.day(cutoff),
-                let first = try? NativeSpendingRequest.earliestStart(cutoff: day),
+                let first = NativeSpendingRequest.earliestStartIfAvailable(cutoff: day),
                 let start = NativeFinancialDay.display(first), start <= cutoff
             else { return cutoff...cutoff }
             return start...cutoff

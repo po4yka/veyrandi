@@ -37,7 +37,7 @@ public enum NativeImportValues {
         else { throw DomainValidationError.invalidValue("import amount") }
         let canonical = (integer.isEmpty ? "0" : integer) + (parts.count == 2 ? "." + parts[1] : "")
         let decimal = try ExactDecimal(canonical)
-        return negative ? try decimal.negated() : decimal
+        return negative ? decimal.negated() : decimal
     }
 
     public static func date(_ text: String, format: String) -> FinancialDate? {
@@ -61,7 +61,7 @@ public enum NativeImportValues {
         let parts = calendar.dateComponents(in: formatter.timeZone, from: date)
         guard let year = parts.year, let month = parts.month, let day = parts.day, (1900...2200).contains(year)
         else { return nil }
-        return try? FinancialDate(year: year, month: month, day: day)
+        return FinancialDate(checkedYear: year, month: month, day: day)
     }
 
     public static func dateFormats(for values: [String]) -> [String] {

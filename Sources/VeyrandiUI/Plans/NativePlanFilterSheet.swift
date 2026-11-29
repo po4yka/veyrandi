@@ -124,7 +124,7 @@
             }
         }
 
-        private var invalid: Bool { (try? draft.validate()) == nil }
+        private var invalid: Bool { !draft.isValid }
 
         private func single<Value: Hashable>(
             _ path: WritableKeyPath<NativePlanDiscovery.Filters, Set<Value>?>

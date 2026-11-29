@@ -27,8 +27,8 @@ enum NativeRecordCommand {
         return command
     }
 
-    static func digest(_ values: [String]) -> String {
-        let data = (try? JSONEncoder().encode(values)) ?? Data()
+    static func digest(_ values: [String]) throws -> String {
+        let data = try JSONEncoder().encode(values)
         return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 

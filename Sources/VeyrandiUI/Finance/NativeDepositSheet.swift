@@ -19,7 +19,7 @@
             NavigationStack {
                 LumenList {
                     if let deposit, let book = ledger.book,
-                        let state = try? NativeDeposit.state(of: deposit, in: book)
+                        let state = NativeDeposit.stateIfAvailable(of: deposit, in: book)
                     {
                         Section {
                             line("Paid", state.paid, id: "paid")

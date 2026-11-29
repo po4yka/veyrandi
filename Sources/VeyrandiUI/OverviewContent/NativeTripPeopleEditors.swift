@@ -53,12 +53,14 @@
         }
 
         private func remove(_ offsets: IndexSet) async {
-            guard let shared = try? sharing.removingMembers(at: offsets) else { return }
+            guard let shared = sharing.removingMembersIfAvailable(at: offsets) else { return }
             _ = await save(shared)
         }
 
         private func save(members next: [String], payers: [UUID: Int]) async -> Bool {
-            guard let shared = try? NativeTripSharing(members: next, payers: payers, settlements: sharing.settlements)
+            guard
+                let shared = NativeTripSharing.ifValid(
+                    members: next, payers: payers, settlements: sharing.settlements)
             else { failed = true; return false }
             return await save(shared)
         }
@@ -114,7 +116,7 @@
                     var payers = sharing.payers
                     payers[id] = member == 0 ? nil : member
                     guard
-                        let next = try? NativeTripSharing(
+                        let next = NativeTripSharing.ifValid(
                             members: sharing.members, payers: payers, settlements: sharing.settlements)
                     else { failed = true; return }
                     let extras = NativeTripExtras(

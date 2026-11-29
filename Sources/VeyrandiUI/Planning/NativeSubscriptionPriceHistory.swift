@@ -200,7 +200,7 @@
             let xAxis = AXNumericDataAxisDescriptor(
                 title: localizer("Date"), range: 0...(offsets.max() ?? 0), gridlinePositions: []
             ) { offset in
-                let day = try? first?.adding(days: Int(offset.rounded(.down)))
+                let day = first?.addingDaysIfInRange(Int(offset.rounded(.down)))
                 return day.flatMap { steps.step(onOrBefore: $0) }.flatMap { NativeFinancialDay.display($0.start) }?
                     .formatted(.dateTime.day().month().year().locale(locale)) ?? ""
             }

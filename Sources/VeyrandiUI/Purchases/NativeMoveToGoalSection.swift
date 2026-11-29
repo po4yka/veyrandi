@@ -59,7 +59,7 @@
                 guard goal.metadata.state.isActive,
                     let target = book.planning.targets.first(where: { $0.id == goal.target.id }),
                     target.definition.target?.currency == wait.price.currency,
-                    let source = try? NativeGoalSource(goal: goal, target: target)
+                    let source = NativeGoalSource.ifValid(goal: goal, target: target)
                 else { return nil }
                 return (goal, source, target.name)
             }

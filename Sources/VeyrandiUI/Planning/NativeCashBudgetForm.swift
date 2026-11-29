@@ -5,33 +5,33 @@
     import VeyrandiCore
 
     struct NativeCashBudgetForm: View {
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(ShellState.self) private var shell
-        @Environment(\.dismiss) private var dismiss
-        @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
-        @Environment(\.nativePalette) private var palette
-        @Environment(\.amountsHidden) private var hidden
-        @State private var input: NativeCashBudgetInput
-        @State private var categoryKey: String?
-        @State private var categoryName = ""
-        @State private var anchorDate: Date
-        @State private var horizonDate: Date
-        @State private var cycleUnit: BudgetCycleUnit
-        @State private var interval: Int
-        @State private var dueDate: Date
-        @State private var typedFields: Set<String> = []
-        @State private var submission: NativeCashBudgetSubmission?
-        @State private var invalid = false
-        @State private var askDiscard = false
-        @State private var nameDisplay = NativeRetainedNameInput()
-        @FocusState private var focused: String?
-        @State private var recovery: NativePlanningDraftSession?
-        private let restoring: NativePlanningDraft?
-        private let inputLocale: Locale
-        private var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
-        private var prepared: NativeCashBudgetPrepared? { submission?.pending }
-        private var failure: NativeLedgerSession.Failure? { submission?.failure }
+        @Environment(NativeLedgerSession.self) var ledger
+        @Environment(ShellState.self) var shell
+        @Environment(\.dismiss) var dismiss
+        @Environment(NativeBudgetUndoNotice.self) var notice: NativeBudgetUndoNotice?
+        @Environment(\.nativePalette) var palette
+        @Environment(\.amountsHidden) var hidden
+        @State var input: NativeCashBudgetInput
+        @State var categoryKey: String?
+        @State var categoryName = ""
+        @State var anchorDate: Date
+        @State var horizonDate: Date
+        @State var cycleUnit: BudgetCycleUnit
+        @State var interval: Int
+        @State var dueDate: Date
+        @State var typedFields: Set<String> = []
+        @State var submission: NativeCashBudgetSubmission?
+        @State var invalid = false
+        @State var askDiscard = false
+        @State var nameDisplay = NativeRetainedNameInput()
+        @FocusState var focused: String?
+        @State var recovery: NativePlanningDraftSession?
+        let restoring: NativePlanningDraft?
+        let inputLocale: Locale
+        var saved: Bool { submission?.saved == true || recovery?.saved == true }
+        var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        var prepared: NativeCashBudgetPrepared? { submission?.pending }
+        var failure: NativeLedgerSession.Failure? { submission?.failure }
 
         init(input: NativeCashBudgetInput, locale: Locale, draft: NativePlanningDraft?) {
             inputLocale = locale; restoring = draft
@@ -119,7 +119,7 @@
             }
         }
 
-        private var editor: some View {
+        var editor: some View {
             LumenForm {
                 Section {
                     Text(verbatim: shell.space.name)
@@ -163,7 +163,7 @@
             }
         }
 
-        private var categoryPicker: some View {
+        var categoryPicker: some View {
             Picker(selection: $categoryKey) {
                 Text.shell("Choose category").tag(Optional<String>.none)
                 Text.shell("New category").tag(Optional("new"))
@@ -180,7 +180,7 @@
     }
 
     extension NativeCashBudgetForm {
-        private var scheduleFields: some View {
+        var scheduleFields: some View {
             Group {
                 Picker(selection: $cycleUnit) {
                     ForEach(BudgetCycleUnit.allCases, id: \.self) { unit in
@@ -203,7 +203,7 @@
             }
         }
 
-        private var failureSection: some View {
+        var failureSection: some View {
             Section {
                 Text.shell(
                     failure == .unknownOutcome
@@ -219,7 +219,7 @@
                 }
             }
         }
-        private var completion: some View {
+        var completion: some View {
             LumenForm {
                 Section { Text.shell("Cash budget saved").accessibilityIdentifier("native.budget.cash.saved") }
                 Section {
@@ -234,7 +234,7 @@
     }
 
     extension NativeCashBudgetForm {
-        @ToolbarContentBuilder private var inputCompletion: some ToolbarContent {
+        @ToolbarContentBuilder var inputCompletion: some ToolbarContent {
             if focused != nil {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
@@ -248,7 +248,7 @@
             }
         }
 
-        private var nameText: Binding<String> {
+        var nameText: Binding<String> {
             Binding(
                 get: { nameDisplay.text(input.name, hidden: hidden, focused: focused == "name") },
                 set: { value in
@@ -260,23 +260,23 @@
                 })
         }
 
-        private var currency: Binding<String?> {
-            Binding(get: { input.currency?.code }, set: { input.currency = $0.flatMap { try? Currency(code: $0) } })
+        var currency: Binding<String?> {
+            Binding(get: { input.currency?.code }, set: { input.currency = $0.flatMap(Currency.init(supportedCode:)) })
         }
-        private var categories: [VeyrandiCore.Category] {
+        var categories: [VeyrandiCore.Category] {
             ledger.book?.catalog.categories.filter { $0.metadata.state.isActive && $0.applicability != .income } ?? []
         }
-        private var hasFields: Bool {
+        var hasFields: Bool {
             input.currency != nil && !input.name.trimmingCharacters(in: .whitespaces).isEmpty
                 && categoryKey != nil
                 && (categoryKey != "new" || !categoryName.trimmingCharacters(in: .whitespaces).isEmpty)
         }
-        private func day(_ date: Date) -> FinancialDate? {
+        func day(_ date: Date) -> FinancialDate? {
             let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
             guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
-            return try? .init(year: year, month: month, day: day)
+            return FinancialDate.ifValid(year: year, month: month, day: day)
         }
-        private var rawContent: NativePlanningDraftContent? {
+        var rawContent: NativePlanningDraftContent? {
             guard let anchor = day(anchorDate), let end = day(horizonDate) else { return nil }
             var value = input; value.anchor = anchor; value.horizonEnd = end; value.cycle = cycleUnit.cycle(interval)
             value.rule = parsedRule(value.rule)
@@ -290,32 +290,8 @@
             return .cashBudget(value, categoryKey: categoryKey, categoryName: categoryName)
         }
 
-        private static func text(_ value: Money, _ locale: Locale) -> String {
-            LocalizedMoneyInput.text(value, locale: locale)
-        }
-        private var ruleTextIsReadable: Bool {
-            guard let currency = input.currency else { return true }
-            var texts = [input.rule.targetText, input.rule.minimumText]
-            if input.rule.kind == .fixed || input.rule.kind == .recurring { texts.append(input.rule.contributionText) }
-            return texts.allSatisfy {
-                $0.isEmpty || (try? LocalizedMoneyInput.parse($0, currency: currency, locale: inputLocale)) != nil
-            }
-        }
-        private func parsedRule(_ raw: NativeCashBudgetRule) -> NativeCashBudgetRule {
-            var rule = raw
-            func money(_ text: String) -> Money? {
-                guard let currency = input.currency else { return nil }
-                return try? LocalizedMoneyInput.parse(text, currency: currency, locale: inputLocale)
-            }
-            rule.target = money(rule.targetText)
-            rule.minimumReserve = money(rule.minimumText)
-            rule.contribution = rule.kind == .fixed || rule.kind == .recurring ? money(rule.contributionText) : nil
-            rule.dueDate = rule.kind == .byDate ? day(dueDate) : nil
-            return rule
-        }
-
-        private func reviewAgain() async {
-            guard let fresh = try? input.startingFreshReview() else { invalid = true; return }
+        func reviewAgain() async {
+            guard let fresh = input.startingFreshReviewIfAvailable() else { invalid = true; return }
             if let submission, !(await submission.reviewAgain()) { return }
             guard await recovery?.discard() == true else { return }
             input = fresh; invalid = false
@@ -325,7 +301,7 @@
                 await model.start(content: rawContent, locale: inputLocale)
             }
         }
-        private func save() {
+        func save() {
             guard !busy else { return }
             focused = nil; nameDisplay.reset()
             do {

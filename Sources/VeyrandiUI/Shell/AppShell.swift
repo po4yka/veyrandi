@@ -1,5 +1,6 @@
 #if os(iOS)
     public import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     @MainActor
@@ -37,6 +38,7 @@
             .onChange(of: ledger.spaceID) { _, _ in
                 recordNotice.clear(); budgetNotice.clear()
             }
+            .overlay { NativeUnitRing(state: state) }
             .shellEnvironment(state)
             .modifier(ShellClockModifier(state: state))
             .modifier(NativeWindowWidthReader())
@@ -139,10 +141,29 @@
     private struct ShellEnvironmentModifier: ViewModifier {
         let state: ShellState
         @Environment(\.nativePalette) private var palette
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.unitRingShaderAvailable) private var shaderAvailable
+        @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+        @Environment(\.nativePurchases) private var purchases
+        @Environment(\.nativeLifeSession) private var life
+        @Environment(\.nativeCurrencySession) private var currency
 
         func body(content: Content) -> some View {
+            let time = purchases.flatMap {
+                NativeLifeTime(
+                    settings: $0.book.settings, jobs: life?.book?.jobs ?? [], rates: currency?.value?.activeRates)
+            }
             content.environment(state)
                 .environment(\.amountsHidden, state.amountsHidden)
+                .environment(\.nativeLifeTime, time)
+                .environment(\.lifeTimeUnit, state.lifeTimeUnit && time != nil && !state.amountsHidden)
+                .environment(
+                    \.animatesUnitRing,
+                    !reduceMotion && !lowPower && !state.amountsHidden && shaderAvailable
+                )
+                .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+                    lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+                }
                 .tint(ShellTint.color(for: palette))
         }
     }

@@ -31,7 +31,7 @@
             books.flatMap { item in
                 item.read.ledger.units.compactMap { unit -> Choice? in
                     guard let owner = item.read.ledger.accounts.first(where: { $0.id == unit.account.id }),
-                        let account = try? NativeBookTransfer.Account(
+                        let account = NativeBookTransfer.Account.ifActive(
                             read: item.read, unit: unit, authority: item.authority)
                     else { return nil }
                     return .init(account: account, label: "\(item.book.name) · \(owner.name) · \(unit.currency.code)")
@@ -150,7 +150,7 @@
                 dismiss()
             } catch {
                 failed = true
-                if let current = try? await transfers.transferBooks(at: Date()) { books = current }
+                do { books = try await transfers.transferBooks(at: Date()) } catch { failed = true }
             }
         }
     }

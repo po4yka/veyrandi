@@ -74,7 +74,7 @@ the higher value signals severity in editor diagnostics, not extra CI allowance.
 
 | Metric | Production warning/error | Test warning/error |
 | --- | --- | --- |
-| File length | 400 / 600 | 800 / 1000 |
+| File length | 350 / 600 | 800 / 1000 |
 | Type body: class, struct, enum, actor, protocol, extension | 200 / 300 | 400 / 600 |
 | Function, initializer, deinitializer or subscript body | 50 / 80 | 100 / 150 |
 | Closure body | 40 / 60 | Same |
@@ -146,10 +146,18 @@ command refuses to raise a count. A new rule enters the baseline with its curren
 
 [Rules and their checks](rules.md#source-rules) lists each rule with its home document.
 
+**Hard rules.** A hard rule has no baseline. Each occurrence fails, and
+`update` refuses to record one. `ui-storage` finds `UserDefaults` and
+`@AppStorage` in `Sources/VeyrandiUI`. Use `NativeDevicePreferenceStore` from
+Application instead; a view reads it through the `nativeDevicePreferences`
+environment value ([module contracts](architecture/module-contracts.md)).
+
 `python3 tools/swift_rules.py list <rule> [path]` prints each occurrence. Counts are
 per area, so a rename inside an area keeps its count. The two amount rules apply
 [numerical contracts](numerical-contracts.md): `money-double` has no allowed
-occurrence, and `decimal-to-double` lists the chart conversions that remain.
+occurrence, and `decimal-to-double` lists the chart conversions that remain. In
+`Sources/VeyrandiUI`, only `NativeChartValue` converts, for chart geometry and the
+number roll animation hint.
 When code moves to another
 area, edit the two counts by hand in the same change and keep the sum.
 

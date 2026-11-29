@@ -32,7 +32,7 @@ struct BudgetFacts {
     var isOver: Bool { !page.isHidden && budget.isOver == true }
     var overAmount: SystemSurfaceAmount? {
         budget.remaining.flatMap { remaining in
-            (try? remaining.money.negated()).map { SystemSurfaceAmount($0, isEstimated: remaining.isEstimated) }
+            SystemSurfaceAmount(remaining.money.negated(), isEstimated: remaining.isEstimated)
         }
     }
 
@@ -211,7 +211,7 @@ struct BudgetEnvelopeRow: View {
         if page.isHidden {
             Text(verbatim: text.mask(currencyCode: page.currency))
         } else if let remaining = envelope.remaining {
-            let over = envelope.isOver == true ? try? remaining.money.negated() : nil
+            let over = envelope.isOver == true ? remaining.money.negated() : nil
             if let over, let amount = page.amount(SystemSurfaceAmount(over, isEstimated: remaining.isEstimated)) {
                 Label {
                     Text(verbatim: text("Over \(amount)"))

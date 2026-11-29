@@ -5,32 +5,32 @@
     import VeyrandiCore
 
     struct NativeCashBudgetUseForm: View {
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(ShellState.self) private var shell
-        @Environment(\.dismiss) private var dismiss
-        @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
-        @Environment(\.nativePalette) private var palette
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.locale) private var displayLocale
-        @Environment(\.nativeCurrencySession) private var rateSession
-        @State private var input: NativeCashBudgetUseInput
-        @State private var amountText = ""
-        @State private var actualKey: String?
-        @State private var submission: NativeCashBudgetUseSubmission?
-        @State private var invalid = false
-        @State private var askDiscard = false
-        @State private var typedAmount = false
-        @FocusState private var focused: Bool
-        @State private var recovery: NativePlanningDraftSession?
-        private let restoring: NativePlanningDraft?
-        private let inputLocale: Locale
-        private let isRelease: Bool
-        private var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
-        private var prepared: NativeCashBudgetUsePrepared? { submission?.pending }
-        private var failure: NativeLedgerSession.Failure? { submission?.failure }
-        private var currency: Currency? { input.budget.plan.budget.definition.currency }
+        @Environment(\.nativeOverviewReferenceDate) var referenceDate
+        @Environment(NativeLedgerSession.self) var ledger
+        @Environment(ShellState.self) var shell
+        @Environment(\.dismiss) var dismiss
+        @Environment(NativeBudgetUndoNotice.self) var notice: NativeBudgetUndoNotice?
+        @Environment(\.nativePalette) var palette
+        @Environment(\.amountsHidden) var hidden
+        @Environment(\.locale) var displayLocale
+        @Environment(\.nativeCurrencySession) var rateSession
+        @State var input: NativeCashBudgetUseInput
+        @State var amountText = ""
+        @State var actualKey: String?
+        @State var submission: NativeCashBudgetUseSubmission?
+        @State var invalid = false
+        @State var askDiscard = false
+        @State var typedAmount = false
+        @FocusState var focused: Bool
+        @State var recovery: NativePlanningDraftSession?
+        let restoring: NativePlanningDraft?
+        let inputLocale: Locale
+        let isRelease: Bool
+        var saved: Bool { submission?.saved == true || recovery?.saved == true }
+        var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        var prepared: NativeCashBudgetUsePrepared? { submission?.pending }
+        var failure: NativeLedgerSession.Failure? { submission?.failure }
+        var currency: Currency? { input.budget.plan.budget.definition.currency }
 
         init(input: NativeCashBudgetUseInput, locale: Locale, draft: NativePlanningDraft?) {
             _input = State(initialValue: input); inputLocale = locale; restoring = draft
@@ -113,7 +113,7 @@
             }
         }
 
-        private var editor: some View {
+        var editor: some View {
             LumenForm {
                 Section {
                     Text(verbatim: shell.space.name)
@@ -175,7 +175,7 @@
             }
         }
 
-        private var amountField: some View {
+        var amountField: some View {
             LabeledContent {
                 TextField(
                     text: Binding(
@@ -195,52 +195,14 @@
     }
 
     extension NativeCashBudgetUseForm {
-        private var failureSection: some View {
-            Section {
-                Text.shell(
-                    failure == .unknownOutcome
-                        ? "The save outcome is unknown. Retry the original command or check its outcome."
-                        : "Check the funding use and current backing. Your entries remain available.")
-                if prepared != nil || invalid, failure != .unknownOutcome {
-                    Button {
-                        Task { await reviewAgain() }
-                    } label: {
-                        Text.shell("Review changes")
-                    }
-                    .buttonStyle(.actionCapsule)
-                }
-            }
-            .accessibilityIdentifier("native.budget.cash.use.failure")
-        }
-
-        private var completion: some View {
-            LumenForm {
-                Section {
-                    Text.shell(isRelease ? "Reservation released" : "Recorded spending matched")
-                        .accessibilityIdentifier("native.budget.cash.use.saved")
-                }
-                Section {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Text.shell("Done")
-                    }
-                    .accessibilityIdentifier("native.budget.cash.use.done")
-                }
-            }
-        }
-
-    }
-
-    extension NativeCashBudgetUseForm {
-        private var fundingSource: some View {
+        var fundingSource: some View {
             LabeledContent {
                 NativeFundingSourceLabel(source: input.allocation.assignment.source, book: ledger.book)
             } label: {
                 Text.shell("Funding source")
             }
         }
-        @ViewBuilder private var useChoice: some View {
+        @ViewBuilder var useChoice: some View {
             if isRelease {
                 if input.allocation.assignment.protected { protectedConfirmation }
             } else {
@@ -248,7 +210,7 @@
                 if eligibleActuals.isEmpty { Text.shell("No matching records").foregroundStyle(Lumen.secondaryInk) }
             }
         }
-        private var protectedConfirmation: some View {
+        var protectedConfirmation: some View {
             Toggle(
                 isOn: Binding(
                     get: {
@@ -259,7 +221,7 @@
             ) { Text.shell("Confirm release of protected funding") }
             .accessibilityIdentifier("native.budget.cash.use.confirmProtected")
         }
-        private var actualPicker: some View {
+        var actualPicker: some View {
             Picker(selection: $actualKey) {
                 Text.shell("Choose actual record").tag(Optional<String>.none)
                 ForEach(Array(eligibleActuals.enumerated()), id: \.element.component.id) { index, actual in
@@ -275,7 +237,7 @@
             }
             .accessibilityIdentifier("native.budget.cash.use.actual")
         }
-        private var outstanding: some View {
+        var outstanding: some View {
             let captured = evaluation
             return Group {
                 money("Outstanding", captured?.funding?.outstanding[input.allocation.id])
@@ -286,7 +248,7 @@
                     .font(.footnote).foregroundStyle(Lumen.secondaryInk)
             }
         }
-        private func money(_ title: LocalizedStringKey, _ value: Money?, identifier: String = "") -> some View {
+        func money(_ title: LocalizedStringKey, _ value: Money?, identifier: String = "") -> some View {
             LabeledContent {
                 if hidden {
                     Text.shell("Amounts are hidden")
@@ -301,7 +263,7 @@
             .accessibilityElement(children: .combine).accessibilityIdentifier(identifier)
         }
 
-        private var periodTerms: some View {
+        var periodTerms: some View {
             Group {
                 LabeledContent {
                     Text(verbatim: input.budget.category.name).foregroundStyle(Lumen.secondaryInk)
@@ -314,52 +276,13 @@
             }
         }
 
-        private struct Actual {
-            let event: LedgerEvent
-            let component: EventComponent
-        }
-        private var evaluation: NativeBudgetEvaluation? {
-            guard let read = ledger.financialRead else { return nil }
-            return try? NativeBudgetAnalysis.evaluate(
-                input.budget.plan, read: read, cutoff: input.cutoff, rates: rateSession?.value?.activeRates ?? [])
-        }
-        private var eligibleActuals: [Actual] {
-            guard let book = ledger.book, let currency else { return [] }
-            var values: [Actual] = []
-            for event in book.events where eligible(event) {
-                for component in event.components where eligible(component, event: event, currency: currency) {
-                    values.append(Actual(event: event, component: component))
-                }
-            }
-            return values
-        }
-        private func eligible(_ event: LedgerEvent) -> Bool {
-            event.metadata.state.isActive && input.period.definition.dates.contains(event.dates.financialDate)
-                && event.dates.financialDate <= input.cutoff && !event.content.annotations.excludedFromReports
-        }
-        private func eligible(_ component: EventComponent, event: LedgerEvent, currency: Currency) -> Bool {
-            let purposes: [ComponentPurpose] = [.expense, .fee, .interest]
-            guard component.metadata.state.isActive, purposes.contains(component.purpose),
-                component.amount.currency == currency
-            else { return false }
-            return event.content.classifications.contains { split in
-                split.component.id == component.id && split.category?.id == input.budget.category.id
-                    && split.metadata.state.hasFinancialEffect
-            }
-        }
-        private func actualLabel(_ actual: Actual) -> String {
-            let date =
-                NativeFinancialDay.display(actual.event.dates.financialDate)?.formatted(
-                    .dateTime.locale(inputLocale).year().month().day()) ?? ""
-            return hidden ? date : date + " · " + Localizer(locale: inputLocale).money(actual.component.amount)
-        }
-        private var amount: Money? {
+        var amount: Money? {
             guard let currency, input.choice != nil else { return nil }
-            return try? LocalizedMoneyInput.parse(amountText, currency: currency, locale: inputLocale)
+            return LocalizedMoneyInput.money(amountText, currency: currency, locale: inputLocale)
         }
-        private var rawContent: NativePlanningDraftContent? { .cashUse(input, amountText: amountText) }
+        var rawContent: NativePlanningDraftContent? { .cashUse(input, amountText: amountText) }
 
-        private func reviewAgain() async {
+        func reviewAgain() async {
             guard let day = NativeFinancialDay.current(referenceDate) else { invalid = true; return }
             guard let book = ledger.book,
                 let plan = book.planning.budgets.first(where: { $0.budget.id == input.budget.plan.budget.id }),
@@ -367,7 +290,7 @@
                 let target = book.planning.targets.first(where: { $0.id == targetRef.id }),
                 let categoryRef = plan.rules.first?.selection.categories.first,
                 let category = book.catalog.categories.first(where: { $0.id == categoryRef.id }),
-                let owner = try? NativeCashBudgetSource(plan: plan, target: target, category: category),
+                let owner = NativeCashBudgetSource.ifValid(plan: plan, target: target, category: category),
                 let period = plan.periods.first(where: { $0.id == input.period.id }),
                 let allocation = book.planning.allocations.first(where: { $0.id == input.allocation.id })
             else { invalid = true; return }
@@ -385,9 +308,9 @@
                 await model.start(content: rawContent, locale: inputLocale)
             }
         }
-        private var clock: Date { NativeFinancialDay.instant(referenceDate) }
+        var clock: Date { NativeFinancialDay.instant(referenceDate) }
 
-        private func save() {
+        func save() {
             guard !busy else { return }
             do {
                 let model = submission ?? NativeCashBudgetUseSubmission(ledger: ledger)

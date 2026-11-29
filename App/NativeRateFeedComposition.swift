@@ -19,7 +19,12 @@ enum NativeRateFeedComposition {
         #if DEBUG
             if arguments.contains("-native-test-store") { return NativeRateFeedTestReader() }
         #endif
-        return try? NativeCentralBankRates.live()
+        do {
+            return try NativeCentralBankRates.live()
+        } catch {
+            NativeFailureLog.record("central bank rates", error)
+            return nil
+        }
     }
 }
 

@@ -59,7 +59,8 @@ extension VeyrandiCLI {
         }
         try await proposals.cleanUp(at: Date())
         let access = NativeAgentAccess(store: grants(book), token: token)
-        let grant = try? access.grant()
+        let grant: NativePersonalAPIGrant?
+        do { grant = try access.grant() } catch { grant = nil }
         let context = NativeAgentBook(
             repository: repository, space: identity.spaceID, grant: grant?.id ?? UUID(), agent: grant?.name ?? "",
             device: identity.owner,

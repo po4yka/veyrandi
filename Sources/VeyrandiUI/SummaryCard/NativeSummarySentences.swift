@@ -16,7 +16,7 @@
     }
 
     private func span(_ value: String, estimated: Bool = false) -> Text {
-        Text(verbatim: (estimated ? "≈\u{00A0}" : "") + value).foregroundStyle(.primary)
+        Text(verbatim: (estimated ? "≈\u{00A0}" : "") + value).foregroundStyle(Color.primary)
     }
 
     private func day(_ date: FinancialDate) -> String {
@@ -37,7 +37,7 @@
 
         private var text: Text {
             let date = span(day(lead.through))
-            let days = Text("\(lead.daysLeft) days", bundle: bundle).foregroundStyle(.primary)
+            let days = Text("\(lead.daysLeft) days", bundle: bundle).foregroundStyle(Color.primary)
             if hidden {
                 return lead.daysLeft > 0
                     ? Text("Budget: amounts through \(date) are hidden, with \(days) left.", bundle: bundle)
@@ -70,7 +70,7 @@
                     ? Text("Your net worth is incomplete: a current price is unavailable.", bundle: bundle)
                     : Text("Your net worth is incomplete: a current rate is unavailable.", bundle: bundle)
             }
-            guard period.contains(capital.asOf), let baseline = try? period.start.adding(days: -1) else { return nil }
+            guard period.contains(capital.asOf), let baseline = period.start.addingDaysIfInRange(-1) else { return nil }
             guard let change = capital.monthChange else {
                 return Text("Your net worth has no earlier month end to compare with.", bundle: bundle)
             }
@@ -78,7 +78,7 @@
             let end = span(day(baseline))
             if change.isZero { return Text("Your net worth did not change since \(end).", bundle: bundle) }
             let gap = span(
-                money.money(change.isNegative ? (try? change.negated()) ?? change : change),
+                money.money(change.isNegative ? change.negated() : change),
                 estimated: capital.isEstimated)
             guard let flow = capital.cashFlow, let valuation = capital.valuationChange else {
                 return change.isNegative
@@ -111,13 +111,13 @@
             if hidden { return Text("Amounts of this trip or event are hidden.", bundle: bundle) }
             let plan = trip.definition.budget
             guard let spent = projection?.spent, spent.money.currency == plan.currency,
-                let difference = try? plan.subtracting(spent.money)
+                let difference = plan.subtractingIfAvailable(spent.money)
             else { return nil }
             let estimated = projection?.isEstimated == true || spent.quantization.wasRounded
             let money = Localizer(locale: locale)
             if difference.isZero { return Text("Spending matches the plan.", bundle: bundle) }
             if difference.isNegative {
-                let over = span(money.money((try? difference.negated()) ?? difference), estimated: estimated)
+                let over = span(money.money(difference.negated()), estimated: estimated)
                 return Text("Spending is \(over) over the plan.", bundle: bundle)
             }
             let left = span(money.money(difference), estimated: estimated)

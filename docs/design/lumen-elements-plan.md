@@ -122,7 +122,8 @@ Each visual element is one of five materials. The material sets how the element 
 Rules:
 
 - **Ink does not move.** A figure, a text, and a chart mark have no tilt response and no scroll response. This keeps "financial text and chart marks remain stable" of section 10.
-- **A hero thread bundle is the one exception (owner decision 2026-11-28).** A tilt moves one highlight band across the bundle of the current, the reserve, the hem, and the spectrum. The band has no hue. It changes the luminance of a thread by 15 % at most (owner decision 2026-11-28). At each point a lit thread stays brighter than a thread with no light, so the band never changes what the data states. No thread changes its place or its length.
+- **A hero thread bundle is the one exception (owner decision 2026-11-28).** A tilt moves one highlight band across the bundle of the current, the reserve, the hem, and the spectrum. The band has no hue. It changes the luminance of a thread by 30 % at most (owner decision 2026-11-29: a start value, with the final value from the device; the first limit was 15 %, and the band did not show at that value). At each point a lit thread stays brighter than a thread with no light, so the band never changes what the data states. No thread changes its place or its length.
+- **A hero thread has three more exceptions (owner decision 2026-11-29).** A thread of a hero bundle can have a fall of brightness along its length that is form and not data, the two mood colors along its length, and a glow in dark appearance. The hero current has each of them, and [the hem](lumen-elements-hem.md) uses them to make its edge the brightest part. The rules "Ink fill: flat", "Thread fade", and "Glow" of the table below stay for each other mark.
 - **A gem is lit only where it is the subject.** In a row of a list an identity mark stays the flat tile of today. A list can have 50 rows, and 50 lit marks are noise and cost.
 - **Glass is not a content surface.** A veil and a gem are not Liquid Glass and use no `glassEffect`.
 
@@ -314,13 +315,13 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 ### 2.4 Capital: the hem
 
 - **Value.** The assets, the liabilities, and the net worth at each reviewed snapshot in the selected range. The contract has a trend line of the net worth (the earlier periods are neutral, and the current period has the tint, a heavier stroke, and an end dot) and a balance bar for the last snapshot.
-- **Picture (owner decision 2026-11-28: with the liabilities below the zero line).** Each snapshot has two rays on one vertical. The ray above the zero line is the assets: what the person owns. The ray below the zero line is the liabilities: what the person owes; it hangs, and it is dim. The hem is the line of the net worth through the snapshots, and it is the trend line of the contract with no change: neutral for the earlier periods, the tint with a heavier stroke and a head for the current period. The hem is below the top of the assets ray by the length of the liabilities ray, so one look gives assets = net worth + liabilities. A negative net worth puts the hem below the zero line. An incomplete snapshot has dashed rays, and the hem breaks there, as section 5 requires. With fewer than three snapshots the two-point comparison of the contract stays.
+- **Picture (owner decision 2026-11-28: with the liabilities below the zero line).** Each snapshot has two rays on one vertical. The ray above the zero line is the assets: what the person owns. The ray below the zero line is the liabilities: what the person owes; it hangs, and it is dim. The hem is the line of the net worth through the snapshots, and it is the trend line of the contract: neutral for the earlier periods, the tint with a heavier stroke and a head for the current period. In dark appearance the earlier periods take the bright color of the light (owner decision 2026-11-29). [The hem record](lumen-elements-hem.md) has the form that the owner selected on 2026-11-29: the part of each ray between the zero line and the hem is lit in the mood colors, and the other parts have no light. The hem is below the top of the assets ray by the length of the liabilities ray, so one look gives assets = net worth + liabilities. A negative net worth puts the hem below the zero line. An incomplete snapshot has dashed rays, and the hem breaks there, as section 5 requires. With fewer than three snapshots the two-point comparison of the contract stays.
 - **Why this picture.** The three values are known only on the day of a review. A plain line hides that fact; the rays show each review, and their spacing shows how often the person reviews. The side states the kind with no color: owned rises, owed hangs. The picture is the curtain of the direction: rays with a hem. A plain trend line on an axis is the default of the category in the reference set; the rays make the same data a mark of this product.
 - **At rest.** A loop (owner decisions 2026-11-28). A light runs along the hem from the oldest snapshot of the range to the newest, so the motion shows the direction of time. Its speed follows the rate of change of the net worth in the range: a faster change gives a faster light, between about half of the base speed and about twice. It ends at the head of the current period. The rays, their lengths, and the hem do not move. A wave with no data meaning does not obey the new loop rule, so this record removed it.
 - **Touch.** A drag selects a snapshot: the glass marker of the owner decision of 2026-11-23 sits on the hem, the two rays of the snapshot take full strength, and the readout gives the date and the three amounts. A press and hold starts one ring in the field. The range control changes the count of rays; the rays change their form from the old values to the new values with no pass through zero.
 - **Tilt.** The highlight band across the rays. **Scroll.** The hero hand-off.
 - **Reduce Motion.** No running light; values at once; the marker fades in. **Increase Contrast.** Heavier rays; the hem at 3 pt; the liabilities rays get a second cue, a square end in place of a round end. **Reduce Transparency.** No change. **Accessibility text size.** The figure and the sentence come first; the list equivalent of the chart stays.
-- **States.** Hidden: the zero line only, with no marker and no guide. Empty: the zero line and the action that adds an account.
+- **States.** Hidden: tracks of one height and a rule at the foot, with no marker, no guide, and no label (owner decision 2026-11-29; the true zero line shows the ratio of the liabilities to the assets). Empty: the zero line and the action that adds an account.
 - **Contract change.** The balance bar leaves the lead: the rays of the last snapshot state the same two parts. The lead now answers two questions in one mark, the level and its composition; the owner accepted this on 2026-11-28. The Assets block and the Liabilities block below the lead keep their own marks.
 - **Cost.** M to L: one `Canvas` for the rays under the existing `NativeTrendLineChart`, or one `Canvas` for the whole mark so that the running light and the band draw in one pass. **Risk.** More than about 40 snapshots in a long range need bins by month. The rays must not read as the bars of a flow: they are thin, and the hem is the strong mark. Liabilities that are much smaller than the assets give rays that are too short to see; a least length of one head keeps them visible, and the readout gives the amount.
 
@@ -474,7 +475,7 @@ The owner answered these questions in the session of this record. An answer in b
 | 15 | The mood of Planning within the limit | **Three states by the pace**: surplus below the even pace, neutral above it and within the limit, deficit over the limit |
 | 16 | The basis of the mood of Capital | The sign of the net worth |
 | 17 | The text of the loop rule | **A data mark can loop when its motion shows the direction or the pace of its data.** Not for heroes only |
-| 18 | The strength of the highlight band | 15 % at most |
+| 18 | The strength of the highlight band | 15 % at most. **Changed on 2026-11-29 to a start value of 30 %** ([3.7](#37-owner-decisions-for-the-hem-2026-11-29)) |
 | 19 | The scope of the Settings switch | The tilt only |
 | 20 | The name of the Settings switch | "Tilt effects" / "Эффекты наклона" |
 | 21 | A loop that does not keep the frame time | **Make the implementations faster first; then the Metal layer of point 6.** No motion is cut |
@@ -494,6 +495,20 @@ The owner answered each question of this record. These points needed a prototype
 6. **The speed of the light on the hem.** The rate of change of the net worth needs a scale that gives a visible difference between a slow range and a fast range, and a rule for a range with one snapshot.
 7. **The slow wave of the current.** The current has a slow wave that moves its threads (owner decision 2026-11-18). The new loop rule lets only the light move. The wave stays as a named exception until the owner sees the current with no wave next to the current of today.
 
+### 3.7 Owner decisions for the hem (2026-11-29)
+
+The owner looked at the Simulator images of the hem variants and answered the questions of [the hem record](lumen-elements-hem.md#part-5-owner-decisions-2026-11-29). That record has each answer. These answers change the text of this plan:
+
+| # | Question | Owner answer |
+| --- | --- | --- |
+| 25 | The form of the hem | The Sheet: fine threads fill the part of each ray between the zero line and the hem, in the mood colors. The light is the net worth. Decision 5 stays |
+| 26 | The earlier periods of the hem in dark appearance | The bright color of the light, not the neutral color. Light appearance keeps the neutral color |
+| 27 | A fall of brightness, two hues, and a glow on a hero thread | A named exception of the grammar ([1.3](#13-the-shared-grammar)) |
+| 28 | The limit of the highlight band | A start value of 30 %; the final value comes from the device. This replaces decision 18 |
+| 29 | The scrub marker on the hem | The lit part of the selected ray is the dotted guide of the marker |
+| 30 | The hidden form of the hem | Tracks of one height and a rule at the foot, with no label. The true zero line shows a ratio |
+| 31 | The parts of a ray with no light in a range of more than 40 snapshots | 1 pt hairlines |
+
 ## Part 4. Prototypes and measurements (2026-11-28)
 
 The owner asked for the prototypes and the measurements that [3.6](#36-open-after-the-decisions) names. This part records what was built, what was measured, and what each open point now states.
@@ -506,7 +521,8 @@ The prototypes are SwiftUI code in `Sources/VeyrandiUI/DesignSystem/LumenLab*.sw
 | --- | --- | --- |
 | Planning: the reserve | `reserve` | The 24 threads, the step edge, the even pace line, the planned step, the heads at today, the overspend threads, a scrub, and five states (`-lumen-lab-state under`, `overPace`, `overLimit`, `empty`, `hidden`) with the mood of each state |
 | Analytics: the spectrum | `spectrum` | The lead bundle, the wedge, the five groups, the legend rows, a selection, and the hidden state |
-| Capital: the hem | `hem` | The assets and liabilities rays, the hem, the light on the hem, a scrub, and five states (`growth`, `slow`, `negative`, `single`, `hidden`) |
+| Capital: the hem | `hem` | The assets and liabilities rays, the hem, the light on the hem, a scrub, and five states (`growth`, `slow`, `negative`, `single`, `hidden`). From 2026-11-29 the page shows the Sheet of [the hem record](lumen-elements-hem.md), with a range control and more states |
+| Capital: the lead on the optics light | `capital` | Added on 2026-11-29: the hem lead on the light optics prototype of `main`, with the range control, the press and hold, sample cards, and the hand-off on a scroll |
 | Transactions: the day line | `dayLine` | The line, the day ticks, the income marks, and the scroll of a list to a day |
 | Sentence chip: the gem | `gem` | The sticker of today, the gem with three caustic strengths, and the flat chip |
 | Goal moment: the film pass | `goal` | The ring that closes and the film pass on the ring and on the card edge |

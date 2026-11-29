@@ -7,16 +7,16 @@
     struct NativeOwnedItemPage: View {
         let root: RootDestination
         let itemID: EntityID<OwnedItem>
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativeLifeSession) private var life
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(NativeLedgerSession.self) var ledger
+        @Environment(\.nativeLifeSession) var life
+        @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.locale) private var locale
         @State private var sheet: NativeOwnedSheet?
         @State private var retry: NativeLifeRetry?
 
-        private var item: NativeOwnedItem? { life?.book?.ownedItems.first { $0.id == itemID } }
+        var item: NativeOwnedItem? { life?.book?.ownedItems.first { $0.id == itemID } }
         private var saving: Bool { life?.isSaving ?? true }
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
 
         var body: some View {
             LumenList {
@@ -107,7 +107,7 @@
 
         private func warrantySection(_ item: NativeOwnedItem, today: FinancialDate) -> some View {
             let summary = ledger.financialRead.flatMap {
-                try? NativeOwnedItems.warrantySummary(item, read: $0, cutoff: today)
+                NativeOwnedItems.warrantySummaryIfAvailable(item, read: $0, cutoff: today)
             }
             return Section {
                 if let warranty = item.warranty {
@@ -206,7 +206,7 @@
     }
 
     extension NativeLifeBook {
-        fileprivate mutating func setPurchase(_ link: NativeLifeRecordLink?, itemID: EntityID<OwnedItem>) {
+        mutating func setPurchase(_ link: NativeLifeRecordLink?, itemID: EntityID<OwnedItem>) {
             guard let index = ownedItems.firstIndex(where: { $0.id == itemID }) else { return }
             ownedItems[index].purchase = link
         }
@@ -216,13 +216,13 @@
         let session: NativeLifeSession
         let existing: NativeOwnedItem?
         @Environment(\.locale) private var locale
-        @Environment(\.dismiss) private var dismiss
+        @Environment(\.dismiss) var dismiss
         @State private var name = ""
         @State private var quantity = ""
         @State private var hasAcquired = false
-        @State private var acquired = Date()
+        @State var acquired = Date()
         @State private var job: EntityID<Job>?
-        @State private var error: LocalizedStringKey?
+        @State var error: LocalizedStringKey?
 
         var body: some View {
             NativeLifeFormFrame(
@@ -249,7 +249,7 @@
             .onAppear(perform: fill)
         }
 
-        private func fill() {
+        func fill() {
             guard let existing else { return }
             name = existing.name
             quantity = NativeLifeFormat.decimal(existing.quantity, locale: locale)
@@ -258,7 +258,7 @@
             job = existing.hoursJob
         }
 
-        private func save() async {
+        func save() async {
             guard let valid = NativeLifeFormat.name(name) else {
                 error = "Enter a name of up to 80 characters."
                 return
@@ -281,114 +281,6 @@
                 }
             }
             if saved { dismiss() } else { error = "Could not save" }
-        }
-    }
-
-    struct NativeWarrantyForm: View {
-        let session: NativeLifeSession
-        let item: NativeOwnedItem
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @Environment(\.dismiss) private var dismiss
-        @State private var starts = Date()
-        @State private var hasEnd = true
-        @State private var expires = Date()
-        @State private var conditions = ""
-        @State private var remind = false
-        @State private var days = 30
-        @State private var error: LocalizedStringKey?
-
-        var body: some View {
-            NativeLifeFormFrame(
-                title: item.warranty == nil ? "Add warranty terms" : "Edit warranty terms", session: session,
-                error: error, identifier: "native.life.warranty.save", save: save
-            ) {
-                DatePicker(selection: $starts, displayedComponents: .date) { Text.shell("Starts") }
-                    .accessibilityIdentifier("native.life.warranty.starts")
-                Toggle(isOn: $hasEnd) { Text.shell("Has an end date") }
-                    .accessibilityIdentifier("native.life.warranty.hasEnd")
-                if hasEnd {
-                    DatePicker(selection: $expires, displayedComponents: .date) { Text.shell("Last covered day") }
-                        .accessibilityIdentifier("native.life.warranty.expires")
-                }
-                TextField(text: $conditions, axis: .vertical) {
-                    Text.shell("Stated terms").foregroundStyle(Lumen.secondaryInk)
-                }
-                .accessibilityIdentifier("native.life.warranty.conditions")
-                if hasEnd {
-                    Toggle(isOn: $remind) { Text.shell("Remind me") }
-                        .accessibilityIdentifier("native.life.warranty.remind")
-                    if remind {
-                        Stepper(value: $days, in: 0...365) {
-                            Text.shell("Reminder \(days) days before the end")
-                        }
-                    }
-                }
-            }
-            .onAppear(perform: fill)
-        }
-
-        private func fill() {
-            guard let warranty = item.warranty else {
-                starts =
-                    item.acquired.flatMap(NativeFinancialDay.display)
-                    ?? NativeFinancialDay.current(referenceDate).flatMap(NativeFinancialDay.display) ?? starts
-                expires = Calendar.current.date(byAdding: .year, value: 1, to: starts) ?? starts
-                return
-            }
-            starts = NativeFinancialDay.display(warranty.starts) ?? starts
-            hasEnd = warranty.expires != nil
-            expires = warranty.expires.flatMap(NativeFinancialDay.display) ?? starts
-            conditions = warranty.conditions
-            remind = warranty.reminderDaysBefore != nil
-            days = warranty.reminderDaysBefore ?? days
-        }
-
-        private func save() async {
-            guard let first = NativeFinancialDay.from(starts), let last = NativeFinancialDay.from(expires) else {
-                return
-            }
-            guard !hasEnd || last >= first else {
-                error = "The end must be after the start."
-                return
-            }
-            guard let stated = DomainText.label(conditions, maximumLength: 1000) else {
-                error = "Enter the stated terms."
-                return
-            }
-            let reminder = hasEnd && remind ? days : nil
-            if reminder != nil, !(await session.requestReminderPermission()) {
-                error = "Allow notifications in Settings, or turn off the reminder."
-                return
-            }
-            let saved = await session.update { book in
-                guard let index = book.ownedItems.firstIndex(where: { $0.id == item.id }) else { return }
-                book.ownedItems[index].warranty = .init(
-                    id: item.warranty?.id ?? .init(), starts: first, expires: hasEnd ? last : nil, conditions: stated,
-                    reminderDaysBefore: reminder)
-            }
-            if saved { dismiss() } else { error = "Could not save" }
-        }
-    }
-
-    struct NativeOwnedPurchasePicker: View {
-        let session: NativeLifeSession
-        let item: NativeOwnedItem
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-
-        var body: some View {
-            NativeLifeSourcePicker(
-                title: "Link purchase", empty: "No purchase records yet.", sources: sources
-            ) { source in
-                await session.update {
-                    $0.setPurchase(.init(event: source.event.id, component: source.component.id), itemID: item.id)
-                }
-            }
-        }
-
-        private var sources: [NativeSourceRecords.Source] {
-            guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return [] }
-            return NativeOwnedItems.purchaseSources(in: book, today: today)
         }
     }
 #endif

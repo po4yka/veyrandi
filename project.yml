@@ -52,6 +52,7 @@ targets:
     sources:
       - Mac
       - App/NativePersonalSyncComposition.swift
+      - Widgets/Shared/NativeFailureLogSink.swift
       - path: App/VeyrandiNorn04.icon
     dependencies:
       - package: Veyrandi
@@ -163,6 +164,7 @@ targets:
     sources:
       - path: Share
         excludes: [Info.plist]
+      - path: Widgets/Shared/NativeFailureLogSink.swift
     dependencies:
       - package: Veyrandi
         product: VeyrandiApplication

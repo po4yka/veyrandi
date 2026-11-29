@@ -3,15 +3,21 @@ import VeyrandiApplication
 
 enum SystemSurfacePreferenceStore {
     static func read(namespace: UUID?) -> SystemSurfacePreferences {
-        guard let data = UserDefaults.standard.data(forKey: key(namespace: namespace)),
-            let value = try? JSONDecoder().decode(SystemSurfacePreferences.self, from: data)
-        else { return .fresh }
-        return value
+        guard let data = UserDefaults.standard.data(forKey: key(namespace: namespace)) else { return .fresh }
+        do {
+            return try JSONDecoder().decode(SystemSurfacePreferences.self, from: data)
+        } catch {
+            NativeFailureLog.record("system surface preferences decode", error)
+            return .fresh
+        }
     }
 
     static func persist(_ value: SystemSurfacePreferences, namespace: UUID?) {
-        guard let data = try? JSONEncoder().encode(value) else { return }
-        UserDefaults.standard.set(data, forKey: key(namespace: namespace))
+        do {
+            UserDefaults.standard.set(try JSONEncoder().encode(value), forKey: key(namespace: namespace))
+        } catch {
+            NativeFailureLog.record("system surface preferences encode", error)
+        }
     }
 
     private static func key(namespace: UUID?) -> String {

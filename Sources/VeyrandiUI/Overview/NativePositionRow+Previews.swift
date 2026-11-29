@@ -1,5 +1,6 @@
 #if os(iOS) && DEBUG
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     private enum PositionRowPreviewFixture {
@@ -46,8 +47,8 @@
 
         private func rowView(_ row: PositionRowPreviewFixture.Row, showsShare: Bool) -> some View {
             NativePositionRow(
-                name: row.name, amount: try? Money(row.amount, currency: .eur), isEstimated: false,
-                showsShare: showsShare, percent: row.percent.flatMap { try? ExactDecimal($0) })
+                name: row.name, amount: Money.ifValid(row.amount, currency: .eur), isEstimated: false,
+                showsShare: showsShare, percent: row.percent.flatMap { ExactDecimal.ifValid($0) })
         }
     }
 

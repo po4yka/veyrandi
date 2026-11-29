@@ -210,6 +210,45 @@ extension NativeDataRestoreSessionBoundaryTests {
         await session.openAccepted()
         #expect(opened.values.count == 1 && session.failed)
     }
+
+    @Test func aRenameOfTheReplacedSpaceClearsItAndOpensTheRestore() async throws {
+        let fixture = try await RestoreBoundaryFixture.make()
+        await fixture.registry.allowRenames()
+        let opened = RestoreBoundaryCallbacks()
+        let session = fixture.session(onAccepted: { opened.values.append($0) })
+        await session.prepare(atURL: fixture.url, recoveryText: fixture.code.displayText, name: "Private copy")
+        #expect(await session.accept())
+        session.replacing = (fixture.source.book.spaceID, "Earlier copy")
+        await session.openAccepted()
+        #expect(opened.values.count == 1 && !session.failed && session.replacing == nil)
+    }
+
+    @Test func aCancelledPreparationLeavesNothingAccepted() async throws {
+        let fixture = try await RestoreBoundaryFixture.make()
+        let session = fixture.session()
+        let url = fixture.url, text = fixture.code.displayText
+        let task = Task { await session.prepare(atURL: url, recoveryText: text, name: "Private copy") }
+        task.cancel()
+        await task.value
+        #expect(session.accepted == nil)
+        #expect(await fixture.store.executions == 0)
+        #expect(!session.isBusy)
+    }
+
+    @Test func aCancelledResumeLeavesNothingAccepted() async throws {
+        let fixture = try await RestoreBoundaryFixture.make()
+        let first = fixture.session()
+        await first.prepare(atURL: fixture.url, recoveryText: fixture.code.displayText, name: "Private copy")
+        let operation = try #require(first.review?.operationID)
+        let resumed = fixture.session()
+        let text = fixture.code.displayText
+        let task = Task { await resumed.resume(operationID: operation, recoveryText: text) }
+        task.cancel()
+        await task.value
+        #expect(resumed.accepted == nil)
+        #expect(await fixture.store.executions == 0)
+        #expect(!resumed.isBusy)
+    }
 }
 
 extension NativeDataRestoreSessionBoundaryTests {
@@ -363,6 +402,19 @@ private actor RestoreBoundaryRegistry: NativeLocalDataRegistry {
     private var selections: [UUID: NativeLocalBookSelectionAcceptance] = [:]
     private var opening = Opening.select
     private(set) var selectionAttempts: [UUID] = []
+    private var renames = false
+    func allowRenames() { renames = true }
+    func rename(
+        spaceID: SpaceID, to name: String, from registry: NativeLocalRegistryRead
+    ) throws -> NativeLocalRegistryRead {
+        guard renames else { throw DomainValidationError.scopeMismatch }
+        value = try .init(
+            basis: .init(
+                storeID: registry.basis.storeID, principal: registry.basis.principal,
+                revision: registry.basis.revision.advanced()),
+            books: registry.books, selectedSpaceID: registry.selectedSpaceID)
+        return value
+    }
     init(_ value: NativeLocalRegistryRead) { self.value = value }
     func publish(_ read: NativeLocalRegistryRead) { value = read }
     func record(_ receipt: NativeLocalRestoreReceipt) { receipts[receipt.operationID] = receipt }

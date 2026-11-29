@@ -47,11 +47,19 @@ enum NativeLockComposition {
     }
 
     private nonisolated static func preferenceKey(namespace: UUID?) -> String {
-        namespace.map { "native.space.\($0.uuidString).app-lock" } ?? "native.app-lock"
+        scoped(namespace).map { "native.space.\($0.uuidString).app-lock" } ?? "native.app-lock"
     }
 
     private static func appSwitcherKey(namespace: UUID?) -> String {
-        namespace.map { "native.space.\($0.uuidString).app-switcher" } ?? "native.app-switcher"
+        scoped(namespace).map { "native.space.\($0.uuidString).app-switcher" } ?? "native.app-switcher"
+    }
+
+    private nonisolated static func scoped(_ namespace: UUID?) -> UUID? {
+        #if DEBUG
+            namespace ?? testStoreID
+        #else
+            namespace
+        #endif
     }
 
     #if DEBUG
@@ -66,7 +74,7 @@ enum NativeLockComposition {
             }
         }
 
-        private static var testStoreID: UUID? {
+        private nonisolated static var testStoreID: UUID? {
             let args = ProcessInfo.processInfo.arguments
             guard let index = args.firstIndex(of: "-native-test-store"), args.indices.contains(index + 1) else {
                 return nil
