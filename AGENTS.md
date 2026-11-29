@@ -130,9 +130,8 @@ Liquid Glass for controls and each element that floats. Glass is not a content
 surface. Only `Sources/VeyrandiUI/DesignSystem` draws the light and the veil.
 The next stage, light optics (owner decision 2026-11-28), is built on the
 Overview root in a compact width: a curtain of light and a veil that refracts
-it. Each other screen keeps the current light and veil. The
-responses to a tilt and to a touch are not built; build each part only from its
-accepted stage. The veil stays a content surface that is not Liquid Glass.
+it, with responses to a tilt and to a touch. Each other screen keeps the
+current light and veil; build each other part only from its accepted stage. The veil stays a content surface that is not Liquid Glass.
 For UI edits, inspect affected layout, actions, and values; use
 `.agents/skills/ios-accessibility/SKILL.md` when labels, colors, input, privacy,
 or motion change.

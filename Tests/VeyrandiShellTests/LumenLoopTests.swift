@@ -69,5 +69,18 @@
             #expect(LumenLoop.isHot(.serious))
             #expect(LumenLoop.isHot(.critical))
         }
+
+        @Test @MainActor func aTouchGivesOneRingAndAStopClearsTheTilt() {
+            let responses = LumenOpticsResponses(motion: nil)
+            #expect(responses.moment(at: .now).touch.w == 0)
+            responses.touched(at: SIMD2(120, 340))
+            let ring = responses.moment(at: .now + 0.5).touch
+            #expect(ring.x == 120 && ring.y == 340 && ring.w == 1)
+            #expect(responses.moment(at: .now + LumenOpticsResponses.ring + 1).touch.w == 0)
+            responses.hold(SIMD2(0.2, -0.1))
+            #expect(responses.moment(at: .now).tilt == SIMD2(0.2, -0.1))
+            responses.stop()
+            #expect(responses.moment(at: .now).tilt == .zero)
+        }
     }
 #endif

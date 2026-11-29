@@ -14,7 +14,7 @@
 
     @MainActor
     final class LumenOpticsResponses {
-        private let motion: (any LumenOpticsMotion)?
+        var motion: (any LumenOpticsMotion)?
         private var tilt = SIMD2<Double>.zero
         private var rest: SIMD2<Double>?
         private var stamp: TimeInterval?

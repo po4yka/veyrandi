@@ -53,6 +53,33 @@
                     .allowsHitTesting(false)
                 }
                 .contentShape(.rect(cornerRadius: Lumen.cardRadius))
+                .modifier(LumenOpticsTouch(pane: pane))
+        }
+    }
+
+    private struct LumenOpticsTouch: ViewModifier {
+        let pane: LumenOpticsLight?
+        @Environment(\.lumenOpticsResponses) private var responses
+        @GestureState private var press: CGPoint?
+
+        private static let hold = 0.12
+        private static let slack = 10.0
+
+        func body(content: Content) -> some View {
+            content
+                .simultaneousGesture(
+                    LongPressGesture(minimumDuration: Self.hold, maximumDistance: Self.slack)
+                        .simultaneously(with: DragGesture(minimumDistance: 0, coordinateSpace: .global))
+                        .updating($press) { value, state, _ in
+                            if value.first == true { state = state ?? value.second?.startLocation }
+                        },
+                    isEnabled: pane != nil
+                )
+                .onChange(of: press) { old, new in
+                    guard old == nil, let new, let pane, !pane.stopped else { return }
+                    let inset = pane.place.inset
+                    responses?.touched(at: SIMD2(new.x + inset.x, new.y + inset.y))
+                }
         }
     }
 

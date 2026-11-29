@@ -21,7 +21,7 @@ The DEBUG gallery has the two responses: `LumenOpticsResponses` holds the tilt (
 ## Decisions
 
 - **The App target owns Core Motion.** `NativeLightOpticsMotion` leaves the DEBUG condition, and `NativeAppView` puts one reader in the environment (`lumenOpticsMotion`). The page of the light optics gives it to its responses object and starts it when the optics are active and the loop runs; it stops it in each other state and when the page leaves.
-- **The ring comes from a completed tap.** The card modifier adds a spatial tap gesture beside the other gestures of the card. It gives the point when the tap ends, so a scroll that starts on a card sends nothing, and the action of a button in the card still runs. The gallery keeps its touch-down gesture and its haptic.
+- **The ring comes from a short hold.** The card modifier adds a long press of 0.12 seconds with a limit of 10 pt of movement, beside the other gestures of the card and together with a drag gesture that gives the point. A scroll that starts on a card moves farther than the limit before the time ends, so it sends nothing, and the action of a button in the card still runs. The first build sent the ring when a tap ended; a card that opens a page then leaves the screen before the ring shows, so the ring starts under the finger. The gallery keeps its touch-down gesture and its haptic.
 - **No haptic.** Section 10 gives a tap only its native feedback.
 - **Memory only.** The reader gives gravity to a closure on the main actor; the responses object keeps two filtered angles. Nothing writes them.
 

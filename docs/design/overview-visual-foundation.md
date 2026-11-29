@@ -242,7 +242,7 @@ VoiceOver reads the spoken amount form
 ## Light optics
 
 Status (2026-11-29): the Overview root in a compact width has the page light
-and the optical veil, with the values that the owner selected. Not built: the responses to a tilt and to a touch, and the light
+and the optical veil, with the values that the owner selected, and the responses to a tilt and to a touch. Not built: the light
 optics on each other root, on a pushed page, in a sheet, and in a regular
 width. Until a part is built, the values of the other sections of this brief
 stay in force for it.
@@ -336,9 +336,13 @@ shows it on the device and the owner accepts it.
     becomes the neutral position in some seconds, and a filter removes the
     shake of the hand.
   - Touch: a ring that fades goes through the light of the page, the light
-    in each slab, the front of each card, and each edge; the card bends the
-    light under the finger, and one haptic plays. The band of a tilt and the
-    ring keep the color of the light, so a white card shows them as a tint.
+    in each slab, the front of each card, and each edge, and the card bends
+    the light at that point. On the Overview root the ring starts when a
+    finger has stayed on a card for about a tenth of a second with no move,
+    so the start of a scroll sends no ring, and it adds no
+    haptic ([section 10](spec/10-motion-and-feedback.md) gives a tap only
+    its native feedback). The band of a tilt and the ring keep the color of
+    the light, so a white card shows them as a tint.
   - Scroll: the light stays in place while its page scrolls. A card changes
     as it moves under the curtain: its edge shows the light behind it, and
     its top takes more light near the curtain. The speed of the scroll moves

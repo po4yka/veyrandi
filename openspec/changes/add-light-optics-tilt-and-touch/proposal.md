@@ -7,7 +7,7 @@ The owner asked for the responses of the light optics to a tilt of the device an
 ## What Changes
 
 - The Overview root reads the direction of gravity from the device motion sensor while its light moves, and the light responds to a tilt: the page light shifts by some points, the sheen of a card rim leans to the side of the tilt, and one wide band of the color of the curtain moves across the front of a card.
-- A tap on an optical card sends one ring of light from the point of the tap through the page light and the cards. The ring starts when the tap ends, so the start of a scroll sends no ring. No haptic is added.
+- A press on an optical card sends one ring of light from the point of the press through the page light and the cards. The ring starts when the finger has stayed for about a tenth of a second with no move, so the start of a scroll sends no ring. No haptic is added.
 - The App target owns the Core Motion reader and gives it to the screen layer through the environment; the reader runs only while the Overview root shows the moving light.
 - The motion values stay in memory for the drawing of a frame. They are not stored, logged, or sent.
 - Not in this change: a Settings switch for the responses, a response of the hero threads, and the responses in a regular width.

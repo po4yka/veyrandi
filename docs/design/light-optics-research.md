@@ -397,6 +397,13 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - In the gallery during its automatic scroll, the light in a moving card changed in each video frame (60 frames in a second), so a card does not keep an old light between the draws of the page light.
 - The owner checked the build without the lean on the device (2026-11-29): the folds stand still during a scroll in light appearance.
 
+**Tilt and touch on the Overview root (2026-11-29).** The owner asked for the two responses on the real screen. The OpenSpec change `add-light-optics-tilt-and-touch` holds the contract.
+
+- Tilt: `NativeLightOpticsMotion` in the App target left the DEBUG condition. The app puts one reader in the environment, and the page of the light optics starts it only while the optics are active and the loop runs. The values are the gravity vector and its time; the responses object keeps two filtered angles in memory.
+- Touch: a long press of 0.12 seconds with a limit of 10 pt of movement, beside the other gestures of an optical card, sends the ring from the point of the finger. The start of a scroll sends no ring, the action of the card runs as before, and no haptic is added. A press does nothing while the light stands still. The first build sent the ring when a tap ended; on the Simulator a tap on the Cash flow card opened its page at once, so the ring had no time to show, and the ring moved to the hold.
+- The privacy review passed with notes: no permission and no usage description for device motion, no required-reason API, no stored, logged, or sent value, and the reader is not in the Mac target or an extension. The gallery ran the same read on the device with no usage description, which agrees. One note is fixed: the reader gives its samples to the latest caller. One note is not from this change: the scenario "Privacy declarations" of the shell contract says that the manifest declares no collected data, and the manifest declares six types.
+- Not built: a Settings switch (Reduce Motion stops the responses), a response of the hero threads, and the responses in a regular width.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.

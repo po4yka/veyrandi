@@ -18,17 +18,17 @@ While the light of the Overview root moves, a tilt of the device SHALL shift the
 
 ### Requirement: Touch response of the light optics
 
-A tap on a card of the Overview root with the light optics SHALL send one ring of light from the point of the tap through the page light and the cards, which fades in about two seconds. The ring SHALL start when the tap ends. The start of a scroll SHALL NOT send a ring, and the tap SHALL keep its action. The response SHALL add no haptic.
+A press on a card of the Overview root with the light optics SHALL send one ring of light from the point of the press through the page light and the cards, which fades in about two seconds. The ring SHALL start when the finger has stayed on the card for about a tenth of a second with no move. A scroll that starts on a card SHALL NOT send a ring, and the press SHALL keep the action of the card. The response SHALL add no haptic.
 
-#### Scenario: Tap on a card
+#### Scenario: Press on a card
 
-- **WHEN** the person taps a card of the Overview root
-- **THEN** a ring of light goes out from the point of the tap, and the action of the card runs as before
+- **WHEN** the person presses a card of the Overview root
+- **THEN** a ring of light goes out from the point of the press while the finger is down, and the action of the card runs when the finger lifts, as before
 
 #### Scenario: Scroll from a card
 
-- **WHEN** the person puts a finger on a card and scrolls
-- **THEN** no ring goes out
+- **WHEN** the person puts a finger on a card and moves it at once to scroll
+- **THEN** no ring goes out, and the page scrolls as before
 
 ### Requirement: Responses stop with the light
 

@@ -116,6 +116,7 @@ struct NativeAppView: View {
         .nativeOverviewContent(overview)
         .environment(\.nativeNotificationInbox, UserNotificationsInbox())
         .environment(\.nativeDevicePreferences, NativeDevicePreferenceComposition.shared)
+        .environment(\.lumenOpticsMotion, NativeLightOpticsMotion.shared)
         .nativePurchases(purchases)
         .nativeLife(life)
         .nativeAccess(access).nativeDeviceServices(deviceServices, ledger: ledger, shell: shell)
