@@ -75,4 +75,73 @@
                 .opacity(edge && !passes ? 0 : 1)
         }
     }
+
+    struct LumenLabGoalMoment: ViewModifier {
+        let wave: Double
+        let origin: CGPoint
+        let reach: CGFloat
+        let fieldFilm: Bool
+        let mood: LumenMood
+        @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.colorSchemeContrast) private var contrast
+        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+        private var light: Color { mood.stops[1] }
+
+        func body(content: Content) -> some View {
+            content
+                .background { caustic }
+                .lumenCard()
+                .overlay { edge }
+                .background { fieldRing }
+        }
+
+        @ViewBuilder private var caustic: some View {
+            let pulse = LumenLabGoalMath.pulse(phase: wave)
+            if pulse > 0, contrast != .increased, !reduceTransparency {
+                let peak = (colorScheme == .dark ? 0.4 : 0.5) * pulse
+                let radius = LumenLabGoalSample.causticRadius
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [light.opacity(peak), light.opacity(0)], center: .center, startRadius: 0,
+                            endRadius: radius)
+                    )
+                    .frame(width: radius * 2, height: radius * 2)
+                    .position(origin)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipShape(.rect(cornerRadius: Lumen.cardRadius, style: .continuous))
+                    .padding(-Lumen.cardPadding)
+                    .allowsHitTesting(false)
+            }
+        }
+
+        private var edge: some View {
+            RoundedRectangle(cornerRadius: Lumen.cardRadius, style: .continuous)
+                .strokeBorder(.white, lineWidth: 2)
+                .modifier(
+                    LumenLabGoalFilm(
+                        wave: wave, origin: origin, reach: reach, edge: true, field: fieldFilm, mood: mood)
+                )
+                .allowsHitTesting(false)
+        }
+
+        @ViewBuilder private var fieldRing: some View {
+            let strength = LumenLabGoalMath.strength(phase: wave) * (1 - wave)
+            let front = CGFloat(LumenLabGoalMath.front(phase: wave, reach: Double(reach)))
+            if strength > 0, front > 0 {
+                let dark = colorScheme == .dark
+                Circle()
+                    .stroke(
+                        (dark ? Color.white : light).opacity((dark ? 0.3 : 0.5) * strength),
+                        lineWidth: LumenLabGoalSample.fieldRing
+                    )
+                    .blur(radius: LumenLabGoalSample.fieldRing / 2)
+                    .frame(width: front * 2, height: front * 2)
+                    .position(origin)
+                    .blendMode(dark ? .plusLighter : .normal)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
 #endif
