@@ -1,6 +1,6 @@
-# Lumen elements: the hem (2026-11-28)
+# Lumen elements: the hem (2026-11-28, owner decisions 2026-11-29)
 
-This is a dated design record, not a rule. It belongs to [Lumen elements plan](lumen-elements-plan.md): it audits the first prototype of the hem, the hero mark of the Capital root ([2.4](lumen-elements-plan.md#24-capital-the-hem)), and it compares three new variants. The owner looked at the first prototype on 2026-11-28 and asked for a more suitable and more colorful variant.
+This is a dated design record, not a rule. It belongs to [Lumen elements plan](lumen-elements-plan.md): it audits the first prototype of the hem, the hero mark of the Capital root ([2.4](lumen-elements-plan.md#24-capital-the-hem)), and it compares three new variants. The owner looked at the first prototype on 2026-11-28 and asked for a more suitable and more colorful variant. On 2026-11-29 the owner answered the nine questions of this record; [Part 5](#part-5-owner-decisions-2026-11-29) has the answers, and the text of Parts 2 and 4 has the state after them.
 
 ## Question
 
@@ -13,7 +13,7 @@ How does the hem become a curtain of light with the quality of the hero current,
 - **Three variants are in the lab.** The Sheet fills the lit part between the snapshots with fine threads and keeps each owner decision. The Beams give each snapshot a beam and leave the page between them empty. The Stack puts the owed part on the ray, above the hem, and breaks owner decision 5 on purpose, as a question.
 - **Recommendation: the Sheet.** The Beams read as a bar chart. The Stack gives the hero more height and takes the baseline from the debt.
 - **Cost.** In the loop no new variant costs more than the first prototype in the Simulator values: about 11 % to 12 % of one core for the Sheet against 12 % to 21 %. The tilt case shows no difference in the noise of the Simulator.
-- **Nine questions for the owner** are in Part 4. The two that change a rule: the color of the earlier periods of the hem in dark appearance, and the form that is not data (the fall of brightness, the two hues, and the glow).
+- **The owner answered the nine questions of Part 4 on 2026-11-29.** The Sheet is the hem. Three answers change a rule that another file owns: the earlier periods of the hem take the bright color of the light in dark appearance, a hero thread can have a fall of brightness, two hues, and a glow, and the limit of the highlight band goes from 15 % to a start value of 30 %. Part 5 has each answer.
 
 ## Method and limits
 
@@ -109,7 +109,7 @@ The three variants are new code. They share one geometry (`LumenLabHemLayout` in
 
 - The assets ray is the lit part and the part above it, from the zero line to the top. The liabilities ray hangs from the zero line. Each has its true length on one scale (a host test proves this).
 - The two parts with no light always have one length, the smaller of the assets and the liabilities. So the stick above the hem now has an explanation: it has the same stroke and the same length as the stick below the zero line, and the two are one amount.
-- The hem is the edge of the light. It stays the trend line of the contract: the earlier periods are neutral with a 2 pt stroke, and the current period has the tint, a 2.5 pt stroke, and an 8 pt head. Finding 7 of 2.4 states what the neutral color does to this edge in dark appearance.
+- The hem is the edge of the light. It is the trend line of the contract: the earlier periods have a 2 pt stroke, and the current period has the tint, a 2.5 pt stroke, and an 8 pt head. In light appearance the earlier periods are neutral. In dark appearance they have the bright color of the light (owner decision 2026-11-29), so the hem is the brightest part of the mark.
 - With a negative net worth the lit part hangs from the zero line to the hem in the deficit colors. Then the hem is the lower edge of the light, as the hem of a curtain is.
 - This reading is the reading of the hero current: a thread with light is money that the person keeps. A person who knows the Overview root can read the Capital root.
 
@@ -117,12 +117,12 @@ The three variants are new code. They share one geometry (`LumenLabHemLayout` in
 
 **Only the light moves, and it does not move on the line.** The running light of the owner decision goes along the hem from the oldest snapshot to the newest. It is a soft window, 28 % of the hem wide, with a long tail and a short front. In the window each lit thread gets stronger from its foot to the hem: white in dark appearance (emission), and the full mood color with a heavier stroke in light appearance (the color gets deeper; no part gets darker than the mood color). The hem line itself does not change, so the light cannot read as a second current period. When the window comes to the head, the head flares in dark appearance. Then the light rests for one fifth of the cycle. The speed is the tested speed of the first prototype: one cycle is 5 s at the base speed, 10 s for a range with no change, and 2.5 s at a change of 5 % or more for each snapshot. A range with one snapshot has no light.
 
-**The loop draws nothing again.** The mark is three still layers: the sheet, the same sheet in its "hot" form, and the line. Each layer is drawn one time into a picture (`ImageRenderer`). The loop moves one mask across the hot picture. The highlight band of the tilt is one more mask with the form of `LumenLabBand.gain`: in dark appearance it draws the sheet again at 15 % in the band, and in light appearance it mixes the page color into the threads at 15 % in the band. Thus the change of a thread is 15 % at most, the order of the strengths of two threads does not change, and no layer is drawn again for a tilt. With Increase Contrast the layers stay live canvases, because a picture cannot read that setting.
+**The loop draws nothing again.** The mark is three still layers: the sheet, the same sheet in its "hot" form, and the line. Each layer is drawn one time into a picture (`ImageRenderer`). The loop moves one mask across the hot picture. The highlight band of the tilt is one more mask with the form of `LumenLabBand.gain`: in dark appearance it adds the sheet to itself at the limit in the band, and in light appearance it mixes the page color into the threads at the limit in the band. The limit is 30 % (owner decision 2026-11-29, a start value); the page has a control from 15 % to 50 % while a tilt is on. Thus the change of a thread is the limit at most, the order of the strengths of two threads does not change (a host test of `LumenLabHemBand.strength` states the two operations), and no layer is drawn again for a tilt. With Increase Contrast the layers stay live canvases, because a picture cannot read that setting.
 
 **Other changes for each variant:**
 
 - The Assets label is above the mark and the Liabilities label is below it, on the trailing side, next to the ends of the newest ray.
-- The scrub shows the glass marker of the chart of today (`NativeChartValueMarker`) on the hem. The selected ray gets its full strength, and the other threads go to 45 %. The head of the current period stays.
+- The scrub shows the glass marker of the chart of today (`NativeChartValueMarker`) on the hem. The lit part of the selected ray becomes the dotted guide of the marker (owner decision 2026-11-29): dots in the full mood color, with the period of the guide of the other line charts, from the hem to the zero line. Its two parts with no light get a stronger ink, and the other threads go to 45 %. The head of the current period stays.
 - An incomplete snapshot is a dashed hairline over the whole height, because its lengths are not known. The hem and the light break there.
 - Hidden amounts: tracks of one height at each thread, and a rule at the foot. No hem, no head, no light, no label, and no true zero line, so the mark shows no ratio.
 - The height of the mark follows the text size, as the plot of today does.
@@ -146,7 +146,7 @@ Each state is in the lab (`-lumen-lab-state`) and has an image for the Sheet in 
 | --- | --- |
 | One snapshot (`single`) | One ray in the middle with its two parts with no light and the head. No hem line, no sheet, and no light. The block is nearly empty; the contract shows the two-point comparison below three snapshots, so this form is rare |
 | Two snapshots (`pair`) | Two rays and the hem as one current period part in the tint. No sheet, because the contract has no line chart below three snapshots |
-| 60 snapshots (`long`) | The rays are 5.7 pt apart, with one thread between two rays. The sheet is denser and the folds are finer. No bins are necessary up to about 170 monthly snapshots on a phone, where each thread is a ray |
+| 60 snapshots (`long`) | The rays are 5.7 pt apart, with one thread between two rays. The sheet is denser and the folds are finer. In a range of more than 40 snapshots the parts with no light are 1 pt hairlines (owner decision 2026-11-29), so they do not make a comb. No bins are necessary up to about 170 monthly snapshots on a phone, where each thread is a ray |
 | Negative net worth (`negative`) | The lit part hangs in the deficit colors, and the hem is its lower edge. The assets rays above the zero line have no light, because the liabilities offset each of them |
 | Incomplete snapshot (`gap`) | A dashed hairline over the whole height; the hem, the sheet, and the light break there |
 | Small liabilities (`smallDebt`) | The part with no light has a least length of 3 pt, above the hem and below the zero line. The readout gives the amount |
@@ -155,7 +155,7 @@ Each state is in the lab (`-lumen-lab-state`) and has an image for the Sheet in 
 | Reduce Motion | No light and no band. The marker fades in over the reduced duration |
 | Accessibility text size | The stroke and the height of the mark grow |
 | A right-to-left layout | The mark mirrors; the newest snapshot is on the leading side of that layout |
-| The scrub | The glass marker on the hem, the selected ray at full strength, the other threads at 45 % (60 % with Increase Contrast), and the three amounts in the figure and the two labels |
+| The scrub | The glass marker on the hem, the lit part of the selected ray as the dotted guide, the other threads at 45 % (60 % with Increase Contrast), and the three amounts in the figure and the two labels |
 
 Not built: the range control and the change of form between two ranges, the press and hold with a ring, and the hand-off on a scroll.
 
@@ -169,8 +169,8 @@ These are the findings from the Simulator images. The owner did not look at the 
 4. **The Beams read as glowing bars.** Twelve beams with empty page between them are a bar chart with a line. Plan 2.4 names this risk ("the rays must not read as the bars of a flow"). The Beams are honest about the data, and they are not a curtain.
 5. **The Stack has more height for the hero.** With no part below the zero line, the scale of the growth state is 26 % larger, so the hem is steeper and the sheet is taller. The mark has one direction. But the debt has no baseline of its own: each owed part starts at the hem, which moves, so the eye cannot compare the debt of two snapshots. In the Sheet each liabilities ray hangs from the zero line, and a person can see that the debt went down from 9,000 to 6,500.
 6. **The running light reads as light on the curtain.** In dark appearance the threads in the window go to white, and the hem line does not change; four frames show the window at four places from the oldest snapshot to the newest. In light appearance the threads in the window get the full green and a heavier stroke, so the window is a soft zone of deeper color; the effect is weaker than in dark appearance.
-7. **The neutral hem is a gray lid on the light in dark appearance.** The contract draws the earlier periods of the trend line in the neutral color. On the dark page that gray line lies on the brightest part of each thread, so the edge of the light is duller than the light below it. The lab has a switch (`-lumen-lab-hem-edge`) that draws the earlier periods in the bright color of the light; the current period keeps the tint, the heavier stroke, and the head. See question 2.
-8. **The highlight band is still hard to see at 15 %.** The Sheet gives the band a dense bundle, so its form can show. In a still frame at a tilt of 0.3 the band is not visible in light appearance and it is faint in dark appearance. The limit of 15 % is the cause, not the drawing. See question 6.
+7. **The neutral hem was a gray lid on the light in dark appearance.** The contract draws the earlier periods of the trend line in the neutral color. On the dark page that gray line lay on the brightest part of each thread, so the edge of the light was duller than the light below it. After the answer to question 2 the earlier periods have the bright color of the light in dark appearance; the current period keeps the tint, the heavier stroke, and the head.
+8. **The highlight band was hard to see at 15 %.** The Sheet gives the band a dense bundle, so its form can show. In a still frame at a tilt of 0.3 and a limit of 15 % the band was not visible in light appearance and it was faint in dark appearance. After the answer to question 6 the limit is 30 %; the Evidence part has frames at 15 %, 30 %, and 50 %.
 
 ## Part 3. Cost
 
@@ -194,7 +194,7 @@ What the values state:
 - **The pictures save little on the Simulator.** The Sheet with live canvases used 12.0 % and 12.4 %, against 10.8 % with pictures. The run with pictures has less work in theory; the measured gain is about one point.
 - **The tilt case shows no difference.** With a tilt that changes 60 times each second, a second set of runs gave 20.1 % to 39.8 % for the first prototype and 16.4 % to 40.5 % for the Sheet, with 58 to 60 frames each second for each. Two runs of one case differ by a factor of two, so these values do not show which is cheaper. Plan 4.2 measured the loss of frames of the first prototype on the device; the same trace of the Sheet on the device is necessary.
 
-Limits of these values: four other sessions built and tested on the same Mac during each run, so the noise is large. The runs are from the build before the fixes of the review (4.3). Those fixes removed 8 threads of 152 and changed strengths and colors; they did not change the layers or the loop. The values are relative, from a Simulator and a Debug build. They are not device values, and they say nothing about energy or heat. The file `.local-output/hem/measure/host-cpu.txt` has the app CPU time from `ps` as a second reading; it agrees in direction with the meter.
+Limits of these values: four other sessions built and tested on the same Mac during each run, so the noise is large. No run is from the build with the owner decisions of 2026-11-29. Those decisions do not change the loop; they change the band (a limit of 30 %, and the add operation in dark appearance), so the tilt case needs a new measurement. The runs are from the build before the fixes of the review (4.3). Those fixes removed 8 threads of 152 and changed strengths and colors; they did not change the layers or the loop. The values are relative, from a Simulator and a Debug build. They are not device values, and they say nothing about energy or heat. The file `.local-output/hem/measure/host-cpu.txt` has the app CPU time from `ps` as a second reading; it agrees in direction with the meter.
 
 ## Part 4. Recommendation and questions for the owner
 
@@ -210,8 +210,10 @@ Do not use the Beams: they read as a bar chart. Keep the Stack only as the objec
 
 ### 4.2 Questions
 
+The owner answered each question on 2026-11-29. The questions stay here as they were asked; [Part 5](#part-5-owner-decisions-2026-11-29) has the answers.
+
 1. **The liabilities below the zero line (owner decision 5).** The audit does not show that this decision makes the mark worse: the hanging rays give the debt its own baseline. It has a cost: the liabilities take about one fifth of the height in the growth state, the same amount shows two times (above the hem and below the zero line), and the hero line is flatter. The Stack shows the other answer: one direction, a hem that is 26 % steeper, and no baseline for the debt. This record recommends the decision as it is. The owner must see the Sheet and the Stack side by side.
-2. **The color of the earlier periods of the hem.** The contract makes them neutral. On the dark page the neutral line is duller than the light below it, so the hem is not the brightest part of the mark (finding 7 of 2.4). Proposal: on a hem, the earlier periods take the bright color of the light; the current period keeps the tint, the heavier stroke, and the head. The lab shows it with `-lumen-lab-hem-edge`. This changes the trend-line rule of section 5 for this mark only.
+2. **The color of the earlier periods of the hem.** The contract makes them neutral. On the dark page the neutral line is duller than the light below it, so the hem is not the brightest part of the mark (finding 7 of 2.4). Proposal: on a hem, the earlier periods take the bright color of the light; the current period keeps the tint, the heavier stroke, and the head. The lab showed it with a switch when the question was open. This changes the trend-line rule of section 5 for this mark only.
 3. **A fall of brightness, two hues, and a glow that are not data.** The grammar permits a fade along a thread only when the fade is data, it makes an ink fill flat, and it gives a glow to a head and to a selected mark only. The lit part of a ray goes from the first mood color at 60 % at the zero line to the second mood color at the hem, and in dark appearance a soft glow lies below the lit sheet. These are form: they make the hem the brightest part. The hero current has each of them (a gradient of the two mood colors along a thread, a soft start, and a glow), and plan 2.1 states that a lit thread can glow in dark appearance. The review of 4.3 reads the two hues in light appearance as a risk: a blue foot and a green top can look like two series. Are these named exceptions for a hero thread, as the highlight band is? The other form is one flat mood color along the lit part.
 4. **Threads that are not snapshots.** The Sheet draws about 12 fine threads between two rays. Each ends on the line that the contract already draws between two snapshots, each is thinner and weaker than a ray, and none has a part with no light. If the owner reads them as data, the Beams are the honest form, and they are not a curtain.
 5. **The dotted guide of the scrub marker.** The owner decision of 2026-11-23 gives the marker a dotted guide down to the baseline. On the hem the selected ray is on that vertical, and it goes to the zero line at full strength. The variants draw the ray and no dotted guide.
@@ -229,16 +231,42 @@ A separate reviewer (the `design-reviewer` agent) looked at the first set of ima
 | --- | --- |
 | Lit threads before the first snapshot, after the last snapshot, and next to an incomplete snapshot draw a net worth that no review states | Fixed. The sheet has no thread outside its rays. One snapshot is one ray |
 | The lit part nearly vanished at the zero line in dark appearance (30 % at the foot), so it read as a band at the hem and not as a length from zero | Fixed. The foot is at 60 % |
-| The two hues along a thread and the glow below the sheet are not in the grammar | Open. Question 3 |
+| The two hues along a thread and the glow below the sheet are not in the grammar | Answered on 2026-11-29: a named exception (Part 5) |
 | The Beams read as a bar chart | Agreed. Not recommended |
-| The Stack loses the side cue and the baseline of the debt | Agreed. Question 1 |
-| The parts with no light make a comb in a long range and with Increase Contrast | Open. Question 9 |
+| The Stack loses the side cue and the baseline of the debt | Agreed. Answered on 2026-11-29: the Sheet (Part 5) |
+| The parts with no light make a comb in a long range and with Increase Contrast | Answered on 2026-11-29: hairlines in a long range (Part 5) |
 | The hidden form had the labels "Assets" and "Liabilities" with no value | Fixed. The hidden form has no label |
-| The hidden form draws tracks; plan 2.4 gives it the zero line only | Open. Question 7 |
+| The hidden form draws tracks; plan 2.4 gives it the zero line only | Answered on 2026-11-29: the tracks stay (Part 5) |
 | The running light was hard to see in the frames | Changed. The window makes each thread stronger from its foot, at 75 % or more, with a heavier stroke |
 | Two snapshots drew a dense sheet from two values | Fixed. A range with fewer than three snapshots has rays only |
 | The parts with no light were below the 3:1 floor: 1.87:1 in light appearance and 2.48:1 in dark appearance at 30 % of the ink, from the pixels of a screenshot | Changed to 52 % and 42 %. From the pixels of the new images: 3.3:1 in light appearance and 3.7:1 in dark appearance |
-| The neutral hem is a gray lid on the light in dark appearance | Open. Question 2 |
+| The neutral hem is a gray lid on the light in dark appearance | Answered on 2026-11-29: the bright color in dark appearance (Part 5) |
+
+## Part 5. Owner decisions (2026-11-29)
+
+The owner answered the nine questions of 4.2 in the session of this record, from short text options and the Simulator images. The lab code has each answer.
+
+| # | Question | Owner answer | In the lab |
+| --- | --- | --- | --- |
+| 1 | The liabilities below the zero line | Owner decision 5 stays. The Sheet is the hem | The Sheet is the default variant. The Stack and the Beams stay on the page until the owner asks for their removal |
+| 2 | The color of the earlier periods of the hem | **The bright color of the light in dark appearance only.** Light appearance keeps the neutral color. The current period keeps the tint, the heavier stroke, and the head | Built. The switch `-lumen-lab-hem-edge` is gone |
+| 3 | The fall of brightness, the two hues, and the glow | **A named exception for a hero thread**, as the highlight band is | No change; the drawing already has them |
+| 4 | Threads between two snapshots | Permitted as texture | No change |
+| 5 | The dotted guide of the scrub marker | **The ray and the dotted guide are one mark:** the lit part of the selected ray is drawn as the dots of the guide, visible on the dimmed sheet | Built |
+| 6 | The highlight band | **Raise the limit for the hero bundles: a start value of 30 %**, with a control from 15 % to 50 % in the lab, for a value from the device | Built for the hem. The shared `LumenLabBand.limit` and its test stay at 15 % |
+| 7 | The hidden form | Tracks of one height and a rule at the foot, with no label | No change |
+| 8 | The running light in light appearance | Keep the deeper color; judge it in motion on the device | No change |
+| 9 | The parts with no light in a long range | **Thinner in a range of more than about 40 snapshots.** Increase Contrast keeps the full stroke | Built: 1 pt hairlines from 41 snapshots |
+
+Three answers change a rule that this record does not own. The session that owns the file must write them:
+
+| Answer | Rule that changes | Owner of the text |
+| --- | --- | --- |
+| 2 | The trend-line rule: on the hem in dark appearance the earlier periods are not neutral | [Section 5](spec/05-cash-flow-and-chart-language.md), the decision log, and plan 2.4 |
+| 3 | The thread fade, the flat ink fill, and the glow of the grammar get an exception for a hero thread | Plan 1.3 and the Lumen foundation |
+| 6 | Owner decision 18 of plan 3.5 (15 % at most) becomes a start value of 30 % for the hero bundles; the final value needs the device | Plan 1.3 and 3.5, and the shared `LumenLabBand.limit` with its test |
+
+Answer 5 keeps the owner decision of 2026-11-23: the marker has its dotted guide. On the hem the guide and the selected ray are one mark.
 
 ## Evidence
 
@@ -246,16 +274,16 @@ Local only, in `.local-output/hem/` of the worktree `lumen-hem-variant-662e2b`:
 
 | Path | Content |
 | --- | --- |
-| `shots/` | 80 screenshots from the iPhone 17e Simulator: `<variant>-<state>-<look>.png` for the four variants, the five states of the brief, and the two appearances, with the loop stopped; the Sheet in the states `pair`, `gap`, `smallDebt`, and `long`; four frames of the running light for each appearance (`sheet-run0.15` to `sheet-run0.75`) and one frame of the first prototype (`prototype-run`); the band (`sheet-band`, `prototype-band`); the bright edge (`sheet-edge`); a right-to-left layout; Increase Contrast; an accessibility text size; Reduce Motion; the scrub (`sheet-scrub`) |
+| `shots/` | 80 screenshots from the iPhone 17e Simulator: `<variant>-<state>-<look>.png` for the four variants, the five states of the brief, and the two appearances, with the loop stopped; the Sheet in the states `pair`, `gap`, `smallDebt`, and `long`; four frames of the running light for each appearance (`sheet-run0.15` to `sheet-run0.75`) and one frame of the first prototype (`prototype-run`); the band (`sheet-band`, `prototype-band`); the band at 15 % and at 50 % (`sheet-band15`, `sheet-band50`); a right-to-left layout; Increase Contrast; an accessibility text size; Reduce Motion; the scrub (`sheet-scrub`) |
 | `sheets/` | Contact sheets: `matrix-dark`, `matrix-light`, `states-dark`, `states-light`, `run-dark`, `run-light`, `scrub-band`, `misc` |
 | `measure/`, `measure-sweep/` | The meter files and the `ps` readings of Part 3; `table.py` prints the tables, and `contrast.py` prints the contrast values |
 | `host-test.log`, `lint.log`, `build.log` | The check logs |
 
-Launch arguments of this record, after `-lumen-lab hem`: `-lumen-lab-hem prototype|sheet|beams|stack` selects the variant; `-lumen-lab-state` also takes `pair`, `gap`, `smallDebt`, and `long`; `-lumen-lab-hem-light <0 to 1>` holds the running light at one place of its cycle; `-lumen-lab-hem-edge` draws the earlier periods of the hem in the bright color; `-lumen-lab-hem-canvas` keeps the layers as live canvases.
+Launch arguments of this record, after `-lumen-lab hem`: `-lumen-lab-hem prototype|sheet|beams|stack` selects the variant; `-lumen-lab-state` also takes `pair`, `gap`, `smallDebt`, and `long`; `-lumen-lab-hem-light <0 to 1>` holds the running light at one place of its cycle; `-lumen-lab-hem-band <0.15 to 0.5>` sets the limit of the highlight band; `-lumen-lab-hem-canvas` keeps the layers as live canvases.
 
 Checks:
 
-- `swift test --build-system native --filter 'LumenLabHemMathTests|LumenLabMathTests'`: 16 tests in 2 suites passed, exit 0. `LumenLabHemMathTests` has 8 tests: the true lengths on one scale, the equal parts with no light, the threads, the beams, the stack, an incomplete snapshot, the edge states, and the light.
+- `swift test --build-system native --filter 'LumenLabHemMathTests|LumenLabMathTests'`: 18 tests in 2 suites passed, exit 0. `LumenLabHemMathTests` has 10 tests: the true lengths on one scale, the equal parts with no light, the threads, the beams, the stack, an incomplete snapshot, the edge states, the band, the thin parts of a long range, and the light.
 - `mise exec -- ./tools/lint.sh`: exit 0.
 - `xcodebuild build` for the iPhone 17e Simulator: succeeded.
 - Operated with AXe: one tap on a snapshot of the Sheet in each appearance. The marker, the selected ray, and the three amounts changed.
@@ -263,8 +291,8 @@ Checks:
 ## Limits of this evidence
 
 - The owner did not look at a variant. Each statement about how a variant reads is a claim.
-- No image and no value is from a device. The running light, the band, and the marker transition were not seen in motion; the frames come from a fixed place of the cycle.
-- The contrast of the parts with no light comes from the pixels of screenshots (`contrast.py`), not from a gate: 3.7:1 in dark appearance at 42 % of the ink, and 3.3:1 in light appearance at 52 %, in three states each. At 45 % the value in light appearance was 2.7:1. One capture does not have the brightest part of the light behind each ray.
+- Each image is from the build with the owner decisions of 2026-11-29. No image and no value is from a device. The running light, the band, and the marker transition were not seen in motion; the frames come from a fixed place of the cycle.
+- The contrast of the parts with no light comes from the pixels of screenshots (`contrast.py`), not from a gate: 3.7:1 in dark appearance at 42 % of the ink, and 3.3:1 in light appearance at 52 %, in three states each, and the same values in the images of 2026-11-29. At 45 % the value in light appearance was 2.7:1. One capture does not have the brightest part of the light behind each ray.
 - A thread of the sheet between two rays is texture, and it is below the 3:1 floor of a graphic mark by design; the ray, the hem, and the head carry the data. The contrast of the lit part of a ray on the light was not measured.
 - Reduce Transparency, Differentiate Without Color, Dim Flashing Lights, and VoiceOver speech were not checked. The spoken value exists in the code; AXe shows the element as adjustable and does not show its text.
 - The drag of the scrub and its haptic were not operated; one tap was.
