@@ -1,6 +1,6 @@
 # Lumen elements: the reserve (2026-11-28)
 
-Status: a dated design record and a proposal, not a rule. It audits the first prototype of the reserve, the hero mark of the Planning root, and it records three new variants. The variants are DEBUG prototypes with synthetic data. The production design is not built. The owner answered the questions of this record on 2026-11-29; Parts 1 to 4 are the state before the answers, and [Part 5](#part-5-work-after-the-answers-2026-11-29) is the work after them. [The Lumen elements plan](lumen-elements-plan.md) owns the shared grammar, the owner decisions, and the first prototype; this record does not change it. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
+Status: a dated design record and a proposal, not a rule. It audits the first prototype of the reserve, the hero mark of the Planning root, and it records three new variants. The variants are DEBUG prototypes with synthetic data. The production design is not built. The owner answered the questions of this record on 2026-11-29; Parts 1 to 4 are the state before the answers, [Part 5](#part-5-work-after-the-answers-2026-11-29) is the work after them, and [Part 6](#part-6-the-thread-edge-2026-11-29) is the change of the edge after the owner looked at the sheets. [The Lumen elements plan](lumen-elements-plan.md) owns the shared grammar, the owner decisions, and the first prototype; this record does not change it. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
 
 ## Question
 
@@ -313,9 +313,57 @@ Cost, with the same meter and the same limits as [3.3](#33-cost). The Mac was bu
 
 The values are in one range and do not separate the cases. The static paint of Carry draws one time. The state over the limit now has a loop, which the first prototype also ran with no light to draw.
 
+## Part 6. The thread edge (2026-11-29)
+
+After the answers the owner looked at the contact sheets of the variants and said two things: the mark is hard to read and has too much in it because of its many vertical lines, and the steps are too straight and do not agree with the direction of the threads. This part records the change. The lab has a second picker, Thread edge or Step edge, and the argument `-lumen-lab-edge steps` gives the edge of Parts 2 to 5. The thread edge is the default of each new variant.
+
+### 6.1 What caused the two defects
+
+- **The vertical lines.** The step edge was a hairline with one riser for each day with spending, 13 risers in the sample, and one more at the left end. The front had a column of beads. Today had a tick, and the even pace had a stub. Each of them is a line across the threads.
+- **The straight steps.** Each thread that the spending of one day took stopped at the same vertical, so the ends of the threads made a stair. A stair is the form of a bar chart; a thread mark ends each thread at its own place, as the current does.
+
+### 6.2 The change
+
+- **Each thread stops at its own place.** The spending of a day now goes across the slot of that day. The edge is a smooth curve that goes through the exact total at the end of each day and never goes back (a monotone cubic through the day totals). A thread stops where that curve passes its part of the limit, so the threads stop one after the other along a slope. A day with no spending is a flat part.
+- **No contour.** The hairline of the edge is gone. The ends of the threads are the edge.
+- **A soft end.** Each spent thread ends in a short trace that lifts from the bundle by 1.2 of the pitch and fades: 36 pt in the color of its category in Wedge and Carry, 18 pt in its own color in Glow. Strata keeps its trace straight, because it goes on to today.
+- **No beads, no tick, and no stub in Wedge and Carry.** The front is the bright ends of the lit threads with their glow. The label below the mark states today. The wedge states the even pace. Glow and Strata keep the even pace line with its stub, because they have no wedge.
+- **Below the baseline** an overspend thread starts where the curve passes the limit, inside the day. The red hairline and the beads are gone; the red baseline and the light stay.
+- **Incomplete** shows the curve itself as one dashed line. It is the only state with a drawn edge.
+- **The scrub** puts its dot on the curve at the end of the selected day, where the curve is exact.
+
+### 6.3 What the change costs in the reading
+
+- **The edge is exact at the end of each day, and it is a model inside a day.** The app does not know the time of a record inside a day, so the curve inside a slot is not data. The stair had the same limit in a different form: it put the whole spending of a day at one moment.
+- **The exact level is no longer drawn.** The step hairline showed the level to a part of a thread. The thread ends show it to one thread, one 24th of the limit. The figure and the scrub readout state the exact amounts.
+- **"A day owns its slot" has a new form.** The owner confirmed that the level in the slot of a day is the level after the spending of that day. With the thread edge the level reaches that value at the end of the slot. The count of lit threads at today and each day total are the same in the two forms.
+- **An overspend that starts today is shorter**, because it starts inside the day and not at its start. In the sample it is about 10 pt wide in place of 13 pt.
+
+The task of this session asked for an edge that is the exact cumulative spending. The thread edge keeps that at each day end and not as a drawn line. This is a change that the owner asked for with the words above; the Step edge stays in the lab for the comparison.
+
+### 6.4 Evidence and checks
+
+| File | Shows |
+| --- | --- |
+| `sheets/steps-against-flow-<look>.png` | Wedge with the step edge (left) and with the thread edge (right), below the pace, above the pace, and over the limit |
+| `sheets/flow-variants-<look>.png` | The thread edge in Glow, Strata, Wedge, and Carry, in the same three states |
+| `sheets/flow-wedge-states-<look>.png` | Wedge with the thread edge on the first day, the last day, in a period of five days, incomplete, and hidden |
+| `zoom/flow-wedge-<state>-dark.png` | The thread ends at the full size of the screenshot |
+
+| Check | Result |
+| --- | --- |
+| `mise exec -- ./tools/lint.sh` | Exit 0 (`lint-7.log`) |
+| `swift test --build-system native --filter "LumenLabReserveTests|LumenLabMathTests"` | 21 tests in 2 suites passed, exit 0 (`host-test-5.log`). The first run of the new tests failed for two threads: a day total that is equal to the part of a thread stopped the thread one day early. The rule now needs more than the part, as the count of lit threads does |
+| `xcodebuild` for the same Simulator | Build succeeded, exit 0 (`sim-build.log`, the last build) |
+
+The first screenshot run of this part is not evidence: a different session installed its build on the same Simulator during the run, and the images showed that build. The run was made again, and a comparison of the installed binary with the binary of this branch confirmed the app after the run.
+
+The cost was not measured again. The change is in the static layer, which draws one time; the loop draws the same lights.
+
 ## Not verified
 
 - No variant ran on a device. The owner saw three contact sheets and no variant in motion. Each judgment of this record is from Simulator screenshots.
+- The thread edge was seen in screenshots only, and the owner did not see it yet. Its look in motion, with Increase Contrast, and at an accessibility text size was not captured.
 - Carry, the light on the overspend, and the band control were seen in screenshots only. No person operated the band control; the launch argument set its value.
 - The displayed frames with a tilt, the energy, the heat, a Release build, and a 120 Hz display. The cost values are relative and noisy.
 - The device attitude as the source of the tilt. The lab used a fixed tilt and a sweep.
