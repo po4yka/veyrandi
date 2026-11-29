@@ -275,7 +275,7 @@ Three answers made lab work. Each part is on the lab page; the first prototype d
 
 ### 5.1 Carry: the light after today
 
-The picker has a fifth entry, `-lumen-lab-variant carry`. Its axis is the light after today. Carry is Wedge with one change: a thread that is lit today goes on after today while the even pace keeps it, in a quiet form. The quiet form is the color of the front at 45 % (80 % with Increase Contrast), with no glow, no bead at its end, and no running light. A thread that the even pace does not keep stops at today, as in Wedge.
+The picker has a fifth entry, `-lumen-lab-variant carry`. Its axis is the light after today. Carry is Wedge with one change: a thread that is lit today goes on after today while the even pace keeps it, in a quiet form. The quiet form is the color of the front at 45 % (80 % with Increase Contrast), with no glow, no bead at its end, and no running light. [Part 8](#part-8-carry-against-wedge-on-the-device-2026-11-29) changes this value. A thread that the even pace does not keep stops at today, as in Wedge.
 
 Thus the light after today is the part of the remainder that the even pace gives to the days that come, and a dim track after today is money that the even pace expects and the person does not have.
 
@@ -407,6 +407,19 @@ Nothing was measured on the device, and no trace was recorded. The owner looks a
 | `mise exec -- ./tools/lint.sh` | Exit 0 (`lint-8.log`) |
 | `swift test --build-system native --filter "LumenLabReserveTests|LumenLabMathTests"` | 21 tests in 2 suites passed, exit 0 (`host-test-6.log`) |
 | `xcodebuild` for the Simulator | Build succeeded, exit 0. The installed binary was the binary of this branch after the screenshot run |
+
+## Part 8. Carry against Wedge on the device (2026-11-29)
+
+The owner looked at Wedge and Carry on the iPhone and saw no difference that a person can tell. The quiet light of Carry was the color of the front at 45 %, and next to it a track of Wedge is the ink at 22 %. In light appearance the two have almost the same strength, so the comparison could not answer its question.
+
+Carry changed in two points:
+
+- **The light after today is stronger.** It is the color of the front at 72 % (90 % with Increase Contrast). It still has no glow, no running light, and no bright end.
+- **Today is a gap.** A lit thread stops at today, and its part after today starts 4 pt later. The gap is the cue for today with no color, because the two parts now have a near strength.
+
+`sheets/round5-wedge-against-carry-<look>.png` shows Wedge (left) and the new Carry (right) below the pace, above the pace, and on the first day, from the Simulator. The difference is clear in the two appearances, also above the pace, where the light has no hue.
+
+The check device had two sessions on it. A session on the branch `main` installed its build at 13:08, and that build has no lab, so the reserve page did not open. The device screenshots of this record are `device/wedge-under.png` and `device/installed.png` only.
 
 ## Not verified
 

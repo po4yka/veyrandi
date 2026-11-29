@@ -54,7 +54,8 @@
         static let tail: CGFloat = 36
         static let rest = 0.4
         static let stub: CGFloat = 14
-        static let carry = 0.45
+        static let carry = 0.72
+        static let gap: CGFloat = 4
         static let lift: CGFloat = 1.2
 
         let look: LumenLabReserveLook
@@ -149,13 +150,13 @@
                 let start = taken ? today : stop(thread)
                 guard far > start else { continue }
                 if look.variant.carry, thread < look.lit {
-                    carried.addPath(line(level(thread), start, far))
+                    if far > start + Self.gap { carried.addPath(line(level(thread), start + Self.gap, far)) }
                 } else {
                     tracks.addPath(line(level(thread), start, far))
                 }
             }
             frame.stroke(tracks, look.ink, base: LumenLabThread.out, width: width, in: &context)
-            frame.stroke(carried, look.arc[1], base: look.plain ? 0.8 : Self.carry, width: width, in: &context)
+            frame.stroke(carried, look.arc[1], base: look.plain ? 0.9 : Self.carry, width: width, in: &context)
             for thread in 0..<LumenLabThread.count where look.shows && look.ends[thread] != nil {
                 if !takers.isEmpty, let taker = takers[thread], !look.kinds.isEmpty {
                     drawTrace(thread, color: look.kinds[taker % look.kinds.count], in: &context)
