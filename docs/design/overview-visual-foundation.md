@@ -200,6 +200,18 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   while a sheet is open above the page and continues from the same frame when
   the sheet closes. `LumenLoop` holds the time of the loop; `LumenPageBackdrop`
   holds the conditions.
+- **Owner decision (2026-11-29):** only the hero of a root moves in a loop.
+  Each other mark moves only as the result of an event: a tap, a scrub, a
+  change of data, a change of period, or the first show. A hero loop has the
+  stop conditions of the aurora, and it also stops in a thermal state of
+  serious or critical (`LumenLoopGate`). `LumenLoop` holds its time.
+- A tilt moves one highlight band across a hero thread bundle. **Owner
+  decision (2026-11-29):** the band changes a thread by 25 % at most, for each
+  hero bundle (`LumenHeroBand.limit`). The band is one gradient above the
+  thread layer; a tilt moves the gradient and draws no thread again. With no
+  live tilt, with Reduce Motion, or with Increase Contrast the band is not
+  drawn. The tilt comes from the responses of the light optics, so the app has
+  one read of the device attitude.
 - The hero current is the second loop: it flows (owner decision 2026-11-18).
   This is an exception to the rule of DESIGN.md section 10 against loops and
   moving chart marks, for this mark only. A slow wave moves through the

@@ -504,7 +504,7 @@ The owner looked at the Simulator images of the hem variants and answered the qu
 | 25 | The form of the hem | The Sheet: fine threads fill the part of each ray between the zero line and the hem, in the mood colors. The light is the net worth. Decision 5 stays |
 | 26 | The earlier periods of the hem in dark appearance | The bright color of the light, not the neutral color. Light appearance keeps the neutral color |
 | 27 | A fall of brightness, two hues, and a glow on a hero thread | A named exception of the grammar ([1.3](#13-the-shared-grammar)) |
-| 28 | The limit of the highlight band | A start value of 30 %; the final value comes from the device. This replaces decision 18 |
+| 28 | The limit of the highlight band | A start value of 30 %; the final value comes from the device. This replaces decision 18. **Changed on 2026-11-29 to 25 % for each hero bundle** ([integration record, section 9](lumen-elements-integration.md#9-owner-answers-2026-11-29)) |
 | 29 | The scrub marker on the hem | The lit part of the selected ray is the dotted guide of the marker |
 | 30 | The hidden form of the hem | Tracks of one height and a rule at the foot, with no label. The true zero line shows a ratio |
 | 31 | The parts of a ray with no light in a range of more than 40 snapshots | 1 pt hairlines |
