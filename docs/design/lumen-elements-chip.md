@@ -662,7 +662,7 @@ One motion with one front. The chip is never empty, and each part follows the sa
 - **Timing.** One animation drives the cast: `Motion.settle(Motion.long)`, 0.45 s. The settle curve starts fast, so a front that follows it passes the chip in the first tenth of a second. The front uses the progress to the power of 1.8, which gives it a soft start and spreads the wipe over the full time. The bead completes its turn at 60 % of the front. The wave of letters is 70 pt wide, so three to five letters change at one time.
 - **Build.** During the cast the old sentence and the new sentence are both on screen, one above the other: the old sentence draws what leaves, and the new sentence draws what arrives and the words before the chip. This is the removal and the insertion of one SwiftUI transition, so the two layouts can have different widths and nothing moves in one frame. It solves the open point of [6.6](#66-limits-and-open-points).
 - **Reduce Motion.** One fade over `Motion.reduced`. **Dim Flashing Lights.** No crest and no swell of the focus.
-- **A slower form.** The lab has a second button that plays the same cast on `Motion.lumen` (0.9 s), the token of the light. The plan value is 0.45 s; the owner can compare the two.
+- **Owner decision (2026-11-29): the cast takes 0.45 s**, `Motion.settle(Motion.long)`. The owner compared it with the same cast on `Motion.lumen` (0.9 s), which the second button of the lab plays, and selected the shorter form.
 
 ### 7.4 What the renders showed and what was corrected
 
