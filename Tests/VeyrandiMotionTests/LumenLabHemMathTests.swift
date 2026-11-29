@@ -119,7 +119,7 @@
                     #expect(zip(bases, values).allSatisfy { abs($1 - $0) <= $0 * most + 1e-9 })
                 }
             }
-            #expect(LumenLabHemBand.range.contains(LumenLabHemBand.limit))
+            #expect(LumenLabHemBand.range.contains(LumenLabBand.limit))
             #expect(LumenLabHemBand.strength(0.4, gain: 0, limit: 0.3, dark: dark) == 0.4)
         }
 
@@ -129,6 +129,47 @@
             let long = (0..<60).map { LumenLabSnapshot(assets: 9000 + 420 * Double($0), liabilities: 14000) }
             #expect(Self.layout(long).thin)
             #expect(!Self.layout(Array(long.prefix(LumenLabHemLayout.thinFrom))).thin)
+        }
+
+        @Test("A range shows its own snapshots on its own scale")
+        func range() {
+            let whole = Self.layout(Self.growth)
+            var recent = Self.layout(Self.growth)
+            recent.first = 9
+            #expect(recent.threads.filter { $0.ray != nil }.map { $0.ray ?? 0 } == [9, 10, 11])
+            #expect(recent.unit > whole.unit)
+            #expect(recent.place(9) >= LumenLabHemLayout.inset && recent.place(9) < recent.width / 4)
+            #expect(recent.place(11) <= recent.width - LumenLabHemLayout.inset + 2)
+            #expect(recent.place(8) < 0)
+            for snapshot in Self.growth.suffix(3) {
+                #expect(Self.near(recent.zero - recent.level(snapshot.assets), snapshot.assets * recent.unit))
+                #expect(recent.level(snapshot.assets) >= LumenLabHemLayout.pad - 1e-6)
+            }
+            recent.first = 40
+            #expect(recent.threads.count == 1)
+        }
+
+        @Test("A change of range moves each ray from its old place to its new place")
+        func change() {
+            let whole = Self.layout(Self.growth)
+            var recent = Self.layout(Self.growth)
+            recent.first = 9
+            let target = recent
+            recent.held = whole.rest.mixed(with: target.rest, by: 0)
+            #expect((0...11).allSatisfy { Self.near(recent.place($0), whole.place($0)) })
+            #expect(recent.threads.filter { $0.ray != nil }.count == 12)
+            #expect(Self.near(recent.unit, whole.unit) && Self.near(recent.zero, whole.zero))
+            recent.held = whole.rest.mixed(with: target.rest, by: 1)
+            #expect((9...11).allSatisfy { Self.near(recent.place($0), target.place($0)) })
+            #expect(Self.near(recent.unit, target.unit))
+            var last = whole.place(10)
+            for part in stride(from: 0.1, through: 1.0, by: 0.1) {
+                recent.held = whole.rest.mixed(with: target.rest, by: part)
+                #expect(recent.place(10) <= last + 1e-9)
+                #expect(recent.unit > 0 && recent.step > 0 && recent.count >= 1)
+                #expect(recent.threads.allSatisfy { $0.fold > 0 && $0.fold <= 1 })
+                last = recent.place(10)
+            }
         }
 
         @Test("The light goes one time from the oldest snapshot to the newest and then rests")

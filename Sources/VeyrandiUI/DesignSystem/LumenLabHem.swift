@@ -7,111 +7,12 @@
         var selection: Int?
         var missing: Set<Int> = []
 
-        var nets: [Double] { snapshots.map(\.net) }
         var complete: [LumenLabSnapshot] { snapshots.indices.filter { !missing.contains($0) }.map { snapshots[$0] } }
 
         var resting: LumenLabHemPlan {
             var plan = self
             plan.selection = nil
             return plan
-        }
-    }
-
-    enum LumenLabHemMetrics {
-        static let height: CGFloat = 148
-        static let pad: CGFloat = 8
-    }
-
-    struct LumenLabHemMark: View {
-        let plan: LumenLabHemPlan
-
-        var body: some View {
-            LumenLabMark(model: plan, height: LumenLabHemMetrics.height) { plan, frame, context, size in
-                LumenLabHemDrawing(plan: plan, frame: frame, size: size).draw(in: &context)
-            }
-        }
-    }
-
-    private struct LumenLabHemDrawing {
-        let plan: LumenLabHemPlan
-        let frame: LumenLabFrame
-        let size: CGSize
-
-        private var pad: CGFloat { LumenLabHemMetrics.pad }
-        private var above: Double { max(plan.snapshots.map { max($0.assets, $0.net) }.max() ?? 0, 0) }
-        private var below: Double { max(plan.snapshots.map { max($0.liabilities, -$0.net) }.max() ?? 0, 0) }
-        private var unit: CGFloat { (size.height - pad * 2) / CGFloat(max(above + below, 1)) }
-        private var zero: CGFloat { pad + CGFloat(above) * unit }
-
-        private func place(_ index: Int) -> CGFloat {
-            guard plan.snapshots.count > 1 else { return size.width / 2 }
-            return pad + (size.width - pad * 2) * CGFloat(index) / CGFloat(plan.snapshots.count - 1)
-        }
-
-        private func level(_ value: Double) -> CGFloat { zero - CGFloat(value) * unit }
-
-        private func ray(_ index: Int, to value: Double) -> Path {
-            var path = Path()
-            path.move(to: CGPoint(x: place(index), y: zero))
-            path.addLine(to: CGPoint(x: place(index), y: level(value)))
-            return path
-        }
-
-        private var hem: Path {
-            var path = Path()
-            path.addLines(plan.nets.enumerated().map { CGPoint(x: place($0.offset), y: level($0.element)) })
-            return path
-        }
-
-        func draw(in context: inout GraphicsContext) {
-            var line = Path()
-            line.move(to: CGPoint(x: 0, y: zero))
-            line.addLine(to: CGPoint(x: size.width, y: zero))
-            frame.hairline(line, in: &context)
-            guard !plan.hidden, !plan.snapshots.isEmpty else { return }
-            drawRays(in: &context)
-            drawHem(in: &context)
-            if let turn = frame.turn(seed: 0, speed: LumenLabHem.speed(plan.nets) * 1.6), plan.snapshots.count > 1 {
-                let front = min(max(turn * 1.3 - 0.1, 0), 1)
-                context.stroke(
-                    hem.trimmedPath(from: max(front - 0.18, 0), to: front),
-                    with: .color((frame.dark ? Color.white : frame.tint).opacity(0.75)),
-                    style: StrokeStyle(lineWidth: NativeChartStyle.currentLineWidth + 1, lineCap: .round))
-            }
-        }
-
-        private func drawRays(in context: inout GraphicsContext) {
-            var owned = Path()
-            var owed = Path()
-            for (index, snapshot) in plan.snapshots.enumerated() where plan.selection != index {
-                owned.addPath(ray(index, to: snapshot.assets))
-                owed.addPath(ray(index, to: -max(snapshot.liabilities, Double(frame.weight / unit))))
-            }
-            frame.stroke(owned, frame.ink, base: 0.5, width: size.width, in: &context)
-            frame.stroke(owed, frame.ink, base: LumenLabThread.out, width: size.width, in: &context)
-            guard let index = plan.selection, plan.snapshots.indices.contains(index) else { return }
-            let snapshot = plan.snapshots[index]
-            frame.stroke(ray(index, to: snapshot.assets), frame.ink, base: 1, width: size.width, in: &context)
-            frame.stroke(ray(index, to: -snapshot.liabilities), frame.ink, base: 0.6, width: size.width, in: &context)
-        }
-
-        private func drawHem(in context: inout GraphicsContext) {
-            let points = plan.nets.enumerated().map { CGPoint(x: place($0.offset), y: level($0.element)) }
-            guard let last = points.last else { return }
-            if points.count > 1 {
-                var earlier = Path()
-                earlier.addLines(Array(points.dropLast()))
-                context.stroke(
-                    earlier, with: .color(frame.neutral),
-                    style: StrokeStyle(lineWidth: NativeChartStyle.earlierLineWidth, lineCap: .round, lineJoin: .round))
-                var current = Path()
-                current.addLines(Array(points.suffix(2)))
-                context.stroke(
-                    current, with: .color(frame.tint),
-                    style: StrokeStyle(lineWidth: NativeChartStyle.currentLineWidth, lineCap: .round))
-            }
-            let mark = plan.selection.flatMap { points.indices.contains($0) ? points[$0] : nil } ?? last
-            frame.head(at: mark, color: frame.tint, in: &context)
         }
     }
 
@@ -182,32 +83,53 @@
         }
     }
 
+    enum LumenLabHemRange: String, CaseIterable, Sendable {
+        case recent
+        case all
+
+        static let months = 3
+
+        var title: String {
+            switch self {
+            case .recent: "\(Self.months) months"
+            case .all: "All"
+            }
+        }
+
+        func first(of count: Int) -> Int {
+            self == .recent ? max(count - Self.months, 0) : 0
+        }
+    }
+
+    struct LumenLabHemRangeControl: View {
+        let count: Int
+        @Binding var range: LumenLabHemRange
+
+        var body: some View {
+            if count > LumenLabHemRange.months {
+                Picker(selection: $range) {
+                    ForEach(LumenLabHemRange.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
+                } label: {
+                    Text(verbatim: "Net worth history range")
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("lumenLab.hem.range")
+            }
+        }
+    }
+
     struct LumenLabHemHero: View {
         let preset: LumenLabHemPreset
-        @State private var variant =
-            LumenLabHemVariant(rawValue: LumenLabLaunch.value("-lumen-lab-hem") ?? "") ?? .sheet
-        @State private var band =
-            LumenLabLaunch.value("-lumen-lab-hem-band").flatMap(Double.init) ?? LumenLabHemBand.limit
+        @State private var band = LumenLabLaunch.value("-lumen-lab-hem-band").flatMap(Double.init) ?? LumenLabBand.limit
+        @State private var range = LumenLabHemRange(rawValue: LumenLabLaunch.value("-lumen-lab-range") ?? "") ?? .all
 
         var body: some View {
             VStack(alignment: .leading, spacing: 20) {
-                Group {
-                    if variant == .prototype {
-                        LumenLabHemFirst(preset: preset)
-                    } else {
-                        LumenLabHemLead(preset: preset)
-                    }
-                }
-                .id(preset)
-                .environment(\.lumenLabHemBand, band)
-                Picker(selection: $variant) {
-                    ForEach(LumenLabHemVariant.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
-                } label: {
-                    Text(verbatim: "Variant")
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("lumenLab.hem.variant")
-                if variant != .prototype { LumenLabHemBandControl(band: $band) }
+                LumenLabHemLead(preset: preset, range: range)
+                    .id(preset)
+                    .environment(\.lumenLabHemBand, band)
+                LumenLabHemRangeControl(count: preset.snapshots.count, range: $range)
+                LumenLabHemBandControl(band: $band)
             }
         }
     }
@@ -228,43 +150,19 @@
         }
     }
 
-    struct LumenLabHemFirst: View {
-        let preset: LumenLabHemPreset
-        @State private var selection: Int?
-
-        var body: some View {
-            let snapshots = preset.snapshots
-            let shown = selection.flatMap { snapshots.indices.contains($0) ? snapshots[$0] : nil } ?? snapshots.last
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: selection.map { "Net worth · review \($0 + 1) of \(snapshots.count)" } ?? "Net worth")
-                    .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
-                LumenMoneyText(money: LumenLabText.money(shown?.net ?? 0), size: .hero)
-                    .environment(\.amountsHidden, preset == .hidden)
-                LumenLabHemMark(
-                    plan: LumenLabHemPlan(snapshots: snapshots, hidden: preset == .hidden, selection: selection)
-                )
-                .lumenLabScrub(count: snapshots.count, selection: $selection)
-                .padding(.top, 12)
-                HStack {
-                    Text(verbatim: preset == .hidden ? "Assets" : "Assets \(LumenLabHemLead.amount(shown?.assets))")
-                    Spacer()
-                    Text(
-                        verbatim: preset == .hidden
-                            ? "Liabilities" : "Liabilities \(LumenLabHemLead.amount(shown?.liabilities))")
-                }
-                .font(.caption).foregroundStyle(Lumen.secondaryInk)
-            }
-        }
-    }
-
     struct LumenLabHemLead: View {
         let preset: LumenLabHemPreset
+        var range = LumenLabHemRange.all
         @State private var selection: Int?
+        @GestureState private var touch: CGPoint?
+        @State private var held = false
+        @Environment(\.lumenOpticsLight) private var light
+        @Environment(\.lumenOpticsResponses) private var responses
 
         private var hidden: Bool { preset == .hidden }
 
-        static func amount(_ value: Double?) -> String {
-            (value ?? 0).formatted(.currency(code: "EUR").precision(.fractionLength(0)))
+        static func amount(_ value: Double?, exact: Bool = false) -> String {
+            (value ?? 0).formatted(.currency(code: "EUR").precision(.fractionLength(exact ? 2 : 0)))
         }
 
         private func shown(_ plan: LumenLabHemPlan) -> LumenLabSnapshot? {
@@ -277,9 +175,13 @@
         var body: some View {
             let plan = LumenLabHemPlan(
                 snapshots: preset.snapshots, hidden: hidden, selection: selection, missing: preset.missing)
+            let first = range.first(of: plan.snapshots.count)
             let shown = shown(plan)
-            let assets = "Assets \(Self.amount(shown?.assets))"
-            let liabilities = "Liabilities \(Self.amount(shown?.liabilities))"
+            let local = Binding<Int?> {
+                selection.map { $0 - first }
+            } set: {
+                selection = $0.map { $0 + first }
+            }
             VStack(alignment: .leading, spacing: 4) {
                 Text(
                     verbatim: selection.map { "Net worth · review \($0 + 1) of \(plan.snapshots.count)" } ?? "Net worth"
@@ -289,19 +191,38 @@
                     .environment(\.amountsHidden, hidden)
                 Group {
                     if !hidden {
-                        Text(verbatim: assets).padding(.top, 8)
+                        Text(verbatim: "Assets \(Self.amount(shown?.assets, exact: held))").padding(.top, 8)
                     }
-                    LumenLabHemCurtain(plan: plan)
-                        .lumenLabScrub(count: plan.snapshots.count, selection: $selection)
+                    LumenLabHemCurtain(plan: plan, first: first)
+                        .lumenLabScrub(count: plan.snapshots.count - first, selection: local)
+                        .simultaneousGesture(
+                            DragGesture(minimumDistance: 0, coordinateSpace: .named(LumenOpticsLight.space))
+                                .updating($touch) { value, state, _ in state = state ?? value.startLocation }
+                        )
+                        .simultaneousGesture(
+                            LongPressGesture(minimumDuration: Motion.seconds(Motion.medium)).onEnded { _ in held = true
+                            }
+                        )
                         .accessibilityElement()
                         .accessibilityLabel(Text(verbatim: "Net worth history"))
                         .accessibilityValue(Text(verbatim: spoken(plan, shown)))
-                        .accessibilityAdjustableAction { step(plan, $0) }
-                    if !hidden { Text(verbatim: liabilities) }
+                        .accessibilityAdjustableAction { step(plan, first, $0) }
+                    if !hidden {
+                        Text(verbatim: "Liabilities \(Self.amount(shown?.liabilities, exact: held))")
+                    }
                 }
-                .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                .font(.caption).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
+            .onChange(of: range) { _, _ in selection = nil }
+            .onChange(of: touch) { _, new in
+                if new == nil { held = false }
+            }
+            .onChange(of: held) { _, new in
+                guard new, let touch, let light else { return }
+                responses?.touched(at: SIMD2(touch.x + light.inset.x, touch.y + light.inset.y))
+            }
+            .nativeResultHaptic(.impact(flexibility: .soft, intensity: 0.5), when: held)
         }
 
         private func spoken(_ plan: LumenLabHemPlan, _ shown: LumenLabSnapshot?) -> String {
@@ -311,11 +232,11 @@
                 + "assets \(Self.amount(shown.assets)), liabilities \(Self.amount(shown.liabilities))"
         }
 
-        private func step(_ plan: LumenLabHemPlan, _ direction: AccessibilityAdjustmentDirection) {
+        private func step(_ plan: LumenLabHemPlan, _ first: Int, _ direction: AccessibilityAdjustmentDirection) {
             let last = plan.snapshots.count - 1
             guard last >= 0 else { return }
             let place = selection ?? last
-            selection = min(max(place + (direction == .increment ? 1 : -1), 0), last)
+            selection = min(max(place + (direction == .increment ? 1 : -1), first), last)
         }
     }
 #endif

@@ -7,6 +7,7 @@
             case reserve
             case spectrum
             case hem
+            case capital
             case dayLine
             case gem
             case goal
@@ -21,6 +22,7 @@
                 case .reserve: "Planning: the reserve"
                 case .spectrum: "Analytics: the spectrum"
                 case .hem: "Capital: the hem"
+                case .capital: "Capital: the lead on the optics light"
                 case .dayLine: "Transactions: the day line"
                 case .gem: "Sentence chip: the gem"
                 case .goal: "Goal moment: the film pass"
@@ -76,7 +78,13 @@
                             .accessibilityIdentifier("lumenLab.case.\(item.rawValue)")
                     }
                     .navigationTitle(Text(verbatim: "Lumen lab"))
-                    .navigationDestination(for: LumenLabCase.self) { LumenLabPage(item: $0, motion: motion) }
+                    .navigationDestination(for: LumenLabCase.self) { item in
+                        if item == .capital {
+                            LumenLabCapitalPage()
+                        } else {
+                            LumenLabPage(item: item, motion: motion)
+                        }
+                    }
                 }
                 .preferredColorScheme(LumenLabLaunch.scheme)
             }
@@ -239,6 +247,7 @@
                 case .reserve: LumenLabReserveHero(preset: reserve)
                 case .spectrum: LumenLabSpectrumHero(hidden: hidden)
                 case .hem: LumenLabHemHero(preset: hem)
+                case .capital: EmptyView()
                 case .dayLine: LumenLabDayLineHero(hidden: hidden)
                 case .gem: gems
                 case .goal: LumenLabGoalCard()
@@ -253,7 +262,7 @@
                     LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, refill: 0)
                     LumenLabReserveMark(plan: LumenLabReservePlan(reserve: LumenLabReservePreset.under.reserve))
                     LumenLabSpectrumMark(plan: LumenLabSpectrumPlan(groups: LumenLabSpectrumGroup.sample(palette)))
-                    LumenLabHemMark(plan: LumenLabHemPlan(snapshots: LumenLabHemPreset.growth.snapshots))
+                    LumenLabHemCurtain(plan: LumenLabHemPlan(snapshots: LumenLabHemPreset.growth.snapshots))
                 }
             }
 
