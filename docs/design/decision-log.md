@@ -278,6 +278,7 @@ The owner looked at light appearance of the prototype on the device and said tha
 - The rays are soft folds of the curtain, not lines, and they do not flicker.
 - The owner selected the values of light appearance at the device: a strength of 5, the rays at 0.7, 65 % of white in the bright color, and 1.4 stops. The [light optics research](light-optics-research.md) holds them.
 - The owner selected the values of dark appearance at the device: a strength of 1, the rays at 0.8, and a glow of 3. The glow moves the light to the alpha that the text limit permits.
+- The owner asked to move the selected look to the real Overview root. The Overview root of an iPhone has the light, the optical veil, and the scroll response; the responses to a tilt and to a touch stay in the gallery until their own stage.
 
 The owner also decided that each screen supports a right-to-left layout and long text before a language needs it, so that languages such as Arabic, Japanese, and Chinese can enter later with their translation only (section 11).
 

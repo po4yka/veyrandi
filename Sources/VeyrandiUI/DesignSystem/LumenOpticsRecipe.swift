@@ -1,9 +1,8 @@
-#if os(iOS) && DEBUG
+#if os(iOS)
     import SwiftUI
     import VeyrandiApplication
 
     struct LumenOpticsRecipe {
-        var variant: LumenOpticsVariant
         var mood: LumenMood
         var lines: Bool
         var day: LumenOpticsDay
@@ -23,8 +22,8 @@
         private static let white = Color.Resolved(red: 1, green: 1, blue: 1)
         private static let black = Color.Resolved(red: 0, green: 0, blue: 0)
 
-        func light(inset: SIMD2<Double>, scale: Double, still: Bool, paused: Bool) -> LumenOpticsLight? {
-            guard let look = LumenOpticsLook.look(variant, dark: dark, tuning: tuning) else { return nil }
+        func light(place: LumenOpticsPlace, scale: Double, still: Bool, paused: Bool) -> LumenOpticsLight {
+            let look = LumenOpticsLook.look(dark: dark, tuning: tuning)
             let paper = !dark && day.hasPaper
             var page = Lumen.page.resolve(in: environment)
             if paper { page = Self.mixed(page, with: Self.black, by: Self.paperShade) }
@@ -52,8 +51,8 @@
             }
             let limit = LumenOpticsLight.textLimit(stops: stops, page: page, card: card, veil: veil, inks: inks)
             var light = LumenOpticsLight(
-                look: look, stops: stops, page: page, card: card, inset: inset, veil: veil, textLimit: limit,
-                scale: scale, still: still, paused: paused)
+                look: look, mood: mood, stops: stops, page: page, card: card, place: place, veil: veil,
+                textLimit: limit, scale: scale, still: still, paused: paused)
             light.bright = bright
             light.brightIsLight = brightIsLight
             return light

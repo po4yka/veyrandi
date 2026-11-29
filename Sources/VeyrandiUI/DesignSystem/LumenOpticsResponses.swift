@@ -1,4 +1,4 @@
-#if os(iOS) && DEBUG
+#if os(iOS)
     public import Foundation
 
     @MainActor
