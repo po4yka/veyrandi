@@ -38,30 +38,6 @@ enum LumenTiltAngle {
     }
 }
 
-struct LumenScrollSway: Sendable {
-    private var offset: Double?
-    private var stamp: TimeInterval?
-    private var speed = 0.0
-
-    static let full = 1500.0
-    static let settle = 0.25
-
-    mutating func move(to offset: Double, at time: TimeInterval) {
-        if let last = self.offset, let stamp, time > stamp {
-            let measured = (offset - last) / (time - stamp)
-            speed += (measured - speed) * min((time - stamp) / 0.05, 1)
-        }
-        self.offset = offset
-        stamp = time
-    }
-
-    func value(at time: TimeInterval) -> Double {
-        guard let stamp else { return 0 }
-        let rest = exp(-max(time - stamp, 0) / Self.settle)
-        return min(max(speed / Self.full, -1), 1) * rest
-    }
-}
-
 enum LumenOpticsContrast {
     static func linear(_ value: Double) -> Double {
         value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)

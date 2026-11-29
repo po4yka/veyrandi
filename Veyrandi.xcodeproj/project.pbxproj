@@ -55,6 +55,7 @@
 		083BE1B2E4E1EBEE2031D5B6 /* NativeBlockFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3623AEFED300C1BD7653875A /* NativeBlockFlowTests.swift */; };
 		083D36971724E043E56266D7 /* NativeLifeCompanionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E39DD3B38DF182396A8E0C8 /* NativeLifeCompanionTests.swift */; };
 		0859959712B17980E7F17326 /* NativeBudgetLeadBarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74350BBC88F8B943527B4087 /* NativeBudgetLeadBarTests.swift */; };
+		08B1C0103434C93F24E02073 /* LumenHeroKitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBDD12532A374317E45CE636 /* LumenHeroKitTests.swift */; };
 		08BC2852A16C1217402F49CB /* NativeAISettingsSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 214F61991E0C9E048A0CEED2 /* NativeAISettingsSessionTests.swift */; };
 		08DCE3FCB240C41AB946D298 /* NativeRestorePreparationRetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBD5F2A9438964E4CF0145D7 /* NativeRestorePreparationRetryTests.swift */; };
 		08FE0DED97205873AF0D073F /* SurfaceStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9BA3EAA5CC616A265EE13E2 /* SurfaceStates.swift */; };
@@ -2714,6 +2715,7 @@
 		DB778954EE38EB8E5E967AED /* NativeMountComposition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeMountComposition.swift; sourceTree = "<group>"; };
 		DBC1FD4B5A850C4A52D4D04A /* NativeAccountRowIdentityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAccountRowIdentityTests.swift; sourceTree = "<group>"; };
 		DBCD318900CE6E94CC48882C /* ShellUITestWaits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellUITestWaits.swift; sourceTree = "<group>"; };
+		DBDD12532A374317E45CE636 /* LumenHeroKitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LumenHeroKitTests.swift; sourceTree = "<group>"; };
 		DBE2297A3EDB6B3E6AA1A6A7 /* NativeConnectorBoundaryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeConnectorBoundaryTests.swift; sourceTree = "<group>"; };
 		DBE602242F0D7C1EA83E27A7 /* VeyrandiPersistenceTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VeyrandiPersistenceTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC3A93C19D0C4CBD28DECA60 /* NativeCaptureCropAreaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeCaptureCropAreaTests.swift; sourceTree = "<group>"; };
@@ -4804,6 +4806,7 @@
 			isa = PBXGroup;
 			children = (
 				232D828097DF93D13C439E98 /* LumenChipMathTests.swift */,
+				DBDD12532A374317E45CE636 /* LumenHeroKitTests.swift */,
 				B2C6C9C5D2705E3B87D553CF /* LumenLabFanMathTests.swift */,
 				C315D47136F39C1F82DA3E24 /* LumenLabGoalMathTests.swift */,
 				C7887B2C6B5AC570C7302D79 /* LumenLabHemMathTests.swift */,
@@ -5774,6 +5777,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B9E0ADE0E13323FBEFCD1C44 /* LumenChipMathTests.swift in Sources */,
+				08B1C0103434C93F24E02073 /* LumenHeroKitTests.swift in Sources */,
 				E50EF10E0E6DF2A7F46EF667 /* LumenLabFanMathTests.swift in Sources */,
 				E6ACE3C8832C552D0BFDEF48 /* LumenLabGoalMathTests.swift in Sources */,
 				DA53496A58018AB0A64F591C /* LumenLabHemMathTests.swift in Sources */,

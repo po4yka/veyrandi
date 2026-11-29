@@ -64,11 +64,6 @@
                             .padding(.bottom, 32)
                     }
                     .scrollPosition($position)
-                    .onScrollGeometryChange(for: Double.self) { geometry in
-                        geometry.contentOffset.y
-                    } action: { _, offset in
-                        responses.scrolled(to: offset, clock: loop.time(at: .now))
-                    }
                 }
                 .background {
                     if Self.argument("autoscroll") == 1 {
@@ -129,7 +124,6 @@
             if let across = Self.argument("touch-x"), let down = Self.argument("touch-y") {
                 responses.heldTouch = SIMD4(across, down, Self.argument("touch-age") ?? 0.2, 1)
             }
-            responses.heldSway = Self.argument("sway")
         }
 
         private var controls: some View {

@@ -436,8 +436,8 @@ The three layers came in two stages.
   [Lumen foundation](../overview-visual-foundation.md#light-optics) is the one
   home of the direction, and the
   [light optics research](../light-optics-research.md) holds the evidence. The
-  Overview root in a compact width has the light, the optical veil, and the scroll
-  response (2026-11-29). Each rule of this section stays in force for a part
+  Overview root in a compact width has the light and the optical veil
+  (2026-11-29). Each rule of this section stays in force for a part
   that is not built. The veil stays a content surface that is not Liquid Glass.
   The order of the work:
   1. A SwiftUI prototype of the light and the optical veil on the Overview root,

@@ -47,7 +47,7 @@
         var hiddenFan = true
         var press = true
         var list = true
-        var band = LumenLabBand.limit
+        var band = LumenHeroBand.limit
         var glowBand = true
 
         init(words: [String] = []) {
@@ -58,7 +58,7 @@
             hiddenFan = !words.contains("hiddenempty")
             press = !words.contains("select")
             list = !words.contains("nolist")
-            band = words.contains("band30") ? 0.3 : LumenLabBand.limit
+            band = words.contains("band30") ? 0.3 : LumenHeroBand.limit
             glowBand = !words.contains("noglow")
         }
     }
