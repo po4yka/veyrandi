@@ -114,6 +114,21 @@ The five sessions worked at the same time. The merge showed these points; each n
 5. **The decision log.** Who writes the decisions of the four records into it? The log has one owner session, and that session did not see these decisions.
 6. **One loop on a screen.** Is this proposal a rule?
 
+## 9. Owner answers (2026-11-29)
+
+The owner answered four questions of section 8 on 2026-11-29, each from a list of options.
+
+| Question | Answer |
+| --- | --- |
+| 1. The band limit | **25 % for each hero bundle.** One value. It replaces the 30 % of the hem record, the 15 % of plan decision 18, and the separate value of the spectrum. The session of the shared kit writes the constant and corrects the decision log and section 5 |
+| 3. The gem | **Round, with no tilt, in the chip.** The tilt of 6 degrees stays only on a trip cover. This replaces plan decision 1 for the chip |
+| 4. The goal mark | **Show compact variants first.** The goal session draws two or three compact forms of Focus for the Overview tile and the owner selects one before the tile changes. The large form goes into the app with no more questions |
+| 6. One loop on a screen | **It is a rule.** Only the hero of a root moves in a loop. Each other mark moves only as the result of an event |
+
+Question 2 (the order) has no answer and needs none: the chip, the day line, and the compact goal forms do not need the shared kit, so they start at the same time as the kit. The reserve, the spectrum, the hem, and the large goal form start when the kit is on `main`. Question 5 (the decision log) follows the [design guide](AGENTS.md): each element change adds its own dated entries to the log.
+
+Step 0, the color of the data spans, is merged (commit `c2147fa5f`).
+
 ## Limits of this evidence
 
 - No element ran in production code. Each size in this record is an estimate.
