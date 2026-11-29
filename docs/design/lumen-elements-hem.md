@@ -157,7 +157,7 @@ Each state is in the lab (`-lumen-lab-state`) and has an image for the Sheet in 
 | A right-to-left layout | The mark mirrors; the newest snapshot is on the leading side of that layout |
 | The scrub | The glass marker on the hem, the lit part of the selected ray as the dotted guide, the other threads at 45 % (60 % with Increase Contrast), and the three amounts in the figure and the two labels |
 
-Not built: the range control and the change of form between two ranges, the press and hold with a ring, and the hand-off on a scroll.
+The range control, the press and hold, and the hand-off on a scroll were not in the comparison. [Part 6](#part-6-work-after-the-decisions-2026-11-29) has them.
 
 ### 2.4 What the images show
 
@@ -253,20 +253,59 @@ The owner answered the nine questions of 4.2 in the session of this record, from
 | 3 | The fall of brightness, the two hues, and the glow | **A named exception for a hero thread**, as the highlight band is | No change; the drawing already has them |
 | 4 | Threads between two snapshots | Permitted as texture | No change |
 | 5 | The dotted guide of the scrub marker | **The ray and the dotted guide are one mark:** the lit part of the selected ray is drawn as the dots of the guide, visible on the dimmed sheet | Built |
-| 6 | The highlight band | **Raise the limit for the hero bundles: a start value of 30 %**, with a control from 15 % to 50 % in the lab, for a value from the device | Built for the hem. The shared `LumenLabBand.limit` and its test stay at 15 % |
+| 6 | The highlight band | **Raise the limit for the hero bundles: a start value of 30 %**, with a control from 15 % to 50 % in the lab, for a value from the device | Built. The shared `LumenLabBand.limit` is 30 %, so each hero bundle of the lab has it |
 | 7 | The hidden form | Tracks of one height and a rule at the foot, with no label | No change |
 | 8 | The running light in light appearance | Keep the deeper color; judge it in motion on the device | No change |
 | 9 | The parts with no light in a long range | **Thinner in a range of more than about 40 snapshots.** Increase Contrast keeps the full stroke | Built: 1 pt hairlines from 41 snapshots |
 
-Three answers change a rule that this record does not own. The session that owns the file must write them:
+Three answers change a rule that this record does not own. On the owner's word of the same day, this branch wrote them into those files:
 
 | Answer | Rule that changes | Owner of the text |
 | --- | --- | --- |
-| 2 | The trend-line rule: on the hem in dark appearance the earlier periods are not neutral | [Section 5](spec/05-cash-flow-and-chart-language.md), the decision log, and plan 2.4 |
-| 3 | The thread fade, the flat ink fill, and the glow of the grammar get an exception for a hero thread | Plan 1.3 and the Lumen foundation |
-| 6 | Owner decision 18 of plan 3.5 (15 % at most) becomes a start value of 30 % for the hero bundles; the final value needs the device | Plan 1.3 and 3.5, and the shared `LumenLabBand.limit` with its test |
+| 2 | The trend-line rule: on the hem in dark appearance the earlier periods are not neutral | Written: [section 5](spec/05-cash-flow-and-chart-language.md), the [decision log](decision-log.md), and plan 2.4 |
+| 3 | The thread fade, the flat ink fill, and the glow of the grammar get an exception for a hero thread | Written: plan 1.3 and the decision log. The Lumen foundation takes a rule only when production code has it |
+| 6 | Owner decision 18 of plan 3.5 (15 % at most) becomes a start value of 30 % for the hero bundles; the final value needs the device | Written: plan 1.3, 3.5, and 3.7, the decision log, and the shared `LumenLabBand.limit` with its test. The reserve and the spectrum get the same limit |
 
 Answer 5 keeps the owner decision of 2026-11-23: the marker has its dotted guide. On the hem the guide and the selected ray are one mark.
+
+## Part 6. Work after the decisions (2026-11-29)
+
+The owner asked for this work on the same day: write the three rules into their files, remove the first prototype, build the three parts of plan 2.4 that the lab did not have, check three more settings, and merge the branch into `main`.
+
+### 6.1 Main, and the first prototype
+
+- `main` moved 203 commits after the base of the plan branch. It has the light optics prototype (`LumenOptics*.swift`, `-show-light-optics`) and the split of the hero current files. This branch merged `main` first, so that the new parts use the real light and not a copy. Four files had conflicts, each from the plan branch and not from the hem: the launch argument in `App/VeyrandiApp.swift` (the two arguments stay), the sticker shadow of `SummarySentence.swift` (the gem treatment keeps the new shadow helper), the wave switch of the hero current (moved to the split files), and the Xcode project (written from `project.yml` again).
+- The first prototype of the hem is removed, on the owner's word. The page "Four loops on one page" shows the Sheet. Commit `2326c9509` has the code of the first prototype, and Part 3 keeps its cost values.
+
+### 6.2 The range control
+
+- **Control.** A native segmented picker with the two ranges of the chart of today: "3 months" and "All". It shows only when the history has more than three snapshots, as the contract offers only covered ranges.
+- **Model.** A range is a window on the same snapshots. The layout takes the index of the first snapshot of the range; the scale reads only the snapshots of the range. Host tests cover a range and a change of range.
+- **Change of range.** Each ray moves from its place and scale in the old range to its place and scale in the new range, on a spring with no bounce over the Long duration. No ray goes through zero. During the change the layers are live canvases, the running light is off, and the count of the threads between two rays follows the distance between the rays; at the end the still pictures come back. Reduce Motion: the new range at once.
+- **Images.** `f-range`: All, three frames of the change (25 %, 50 %, 75 %), and "3 months", in each appearance. The rays spread and the scale changes with no jump at the two ends. In motion the texture between the rays changes its density; this was not seen in motion.
+
+### 6.3 The press and hold
+
+- A press of 350 ms (the Medium duration) on the mark shows the exact amounts in the two labels, with cents, while the finger is down, and plays one soft impact. On a page with the light optics it also sends the touch point to the responses of the light, as a press on an optics card does, so the light starts its ring there.
+- **Operated.** AXe held a finger on the mark for four seconds on the page `capital`: three frames during the hold show "Assets 34 600,00 €", and the frame after the release shows "Assets 34 600 €" (`f-capital-hold*`).
+- **Not shown: the ring.** In the frames with a held touch (`f-capital-ring03`, `f-capital-ring08`) and in the frames of the real hold, no ring is visible at the mark, in light or dark appearance. The light of the page is weak at the height of the mark, and a ring is a change of that light. The strength of the ring belongs to the light optics prototype. The owner must look at it in motion on the device.
+
+### 6.4 The hand-off on a scroll
+
+- The page `-lumen-lab capital` is the lead on the light optics of `main`: the light, the hem lead, the range control, and three optics cards with sample rows, so that the page scrolls. The scroll offset goes to the responses of the light.
+- The lead has the hand-off of the Lumen foundation, with the values of the Overview hero: as it leaves the top, it goes to 0.94 scale, 45 % opacity, a 6 pt blur, and a 28 pt offset. Reduce Motion: opacity only. An accessibility text size: no change.
+- **Images.** `f-capital-dark` and `f-capital-light`: the page at rest, at a scroll of 60 pt, and at 150 pt. At 150 pt the lead is blurred and faded behind the bar, and the first card is over it.
+- The three values of the hand-off are literals in the Overview hero. The lab has a copy; a shared modifier is the work of the production step.
+
+### 6.5 Three checks
+
+| Check | Result |
+| --- | --- |
+| Reduce Transparency (`f-rt-*`) | The mark does not change: it is ink and it has no surface. The light behind it is weaker, and the cards of the page `capital` are opaque |
+| The cues with no color (`*-gray`: four frames converted to gray) | Owned against owed: the lit part is a dense sheet with a bright edge, and the parts with no light are single thin sticks above the hem and below the zero line. The sign: the sheet rises from the zero line or hangs from it. Each reads in gray, in the two appearances |
+| The drag of the scrub (`f-drag*`) | AXe dragged a finger across the mark in three seconds. One frame during the drag shows "review 4 of 12" with the marker and the dotted ray; the frame after the release has no selection |
+
+The color filter of the Simulator does not show in a screenshot, so the gray frames come from a conversion of the color frames.
 
 ## Evidence
 
@@ -275,15 +314,15 @@ Local only, in `.local-output/hem/` of the worktree `lumen-hem-variant-662e2b`:
 | Path | Content |
 | --- | --- |
 | `shots/` | 80 screenshots from the iPhone 17e Simulator: `<variant>-<state>-<look>.png` for the four variants, the five states of the brief, and the two appearances, with the loop stopped; the Sheet in the states `pair`, `gap`, `smallDebt`, and `long`; four frames of the running light for each appearance (`sheet-run0.15` to `sheet-run0.75`) and one frame of the first prototype (`prototype-run`); the band (`sheet-band`, `prototype-band`); the band at 15 % and at 50 % (`sheet-band15`, `sheet-band50`); a right-to-left layout; Increase Contrast; an accessibility text size; Reduce Motion; the scrub (`sheet-scrub`) |
-| `sheets/` | Contact sheets: `matrix-dark`, `matrix-light`, `states-dark`, `states-light`, `run-dark`, `run-light`, `misc`, and `final` (11 control frames, `shots/final-*.png`, from the build with the Sheet and the first prototype only) |
+| `sheets/` | Contact sheets: `matrix-dark`, `matrix-light`, `states-dark`, `states-light`, `run-dark`, `run-light`, `misc`, `final` (11 control frames, `shots/final-*.png`), and the sheets of Part 6: `f-range`, `f-capital-dark`, `f-capital-light`, `f-checks` (`shots/f-*.png`, 52 frames) |
 | `measure/`, `measure-sweep/` | The meter files and the `ps` readings of Part 3; `table.py` prints the tables, and `contrast.py` prints the contrast values |
 | `host-test.log`, `lint.log`, `build.log` | The check logs |
 
-Launch arguments of this record, after `-lumen-lab hem`: `-lumen-lab-hem prototype|sheet` selects the variant (`beams` and `stack` exist up to commit `d3441ec81`); `-lumen-lab-state` also takes `pair`, `gap`, `smallDebt`, and `long`; `-lumen-lab-hem-light <0 to 1>` holds the running light at one place of its cycle; `-lumen-lab-hem-band <0.15 to 0.5>` sets the limit of the highlight band; `-lumen-lab-hem-canvas` keeps the layers as live canvases.
+Launch arguments of this record, after `-lumen-lab hem`: the variant argument `-lumen-lab-hem` is gone with the other variants (`beams` and `stack` exist up to commit `d3441ec81`, the first prototype up to `2326c9509`); `-lumen-lab-range recent|all` sets the range; `-lumen-lab-hem-morph <0 to 1>` holds a change of range from All at one place; on the page `-lumen-lab capital`, `-lumen-lab-scroll <points>` sets the scroll offset and `-lumen-lab-ring <seconds>` holds a touch of that age; `-lumen-lab-state` also takes `pair`, `gap`, `smallDebt`, and `long`; `-lumen-lab-hem-light <0 to 1>` holds the running light at one place of its cycle; `-lumen-lab-hem-band <0.15 to 0.5>` sets the limit of the highlight band; `-lumen-lab-hem-canvas` keeps the layers as live canvases.
 
 Checks:
 
-- `swift test --build-system native --filter 'LumenLabHemMathTests|LumenLabMathTests'`: 16 tests in 2 suites passed, exit 0, after the removal of the Beams and the Stack. `LumenLabHemMathTests` has 8 tests: the true lengths on one scale, the equal parts with no light, the threads, an incomplete snapshot, the edge states, the band, the thin parts of a long range, and the light.
+- `swift test --build-system native --filter 'LumenLabHemMathTests|LumenLabMathTests'`: 18 tests in 2 suites passed, exit 0, on the final code. `LumenLabHemMathTests` has 10 tests: the true lengths on one scale, the equal parts with no light, the threads, an incomplete snapshot, the edge states, the band, the thin parts of a long range, a range, a change of range, and the light.
 - `mise exec -- ./tools/lint.sh`: exit 0.
 - `xcodebuild build` for the iPhone 17e Simulator: succeeded.
 - Operated with AXe: one tap on a snapshot of the Sheet in each appearance. The marker, the selected ray, and the three amounts changed.
@@ -294,9 +333,9 @@ Checks:
 - Each image is from the build with the owner decisions of 2026-11-29. No image and no value is from a device. The running light, the band, and the marker transition were not seen in motion; the frames come from a fixed place of the cycle.
 - The contrast of the parts with no light comes from the pixels of screenshots (`contrast.py`), not from a gate: 3.7:1 in dark appearance at 42 % of the ink, and 3.3:1 in light appearance at 52 %, in three states each, and the same values in the images of 2026-11-29. At 45 % the value in light appearance was 2.7:1. One capture does not have the brightest part of the light behind each ray.
 - A thread of the sheet between two rays is texture, and it is below the 3:1 floor of a graphic mark by design; the ray, the hem, and the head carry the data. The contrast of the lit part of a ray on the light was not measured.
-- Reduce Transparency, Differentiate Without Color, Dim Flashing Lights, and VoiceOver speech were not checked. The spoken value exists in the code; AXe shows the element as adjustable and does not show its text.
-- The drag of the scrub and its haptic were not operated; one tap was.
+- Dim Flashing Lights and VoiceOver speech were not checked. The spoken value exists in the code; AXe shows the element as adjustable and does not show its text. Part 6 has the checks of Reduce Transparency and of the cues with no color.
+- The haptic of the scrub was not checked; a Simulator has none. Part 6 has the drag.
 - The square end of the liabilities ray with Increase Contrast was not checked at full size. The limit of the band is a property of its two mask operations; no host test covers it, because the operations are SwiftUI views.
 - The cost values have the limits of Part 3.
-- The range control, the change of form between two ranges, the press and hold with a ring, and the hand-off on a scroll are not built.
+- The ring of a press and hold is not visible in a frame (Part 6).
 - The pictures are drawn again when the size, the appearance, or the data changes. The time of that drawing was not measured.
