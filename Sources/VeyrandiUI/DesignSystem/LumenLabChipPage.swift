@@ -10,11 +10,16 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 22) {
+                if LumenLabLaunch.state == "motion" { LumenLabChipMotionPage(light: light) }
                 row("G. Capsule and pool (fourth round)") { native(.pool, .round, tuned: true) }
                 ForEach([LumenLabChipLook.trail, .threads, .comb], id: \.self) { look in
                     row(look.title) { identity(look, chip(.housing, "Housing", "house"), light) }
                 }
-                LumenLabChipMotionPage(light: light)
+                row("J. At an accessibility text size") {
+                    identity(.trail, chip(.housing, "Housing", "house"), light)
+                        .environment(\.dynamicTypeSize, .accessibility3)
+                }
+                if LumenLabLaunch.state != "motion" { LumenLabChipMotionPage(light: light) }
                 row("J. Tilt to the leading side") {
                     identity(.trail, chip(.housing, "Housing", "house"), Self.vector(-1))
                 }

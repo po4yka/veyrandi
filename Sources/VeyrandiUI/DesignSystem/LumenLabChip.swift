@@ -14,7 +14,7 @@
             case .share: "E. Track and share"
             case .thread: "F. Gem on a thread"
             case .soft: "H. Soft light"
-            case .trail: "J. Bead and light trail"
+            case .trail: "J. Glass bead and light trail"
             case .threads: "K. Bead and thread light"
             case .comb: "K. Bead and threads only"
             }
@@ -263,6 +263,7 @@
         }
 
         func gem(_ plan: LumenLabChipPlan, glyph: Text.Layout.Run, in context: GraphicsContext) {
+            if bead { return glass(plan, glyph: glyph, in: context) }
             let grow = kind == .tilted ? 0 : plan.capsule.height * 0.015
             let tile = plan.gem.insetBy(dx: -grow, dy: -grow)
             let center = CGPoint(x: tile.midX, y: tile.midY)
@@ -277,10 +278,8 @@
             var tilted = context
             tilted.translateBy(x: center.x, y: center.y)
             tilted.rotate(by: turn)
-            tilted.scaleBy(x: max(motion.flip, 0.02), y: 1)
             tilted.translateBy(x: -center.x, y: -center.y)
             tilted.fill(shape, with: .color(kind == .soft && !dark ? (lit ?? body) : body))
-            if bead { refraction(plan, shape: shape, tile: tile, in: tilted) }
             let back = -turn.radians
             let ray = CGVector(
                 dx: plan.light.dx * cos(back) - plan.light.dy * sin(back),
@@ -318,7 +317,7 @@
             for line in layout {
                 let runs = line.filter { $0[ChipMark.self] != nil }
                 guard let glyph = runs.first(where: { $0[ChipGlyphMark.self] != nil }), let first = runs.first else {
-                    for run in line { context.draw(run) }
+                    for run in line { side(run, after: false, plan: nil, in: context) }
                     continue
                 }
                 let union = runs.dropFirst().reduce(first.typographicBounds.rect) {
@@ -328,8 +327,14 @@
                     glyph: glyph.typographicBounds.rect, runs: union, baseline: glyph.typographicBounds.origin.y,
                     light: light, metrics: metrics)
                 paint.ground(plan, in: context)
+                var passed = false
                 for run in line where run[ChipGlyphMark.self] == nil {
-                    if run[ChipMark.self] != nil { name(run, plan: plan, in: context) } else { context.draw(run) }
+                    if run[ChipMark.self] != nil {
+                        passed = true
+                        name(run, plan: plan, in: context)
+                    } else {
+                        side(run, after: passed, plan: plan, in: context)
+                    }
                 }
                 paint.gem(plan, glyph: glyph, in: context)
             }
