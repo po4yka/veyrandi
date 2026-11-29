@@ -27,11 +27,12 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Hero current
 
-- A current outside a scroll view gets no visibility change, so it starts as visible. (`Sources/VeyrandiUI/DesignSystem/LumenHeroFlow.swift`)
-- LumenHeroThreads.speed uses max(0, pace), which gives 0 for a value that is not a number. (`Sources/VeyrandiUI/DesignSystem/LumenHeroFlow.swift`)
-- LumenHeroThreads.split gives each part the whole threads of its share. The leftover threads go to the parts with the largest remainders, so the counts add up to the thread total. (`Sources/VeyrandiUI/DesignSystem/LumenHeroFlow.swift`)
-- max(0, value) turns a value that is not a number into 0. (`Sources/VeyrandiUI/DesignSystem/LumenHeroFlow.swift`)
-- With equal remainders the earlier part gets the thread. (`Sources/VeyrandiUI/DesignSystem/LumenHeroFlow.swift`)
+- A hero loop outside a scroll view gets no visibility change, so it starts as visible. (`Sources/VeyrandiUI/DesignSystem/LumenHeroClock.swift`)
+- LumenHeroThreads.speed uses max(0, pace), which gives 0 for a value that is not a number. (`Sources/VeyrandiUI/DesignSystem/LumenHeroMath.swift`)
+- LumenHeroThreads.split gives each part the whole threads of its share. The leftover threads go to the parts with the largest remainders, so the counts add up to the thread total. (`Sources/VeyrandiUI/DesignSystem/LumenHeroMath.swift`)
+- max(0, value) turns a value that is not a number into 0. (`Sources/VeyrandiUI/DesignSystem/LumenHeroMath.swift`)
+- With equal remainders the earlier part gets the thread. (`Sources/VeyrandiUI/DesignSystem/LumenHeroMath.swift`)
+- A least count takes threads from the part that has the most, one at a time, so the counts still add up to the thread total. When the threads cannot give each part its least count, the split stops and keeps the total. (`Sources/VeyrandiUI/DesignSystem/LumenHeroMath.swift`)
 
 ### VeyrandiUI: Hero current performance
 
@@ -39,6 +40,18 @@ the decisions here. Each entry names the file that holds the code.
 - LumenHeroCurrentGlow is a separate drawing. It changes only with the difference, the drawn part, and a press, so no frame of the flow has a blur. (`Sources/VeyrandiUI/DesignSystem/LumenHeroFlow.swift`)
 - One Canvas draws all threads in one layer. Threads with the same light are one stroke, so a frame has few strokes. (`Sources/VeyrandiUI/DesignSystem/LumenHeroFlow.swift`)
 - A canvas draws on the main thread and waits for it. At 30 frames each second the main thread has no idle time, so the canvas draws asynchronously. The frame is a value with no main-actor state, and the closure is @Sendable. (`Sources/VeyrandiUI/DesignSystem/LumenHeroFlow.swift`)
+- The gradient of each thread does not change with the time, so the paint makes the 24 gradients one time for each data change, not for each frame. (`Sources/VeyrandiUI/DesignSystem/LumenHeroCurrentPaint.swift`)
+
+### VeyrandiUI: Hero kit
+
+- LumenHeroLoop is the one owner of the stop conditions of a hero loop: on screen, scene active, Reduce Motion, Low Power Mode, and a thermal state of serious or critical. (`Sources/VeyrandiUI/DesignSystem/LumenHeroClock.swift`)
+- The loop time counts only while the loop runs, and a speed change keeps the time of that moment, so a pause or a new pace does not make the threads jump. (`Sources/VeyrandiUI/DesignSystem/LumenHeroMath.swift`)
+- The highlight band is a gradient of a fixed shape above the thread layer in one compositing group. A tilt moves the gradient and draws no canvas again. (`Sources/VeyrandiUI/DesignSystem/LumenHeroBandLayer.swift`)
+- In light appearance the band removes a part of the threads with the destination-out blend mode. In dark appearance it adds a masked copy of the thread layer with the plus-lighter blend mode, because no blend mode can make a layer more opaque than it is. The two results are the values of LumenHeroBand.strength. (`Sources/VeyrandiUI/DesignSystem/LumenHeroBandLayer.swift`)
+- With no tilt source, with Reduce Motion, or with Increase Contrast, the band modifier returns its content with no compositing group, so the picture is the one without the kit. Apply the band to a layer that has no state: the branch gives the layer a new identity. (`Sources/VeyrandiUI/DesignSystem/LumenHeroBandLayer.swift`)
+- The hero mirrors its layer for a right-to-left reading direction, so the band takes the opposite lean there and moves with the device, not with the layout. (`Sources/VeyrandiUI/DesignSystem/LumenHeroBandLayer.swift`)
+- Shortcut: LumenOpticsResponses has no value that tells if the tilt is live. A lean of exactly zero on the two axes is read as no tilt, and the band is not drawn. Replace this with a value of the responses when the light optics give one. (`Sources/VeyrandiUI/DesignSystem/LumenHeroBandLayer.swift`)
+- Shortcut: the light optics responses are in a DEBUG condition, so LumenHeroTilt reads them only in a DEBUG build and gives no tilt in a release build. Remove the condition when the responses are production code. (`Sources/VeyrandiUI/DesignSystem/LumenHeroBandLayer.swift`)
 
 ### VeyrandiUI: Liquid Glass layout
 

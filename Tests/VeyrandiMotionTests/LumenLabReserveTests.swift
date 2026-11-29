@@ -96,7 +96,7 @@
             for tilt in LumenLabMathTests.tilts {
                 for place in LumenLabMathTests.places {
                     let cover = LumenLabReserveBand.cover(at: place, tilt: tilt, width: width)
-                    #expect(cover >= 0 && cover <= LumenLabBand.limit + 1e-9)
+                    #expect(cover >= 0 && cover <= LumenHeroBand.limit + 1e-9)
                     #expect(LumenLabReserveBand.strength(LumenLabThread.lit, cover: cover) > LumenLabThread.out)
                 }
             }

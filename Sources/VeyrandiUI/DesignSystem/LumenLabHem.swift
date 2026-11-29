@@ -78,7 +78,7 @@
 
         var missing: Set<Int> { self == .gap ? [5] : [] }
 
-        var mood: LumenLabMood {
+        var mood: LumenHeroMood {
             self == .hidden ? .neutral : LumenLabHem.mood(net: snapshots.last?.net)
         }
     }
@@ -120,7 +120,8 @@
 
     struct LumenLabHemHero: View {
         let preset: LumenLabHemPreset
-        @State private var band = LumenLabLaunch.value("-lumen-lab-hem-band").flatMap(Double.init) ?? LumenLabBand.limit
+        @State private var band =
+            LumenLabLaunch.value("-lumen-lab-hem-band").flatMap(Double.init) ?? LumenHeroBand.limit
         @State private var range = LumenLabHemRange(rawValue: LumenLabLaunch.value("-lumen-lab-range") ?? "") ?? .all
 
         var body: some View {
