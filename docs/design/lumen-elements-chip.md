@@ -521,7 +521,7 @@ One unit sets each inner space: `i`, one eighth of the capsule height (3.0 pt at
 
 Notes:
 
-- **The descender.** With the name at the sentence size, the descender of "g" is 1.0 pt from the bottom edge. More space is not possible: 1 pt more at the top and the bottom gives a capsule of 26.3 pt in a line of 26.4 pt. The name at 0.86 of the sentence size has 1.6 pt, which is one more input for the question of the name size in [4.5](#45-questions-for-the-owner).
+- **The descender.** With the name at the sentence size, the descender of "g" is 1.0 pt from the bottom edge. More space is not possible: 1 pt more at the top and the bottom gives a capsule of 26.3 pt in a line of 26.4 pt. By the ratios, the name at 0.86 of the sentence size has about 2 pt (a descender of 2.9 pt in a space of 4.9 pt), which is one more input for the question of the name size in [4.5](#45-questions-for-the-owner).
 - **The text reserve.** The space between the gem and the name is a no-break space with a kerning of -3.2 pt at 22 pt in the lab. In production the value is a ratio of the font size, and a geometry test holds the result of `2 i`.
 - **A test for each glyph.** The product has 11 bundled glyphs with different ink boxes. A snapshot of the enlarged gem for each glyph must show the center within 0.5 pt and the corner space of the table.
 
