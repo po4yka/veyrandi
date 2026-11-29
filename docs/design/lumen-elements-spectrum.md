@@ -435,7 +435,7 @@ The variant is DEBUG code in four new files, with one new case in the gallery. I
 | `Tests/VeyrandiMotionTests/LumenLabFanMathTests.swift` | The first seven tests of [2.9](#29-tests) |
 | `LumenLabGallery.swift` | One case, `fan` |
 
-Open it with `-lumen-lab fan`. The argument `-lumen-lab-state` takes words with a hyphen between them: a form (`prism`, `open`, `wide`), a thread treatment (`lines`, `soft`, `dense`; `soft` with no word), a data set (`sample`, `one`, `dominant`, `even`, `tail`), `hidden`, and `s` with a group index for a selection, for example `-lumen-lab-state wide-dominant-s1`.
+Open it with `-lumen-lab fan`. The argument `-lumen-lab-state` takes words with a hyphen between them: a form (`prism`, `open`, `wide`), a thread treatment (`lines`, `soft`, `dense`; `soft` with no word), a data set (`sample`, `one`, `dominant`, `even`, `tail`), `hidden`, the option words of [4.7](#47-pictures-for-each-choice-2026-11-29), and `s` with a group index for a selection, for example `-lumen-lab-state wide-dominant-s1`.
 
 The variant does not have: the solid band of Increase Contrast, the one action for a group, the period change, the incomplete and the negative state, the ranked list for an accessibility text size, the ring, the pointer hover, the category page, the VoiceOver labels of 2.6, and the rim that follows the tilt. It does not limit its width to 520. In dark appearance its band layer lowers the lead, the bodies, the heads, and the prism by 13 % with the threads, so their strength is below the values of [2.3](#23-color).
 
@@ -589,6 +589,26 @@ The meter on the Simulator, 12 seconds for each run, two runs for each case, wit
 Each run kept 59.8 to 60 frames each second. The variant is at the cost of the light field alone, and below the prototype in three of the four pairs; the ranges meet at 11.9 % to 12.5 %. The values of [3.3](#33-the-meter-on-the-simulator) are higher for the same prototype, because other sessions built the app during those runs: only the values of one table can be compared.
 
 Not verified in this review: the owner selected the soft threads from still frames and did not see the front in motion; no device measured them; the solid band of Increase Contrast, the one action for a group, and the fitted text zone are not built; the highlight band was not rendered on the soft threads; no contrast was measured for a label next to a body.
+
+### 4.7 Pictures for each choice (2026-11-29)
+
+The owner asked for pictures of each open choice. The variant has one option word for each choice, in `-lumen-lab-state`, and the sheets are in `.local-output/lumen-spectrum/choices/` of this worktree (local only). Each sheet has the two or three options side by side with a label.
+
+| Question | Sheet | Option words |
+| --- | --- | --- |
+| 1. The highlight band | `choice-1-band.png`: 15 %, 30 %, and 15 % with a band on the glow layer, at a tilt of 0.2 | `band30`, `glowband` |
+| 2. The prism | `choice-2-prism.png`: form A and form C | `prism`, `open` |
+| 3. The place of the rows | `choice-3-rows.png`: form A, form B with its list, and form B with no list | `wide`, `nolist` |
+| 4. The hero figure with a selection | `choice-4-figure.png` | `figure` |
+| 5. The percent | `choice-5-percent.png`: whole percents and two decimals | `decimals` |
+| 6. The loop | `choice-6-loop-frames.png`, and the animations `choice-6-loop-light.gif` and `choice-6-loop-dark.gif`: one front for each group at the left, one light for each thread at the right | `lights` |
+| 7. The least count | `choice-7-least.png`: one thread for a small category, and a row with no thread | `nomin` |
+| 8. The hidden form | `choice-8-hidden.png`: no fan, and a neutral fan of equal groups | `hiddenfan` |
+| 9. One action for a group | `choice-9-action.png`: a selection that stays, and the look during a press | `press` |
+
+Checks for the option code: `swift test --build-system native --filter LumenLabFanMathTests`, 8 tests, exit 0; `mise exec -- ./tools/lint.sh`, exit 0; `xcodebuild … build` for the Simulator succeeded.
+
+What the sheets show that the text did not: the band at 15 % and at 30 % is not visible in a still frame in the two appearances, and only the band on the glow layer shows; the neutral fan fills the empty area of the hidden form; a row with no thread reads as a label that belongs to no group.
 
 ## Questions for the owner
 
