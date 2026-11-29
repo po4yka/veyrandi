@@ -1,6 +1,6 @@
 # Lumen elements: the reserve (2026-11-28)
 
-Status: a dated design record and a proposal, not a rule. It audits the first prototype of the reserve, the hero mark of the Planning root, and it records three new variants. The variants are DEBUG prototypes with synthetic data. The production design is not built. [The Lumen elements plan](lumen-elements-plan.md) owns the shared grammar, the owner decisions, and the first prototype; this record does not change it. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
+Status: a dated design record and a proposal, not a rule. It audits the first prototype of the reserve, the hero mark of the Planning root, and it records three new variants. The variants are DEBUG prototypes with synthetic data. The production design is not built. The owner answered the questions of this record on 2026-11-29; Parts 1 to 4 are the state before the answers, and [Part 5](#part-5-work-after-the-answers-2026-11-29) is the work after them. [The Lumen elements plan](lumen-elements-plan.md) owns the shared grammar, the owner decisions, and the first prototype; this record does not change it. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
 
 ## Question
 
@@ -12,7 +12,7 @@ The owner looked at the first prototype of the reserve on 2026-11-28 and put it 
 - Looked at: the device and Simulator screenshots of the first prototype in `.local-output/lumen-lab/` of the plan worktree, and the new Simulator screenshots that [Evidence](#part-3-evidence) lists.
 - References: this record uses the reference set of the plan (12 screens of 10 finance apps, section "Method and limits" of the plan). Its finding stands: a budget mark in that set is a donut, a bar, or a line with a dashed pace line. No new reference research was made.
 - Each new image is from the iPhone 18 Pro Max Simulator in a Debug build. No variant was seen on a device. The owner did not look at a variant.
-- The fixed owner decisions of this element are in [2.5](#25-the-fixed-decisions). Each variant keeps them. Where the audit finds that a decision makes the mark worse, [Questions for the owner](#questions-for-the-owner) has the point; no decision was changed.
+- The fixed owner decisions of this element are in [2.5](#25-the-fixed-decisions). Each variant keeps them. Where the audit finds that a decision makes the mark worse, [Owner answers](#owner-answers-2026-11-29) has the point and its answer; this record changed no decision before the answer.
 
 ## Summary
 
@@ -21,7 +21,7 @@ The owner looked at the first prototype of the reserve on 2026-11-28 and put it 
 3. Three new variants are in the lab. Glow changes the paint, Strata adds the category colors of the spent part, and Wedge removes each track that the even pace does not keep. Each variant keeps the fixed decisions and the exact reading.
 4. This record recommends Wedge. Its outline is the budget, it is the nearest relative of the current, and it states the pace in two places with no line across the light.
 5. In a Debug build on the Simulator the loop of each new variant costs the same as the loop of the first prototype, and a tilt costs no more. The Simulator cannot show the frames that the display gets; a device trace is necessary.
-6. Six points need the owner; [Questions for the owner](#questions-for-the-owner) lists them.
+6. Six points needed the owner. The owner answered them on 2026-11-29; [Owner answers](#owner-answers-2026-11-29) has the answers, and [Part 5](#part-5-work-after-the-answers-2026-11-29) has the work that they made.
 
 ## Part 1. Audit of the first prototype
 
@@ -52,7 +52,7 @@ The mark must answer two questions in one look: how much is left, and is the spe
 5. **Four different marks have one stroke.** The baseline, the even pace, the planned step, and the today marker are hairlines at one opacity. The planned step and the today marker are also two dash patterns, `[4, 4]` and `[1, 3]`.
 6. **The today marker goes across the whole mark** and below it, 111 pt, as a dotted line. It is the tallest mark of the drawing and it states the least.
 7. **The label of today is not at today.** The row below the mark shows "Day 18 of 30" in the center of the width. The marker is at 60 % of the width.
-8. **The count of 24 has no cue.** At a pitch of 3 pt a person does not count 15 threads. The proportion reads, the count does not. This is a property of each variant with 24 threads in 72 pt, and it is a question for the owner.
+8. **The count of 24 has no cue.** At a pitch of 3 pt a person does not count 15 threads. The proportion reads, the count does not. This is a property of each variant with 24 threads in 72 pt. This record leaves it open.
 
 ### 1.3 Over the limit
 
@@ -183,7 +183,9 @@ Each file is local only, in `.local-output/reserve/` of the worktree `lumen-rese
 | `sheets/ink-bleed-frames.png`, `operate/flip.mp4` | The change from below the pace to over the limit, operated with AXe |
 | `operate/wedge-scrub-day10-dark.png` | A tap on day 10 with AXe: the readout, the dot on the edge, and the part after the day at 30 % |
 | `audit/first-overLimit-dark-device-zoom.png` | The two dots of the first prototype, from the device screenshot of the plan |
-| `shots/` | The 82 full screenshots |
+| `sheets/carry-<look>.png`, `sheets/wedge-against-carry-<look>.png` | Carry in eight states; Wedge (left) against Carry (right) below the pace, above the pace, and on the first day |
+| `sheets/overspend-light-<look>.png`, `sheets/band-strength-<look>.png` | Eight frames of the light on the overspend; the band at no strength, 15 %, 25 %, and 40 % |
+| `shots/` | The 104 full screenshots |
 
 ### 3.2 What the images show
 
@@ -194,7 +196,7 @@ Each file is local only, in `.local-output/reserve/` of the worktree `lumen-rese
 - **Strata is the most colorful and the least calm.** With a large spent part, the area above the edge is many thin lines of four colors (`sheets/state-overLimit-dark.png`, third image). It reads as a second hatch.
 - **Wedge has the clearest outline.** The dim wedge after today is short and quiet. On the first day it shows the whole budget in front of the person, which no other variant shows. Behind the pace, the wedge stands above the lit front by the missing threads.
 - **The even pace stub is small.** It is 14 pt long. It is clear in Glow and Strata, where the line goes on from it. In Wedge it lies on the top track and needs a look.
-- **The first day stays weak in each variant.** The light of one day is 13 pt wide. This comes from a fixed decision; see the questions.
+- **The first day stays weak in each variant.** The light of one day is 13 pt wide. This comes from a fixed decision; the Carry variant of Part 5 is the answer to it.
 - **Increase Contrast.** Heavier threads, no glow, and the colors stay. At 2.2 pt on a pitch of 3 pt the lit part is dense; the pitch does not grow with the contrast setting.
 - **The band is still faint.** With a fixed tilt the band is hard to find in the dark screenshot and it is not visible in the light screenshot (`sheets/band-compare.png`). The limit of 15 % sets this, not the drawing.
 - **The scrub is correct.** The tap on day 10 gave "Left on 10 Sep", 999,00 EUR, and "spent 0,00 EUR", which agree with the sample.
@@ -252,23 +254,69 @@ The work that this record proposes after a decision of the owner:
 3. The production mark reads `NativeBudgetPace`: the planned-aware even pace line gives the ends of the tracks, so the wedge has a step at each planned payment.
 4. The motion of a change of the data (a save, a Cover) is not designed. The current settles its lit count with `Motion.settle`; the reserve needs the same answer.
 
-## Questions for the owner
+## Owner answers (2026-11-29)
 
-1. **After today.** The plan states "after today the bundle is tracks". Wedge shows after today only the tracks that the even pace keeps. Is this form accepted? It adds no forecast; the even pace is the line of the plan.
-2. **The light states the past.** By the decision "a thread has its light until the day on which the spending reached its part", a thread that is still lit stops at today. Thus the lit area is small on the first days and large on the last days, opposite to the remainder. A lit thread that goes on after today in a quiet form (to the day on which the even pace takes it, for example) would make the light state the remainder. This record did not build it, because it changes what is drawn after today.
-3. **Over the limit, no light runs.** The plan stops the loop over the limit, so the state with the strongest message is the only static state. A light that runs along the overspend threads agrees with the loop rule, because it shows the pace of the overspend. Is it wanted?
-4. **The scale of the overspend.** An overspend of 4 % is one thread of 3 pt for one day. It is exact and it is small. The mark can stay exact, or the area below the baseline can have a larger pitch than the bundle, which is not exact.
-5. **The highlight band at 15 %.** With the limit of 15 % the band is hard to see in dark appearance and not visible in light appearance, in the first prototype and in the new variants. The cost of the band is no longer a reason to drop it. Does the limit stay, with a band that few people will see, or does it go up?
-6. **The color of the state "faster than the even pace".** The mood is neutral, so the lit threads take the tint, which has no hue with the default palette. Two of the three states have color and this state does not. The lead text of today states "Ahead of even pace" with the warning color. Do the threads of this state stay neutral, or do they take the warning color while the light of the page stays neutral?
+The first version of this record had six questions and two points to confirm. The owner answered each of them in the session of this record, from text options and from the three contact sheets of [3.1](#31-images). The owner saw no variant on a device. An answer in bold made new lab work; [Part 5](#part-5-work-after-the-answers-2026-11-29) has its result.
 
-Two changes are inside the fixed decisions and need only a confirmation:
+| # | Question | Owner answer | Effect |
+| --- | --- | --- | --- |
+| 1 | After today: 24 tracks to the last day, or only the tracks that the even pace keeps | The wedge | Wedge is the accepted form of the tracks. The text "after today the bundle is tracks" of the plan changes to "after today a track stays while the even pace keeps it" |
+| 2 | The light states the past. Does a lit thread go on after today in a quiet form | **Build it and compare** | The Carry variant |
+| 3 | Over the limit no light runs. Does a light run on the overspend threads | **A light runs** | The rule "over the limit no light runs" of the plan goes. Each new variant has the light |
+| 4 | The scale of the area below the baseline | The exact scale | One thread is one 24th of the limit above and below the baseline |
+| 5 | The highlight band at 15 % | **Select the value on the device** | The lab has a control from 15 % to 40 %. The owner decision of 15 % stays until the owner selects a value |
+| 6 | The color of the threads in the state "faster than the even pace" | Neutral threads | The lit threads take the tint. Color below the pace, no hue above it, orange over the limit |
+| 7 | A day owns its slot | Confirmed | The level in the slot of a day is the level after the spending of that day |
+| 8 | The count below the baseline rounds to the nearest thread, with one at least | Confirmed | The threads stay inside the exact edge |
 
-- **A day owns its slot.** A thread that the spending of the first day took has no light at all, because its day is the first slot. In the first prototype it had light for one day.
-- **The count below the baseline rounds to the nearest thread**, with one thread at least, so the threads stay inside the exact edge. The first prototype rounded up.
+## Part 5. Work after the answers (2026-11-29)
+
+Three answers made lab work. Each part is on the lab page; the first prototype did not change.
+
+### 5.1 Carry: the light after today
+
+The picker has a fifth entry, `-lumen-lab-variant carry`. Its axis is the light after today. Carry is Wedge with one change: a thread that is lit today goes on after today while the even pace keeps it, in a quiet form. The quiet form is the color of the front at 45 % (80 % with Increase Contrast), with no glow, no bead at its end, and no running light. A thread that the even pace does not keep stops at today, as in Wedge.
+
+Thus the light after today is the part of the remainder that the even pace gives to the days that come, and a dim track after today is money that the even pace expects and the person does not have.
+
+- **The first day reads.** The whole wedge is quiet light, so the mark states "the budget is in front of you" (`sheets/wedge-against-carry-<look>.png`, third row). In Wedge the same area is gray tracks.
+- **Below the pace** the wedge after today is quiet green in place of gray. The lit threads above the even pace stop at today.
+- **Above the pace** the quiet light has the tint, which has no hue, so it is near the look of a track. The tracks above the lit front stay dim; they are the shortfall.
+- **Over the limit, hidden, incomplete, and no budget** are the same as Wedge, because no thread is lit.
+
+Carry draws light after today, where the decision "nothing extrapolates after today" permits tracks, the even pace, and the planned step. It adds no forecast of the spending: the quiet light follows the even pace line and not a trend. The owner asked for it as a comparison; the owner decides after a look at Wedge and Carry on the device.
+
+### 5.2 The light on the overspend
+
+Over the limit, a light now runs on each thread below the baseline, from the day on which the limit was passed to today, with the speed of the pace. It is white on the red thread in dark appearance and a deeper red in light appearance. A light on a short thread has a length of 10 pt at least, or the length of the thread, so an overspend of one day shows it (`sheets/overspend-light-<look>.png`, eight frames). The state over the limit is thus a loop as the other states are, and Reduce Motion stops it.
+
+### 5.3 The strength of the highlight band
+
+The card of the variant picker has a control for the strength of the band, from 15 % to 40 %, and the argument `-lumen-lab-band-limit` sets it at launch. A test holds the order for each value of that range: a lit thread stays stronger than a track. `sheets/band-strength-<look>.png` shows no band, 15 %, 25 %, and 40 % with a fixed tilt. At 25 % the band is visible in light appearance and faint in dark appearance; at 40 % it is clear in the two appearances. The value of 15 % of the owner decision of 2026-11-28 stays in force until the owner selects a value on the device.
+
+### 5.4 Checks and cost
+
+| Check | Result |
+| --- | --- |
+| `mise exec -- ./tools/lint.sh` | Exit 0 (`lint-4.log`) |
+| `swift test --build-system native --filter "LumenLabReserveTests|LumenLabMathTests"` | 19 tests in 2 suites passed, exit 0 (`host-test-3.log`): the 8 shared tests and 11 tests of this record |
+| `xcodebuild` for the same Simulator | Build succeeded, exit 0 (`sim-build.log`, the second build) |
+
+Cost, with the same meter and the same limits as [3.3](#33-cost). The Mac was busy: 6 of the 15 runs wrote no result, and each value is higher than on 2026-11-28 (`measure-2-table.txt`).
+
+| Case | CPU share of one core, each run |
+| --- | --- |
+| First prototype, over the limit | 19.1, 18.5, 12.3 |
+| Wedge, over the limit, with the light on the overspend | 21.1, 19.2 |
+| Wedge, below the pace | 11.0, 20.5 |
+| Carry, below the pace | 14.0, 16.5 |
+
+The values are in one range and do not separate the cases. The static paint of Carry draws one time. The state over the limit now has a loop, which the first prototype also ran with no light to draw.
 
 ## Not verified
 
-- No variant ran on a device, and the owner saw none. Each judgment of this record is from Simulator screenshots.
+- No variant ran on a device. The owner saw three contact sheets and no variant in motion. Each judgment of this record is from Simulator screenshots.
+- Carry, the light on the overspend, and the band control were seen in screenshots only. No person operated the band control; the launch argument set its value.
 - The displayed frames with a tilt, the energy, the heat, a Release build, and a 120 Hz display. The cost values are relative and noisy.
 - The device attitude as the source of the tilt. The lab used a fixed tilt and a sweep.
 - VoiceOver. The mark is one adjustable element with a label and a value in the code; AXe shows the element and its label, and it shows the text value of an adjustable element as "nan". No person heard it.
