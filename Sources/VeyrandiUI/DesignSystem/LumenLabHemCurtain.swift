@@ -1,6 +1,10 @@
 #if os(iOS) && DEBUG
     import SwiftUI
 
+    extension EnvironmentValues {
+        @Entry var lumenLabHemBand = LumenLabHemBand.limit
+    }
+
     struct LumenLabHemPaint: Equatable, Sendable {
         let ink: Color
         let neutral: Color
@@ -84,11 +88,11 @@
                     under.addPath(rule(place, layout.level(part.upperBound), layout.level(part.lowerBound)))
                 }
             }
-            context.stroke(
-                above, with: .color(paint.owed), style: StrokeStyle(lineWidth: paint.weight, lineCap: .round))
+            let width = layout.thin && !paint.plain ? NativeChartStyle.ruleWidth : paint.weight
+            context.stroke(above, with: .color(paint.owed), style: StrokeStyle(lineWidth: width, lineCap: .round))
             context.stroke(
                 under, with: .color(paint.owed),
-                style: StrokeStyle(lineWidth: paint.weight, lineCap: paint.plain ? .square : .round))
+                style: StrokeStyle(lineWidth: width, lineCap: paint.plain ? .square : .round))
             var gaps = Path()
             for index in layout.snapshots.indices where layout.snapshots[index] == nil {
                 gaps.addPath(rule(layout.place(index), LumenLabHemLayout.pad, layout.height - LumenLabHemLayout.pad))
@@ -209,9 +213,10 @@
                 owed.addPath(rule(place, layout.level(part.upperBound), layout.level(part.lowerBound)))
             }
             context.stroke(owed, with: .color(paint.ink.opacity(0.6)), style: style)
+            let period = NativeChartValueMarker.guideDash.reduce(0, +)
             context.stroke(
-                rule(place, layout.zero, layout.level(snapshot.net)), with: .color(paint.arc(snapshot.net)[1]),
-                style: style)
+                rule(place, layout.level(snapshot.net), layout.zero), with: .color(paint.arc(snapshot.net)[1]),
+                style: StrokeStyle(lineWidth: max(paint.weight + 0.6, 2), lineCap: .round, dash: [0.01, period]))
         }
     }
 
@@ -272,7 +277,7 @@
         }
     }
 
-    private struct LumenLabHemBand: View {
+    private struct LumenLabHemBandShape: View {
         let peak: Double
         @Environment(\.lumenLabTilt) private var tilt
         @Environment(\.lumenLabBandWidth) private var width
@@ -300,6 +305,7 @@
     private struct LumenLabHemSheet: View {
         let scene: LumenLabHemScene
         @Environment(\.lumenLabTilt) private var tilt
+        @Environment(\.lumenLabHemBand) private var limit
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
@@ -307,9 +313,9 @@
             if tilt == nil || reduceMotion || scene.paint.plain || scene.plan.hidden {
                 sheet
             } else if scene.paint.dark {
-                sheet.overlay { sheet.opacity(LumenLabBand.limit).mask { LumenLabHemBand(peak: 1) } }
+                sheet.overlay { sheet.opacity(limit).mask { LumenLabHemBandShape(peak: 1) }.blendMode(.plusLighter) }
             } else {
-                sheet.overlay { Lumen.page.mask { sheet.mask { LumenLabHemBand(peak: LumenLabBand.limit) } } }
+                sheet.overlay { Lumen.page.mask { sheet.mask { LumenLabHemBandShape(peak: limit) } } }
             }
         }
     }
@@ -375,17 +381,15 @@
         @ScaledMetric(relativeTo: .body) private var line: CGFloat = 1.4
         @ScaledMetric(relativeTo: .caption) private var height: CGFloat = 164
 
-        private static let brightEdge = ProcessInfo.processInfo.arguments.contains("-lumen-lab-hem-edge")
-
         var body: some View {
             let colors = OverviewColors(palette: palette)
             let tint = Lumen.tint(palette)
             let arc =
                 (plan.complete.last?.net ?? 0) < 0
                 ? LumenMood.deficit.arc(tint: tint) : LumenMood.surplus.arc(tint: tint)
-            let edge = colorScheme == .dark ? Color.white.mix(with: arc[1], by: 0.25) : arc[1]
+            let edge = Color.white.mix(with: arc[1], by: 0.25)
             let paint = LumenLabHemPaint(
-                ink: colors.ink, neutral: Self.brightEdge ? edge : colors.neutral, tint: tint,
+                ink: colors.ink, neutral: colorScheme == .dark ? edge : colors.neutral, tint: tint,
                 rise: LumenMood.surplus.arc(tint: tint),
                 fall: LumenMood.deficit.arc(tint: tint), dark: colorScheme == .dark, plain: contrast == .increased,
                 line: line, scale: scale)

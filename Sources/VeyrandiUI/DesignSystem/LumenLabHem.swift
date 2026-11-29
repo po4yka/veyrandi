@@ -186,6 +186,8 @@
         let preset: LumenLabHemPreset
         @State private var variant =
             LumenLabHemVariant(rawValue: LumenLabLaunch.value("-lumen-lab-hem") ?? "") ?? .sheet
+        @State private var band =
+            LumenLabLaunch.value("-lumen-lab-hem-band").flatMap(Double.init) ?? LumenLabHemBand.limit
 
         var body: some View {
             VStack(alignment: .leading, spacing: 20) {
@@ -197,6 +199,7 @@
                     }
                 }
                 .id(preset)
+                .environment(\.lumenLabHemBand, band)
                 Picker(selection: $variant) {
                     ForEach(LumenLabHemVariant.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
                 } label: {
@@ -204,6 +207,23 @@
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("lumenLab.hem.variant")
+                if variant != .prototype { LumenLabHemBandControl(band: $band) }
+            }
+        }
+    }
+
+    private struct LumenLabHemBandControl: View {
+        @Binding var band: Double
+        @Environment(\.lumenLabTilt) private var tilt
+
+        var body: some View {
+            if tilt != nil {
+                VStack(alignment: .leading, spacing: 4) {
+                    Slider(value: $band, in: LumenLabHemBand.range) { Text(verbatim: "Band strength") }
+                        .accessibilityIdentifier("lumenLab.hem.band")
+                    Text(verbatim: "Band strength \(Int((band * 100).rounded())) % of a thread")
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                }
             }
         }
     }

@@ -139,6 +139,29 @@
             #expect(Self.layout([]).unit == 0)
         }
 
+        @Test("The band of the hem keeps its limit and the order of two threads", arguments: [false, true])
+        func band(dark: Bool) {
+            let bases = Array(stride(from: 0.05, through: 1.0, by: 0.05))
+            for limit in [0.15, 0.3, 0.5, 4] {
+                let most = min(limit, LumenLabHemBand.range.upperBound)
+                for gain in stride(from: 0.0, through: 1.0, by: 0.1) {
+                    let values = bases.map { LumenLabHemBand.strength($0, gain: gain, limit: limit, dark: dark) }
+                    #expect(zip(values, values.dropFirst()).allSatisfy { $0 <= $1 })
+                    #expect(zip(bases, values).allSatisfy { abs($1 - $0) <= $0 * most + 1e-9 })
+                }
+            }
+            #expect(LumenLabHemBand.range.contains(LumenLabHemBand.limit))
+            #expect(LumenLabHemBand.strength(0.4, gain: 0, limit: 0.3, dark: dark) == 0.4)
+        }
+
+        @Test("A long range makes the parts with no light thin")
+        func thin() {
+            #expect(!Self.layout(Self.growth).thin)
+            let long = (0..<60).map { LumenLabSnapshot(assets: 9000 + 420 * Double($0), liabilities: 14000) }
+            #expect(Self.layout(long).thin)
+            #expect(!Self.layout(Array(long.prefix(LumenLabHemLayout.thinFrom))).thin)
+        }
+
         @Test("The light goes one time from the oldest snapshot to the newest and then rests")
         func light() {
             #expect(LumenLabHemLight.turn(time: 3, speed: 0) == nil)

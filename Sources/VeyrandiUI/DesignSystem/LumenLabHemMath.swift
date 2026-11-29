@@ -37,6 +37,7 @@
         static let base = 0.3
         static let sheetReach = 0
         static let sheetFrom = 3
+        static let thinFrom = 40
         static let beamReach = 2
 
         let snapshots: [LumenLabSnapshot?]
@@ -56,6 +57,7 @@
         }
 
         var nets: [Double] { complete.map(\.snapshot.net) }
+        var thin: Bool { complete.count > Self.thinFrom }
         var above: Double { max(complete.map(\.snapshot.assets).max() ?? 0, nets.max() ?? 0, 0) }
 
         var below: Double {
@@ -167,6 +169,16 @@
                     place: place(left) + step * Double(order), value: net(left) + (net(right) - net(left)) * part,
                     fold: fold, ray: nil)
             }
+        }
+    }
+
+    enum LumenLabHemBand {
+        static let limit = 0.3
+        static let range = 0.15...0.5
+
+        static func strength(_ base: Double, gain: Double, limit: Double, dark: Bool) -> Double {
+            let part = min(max(limit, range.lowerBound), range.upperBound) * min(max(gain, 0), 1)
+            return min(max(dark ? base * (1 + part) : base * (1 - part * base), 0), 1)
         }
     }
 
