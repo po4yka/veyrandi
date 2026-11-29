@@ -117,7 +117,7 @@
 
             private func tilt(at date: Date) -> Double {
                 guard source == .sweep else {
-                    return min(max(responses.moment(at: date, clock: 0).tilt.x / LumenOpticsResponses.limit, -1), 1)
+                    return min(max(responses.moment(at: date).tilt.x / LumenOpticsResponses.limit, -1), 1)
                 }
                 let tilt = sin(date.timeIntervalSinceReferenceDate * 0.9)
                 responses.hold(Self.held(tilt))
