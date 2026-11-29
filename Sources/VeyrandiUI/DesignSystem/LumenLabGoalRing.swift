@@ -2,61 +2,93 @@
     import SwiftUI
 
     enum LumenLabGoalBuild: String, CaseIterable, Identifiable, Sendable {
-        case before
-        case arc
-        case rays
+        case focus
+        case gate
+        case orbit
         case lens
+        case before
 
         var id: String { rawValue }
 
         var title: String {
             switch self {
-            case .before: "Before"
-            case .arc: "Arc"
-            case .rays: "Rays"
+            case .focus: "Focus"
+            case .gate: "Gate"
+            case .orbit: "Orbit"
             case .lens: "Lens"
+            case .before: "Before"
             }
         }
+
+        var isStrip: Bool { self == .focus || self == .gate }
     }
 
     struct LumenLabGoalPaint {
-        let tint: Color
+        static let thread: CGFloat = 1.4
+        static let head: CGFloat = 3
+        static let body = 0.24
+        static let inner = (start: 0.3, end: 0.65)
+        static let edge = (start: 0.55, end: 1.0)
+        static let glow = 0.3
+        static let plainGain: CGFloat = 0.6
+
+        let colors: [Color]
         let ink: Color
         let dark: Bool
         let plain: Bool
         let hidden: Bool
+        let glass: Bool
 
-        var track: Color { ink.opacity(NativeChartStyle.trackOpacity(dark ? .dark : .light)) }
+        var weight: CGFloat { Self.thread + (plain ? Self.plainGain : 0) }
+
+        func weight(pitch: CGFloat) -> CGFloat { min(weight, pitch - 0.9) }
         var out: Color { ink.opacity(LumenLabThread.out) }
+        var guide: Color { ink.opacity(NativeChartStyle.guideOpacity) }
+        var lit: Color { colors[1] }
         var glows: Bool { dark && !plain }
+
+        func fill(_ shape: Path, in context: inout GraphicsContext) {
+            if glows {
+                var light = context
+                light.addFilter(.shadow(color: lit.opacity(0.7), radius: Self.head * 2))
+                light.fill(shape, with: .color(lit))
+            } else {
+                context.fill(shape, with: .color(lit))
+            }
+        }
+
+        func glow(_ threads: Path, in context: inout GraphicsContext) {
+            guard glows else { return }
+            var light = context
+            light.addFilter(.blur(radius: 7))
+            light.stroke(
+                threads, with: .color(lit.opacity(Self.glow)),
+                style: StrokeStyle(lineWidth: weight * 2.6, lineJoin: .round))
+        }
     }
 
     enum LumenLabGoalDraw {
         static let side: CGFloat = 96
         static let bleed: CGFloat = 16
-        static let closure: CGFloat = 43
-        static let arcWidth: CGFloat = 10
         static let lineWidth: CGFloat = 2.5
-        static let thread: CGFloat = 1.4
-        static let rayHeadGain: CGFloat = 0.6
         static let headSize: CGFloat = 6.5
-        static let rayLength: CGFloat = 11
-        static let rayHead: CGFloat = 4
         static let lens: CGFloat = 76
         static let lensField: CGFloat = 0.3
-        static let plainGain: CGFloat = 0.6
+        static let orbitThreads = 7
+        static let orbitPitch: CGFloat = 2.3
+        static let orbitOuter: CGFloat = side / 2 - 2.2
+        static let orbitTrim: CGFloat = 10
+        static let orbitSeam = 0.9
+        static let orbitStart = 0.5
+
+        static func closure(_ build: LumenLabGoalBuild) -> CGFloat {
+            build == .orbit ? orbitOuter - CGFloat(orbitThreads - 1) * orbitPitch / 2 : (side - headSize) / 2
+        }
 
         static func rest(_ build: LumenLabGoalBuild, fraction: Double) -> Double {
-            switch build {
-            case .rays:
-                Double(LumenLabGoalMath.lit(fraction: fraction)) / Double(LumenLabGoalMath.rays)
-            case .lens:
-                OverviewChartGeometry.progressRingTrim(
-                    fraction: fraction, diameter: Double(side - headSize), lineWidth: Double(headSize))
-            case .before, .arc:
-                OverviewChartGeometry.progressRingTrim(
-                    fraction: fraction, diameter: Double(side - arcWidth), lineWidth: Double(arcWidth))
-            }
+            let width = build == .orbit ? orbitTrim : headSize
+            return OverviewChartGeometry.progressRingTrim(
+                fraction: fraction, diameter: Double(closure(build) * 2), lineWidth: Double(width))
         }
 
         static func draw(
@@ -64,11 +96,15 @@
             size: CGSize
         ) {
             let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            switch build {
-            case .rays: rays(share: share, paint: paint, center: center, in: &context)
-            case .lens: line(share: share, paint: paint, center: center, in: &context)
-            case .before, .arc: arc(share: share, paint: paint, center: center, in: &context)
+            if build == .orbit {
+                orbit(share: share, paint: paint, center: center, in: &context)
+            } else {
+                line(share: share, paint: paint, center: center, in: &context)
             }
+        }
+
+        static func circle(_ center: CGPoint, _ radius: CGFloat) -> Path {
+            Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
         }
 
         private static func point(_ center: CGPoint, _ radius: CGFloat, _ turn: Double) -> CGPoint {
@@ -76,96 +112,75 @@
             return CGPoint(x: center.x + radius * CGFloat(cos(angle)), y: center.y + radius * CGFloat(sin(angle)))
         }
 
-        private static func circle(_ center: CGPoint, _ radius: CGFloat) -> Path {
-            Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
-        }
-
-        private static func sweep(_ center: CGPoint, _ radius: CGFloat, to share: Double) -> Path {
+        private static func sweep(_ center: CGPoint, _ radius: CGFloat, from start: Double, to end: Double) -> Path {
             var path = Path()
             path.addArc(
-                center: center, radius: radius, startAngle: .degrees(-90), endAngle: .degrees(-90 + 360 * share),
-                clockwise: false)
+                center: center, radius: radius, startAngle: .degrees(-90 + 360 * start),
+                endAngle: .degrees(-90 + 360 * end), clockwise: false)
             return path
-        }
-
-        private static func head(
-            at point: CGPoint, diameter: CGFloat, solid: Bool, paint: LumenLabGoalPaint,
-            in context: inout GraphicsContext
-        ) {
-            let dot = circle(point, diameter / 2)
-            if paint.glows {
-                var glow = context
-                glow.addFilter(.shadow(color: paint.tint.opacity(0.7), radius: diameter))
-                glow.fill(dot, with: .color(paint.tint))
-            } else if solid {
-                context.fill(dot, with: .color(paint.tint))
-            }
-        }
-
-        private static func arc(
-            share: Double, paint: LumenLabGoalPaint, center: CGPoint, in context: inout GraphicsContext
-        ) {
-            let radius = (side - arcWidth) / 2
-            context.stroke(circle(center, radius), with: .color(paint.track), lineWidth: arcWidth)
-            guard share > 0, !paint.hidden else { return }
-            let fades = share < 1 && !paint.plain
-            let stops: [Gradient.Stop] = [
-                .init(color: paint.tint.opacity(0.5), location: 0), .init(color: paint.tint, location: share),
-                .init(color: paint.tint.opacity(0.5), location: 1),
-            ]
-            let shading: GraphicsContext.Shading =
-                fades
-                ? .conicGradient(Gradient(stops: stops), center: center, angle: .degrees(-90)) : .color(paint.tint)
-            context.stroke(
-                sweep(center, radius, to: share), with: shading,
-                style: StrokeStyle(lineWidth: arcWidth, lineCap: .round)
-            )
-            if share < 1 {
-                head(at: point(center, radius, share), diameter: arcWidth, solid: false, paint: paint, in: &context)
-            }
-        }
-
-        private static func rays(
-            share: Double, paint: LumenLabGoalPaint, center: CGPoint, in context: inout GraphicsContext
-        ) {
-            let count = LumenLabGoalMath.rays
-            let lit = paint.hidden ? 0 : share * Double(count)
-            let last = Int(lit.rounded(.up)) - 1
-            let outer = side / 2 - 1.5
-            let width = thread + (paint.plain ? plainGain : 0)
-            for index in 0..<count {
-                let turn = (Double(index) + 0.5) / Double(count)
-                let part = min(max(lit - Double(index), 0), 1)
-                let leads = index == last && lit < Double(count)
-                var ray = Path()
-                ray.move(to: point(center, outer - rayLength - (leads ? rayHead : 0), turn))
-                ray.addLine(to: point(center, outer, turn))
-                let style = StrokeStyle(lineWidth: width + (leads ? rayHeadGain : 0), lineCap: .round)
-                if part < 1 { context.stroke(ray, with: .color(paint.out), style: style) }
-                guard part > 0 else { continue }
-                if leads, paint.glows {
-                    var glow = context
-                    glow.addFilter(.shadow(color: paint.tint.opacity(0.7 * part), radius: width * 2.6))
-                    glow.stroke(ray, with: .color(paint.tint.opacity(part)), style: style)
-                } else {
-                    context.stroke(ray, with: .color(paint.tint.opacity(part)), style: style)
-                }
-            }
         }
 
         private static func line(
             share: Double, paint: LumenLabGoalPaint, center: CGPoint, in context: inout GraphicsContext
         ) {
             let radius = (side - headSize) / 2
-            let width = lineWidth + (paint.plain ? plainGain : 0)
+            let width = lineWidth + (paint.plain ? LumenLabGoalPaint.plainGain : 0)
             context.stroke(circle(center, radius), with: .color(paint.out), lineWidth: width)
             guard share > 0, !paint.hidden else { return }
             context.stroke(
-                sweep(center, radius, to: share), with: .color(paint.tint),
+                sweep(center, radius, from: 0, to: share), with: .color(paint.lit),
                 style: StrokeStyle(lineWidth: width, lineCap: .round))
-            if share < 1 {
-                head(at: point(center, radius, share), diameter: headSize, solid: true, paint: paint, in: &context)
+            if share < 1 { paint.fill(circle(point(center, radius, share), headSize / 2), in: &context) }
+        }
+
+        private static func orbit(
+            share: Double, paint: LumenLabGoalPaint, center: CGPoint, in context: inout GraphicsContext
+        ) {
+            let radii = (0..<orbitThreads).map { orbitOuter - CGFloat($0) * orbitPitch }
+            let lit = paint.hidden ? 0 : min(max(share, 0), 1)
+            let style = StrokeStyle(lineWidth: paint.weight(pitch: orbitPitch))
+            if lit < 1 {
+                var tracks = Path()
+                for radius in radii { tracks.addPath(sweep(center, radius, from: lit, to: 1)) }
+                context.stroke(tracks, with: .color(paint.out), style: style)
             }
+            guard lit > 0, let outer = radii.first, let last = radii.last else { return }
+            var inner = Path()
+            var edge = Path()
+            for radius in radii {
+                let arc = sweep(center, radius, from: 0, to: lit)
+                if radius == outer || radius == last { edge.addPath(arc) } else { inner.addPath(arc) }
+            }
+            var all = inner
+            all.addPath(edge)
+            paint.glow(all, in: &context)
+            func around(_ range: (start: Double, end: Double)) -> GraphicsContext.Shading {
+                guard !paint.plain else { return .color(paint.lit) }
+                let near = min(max((lit - orbitSeam) / (1 - orbitSeam), 0), 1)
+                let start = range.start + (range.end - range.start) * max(orbitStart, near)
+                let stops: [Gradient.Stop] = [
+                    .init(color: paint.colors[0].mix(with: paint.colors[1], by: near).opacity(start), location: 0),
+                    .init(color: paint.colors[1].opacity(range.end), location: lit),
+                    .init(color: paint.colors[1].opacity(range.end), location: 1),
+                ]
+                return .conicGradient(Gradient(stops: stops), center: center, angle: .degrees(-90))
+            }
+            if !paint.plain {
+                var body = sweep(center, outer, from: 0, to: lit)
+                body.addArc(
+                    center: center, radius: last, startAngle: .degrees(-90 + 360 * lit), endAngle: .degrees(-90),
+                    clockwise: true)
+                body.closeSubpath()
+                context.fill(body, with: around((LumenLabGoalPaint.body / 2, LumenLabGoalPaint.body)))
+            }
+            context.stroke(inner, with: around(LumenLabGoalPaint.inner), style: style)
+            context.stroke(edge, with: around(LumenLabGoalPaint.edge), style: style)
+            guard lit < 1 else { return }
+            var head = Path()
+            head.move(to: point(center, last, lit))
+            head.addLine(to: point(center, outer, lit))
+            paint.fill(
+                head.strokedPath(StrokeStyle(lineWidth: LumenLabGoalPaint.head, lineCap: .round)), in: &context)
         }
     }
 

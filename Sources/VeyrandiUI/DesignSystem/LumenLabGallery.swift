@@ -120,7 +120,7 @@
                 switch item {
                 case .reserve: reserve.mood.lumen
                 case .hem: hem.mood.lumen
-                case .current, .loops: .surplus
+                case .current, .loops, .goal: .surplus
                 default: .neutral
                 }
             }

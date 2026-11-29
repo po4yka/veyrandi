@@ -19,6 +19,7 @@
 
     enum LumenLabGoalSample {
         static let fraction = 0.92
+        static let space = "lumenLab.goal"
         static let title = "Vacation fund"
         static let percent = "92 %"
         static let saved = "1,840 € of 2,000 €"
@@ -41,6 +42,7 @@
         let hidden: Bool
         let fieldFilm: Bool
         @State private var size = CGSize.zero
+        @State private var mark = CGRect.zero
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
@@ -56,37 +58,55 @@
             }
         }
 
-        private var tint: Color { Lumen.tint(palette) }
         private var plain: Bool { contrast == .increased }
         private var large: Bool { textSize.isAccessibilitySize }
-        private var inset: CGFloat { Lumen.cardPadding + LumenLabGoalDraw.side / 2 }
-        private var centerX: CGFloat { direction == .rightToLeft ? size.width - inset : inset }
-        private var origin: CGPoint { CGPoint(x: centerX, y: inset - LumenLabGoalDraw.closure) }
+        private var mirrored: Bool { build.isStrip && direction == .rightToLeft }
+        private var bleed: CGFloat { build.isStrip ? LumenLabGoalStrip.bleed : LumenLabGoalDraw.bleed }
+
+        private var paint: LumenLabGoalPaint {
+            LumenLabGoalPaint(
+                colors: mood.arc(tint: Lumen.tint(palette)), ink: OverviewColors(palette: palette).ink,
+                dark: colorScheme == .dark, plain: plain, hidden: hidden, glass: !plain && !reduceTransparency)
+        }
+
+        private var source: CGPoint {
+            guard build.isStrip else {
+                let middle = LumenLabGoalDraw.side / 2 + bleed
+                return CGPoint(x: middle, y: middle - LumenLabGoalDraw.closure(build))
+            }
+            let canvas = CGSize(width: mark.width + 2 * bleed, height: mark.height + 2 * bleed)
+            return LumenLabGoalStrip(converges: build == .focus, size: canvas).targetPoint
+        }
+
+        private var origin: CGPoint {
+            CGPoint(
+                x: mirrored ? mark.maxX + bleed - source.x : mark.minX - bleed + source.x,
+                y: mark.minY - bleed + source.y)
+        }
+
+        private var pool: CGPoint { build.isStrip ? origin : CGPoint(x: mark.midX, y: mark.midY) }
+
         private var reach: CGFloat {
             LumenLabGoalMath.reach(originX: origin.x, originY: origin.y, width: size.width, height: size.height)
         }
+
         var body: some View {
-            let layout =
-                large
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 16))
-            layout {
-                ring
-                text
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background { caustic }
-            .lumenCard()
-            .overlay { edge }
-            .background { fieldRing }
-            .onGeometryChange(for: CGSize.self) {
-                $0.size
-            } action: {
-                size = $0
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: LumenLabGoalSample.title))
-            .accessibilityValue(Text(verbatim: spoken))
-            .accessibilityIdentifier("lumenLab.goal.card")
+            content
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .modifier(
+                    LumenLabGoalMoment(
+                        wave: wave, origin: origin, pool: pool, reach: reach, fieldFilm: fieldFilm, mood: mood)
+                )
+                .coordinateSpace(.named(LumenLabGoalSample.space))
+                .onGeometryChange(for: CGSize.self) {
+                    $0.size
+                } action: {
+                    size = $0
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: LumenLabGoalSample.title))
+                .accessibilityValue(Text(verbatim: spoken))
+                .accessibilityIdentifier("lumenLab.goal.card")
         }
 
         private var spoken: String {
@@ -96,16 +116,105 @@
                 : "92 percent. \(LumenLabGoalSample.saved). \(LumenLabGoalSample.left)"
         }
 
+        @ViewBuilder private var content: some View {
+            let row =
+                large
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+            if build.isStrip {
+                VStack(alignment: .leading, spacing: 12) {
+                    row {
+                        title.frame(maxWidth: .infinity, alignment: .leading)
+                        figure(alignment: large ? .leading : .trailing)
+                    }
+                    strip
+                    row {
+                        amounts.frame(maxWidth: .infinity, alignment: .leading)
+                        state
+                    }
+                }
+            } else {
+                let layout =
+                    large
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 16))
+                layout {
+                    ring
+                    VStack(alignment: .leading, spacing: 4) {
+                        title
+                        if large { figure(alignment: .leading) }
+                        amounts
+                        state
+                    }
+                }
+            }
+        }
+
+        private var title: some View {
+            Text(verbatim: LumenLabGoalSample.title).font(.headline)
+        }
+
+        private var amounts: some View {
+            Text(
+                verbatim: hidden
+                    ? LumenLabGoalSample.masked : closed ? LumenLabGoalSample.full : LumenLabGoalSample.saved
+            )
+            .font(.subheadline).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+            .contentTransition(.numericText())
+        }
+
+        @ViewBuilder private var state: some View {
+            if closed || !hidden {
+                Text(verbatim: closed ? LumenLabGoalSample.reached : LumenLabGoalSample.left)
+                    .font(build.isStrip ? .subheadline : .footnote).monospacedDigit()
+                    .foregroundStyle(Lumen.secondaryInk)
+                    .contentTransition(.identity)
+            }
+        }
+
+        private func figure(alignment: Alignment) -> some View {
+            ZStack(alignment: alignment) {
+                Image(systemName: "checkmark").font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                    .scaleEffect(closed ? 1 : 0.6)
+                    .opacity(closed ? 1 : 0)
+                if !hidden {
+                    Text(verbatim: LumenLabGoalSample.percent).font(.subheadline.weight(.semibold)).monospacedDigit()
+                        .opacity(closed ? 0 : 1)
+                        .animation(nil, value: closed)
+                }
+            }
+        }
+
+        private var strip: some View {
+            let paint = self.paint
+            let reached = closed
+            let converges = build == .focus
+            return Canvas { [closing] context, size in
+                let strip = LumenLabGoalStrip(converges: converges, size: size)
+                let rest = LumenLabGoalMath.rest(fraction: LumenLabGoalSample.fraction, length: Double(strip.length))
+                strip.draw(
+                    share: LumenLabGoalMath.shown(rest: rest, closing: closing), reached: reached, paint: paint,
+                    in: &context)
+            }
+            .modifier(
+                LumenLabGoalFilm(wave: wave, origin: source, reach: reach, edge: false, field: fieldFilm, mood: mood)
+            )
+            .padding(-bleed)
+            .frame(height: LumenLabGoalStrip.height)
+            .frame(maxWidth: .infinity)
+            .onGeometryChange(for: CGRect.self) {
+                $0.frame(in: .named(LumenLabGoalSample.space))
+            } action: {
+                mark = $0
+            }
+            .scaleEffect(x: mirrored ? -1 : 1)
+        }
+
         private var ring: some View {
-            let paint = LumenLabGoalPaint(
-                tint: tint, ink: OverviewColors(palette: palette).ink, dark: colorScheme == .dark, plain: plain,
-                hidden: hidden)
+            let paint = self.paint
             let rest = LumenLabGoalDraw.rest(build, fraction: LumenLabGoalSample.fraction)
             let share = LumenLabGoalMath.shown(rest: rest, closing: closing)
-            let bleed = LumenLabGoalDraw.bleed
-            let middle = LumenLabGoalDraw.side / 2 + bleed
             return ZStack {
-                if build == .lens, !hidden, !plain, !reduceTransparency {
+                if build == .lens, !hidden, paint.glass {
                     LumenLabGoalLens(
                         mood: mood,
                         gain: LumenLabGoalMath.shown(rest: LumenLabGoalSample.fraction, closing: closing))
@@ -115,48 +224,44 @@
                 }
                 .modifier(
                     LumenLabGoalFilm(
-                        wave: wave, origin: CGPoint(x: middle, y: middle - LumenLabGoalDraw.closure), reach: reach,
-                        edge: false, field: fieldFilm, mood: mood)
+                        wave: wave, origin: source, reach: reach, edge: false, field: fieldFilm, mood: mood)
                 )
                 .padding(-bleed)
-                Image(systemName: "checkmark").font(.title2.weight(.semibold)).foregroundStyle(.primary)
-                    .scaleEffect(closed ? 1 : 0.6)
-                    .opacity(closed ? 1 : 0)
-                if !hidden, !large {
-                    Text(verbatim: LumenLabGoalSample.percent).font(.headline).monospacedDigit()
-                        .opacity(closed ? 0 : 1)
-                        .animation(nil, value: closed)
-                }
+                if !large { figure(alignment: .center) }
             }
             .frame(width: LumenLabGoalDraw.side, height: LumenLabGoalDraw.side)
-        }
-
-        private var text: some View {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: LumenLabGoalSample.title).font(.headline)
-                if large, !hidden, !closed {
-                    Text(verbatim: LumenLabGoalSample.percent).font(.headline).monospacedDigit()
-                }
-                Text(verbatim: amounts).font(.subheadline).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
-                    .contentTransition(.numericText())
-                if closed || !hidden {
-                    Text(verbatim: closed ? LumenLabGoalSample.reached : LumenLabGoalSample.left)
-                        .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
-                        .contentTransition(.identity)
-                }
+            .onGeometryChange(for: CGRect.self) {
+                $0.frame(in: .named(LumenLabGoalSample.space))
+            } action: {
+                mark = $0
             }
         }
+    }
 
-        private var amounts: String {
-            if hidden { return LumenLabGoalSample.masked }
-            return closed ? LumenLabGoalSample.full : LumenLabGoalSample.saved
-        }
+    struct LumenLabGoalMoment: ViewModifier {
+        let wave: Double
+        let origin: CGPoint
+        let pool: CGPoint
+        let reach: CGFloat
+        let fieldFilm: Bool
+        let mood: LumenMood
+        @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.colorSchemeContrast) private var contrast
+        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
         private var light: Color { mood.stops[1] }
 
+        func body(content: Content) -> some View {
+            content
+                .background { caustic }
+                .lumenCard()
+                .overlay { edge }
+                .background { fieldRing }
+        }
+
         @ViewBuilder private var caustic: some View {
             let pulse = LumenLabGoalMath.pulse(phase: wave)
-            if pulse > 0, !plain, !reduceTransparency {
+            if pulse > 0, contrast != .increased, !reduceTransparency {
                 let peak = (colorScheme == .dark ? 0.4 : 0.5) * pulse
                 let radius = LumenLabGoalSample.causticRadius
                 Circle()
@@ -166,7 +271,7 @@
                             endRadius: radius)
                     )
                     .frame(width: radius * 2, height: radius * 2)
-                    .position(x: centerX, y: inset)
+                    .position(pool)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipShape(.rect(cornerRadius: Lumen.cardRadius, style: .continuous))
                     .padding(-Lumen.cardPadding)
@@ -205,7 +310,7 @@
 
     struct LumenLabGoalLab: View {
         @State private var build =
-            LumenLabLaunch.value("-lumen-lab-goal").flatMap(LumenLabGoalBuild.init) ?? .arc
+            LumenLabLaunch.value("-lumen-lab-goal").flatMap(LumenLabGoalBuild.init) ?? .focus
         @State private var form =
             LumenLabLaunch.value("-lumen-lab-goal-form").flatMap(LumenLabGoalForm.init) ?? .full
         @State private var fieldFilm = LumenLabLaunch.value("-lumen-lab-goal-film") == "field"
@@ -231,7 +336,7 @@
                     LumenLabGoalCard()
                 } else {
                     LumenLabGoalElement(
-                        build: build, mood: .neutral, closing: closing, wave: wave, closed: closed, done: done,
+                        build: build, mood: .surplus, closing: closing, wave: wave, closed: closed, done: done,
                         hidden: hidden, fieldFilm: fieldFilm
                     )
                     .nativeResultHaptic(.success, when: closed)

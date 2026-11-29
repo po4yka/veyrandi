@@ -2,17 +2,23 @@
     import Foundation
 
     enum LumenLabGoalMath {
-        static let rays = 50
         static let bandWidth = 30.0
         static let frontPower = 2.4
         static let rise = 0.08
         static let fall = 0.12
         static let pulsePeak = 0.2
+        static let lensPlace = 0.4
+        static let gap = 10.0
 
-        static func lit(fraction: Double, count: Int = rays) -> Int {
-            guard fraction.isFinite, fraction > 0, count > 0 else { return 0 }
-            if fraction >= 1 { return count }
-            return min(Int((fraction * Double(count) + 1e-9).rounded(.down)), count - 1)
+        static func rest(fraction: Double, length: Double, gap: Double = gap) -> Double {
+            guard fraction.isFinite, fraction > 0, length > 0 else { return 0 }
+            if fraction >= 1 { return 1 }
+            return min(fraction, max(0, 1 - gap / length))
+        }
+
+        static func level(_ level: Double, center: Double, place: Double, lens: Double = lensPlace) -> Double {
+            guard place > lens, lens < 1 else { return level }
+            return level + (center - level) * min((place - lens) / (1 - lens), 1)
         }
 
         static func shown(rest: Double, closing: Double) -> Double {
