@@ -272,6 +272,10 @@ The owner asked for one form of the light in place of the two prototype variants
 - The light has one form: a soft lower edge, more light near that edge than at the top, and clear rays. The values are
   in the [light optics research](light-optics-research.md).
 
+The owner looked at light appearance of the prototype on the device and said that the light is too weak: its color is pale, its rays do not show, and the glass of the cards is weak.
+
+- In light appearance the light has color and brightness together: a curtain in the colors of the mood with clear rays, and the cores of the rays are brighter than white on a display with the range. The [Lumen foundation](overview-visual-foundation.md#light-optics) holds the rule.
+
 The owner also decided that each screen supports a right-to-left layout and long text before a language needs it, so that languages such as Arabic, Japanese, and Chinese can enter later with their translation only (section 11).
 
 The owner answered three open questions of the life-time display review (2026-11-28).

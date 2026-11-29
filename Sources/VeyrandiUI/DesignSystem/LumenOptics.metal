@@ -51,7 +51,8 @@ static float2 opticsShift(float4 motion) {
     return clamp(motion.xy * 40.0, -motion.z, motion.z);
 }
 
-/// One curtain: its strength at a point and the height of the point above the hem, in parts of the reach.
+/// One curtain: its strength at a point and the height of the point above the hem, in parts of the reach. A
+/// slow noise along the page width scales that height, so the color of the light changes along the curtain.
 /// The hem is a slow bent line across the page. Rays are noise along the page width, so they stay vertical.
 /// `detail` from 0 to 1 removes the rays: 0 gives the light as frosted glass shows it.
 static float2 opticsCurtain(float2 point, OpticsLight light, float depth, float detail) {
@@ -65,22 +66,26 @@ static float2 opticsCurtain(float2 point, OpticsLight light, float depth, float 
     float hem = light.shape.x + reach * (0.55 + 0.25 * depth + 0.7 * (warp - 0.5));
     float h = (hem - point.y) / reach;
     float body = smoothstep(0.0, max(light.shape.z, 0.001), h) * exp(-max(h, 0.0) * light.shape.w);
+    // A strength above 1 fills the body of the curtain to its limit. The rays are applied after it, so they
+    // keep their dark gaps at each strength.
+    if (light.form.x > 1.0) { body = 1.0 - exp(-light.form.x * body); }
     float rx = point.x / 30.0 + warp * 10.0 + h * (1.5 + 6.0 * light.sway);
     float rays = 0.6 * opticsNoise(float2(rx, t * 0.12), seed + 23u)
                + 0.4 * opticsNoise(float2(rx * 2.7, t * 0.2), seed + 29u);
     // The curve gives each ray a clear edge. Its mean is 0.5, so the light with no rays has the same amount.
     rays = mix(0.5, smoothstep(0.3, 0.7, rays), detail);
     float folds = 0.4 + 0.6 * smoothstep(0.25, 0.75, opticsNoise(float2(x * 2.2 - t * 0.015, 7.0), seed + 37u));
-    return float2(body * mix(0.62, 0.25 + 0.75 * rays, light.form.y) * folds, h);
+    return float2(body * mix(0.55, 0.1 + 0.9 * rays, light.form.y) * folds, h * (0.4 + 1.2 * q));
 }
 
 /// The light at a point of the screen, as a premultiplied tint. Two curtains and a weak tint under the bars.
 /// The color depends on the height above the hem only, so time moves the luminance and not the hue. The
-/// weights sum to 1, so the tint is never stronger than its colors permit. A strength above 1 makes the light
-/// stronger; a soft limit then holds its alpha under the smallest alpha of the three colors.
-static float4 opticsLight(float2 point, OpticsLight light, float detail) {
+/// weights sum to 1, so the tint is never stronger than its colors permit. `amount` gets the strength of the
+/// two curtains with no color, from 0 to 0.9.
+static float4 opticsLightAmount(float2 point, OpticsLight light, float detail, float &amount) {
     point += light.shift;
     float4 sum = float4(0.0);
+    amount = 0.0;
     // The lowest hem is at 1.15 of the reach, so a point below that line has no curtain and needs no noise.
     bool lit = point.y < light.shape.x + 1.2 * light.shape.y;
     for (int index = 0; lit && index < 2; index++) {
@@ -90,13 +95,16 @@ static float4 opticsLight(float2 point, OpticsLight light, float detail) {
         float fringe = 0.6 * (1.0 - smoothstep(0.0, 0.14, curtain.y)) * smoothstep(-0.02, 0.0, curtain.y);
         float4 color = mix(mix(light.first, light.second, high), light.third, fringe);
         sum += color * (curtain.x * (0.55 - 0.2 * depth));
+        amount += curtain.x * (0.55 - 0.2 * depth);
     }
     float fall = 1.0 - smoothstep(0.0, 1.0, max(point.y - light.shape.x, 0.0) / max(light.shape.y * 1.6, 1.0));
     sum += light.second * (0.1 * fall);
-    float gain = max(light.form.x, 0.0);
-    if (gain <= 1.0) { return sum * gain; }
-    float most = max(min(light.first.a, min(light.second.a, light.third.a)), 0.001);
-    return sum * (most * (1.0 - exp(-sum.a * gain / most)) / max(sum.a, 0.0001));
+    return sum * clamp(light.form.x, 0.0, 1.0);
+}
+
+static float4 opticsLight(float2 point, OpticsLight light, float detail) {
+    float amount;
+    return opticsLightAmount(point, light, detail, amount);
 }
 
 /// A ring that goes out from a touch and fades. `touch` is the point of the screen, the seconds since the touch,
@@ -132,6 +140,20 @@ static float opticsDither(float2 position, float scale) {
     tint *= min(1.0 + 1.5 * opticsRing(position, touch), max(most / max(tint.a, 0.001), 1.0));
     tint.rgb = clamp(tint.rgb + opticsDither(position, clock.w) * min(tint.a * 50.0, 1.0), 0.0, 1.0);
     return half4(tint) * color.a;
+}
+
+/// The cores of the rays, for a display with more range: white with the bright part of the two curtains as its
+/// alpha. A view with a color that is brighter than white takes it as its mask above the page light, so the
+/// light keeps its color and its cores are brighter than white.
+[[ stitchable ]] half4 lumenOpticsCore(
+    float2 position, half4 color, float4 clock, float4 shape, float2 form,
+    float4 first, float4 second, float4 third, float4 motion, float4 touch, float sway
+) {
+    OpticsLight light = { clock, shape, form, first, second, third, opticsShift(motion), sway };
+    float amount;
+    opticsLightAmount(position, light, 1.0, amount);
+    float core = smoothstep(0.3, 0.75, amount) * (1.0 + 1.5 * opticsRing(position, touch));
+    return half4(half(clamp(core, 0.0, 1.0))) * color.a;
 }
 
 /// Optical veil: an opaque card that shows the page light through a slab of frosted glass.

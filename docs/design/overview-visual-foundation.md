@@ -267,11 +267,14 @@ shows it on the device and the owner accepts it.
   the light there must add brightness. **Owner decision (2026-11-28):** in
   light appearance the light has a color that is brighter than white on a
   display with a high dynamic range, and the page is a little darker than
-  white, so that a white card stands above it. The shaders give the form of
-  the light as a mask, and the color fills it. A display with no range left
-  (full brightness, Low Power Mode) shows a weak tint in its place. The
-  bright color keeps the hue of the mood: one of its channels stays under
-  white, so a display with little range shows the mood also. The start
+  white, so that a white card stands above it. Brightness alone gave a pale
+  light with no rays. **Owner decision (2026-11-29):** the light has color
+  and brightness together. The curtain is a tint in the colors of the mood,
+  as strong as the text limit permits, with dark gaps between its rays; the
+  quiet page of the first point does not apply to light appearance. Above
+  it, the cores of the rays have a color that is brighter than white: a
+  shader gives them as a mask, and the color fills it. A display with no
+  range left (full brightness, Low Power Mode) shows the tint only. The start
   values are in the [research record](light-optics-research.md). Dark
   appearance is the aurora in the night
   ([section 9](spec/09-visual-system.md#surfaces-glass-and-light)), and it

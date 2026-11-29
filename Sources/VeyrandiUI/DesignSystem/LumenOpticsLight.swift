@@ -27,8 +27,8 @@
         var frost = 0.15
         var rim: Double
         var hairline: Double
-        var guide = 4.0
-        var guideLength = 150.0
+        var guide: Double
+        var guideLength: Double
         var white: Double
         var gloss = 1.5
 
@@ -36,7 +36,8 @@
             guard variant == .optics else { return nil }
             var look = LumenOpticsLook(
                 edge: 0.45, decay: 1.8, strength: strength(dark: dark), rays: rays(dark: dark), rim: dark ? 0.55 : 0.8,
-                hairline: dark ? 0.08 : 0.1, white: dark ? 0 : 0.55)
+                hairline: dark ? 0.08 : 0.1, guide: dark ? 4 : 6, guideLength: dark ? 150 : 200,
+                white: dark ? 0 : 0.35)
             look.edge = tuning["edge"] ?? look.edge
             look.decay = tuning["decay"] ?? look.decay
             look.rays = tuning["rays"] ?? look.rays
@@ -45,7 +46,7 @@
         }
 
         static func strength(dark: Bool) -> Double { dark ? 1 : 4 }
-        static func rays(dark: Bool) -> Double { dark ? 0.8 : 1 }
+        static func rays(dark: Bool) -> Double { dark ? 0.8 : 0.75 }
     }
 
     enum LumenOpticsDay: Int, CaseIterable, Identifiable, Sendable {
@@ -104,6 +105,7 @@
 
         static let space = "lumenOptics"
         static let reach = 420.0
+        static let lowest = 1.2
         static let frame = 1.0 / 30.0
         static let sheen = 0.35
         static let plainLine = 0.3
@@ -215,16 +217,19 @@
         @Environment(\.lumenOpticsResponses) private var responses
 
         var body: some View {
+            tint(NativeShaderLibrary.library.lumenOpticsPage)
             if let bright = light.bright {
-                Rectangle().fill(bright).ignoresSafeArea().mask { tint(light) }
-            } else {
-                tint(light)
+                Rectangle().fill(bright)
+                    .mask { tint(NativeShaderLibrary.library.lumenOpticsCore) }
+                    .frame(height: light.inset.y + LumenOpticsLight.lowest * LumenOpticsLight.reach)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
             }
         }
 
-        private func tint(_ light: LumenOpticsLight) -> some View {
-            let function = NativeShaderLibrary.library.lumenOpticsPage
-            return TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
+        private func tint(_ function: ShaderFunction) -> some View {
+            TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
                 let moment = responses?.moment(at: context.date) ?? LumenOpticsMoment()
                 let arguments = light.page(at: context.date, moment: moment)
                 Rectangle().fill(.white).colorEffect(Shader(function: function, arguments: arguments))

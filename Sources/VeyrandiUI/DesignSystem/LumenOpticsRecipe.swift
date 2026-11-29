@@ -14,8 +14,8 @@
         var environment: EnvironmentValues
 
         private static let paperShade = 0.045
-        private static let paperVeil = 0.85
-        private static let paperLift = 0.4
+        private static let paperVeil = 0.75
+        private static let paperLift = 0.0
         private static let paperMost: Float = 0.9
         static let brightLift = 0.35
         static let brightStops = 1.2
@@ -54,7 +54,6 @@
             var light = LumenOpticsLight(
                 look: look, stops: stops, page: page, card: card, inset: inset, veil: veil, textLimit: limit,
                 scale: scale, still: still, paused: paused)
-            if paper { light.edgeShare = 1 }
             light.bright = bright
             light.brightIsLight = brightIsLight
             return light

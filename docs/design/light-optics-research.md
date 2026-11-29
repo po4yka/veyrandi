@@ -323,6 +323,16 @@ The trace tool did not find the app process on the device after these runs, so d
 
 The changes: a strength above 1 makes the light stronger, and a soft limit holds its alpha under the smallest alpha of the three colors; the bright color comes from the pure color of the mood. The start values in light appearance are a strength of 4, the rays at 1, 35 % of white, and 1.2 stops; dark appearance does not change (its capture is the same in each pixel region that was measured). The gallery has a slider for each of the four values, and it shows a warning when the bright color is darker than the page, because the dark text then loses contrast. The owner selects the values at the device; the values above are not a decision yet.
 
+**Color and brightness together (2026-11-29).** The owner said that the stronger light is still weak: the color is pale, the rays do not show, and the glass of the cards is weak. A capture agrees. Today's light has a channel spread of 29 to 51 levels in the top of the page; the bright light had 13 to 17, and 28 at the largest slider values, where it is one flat area with no rays. The cause: a light that is only brighter than white has one hue and clips to white, and a strength that fills the light also fills the gaps between the rays. The owner selected color and brightness together.
+
+- The page has two layers. The first is the tint of the curtain in the pure colors of the mood (no part of white), with the alpha that the text limit permits. The second is the cores of the rays in the bright color, through a mask of a new shader (`lumenOpticsCore`); it covers only the height of the light.
+- A strength above 1 fills the body of the curtain before the rays are applied, so the gaps stay dark at each strength. The rays go from 10 % to 100 % of the body (was 25 % to 100 %), and the part of the rays is 0.75 in light appearance, so a part of the color stays between the rays.
+- The color changes along the curtain: a slow noise along the page width moves the light between the first and the second color.
+- A card on the paper page has 75 % of the card color (was 85 %), and its bevel shows the light behind it again. The light in the slab has a gain of 6 and a fade of 200 pt in light appearance (was 4 and 150), and 35 % of white (was 55 %).
+- Dark appearance keeps its strength; its rays have deeper gaps from the new range.
+- Display with no range: the page shows the first layer only, which now has the color and the rays.
+- Not measured: the cost of the second page layer. The disk of the computer had 1.7 GB left, so no trace ran. The first bright build drew the page two times and a mask over each whole card, and it lost frames; this build has the second page layer but only a strip of 96 pt on each card. The lint passed and the math tests passed (13); no reviewer saw this build, and the owner did not judge it yet.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.
