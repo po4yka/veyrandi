@@ -46,8 +46,8 @@
         private static let period = 14400.0
         static let crown = 1.0
         static let base = 0.7
-        static let dark = 0.75
-        static let darkNeutral = 0.4
+        nonisolated static let dark = 0.75
+        nonisolated static let darkNeutral = 0.4
         static let increasedContrast = 0.4
         static let reducedTransparency = 0.4
 

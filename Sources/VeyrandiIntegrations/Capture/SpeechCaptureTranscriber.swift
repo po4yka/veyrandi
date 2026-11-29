@@ -124,10 +124,12 @@
 
         private func observeInterruptions() async {
             for await notification in NotificationCenter.default.notifications(
-                named: AVAudioSession.interruptionNotification
+                named: AVAudioSession.didBecomeInactiveNotification
             ) {
-                guard let rawType = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
-                    AVAudioSession.InterruptionType(rawValue: rawType) == .began
+                guard
+                    let context = notification.userInfo?[AVAudioSession.deactivationContextKey]
+                        as? AVAudioSession.DeactivationContext,
+                    context.source == .system
                 else { continue }
                 interrupted = true
                 await finish()
@@ -221,10 +223,14 @@
             else { throw NativeCaptureFailure.audio }
             let converter = input == format ? nil : AVAudioConverter(from: input, to: format)
             guard input == format || converter != nil else { throw NativeCaptureFailure.audio }
-            node.installTap(onBus: 0, bufferSize: 4096, format: input) { buffer, _ in
-                if let converted = convert(buffer, to: format, with: converter) {
-                    continuation.yield(AnalyzerInput(buffer: converted))
+            do {
+                try node.__installTap(onBus: 0, bufferSize: 4096, format: input, error: ()) { buffer, _ in
+                    if let converted = convert(buffer, to: format, with: converter) {
+                        continuation.yield(AnalyzerInput(buffer: converted))
+                    }
                 }
+            } catch {
+                throw NativeCaptureFailure.audio
             }
         }
 
