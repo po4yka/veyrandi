@@ -1,4 +1,4 @@
-# Lumen elements: the goal ring and the goal moment (2026-11-28)
+# Lumen elements: the goal mark and the goal moment (2026-11-28, round 2 on 2026-11-29)
 
 This record is for the owner and for the agent that builds the goal element. It belongs to the [Lumen elements plan](lumen-elements-plan.md). It is a dated proposal. It changes no rule.
 
@@ -14,6 +14,10 @@ On 2026-11-28 the owner looked at the goal page of the Lumen lab and put it in t
 - The owner decisions of [3.5](lumen-elements-plan.md#35-owner-decisions-2026-11-28) stay fixed. Where the audit speaks against a decision, the text states it as a question for the owner ([Questions for the owner](#questions-for-the-owner)).
 
 ## Summary
+
+**Round 2 (2026-11-29).** The owner saw the ring variants of round 1 and said that the ring is too default and stands apart from the other elements. [Part 6](#part-6-round-2-the-goal-as-a-thread-mark-2026-11-29) replaces the ring with a mark from the thread language of the heroes. Its recommended form is **Focus**: a bundle of 24 threads goes through a lens, and the lens gathers the threads to one point, the target. An independent review prefers the plainer form, Gate ([6.7](#67-independent-review-of-round-2)). Parts 2 to 5 are the record of round 1.
+
+Round 1:
 
 - **The ring at rest is generic because nothing in it is from this system.** It is one flat stroke in the muted tint. It is not the ring that ships, it has no head, and its gap rule holds by chance.
 - **The moment is three events with a wrong order.** The check and the haptic come before the ring closes. The film is two bands in two frames with one clock. On the ring it is a color change of the whole ring, not a pass. Its colors are neon, and they have meanings in this app: the positive status and the deficit light.
@@ -153,7 +157,7 @@ No variant has a loop. At rest each variant draws one time. The lens adds one sh
 
 ## Part 3. Evidence
 
-All images are local, in `.local-output/goal/` of the worktree `lumen-goal-variant-1e661a`. Device: the iPhone 18 Pro Simulator (`43E1A303-3A75-4A22-9001-46435FDA77B1`), iOS 27, Debug build of the final code. The values of the film frames are the eased phase of the pass (`-lumen-lab-film`). `all.sh` in that folder renders the whole set again.
+All images of round 1 are local, in `.local-output/goal/round1/` of the worktree `lumen-goal-variant-1e661a` (the folder moved there on 2026-11-29). Device: the iPhone 18 Pro Simulator (`43E1A303-3A75-4A22-9001-46435FDA77B1`), iOS 27, Debug build of the final code. The values of the film frames are the eased phase of the pass (`-lumen-lab-film`). The render script of round 1 is in commit history only; `all.sh` in `.local-output/goal/` now renders round 2.
 
 | What | Where |
 | --- | --- |
@@ -219,14 +223,125 @@ A separate reviewer (the `design-reviewer` agent) judged the first build from th
 5. **The moment: the wave from the closure point**, for each ring. It replaces the diagonal band. It keeps each part of the owner decision: one pass, 1.5 s, full strength, on the ring and on the edge of the goal card.
 6. **The film color: the three colors of the light of the page.** See the first question below.
 
+## Part 6. Round 2: the goal as a thread mark (2026-11-29)
+
+### 6.1 The owner verdict on round 1
+
+On 2026-11-29 the owner looked at the variants of round 1 and said: the ring is too default and it stands apart; make it more unique and more interesting, as the other sessions do. The other sessions replaced a common chart with a mark of threads: the spectrum is a fan behind a glass prism, the hem is a sheet of rays, and the reserve is a block of threads. A ring with a new stroke stays a ring. Round 2 thus changes the form.
+
+Arc and Rays left the lab; commit `481eda8ea` has their code, and `.local-output/goal/round1/` has their images. Lens stays in the picker as the one ring of round 1, and "Before" stays as the prototype of the plan session.
+
+### 6.2 The idea: a goal is a focus
+
+The spectrum takes one bundle of threads and a prism divides it into the categories. The goal is the opposite optical element: a lens takes the bundle and gathers it to one point. The bundle is the money that the person saved, and the point is the target. The light goes along the threads from the leading side, and the funded share is the part of the way that the light has gone. Below the target the light stops before the point, and the point is an empty ring. At the target the light is in the point, and the point is full.
+
+The mark uses the parts that the owner already selected for the spectrum on 2026-11-29, with the same values:
+
+- **24 threads of 1.4 pt** with the soft treatment: a body under the bundle at 24 %, inner threads from 30 % to 65 % along their way, and two edge threads from 55 % to 100 %. In dark appearance the lit threads have a glow.
+- **The colors of the mood arc**, as the current and the reserve have them: with the surplus mood the threads go from blue at the start to teal at the front. With the neutral mood they have the tint. No thread has a status color.
+- **A glass lens**, drawn as the prism of the spectrum is drawn: a white body at 40 % in light appearance and 10 % in dark appearance, with a rim of 1 pt on the side that faces the light.
+- **A head**: a bar of 3 pt across the bundle at the front of the light, with a glow in dark appearance.
+- **A target**: a ring of 2 pt in the guide ink below the target, and a full dot in the color of the front with a glow when the goal is reached. This is the cue for "not reached" and "reached" with no color: empty against full.
+
+### 6.3 The three forms
+
+The open question of round 2: which way do the threads take to the target? The three forms differ on this one axis. The data, the threads, the colors, the moment, and each fallback are the same code.
+
+| Form | The way of the threads | What it gives | What it costs |
+| --- | --- | --- | --- |
+| **Focus** | Parallel threads, a lens at 40 % of the way, then straight lines to one point | The only form that no other product has and that this app does not have in another place. It states the meaning of a goal with its shape: many amounts become one result. It is the pair of the spectrum, so the goal and Analytics are one family | It needs the width of a card. The funded share is a length, not an area: the cone gets thin, so 92 % of the way looks like more than 92 % of the ink. The percent and the amounts state the exact value. The part that is left is short and near the point at a high share |
+| **Gate** | Parallel threads to a bar at the end | The exact reading of a bar, with the look of the threads | It is a progress bar made of threads, and it is near the reserve of Planning. It is the least new form |
+| **Orbit** | Seven threads in a ring around the percent | It fits a square tile. It is the ring in the thread language | It is a ring, and the owner rejected the ring. The start of the light is next to the gap, so the gap is less clear than on a straight form |
+
+### 6.4 The card and the rules that stay
+
+- **The card** of Focus and Gate has three rows: the name with the percent at the trailing side, the mark, and the saved amount of the target with the left amount at the trailing side, under the part that is left. In the reached state the percent becomes the check, the amount becomes the full amount, and the left amount becomes "Reached" with its date. Orbit keeps the layout of round 1.
+- **The gap of section 5.** Below its target a straight bundle keeps 10 pt of dark thread before the target, and it never shows more than the funded share; a test holds this for each share and for three lengths. Orbit uses `OverviewChartGeometry.progressRingTrim`.
+- **No thread crosses another thread** after the lens; a test holds this.
+- **The moment** is the moment of round 1 with a new origin: the wave starts at the target point. The light goes the last part of the way, the target fills, the check and the haptic come, and then the film goes from the target back along the threads and along the card edge. The owner decision stays: one pass, 1.5 s, full strength, on the mark and on the edge.
+- **The light of the page.** The goal page of the lab now has the surplus mood, as a goal that is on its plan. The threads, the film in the colors of the light, the caustic, and the ring in the field take that mood.
+
+### 6.5 Settings and states
+
+| Setting or state | Focus, Gate, and Orbit |
+| --- | --- |
+| Reduce Motion | The reached state at once. The haptic stays |
+| Dim Flashing Lights | The light goes to the target and the check comes with their motion. No film, no ring in the field, no caustic |
+| Increase Contrast | As Dim Flashing Lights. The threads are 2 pt and have one flat color, with no body and no glow. The lens is an outline |
+| Reduce Transparency | The card is opaque, and the lens is an outline. No caustic |
+| Accessibility text size | The rows of the card become lines one below the other. The threads keep 1.4 pt |
+| Hidden amounts | Threads with no light only: no lit thread, no head, an empty target in the weaker ink. The amounts are the mask. A reached goal keeps its check and "Reached" with the date |
+| VoiceOver | One element with the name as its label and the percent, the amounts, and the left amount as its value. The mark is hidden |
+| Right-to-left | The mark mirrors: the light goes from the leading side to the target at the trailing side |
+
+### 6.6 Evidence of round 2
+
+All images are in `.local-output/goal/round2/` of the worktree `lumen-goal-variant-1e661a`, from the iPhone 18 Pro Simulator, Debug build of the final code. `all.sh` in `.local-output/goal/` renders the set again.
+
+| What | Where |
+| --- | --- |
+| Focus in light and dark appearance: rest, the film, and the reached state | `sheets/focus.png` |
+| Each form in light and dark appearance: rest, the close at one half, the film at phase 0.45, 0.6, 0.75, and 0.9 in the two film colors, and the reached state. 66 full frames | `shots/`; twelve sheets `sheets/<form>-<light or dark>-film-light.png` and `-film-spectral.png` |
+| "Before", Lens, and the three forms at rest | `sheets/rest-compare.png` |
+| The two film colors on Focus | `sheets/film-colors.png` |
+| Hidden amounts, Increase Contrast, and Reduce Transparency | `sheets/states.png` |
+| The accessibility text size "extra large" | `sheets/text-size.png` |
+| The live moment after a tap on Replay with AXe: ten screen recordings and their frames | `live/*.mp4`; `sheets/live-*.png`, with 0.2 s between two frames |
+
+What the images show:
+
+- **Focus at rest.** A block of pale blue threads goes into the lens, and a cone of threads goes from the lens to the target and gets teal and stronger on its way. At 92 % the head is near the point, a short gray part of the cone stays dark, and the target is an empty ring. In dark appearance the threads and the head glow.
+- **The reached state.** The cone is lit to the point, and the target is a full dot. The percent is the check.
+- **The live moment.** The light goes the last part of the way, then the target fills, the check comes, and the digits of the amount roll. Then the film starts at the target, goes back along the cone and the block of threads, and goes along the card edge to the leading side. The Dim Flashing Lights form shows the same with no film. The Reduce Motion form shows the reached state in the next frame.
+- **The two film colors.** On Focus the film of the owner decision gives the threads orange, red, yellow, and magenta bands. The film in the colors of the light gives teal, blue, and violet bands, which are the colors of the threads and of the field.
+- **Gate and Orbit.** Gate is a block of threads with a head and a bar at the end. Orbit is a ring of seven threads with a head across them.
+- **The settings.** With hidden amounts each form shows threads with no light; a reached goal has a full target in the guide ink. With Increase Contrast each thread stays apart, in one flat color, and the lens is an outline. With Reduce Transparency the lens is an outline. At the accessibility text size the rows are lines one below the other, and no value is clipped.
+
+Checks, on the final code of round 2:
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Host tests | `swift test --build-system native --filter 'LumenLabGoalMathTests\|LumenLabMathTests'` | 13 tests in 2 suites passed (5 goal tests), exit 0 |
+| Lint | `mise exec -- ./tools/lint.sh` | exit 0 |
+| Screen text | `python3 tools/screen_text_lint.py --check` | exit 0 |
+| Simulator build | `xcodebuild -project Veyrandi.xcodeproj -scheme Veyrandi -destination "platform=iOS Simulator,id=43E1A303-…" build` | BUILD SUCCEEDED, exit 0; no warning in a file of this work |
+
+Three renders of round 2 were not usable or not complete, and none of the reasons was in the code. Another session installed its build on the same Simulator ten seconds after the first start, so 81 of 82 frames showed that build. The disk was full during the second render. Then the Simulator was shut down and erased. The render scripts now check before each launch that the installed app is the build of this worktree, and they take a frame again when the capture shows the start of the app and not the page. The set of this part is from one complete render of the final build; each of its 82 frames passed the capture check.
+
+### 6.7 Independent review of round 2
+
+A separate reviewer (the `design-reviewer` agent) judged the first build of round 2 from the code and five image sheets. **Its verdict is against the recommendation of this record: it recommends Gate, not Focus.** Its reason: Focus reads as a shape first (a funnel, a beam, a play wedge) and as progress second, the lens at a fixed place looks like a step at 40 %, and the convergence is a second encoding that carries no data. Gate reads as "filled to here, then the target" at one look.
+
+| Finding of the review | Outcome |
+| --- | --- |
+| Focus reads as a shape before it reads as progress; the fixed lens looks like a step at 40 % | Not changed. This is the cost of a unique form, and [6.3](#63-the-three-forms) names it. The owner decides between a unique form and the plainest reading. A lens with a place from data, for example the share that the plan asks for today, is a possible next step and is not built |
+| The threads get stronger along their length, and this is not data | Not changed. It is the soft treatment that the owner selected for the spectrum on 2026-11-29, with the same values, and the blue to teal of the mood arc, as on the reserve. The review read the spectrum values as steps across the group; the spectrum code applies them along the thread |
+| At 99 % the dark part can be too short | Not a defect. The 10 pt are from the front of the light to the edge of the target ring, not to its center |
+| The frame at phase 0.75 shows a card with no contrast | A capture during the start of the app, not the design. The render script now takes such a frame again |
+| With hidden amounts a reached goal had an empty target next to its check | Fixed. The target is full, in the guide ink |
+| With Increase Contrast the threads joined into one solid shape | Fixed. The stroke is not wider than the step of the threads permits, so each thread stays apart |
+| In dark appearance the reached target glows, and a reached goal is neutral | Not changed. The target is the head of the mark, and a head glows in dark appearance; its color is the mood arc, not a status color |
+| The percent and the check used a headline style | Fixed. They use the tile figure style (Subheadline, semibold). The card title keeps the Lumen card title style |
+
+### 6.8 Recommendation of round 2
+
+1. **Focus for the goal card and the goal page, if the owner wants a unique mark.** It is the form that no other product has, it states what a goal is, and it makes the goal the pair of the spectrum. Its cost is real: it is a shape first, and its share is a length in a cone.
+2. **Gate, if the owner wants the plainest reading.** This is the recommendation of the independent review. It keeps the thread language and loses the idea.
+3. **The compact form is open.** The Overview tile and the widget are square, and section 4 names a progress ring there. Orbit is the form that fits a square today. A short Focus for a tile is not built. The owner must decide if the tile keeps a ring.
+4. **The moment and the film** stay as round 1 recommends: the wave, now from the target point, and the film in the three colors of the light of the page.
+
 ## Questions for the owner
+
+Questions 1 to 3, 5, and 7 are also open for the thread mark of round 2. Question 4 is for the Lens of round 1 only.
 
 1. **The film color (decisions 11 and 22).** The spectral film at full brightness paints the neutral "reached" moment with the green of the positive status and with the pink and orange of the deficit light. This record proposes the film in the three colors of the light of the page, at the same full strength. The lab keeps the spectral film as its default and has a switch for the proposal. Which one stays?
 2. **The form of the pass (decision 22).** The decision states "one pass on the ring and on the edge of the goal card". The wave from the closure point is one pass, but it is not a band that crosses the card. Is the wave inside the decision? The review also reads the light on the edge as a common "border beam" after the film leaves the ring. Does the edge stay?
 3. **The caustic color.** The grammar gives a caustic the color of its mark. A pool in a muted tint reads as a shadow in light appearance. Can the caustic of the goal moment have the color of the light?
 4. **The lens, and color at rest.** The lens is a new use of the veil: a part with a higher transmission, bound to the funded share. Section 5 lets a ring use the ink or the tint only, and section 9 makes a reached goal neutral. Is more color at rest wanted for a goal, and is the lens the permitted way to it?
 5. **The mood of the goal page.** The film, the caustic, and the lens take the mood of the page. On a page with the deficit light they are amber, coral, and pink. Which mood does a goal page have, and does it change when the goal is reached?
-6. **The icon of section 10.** The row states "the icon scales once". A goal has an optional image and no icon. In the variants the check scales once. Is this the intent?
+6. **The film on a mark that is not a ring (decisions 11 and 22, round 2).** The decisions name "the goal ring". With Focus the film passes on the threads, on the target, and on the edge of the goal card. Does the decision follow the mark?
+7. **The icon of section 10.** The row states "the icon scales once". A goal has an optional image and no icon. In the variants the check scales once. Is this the intent?
+8. **The contracts that name a ring (round 2).** Section 4 gives the goal tile "a progress ring with what is left", and section 10 states "the ring fills". If the owner takes Focus, these texts need a change, and the compact form of the tile needs a decision ([6.8](#68-recommendation-of-round-2)).
 
 ## Not verified
 
@@ -241,15 +356,20 @@ A separate reviewer (the `design-reviewer` agent) judged the first build from th
 - The fringe of the veil edge of point 3 is not built, so the order of the fringe and the film on the edge is still open (point 5 of [3.6](lumen-elements-plan.md#36-open-after-the-decisions)).
 - The Arc keeps the fade of the production ring toward its head. The grammar asks for flat ink, and the plan keeps this ring; this record did not decide between them.
 - The independent review did not see the build after the fixes.
+- Round 2: the thread marks have the same limits as round 1. No form ran on a device, the owner did not see a form, the independent review saw the first build of round 2 and not the final frames, and no frame meter ran on a thread mark. A thread mark draws more than a ring: 24 threads, one blur in dark appearance, and one gradient fill, one time at rest.
+- Round 2: the mood of the goal page is the surplus mood in each image. No image shows a thread mark with the neutral mood (the tint), with the deficit mood, or with a goal at a low share.
+- Round 2: a right-to-left layout was not rendered, and the lean of the film does not mirror correctly on a mirrored mark.
+- Round 2: the compact form for the Overview tile and for a widget is not built.
 
 ## Code
 
-- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalVariants.swift`: the card, the moment, and the lab controls.
-- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalRing.swift`: the drawing of the three rings, the lens, and the film modifier.
-- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalMath.swift` and `Tests/VeyrandiMotionTests/LumenLabGoalMathTests.swift`: the ray count, the close, the front of the wave, and their tests.
-- `Sources/VeyrandiUI/DesignSystem/LumenEffects.metal`: the new function `lumenGoalFilm`. `lumenFilm` stays for the "Before" entry.
-- `Sources/VeyrandiUI/DesignSystem/LumenLabGallery.swift`: one line, `case .goal: LumenLabGoalLab()`.
+- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalVariants.swift`: the card, the layers of the moment, and the lab controls.
+- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalThreads.swift`: the straight thread marks, Focus and Gate (round 2).
+- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalRing.swift`: the shared thread paint, the ring marks Orbit and Lens, the lens, and the film modifier.
+- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalMath.swift` and `Tests/VeyrandiMotionTests/LumenLabGoalMathTests.swift`: the gap of a bundle, the lens, the close, the front of the wave, and their tests.
+- `Sources/VeyrandiUI/DesignSystem/LumenEffects.metal`: the function `lumenGoalFilm`. `lumenFilm` stays for the "Before" entry.
+- `Sources/VeyrandiUI/DesignSystem/LumenLabGallery.swift`: two lines, `case .goal: LumenLabGoalLab()` and the surplus mood for the goal page.
 
-Launch arguments, after `-lumen-lab goal`: `-lumen-lab-goal before|arc|rays|lens`; `-lumen-lab-film <value>`, where a value from 0 to 1 is the phase of the pass, 1 is the reached state, and a value from -1 to 0 is the close; `-lumen-lab-goal-film field` for the film in the colors of the light; `-lumen-lab-goal-form full|dim|still`; `-lumen-lab-state hidden`.
+Launch arguments, after `-lumen-lab goal`: `-lumen-lab-goal focus|gate|orbit|lens|before`; `-lumen-lab-film <value>`, where a value from 0 to 1 is the phase of the pass, 1 is the reached state, and a value from -1 to 0 is the close; `-lumen-lab-goal-film field` for the film in the colors of the light; `-lumen-lab-goal-form full|dim|still`; `-lumen-lab-state hidden`.
 
-When the owner selects a variant, the files of the other variants are few: the three rings share one file. Remove the cases that were not selected from `LumenLabGoalDraw`, remove the "Before" entry with `LumenLabGoal.swift`, and remove `lumenFilm` or `lumenGoalFilm`.
+When the owner selects a form, remove the other cases from `LumenLabGoalBuild` and their drawing, remove the "Before" entry with `LumenLabGoal.swift`, and remove `lumenFilm` or `lumenGoalFilm`.
