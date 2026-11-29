@@ -27,7 +27,7 @@
                         }
                     }
                     .overlay {
-                        if let hue, !strong {
+                        if let hue, !strong, pane == nil {
                             shape.fill(
                                 RadialGradient(
                                     colors: [hue.opacity(light ? 0.16 : 0.22), hue.opacity(0)],

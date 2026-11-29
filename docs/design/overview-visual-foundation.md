@@ -11,7 +11,7 @@ Settings cover show them too; the parts that are not built are in the
 This brief replaces the "no gradients" rule of DESIGN.md section 9 for the
 surfaces that it names. The gradient is not decoration: it encodes the state
 of the month. On 2026-11-28 the owner set the next direction,
-[light optics](#light-optics); the Overview root of an iPhone has it.
+[light optics](#light-optics); the Overview root in a compact width has it.
 
 **Owner decision (2026-11-22, Lumen wins):** where this brief and DESIGN.md
 sections 2, 9, and 10 conflict, the value here is the current rule on a screen
@@ -229,11 +229,11 @@ VoiceOver reads the spoken amount form
 
 ## Light optics
 
-Status (2026-11-29): the Overview root of an iPhone has the page light, the
+Status (2026-11-29): the Overview root in a compact width has the page light, the
 optical veil, and the scroll response, with the values that the owner
 selected. Not built: the responses to a tilt and to a touch, and the light
-optics on each other root, on a pushed page, in a sheet, and in an iPad split
-view. Until a part is built, the values of the other sections of this brief
+optics on each other root, on a pushed page, in a sheet, and in a regular
+width. Until a part is built, the values of the other sections of this brief
 stay in force for it.
 [Section 9](spec/09-visual-system.md#stage-boundary) owns the stages. The
 [light optics research](light-optics-research.md) holds the audit, the

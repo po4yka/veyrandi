@@ -15,7 +15,7 @@ The light optics prototype is in `Sources/VeyrandiUI/DesignSystem/LumenOptics*` 
 **Non-Goals:**
 
 - The responses to a tilt and to a touch. They stay in the DEBUG gallery.
-- The light optics on each other root, on a pushed page, in a sheet, and in an iPad split view.
+- The light optics on each other root, on a pushed page, in a sheet, and in a regular width.
 - A removal of the gallery or of its unselected options.
 
 ## Decisions
@@ -26,7 +26,7 @@ The light optics prototype is in `Sources/VeyrandiUI/DesignSystem/LumenOptics*` 
 - **One loop clock.** The light takes its time from `LumenLoop`, as the aurora does, so a stop keeps the frame. The page backdrop owns the loop and gives it to the light; each card reads the same clock.
 - **Cheaper card.** The shader reads no fold noise where frost removes the rays, which is most of a card. The first plan was a card in two views: the inside at one half of the size, and the bevel band at the full size above it. A trace showed 118 hitches in 12 seconds against 19, because each card then has one more pass off the screen, so it is not used.
 - **Release build.** The files of the light, the recipe, the responses, and the math leave the DEBUG condition. The gallery, its launch arguments, and the Core Motion reader stay in DEBUG; the release check for the gallery strings stays.
-- **iPad.** A split view has one light behind its columns, and a column draws no light of its own, so the flag has no effect there and the cards keep the veil.
+- **Width.** The optics apply in a compact width, which is the width that the device checks covered. In a regular width (an iPad at its full size) the Overview root keeps the aurora and the veil; the page modifier stays in the view tree in each width, so a change of the width does not build the root again. The rule of section 11 selects by the width, not by the device.
 
 ## Risks / Trade-offs
 

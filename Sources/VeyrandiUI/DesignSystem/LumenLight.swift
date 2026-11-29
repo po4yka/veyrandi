@@ -111,6 +111,7 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+        @Environment(\.horizontalSizeClass) private var width
         @State private var scroll = LumenScroll()
         @State private var onScreen = false
         @State private var covered = false
@@ -122,7 +123,7 @@
             let animated = LumenLoop.runs(
                 onScreen: onScreen, sceneActive: scenePhase == .active, covered: covered || inSheet != false,
                 reduceMotion: reduceMotion, lowPower: lowPower)
-            let usesOptics = optics && contrast != .increased && !reduceTransparency
+            let usesOptics = optics && width == .compact && contrast != .increased && !reduceTransparency
             if lightBehind {
                 content.environment(\.lumenOpticsLight, nil)
                     .scrollContentBackground(.hidden)

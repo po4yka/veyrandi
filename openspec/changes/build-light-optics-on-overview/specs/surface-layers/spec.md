@@ -4,7 +4,7 @@
 
 ### Requirement: Light optics on the Overview root
 
-On an iPhone, the Overview root SHALL draw its page light as a curtain in the colors of the mood of the month, with soft folds and no hard lines. In light appearance the page behind the curtain SHALL be a little darker than the page color, and the cores of the folds SHALL be brighter than white on a display that has the range. In dark appearance the curtain SHALL be a tint above the page color only.
+In a compact width, the Overview root SHALL draw its page light as a curtain in the colors of the mood of the month, with soft folds and no hard lines. In light appearance the page behind the curtain SHALL be a little darker than the page color, and the cores of the folds SHALL be brighter than white on a display that has the range. In dark appearance the curtain SHALL be a tint above the page color only.
 
 #### Scenario: Light appearance with the range
 
@@ -99,7 +99,7 @@ While the person scrolls the Overview root, the folds of the curtain SHALL lean 
 
 ### Requirement: Light optics stay on the Overview root
 
-The light optics SHALL apply to the Overview root only. A pushed page, each other root, a sheet, and an iPad split view SHALL keep the aurora and the veil that they have without the light optics.
+The light optics SHALL apply to the Overview root in a compact width only. A pushed page, each other root, a sheet, and the Overview root in a regular width SHALL keep the aurora and the veil that they have without the light optics.
 
 #### Scenario: Push from the Overview root
 
@@ -110,6 +110,11 @@ The light optics SHALL apply to the Overview root only. A pushed page, each othe
 
 - **WHEN** the person opens a sheet from the Overview root
 - **THEN** a card in the sheet has the sheet surface, with no optical veil
+
+#### Scenario: Regular width
+
+- **WHEN** the Overview root is shown in a regular width, as on an iPad at its full size
+- **THEN** it shows the aurora of the mood and the veil, with no curtain and no optical veil
 
 #### Scenario: Another root
 

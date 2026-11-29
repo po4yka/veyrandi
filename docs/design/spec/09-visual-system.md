@@ -317,7 +317,7 @@ decision means the aurora, not the light appearance. Dark appearance is the auro
 in the night: a deep dark page with the aurora on it and the same three layers.
 **Owner decision (2026-11-28):** the next stage of the three layers is light
 optics: a quieter light, and a veil that refracts the light and responds to
-tilt, touch, and scroll. The Overview root of an iPhone has it, without the
+tilt, touch, and scroll. The Overview root in a compact width has it, without the
 tilt and the touch (stage 3 of the [stage boundary](#stage-boundary)).
 A screen has three layers:
 
@@ -436,7 +436,7 @@ The three layers came in two stages.
   [Lumen foundation](../overview-visual-foundation.md#light-optics) is the one
   home of the direction, and the
   [light optics research](../light-optics-research.md) holds the evidence. The
-  Overview root of an iPhone has the light, the optical veil, and the scroll
+  Overview root in a compact width has the light, the optical veil, and the scroll
   response (2026-11-29). Each rule of this section stays in force for a part
   that is not built. The veil stays a content surface that is not Liquid Glass.
   The order of the work:

@@ -1,6 +1,6 @@
-// Prototype of the light optics direction (docs/design/overview-visual-foundation.md, "Light optics"). Only the
-// DEBUG gallery uses these shaders. One light function serves the page and each card: a card computes the light
-// again at the refracted point, because a shader cannot read the content behind its view.
+// The light optics (docs/design/overview-visual-foundation.md, "Light optics"). The Overview root of an iPhone and
+// the DEBUG gallery use these shaders. One light function serves the page and each card: a card computes the
+// light again at the refracted point, because a shader cannot read the content behind its view.
 #include <SwiftUI/SwiftUI_Metal.h>
 #include <metal_stdlib>
 using namespace metal;
@@ -83,12 +83,15 @@ static float2 opticsCurtain(float2 point, OpticsLight light, float depth, float 
     float h = (hem - point.y) / reach;
     float along = point.x / 90.0 + warp + h * (0.5 + 2.0 * light.sway) + t * 0.02;
     float bend = h * 1.3 + t * 0.015;
-    // Frost that removes the rays needs no folds: the light then has their mean. This is most of a card.
+    // Frost that removes the rays needs no folds: the light then has their mean. This is most of a card. The
+    // folds come in over a range of the detail, so the light has no step where they start.
     float2 wide = float2(0.5, 0.0);
     float2 fine = float2(0.0);
-    if (detail > 0.02) {
+    float folded = smoothstep(0.02, 0.1, detail);
+    if (folded > 0.0) {
         wide = opticsNoiseSlope(float2(along, bend), seed + 23u);
-        fine = opticsNoiseSlope(float2(along * 2.3, bend * 1.7 + 3.1), seed + 29u);
+        fine = opticsNoiseSlope(float2(along * 2.3, bend * 1.7 + 3.1), seed + 29u) * folded;
+        wide = float2(mix(0.5, wide.x, folded), wide.y * folded);
     }
     float body = smoothstep(0.0, max(light.shape.z, 0.001), h)
                * exp(-max(h, 0.0) * light.shape.w * (0.6 + 0.8 * wide.x));

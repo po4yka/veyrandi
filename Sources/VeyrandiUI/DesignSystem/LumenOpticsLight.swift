@@ -221,7 +221,8 @@
         private func tint(_ function: ShaderFunction, zoom: Double) -> some View {
             GeometryReader { proxy in
                 TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
-                    let moment = responses?.moment(at: context.date) ?? LumenOpticsMoment()
+                    let clock = light.loop.time(at: context.date)
+                    let moment = responses?.moment(at: context.date, clock: clock) ?? LumenOpticsMoment()
                     let arguments = light.page(at: context.date, moment: moment) + [.float(zoom)]
                     Rectangle().fill(.white)
                         .frame(width: proxy.size.width / zoom, height: proxy.size.height / zoom)
@@ -247,7 +248,7 @@
             let function = shine ? library.lumenOpticsShine : library.lumenOpticsPane
             TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
                 let date = context.date
-                let moment = responses?.moment(at: date) ?? LumenOpticsMoment()
+                let moment = responses?.moment(at: date, clock: light.loop.time(at: date)) ?? LumenOpticsMoment()
                 Rectangle().fill(.white)
                     .visualEffect { [light, shine] view, proxy in
                         let frame = proxy.frame(in: .global)

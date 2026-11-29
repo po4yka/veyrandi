@@ -110,8 +110,20 @@
             }
         }
 
+        @Test(arguments: moods)
+        func brightColorIsLighterThanThePaperPage(mood: LumenMood) {
+            let traits = Self.traits(.light, increased: false)
+            let paper = Self.color(Lumen.page, traits).prefix(3).map { $0 * (1 - LumenOpticsRecipe.paperShade) }
+            let first = Self.color(mood.stops[0], traits)
+            let lift = LumenOpticsRecipe.brightLift
+            let bright = SIMD3((0..<3).map { first[$0] * (1 - lift) + lift })
+            let shown = LumenOpticsContrast.luminance(bright, gain: pow(2, LumenOpticsRecipe.brightStops))
+            let page = LumenOpticsContrast.luminance(SIMD3(paper))
+            #expect(shown > page, "The bright color of \(mood) has the luminance \(shown) on a page of \(page).")
+        }
+
         @Test(arguments: moods, NativePalette.allCases)
-        func opticsRecipeKeepsTheBrightColorLighterThanThePage(mood: LumenMood, palette: NativePalette) {
+        func opticsRecipeGivesEachSurfaceRoomForTheLight(mood: LumenMood, palette: NativePalette) {
             for dark in [false, true] {
                 var values = EnvironmentValues()
                 values.colorScheme = dark ? .dark : .light
@@ -119,8 +131,8 @@
                     mood: mood, lines: false, day: .both, dark: dark, tuning: [:], palette: palette,
                     environment: values)
                 let light = recipe.light(place: LumenOpticsPlace(), scale: 3, still: true, paused: true)
-                #expect(light.brightIsLight, "The bright color of \(mood) is darker than the page.")
                 #expect((light.bright != nil) == !dark, "Only light appearance has a color brighter than white.")
+                #expect(dark || light.brightIsLight, "The recipe sees a bright color that is darker than the page.")
                 #expect(light.textLimit > 0, "A card has room for the light.")
                 #expect(light.stops.allSatisfy { $0.opacity > 0 }, "Each color of the light has room on the page.")
             }

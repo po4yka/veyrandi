@@ -129,7 +129,7 @@ Screens are light, translucent, and uncluttered. Use the three surface layers of
 Liquid Glass for controls and each element that floats. Glass is not a content
 surface. Only `Sources/VeyrandiUI/DesignSystem` draws the light and the veil.
 The next stage, light optics (owner decision 2026-11-28), is built on the
-Overview root of an iPhone: a curtain of light, a veil that refracts it, and a
+Overview root in a compact width: a curtain of light, a veil that refracts it, and a
 response to a scroll. Each other screen keeps the current light and veil. The
 responses to a tilt and to a touch are not built; build each part only from its
 accepted stage. The veil stays a content surface that is not Liquid Glass.

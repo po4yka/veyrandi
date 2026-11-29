@@ -42,7 +42,7 @@
                 .onScrollGeometryChange(for: Double.self) { geometry in
                     geometry.contentOffset.y
                 } action: { _, offset in
-                    if isActive, animated { responses.scrolled(to: offset) }
+                    if isActive, animated { responses.scrolled(to: offset, clock: loop.time(at: .now)) }
                 }
                 .onGeometryChange(for: LumenOpticsPlace.self) { proxy in
                     let frame = proxy.frame(in: .global)

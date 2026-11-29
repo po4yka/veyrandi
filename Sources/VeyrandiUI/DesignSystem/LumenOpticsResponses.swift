@@ -33,9 +33,9 @@
             self.motion = motion
         }
 
-        func moment(at date: Date) -> LumenOpticsMoment {
+        func moment(at date: Date, clock: TimeInterval) -> LumenOpticsMoment {
             var moment = LumenOpticsMoment(tilt: tilt)
-            moment.sway = heldSway ?? sway.value(at: date.timeIntervalSinceReferenceDate)
+            moment.sway = heldSway ?? sway.value(at: clock)
             if let heldTouch {
                 moment.touch = heldTouch
             } else if let touch {
@@ -49,8 +49,8 @@
             touch = (point, Date())
         }
 
-        func scrolled(to offset: Double) {
-            sway.move(to: offset, at: Date().timeIntervalSinceReferenceDate)
+        func scrolled(to offset: Double, clock: TimeInterval) {
+            sway.move(to: offset, at: clock)
         }
 
         func hold(_ tilt: SIMD2<Double>) {
