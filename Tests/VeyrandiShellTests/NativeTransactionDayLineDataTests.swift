@@ -17,7 +17,8 @@ struct NativeTransactionDayLineDataTests {
     ) throws -> NativeTransactionDayLine? {
         let book = try LedgerBook(
             spaceID: fixture.space, accounts: [fixture.account], units: [fixture.unit, fixture.usdUnit],
-            events: events, catalog: .init(categories: categories))
+            events: events,
+            catalog: .init(categories: categories, counterparties: [fixture.payee], tags: [fixture.tag]))
         let basis = try CalculationReadBasis(
             spaceID: fixture.space, principal: EntityID<LocalIdentity>(), storeID: UUID(), storeGeneration: .initial,
             accessRevision: .init(spaceID: fixture.space, generation: .initial))
