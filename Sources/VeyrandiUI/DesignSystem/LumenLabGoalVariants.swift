@@ -179,16 +179,16 @@
     struct LumenLabGoalLab: View {
         static let mood: LumenMood =
             switch LumenLabLaunch.value("-lumen-lab-goal-mood") {
-            case "neutral": .neutral
+            case "surplus": .surplus
             case "deficit": .deficit
-            default: .surplus
+            default: .neutral
             }
 
         @State private var place =
             LumenLabLaunch.value("-lumen-lab-goal-tile").flatMap(LumenLabGoalPlace.init) ?? .page
         @State private var form =
             LumenLabLaunch.value("-lumen-lab-goal-form").flatMap(LumenLabGoalForm.init) ?? .full
-        @State private var fieldFilm = LumenLabLaunch.value("-lumen-lab-goal-film") == "field"
+        @State private var fieldFilm = LumenLabLaunch.value("-lumen-lab-goal-film") != "spectral"
         @State private var hidden = LumenLabLaunch.state == "hidden"
         @State private var closing = LumenLabLaunch.film.map { $0 < 0 ? 1 + $0 : 1 } ?? 0
         @State private var wave = LumenLabLaunch.film.map { max($0, 0) } ?? 0
