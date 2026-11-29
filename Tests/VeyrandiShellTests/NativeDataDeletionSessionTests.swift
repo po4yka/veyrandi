@@ -160,6 +160,97 @@ extension NativeDataDeletionSessionTests {
         #expect(resumed.pendingCleanup.isEmpty)
         #expect(await store.dispatches == 1)
     }
+
+    @Test("A review can be dropped, but not while the result is unknown")
+    func cancelReviewDropsOnlyAnOpenReview() async throws {
+        let fixture = try ExportPresentationFixture()
+        let store = DeletionPresentationStore(registry: fixture.registry)
+        await store.configure(deferred: false, lostAcknowledgement: true)
+        let session = NativeDataDeletionSession(
+            services: .init(
+                registry: store, cleanup: store, source: { try await fixture.repository.read(spaceID: $0) }),
+            mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+        #expect(session.canDisclose)
+        await session.load(); await session.prepare(replacementSpaceID: nil)
+        session.cancelReview()
+        #expect(session.review == nil && !session.failed)
+        await session.prepare(replacementSpaceID: nil)
+        #expect(!(await session.accept()))
+        session.cancelReview()
+        #expect(session.review != nil && session.unknown)
+    }
+
+    @Test("A deletion that never reached the store is dispatched again when its receipt is absent")
+    func retryDispatchesWhenTheReceiptIsAbsent() async throws {
+        let fixture = try ExportPresentationFixture()
+        let store = DeletionPresentationStore(registry: fixture.registry)
+        await store.failNextDeleteBeforeSaving()
+        let session = NativeDataDeletionSession(
+            services: .init(
+                registry: store, cleanup: store, source: { try await fixture.repository.read(spaceID: $0) }),
+            mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+        await session.load(); await session.prepare(replacementSpaceID: nil)
+        #expect(!(await session.accept()))
+        #expect(session.unknown && session.accepted == nil)
+        #expect(await session.retryOriginalDeletion())
+        #expect(session.accepted != nil)
+        #expect(await store.dispatches == 2)
+    }
+
+    @Test("A review that is stale when it is made fails and is not kept")
+    func staleReviewFails() async throws {
+        let fixture = try ExportPresentationFixture()
+        let store = DeletionPresentationStore(registry: fixture.registry)
+        await store.makeReviewStale()
+        let session = NativeDataDeletionSession(
+            services: .init(
+                registry: store, cleanup: store, source: { try await fixture.repository.read(spaceID: $0) }),
+            mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+        await session.load(); await session.prepare(replacementSpaceID: nil)
+        #expect(session.failed && session.review == nil)
+    }
+
+    @Test("A failed cleanup keeps the accepted deletion and reports the failure")
+    func failedCleanupKeepsTheAcceptedDeletion() async throws {
+        let fixture = try ExportPresentationFixture()
+        let store = DeletionPresentationStore(registry: fixture.registry)
+        await store.setCompletion(.fails)
+        let session = NativeDataDeletionSession(
+            services: .init(
+                registry: store, cleanup: store, source: { try await fixture.repository.read(spaceID: $0) }),
+            mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+        await session.load(); await session.prepare(replacementSpaceID: nil)
+        #expect(!(await session.accept()))
+        #expect(session.failed && session.accepted?.cleanup == .deferred && !session.unknown)
+    }
+
+    @Test("A cleanup result for another registry is refused and keeps the deferred result")
+    func mismatchedCleanupIsRefused() async throws {
+        let fixture = try ExportPresentationFixture()
+        let store = DeletionPresentationStore(registry: fixture.registry)
+        await store.setCompletion(.mismatch)
+        let session = NativeDataDeletionSession(
+            services: .init(
+                registry: store, cleanup: store, source: { try await fixture.repository.read(spaceID: $0) }),
+            mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+        await session.load(); await session.prepare(replacementSpaceID: nil)
+        #expect(!(await session.accept()))
+        #expect(session.failed && session.accepted?.cleanup == .deferred)
+    }
+
+    @Test("A cloud copy retry fails when the registry cannot be read")
+    func cloudRetryFailsOnAnUnreadableRegistry() async throws {
+        let fixture = try ExportPresentationFixture()
+        let store = DeletionPresentationStore(registry: fixture.registry)
+        let session = NativeDataDeletionSession(
+            services: .init(
+                registry: store, cleanup: store, source: { try await fixture.repository.read(spaceID: $0) }),
+            mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+        await session.load()
+        await store.failRegistryReads()
+        await session.retryCloudCopy(operationID: UUID())
+        #expect(session.failed)
+    }
 }
 
 @MainActor private final class DeletionDisclosureGate { var allowed = true }
@@ -171,22 +262,47 @@ actor DeletionPresentationStore: NativeLocalDataRegistry, NativeLocalDeletionRec
     private var cleanupDeferred = false
     private var loseNextAcknowledgement = false
     private var foreignResult = false
+    private var failNextDeleteBeforeReceipt = false
+    private var staleReview = false
+    private var failReads = false
+    private var completion = Completion.normal
+    enum Completion { case normal, fails, mismatch }
     func returnForeignResult() { foreignResult = true }
+    func failNextDeleteBeforeSaving() { failNextDeleteBeforeReceipt = true }
+    func makeReviewStale() { staleReview = true }
+    func failRegistryReads() { failReads = true }
+    func setCompletion(_ value: Completion) { completion = value }
     func configure(deferred: Bool, lostAcknowledgement: Bool) {
         cleanupDeferred = deferred; loseNextAcknowledgement = lostAcknowledgement
     }
     init(registry: ExportPresentationRegistry) { self.registry = registry }
-    func read() async throws -> NativeLocalRegistryRead { await registry.read() }
+    func read() async throws -> NativeLocalRegistryRead {
+        if failReads { throw ExportPresentationFailure.unavailable }
+        return await registry.read()
+    }
     func prepareDeletion(
         source: CalculationReadBasis, replacementSpaceID: SpaceID?
     ) async throws -> NativeReviewedLocalBookDeletion {
         guard replacementSpaceID == nil else { throw ExportPresentationFailure.unavailable }
+        if staleReview {
+            let current = await registry.read()
+            try await registry.publish(
+                .init(
+                    basis: .init(
+                        storeID: current.basis.storeID, principal: current.basis.principal,
+                        revision: current.basis.revision.advanced()),
+                    books: current.books, selectedSpaceID: current.selectedSpaceID))
+        }
         return try await .init(registry: registry.read(), source: source, replacement: nil)
     }
     func delete(
         _ review: NativeReviewedLocalBookDeletion, at instant: Date
     ) async throws -> NativeLocalBookDeletionAcceptance {
         dispatches += 1
+        if failNextDeleteBeforeReceipt {
+            failNextDeleteBeforeReceipt = false
+            throw ExportPresentationFailure.unavailable
+        }
         let current = await registry.read()
         guard current == review.registry, receipt == nil else { throw DomainValidationError.conflict }
         let saved = try NativeLocalBookDeletionReceipt(
@@ -213,8 +329,20 @@ actor DeletionPresentationStore: NativeLocalDataRegistry, NativeLocalDeletionRec
         if let receipt, cleanupDeferred { return [receipt] }
         return []
     }
-    func completeDeletion(_ accepted: NativeLocalBookDeletionAcceptance) -> NativeLocalBookDeletionAcceptance {
-        accepted
+    func completeDeletion(
+        _ accepted: NativeLocalBookDeletionAcceptance
+    ) throws -> NativeLocalBookDeletionAcceptance {
+        switch completion {
+        case .normal: return accepted
+        case .fails: throw ExportPresentationFailure.unavailable
+        case .mismatch:
+            let other = try NativeLocalRegistryRead(
+                basis: .init(
+                    storeID: accepted.registry.basis.storeID, principal: accepted.registry.basis.principal,
+                    revision: accepted.registry.basis.revision.advanced()),
+                books: [], selectedSpaceID: nil)
+            return .init(receipt: accepted.receipt, registry: other, cleanup: .complete)
+        }
     }
     func retryDeletionCleanup(
         operationID: UUID, expected: NativeLocalRegistryBasis

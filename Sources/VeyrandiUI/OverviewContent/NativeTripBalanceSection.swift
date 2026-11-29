@@ -17,7 +17,7 @@
         private var sharing: NativeTripSharing { trip.extras.sharing }
         private var balances: [NativeTripCurrencyBalance]? {
             guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return nil }
-            return try? NativeTripBalance.balances(trip, ledger: book, today: today)
+            return NativeTripBalance.balancesIfAvailable(trip, ledger: book, today: today)
         }
 
         var body: some View {
@@ -167,7 +167,7 @@
         private func confirm() async {
             let sharing = trip.extras.sharing
             guard let day = NativeFinancialDay.from(Date()),
-                let next = try? NativeTripSharing(
+                let next = NativeTripSharing.ifValid(
                     members: sharing.members, payers: sharing.payers,
                     settlements: sharing.settlements + [.init(day: day, transfers: transfers)])
             else { failed = true; return }

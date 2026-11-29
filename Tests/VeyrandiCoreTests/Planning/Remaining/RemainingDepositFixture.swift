@@ -18,7 +18,7 @@ struct RemainingDepositFixture {
         switch purpose {
         case .depositReturn: money
         case .retainedDeposit: try Money("0", currency: money.currency)
-        default: try money.negated()
+        default: money.negated()
         }
     }
     func ledger(_ events: [LedgerEvent]) throws -> LedgerBook {

@@ -19,9 +19,9 @@ final class NativeBankImportSession {
     private(set) var prepareFailed = false
     var balanceDate: FinancialDate?
     private(set) var importedBalances: [NativeImportBalanceLine] = []
-    private(set) var undoSubmission: NativeCorrectionSubmission?
-    private(set) var undoPrepareFailed = false
-    @ObservationIgnored private var importedCommand: LedgerCommand?
+    var undoSubmission: NativeCorrectionSubmission?
+    var undoPrepareFailed = false
+    @ObservationIgnored var importedCommand: LedgerCommand?
     @ObservationIgnored private var evaluation: Task<Void, Never>?
     @ObservationIgnored private var isCommitting = false
     @ObservationIgnored private var bytes: Data?
@@ -69,7 +69,12 @@ final class NativeBankImportSession {
         else { return }
         isReading = true
         defer { isReading = false }
-        guard let opened = try? await Self.read(bytes, name: current.name, encoding: encoding) else { return }
+        let opened: NativeImportFile
+        do {
+            opened = try await Self.read(bytes, name: current.name, encoding: encoding)
+        } catch {
+            return
+        }
         file = opened
         var suggested = NativeImportSettings.suggested(for: opened, target: settings.target)
         suggested.currency = settings.currency
@@ -93,10 +98,16 @@ final class NativeBankImportSession {
         isEvaluating = true
         let settings = settings
         evaluation = Task { [weak self] in
-            let result = try? await Self.evaluated(file, settings: settings, book: book)
-            guard let self, let result, !Task.isCancelled else { return }
-            preview = result
-            isEvaluating = false
+            do {
+                let result = try await Self.evaluated(file, settings: settings, book: book)
+                guard let self, !Task.isCancelled else { return }
+                preview = result
+                isEvaluating = false
+            } catch {
+                guard let self, !Task.isCancelled else { return }
+                preview = nil
+                isEvaluating = false
+            }
         }
     }
 
@@ -113,7 +124,13 @@ final class NativeBankImportSession {
         guard let read = ledger.financialRead else { return }
         let instant = Date()
         let settings = settings, shown = preview
-        guard let current = try? await Self.evaluated(file, settings: settings, book: read.ledger) else { return }
+        let current: NativeImportPreview
+        do {
+            current = try await Self.evaluated(file, settings: settings, book: read.ledger)
+        } catch {
+            prepareFailed = true
+            return
+        }
         guard settings == self.settings, shown == preview, submission == nil else { return }
         guard current == shown else {
             preview = current
@@ -157,34 +174,6 @@ final class NativeBankImportSession {
     var balanceLines: [NativeImportBalanceLine] {
         guard let preview, let book = ledger.book, let balanceDate else { return [] }
         return preview.balanceLines(book: book, asOf: balanceDate)
-    }
-
-    var undone: Bool { undoSubmission?.saved == true }
-
-    func undo() async {
-        guard undoSubmission == nil, submission?.saved == true, let importedCommand,
-            let read = ledger.financialRead
-        else { return }
-        undoPrepareFailed = false
-        let instant = Date()
-        do {
-            let command = try NativeImportCommand.undo(
-                importedCommand, book: read.ledger, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
-            let model = NativeCorrectionSubmission(ledger: ledger, origin: .importFile)
-            undoSubmission = model
-            guard await model.prepare(command, source: read, at: instant) else { return }
-            await model.submit(at: Date())
-            if model.saved { evaluate() }
-        } catch {
-            undoPrepareFailed = true
-        }
-    }
-
-    func retryUndo() async {
-        guard let undoSubmission else { return }
-        if !undoSubmission.isRetained, await !undoSubmission.retryRetention() { return }
-        await undoSubmission.submit(at: Date())
-        if undoSubmission.saved { evaluate() }
     }
 
     private func finish(_ model: NativeCorrectionSubmission) async {

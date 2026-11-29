@@ -29,7 +29,7 @@ public final class NativeLifeSession {
 
     public func rescheduleReminders(today: FinancialDate) async {
         guard let reminders, let book,
-            let requests = try? NativeOwnedItems.reminderRequests(book, today: today), requests != scheduled
+            let requests = NativeOwnedItems.reminderRequestsIfAvailable(book, today: today), requests != scheduled
         else { return }
         scheduled = await reminders.replace(requests) ? requests : nil
     }

@@ -61,8 +61,9 @@
         let lock: AppLockSession
         let namespace: UUID?
         @State private var version: String?
+        @Environment(\.nativeDevicePreferences) private var preferences
 
-        private var store: NativeWhatsNewStore { NativeWhatsNewStore(namespace: namespace) }
+        private var store: NativeWhatsNewStore { NativeWhatsNewStore(store: preferences.store, namespace: namespace) }
 
         func body(content: Content) -> some View {
             content

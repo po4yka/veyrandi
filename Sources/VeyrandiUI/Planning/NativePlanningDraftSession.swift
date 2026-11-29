@@ -132,31 +132,13 @@ public final class NativePlanningDraftSession {
         }
     }
 
-    public func discard() async -> Bool {  // swiftlint:disable:this cyclomatic_complexity
+    public func discard() async -> Bool {
         guard !busy else { return false }
         guard let value = draft else { return true }
         busy = true
         defer { busy = false }
         await flushInput()
-        if let review, !saved {
-            let outcome = await ledger.abandonReviewedCommand(
-                operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest,
-                expectedBasis: review.basis)
-            switch outcome {
-            case .blocked: failure = .unresolved; return false
-            case .saved: saved = true; failure = nil; return false
-            case .discarded: break
-            }
-        } else if let pointer = value.preparedReference, !saved {
-            let outcome = await ledger.abandonReviewedCommand(
-                operationID: pointer.operationID, payloadDigest: pointer.payloadDigest,
-                expectedBasis: value.sourceBasis, lostReview: true)
-            switch outcome {
-            case .blocked: failure = .unresolved; return false
-            case .saved: saved = true; failure = nil; return false
-            case .discarded: break
-            }
-        }
+        guard await abandonPreparedCommand(of: value) else { return false }
         do {
             guard let actual = stored ?? draft else { return false }
             try await ledger.planningDraftStore.discard(actual, expectedRevision: actual.revision)
@@ -164,6 +146,27 @@ public final class NativePlanningDraftSession {
             await loadDrafts()
             return failure == nil
         } catch { failure = .storage; return false }
+    }
+
+    private func abandonPreparedCommand(of value: NativePlanningDraft) async -> Bool {
+        guard !saved else { return true }
+        let outcome: NativeLedgerSession.ReviewAbandonment
+        if let review {
+            outcome = await ledger.abandonReviewedCommand(
+                operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest,
+                expectedBasis: review.basis)
+        } else if let pointer = value.preparedReference {
+            outcome = await ledger.abandonReviewedCommand(
+                operationID: pointer.operationID, payloadDigest: pointer.payloadDigest,
+                expectedBasis: value.sourceBasis, lostReview: true)
+        } else {
+            return true
+        }
+        switch outcome {
+        case .blocked: failure = .unresolved; return false
+        case .saved: saved = true; failure = nil; return false
+        case .discarded: return true
+        }
     }
 
     public func finishAccepted() async {

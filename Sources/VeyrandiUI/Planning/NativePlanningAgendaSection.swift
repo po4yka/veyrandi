@@ -37,22 +37,17 @@
 
         private var agenda: NativePlannedAgenda? {
             guard let book = ledger.book, let today else { return nil }
-            return try? NativePlannedCalendar.agenda(in: book, today: today)
+            return NativePlannedCalendar.agendaIfAvailable(in: book, today: today)
         }
 
         private var week: NativeCalendarWeek? {
             guard let today else { return nil }
-            return try? NativeCalendarWeek(containing: today, firstWeekday: firstWeekday).moved(by: weekOffset)
+            return NativeCalendarWeek.ifAvailable(containing: today, firstWeekday: firstWeekday, movedBy: weekOffset)
         }
 
         private var weekDays: [NativePlannedDay] {
-            guard let week, let book = ledger.book, let today, let first = week.days.first, let last = week.days.last,
-                let window = try? FinancialDateRange(start: first, end: last),
-                let items = try? NativePlannedCalendar.items(in: book, window: window, asOf: today)
-            else { return [] }
-            return week.days.compactMap { date in
-                try? NativePlannedDay(date: date, items: items.filter { $0.date == date })
-            }
+            guard let week, let book = ledger.book, let today else { return [] }
+            return NativePlannedCalendar.days(of: week, in: book, today: today)
         }
 
         var body: some View {

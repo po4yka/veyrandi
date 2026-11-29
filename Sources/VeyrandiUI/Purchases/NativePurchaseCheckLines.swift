@@ -14,9 +14,9 @@
             guard let day = NativeFinancialDay.from(first) else { return nil }
             func money(_ text: String) -> Money? {
                 text.trimmingCharacters(in: .whitespaces).isEmpty
-                    ? nil : try? LocalizedMoneyInput.parse(text, currency: currency, locale: locale)
+                    ? nil : LocalizedMoneyInput.money(text, currency: currency, locale: locale)
             }
-            return try? NativePayInParts(
+            return NativePayInParts.ifValid(
                 count: count, firstPayment: day, fees: money(fees), interest: money(interest), every: every)
         }
     }
@@ -74,7 +74,7 @@
             Section {
                 row("Envelope after") { envelope }
                 row("Daily allowance after") { allowance }
-                row("Work hours") { hours }
+                row("Time") { hours }
                 row("Goal delay") { goalDelay }
                 if similarRecords.isEmpty {
                     row("Similar purchases in 90 days") { similar }
@@ -129,8 +129,8 @@
             case .value(let value):
                 if hidden {
                     Text.shell("Amounts are hidden")
-                } else if value.after.isNegative, let over = try? value.after.negated() {
-                    Text.shell("Over by \(text.money(over))")
+                } else if value.after.isNegative {
+                    Text.shell("Over by \(text.money(value.after.negated()))")
                 } else {
                     Text.shell("\(text.money(value.after)) left in \(value.envelope.name)")
                 }
@@ -186,9 +186,8 @@
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else {
-                    VStack(alignment: .trailing) {
-                        Text.shell("\(NativeOverviewInputText.number(value, locale: locale)) hours")
-                        Text.shell("Shown in money terms").font(.caption).foregroundStyle(Lumen.secondaryInk)
+                    if let time = NativeLifeTimeValue.shown(value) {
+                        Text(verbatim: Localizer(locale: locale).lifeOfYours(time))
                     }
                 }
             case .unavailable(let reason): gap(reason)

@@ -6,7 +6,9 @@
         enum LumenLabCase: String, CaseIterable, Identifiable, Sendable {
             case reserve
             case spectrum
+            case fan
             case hem
+            case capital
             case dayLine
             case gem
             case goal
@@ -20,7 +22,9 @@
                 switch self {
                 case .reserve: "Planning: the reserve"
                 case .spectrum: "Analytics: the spectrum"
+                case .fan: "Analytics: the spectrum, target forms"
                 case .hem: "Capital: the hem"
+                case .capital: "Capital: the lead on the optics light"
                 case .dayLine: "Transactions: the day line"
                 case .gem: "Sentence chip: the gem"
                 case .goal: "Goal moment: the film pass"
@@ -76,7 +80,13 @@
                             .accessibilityIdentifier("lumenLab.case.\(item.rawValue)")
                     }
                     .navigationTitle(Text(verbatim: "Lumen lab"))
-                    .navigationDestination(for: LumenLabCase.self) { LumenLabPage(item: $0, motion: motion) }
+                    .navigationDestination(for: LumenLabCase.self) { item in
+                        if item == .capital {
+                            LumenLabCapitalPage()
+                        } else {
+                            LumenLabPage(item: item, motion: motion)
+                        }
+                    }
                 }
                 .preferredColorScheme(LumenLabLaunch.scheme)
             }
@@ -238,9 +248,15 @@
                 switch item {
                 case .reserve: LumenLabReserveHero(preset: reserve)
                 case .spectrum: LumenLabSpectrumHero(hidden: hidden)
+                case .fan: LumenLabFanHero()
                 case .hem: LumenLabHemHero(preset: hem)
+                case .capital: EmptyView()
                 case .dayLine: LumenLabDayLineHero(hidden: hidden)
-                case .gem: gems
+                case .gem:
+                    VStack(alignment: .leading, spacing: 28) {
+                        LumenLabChipPage(light: light)
+                        gems
+                    }
                 case .goal: LumenLabGoalLab()
                 case .current: LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, wave: wave, refill: 0)
                 case .loops: loops
@@ -253,7 +269,7 @@
                     LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, refill: 0)
                     LumenLabReserveMark(plan: LumenLabReservePlan(reserve: LumenLabReservePreset.under.reserve))
                     LumenLabSpectrumMark(plan: LumenLabSpectrumPlan(groups: LumenLabSpectrumGroup.sample(palette)))
-                    LumenLabHemMark(plan: LumenLabHemPlan(snapshots: LumenLabHemPreset.growth.snapshots))
+                    LumenLabHemCurtain(plan: LumenLabHemPlan(snapshots: LumenLabHemPreset.growth.snapshots))
                 }
             }
 

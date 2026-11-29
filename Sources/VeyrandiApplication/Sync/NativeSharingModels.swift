@@ -147,22 +147,32 @@ public struct NativeSharingInvitationLink: Hashable, Sendable {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.count <= Self.maximumLength, let components = URLComponents(string: trimmed),
             components.scheme == Self.scheme, components.host == Self.host, components.path.isEmpty,
-            components.query == nil, let fragment = components.fragment,
-            let data = Self.decode(fragment), let wire = try? Self.coder.decoder.decode(Wire.self, from: data),
-            wire.share.scheme == "https", wire.role != .owner, !wire.name.isEmpty,
-            let secret = try? NativeSyncRecoveryKit(spaceID: SpaceID(wire.space), code: wire.secret)
+            components.query == nil, let fragment = components.fragment, let data = Self.decode(fragment)
         else { throw NativeSharingError.invalidLink }
-        self.init(
-            invitationID: wire.invitation, shareURL: wire.share, secret: secret, bookName: wire.name,
-            role: wire.role, expiresAt: wire.expires)
+        do {
+            let wire = try Self.coder.decoder.decode(Wire.self, from: data)
+            guard wire.share.scheme == "https", wire.role != .owner, !wire.name.isEmpty else {
+                throw NativeSharingError.invalidLink
+            }
+            let secret = try NativeSyncRecoveryKit(spaceID: SpaceID(wire.space), code: wire.secret)
+            self.init(
+                invitationID: wire.invitation, shareURL: wire.share, secret: secret, bookName: wire.name,
+                role: wire.role, expiresAt: wire.expires)
+        } catch {
+            throw NativeSharingError.invalidLink
+        }
     }
 
     public var text: String {
         let wire = Wire(
             space: spaceID.rawValue, invitation: invitationID, share: shareURL, secret: secret.code, name: bookName,
             role: role, expires: expiresAt)
-        let data = (try? Self.coder.encoder.encode(wire)) ?? Data()
-        return "\(Self.scheme)://\(Self.host)#\(Self.encode(data))"
+        do {
+            return "\(Self.scheme)://\(Self.host)#\(Self.encode(try Self.coder.encoder.encode(wire)))"
+        } catch {
+            NativeFailureLog.record("Invitation link encoding", error)
+            return ""
+        }
     }
 
     public static func isInvitation(_ url: URL) -> Bool { url.scheme == scheme && url.host == host }

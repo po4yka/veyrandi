@@ -60,6 +60,24 @@ class SwiftQualityTests(unittest.TestCase):
                 self.assertIn("force_unwrapping", rules)
                 self.assertNotEqual(result.returncode, 0)
 
+    def test_production_files_stop_at_350_lines_and_tests_do_not(self):
+        def lines(count):
+            return "".join(f"let value{index} = {index}\n" for index in range(count))
+        cases = (
+            ("Sources/VeyrandiUI", 350, True), ("Sources/VeyrandiUI", 351, False),
+            ("Sources/VeyrandiCore", 350, True), ("Sources/VeyrandiCore", 351, False),
+            ("App", 350, True), ("App", 351, False),
+            ("Tests", 351, True),
+        )
+        for directory, count, passes in cases:
+            with self.subTest(directory=directory, count=count):
+                result, rules = self.lint_source(lines(count), directory)
+                if passes:
+                    self.assertEqual(result.returncode, 0, rules)
+                else:
+                    self.assertIn("file_length", rules)
+                    self.assertNotEqual(result.returncode, 0)
+
     def test_extension_budget_is_not_excluded(self):
         properties = "\n".join(f"    var property{index}: Int {{ {index} }}" for index in range(210))
         _, rules = self.lint_source(f"extension QualityCase {{\n{properties}\n}}\n")

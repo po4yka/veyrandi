@@ -10,9 +10,9 @@
         let groups: [NativePlannedDay]
         let cost: NativeSubscriptionMonthCost
         let plan: NativeSubscriptionPlan
-
-        var handled: [NativePlannedItem] { items.filter { $0.isHandled(asOf: today) } }
-        var stillToCome: [NativePlannedItem] { items.filter { !$0.isHandled(asOf: today) } }
+        let wholeMonth: NativePlannedDay
+        let handledDay: NativePlannedDay
+        let stillToComeDay: NativePlannedDay
     }
 
     struct NativePlannedCalendarRequest: Sendable {
@@ -45,7 +45,10 @@
                 cost: try NativeSubscriptionMonthCost.make(
                     plans: book.planning.subscriptions, month: month, reportingCurrency: currency),
                 plan: try NativeSubscriptionPlan.make(
-                    plans: book.planning.subscriptions, today: today, reportingCurrency: currency))
+                    plans: book.planning.subscriptions, today: today, reportingCurrency: currency),
+                wholeMonth: try NativePlannedDay(date: try month.first, items: items),
+                handledDay: try NativePlannedDay(date: today, items: items.filter { $0.isHandled(asOf: today) }),
+                stillToComeDay: try NativePlannedDay(date: today, items: items.filter { !$0.isHandled(asOf: today) }))
         }
     }
 #endif

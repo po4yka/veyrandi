@@ -24,9 +24,13 @@ public enum NativeConversationProvisional {
     }
 
     private static func decode(_ object: Substring) -> NativeConversationReply.Sentence? {
-        guard let value = try? JSONSerialization.jsonObject(with: Data(object.utf8)) as? [String: Any],
-            let text = value["text"] as? String
-        else { return nil }
+        let parsed: Any
+        do {
+            parsed = try JSONSerialization.jsonObject(with: Data(object.utf8))
+        } catch {
+            return nil
+        }
+        guard let value = parsed as? [String: Any], let text = value["text"] as? String else { return nil }
         return .init(text: text, evidence: value["evidence"] as? [String] ?? [])
     }
 }
@@ -94,7 +98,12 @@ public extension NativeAnalysisPrepared {
             values: conversationValues, context: conversation, window: spending.window)
         var shown: [String] = []
         for sentence in raw.prefix(24) {
-            guard let checked = try? checker.sentence(sentence) else { break }
+            let checked: NativeConversationSentence
+            do {
+                checked = try checker.sentence(sentence)
+            } catch {
+                break
+            }
             shown.append(
                 checked.parts.map {
                     switch $0 {

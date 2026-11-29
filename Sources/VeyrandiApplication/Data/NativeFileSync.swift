@@ -35,9 +35,14 @@ public enum NativeFileSync {
         NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &failure) { url in
             do {
                 if !replacing, FileManager.default.fileExists(atPath: url.path) {
-                    guard let state, let current = try? Data(contentsOf: url), digest(current) == state.digest else {
-                        throw NativeFileSyncError.changedElsewhere
+                    guard let state else { throw NativeFileSyncError.changedElsewhere }
+                    let current: Data
+                    do {
+                        current = try Data(contentsOf: url)
+                    } catch {
+                        throw NativeFileSyncError.unreadable
                     }
+                    guard digest(current) == state.digest else { throw NativeFileSyncError.changedElsewhere }
                 }
                 try sealed.write(to: url, options: .atomic)
             } catch { written = error }
@@ -53,10 +58,14 @@ public enum NativeFileSync {
         var result = Read.unreadable
         var failure: NSError?
         NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &failure) { url in
-            if let data = try? Data(contentsOf: url) {
-                result = .data(data)
-            } else if !FileManager.default.fileExists(atPath: url.path) {
-                result = .missing
+            do {
+                result = .data(try Data(contentsOf: url))
+            } catch {
+                if !FileManager.default.fileExists(atPath: url.path) {
+                    result = .missing
+                } else {
+                    NativeFailureLog.record("Sync file reading", error)
+                }
             }
         }
         if let failure, failure.domain == NSCocoaErrorDomain, failure.code == NSFileReadNoSuchFileError {

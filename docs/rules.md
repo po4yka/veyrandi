@@ -42,9 +42,10 @@ bad sample, a good sample and an exempt path.
 | `unchecked-sendable` | No `@unchecked Sendable` | [module-contracts](architecture/module-contracts.md#adapter-and-isolation-rules) |
 | `nonisolated-unsafe` | No `nonisolated(unsafe)` | [module-contracts](architecture/module-contracts.md#adapter-and-isolation-rules) |
 | `try-optional` | Handle or throw an error; `try?` discards it (`try? Task.sleep` does not count) | [code-quality](code-quality.md) |
-| `decimal-to-double` | Amounts stay exact; only chart geometry converts to `Double` | [numerical-contracts](numerical-contracts.md) |
+| `decimal-to-double` | Amounts stay exact; only chart geometry converts to `Double`, through `ExactDecimal.doubleApproximation` | [numerical-contracts](numerical-contracts.md) |
 | `money-double` | A money name (amount, balance, total and similar) never has a binary floating-point type in Core, Application, Persistence, Integrations and CLI | [numerical-contracts](numerical-contracts.md) |
 | `unused-private` | No private declaration that its file does not use | [code-quality](code-quality.md) |
+| `ui-storage` | No `UserDefaults` or `@AppStorage` in `Sources/VeyrandiUI`; use `NativeDevicePreferenceStore` | [module-contracts](architecture/module-contracts.md#responsibilities-and-exclusions) |
 | `swiftlint-disable` | The number of `swiftlint:disable` directives does not grow | [code-quality](code-quality.md#size-and-complexity-budgets) |
 | `data-migration` | No schema migration (`SchemaMigrationPlan`, `VersionedSchema`, `MigrationStage`) before App Store publication | [AGENTS](../AGENTS.md#apple-and-data-boundaries) |
 | `obsolete-availability` | No platform in an `#available`, `#unavailable` or `@available` gate at or below its deployment target in `Package.swift` | [AGENTS](../AGENTS.md#apple-and-data-boundaries) |
@@ -105,6 +106,7 @@ bad sample, a good sample and an exempt path.
 | `norn-mark` | The Norn companion is not on an app surface | [09-visual-system](design/spec/09-visual-system.md) |
 | `approx-space` | `≈` has a no-break space after it in a Swift string; a catalog key comes from that string | [02-native-foundation-and-identity](design/spec/02-native-foundation-and-identity.md) |
 | `ai-sparkle-symbol` | The sparkle symbol does not mark AI; the Thinking Orb does | [10-motion-and-feedback](design/spec/10-motion-and-feedback.md) |
+| `directional-symbol` | A chevron or arrow that points along the reading direction uses its `forward` or `backward` name, so it mirrors in a right-to-left layout | [11-iphone-ipad-accessibility-and-localization](design/spec/11-iphone-ipad-accessibility-and-localization.md) |
 
 ## Native design rules
 
@@ -186,7 +188,7 @@ English text and `emoji` for both languages
 | Check | Rule | Home |
 | --- | --- | --- |
 | [config/module-imports.json](../config/module-imports.json) | Each `Sources` module imports only its allowed modules and frameworks | [module contracts](architecture/module-contracts.md) |
-| [.swiftlint.yml](../.swiftlint.yml) budgets | File, type, function and closure sizes, complexity, nesting, force operations | [code quality](code-quality.md#size-and-complexity-budgets) |
+| [.swiftlint.yml](../.swiftlint.yml) budgets | One file length for all production code; type, function and closure sizes, complexity, nesting, force operations | [code quality](code-quality.md#size-and-complexity-budgets) |
 | [tools/swift_comments.py](../tools/swift_comments.py) | Swift code has no comments; the comment count only goes down | [ADR 0001](adr/0001-no-code-comments.md) |
 | [tools/tests/test_swift_settings.py](../tools/tests/test_swift_settings.py) | `Package.swift` and `project.yml` use the same Swift version, upcoming features and `nonisolated` default isolation | [code quality](code-quality.md#tools-and-scope) |
 | [tools/color_tokens.py](../tools/color_tokens.py), [tools/tests/test_design_md_colors.py](../tools/tests/test_design_md_colors.py) | Color sets equal the token source and meet the contrast floors; the DESIGN.md color tables equal the tokens | [visual system](design/spec/09-visual-system.md) |

@@ -27,9 +27,9 @@ public final class NativeCaptureSession {
     public internal(set) var savedPlanCount = 0
     public var savedRecordCount: Int { savedCount - savedPlanCount }
     public private(set) var envelope: NativeCaptureEnvelope?
-    public private(set) var documentName: String?
-    public private(set) var pageCount = 0
-    public private(set) var image: Data?
+    public internal(set) var documentName: String?
+    public internal(set) var pageCount = 0
+    public internal(set) var image: Data?
     public internal(set) var saving = false
     public internal(set) var reviewed: [UUID: NativeEntryDraft] = [:]
     var plans: [UUID: NativeOccurrencePrepared] = [:]
@@ -90,63 +90,17 @@ public final class NativeCaptureSession {
         }
         if ledger.book == nil { await ledger.load() }
         guard unitID == nil else { return }
-        let defaults = try? await ledger.entryDefaultsStore.read()
-        if let book = ledger.book, case .available(let unit) = defaults?.selection(in: book) {
-            unitID = unit.id
-        } else {
+        do {
+            let defaults = try await ledger.entryDefaultsStore.read()
+            if let book = ledger.book, case .available(let unit) = defaults.selection(in: book) {
+                unitID = unit.id
+                return
+            }
+        } catch {
             unitID = units.first?.id
+            return
         }
-    }
-
-    public func readImage(_ data: Data, crop: NativeCaptureCrop, today: FinancialDate, locale: Locale) {
-        start(.reading) { [services] in
-            let result = try await services.recognizer.recognize(imageData: data, crop: crop)
-            try Task.checkCancellation()
-            self.image = data; self.imageCrop = crop
-            self.accept(result, name: nil)
-            self.analyze(today: today, locale: locale)
-        }
-    }
-
-    public func readImages(_ pages: [Data], today: FinancialDate, locale: Locale) {
-        guard let first = pages.first else { return }
-        start(.reading) { [services] in
-            var texts: [String] = []
-            var count = 0
-            for page in pages {
-                do {
-                    let result = try await services.recognizer.recognize(imageData: page, crop: .full)
-                    try Task.checkCancellation()
-                    texts.append(result.text); count += result.pageCount
-                } catch NativeCaptureFailure.unreadable {
-                    continue
-                }
-            }
-            guard !texts.isEmpty else { throw NativeCaptureFailure.unreadable }
-            self.image = first; self.imageCrop = .full
-            self.accept(.init(text: texts.joined(separator: "\n"), pageCount: count), name: nil)
-            self.analyze(today: today, locale: locale)
-        }
-    }
-
-    public func readFile(_ url: URL, today: FinancialDate, locale: Locale) {
-        start(.reading) { [services] in
-            do {
-                let result = try await services.recognizer.read(fileAt: url)
-                try Task.checkCancellation()
-                self.image = nil
-                self.accept(result, name: url.deletingPathExtension().lastPathComponent)
-                self.analyze(today: today, locale: locale)
-            } catch NativeCaptureFailure.tooLong {
-                try Task.checkCancellation()
-                self.failure = .documentTooLong
-                self.phase = .input
-            }
-        }
-    }
-
-    private func accept(_ document: NativeCaptureDocumentText, name: String?) {
-        text = document.text; pageCount = document.pageCount; documentName = name
+        unitID = units.first?.id
     }
 
     public func analyze(today: FinancialDate, locale: Locale) {
@@ -223,7 +177,7 @@ public final class NativeCaptureSession {
 }
 
 extension NativeCaptureSession {
-    private func start(_ phase: Phase, _ work: @escaping @MainActor () async throws -> Void) {
+    func start(_ phase: Phase, _ work: @escaping @MainActor () async throws -> Void) {
         task?.cancel()
         generation += 1
         let current = generation
@@ -361,7 +315,11 @@ extension NativeCaptureSession {
                 try Task.checkCancellation()
                 self.tokenCount = value.map { .counted($0) } ?? .failed
             } catch NativeCaptureFailure.cloudCredentialChanged {
-                try? await self.reviewChangedRoute(input, current: self.services.cloud?.current())
+                do {
+                    try await self.reviewChangedRoute(input, current: self.services.cloud?.current())
+                } catch {
+                    if !Task.isCancelled { self.tokenCount = .failed }
+                }
             } catch {
                 if !Task.isCancelled { self.tokenCount = .failed }
             }

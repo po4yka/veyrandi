@@ -124,7 +124,7 @@
         }
 
         private func plotted(_ value: Money) -> Double {
-            NSDecimalNumber(decimal: value.amount.decimalValue).doubleValue
+            NativeChartValue.plotted(value)
         }
 
         private func money(_ value: Money) -> some View {
@@ -134,11 +134,12 @@
         private func refresh() {
             guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return }
             let owners = book.planning.subscriptions
-            types = (try? NativeSubscriptionTypeCosts.make(plan: plan, owners: owners)) ?? []
-            comparison = try? NativeSubscriptionTypeCosts.comparison(
+            types = NativeSubscriptionTypeCosts.typesIfAvailable(plan: plan, owners: owners) ?? []
+            comparison = NativeSubscriptionTypeCosts.comparisonIfAvailable(
                 plan: plan, owners: owners, ledger: book, today: today)
-            parts = (try? NativeSubscriptionTypeCosts.monthly(plan: plan, owners: owners)) ?? []
-            lines = try? NativeSubscriptionTypeCosts.cumulative(plan: plan, owners: owners, ledger: book, today: today)
+            parts = NativeSubscriptionTypeCosts.monthlyIfAvailable(plan: plan, owners: owners) ?? []
+            lines = NativeSubscriptionTypeCosts.cumulativeIfAvailable(
+                plan: plan, owners: owners, ledger: book, today: today)
         }
     }
 #endif

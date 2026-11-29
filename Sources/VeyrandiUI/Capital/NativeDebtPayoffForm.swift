@@ -21,7 +21,7 @@
         private var source: DebtPlan? { ledger.book?.capital.debts.first { $0.debt.id == debtID } }
         private var budget: Money? {
             guard let currency = source?.debt.definition.principal.currency else { return nil }
-            return try? LocalizedMoneyInput.parse(budgetText, currency: currency, locale: locale)
+            return LocalizedMoneyInput.money(budgetText, currency: currency, locale: locale)
         }
         private var horizon: Int? { Int(horizonText.trimmingCharacters(in: .whitespaces)) }
 
@@ -33,7 +33,7 @@
                 onDiscard: { operationID = UUID() }, fields: { fields }, review: reviewFacts
             )
             .onAppear {
-                if let date = (try? NativeDebtPayoffDates.monthly(onDayOf: today, after: today, count: 1))?.first,
+                if let date = NativeDebtPayoffDates.firstMonthly(onDayOf: today, after: today),
                     let shown = NativeFinancialDay.display(date)
                 {
                     start = shown

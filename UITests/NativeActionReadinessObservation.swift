@@ -99,6 +99,7 @@ struct NativeAXNode {
     let frame: CGRect
     let children: [NativeAXNode]
 
+    @MainActor
     init(_ snapshot: any XCUIElementSnapshot) {
         type = snapshot.elementType
         identifier = snapshot.identifier

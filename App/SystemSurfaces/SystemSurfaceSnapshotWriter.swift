@@ -57,7 +57,7 @@ actor SystemSurfaceSnapshotWriter {
             if case .ready(let ready) = snapshot.state {
                 content = ready
             } else {
-                content = input.appLocked ? try? SystemSurfaceSnapshotBuilder.content(input) : nil
+                content = Self.lockedContent(input)
             }
             published = .init(snapshot: snapshot, content: content)
         case .unavailable(let reason, let context):
@@ -94,9 +94,25 @@ actor SystemSurfaceSnapshotWriter {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    private static func lockedContent(_ input: SystemSurfaceSnapshotBuilder.Input) -> SystemSurfaceContent? {
+        guard input.appLocked else { return nil }
+        do {
+            return try SystemSurfaceSnapshotBuilder.content(input)
+        } catch {
+            NativeFailureLog.record("system surface locked content", error)
+            return nil
+        }
+    }
+
     private nonisolated static func removeSnapshot() {
         guard let container = SystemSurfaceSnapshotReader.containerURL() else { return }
-        try? FileManager.default.removeItem(at: SystemSurfaceSnapshotFile.url(in: container))
+        do {
+            try FileManager.default.removeItem(at: SystemSurfaceSnapshotFile.url(in: container))
+        } catch let error as CocoaError where error.code == .fileNoSuchFile || error.code == .fileReadNoSuchFile {
+            return
+        } catch {
+            NativeFailureLog.record("system surface snapshot remove", error)
+        }
     }
 
     private func write(_ snapshot: SystemSurfaceSnapshot, generation: UInt64) throws {

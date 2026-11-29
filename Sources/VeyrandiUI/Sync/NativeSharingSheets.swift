@@ -1,0 +1,172 @@
+#if os(iOS)
+    import Foundation
+    import Observation
+    public import SwiftUI
+    import UniformTypeIdentifiers
+    public import VeyrandiApplication
+
+    struct NativeInviteSheet: View {
+        let session: NativeSharingSession
+        @Environment(\.dismiss) private var dismiss
+        @State private var contact = ""
+        @State private var role = NativeSpaceRole.viewer
+        @State private var copied = false
+
+        private var expiry: Date { Date().addingTimeInterval(NativeSharingService.invitationLifetime) }
+
+        var body: some View {
+            NavigationStack {
+                LumenList {
+                    if let link = session.createdLink { created(link) } else { form }
+                    if let failure = session.failure { Section { Text.shell(NativeSharingText.failure(failure)) } }
+                }
+                .navigationTitle(Text.shell("Invite to \(session.bookName)"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text.shell(session.createdLink == nil ? "Cancel" : "Done")
+                        }
+                    }
+                }
+            }
+        }
+
+        @ViewBuilder private var form: some View {
+            Section {
+                TextField(text: $contact) { Text.shell("Email or phone").foregroundStyle(Lumen.secondaryInk) }
+                    .textContentType(.emailAddress)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("native.members.contact")
+            } footer: {
+                Text.shell("iCloud uses this to find the account. Veyrandi does not keep it.")
+            }
+            Section {
+                Picker(selection: $role) {
+                    ForEach(NativeSpaceRole.invitable, id: \.self) { value in
+                        Text.shell(NativeSharingText.role(value)).tag(value)
+                    }
+                } label: {
+                    Text.shell("Role")
+                }
+                .pickerStyle(.inline)
+            }
+            Section {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: session.bookName).font(.headline)
+                    Text.shell(NativeSharingText.role(role))
+                    Text.shell(NativeSharingText.rights(role)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell("Expires \(expiry, format: .dateTime.day().month().year())")
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                }
+                Button {
+                    Task { await session.invite(contact: contact, role: role) }
+                } label: {
+                    Text.shell("Create invitation link")
+                }
+                .disabled(contact.isEmpty || session.busy)
+                .accessibilityIdentifier("native.members.create")
+            }
+        }
+
+        @ViewBuilder private func created(_ link: NativeSharingInvitationLink) -> some View {
+            Section {
+                ShareLink(item: link.text) { Text.shell("Share the link") }
+                Button {
+                    UIPasteboard.general.setItems(
+                        [[UTType.utf8PlainText.identifier: link.text]],
+                        options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
+                    copied = true
+                } label: {
+                    Text.shell(copied ? "Copied" : "Copy link")
+                }
+            } footer: {
+                Text.shell("The link opens only \(session.bookName). Send it only to this person.")
+            }
+        }
+    }
+
+    struct NativeJoinSheet: View {
+        let session: NativeSharingSession
+        let initial: String
+        @Environment(\.dismiss) private var dismiss
+        @State private var text = ""
+
+        var body: some View {
+            NavigationStack {
+                LumenList {
+                    if let joining = session.joining {
+                        preview(joining.link, joining.preview)
+                    } else {
+                        Section {
+                            TextField(text: $text) { Text.shell("Invitation link").foregroundStyle(Lumen.secondaryInk) }
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .accessibilityIdentifier("native.members.joinLink")
+                            Button {
+                                Task { await session.prepareJoin(text: text) }
+                            } label: {
+                                Text.shell("Continue")
+                            }
+                            .disabled(text.isEmpty || session.busy)
+                        }
+                    }
+                    if let failure = session.failure {
+                        Section { Text.shell(NativeSharingText.failure(failure)) }
+                            .accessibilityIdentifier("native.members.joinFailure")
+                    }
+                }
+                .navigationTitle(Text.shell("Join with an invitation"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button {
+                            session.cancelJoin()
+                            dismiss()
+                        } label: {
+                            Text.shell("Cancel")
+                        }
+                    }
+                }
+            }
+            .task {
+                guard !initial.isEmpty else { return }
+                text = initial
+                await session.prepareJoin(text: initial)
+            }
+        }
+
+        @ViewBuilder private func preview(
+            _ link: NativeSharingInvitationLink, _ preview: NativeSharePreview
+        ) -> some View {
+            Section {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: link.bookName).font(.headline)
+                    if let owner = preview.ownerName { Text.shell("Invited by \(owner)") }
+                    Text.shell(NativeSharingText.role(preview.role))
+                    Text.shell(NativeSharingText.rights(preview.role)).font(.footnote).foregroundStyle(
+                        Lumen.secondaryInk)
+                    Text.shell("Expires \(link.expiresAt, format: .dateTime.day().month().year())")
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                }
+            } footer: {
+                Text.shell("Your other spaces stay private.")
+            }
+            Section {
+                Button {
+                    Task {
+                        if await session.confirmJoin() { dismiss() }
+                    }
+                } label: {
+                    Text.shell("Join")
+                }
+                .disabled(session.busy)
+                .accessibilityIdentifier("native.members.joinConfirm")
+            }
+        }
+    }
+#endif

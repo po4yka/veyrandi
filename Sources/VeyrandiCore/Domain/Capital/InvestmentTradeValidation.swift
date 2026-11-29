@@ -44,13 +44,13 @@ enum InvestmentTradeValidation {
                 gross = try gross.adding(component.amount)
                 guard
                     movement.amount
-                        == (review.trade.terms.side == .buy ? try component.amount.negated() : component.amount)
+                        == (review.trade.terms.side == .buy ? component.amount.negated() : component.amount)
                 else {
                     throw DomainValidationError.invalidValue("investment principal direction")
                 }
             case .fee:
                 fees = try fees.adding(component.amount)
-                guard movement.amount == (try component.amount.negated()) else {
+                guard movement.amount == (component.amount.negated()) else {
                     throw DomainValidationError.invalidValue("investment fee direction")
                 }
             default: throw DomainValidationError.invalidValue("investment unrelated component")

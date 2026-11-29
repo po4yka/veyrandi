@@ -44,12 +44,13 @@
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
                 let period = OverviewPresentation.month(containing: shell.overviewMonth),
                 let today = NativeFinancialDay.from(referenceDate ?? shell.now),
-                let query = try? NativeOverviewQuery(
+                let query = NativeOverviewQuery.value(
                     period: period, today: today,
                     firstWeekday: referenceDate == nil ? (locale.calendar.firstWeekday + 5) % 7 + 1 : 1,
-                    reportingCurrency: currency, rates: self.currency?.value?.activeRates ?? [],
-                    valuationInstant: valuationInstant ?? shell.now, timeZone: .current
-                )
+                    reportingCurrency: currency,
+                    valuation: .init(
+                        rates: self.currency?.value?.activeRates ?? [],
+                        instant: valuationInstant ?? shell.now, timeZone: .current))
             else { return nil }
             return .init(read: read, query: query)
         }
@@ -62,7 +63,7 @@
             return snapshot
         }
 
-        private var blocks: [DashboardBlock] {
+        var blocks: [DashboardBlock] {
             content?.value?.blocks ?? NativeOverviewState.defaultBlocks
         }
 
@@ -167,7 +168,8 @@
             _ kind: DashboardBlockKind, snapshot: NativeOverviewSnapshot, lead: Bool
         ) -> some View {
             switch kind {
-            case .cashFlow: NativeOverviewCashFlow(snapshot: snapshot, lead: lead, motion: chartMotion)
+            case .cashFlow:
+                NativeOverviewCashFlow(snapshot: snapshot, lead: lead, motion: chartMotion).lumenUnitPhase()
             case .accounts: NativeOverviewAccounts(snapshot: snapshot, onAddAccount: { addingAccount = true })
             case .upcomingPayments: NativeOverviewUpcomingSection(snapshot: snapshot)
             case .categories: NativeOverviewCategories(snapshot: snapshot, weekly: false)
@@ -181,7 +183,7 @@
     extension NativeOverviewScreen {
         fileprivate var leadSheet: some View {
             VStack(alignment: .leading, spacing: 28) {
-                NativeRootHeader(placement: .scroll, period: AnyView(monthPicker))
+                NativeRootHeader(placement: .scroll, period: AnyView(monthPicker), showsUnitSwitch: true)
                     .padding(.horizontal, -Lumen.pageMargin)
                 if content?.failed == true {
                     recovery
@@ -240,40 +242,6 @@
             .layoutValue(key: NativeOverviewBlockSpans.self, value: lead)
         }
     }
-
-    nonisolated private struct NativeOverviewBlockSpans: LayoutValueKey {
-        static let defaultValue = false
-    }
-
-    private struct NativeOverviewBlockLayout: Layout {
-        let minimumColumn: CGFloat
-        let spacing: CGFloat
-
-        private func flow(width: CGFloat, subviews: Subviews) -> (frames: [CGRect?], height: CGFloat) {
-            NativeBlockFlow.frames(
-                width: width, minimumColumn: minimumColumn, spacing: spacing,
-                blocks: subviews.map { subview in
-                    .init(spans: subview[NativeOverviewBlockSpans.self]) { width in
-                        subview.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
-                    }
-                })
-        }
-
-        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-            let width = proposal.replacingUnspecifiedDimensions().width
-            return CGSize(width: width, height: flow(width: width, subviews: subviews).height)
-        }
-
-        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-            for (subview, frame) in zip(subviews, flow(width: bounds.width, subviews: subviews).frames) {
-                guard let frame else { continue }
-                subview.place(
-                    at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
-                    anchor: .topLeading, proposal: ProposedViewSize(frame.size))
-            }
-        }
-    }
-
     private extension NativeOverviewScreen {
         var recovery: some View {
             VStack(alignment: .leading) {
@@ -290,7 +258,7 @@
             failed = false
             guard let input else { snapshot = nil; return }
             let hold = Task {
-                try? await Task.sleep(for: LumenHeroMotion.hold)
+                do { try await Task.sleep(for: LumenHeroMotion.hold) } catch { return }
                 if !Task.isCancelled { outgoing = nil }
             }
             defer { hold.cancel() }
@@ -317,7 +285,7 @@
 
         var mood: LumenMood {
             guard let snapshot = current,
-                let summary = try? snapshot.differenceSummary(hidden: amountsHidden, locale: locale)
+                let summary = snapshot.overviewDifferenceSummary(hidden: amountsHidden, locale: locale)
             else { return .neutral }
             return DifferenceCardContent(summary: summary, locale: locale).lumenMood
         }

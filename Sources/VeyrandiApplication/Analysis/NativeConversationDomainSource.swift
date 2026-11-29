@@ -63,8 +63,15 @@ enum NativeConversationDomainSource {
             }
         var result: [NativeConversationBudget] = []
         for plan in plans where result.count < limit {
-            guard let period = NativeBudgetPace.currentPeriod(in: plan, today: cutoff),
-                let evaluation = try? NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: cutoff, rates: rates),
+            guard let period = NativeBudgetPace.currentPeriod(in: plan, today: cutoff) else { continue }
+            let evaluation: NativeBudgetEvaluation
+            do {
+                evaluation = try NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: cutoff, rates: rates)
+            } catch {
+                NativeFailureLog.record("conversation budget evaluation", error)
+                continue
+            }
+            guard
                 let calculation = evaluation.calculation.value?.first(where: { $0.period == period.id }),
                 calculation.isComplete, let limit = NativeBudgetFigure(calculation.capacity),
                 let spent = NativeBudgetFigure(calculation.spending)
@@ -79,11 +86,24 @@ enum NativeConversationDomainSource {
     }
 
     static func subscriptions(read: FinancialEngineRead, cutoff: FinancialDate) -> [NativeConversationCharge] {
-        guard let end = try? cutoff.adding(days: 366), let window = try? FinancialDateRange(start: cutoff, end: end)
-        else { return [] }
+        let end: FinancialDate
+        do {
+            end = try cutoff.adding(days: 366)
+        } catch {
+            NativeFailureLog.record("conversation subscription window", error)
+            return []
+        }
+        guard let window = FinancialDateRange(checkedStart: cutoff, end: end) else { return [] }
         let next = read.ledger.planning.subscriptions
             .filter { $0.subscription.metadata.state.isActive }
-            .compactMap { plan in (try? NativeSubscriptionExpansion(plan: plan, window: window))?.charges.first }
+            .compactMap { plan -> NativeSubscriptionCharge? in
+                do {
+                    return try NativeSubscriptionExpansion(plan: plan, window: window).charges.first
+                } catch {
+                    NativeFailureLog.record("conversation subscription expansion", error)
+                    return nil
+                }
+            }
             .sorted { ($0.date, $0.name, $0.id) < ($1.date, $1.name, $1.id) }
             .prefix(limit)
         return next.enumerated().map { index, charge in
@@ -92,7 +112,13 @@ enum NativeConversationDomainSource {
     }
 
     static func planned(read: FinancialEngineRead, cutoff: FinancialDate) -> [NativeConversationCharge] {
-        let rows = (try? NativeOccurrenceAgenda.rules(in: read.ledger, asOf: cutoff)) ?? []
+        let rows: [NativeRepeatingPaymentRow]
+        do {
+            rows = try NativeOccurrenceAgenda.rules(in: read.ledger, asOf: cutoff)
+        } catch {
+            NativeFailureLog.record("conversation planned payments", error)
+            return []
+        }
         let next = rows.compactMap(\.next)
             .sorted { ($0.dueDate, $0.name, $0.id) < ($1.dueDate, $1.name, $1.id) }
             .prefix(limit)

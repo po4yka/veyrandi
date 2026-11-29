@@ -416,4 +416,35 @@ struct NativeAISettingsSessionBehaviorTests {
         #expect(session.preferences.credentials[.openAI] != nil)
         #expect(session.preferences.credentials[.anthropic] == nil)
     }
+
+    @Test func reviewsAreSavedReplacedAndDeleted() async throws {
+        let (session, store, _) = session()
+        await session.load()
+        let space = SpaceID()
+        let weekly = try NativeAIReviewPolicy(spaceID: space, name: "Weekly review", cadence: .weekly)
+        #expect(await session.saveReview(weekly))
+        let renamed = try NativeAIReviewPolicy(id: weekly.id, spaceID: space, name: "Week close", cadence: .weekly)
+        #expect(await session.saveReview(renamed))
+        #expect(try await store.read().reviews.map(\.name) == ["Week close"])
+        #expect(await session.deleteReview(weekly.id))
+        #expect(try await store.read().reviews.isEmpty)
+    }
+
+    @Test func allProvidersRefreshTheirUsageAndTheMonthSumsThem() async {
+        let (session, store, _) = session()
+        var total = NativeAIUsageTotal()
+        total.add(.init(inputTokens: 10, outputTokens: 2, reportedCostUSD: "0.25"))
+        let month = NativeAIUsageMonth(november15).key
+        await store.setTotal(total, provider: .openAI, month: month)
+        await store.setTotal(total, provider: .anthropic, month: month)
+        await session.refreshAllUsage()
+        #expect(session.totals[.openAI] == total && session.totals[.anthropic] == total)
+        #expect(session.monthSpentUSD == 2 * (total.chargeUSD + total.heldUSD))
+    }
+
+    @Test func aFailedOpenRouterSignInShowsTheSignInFailure() {
+        let (session, _, _) = session()
+        session.failOpenRouterSignIn()
+        #expect(session.failure == .signInFailed)
+    }
 }

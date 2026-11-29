@@ -22,7 +22,13 @@ public enum NativeGoalContributions {
         }
         return allocations.compactMap { allocation -> Entry? in
             let uses = book.planning.uses.filter { $0.allocation.id == allocation.id }
-            guard let remaining = try? allocation.remaining(after: uses) else { return nil }
+            let remaining: Money
+            do {
+                remaining = try allocation.remaining(after: uses)
+            } catch {
+                NativeFailureLog.record("goal contribution remaining", error)
+                return nil
+            }
             let releases = uses.filter {
                 guard $0.metadata.state.hasFinancialEffect, case .released = $0.kind else { return false }
                 return true
@@ -37,9 +43,15 @@ public enum NativeGoalContributions {
         for goal: NativeGoalSource, in book: LedgerBook, today: FinancialDate
     ) -> Suggestion? {
         guard goal.goal.metadata.state.isActive, goal.target.metadata.state.isActive,
-            case .recurringContribution(let amount, 1) = goal.target.definition.policy,
-            let month = try? month(of: today)
+            case .recurringContribution(let amount, 1) = goal.target.definition.policy
         else { return nil }
+        let month: FinancialDateRange
+        do {
+            month = try Self.month(of: today)
+        } catch {
+            NativeFailureLog.record("goal contribution month", error)
+            return nil
+        }
         let accepted = book.planning.allocations.contains {
             $0.target == goal.goal.target && $0.metadata.state.hasFinancialEffect && $0.period == month
         }

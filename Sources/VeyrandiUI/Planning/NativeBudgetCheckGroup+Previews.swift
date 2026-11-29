@@ -4,12 +4,12 @@
     import VeyrandiCore
 
     private enum NativeBudgetCheckPreviewData {
-        static func money(_ amount: String) -> Money {
-            (try? Money(amount, currency: .eur)) ?? Money(.zero, currency: .eur)
+        static func money(_ amount: String) throws -> Money {
+            try Money(amount, currency: .eur)
         }
 
-        static var warnings: [NativeBudgetWarning] {
-            [
+        static func warnings() throws -> [NativeBudgetWarning] {
+            try [
                 .init(kind: .overIncome(limits: money("400"), income: money("300"))),
                 .init(kind: .overCash(limits: money("400"), cash: money("250"))),
                 .init(
@@ -20,19 +20,24 @@
     }
 
     private struct NativeBudgetCheckPreviewHost: View {
-        let warnings: [NativeBudgetWarning]
-        var body: some View { Form { NativeBudgetCheckGroup(warnings: warnings) } }
+        let warnings: () throws -> [NativeBudgetWarning]
+        var body: some View {
+            NativePreviewFixture(warnings) { warnings in Form { NativeBudgetCheckGroup(warnings: warnings) } }
+        }
     }
 
     private struct NativeBudgetCoverPreviewHost: View {
+        private func makeAmounts() throws -> [Money] {
+            try ["5", "250", "245", "120", "125", "400"].map(NativeBudgetCheckPreviewData.money)
+        }
+
         var body: some View {
-            NativeBudgetCoverPreview(
-                amount: NativeBudgetCheckPreviewData.money("5"), source: "Groceries", destination: "Eating out",
-                sourceBefore: NativeBudgetCheckPreviewData.money("250"),
-                sourceAfter: NativeBudgetCheckPreviewData.money("245"),
-                destinationBefore: NativeBudgetCheckPreviewData.money("120"),
-                destinationAfter: NativeBudgetCheckPreviewData.money("125"),
-                total: NativeBudgetCheckPreviewData.money("400"))
+            NativePreviewFixture(makeAmounts) { amounts in
+                NativeBudgetCoverPreview(
+                    amount: amounts[0], source: "Groceries", destination: "Eating out",
+                    sourceBefore: amounts[1], sourceAfter: amounts[2], destinationBefore: amounts[3],
+                    destinationAfter: amounts[4], total: amounts[5])
+            }
         }
     }
 
@@ -41,7 +46,7 @@
     }
 
     #Preview("Check without warnings") {
-        NativeBudgetCheckPreviewHost(warnings: [])
+        NativeBudgetCheckPreviewHost(warnings: { [] })
     }
 
     #Preview("Check, amounts hidden") {

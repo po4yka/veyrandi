@@ -13,11 +13,11 @@ enum NativeSyncComposition {
         _ registry: SwiftDataLocalDataRegistry,
         _ configurations: (base: NativeStoreConfiguration, selected: NativeStoreConfiguration),
         _ example: (() async throws -> Void)?, open: @escaping @MainActor (NativeLocalRegistryRead) async -> Void
-    ) -> NativeSyncSession? {
+    ) throws -> NativeSyncSession? {
         let selected = configurations.selected
         guard let ledger = ledgers.session, example == nil, selected.isolatedNamespace == nil else { return nil }
         return NativeSyncSession(
-            engine: engine(
+            engine: try engine(
                 spaceID: selected.activeSpaceID, repository: ledgers.services.ledger, configuration: selected),
             ledger: ledger
         ) { kit in
@@ -32,8 +32,8 @@ enum NativeSyncComposition {
 
     static func engine(
         spaceID: SpaceID, repository: SwiftDataLedgerRepository?, configuration: NativeStoreConfiguration
-    ) -> NativeSyncEngine {
-        NativePersonalSyncComposition.engine(
+    ) throws -> NativeSyncEngine {
+        try NativePersonalSyncComposition.engine(
             spaceID: spaceID, repository: repository, root: configuration.rootURL,
             deviceID: configuration.deviceID, name: UIDevice.current.model)
     }
@@ -69,7 +69,11 @@ enum NativeSyncComposition {
         #if DEBUG
             if selected.isolatedNamespace != nil {
                 Task {
-                    _ = try? await service.prepareSync(spaceID: selected.activeSpaceID, at: Date())
+                    do {
+                        _ = try await service.prepareSync(spaceID: selected.activeSpaceID, at: Date())
+                    } catch {
+                        NativeFailureLog.record("synthetic viewer prepare sync", error)
+                    }
                     await session.reloadAccess()
                 }
             }
@@ -96,7 +100,11 @@ enum NativeSyncComposition {
             }
             return nil
         } catch {
-            try? await service.leave(spaceID: link.spaceID, at: Date())
+            do {
+                try await service.leave(spaceID: link.spaceID, at: Date())
+            } catch {
+                NativeFailureLog.record("leave after failed join", error)
+            }
             return .transport
         }
     }
@@ -128,7 +136,7 @@ enum NativeSyncComposition {
         _ kit: NativeSyncRecoveryKit, registry: SwiftDataLocalDataRegistry, configuration: NativeStoreConfiguration
     ) async -> Result<NativeLocalRegistryRead, NativeSyncError> {
         do {
-            let engine = engine(spaceID: kit.spaceID, repository: nil, configuration: configuration)
+            let engine = try engine(spaceID: kit.spaceID, repository: nil, configuration: configuration)
             return .success(try await registry.joinSyncedBook(kit, using: engine))
         } catch {
             return .failure(error as? NativeSyncError ?? .transport)
@@ -145,12 +153,16 @@ enum NativeSyncComposition {
                 arguments.indices.contains(index + 1) ? arguments[index + 1] : nil
             }
             let access = NativeSpaceAccessDisk(root: configuration.rootURL)
-            if (try? access.read(spaceID: configuration.activeSpaceID)) == nil {
-                try? access.save(
-                    .init(
-                        spaceID: configuration.activeSpaceID, role: .viewer, issuedAt: Date(),
-                        sharedZone: .init(owner: "synthetic", name: "synthetic-book"),
-                        invitationID: UUID()))
+            do {
+                if try access.read(spaceID: configuration.activeSpaceID) == nil {
+                    try access.save(
+                        .init(
+                            spaceID: configuration.activeSpaceID, role: .viewer, issuedAt: Date(),
+                            sharedZone: .init(owner: "synthetic", name: "synthetic-book"),
+                            invitationID: UUID()))
+                }
+            } catch {
+                preconditionFailure("fixture: \(error)")
             }
             return NativeSharingService(
                 services: .init(

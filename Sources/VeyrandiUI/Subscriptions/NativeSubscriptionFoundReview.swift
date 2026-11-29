@@ -51,7 +51,8 @@
 
         private func refresh() {
             guard let read = ledger.financialRead, let today else { found = []; return }
-            found = (try? NativeSubscriptionDiscoveryReview.found(read: read, today: today, dismissed: dismissed)) ?? []
+            found =
+                NativeSubscriptionDiscoveryReview.foundIfAvailable(read: read, today: today, dismissed: dismissed) ?? []
         }
 
         private func row(_ item: NativeSubscriptionFound) -> some View {
@@ -98,7 +99,7 @@
             failed = false
             for item in found where chosen.contains(item.id) {
                 guard
-                    let plan = try? NativeSubscriptionDiscoveryReview.plan(
+                    let plan = NativeSubscriptionDiscoveryReview.planIfAvailable(
                         item, spaceID: ledger.spaceID, today: today, at: instant),
                     await NativeSubscriptionQuickSave.save(
                         plan, original: nil, ledger: ledger, today: today, at: instant)

@@ -106,7 +106,7 @@ extension NativeDebtRepaymentPreparation {
                 id: input.components[index], metadata: metadata,
                 purpose: portion.2, amount: portion.0)
             let reference = ScopedReference<EventComponent>(spaceID: metadata.spaceID, id: component.id)
-            let money = try input.source.debt.definition.direction == .owed ? portion.0.negated() : portion.0
+            let money = input.source.debt.definition.direction == .owed ? portion.0.negated() : portion.0
             let movement = try AccountMovement(
                 id: input.movements[index], metadata: metadata,
                 component: reference, unit: unit, amount: money)

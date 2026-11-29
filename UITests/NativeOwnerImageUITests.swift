@@ -21,8 +21,8 @@ final class NativeOwnerImageUITests: XCTestCase {
         let remove = app.buttons["native.owner.image.remove"]
         lifeReveal(remove, in: app); remove.tap()
         XCTAssertTrue(
-            app.buttons["native.owner.image.add"].waitForExistence(timeout: shellTimeout)
-                && !app.images["native.owner.image"].exists, "The image is removed.")
+            app.images["native.owner.image"].waitForNonExistence(timeout: shellTimeout)
+                && app.buttons["native.owner.image.add"].exists, "The image is removed.")
         openGoal(in: app)
         lifeReveal(image, in: app)
         XCTAssertTrue(image.waitForExistence(timeout: shellTimeout), "The goal image survives relaunch.")

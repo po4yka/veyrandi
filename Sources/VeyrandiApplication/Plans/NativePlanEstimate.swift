@@ -42,7 +42,12 @@ public struct NativePlanEstimateRevision: Hashable, Sendable {
 
     public var change: Money? {
         guard let previous, let revised, previous.currency == revised.currency else { return nil }
-        return try? revised.subtracting(previous)
+        do {
+            return try revised.subtracting(previous)
+        } catch {
+            NativeFailureLog.record("plan estimate change", error)
+            return nil
+        }
     }
 }
 

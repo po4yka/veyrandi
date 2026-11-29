@@ -66,7 +66,7 @@ struct ForecastRunState {
                 after: coverage, waived: settlement.waived, cancelled: settlement.cancelled)
             try settlement.requireDisputeFits(due: obligation.terms.due)
             guard !remaining.isZero, obligation.terms.dueDate <= read.horizon.end else { continue }
-            let money = try obligation.terms.direction == .payable ? remaining.negated() : remaining
+            let money = obligation.terms.direction == .payable ? remaining.negated() : remaining
             flows.append(
                 ForecastFlow(
                     source: .obligation(reference), date: max(obligation.terms.dueDate, read.horizon.start),

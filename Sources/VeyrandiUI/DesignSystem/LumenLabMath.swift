@@ -8,7 +8,7 @@
     }
 
     enum LumenLabBand {
-        static let limit = 0.15
+        static let limit = 0.3
         static let width = 0.14
         static let reach = 0.42
 

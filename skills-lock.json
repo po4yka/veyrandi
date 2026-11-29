@@ -595,7 +595,7 @@
     },
     "ios-charts": {
       "files_sha256": {
-        "SKILL.md": "19b5bde694f35a83188956f64672d2a3c1834ce1299f849a5d70a2b9b76ae249",
+        "SKILL.md": "9a9e01a11b33ea0e5f71bb4b597758e00bba396a9ad95e81fe66ced0354646f9",
         "references/chart-forms.md": "62fbdf8f1c329d3113fe043522993f38006441a84bf32f9a6750667ed3ac956b",
         "references/interaction-and-checks.md": "5e0a3f501d815b27e698247e2810f56334fc99c64941f70416d1189c6c21ed22"
       },
@@ -604,11 +604,11 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "2c340725c8ae0879be1a5a5f6c4a3986cd882d992c93bea5184210c61c4ab532"
+      "tree_sha256": "7a0f45fc9fde6b2041ca4cc902c4cb1da288f4512ca7e4dd4af5a2bdc3f5495d"
     },
     "ios-amount-display": {
       "files_sha256": {
-        "SKILL.md": "fa9733eafa7f5d74434f474bdbbdd3067e9ad439bf54a06f435b84a61addf4ca",
+        "SKILL.md": "2df5a430957424c1f2220a8723f0494d1a6f4111cd0f3801bcdcdb04b44658e9",
         "references/observed-formats.md": "fd18d281f448fefeb1bcd64d4c3967750c10b89fb0d569db2f879a5261246460"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -616,7 +616,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "9ef3aca87d270586e4156f4ef7e3f483c3bdc0007a69c3ea21890b0e44383539"
+      "tree_sha256": "c2dacce480917174f02c49a79eb1f232f9d7d905ca6604991b0eab1b80fc5eaa"
     },
     "ios-localization": {
       "files_sha256": {

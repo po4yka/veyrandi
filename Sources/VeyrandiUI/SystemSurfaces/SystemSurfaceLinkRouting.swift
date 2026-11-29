@@ -35,26 +35,30 @@ public enum SystemSurfaceLinkTarget: Hashable, Sendable {
         return resolve(link, mountedSpaceID: mountedSpaceID)
     }
 
-    // swiftlint:disable:next cyclomatic_complexity
     private static func parts(_ link: SystemSurfaceLink) -> (RootDestination, ShellRoute?) {
+        (root(of: link), route(of: link))
+    }
+
+    private static func root(of link: SystemSurfaceLink) -> RootDestination {
         switch link {
-        case .overview: (.overview, nil)
-        case .planning: (.planning, nil)
-        case .capital: (.capital, nil)
-        case .add: (.overview, nil)
-        case .budget(let space, let id): (.planning, .budget(root: .planning, spaceID: space, budgetID: id))
-        case .upcoming: (.planning, nil)
-        case .accounts(let space): (.capital, .accounts(root: .capital, spaceID: space))
-        case .account(let space, let id): (.capital, .accountUnit(root: .capital, spaceID: space, unitID: id))
-        case .trip(let space, let id): (.overview, .overview(spaceID: space, .trip(tripID: id)))
-        case .record(let space, let id):
-            (.transactions, .transactionEvent(root: .transactions, spaceID: space, eventID: id))
-        case .subscription(let space, let id):
-            (.planning, .subscription(root: .planning, spaceID: space, ownerID: id))
-        case .purchaseWait(let space, let id):
-            (.planning, .purchaseFocus(root: .planning, spaceID: space, focus: .wait(id)))
-        case .purchaseReview(let space, let id):
-            (.planning, .purchaseFocus(root: .planning, spaceID: space, focus: .review(id)))
+        case .overview, .add, .trip: .overview
+        case .planning, .upcoming, .budget, .subscription, .purchaseWait, .purchaseReview: .planning
+        case .capital, .accounts, .account: .capital
+        case .record: .transactions
+        }
+    }
+
+    private static func route(of link: SystemSurfaceLink) -> ShellRoute? {
+        switch link {
+        case .overview, .planning, .capital, .add, .upcoming: nil
+        case .budget(let space, let id): .budget(root: .planning, spaceID: space, budgetID: id)
+        case .accounts(let space): .accounts(root: .capital, spaceID: space)
+        case .account(let space, let id): .accountUnit(root: .capital, spaceID: space, unitID: id)
+        case .trip(let space, let id): .overview(spaceID: space, .trip(tripID: id))
+        case .record(let space, let id): .transactionEvent(root: .transactions, spaceID: space, eventID: id)
+        case .subscription(let space, let id): .subscription(root: .planning, spaceID: space, ownerID: id)
+        case .purchaseWait(let space, let id): .purchaseFocus(root: .planning, spaceID: space, focus: .wait(id))
+        case .purchaseReview(let space, let id): .purchaseFocus(root: .planning, spaceID: space, focus: .review(id))
         }
     }
 }

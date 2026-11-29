@@ -41,18 +41,20 @@
             for lot in inventory {
                 guard let text = lotQuantities[lot.lot.id], !text.isEmpty else { continue }
                 guard
-                    let quantity = try? NativeLocalizedDecimalInput.parse(
+                    let quantity = NativeLocalizedDecimalInput.value(
                         text, maximumFractionDigits: 38, localeIdentifier: locale.identifier)
                 else { return nil }
                 if quantity.isZero { continue }
-                guard let value = try? SpecificLotQuantity(lot: lot.lot, quantity: quantity) else { return nil }
+                guard let value = NativeInvestmentCalculation.lotQuantity(lot: lot.lot, quantity: quantity) else {
+                    return nil
+                }
                 selected.append(value)
             }
             return selected
         }
         private var inventory: [CostInventoryLot] {
             guard let read = ledger.financialRead,
-                let calculation = try? InvestmentEngine.evaluate(
+                let calculation = NativeInvestmentCalculation.value(
                     input.source, read: read, cutoff: input.date, at: Date())
             else { return [] }
             return calculation.cost.value?.inventory.lots ?? []

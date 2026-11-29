@@ -3,13 +3,23 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    struct NativeAnalysisConsentChoices {
+        let units: Set<EntityID<AccountUnit>>
+        let cutoff: FinancialDate
+        let language: NativeAnalysisLanguage
+        let model: NativeAnalysisModelInfo
+        let spending: NativeSpendingRequest
+        var domains: Set<NativeConversationDomain> = []
+    }
+
     enum NativeAnalysisConsent {
-        static func request(  // swiftlint:disable:this function_parameter_count
-            read: FinancialEngineRead, units: Set<EntityID<AccountUnit>>, cutoff: FinancialDate,
-            language: NativeAnalysisLanguage, model: NativeAnalysisModelInfo, spending: NativeSpendingRequest,
+        static func request(
+            read: FinancialEngineRead, choices: NativeAnalysisConsentChoices,
             conversation asked: NativeConversationRequest, thread: EntityID<AIConversation>?,
-            review: NativeAIReviewMark? = nil, domains: Set<NativeConversationDomain> = []
+            review: NativeAIReviewMark? = nil
         ) throws -> NativeAccountAnalysisRequest {
+            let units = choices.units, cutoff = choices.cutoff, language = choices.language
+            let model = choices.model, spending = choices.spending, domains = choices.domains
             let now = Date(), space = read.basis.spaceID, principal = read.basis.principal
             let metadata = try RecordMetadata(spaceID: space, createdAt: now)
             let scope = try NativeAccountAnalysisRequest.scope(spaceID: space, domains: domains)
@@ -55,7 +65,7 @@
             calendar.timeZone = .current
             let components = calendar.dateComponents([.year, .month, .day], from: date)
             guard let year = components.year, let month = components.month, let day = components.day else { return nil }
-            return try? .init(year: year, month: month, day: day)
+            return FinancialDate.ifValid(year: year, month: month, day: day)
         }
     }
 #endif

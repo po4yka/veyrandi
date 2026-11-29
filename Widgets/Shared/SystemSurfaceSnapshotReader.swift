@@ -7,9 +7,14 @@ enum SystemSurfaceSnapshotReader {
     }
 
     static func read() -> SystemSurfaceSnapshot? {
-        guard let container = containerURL(),
-            let data = try? Data(contentsOf: SystemSurfaceSnapshotFile.url(in: container))
-        else { return nil }
-        return try? SystemSurfaceSnapshotFile.decode(data)
+        guard let container = containerURL() else { return nil }
+        do {
+            return try SystemSurfaceSnapshotFile.decode(Data(contentsOf: SystemSurfaceSnapshotFile.url(in: container)))
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        } catch {
+            NativeFailureLog.record("widget snapshot read", error)
+            return nil
+        }
     }
 }

@@ -217,6 +217,7 @@ class Rule:
     exclude: tuple[str, ...] = ()
     names: tuple[str, ...] = ()
     strings: bool = False
+    hard: bool = False
 
     def applies(self, path: str) -> bool:
         def under(prefixes: tuple[str, ...]) -> bool:
@@ -250,7 +251,7 @@ RULES: dict[str, Rule] = {
             r"\.(?:double|float)Value\b|\b(?:Double|Float|CGFloat)\s*\(\s*truncating:"
             r"|\b(?:Double|Float|CGFloat)\s*\([^()\n]*canonicalString"
         ),
-        "Keep amounts exact; reuse an existing plotted value for chart geometry (docs/numerical-contracts.md).",
+        "Keep amounts exact; for chart geometry use ExactDecimal.doubleApproximation (docs/numerical-contracts.md).",
     ),
     "money-double": Rule(
         None,
@@ -262,6 +263,12 @@ RULES: dict[str, Rule] = {
         None,
         "Delete the declaration: no code in its file uses this private or fileprivate name.",
         find=unused_private,
+    ),
+    "ui-storage": Rule(
+        re.compile(r"\bUserDefaults\b|@AppStorage\b"),
+        "Read and write device preferences through NativeDevicePreferenceStore (docs/architecture/module-contracts.md).",
+        ("Sources/VeyrandiUI",),
+        hard=True,
     ),
     "swiftlint-disable": Rule(
         re.compile(r"\bswiftlint:disable\b"),
@@ -600,6 +607,17 @@ RULES: dict[str, Rule] = {
         UI,
         strings=True,
     ),
+    "directional-symbol": Rule(
+        re.compile(
+            r"\"(?:chevron|arrow|arrowshape|arrowtriangle)(?:\.compact)?\.(?:left|right)"
+            r"(?!\.(?:arrow|and)\b)(?:\.[\w.]*)?\""
+        ),
+        "A symbol that points along the reading direction uses its forward or backward name, such as "
+        "chevron.forward, so it mirrors in a right-to-left layout "
+        "(docs/design/spec/11-iphone-ipad-accessibility-and-localization.md).",
+        UI,
+        strings=True,
+    ),
 }
 Counts = dict[str, dict[str, int]]
 
@@ -719,6 +737,14 @@ def compare(baseline: Counts, actual: Counts) -> tuple[list[str], list[str]]:
     for rule, selected in RULES.items():
         advice = selected.advice
         old, new = baseline.get(rule, {}), actual.get(rule, {})
+        if selected.hard:
+            if any(old.values()):
+                grew.append(f"{BASELINE.name}: {rule} is a hard rule and has no baseline. Remove its counts.")
+            for name, after in sorted(new.items()):
+                if after:
+                    grew.append(f"{name}: {after} {rule}, none allowed. {advice} "
+                                f"List them: python3 tools/swift_rules.py list {rule} {name}")
+            continue
         for name in sorted(set(old) | set(new)):
             before, after = old.get(name, 0), new.get(name, 0)
             if after > before:
@@ -736,7 +762,11 @@ def read_baseline() -> Counts:
 
 
 def write_baseline(actual: Counts) -> None:
-    trimmed = {rule: {name: n for name, n in per_area.items() if n} for rule, per_area in actual.items()}
+    trimmed = {
+        rule: {name: n for name, n in per_area.items() if n}
+        for rule, per_area in actual.items()
+        if not RULES[rule].hard
+    }
     BASELINE.write_text(json.dumps(trimmed, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
@@ -756,7 +786,9 @@ def command_update(args: argparse.Namespace) -> int:
         return 1
     actual = counts(sources(), sources(keep_strings=True))
     known = {rule: per_area for rule, per_area in read_baseline().items() if rule in RULES}
-    grew, _ = compare(known, {rule: per_area for rule, per_area in actual.items() if rule in known})
+    grew, _ = compare(
+        known, {rule: per_area for rule, per_area in actual.items() if rule in known or RULES[rule].hard}
+    )
     if grew and BASELINE.exists():
         print("The baseline cannot grow.", *grew, sep="\n  ")
         return 1

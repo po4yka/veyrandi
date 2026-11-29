@@ -89,7 +89,7 @@ extension NativeStoreConfiguration {
                         life: services.life,
                         attachments: try SwiftDataAttachmentStore(
                             storeURL: book.storeURL(.attachments, in: rootURL), spaceID: book.spaceID,
-                            downloader: NativePersonalSyncComposition.attachmentSource(
+                            downloader: try NativePersonalSyncComposition.attachmentSource(
                                 spaceID: book.spaceID, root: rootURL), ledger: services.ledger))))
         }
         let service = NativeDataSnapshotService(
@@ -202,6 +202,16 @@ extension NativeStoreConfiguration {
             try SwiftDataLedgerCommandReviewStore(storeURL: $0, spaceID: activeSpaceID)
         }
         let executor = reviewedExecutor(ledger: ledger, reviews: reviews)
+        let attachments: SwiftDataAttachmentStore?
+        do {
+            attachments = try SwiftDataAttachmentStore(
+                storeURL: book.storeURL(.attachments, in: rootURL), spaceID: activeSpaceID,
+                downloader: try NativePersonalSyncComposition.attachmentSource(spaceID: activeSpaceID, root: rootURL),
+                ledger: ledger)
+        } catch {
+            NativeStoreLog.failure("store attachments", error)
+            attachments = nil
+        }
         return NativeLocalServices(
             ledger: ledger,
             drafts: try await store(.entryDrafts) {
@@ -221,10 +231,7 @@ extension NativeStoreConfiguration {
             life: try await store(.life) {
                 try SwiftDataLifeBookStore(storeURL: $0, spaceID: activeSpaceID, ledger: ledger)
             },
-            attachments: try? SwiftDataAttachmentStore(
-                storeURL: book.storeURL(.attachments, in: rootURL), spaceID: activeSpaceID,
-                downloader: NativePersonalSyncComposition.attachmentSource(spaceID: activeSpaceID, root: rootURL),
-                ledger: ledger)
+            attachments: attachments
         )
     }
 

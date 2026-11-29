@@ -113,13 +113,16 @@ extension PortfolioReturnEngine {
                     absoluteError: policy.normalizedEvaluationError)
             }
             return .conditionallyUnique(root)
-        } catch let error as AnalyticError {
-            if case .uncertainEvaluation(let evidence) = error {
-                if let estimate = try? boundedResidual(evidence, policy: policy) {
-                    return .conditionallyUnique(estimate)
+        } catch let failure as AnalyticError {
+            guard case .uncertainEvaluation(let evidence) = failure else { return .numericalFailure(failure) }
+            do {
+                guard let estimate = try boundedResidual(evidence, policy: policy) else {
+                    return .numericalFailure(failure)
                 }
+                return .conditionallyUnique(estimate)
+            } catch {
+                return .numericalFailure(failure)
             }
-            return .numericalFailure(error)
         }
     }
 
@@ -150,7 +153,8 @@ extension PortfolioReturnEngine {
         let scale = try magnitudes.sorted { try $0.compared(to: $1) == .orderedAscending }.last ?? .one
         return try values.map { entry in
             let normalized = try entry.value.divided(by: scale).quantized(using: DecimalQuantization(scale: 15))
-            guard let scalar = Double(normalized.value.canonicalString), scalar.isFinite else {
+            let scalar = normalized.value.doubleApproximation
+            guard scalar.isFinite else {
                 throw AnalyticError.nonfiniteValue
             }
             return (scalar, Double(start.days(to: entry.date)) / 365)

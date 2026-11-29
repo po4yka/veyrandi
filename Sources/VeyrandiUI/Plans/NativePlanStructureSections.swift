@@ -146,8 +146,7 @@
         }
 
         @ViewBuilder private func stageNotes(_ figures: NativePlanFigures) -> some View {
-            if let total = try? plan.stages.dropFirst().reduce(
-                plan.stages.first?.amount, { try $0?.adding($1.amount) }),
+            if let total = plan.stagesTotal,
                 let cash = figures.cost.cash, total.currency == cash.currency
             {
                 if total.amount > cash.amount {

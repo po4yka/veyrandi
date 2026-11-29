@@ -55,9 +55,17 @@ declarations alone do not prove another app exists.
 | Application | Use cases, scope/authority checks, orchestration, command/query results, adapter interfaces | Concrete database/network clients, views, duplicated finance formulas |
 | Persistence | Local store adapter, record loading/commit, attachments and approved durable queues | Financial policy, remote provider SDKs, navigation, UI state |
 | Integrations | Platform and remote adapters, authorization, source capture, normalized external evidence | Direct ledger mutation, domain totals, presentation state, authorization bypass |
-| UI | Native presentation, scoped observable state, navigation, drafts and review controls | Authoritative balances, database writes, secret storage, raw provider calls |
+| UI | Native presentation, scoped observable state, navigation, drafts and review controls | Authoritative balances, database writes, secret storage, raw provider calls, `UserDefaults` and `@AppStorage` |
 | CLI | The `veyrandi` command: JSON commands over a local book folder | Views, network, provider calls |
 | App targets | Concrete construction, dependency injection, scene and lifecycle wiring, capability composition | Finance calculations and duplicated use-case orchestration |
+
+UI reads and writes small device preferences, such as a chosen folder or a seen
+mark, through `NativeDevicePreferenceStore` from Application. Persistence
+implements it with `UserDefaultsPreferenceStore`, and App injects one shared
+store into the `nativeDevicePreferences` environment value. A view observes the
+value through that environment value. Previews and tests use
+`NativeMemoryPreferenceStore`. The [`ui-storage`](../rules.md#source-rules) source rule
+fails for each `UserDefaults` or `@AppStorage` in the UI module.
 
 A module can contain several cohesive implementations behind a small interface.
 Do not make a module, repository, or protocol for every entity. Add a seam when

@@ -1,15 +1,16 @@
 #if os(iOS) && DEBUG
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     private enum TrendLinePreviewFixture {
         static let days: [FinancialDate] = [(8, 31), (9, 7), (9, 14), (9, 21), (9, 24)].compactMap {
-            try? FinancialDate(year: 2026, month: $0.0, day: $0.1)
+            FinancialDate.ifValid(year: 2026, month: $0.0, day: $0.1)
         }
 
         static func points(_ amounts: [String?], locale: Locale) -> [NativeTrendPoint] {
             zip(days, amounts).map { day, amount in
-                let money = amount.flatMap { try? Money($0, currency: .eur) }
+                let money = amount.flatMap { Money.ifValid($0, currency: .eur) }
                 return NativeTrendPoint(
                     day: day, value: money.map { OverviewPresentation.geometry($0) }, isCurrent: day.month == 9,
                     spoken: money.map { OverviewPresentation.spoken($0, estimated: false, locale: locale) } ?? "")
@@ -106,7 +107,7 @@
             }
             .task {
                 while cycles, !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(1.5))
+                    do { try await Task.sleep(for: .seconds(1.5)) } catch { break }
                     selection = selection == nil ? selectedIndex.map { TrendLinePreviewFixture.days[$0] } : nil
                 }
             }

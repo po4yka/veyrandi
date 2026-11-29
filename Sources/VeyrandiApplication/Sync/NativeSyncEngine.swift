@@ -35,7 +35,7 @@ public actor NativeSyncEngine {
     static let keyWaitLimit = 3
     private static let batchBytes = 1_000_000
 
-    private let queue: NativeSyncSpaceQueue
+    let queue: NativeSyncSpaceQueue
 
     public init(spaceID: SpaceID, services: Services) {
         self.spaceID = spaceID
@@ -49,10 +49,14 @@ public actor NativeSyncEngine {
         let account = try await ownerAccount()
         try await ledger().requireRebuildable(spaceID: spaceID)
         if let existing = try await services.transport.keyRecord(spaceID: spaceID) {
-            guard let kit = try await services.keys.kit(spaceID: spaceID),
-                let key = try? services.crypto.open(existing, epoch: 1, with: kit),
-                try await services.keys.key(spaceID: spaceID) == key
-            else { throw NativeSyncError.alreadyEnabled }
+            guard let kit = try await services.keys.kit(spaceID: spaceID) else { throw NativeSyncError.alreadyEnabled }
+            let key: NativeSyncKey
+            do {
+                key = try services.crypto.open(existing, epoch: 1, with: kit)
+            } catch {
+                throw NativeSyncError.alreadyEnabled
+            }
+            guard try await services.keys.key(spaceID: spaceID) == key else { throw NativeSyncError.alreadyEnabled }
             try await remember(existing, account: account)
             let state = try await services.state.read(spaceID: spaceID) ?? freshState()
             try await services.state.save(state, spaceID: spaceID)
@@ -66,7 +70,11 @@ public actor NativeSyncEngine {
         do {
             try await services.transport.createKeyRecord(record, spaceID: spaceID)
         } catch NativeSyncError.alreadyEnabled {
-            try? await services.keys.remove(spaceID: spaceID)
+            do {
+                try await services.keys.remove(spaceID: spaceID)
+            } catch {
+                NativeFailureLog.record("Sync key cleanup", error)
+            }
             throw NativeSyncError.alreadyEnabled
         }
         try await remember(record, account: account)
@@ -184,7 +192,7 @@ public actor NativeSyncEngine {
         try await saveWhileEnabled(state)
     }
 
-    private func ledger() throws -> any NativeSyncLedger {
+    func ledger() throws -> any NativeSyncLedger {
         guard let ledger = services.ledger else { throw DomainValidationError.invalidState("sync without a book") }
         return ledger
     }
@@ -232,9 +240,14 @@ extension NativeSyncEngine {
             }
             throw NativeSyncError.cloudCopyRemoved
         }
-        guard let kit = try await services.keys.kit(spaceID: spaceID),
-            let current = try? services.crypto.open(record, epoch: 1, with: kit), current == key
-        else { throw NativeSyncError.keyReplaced }
+        guard let kit = try await services.keys.kit(spaceID: spaceID) else { throw NativeSyncError.keyReplaced }
+        let current: NativeSyncKey
+        do {
+            current = try services.crypto.open(record, epoch: 1, with: kit)
+        } catch {
+            throw NativeSyncError.keyReplaced
+        }
+        guard current == key else { throw NativeSyncError.keyReplaced }
     }
 
     private func upload(_ current: NativeSyncState, ring: [Int: NativeSyncKey]) async throws -> NativeSyncState {
@@ -270,7 +283,7 @@ extension NativeSyncEngine {
         return state
     }
 
-    private func requireEnabled() async throws {
+    func requireEnabled() async throws {
         guard try await services.keys.key(spaceID: spaceID) != nil else { throw NativeSyncError.missingKey }
     }
 
@@ -282,135 +295,4 @@ extension NativeSyncEngine {
         }
     }
 
-}
-
-extension NativeSyncEngine {
-    private func downloadWithSnapshot(
-        _ state: NativeSyncState, ring: [Int: NativeSyncKey]
-    ) async throws -> NativeSyncState {
-        do {
-            return try await download(state, ring: ring)
-        } catch NativeSyncSnapshotError.incomplete where state.token != nil {
-            var full = state
-            full.token = nil
-            return try await download(full, ring: ring)
-        }
-    }
-
-    private func download(_ current: NativeSyncState, ring: [Int: NativeSyncKey]) async throws -> NativeSyncState {
-        var state = current
-        let arrived = state.keyWaits.filter { ring[$0.key] != nil }
-        for epoch in arrived.keys { state.keyWaits[epoch] = nil }
-        if arrived.values.contains(where: { $0 >= Self.keyWaitLimit }) { state.token = nil }
-        let fetched = try await services.transport.fetch(spaceID: spaceID, after: state.token)
-        var incoming: [NativeSyncCommand] = []
-        var deviceRecords: [NativeSyncEnvelope] = []
-        var missing: Set<Int> = []
-        for envelope in fetched.envelopes {
-            if ring[envelope.header.epoch] == nil, envelope.header.epoch > 1 {
-                missing.insert(envelope.header.epoch)
-                state.unreadable.insert(envelope.header.objectID)
-                continue
-            }
-            if envelope.header.format == NativeSyncHeader.deviceFormat
-                || envelope.header.format == NativeSyncHeader.removalFormat
-            {
-                deviceRecords.append(envelope)
-                continue
-            }
-            guard let command = open(envelope, ring: ring) else {
-                state.unreadable.insert(envelope.header.objectID)
-                continue
-            }
-            state.unreadable.remove(envelope.header.objectID)
-            incoming.append(command)
-        }
-        state = applyDeviceRecords(deviceRecords, to: state, ring: ring)
-        try await requireEnabled()
-        let known = try await incoming.isEmpty ? [] : Set(ledger().journalEvents(spaceID: spaceID).map(\.operationID))
-        let fresh = incoming.filter { !known.contains($0.operationID) }
-        let merge = try await ledger().merge(incoming, held: state.held, spaceID: spaceID)
-        state.uploaded.formUnion(incoming.map(\.operationID))
-        state.received.formUnion(fresh.map(\.operationID))
-        state = record(merge.held, in: state)
-        let waiting = missing.filter { state.keyWaits[$0, default: 0] < Self.keyWaitLimit }
-        for epoch in waiting { state.keyWaits[epoch, default: 0] += 1 }
-        for epoch in missing.subtracting(waiting) { state.keyWaits[epoch] = Self.keyWaitLimit }
-        if !missing.isEmpty { try? await services.access?.refreshKeys(spaceID: spaceID) }
-        if waiting.isEmpty { state.token = fetched.token }
-        return state
-    }
-
-    private func record(_ rejected: [NativeSyncCommand], in current: NativeSyncState) -> NativeSyncState {
-        var state = current
-        state.held = rejected
-        let previous = Dictionary(state.conflicts.map { ($0.operationID, $0) }, uniquingKeysWith: { first, _ in first })
-        state.conflicts = state.held.map { command in
-            previous[command.operationID]
-                ?? .init(
-                    operationID: command.operationID,
-                    origin: state.received.contains(command.operationID) ? .otherDevice : .thisDevice,
-                    committedAt: command.committedAt)
-        }
-        return state
-    }
-
-    private func seal(_ command: NativeSyncCommand, key: NativeSyncKey, epoch: Int) throws -> NativeSyncEnvelope {
-        var plaintext = Data()
-        withUnsafeBytes(of: command.order.bigEndian) { plaintext.append(contentsOf: $0) }
-        withUnsafeBytes(of: command.committedAt.timeIntervalSinceReferenceDate.bitPattern.bigEndian) {
-            plaintext.append(contentsOf: $0)
-        }
-        plaintext.append(command.payload)
-        let header = NativeSyncHeader(spaceID: spaceID, objectID: command.operationID, epoch: epoch)
-        return try services.crypto.seal(plaintext, header: header, key: key)
-    }
-
-    private func freshState() -> NativeSyncState { .init(deviceID: services.device.id ?? UUID()) }
-
-    private func open(_ envelope: NativeSyncEnvelope, ring: [Int: NativeSyncKey]) -> NativeSyncCommand? {
-        guard envelope.header.spaceID == spaceID, envelope.header.format == NativeSyncHeader.format,
-            let key = ring[envelope.header.epoch], let plaintext = try? services.crypto.open(envelope, key: key),
-            plaintext.count > 16
-        else { return nil }
-        let order = plaintext.prefix(8).reduce(UInt64(0)) { $0 << 8 | UInt64($1) }
-        let bits = plaintext.dropFirst(8).prefix(8).reduce(UInt64(0)) { $0 << 8 | UInt64($1) }
-        let seconds = Double(bitPattern: bits)
-        guard seconds.isFinite, order <= NativeSyncCommand.maximumOrder else { return nil }
-        return .init(
-            operationID: envelope.header.objectID, order: order,
-            committedAt: Date(timeIntervalSinceReferenceDate: seconds), payload: Data(plaintext.dropFirst(16)))
-    }
-}
-
-extension NativeSyncEngine {
-    public func dismiss(_ conflict: NativeSyncConflict) async throws {
-        try await queue.run { try await self.dismissed(conflict) }
-    }
-
-    private func dismissed(_ conflict: NativeSyncConflict) async throws {
-        guard var state = try await services.state.read(spaceID: spaceID) else { return }
-        state.dismissed.insert(conflict.operationID)
-        try await services.state.save(state, spaceID: spaceID)
-    }
-
-    public func versions(of conflict: NativeSyncConflict) async throws -> NativeSyncConflictVersions {
-        guard let command = try await held(conflict) else { return .init(records: []) }
-        return try await ledger().versions(of: command, spaceID: spaceID)
-    }
-
-    public func keepRejected(_ conflict: NativeSyncConflict, at instant: Date = Date()) async throws {
-        try await queue.run {
-            guard let command = try await self.held(conflict),
-                try await self.services.state.read(spaceID: self.spaceID)?.dismissed.contains(conflict.operationID)
-                    != true
-            else { return }
-            try await self.ledger().reapply(command, spaceID: self.spaceID, at: instant)
-            try await self.dismissed(conflict)
-        }
-    }
-
-    private func held(_ conflict: NativeSyncConflict) async throws -> NativeSyncCommand? {
-        try await services.state.read(spaceID: spaceID)?.held.first { $0.operationID == conflict.operationID }
-    }
 }

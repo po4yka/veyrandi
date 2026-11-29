@@ -31,11 +31,8 @@
   "debug-only-file": {},
   "decimal-to-double": {
     "App": 2,
-    "Sources/VeyrandiApplication": 7,
     "Sources/VeyrandiCore": 1,
-    "Sources/VeyrandiIntegrations": 1,
-    "Sources/VeyrandiUI": 16,
-    "Widgets": 1
+    "Sources/VeyrandiIntegrations": 1
   },
   "device-idiom": {
     "App": 1,
@@ -44,6 +41,7 @@
   "direct-haptic": {
     "Sources/VeyrandiUI": 2
   },
+  "directional-symbol": {},
   "dynamic-code": {},
   "fixed-sleep": {
     "UITests": 2
@@ -112,10 +110,9 @@
   "swiftdata-cloud-sync": {},
   "swiftlint-disable": {
     "App": 5,
-    "Sources/VeyrandiApplication": 56,
+    "Sources/VeyrandiApplication": 55,
     "Sources/VeyrandiCore": 6,
     "Sources/VeyrandiPersistence": 8,
-    "Sources/VeyrandiUI": 20,
     "Tests": 9,
     "Widgets": 1
   },
@@ -123,7 +120,7 @@
     "App": 1,
     "Mac": 13,
     "Share": 1,
-    "Sources/VeyrandiUI": 229,
+    "Sources/VeyrandiUI": 228,
     "Widgets": 29
   },
   "system-text-weight": {
@@ -143,18 +140,7 @@
     "Sources/VeyrandiUI": 2,
     "Widgets": 4
   },
-  "try-optional": {
-    "App": 67,
-    "Mac": 4,
-    "Share": 2,
-    "Sources/VeyrandiApplication": 189,
-    "Sources/VeyrandiCLI": 1,
-    "Sources/VeyrandiCore": 11,
-    "Sources/VeyrandiIntegrations": 45,
-    "Sources/VeyrandiPersistence": 32,
-    "Sources/VeyrandiUI": 642,
-    "Widgets": 12
-  },
+  "try-optional": {},
   "ui-bundle-module": {
     "Sources/VeyrandiUI": 4
   },

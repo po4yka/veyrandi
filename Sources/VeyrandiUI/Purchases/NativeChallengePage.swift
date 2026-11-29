@@ -25,7 +25,7 @@
                         Text(verbatim: "\(text.day(challenge.period.start)) – \(text.day(challenge.period.end))")
                         NativeChallengeStatusText(session: session, challenge: challenge, read: read, today: today)
                         let expenses =
-                            (try? NativeChallenges.expenses(challenge, ledger: book, through: today)) ?? []
+                            NativeChallenges.expensesIfAvailable(challenge, ledger: book, through: today)
                         NavigationLink {
                             NativeOverviewSourceRecords(eventIDs: Set(expenses.map(\.event)), title: "Source records")
                         } label: {
@@ -61,8 +61,8 @@
             _ challenge: NativeSpendingChallenge, book: LedgerBook, today: FinancialDate
         ) -> some View {
             let states =
-                (try? NativeChallenges.days(challenge, ledger: book, captures: session.book.captures, today: today))
-                ?? []
+                NativeChallenges.daysIfAvailable(
+                    challenge, ledger: book, captures: session.book.captures, today: today) ?? []
             Section {
                 ForEach(states, id: \.day) { item in
                     LabeledContent {

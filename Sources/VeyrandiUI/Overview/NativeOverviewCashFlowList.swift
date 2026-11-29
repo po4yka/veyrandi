@@ -20,7 +20,7 @@
         }
 
         private var categoryRows: some View {
-            let groups = (try? NativeOverviewProjection.chartCategories(snapshot.categories)) ?? []
+            let groups = NativeOverviewProjection.chartCategoriesIfAvailable(snapshot.categories) ?? []
             return Section {
                 ForEach(Array(groups.enumerated()), id: \.offset) { _, category in
                     NativeOverviewFlowSourceRow(category: category)

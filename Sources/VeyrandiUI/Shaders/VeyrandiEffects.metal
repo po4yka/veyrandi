@@ -1,6 +1,6 @@
-// The four native shader effects of Veyrandi (DESIGN.md section 10). No effect adds a color of its own: the
-// frost grain and the ink edge are transient alpha masks, and the sweep band uses the label color that the
-// caller passes.
+// The five native shader effects of Veyrandi (DESIGN.md section 10). No effect adds a color of its own: the
+// frost grain and the ink edge are transient alpha masks, the sweep band uses the label color, and the unit
+// ring uses the aurora color that the caller passes.
 #include <SwiftUI/SwiftUI_Metal.h>
 #include <metal_stdlib>
 using namespace metal;
@@ -67,4 +67,13 @@ static float veyrandiNoise(float value) {
     float top = phase * (size.y + band) - band;
     bool inside = position.y >= top && position.y < top + band;
     return inside ? label * half(opacity) : half4(0.0h);
+}
+
+/// Unit ring light: a soft band of `light` at `radius` from `center`, `width` points wide, on a clear layer.
+/// The caller passes the color of the aurora mood, so the band adds no color of its own.
+[[ stitchable ]] half4 veyrandiRingLight(
+    float2 position, half4 color, float2 center, float radius, float width, half4 light
+) {
+    float bell = exp(-pow((length(position - center) - radius) / max(width, 1.0), 2.0));
+    return light * half(bell) * color.a;
 }

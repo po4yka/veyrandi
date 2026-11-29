@@ -1,12 +1,13 @@
 #if os(iOS) && DEBUG
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     private enum CapitalTilePreviewFixture {
         static let dates: [FinancialDate] = [(4, 30), (5, 31), (6, 30), (7, 31), (8, 31), (9, 24)]
-            .compactMap { try? FinancialDate(year: 2026, month: $0.0, day: $0.1) }
+            .compactMap { FinancialDate.ifValid(year: 2026, month: $0.0, day: $0.1) }
 
-        static func money(_ amount: String?) -> Money? { amount.flatMap { try? Money($0, currency: .eur) } }
+        static func money(_ amount: String?) -> Money? { amount.flatMap { Money.ifValid($0, currency: .eur) } }
 
         static func months(_ changes: [String?]) -> [NativeNetWorthTileMonth] {
             zip(dates, changes).map { NativeNetWorthTileMonth(date: $0, change: money($1)) }
