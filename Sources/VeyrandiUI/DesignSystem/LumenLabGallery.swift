@@ -6,6 +6,7 @@
         enum LumenLabCase: String, CaseIterable, Identifiable, Sendable {
             case reserve
             case spectrum
+            case fan
             case hem
             case capital
             case dayLine
@@ -21,6 +22,7 @@
                 switch self {
                 case .reserve: "Planning: the reserve"
                 case .spectrum: "Analytics: the spectrum"
+                case .fan: "Analytics: the spectrum, target forms"
                 case .hem: "Capital: the hem"
                 case .capital: "Capital: the lead on the optics light"
                 case .dayLine: "Transactions: the day line"
@@ -246,6 +248,7 @@
                 switch item {
                 case .reserve: LumenLabReserveHero(preset: reserve)
                 case .spectrum: LumenLabSpectrumHero(hidden: hidden)
+                case .fan: LumenLabFanHero()
                 case .hem: LumenLabHemHero(preset: hem)
                 case .capital: EmptyView()
                 case .dayLine: LumenLabDayLineHero(hidden: hidden)
