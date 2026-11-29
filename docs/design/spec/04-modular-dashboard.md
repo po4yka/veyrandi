@@ -133,7 +133,7 @@ category, an account, or a trip. A screen shows at most one summary sentence car
 a story page (section 7) is its own form.
 Rows or a chart follow it. The `DifferenceCard` snapshot tests show the
 Overview hero and its sentence in the value, state, text size, and hidden cases.
-Sticker styles and kinds, sentences with several stickers, and count, percent,
+Chip kinds, sentences with several chips, and count, percent,
 days, and pace heroes stay proposals (section 15). The card surface is settled:
 see Surface below.
 
@@ -157,15 +157,28 @@ see Surface below.
   with a line height of 1.2. An amount in a sentence uses the sentence size and
   weight, with its currency at the same size. The hero figure style applies to a
   standalone figure only. All data spans use the label color, income
-  included. The chart and the rows below the sentence carry the positive color. A
-  chip uses Geist Medium at 0.86 of the sentence size. **Owner decision
-  (2026-10-07):** on a card in the page, the sentence uses the Title 3 text style
-  (20 points).
-- Chip: a capsule around an icon and short text, with its height set by the line.
-  The glyph uses the category color for a category (Lucide) or the label color for
-  another entity. The fill is the category tile color or a neutral fill. The chip
-  text uses the label color. The plain form of the fit rule keeps the glyph with the
-  first word. **Owner decision (2026-10-07):** the glyph of an inline chip is a
+  included. The chart and the rows below the sentence carry the positive color.
+  **Owner decision (2026-11-29):** the name in a chip uses the size and the weight
+  of the sentence. This replaces Geist Medium at 0.86 of the sentence size.
+  **Owner decision (2026-10-07):** on a card in the page, the sentence uses the
+  Title 3 text style (20 points).
+- Chip: a mark and short text in a capsule shape, with its height set by the line.
+  **Owner decision (2026-11-29):** the mark of a category is a round glass bead of
+  the category color with the glyph (Lucide) in the on-identity color and no tilt.
+  A trail of light of the category starts at the bead, has the shape of the capsule,
+  and is clear at the trailing end, so the chip has no trailing edge. A mark after
+  the chip, such as a colon, is flush to the last letter of the name. The chip of
+  another entity has a neutral bead in a closed capsule with the neutral fill. The
+  chip text uses the label color. In a right-to-left layout the bead is at the
+  right end and the light goes to the left. With Increase Contrast or Reduce
+  Transparency the bead is a flat disc and the capsule is a closed opaque fill;
+  Increase Contrast adds a line of 1 pt in the category color. The one unit of
+  each inner space is one eighth of the capsule height: one unit from the bead to
+  the capsule edge, two units from the bead to the name. The
+  [chip record](../lumen-elements-chip.md) holds the measured values, and the token
+  source holds the strength of the light with its contrast check. The plain form
+  of the fit rule keeps the glyph with the first word; there the glyph uses the
+  category color for a category or the label color for another entity. **Owner decision (2026-10-07):** the glyph of an inline chip is a
   custom symbol made from the Lucide icon. It scales and aligns with the text.
 - **Owner decision (2026-10-06):** a chip shows its capsule only when the whole chip,
   with the punctuation after it, fits on one line. Then the chip does not break.
@@ -210,7 +223,8 @@ see Surface below.
   in place of the hero. **Owner decision (2026-10-07):** a future month without
   records does the same.
 - Motion: when a value changes, only the changed digits roll, as in Amount update
-  (section 10). Words do not animate. A replaced chip crossfades. A change of state,
+  (section 10). Words do not animate. A replaced chip plays the chip cast
+  (Chip change in section 10). A change of state,
   such as Incomplete or Estimate, crossfades the whole sentence. Hiding and showing
   amounts follow Hide or show amounts in section 10. No reveal, typing, or stagger on
   first view.

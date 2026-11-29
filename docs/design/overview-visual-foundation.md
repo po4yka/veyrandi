@@ -131,6 +131,10 @@ each with light, dark, and two Increase Contrast values. The veil opacity is
   the top category, income green for Net worth, warning for Liabilities, the
   tint for the others. The wash adds no meaning that the title does not give.
   Increase Contrast removes it.
+- The chip of a summary sentence carries a trail of light of its category
+  (DESIGN.md section 4, Chip). The light uses the dark appearance value of the
+  category color in the two appearances. Its peak values are `chipLight` of the
+  token source, and the token gate holds the contrast of the name on it.
 - Category colors keep the existing assets: one category, one color.
 
 ## Typography

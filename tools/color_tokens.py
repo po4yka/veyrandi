@@ -25,7 +25,7 @@ MODES = ('light', 'dark', 'icl', 'icd')
 BASE = {'light': 'light', 'dark': 'dark', 'icl': 'light', 'icd': 'dark'}  # appearance of each mode
 IC_OF = {'icl': 'light', 'icd': 'dark'}
 REQUIRED = ('modes', 'defaultPalette', 'palettes', 'status', 'categories', 'onIdentity', 'system',
-            'trackAlpha', 'tileMix', 'veilAlpha', 'surfaces', 'floors')
+            'trackAlpha', 'tileMix', 'chipLight', 'veilAlpha', 'surfaces', 'floors')
 COVER_COLORSET_ROLES = ('Deep', 'Mid', 'Pale')
 COLORSET_ROLES = {'Tint': 'tint', 'TintInk': 'onTint', 'ChartInk': 'ink', 'ChartNeutral': 'neutral'}
 OVERVIEW_COLORSET_SOURCES = {
@@ -240,6 +240,20 @@ def gate(d):
                     fails.append(f'--c-{k} [{m}] on {s}: {contrast(c, s):.2f} is lower than its normal value '
                                  f'{contrast(v[IC_OF[m]], s):.2f}')
             check(f'--on-identity on --c-{k}', d['onIdentity'][m], c, graphic(m), m)
+            if chroma_hue(c)[0] > floors['achromaticChroma']:
+                # The chip of a summary sentence: the name is on the light of its category (DESIGN.md section 4, Chip).
+                # The light is the dark value in both appearances; the gate uses the peak of the trail below the focus spot.
+                chip, lit = d['chipLight'], v['icd' if m in IC_OF else 'dark']
+                for s in surfaces(m) + [d['lumen'][role][m] for role in ('page', 'card')]:
+                    flat = over(lit, s, chip['flat'][base])
+                    check(f'--label on the flat chip of --c-{k}', sysd['label'][base], flat, text(m), m)
+                    if m not in IC_OF:
+                        spot = over('#FFFFFF', lit, chip['focusWhite'][base])
+                        light = over(spot, over(lit, s, chip['trail'][base]), chip['focus'][base])
+                        check(f'--label on the chip light of --c-{k}', sysd['label'][base], light, text(m), m)
+                if m == 'light' and contrast(v['dark'], '#000000') <= contrast(c, '#000000'):
+                    fails.append(f'--c-{k} dark value {v["dark"]} is not lighter than its light value {c}: '
+                                 'the chip light needs the lighter value')
         for p, pal in d['palettes'].items():
             check(f'{p} cover text on --cv-deep', '#FFFFFF', pal['cover']['deep'], floors['text'][1], m)
 

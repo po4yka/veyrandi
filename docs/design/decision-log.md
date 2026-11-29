@@ -294,3 +294,12 @@ The owner looked at the Simulator images of the hem, the hero mark of the Capita
 - A thread of a hero bundle can have a fall of brightness that is not data, the two mood colors along its length, and a glow in dark appearance. This is a named exception of the grammar of the [Lumen elements plan](lumen-elements-plan.md#13-the-shared-grammar).
 - The highlight band of a tilt changes a hero thread by 30 % at most. This is a start value; the final value comes from the device. The first limit was 15 %.
 - On the hem the lit part of the selected ray is the dotted guide of the scrub marker.
+
+The owner looked at the sentence chip in the Lumen lab over six rounds and answered the questions of the [chip record](lumen-elements-chip.md) and of the [integration record](lumen-elements-integration.md#9-owner-answers-2026-11-29). The chip of a summary sentence gets a new form in production (section 4, Chip; section 9; section 10, Chip change).
+
+- The chip is not a sticker. Its mark is a round glass bead with a trail of light that has no trailing edge (look J of the record). The sticker stays on the trip cover.
+- The gem in the chip is round and has no tilt. The tilt of 6 degrees stays only on a trip cover. This replaces decision 1 of the Lumen elements plan for the chip.
+- A change of the chip plays the cast: one motion with one front. It takes 0.45 s, the long duration, not the 0.9 s of the Lumen duration.
+- Only the hero of a root moves in a loop. The chip moves only as the result of an event.
+- The name in a chip uses the size and the weight of the sentence. This replaces Geist Medium at 0.86 of the sentence size (2026-10-07).
+- When an amount follows a chip, the English strings use the colon of the decision of 2026-10-14, as the Russian strings do.

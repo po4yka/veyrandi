@@ -463,15 +463,18 @@ History: the lead sheet of a root was Paper (`#F2F2F7` light, `#1C1C1E` dark,
 owner decision 2026-10-08). The three layers replaced it on 2026-11-22
 (Surfaces, glass, and light, above).
 
-Restrained stickers are the default decorative treatment for an existing sentence
-chip or trip cover. Use a small solid tile, a keyline, and a tilt of 6 degrees. The
-shadow is 3 pt offset, 6 pt blur, and 28% black in the UI (prototype values). Keep
-the flat treatment available. Adapt the keyline to dark
-surfaces. Keep the one-chip sentence limit and current category/account/trip
+The restrained sticker is the decorative treatment of a trip cover. Use a small
+solid tile, a keyline, and a tilt of 6 degrees. The shadow is 3 pt offset, 6 pt
+blur, and 28% black in the UI (prototype values). Adapt the keyline to dark
+surfaces. **Owner decision (2026-11-29):** the chip of a summary sentence is not a
+sticker. It is a round bead with a trail of light and no tilt, keyline, or shadow
+([section 4](04-modular-dashboard.md#summary-sentence-card), Chip). The light of
+the chip is a gradient in content; it is a Lumen value, as the tile wash is.
+Keep the one-chip sentence limit and current category/account/trip
 meanings. This does not accept new chip kinds, multiple chips, or Ink surfaces.
 Sticker presentation must not become chart ink, text decoration, or repeated
 ornament. SF Symbols still own controls; Lucide still owns category/context glyphs.
-Since 2026-10-13, stickers keep this treatment with the ink, cover, and category
+Since 2026-10-13, the sticker keeps this treatment with the ink, cover, and category
 values of the palette subsection above.
 
 Custom artwork follows the repository's `ios-app-icons` skill. In-app illustrations
