@@ -3,7 +3,7 @@
     import VeyrandiCore
 
     enum LumenLabChipLook: String, CaseIterable, Sendable {
-        case pool, crescent, open, slab, share, thread, soft
+        case pool, crescent, open, slab, share, thread, soft, trail, threads, comb
 
         var title: String {
             switch self {
@@ -14,6 +14,9 @@
             case .share: "E. Track and share"
             case .thread: "F. Gem on a thread"
             case .soft: "H. Soft light"
+            case .trail: "J. Bead and light trail"
+            case .threads: "K. Bead and thread light"
+            case .comb: "K. Bead and threads only"
             }
         }
     }
@@ -113,9 +116,11 @@
         let pixel: CGFloat
         var kind = LumenLabChipGem.tilted
         var share = 0.53
+        var bead = false
+        var motion = LumenLabChipMotion.rest
 
-        private var peak: Double { dark ? 0.52 : 0.62 }
-        private var floor: Double { dark ? 0.14 : 0.2 }
+        var peak: Double { dark ? 0.52 : 0.62 }
+        var floor: Double { dark ? 0.14 : 0.2 }
 
         func ground(_ plan: LumenLabChipPlan, in context: GraphicsContext) {
             let capsule = Path(roundedRect: plan.capsule, cornerRadius: plan.capsule.height / 2, style: .continuous)
@@ -124,6 +129,7 @@
             case .share: return track(plan, capsule: capsule, in: context)
             case .thread: return thread(plan, in: context)
             case .soft: return softLight(plan, in: context)
+            case .trail, .threads, .comb: return identity(plan, capsule: capsule, in: context)
             case .pool, .crescent, .open: break
             }
             guard let lit else {
@@ -271,8 +277,10 @@
             var tilted = context
             tilted.translateBy(x: center.x, y: center.y)
             tilted.rotate(by: turn)
+            tilted.scaleBy(x: max(motion.flip, 0.02), y: 1)
             tilted.translateBy(x: -center.x, y: -center.y)
             tilted.fill(shape, with: .color(kind == .soft && !dark ? (lit ?? body) : body))
+            if bead { refraction(plan, shape: shape, tile: tile, in: tilted) }
             let back = -turn.radians
             let ray = CGVector(
                 dx: plan.light.dx * cos(back) - plan.light.dy * sin(back),
@@ -320,7 +328,9 @@
                     glyph: glyph.typographicBounds.rect, runs: union, baseline: glyph.typographicBounds.origin.y,
                     light: light, metrics: metrics)
                 paint.ground(plan, in: context)
-                for run in line where run[ChipGlyphMark.self] == nil { context.draw(run) }
+                for run in line where run[ChipGlyphMark.self] == nil {
+                    if run[ChipMark.self] != nil { name(run, plan: plan, in: context) } else { context.draw(run) }
+                }
                 paint.gem(plan, glyph: glyph, in: context)
             }
         }
@@ -335,6 +345,8 @@
         var full = false
         var gem = LumenLabChipGem.tilted
         var tuned = false
+        var bead = false
+        var motion = LumenLabChipMotion.rest
         @Environment(\.self) private var environment
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.displayScale) private var displayScale
@@ -365,14 +377,17 @@
                 .foregroundStyle(Lumen.secondaryInk)
                 .lineHeight(.multiple(factor: 1.2))
                 .fixedSize(horizontal: false, vertical: true)
-                .textRenderer(
-                    LumenLabChipRenderer(
-                        paint: LumenLabChipPaint(
-                            look: look, dark: colorScheme == .dark, body: tile, lit: lit, pixel: 1 / displayScale,
-                            kind: gem),
-                        light: light,
-                        metrics: LumenLabChipMetrics(
-                            unit: size, inset: full ? 0.2 : LumenLabChipPlan.pad, tuned: tuned)))
+                .textRenderer(renderer(size: size))
+        }
+
+        private func renderer(size: CGFloat) -> LumenLabChipRenderer {
+            var paint = LumenLabChipPaint(
+                look: look, dark: colorScheme == .dark, body: tile, lit: lit, pixel: 1 / displayScale, kind: gem)
+            paint.bead = bead
+            paint.motion = motion
+            return LumenLabChipRenderer(
+                paint: paint, light: light,
+                metrics: LumenLabChipMetrics(unit: size, inset: full ? 0.2 : LumenLabChipPlan.pad, tuned: tuned))
         }
 
         private var tile: Color {

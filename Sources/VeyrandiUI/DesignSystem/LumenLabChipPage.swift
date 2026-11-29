@@ -10,34 +10,70 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 22) {
-                row("G. Before: the third round") { native(.pool, .round) }
-                row("G. After: the spacing corrected") { native(.pool, .round, tuned: true) }
-                row("G. After, soft round gem") { native(.pool, .soft, tuned: true) }
-                row("G. After, other hues") {
+                row("G. Capsule and pool (fourth round)") { native(.pool, .round, tuned: true) }
+                ForEach([LumenLabChipLook.trail, .threads, .comb], id: \.self) { look in
+                    row(look.title) { identity(look, chip(.housing, "Housing", "house"), light) }
+                }
+                LumenLabChipMotionPage(light: light)
+                row("J. Tilt to the leading side") {
+                    identity(.trail, chip(.housing, "Housing", "house"), Self.vector(-1))
+                }
+                row("J. Tilt to the trailing side") {
+                    identity(.trail, chip(.housing, "Housing", "house"), Self.vector(1))
+                }
+                row("J and K. Other hues") {
                     VStack(alignment: .leading, spacing: 10) {
-                        native(.pool, .round, chip(.eating, "Eating out", "utensils"), tuned: true)
-                        native(.pool, .round, chip(.transport, "Transport", "bus"), tuned: true)
-                        native(.pool, .round, chip(.groceries, "Groceries", "shopping-basket"), tuned: true)
+                        identity(.trail, chip(.eating, "Eating out", "utensils"), light)
+                        identity(.trail, chip(.transport, "Transport", "bus"), light)
+                        identity(.threads, chip(.groceries, "Groceries", "shopping-basket"), light)
                     }
                 }
-                row("G. Before, in a line") { account(tuned: false) }
-                row("G. After, in a line") { account(tuned: true) }
-                row("G. After, right-to-left") {
+                row("J. Right-to-left") {
                     LumenLabChipSentence(
-                        chip: chip(.housing, "السكن", "house"), look: .pool, light: light,
-                        lead: "أكبر حصة ذهبت إلى", amount: Self.amount, full: true, gem: .round, tuned: true
+                        chip: chip(.housing, "السكن", "house"), look: .trail, light: light,
+                        lead: "أكبر حصة ذهبت إلى", amount: Self.amount, full: true, gem: .round, tuned: true, bead: true
                     )
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .environment(\.layoutDirection, .rightToLeft)
                 }
-                row("G. After, the name at 0.86 of the sentence size") {
-                    native(.pool, .round, full: false, tuned: true)
-                }
+                fourthRound
                 thirdRound
                 softRound
                 secondRound
                 firstRound
             }
+        }
+
+        @ViewBuilder private var fourthRound: some View {
+            row("G. Before: the third round") { native(.pool, .round) }
+            row("G. After: the spacing corrected") { native(.pool, .round, tuned: true) }
+            row("G. After, soft round gem") { native(.pool, .soft, tuned: true) }
+            row("G. After, other hues") {
+                VStack(alignment: .leading, spacing: 10) {
+                    native(.pool, .round, chip(.eating, "Eating out", "utensils"), tuned: true)
+                    native(.pool, .round, chip(.transport, "Transport", "bus"), tuned: true)
+                    native(.pool, .round, chip(.groceries, "Groceries", "shopping-basket"), tuned: true)
+                }
+            }
+            row("G. Before, in a line") { account(tuned: false) }
+            row("G. After, in a line") { account(tuned: true) }
+            row("G. After, right-to-left") {
+                LumenLabChipSentence(
+                    chip: chip(.housing, "السكن", "house"), look: .pool, light: light,
+                    lead: "أكبر حصة ذهبت إلى", amount: Self.amount, full: true, gem: .round, tuned: true
+                )
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .environment(\.layoutDirection, .rightToLeft)
+            }
+            row("G. After, the name at 0.86 of the sentence size") {
+                native(.pool, .round, full: false, tuned: true)
+            }
+        }
+
+        private func identity(_ look: LumenLabChipLook, _ chip: SummaryChip, _ light: CGVector) -> some View {
+            LumenLabChipSentence(
+                chip: chip, look: look, light: light, lead: Self.lead, amount: Self.amount, full: true, gem: .round,
+                tuned: true, bead: true)
         }
 
         @ViewBuilder private var thirdRound: some View {
@@ -87,6 +123,37 @@
             row("H. Soft light, soft round gem") { native(.soft, .soft) }
         }
 
+        static func vector(_ tilt: Double) -> CGVector {
+            let turn = (15 + 20 * tilt) * Double.pi / 180
+            return CGVector(dx: sin(turn), dy: cos(turn))
+        }
+
+        private func chip(_ color: CategoryColor, _ name: String, _ glyph: String) -> SummaryChip {
+            SummaryChip(kind: .category(EntityID(), color: OverviewColors.category(color)), name: name, glyph: glyph)
+        }
+
+        private func sentence(_ look: LumenLabChipLook, _ chip: SummaryChip, _ light: CGVector) -> some View {
+            LumenLabChipSentence(chip: chip, look: look, light: light, lead: Self.lead, amount: Self.amount)
+        }
+
+        private func today(_ treatment: SummaryChipTreatment) -> some View {
+            SummarySentence(chip: chip(.housing, "Housing", "house"), trailing: "") { chip in
+                let money = Text(verbatim: Self.amount).foregroundStyle(.primary).monospacedDigit()
+                return Text("\(Text(verbatim: Self.lead)) \(chip) \(money).")
+            }
+            .environment(\.summaryChipTreatment, treatment)
+            .environment(\.lumenLight, light)
+        }
+
+        private func row(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(verbatim: title).font(.caption).foregroundStyle(Lumen.secondaryInk)
+                content()
+            }
+        }
+    }
+
+    extension LumenLabChipPage {
         @ViewBuilder private var secondRound: some View {
             ForEach([LumenLabChipLook.pool, .slab], id: \.self) { look in
                 row(look.title) { sentence(look, chip(.housing, "Housing", "house"), light) }
@@ -168,35 +235,6 @@
                 )
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .environment(\.layoutDirection, .rightToLeft)
-            }
-        }
-
-        static func vector(_ tilt: Double) -> CGVector {
-            let turn = (15 + 20 * tilt) * Double.pi / 180
-            return CGVector(dx: sin(turn), dy: cos(turn))
-        }
-
-        private func chip(_ color: CategoryColor, _ name: String, _ glyph: String) -> SummaryChip {
-            SummaryChip(kind: .category(EntityID(), color: OverviewColors.category(color)), name: name, glyph: glyph)
-        }
-
-        private func sentence(_ look: LumenLabChipLook, _ chip: SummaryChip, _ light: CGVector) -> some View {
-            LumenLabChipSentence(chip: chip, look: look, light: light, lead: Self.lead, amount: Self.amount)
-        }
-
-        private func today(_ treatment: SummaryChipTreatment) -> some View {
-            SummarySentence(chip: chip(.housing, "Housing", "house"), trailing: "") { chip in
-                let money = Text(verbatim: Self.amount).foregroundStyle(.primary).monospacedDigit()
-                return Text("\(Text(verbatim: Self.lead)) \(chip) \(money).")
-            }
-            .environment(\.summaryChipTreatment, treatment)
-            .environment(\.lumenLight, light)
-        }
-
-        private func row(_ title: String, @ViewBuilder content: () -> some View) -> some View {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: title).font(.caption).foregroundStyle(Lumen.secondaryInk)
-                content()
             }
         }
     }
