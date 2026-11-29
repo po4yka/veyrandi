@@ -44,14 +44,13 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Hero kit
 
-- LumenHeroLoop is the one owner of the stop conditions of a hero loop: on screen, scene active, Reduce Motion, Low Power Mode, and a thermal state of serious or critical. (`Sources/VeyrandiUI/DesignSystem/LumenHeroClock.swift`)
-- The loop time counts only while the loop runs, and a speed change keeps the time of that moment, so a pause or a new pace does not make the threads jump. (`Sources/VeyrandiUI/DesignSystem/LumenHeroMath.swift`)
+- LumenLoop holds the time of a hero loop, as it does for the light, so the app has one loop clock. LumenLoopGate holds the stop conditions of a hero loop: on screen, scene active, Reduce Motion, Low Power Mode, and a thermal state of serious or critical. (`Sources/VeyrandiUI/DesignSystem/LumenHeroClock.swift`)
+- LumenHeroPace keeps the loop time of the moment of a speed change, so a new pace does not make the threads jump. (`Sources/VeyrandiUI/DesignSystem/LumenHeroMath.swift`)
 - The highlight band is a gradient of a fixed shape above the thread layer in one compositing group. A tilt moves the gradient and draws no canvas again. (`Sources/VeyrandiUI/DesignSystem/LumenHeroBandLayer.swift`)
 - In light appearance the band removes a part of the threads with the destination-out blend mode. In dark appearance it adds a masked copy of the thread layer with the plus-lighter blend mode, because no blend mode can make a layer more opaque than it is. The two results are the values of LumenHeroBand.strength. (`Sources/VeyrandiUI/DesignSystem/LumenHeroBandLayer.swift`)
-- With no tilt source, with Reduce Motion, or with Increase Contrast, the band modifier returns its content with no compositing group, so the picture is the one without the kit. Apply the band to a layer that has no state: the branch gives the layer a new identity. (`Sources/VeyrandiUI/DesignSystem/LumenHeroBandLayer.swift`)
+- With no tilt source, with no live tilt, with Reduce Motion, or with Increase Contrast, the band modifier returns its content with no compositing group, so the picture is the one without the kit. Apply the band to a layer that has no state: the branch gives the layer a new identity. (`Sources/VeyrandiUI/DesignSystem/LumenHeroBandLayer.swift`)
 - The hero mirrors its layer for a right-to-left reading direction, so the band takes the opposite lean there and moves with the device, not with the layout. (`Sources/VeyrandiUI/DesignSystem/LumenHeroBandLayer.swift`)
-- Shortcut: LumenOpticsResponses has no value that tells if the tilt is live. A lean of exactly zero on the two axes is read as no tilt, and the band is not drawn. Replace this with a value of the responses when the light optics give one. (`Sources/VeyrandiUI/DesignSystem/LumenHeroBandLayer.swift`)
-- Shortcut: the light optics responses are in a DEBUG condition, so LumenHeroTilt reads them only in a DEBUG build and gives no tilt in a release build. Remove the condition when the responses are production code. (`Sources/VeyrandiUI/DesignSystem/LumenHeroBandLayer.swift`)
+- Shortcut: LumenOpticsResponses has no value that tells if the tilt is live. A lean of exactly zero on the two axes is read as no tilt, and the band is not drawn. While the tilt is not live, the band reads it two times each second, not for each frame. Replace the two with a value of the responses when the light optics give one. (`Sources/VeyrandiUI/DesignSystem/LumenHeroBandLayer.swift`)
 
 ### VeyrandiUI: Liquid Glass layout
 

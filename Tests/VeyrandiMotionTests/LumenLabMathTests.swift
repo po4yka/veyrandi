@@ -7,7 +7,7 @@
         static let tilts = Array(stride(from: -1.0, through: 1.0, by: 0.05))
         static let places = Array(stride(from: 0.0, through: 1.0, by: 0.01))
 
-        @Test("The highlight band changes a thread by 30 percent at most", arguments: [false, true])
+        @Test("The highlight band changes a thread by 25 percent at most", arguments: [false, true])
         func bandLimit(dark: Bool) {
             for tilt in Self.tilts {
                 for place in Self.places {
@@ -15,7 +15,7 @@
                         let gain = LumenHeroBand.gain(at: place, tilt: tilt)
                         let change = abs(LumenHeroBand.strength(base, gain: gain, dark: dark) - base) / base
                         #expect(change <= LumenHeroBand.limit + 1e-9)
-                        #expect(change <= 0.3 + 1e-9)
+                        #expect(change <= 0.25 + 1e-9)
                     }
                 }
             }

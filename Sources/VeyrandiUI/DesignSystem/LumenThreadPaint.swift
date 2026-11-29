@@ -12,8 +12,8 @@
     }
 
     extension LumenRootBackdrop {
-        init(mood: LumenMood, hero: LumenHeroMood?) {
-            self.init(mood: hero?.lumen ?? mood)
+        init(mood: LumenMood, hero: LumenHeroMood?, optics: Bool = false) {
+            self.init(mood: hero?.lumen ?? mood, optics: optics)
         }
     }
 

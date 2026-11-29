@@ -7,7 +7,7 @@ enum LumenHeroMood: Hashable, Sendable {
 }
 
 enum LumenHeroBand {
-    static let limit = 0.3
+    static let limit = 0.25
     static let width = 0.14
     static let reach = 0.42
     static let spread = 2.5
@@ -89,34 +89,16 @@ enum LumenHeroThreads {
     }
 }
 
-struct LumenHeroFlow: Equatable, Sendable {
+struct LumenHeroPace: Equatable, Sendable {
     private var phase = 0.0
-    private var resumed: Date?
+    private var mark = 0.0
 
-    var isRunning: Bool { resumed != nil }
-
-    static func runs(
-        onScreen: Bool, sceneActive: Bool, reduceMotion: Bool, lowPower: Bool, hot: Bool
-    ) -> Bool {
-        onScreen && sceneActive && !reduceMotion && !lowPower && !hot
+    func time(at elapsed: Double, speed: Double) -> Double {
+        phase + (elapsed - mark) * speed
     }
 
-    static func isHot(_ state: ProcessInfo.ThermalState) -> Bool {
-        state == .serious || state == .critical
-    }
-
-    func time(at date: Date, speed: Double) -> Double {
-        phase + (resumed.map { max(date.timeIntervalSince($0), 0) } ?? 0) * speed
-    }
-
-    mutating func set(running: Bool, speed: Double, at date: Date) {
-        guard running != isRunning else { return }
-        phase = time(at: date, speed: speed)
-        resumed = running ? date : nil
-    }
-
-    mutating func change(speed old: Double, at date: Date) {
-        phase = time(at: date, speed: old)
-        if isRunning { resumed = date }
+    mutating func change(from speed: Double, at elapsed: Double) {
+        phase = time(at: elapsed, speed: speed)
+        mark = elapsed
     }
 }

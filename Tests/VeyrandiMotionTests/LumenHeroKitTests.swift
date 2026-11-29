@@ -4,11 +4,9 @@ import Testing
 
 @Suite("Lumen hero kit (docs/design/lumen-elements-integration.md)")
 struct LumenHeroKitTests {
-    static let start = Date(timeIntervalSinceReferenceDate: 1000)
-
     @Test("The band limit has one value")
     func bandLimit() {
-        #expect(LumenHeroBand.limit == 0.3)
+        #expect(LumenHeroBand.limit == 0.25)
     }
 
     @Test("The composited band gives the strength of the band math", arguments: [false, true])
@@ -94,35 +92,15 @@ struct LumenHeroKitTests {
         #expect(LumenHeroThreads.ease(2) == 1)
     }
 
-    @Test("A loop runs only on screen in an active scene with no stop condition")
-    func loopRule() {
-        for mask in 0..<32 {
-            let flags = (0..<5).map { mask & (1 << $0) != 0 }
-            let runs = LumenHeroFlow.runs(
-                onScreen: flags[0], sceneActive: flags[1], reduceMotion: flags[2], lowPower: flags[3], hot: flags[4])
-            #expect(runs == (flags[0] && flags[1] && !flags[2] && !flags[3] && !flags[4]))
-        }
-        #expect(!LumenHeroFlow.isHot(.nominal))
-        #expect(!LumenHeroFlow.isHot(.fair))
-        #expect(LumenHeroFlow.isHot(.serious))
-        #expect(LumenHeroFlow.isHot(.critical))
-    }
-
-    @Test("The loop time stops in a pause and does not jump at a speed change")
-    func flowTime() {
-        var flow = LumenHeroFlow()
-        #expect(flow.time(at: Self.start.addingTimeInterval(50), speed: 1) == 0)
-        flow.set(running: true, speed: 1, at: Self.start)
-        #expect(flow.time(at: Self.start.addingTimeInterval(4), speed: 1) == 4)
-        flow.change(speed: 1, at: Self.start.addingTimeInterval(4))
-        #expect(flow.time(at: Self.start.addingTimeInterval(4), speed: 2) == 4)
-        #expect(flow.time(at: Self.start.addingTimeInterval(6), speed: 2) == 8)
-        flow.set(running: false, speed: 2, at: Self.start.addingTimeInterval(6))
-        #expect(!flow.isRunning)
-        #expect(flow.time(at: Self.start.addingTimeInterval(60), speed: 2) == 8)
-        flow.change(speed: 2, at: Self.start.addingTimeInterval(60))
-        flow.set(running: true, speed: 0.5, at: Self.start.addingTimeInterval(100))
-        #expect(flow.time(at: Self.start.addingTimeInterval(104), speed: 0.5) == 10)
-        #expect(flow.time(at: Self.start.addingTimeInterval(90), speed: 0.5) == 8)
+    @Test("The loop time does not jump at a speed change")
+    func pace() {
+        var pace = LumenHeroPace()
+        #expect(pace.time(at: 4, speed: 1) == 4)
+        pace.change(from: 1, at: 4)
+        #expect(pace.time(at: 4, speed: 2) == 4)
+        #expect(pace.time(at: 6, speed: 2) == 8)
+        pace.change(from: 2, at: 6)
+        #expect(pace.time(at: 6, speed: 0.5) == 8)
+        #expect(pace.time(at: 10, speed: 0.5) == 10)
     }
 }

@@ -91,7 +91,7 @@
         }
 
         @Test(
-            "The overlay band covers 15 percent at most and keeps a lit thread stronger", arguments: [0.04, 0.14, 0.2])
+            "The overlay band covers 25 percent at most and keeps a lit thread stronger", arguments: [0.04, 0.14, 0.2])
         func band(width: Double) {
             for tilt in LumenLabMathTests.tilts {
                 for place in LumenLabMathTests.places {

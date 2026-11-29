@@ -3,25 +3,13 @@
 
     @MainActor
     struct LumenHeroTilt: DynamicProperty {
-        #if DEBUG
-            @Environment(\.lumenOpticsResponses) private var responses
-        #endif
+        @Environment(\.lumenOpticsResponses) private var responses
 
-        var hasSource: Bool {
-            #if DEBUG
-                return responses != nil
-            #else
-                return false
-            #endif
-        }
+        var hasSource: Bool { responses != nil }
 
         func value(at date: Date) -> Double? {
-            #if DEBUG
-                guard let lean = responses?.moment(at: date).tilt, lean != .zero else { return nil }
-                return min(max(lean.x / LumenOpticsResponses.limit, -1), 1)
-            #else
-                return nil
-            #endif
+            guard let lean = responses?.moment(at: date).tilt, lean != .zero else { return nil }
+            return min(max(lean.x / LumenOpticsResponses.limit, -1), 1)
         }
     }
 
@@ -51,37 +39,43 @@
 
     private struct LumenHeroBandLayer: ViewModifier {
         let across: Double
-        private var loop = LumenHeroLoop()
+        private var gate = LumenLoopGate()
         private var tilt = LumenHeroTilt()
+        @State private var live = false
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.layoutDirection) private var direction
 
         static var frame: Double { 1.0 / 60.0 }
+        static var idle: Double { 0.5 }
 
         init(across: Double) {
             self.across = across
         }
 
         func body(content: Content) -> some View {
-            if tilt.hasSource, loop.moves, contrast != .increased {
-                loop.watch(
-                    content
-                        .overlay {
-                            TimelineView(.animation(minimumInterval: Self.frame, paused: !loop.runs)) { timeline in
-                                if let lean = tilt.value(at: timeline.date) {
-                                    band(content, lean: direction == .rightToLeft ? -lean : lean)
-                                }
-                            }
-                        }
-                        .compositingGroup())
+            if tilt.hasSource, gate.moves, contrast != .increased {
+                let interval = live ? Self.frame : Self.idle
+                gate.watch(
+                    TimelineView(.animation(minimumInterval: interval, paused: !gate.runs)) { timeline in
+                        let lean = tilt.value(at: timeline.date)
+                        layer(content, lean: lean).onChange(of: lean != nil, initial: true) { _, now in live = now }
+                    })
             } else {
                 content
             }
         }
 
-        @ViewBuilder private func band(_ content: Content, lean: Double) -> some View {
-            let center = LumenHeroBand.center(tilt: lean)
+        @ViewBuilder private func layer(_ content: Content, lean: Double?) -> some View {
+            if let lean {
+                let center = LumenHeroBand.center(tilt: direction == .rightToLeft ? -lean : lean)
+                content.overlay { band(content, center: center) }.compositingGroup()
+            } else {
+                content
+            }
+        }
+
+        @ViewBuilder private func band(_ content: Content, center: Double) -> some View {
             if colorScheme == .dark {
                 content.opacity(LumenHeroBand.limit)
                     .mask { LumenHeroBandShape(stops: LumenHeroBandShape.dark, center: center, across: across) }
