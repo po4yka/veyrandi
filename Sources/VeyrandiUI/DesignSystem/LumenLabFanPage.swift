@@ -27,6 +27,7 @@
         @State private var preset: LumenLabFanPreset
         @State private var hidden: Bool
         @State private var selection: Int?
+        private let options: LumenLabFanOptions
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
 
@@ -36,6 +37,7 @@
             _texture = State(initialValue: words.lazy.compactMap(LumenLabFanTexture.init).first ?? .soft)
             _preset = State(initialValue: words.lazy.compactMap(LumenLabFanPreset.init).first ?? .sample)
             _hidden = State(initialValue: words.contains("hidden"))
+            options = LumenLabFanOptions(words: words)
             _selection = State(
                 initialValue: words.lazy.compactMap { $0.hasPrefix("s") ? Int($0.dropFirst()) : nil }.first)
         }
@@ -48,13 +50,20 @@
 
         var body: some View {
             let groups = groups
+            let chosen = options.figure ? selection.flatMap { groups.indices.contains($0) ? groups[$0] : nil } : nil
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: "Expense · September").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
-                LumenMoneyText(money: LumenLabText.money(groups.reduce(0) { $0 + $1.amount }), size: .hero)
-                    .environment(\.amountsHidden, hidden)
-                LumenLabFanMark(groups: groups, form: form, texture: texture, hidden: hidden, selection: $selection)
-                    .padding(.top, 12)
-                if form == .wide, !hidden { list(groups) }
+                Text(verbatim: chosen?.name ?? "Expense · September")
+                    .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                LumenMoneyText(
+                    money: LumenLabText.money(chosen?.amount ?? groups.reduce(0) { $0 + $1.amount }), size: .hero
+                )
+                .environment(\.amountsHidden, hidden)
+                LumenLabFanMark(
+                    groups: groups, form: form, texture: texture, options: options, hidden: hidden,
+                    selection: $selection
+                )
+                .padding(.top, 12)
+                if form == .wide, !hidden, options.list { list(groups) }
                 Picker(selection: $form) {
                     ForEach(LumenLabFanForm.allCases, id: \.self) { Text(verbatim: $0.rawValue).tag($0) }
                 } label: {

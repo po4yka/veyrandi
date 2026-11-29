@@ -39,6 +39,30 @@
         }
     }
 
+    struct LumenLabFanOptions: Equatable, Sendable {
+        var figure = false
+        var decimals = false
+        var threadLights = false
+        var least = true
+        var hiddenFan = false
+        var press = false
+        var list = true
+        var band = LumenLabBand.limit
+        var glowBand = false
+
+        init(words: [String] = []) {
+            figure = words.contains("figure")
+            decimals = words.contains("decimals")
+            threadLights = words.contains("lights")
+            least = !words.contains("nomin")
+            hiddenFan = words.contains("hiddenfan")
+            press = words.contains("press")
+            list = !words.contains("nolist")
+            band = words.contains("band30") ? 0.3 : LumenLabBand.limit
+            glowBand = words.contains("glowband")
+        }
+    }
+
     enum LumenLabFanShares {
         static func whole(_ amounts: [Double], into units: Int) -> [Int] {
             let parts = amounts.map { $0.isFinite ? max(0, $0) : 0 }
@@ -52,8 +76,9 @@
             return counts
         }
 
-        static func threads(_ amounts: [Double]) -> [Int] {
+        static func threads(_ amounts: [Double], least: Bool = true) -> [Int] {
             var counts = whole(amounts, into: LumenLabThread.count)
+            guard least else { return counts }
             for index in counts.indices where amounts[index] > 0 && counts[index] == 0 {
                 guard let donor = counts.indices.max(by: { counts[$0] < counts[$1] }), counts[donor] > 1 else { break }
                 counts[donor] -= 1
@@ -82,13 +107,19 @@
         let width: Double
         let form: LumenLabFanForm
         let row: Double
+        var keep: [Int] = []
 
         var bundle: Double { Double(LumenLabThread.count) * Self.pitch }
         var gap: Double { form == .wide ? 8 : 14 }
         var text: Double { form == .wide ? min(max(0.28 * width, 96), 120) : min(max(0.36 * width, 118), 160) }
         var finish: Double { width - text - 8 }
         var entry: Double { min(max(0.1 * width, 28), 48) }
-        var heights: [Double] { counts.map { $0 > 0 ? max(row, Double($0 - 1) * Self.pitch + gap) : 0 } }
+        var heights: [Double] {
+            counts.indices.map {
+                counts[$0] > 0 ? max(row, Double(counts[$0] - 1) * Self.pitch + gap) : (keep.contains($0) ? row : 0)
+            }
+        }
+        var listed: [Int] { counts.indices.filter { counts[$0] > 0 || keep.contains($0) } }
         var height: Double { max(heights.reduce(0, +), bundle + 2 * Self.margin + 2) }
         var middle: Double { height / 2 }
         var top: Double { middle - bundle / 2 - Self.margin }

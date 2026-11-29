@@ -5,6 +5,7 @@
 
     private struct LumenLabFanBand: View {
         let width: CGFloat
+        var limit = LumenLabBand.limit
         @Environment(\.lumenLabTilt) private var tilt
         @Environment(\.lumenLabBandWidth) private var bandWidth
         @Environment(\.colorScheme) private var scheme
@@ -13,7 +14,6 @@
 
         var body: some View {
             let dark = scheme == .dark
-            let limit = LumenLabBand.limit
             let moves = tilt != nil && contrast != .increased && !reduceMotion
             let stops = (0...32).map { step -> Gradient.Stop in
                 let place = Double(step) / 32
@@ -34,6 +34,7 @@
         let groups: [LumenLabSpectrumGroup]
         let form: LumenLabFanForm
         var texture = LumenLabFanTexture.lines
+        var options = LumenLabFanOptions()
         var hidden = false
         @Binding var selection: Int?
         @Environment(\.colorScheme) private var colorScheme
@@ -46,11 +47,23 @@
         @ScaledMetric(relativeTo: .caption) private var slim: CGFloat = 24
 
         private var counts: [Int] {
-            hidden ? LumenLabFanShares.hidden(groups: groups.count) : LumenLabFanShares.threads(groups.map(\.amount))
+            hidden
+                ? LumenLabFanShares.hidden(groups: groups.count)
+                : LumenLabFanShares.threads(groups.map(\.amount), least: options.least)
         }
 
         private func layout(_ width: CGFloat) -> LumenLabFanLayout {
-            LumenLabFanLayout(counts: counts, width: width, form: form, row: form == .wide ? slim : row)
+            let counts = counts
+            return LumenLabFanLayout(
+                counts: counts, width: width, form: form, row: form == .wide ? slim : row,
+                keep: counts.indices.filter { counts[$0] == 0 && groups[$0].amount > 0 })
+        }
+
+        private func percent(_ group: Int) -> String {
+            let amounts = groups.map(\.amount)
+            guard options.decimals else { return "\(LumenLabFanShares.whole(amounts, into: 100)[group]) %" }
+            let part = LumenLabFanShares.whole(amounts, into: 10000)[group]
+            return "\(part / 100),\(part % 100 < 10 ? "0" : "")\(part % 100) %"
         }
 
         private func kit(_ time: Double?) -> LumenLabFrame {
@@ -64,47 +77,55 @@
         var body: some View {
             GeometryReader { proxy in
                 let layout = layout(proxy.size.width)
-                let tracks = (0..<LumenLabThread.count).map { LumenLabFanTrack(layout: layout, thread: $0) }
-                let shapes = LumenLabFanShapes(layout: layout)
-                let colors = groups.map(\.color)
-                let still = LumenLabFanPaint(
-                    layout: layout, tracks: tracks, shapes: shapes, colors: colors, frame: kit(nil),
-                    selection: selection,
-                    hidden: hidden, texture: texture)
                 ZStack(alignment: .topLeading) {
-                    ZStack {
-                        Canvas { context, _ in still.drawGlow(in: &context) }
-                        Canvas { context, _ in still.drawThreads(in: &context) }
-                            .overlay { LumenLabFanBand(width: CGFloat(layout.finish)) }
-                            .compositingGroup()
-                        LumenLabClock { time in
-                            let moving = LumenLabFanPaint(
-                                layout: layout, tracks: tracks, shapes: shapes, colors: colors, frame: kit(time),
-                                selection: selection, hidden: hidden, texture: texture)
-                            Canvas(rendersAsynchronously: true) { @Sendable context, _ in
-                                moving.drawRuns(in: &context)
+                    layers(layout)
+                        .environment(\.layoutDirection, .leftToRight)
+                        .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
+                        .accessibilityHidden(true)
+                        .contentShape(.rect)
+                        .gesture(
+                            SpatialTapGesture().onEnded { value in
+                                let place =
+                                    direction == .rightToLeft ? proxy.size.width - value.location.x : value.location.x
+                                guard !hidden, let group = layout.group(at: CGPoint(x: place, y: value.location.y))
+                                else { return }
+                                selection = selection == group ? nil : group
                             }
-                        }
-                    }
-                    .environment(\.layoutDirection, .leftToRight)
-                    .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
-                    .accessibilityHidden(true)
-                    .contentShape(.rect)
-                    .gesture(
-                        SpatialTapGesture().onEnded { value in
-                            let place =
-                                direction == .rightToLeft ? proxy.size.width - value.location.x : value.location.x
-                            guard !hidden, let group = layout.group(at: CGPoint(x: place, y: value.location.y))
-                            else { return }
-                            selection = selection == group ? nil : group
-                        }
-                    )
+                        )
                     rows(layout)
                 }
                 .simultaneousGesture(scrub(layout))
             }
             .frame(height: CGFloat(layout(0).height))
             .nativeScrubHaptic(selection)
+        }
+
+        private func paint(
+            _ layout: LumenLabFanLayout, _ tracks: [LumenLabFanTrack], _ shapes: LumenLabFanShapes, time: Double?
+        ) -> LumenLabFanPaint {
+            LumenLabFanPaint(
+                layout: layout, tracks: tracks, shapes: shapes, colors: groups.map(\.color), frame: kit(time),
+                selection: selection, hidden: hidden, texture: texture, options: options)
+        }
+
+        private func layers(_ layout: LumenLabFanLayout) -> some View {
+            let tracks = (0..<LumenLabThread.count).map { LumenLabFanTrack(layout: layout, thread: $0) }
+            let shapes = LumenLabFanShapes(layout: layout)
+            let still = paint(layout, tracks, shapes, time: nil)
+            return ZStack {
+                Canvas { context, _ in still.drawGlow(in: &context) }
+                    .overlay { if options.glowBand { LumenLabFanBand(width: CGFloat(layout.finish), limit: 1) } }
+                    .compositingGroup()
+                Canvas { context, _ in still.drawThreads(in: &context) }
+                    .overlay { LumenLabFanBand(width: CGFloat(layout.finish), limit: options.band) }
+                    .compositingGroup()
+                LumenLabClock { time in
+                    let moving = paint(layout, tracks, shapes, time: time)
+                    Canvas(rendersAsynchronously: true) { @Sendable context, _ in
+                        moving.drawRuns(in: &context)
+                    }
+                }
+            }
         }
 
         private func scrub(_ layout: LumenLabFanLayout) -> some Gesture {
@@ -121,13 +142,12 @@
 
         private func rows(_ layout: LumenLabFanLayout) -> some View {
             let heights = layout.heights
-            let percents = LumenLabFanShares.whole(groups.map(\.amount), into: 100)
             return VStack(alignment: .leading, spacing: 0) {
-                ForEach(layout.shown, id: \.self) { group in
+                ForEach(layout.listed, id: \.self) { group in
                     Button {
                         selection = selection == group ? nil : group
                     } label: {
-                        label(group, percent: percents[group])
+                        label(group, percent: percent(group))
                             .frame(width: CGFloat(layout.text), height: CGFloat(heights[group]), alignment: .leading)
                             .contentShape(.rect)
                     }
@@ -139,13 +159,13 @@
             .padding(.top, CGFloat((layout.height - heights.reduce(0, +)) / 2))
         }
 
-        @ViewBuilder private func label(_ group: Int, percent: Int) -> some View {
-            let chosen = selection == group
-            let faded = selection != nil && !chosen
+        @ViewBuilder private func label(_ group: Int, percent: String) -> some View {
+            let chosen = selection == group && !options.press
+            let faded = selection != nil && selection != group
             if hidden {
                 Capsule().fill(Lumen.secondaryInk.opacity(0.3)).frame(width: 64, height: 6)
             } else if form == .wide {
-                Text(verbatim: "\(groups[group].name)  \(percent) %")
+                Text(verbatim: "\(groups[group].name)  \(percent)")
                     .font(.caption.weight(chosen ? .semibold : .regular)).monospacedDigit().lineLimit(1)
                     .opacity(faded ? 0.4 : 1)
             } else {
@@ -154,7 +174,7 @@
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: groups[group].name)
                             .font(.subheadline.weight(chosen ? .semibold : .regular)).lineLimit(1)
-                        Text(verbatim: "\(amount) · \(percent) %")
+                        Text(verbatim: "\(amount) · \(percent)")
                             .font(.footnote).monospacedDigit().foregroundStyle(Lumen.secondaryInk).lineLimit(1)
                     }
                     Spacer(minLength: 0)

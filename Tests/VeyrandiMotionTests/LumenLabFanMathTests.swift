@@ -50,6 +50,19 @@
             }
         }
 
+        @Test("With no least count, a group with no thread keeps its row")
+        func rowWithNoThread() {
+            let amounts = [860, 420, 120, 22, 8.97]
+            let counts = LumenLabFanShares.threads(amounts, least: false)
+            #expect(counts == [15, 7, 2, 0, 0])
+            #expect(LumenLabFanShares.threads(amounts) == [13, 7, 2, 1, 1])
+            let layout = LumenLabFanLayout(counts: counts, width: 350, form: .prism, row: 44, keep: [3, 4])
+            #expect(layout.shown == [0, 1, 2])
+            #expect(layout.listed == [0, 1, 2, 3, 4])
+            #expect(abs(layout.height - 222.2) < 1e-9)
+            #expect(abs(LumenLabFanLayout(counts: counts, width: 350, form: .prism, row: 44).height - 134.2) < 1e-9)
+        }
+
         @Test("The whole percents of one total add up to 100")
         func percents() {
             #expect(LumenLabFanShares.whole(Self.sample, into: 100) == [52, 22, 13, 7, 6])

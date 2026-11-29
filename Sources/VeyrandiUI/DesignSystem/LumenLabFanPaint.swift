@@ -91,8 +91,9 @@
         let selection: Int?
         let hidden: Bool
         var texture = LumenLabFanTexture.lines
+        var options = LumenLabFanOptions()
 
-        private var gain: Double { frame.dark ? 1 + LumenLabBand.limit : 1 }
+        private var gain: Double { frame.dark ? 1 + options.band : 1 }
         private var lead: Double {
             hidden ? LumenLabThread.out : (frame.dark ? 0.8 : 0.5) * (texture == .lines ? 1 : 0.7)
         }
@@ -137,7 +138,9 @@
             for group in layout.shown {
                 context.stroke(
                     shapes.threads[group],
-                    with: .color(colors[group].opacity((texture == .lines ? 0.5 : 0.3) * strength(group))),
+                    with: .color(
+                        colors[group].opacity(
+                            (texture == .lines ? 0.5 : 0.3) * (options.glowBand ? 2 : 1) * strength(group))),
                     style: StrokeStyle(lineWidth: frame.weight * 2.6, lineCap: .round, lineJoin: .round))
             }
         }
@@ -156,8 +159,15 @@
                 shapes.leads, with: .linearGradient(fade, startPoint: .zero, endPoint: across),
                 style: StrokeStyle(lineWidth: frame.weight))
             drawWedge(in: &context)
-            guard !hidden else { return }
             let style = StrokeStyle(lineWidth: frame.weight, lineJoin: .round)
+            guard !hidden else {
+                guard options.hiddenFan else { return }
+                for group in layout.shown {
+                    context.stroke(
+                        shapes.threads[group], with: .color(frame.ink.opacity(LumenLabThread.out)), style: style)
+                }
+                return
+            }
             for group in layout.shown {
                 context.fill(shapes.bodies[group], with: .color(colors[group].opacity(texture.body * strength(group))))
                 context.stroke(threads(group, edge: false), with: shading(group, texture.inner), style: style)
@@ -216,9 +226,12 @@
             context.stroke(rim, with: .color(.white.opacity(frame.dark ? 0.5 : 0.9)), lineWidth: 1)
         }
 
+    }
+
+    extension LumenLabFanPaint {
         func drawRuns(in context: inout GraphicsContext) {
             guard !hidden else { return }
-            guard texture == .lines else { return drawFronts(in: &context) }
+            guard texture == .lines || options.threadLights else { return drawFronts(in: &context) }
             for (thread, track) in tracks.enumerated() {
                 let group = layout.group(of: thread)
                 guard strength(group) == 1,
