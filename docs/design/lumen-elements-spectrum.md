@@ -1,6 +1,6 @@
 # Lumen elements: the spectrum (2026-11-28)
 
-Status: a dated design record and a proposal, not a rule. It is the audit of the spectrum prototype of the [Lumen elements plan](lumen-elements-plan.md) and a plan to build the element again from zero. The owner put the element in the group "refactor" on 2026-11-28. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes, and the plan owns the grammar and the owner decisions. This record changes none of them. Each number is a start value until the owner sees it on a device. The owner looked at the first renders on 2026-11-28 and found the threads too harsh; [Part 4](#part-4-owner-review-the-threads-and-the-ui-2026-11-28) has the fix, and Part 2 has the values after that review.
+Status: a dated design record and a proposal, not a rule. It is the audit of the spectrum prototype of the [Lumen elements plan](lumen-elements-plan.md) and a plan to build the element again from zero. The owner put the element in the group "refactor" on 2026-11-28. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes, and the plan owns the grammar and the owner decisions. This record changes none of them. Each number is a start value until the owner sees it on a device. The owner looked at the first renders on 2026-11-28 and found the threads too harsh; [Part 4](#part-4-owner-review-the-threads-and-the-ui-2026-11-28) has the fix, and Part 2 has the values after that review. On 2026-11-29 the owner answered the nine questions of this record from pictures; [Owner decisions](#owner-decisions-2026-11-29) has the answers, and Part 2 includes them.
 
 ## Question
 
@@ -22,7 +22,7 @@ What is wrong with the spectrum prototype, and what must a developer build in it
 4. The geometry of the three forms is in tests: no thread comes nearer to the next thread than one pitch in 165 layouts, each group stays in the mark, and the slope stays below 45 degrees on a phone.
 5. The owner found the threads too harsh in each form. The cause is a grating: parallel lines at full strength with the bare page between them. The fix keeps the thread and lowers its contrast to one third to one half: a body under each group, a strength that grows along the thread, and strong threads at the two edges of a group only. The owner selected this soft treatment on 2026-11-29 ([Part 4](#part-4-owner-review-the-threads-and-the-ui-2026-11-28)).
 6. Only the light moves, so the threads are drawn one time. The light is one soft front for each group, white before the prism and in the group color after it. With that light the variant costs 9.7 % to 12.5 % of one core on the Simulator against 11.9 % to 18.0 % for the prototype. No device measured it.
-7. Nine points need an owner answer. They are in [Questions for the owner](#questions-for-the-owner). One of them is a decision of section 3.5 that does not work on this mark: the highlight band at 15 % is not visible.
+7. The owner answered the nine questions of this record on 2026-11-29, each from a sheet of pictures ([Owner decisions](#owner-decisions-2026-11-29)): form A with the prism, one action for a group, one front of light, a neutral fan in hidden mode, and a band on the glow layer in dark appearance, because the highlight band at 15 % is not visible on the threads.
 
 ## Part 1. The audit
 
@@ -184,7 +184,7 @@ The three forms use the same threads, the same colors, the same light, and the s
 | Costs | The fan is as steep as the prototype. The pitch that stays and the straight rays make it clean, not flat | 132 pt more on the root. The name and the percent show two times | The color has no source. Analytics has no mark of its own: it is the Flow chart in threads |
 | Owner decisions | Keeps each decision | Keeps each decision | The decision "the dispersion at the wedge is the only color from optics on this mark" has no object |
 
-**Recommendation: form A.** It keeps the one part of the prototype that worked, it is one object and not two, and it keeps each owner decision. Form B is the answer if the owner finds the fan of form A too steep on the device. Form C needs an owner decision, and this record does not recommend it: the prism is the reason for the color and the identity of the root.
+**Owner decision (2026-11-29): form A, with the prism.** It was the recommendation of this record. It keeps the one part of the prototype that worked, it is one object and not two, and it keeps each owner decision. Form B is the answer if the owner finds the fan of form A too steep on the device. Form C needs an owner decision, and this record does not recommend it: the prism is the reason for the color and the identity of the root.
 
 The renders of [Part 3](#part-3-the-throwaway-variant-and-the-evidence) put two limits on this recommendation, and the owner must know them. The fan of form B is the cleanest of the three: it has the proportions of the hero current. The wedge of form A is its weakest part: in light appearance it reads as a small gray sail with a color line, and form C, with no wedge, looks cleaner there. Thus the recommendation of form A is a recommendation to keep the prism and to tune its drawing in step 2, not a statement that its drawing is ready.
 
@@ -287,7 +287,8 @@ The first form of the loop was one light for each thread, as in the hero current
 **Tilt.** Two responses, and the two stop with the Tilt effects switch.
 
 - The rim of the prism follows the light vector: its strength goes from 50 % to 100 % of its value with the turn of the vector.
-- The highlight band crosses the threads from x = 0 to the heads, not the full width. It follows `LumenLabBand`: 15 % at most, and a Gaussian with a width of 14 % of the thread zone. [2.8](#28-drawing-and-cost) gives its drawing. At 15 % it is not visible on this mark ([question 1](#questions-for-the-owner)).
+- The highlight band crosses the threads from x = 0 to the heads, not the full width. It follows `LumenLabBand`: 15 % at most, and a Gaussian with a width of 14 % of the thread zone. [2.8](#28-drawing-and-cost) gives its drawing. At 15 % it is not visible on this mark.
+- **Owner decision (2026-11-29): a band on the glow layer.** In dark appearance the same band also crosses the glow layer, and the glow is two times as strong in the band. The threads keep the limit of 15 %, so owner decision 18 of the plan holds for the thread. Light appearance has no glow layer, so there the tilt response of the threads stays below the level of notice.
 
 **A period change.** The threads move between the groups with no pass through zero.
 
@@ -300,15 +301,18 @@ The first form of the loop was one light for each thread, as in the hero current
 
 **Haptics.** `nativeScrubHaptic` for each new group during a scrub. No haptic on a tap.
 
-### 2.5 Selection and readout
+### 2.5 The action and the readout
 
-- **A tap** on a group, on its head, or on its row selects it. A second tap clears the selection.
-- **A touch and hold, then a drag** up or down moves the selection row by row, with the scrub haptic. The hold of 0.25 s is necessary: the rows are one above the other, so a plain drag is the scroll of the page. This is the gate of section 5 for a drag that competes with the scroll view.
-- **The selected group** keeps its strength, its head, its glow, and its light. The other groups, heads, and labels go to 30 % (45 % with Increase Contrast). The name of the selected label is semibold, and a chevron shows at its trailing side: these are the cues with no color. With Increase Contrast the selected head also gets an outline.
-- **The chevron** opens the category page. It is the visible action that section 5 asks for a selected mark.
-- **The readout is the row.** The row always shows the amount and the percent, so a selection needs no other readout. The hero figure stays the total of the period, and its label stays "Expense" ([question 4](#questions-for-the-owner)). Reasons: the percent of a row is a share of that total; the figure is ink and ink does not move; and section 5 gives the share strip the same rule: "The rows are its legend".
-- **A press and hold on the mark with no drag** starts the one ring in the field, as the grammar gives each hero. The exact amounts are already in the rows.
-- **The percent** is a whole percent, and the parts add up to 100 by the largest remainder, from `NativeOverviewShares.allocate`, which gives each `NativeOverviewCategory` its percent ([question 5](#questions-for-the-owner)). An estimated amount keeps its ≈ mark.
+**Owner decision (2026-11-29): one action for a group.** The mark has no selection that stays.
+
+- **A tap** on a group, on its head, or on its label opens the category page.
+- **During a press** the group under the finger keeps its strength, its head, its glow, and its light. The other groups, heads, and labels go to 30 % (45 % with Increase Contrast). The label has no chevron and no change of weight. With Increase Contrast the band in focus and its head also get an outline.
+- **A touch and hold, then a drag** up or down moves that focus from group to group, with the scrub haptic. The hold of 0.25 s is necessary: the rows are one above the other, so a plain drag is the scroll of the page. This is the gate of section 5 for a drag that competes with the scroll view. When the finger lifts after a drag, the mark goes back to rest and no page opens.
+- **The readout is the label.** The label always shows the amount and the percent, so a focus needs no other readout. **Owner decision (2026-11-29):** the hero figure stays the total of the period, and its label stays "Expense". Reasons: the percent of a label is a share of that total; the figure is ink and ink does not move; and section 5 gives the share strip the same rule: "The rows are its legend".
+- **A press and hold on the mark with no drag** starts the one ring in the field, as the grammar gives each hero.
+- **The percent** is a whole percent, and the parts add up to 100 by the largest remainder, from `NativeOverviewShares.allocate`, which gives each `NativeOverviewCategory` its percent (owner decision 2026-11-29). The percent rules of section 4 give a full view of Analytics two decimals, so section 4 needs this exception. An estimated amount keeps its ≈ mark.
+
+The first form of this section had a selection that stayed after a tap, with a semibold name and a chevron that opened the category page. The throwaway variant still toggles its focus on a tap, because it has no category page.
 
 ### 2.6 States and fallbacks
 
@@ -318,11 +322,11 @@ The first form of the loop was one light for each thread, as in the hero current
 | One category | One group of 24 threads. It goes level through the prism, gets its color on the far face, and ends at one head and one label. Height 73. No fan |
 | More than five categories | The grouping of section 5: the four largest and Other. A single leftover category stays its own group. The spectrum takes its groups from the function that the strip and the Flow chart use ([2.7](#27-agreement-with-the-other-marks)) |
 | Uncategorized | Its own group with its color, as in the Flow chart |
-| A small category | One thread at least. The row gives the exact amount and percent |
+| A small category | One thread at least (owner decision 2026-11-29). The row gives the exact amount and percent |
 | A category of 85 % or more | Its row grows to its thread span plus 14. The small groups keep rows of 44 |
 | A negative category | No fan and no prism light: the share strip rule of section 5. The lead threads are tracks. The rows stay as a ranked list with signed amounts and no percent. A caption gives the reason |
 | An incomplete total | No fan. The lead threads are dashed tracks (`NativeChartStyle.dash`), the rows show the amounts that are known and no percent, and the caption has the word Incomplete |
-| Hidden amounts | The lead threads at the track strength, the prism body, no fan, no heads, no names. In the place of each label: one neutral capsule track of one size. The caption states only that amounts are hidden. The geometry does not use the amounts, and a test holds this. The render shows a large empty area between the wedge and the tracks ([question 8](#questions-for-the-owner)) |
+| Hidden amounts | **Owner decision (2026-11-29): a neutral fan.** The lead threads at the track strength, the prism body, and a fan of equal groups in the ink at the track strength (5, 5, 5, 5, and 4 threads for five groups). No color, no heads, no names. In the place of each label: one neutral capsule track of one size. The caption states only that amounts are hidden. The geometry does not use the amounts, and a test holds this. The fan shows the count of the groups and no share, as the hidden Flow chart of section 5 shows its equal tracks |
 | An empty period | The hidden form with no row tracks, and the one action of the empty root. This is "the hero with no light" of plan 2.1 |
 | Loading | The placeholder of the lead. No loop |
 | Light and dark appearance | [2.3](#23-color) and [2.4](#24-motion) |
@@ -334,8 +338,8 @@ The first form of the loop was one light for each thread, as in the hero current
 | An accessibility text size, or a largest slope of 1 or more | The ranked list replaces the fan: one row for each group with the name, the amount, the percent, and a `LumenCategoryBar` in the group color. The lead figure stays above it |
 | A right-to-left layout | The canvas mirrors. The total comes in from the right, and the labels are at the left with their text not mirrored. The light vector mirrors, so the rim is on the right face |
 | iPad and a wide pane | W is 520 at most. The fan does not get longer than that |
-| VoiceOver | The canvas is hidden. Each row is one button: "Housing, 752.50 euros, 52 percent", with the selected trait, and with a custom action that opens the category. The spoken percent is the shown percent |
-| A pointer on iPad | A hover on a group or a row shows the selection as a preview, and it goes when the pointer leaves, as section 5 states for Over time |
+| VoiceOver | The canvas is hidden. Each row is one button that opens its category: "Housing, 752.50 euros, 52 percent". The spoken percent is the shown percent |
+| A pointer on iPad | A hover on a group or a row shows the focus, and it goes when the pointer leaves, as section 5 states for Over time |
 
 ### 2.7 Agreement with the other marks
 
@@ -543,13 +547,13 @@ The soft threads showed a second form of the same defect. With one light for eac
 
 | # | Improvement | Reason | Status |
 | --- | --- | --- | --- |
-| 1 | **One action for a group.** A tap on a group, its head, or its label opens the category page. During the press the other groups fade. A touch and hold, then a drag, moves the focus from group to group with the scrub haptic, and the mark goes back to rest when the finger lifts. The mark has no selection that stays, no chevron, and no second tap | The label always shows the amount and the percent, so a selection adds a state and a tap and no value. Section 5 states: "Selecting a period, category, or context opens the relevant breakdown" | Proposed ([question 9](#questions-for-the-owner)). The variant still has the selection of [2.5](#25-selection-and-readout) |
+| 1 | **One action for a group.** A tap on a group, its head, or its label opens the category page. During the press the other groups fade. A touch and hold, then a drag, moves the focus from group to group with the scrub haptic, and the mark goes back to rest when the finger lifts. The mark has no selection that stays, no chevron, and no second tap | The label always shows the amount and the percent, so a selection adds a state and a tap and no value. Section 5 states: "Selecting a period, category, or context opens the relevant breakdown" | Accepted by the owner on 2026-11-29 ([2.5](#25-the-action-and-the-readout)). The variant shows the look of the press and still toggles the focus on a tap |
 | 2 | **The text zone fits its labels.** Its width is the width of the widest label, from 96 pt to 0.42 W, in place of a fixed 0.36 W. The fan takes the other part | The labels of the sample need 110 pt of 126 pt. With 16 pt more, the slope of form A goes from 0.74 to about 0.67 | Proposed |
 | 3 | **The numbers of a label are never cut.** The name is cut first, with a tail | A cut amount is a wrong amount | Proposed |
 | 4 | **The prism is a glass slab** that leans with the light vector, with a white body | The gray triangle read as a sail ([3.2](#32-renders)) | Built |
 | 5 | **One front of light** for each group | [4.4](#44-the-light-as-one-front) | Built |
 | 6 | **A spoken summary.** The mark has one label for VoiceOver before its rows: the total and the largest group with its percent | Section 5 asks a text summary for each chart | Proposed |
-| 7 | **The hidden form is a neutral fan** of equal groups | The form of plan 2.5 has a large empty area ([question 8](#questions-for-the-owner)) | Proposed |
+| 7 | **The hidden form is a neutral fan** of equal groups | The form of plan 2.5 has a large empty area | Accepted by the owner on 2026-11-29. Built in the variant |
 | 8 | **The change from the period before.** During the scrub, line two of the label in focus shows the difference from the period before, with its arrow and its sign | The root is the analysis, and a composition alone states no change. It needs the data of two periods and a rule in section 5 | An idea for a later step, not for the first build |
 
 ### 4.6 Evidence of the review
@@ -592,25 +596,49 @@ Not verified in this review: the owner selected the soft threads from still fram
 
 ### 4.7 Pictures for each choice (2026-11-29)
 
-The owner asked for pictures of each open choice. The variant has one option word for each choice, in `-lumen-lab-state`, and the sheets are in `.local-output/lumen-spectrum/choices/` of this worktree (local only). Each sheet has the two or three options side by side with a label.
+The owner asked for pictures of each open choice. The variant has one option word for each choice, in `-lumen-lab-state`. After the owner decisions of 2026-11-29 the variant shows the selected option with no word, and the word in the table gives the other option. The sheets were made before that change, with the words `glowband`, `hiddenfan`, and `press` for the options that are now the default. The sheets are in `.local-output/lumen-spectrum/choices/` of this worktree (local only). Each sheet has the two or three options side by side with a label.
 
 | Question | Sheet | Option words |
 | --- | --- | --- |
-| 1. The highlight band | `choice-1-band.png`: 15 %, 30 %, and 15 % with a band on the glow layer, at a tilt of 0.2 | `band30`, `glowband` |
+| 1. The highlight band | `choice-1-band.png`: 15 %, 30 %, and 15 % with a band on the glow layer, at a tilt of 0.2 | `band30`, `noglow` |
 | 2. The prism | `choice-2-prism.png`: form A and form C | `prism`, `open` |
 | 3. The place of the rows | `choice-3-rows.png`: form A, form B with its list, and form B with no list | `wide`, `nolist` |
 | 4. The hero figure with a selection | `choice-4-figure.png` | `figure` |
 | 5. The percent | `choice-5-percent.png`: whole percents and two decimals | `decimals` |
 | 6. The loop | `choice-6-loop-frames.png`, and the animations `choice-6-loop-light.gif` and `choice-6-loop-dark.gif`: one front for each group at the left, one light for each thread at the right | `lights` |
 | 7. The least count | `choice-7-least.png`: one thread for a small category, and a row with no thread | `nomin` |
-| 8. The hidden form | `choice-8-hidden.png`: no fan, and a neutral fan of equal groups | `hiddenfan` |
-| 9. One action for a group | `choice-9-action.png`: a selection that stays, and the look during a press | `press` |
+| 8. The hidden form | `choice-8-hidden.png`: no fan, and a neutral fan of equal groups | `hiddenempty` |
+| 9. One action for a group | `choice-9-action.png`: a selection that stays, and the look during a press | `select` |
 
 Checks for the option code: `swift test --build-system native --filter LumenLabFanMathTests`, 8 tests, exit 0; `mise exec -- ./tools/lint.sh`, exit 0; `xcodebuild … build` for the Simulator succeeded.
 
 What the sheets show that the text did not: the band at 15 % and at 30 % is not visible in a still frame in the two appearances, and only the band on the glow layer shows; the neutral fan fills the empty area of the hidden form; a row with no thread reads as a label that belongs to no group.
 
+## Owner decisions (2026-11-29)
+
+The owner answered each question below on 2026-11-29. The owner asked for pictures of each choice, saw the sheets of [4.7](#47-pictures-for-each-choice-2026-11-29), and took the recommendation of this record for each one. The owner saw frames and two animations from the Simulator, not the mark on a device.
+
+| # | Question | Owner answer |
+| --- | --- | --- |
+| 1 | The highlight band, which is not visible at 15 % | 15 % on the threads, and a band on the glow layer in dark appearance |
+| 2 | The prism | Form A: with the prism, as a glass slab |
+| 3 | The place of the rows | Form A: the labels beside the fan |
+| 4 | The hero figure when a group is in focus | It stays the total of the period |
+| 5 | The percent in the label | Whole percents that add up to 100 |
+| 6 | The loop | One front of light for each group |
+| 7 | A category below one thread | One thread at least |
+| 8 | The hidden form | A neutral fan of equal groups |
+| 9 | The action | One action: a tap opens the category page; no selection that stays |
+| | The thread treatment ([4.2](#42-three-treatments)) | Soft |
+
+The throwaway variant now shows these answers with no option word. Control renders of it are in `.local-output/lumen-spectrum/final/sheet-final.png` of this worktree: light and dark appearance, a tilt of 0.2 in dark appearance, hidden amounts in the two appearances, and a group in focus. Checks for that code: `xcodebuild … build` for the Simulator succeeded; `swift test --build-system native --filter LumenLabFanMathTests`, 8 tests, exit 0; `mise exec -- ./tools/lint.sh`, exit 0.
+
+Changes that these answers need in files of the main session: the decision log gets the ten decisions; section 5 gets the spectrum as the lead mark of Analytics with its hidden form; section 4 gets the whole percents of the hero labels; the materials of the plan get the clear gem; and the text of owner decision 18 of the plan gets the band on the glow layer.
+
 ## Questions for the owner
+
+These are the questions as the owner got them. The table above has the answers.
+
 
 1. **The highlight band at 15 % is not visible on this mark.** This is owner decision 18 of section 3.5, and this record keeps it. The plan found the same in its screenshots (finding 4.3.3). On the spectrum a thread at 85 % goes to 98 % or to 72 %, on a line of 1.4 pt. The new drawing removes the cost of the band, not its weakness. The choice: keep 15 % as a response below the level of notice, or permit a stronger band on the glow layer in dark appearance only, where it changes no thread.
 2. **The prism.** Form A keeps it as a glass slab. Form C removes it. This record recommends form A.
@@ -631,7 +659,7 @@ What the sheets show that the text did not: the band at 15 % and at 30 % is not 
 - **The states that the variant does not have:** the period change, the incomplete total, the negative category, the ranked list, the pointer, VoiceOver, the ring.
 - **The appearances and settings that were not rendered:** Increase Contrast, Reduce Motion, Reduce Transparency, a right-to-left layout, an accessibility text size, a wide pane, and form C in dark appearance.
 - **Contrast.** No category color was measured against the light page or the dark page.
-- **The owner.** The owner saw the still frames of the first round and found the threads too harsh, then saw the still frames of the second round and selected the soft threads. The owner did not see the mark in motion or on a device, and gave no answer on the slab, the front, or the form. Each reading claim ("reads as a prism", "reads as one object") is the assessment of this record from still frames.
+- **The owner.** Each owner decision of this record comes from frames and two short animations of the Simulator. The owner did not see the mark on a device, did not operate it, and did not see the tilt response in motion. Each reading claim ("reads as a prism", "reads as one object") is the assessment of this record from still frames.
 - **References.** This record ran no new reference research. The plan viewed 12 screens of 10 finance apps and found no thread mark.
 - **The audit values** come from the constants of the prototype and from its renders. The prototype was rendered again on the iPhone 17e Simulator for a comparison on one device; it was not measured on a device in this session.
 
