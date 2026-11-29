@@ -17,6 +17,7 @@
         var pace = 0.0
         var spent: [LumenHeroPart] = []
         var pressed = false
+        var wave = true
         let refill: Refill
         @State private var shown = false
         @State private var appeared = false
@@ -39,11 +40,12 @@
                 ZStack {
                     LumenHeroCurrentGlow(
                         lit: Double(lit), progress: drawn, press: pressed ? 1 : 0, time: reduceMotion ? 0 : nil,
-                        mood: mood)
+                        mood: mood, wave: wave)
                     TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !flows)) { timeline in
                         LumenHeroCurrentBody(
                             lit: Double(lit), progress: drawn,
-                            time: reduceMotion ? 0 : flowTime(at: timeline.date, pace: pace), mood: mood, spent: spent)
+                            time: reduceMotion ? 0 : flowTime(at: timeline.date, pace: pace), mood: mood, spent: spent,
+                            wave: wave)
                     }
                 }
             } keyframes: { _ in
@@ -124,6 +126,7 @@
         var press: Double
         let time: Double?
         let mood: LumenMood
+        var wave = true
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.layoutDirection) private var direction
@@ -136,7 +139,7 @@
         }
 
         var body: some View {
-            let shape = LumenHeroCurrentShape(lit: lit, progress: progress, time: time, mood: mood)
+            let shape = LumenHeroCurrentShape(lit: lit, progress: progress, time: time, mood: mood, wave: wave)
             let glow = LumenHeroCurrentPaint.glow(mood: mood, color: mood.arc(tint: Lumen.tint(palette))[1])
             let strength = colorScheme == .dark ? 0.8 : 0.3
             return Canvas { context, size in
@@ -161,6 +164,7 @@
         let time: Double
         let mood: LumenMood
         let spent: [LumenHeroPart]
+        var wave = true
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.layoutDirection) private var direction
@@ -175,7 +179,7 @@
         var body: some View {
             let plain = contrast == .increased
             let dark = colorScheme == .dark
-            let shape = LumenHeroCurrentShape(lit: lit, progress: progress, time: time, mood: mood)
+            let shape = LumenHeroCurrentShape(lit: lit, progress: progress, time: time, mood: mood, wave: wave)
             let frame = LumenHeroCurrentFrame(
                 shape: shape,
                 paint: LumenHeroCurrentPaint(
