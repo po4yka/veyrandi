@@ -12,7 +12,7 @@ Why does the gem prototype of the sentence chip not read as a better element tha
 - Measured: pixel values of `sim/gem-light.png` and `sim/gem-dark.png` (iPhone 17 Pro Max Simulator, 3 px for each point, default text size) in the evidence folder of the plan session. Each geometry value of Part 1 comes from these two images.
 - Compared: the 13 reference images of `DifferenceCardSnapshotTests` with the 13 images that the plan session rendered on the base commit `7d6edf548`.
 - Tested on the host: a five-case SwiftUI probe for the text color defect, and the currency format of eight locales.
-- Built: throwaway target looks in the debug gallery (`LumenLabChip.swift`, `LumenLabChipPage.swift`) in five rounds, rendered on the iPhone 18 Pro Simulator in light and dark appearance.
+- Built: throwaway target looks in the debug gallery (`LumenLabChip.swift`, `LumenLabChipPage.swift`) in six rounds, rendered on the iPhone 18 Pro Simulator in light and dark appearance.
 - Not done: no render on a device, no tilt from a real device attitude, no frame measurement, no reference research in other products (the owner decisions fix the direction, and the variants differ only in the place of the caustic), and no test file for the lab code.
 
 ## Summary
@@ -27,6 +27,7 @@ Why does the gem prototype of the sentence chip not read as a better element tha
 8. A third round ([Part 4](#part-4-soft-native-forms-third-round-2026-11-29)) answers the owner finding that the tilted tile and the leaning slab are angular and not native. It recommends the capsule with its pool and a round gem that is concentric with the cap, with no tilt.
 9. A fourth round ([Part 5](#part-5-the-spacing-of-the-gem-fourth-round-2026-11-29)) measures each space of that form and corrects three defects: the glyph was too large for a circle, it was 1.2 pt above the center, and the space to the name was too wide.
 10. A fifth round ([Part 6](#part-6-identity-and-motion-fifth-round-2026-11-29)) answers the owner finding that the corrected form looks default. The identity comes from the material and the behavior, not from the outline: the gem is a glass bead, the capsule is an open trail of light, and a change of the category plays a new cast. This is the current recommendation.
+11. A sixth round ([Part 7](#part-7-the-glass-and-the-cast-second-pass-sixth-round-2026-11-29)) builds the glass and the cast again, because the owner found them too simple. The bead has seven optical layers. The cast is one motion with one front: the bead turns as a ball, the new light removes the old light, and the letters change below the front.
 
 ## Part 1. Audit
 
@@ -617,6 +618,67 @@ Effects that this plan does not add:
 2. The new cast as the one signature motion of the chip, with the two smaller effects?
 3. The threads: only in the hero, or also during the cast?
 
+## Part 7. The glass and the cast, second pass (sixth round, 2026-11-29)
+
+The owner accepted the direction of [Part 6](#part-6-identity-and-motion-fifth-round-2026-11-29) and said that its implementation is too simple: the motion of the change is primitive, and the glass is not interesting enough. This part builds the two again. The form (a round gem, an open trail of light, the spacing of Part 5) does not change.
+
+### 7.1 What was too simple
+
+- **The glass.** The bead of Part 6 had two parts: a flat body and one inner gradient. The eye reads glass from more cues: the body has volume, its surface reflects, light collects on the far side, that light has a colored edge, a thing inside the body has depth, and a bright spot shows behind the body where it focuses the light.
+- **The cast.** The cast of Part 6 was three steps in a row: the light goes off, the gem makes a flat flip, the light goes on. In the middle the chip was empty. Each part moved alone, and no part moved as a body with a volume.
+
+### 7.2 The glass bead
+
+Seven layers, in the order of the drawing. Each layer is a fill or a stroke in a `GraphicsContext`; no shader is necessary. `d` is the diameter of the bead.
+
+| Layer | Drawing | What it shows |
+| --- | --- | --- |
+| 1. Body | A radial gradient of the category color: 16 % lighter at a point 0.18 d from the center on the lit side, the color at 55 % of the radius, 26 % darker at the edge (20 % and 12 % in dark appearance) | Volume |
+| 2. Inner caustic | A radial light on the far side (center 0.4 d from the bead center), and a bright arc of 1.3 pt on the far inner edge. Light appearance: the lit color. Dark appearance: white with 35 % of the lit color | Light that collects in the body |
+| 3. Dispersion | Two arcs of 0.8 pt at the far edge: a warm arc at the edge and a cool arc 1.5 pt inside it, each strongest at the far point | The colored edge of a caustic |
+| 4. Glyph in depth | The glyph, and below it a copy at 28 % that is moved 0.9 pt along the light vector | The glyph is inside the body, not on it |
+| 5. Reflection | One thin arc near the lit edge: radius 0.37 d, 0.085 d wide, 69 degrees long, white at 62 % (50 % in dark appearance), with a small blur | The surface |
+| 6. Rim | The inner line of [2.3](#23-color) | The edge |
+| 7. Focus | Outside the bead, on the capsule: an ellipse of the lit color with 40 % of white, 0.92 d from the bead center on the side of the name | A glass ball focuses the light behind it |
+
+- **Tilt.** The reflection moves with the lit side, the caustic and its colored edge move to the far side, and the glyph moves by one tenth of the diameter multiplied by the change of the vector. Three layers that move by different amounts give depth. This replaces effect 3 of [6.4](#64-motion).
+- **The reflection is thin.** The first render had a wider arc (0.13 d), which read as a glossy button of an older style. The arc is now an edge reflection.
+- **Size.** At 19 pt the layers read as one glass body. At an accessibility text size the bead scales, and each layer is visible; the lab has that row.
+- **Cost.** Eight fills and strokes and one small blur, drawn one time when the chip does not move.
+- **Against the grammar.** A gem is not ink, so the rule "ink is flat" does not apply. The plan rejects glints (its section 2.8), which are sparkles; one still reflection is a wider form of the rim. The copy below the glyph is a shade inside the gem along the one light vector, not a drop shadow on the content layer. The owner must confirm the last two readings.
+
+### 7.3 The cast
+
+One motion with one front. The chip is never empty, and each part follows the same front.
+
+| Part | Motion |
+| --- | --- |
+| Bead | It turns as a ball about its vertical axis. The new color comes across the disc behind a curved line, as the edge of day on a planet. The old glyph moves to the trailing limb and becomes narrow; the new glyph comes in from the leading limb. The reflection and the rim do not move, as on a real ball that turns |
+| Light | The new light leaves the bead with a bright crest at its front. The old light stays ahead of the front, and the front removes it. The focus swells one time when the front leaves the bead |
+| Name | The front reaches an old letter: the letter goes out of focus, moves 6 pt along the line, and fades. Behind the front a new letter comes out of the blur, rises 3 pt to its place, and is 10 % larger while the crest is on it, as below a lens |
+| Text after the chip | The same wipe, letter by letter. Two amounts are never at one place for more than the width of the front |
+| Inner caustic and its colored edge | They fade from the old color to the new color |
+
+- **Timing.** One animation drives the cast: `Motion.settle(Motion.long)`, 0.45 s. The settle curve starts fast, so a front that follows it passes the chip in the first tenth of a second. The front uses the progress to the power of 1.8, which gives it a soft start and spreads the wipe over the full time. The bead completes its turn at 60 % of the front. The wave of letters is 70 pt wide, so three to five letters change at one time.
+- **Build.** During the cast the old sentence and the new sentence are both on screen, one above the other: the old sentence draws what leaves, and the new sentence draws what arrives and the words before the chip. This is the removal and the insertion of one SwiftUI transition, so the two layouts can have different widths and nothing moves in one frame. It solves the open point of [6.6](#66-limits-and-open-points).
+- **Reduce Motion.** One fade over `Motion.reduced`. **Dim Flashing Lights.** No crest and no swell of the focus.
+- **A slower form.** The lab has a second button that plays the same cast on `Motion.lumen` (0.9 s), the token of the light. The plan value is 0.45 s; the owner can compare the two.
+
+### 7.4 What the renders showed and what was corrected
+
+1. **The new light covered the bead.** In the first storyboard the trail of the new color was drawn over the old half of the bead, so the bead had the new color from the first frame. The trail of the arriving sentence is now clipped out of the bead.
+2. **Two amounts at one place.** The text after the chip faded as one block, so the old amount and the new amount were on screen together at different places. It now uses the wipe of the name.
+3. **The cast was too fast.** The first recording showed the full change in two to three frames at 20 frames each second. The cause was the settle curve with a front that used the progress directly. With the power applied, the recording of the last build shows the change over about 0.3 s from the first frame that changes to the last, with no still time at the start, and the bead in two colors for about one third of that time. On `Motion.lumen` the same change takes about 0.6 s.
+4. **The reflection.** See [7.2](#72-the-glass-bead).
+5. **A jump at the start.** In the first frame of the cast the first letter of the old name was 14 % weaker than at rest. The lead of the old letters now grows with the front, so the first frame is equal to the still chip.
+
+### 7.5 Verified and not verified
+
+- Rendered on a Simulator in light and dark appearance: the bead at the normal size and at an accessibility text size, the storyboard of the cast, and the filled capsule.
+- The cast was played with AXe and checked in the frames of a screen recording.
+- The lab moved to its own Simulator, `iPhone 18 Pro iOS 27.0 lumen-chip`. Two sibling sessions installed their builds of the same application on the two existing iPhone 18 Simulators, and a capture then showed their pages.
+- Not verified: a device; a veil card; the tilt in motion; a frame measurement of the cast, which draws two sentences with a blur for each letter in the wave; the cast in a right-to-left layout; a name that wraps to a second line during a cast; the interruption rule of [6.4](#64-motion), which is still text only.
+
 ## Evidence
 
 Local only, in `.local-output/chip/` of the worktree of this branch:
@@ -630,11 +692,12 @@ Local only, in `.local-output/chip/` of the worktree of this branch:
 - `sheet-spacing.png`: look G before and after the spacing correction, the soft gem, three more hues, the form in a line, and a right-to-left layout, in light and dark appearance (fourth round). `sheet-zoom-spacing.png`: the before and after rows at the start of a line and in a line, enlarged three times. `r11-*` are the full screens.
 - `sheet-zoom-identity.png`: look G and the looks J, K, and K with threads only, enlarged three times, in light and dark appearance (fifth round). `sheet-motion-storyboard.png`: the storyboard of the new cast, the filled capsule, and the two tilt ends, in light and dark appearance. `r12-*` are the full screens.
 - `cast-light.mp4`: the screen recording of the new cast on the Simulator. `cast-clip.mp4` is the part with the cast, and `cast-clip-slow.mp4` is the same part at one fifth of the speed. `sheet-cast-frames.png`: 15 frames of the recording, each third frame.
+- Sixth round: `glass-large-light.png` and `glass-large-dark.png` (the bead at an accessibility text size), `glass-normal-light.png` and `glass-normal-dark.png` (the bead at the normal size, enlarged three times), `storyboard-light.png` and `storyboard-dark.png` (the cast at eight progress values), `sheet-cast-frames.png` (the recording of the cast at 60 frames each second), `sheet-cast-frames-slow.png` (the cast on `Motion.lumen` at 30 frames each second), `cast-clip.mp4`, `cast-clip-slow.mp4` (one fifth of the speed), and `cast-clip-lumen.mp4`. `r17-*` are the full screens. The clips and the frame strips of the fifth round have the same names and were replaced.
 - `r3-light-1.png`, `r3-light-2.png`, `r3-dark-1.png`, `r3-dark-2.png`: the full screens of the last build. `r1-*` and `r2-*` are the two earlier rounds.
-- `build-1.log` to `build-12.log`: twelve `xcodebuild build` runs for the iPhone 18 Pro Simulator (iOS 27.0), each with exit 0. The first-round screenshots (`r3-*`) are from the third run, the second round (`r6-*`) from the sixth, the third round (`r8-*`) from the eighth, the fourth round (`r11-*`) from the eleventh, and the fifth round (`r12-*`) from the twelfth, which has the lab code of the last commit.
+- `build-1.log` to `build-17.log`: seventeen `xcodebuild build` runs for an iPhone 18 Pro Simulator (iOS 27.0), each with exit 0. The first-round screenshots (`r3-*`) are from the third run, the second round (`r6-*`) from the sixth, the third round (`r8-*`) from the eighth, the fourth round (`r11-*`) from the eleventh, the fifth round (`r12-*`) from the twelfth, and the sixth round (`r17-*`) from the seventeenth, which has the lab code of the last commit.
 - `lint.log`, `screen-text.log`, `rules.log`: `tools/lint.sh`, `tools/screen_text_lint.py --check`, and `python3 -m unittest tools.tests.test_repository_rules` (7 tests), each with exit 0.
 
-The lab code is `Sources/VeyrandiUI/DesignSystem/LumenLabChip.swift`, `LumenLabChipPage.swift`, and `LumenLabChipMotion.swift`, in a DEBUG condition. The gem page of the gallery shows the fifth round first, with a button that plays the new cast, then the earlier rounds and the rows of the first prototype. The current renders of the first prototype and the snapshot pairs are in `.local-output/lumen-lab/` of the worktree of the plan session.
+The lab code is `Sources/VeyrandiUI/DesignSystem/LumenLabChip.swift`, `LumenLabChipPage.swift`, `LumenLabChipMotion.swift`, and `LumenLabChipGlass.swift`, in a DEBUG condition. The gem page of the gallery shows the current form first, with two buttons that play the cast, then the earlier rounds and the rows of the first prototype. With the argument `-lumen-lab-state motion` the motion rows are first. The current renders of the first prototype and the snapshot pairs are in `.local-output/lumen-lab/` of the worktree of the plan session.
 
 ## Limits of this evidence
 
