@@ -139,7 +139,7 @@
     }
 
     enum LumenLabReserveBand {
-        static let limits = LumenLabBand.limit...0.4
+        static let limits = 0.15...0.4
         static let chosen = 0.25
 
         static func cover(
