@@ -79,44 +79,58 @@
             #expect(Lumen.surface(reduceTransparency: false) == Lumen.veil)
         }
 
-        #if DEBUG
-            @Test(arguments: moods, styles)
-            func opticalCardKeepsTheTextFloor(mood: LumenMood, style: UIUserInterfaceStyle) {
-                let traits = Self.traits(style, increased: false)
-                let page = Self.color(Lumen.page, traits)
-                let card = Self.color(Lumen.card, traits)
-                let veil = Self.color(Lumen.veil, traits)[3]
-                let inks = Self.texts.map { Self.resolved(Self.color($0.1, traits)) }
-                let stops = mood.stops.map { Self.color($0, traits) }
-                let middle = (0..<3).map { page[$0] * (1 - veil) + card[$0] * veil }
-                let budget = LumenOpticsLight.textLimit(
-                    stops: stops.map(Self.resolved), page: Self.resolved(page), card: Self.resolved(card), veil: veil,
+        @Test(arguments: moods, styles)
+        func opticalCardKeepsTheTextFloor(mood: LumenMood, style: UIUserInterfaceStyle) {
+            let traits = Self.traits(style, increased: false)
+            let page = Self.color(Lumen.page, traits)
+            let card = Self.color(Lumen.card, traits)
+            let veil = Self.color(Lumen.veil, traits)[3]
+            let inks = Self.texts.map { Self.resolved(Self.color($0.1, traits)) }
+            let stops = mood.stops.map { Self.color($0, traits) }
+            let middle = (0..<3).map { page[$0] * (1 - veil) + card[$0] * veil }
+            let budget = LumenOpticsLight.textLimit(
+                stops: stops.map(Self.resolved), page: Self.resolved(page), card: Self.resolved(card), veil: veil,
+                inks: inks)
+            #expect(budget >= 0.2, "A card has room for the light: \(budget).")
+            for stop in stops {
+                let limit = LumenOpticsLight.pageLimit(
+                    Self.resolved(stop), page: Self.resolved(page), card: Self.resolved(card), veil: veil,
                     inks: inks)
-                #expect(budget >= 0.2, "A card has room for the light: \(budget).")
-                for stop in stops {
-                    let limit = LumenOpticsLight.pageLimit(
-                        Self.resolved(stop), page: Self.resolved(page), card: Self.resolved(card), veil: veil,
-                        inks: inks)
-                    #expect(limit >= 0.1, "The page has room for the light: \(limit).")
-                    let onPage = (0..<3).map { stop[$0] * limit + page[$0] * (1 - limit) }
-                    let onVeil = (0..<3).map { onPage[$0] * (1 - veil) + card[$0] * veil }
-                    let inCard = (0..<3).map { stop[$0] * budget + middle[$0] * (1 - budget) }
-                    for (name, color) in Self.texts {
-                        let ink = Self.color(color, traits)
-                        for (surface, ground) in [("page", onPage), ("veil", onVeil), ("card", inCard)] {
-                            let contrast = Self.contrast(of: ink, on: ground)
-                            #expect(contrast >= 4.5, "The contrast of the \(name) on the \(surface) is \(contrast).")
-                        }
+                #expect(limit >= 0.1, "The page has room for the light: \(limit).")
+                let onPage = (0..<3).map { stop[$0] * limit + page[$0] * (1 - limit) }
+                let onVeil = (0..<3).map { onPage[$0] * (1 - veil) + card[$0] * veil }
+                let inCard = (0..<3).map { stop[$0] * budget + middle[$0] * (1 - budget) }
+                for (name, color) in Self.texts {
+                    let ink = Self.color(color, traits)
+                    for (surface, ground) in [("page", onPage), ("veil", onVeil), ("card", inCard)] {
+                        let contrast = Self.contrast(of: ink, on: ground)
+                        #expect(contrast >= 4.5, "The contrast of the \(name) on the \(surface) is \(contrast).")
                     }
                 }
             }
+        }
 
-            private static func resolved(_ color: [Double]) -> Color.Resolved {
-                Color.Resolved(
-                    red: Float(color[0]), green: Float(color[1]), blue: Float(color[2]),
-                    opacity: color.count > 3 ? Float(color[3]) : 1)
+        @Test(arguments: moods, NativePalette.allCases)
+        func opticsRecipeKeepsTheBrightColorLighterThanThePage(mood: LumenMood, palette: NativePalette) {
+            for dark in [false, true] {
+                var values = EnvironmentValues()
+                values.colorScheme = dark ? .dark : .light
+                let recipe = LumenOpticsRecipe(
+                    mood: mood, lines: false, day: .both, dark: dark, tuning: [:], palette: palette,
+                    environment: values)
+                let light = recipe.light(place: LumenOpticsPlace(), scale: 3, still: true, paused: true)
+                #expect(light.brightIsLight, "The bright color of \(mood) is darker than the page.")
+                #expect((light.bright != nil) == !dark, "Only light appearance has a color brighter than white.")
+                #expect(light.textLimit > 0, "A card has room for the light.")
+                #expect(light.stops.allSatisfy { $0.opacity > 0 }, "Each color of the light has room on the page.")
             }
-        #endif
+        }
+
+        private static func resolved(_ color: [Double]) -> Color.Resolved {
+            Color.Resolved(
+                red: Float(color[0]), green: Float(color[1]), blue: Float(color[2]),
+                opacity: color.count > 3 ? Float(color[3]) : 1)
+        }
 
         private static var texts: [(String, Color)] {
             [

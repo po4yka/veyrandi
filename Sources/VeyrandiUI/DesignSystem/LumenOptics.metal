@@ -83,8 +83,13 @@ static float2 opticsCurtain(float2 point, OpticsLight light, float depth, float 
     float h = (hem - point.y) / reach;
     float along = point.x / 90.0 + warp + h * (0.5 + 2.0 * light.sway) + t * 0.02;
     float bend = h * 1.3 + t * 0.015;
-    float2 wide = opticsNoiseSlope(float2(along, bend), seed + 23u);
-    float2 fine = opticsNoiseSlope(float2(along * 2.3, bend * 1.7 + 3.1), seed + 29u);
+    // Frost that removes the rays needs no folds: the light then has their mean. This is most of a card.
+    float2 wide = float2(0.5, 0.0);
+    float2 fine = float2(0.0);
+    if (detail > 0.02) {
+        wide = opticsNoiseSlope(float2(along, bend), seed + 23u);
+        fine = opticsNoiseSlope(float2(along * 2.3, bend * 1.7 + 3.1), seed + 29u);
+    }
     float body = smoothstep(0.0, max(light.shape.z, 0.001), h)
                * exp(-max(h, 0.0) * light.shape.w * (0.6 + 0.8 * wide.x));
     // A strength above 1 fills the body of the curtain to its limit. The rays are applied after it, so they
@@ -218,6 +223,9 @@ static float opticsDither(float2 position, float scale) {
 /// The prototype had a different index for each color channel. The channels moved apart by 1.8 points at most,
 /// but the light has no detail of that size, so no capture showed a color fringe. One ray is enough. It also had
 /// a pool of light under the card; in dark appearance it was 1 to 3 levels and no capture showed it.
+///
+/// A card in two views (the inside at one half of the size, and the bevel band at the full size) made a scroll
+/// worse: 118 hitches in 12 seconds against 19, because each card then has one more pass off the screen.
 [[ stitchable ]] half4 lumenOpticsPane(
     float2 position, half4 color, float4 frame, float4 clock, float4 shape, float3 form,
     float4 first, float4 second, float4 third, float4 page, float4 card,
@@ -231,6 +239,9 @@ static float opticsDither(float2 position, float scale) {
     float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
     float cover = clamp(0.5 - d * max(clock.w, 1.0), 0.0, 1.0);
     if (cover <= 0.0) { return half4(0.0h); }
+    // A small card gets a narrower bevel, so the middle stays flat and the two sides do not meet.
+    float bevel = max(min(glass.y, min(radius, 0.5 * min(halfSize.x, halfSize.y))), 1.0);
+    float t = clamp(-d / bevel, 0.0, 1.0);
     float2 world = frame.xy + position;
 
     // A touch is a lens for a part of a second: each read of the light moves to the point of the touch.
@@ -248,9 +259,6 @@ static float opticsDither(float2 position, float scale) {
     float2 side = float2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
     float2 outward = (q.x > 0.0 && q.y > 0.0) ? normalize(q) * side
                    : (q.x > q.y ? float2(side.x, 0.0) : float2(0.0, side.y));
-    // A small card gets a narrower bevel, so the middle stays flat and the two sides do not meet.
-    float bevel = max(min(glass.y, min(radius, 0.5 * min(halfSize.x, halfSize.y))), 1.0);
-    float t = clamp(-d / bevel, 0.0, 1.0);
     // The slope of a quarter circle has no limit at the edge; 0.3 holds the normal at 73 degrees.
     float slope = (1.0 - t) / max(sqrt(t * (2.0 - t)), 0.3);
     float3 normal = normalize(float3(outward * slope, 1.0));
