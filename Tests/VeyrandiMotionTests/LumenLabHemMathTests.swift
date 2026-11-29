@@ -119,7 +119,7 @@
                     #expect(zip(bases, values).allSatisfy { abs($1 - $0) <= $0 * most + 1e-9 })
                 }
             }
-            #expect(LumenLabHemBand.range.contains(LumenLabBand.limit))
+            #expect(LumenLabHemBand.range.contains(LumenHeroBand.limit))
             #expect(LumenLabHemBand.strength(0.4, gain: 0, limit: 0.3, dark: dark) == 0.4)
         }
 

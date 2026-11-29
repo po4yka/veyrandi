@@ -5,16 +5,13 @@
         let shape: LumenHeroCurrentShape
         let paint: LumenHeroCurrentPaint
         let time: Double
-        let line: CGFloat
-        let dark: Bool
-        let plain: Bool
 
         func draw(in context: inout GraphicsContext, size: CGSize) {
             guard size.width > 0 else { return }
             let across = CGPoint(x: size.width, y: 0)
             var strokes: [(light: Gradient, lit: Bool, threads: Path)] = []
             for index in 0..<LumenHeroThreads.count {
-                let light = paint.light(index)
+                let light = paint.lights[index]
                 let lit = index < shape.litCount
                 let thread = shape.thread(index, width: size.width)
                 if let last = strokes.indices.last, strokes[last].light == light, strokes[last].lit == lit {
@@ -24,48 +21,36 @@
                 }
             }
             for stroke in strokes {
-                let weight = (stroke.lit ? line + 0.2 : line) + (plain ? 0.5 : 0)
                 context.stroke(
                     stroke.threads, with: .linearGradient(stroke.light, startPoint: .zero, endPoint: across),
-                    style: StrokeStyle(lineWidth: weight, lineCap: .round, lineJoin: .round))
+                    style: paint.kit.style(lit: stroke.lit))
             }
             for index in 0..<LumenHeroThreads.count {
-                drawRun(index, light: paint.light(index), width: size.width, in: &context)
+                drawRun(index, light: paint.lights[index], width: size.width, in: &context)
             }
         }
 
         private func drawRun(_ index: Int, light: Gradient, width: CGFloat, in context: inout GraphicsContext) {
             let mood = shape.mood
             guard mood != .neutral else { return }
-            let seed = Double((index * 37) % LumenHeroThreads.count) / Double(LumenHeroThreads.count)
-            let turn = (time * (0.12 + 0.06 * seed) + seed * 7).truncatingRemainder(dividingBy: 1)
-            let head = CGFloat(turn) * 1.35 - 0.1
-            let lit = index < shape.litCount
-            var strength: CGFloat = 1
-            if !lit {
-                strength -= LumenHeroCurrentShape.ease((head - 0.2) / 0.4)
+            let turn = LumenHeroThreads.turn(seed: LumenHeroThreads.seed(index), time: time)
+            let head = LumenHeroThreads.head(turn: turn)
+            var fade: CGFloat = 1
+            if index >= shape.litCount {
+                fade -= LumenHeroThreads.ease((head - 0.2) / 0.4)
             } else if mood == .deficit {
-                strength -= LumenHeroCurrentShape.ease((head - 0.45) / 0.3)
+                fade -= LumenHeroThreads.ease((head - 0.45) / 0.3)
             }
-            strength *= LumenHeroCurrentShape.ease(head / 0.14)
             let span = shape.span(index, width: width)
-            let (tail, front) = ((head - 0.22) * width, head * width)
-            let (start, end) = (max(span.start, tail), min(span.end, front))
-            guard strength > 0.02, end - start > 3 else { return }
-            let color = dark ? Color.white : LumenHeroCurrentPaint.color(of: light, at: min(max(head - 0.05, 0), 1))
-            strength *= dark ? 0.6 : 0.8
-            let run = Gradient(stops: [
-                .init(color: color.opacity(0), location: 0), .init(color: color.opacity(strength), location: 0.8),
-                .init(color: color.opacity(0), location: 1),
-            ])
-            context.stroke(
-                shape.part(index, width: width, from: start, to: end),
-                with: .linearGradient(run, startPoint: CGPoint(x: tail, y: 0), endPoint: CGPoint(x: front, y: 0)),
-                style: StrokeStyle(lineWidth: line + 0.7, lineCap: .butt, lineJoin: .round))
+            paint.kit.run(
+                LumenThreadRun(head: head, track: 0...width, first: span.start, last: span.end, fade: fade),
+                color: LumenHeroCurrentPaint.color(of: light, at: min(max(head - 0.05, 0), 1)), in: &context
+            ) { shape.part(index, width: width, from: $0, to: $1) }
         }
     }
 
     struct LumenHeroCurrentPaint: Sendable {
+        let kit: LumenThreadPaint
         let mood: LumenMood
         let stops: [Color]
         let income: Color
@@ -73,17 +58,20 @@
         let dim: Double
         let lit: Int
         let out: [Color]
+        private(set) var lights: [Gradient] = []
 
-        init(mood: LumenMood, tint: Color, dark: Bool, plain: Bool, lit: Int, spent: [LumenHeroPart]) {
+        init(mood: LumenMood, kit: LumenThreadPaint, lit: Int, spent: [LumenHeroPart]) {
+            self.kit = kit
             self.mood = mood
-            stops = mood.arc(tint: tint)
-            income = LumenMood.surplus.arc(tint: tint)[0]
-            bright = dark ? .white : stops[1]
-            dim = plain ? 0.7 : 0.4
+            stops = kit.arc(mood)
+            income = kit.arc(.surplus)[0]
+            bright = kit.bright(stops)
+            dim = kit.dim
             self.lit = lit
             let going = LumenHeroThreads.count - (mood == .deficit ? 0 : lit)
             let counts = LumenHeroThreads.split(spent.map(\.fraction), into: going)
             out = zip(spent, counts).flatMap { part, count in Array(repeating: part.color, count: count) }
+            lights = (0..<LumenHeroThreads.count).map { light($0) }
         }
 
         static func glow(mood: LumenMood, color: Color) -> Gradient {
@@ -93,8 +81,8 @@
                     : [.init(color: color, location: 0.25), .init(color: color.opacity(0), location: 0.62)])
         }
 
-        func light(_ index: Int) -> Gradient {
-            let ink = Color.primary
+        private func light(_ index: Int) -> Gradient {
+            let ink = kit.ink
             let end = 0.88 + 0.12 * CGFloat((index * 7) % 5) / 4
             if mood == .neutral {
                 return Gradient(stops: [
@@ -159,11 +147,6 @@
 
         var litCount: Int { mood == .neutral ? 0 : Int(lit.rounded(.up)) }
 
-        static func ease(_ value: CGFloat) -> CGFloat {
-            let part = min(max(value, 0), 1)
-            return part * part * part * (part * (part * 6 - 15) + 10)
-        }
-
         func span(_ index: Int, width: CGFloat) -> (start: CGFloat, end: CGFloat) {
             var start: CGFloat = 0
             var end = width
@@ -208,14 +191,14 @@
                 let leave = width * 0.14 + CGFloat(index) * min(width * 0.013, width * 0.24 / CGFloat(max(lit, 1)))
                 let along = mood == .deficit ? width - offset : offset
                 let lifted = CGFloat(min(max(lit - Double(index), 0), 1))
-                top -= Self.lift * Self.ease((along - leave) / (width * 0.34)) * lifted
-                let gather = 0.35 * Self.ease((along - width * 0.7) / (width * 0.3))
+                top -= Self.lift * LumenHeroThreads.ease((along - leave) / (width * 0.34)) * lifted
+                let gather = 0.35 * LumenHeroThreads.ease((along - width * 0.7) / (width * 0.3))
                 top -= (CGFloat(index) - max(CGFloat(lit) - 1, 0) / 2) * Self.pitch * turn * gather
             }
             if index >= litCount || mood == .deficit {
                 let first = mood == .deficit ? 0 : litCount
                 let below = CGFloat(index - first + 1) / CGFloat(LumenHeroThreads.count - first)
-                top += Self.sink * below * Self.ease((part - 0.45) / 0.55)
+                top += Self.sink * below * LumenHeroThreads.ease((part - 0.45) / 0.55)
             }
             return top
         }

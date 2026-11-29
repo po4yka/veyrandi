@@ -1,34 +1,8 @@
 #if DEBUG
     import Foundation
 
-    enum LumenLabMood: Hashable, Sendable {
-        case surplus
-        case neutral
-        case deficit
-    }
-
-    enum LumenLabBand {
-        static let limit = 0.3
-        static let width = 0.14
-        static let reach = 0.42
-
-        static func center(tilt: Double) -> Double {
-            0.5 + reach * min(max(tilt, -1), 1)
-        }
-
-        static func gain(at place: Double, tilt: Double, width: Double = LumenLabBand.width) -> Double {
-            let offset = (place - center(tilt: tilt)) / max(width, 0.01)
-            return exp(-offset * offset)
-        }
-
-        static func strength(_ base: Double, gain: Double, dark: Bool) -> Double {
-            let band = min(max(gain, 0), 1)
-            return min(max(base * (dark ? 1 + limit * band : 1 - limit * band), 0), 1)
-        }
-    }
-
     enum LumenLabThread {
-        static let count = 24
+        static let count = LumenHeroThreads.count
         static let lit = 0.7
         static let out = 0.22
 
@@ -54,7 +28,7 @@
             return total / (limit * Double(elapsed) / Double(days))
         }
 
-        var mood: LumenLabMood {
+        var mood: LumenHeroMood {
             guard hasData else { return .neutral }
             if total > limit { return .deficit }
             return pace <= 1 ? .surplus : .neutral
@@ -103,7 +77,7 @@
             return 0.5 + 1.5 * min(abs(rate) / fullRate, 1)
         }
 
-        static func mood(net: Double?) -> LumenLabMood {
+        static func mood(net: Double?) -> LumenHeroMood {
             guard let net else { return .neutral }
             return net < 0 ? .deficit : .surplus
         }

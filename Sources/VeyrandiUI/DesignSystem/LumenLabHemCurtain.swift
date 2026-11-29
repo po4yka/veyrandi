@@ -2,7 +2,7 @@
     import SwiftUI
 
     extension EnvironmentValues {
-        @Entry var lumenLabHemBand = LumenLabBand.limit
+        @Entry var lumenLabHemBand = LumenHeroBand.limit
     }
 
     struct LumenLabHemLayer: View, Equatable {
@@ -81,7 +81,7 @@
                 LinearGradient(stops: stops, startPoint: .leading, endPoint: .trailing)
                     .frame(width: geometry.size.width * width * Self.reach * 2)
                     .position(
-                        x: geometry.size.width * LumenLabBand.center(tilt: tilt ?? 0), y: geometry.size.height / 2)
+                        x: geometry.size.width * LumenHeroBand.center(tilt: tilt ?? 0), y: geometry.size.height / 2)
             }
             .allowsHitTesting(false)
         }
