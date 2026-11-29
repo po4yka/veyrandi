@@ -8,7 +8,7 @@
         var hasSource: Bool { responses != nil }
 
         func value(at date: Date) -> Double? {
-            guard let lean = responses?.moment(at: date).tilt, lean != .zero else { return nil }
+            guard let lean = responses?.moment(at: date, clock: 0).tilt, lean != .zero else { return nil }
             return min(max(lean.x / LumenOpticsResponses.limit, -1), 1)
         }
     }
