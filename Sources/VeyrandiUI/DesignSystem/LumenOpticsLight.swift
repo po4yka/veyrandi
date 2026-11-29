@@ -20,6 +20,7 @@
         var decay: Double
         var strength: Double
         var rays: Double
+        var glow = 1.0
         var bevel = 11.0
         var thickness = 14.0
         var index = 1.5
@@ -42,11 +43,13 @@
             look.decay = tuning["decay"] ?? look.decay
             look.rays = tuning["rays"] ?? look.rays
             look.strength = tuning["strength"] ?? look.strength
+            look.glow = tuning["glow"] ?? glow(dark: dark)
             return look
         }
 
         static func strength(dark: Bool) -> Double { dark ? 1 : 5 }
         static func rays(dark: Bool) -> Double { dark ? 0.8 : 0.7 }
+        static func glow(dark: Bool) -> Double { dark ? 3 : 1 }
     }
 
     enum LumenOpticsDay: Int, CaseIterable, Identifiable, Sendable {
@@ -157,7 +160,7 @@
             let light: [Shader.Argument] = [
                 .float4(time, Self.seed.x, Self.seed.y, scale),
                 .float4(inset.y, Self.reach, look.edge, look.decay),
-                .float2(look.strength, look.rays),
+                .float3(look.strength, look.rays, look.glow),
             ]
             return light + stops.map(Self.float4)
         }

@@ -356,6 +356,13 @@ The changes: a strength above 1 makes the light stronger, and a soft limit holds
 
 The bright color with these values is lighter than the paper page in each mood, also when a display clips it to white, so the dark text keeps its contrast. Dark appearance keeps its values; the owner did not look at it in this round.
 
+**Dark appearance (2026-11-29).** The owner asked for the same work on dark appearance. A capture showed the same weak point: the light was a dim haze, also at a strength of 6. Top of the page: today (15, 38, 61), the optics (10, 21, 34). The cause: the form of the light (the folds, the rays, two curtains) has about one third of the alpha that the text limit permits, and the strength fills only the body of the curtain.
+
+- A new value, the glow, moves the light to its limit. The weights of the two curtains give the part of the permitted alpha at a point; a glow above 1 moves that part to 1 with a soft limit, so the alpha stays under the alpha that the colors of the point permit. Light appearance has a glow of 1 and does not change.
+- Top of the page with a glow of 2.5: (13, 29, 51); with 4: (15, 37, 63), which is the level of today. The top of the first card goes from (19, 30, 44) to (25, 47, 74) with a glow of 4; today it is (14, 22, 31). So the cards show more light than today at each of these values.
+- The start value is 3. The gallery has a slider for the glow in dark appearance, beside the strength and the rays. The owner did not select the values of dark appearance yet.
+- Not measured after this change: the frames of a scroll. The glow adds no read of the light function.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.

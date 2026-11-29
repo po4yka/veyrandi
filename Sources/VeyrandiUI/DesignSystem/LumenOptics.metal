@@ -43,14 +43,14 @@ static float2 opticsNoiseSlope(float2 point, uint seed) {
 
 /// The values that make one light. `clock` is time in seconds, the two seeds, and the pixels in a point.
 /// `shape` is the top line in points, the reach in points, the softness of the lower edge, and the decay
-/// above it. `form` is the strength of the light and the part of the rays in it: 1 gives clear rays, 0 gives a
-/// curtain with folds only. The colors are premultiplied with the strongest alpha that the text contrast permits. `shift` moves
+/// above it. `form` is the strength of the light, the part of the rays in it (1 gives clear rays, 0 gives a
+/// curtain with folds only), and the glow. The colors are premultiplied with the strongest alpha that the text contrast permits. `shift` moves
 /// the whole light by some points when the device tilts. `sway` from -1 to 1 is the speed of a scroll; it makes
 /// the rays lean.
 struct OpticsLight {
     float4 clock;
     float4 shape;
-    float2 form;
+    float3 form;
     float4 first;
     float4 second;
     float4 third;
@@ -119,6 +119,11 @@ static float4 opticsLightAmount(float2 point, OpticsLight light, float detail, f
     }
     float fall = 1.0 - smoothstep(0.0, 1.0, max(point.y - light.shape.x, 0.0) / max(light.shape.y * 1.6, 1.0));
     sum += light.second * (0.1 * fall);
+    // A glow above 1 makes the light stronger. The weights give the part of the permitted alpha that the light
+    // has at this point; the glow moves that part to 1 with a soft limit, so the alpha stays under the alpha
+    // that the colors of this point permit.
+    float part = amount + 0.1 * fall;
+    if (light.form.z > 1.0 && part > 0.0001) { sum *= (1.0 - exp(-light.form.z * part)) / part; }
     return sum * clamp(light.form.x, 0.0, 1.0);
 }
 
@@ -151,7 +156,7 @@ static float opticsDither(float2 position, float scale) {
 /// point of the screen. The ring of a touch makes the light stronger for a part of a second; its alpha stays
 /// under the largest alpha of the three colors.
 [[ stitchable ]] half4 lumenOpticsPage(
-    float2 position, half4 color, float4 clock, float4 shape, float2 form,
+    float2 position, half4 color, float4 clock, float4 shape, float3 form,
     float4 first, float4 second, float4 third, float4 motion, float4 touch, float sway, float zoom
 ) {
     // The view is `zoom` times smaller than the screen, and the result is drawn larger: the light has no fine
@@ -169,7 +174,7 @@ static float opticsDither(float2 position, float scale) {
 /// alpha. A view with a color that is brighter than white takes it as its mask above the page light, so the
 /// light keeps its color and its cores are brighter than white.
 [[ stitchable ]] half4 lumenOpticsCore(
-    float2 position, half4 color, float4 clock, float4 shape, float2 form,
+    float2 position, half4 color, float4 clock, float4 shape, float3 form,
     float4 first, float4 second, float4 third, float4 motion, float4 touch, float sway, float zoom
 ) {
     position *= zoom;
@@ -214,7 +219,7 @@ static float opticsDither(float2 position, float scale) {
 /// but the light has no detail of that size, so no capture showed a color fringe. One ray is enough. It also had
 /// a pool of light under the card; in dark appearance it was 1 to 3 levels and no capture showed it.
 [[ stitchable ]] half4 lumenOpticsPane(
-    float2 position, half4 color, float4 frame, float4 clock, float4 shape, float2 form,
+    float2 position, half4 color, float4 frame, float4 clock, float4 shape, float3 form,
     float4 first, float4 second, float4 third, float4 page, float4 card,
     float4 glass, float4 look, float4 rim, float4 guide, float4 motion, float4 touch, float sway
 ) {
@@ -319,7 +324,7 @@ static float opticsDither(float2 position, float scale) {
 /// shape has no bottom edge. The band of a tilt and the ring of a touch were in this mask over the whole card;
 /// a scroll then lost up to 15 of 60 frames in a second, and the device got hot.
 [[ stitchable ]] half4 lumenOpticsShine(
-    float2 position, half4 color, float4 frame, float4 clock, float4 shape, float2 form,
+    float2 position, half4 color, float4 frame, float4 clock, float4 shape, float3 form,
     float4 first, float4 second, float4 third, float4 glass, float4 rim, float4 motion, float4 touch, float sway
 ) {
     OpticsLight light = { clock, shape, form, first, second, third, opticsShift(motion), sway };
