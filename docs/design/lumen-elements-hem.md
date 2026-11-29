@@ -10,7 +10,7 @@ How does the hem become a curtain of light with the quality of the hero current,
 
 - **The audit confirms the finding of the plan and gives its causes.** The first prototype is a range chart: 12 hairlines with empty page between them, one ink, the two rays of a snapshot on one vertical with nearly one strength, and a hem that is duller than its rays. Its running light is heavier than the current period part of the line, so it reads as a second current period. Its hidden form shows the ratio of the liabilities to the assets.
 - **The new idea: the light is the net worth.** The part of each ray between the zero line and the hem has the mood colors of the root; the part of the assets that a liability offsets, and the liability itself, have no light. The hem is the edge of the light. This is the reading of the hero current.
-- **Three variants are in the lab.** The Sheet fills the lit part between the snapshots with fine threads and keeps each owner decision. The Beams give each snapshot a beam and leave the page between them empty. The Stack puts the owed part on the ray, above the hem, and breaks owner decision 5 on purpose, as a question.
+- **Three variants were compared.** The Sheet fills the lit part between the snapshots with fine threads and keeps each owner decision. The Beams give each snapshot a beam and leave the page between them empty. The Stack puts the owed part on the ray, above the hem, and breaks owner decision 5 on purpose, as a question.
 - **Recommendation: the Sheet.** The Beams read as a bar chart. The Stack gives the hero more height and takes the baseline from the debt.
 - **Cost.** In the loop no new variant costs more than the first prototype in the Simulator values: about 11 % to 12 % of one core for the Sheet against 12 % to 21 %. The tilt case shows no difference in the noise of the Simulator.
 - **The owner answered the nine questions of Part 4 on 2026-11-29.** The Sheet is the hem. Three answers change a rule that another file owns: the earlier periods of the hem take the bright color of the light in dark appearance, a hero thread can have a fall of brightness, two hues, and a glow, and the limit of the highlight band goes from 15 % to a start value of 30 %. Part 5 has each answer.
@@ -97,7 +97,7 @@ The hero current is the reference of quality. It has 24 threads at a pitch of 2.
 
 ### 2.1 What each variant has
 
-The three variants are new code. They share one geometry (`LumenLabHemLayout` in `LumenLabHemMath.swift`) and one drawing (`LumenLabHemScene` in `LumenLabHemCurtain.swift`), and they differ on one named axis each. The first prototype stays on the page as the variant "First", for the comparison and for the cost baseline.
+The three variants are new code. After the owner selected the Sheet on 2026-11-29, the Beams and the Stack left the lab on the owner's word; commit `d3441ec81` has their code, and their images stay in the evidence folder. The text below describes the three as they were compared. They share one geometry (`LumenLabHemLayout` in `LumenLabHemMath.swift`) and one drawing (`LumenLabHemScene` in `LumenLabHemCurtain.swift`), and they differ on one named axis each. The first prototype stays on the page as the variant "First", for the comparison and for the cost baseline.
 
 **The light is the net worth.** This is the idea of the new hem. Each snapshot is one ray with three parts:
 
@@ -248,7 +248,7 @@ The owner answered the nine questions of 4.2 in the session of this record, from
 
 | # | Question | Owner answer | In the lab |
 | --- | --- | --- | --- |
-| 1 | The liabilities below the zero line | Owner decision 5 stays. The Sheet is the hem | The Sheet is the default variant. The Stack and the Beams stay on the page until the owner asks for their removal |
+| 1 | The liabilities below the zero line | Owner decision 5 stays. The Sheet is the hem | The Sheet is the default variant. The Stack and the Beams are removed from the lab, on the owner's word of the same day. The page has the Sheet and the first prototype |
 | 2 | The color of the earlier periods of the hem | **The bright color of the light in dark appearance only.** Light appearance keeps the neutral color. The current period keeps the tint, the heavier stroke, and the head | Built. The switch `-lumen-lab-hem-edge` is gone |
 | 3 | The fall of brightness, the two hues, and the glow | **A named exception for a hero thread**, as the highlight band is | No change; the drawing already has them |
 | 4 | Threads between two snapshots | Permitted as texture | No change |
@@ -275,15 +275,15 @@ Local only, in `.local-output/hem/` of the worktree `lumen-hem-variant-662e2b`:
 | Path | Content |
 | --- | --- |
 | `shots/` | 80 screenshots from the iPhone 17e Simulator: `<variant>-<state>-<look>.png` for the four variants, the five states of the brief, and the two appearances, with the loop stopped; the Sheet in the states `pair`, `gap`, `smallDebt`, and `long`; four frames of the running light for each appearance (`sheet-run0.15` to `sheet-run0.75`) and one frame of the first prototype (`prototype-run`); the band (`sheet-band`, `prototype-band`); the band at 15 % and at 50 % (`sheet-band15`, `sheet-band50`); a right-to-left layout; Increase Contrast; an accessibility text size; Reduce Motion; the scrub (`sheet-scrub`) |
-| `sheets/` | Contact sheets: `matrix-dark`, `matrix-light`, `states-dark`, `states-light`, `run-dark`, `run-light`, `scrub-band`, `misc` |
+| `sheets/` | Contact sheets: `matrix-dark`, `matrix-light`, `states-dark`, `states-light`, `run-dark`, `run-light`, `misc`, and `final` (11 control frames, `shots/final-*.png`, from the build with the Sheet and the first prototype only) |
 | `measure/`, `measure-sweep/` | The meter files and the `ps` readings of Part 3; `table.py` prints the tables, and `contrast.py` prints the contrast values |
 | `host-test.log`, `lint.log`, `build.log` | The check logs |
 
-Launch arguments of this record, after `-lumen-lab hem`: `-lumen-lab-hem prototype|sheet|beams|stack` selects the variant; `-lumen-lab-state` also takes `pair`, `gap`, `smallDebt`, and `long`; `-lumen-lab-hem-light <0 to 1>` holds the running light at one place of its cycle; `-lumen-lab-hem-band <0.15 to 0.5>` sets the limit of the highlight band; `-lumen-lab-hem-canvas` keeps the layers as live canvases.
+Launch arguments of this record, after `-lumen-lab hem`: `-lumen-lab-hem prototype|sheet` selects the variant (`beams` and `stack` exist up to commit `d3441ec81`); `-lumen-lab-state` also takes `pair`, `gap`, `smallDebt`, and `long`; `-lumen-lab-hem-light <0 to 1>` holds the running light at one place of its cycle; `-lumen-lab-hem-band <0.15 to 0.5>` sets the limit of the highlight band; `-lumen-lab-hem-canvas` keeps the layers as live canvases.
 
 Checks:
 
-- `swift test --build-system native --filter 'LumenLabHemMathTests|LumenLabMathTests'`: 18 tests in 2 suites passed, exit 0. `LumenLabHemMathTests` has 10 tests: the true lengths on one scale, the equal parts with no light, the threads, the beams, the stack, an incomplete snapshot, the edge states, the band, the thin parts of a long range, and the light.
+- `swift test --build-system native --filter 'LumenLabHemMathTests|LumenLabMathTests'`: 16 tests in 2 suites passed, exit 0, after the removal of the Beams and the Stack. `LumenLabHemMathTests` has 8 tests: the true lengths on one scale, the equal parts with no light, the threads, an incomplete snapshot, the edge states, the band, the thin parts of a long range, and the light.
 - `mise exec -- ./tools/lint.sh`: exit 0.
 - `xcodebuild build` for the iPhone 17e Simulator: succeeded.
 - Operated with AXe: one tap on a snapshot of the Sheet in each appearance. The marker, the selected ray, and the three amounts changed.
