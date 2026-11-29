@@ -1,6 +1,6 @@
 # Lumen elements: the reserve (2026-11-28)
 
-Status: a dated design record and a proposal, not a rule. It audits the first prototype of the reserve, the hero mark of the Planning root, and it records three new variants. The variants are DEBUG prototypes with synthetic data. The production design is not built. The owner answered the questions of this record on 2026-11-29; Parts 1 to 4 are the state before the answers, [Part 5](#part-5-work-after-the-answers-2026-11-29) is the work after them, and [Part 6](#part-6-the-thread-edge-2026-11-29) is the change of the edge after the owner looked at the sheets. [The Lumen elements plan](lumen-elements-plan.md) owns the shared grammar, the owner decisions, and the first prototype; this record does not change it. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
+Status: a dated design record and a proposal, not a rule. It audits the first prototype of the reserve, the hero mark of the Planning root, and it records three new variants. The variants are DEBUG prototypes with synthetic data. The production design is not built. The owner answered the questions of this record on 2026-11-29; Parts 1 to 4 are the state before the answers, [Part 5](#part-5-work-after-the-answers-2026-11-29) is the work after them, [Part 6](#part-6-the-thread-edge-2026-11-29) is the change of the edge after the owner looked at the sheets, and [Part 7](#part-7-the-second-round-of-answers-2026-11-29) is the second round of answers. [The Lumen elements plan](lumen-elements-plan.md) owns the shared grammar, the owner decisions, and the first prototype; this record does not change it. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
 
 ## Question
 
@@ -360,10 +360,58 @@ The first screenshot run of this part is not evidence: a different session insta
 
 The cost was not measured again. The change is in the static layer, which draws one time; the loop draws the same lights.
 
+## Part 7. The second round of answers (2026-11-29)
+
+The owner saw the thread edge in the contact sheets of Part 6 and answered eight more points from text options. No answer came from a device.
+
+| # | Point | Owner answer | Effect |
+| --- | --- | --- | --- |
+| 1 | Wedge or Carry | The owner decides on the device | The two variants stay in the lab |
+| 2 | The thread edge has no drawn exact level | **Add a thin curve** | A hairline at the exact level goes through the ends of the threads |
+| 3 | The planned payment is a dashed step with a vertical part | **A smooth dashed line** | The level goes down across the slot of the planned day on a curve |
+| 4 | The strength of the highlight band | **25 %** | The default of the reserve is 25 %. The control from 15 % to 40 % stays |
+| 5 | 24 threads at a pitch of 3 pt cannot be counted | **A pitch of 4 pt** | The bundle is 96 pt high at the default text size |
+| 6 | The empty area below the baseline | **It closes** | The mark has room below the baseline only for an overspend or for a planned payment that goes over the limit |
+| 7 | Which variants stay in the lab | Each of them, until the owner sees the device | No variant and no edge was removed |
+| 8 | The next step | Build for the iPhone | [7.2](#72-the-device) |
+
+### 7.1 What changed in the lab
+
+- **The exact curve.** The thread edge now has one hairline at 55 % of the ink (2 pt with Increase Contrast). It is the same monotone curve that sets the thread ends, so it goes through the end of each thread at the level of that thread, and it is exact at the end of each day. It has no vertical part. Below the baseline it goes on in the overspend color. In the incomplete state it is dashed and stronger, as before. This returns the drawn exact level that [6.3](#63-what-the-change-costs-in-the-reading) lost.
+- **The planned payment.** The dashed line stays level from today to the start of the planned day, goes down across the slot of that day on an S curve, and stays level to the end of the period. The decision "a known planned item is a dashed step" keeps its meaning; the step has no corner. With the Step edge the corner stays.
+- **The band at 25 %.** The owner decision of 2026-11-28 was 15 % for each hero bundle. The owner selected 25 % from the screenshots of the reserve. This record applies it to the reserve only; the value of the other heroes is a point for the owner of the plan.
+- **The pitch.** 4 pt at the default text size, with the thread weight of 1.4 pt as before; the pitch follows the text size to 6 pt at most. The first prototype keeps 3 pt.
+- **The area below the baseline.** The height of the mark is the bundle and its two margins. An overspend adds one row for each thread below the baseline and one more; a planned payment that goes over the limit adds the rows that its line needs. The height changes with `Motion.settle`, and at once with Reduce Motion.
+
+### 7.2 The device
+
+The Debug build of this branch is on the check device, the iPhone 17 Pro Max of the owner, by the request of the owner. `xcodebuild` for the device succeeded (`device-build.log`, exit 0), `devicectl device install app` installed it, and the lab opened with the reserve page, the Wedge variant, the thread edge, the band at 25 %, and the tilt from the device attitude. One screenshot, `device/wedge-under.png`, shows the page in light appearance. The build replaced the build of a different session on that device.
+
+To open the page again:
+
+```sh
+xcrun devicectl device process launch --device <device-udid> --terminate-existing dev.po4yka.veyrandi -- -lumen-lab reserve -lumen-lab-variant wedge -lumen-lab-tilt device
+```
+
+Nothing was measured on the device, and no trace was recorded. The owner looks at Wedge against Carry, the two edges, and the band strength there.
+
+### 7.3 Evidence and checks
+
+| File | Shows |
+| --- | --- |
+| `sheets/round4-<look>.png` | Wedge and Carry with each change of this part: below the pace, above the pace, over the limit, and the first day |
+| `zoom/r4-wedge-overPace-dark.png`, `zoom/r4-wedge-under-light.png` | The exact curve through the thread ends and the smooth planned line, at the full size of the screenshot |
+
+| Check | Result |
+| --- | --- |
+| `mise exec -- ./tools/lint.sh` | Exit 0 (`lint-8.log`) |
+| `swift test --build-system native --filter "LumenLabReserveTests|LumenLabMathTests"` | 21 tests in 2 suites passed, exit 0 (`host-test-6.log`) |
+| `xcodebuild` for the Simulator | Build succeeded, exit 0. The installed binary was the binary of this branch after the screenshot run |
+
 ## Not verified
 
 - No variant ran on a device. The owner saw three contact sheets and no variant in motion. Each judgment of this record is from Simulator screenshots.
-- The thread edge was seen in screenshots only, and the owner did not see it yet. Its look in motion, with Increase Contrast, and at an accessibility text size was not captured.
+- The thread edge and the changes of Part 7 were seen in Simulator screenshots and in one device screenshot. Their look in motion, with Increase Contrast, and at an accessibility text size was not captured. The change of the height when a budget goes over the limit was not recorded.
 - Carry, the light on the overspend, and the band control were seen in screenshots only. No person operated the band control; the launch argument set its value.
 - The displayed frames with a tilt, the energy, the heat, a Release build, and a 120 Hz display. The cost values are relative and noisy.
 - The device attitude as the source of the tilt. The lab used a fixed tilt and a sweep.
