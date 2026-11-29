@@ -53,6 +53,7 @@
         let variant: LumenLabDayVariant
         var hidden = false
         var summary = true
+        var loop = false
         @Binding var selection: Int?
         @State private var extent = CGSize.zero
         @GestureState private var lens: CGPoint?
@@ -121,7 +122,7 @@
                             today: days.todaySlot ?? days.slots.count - 1, hidden: hidden, selection: chosen))
                 } else {
                     let scene = LumenLabDayScene(
-                        days: days, variant: variant, hidden: hidden, selection: chosen,
+                        days: days, variant: variant, hidden: hidden, selection: chosen, loop: loop,
                         kinds: LumenLabSpectrumGroup.sample(palette).map(\.color),
                         mood: days.mood.lumen.arc(tint: Lumen.tint(palette)))
                     LumenLabMark(model: scene, height: scene.height) { scene, frame, context, size in
@@ -184,6 +185,7 @@
         @State private var selection = LumenLabLaunch.value("-lumen-lab-day").flatMap { Int($0) }
         @State private var filters = LumenLabLaunch.value("-lumen-lab-tap") != "scroll"
         @State private var mirrored = ProcessInfo.processInfo.arguments.contains("-lumen-lab-rtl")
+        @State private var loop = ProcessInfo.processInfo.arguments.contains("-lumen-lab-day-loop")
 
         var body: some View {
             if ProcessInfo.processInfo.arguments.contains("-lumen-lab-board") {
@@ -211,7 +213,7 @@
             let days = preset.days
             return ScrollViewReader { reader in
                 VStack(alignment: .leading, spacing: 12) {
-                    LumenLabDayUnit(preset: preset, variant: variant, hidden: hidden, selection: $selection)
+                    LumenLabDayUnit(preset: preset, variant: variant, hidden: hidden, loop: loop, selection: $selection)
                         .environment(\.layoutDirection, mirrored ? .rightToLeft : .leftToRight)
                     if !days.hasRecords {
                         Button {
@@ -286,6 +288,7 @@
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("lumenLab.dayLine.tap")
                 Toggle(isOn: $mirrored) { Text(verbatim: "Right to left") }
+                Toggle(isOn: $loop) { Text(verbatim: "Running light (not selected)") }
             }
             .lumenCard()
         }

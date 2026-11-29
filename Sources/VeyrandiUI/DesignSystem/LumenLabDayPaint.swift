@@ -14,6 +14,7 @@
         let variant: LumenLabDayVariant
         var hidden = false
         var selection: Int?
+        var loop = false
         var kinds: [Color] = []
         var mood: [Color] = []
 
@@ -102,7 +103,7 @@
         }
 
         var front: Double? {
-            guard scene.selection == nil, days.hasRecords, !scene.hidden else { return nil }
+            guard scene.loop, scene.selection == nil, days.hasRecords, !scene.hidden else { return nil }
             return frame.turn(seed: 0, speed: 1).map { $0 * Self.fold - 0.1 }
         }
 
