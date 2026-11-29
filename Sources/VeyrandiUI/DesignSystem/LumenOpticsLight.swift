@@ -1,19 +1,5 @@
-#if os(iOS) && DEBUG
+#if os(iOS)
     import SwiftUI
-
-    enum LumenOpticsVariant: Int, CaseIterable, Identifiable, Sendable {
-        case today
-        case optics
-
-        var id: Int { rawValue }
-
-        var title: String {
-            switch self {
-            case .today: "Today"
-            case .optics: "Optics"
-            }
-        }
-    }
 
     struct LumenOpticsLook: Equatable, Sendable {
         var edge: Double
@@ -33,8 +19,7 @@
         var white: Double
         var gloss = 1.5
 
-        static func look(_ variant: LumenOpticsVariant, dark: Bool, tuning: [String: Double]) -> LumenOpticsLook? {
-            guard variant == .optics else { return nil }
+        static func look(dark: Bool, tuning: [String: Double]) -> LumenOpticsLook {
             var look = LumenOpticsLook(
                 edge: 0.45, decay: 1.8, strength: strength(dark: dark), rays: rays(dark: dark), rim: dark ? 0.55 : 0.8,
                 hairline: dark ? 0.08 : 0.1, guide: dark ? 4 : 6, guideLength: dark ? 150 : 200,
@@ -93,10 +78,11 @@
 
     struct LumenOpticsLight: Equatable, Sendable {
         var look: LumenOpticsLook
+        var mood: LumenMood
         var stops: [Color.Resolved]
         var page: Color.Resolved
         var card: Color.Resolved
-        var inset: SIMD2<Double>
+        var place: LumenOpticsPlace
         var veil: Double
         var textLimit: Double
         var scale: Double
@@ -105,8 +91,9 @@
         var edgeShare = 0.4
         var bright: Color?
         var brightIsLight = true
+        var loop = LumenLoop()
+        var presented = false
 
-        static let space = "lumenOptics"
         static let reach = 420.0
         static let lowest = 1.2
         static let frame = 1.0 / 30.0
@@ -116,12 +103,12 @@
         static let margin = 0.95
         static let shineHeight = 96.0
         static let noBottom = 4000.0
-        private static let epoch = Date()
+        static let radius = Double(Lumen.cardRadius)
         private static let seed: (x: Double, y: Double) = {
-            guard let fixed = LumenLaunchArgument.double("light-optics-seed") else {
-                return (Double.random(in: 0...64), Double.random(in: 0...64))
-            }
-            return (fixed, fixed * 0.37)
+            #if DEBUG
+                if let fixed = LumenLaunchArgument.double("light-optics-seed") { return (fixed, fixed * 0.37) }
+            #endif
+            return (Double.random(in: 0...64), Double.random(in: 0...64))
         }()
 
         var stopped: Bool { still || paused }
@@ -130,13 +117,13 @@
             arguments(at: date) + moves(moment)
         }
 
-        func pane(frame: CGRect, radius: Double, at date: Date, moment: LumenOpticsMoment) -> [Shader.Argument] {
+        func pane(frame: CGRect, at date: Date, moment: LumenOpticsMoment) -> [Shader.Argument] {
             let place: [Shader.Argument] = [
-                .float4(frame.minX + inset.x, frame.minY + inset.y, frame.width, frame.height)
+                .float4(frame.minX + place.inset.x, frame.minY + place.inset.y, frame.width, frame.height)
             ]
             let glass: [Shader.Argument] = [
                 Self.float4(page), Self.float4(card),
-                .float4(radius, look.bevel, look.thickness, look.index),
+                .float4(Self.radius, look.bevel, look.thickness, look.index),
                 .float4(veil, look.gain, look.frost, textLimit),
                 .float4(Self.sheen, Self.plainLine, look.rim, look.hairline),
                 .float4(look.guide, look.guideLength, look.white, edgeShare),
@@ -144,22 +131,22 @@
             return place + arguments(at: date) + glass + moves(moment)
         }
 
-        func shine(frame: CGRect, radius: Double, at date: Date, moment: LumenOpticsMoment) -> [Shader.Argument] {
+        func shine(frame: CGRect, at date: Date, moment: LumenOpticsMoment) -> [Shader.Argument] {
             let place: [Shader.Argument] = [
-                .float4(frame.minX + inset.x, frame.minY + inset.y, frame.width, Self.noBottom)
+                .float4(frame.minX + place.inset.x, frame.minY + place.inset.y, frame.width, Self.noBottom)
             ]
             let glass: [Shader.Argument] = [
-                .float4(radius, look.bevel, look.thickness, look.index),
+                .float4(Self.radius, look.bevel, look.thickness, look.index),
                 .float4(Self.sheen, Self.plainLine, look.rim, Self.shineHeight),
             ]
             return place + arguments(at: date) + glass + moves(moment)
         }
 
         private func arguments(at date: Date) -> [Shader.Argument] {
-            let time = still ? 0 : date.timeIntervalSince(Self.epoch)
+            let time = still ? 0 : loop.time(at: date)
             let light: [Shader.Argument] = [
                 .float4(time, Self.seed.x, Self.seed.y, scale),
-                .float4(inset.y, Self.reach, look.edge, look.decay),
+                .float4(place.top, Self.reach, look.edge, look.decay),
                 .float3(look.strength, look.rays, look.glow),
             ]
             return light + stops.map(Self.float4)
@@ -224,7 +211,7 @@
             if let bright = light.bright {
                 Rectangle().fill(bright)
                     .mask { tint(NativeShaderLibrary.library.lumenOpticsCore, zoom: 3) }
-                    .frame(height: light.inset.y + LumenOpticsLight.lowest * LumenOpticsLight.reach)
+                    .frame(height: light.place.top + LumenOpticsLight.lowest * LumenOpticsLight.reach)
                     .frame(maxHeight: .infinity, alignment: .top)
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
@@ -234,7 +221,8 @@
         private func tint(_ function: ShaderFunction, zoom: Double) -> some View {
             GeometryReader { proxy in
                 TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
-                    let moment = responses?.moment(at: context.date) ?? LumenOpticsMoment()
+                    let clock = light.loop.time(at: context.date)
+                    let moment = responses?.moment(at: context.date, clock: clock) ?? LumenOpticsMoment()
                     let arguments = light.page(at: context.date, moment: moment) + [.float(zoom)]
                     Rectangle().fill(.white)
                         .frame(width: proxy.size.width / zoom, height: proxy.size.height / zoom)
@@ -258,17 +246,16 @@
         var body: some View {
             let library = NativeShaderLibrary.library
             let function = shine ? library.lumenOpticsShine : library.lumenOpticsPane
-            let radius = Double(Lumen.cardRadius)
             TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
                 let date = context.date
-                let moment = responses?.moment(at: date) ?? LumenOpticsMoment()
+                let moment = responses?.moment(at: date, clock: light.loop.time(at: date)) ?? LumenOpticsMoment()
                 Rectangle().fill(.white)
                     .visualEffect { [light, shine] view, proxy in
-                        let frame = proxy.frame(in: .named(LumenOpticsLight.space))
+                        let frame = proxy.frame(in: .global)
                         let arguments =
                             shine
-                            ? light.shine(frame: frame, radius: radius, at: date, moment: moment)
-                            : light.pane(frame: frame, radius: radius, at: date, moment: moment)
+                            ? light.shine(frame: frame, at: date, moment: moment)
+                            : light.pane(frame: frame, at: date, moment: moment)
                         return view.colorEffect(Shader(function: function, arguments: arguments))
                     }
             }
@@ -276,46 +263,64 @@
         }
     }
 
-    private struct LumenOpticsCardModifier: ViewModifier {
-        var padding: CGFloat
-        @Environment(\.lumenOpticsLight) private var light
-        @Environment(\.lumenOpticsResponses) private var responses
-        @Environment(\.colorSchemeContrast) private var contrast
-        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-        @GestureState private var press: CGPoint?
+    struct LumenOpticsSurface: View {
+        let light: LumenOpticsLight
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.amountsHidden) private var hidden
 
-        func body(content: Content) -> some View {
-            if let light, contrast != .increased, !reduceTransparency {
-                content
-                    .padding(padding)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .background(alignment: .top) {
-                        LumenOpticsPane(light: light)
-                        if let bright = light.bright {
-                            Rectangle().fill(bright).mask { LumenOpticsPane(light: light, shine: true) }
-                                .frame(maxHeight: LumenOpticsLight.shineHeight)
-                                .frame(maxHeight: .infinity, alignment: .top)
+        var body: some View {
+            ZStack {
+                ZStack(alignment: .top) {
+                    LumenOpticsPane(light: light)
+                    if let bright = light.bright {
+                        Rectangle().fill(bright).mask { LumenOpticsPane(light: light, shine: true) }
+                            .frame(maxHeight: LumenOpticsLight.shineHeight)
+                            .frame(maxHeight: .infinity, alignment: .top)
+                            .allowedDynamicRange(.constrainedHigh)
+                    }
+                }
+                .id(light.mood)
+                .transition(.opacity)
+            }
+            .animation(hidden ? nil : reduceMotion ? Motion.fade : Motion.lumen, value: light.mood)
+        }
+    }
+
+    #if DEBUG
+        private struct LumenOpticsCardModifier: ViewModifier {
+            var padding: CGFloat
+            @Environment(\.lumenOpticsLight) private var light
+            @Environment(\.lumenOpticsResponses) private var responses
+            @Environment(\.colorSchemeContrast) private var contrast
+            @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+            @GestureState private var press: CGPoint?
+
+            func body(content: Content) -> some View {
+                if let light, contrast != .increased, !reduceTransparency {
+                    content
+                        .padding(padding)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .background { LumenOpticsSurface(light: light) }
+                        .contentShape(.rect(cornerRadius: Lumen.cardRadius))
+                        .simultaneousGesture(
+                            DragGesture(minimumDistance: 0, coordinateSpace: .global)
+                                .updating($press) { value, state, _ in state = state ?? value.startLocation }
+                        )
+                        .onChange(of: press) { old, new in
+                            guard old == nil, let new else { return }
+                            responses?.touched(at: SIMD2(new.x + light.place.inset.x, new.y + light.place.inset.y))
                         }
-                    }
-                    .contentShape(.rect(cornerRadius: Lumen.cardRadius))
-                    .simultaneousGesture(
-                        DragGesture(minimumDistance: 0, coordinateSpace: .named(LumenOpticsLight.space))
-                            .updating($press) { value, state, _ in state = state ?? value.startLocation }
-                    )
-                    .onChange(of: press) { old, new in
-                        guard old == nil, let new else { return }
-                        responses?.touched(at: SIMD2(new.x + light.inset.x, new.y + light.inset.y))
-                    }
-                    .nativeResultHaptic(.impact(flexibility: .soft, intensity: 0.5), when: press != nil)
-            } else {
-                content.lumenCard(padding: padding)
+                        .nativeResultHaptic(.impact(flexibility: .soft, intensity: 0.5), when: press != nil)
+                } else {
+                    content.lumenCard(padding: padding)
+                }
             }
         }
-    }
 
-    extension View {
-        func lumenOpticsCard(padding: CGFloat = Lumen.cardPadding) -> some View {
-            modifier(LumenOpticsCardModifier(padding: padding))
+        extension View {
+            func lumenOpticsCard(padding: CGFloat = Lumen.cardPadding) -> some View {
+                modifier(LumenOpticsCardModifier(padding: padding))
+            }
         }
-    }
+    #endif
 #endif

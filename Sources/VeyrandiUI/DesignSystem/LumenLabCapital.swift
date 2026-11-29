@@ -44,17 +44,25 @@
             ("Accounts", [("Cash", 320), ("Travel card", 150), ("Deposit", 5000), ("Pension", 9800)]),
         ]
 
-        private func light(inset: SIMD2<Double>) -> LumenOpticsLight? {
-            LumenOpticsRecipe(
-                variant: .optics, mood: preset.mood.lumen, lines: false, day: .both, dark: colorScheme == .dark,
-                tuning: [:], palette: palette, environment: environment
-            )
-            .light(inset: inset, scale: displayScale, still: reduceMotion, paused: false)
+        private static let loop: LumenLoop = {
+            var loop = LumenLoop()
+            loop.set(running: true, at: .now)
+            return loop
+        }()
+
+        private func light(top: Double) -> LumenOpticsLight? {
+            let recipe = LumenOpticsRecipe(
+                mood: preset.mood.lumen, lines: false, day: .both, dark: colorScheme == .dark, tuning: [:],
+                palette: palette, environment: environment)
+            var light = recipe.light(
+                place: LumenOpticsPlace(top: top), scale: displayScale, still: reduceMotion, paused: false)
+            light.loop = Self.loop
+            return light
         }
 
         var body: some View {
             GeometryReader { proxy in
-                let light = light(inset: SIMD2(proxy.safeAreaInsets.leading, proxy.safeAreaInsets.top))
+                let light = light(top: proxy.safeAreaInsets.top)
                 ZStack(alignment: .top) {
                     (light.map { Color($0.page) } ?? Lumen.page).ignoresSafeArea()
                     if let light {
@@ -80,10 +88,9 @@
                     .onScrollGeometryChange(for: Double.self) { geometry in
                         geometry.contentOffset.y
                     } action: { _, offset in
-                        responses.scrolled(to: offset)
+                        responses.scrolled(to: offset, clock: Self.loop.time(at: .now))
                     }
                 }
-                .coordinateSpace(.named(LumenOpticsLight.space))
                 .environment(\.lumenOpticsLight, light)
                 .environment(\.lumenOpticsResponses, responses)
                 .onAppear {

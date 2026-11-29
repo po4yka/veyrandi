@@ -317,8 +317,8 @@ decision means the aurora, not the light appearance. Dark appearance is the auro
 in the night: a deep dark page with the aurora on it and the same three layers.
 **Owner decision (2026-11-28):** the next stage of the three layers is light
 optics: a quieter light, and a veil that refracts the light and responds to
-tilt, touch, and scroll. It is planned and not built (stage 3 of the
-[stage boundary](#stage-boundary)).
+tilt, touch, and scroll. The Overview root in a compact width has it, without the
+tilt and the touch (stage 3 of the [stage boundary](#stage-boundary)).
 A screen has three layers:
 
 | Layer | What it is | Where |
@@ -430,14 +430,15 @@ The three layers came in two stages.
   - The contrast of text next to the glass action in a docked strip, over
     scrolled content, is not measured.
   - The one light of an iPad window is checked on the 11-inch iPad only.
-- **Stage 3, planned (owner decision 2026-11-28):** light optics. The light
-  becomes quieter on the open page, and the veil reads the light through optics
+- **Stage 3, in work (owner decision 2026-11-28):** light optics. The light
+  becomes a curtain with folds, and the veil reads the light through optics
   and responds to tilt, touch, and scroll. The
   [Lumen foundation](../overview-visual-foundation.md#light-optics) is the one
   home of the direction, and the
-  [light optics research](../light-optics-research.md) holds the evidence. No
-  part is built, so each rule of this section stays in force until its part is
-  built and accepted. The veil stays a content surface that is not Liquid Glass.
+  [light optics research](../light-optics-research.md) holds the evidence. The
+  Overview root in a compact width has the light, the optical veil, and the scroll
+  response (2026-11-29). Each rule of this section stays in force for a part
+  that is not built. The veil stays a content surface that is not Liquid Glass.
   The order of the work:
   1. A SwiftUI prototype of the light and the optical veil on the Overview root,
      in two or three variants, on the owner's iPhone 17 Pro Max. The owner

@@ -364,6 +364,31 @@ The bright color with these values is lighter than the paper page in each mood, 
 - **Owner decision (2026-11-29):** the owner looked at dark appearance on the device and selected the start values: a strength of 1, the rays at 0.8, and a glow of 3.
 - Not measured after this change: the frames of a scroll. The glow adds no read of the light function.
 
+**On the Overview root (2026-11-29).** The owner asked to move the selected look to the real Overview root and to make the card shader cheaper. The OpenSpec change `build-light-optics-on-overview` holds the contract and the tasks.
+
+- The page backdrop of the Overview root draws the curtain and puts the light in the environment, and `lumenCard` draws the optical surface when the light is there. No call site of `lumenCard` changed. A sheet and a pushed page get the environment of the root, so a card also tests that it is on the root itself.
+- The light takes its time from the loop clock of the aurora (`LumenLoop`), so it continues from the same frame after a sheet. A card gives its frame in window coordinates.
+- Reduce Transparency and Increase Contrast keep the opaque card and the calm aurora. The Overview root in a regular width (an iPad at its full size), each other root, a pushed page, and a sheet keep the current light and veil.
+- An independent review found two defects, and both are fixed. The optics also applied to the Overview root on an iPad, which no check covered; they apply in a compact width now. The hue of a tile was above the optical surface and not in the text limit; an optical card draws no hue. The review also found a step in the light of a card where the fold noise starts, a lean of the folds that could jump after a stop, and a test that read the flag of the recipe; the folds now start over a range of the detail, the lean uses the loop clock, and the test calculates the luminance.
+- The responses to a tilt and to a touch are not on the Overview root. The gallery keeps them.
+- A capture of the Overview root on the device in light appearance shows the curtain, the paper page, and the tint in the top of the first card.
+
+Cost of a frame, from 12 second traces of the gallery during an automatic scroll. The values change much from trace to trace, so a single trace is not a result.
+
+| Build | Appearance | Hitches in 12 seconds |
+| --- | --- | --- |
+| Today's look | light | 0 and 1 |
+| Optics, before this stage | light | 19 |
+| Optics, card in two views (the inside at one half of the size, the bevel band at the full size) | light | 118 |
+| Optics, no fold noise where frost removes the rays | light | 12 and 15 |
+| Optics, before this stage | dark | 14 |
+| Optics, no fold noise where frost removes the rays | dark | 8, 22, and 37 |
+
+- The card in two views was worse, because each card then has one more pass off the screen. It is not used.
+- The shader reads no fold noise where frost removes the rays, which is most of a card. The light there has the mean of the folds.
+- A scroll keeps 55 to 60 displayed frames in a second in each trace. The frames that draw the cards again take 20 to 29 ms on the GPU (95th percentile), so the cost of the card shader stays an open point.
+- Not checked on the Overview root itself: dark appearance, a scroll, a pushed page, a sheet, Reduce Transparency, and Increase Contrast. The device takes a capture but no touch, and the Simulator run waited for a build slot.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.
