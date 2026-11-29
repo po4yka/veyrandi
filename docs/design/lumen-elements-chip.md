@@ -12,7 +12,7 @@ Why does the gem prototype of the sentence chip not read as a better element tha
 - Measured: pixel values of `sim/gem-light.png` and `sim/gem-dark.png` (iPhone 17 Pro Max Simulator, 3 px for each point, default text size) in the evidence folder of the plan session. Each geometry value of Part 1 comes from these two images.
 - Compared: the 13 reference images of `DifferenceCardSnapshotTests` with the 13 images that the plan session rendered on the base commit `7d6edf548`.
 - Tested on the host: a five-case SwiftUI probe for the text color defect, and the currency format of eight locales.
-- Built: six throwaway target looks in the debug gallery (`LumenLabChip.swift`, `LumenLabChipPage.swift`) in two rounds, rendered on the iPhone 18 Pro Simulator in light and dark appearance.
+- Built: throwaway target looks in the debug gallery (`LumenLabChip.swift`, `LumenLabChipPage.swift`) in three rounds, rendered on the iPhone 18 Pro Simulator in light and dark appearance.
 - Not done: no render on a device, no tilt from a real device attitude, no frame measurement, no reference research in other products (the owner decisions fix the direction, and the variants differ only in the place of the caustic), and no test file for the lab code.
 
 ## Summary
@@ -24,6 +24,7 @@ Why does the gem prototype of the sentence chip not read as a better element tha
 5. No code selects the flat chip for Increase Contrast or Reduce Transparency, and no code mirrors the tilt or the light for a right-to-left layout.
 6. The plan keeps the `TextRenderer` and builds the chip from one geometry type and one paint type. The recommended look is a pool inside the capsule in the lit color of the category, with a smaller gem that is concentric with the round cap. It was rendered in light and dark appearance, in four hues, with the label tone, and in a right-to-left layout. The name on the pool has a contrast of 9.6:1 or more in light appearance and 5.15:1 or more in dark appearance.
 7. A second round ([Part 3](#part-3-directions-after-look-a-second-round-2026-11-28)) proposes a stronger target: no capsule, and the name in a slab of light that the gem casts, with the lean of the light vector. It also proposes four behaviors that make the chip the legend and the readout of the hero.
+8. A third round ([Part 4](#part-4-soft-native-forms-third-round-2026-11-29)) answers the owner finding that the tilted tile and the leaning slab are angular and not native. It recommends the capsule with its pool and a round gem that is concentric with the cap, with no tilt. This is the current recommendation for the form.
 
 ## Part 1. Audit
 
@@ -421,6 +422,57 @@ These four points are proposals. None is built.
 2. With look D: the name at the sentence size, or at 0.86 as today?
 3. Which of the four behaviors of [3.4](#34-behavior-the-slot-that-changes) go into the plan? Points 1 and 3 need no contract change of the product; point 2 does.
 
+## Part 4. Soft native forms (third round, 2026-11-29)
+
+The owner looked at look D and said that the icon and the highlight look angular and not native, and that they stand out too much. This part gives the cause and a soft form. It replaces the recommendation of [Part 3](#part-3-directions-after-look-a-second-round-2026-11-28) for the form; the behaviors of [3.4](#34-behavior-the-slot-that-changes) and the name at the sentence size stay.
+
+### 4.1 Why the forms of the second round read as angular
+
+1. **The tilt.** A rounded square with a tilt of 6 degrees has four corners at four heights and no edge that is parallel to the line of text. No mark of the system is tilted in a text. At 17 pt the eye reads the tilt as an error of the drawing, not as a decision.
+2. **A square in a round cap.** A shape that sits in the cap of a capsule with an equal space on each side is a circle. A rounded square with a radius of 0.32 has corners that do not follow the cap, so the space changes along the edge. This is the reason that the gem looks like a part from another set.
+3. **The slab of look D.** Its ends lean, so it has four corners with a radius of 4.6 pt and two directions that no other part of a screen has. The veil, the tracks, the controls, and the tiles of the product are capsules and continuous rounded rectangles.
+4. **The weight.** A dark solid tile with a Bold glyph is the darkest and the most saturated block of the line, next to a name that is now also at the full weight.
+
+### 4.2 Forms that were rendered
+
+Each form has the name at the sentence size. The lab page shows them first.
+
+| Look | Form | Result in the render | Verdict |
+| --- | --- | --- | --- |
+| **G. Capsule and pool, round gem** | The capsule of look A with its full radius and its pool. The gem is a circle that is concentric with the leading cap, with no tilt. The glyph is Semibold | No corner and no lean. The gem, the cap, and the pool have one center. It reads as a native token, and the pool still shows that the color comes from the gem. It works in four hues, with the label tone, in a right-to-left layout, and at the two name sizes | **Recommended** |
+| G with a soft round gem | The same, and the gem takes the lit color of the category with a glyph in a deeper value of the same hue, in light appearance. Dark appearance does not change | The quietest form: the gem is the most saturated point of one hue, not a dark block. The identity of the category is weaker | An option for the owner |
+| H. Soft light | A capsule with a blur of 2 pt in place of an edge | Dark appearance: it reads as emission. Light appearance: it reads as a text that is out of focus, and the blur around the gem reads as a colored shadow, which the grammar does not permit | Rejected |
+| H with an upright tile, and with the tilted tile | The rounded square of today, with and with no tilt | Next to the round gem, the upright tile is acceptable and the tilted tile is the angular form that the owner named | For comparison only |
+
+### 4.3 Look G: geometry and color
+
+| Part | Rule | Lead size |
+| --- | --- | --- |
+| Capsule | As [2.2](#22-geometry), with 0.20 em above the cap line and below the baseline at the sentence size | 24.2 pt high |
+| Gem | A circle. Its diameter is 0.78 of the capsule height, and its center is the center of the leading cap | 18.9 pt; a space of 2.7 pt on each side |
+| Tilt | None | |
+| Glyph | An ink side of 0.60 of the diameter, Semibold, centered by its ink | 11.3 pt |
+| Rim, pool, lit color, peak values | As [2.3](#23-color) | |
+| Soft gem, light appearance | The body is the lit color. The glyph is a deeper value of the hue. The light value of the category on the lit color has only 2.7:1 to 2.9:1, below the graphic floor of 3:1. The Increase Contrast light value has 3.5:1 to 4.0:1 for the eight categories; the lab used the light value with 22 % of black, which has 3.6:1 to 4.2:1 | |
+
+- **It is a form that the product has.** `NativeEntityMark` has the `disc` form: a solid circle in the identity color with the on-identity glyph, at 30 pt. The round gem is that form at the size of the line, with the rim.
+- **The plan of Part 2 does not change** in its structure: one geometry type, one paint type, the `TextRenderer`, the states, the contrast test, and the order of the steps. Only the gem shape and its size change, and the tilt and its mirror go.
+- **The behaviors of 3.4 stay.** The change of a category as a new cast is then the pool that goes back into the gem and comes out again; it needs no lean.
+
+### 4.4 Owner decisions that this form touches
+
+| Decision | Effect |
+| --- | --- |
+| 2026-11-28, row 1 of section 3.5 of the plan: the gem keeps the tilt of 6 degrees | A circle has no tilt. In the chip the tilt goes. The trip cover is a different place: its mark is 36 pt, alone on a ground, and its tilt is not judged here |
+| The grammar of the plan: a rounded square for a category, a circle for a system subject | In a capsule the gem of each subject is a circle. The row tile, the lead mark, and the cover mark stay rounded squares |
+| Section 4: the chip font at 0.86 of the sentence size | The name at the sentence size, as in [3.5](#35-owner-decisions-that-this-direction-touches). The lab also shows look G at 0.86 |
+
+### 4.5 Questions for the owner
+
+1. The round gem: solid (the category color with a white glyph) or soft (the lit color with a deeper glyph)?
+2. Confirm that the tilt leaves the chip. Does it stay on the trip cover?
+3. The name: at the sentence size, or at 0.86?
+
 ## Evidence
 
 Local only, in `.local-output/chip/` of the worktree of this branch:
@@ -429,11 +481,13 @@ Local only, in `.local-output/chip/` of the worktree of this branch:
 - `sheet-states.png`: the two tilt ends, three more hues, the label tone, and the right-to-left row, in light and dark appearance.
 - `sheet-zoom-directions.png`: the looks A, D, D with the name at the sentence size, E, and F, enlarged three times, in light and dark appearance (second round).
 - `sheet-directions-states.png`: look D at the two tilt ends, in two more hues, with the label tone, and in a right-to-left layout; look F in one more hue (second round). `r6-*` are the full screens.
+- `sheet-zoom-native.png`: look D, look G with the round gem, look H with the round gem, the upright tile, the tilted tile, and the soft gem, and look G with the soft gem, enlarged three times, in light and dark appearance (third round, first build).
+- `sheet-native-states.png` and `sheet-native-more.png`: look G with the solid and the soft round gem, in four hues, with the label tone, in a right-to-left layout, and with the name at 0.86 (third round, last build). `r7-*` and `r8-*` are the full screens.
 - `r3-light-1.png`, `r3-light-2.png`, `r3-dark-1.png`, `r3-dark-2.png`: the full screens of the last build. `r1-*` and `r2-*` are the two earlier rounds.
-- `build-1.log` to `build-6.log`: six `xcodebuild build` runs for the iPhone 18 Pro Simulator (iOS 27.0), each with exit 0. The first-round screenshots (`r3-*`) are from the third run. The sixth run has the lab code of the second round.
+- `build-1.log` to `build-8.log`: eight `xcodebuild build` runs for the iPhone 18 Pro Simulator (iOS 27.0), each with exit 0. The first-round screenshots (`r3-*`) are from the third run, the second round (`r6-*`) from the sixth, and the third round (`r8-*`) from the eighth, which has the lab code of the last commit.
 - `lint.log`, `screen-text.log`, `rules.log`: `tools/lint.sh`, `tools/screen_text_lint.py --check`, and `python3 -m unittest tools.tests.test_repository_rules` (7 tests), each with exit 0.
 
-The lab code is `Sources/VeyrandiUI/DesignSystem/LumenLabChip.swift` and `LumenLabChipPage.swift`, in a DEBUG condition. The gem page of the gallery shows the second round first, then the first round, then the rows of the first prototype. The current renders of the first prototype and the snapshot pairs are in `.local-output/lumen-lab/` of the worktree of the plan session.
+The lab code is `Sources/VeyrandiUI/DesignSystem/LumenLabChip.swift` and `LumenLabChipPage.swift`, in a DEBUG condition. The gem page of the gallery shows the third round first, then the second round, the first round, and the rows of the first prototype. The current renders of the first prototype and the snapshot pairs are in `.local-output/lumen-lab/` of the worktree of the plan session.
 
 ## Limits of this evidence
 
@@ -444,5 +498,6 @@ The lab code is `Sources/VeyrandiUI/DesignSystem/LumenLabChip.swift` and `LumenL
 - The text color finding comes from the commit history, the snapshot pairs, and a host probe on macOS. No test ran on iOS with the correction.
 - The geometry of Part 1 comes from one Simulator image at one text size. Other sizes follow from the ratios and were not measured.
 - Part 3 has the same limits: a Simulator, the open page, one field, and still rows for the tilt. Its four behaviors are text only.
+- Part 4 has the same limits. The soft gem glyph of the lab is the light value with 22 % of black, not a token.
 - The lab code has no test of its own.
 - The judge step of the design review skill did not run on the lab page; the page is throwaway code, and this record is its review.
