@@ -87,34 +87,13 @@ static float lumenGrain(float2 pixel) {
     return lit * color.a;
 }
 
-/// Lumen film: one pass of a thin film of light across a mark, for a rare moment. `phase` goes from 0 to 1 and
-/// moves a band along the diagonal of `size`. Inside the band the mark takes the color of a film whose
-/// thickness changes with the place. With `edge` at 1 the mark shows only inside the band, so an edge has no
-/// color before and after the pass. The color is two-beam interference at three wavelengths with a refractive
-/// index of 1.33; it is not the full Airy sum.
-[[ stitchable ]] half4 lumenFilm(
-    float2 position, half4 color, float2 size, float phase, float strength, float edge
-) {
-    float along = (position.x + position.y) / max(size.x + size.y, 1.0);
-    float center = phase * 1.5 - 0.25;
-    float band = exp(-pow((along - center) * 4.5, 2.0));
-    float thickness = 260.0 + 520.0 * along + 60.0 * sin(position.y * 0.05);
-    float3 wave = float3(650.0, 532.0, 465.0);
-    float3 film = 0.5 + 0.5 * cos(12.566371 * 1.33 * thickness / wave);
-    film = film / max(max(film.r, max(film.g, film.b)), 0.2);
-    half alpha = color.a * half(mix(1.0, band, clamp(edge, 0.0, 1.0)));
-    half3 base = color.rgb * (alpha / max(color.a, 0.001h));
-    half3 lit = half3(film) * alpha;
-    return half4(mix(base, lit, half(clamp(strength * band, 0.0, 1.0))), alpha);
-}
-
 /// Lumen goal film: one wave of a thin film of light, for the goal moment. The wave starts at `origin`, the
 /// point where the ring closes, and its front is a circle with the radius `front`, in points. Inside a band of
 /// `width` points at the front, a mark takes the color of the film at the part `strength`. With `edge` at 1 the
 /// mark shows only inside the band, so an edge has no color before and after the pass. The thickness of the
 /// film grows along `light`, so the color bands lie across the light vector, and they move while the front
-/// moves. With `field` at 0 the color is two-beam interference at three wavelengths, normalized to full
-/// brightness, as in `lumenFilm`. With `field` at 1 the film has only the three colors of the light (`first`,
+/// moves. With `field` at 0 the color is two-beam interference at three wavelengths with a refractive
+/// index of 1.33, normalized to full brightness; it is not the full Airy sum. With `field` at 1 the film has only the three colors of the light (`first`,
 /// `second`, `third`): the thickness sets a phase, and three weights that are 120 degrees apart mix the
 /// colors, as the aurora mixes them.
 [[ stitchable ]] half4 lumenGoalFilm(

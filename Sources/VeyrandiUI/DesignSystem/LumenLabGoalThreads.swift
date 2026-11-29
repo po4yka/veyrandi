@@ -7,11 +7,9 @@
         static let bleed: CGFloat = 14
         static let height = CGFloat(count - 1) * pitch + LumenLabGoalPaint.thread
         static let target: CGFloat = 5
-        static let gate: CGFloat = 4
         static let over: CGFloat = 5
         static let bulge: CGFloat = 10
 
-        let converges: Bool
         let size: CGSize
 
         var start: CGFloat { Self.bleed }
@@ -19,7 +17,7 @@
         var end: CGFloat { size.width - Self.bleed - 2 * Self.target - 1 }
         var length: CGFloat { max(end - start, 1) }
         var lens: CGFloat { start + length * CGFloat(LumenLabGoalMath.lensPlace) }
-        var targetPoint: CGPoint { CGPoint(x: end + (converges ? Self.target : 2 + Self.gate / 2), y: center) }
+        var targetPoint: CGPoint { CGPoint(x: end + Self.target, y: center) }
 
         private var last: Int { Self.count - 1 }
 
@@ -29,14 +27,14 @@
 
         func point(_ thread: Int, _ place: Double) -> CGPoint {
             let rest = Double(level(thread))
-            let height = converges ? LumenLabGoalMath.level(rest, center: Double(center), place: place) : rest
+            let height = LumenLabGoalMath.level(rest, center: Double(center), place: place)
             return CGPoint(x: start + length * CGFloat(place), y: CGFloat(height))
         }
 
         func line(_ thread: Int, from start: Double, to end: Double) -> Path {
             var path = Path()
             path.move(to: point(thread, start))
-            if converges, start < LumenLabGoalMath.lensPlace, end > LumenLabGoalMath.lensPlace {
+            if start < LumenLabGoalMath.lensPlace, end > LumenLabGoalMath.lensPlace {
                 path.addLine(to: point(thread, LumenLabGoalMath.lensPlace))
             }
             path.addLine(to: point(thread, end))
@@ -52,7 +50,7 @@
         func body(to place: Double) -> Path {
             var path = line(0, from: 0, to: place)
             path.addLine(to: point(last, place))
-            if converges, place > LumenLabGoalMath.lensPlace {
+            if place > LumenLabGoalMath.lensPlace {
                 path.addLine(to: point(last, LumenLabGoalMath.lensPlace))
             }
             path.addLine(to: point(last, 0))
@@ -82,7 +80,7 @@
                 context.stroke(bundle([0, last], from: 0, to: lit), with: along(LumenLabGoalPaint.edge), style: style)
                 if lit < 1 { drawHead(at: lit, paint: paint, in: &context) }
             }
-            if converges { drawLens(paint: paint, in: &context) }
+            drawLens(paint: paint, in: &context)
             drawTarget(reached: reached, paint: paint, in: &context)
         }
 
@@ -113,21 +111,16 @@
         }
 
         private func drawTarget(reached: Bool, paint: LumenLabGoalPaint, in context: inout GraphicsContext) {
-            let mark: Path
-            if converges {
-                mark = LumenLabGoalDraw.circle(targetPoint, reached ? Self.target + 1 : Self.target - 1)
-            } else {
-                let (top, foot) = (level(0) - Self.over + 2, level(last) + Self.over - 2)
-                mark = Path(
-                    roundedRect: CGRect(x: end + 2, y: top, width: Self.gate, height: foot - top),
-                    cornerRadius: Self.gate / 2)
-            }
+            let radius = reached ? Self.target + 1 : Self.target - 1
+            let mark = Path(
+                ellipseIn: CGRect(
+                    x: targetPoint.x - radius, y: targetPoint.y - radius, width: radius * 2, height: radius * 2))
             if reached, paint.hidden {
                 context.fill(mark, with: .color(paint.guide))
             } else if reached {
                 paint.fill(mark, in: &context)
             } else {
-                context.stroke(mark, with: .color(paint.hidden ? paint.out : paint.guide), lineWidth: converges ? 2 : 1)
+                context.stroke(mark, with: .color(paint.hidden ? paint.out : paint.guide), lineWidth: 2)
             }
         }
     }
