@@ -19,6 +19,8 @@ A separate test, `testLargestTextTitleIsReadable`, uses Apple's Vision text reco
 `DifferenceCardSnapshotTests` adds thirteen cases for the Difference card of the `add-summary-card` change. Each renders at its content size at 3x with synthetic
 data, `en_GB` or `ru_RU`, UTC, and exact comparison; `docs/testing.md` lists them.
 
+`LumenSpectrumSnapshotTests` adds thirteen cases for the spectrum, the hero mark of the Analytics root: light and dark appearance, Increase Contrast in the two appearances, an accessibility text size, and each state of its record. Each renders at a width of 350 at 3x with synthetic data. Its baselines exist only in the profile that recorded them.
+
 The bundle also includes the orb image cases in `ThinkingOrbSnapshotTests` and
 `ThinkingOrbSequenceSnapshotTests`. The recording verifier owns the complete
 shell, card, and orb inventory; counts must follow that actual case set.
