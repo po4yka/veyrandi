@@ -88,7 +88,7 @@
                     .onScrollGeometryChange(for: Double.self) { geometry in
                         geometry.contentOffset.y
                     } action: { _, offset in
-                        responses.scrolled(to: offset)
+                        responses.scrolled(to: offset, clock: Self.loop.time(at: .now))
                     }
                 }
                 .environment(\.lumenOpticsLight, light)

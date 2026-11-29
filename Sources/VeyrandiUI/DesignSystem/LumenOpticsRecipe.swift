@@ -12,7 +12,7 @@
         var palette: NativePalette
         var environment: EnvironmentValues
 
-        private static let paperShade = 0.045
+        static let paperShade = 0.045
         private static let paperVeil = 0.75
         private static let paperLift = 0.0
         private static let paperMost: Float = 0.9

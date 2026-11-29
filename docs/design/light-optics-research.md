@@ -368,7 +368,8 @@ The bright color with these values is lighter than the paper page in each mood, 
 
 - The page backdrop of the Overview root draws the curtain and puts the light in the environment, and `lumenCard` draws the optical surface when the light is there. No call site of `lumenCard` changed. A sheet and a pushed page get the environment of the root, so a card also tests that it is on the root itself.
 - The light takes its time from the loop clock of the aurora (`LumenLoop`), so it continues from the same frame after a sheet. A card gives its frame in window coordinates.
-- Reduce Transparency and Increase Contrast keep the opaque card and the calm aurora. An iPad split view, each other root, a pushed page, and a sheet keep the current light and veil.
+- Reduce Transparency and Increase Contrast keep the opaque card and the calm aurora. The Overview root in a regular width (an iPad at its full size), each other root, a pushed page, and a sheet keep the current light and veil.
+- An independent review found two defects, and both are fixed. The optics also applied to the Overview root on an iPad, which no check covered; they apply in a compact width now. The hue of a tile was above the optical surface and not in the text limit; an optical card draws no hue. The review also found a step in the light of a card where the fold noise starts, a lean of the folds that could jump after a stop, and a test that read the flag of the recipe; the folds now start over a range of the detail, the lean uses the loop clock, and the test calculates the luminance.
 - The responses to a tilt and to a touch are not on the Overview root. The gallery keeps them.
 - A capture of the Overview root on the device in light appearance shows the curtain, the paper page, and the tint in the top of the first card.
 

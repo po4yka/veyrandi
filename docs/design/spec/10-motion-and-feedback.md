@@ -42,7 +42,7 @@ of the device, to a touch, and to a scroll
 ([light optics](../overview-visual-foundation.md#light-optics)). This reverses
 the verdict of 2026-10-17 against a device motion read for these two layers
 only; a cover and a chart mark get no parallax. Reduce Motion and Low Power Mode
-stop each response. The Overview root of an iPhone has the scroll response
+stop each response. The Overview root in a compact width has the scroll response
 (2026-11-29). The responses to a tilt and to a touch are not built, and a
 device motion read needs the privacy review of the root guide before it ships.
 

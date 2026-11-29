@@ -18,7 +18,7 @@
 
 ## 4. Checks
 
-- [ ] 4.1 The contrast tests of the optical veil run in each configuration, and a test covers the bright color with the selected values
+- [x] 4.1 The contrast tests of the optical veil run in each configuration, and a test covers the bright color with the selected values
 - [ ] 4.2 Capture the Overview root on the device in light and dark appearance, with Reduce Transparency, and with a pushed page and a sheet
 - [ ] 4.3 Lint, the release string check, and the targeted tests pass
 
