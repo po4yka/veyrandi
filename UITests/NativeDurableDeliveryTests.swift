@@ -6,7 +6,7 @@ final class NativeDurableDeliveryTests: XCTestCase {
         let app = launchPreparedShell(.deliveryCash, ShellLaunch.english)
         openData(in: app)
         app.buttons["native.data.csv.new"].tap()
-        XCTAssertTrue(app.shellElement("native.data.backup.scope").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForPreparedFileScope(in: app))
         XCTAssertTrue(app.staticTexts["Delivery cash"].exists)
         let filename = app.shellElement("native.data.export.filename").label
         XCTAssertTrue(filename.hasSuffix(".csv"))
@@ -24,7 +24,7 @@ final class NativeDurableDeliveryTests: XCTestCase {
         let app = launchPreparedShell(.deliveryCash, store: store, ShellLaunch.english)
         openData(in: app)
         app.buttons["native.data.backup.new"].tap()
-        XCTAssertTrue(app.shellElement("native.data.backup.scope").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForPreparedFileScope(in: app))
         let filename = app.shellElement("native.data.export.filename").label
         await showRecovery(in: app)
         let originalCode = app.shellElement("native.data.backup.recoveryCode").label
@@ -45,7 +45,7 @@ final class NativeDurableDeliveryTests: XCTestCase {
         XCTAssertEqual(originals(in: app).count, 1)
         XCTAssertTrue(retained.label.contains(filename))
         reach(retained, in: app); retained.tap()
-        XCTAssertTrue(app.shellElement("native.data.backup.scope").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForPreparedFileScope(in: app))
         XCTAssertEqual(app.shellElement("native.data.export.filename").label, filename)
         await showRecovery(in: app)
         XCTAssertEqual(app.shellElement("native.data.backup.recoveryCode").label, originalCode)

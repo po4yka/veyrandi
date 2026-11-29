@@ -248,6 +248,11 @@ enum ShellRoot: Int, CaseIterable {
 
 let shellTimeout: TimeInterval = 10
 
+@MainActor
+func waitForPreparedFileScope(in app: XCUIApplication) -> Bool {
+    app.shellElement("native.data.backup.scope").waitForExistence(timeout: shellTimeout * 4)
+}
+
 nonisolated func restoreShellPortrait() {
     precondition(Thread.isMainThread, "XCTest orientation cleanup must run on its documented main thread.")
     MainActor.assumeIsolated {
