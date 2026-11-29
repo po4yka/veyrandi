@@ -286,3 +286,11 @@ The owner answered three open questions of the life-time display review (2026-11
 - With Hide amounts in the life-time unit, the mask stays the currency mask ("€••••"). A hidden screen does not show which unit is selected.
 - In the record detail, the question "Was it worth the time?" is the footer of the time section, in secondary ink. It is not a row, because a row with no value reads as a field.
 - In the money unit, the unit switch shows on Overview only. In the life-time unit, each root shows it. This stays.
+
+The owner looked at the Simulator images of the hem, the hero mark of the Capital root in the Lumen lab, and answered the questions of the [hem record](lumen-elements-hem.md#part-5-owner-decisions-2026-11-29). The hem is a prototype; these answers set its form and change three rules.
+
+- The hem is the Sheet: the light is the net worth. The part of each ray between the zero line and the hem has the mood colors, and the other parts have no light. The liabilities stay below the zero line.
+- On the hem in dark appearance the earlier periods of the trend line take the bright color of the light, so the hem is the brightest part of the mark. Light appearance keeps the neutral color, and the current period keeps the tint, the heavier stroke, and the end dot ([section 5](spec/05-cash-flow-and-chart-language.md)).
+- A thread of a hero bundle can have a fall of brightness that is not data, the two mood colors along its length, and a glow in dark appearance. This is a named exception of the grammar of the [Lumen elements plan](lumen-elements-plan.md#13-the-shared-grammar).
+- The highlight band of a tilt changes a hero thread by 30 % at most. This is a start value; the final value comes from the device. The first limit was 15 %.
+- On the hem the lit part of the selected ray is the dotted guide of the scrub marker.

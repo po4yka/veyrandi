@@ -144,6 +144,7 @@
         let progress: Double
         let time: Double?
         let mood: LumenMood
+        var wave = true
 
         private static let pitch: CGFloat = 2.3
         private static let lift: CGFloat = 22
@@ -196,7 +197,7 @@
             let threads = CGFloat(LumenHeroThreads.count)
             var top = Self.lift + Self.pad + Self.sway + threads * Self.pitch * 0.57
             var turn: CGFloat = 1
-            if let time {
+            if let time, wave {
                 let flow = CGFloat(time)
                 turn += 0.14 * sin(part * .pi * 2.1 + 2.2 - flow * 0.3)
                 top += Self.sway * sin(part * .pi * 1.6 + 0.3 - flow * 0.45)

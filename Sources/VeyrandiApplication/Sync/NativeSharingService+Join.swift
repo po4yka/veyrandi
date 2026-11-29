@@ -1,5 +1,4 @@
 public import Foundation
-import VeyrandiCore
 
 extension NativeSharingService {
     public func join(_ link: NativeSharingInvitationLink, at instant: Date) async throws {
