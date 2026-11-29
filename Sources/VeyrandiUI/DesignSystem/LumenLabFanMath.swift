@@ -44,22 +44,22 @@
         var decimals = false
         var threadLights = false
         var least = true
-        var hiddenFan = false
-        var press = false
+        var hiddenFan = true
+        var press = true
         var list = true
         var band = LumenLabBand.limit
-        var glowBand = false
+        var glowBand = true
 
         init(words: [String] = []) {
             figure = words.contains("figure")
             decimals = words.contains("decimals")
             threadLights = words.contains("lights")
             least = !words.contains("nomin")
-            hiddenFan = words.contains("hiddenfan")
-            press = words.contains("press")
+            hiddenFan = !words.contains("hiddenempty")
+            press = !words.contains("select")
             list = !words.contains("nolist")
             band = words.contains("band30") ? 0.3 : LumenLabBand.limit
-            glowBand = words.contains("glowband")
+            glowBand = !words.contains("noglow")
         }
     }
 
