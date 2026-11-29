@@ -74,46 +74,4 @@
             }
         }
     }
-
-    struct LumenLabDayLineHero: View {
-        var hidden = false
-        @State private var selection: Int?
-
-        var body: some View {
-            var plan = LumenLabDayPlan.sample
-            plan.hidden = hidden
-            plan.selection = selection
-            return ScrollViewReader { reader in
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text(verbatim: "Income 3,410 €")
-                        Spacer()
-                        Text(verbatim: "Expense 630 €")
-                        Spacer()
-                        Text(verbatim: "Difference +2,780 €")
-                    }
-                    .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
-                    LumenLabDayMark(plan: plan)
-                        .lumenLabScrub(count: plan.spent.count, selection: $selection, holds: true)
-                        .accessibilityRepresentation { Text(verbatim: "Days of September") }
-                    ForEach(Array(plan.spent.enumerated().reversed()), id: \.offset) { day, amount in
-                        if amount > 0, day <= plan.today {
-                            HStack {
-                                Text(verbatim: "\(day + 1) Sep").font(.subheadline)
-                                Spacer()
-                                Text(verbatim: hidden ? "•••" : "−\(Int(amount)) €")
-                                    .font(.subheadline).monospacedDigit()
-                            }
-                            .lumenCard()
-                            .id(day)
-                        }
-                    }
-                }
-                .onChange(of: selection) { _, day in
-                    guard let day else { return }
-                    withAnimation(Motion.settle()) { reader.scrollTo(day, anchor: .center) }
-                }
-            }
-        }
-    }
 #endif
