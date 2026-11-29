@@ -6,7 +6,6 @@
         enum LumenLabCase: String, CaseIterable, Identifiable, Sendable {
             case reserve
             case spectrum
-            case fan
             case hem
             case capital
             case dayLine
@@ -22,7 +21,6 @@
                 switch self {
                 case .reserve: "Planning: the reserve"
                 case .spectrum: "Analytics: the spectrum"
-                case .fan: "Analytics: the spectrum, target forms"
                 case .hem: "Capital: the hem"
                 case .capital: "Capital: the lead on the optics light"
                 case .dayLine: "Transactions: the day line"
@@ -240,7 +238,7 @@
                     } label: {
                         Text(verbatim: "State")
                     }
-                case .spectrum, .dayLine:
+                case .dayLine:
                     Toggle(isOn: $hidden) { Text(verbatim: "Hidden amounts") }
                 case .current:
                     Toggle(isOn: $wave) { Text(verbatim: "Slow wave of the threads") }
@@ -257,6 +255,7 @@
             let hidden: Bool
             let wave: Bool
             @Environment(\.nativePalette) private var palette
+            @Environment(\.locale) private var locale
             @Environment(\.lumenLabTilt) private var tilt
 
             private var spent: [LumenHeroPart] {
@@ -266,8 +265,7 @@
             var body: some View {
                 switch item {
                 case .reserve: LumenLabReserveHero(preset: reserve)
-                case .spectrum: LumenLabSpectrumHero(hidden: hidden)
-                case .fan: LumenLabFanHero()
+                case .spectrum: LumenLabSpectrumHero()
                 case .hem: LumenLabHemHero(preset: hem)
                 case .capital: EmptyView()
                 case .dayLine: LumenLabDayLineHero(hidden: hidden)
@@ -287,7 +285,9 @@
                 VStack(alignment: .leading, spacing: 24) {
                     LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, refill: 0)
                     LumenLabReserveMark(plan: LumenLabReservePlan(reserve: LumenLabReservePreset.under.reserve))
-                    LumenLabSpectrumMark(plan: LumenLabSpectrumPlan(groups: LumenLabSpectrumGroup.sample(palette)))
+                    LumenSpectrum(
+                        parts: LumenLabSpectrumHero.parts(.sample, palette: palette, locale: locale), state: .shares
+                    ) { _ in }
                     LumenLabHemCurtain(plan: LumenLabHemPlan(snapshots: LumenLabHemPreset.growth.snapshots))
                 }
             }

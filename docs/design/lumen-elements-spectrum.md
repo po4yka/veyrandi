@@ -289,6 +289,7 @@ The first form of the loop was one light for each thread, as in the hero current
 - The rim of the prism follows the light vector: its strength goes from 50 % to 100 % of its value with the turn of the vector.
 - The highlight band crosses the threads from x = 0 to the heads, not the full width. It follows `LumenLabBand`: 15 % at most, and a Gaussian with a width of 14 % of the thread zone. [2.8](#28-drawing-and-cost) gives its drawing. At 15 % it is not visible on this mark.
 - **Owner decision (2026-11-29): a band on the glow layer.** In dark appearance the same band also crosses the glow layer, and the glow is two times as strong in the band. The threads keep the limit of 15 %, so owner decision 18 of the plan holds for the thread. Light appearance has no glow layer, so there the tilt response of the threads stays below the level of notice.
+- **Replaced on the same day.** The owner answer of the [integration record](lumen-elements-integration.md#9-owner-answers-2026-11-29) gives one band limit of 25 % to each hero bundle. The production spectrum has the band of the hero kit on its thread layer and no separate band on its glow layer ([Part 5](#part-5-the-production-build-2026-11-29)).
 
 **A period change.** The threads move between the groups with no pass through zero.
 
@@ -614,13 +615,37 @@ Checks for the option code: `swift test --build-system native --filter LumenLabF
 
 What the sheets show that the text did not: the band at 15 % and at 30 % is not visible in a still frame in the two appearances, and only the band on the glow layer shows; the neutral fan fills the empty area of the hidden form; a row with no thread reads as a label that belongs to no group.
 
+## Part 5. The production build (2026-11-29)
+
+The spectrum is in the lead of the Analytics root. The OpenSpec change `add-analytics-spectrum-hero` has the requirements, the tasks, and the evidence.
+
+| File | Content |
+| --- | --- |
+| `Sources/VeyrandiUI/DesignSystem/LumenSpectrumMath.swift` | The layout of form A, the thread counts from `LumenHeroThreads.split(_:into:least:)`, the state, and the track of a front. It has no DEBUG condition and no platform condition |
+| `Sources/VeyrandiUI/DesignSystem/LumenSpectrumPaint.swift` | The glow layer, the thread layer, and the front of light, with the strengths of `LumenThreadPaint` |
+| `Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift` | The mark: the fan with `.lumenHeroBand(across:)` and `LumenHeroClock`, the labels, the action, the focus, and the ranked list |
+| `Sources/VeyrandiUI/Analytics/NativeAnalyticsLead.swift` | `NativeAnalyticsSpectrum` gives the groups of `NativeOverviewProjection.chartCategoriesIfAvailable` to the mark |
+| `Sources/VeyrandiUI/DesignSystem/LumenLabSpectrumPage.swift` | The one lab page: the production mark with synthetic data |
+
+What the build changes in this record:
+
+- **The band.** `.lumenHeroBand(across:)` at `LumenHeroBand.limit`, which is 25 %. The glow layer is below the thread layer and has no band of its own.
+- **The grouping.** One function existed before this build: the strip, the Flow chart, the cash flow list, and the hero current call `chartCategoriesIfAvailable`. The spectrum calls it too. A host test holds the groups and the whole percents.
+- **The period change.** Each point of each thread is a part of one animatable vector. A change moves the points with the settle curve over `Motion.long`, and an interrupted change starts from the places on the screen. A thread takes the color of its new group at the start of the change; the color does not change over time, because a resolved color read the wrong appearance in the lab. The light stops during the change. With Reduce Motion the change is a fade.
+- **The Other group** opens the Categories report, because Other has no records page of its own in Analytics.
+- **Increase Contrast.** A group is a solid band, and the light does not run.
+
+Not built: the ring of a press and hold; the focus of a pointer hover; the action of an empty root; the text zone that fits its labels; the spoken summary of the mark; the mirror of the light vector on the rim in a right-to-left layout (the canvas mirrors); the Flow bands as thread groups; the mark on the category page.
+
+What a device trace must show (gates 4, 5, and 7 of the integration record): launch with `-lumen-lab spectrum -lumen-lab-state sample -lumen-lab-dark`, then with `-lumen-lab-light`, and with `-lumen-lab-tilt sweep` for the band. The page shows the production mark with five groups (13, 5, 3, 2, and 1 threads). The trace needs 58 or more displayed frames each second with the loop and with the sweep, and 12.5 % or less of one core for the loop. The same mark is on the Analytics root of the example book (`-native-test-demo`).
+
 ## Owner decisions (2026-11-29)
 
 The owner answered each question below on 2026-11-29. The owner asked for pictures of each choice, saw the sheets of [4.7](#47-pictures-for-each-choice-2026-11-29), and took the recommendation of this record for each one. The owner saw frames and two animations from the Simulator, not the mark on a device.
 
 | # | Question | Owner answer |
 | --- | --- | --- |
-| 1 | The highlight band, which is not visible at 15 % | 15 % on the threads, and a band on the glow layer in dark appearance |
+| 1 | The highlight band, which is not visible at 15 % | 15 % on the threads, and a band on the glow layer in dark appearance. Replaced on the same day by the one limit of 25 % for each hero bundle |
 | 2 | The prism | Form A: with the prism, as a glass slab |
 | 3 | The place of the rows | Form A: the labels beside the fan |
 | 4 | The hero figure when a group is in focus | It stays the total of the period |

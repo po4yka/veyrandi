@@ -301,3 +301,14 @@ The owner answered the questions of the [integration record](lumen-elements-inte
 
 - The highlight band of a tilt changes a hero thread by 25 % at most, for each hero bundle. This is one value. It replaces the start value of 30 % of the entry above, the 15 % of the first limit, and the separate value of the spectrum. The [Lumen foundation](overview-visual-foundation.md#motion) has the rule; `LumenHeroBand.limit` has the value.
 - Only the hero of a root moves in a loop. Each other mark moves only as the result of an event. The aurora stays a loop: it is the light, not a mark. The [Lumen foundation](overview-visual-foundation.md#motion) and [section 10](spec/10-motion-and-feedback.md) have the rule.
+
+The owner looked at the Simulator images of the spectrum, the hero mark of the Analytics root, and answered the questions of the [spectrum record](lumen-elements-spectrum.md#owner-decisions-2026-11-29). The spectrum is in the Analytics lead; these answers set its form and change two rules.
+
+- The spectrum is the hero mark of the Analytics root: a bundle of 24 threads that divides at a glass prism into the four largest categories and Other, with the labels beside the fan ([section 5](spec/05-cash-flow-and-chart-language.md)).
+- The threads are soft: a body under each group, a strength that grows from the prism to the head, and two strong edge threads. Threads at full strength on the bare page read as a grating.
+- The loop of the spectrum is one front of light for each group, not one light for each thread.
+- A label of the spectrum shows a whole percent, and the percents add up to 100. This is an exception of the percent rules of [section 4](spec/04-modular-dashboard.md) for a full view.
+- A category with an amount has one thread or more, so the picture of a small category is larger than its share. Its label has the exact values.
+- A tap on a group opens the records of its category. The mark keeps no selection, and the hero figure stays the total of the period.
+- With hidden amounts the spectrum is a neutral fan of equal groups. It shows the count of the groups and no share.
+- The highlight band of the spectrum is the band of each hero bundle, at 25 %. The separate band on the glow layer, which the owner selected first, is replaced by the answer of the integration record above.
