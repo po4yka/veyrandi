@@ -74,7 +74,7 @@ the higher value signals severity in editor diagnostics, not extra CI allowance.
 
 | Metric | Production warning/error | Test warning/error |
 | --- | --- | --- |
-| File length | 400 / 600; 350 / 600 in `Sources/VeyrandiUI` | 800 / 1000 |
+| File length | 350 / 600 | 800 / 1000 |
 | Type body: class, struct, enum, actor, protocol, extension | 200 / 300 | 400 / 600 |
 | Function, initializer, deinitializer or subscript body | 50 / 80 | 100 / 150 |
 | Closure body | 40 / 60 | Same |
@@ -86,8 +86,7 @@ the higher value signals severity in editor diagnostics, not extra CI allowance.
 | Line width | 120 / 160 | Same |
 
 `.swiftlint.yml` is the production source of truth. Each test directory's nested
-config links to `config/swiftlint-tests.yml`. `Sources/VeyrandiUI/.swiftlint.yml`
-lowers only the file length of the UI module, so that each screen file stays small. Xcode source entries exclude these
+config links to `config/swiftlint-tests.yml`. Xcode source entries exclude these
 configs from test bundle resources. Run from the root without an explicit
 SwiftLint `--config`: that flag disables nested configuration discovery. The real
 CLI regression tests check both production limits and inherited test safety.

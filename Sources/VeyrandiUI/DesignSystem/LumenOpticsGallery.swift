@@ -31,7 +31,7 @@
 
         private static var tuning: [String: Double] {
             var values: [String: Double] = [:]
-            for name in ["edge", "decay", "rays", "strength", "lift", "stops"] { values[name] = argument(name) }
+            for name in ["edge", "decay", "rays", "strength", "lift", "stops", "glow"] { values[name] = argument(name) }
             return values
         }
 
@@ -208,7 +208,9 @@
                 knob("Light", key: "strength", in: 0.5...8, step: 0.5, start: LumenOpticsLook.strength(dark: dark))
                 knob("Rays", key: "rays", in: 0...1, step: 0.1, start: LumenOpticsLook.rays(dark: dark))
             }
-            if !dark {
+            if dark {
+                knob("Glow", key: "glow", in: 1...6, step: 0.25, start: LumenOpticsLook.glow(dark: dark))
+            } else {
                 HStack(spacing: 12) {
                     knob("White", key: "lift", in: 0...1, step: 0.05, start: LumenOpticsRecipe.brightLift)
                     knob("HDR", key: "stops", in: 0...2, step: 0.1, start: LumenOpticsRecipe.brightStops)

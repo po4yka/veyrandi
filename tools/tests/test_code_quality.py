@@ -20,10 +20,6 @@ def lint_file(source, path):
             if configuration.exists():
                 (fixture / name).mkdir(exist_ok=True)
                 shutil.copy2(configuration, fixture / name / ".swiftlint.yml")
-        ui = ROOT / "Sources/VeyrandiUI/.swiftlint.yml"
-        if ui.exists():
-            (fixture / "Sources/VeyrandiUI").mkdir(parents=True)
-            shutil.copy2(ui, fixture / "Sources/VeyrandiUI/.swiftlint.yml")
         shared = ROOT / "config/swiftlint-tests.yml"
         if shared.exists():
             (fixture / "config").mkdir()
@@ -64,12 +60,14 @@ class SwiftQualityTests(unittest.TestCase):
                 self.assertIn("force_unwrapping", rules)
                 self.assertNotEqual(result.returncode, 0)
 
-    def test_ui_files_stop_at_350_lines_and_other_modules_at_400(self):
+    def test_production_files_stop_at_350_lines_and_tests_do_not(self):
         def lines(count):
             return "".join(f"let value{index} = {index}\n" for index in range(count))
         cases = (
             ("Sources/VeyrandiUI", 350, True), ("Sources/VeyrandiUI", 351, False),
-            ("Sources/VeyrandiCore", 351, True), ("Sources/VeyrandiCore", 401, False),
+            ("Sources/VeyrandiCore", 350, True), ("Sources/VeyrandiCore", 351, False),
+            ("App", 350, True), ("App", 351, False),
+            ("Tests", 351, True),
         )
         for directory, count, passes in cases:
             with self.subTest(directory=directory, count=count):
