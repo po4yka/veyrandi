@@ -111,11 +111,7 @@
                 .background(mid, in: shape)
                 .overlay { shape.strokeBorder(.white, lineWidth: 2.5) }
                 .compositingGroup()
-                // swiftlint:disable:next native_shadow
-                .shadow(
-                    color: .black.opacity(NativeStickerStyle.shadowOpacity), radius: NativeStickerStyle.shadowRadius,
-                    y: NativeStickerStyle.shadowOffset
-                )
+                .nativeStickerShadow()
                 .rotationEffect(.degrees(NativeStickerStyle.tilt))
                 .padding(16)
                 .accessibilityHidden(true)

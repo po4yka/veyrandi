@@ -3,27 +3,6 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct NativeSubscriptionReviewModel {
-        let decisions: [SubscriptionDecisionPoint]
-        let checks: [SubscriptionChargeCheck]
-        let usageDue: [SubscriptionPlan]
-        let couldSave: [SubscriptionCostLine]
-        let overlaps: [SubscriptionOverlap]
-        let exposure: [SubscriptionExposure]
-        let reminders: [NativeSubscriptionReminder]
-
-        init(book: LedgerBook, today: FinancialDate) throws {
-            let plans = book.planning.subscriptions
-            decisions = try SubscriptionDecisionPoints.evaluate(plans, accounts: book.accounts, today: today)
-            checks = try SubscriptionChargeChecks.evaluate(plans, ledger: book, today: today)
-            usageDue = SubscriptionPortfolio.dueForUsageReview(plans, today: today)
-            couldSave = try SubscriptionPortfolio.couldSave(plans, today: today)
-            overlaps = try SubscriptionPortfolio.overlaps(plans, today: today)
-            exposure = try SubscriptionPortfolio.exposure(plans, accounts: book.accounts, today: today)
-            reminders = try NativeSubscriptionReminders.schedule(plans, today: today)
-        }
-    }
-
     struct NativeSubscriptionReviewPage: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -52,7 +31,7 @@
             .toolbarTitleDisplayMode(.inline)
             .task(id: Inputs(generation: ledger.book?.generation, today: today)) {
                 guard let book = ledger.book, let today else { model = nil; return }
-                model = try? NativeSubscriptionReviewModel(book: book, today: today)
+                model = NativeSubscriptionReviewModel.ifAvailable(book: book, today: today)
             }
         }
 

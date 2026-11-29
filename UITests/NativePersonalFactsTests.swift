@@ -15,9 +15,9 @@ final class NativePersonalFactsTests: XCTestCase {
             Set(rows),
             [
                 "native.personalFacts.equivalents", "native.personalFacts.income",
-                "native.personalFacts.saved", "native.personalFacts.sources",
+                "native.personalFacts.saved", "native.personalFacts.sources", "native.personalFacts.timeRate",
             ],
-            "The hub must show the equivalents and the parts that read the statistics sources.")
+            "The hub must show the equivalents, the time rate, and the parts that read the statistics sources.")
         equivalents.tap()
         XCTAssertTrue(app.navigationBars["Purchase decisions"].waitForExistence(timeout: shellTimeout))
         attach("Equivalents from Personal facts", app: app)

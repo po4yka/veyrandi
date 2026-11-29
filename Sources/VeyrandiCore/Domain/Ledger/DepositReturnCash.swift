@@ -116,7 +116,7 @@ extension LedgerBook {
             let source = try DepositReturnCash.exposure(of: deposit)
             guard deposit.metadata.state.hasFinancialEffect else { continue }
             var left = source.component.amount
-            var cash = try source.movement.amount.negated()
+            var cash = source.movement.amount.negated()
             for event in linked {
                 for part in event.components where [.depositReturn, .retainedDeposit].contains(part.purpose) {
                     left = try left.subtracting(part.amount)

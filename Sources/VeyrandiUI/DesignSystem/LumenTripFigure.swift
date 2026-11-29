@@ -12,7 +12,7 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
-            let hint = (money.amount.decimalValue as NSDecimalNumber).doubleValue
+            let hint = NativeChartValue.plotted(money)
             Text(styled)
                 .lineLimit(1)
                 .minimumScaleFactor(0.3)

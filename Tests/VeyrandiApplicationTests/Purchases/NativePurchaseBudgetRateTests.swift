@@ -115,7 +115,7 @@ struct NativePurchaseBudgetRateTests {
             return
         }
         #expect(envelope.after == (try fixture.money("-40.00")))
-        #expect(plain.workHours == .value(try ExactDecimal("5")))
+        #expect(plain.workHours == .value(ExactRational(try ExactDecimal("5"))))
         #expect(plain.waitDays == .unavailable(.currencySettingsUnavailable))
         #expect(plain.similar == .value(.init(count: 0, total: .currencySettingsUnavailable)))
 

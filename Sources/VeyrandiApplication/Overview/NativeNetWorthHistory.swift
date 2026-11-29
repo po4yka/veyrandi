@@ -19,7 +19,7 @@ public struct NativeNetWorthHistory: Hashable, Sendable {
         }
 
         public var isComplete: Bool { netWorth != nil }
-        public var plotted: Double? { netWorth.map { NSDecimalNumber(decimal: $0.amount.decimalValue).doubleValue } }
+        public var plotted: Double? { netWorth?.amount.doubleApproximation }
     }
 
     public struct Summary: Hashable, Sendable {
@@ -91,7 +91,11 @@ public struct NativeNetWorthHistory: Hashable, Sendable {
         guard let first = complete.first, let last = complete.last else { return nil }
         var change: Money?
         if !Self.containsGap(shown), let end = last.netWorth, let start = first.netWorth {
-            change = try? end.subtracting(start)
+            do {
+                change = try end.subtracting(start)
+            } catch {
+                NativeFailureLog.record("net worth history change", error)
+            }
         }
         return Summary(
             first: first.date, last: last.date, change: change, isEstimated: first.isEstimated || last.isEstimated)
@@ -129,9 +133,12 @@ public struct NativeCapitalBalanceShares: Hashable, Sendable {
     public var liabilitiesWeight: Double { Self.weight(liabilities) }
 
     private static func weight(_ share: ExactRational) -> Double {
-        guard let policy = try? DecimalQuantization(scale: 6), let rounded = try? share.quantized(using: policy) else {
+        do {
+            let rounded = try share.quantized(using: DecimalQuantization(scale: 6))
+            return rounded.value.doubleApproximation
+        } catch {
+            NativeFailureLog.record("capital balance share weight", error)
             return 0
         }
-        return NSDecimalNumber(decimal: rounded.value.decimalValue).doubleValue
     }
 }

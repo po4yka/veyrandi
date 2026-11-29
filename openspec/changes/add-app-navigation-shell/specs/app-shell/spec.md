@@ -436,6 +436,16 @@ Every control in the toolbar, the menus, and the sheets SHALL have a localized a
 - **WHEN** the active space is "Personal" and the language is English
 - **THEN** the space menu label is "Space: Personal"
 
+#### Scenario: iPad sidebar header
+
+- **WHEN** the app shows the iPad sidebar and the active space is "Personal"
+- **THEN** the header of the sidebar has the label "Space: Personal"
+
+#### Scenario: Period row label
+
+- **WHEN** Transactions shows September 2026 and the language is English
+- **THEN** the selected period has the label "Month" and the value "September 2026"
+
 #### Scenario: Same identifiers in both languages
 
 - **WHEN** the tab identifiers are read for English and for Russian

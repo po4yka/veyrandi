@@ -16,10 +16,16 @@ public struct NativePlanningLead: Hashable, Sendable {
             let plan = read.ledger.planning.budgets.first(where: {
                 $0.budget.definition.mode == .expenseLimit && $0.budget.metadata.state.isActive
             }),
-            let period = NativeBudgetPace.currentPeriod(in: plan, today: today),
-            let pace = try? NativeBudgetPace.make(
-                plan: plan, period: period, read: read, today: today, rates: rates),
-            pace.state == .ready, pace.period.contains(today), let spent = pace.spent, let limit = pace.limit
+            let period = NativeBudgetPace.currentPeriod(in: plan, today: today)
+        else { return nil }
+        let pace: NativeBudgetPace
+        do {
+            pace = try NativeBudgetPace.make(plan: plan, period: period, read: read, today: today, rates: rates)
+        } catch {
+            NativeFailureLog.record("planning lead pace", error)
+            return nil
+        }
+        guard pace.state == .ready, pace.period.contains(today), let spent = pace.spent, let limit = pace.limit
         else { return nil }
         return .init(
             budgetID: plan.budget.id, spent: spent, limit: limit, through: today,

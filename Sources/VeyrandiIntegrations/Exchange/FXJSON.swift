@@ -18,6 +18,12 @@ indirect enum FXJSON {
             }
         }
     }
+    var textValue: String? {
+        switch self {
+        case .text(let value), .number(let value): value
+        default: nil
+        }
+    }
     var textOrNil: String? {
         get throws {
             if case .null = self { return nil }
@@ -91,11 +97,13 @@ struct FXJSONParser {
             let byte = bytes[index]; index += 1
             if byte == 34 {
                 let data = Data(bytes[start..<index])
-                guard let value = try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed) as? String
-                else {
+                do {
+                    let object = try JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)
+                    guard let value = object as? String else { throw FXError.invalidResponse }
+                    return value
+                } catch {
                     throw FXError.invalidResponse
                 }
-                return value
             }
             if byte == 92 { index += 1 }
         }

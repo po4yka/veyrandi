@@ -29,11 +29,11 @@
 
         private var rows: [NativeCashBudgetProposalRow]? {
             guard let read = ledger.financialRead else { return nil }
-            return try? NativeCashBudgetProposalPreparation.preview(input, read: read)
+            return NativeCashBudgetProposalPreparation.previewIfAvailable(input, read: read)
         }
         private var run: FundingRun? {
             guard let read = ledger.financialRead else { return nil }
-            return try? NativeCashBudgetFunding.run(currency: input.currency, read: read, cutoff: input.cutoff)
+            return NativeCashBudgetFunding.runIfAvailable(currency: input.currency, read: read, cutoff: input.cutoff)
         }
         private var canConfirm: Bool { rows?.contains { $0.suggested.isPositive } == true }
 
@@ -215,7 +215,7 @@
 
         private func reviewAgain() async {
             guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
-                var fresh = try? NativeCashBudgetProposalInput(
+                var fresh = NativeCashBudgetProposalInput.ifAvailable(
                     currency: input.currency, read: read, cutoff: today,
                     timeZoneIdentifier: TimeZone.current.identifier)
             else { invalid = true; return }

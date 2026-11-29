@@ -6,6 +6,7 @@
 
     struct NativeSetupView: View {
         enum Purpose { case firstAccount, additionalAccount }
+        private enum SetupField: Hashable { case account, opening }
         let purpose: Purpose
         let onAccepted: () -> Void
         @Environment(NativeLedgerSession.self) private var ledger
@@ -21,6 +22,7 @@
         @State private var opening = ""
         @State private var date = Date()
         @State private var accountType = AccountType.bank
+        @FocusState private var focus: SetupField?
         @State private var identity = NativeAccountSetup()
         @State private var pending: LedgerCommand?
         @State private var saveInstant: Date?
@@ -99,7 +101,7 @@
         private func currencyRows(_ codes: [String]) -> some View {
             ForEach(codes, id: \.self) { code in
                 Button {
-                    currency = try? Currency(code: code)
+                    currency = Currency(supportedCode: code)
                 } label: {
                     HStack {
                         Text(verbatim: code)
@@ -118,13 +120,14 @@
 
         private var parsedOpening: Money? {
             guard let currency else { return nil }
-            return try? LocalizedMoneyInput.parse(opening, currency: currency, locale: locale)
+            return LocalizedMoneyInput.money(opening, currency: currency, locale: locale)
         }
 
         private var accountForm: some View {
             LumenForm {
                 Section {
                     TextField(text: $name) { Text.shell("Account name").foregroundStyle(Lumen.secondaryInk) }
+                        .focused($focus, equals: .account).lumenRowID(SetupField.account)
                         .accessibilityIdentifier("native.setup.account")
                     Picker(selection: $accountType) {
                         ForEach(AccountType.allCases, id: \.self) { type in
@@ -141,6 +144,7 @@
                     DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Balance date") }
                     TextField(text: $opening) { balanceLabel.foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.numbersAndPunctuation)
+                        .focused($focus, equals: .opening).lumenRowID(SetupField.opening)
                         .accessibilityIdentifier("native.setup.opening")
                 } header: {
                     Text.shell("Personal")
@@ -151,7 +155,9 @@
                 }
                 failureRecovery
             }
+            .lumenRevealsFocus(focus)
             .navigationTitle(Text.shell(purpose == .firstAccount ? "First account" : "New account"))
+            .toolbarTitleDisplayMode(focus == nil ? .automatic : .inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
@@ -285,9 +291,9 @@
                 calendar.timeZone = .current
                 let parts = calendar.dateComponents([.year, .month, .day], from: date)
                 guard let year = parts.year, let month = parts.month, let day = parts.day,
-                    let financialDate = try? FinancialDate(year: year, month: month, day: day)
+                    let financialDate = FinancialDate.ifValid(year: year, month: month, day: day)
                 else { return }
-                pending = try? identity.command(
+                pending = identity.commandIfAvailable(
                     .init(name: name, type: accountType, opening: opening, date: financialDate),
                     spaceID: ledger.spaceID, deviceID: ledger.deviceID, instant: instant,
                 )

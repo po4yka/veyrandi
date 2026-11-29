@@ -3,22 +3,28 @@
     import VeyrandiApplication
 
     private struct RenewalCalendarPreviewHost: View {
-        let plan: NativeSubscriptionPlan?
+        let plan: () throws -> NativeSubscriptionPlan
         @State var selected: String?
 
+        private func makeFixture() throws -> NativeSubscriptionCalendar? {
+            try NativeSubscriptionCalendar.make(plan: plan())
+        }
+
         var body: some View {
-            if let plan, let calendar = try? NativeSubscriptionCalendar.make(plan: plan) {
-                List {
-                    Section {
-                        NativeRenewalCalendar(calendar: calendar, selected: selected) { key in
-                            selected = key == selected ? nil : key
+            NativePreviewFixture(makeFixture) { calendar in
+                if let calendar {
+                    List {
+                        Section {
+                            NativeRenewalCalendar(calendar: calendar, selected: selected) { key in
+                                selected = key == selected ? nil : key
+                            }
+                        } header: {
+                            Text.shell("Renewal calendar")
                         }
-                    } header: {
-                        Text.shell("Renewal calendar")
                     }
+                } else {
+                    Text(verbatim: "The plan has no renewal calendar.")
                 }
-            } else {
-                Text(verbatim: "Preview fixture unavailable")
             }
         }
     }

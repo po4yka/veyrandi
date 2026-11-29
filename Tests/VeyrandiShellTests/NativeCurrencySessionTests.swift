@@ -107,6 +107,72 @@ struct NativeRateFeedSessionTests {
         #expect(session.value?.feedRates.count == 1)
         #expect(session.value?.feedState?.checkedAt != nil, "A failed read counts for the once-a-day limit.")
     }
+
+    @Test func aFailedFeedSaveReportsFailureAndKeepsTheStoredValue() async throws {
+        let store = CurrencyTestStore()
+        let session = NativeCurrencySession(store: store, feeds: FeedTestReader(rates: []))
+        await session.load()
+        let before = session.value
+        await store.setFailure(true)
+        #expect(await session.chooseFeed(.nbg, today: try day) == false)
+        #expect(session.failed)
+        #expect(session.value == before)
+    }
+
+    @Test func aRefreshWithoutAReaderOrAFeedDoesNothing() async throws {
+        let session = NativeCurrencySession(store: CurrencyTestStore())
+        await session.load()
+        let today = try day
+        _ = await session.chooseFeed(.nbg, today: today)
+        #expect(await session.refreshFeed(today: today) == false)
+        #expect(session.value?.feedRates.isEmpty == true)
+    }
+
+    @Test func aFailedReadAndAFailedSaveBothReportFailure() async throws {
+        let store = CurrencyTestStore()
+        let reader = FeedTestReader(rates: [try feedRate("USD", "2.6")])
+        let session = NativeCurrencySession(store: store, feeds: reader)
+        await session.load()
+        #expect(await session.chooseFeed(.nbg, today: try day))
+        await reader.fail()
+        await store.setFailure(true)
+        #expect(await session.refreshFeed(today: try day) == false)
+        #expect(session.feedFailed)
+        #expect(session.failed)
+    }
+
+    @Test func aFailedSaveAfterASuccessfulReadReportsFailureOnly() async throws {
+        let store = CurrencyTestStore()
+        let session = NativeCurrencySession(
+            store: store, feeds: FeedTestReader(rates: [try feedRate("USD", "2.6")]))
+        await session.load()
+        #expect(await session.chooseFeed(.nbg, today: try day))
+        await store.setFailure(true)
+        #expect(await session.refreshFeed(today: try day) == false)
+        #expect(session.failed)
+        #expect(!session.feedFailed)
+    }
+
+    @Test func refreshIfOldReadsOnlyWhenTheLastCheckIsNotToday() async throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+        let reader = FeedTestReader(rates: [try feedRate("USD", "2.6")])
+        let session = NativeCurrencySession(store: CurrencyTestStore(), feeds: reader)
+        await session.refreshIfOld(today: try day, calendar: calendar)
+        #expect(await reader.calls == 0, "Nothing loaded means nothing to refresh.")
+        await session.load()
+        await session.refreshIfOld(today: try day, calendar: calendar)
+        #expect(await reader.calls == 0, "No feed is on.")
+        #expect(await session.chooseFeed(.nbg, today: try day))
+        #expect(await reader.calls == 1)
+        let now = calendar.dateComponents([.year, .month, .day], from: Date())
+        let today = try FinancialDate(
+            year: try #require(now.year), month: try #require(now.month), day: try #require(now.day))
+        await session.refreshIfOld(today: today, calendar: calendar)
+        #expect(await reader.calls == 1, "A check of the same day is not repeated.")
+        await session.refreshIfOld(today: try day, calendar: calendar)
+        #expect(await reader.calls == 2)
+    }
 }
 
 private actor FeedTestReader: NativeRateFeedReader {

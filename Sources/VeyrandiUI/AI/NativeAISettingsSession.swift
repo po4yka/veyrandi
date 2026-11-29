@@ -33,14 +33,7 @@ public final class NativeAISettingsSession {
                 let handle = preferences.credentials[provider]?.handle
                 let catalog = try await store.catalog(for: provider, matching: handle)
                 if preferences.credentials[provider]?.handle == handle { catalogs[provider] = catalog }
-                guard let stored = try? await service.storedHandles(provider) else { continue }
-                let candidates = stored.subtracting(Self.connectingHandles)
-                if !candidates.isEmpty {
-                    let active = try await store.read().credentials[provider]?.handle
-                    for handle in candidates where handle != active {
-                        try? await service.removeKey(provider, handle: handle)
-                    }
-                }
+                try await removeOrphanedKeys(provider)
             }
             storeUnavailable = false
         } catch { storeUnavailable = true }
@@ -107,7 +100,11 @@ public final class NativeAISettingsSession {
     }
 
     public func refreshUsage(_ provider: NativeAIProvider) async {
-        totals[provider] = try? await store.usageTotal(for: provider, month: NativeAIUsageMonth(now()))
+        do {
+            totals[provider] = try await store.usageTotal(for: provider, month: NativeAIUsageMonth(now()))
+        } catch {
+            totals[provider] = nil
+        }
     }
 
     public func refreshAccount(_ provider: NativeAIProvider) async {
@@ -159,7 +156,7 @@ public final class NativeAISettingsSession {
             throw storeUnavailable ? NativeAIFailure.keyStoreUnavailable : .routeChanged
         }
         accounts[provider] = facts
-        if let previous { try? await service.removeKey(provider, handle: previous) }
+        if let previous { await removeOrphanedKey(provider, handle: previous) }
         catalogs[provider] = nil
         do {
             try await loadCatalog(provider)
@@ -213,8 +210,11 @@ public final class NativeAISettingsSession {
                 storeUnavailable = false
                 return true
             } catch {
-                guard let current = try? await store.read() else { break }
-                preferences = current
+                do {
+                    preferences = try await store.read()
+                } catch {
+                    break
+                }
                 storeUnavailable = false
             }
         }
@@ -310,6 +310,28 @@ extension NativeAISettingsSession {
             self.catalogs[provider] = nil
             self.accounts[provider] = nil
             try await self.service.removeKey(provider, handle: handle)
+        }
+    }
+}
+
+extension NativeAISettingsSession {
+    public func failOpenRouterSignIn() {
+        pendingSignIn = nil
+        failure = .signInFailed
+    }
+
+    private func removeOrphanedKey(_ provider: NativeAIProvider, handle: UUID) async {
+        await service.removeKeyOrKeepOrphan(provider, handle: handle)
+    }
+
+    private func removeOrphanedKeys(_ provider: NativeAIProvider) async throws {
+        guard let stored = await service.storedHandlesIfReadable(provider) else { return }
+        let candidates = stored.subtracting(Self.connectingHandles)
+        if !candidates.isEmpty {
+            let active = try await store.read().credentials[provider]?.handle
+            for handle in candidates where handle != active {
+                await removeOrphanedKey(provider, handle: handle)
+            }
         }
     }
 }

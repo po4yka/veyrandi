@@ -87,7 +87,8 @@ struct CategorySpendingIntent: AppIntent {
                 LocalizedStringResource("You spent nothing on \(name) this month.", table: "AppIntents"))
         }
         guard let amount = row.amount else { return SystemSurfaceIntentAnswer.incomplete }
-        if amount.money.isNegative, let excess = try? amount.money.negated() {
+        if amount.money.isNegative {
+            let excess = amount.money.negated()
             let value = SystemSurfaceIntentAnswer.money(.init(excess, isEstimated: amount.isEstimated), in: snapshot)
             return IntentDialog(
                 LocalizedStringResource(

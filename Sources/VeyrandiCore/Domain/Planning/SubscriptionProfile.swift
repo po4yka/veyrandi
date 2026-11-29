@@ -72,8 +72,7 @@ public struct SubscriptionProfile: Hashable, Sendable {
     public static let empty = Self.plain()
 
     private static func plain() -> Self {
-        guard let value = try? Self() else { preconditionFailure("plain subscription profile") }
-        return value
+        do { return try Self() } catch { preconditionFailure("plain subscription profile: \(error)") }
     }
 
     public func with(

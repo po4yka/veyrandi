@@ -48,7 +48,7 @@
         }
 
         var fraction: Double {
-            percent.map { NSDecimalNumber(decimal: $0.decimalValue).doubleValue / 100 } ?? 0
+            percent.map(NativeChartValue.fraction(percent:)) ?? 0
         }
     }
 
@@ -72,7 +72,7 @@
             self.categories = categories
             self.fullList = fullList
             self.route = route
-            grouped = (try? NativeOverviewProjection.chartCategories(categories)) ?? []
+            grouped = NativeOverviewProjection.chartCategoriesIfAvailable(categories) ?? []
         }
 
         private var visible: [NativeOverviewCategory] {

@@ -27,7 +27,7 @@
         private var text: NativeRepeatingPaymentText { .init(locale: locale, hidden: hidden) }
         private var occurrence: NativeOccurrence? {
             guard let book = ledger.book, let today else { return nil }
-            return try? NativeOccurrenceAgenda.occurrence(plan: plan, slot: slot, in: book, asOf: today)
+            return NativeOccurrenceAgenda.occurrenceIfAvailable(plan: plan, slot: slot, in: book, asOf: today)
         }
         private var isBusy: Bool { submission?.isSubmitting != false || submission?.pending != nil }
 
@@ -247,14 +247,23 @@
 
         private func run(_ prepare: (FinancialEngineRead) throws -> NativeOccurrencePrepared) async {
             guard let read = ledger.financialRead, let submission else { return }
-            guard let prepared = try? prepare(read) else { notPrepared = true; return }
+            let prepared: NativeOccurrencePrepared
+            do {
+                prepared = try prepare(read)
+            } catch {
+                notPrepared = true
+                return
+            }
             notPrepared = false
             await submission.submit(prepared, at: Date())
         }
 
         private func approve() async {
             guard let occurrence, let read = ledger.financialRead, let submission else { return }
-            guard let prepared = try? NativeOccurrenceCommands.approve(occurrence, read: read, stamp: stamp()) else {
+            let prepared: NativeOccurrencePrepared
+            do {
+                prepared = try NativeOccurrenceCommands.approve(occurrence, read: read, stamp: stamp())
+            } catch {
                 notPrepared = true
                 return
             }
@@ -265,7 +274,7 @@
 
         private func postApproval() {
             guard let sent = approving, let after = ledger.financialRead,
-                let receipt = try? NativeOccurrenceApproval.receipt(
+                let receipt = NativeOccurrenceApproval.receiptIfAvailable(
                     of: sent.prepared, before: sent.before, after: after)
             else { return }
             approving = nil

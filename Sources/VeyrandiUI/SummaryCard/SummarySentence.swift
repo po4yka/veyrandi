@@ -163,11 +163,7 @@ struct ChipRenderer: TextRenderer {
             }
         var shadowed = tilted
         if colorScheme == .light, treatment == .sticker {
-            shadowed.addFilter(
-                // swiftlint:disable:next native_shadow
-                .shadow(
-                    color: .black.opacity(NativeStickerStyle.shadowOpacity), radius: NativeStickerStyle.shadowRadius,
-                    y: NativeStickerStyle.shadowOffset))
+            shadowed.addNativeStickerShadowFilter()
         }
         shadowed.fill(shape, with: .color(color))
         if treatment == .gem {

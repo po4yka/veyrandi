@@ -35,9 +35,10 @@ numbers are not in its scope: use [ios-localization](../ios-localization/SKILL.m
   `ExactRational` share or a converted total, is quantized in the domain with
   `DecimalQuantization`. The view does not round.
 - Format `money.amount.decimalValue`, which is a `Decimal`. Do not convert an amount
-  to `Double` or `Float` for text, sorting, or comparison. The one exception is
-  `.contentTransition(.numericText(value:))` in `HeroFigure.swift`: the
-  `Double` there is only an animation hint, and the shown text stays exact.
+  to `Double` or `Float` for text, sorting, or comparison. Chart geometry and the
+  `.contentTransition(.numericText(value:))` animation hint need a `Double`; get it
+  only from `NativeChartValue` in `Sources/VeyrandiUI/Charts`, the one UI adapter
+  that converts. The shown text stays exact.
 - `.precision(.fractionLength(n))` rounds silently (half-even): `0.129` EUR shows as
   `€0.13`. Call `money.requireEntryPrecision()` before display, or show the value at
   the scale its contract states. A precision failure is a defect, not a display case.

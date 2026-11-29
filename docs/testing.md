@@ -263,6 +263,42 @@ xcrun devicectl device process launch --device <device-udid> --terminate-existin
 
 To run tests on the device, use the same `xcodebuild` arguments with `-only-testing:VeyrandiUITests/<Class>` and `test`. `tools/test-ios.sh` does not support a physical device: it signs ad hoc and stages fixtures for the Simulator only, so tests that need the staged files or photo fail on a device.
 
+To capture the screen of the device, launch the app and save a PNG in `.local-output/`:
+
+```sh
+xcrun devicectl list devices
+xcrun devicectl device capture screenshot --device <device-udid> --destination "$PWD/.local-output/<name>.png"
+```
+
+`devicectl` launches the app and captures the screen; it does not tap, scroll, or change the appearance. A device interaction session of the Xcode MCP server with no workspace offered Simulators only on 2026-11-28. To reach another screen or state on the device, run a UI test on it, or ask the owner to set the state. The motion of the light is visible in captures some seconds apart. For the light and the veil the owner allows the connected iPhone 17 Pro Max ([agent guide](../AGENTS.md#apple-and-data-boundaries)).
+
+The light optics prototype is a gallery in a Debug build. Launch it with `-show-light-optics`; `devicectl` needs `--` before the arguments of the app:
+
+```sh
+xcrun devicectl device process launch --device <device-udid> --terminate-existing dev.po4yka.veyrandi -- -show-light-optics -light-optics-variant 2 -light-optics-dark 1
+```
+
+| Argument | Value |
+| --- | --- |
+| `-light-optics-variant` | `0` the current light and veil, `1` the light optics (the default) |
+| `-light-optics-edge`, `-light-optics-decay`, `-light-optics-rays` | The form of the light: the softness of its lower edge, the decay above that edge, and the part of the rays (0 to 1). They replace the built-in values for one launch |
+| `-light-optics-mood` | `0` surplus, `1` deficit, `2` neutral |
+| `-light-optics-lines` | `1` uses the aurora line colors |
+| `-light-optics-dark` | `1` forces dark appearance |
+| `-light-optics-day` | The light in light appearance: `0` clean, `1` paper, `2` bright (a color brighter than white), `3` both (the default, the owner's selection) |
+| `-light-optics-scroll` | The scroll offset in points at launch |
+| `-light-optics-bare` | `1` hides the selector |
+| `-light-optics-strength` | The strength of the light. A value above 1 makes the light stronger under a soft limit; the default is 5 in light appearance (the owner's selection) and 1 in dark appearance |
+| `-light-optics-lift`, `-light-optics-stops` | The bright color of light appearance: its part of white (0 to 1) and its exposure in stops. The gallery has a slider for each, and for the strength and the rays |
+| `-light-optics-seed` | A number that fixes the pattern of the light, for captures that you compare |
+| `-light-optics-tilt` | `0` turns off the response to the tilt of the device |
+| `-light-optics-tilt-x`, `-light-optics-tilt-y` | A fixed tilt in radians, in place of the motion sensor, for a capture; for example `0.15` |
+| `-light-optics-touch-x`, `-light-optics-touch-y`, `-light-optics-touch-age` | A fixed touch at a point of the screen and its age in seconds, for a capture of the ring and the lens |
+| `-light-optics-sway` | A fixed scroll speed from -1 to 1, for a capture of the lean of the rays |
+| `-light-optics-autoscroll` | `1` scrolls the page down and up without a hand, for a trace during a scroll |
+
+A launch stops the app that is open on the device, so make sure that no person and no other session uses the device. Each launch has a new pattern of the light.
+
 ### Inspect the running app
 
 AXe (pinned in `.mise.toml`, guided by the
@@ -588,16 +624,17 @@ The Xcode 27.2 upgrade later rebound the same profile name to Xcode `27B52` and
 SDK 27.2, as the table above shows. The name stays `xcode27.1-ios27.0` so that the
 baseline folder does not change; Xcode 27A9275 and SDK 27.1 now fail the profile check.
 
-Six render contracts cover phone light, phone dark, phone at the largest
+Seven render contracts cover phone light, phone dark, phone at the largest
 accessibility text category (`.accessibility5`), phone in
-Russian, tablet portrait, and tablet landscape. One more render contract shows the
+Russian, phone in a right-to-left layout, tablet portrait, and tablet landscape. One more render contract shows the
 PrivacyCover view directly. It checks its visual surface only. The installed-app
 root and Settings app-switcher tests prove the scene cover above native presentation
 boundaries; a hosted view does not prove that integration. Phone renders use the iPhone 13 Pro
 view configuration at 3x; tablet renders use the iPad Pro 11-inch view configuration
 at 2x. These dimensions do not change the required host Simulator for the selected
 profile. Each render fixes view dimensions, theme, and content size category. Locale
-is `en_US_POSIX`, except the Russian render (`ru_RU`); time zone is UTC. These images
+is `en_US_POSIX`, except the Russian render (`ru_RU`); time zone is UTC. The layout
+direction is left to right, except the right-to-left render. These images
 establish the references of the shell content, not of the tab bar, the toolbar, or
 glass, and not acceptance of future screens. An additional rendered-image test uses
 Apple Vision to check that the full Overview empty-state title remains readable at

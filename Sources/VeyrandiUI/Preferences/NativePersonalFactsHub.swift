@@ -7,14 +7,7 @@
 
         var body: some View {
             LumenForm {
-                Section {
-                    NavigationLink {
-                        NativePurchaseDecisionsPage()
-                    } label: {
-                        Text.shell("Earning and saving equivalents")
-                    }
-                    .accessibilityIdentifier("native.personalFacts.equivalents")
-                }
+                equivalents
                 if let statistics {
                     Section {
                         NavigationLink {
@@ -51,6 +44,23 @@
             .accessibilityIdentifier("native.personalFacts")
             .navigationTitle(Text.shell("Personal facts")).toolbarTitleDisplayMode(.inline)
             .settingsSheetClose()
+        }
+
+        private var equivalents: some View {
+            Section {
+                NavigationLink {
+                    NativePurchaseDecisionsPage()
+                } label: {
+                    Text.shell("Earning and saving equivalents")
+                }
+                .accessibilityIdentifier("native.personalFacts.equivalents")
+                NavigationLink {
+                    NativeLifeTimeRatePage()
+                } label: {
+                    Text.shell("Money and time")
+                }
+                .accessibilityIdentifier("native.personalFacts.timeRate")
+            }
         }
     }
 #endif

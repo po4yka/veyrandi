@@ -1,4 +1,5 @@
 import Foundation
+import Metal
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
@@ -8,6 +9,7 @@ import VeyrandiUI
 
 @MainActor
 struct NativeAppView: View {
+    private static let unitRingShaderAvailable = MTLCreateSystemDefaultDevice() != nil
     private let configurationOverride: NativeStoreConfiguration?
     private let demoAction: (() async throws -> Void)?
     private let resetExample: (() async -> Void)?
@@ -76,6 +78,7 @@ struct NativeAppView: View {
             }
         }
         .disabled(leavingExample)
+        .environment(\.unitRingShaderAvailable, Self.unitRingShaderAvailable)
         .environment(\.nativeOverviewReferenceDate, usesExampleReference ? inheritedReferenceDate : nil)
         .environment(\.nativeOverviewValuationInstant, usesExampleReference ? inheritedValuationInstant : nil)
         .environment(\.nativeRootHeader, demoAction.map { _ in AnyView(exampleBanner) })
@@ -112,6 +115,7 @@ struct NativeAppView: View {
         .nativeDataDeletion(dataDeletion)
         .nativeOverviewContent(overview)
         .environment(\.nativeNotificationInbox, UserNotificationsInbox())
+        .environment(\.nativeDevicePreferences, NativeDevicePreferenceComposition.shared)
         .nativePurchases(purchases)
         .nativeLife(life)
         .nativeAccess(access).nativeDeviceServices(deviceServices, ledger: ledger, shell: shell)
@@ -253,6 +257,7 @@ extension NativeAppView {
         try Task.checkCancellation()
         let assistant = try NativeAIComposition.stack(
             preferences: preferences.aiPreferences, ledger: repository, keyNamespace: configuration.isolatedNamespace)
+        let mounted = try mountedSessions(repository, preferences, registry, (configuration, selected), book.name)
         aiSettings = assistant.settings; attachments = repository.attachments
         attachmentsUnavailable = repository.attachments == nil
         capture = assistant.capture; analysis = assistant.analysis
@@ -261,27 +266,30 @@ extension NativeAppView {
         purchases = await NativePurchaseComposition.session(
             repository.purchases, in: selected, locale: locale, isExample: demoAction != nil)
         life = await NativeLifeComposition.session(repository.life, locale: locale, isExample: demoAction != nil)
-        ledger = NativeLedgerComposition.session(repository, preferences: preferences, configuration: selected)
-        configureSync(repository, registry: registry, configurations: (configuration, selected), bookName: book.name)
+        ledger = mounted.ledger; sync = mounted.sync; sharing = mounted.sharing
         deviceServices.mount(configuration, isExample: demoAction != nil)
         otherSpaces = .init(registry: registry, configuration: configuration, mounted: book.spaceID)
         let hidden = shell.amountsHidden
         shell = ShellState(space: acceptedSpace); shell.setAmountsHidden(hidden)
+        NativeDisplayUnitPreference.attach(to: shell, namespace: configuration.isolatedNamespace)
         emptyLocalRegistry = false
         await loadLocalBooks(registry: registry, ledger: ledger, configuration: configuration)
     }
 
-    private func configureSync(
-        _ repository: NativeLocalServices, registry: SwiftDataLocalDataRegistry,
-        configurations: (base: NativeStoreConfiguration, selected: NativeStoreConfiguration), bookName: String
-    ) {
+    private func mountedSessions(
+        _ repository: NativeLocalServices, _ preferences: NativePersonServices, _ registry: SwiftDataLocalDataRegistry,
+        _ configurations: (base: NativeStoreConfiguration, selected: NativeStoreConfiguration), _ bookName: String
+    ) throws -> (ledger: NativeLedgerSession?, sync: NativeSyncSession?, sharing: NativeSharingSession?) {
         let configuration = configurations.base
-        sync = NativeSyncComposition.session((ledger, repository), registry, configurations, demoAction) {
+        let ledger = NativeLedgerComposition.session(
+            repository, preferences: preferences, configuration: configurations.selected)
+        let sync = try NativeSyncComposition.session((ledger, repository), registry, configurations, demoAction) {
             await select($0, registry: registry, configuration: configuration)
         }
-        sharing = NativeSyncComposition.sharingSession(registry, configurations, bookName: bookName, demoAction) {
+        let sharing = NativeSyncComposition.sharingSession(registry, configurations, bookName: bookName, demoAction) {
             await select($0, registry: registry, configuration: configuration)
         }
+        return (ledger, sync, sharing)
     }
 
     private func loadLocalBooks(

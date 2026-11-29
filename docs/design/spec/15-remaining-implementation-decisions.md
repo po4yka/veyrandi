@@ -41,6 +41,22 @@ the answers, and each section holds its rule. No row of that review is open.
 | Reduce Motion form of the light in a transition | 10 | Closed on 2026-11-23: a cross-fade with no movement, in the reduced duration |
 | Period of "recently" for the category chips | 6 | Closed on 2026-11-23: the last 90 days; a tie is in order of the names |
 
+The light optics direction of 2026-11-28
+([Lumen foundation](../overview-visual-foundation.md#light-optics)) has these
+open rows. Each row closes with evidence from the owner's device.
+
+| Decision | Section | State |
+| --- | --- | --- |
+| Light of light appearance | 9, Lumen | Closed on 2026-11-28: a color brighter than white above a page that is a little darker than white (Lumen foundation) |
+| Form of the light | 9, Lumen | Closed on 2026-11-29: one form with a soft lower edge and clear rays (research record) |
+| Page and veil token values for the paper | 9, Lumen | Open since 2026-11-28: the prototype has start values; the token source does not have them |
+| Energy use of the bright light | Lumen | Open since 2026-11-28: not measured |
+| Mood color values from the aurora lines | 9, Lumen | Open since 2026-11-28: the values and their contrast limits are not selected |
+| Separate Metal layer for the light | Lumen | Open since 2026-11-28: decided by a frame time measurement on the device |
+| Device motion read for the tilt response | 10 | Open since 2026-11-28: needs the privacy review before it ships |
+| Module that owns Core Motion | 10 | Open since 2026-11-28: `VeyrandiUI` cannot import it; the prototype reads it in the App target |
+| Frame time and heat of the light optics | Lumen | Open since 2026-11-28: in light appearance a scroll has 55 to 60 frames in a second after the bright layer became a top strip; dark appearance and a 120 Hz scroll are not measured for the last build |
+
 The retired HTML mockups showed these surfaces, but the owner has not accepted
 them. Each is a proposal, and a native build needs an owner decision first.
 [open-gap-requirements.md](../../../openspec/changes/implement-open-native-gaps/open-gap-requirements.md)

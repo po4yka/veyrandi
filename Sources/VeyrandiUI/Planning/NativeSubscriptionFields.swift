@@ -56,12 +56,13 @@
             self.original = original; ownerID = original?.subscription.id ?? .init()
             ruleID = original?.rule.id ?? .init(); name = original?.subscription.name ?? ""
             currency = original?.reportingCurrency
-            anchor = day; start = day; end = (try? day.adding(days: 364)) ?? day
+            anchor = day; start = day; end = day.addingDaysIfInRange(364) ?? day
             horizonEnd = original?.horizon.end ?? end; accessStart = day; accessEnd = end
             let editStart = original.map { NativeSubscriptionEditing.editStart($0, today: day) } ?? day
             let applied =
                 original.flatMap {
-                    try? NativeSubscriptionEditing.applyStart($0, from: .nextCharge, chosen: editStart, today: day)
+                    NativeSubscriptionEditing.applyStartIfAvailable(
+                        $0, from: .nextCharge, chosen: editStart, today: day)
                 } ?? editStart
             let priced = original?.terms.filter { $0.metadata.state.hasFinancialEffect } ?? []
             prior = original?.terms(on: applied) ?? priced.last
@@ -100,8 +101,8 @@
 
         private var effectiveStart: FinancialDate {
             guard let original, !reactivating else { return start }
-            return (try? NativeSubscriptionEditing.applyStart(original, from: applyFrom, chosen: start, today: today))
-                ?? start
+            return NativeSubscriptionEditing.applyStartIfAvailable(
+                original, from: applyFrom, chosen: start, today: today) ?? start
         }
 
         private var keptCancellation: SubscriptionCancellation? {
@@ -179,7 +180,7 @@
         mutating func startReactivation() {
             reactivating = true; fixedTerm = false
             start = today; anchor = today; scheduleDay = today.day; scheduleMonth = today.month
-            end = (try? today.adding(days: 364)) ?? today
+            end = today.addingDaysIfInRange(364) ?? today
         }
 
         private func charge(locale: Locale, currency: Currency) throws -> EstimateRange {

@@ -106,14 +106,25 @@ public actor FXRateService {
         } catch is CancellationError { throw CancellationError() } catch {
             try Task.checkCancellation()
             let safe = error as? FXError ?? .invalidResponse
-            let loaded = policy.allowsOfflineCache ? try? await cache.load(query) : nil
+            var loaded: FXTable?
+            if policy.allowsOfflineCache {
+                do {
+                    loaded = try await cache.load(query)
+                } catch {
+                    NativeFailureLog.record("Exchange rate cache loading", error)
+                }
+            }
             try Task.checkCancellation()
             guard let cached = loaded, cached.source == query.source else { throw safe }
             table = cached
             failure = safe
         }
         if failure == nil {
-            try? await cache.save(table, for: query)
+            do {
+                try await cache.save(table, for: query)
+            } catch {
+                NativeFailureLog.record("Exchange rate cache saving", error)
+            }
         }
         return try result(table: table, query: query, asOf: asOf, policy: policy, failure: failure)
     }
@@ -223,15 +234,15 @@ public actor FXRateService {
 
     func waiterCount(for query: FXQuery) -> Int { inFlight[query.cacheKey]?.waiters.count ?? 0 }
 
-    private static func latestCutoff(table: FXTable, query: FXQuery, asOf: FinancialDate) -> FinancialDate {
+    private static func latestCutoff(table: FXTable, query: FXQuery, asOf: FinancialDate) throws -> FinancialDate {
         guard FXCapabilities.describe(query.source).stampsUTCDay(variant: query.variant) else { return asOf }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .gmt
         let parts = calendar.dateComponents([.year, .month, .day], from: table.retrievedAt)
         guard let year = parts.year, let month = parts.month, let day = parts.day,
-            let retrievalDay = try? FinancialDate(year: year, month: month, day: day),
-            let limit = try? asOf.adding(days: 1)
+            let retrievalDay = FinancialDate(checkedYear: year, month: month, day: day)
         else { return asOf }
+        let limit = try asOf.adding(days: 1)
         return min(max(asOf, retrievalDay), limit)
     }
 
@@ -241,7 +252,7 @@ public actor FXRateService {
     ) throws -> FXRead {
         let cutoff: FinancialDate
         switch query.period {
-        case .latest: cutoff = Self.latestCutoff(table: table, query: query, asOf: asOf)
+        case .latest: cutoff = try Self.latestCutoff(table: table, query: query, asOf: asOf)
         case .date(let day): cutoff = min(day, asOf)
         case .range(let range): cutoff = min(range.end, asOf)
         }

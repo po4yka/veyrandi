@@ -45,7 +45,7 @@ public enum NativeShoppingCheckoutFlow {
         guard let unit = book.units.first(where: { $0.id == input.unit }), unit.metadata.state.isActive,
             unit.currency == input.amount.currency
         else { throw .account }
-        guard input.amount.isPositive, (try? input.amount.requireEntryPrecision()) != nil else { throw .amount }
+        guard input.amount.isPositive, input.amount.hasEntryPrecision else { throw .amount }
         if let category = input.category {
             guard
                 book.catalog.categories.contains(where: {

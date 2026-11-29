@@ -186,7 +186,7 @@
             let day = snapshot.query.today
             switch kind {
             case .budget:
-                if let end = try? day.adding(days: 365) {
+                if let end = day.addingDaysIfInRange(365) {
                     NativeBudgetForm(
                         input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end),
                         locale: locale, draft: nil)

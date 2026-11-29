@@ -74,8 +74,7 @@
                         filtering = true
                     } label: {
                         Label {
-                            // swiftlint:disable:next empty_count
-                            if session.filter.count == 0 {
+                            if session.filter.isEmpty {
                                 Text.shell("Filters")
                             } else {
                                 Text.shell("Filters: \(session.filter.count)")

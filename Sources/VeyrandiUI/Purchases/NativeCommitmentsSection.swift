@@ -83,12 +83,10 @@
         }
 
         private func capProgress(_ commitment: NativeSpendingCommitment) -> NativeCapStatus? {
-            guard case .cap(let category, let period, let limit)? = commitment.effectiveRule(at: Date()),
-                let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate), !hidden
+            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate), !hidden
             else { return nil }
-            return try? NativeCommitments.status(
-                category, period: period, limit: limit, read: read, rates: currency?.value?.activeRates,
-                today: today)
+            return NativeCommitments.capStatusIfAvailable(
+                commitment, at: Date(), read: read, rates: currency?.value?.activeRates, today: today)
         }
 
         @ViewBuilder private func overRecords(_ commitment: NativeSpendingCommitment) -> some View {

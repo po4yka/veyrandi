@@ -232,6 +232,9 @@ struct NativeTransactionQueryTests {
         #expect(try NativeTransactionTotals(records: [fixture.transfer]).lines.isEmpty)
     }
 
+}
+
+extension NativeTransactionQueryTests {
     @Test("With a Category filter the totals count the share of that category in a split record")
     func categoryShareTotals() throws {
         let fixture = try TransactionQueryFixture()
@@ -254,8 +257,12 @@ struct NativeTransactionQueryTests {
         let split = try book.applying(command, at: instant).book
         var query = NativeTransactionQuery()
         query.category = housing
+        let time = try #require(
+            NativeLifeTime(settings: .init(payPerHour: Money("5", currency: .eur)), jobs: [], rates: nil))
         let results = try query.investigate(
-            in: split, locale: Locale(identifier: "en_US"), amountsHidden: false, today: fixture.today)
+            in: split, locale: Locale(identifier: "en_US"), amountsHidden: false, today: fixture.today,
+            lifeTime: .init(time: time, refunds: .init(events: split.events)))
+        #expect(try results.days.first?.totals.life?.expense == ExactRational(ExactDecimal("1.5")))
         #expect(results.count == 1)
         #expect(results.totals.lines.map(\.expense) == [try Money("7.50", currency: .eur)])
         #expect(results.days.first?.totals.lines.map(\.expense) == [try Money("7.50", currency: .eur)])
@@ -440,7 +447,7 @@ extension NativeTransactionQueryTests {
     }
 }
 
-private struct TransactionQueryFixture {
+struct TransactionQueryFixture {
     let space = SpaceID()
     let today: FinancialDate
     let unit: AccountUnit

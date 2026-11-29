@@ -16,7 +16,10 @@ public final class NativeLedgerSession {
     public let draftStore: any NativeEntryDraftStore
     public let planningDraftStore: any NativePlanningDraftStore
     public let entryDefaultsStore: any NativeEntryDefaultsStore
-    public private(set) var financialRead: FinancialEngineRead?
+    public private(set) var financialRead: FinancialEngineRead? {
+        didSet { lifeTimeRefunds = NativeLifeTimeRefunds(events: financialRead?.ledger.events ?? []) }
+    }
+    private(set) var lifeTimeRefunds = NativeLifeTimeRefunds(events: [])
     public var book: LedgerBook? { financialRead?.ledger }
     public private(set) var isLoading = false
     public private(set) var isSaving = false

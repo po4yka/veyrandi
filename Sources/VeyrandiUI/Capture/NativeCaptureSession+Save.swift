@@ -3,7 +3,7 @@ import VeyrandiApplication
 public import VeyrandiCore
 
 extension NativeCaptureSession {
-    public func save(today: FinancialDate, locale: Locale) async {  // swiftlint:disable:this cyclomatic_complexity
+    public func save(today: FinancialDate, locale: Locale) async {
         guard !busy, phase == .review else { return }
         guard let unit else { failure = .noAccount; return }
         saving = true
@@ -11,29 +11,41 @@ extension NativeCaptureSession {
         failure = nil; imageNotKept = false; tripLinkPending = false
         for card in cards where selected.contains(card.id) {
             guard NativeCaptureReview.money(card, unit: unit) != nil, !needsDecision(card) else { continue }
-            if card.planned {
-                guard await savePlan(card, unit: unit) else { return }
-                continue
-            }
-            guard let draft = await reviewedDraft(card, unit: unit, today: today, locale: locale),
-                let prepared = draft.prepared
-            else { return }
-            if await !ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date()) {
-                switch await release(prepared.command, basis: prepared.basis) {
-                case .saved: break
-                case .kept: failure = .save; return
-                case .released:
-                    await reviewAgain(draft, card: card, unit: unit, today: today, locale: locale)
-                    failure = .save; return
-                }
-            }
-            await keepImage(for: draft)
-            if await finishTripLink(draft) {
-                try? await ledger.draftStore.remove(id: draft.id, spaceID: draft.spaceID)
-            }
-            remove(card); savedCount += 1
+            guard await saveCard(card, unit: unit, today: today, locale: locale) else { return }
         }
         if cards.isEmpty { phase = .saved }
+    }
+
+    private func saveCard(
+        _ card: NativeCaptureCard, unit: AccountUnit, today: FinancialDate, locale: Locale
+    ) async -> Bool {
+        if card.planned { return await savePlan(card, unit: unit) }
+        guard let draft = await reviewedDraft(card, unit: unit, today: today, locale: locale),
+            let prepared = draft.prepared
+        else { return false }
+        if await !ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date()) {
+            switch await release(prepared.command, basis: prepared.basis) {
+            case .saved: break
+            case .kept: failure = .save; return false
+            case .released:
+                await reviewAgain(draft, card: card, unit: unit, today: today, locale: locale)
+                failure = .save; return false
+            }
+        }
+        await keepImage(for: draft)
+        if await finishTripLink(draft) {
+            await removeSavedDraft(draft)
+        }
+        remove(card); savedCount += 1
+        return true
+    }
+
+    private func removeSavedDraft(_ draft: NativeEntryDraft) async {
+        do {
+            try await ledger.draftStore.remove(id: draft.id, spaceID: draft.spaceID)
+        } catch {
+            NativeFailureLog.record("capture draft cleanup", error)
+        }
     }
 
     private func savePlan(_ card: NativeCaptureCard, unit: AccountUnit) async -> Bool {
@@ -41,15 +53,18 @@ extension NativeCaptureSession {
         if let retained = plans[card.id] {
             prepared = retained
         } else {
-            guard let read = ledger.financialRead,
-                let input = try? NativeCaptureReview.plan(
-                    card, unit: unit, timeZoneIdentifier: TimeZone.current.identifier),
-                let made = try? NativeOccurrenceCommands.save(
+            guard let read = ledger.financialRead else { failure = .unsaved; return false }
+            do {
+                let input = try NativeCaptureReview.plan(
+                    card, unit: unit, timeZoneIdentifier: TimeZone.current.identifier)
+                let made = try NativeOccurrenceCommands.save(
                     input, read: read,
                     stamp: .init(operationID: UUID(), deviceID: ledger.deviceID, instant: Date()))
-            else { failure = .unsaved; return false }
-            plans[card.id] = made
-            prepared = made
+                plans[card.id] = made
+                prepared = made
+            } catch {
+                failure = .unsaved; return false
+            }
         }
         if await !ledger.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: Date()) {
             switch await release(prepared.command, basis: prepared.expectedBasis) {
@@ -108,18 +123,22 @@ extension NativeCaptureSession {
             try await ledger.draftStore.save(fresh)
             reviewed[card.id] = fresh
         } catch {
+            NativeFailureLog.record("capture review again", error)
+            reviewed[card.id] = nil
         }
     }
 
     private func keepImage(for draft: NativeEntryDraft) async {
         guard keepsImage, let image, let attachments else { return }
-        guard let jpeg = await NativeAttachmentImage.photo(image, crop: imageCrop),
-            (try? await attachments.add(
-                jpeg, contentType: NativeAttachmentContent.jpeg, to: .event(draft.eventID), at: Date()))
-                != nil
-        else {
+        guard let jpeg = await NativeAttachmentImage.photo(image, crop: imageCrop) else {
             imageNotKept = true
             return
+        }
+        do {
+            _ = try await attachments.add(
+                jpeg, contentType: NativeAttachmentContent.jpeg, to: .event(draft.eventID), at: Date())
+        } catch {
+            imageNotKept = true
         }
     }
 

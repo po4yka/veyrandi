@@ -11,4 +11,9 @@ public struct DecimalQuantization: Hashable, Sendable {
         self.scale = scale
         self.rounding = rounding
     }
+
+    init(catalogScale scale: Int, rounding: DecimalRounding = .halfEven) {
+        self.scale = scale
+        self.rounding = rounding
+    }
 }

@@ -170,12 +170,9 @@ final class NativeLockTests: XCTestCase {
         let voiceOver = XCUIDevice.shared.voiceOverService
         let wasEnabled = voiceOver.isEnabled
         if !wasEnabled { try voiceOver.enable() }
-        defer {
-            if !wasEnabled {
-                do { try voiceOver.disable() } catch { XCTFail("VoiceOver cleanup failed: \(error)") }
-            }
-        }
-        let spoken = try (0..<4).map { _ in try voiceOver.moveForward().utterance }.joined(separator: "\n")
+        let reading = Result { try (0..<4).map { _ in try voiceOver.moveForward().utterance }.joined(separator: "\n") }
+        if !wasEnabled { try voiceOver.disable() }
+        let spoken = try reading.get()
         let attachment = XCTAttachment(string: spoken)
         attachment.name = "Locked draft VoiceOver speech"
         attachment.lifetime = .keepAlways

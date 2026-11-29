@@ -23,7 +23,7 @@
         }
 
         private var categories: [NativeOverviewCategory] {
-            (try? NativeOverviewProjection.chartCategories(snapshot.categories)) ?? snapshot.categories
+            NativeOverviewProjection.chartCategoriesIfAvailable(snapshot.categories) ?? snapshot.categories
         }
 
         private var currency: Currency {
@@ -163,7 +163,7 @@
             guard snapshot.report.value?.flowTotalsComplete == true,
                 let value = snapshot.report.value?.totals.savings, value.value.isNegative
             else { return nil }
-            return try? value.scaled(by: .one.negated())
+            return value.negatedIfRepresentable
         }
 
         private var source: some View {

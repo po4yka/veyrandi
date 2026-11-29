@@ -10,6 +10,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeLifeTime) private var lifeTime
         @State private var amount = ""
         @State private var source: String?
         @State private var target: String?
@@ -41,6 +42,7 @@
                         .accessibilityIdentifier("native.converter.swap")
                     }
                     result
+                    lifeTimeLine
                     rateSection
                 }
                 .navigationTitle(Text.shell("Currency converter"))
@@ -91,13 +93,14 @@
 
         private var outcome: Outcome {
             guard !amount.trimmingCharacters(in: .whitespaces).isEmpty else { return .empty }
-            guard let source, let target, source != target, let from = try? Currency(code: source),
-                let targetCurrency = try? Currency(code: target),
-                let money = try? LocalizedMoneyInput.parse(amount, currency: from, locale: locale)
+            guard let source, let target, source != target, let from = Currency(supportedCode: source),
+                let targetCurrency = Currency(supportedCode: target),
+                let money = LocalizedMoneyInput.money(amount, currency: from, locale: locale)
             else { return .invalid }
             if !enteredRate.trimmingCharacters(in: .whitespaces).isEmpty {
-                guard let rate = try? NativeEntryRateInput.parse(enteredRate, locale: locale),
-                    let value = try? NativeCurrencyConverter.convert(money, to: targetCurrency, enteredRate: rate)
+                guard let rate = NativeEntryRateInput.value(enteredRate, locale: locale),
+                    let value = NativeCurrencyConverter.conversionIfAvailable(
+                        money, to: targetCurrency, enteredRate: rate)
                 else { return .invalid }
                 return .value(value)
             }
@@ -105,9 +108,31 @@
                 return session?.isLoading == true ? .ratesLoading : .ratesUnreadable
             }
             guard let today = NativeFinancialDay.current(referenceDate),
-                let value = try? NativeCurrencyConverter.convert(money, to: targetCurrency, rates: rates, today: today)
+                let value = NativeCurrencyConverter.conversionIfAvailable(
+                    money, to: targetCurrency, rates: rates, today: today)
             else { return .unavailable }
             return .value(value)
+        }
+
+        private var lifeTimeValue: NativeLifeTimeValue? {
+            guard !hidden, let source, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            do {
+                let money = try LocalizedMoneyInput.parse(amount, currency: Currency(code: source), locale: locale)
+                return money.isNegative ? nil : lifeTime?.value(of: money, on: today)
+            } catch { return nil }
+        }
+
+        @ViewBuilder private var lifeTimeLine: some View {
+            if let value = lifeTimeValue {
+                Section {
+                    LabeledContent {
+                        Text(verbatim: Localizer(locale: locale).lifeOfYours(value)).monospacedDigit()
+                    } label: {
+                        Text.shell("Time")
+                    }
+                    .accessibilityIdentifier("native.converter.lifeTime")
+                }
+            }
         }
 
         @ViewBuilder private var result: some View {
@@ -192,8 +217,7 @@
         }
 
         private var rateText: String {
-            let policy = try? DecimalQuantization(scale: 6)
-            let decimal = policy.flatMap { try? value.rate.quantized(using: $0).value.canonicalString } ?? "?"
+            let decimal = value.sixDigitRateText ?? "?"
             return decimal.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
         }
     }

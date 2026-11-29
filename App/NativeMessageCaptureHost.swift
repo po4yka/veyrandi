@@ -45,21 +45,28 @@ struct NativeMessageCaptureHost: ViewModifier {
         for pending in mine {
             do {
                 guard let request = try store.claim(pending.id, for: book.spaceID.rawValue) else { continue }
-                guard
-                    let accepted = try? request.drafts(
+                let accepted: [NativeEntryDraft]
+                do {
+                    accepted = try request.drafts(
                         in: book, unit: units.count == 1 ? units.first : nil, today: today, locale: locale,
                         calendar: calendar)
-                else {
+                } catch {
+                    NativeFailureLog.record("message capture drafts", error)
                     finished.append(request)
                     continue
                 }
                 last = try await drafts.importMessage(request.id, drafts: accepted) ?? last
                 finished.append(request)
             } catch {
+                NativeFailureLog.record("message capture import", error)
                 continue
             }
         }
-        try? store.remove(finished)
+        do {
+            try store.remove(finished)
+        } catch {
+            NativeFailureLog.record("message capture remove", error)
+        }
         if let last { shell.openEntryReview(draftID: last) }
     }
 }

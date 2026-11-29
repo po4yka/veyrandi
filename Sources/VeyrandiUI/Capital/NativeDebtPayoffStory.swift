@@ -77,9 +77,7 @@
 
         @ViewBuilder private func paragraphs(_ payoff: RetainedDebtPayoff) -> some View {
             let money = Localizer(locale: locale)
-            let total = try? payoff.rows.reduce(Money(.zero, currency: payoff.budget.currency)) {
-                try $0.adding($1.total)
-            }
+            let total = payoff.totalPaid
             Section {
                 if let total, let first = payoff.rows.first, let last = payoff.rows.last {
                     paragraph(

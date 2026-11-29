@@ -1,0 +1,212 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativePlanScenarioSheet: View {
+        let plan: NativePlan
+        let scenario: NativePlanScenario?
+        @Environment(\.nativeLifeSession) var life
+        @Environment(NativeLedgerSession.self) var ledger
+        @Environment(\.nativeCurrencySession) var currencySession
+        @Environment(\.nativeOverviewReferenceDate) var referenceDate
+        @Environment(\.locale) var locale
+        @Environment(\.dismiss) var dismiss
+        @State var name: String
+        @State var months: Int
+        @State var floor: String
+        @State var dates: [EntityID<PaymentStage>: FinancialDate]
+        @State var option: EntityID<PlanVariant>?
+        @State var receipts: [NativePlanScenarioReceipt]
+        @State var receiptName = ""
+        @State var receiptAmount = ""
+        @State var receiptDay: Date?
+        @State var message: LocalizedStringKey?
+        @State var applying = false
+        @State var removing = false
+
+        init(plan: NativePlan, scenario: NativePlanScenario?, locale: Locale) {
+            self.plan = plan
+            self.scenario = scenario
+            _name = State(initialValue: scenario?.name ?? "")
+            _months = State(initialValue: scenario?.horizonMonths ?? 12)
+            _floor = State(initialValue: scenario.map { NativePlanText.input($0.floor, locale: locale) } ?? "0")
+            _dates = State(initialValue: scenario?.stageDates ?? [:])
+            _option = State(initialValue: scenario?.option)
+            _receipts = State(initialValue: scenario?.receipts ?? [])
+        }
+
+        var reporting: Currency? { plan.currency ?? currencySession?.value?.reportingCurrency }
+
+        var draft: NativePlanScenario? {
+            guard let reporting else { return nil }
+            let money =
+                (LocalizedMoneyInput.money(floor, currency: reporting, locale: locale))
+                ?? Money(.zero, currency: reporting)
+            return .init(
+                id: scenario?.id ?? .init(), name: name.isEmpty ? plan.name : name, horizonMonths: months, floor: money,
+                stageDates: dates, option: option, receipts: receipts)
+        }
+
+        var result: NativePlanScenarioResult? {
+            guard let draft, let reporting, let read = ledger.financialRead,
+                let today = NativeFinancialDay.current(referenceDate)
+            else { return nil }
+            return NativePlanScenarioRun.result(
+                draft, plan: plan, plans: life?.book?.plans ?? [plan], read: read,
+                market: .init(
+                    cutoff: today, rates: currencySession?.value?.activeRates ?? [], reporting: reporting))
+        }
+
+        var body: some View {
+            NativePlanEditor(
+                title: "Check if it fits", message: message,
+                canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty && life?.isSaving == false, save: save
+            ) {
+                Section {
+                    TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
+                        .accessibilityIdentifier("native.plan.scenario.name")
+                    Stepper(value: $months, in: 1...24) { Text.shell("Over \(months) months") }
+                        .accessibilityIdentifier("native.plan.scenario.months")
+                    TextField(text: $floor) { Text.shell("Lowest balance to keep").foregroundStyle(Lumen.secondaryInk) }
+                        .keyboardType(.numbersAndPunctuation)
+                        .accessibilityIdentifier("native.plan.scenario.floor")
+                }
+                stageSection
+                optionSection
+                receiptSection
+                if let result { NativePlanScenarioResultSection(result: result, locale: locale) }
+                if scenario != nil {
+                    NativePlanScenarioActions(
+                        applying: $applying, removing: $removing, apply: { await apply() },
+                        remove: { await remove() })
+                }
+            }
+        }
+
+        @ViewBuilder var stageSection: some View {
+            if !plan.stages.isEmpty {
+                Section {
+                    ForEach(plan.stages) { stage in
+                        DatePicker(selection: date(for: stage), displayedComponents: .date) {
+                            Text(verbatim: stage.name)
+                        }
+                        .accessibilityIdentifier("native.plan.scenario.stage.\(stage.name)")
+                    }
+                } header: {
+                    Text.shell("Payment dates")
+                } footer: {
+                    Text.shell("These dates change only this check.")
+                }
+            }
+        }
+
+        func date(for stage: NativePlanStage) -> Binding<Date> {
+            Binding(
+                get: {
+                    (dates[stage.id] ?? stage.dueDate).flatMap(NativeFinancialDay.display)
+                        ?? referenceDate ?? Date()
+                },
+                set: { dates[stage.id] = NativeFinancialDay.from($0) })
+        }
+
+        @ViewBuilder var optionSection: some View {
+            if !plan.options.isEmpty {
+                Section {
+                    Picker(selection: $option) {
+                        Text.shell("As planned").tag(EntityID<PlanVariant>?.none)
+                        ForEach(plan.options) { Text(verbatim: $0.name).tag(Optional($0.id)) }
+                    } label: {
+                        Text.shell("Option")
+                    }
+                }
+            }
+        }
+
+        var receiptSection: some View {
+            Section {
+                ForEach(receipts) { receipt in
+                    LabeledContent {
+                        NativePlanAmount(value: receipt.amount)
+                    } label: {
+                        Text(verbatim: receipt.name)
+                        if let day = receipt.date { Text(verbatim: NativePlanText.day(day, locale: locale)) }
+                    }
+                }
+                .onDelete { receipts.remove(atOffsets: $0) }
+                TextField(text: $receiptName) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
+                    .accessibilityIdentifier("native.plan.scenario.receipt.name")
+                NativeLifeAmountField(
+                    title: "Amount", text: $receiptAmount, identifier: "native.plan.scenario.receipt.amount")
+                DatePicker(selection: receiptDate, displayedComponents: .date) { Text.shell("Date") }
+                Button {
+                    addReceipt()
+                } label: {
+                    Text.shell("Add expected money")
+                }
+                .accessibilityIdentifier("native.plan.scenario.receipt.add").nativeWriteControl()
+            } header: {
+                Text.shell("Expected money")
+            }
+        }
+
+        var receiptDate: Binding<Date> {
+            Binding(get: { receiptDay ?? referenceDate ?? Date() }, set: { receiptDay = $0 })
+        }
+
+        func addReceipt() {
+            guard let reporting, let trimmed = NativeLifeFormat.name(receiptName),
+                let money = LocalizedMoneyInput.money(receiptAmount, currency: reporting, locale: locale),
+                money.amount > .zero
+            else {
+                message = "Enter a valid amount."
+                return
+            }
+            message = nil
+            let day = NativeFinancialDay.from(receiptDate.wrappedValue)
+            receipts.append(.init(name: trimmed, amount: money, date: day))
+            receiptName = ""
+            receiptAmount = ""
+        }
+
+        func parsedFloor() -> Bool {
+            guard let reporting else { return false }
+            return (LocalizedMoneyInput.money(floor, currency: reporting, locale: locale)) != nil
+        }
+
+        func save() async -> Bool {
+            guard let life, let draft else { return false }
+            guard NativeLifeFormat.name(name) != nil else {
+                message = "Enter a name of up to 80 characters."
+                return false
+            }
+            guard parsedFloor() else {
+                message = "Enter a valid amount."
+                return false
+            }
+            message = nil
+            return await life.updatePlan(plan.id) { plan in
+                if let index = plan.scenarios.firstIndex(where: { $0.id == draft.id }) {
+                    plan.scenarios[index] = draft
+                } else {
+                    plan.scenarios.append(draft)
+                }
+            }
+        }
+
+        func apply() async {
+            guard let life, let draft else { return }
+            let applied = await life.updatePlan(plan.id) { plan in
+                plan = try NativePlanScenarioRun.apply(draft, to: plan, at: Date())
+            }
+            if applied { dismiss() } else { message = "Could not save" }
+        }
+
+        func remove() async {
+            guard let life, let id = scenario?.id else { return }
+            let removed = await life.updatePlan(plan.id) { $0.scenarios.removeAll { $0.id == id } }
+            if removed { dismiss() } else { message = "Could not save" }
+        }
+    }
+#endif

@@ -48,7 +48,14 @@ public struct NativeWalletCapture: Hashable, Sendable, Identifiable {
             && abs(capturedAt.timeIntervalSince(other.capturedAt)) < 60
     }
 
-    public var day: FinancialDate? { try? DomainTimeZone.day(of: capturedAt, in: timeZoneIdentifier) }
+    public var day: FinancialDate? {
+        do {
+            return try DomainTimeZone.day(of: capturedAt, in: timeZoneIdentifier)
+        } catch {
+            NativeFailureLog.record("wallet capture day", error)
+            return nil
+        }
+    }
 }
 
 public struct NativeWalletInboxEntry: Codable, Hashable, Sendable {
@@ -88,10 +95,19 @@ public struct NativeWalletInbox: Sendable {
     public func append(_ entry: NativeWalletInboxEntry) throws {
         var entries: [NativeWalletInboxEntry]
         do { entries = try read() } catch is DecodingError { entries = [] }
-        let capture = try? entry.capture()
+        var capture: NativeWalletCapture?
+        do {
+            capture = try entry.capture()
+        } catch {
+            NativeFailureLog.record("wallet inbox new entry", error)
+        }
         let repeated = entries.contains { known in
-            guard let capture, let other = try? known.capture() else { return false }
-            return capture.isRepeat(of: other)
+            guard let capture else { return false }
+            do {
+                return try capture.isRepeat(of: known.capture())
+            } catch {
+                return false
+            }
         }
         guard !repeated else { return }
         entries.append(entry)
@@ -124,9 +140,14 @@ public struct NativeWalletInbox: Sendable {
     public static func merge(_ entries: [NativeWalletInboxEntry], into book: inout NativePurchaseBook) -> Int {
         var added = 0
         for entry in entries {
-            guard let capture = try? entry.capture(),
-                !book.captures.contains(where: { $0.id == capture.id || capture.isRepeat(of: $0) })
-            else { continue }
+            let capture: NativeWalletCapture
+            do {
+                capture = try entry.capture()
+            } catch {
+                NativeFailureLog.record("wallet inbox merge", error)
+                continue
+            }
+            guard !book.captures.contains(where: { $0.id == capture.id || capture.isRepeat(of: $0) }) else { continue }
             book.captures.append(capture)
             added += 1
         }

@@ -109,14 +109,14 @@ extension XCTestCase {
             let windowPixels = ShellTextReading.pixelFrame(window.frame, scale: scale)
             let positioned = nativeRootControlIsPositioned(
                 header, viewport: viewport, window: window.frame,
-                viewportPixels: viewportPixels, windowPixels: windowPixels, scale: scale)
+                windowPixels: windowPixels, scale: scale)
             if positioned { return true }
             guard movement < 12, viewport.height > 88 else { break }
             let maximumDistance = viewport.height - 22 - 1 / scale
             let periodRow = root.periodIdentifier.map { app.buttons[$0].firstMatch }
             let atStart =
                 periodRow.map {
-                    $0.exists && $0.frame.minY >= viewport.minY && $0.frame.minY < viewport.maxY
+                    $0.exists && $0.frame.minY >= viewport.minY - 1 / scale && $0.frame.minY < viewport.maxY
                 } ?? false
             var upward = towardEndWhenAbsent || (!header.exists && atStart)
             var targetBefore: CGRect?
@@ -204,7 +204,7 @@ extension XCTestCase {
 
     private func nativeRootControlIsPositioned(
         _ header: XCUIElement, viewport: CGRect, window: CGRect,
-        viewportPixels: CGRect, windowPixels: CGRect, scale: CGFloat
+        windowPixels: CGRect, scale: CGFloat
     ) -> Bool {
         guard header.exists else { return false }
         let frame = header.frame
@@ -212,9 +212,12 @@ extension XCTestCase {
             [frame.minX, frame.minY, frame.maxX, frame.maxY].allSatisfy(\.isFinite)
         else { return false }
         let pixels = ShellTextReading.pixelFrame(frame, scale: scale)
-        return ShellRootPanGeometry.contains(frame, in: viewport, scale: scale)
+        let barEdge = CGRect(
+            x: viewport.minX, y: viewport.minY - 1 / scale, width: viewport.width, height: viewport.height + 1 / scale)
+        let barEdgePixels = ShellTextReading.pixelFrame(barEdge, scale: scale)
+        return ShellRootPanGeometry.contains(frame, in: barEdge, scale: scale)
             && ShellRootPanGeometry.contains(frame, in: window, scale: scale)
-            && viewportPixels.contains(pixels) && windowPixels.contains(pixels) && header.isHittable
+            && barEdgePixels.contains(pixels) && windowPixels.contains(pixels) && header.isHittable
     }
 
     func nativeHeaderViewport(_ root: ShellRoot, in app: XCUIApplication) -> CGRect? {

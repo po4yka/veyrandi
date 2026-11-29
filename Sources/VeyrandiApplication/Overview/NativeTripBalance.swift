@@ -14,9 +14,9 @@ public struct NativeTripCurrencyBalance: Hashable, Sendable {
     public let owed: Money
 
     public var settledShare: Double? {
-        let total = (owed.amount.decimalValue as NSDecimalNumber).doubleValue
+        let total = owed.amount.doubleApproximation
         guard total > 0 else { return nil }
-        return min(1, (settled.amount.decimalValue as NSDecimalNumber).doubleValue / total)
+        return min(1, settled.amount.doubleApproximation / total)
     }
 }
 
@@ -90,7 +90,7 @@ public enum NativeTripBalance {
             let signed: ExactDecimal? =
                 switch component.purpose {
                 case .expense, .fee, .retainedDeposit: component.amount.amount
-                case .refund: try component.amount.amount.negated()
+                case .refund: component.amount.amount.negated()
                 default: nil
                 }
             guard let signed else { continue }
@@ -122,7 +122,7 @@ public enum NativeTripBalance {
         var result: [NativeTripTransfer] = []
         while let pair = nextPair(values) {
             let (debtor, creditor) = pair
-            let owed = try values[debtor].negated()
+            let owed = values[debtor].negated()
             let amount = min(owed, values[creditor])
             result.append(try .init(from: debtor, recipient: creditor, amount: Money(amount, currency: currency)))
             values[debtor] = try values[debtor].adding(amount)

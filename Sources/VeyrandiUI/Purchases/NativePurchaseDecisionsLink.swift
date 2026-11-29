@@ -55,7 +55,8 @@
 
         @ViewBuilder private func figures(_ purchases: NativePurchaseSession) -> some View {
             if !hidden {
-                if let totals = try? NativeWaitDecisions.notSpent(purchases.book.waits), !totals.isEmpty {
+                let totals = NativeWaitDecisions.notSpentIfAvailable(purchases.book.waits)
+                if !totals.isEmpty {
                     LabeledContent {
                         Text(verbatim: totals.map(text.money).formatted(.list(type: .and))).monospacedDigit()
                             .foregroundStyle(Lumen.secondaryInk)
@@ -64,10 +65,10 @@
                     }
                     .accessibilityIdentifier("native.purchases.waiting.notSpent")
                 }
-                if let book = ledger.book,
-                    let moved = try? NativePurchaseReminders.moved(purchases.book.waits, ledger: book),
-                    !moved.isEmpty
-                {
+                let moved = ledger.book.map {
+                    NativePurchaseReminders.movedIfAvailable(purchases.book.waits, ledger: $0)
+                }
+                if let moved, !moved.isEmpty {
                     LabeledContent {
                         Text(verbatim: moved.map(text.money).formatted(.list(type: .and))).monospacedDigit()
                             .foregroundStyle(Lumen.secondaryInk)

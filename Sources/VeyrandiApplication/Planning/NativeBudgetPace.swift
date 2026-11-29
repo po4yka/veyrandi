@@ -7,13 +7,20 @@ public struct NativeBudgetFigure: Hashable, Sendable {
     public let exact: ExactQuantity
 
     public init?(_ quantity: ExactQuantity?) {
-        guard let quantity, let shown = try? NativeBudgetAnalysis.displayAmount(quantity) else { return nil }
+        guard let quantity else { return nil }
+        let shown: QuantizedMoney
+        do {
+            shown = try NativeBudgetAnalysis.displayAmount(quantity)
+        } catch {
+            NativeFailureLog.record("budget figure display", error)
+            return nil
+        }
         money = shown.money
         isEstimated = shown.quantization.wasRounded
         exact = quantity
     }
 
-    public var plotted: Double { NSDecimalNumber(decimal: money.amount.decimalValue).doubleValue }
+    public var plotted: Double { money.amount.doubleApproximation }
 }
 
 public struct NativeBudgetEvenPace: Hashable, Sendable {
@@ -324,8 +331,13 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
         var result: [EntityID<Budget>: NativeBudgetBarShares] = [:]
         for plan in read.ledger.planning.budgets
         where plan.budget.definition.mode == .expenseLimit && plan.budget.metadata.state.isActive {
-            let calculations = (try? NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today, rates: rates))?
-                .calculation.value
+            var calculations: [BudgetPeriodCalculation]?
+            do {
+                calculations = try NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today, rates: rates)
+                    .calculation.value
+            } catch {
+                NativeFailureLog.record("budget bar evaluation", error)
+            }
             let period = NativeBudgetPace.currentPeriod(in: plan, today: today)
             result[plan.budget.id] = make(
                 plan: plan, calculation: calculations?.first { $0.period == period?.id }, catalog: read.ledger.catalog)
@@ -354,7 +366,7 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
 
     private static func geometry(_ share: ExactRational) throws -> Double {
         let shown = try share.quantized(using: DecimalQuantization(scale: 6))
-        return NSDecimalNumber(decimal: shown.value.decimalValue).doubleValue
+        return shown.value.doubleApproximation
     }
 
     private static func singleCategory(of rules: [BudgetRule]) -> ScopedReference<VeyrandiCore.Category>? {

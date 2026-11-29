@@ -220,6 +220,15 @@ The owner answered the open item of the iPad slice of `extend-surface-layers` (s
   native split view stays, and the one light of the window shows through that glass. The soft edge at the column
   divider is not a defect.
 
+The owner changed the positioning of work-time values and added the display unit (OpenSpec change `add-life-time-display`).
+
+- Section 1, tone test: life-time text names the work time of a cost as life that the person spent ("6 hours of your life"). No text says or implies that a purchase shortens life, changes the time of death, or that saving extends life. The question "Was it worth this time?" shows only after the fact.
+- Lumen foundation, moods: a fourth mood `life` (violet, orchid, cool silver; Plum in the SwiftUI comparison) shows on each of the five roots while the life-time unit is selected and amounts are visible. This changes "the other four roots show the neutral mood". Hidden amounts keep the neutral mood.
+- Lumen foundation, light appearance: with the 4.5:1 text floor the `life` mood is a pale lavender-grey. The unit on each value and the unit switch carry the state.
+- Section 10: the display unit change is the one effect that covers the whole screen: a band of light from the unit switch, with a cross-fade for Reduce Motion and Low Power Mode. The band does not refract the content, because a SwiftUI layer effect does not draw a `ScrollView` or a `List`.
+- The unit switch is a glass capsule with two glyphs, the currency sign and the hourglass, above the period row of Overview. While the life-time unit is selected, each root shows it in the same place.
+- A life-time value shows whole minutes below 1 hour, hours below 48 hours, and days from 48 hours.
+
 ## 2026-11-28
 
 The owner accepted a known defect at the largest text size and gave its tests a lower priority (`docs/testing.md`).
@@ -228,3 +237,51 @@ The owner accepted a known defect at the largest text size and gave its tests a 
   quantity, the account opening during an edit, and the goal amount. The owner accepts this as known behavior.
 - The UI tests at the largest text size move to the `large-text` lane. The `ui` lane leaves them out. Run the
   `large-text` lane on the owner's request or for release validation.
+
+The owner set the next visual direction, light optics, after a review of three research reports and an audit on the
+owner's iPhone 17 Pro Max ([light optics research](light-optics-research.md)).
+
+- The aurora becomes less distracting and less bright, and more effective where it reflects and refracts in the
+  surfaces above it.
+- The cards and the light respond to the movement of the phone, to a touch, and to a scroll. This reverses the
+  verdict of 2026-10-17 against a device motion read, for the light and the veil only (section 10).
+- The technical level of the algorithms, the Metal effects, and the procedural generation goes up. The owner set no
+  limit on the complexity of an idea or on the size of a change, and permits changes to `AGENTS.md`, `DESIGN.md`,
+  and the color palette for this work.
+- The owner asked to record the proposal that came from the audit: one light function that each surface reads, an
+  optical veil, mood colors from the aurora lines, and a Metal layer only by measurement. The
+  [Lumen foundation](overview-visual-foundation.md#light-optics) holds it. It is planned and not built, and its
+  values are open until the owner selects a prototype variant (section 9, stage 3; section 15).
+- The owner's iPhone 17 Pro Max is the check device for this work.
+
+The owner selected the light of light appearance from the prototype on that device (option "Both" of the gallery).
+
+- In light appearance the light adds brightness and not color: it has a color that is brighter than white on a display
+  with a high dynamic range, and the page is a little darker than white, so a white card stands above it. A color above
+  white is only darker; the first builds of the prototype showed that as a card that looks dirty or as a light that a
+  person cannot see.
+- The values of the prototype are the start values: a page 4.5 % darker than the page token, a card with 85 % of the
+  card color, and a light of 1.2 stops above white. They become token values in the production stage.
+- Open after this selection: the form of the light (Rays and Curtain differ by 2 to 3 levels), dark appearance, and the
+  points of section 15. The [Lumen foundation](overview-visual-foundation.md#light-optics) holds the rule.
+
+## 2026-11-29
+
+The owner asked for one form of the light in place of the two prototype variants, which differed by 2 to 3 levels.
+
+- The light has one form: a soft lower edge, more light near that edge than at the top, and clear rays. The values are
+  in the [light optics research](light-optics-research.md).
+
+The owner looked at light appearance of the prototype on the device and said that the light is too weak: its color is pale, its rays do not show, and the glass of the cards is weak.
+
+- In light appearance the light has color and brightness together: a curtain in the colors of the mood with clear rays, and the cores of the rays are brighter than white on a display with the range. The [Lumen foundation](overview-visual-foundation.md#light-optics) holds the rule.
+- The rays are soft folds of the curtain, not lines, and they do not flicker.
+- The owner selected the values of light appearance at the device: a strength of 5, the rays at 0.7, 65 % of white in the bright color, and 1.4 stops. The [light optics research](light-optics-research.md) holds them.
+
+The owner also decided that each screen supports a right-to-left layout and long text before a language needs it, so that languages such as Arabic, Japanese, and Chinese can enter later with their translation only (section 11).
+
+The owner answered three open questions of the life-time display review (2026-11-28).
+
+- With Hide amounts in the life-time unit, the mask stays the currency mask ("€••••"). A hidden screen does not show which unit is selected.
+- In the record detail, the question "Was it worth the time?" is the footer of the time section, in secondary ink. It is not a row, because a row with no value reads as a field.
+- In the money unit, the unit switch shows on Overview only. In the life-time unit, each root shows it. This stays.

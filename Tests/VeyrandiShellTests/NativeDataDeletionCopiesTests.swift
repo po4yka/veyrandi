@@ -55,9 +55,12 @@ private actor CopiesState: NativeSyncStateStore {
 private actor CopiesStore: NativeSyncCopyDeletionStore {
     private var values: [UUID: NativeSyncCopyDeletion] = [:]
     var refuseSave = false
+    private var refuseRead = false
     func refuse() { refuseSave = true }
-    func all() -> [NativeSyncCopyDeletion] {
-        values.values.sorted { $0.operationID.uuidString < $1.operationID.uuidString }
+    func refuseReading() { refuseRead = true }
+    func all() throws -> [NativeSyncCopyDeletion] {
+        if refuseRead { throw ExportPresentationFailure.unavailable }
+        return values.values.sorted { $0.operationID.uuidString < $1.operationID.uuidString }
     }
     func save(_ deletion: NativeSyncCopyDeletion) throws {
         if refuseSave { throw ExportPresentationFailure.unavailable }
@@ -186,6 +189,19 @@ struct NativeDataDeletionCopiesTests {
         await relaunched.retryCloudCopy(operationID: operation)
         #expect(relaunched.copyResult?.iCloud == .confirmed)
         #expect(relaunched.pendingCopies.isEmpty)
+    }
+
+    @Test("A cloud copy retry that cannot read its scopes fails and shows no pending copy")
+    func unreadableScopesFailTheRetry() async throws {
+        let harness = try CopiesHarness()
+        let session = try await harness.reviewed()
+        await harness.cloud.fail([.waiting])
+        #expect(await session.accept())
+        let operation = try #require(session.copyResult?.operationID)
+        await harness.copies.refuseReading()
+        await session.retryCloudCopy(operationID: operation)
+        #expect(session.failed)
+        #expect(await harness.cloud.deleteRequests == 1)
     }
 
     @Test("A saved scope without a local receipt is dropped and reaches nothing")

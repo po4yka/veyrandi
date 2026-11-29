@@ -205,9 +205,19 @@
             }
         }
 
+        private func currentFacts(
+            _ value: NativeStatisticsPreferences
+        ) -> [(table: NativeStatisticalTable, fact: NativeIncomeFact)] {
+            do {
+                return try value.currentFacts()
+            } catch {
+                return []
+            }
+        }
+
         @ViewBuilder
         private func facts(_ value: NativeStatisticsPreferences, session: NativeStatisticsSession) -> some View {
-            let facts = (try? value.currentFacts()) ?? []
+            let facts = currentFacts(value)
             let otherCurrency = value.sources.filter {
                 $0.source.currency != value.profile?.monthlyHouseholdIncome.currency
             }
@@ -264,10 +274,14 @@
         }
 
         private var profile: NativeIncomeProfile? {
-            guard let money = try? LocalizedMoneyInput.parse(income, currency: currency, locale: locale) else {
+            guard let money = LocalizedMoneyInput.money(income, currency: currency, locale: locale) else {
                 return nil
             }
-            return try? NativeIncomeProfile(monthlyHouseholdIncome: money, adults: adults, children: children)
+            do {
+                return try NativeIncomeProfile(monthlyHouseholdIncome: money, adults: adults, children: children)
+            } catch {
+                return nil
+            }
         }
 
         private func fill() {
@@ -280,69 +294,6 @@
             income = profile.monthlyHouseholdIncome.amount.canonicalString
             currency = profile.monthlyHouseholdIncome.currency
             adults = profile.adults; children = profile.children
-        }
-    }
-
-    struct NativeRetainedFactsPage: View {
-        @Environment(\.nativeStatisticsSession) private var session
-
-        var body: some View {
-            LumenList {
-                if let session, let value = session.value {
-                    if value.facts.isEmpty { Text.shell("No saved facts") }
-                    ForEach(value.facts.sorted { $0.savedAt > $1.savedAt }) { fact in
-                        VStack(alignment: .leading, spacing: 4) {
-                            NativeIncomeFactText(fact: fact.fact, source: fact.source, geography: fact.geography)
-                            Text(verbatim: "\(fact.source.localizedPublisher), \(fact.year)")
-                                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                            Text.shell("Saved \(fact.savedAt.formatted(date: .abbreviated, time: .omitted))")
-                                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                            if value.isOld(fact) {
-                                Text.shell("The source has changed since this fact was saved.")
-                                    .font(.footnote)
-                                    .accessibilityIdentifier("native.statistics.saved.old")
-                            }
-                        }
-                        .swipeActions {
-                            Button(role: .destructive) {
-                                Task { await session.remove(fact) }
-                            } label: {
-                                Text.shell("Delete")
-                            }
-                        }
-                        .accessibilityIdentifier("native.statistics.saved.\(fact.id.uuidString)")
-                    }
-                }
-            }
-            .navigationTitle(Text.shell("Saved facts"))
-            .toolbarTitleDisplayMode(.inline)
-        }
-    }
-
-    struct NativeIncomeFactText: View {
-        let fact: NativeIncomeFact
-        let source: NativeStatisticalSource
-        let geography: String
-        @Environment(\.locale) private var locale
-
-        init(fact: NativeIncomeFact, table: NativeStatisticalTable) {
-            self.fact = fact; source = table.source; geography = table.geography
-        }
-
-        init(fact: NativeIncomeFact, source: NativeStatisticalSource, geography: String) {
-            self.fact = fact; self.source = source; self.geography = geography
-        }
-
-        var body: some View {
-            switch fact {
-            case .lowerIncomeShare(let lower, let upper) where lower == upper:
-                Text.shell("About \(lower)% of people have a lower income")
-            case .lowerIncomeShare(let lower, let upper):
-                Text.shell("\(lower)% to \(upper)% of people have a lower income")
-            case .timesAverage(let ratio):
-                Text.shell(
-                    "Income per person: \(NativeOverviewInputText.number(ratio, locale: locale)) times the average")
-            }
         }
     }
 #endif

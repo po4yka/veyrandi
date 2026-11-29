@@ -60,7 +60,7 @@ public struct LedgerBook: Hashable, Sendable {
         let basis = try LedgerBalance.asOf(cutoff, opening: opening, events: events)
         let deficit: Money?
         if case .anchored(let money) = basis {
-            deficit = try money.isNegative ? money.negated() : Money(.zero, currency: money.currency)
+            deficit = money.isNegative ? money.negated() : Money(.zero, currency: money.currency)
         } else {
             deficit = nil
         }
@@ -85,7 +85,7 @@ public struct LedgerBook: Hashable, Sendable {
                 totals[movement.accountUnit] = try total.adding(movement.amount)
             }
         }
-        return try units.map { unit in
+        return units.map { unit in
             let reference = ScopedReference<AccountUnit>(spaceID: spaceID, id: unit.id)
             guard let opening = openingByUnit[reference] else {
                 return LedgerUnitBalance(unit: reference, cutoff: cutoff, basis: .unavailableOpening, deficit: nil)
@@ -93,7 +93,7 @@ public struct LedgerBook: Hashable, Sendable {
             guard cutoff >= opening.date, let money = totals[reference] else {
                 return LedgerUnitBalance(unit: reference, cutoff: cutoff, basis: .unknownBeforeOpening, deficit: nil)
             }
-            let deficit = try money.isNegative ? money.negated() : Money(.zero, currency: money.currency)
+            let deficit = money.isNegative ? money.negated() : Money(.zero, currency: money.currency)
             return LedgerUnitBalance(unit: reference, cutoff: cutoff, basis: .anchored(money), deficit: deficit)
         }
     }

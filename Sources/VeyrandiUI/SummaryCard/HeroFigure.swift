@@ -65,7 +65,7 @@ public struct HeroFigure: View {
 
     static func rollValue(_ value: Value) -> Double? {
         guard case .amount(let money) = value else { return nil }
-        return (money.amount.decimalValue as NSDecimalNumber).doubleValue
+        return NativeChartValue.plotted(money)
     }
 
     static func styled(_ parts: AttributedString, size: Size, scale: CGFloat) -> AttributedString {

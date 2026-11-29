@@ -42,7 +42,10 @@
             if type.conforms(to: .pdf) { return try await readPDF(url) }
             if type.conforms(to: .image) { return try await recognizeImage(Data(contentsOf: url), crop: .full) }
             if type.conforms(to: .plainText) {
-                guard let text = try? String(contentsOf: url, encoding: .utf8) else {
+                let text: String
+                do {
+                    text = try String(contentsOf: url, encoding: .utf8)
+                } catch {
                     throw NativeCaptureFailure.unreadable
                 }
                 guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {

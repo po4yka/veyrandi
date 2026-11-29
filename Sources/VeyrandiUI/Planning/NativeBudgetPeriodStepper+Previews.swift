@@ -36,17 +36,11 @@
         let bounds: NativeBudgetPace.Bounds?
         let currentID: EntityID<BudgetPeriod>?
 
-        init(latest: (month: Int, day: Int)?) {
-            guard let plan = NativeBudgetPreviewFixture.plan(),
-                let today = try? NativeBudgetPreviewFixture.day(11, 10),
-                let earliest = try? NativeBudgetPreviewFixture.day(9, 2)
-            else {
-                periods = []
-                bounds = nil
-                currentID = nil
-                return
-            }
-            let last = latest.flatMap { try? NativeBudgetPreviewFixture.day($0.month, $0.day) }
+        init(latest: (month: Int, day: Int)?) throws {
+            let plan = try NativeBudgetPreviewFixture.plan()
+            let today = try NativeBudgetPreviewFixture.day(11, 10)
+            let earliest = try NativeBudgetPreviewFixture.day(9, 2)
+            let last = try latest.map { try NativeBudgetPreviewFixture.day($0.month, $0.day) }
             periods = plan.periods
             bounds = NativeBudgetPace.bounds(in: plan, earliest: earliest, latest: last, today: today)
             currentID = NativeBudgetPace.currentPeriod(in: plan, today: today)?.id
@@ -58,14 +52,15 @@
         let selected: Int
         var withBounds = true
 
+        private func makeFixture() throws -> StepperPreviewData {
+            try StepperPreviewData(latest: latest)
+        }
+
         var body: some View {
-            let data = StepperPreviewData(latest: latest)
-            if data.periods.indices.contains(selected) {
+            NativePreviewFixture(makeFixture) { data in
                 StepperPreviewHost(
                     periods: data.periods, bounds: withBounds ? data.bounds : nil, currentID: data.currentID,
                     selected: selected)
-            } else {
-                Text(verbatim: "The preview data could not be built.")
             }
         }
     }

@@ -19,7 +19,12 @@ enum NativeStatisticsComposition {
         #if DEBUG
             if arguments.contains("-native-test-store") { return NativeStatisticsTestReader() }
         #endif
-        return try? NativeStatisticsOffices.live()
+        do {
+            return try NativeStatisticsOffices.live()
+        } catch {
+            NativeFailureLog.record("statistics offices", error)
+            return nil
+        }
     }
 }
 

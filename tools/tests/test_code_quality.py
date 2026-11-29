@@ -20,6 +20,10 @@ def lint_file(source, path):
             if configuration.exists():
                 (fixture / name).mkdir(exist_ok=True)
                 shutil.copy2(configuration, fixture / name / ".swiftlint.yml")
+        ui = ROOT / "Sources/VeyrandiUI/.swiftlint.yml"
+        if ui.exists():
+            (fixture / "Sources/VeyrandiUI").mkdir(parents=True)
+            shutil.copy2(ui, fixture / "Sources/VeyrandiUI/.swiftlint.yml")
         shared = ROOT / "config/swiftlint-tests.yml"
         if shared.exists():
             (fixture / "config").mkdir()
@@ -59,6 +63,22 @@ class SwiftQualityTests(unittest.TestCase):
                 result, rules = self.lint_source("let optional: Int? = 1\nlet value = optional!\n", directory)
                 self.assertIn("force_unwrapping", rules)
                 self.assertNotEqual(result.returncode, 0)
+
+    def test_ui_files_stop_at_350_lines_and_other_modules_at_400(self):
+        def lines(count):
+            return "".join(f"let value{index} = {index}\n" for index in range(count))
+        cases = (
+            ("Sources/VeyrandiUI", 350, True), ("Sources/VeyrandiUI", 351, False),
+            ("Sources/VeyrandiCore", 351, True), ("Sources/VeyrandiCore", 401, False),
+        )
+        for directory, count, passes in cases:
+            with self.subTest(directory=directory, count=count):
+                result, rules = self.lint_source(lines(count), directory)
+                if passes:
+                    self.assertEqual(result.returncode, 0, rules)
+                else:
+                    self.assertIn("file_length", rules)
+                    self.assertNotEqual(result.returncode, 0)
 
     def test_extension_budget_is_not_excluded(self):
         properties = "\n".join(f"    var property{index}: Int {{ {index} }}" for index in range(210))

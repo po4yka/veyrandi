@@ -18,19 +18,18 @@
             guard let read = ledger.financialRead, let currency, let reporting = currency.reportingCurrency,
                 let today = NativeFinancialDay.current(reference)
             else { return nil }
-            let period = wholeMonth ? try? month.period : try? month.coveredPeriod(today: today)
+            let period = wholeMonth ? month.periodIfAvailable : month.coveredPeriodIfAvailable(today: today)
             guard let period else { return nil }
             return .init(read: read, period: period, today: today, currency: reporting, rates: currency.activeRates)
         }
 
         func report() async -> FinancialReport? {
             let input = self
-            let report = try? await offMainActor {
-                try NativeFinancialReport.calculate(
-                    read: input.read, query: .init(period: input.period), cutoff: input.today,
+            return await offMainActor {
+                NativeFinancialReport.calculateIfAvailable(
+                    read: input.read, period: input.period, cutoff: input.today,
                     reportingCurrency: input.currency, rates: input.rates)
             }
-            return report?.value
         }
     }
 #endif

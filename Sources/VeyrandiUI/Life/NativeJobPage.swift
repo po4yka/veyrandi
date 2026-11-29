@@ -49,7 +49,7 @@
 
         private func summarySection(_ job: NativeJob, today: FinancialDate) -> some View {
             let summary = ledger.financialRead.flatMap {
-                try? NativeWorkRecords.summary(job, read: $0, cutoff: today)
+                NativeWorkRecords.summaryIfAvailable(job, read: $0, cutoff: today)
             }
             return Section {
                 NativeLifeMoneyRow(
@@ -183,7 +183,7 @@
         }
 
         private func enteredPrice(_ job: NativeJob) -> Money? {
-            guard let money = try? LocalizedMoneyInput.parse(price, currency: job.currency, locale: locale) else {
+            guard let money = LocalizedMoneyInput.money(price, currency: job.currency, locale: locale) else {
                 return nil
             }
             return money.isPositive ? money : nil
@@ -236,7 +236,7 @@
         @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
-            switch try? NativeWorkRecords.purchaseHours(for: price, job: job, on: day) {
+            switch NativeWorkRecords.purchaseHoursIfAvailable(for: price, job: job, on: day) {
             case .hours(let hours, let net, _):
                 VStack(alignment: .leading, spacing: 2) {
                     Text.shell("\("≈\u{00A0}" + NativeLifeFormat.hours(hours, locale: locale)) h")
@@ -296,8 +296,7 @@
 
         static func rate(_ net: ExactQuantity, locale: Locale) -> String? {
             guard case .money(let currency) = net.unit,
-                let policy = try? DecimalQuantization(scale: currency.minorUnits),
-                let money = try? MoneyCalculations.quantize(net, using: policy).money
+                let money = MoneyCalculations.moneyIfRepresentable(net, using: currency.quantization)
             else { return nil }
             return Localizer(locale: locale).money(money)
         }

@@ -78,13 +78,17 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
             try await updateDirectory(spaceID) { directory in
                 var complete = grant
                 for (epoch, sealed) in directory.epochs where complete.keys[epoch] == nil {
-                    guard let key = try? services.crypto.open(sealed, epoch: epoch, with: kit) else { continue }
+                    guard let key = openedKey(sealed, epoch: epoch, with: kit) else { continue }
                     complete.keys[epoch] = try services.crypto.seal(key, epoch: epoch, with: secret)
                 }
                 directory.grants[invitationID] = complete
             }
         } catch {
-            try? await services.authority.removeParticipant(person, spaceID: spaceID)
+            do {
+                try await services.authority.removeParticipant(person, spaceID: spaceID)
+            } catch {
+                NativeFailureLog.record("Invitation participant cleanup", error)
+            }
             throw map(error)
         }
         if try services.access.read(spaceID: spaceID) == nil {
@@ -151,56 +155,6 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
         guard preview.accepted || preview.role == link.role else { throw NativeSharingError.mismatch }
         return preview
     }
-
-    public func join(  // swiftlint:disable:this cyclomatic_complexity
-        _ link: NativeSharingInvitationLink, at instant: Date
-    ) async throws {
-        let previous = try readAccess(link.spaceID)
-        let hasKey = try await services.keys.key(spaceID: link.spaceID) != nil
-        if let previous {
-            guard previous.standing != .active || !hasKey else { throw NativeSharingError.alreadyJoined }
-        } else if hasKey {
-            throw NativeSharingError.alreadyJoined
-        }
-        let preview = try await preview(link, at: instant)
-        let sharedZone = try await mapped { try await services.authority.accept(shareURL: link.shareURL) }
-        do {
-            let directory = try await services.authority.directory(spaceID: link.spaceID, sharedZone: sharedZone)
-            guard let grant = directory?.grants[link.invitationID] else { throw NativeSharingError.revoked }
-            let terms = try openTerms(
-                grant, secret: link.secret, spaceID: link.spaceID, invitationID: link.invitationID)
-            guard preview.accepted || instant < terms.expiresAt else { throw NativeSharingError.expired }
-            guard preview.accepted || terms.role == preview.role else { throw NativeSharingError.mismatch }
-            guard let base = grant.keys[1] else { throw NativeSharingError.revoked }
-            let key = try open(base, epoch: 1, with: link.secret)
-            try services.access.save(
-                .init(
-                    spaceID: link.spaceID, role: preview.role, issuedAt: instant, sharedZone: sharedZone,
-                    invitationID: link.invitationID))
-            do {
-                try await services.keys.save(key, kit: link.secret)
-                for (epoch, record) in grant.keys where epoch > 1 {
-                    try await services.keys.saveEpochKey(
-                        try open(record, epoch: epoch, with: link.secret), epoch: epoch, spaceID: link.spaceID)
-                }
-                if try await services.state.read(spaceID: link.spaceID) == nil {
-                    try await services.state.save(.init(), spaceID: link.spaceID)
-                }
-            } catch {
-                if !hasKey { try? await services.keys.remove(spaceID: link.spaceID) }
-                if let previous {
-                    try? services.access.save(previous)
-                } else {
-                    try? services.access.remove(spaceID: link.spaceID)
-                }
-                throw error
-            }
-        } catch {
-            if !preview.accepted { try? await services.authority.leave(spaceID: link.spaceID, sharedZone: sharedZone) }
-            throw map(error)
-        }
-    }
-
 }
 
 extension NativeSharingService {
@@ -296,7 +250,7 @@ extension NativeSharingService {
         try await updateDirectory(spaceID) { directory in
             for id in removed { directory.grants[id] = nil }
             directory.epochs = directory.epochs.filter { epoch, sealed in
-                (try? services.crypto.open(sealed, epoch: epoch, with: kit)) != nil
+                openedKey(sealed, epoch: epoch, with: kit) != nil
             }
             for (epoch, key) in known where directory.epochs[epoch] == nil {
                 directory.epochs[epoch] = try services.crypto.seal(key, epoch: epoch, with: kit)
@@ -328,7 +282,7 @@ extension NativeSharingService {
         else { return }
         let known = try await services.keys.epochKeys(spaceID: spaceID)
         for (epoch, record) in directory.epochs where known[epoch] == nil {
-            guard let key = try? services.crypto.open(record, epoch: epoch, with: kit) else { continue }
+            guard let key = openedKey(record, epoch: epoch, with: kit) else { continue }
             try await services.keys.saveEpochKey(key, epoch: epoch, spaceID: spaceID)
         }
     }
@@ -340,7 +294,7 @@ extension NativeSharingService {
         else { return }
         let known = try await services.keys.epochKeys(spaceID: record.spaceID)
         for (epoch, sealed) in grant.keys where epoch > 1 && known[epoch] == nil {
-            guard let key = try? services.crypto.open(sealed, epoch: epoch, with: secret) else { continue }
+            guard let key = openedKey(sealed, epoch: epoch, with: secret) else { continue }
             try await services.keys.saveEpochKey(key, epoch: epoch, spaceID: record.spaceID)
         }
     }
@@ -388,14 +342,27 @@ extension NativeSharingService {
     func openOwnerPart(
         _ grant: NativeShareGrant, id: UUID, kit: NativeSyncRecoveryKit
     ) -> (participantID: String, secret: NativeSyncRecoveryKit, expiresAt: Date)? {
-        guard let key = try? NativeSyncKey(bytes: kit.code),
-            let envelope = try? NativeSyncEnvelope(
-                header: ownerHeader(spaceID: kit.spaceID, invitationID: id), sealed: grant.sealedOwner),
-            let plain = try? services.crypto.open(envelope, key: key),
-            let part = try? JSONDecoder().decode(OwnerPart.self, from: plain),
-            let secret = try? NativeSyncRecoveryKit(spaceID: kit.spaceID, code: part.secret)
-        else { return nil }
-        return (part.participantID, secret, Date(timeIntervalSince1970: part.expiresAt))
+        do {
+            let key = try NativeSyncKey(bytes: kit.code)
+            let envelope = try NativeSyncEnvelope(
+                header: ownerHeader(spaceID: kit.spaceID, invitationID: id), sealed: grant.sealedOwner)
+            let plain = try services.crypto.open(envelope, key: key)
+            let part = try JSONDecoder().decode(OwnerPart.self, from: plain)
+            let secret = try NativeSyncRecoveryKit(spaceID: kit.spaceID, code: part.secret)
+            return (part.participantID, secret, Date(timeIntervalSince1970: part.expiresAt))
+        } catch {
+            NativeFailureLog.record("Invitation owner part opening", error)
+            return nil
+        }
+    }
+
+    func openedKey(_ record: NativeSyncKeyRecord, epoch: Int, with kit: NativeSyncRecoveryKit) -> NativeSyncKey? {
+        do {
+            return try services.crypto.open(record, epoch: epoch, with: kit)
+        } catch {
+            NativeFailureLog.record("Epoch key opening", error)
+            return nil
+        }
     }
 
 }

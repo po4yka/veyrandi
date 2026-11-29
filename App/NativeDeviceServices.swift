@@ -1,7 +1,13 @@
 import Observation
 import SwiftUI
 import VeyrandiIntegrations
+import VeyrandiPersistence
 import VeyrandiUI
+
+@MainActor
+enum NativeDevicePreferenceComposition {
+    static let shared = NativeDevicePreferences(store: UserDefaultsPreferenceStore())
+}
 
 @MainActor @Observable
 final class NativeDeviceServices {

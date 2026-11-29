@@ -23,10 +23,9 @@ extension FXNormalization {
         case nil, .null?, .flag(false)?: hasError = false
         default: hasError = true
         }
-        if hasError || root["success"]?.bool == false || (try? root["result"]?.text) == "error" {
+        if hasError || root["success"]?.bool == false || root["result"]?.textValue == "error" {
             let identifier =
-                (try? root["error-type"]?.text) ?? (try? root["error"]?["code"]?.text) ?? (try? root["status"]?.text)
-                ?? ""
+                root["error-type"]?.textValue ?? root["error"]?["code"]?.textValue ?? root["status"]?.textValue ?? ""
             if ["invalid-key", "inactive-account", "101", "102", "401"].contains(identifier) {
                 throw FXError.unauthorized
             }
@@ -52,7 +51,7 @@ extension FXNormalization {
             guard let value = try Int(root.required(key).text) else { throw FXError.invalidResponse }
             return value
         }
-        guard let requestedDate, let date = try? FinancialDate(year: parts[0], month: parts[1], day: parts[2]),
+        guard let requestedDate, let date = FinancialDate(checkedYear: parts[0], month: parts[1], day: parts[2]),
             date == requestedDate
         else { throw FXError.invalidResponse }
         return try table(try midpoints(root, date, FXPublication(dateRole: .observation)))

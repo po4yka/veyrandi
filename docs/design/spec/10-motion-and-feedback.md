@@ -36,6 +36,14 @@ four exceptions to this section:
   to static placeholders (this section and section 13).
 - The Lumen durations and scales are not in the token table below.
 
+**Owner decision (2026-11-28):** the light and the veil will respond to the tilt
+of the device, to a touch, and to a scroll
+([light optics](../overview-visual-foundation.md#light-optics)). This reverses
+the verdict of 2026-10-17 against a device motion read for these two layers
+only; a cover and a chart mark get no parallax. Reduce Motion and Low Power Mode
+stop each response. The responses are planned and not built, and a device
+motion read needs the privacy review of the root guide before it ships.
+
 **Owner decision (2026-10-04):** "soft and spring-like" means a soft spring with no
 overshoot for figures, chart marks, layout, and sheets. Only selection indicators
 and the goal-reached moment use a small bounce (SwiftUI bounce 0.1). Inspect new custom
@@ -61,6 +69,7 @@ again only for a custom gesture that settles on release.
 | Budget over the limit | When a save or a Cover flips the main budget from within to over its limit, the over part of the Planning lead bar grows once from the crossing point over the medium duration with an irregular leading edge (the ink bleed); a first view, a sync, an import, or a rate change shows the static bar; the envelope rows update at once (owner decision 2026-10-17) | Immediate final bar |
 | Amount update | Only the changed digits of a headline figure roll to the new value; a change from the person's save plays once when the sheet closes; a sync, import, or rate change animates only a visible figure; a sign, currency, unit, or Incomplete change crossfades the whole figure; progress marks move with their figure; no motion on first view, tab return, space change, or show after hidden mode | Immediate final value |
 | Hide or show amounts | Hide replaces values and marks at once; show returns the hero, the sentence values, and the tile figures through the frost reveal (a 6 pt blur under a transient monochrome grain that clears over about 0.2 s) while the chart marks and captions fade in over about 0.2 s (owner decision 2026-10-17); a hide stops a running show | Immediate change in both directions |
+| Display unit change | **Owner decision (2026-11-27):** one band of light in the first `life` color starts at the unit switch and grows to the edges of the screen over the Lumen duration; the aurora changes to or from the `life` mood under it; each block of values takes its new unit when the band reaches it; one medium impact at the start. It is the one effect that covers the whole screen, and it runs only during the change. The return runs the band back to the switch | The values and the light cross-fade; no band. Low Power Mode uses the same cross-fade |
 | Card height | When hiding or showing amounts shortens or lengthens a card, the card animates to its new height over the medium duration on the settle curve, with no overshoot, and the content below moves with it (owner decision 2026-10-15); catalogs and renders show the final state | Immediate height change |
 | Space change | The old content leaves at once; the new content appears as one unit | Immediate replacement |
 | App lock | The opaque cover appears at once; after authentication the page returns through the frost reveal over about 0.2 s (owner decision 2026-10-17) | Immediate cover and removal |

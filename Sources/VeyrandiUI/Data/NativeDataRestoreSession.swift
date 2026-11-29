@@ -108,7 +108,6 @@ public final class NativeDataRestoreSession {
             return false
         }
     }
-    // swiftlint:disable:next cyclomatic_complexity
     public func openAccepted() async {
         guard let accepted, !isBusy, mayDisclose() else { return }
         isBusy = true
@@ -118,24 +117,7 @@ public final class NativeDataRestoreSession {
             guard let destination = accepted.receipt.destinations.first?.book,
                 current.books.contains(destination), mayDisclose()
             else { throw DomainValidationError.conflict }
-            var selected = current
-            if let opening = pendingOpening {
-                try requireOpeningRetry(opening, current: current, destination: destination)
-                selected = try await services.registry.select(opening, at: Date()).registry
-            } else {
-                guard current == accepted.registry else { throw DomainValidationError.conflict }
-                if current.selectedSpaceID != destination.spaceID {
-                    guard let sourceID = current.selectedSpaceID else { throw DomainValidationError.scopeMismatch }
-                    let source = try await services.source(sourceID)
-                    let selection = try await services.registry.prepareSelection(
-                        spaceID: destination.spaceID, source: source.basis)
-                    guard selection.registry == current, selection.target.spaceID == destination.spaceID,
-                        selection.target.storeID == destination.storeID, mayDisclose()
-                    else { throw DomainValidationError.conflict }
-                    pendingOpening = selection
-                    selected = try await services.registry.select(selection, at: Date()).registry
-                }
-            }
+            var selected = try await selectedRegistry(accepted: accepted, current: current, destination: destination)
             guard selected.selectedSpaceID == destination.spaceID, selected.books.contains(destination),
                 try await services.registry.read() == selected, mayDisclose()
             else { throw DomainValidationError.conflict }
@@ -192,6 +174,26 @@ public final class NativeDataRestoreSession {
 }
 
 extension NativeDataRestoreSession {
+    private func selectedRegistry(
+        accepted: NativeLocalRestoreAcceptance, current: NativeLocalRegistryRead, destination: NativeLocalBook
+    ) async throws -> NativeLocalRegistryRead {
+        if let opening = pendingOpening {
+            try requireOpeningRetry(opening, current: current, destination: destination)
+            return try await services.registry.select(opening, at: Date()).registry
+        }
+        guard current == accepted.registry else { throw DomainValidationError.conflict }
+        guard current.selectedSpaceID != destination.spaceID else { return current }
+        guard let sourceID = current.selectedSpaceID else { throw DomainValidationError.scopeMismatch }
+        let source = try await services.source(sourceID)
+        let selection = try await services.registry.prepareSelection(
+            spaceID: destination.spaceID, source: source.basis)
+        guard selection.registry == current, selection.target.spaceID == destination.spaceID,
+            selection.target.storeID == destination.storeID, mayDisclose()
+        else { throw DomainValidationError.conflict }
+        pendingOpening = selection
+        return try await services.registry.select(selection, at: Date()).registry
+    }
+
     private func requireOpeningRetry(
         _ opening: NativeReviewedLocalBookSelection, current: NativeLocalRegistryRead, destination: NativeLocalBook
     ) throws {

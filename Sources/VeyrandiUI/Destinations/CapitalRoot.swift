@@ -33,14 +33,18 @@
             let day = referenceDate ?? now
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
                 let period = OverviewPresentation.month(containing: day),
-                let today = NativeFinancialDay.from(day),
-                let query = try? NativeOverviewQuery(
+                let today = NativeFinancialDay.from(day)
+            else { return nil }
+            do {
+                let query = try NativeOverviewQuery(
                     period: period, today: today,
                     firstWeekday: referenceDate == nil ? (locale.calendar.firstWeekday + 5) % 7 + 1 : 1,
                     reportingCurrency: currency, rates: self.currency?.value?.activeRates ?? [],
                     valuationInstant: valuationInstant ?? now, timeZone: .current)
-            else { return nil }
-            return .init(read: read, query: query)
+                return .init(read: read, query: query)
+            } catch {
+                return nil
+            }
         }
 
         var body: some View {
@@ -165,7 +169,11 @@
             }
             var result: [EntityID<Debt>: NativeDebtPaymentTimeline] = [:]
             for plan in ledger.book?.capital.debts ?? [] {
-                result[plan.debt.id] = try? NativeDebtPaymentTimeline.evaluate(plan, read: read, cutoff: today)
+                do {
+                    result[plan.debt.id] = try NativeDebtPaymentTimeline.evaluate(plan, read: read, cutoff: today)
+                } catch {
+                    result[plan.debt.id] = nil
+                }
             }
             return result
         }

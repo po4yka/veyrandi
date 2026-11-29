@@ -29,10 +29,9 @@ public struct NativeCashBudgetInput: Hashable, Sendable {
         name = ""; currency = nil; category = nil; cycle = .months(1); original = nil
     }
     public init(editing source: NativeCashBudgetSource) throws {
-        guard source.plan.budget.metadata.state.isActive, source.target.metadata.state.isActive,
-            let rule = try? NativeCashBudgetRule(source.target.definition)
+        guard source.plan.budget.metadata.state.isActive, source.target.metadata.state.isActive
         else { throw DomainValidationError.invalidState("inactive or unsupported cash budget") }
-        self.rule = rule
+        self.rule = try NativeCashBudgetRule(source.target.definition)
         spaceID = source.plan.budget.metadata.spaceID; budgetID = source.plan.budget.id; targetID = source.target.id
         categoryID = .init(); ruleID = source.plan.rules[0].id; operationID = UUID(); original = source
         name = source.plan.budget.definition.name; currency = source.plan.budget.definition.currency

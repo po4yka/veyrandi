@@ -120,9 +120,13 @@
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = .gmt
             let fields = calendar.dateComponents([.hour, .minute], from: editor.time)
-            guard let hour = fields.hour, let minute = fields.minute,
-                let value = try? ReminderTimeOfDay(hour: hour, minute: minute)
-            else { return }
+            guard let hour = fields.hour, let minute = fields.minute else { return }
+            let value: ReminderTimeOfDay
+            do {
+                value = try ReminderTimeOfDay(hour: hour, minute: minute)
+            } catch {
+                return
+            }
             let language: AppLanguage = locale.language.languageCode?.identifier == "ru" ? .russian : .english
             Task { await session.apply(enabled: enabled, time: value, zone: editor.zone, language: language) }
         }

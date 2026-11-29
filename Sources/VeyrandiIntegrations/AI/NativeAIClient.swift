@@ -161,9 +161,15 @@ public actor NativeAIClient: NativeAIService {
         let key = try adapter.parseExchange(response)
         try Self.validate(key, for: .openRouter)
         try await keys.save(key, for: .openRouter, handle: handle)
-        let account = try? await send(adapter.accountRequest(key: key), adapter: adapter)
-        return account.flatMap { try? adapter.parseAccount($0, key: key) }
-            ?? .init(suffix: OpenRouterChatAdapter.suffix(key))
+        do {
+            let account = try await send(adapter.accountRequest(key: key), adapter: adapter)
+            return try adapter.parseAccount(account, key: key)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            NativeFailureLog.record("openrouter account lookup", error)
+            return .init(suffix: OpenRouterChatAdapter.suffix(key))
+        }
     }
 
     private static func validate(_ key: String, for provider: NativeAIProvider) throws {

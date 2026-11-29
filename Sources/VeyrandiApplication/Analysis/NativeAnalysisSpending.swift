@@ -199,6 +199,6 @@ enum NativeSpendingCalculation {
 
     private static func magnitude(_ fact: NativeSpendingCategoryFact) throws -> ExactDecimal {
         let amount = try fact.change.amount
-        return amount.isNegative ? try amount.negated() : amount
+        return amount.isNegative ? amount.negated() : amount
     }
 }

@@ -11,7 +11,7 @@ enum NativePurchaseAmountInput {
 
     static func setting(_ text: String, currency: Currency?, locale: Locale) -> Setting {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .clear }
-        guard let currency, let money = try? LocalizedMoneyInput.parse(text, currency: currency, locale: locale),
+        guard let currency, let money = LocalizedMoneyInput.money(text, currency: currency, locale: locale),
             !money.isNegative
         else { return .invalid }
         return money.isZero ? .clear : .value(money)

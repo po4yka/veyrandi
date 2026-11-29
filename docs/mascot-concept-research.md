@@ -186,7 +186,7 @@ These are design proposals, not new approved interface behavior.
 | Context | Character role | Copy or interaction boundary |
 | --- | --- | --- |
 | Introduction to time equivalents | Present the thread and explain the relationship. | Say that this is an estimate based on the person's selected income and working-time inputs. |
-| Optional cost explanation | Direct attention to the calculation basis. | Example with synthetic data: “About 6 hours of work at your selected rate.” Never call it six hours of life lost. |
+| Optional cost explanation | Direct attention to the calculation basis. | Example with synthetic data: “6 hours of your life.” Never say that a purchase shortens life. |
 | A goal chosen by the person | A small, one-time change of pose may acknowledge progress. | Do not reward spending less regardless of the person's needs. |
 | Empty data | A neutral, still pose may accompany a useful next action. | No sad expression, guilt, or pressure to add financial data. |
 | Error, debt, or negative balance | Let readable UI text and controls explain the state. | Do not make the girl cry, scold, predict ruin, or replace recovery instructions. |

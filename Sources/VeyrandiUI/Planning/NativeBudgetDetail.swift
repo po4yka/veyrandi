@@ -52,7 +52,7 @@
                 if let plan {
                     ToolbarItem(placement: .primaryAction) {
                         NativeBudgetEditButton(title: Localizer(locale: locale)("Edit")) {
-                            if let input = try? NativeBudgetInput(editing: plan) { editor = .init(input: input) }
+                            if let input = NativeBudgetInput.editingIfAvailable(plan) { editor = .init(input: input) }
                         }
                     }
                 }
@@ -128,7 +128,7 @@
         private func quantity(
             _ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String
         ) -> some View {
-            let projection = value.flatMap { try? NativeBudgetAnalysis.displayAmount($0) }
+            let projection = value.flatMap(NativeBudgetAnalysis.displayAmountIfAvailable)
             return LabeledContent {
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
@@ -151,9 +151,8 @@
             guard let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate) else {
                 return nil
             }
-            return
-                (try? NativeBudgetAnalysis.evaluate(
-                    plan, read: read, cutoff: day, rates: currency?.value?.activeRates ?? []))?
+            return NativeBudgetAnalysis.evaluateIfAvailable(
+                plan, read: read, cutoff: day, rates: currency?.value?.activeRates ?? [])?
                 .calculation.value
         }
 

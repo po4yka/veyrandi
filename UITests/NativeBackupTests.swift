@@ -314,7 +314,7 @@ final class NativeBackupTests: XCTestCase {
         await openBackupSettings("native.settings.data", in: app)
         XCTAssertTrue(app.buttons["native.data.backup.new"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.data.backup.new"].tap()
-        XCTAssertTrue(app.shellElement("native.data.backup.scope").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForPreparedFileScope(in: app))
         XCTAssertTrue(app.shellElement(accountName).exists)
         originalBackupFilename = app.shellElement("native.data.export.filename").label
         let scope = XCTAttachment(screenshot: app.screenshot())

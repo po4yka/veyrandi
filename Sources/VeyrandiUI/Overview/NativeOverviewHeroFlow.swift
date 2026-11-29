@@ -8,15 +8,17 @@
         let spending: Money
         let incomeEstimated: Bool
         let spendingEstimated: Bool
-        var spent: [LumenHeroPart] = []
+        let spent: [LumenHeroPart]
+        let life: DifferenceTotals.Life?
+        let incomeWeight: Double
+        let spendingWeight: Double
+
         var pace: Double {
-            let income = OverviewPresentation.geometry(income)
-            let spending = OverviewPresentation.geometry(spending)
-            return income > 0 ? spending / income : (spending > 0 ? 1.5 : 0)
+            incomeWeight > 0 ? spendingWeight / incomeWeight : (spendingWeight > 0 ? 1.5 : 0)
         }
+
         var litThreads: Int {
-            LumenHeroThreads.lit(
-                income: OverviewPresentation.geometry(income), spending: OverviewPresentation.geometry(spending))
+            LumenHeroThreads.lit(income: incomeWeight, spending: spendingWeight)
         }
     }
 
@@ -107,19 +109,30 @@
         private func flowAmounts(_ flow: NativeOverviewHeroTotals) -> some View {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline) {
-                    flowSide(.income, money: flow.income, estimated: flow.incomeEstimated)
+                    flowSide(.income, flow)
                     Spacer(minLength: 12)
-                    flowSide(.spending, money: flow.spending, estimated: flow.spendingEstimated)
+                    flowSide(.spending, flow)
                 }
                 VStack(alignment: .leading, spacing: 6) {
-                    flowSide(.income, money: flow.income, estimated: flow.incomeEstimated)
-                    flowSide(.spending, money: flow.spending, estimated: flow.spendingEstimated)
+                    flowSide(.income, flow)
+                    flowSide(.spending, flow)
                 }
             }
         }
 
-        private func flowSide(_ side: LumenHeroSide, money: Money, estimated: Bool) -> some View {
-            let amount = LumenMoneyText(money: money, size: .row, estimated: estimated)
+        @ViewBuilder
+        private func flowValue(_ side: LumenHeroSide, _ flow: NativeOverviewHeroTotals) -> some View {
+            let estimated = side == .income ? flow.incomeEstimated : flow.spendingEstimated
+            if let time = side == .income ? flow.life?.income : flow.life?.expense, flow.life?.difference != nil {
+                LumenTimeText(value: time, size: .row, estimated: estimated, signed: false)
+            } else {
+                LumenMoneyText(
+                    money: side == .income ? flow.income : flow.spending, size: .row, estimated: estimated)
+            }
+        }
+
+        private func flowSide(_ side: LumenHeroSide, _ flow: NativeOverviewHeroTotals) -> some View {
+            let amount = flowValue(side, flow)
             return Group {
                 if textSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: 4) {

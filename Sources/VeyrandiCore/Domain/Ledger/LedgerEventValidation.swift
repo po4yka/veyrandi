@@ -55,7 +55,7 @@ extension LedgerEvent {
                 for net in currencyNets where net.isPositive { received = try received.adding(net) }
                 guard received == expected else { throw DomainValidationError.invalidValue("transfer amount") }
             } else {
-                let magnitude = try total.isNegative ? total.negated() : total
+                let magnitude = total.isNegative ? total.negated() : total
                 guard magnitude == expected else {
                     throw DomainValidationError.invalidValue("component movement amount")
                 }

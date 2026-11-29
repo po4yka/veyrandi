@@ -113,7 +113,7 @@
             guard !baseline.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 return .some(hidden ? existing?.baseline : nil)
             }
-            guard let parsed = try? LocalizedMoneyInput.parse(baseline, currency: currency, locale: locale),
+            guard let parsed = LocalizedMoneyInput.money(baseline, currency: currency, locale: locale),
                 !parsed.isNegative
             else { return nil }
             return .some(parsed)
@@ -178,7 +178,7 @@
 
         private func save() async {
             guard let start = NativeFinancialDay.from(from), let end = NativeFinancialDay.from(through),
-                let range = try? FinancialDateRange(start: start, end: end)
+                let range = FinancialDateRange.ifValid(start: start, end: end)
             else {
                 error = "The end must be after the start."
                 return
@@ -288,7 +288,7 @@
                     }
                 } else {
                     guard
-                        let parsed = try? LocalizedMoneyInput.parse(
+                        let parsed = LocalizedMoneyInput.money(
                             estimate, currency: habit.currency, locale: locale), !parsed.isNegative
                     else {
                         error = "Enter an amount."

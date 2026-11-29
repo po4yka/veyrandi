@@ -50,10 +50,10 @@ struct NativePurchaseRuleExampleTests {
         let basis = try fixture.money("18.00")
         #expect(
             try NativePurchaseChecks.hours(fixture.money("100.00"), basis: basis, rates: rates)
-                == .value(try ExactDecimal("5.6")))
+                == .value(try ExactRational(canonicalNumerator: "50", canonicalDenominator: "9")))
         #expect(
             try NativePurchaseChecks.hours(fixture.money("90.00"), basis: basis, rates: rates)
-                == .value(try ExactDecimal("5")))
+                == .value(ExactRational(try ExactDecimal("5"))))
         #expect(
             try NativePurchaseChecks.hours(fixture.money("90.00"), basis: fixture.money("0"), rates: rates)
                 == .unavailable(.setPayBasis))

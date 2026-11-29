@@ -2,7 +2,13 @@ import Foundation
 
 enum NativeAIJSON {
     static func object(_ data: Data) -> [String: Any]? {
-        guard var object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
+        let parsed: Any
+        do {
+            parsed = try JSONSerialization.jsonObject(with: data)
+        } catch {
+            return nil
+        }
+        guard var object = parsed as? [String: Any] else { return nil }
         if var usage = object["usage"] as? [String: Any], usage["cost"] is NSNumber,
             let cost = numberText(in: data, path: ["usage", "cost"])
         {

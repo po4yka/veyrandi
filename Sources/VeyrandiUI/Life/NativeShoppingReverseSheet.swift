@@ -109,7 +109,7 @@
         private func trash() async -> Bool {
             if prepared == nil {
                 guard let read = ledger.financialRead,
-                    let command = try? NativeRecordActions.trash(
+                    let command = NativeRecordActions.trashEventsIfAvailable(
                         [.init(spaceID: ledger.spaceID, id: checkout.eventID)], book: read.ledger,
                         deviceID: ledger.deviceID, operationID: operationID, at: Date())
                 else {

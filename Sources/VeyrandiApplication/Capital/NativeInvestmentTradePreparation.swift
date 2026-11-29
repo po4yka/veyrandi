@@ -106,7 +106,7 @@ extension NativeInvestmentTradePreparation {
             let component = try EventComponent(
                 id: input.components[index], metadata: metadata, purpose: portion.1, amount: portion.0)
             let incoming = terms.side == .sell && portion.1 == .assetPrincipal
-            let money = try incoming ? portion.0 : portion.0.negated()
+            let money = incoming ? portion.0 : portion.0.negated()
             let movement = try AccountMovement(
                 id: input.cashMovements[index], metadata: metadata,
                 component: .init(spaceID: metadata.spaceID, id: component.id), unit: unit, amount: money)

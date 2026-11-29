@@ -29,6 +29,10 @@ extension View {
             NativeHapticModifier(feedback: feedback, trigger: result, plays: NativeHapticPolicy.resultPlays(from:to:)))
     }
 
+    func nativeChangeHaptic<Value: Equatable>(_ feedback: SensoryFeedback, on value: Value) -> some View {
+        modifier(NativeHapticModifier(feedback: feedback, trigger: value, plays: { old, new in old != new }))
+    }
+
     func nativeScrubHaptic<Value: Equatable>(_ selection: Value?) -> some View {
         modifier(
             NativeHapticModifier(

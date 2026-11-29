@@ -50,6 +50,10 @@ public struct NativeShiftDetails: Hashable, Sendable {
         self.pieces = pieces
         self.fixedPeriods = fixedPeriods
     }
+
+    public static func seconds(minutes: ExactDecimal) -> TimeInterval {
+        minutes.doubleApproximation * 60
+    }
 }
 
 public struct NativeShiftCorrection: Hashable, Sendable {
@@ -141,17 +145,22 @@ public enum NativeWorkRecords {
         _ details: NativeShiftDetails, in job: NativeJob, replacing: EntityID<Shift>? = nil
     ) -> NativeShiftProblem? {
         guard details.endedAt > details.startedAt else { return .span }
-        guard
-            let timing = try? ShiftTiming(
+        let timing: ShiftTiming
+        do {
+            timing = try ShiftTiming(
                 startedAt: details.startedAt, endedAt: details.endedAt, unpaidBreakSeconds: details.unpaidBreakSeconds)
-        else { return .unpaidBreak }
+        } catch {
+            return .unpaidBreak
+        }
         guard let terms = job.terms(on: details.day) else { return .noTerms }
         guard fits(details, basis: terms.definition.basis) else { return .quantities }
-        guard
-            let paid = try? ExactRational(
-                numerator: ExactDecimal(integer: timing.paidMilliseconds), denominator: ExactDecimal(integer: 1000)),
-            let spare = try? paid.subtracting(ExactRational(details.overtimeSeconds)), !spare.isNegative
-        else { return .overtime }
+        do {
+            let paid = try ExactRational(
+                numerator: ExactDecimal(integer: timing.paidMilliseconds), denominator: ExactDecimal(integer: 1000))
+            guard !(try paid.subtracting(ExactRational(details.overtimeSeconds))).isNegative else { return .overtime }
+        } catch {
+            return .overtime
+        }
         let overlaps = job.shifts.contains { other in
             other.removedAt == nil && other.id != replacing
                 && details.startedAt < other.details.endedAt && other.details.startedAt < details.endedAt

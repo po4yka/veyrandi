@@ -9,12 +9,14 @@
         let color: CategoryColor
     }
 
-    private let prototypeCategories: [PrototypeCategory] = [
-        ("Groceries", "180.00", CategoryColor.groceries), ("Eating out", "95.00", .eating),
-        ("Transport", "75.00", .transport),
-    ]
-    .compactMap { name, amount, color in
-        (try? Money(amount, currency: .eur)).map { PrototypeCategory(id: name, money: $0, color: color) }
+    private func prototypeCategories() throws -> [PrototypeCategory] {
+        try [
+            ("Groceries", "180.00", CategoryColor.groceries), ("Eating out", "95.00", .eating),
+            ("Transport", "75.00", .transport),
+        ]
+        .map { name, amount, color in
+            PrototypeCategory(id: name, money: try Money(amount, currency: .eur), color: color)
+        }
     }
 
     private struct PrototypeShareStrip: View {
@@ -27,7 +29,7 @@
             let total = categories.reduce(Decimal.zero) { $0 + $1.money.amount.decimalValue }
             guard total > 0 else { return [] }
             return categories.map {
-                let share = NSDecimalNumber(decimal: $0.money.amount.decimalValue / total).doubleValue
+                let share = NativeChartValue.plotted($0.money.amount.decimalValue / total)
                 return LumenStripPart(key: $0.id, fraction: share, color: OverviewColors.category($0.color))
             }
         }
@@ -62,11 +64,21 @@
         }
 
         @State private var variant: Variant = .specified
-        private let built = NativeBudgetPreviewFixture.lead(expenses: NativeBudgetPreviewFixture.aheadOfPace)
+
+        private static func make() throws -> (
+            built: (lead: NativePlanningLead, plan: BudgetPlan, shares: NativeBudgetBarShares),
+            categories: [PrototypeCategory]
+        ) {
+            (
+                try NativeBudgetPreviewFixture.lead(expenses: NativeBudgetPreviewFixture.aheadOfPace),
+                try prototypeCategories()
+            )
+        }
 
         var body: some View {
-            NativeBudgetLeadPreviewHost {
-                if let built {
+            NativePreviewFixture(Self.make) { fixture in
+                let built = fixture.built
+                NativeBudgetLeadPreviewHost {
                     switch variant {
                     case .specified:
                         NativePlanningLeadBlock(lead: built.lead, plan: built.plan, shares: built.shares)
@@ -85,19 +97,19 @@
                             }
                             .buttonStyle(.borderless)
                         } extra: {
-                            PrototypeShareStrip(categories: prototypeCategories)
+                            PrototypeShareStrip(categories: fixture.categories)
                         }
                     }
                 }
-            }
-            .safeAreaInset(edge: .top) {
-                Picker(selection: $variant) {
-                    ForEach(Variant.allCases) { Text(verbatim: $0.rawValue).tag($0) }
-                } label: {
-                    Text(verbatim: "Variant")
+                .safeAreaInset(edge: .top) {
+                    Picker(selection: $variant) {
+                        ForEach(Variant.allCases) { Text(verbatim: $0.rawValue).tag($0) }
+                    } label: {
+                        Text(verbatim: "Variant")
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, 16)
                 }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
             }
         }
     }

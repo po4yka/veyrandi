@@ -115,17 +115,17 @@
 
         private var price: Money? {
             guard let currency else { return nil }
-            return try? LocalizedMoneyInput.parse(amount, currency: currency, locale: locale)
+            return LocalizedMoneyInput.money(amount, currency: currency, locale: locale)
         }
 
         private var tier: NativeCheckLine<Int>? {
             guard let price, !price.isNegative, !price.isZero, let read = ledger.financialRead,
                 let today = NativeFinancialDay.current(referenceDate),
-                let rates = try? NativeRatesToday.forPurchase(
+                let rates = NativeRatesToday.forPurchaseIfAvailable(
                     price: price, read: read, rates: currencySession?.value?.activeRates,
                     reportingCurrency: currencySession?.value?.reportingCurrency, today: today)
             else { return nil }
-            return try? NativeCommitments.waitDays(
+            return NativeCommitments.waitDaysIfAvailable(
                 for: price, commitments: session.book.commitments, tiers: session.book.settings.waitTiers, rates: rates,
                 at: Date())
         }
@@ -147,12 +147,13 @@
         private func save() async {
             let days = days
             guard let price, days > 0 else { failed = true; return }
-            guard
-                var wait = try? NativePurchaseWait(
+            var wait: NativePurchaseWait
+            do {
+                wait = try NativePurchaseWait(
                     id: id, plan: plan, name: name, price: price, category: category, payee: payee, startedAt: Date(),
                     tierDays: days, timeZoneIdentifier: TimeZone.current.identifier,
                     desireAtStart: desire == 0 ? nil : desire, note: note)
-            else {
+            } catch {
                 failed = true
                 return
             }

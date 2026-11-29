@@ -7,6 +7,7 @@ import VeyrandiApplication
 final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
+        NativeFailureLogSink.install()
         Task { await receive() }
     }
 
@@ -28,7 +29,13 @@ final class ShareViewController: UIViewController {
         let saved: Bool
         let request = NativeMessageCaptureRequest(spaceID: nil, text: text, receivedAt: Date())
         if !text.isEmpty, request.holdsAmount, let store = NativeMessageCaptureStore.shared {
-            saved = (try? store.add(request)) != nil
+            do {
+                try store.add(request)
+                saved = true
+            } catch {
+                NativeFailureLog.record("share capture save", error)
+                saved = false
+            }
         } else {
             saved = false
         }
@@ -51,7 +58,14 @@ final class ShareViewController: UIViewController {
 extension NSItemProvider {
     fileprivate func load<Value: Transferable & Sendable>(_ type: Value.Type) async -> Value? {
         await withCheckedContinuation { continuation in
-            _ = loadTransferable(type: type) { continuation.resume(returning: try? $0.get()) }
+            _ = loadTransferable(type: type) { result in
+                switch result {
+                case .success(let value): continuation.resume(returning: value)
+                case .failure(let error):
+                    NativeFailureLog.record("share item load", error)
+                    continuation.resume(returning: nil)
+                }
+            }
         }
     }
 }

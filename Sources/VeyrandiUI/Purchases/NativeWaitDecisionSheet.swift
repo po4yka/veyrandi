@@ -50,8 +50,7 @@
         }
 
         @ViewBuilder private var reopen: some View {
-            var open = current
-            if current.outcome != nil, (try? open.reopen()) != nil {
+            if current.outcome != nil, current.canReopen {
                 Section {
                     Button {
                         Task {
@@ -82,7 +81,7 @@
 
         private var candidates: [NativeWaitCandidate] {
             guard let book = ledger.book else { return [] }
-            return (try? NativeWaitDecisions.candidates(for: current, ledger: book, taken: taken)) ?? []
+            return NativeWaitDecisions.candidatesIfAvailable(for: current, ledger: book, taken: taken)
         }
 
         private var variance: Money? {
@@ -90,7 +89,7 @@
                 let actual = ledger.book?.events.first(where: { $0.id == event })?.components
                     .first(where: { $0.purpose == .expense })?.amount
             else { return nil }
-            return try? NativeWaitDecisions.variance(current, actual: actual)
+            return NativeWaitDecisions.varianceIfAvailable(current, actual: actual)
         }
 
         private var summary: some View {
