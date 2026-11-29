@@ -406,7 +406,9 @@ The owner saw `choice-forms.png`, `choice-film.png`, and `choice-mood.png` in th
 
 The owner decided from frames of the Simulator. The owner saw the film in the colors of the light with the surplus mood, and the neutral mood at rest. The two answers together give a film in the blue and the violet of the neutral light on a mark in the palette tint; `.local-output/goal/selected/sheet-page.png` shows this state.
 
-The lab keeps Wedge, Cone, and the ring behind the Place picker until the owner says to remove them. The lab defaults are the selected values now: the film in the colors of the light and the neutral mood.
+The lab defaults are the selected values now: the film in the colors of the light and the neutral mood.
+
+**Removal (2026-11-29, on the word of the owner).** Wedge and Cone left the lab, with the flat exit side of a lens at the start of the way. The Place picker now has Page, Strip, and Ring. The ring of today stays for the comparison until the production change replaces it. Commit `54972db97` has the code of Wedge and Cone, and their images stay in `.local-output/goal/tile/`. Sections 7.3 to 7.5 describe the three forms as they were.
 
 ### 7.7 What part 2 takes from this part
 
@@ -453,16 +455,16 @@ Questions 1 and 5 have an owner answer of 2026-11-29 ([7.6](#76-owner-selection-
 
 ## Code
 
-After part 7 (2026-11-29):
+After part 7 and the removal of Wedge and Cone (2026-11-29):
 
-- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalVariants.swift`: the card of Focus and the lab controls, with the Place picker (Page, Strip, Wedge, Cone, Ring).
-- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalTile.swift`: the copy of the goal tile, the three compact shapes, and the four synthetic goals.
+- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalVariants.swift`: the card of Focus and the lab controls, with the Place picker (Page, Strip, Ring).
+- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalTile.swift`: the copy of the goal tile, the Strip shape, and the four synthetic goals.
 - `Sources/VeyrandiUI/DesignSystem/LumenLabGoalThreads.swift`: the Focus mark: the shape values (`LumenLabGoalShape`), the threads, the lens, the head, and the target.
 - `Sources/VeyrandiUI/DesignSystem/LumenLabGoalPaint.swift`: the thread paint, the film modifier, and the layers of the moment.
 - `Sources/VeyrandiUI/DesignSystem/LumenLabGoalMath.swift` and `Tests/VeyrandiMotionTests/LumenLabGoalMathTests.swift`: the gap of a bundle, the lens, the close, the front of the wave, the compact mark, and their tests.
 - `Sources/VeyrandiUI/DesignSystem/LumenEffects.metal`: the function `lumenGoalFilm`.
 - `Sources/VeyrandiUI/DesignSystem/LumenLabGallery.swift`: two hooks, `case .goal: LumenLabGoalLab()` and `case .goal: LumenLabGoalLab.mood` for the light of the goal page.
 
-Launch arguments, after `-lumen-lab goal`: `-lumen-lab-goal-tile strip|wedge|cone|ring` for the tiles in place of the goal page; `-lumen-lab-goal-mood surplus|deficit` (the default is the neutral mood); `-lumen-lab-goal-film spectral` (the default is the film in the colors of the light); `-lumen-lab-film <value>`, where a value from 0 to 1 is the phase of the pass, 1 is the reached state, and a value from -1 to 0 is the close; `-lumen-lab-goal-form full|dim|still`; `-lumen-lab-state hidden`. The images of parts 6 and before had the surplus mood and the spectral film as the defaults. The argument `-lumen-lab-goal <form>` of the earlier commits has no effect now.
+Launch arguments, after `-lumen-lab goal`: `-lumen-lab-goal-tile strip|ring` for the tiles in place of the goal page; `-lumen-lab-goal-mood surplus|deficit` (the default is the neutral mood); `-lumen-lab-goal-film spectral` (the default is the film in the colors of the light); `-lumen-lab-film <value>`, where a value from 0 to 1 is the phase of the pass, 1 is the reached state, and a value from -1 to 0 is the close; `-lumen-lab-goal-form full|dim|still`; `-lumen-lab-state hidden`. The images of parts 6 and before had the surplus mood and the spectral film as the defaults. The argument `-lumen-lab-goal <form>` of the earlier commits has no effect now.
 
-The render scripts in `.local-output/goal/`: `tiles.sh` and `tiles2.sh` render the images of part 7, and `selected.sh` renders the selected state. `all.sh`, `rest.sh`, and `sheets.sh` are for the build of round 2 with its three forms, and `check.sh` is for the build after the removal.
+The render scripts in `.local-output/goal/`: `tiles.sh` and `tiles2.sh` render the images of part 7 from the build with the three forms, `selected.sh` renders the selected state, and `removal2.sh` checks and renders the build after the removal of Wedge and Cone. `all.sh`, `rest.sh`, and `sheets.sh` are for the build of round 2 with its three forms, and `check.sh` is for the build after the removal.
