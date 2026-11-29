@@ -18,8 +18,11 @@ struct LumenChipPaint {
     var cast = LumenChipCast.rest
 
     var open: Bool { form == .lit && lit != nil }
-    private var trailPeak: Double { dark ? 0.44 : 0.71 }
-    private var flatMix: Double { dark ? 0.14 : 0.2 }
+    static let trail = (light: 0.71, dark: 0.44)
+    static let flat = (light: 0.2, dark: 0.14)
+
+    private var trailPeak: Double { dark ? Self.trail.dark : Self.trail.light }
+    private var flatMix: Double { dark ? Self.flat.dark : Self.flat.light }
 
     func ground(_ plan: LumenChipPlan, span: CGFloat, in context: GraphicsContext) {
         let capsule = Path(roundedRect: plan.capsule, cornerRadius: plan.capsule.height / 2, style: .continuous)
@@ -50,7 +53,7 @@ struct LumenChipPaint {
     private func flat(_ capsule: Path, lit: Color, in context: GraphicsContext) {
         var faded = context
         faded.opacity = cast.plain
-        faded.fill(capsule, with: .color(Color("LumenCard", bundle: .module).mix(with: lit, by: flatMix)))
+        faded.fill(capsule, with: .color(Color("LumenCard", bundle: .module).mix(with: lit, by: flatMix, in: .device)))
         guard form == .outlined else { return }
         var inner = faded
         inner.clip(to: capsule)
@@ -90,11 +93,12 @@ extension LumenChipPaint {
         var inner = context
         inner.clip(to: shape)
         if cast.role == .leaving {
+            inner.opacity = min(1, (1 - cast.turn) / 0.4)
             inner.fill(shape, with: .color(body))
             if angle < .pi / 2 { symbol(glyph, plan: plan, angle: angle, in: inner) }
             return
         }
-        inner.fill(lune(plan, angle: angle), with: .color(body))
+        inner.fill(cast.role == .rest ? shape : lune(plan, angle: angle), with: .color(body))
         if angle > .pi / 2 { symbol(glyph, plan: plan, angle: angle - .pi, in: inner) }
         guard form == .lit else { return }
         let lit = CGPoint(

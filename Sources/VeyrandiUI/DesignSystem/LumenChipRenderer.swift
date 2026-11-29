@@ -8,8 +8,12 @@ struct ChipRenderer: TextRenderer {
     let paint: LumenChipPaint
     let light: CGVector
     let unit: CGFloat
+    let mirrored: Bool
 
-    var displayPadding: EdgeInsets { .init(top: 8, leading: 8, bottom: 8, trailing: 8) }
+    var displayPadding: EdgeInsets {
+        let side = mirrored ? 0 : max(8, unit * 0.45)
+        return .init(top: 8, leading: side, bottom: 8, trailing: side)
+    }
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
         var passed = false

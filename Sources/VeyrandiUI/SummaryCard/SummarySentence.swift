@@ -12,6 +12,7 @@ public struct SummarySentence: View {
     let sentence: (Text) -> Text
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var memory = ChipMemory()
+    @State private var shown: SummaryChip?
     @State private var progress = 1.0
 
     public init(chip: SummaryChip?, trailing: String = "", size: Size = .lead, sentence: @escaping (Text) -> Text) {
@@ -19,15 +20,17 @@ public struct SummarySentence: View {
         self.trailing = trailing
         self.size = size
         self.sentence = sentence
+        _shown = State(initialValue: chip)
     }
 
     public var body: some View {
         let entry = ChipEntry(chip: chip, trailing: trailing, sentence: sentence)
-        let leaving = memory.note(entry, animated: !reduceMotion)
-        ChipCastPair(progress: memory.pending ? 0 : progress, leaving: leaving, arriving: entry, size: size)
+        let leaving = reduceMotion ? nil : memory.note(entry)
+        ChipCastPair(progress: shown == chip ? progress : 0, leaving: leaving, arriving: entry, size: size)
+            .transaction(value: chip) { $0.animation = nil }
             .onChange(of: chip) {
-                guard memory.pending else { return }
-                memory.pending = false
+                shown = chip
+                guard leaving != nil else { return }
                 progress = 0
                 withAnimation(Motion.settle(Motion.long)) { progress = 1 }
             }
@@ -42,16 +45,12 @@ struct ChipEntry {
 
 final class ChipMemory {
     private var current: ChipEntry?
-    private var leaving: ChipEntry?
-    var pending = false
+    private var previous: ChipEntry?
 
-    func note(_ entry: ChipEntry, animated: Bool) -> ChipEntry? {
-        if let current, current.chip != entry.chip {
-            leaving = animated ? current : nil
-            pending = animated
-        }
+    func note(_ entry: ChipEntry) -> ChipEntry? {
+        if let current, current.chip != entry.chip { previous = current }
         current = entry
-        return leaving
+        return previous
     }
 }
 
@@ -91,15 +90,20 @@ private struct SummarySentenceText: View {
     @Environment(\.accessibilityDimFlashingLights) private var dimFlashing
     @Environment(\.displayScale) private var displayScale
     @Environment(\.lumenLight) private var light
+    @Environment(\.layoutDirection) private var layoutDirection
     @ScaledMetric(relativeTo: .title2) private var leadScale: CGFloat = 1
     @ScaledMetric(relativeTo: .title3) private var cardScale: CGFloat = 1
 
     var body: some View {
         if let chip = entry.chip {
+            let paint = paint(chip)
+            let capsule = capsule(chip, open: paint.open)
             ViewThatFits(in: .horizontal) {
                 ChipFitLayout {
-                    paragraph(capsule(chip)).textRenderer(renderer(chip))
-                    Text("\(capsule(chip))\(entry.trailing)").tracking(tracking).font(font).fixedSize().hidden()
+                    paragraph(capsule).textRenderer(
+                        ChipRenderer(
+                            paint: paint, light: light, unit: unit, mirrored: layoutDirection == .rightToLeft))
+                    Text("\(capsule)\(entry.trailing)").tracking(tracking).font(font).fixedSize().hidden()
                 }
                 paragraph(plain(chip)).opacity(cast.plain)
             }
@@ -126,28 +130,25 @@ private struct SummarySentenceText: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func renderer(_ chip: SummaryChip) -> ChipRenderer {
+    private func paint(_ chip: SummaryChip) -> LumenChipPaint {
         var motion = cast
         motion.calm = dimFlashing
         var night = environment
         night.colorScheme = .dark
-        let paint: LumenChipPaint =
-            switch chip.style.tone {
-            case .category(let color):
-                LumenChipPaint(
-                    form: form, dark: colorScheme == .dark, body: color, lit: Color(color.resolve(in: night)),
-                    pixel: 1 / displayScale, cast: motion)
-            case .label:
-                LumenChipPaint(
-                    form: form, dark: colorScheme == .dark,
-                    body: Color("OverviewCategoryUncat", bundle: SummaryChip.glyphBundle), lit: nil,
-                    pixel: 1 / displayScale, cast: motion)
-            }
-        return ChipRenderer(paint: paint, light: light, unit: unit)
+        return switch chip.style.tone {
+        case .category(let color):
+            LumenChipPaint(
+                form: form, dark: colorScheme == .dark, body: color, lit: Color(color.resolve(in: night)),
+                pixel: 1 / displayScale, cast: motion)
+        case .label:
+            LumenChipPaint(
+                form: form, dark: colorScheme == .dark,
+                body: Color("OverviewCategoryUncat", bundle: SummaryChip.glyphBundle), lit: nil,
+                pixel: 1 / displayScale, cast: motion)
+        }
     }
 
-    private func capsule(_ chip: SummaryChip) -> Text {
-        let open: Bool = if case .category = chip.style.tone { form == .lit } else { false }
+    private func capsule(_ chip: SummaryChip, open: Bool) -> Text {
         let mark = ChipRenderer.mark(chip.style.glyph)
         let gap = Text(verbatim: "\u{00A0}").kerning(LumenChipPlan.gap * unit)
         let name = Text(verbatim: SummaryChip.capsuleName(chip.name)).foregroundStyle(Color.primary)

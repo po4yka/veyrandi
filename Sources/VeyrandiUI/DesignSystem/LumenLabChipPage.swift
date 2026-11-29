@@ -28,16 +28,7 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 22) {
-                row("The category changes: the cast") {
-                    largest(Self.samples[step % Self.samples.count])
-                    Button {
-                        step += 1
-                    } label: {
-                        Text(verbatim: "Change the category")
-                    }
-                    .buttonStyle(.bordered)
-                    .accessibilityIdentifier("lumenLab.chip.cast")
-                }
+                castRow
                 row("Each hue") {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(Self.samples, id: \.chip) { short($0.chip, amount: $0.amount) }
@@ -67,6 +58,26 @@
                 row("A name that does not fit on one line") {
                     short(Self.samples[0].chip.named("Household, utilities and home insurance"), amount: "752,50")
                 }
+            }
+        }
+
+        private var castRow: some View {
+            row("The category changes: the cast") {
+                largest(Self.samples[step % Self.samples.count])
+                Button {
+                    step += 1
+                } label: {
+                    Text(verbatim: "Change the category")
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("lumenLab.chip.cast")
+                Button {
+                    withAnimation(Motion.fade) { step += 1 }
+                } label: {
+                    Text(verbatim: "Change in an animation of the caller")
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("lumenLab.chip.castAnimated")
             }
         }
 

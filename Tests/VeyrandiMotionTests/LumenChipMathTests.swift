@@ -48,6 +48,16 @@ struct LumenChipMathTests {
         #expect(plan.capsule.maxX == 200)
     }
 
+    @Test("The light values are the values of the token source")
+    func tokenValues() throws {
+        let source = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appending(path: "docs/design/color-tokens.json")
+        let root = try JSONSerialization.jsonObject(with: Data(contentsOf: source)) as? [String: Any]
+        let chip = try #require(root?["chipLight"] as? [String: [String: Double]])
+        #expect(chip["trail"] == ["light": LumenChipPaint.trail.light, "dark": LumenChipPaint.trail.dark])
+        #expect(chip["flat"] == ["light": LumenChipPaint.flat.light, "dark": LumenChipPaint.flat.dark])
+    }
+
     @Test("Increase Contrast and Reduce Transparency select a flat form")
     func formSelection() {
         #expect(LumenChipPaint.Form.select(increasedContrast: false, reduceTransparency: false) == .lit)
@@ -99,18 +109,15 @@ struct LumenChipMathTests {
         #expect(middle.shown(at: 290, span: 300) < 1)
     }
 
-    @Test("A chip change keeps the old sentence for the cast, and Reduce Motion keeps none")
+    @Test("A chip change keeps the last entry of the old chip for the cast")
     func memory() {
         let housing = SummaryChip(kind: .account, name: "Housing")
         let food = SummaryChip(kind: .account, name: "Food")
         let memory = ChipMemory()
-        #expect(memory.note(ChipEntry(chip: housing, trailing: "") { $0 }, animated: true) == nil)
-        #expect(!memory.pending)
-        #expect(memory.note(ChipEntry(chip: housing, trailing: ".") { $0 }, animated: true) == nil)
-        #expect(memory.note(ChipEntry(chip: food, trailing: "") { $0 }, animated: true)?.trailing == ".")
-        #expect(memory.pending)
-        memory.pending = false
-        #expect(memory.note(ChipEntry(chip: housing, trailing: "") { $0 }, animated: false) == nil)
-        #expect(!memory.pending)
+        #expect(memory.note(ChipEntry(chip: housing, trailing: "") { $0 }) == nil)
+        #expect(memory.note(ChipEntry(chip: housing, trailing: ".") { $0 }) == nil)
+        #expect(memory.note(ChipEntry(chip: food, trailing: "") { $0 })?.trailing == ".")
+        #expect(memory.note(ChipEntry(chip: food, trailing: ":") { $0 })?.chip == housing)
+        #expect(memory.note(ChipEntry(chip: nil, trailing: "") { $0 })?.trailing == ":")
     }
 }
