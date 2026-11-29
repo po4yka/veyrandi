@@ -6,21 +6,29 @@
     struct NativeBudgetLeadCard<Action: View, Extra: View>: View {
         let lead: NativePlanningLead
         let name: String
-        let shares: NativeBudgetBarShares?
         @ViewBuilder let action: Action
         @ViewBuilder let extra: Extra
+        @State private var selection: Int?
+
+        private var day: NativeBudgetPace.Day? {
+            selection.flatMap { lead.pace.days.indices.contains($0) ? lead.pace.days[$0] : nil }
+        }
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
                 NativeBudgetLeadHeader(name: name) { action }
-                NativeBudgetLeadFigure(lead: lead)
+                NativeBudgetLeadFigure(lead: lead, day: day)
                 NativePlanningLeadSentence(lead: lead)
-                if let shares { NativeBudgetBar(shares: shares, style: .lead) }
-                NativeBudgetPaceChart(pace: lead.pace, showsReadout: false)
-                NativeBudgetEvenPaceLine(pace: lead.pace)
+                NativeBudgetReserve(pace: lead.pace, selection: $selection)
+                if let day {
+                    NativeBudgetReserveReadout(day: day)
+                } else {
+                    NativeBudgetEvenPaceLine(pace: lead.pace)
+                }
                 extra
             }
             .padding(.vertical, 4)
+            .lumenHeroHandOff()
         }
     }
 
@@ -40,21 +48,30 @@
 
     struct NativeBudgetLeadFigure: View {
         let lead: NativePlanningLead
+        var day: NativeBudgetPace.Day?
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
 
-        private var figure: NativeBudgetFigure? { lead.remaining ?? lead.pace.overBy }
+        private var isOver: Bool { day?.isOver ?? (lead.remaining == nil) }
+        private var figure: NativeBudgetFigure? {
+            day.flatMap { lead.pace.margin(after: $0) } ?? lead.remaining ?? lead.pace.overBy
+        }
 
         var body: some View {
             VStack(alignment: .leading, spacing: 2) {
                 if !hidden {
                     HStack(spacing: 4) {
-                        if lead.remaining == nil {
+                        if isOver {
                             Image(systemName: "exclamationmark.circle")
                                 .foregroundStyle(OverviewColors(palette: palette).negative)
                                 .accessibilityHidden(true)
                         }
-                        Text.shell(lead.remaining == nil ? "Over" : "Remaining")
+                        Text.shell(isOver ? "Over" : "Remaining")
+                        if let date = day.flatMap({ NativeFinancialDay.display($0.day) }) {
+                            Text(verbatim: "·").accessibilityHidden(true)
+                            Text(date, format: .dateTime.day().month().locale(locale))
+                        }
                     }
                     .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                 }

@@ -77,6 +77,7 @@
         let destination: RootDestination
         let isSearchPresented: Binding<Bool>
         var mood: LumenMood = .neutral
+        var hero: LumenHeroMood?
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.dismissSearch) private var dismissSearch
@@ -91,7 +92,11 @@
         func body(content: Content) -> some View {
             content
                 .modifier(RootTopGeometry(isRegularWidth: horizontalSizeClass == .regular, isPastTitle: $isPastTitle))
-                .modifier(LumenRootBackdrop(mood: lifeTimeUnit ? .life : mood, optics: destination == .overview))
+                .modifier(
+                    LumenRootBackdrop(
+                        mood: lifeTimeUnit ? .life : mood, hero: lifeTimeUnit ? nil : hero,
+                        optics: destination == .overview)
+                )
                 .transformAnchorPreference(key: NativeRootHeaderGeometry.self, value: .bounds) { value, anchor in
                     value.viewport = anchor
                 }
@@ -252,9 +257,10 @@
 
     extension View {
         func rootChrome(
-            for destination: RootDestination, search: Binding<Bool> = .constant(false), mood: LumenMood = .neutral
+            for destination: RootDestination, search: Binding<Bool> = .constant(false), mood: LumenMood = .neutral,
+            hero: LumenHeroMood? = nil
         ) -> some View {
-            modifier(RootChrome(destination: destination, isSearchPresented: search, mood: mood))
+            modifier(RootChrome(destination: destination, isSearchPresented: search, mood: mood, hero: hero))
         }
     }
 #endif

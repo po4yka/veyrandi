@@ -4,7 +4,6 @@
         import VeyrandiCore
 
         enum LumenLabCase: String, CaseIterable, Identifiable, Sendable {
-            case reserve
             case spectrum
             case fan
             case hem
@@ -20,7 +19,6 @@
 
             var title: String {
                 switch self {
-                case .reserve: "Planning: the reserve"
                 case .spectrum: "Analytics: the spectrum"
                 case .fan: "Analytics: the spectrum, target forms"
                 case .hem: "Capital: the hem"
@@ -128,7 +126,6 @@
         struct LumenLabPage: View {
             let item: LumenLabCase
             let responses: LumenOpticsResponses
-            @State private var reserve = LumenLabReservePreset(rawValue: LumenLabLaunch.state) ?? .under
             @State private var hem = LumenLabHemPreset(rawValue: LumenLabLaunch.state) ?? .growth
             @State private var hidden = LumenLabLaunch.state == "hidden"
             @State private var source = LumenLabLaunch.tilt.source
@@ -140,7 +137,6 @@
 
             private var mood: LumenMood {
                 switch item {
-                case .reserve: reserve.mood.lumen
                 case .hem: hem.mood.lumen
                 case .current, .loops, .goal: .surplus
                 default: .neutral
@@ -148,11 +144,8 @@
             }
 
             private var run: String {
-                [
-                    item.rawValue, item == .reserve ? reserve.rawValue : item == .hem ? hem.rawValue : "",
-                    source.rawValue,
-                ]
-                .filter { !$0.isEmpty }.joined(separator: "-") + (flows ? "" : "-still")
+                [item.rawValue, item == .hem ? hem.rawValue : "", source.rawValue]
+                    .filter { !$0.isEmpty }.joined(separator: "-") + (flows ? "" : "-still")
             }
 
             var body: some View {
@@ -162,7 +155,7 @@
                     LumenLabTiltProvider(source: source, fixed: fixed, responses: responses) {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 24) {
-                                LumenLabContent(item: item, reserve: reserve, hem: hem, hidden: hidden, wave: wave)
+                                LumenLabContent(item: item, hem: hem, hidden: hidden, wave: wave)
                                 controls
                             }
                             .padding(.horizontal, Lumen.pageMargin)
@@ -228,12 +221,6 @@
 
             @ViewBuilder private var states: some View {
                 switch item {
-                case .reserve:
-                    Picker(selection: $reserve) {
-                        ForEach(LumenLabReservePreset.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
-                    } label: {
-                        Text(verbatim: "State")
-                    }
                 case .hem:
                     Picker(selection: $hem) {
                         ForEach(LumenLabHemPreset.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
@@ -252,7 +239,6 @@
 
         struct LumenLabContent: View {
             let item: LumenLabCase
-            let reserve: LumenLabReservePreset
             let hem: LumenLabHemPreset
             let hidden: Bool
             let wave: Bool
@@ -265,7 +251,6 @@
 
             var body: some View {
                 switch item {
-                case .reserve: LumenLabReserveHero(preset: reserve)
                 case .spectrum: LumenLabSpectrumHero(hidden: hidden)
                 case .fan: LumenLabFanHero()
                 case .hem: LumenLabHemHero(preset: hem)
@@ -286,7 +271,9 @@
             private var loops: some View {
                 VStack(alignment: .leading, spacing: 24) {
                     LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, refill: 0)
-                    LumenLabReserveMark(plan: LumenLabReservePlan(reserve: LumenLabReservePreset.under.reserve))
+                    LumenReserveMark(
+                        reserve: LumenReserve(limit: 1200, days: 30, spent: [40, 95, 130, 210, 260, 330, 432]),
+                        mood: .surplus)
                     LumenLabSpectrumMark(plan: LumenLabSpectrumPlan(groups: LumenLabSpectrumGroup.sample(palette)))
                     LumenLabHemCurtain(plan: LumenLabHemPlan(snapshots: LumenLabHemPreset.growth.snapshots))
                 }

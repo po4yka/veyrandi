@@ -62,7 +62,7 @@
             .safeAreaInset(edge: .bottom) {
                 if let notice { NativeBudgetUndoBanner(notice: notice) }
             }
-            .rootChrome(for: .planning)
+            .rootChrome(for: .planning, hero: lead.map { LumenHeroMood(pace: $0.pace) })
             .environment(\.planningMenu, menu)
             .sheet(item: $planForm) { NativePlanForm(route: $0, locale: locale) }
             .onChange(of: ledger.spaceID) { _, _ in
@@ -183,9 +183,7 @@
         private var budgetsBlock: some View {
             Section {
                 if let lead {
-                    NativePlanningLeadBlock(
-                        lead: lead, plan: budgets.first { $0.budget.id == lead.budgetID },
-                        shares: bars[lead.budgetID])
+                    NativePlanningLeadBlock(lead: lead, plan: budgets.first { $0.budget.id == lead.budgetID })
                 } else if leadPending, let plan = budgets.first(where: { $0.budget.definition.mode == .expenseLimit }) {
                     NativeBudgetLeadLoading(name: NativeBudgetLeadName.text(plan, hidden: hidden, locale: locale))
                 } else if ledger.book != nil, !budgets.contains(where: { $0.budget.definition.mode == .expenseLimit }) {
