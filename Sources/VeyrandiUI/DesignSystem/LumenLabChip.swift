@@ -22,6 +22,12 @@
         case tilted, upright, round, soft
     }
 
+    struct LumenLabChipMetrics: Sendable {
+        let unit: CGFloat
+        var inset = LumenLabChipPlan.pad
+        var tuned = false
+    }
+
     struct LumenLabChipPlan: Sendable {
         static let capHeight: CGFloat = 0.70
         static let pad: CGFloat = 0.26
@@ -30,6 +36,7 @@
         static let glyphSide: CGFloat = 0.60
         static let glyphInk: CGFloat = 0.87
         static let glyphDrop: CGFloat = 0.084
+        static let glyphFit: CGFloat = 0.47
         static let tilt = -6.0
         static let throwRest: CGFloat = 0.35
         static let throwLean: CGFloat = 2.0
@@ -47,6 +54,7 @@
         let light: CGVector
         let baseline: CGFloat
         let unit: CGFloat
+        let tuned: Bool
 
         var side: CGFloat { gem.width }
         var turn: Angle { .degrees(Self.tilt * direction) }
@@ -73,22 +81,26 @@
             return path
         }
 
-        init(glyph: CGRect, runs: CGRect, baseline: CGFloat, unit: CGFloat, light: CGVector, inset: CGFloat) {
+        init(glyph: CGRect, runs: CGRect, baseline: CGFloat, light: CGVector, metrics: LumenLabChipMetrics) {
+            let unit = metrics.unit
             let cap = unit * Self.capHeight
-            let height = cap + 2 * unit * inset
-            let top = baseline - cap - unit * inset
+            let height = cap + 2 * unit * metrics.inset
+            let top = baseline - cap - unit * metrics.inset
             let direction: CGFloat = runs.midX >= glyph.midX ? 1 : -1
             let side = height * Self.gemSide
-            let lead = glyph.midX - direction * height / 2
+            let start = direction > 0 ? glyph.minX : glyph.maxX
+            let origin = metrics.tuned ? start + direction * height / 2 : glyph.midX
+            let lead = origin - direction * height / 2
             let trail = direction > 0 ? runs.maxX : runs.minX
             self.direction = direction
             self.baseline = baseline
             self.unit = unit
+            tuned = metrics.tuned
             self.light = CGVector(dx: light.dx * direction, dy: light.dy)
-            gem = CGRect(x: glyph.midX - side / 2, y: top + (height - side) / 2, width: side, height: side)
+            gem = CGRect(x: origin - side / 2, y: top + (height - side) / 2, width: side, height: side)
             capsule = CGRect(x: min(lead, trail), y: top, width: abs(trail - lead), height: height)
             pool = CGPoint(
-                x: glyph.midX + direction * side * (Self.throwRest + Self.throwLean * light.dx),
+                x: origin + direction * side * (Self.throwRest + Self.throwLean * light.dx),
                 y: top + height / 2 + height * Self.drop * light.dy)
         }
     }
@@ -277,10 +289,12 @@
                         x: center.x + ray.dx * tile.width * 0.05, y: center.y + ray.dy * tile.width * 0.05)),
                 lineWidth: 2 * max(pixel, 0.5))
             let box = glyph.typographicBounds.rect
-            let scale = tile.width * LumenLabChipPlan.glyphSide / (plan.unit * LumenLabChipPlan.glyphInk)
+            let ink = plan.tuned ? LumenLabChipPlan.glyphFit : LumenLabChipPlan.glyphSide
+            let drop = plan.tuned ? -0.027 : LumenLabChipPlan.glyphDrop
+            let scale = tile.width * ink / (plan.unit * LumenLabChipPlan.glyphInk)
             tilted.translateBy(x: center.x, y: center.y)
             tilted.scaleBy(x: scale, y: scale)
-            tilted.translateBy(x: -box.midX, y: -box.midY - plan.unit * LumenLabChipPlan.glyphDrop)
+            tilted.translateBy(x: -box.midX, y: -box.midY - plan.unit * drop)
             tilted.draw(glyph)
         }
     }
@@ -288,8 +302,7 @@
     struct LumenLabChipRenderer: TextRenderer {
         let paint: LumenLabChipPaint
         let light: CGVector
-        let unit: CGFloat
-        var inset = LumenLabChipPlan.pad
+        let metrics: LumenLabChipMetrics
 
         var displayPadding: EdgeInsets { .init(top: 8, leading: 8, bottom: 8, trailing: 8) }
 
@@ -305,7 +318,7 @@
                 }
                 let plan = LumenLabChipPlan(
                     glyph: glyph.typographicBounds.rect, runs: union, baseline: glyph.typographicBounds.origin.y,
-                    unit: unit, light: light, inset: inset)
+                    light: light, metrics: metrics)
                 paint.ground(plan, in: context)
                 for run in line where run[ChipGlyphMark.self] == nil { context.draw(run) }
                 paint.gem(plan, glyph: glyph, in: context)
@@ -321,6 +334,7 @@
         let amount: String
         var full = false
         var gem = LumenLabChipGem.tilted
+        var tuned = false
         @Environment(\.self) private var environment
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.displayScale) private var displayScale
@@ -330,7 +344,7 @@
 
         var body: some View {
             let glyph = Text(Image(decorative: chip.style.glyph, bundle: SummaryChip.glyphBundle))
-                .fontWeight(gem == .tilted ? .bold : .semibold)
+                .fontWeight(gem == .tilted || tuned ? .bold : .semibold)
                 .foregroundStyle(
                     gem == .soft && colorScheme == .light
                         ? tile.mix(with: .black, by: 0.22)
@@ -338,7 +352,8 @@
                 )
                 .customAttribute(ChipGlyphMark())
             let name = Text(verbatim: SummaryChip.capsuleName(chip.name)).foregroundStyle(Color.primary)
-            let gap = Text(verbatim: "\u{00A0}").kerning(-1.5 * scale)
+            let size = full ? large : small
+            let gap = Text(verbatim: "\u{00A0}").kerning(tuned ? -3.2 * size / 22 : -1.5 * scale)
             let edge = Text(verbatim: "\u{00A0}").kerning(1.4 * scale)
             let capsule = Text("\(glyph)\(gap)\(name)\(edge)").tracking(0)
                 .font(VeyrandiTypography.font(full ? .summary : .summaryChip))
@@ -355,7 +370,9 @@
                         paint: LumenLabChipPaint(
                             look: look, dark: colorScheme == .dark, body: tile, lit: lit, pixel: 1 / displayScale,
                             kind: gem),
-                        light: light, unit: full ? large : small, inset: full ? 0.2 : LumenLabChipPlan.pad))
+                        light: light,
+                        metrics: LumenLabChipMetrics(
+                            unit: size, inset: full ? 0.2 : LumenLabChipPlan.pad, tuned: tuned)))
         }
 
         private var tile: Color {

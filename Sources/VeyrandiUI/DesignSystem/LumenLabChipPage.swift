@@ -10,41 +10,74 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 22) {
-                row("G. Capsule and pool, round gem") { native(.pool, .round) }
-                row("G. Capsule and pool, soft round gem") { native(.pool, .soft) }
-                row("D. Cast light (second round)") { native(.slab, .tilted) }
-                row("G. Other hues, round gem") {
+                row("G. Before: the third round") { native(.pool, .round) }
+                row("G. After: the spacing corrected") { native(.pool, .round, tuned: true) }
+                row("G. After, soft round gem") { native(.pool, .soft, tuned: true) }
+                row("G. After, other hues") {
                     VStack(alignment: .leading, spacing: 10) {
-                        native(.pool, .round, chip(.eating, "Eating out", "utensils"))
-                        native(.pool, .round, chip(.transport, "Transport", "bus"))
-                        native(.pool, .round, chip(.groceries, "Groceries", "shopping-basket"))
+                        native(.pool, .round, chip(.eating, "Eating out", "utensils"), tuned: true)
+                        native(.pool, .round, chip(.transport, "Transport", "bus"), tuned: true)
+                        native(.pool, .round, chip(.groceries, "Groceries", "shopping-basket"), tuned: true)
                     }
                 }
-                row("G. Other hues, soft round gem") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        native(.pool, .soft, chip(.eating, "Eating out", "utensils"))
-                        native(.pool, .soft, chip(.transport, "Transport", "bus"))
-                        native(.pool, .soft, chip(.groceries, "Groceries", "shopping-basket"))
-                    }
-                }
-                row("G. Label tone: an account") {
-                    LumenLabChipSentence(
-                        chip: SummaryChip(kind: .account, name: "Main card"), look: .pool, light: light,
-                        lead: "Paid from", amount: Self.amount, full: true, gem: .round)
-                }
-                row("G. Right-to-left") {
+                row("G. Before, in a line") { account(tuned: false) }
+                row("G. After, in a line") { account(tuned: true) }
+                row("G. After, right-to-left") {
                     LumenLabChipSentence(
                         chip: chip(.housing, "السكن", "house"), look: .pool, light: light,
-                        lead: "أكبر حصة ذهبت إلى", amount: Self.amount, full: true, gem: .round
+                        lead: "أكبر حصة ذهبت إلى", amount: Self.amount, full: true, gem: .round, tuned: true
                     )
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .environment(\.layoutDirection, .rightToLeft)
                 }
-                row("G. The name at 0.86 of the sentence size") { native(.pool, .round, full: false) }
+                row("G. After, the name at 0.86 of the sentence size") {
+                    native(.pool, .round, full: false, tuned: true)
+                }
+                thirdRound
                 softRound
                 secondRound
                 firstRound
             }
+        }
+
+        @ViewBuilder private var thirdRound: some View {
+            row("G. Capsule and pool, round gem") { native(.pool, .round) }
+            row("G. Capsule and pool, soft round gem") { native(.pool, .soft) }
+            row("D. Cast light (second round)") { native(.slab, .tilted) }
+            row("G. Other hues, round gem") {
+                VStack(alignment: .leading, spacing: 10) {
+                    native(.pool, .round, chip(.eating, "Eating out", "utensils"))
+                    native(.pool, .round, chip(.transport, "Transport", "bus"))
+                    native(.pool, .round, chip(.groceries, "Groceries", "shopping-basket"))
+                }
+            }
+            row("G. Other hues, soft round gem") {
+                VStack(alignment: .leading, spacing: 10) {
+                    native(.pool, .soft, chip(.eating, "Eating out", "utensils"))
+                    native(.pool, .soft, chip(.transport, "Transport", "bus"))
+                    native(.pool, .soft, chip(.groceries, "Groceries", "shopping-basket"))
+                }
+            }
+            row("G. Label tone: an account") {
+                LumenLabChipSentence(
+                    chip: SummaryChip(kind: .account, name: "Main card"), look: .pool, light: light,
+                    lead: "Paid from", amount: Self.amount, full: true, gem: .round)
+            }
+            row("G. Right-to-left") {
+                LumenLabChipSentence(
+                    chip: chip(.housing, "السكن", "house"), look: .pool, light: light,
+                    lead: "أكبر حصة ذهبت إلى", amount: Self.amount, full: true, gem: .round
+                )
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .environment(\.layoutDirection, .rightToLeft)
+            }
+            row("G. The name at 0.86 of the sentence size") { native(.pool, .round, full: false) }
+        }
+
+        private func account(tuned: Bool) -> some View {
+            LumenLabChipSentence(
+                chip: SummaryChip(kind: .account, name: "Main card"), look: .pool, light: light, lead: "Paid from",
+                amount: Self.amount, full: true, gem: .round, tuned: tuned)
         }
 
         @ViewBuilder private var softRound: some View {
@@ -95,11 +128,12 @@
         }
 
         private func native(
-            _ look: LumenLabChipLook, _ gem: LumenLabChipGem, _ chip: SummaryChip? = nil, full: Bool = true
+            _ look: LumenLabChipLook, _ gem: LumenLabChipGem, _ chip: SummaryChip? = nil, full: Bool = true,
+            tuned: Bool = false
         ) -> some View {
             LumenLabChipSentence(
                 chip: chip ?? self.chip(.housing, "Housing", "house"), look: look, light: light, lead: Self.lead,
-                amount: Self.amount, full: full, gem: gem)
+                amount: Self.amount, full: full, gem: gem, tuned: tuned)
         }
 
         @ViewBuilder private var firstRound: some View {
