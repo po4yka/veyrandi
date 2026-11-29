@@ -1,6 +1,6 @@
 ## Context
 
-The sentence chip is drawn by `ChipRenderer`, a `TextRenderer` of `SummarySentence`. The default treatment is the sticker; the gem treatment is a prototype behind an environment value that only the Lumen lab sets. The lab has the selected form as DEBUG code: `LumenLabChipPlan` (geometry), `LumenLabChipPaint` and `LumenLabChipBead` (drawing), and `LumenLabChipMotion` (the cast). The [chip record](../../../docs/design/lumen-elements-chip.md) has the measured values (Parts 5 to 7). The [integration record](../../../docs/design/lumen-elements-integration.md) sets the gates.
+The sentence chip is drawn by `ChipRenderer`, a `TextRenderer` of `SummarySentence`. The default treatment is the sticker; the gem treatment is a prototype behind an environment value that only the Lumen lab sets. The lab has the selected form as DEBUG code: `LumenLabChipPlan` (geometry), `LumenLabChipPaint` and `LumenLabChipBead` (drawing), and `LumenLabChipMotion` (the cast). The [chip record](../../../../docs/design/lumen-elements-chip.md) has the measured values (Parts 5 to 7). The [integration record](../../../../docs/design/lumen-elements-integration.md) sets the gates.
 
 Owner decisions that bind this change: look J is the direction; the gem is round with no tilt in the chip; the cast takes 0.45 s; only the hero of a root moves in a loop; the name uses the sentence size; the English connector is a colon.
 

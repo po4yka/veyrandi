@@ -1,6 +1,6 @@
 ## Why
 
-The inline chip of a summary sentence is a sticker today: a tilted tile with a keyline and a shadow in a capsule with a flat tint. The owner selected a new form in the Lumen lab on 2026-11-29: a round bead with a trail of light, and a cast when the category changes ([chip record](../../../docs/design/lumen-elements-chip.md), [integration record](../../../docs/design/lumen-elements-integration.md) sections 4 and 9). The form is DEBUG code in the lab only. This change puts it into each summary sentence of the app.
+The inline chip of a summary sentence is a sticker today: a tilted tile with a keyline and a shadow in a capsule with a flat tint. The owner selected a new form in the Lumen lab on 2026-11-29: a round bead with a trail of light, and a cast when the category changes ([chip record](../../../../docs/design/lumen-elements-chip.md), [integration record](../../../../docs/design/lumen-elements-integration.md) sections 4 and 9). The form is DEBUG code in the lab only. This change puts it into each summary sentence of the app.
 
 ## What Changes
 

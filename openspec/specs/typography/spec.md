@@ -9,8 +9,7 @@ text scaling, readable content, and operation without a network connection.
 ### Requirement: Local Geist content
 
 Hero figures and summary sentences SHALL use locally bundled Geist: a hero figure
-uses Geist Bold, a summary sentence uses Geist SemiBold, and summary chip text uses
-Geist Medium. Other product content, including the home empty-state title and
+uses Geist Bold, and a summary sentence and the name in its chip use Geist SemiBold. Other product content, including the home empty-state title and
 description, SHALL use the system font with semantic text styles. Regular, Medium,
 SemiBold, and Bold SHALL be available without a network request. The original
 license SHALL ship with the font resources.

@@ -1,6 +1,6 @@
 # Evidence
 
-Date: 2026-11-29. Branch `claude/lumen-chip-audit-bbe89c`. Logs are in `.local-output/chip/` and `.local-output/` of the worktree; they are local and not in Git.
+Date: 2026-11-29 and 2026-11-30. Branch `claude/lumen-chip-audit-bbe89c`, with `origin/main` (the light optics) merged; the last column of each check is for that merged tree. Logs are in `.local-output/chip/` and `.local-output/` of the worktree; they are local and not in Git.
 
 ## Checks
 
@@ -10,12 +10,12 @@ Date: 2026-11-29. Branch `claude/lumen-chip-audit-bbe89c`. Logs are in `.local-o
 | All specs | `./tools/check-specs.sh` | Exit 0 |
 | Token gate | `python3 tools/color_tokens.py --check --gate` | Exit 0 |
 | Tool tests | `mise exec -- python3 tools/run-python-tests.py` | Exit 0, 607 tests. Without `mise exec` four tests of the check command fail on the Node version; that is the shell, not this change |
-| Lint | `mise exec -- ./tools/lint.sh` | Exit 0 on the final tree (`prod-lint-9.log`) |
+| Lint | `mise exec -- ./tools/lint.sh` | Exit 0 on the merged tree (`prod-lint-10.log`) |
 | Project graph | `mise exec -- python3 tools/verify-project.py` | Exit 0 |
-| Host tests | `VEYRANDI_SIMULATOR_ID=9B17C7C2-1B27-4B80-B34A-0BBE481032EE ./tools/test-ios.sh unit VeyrandiMotionTests/LumenChipMathTests VeyrandiCardTests/<12 suites and the catalog test> VeyrandiTypographyTests/FontRegistrationTests "VeyrandiTypographyTests/trackingScalesWithTheFont()" VeyrandiShellTests/NativeEntityMarkTests` | Exit 0: 10, 56, 5, and 7 tests passed (`tests-unit-20261129T133136Z-60363.log`). After the review fixes, `LumenChipMathTests`, `DifferenceValuesTests`, `DifferenceRegressionTests`, `DifferenceCardRenderTests`, and `NativeBudgetOverSentenceTests` ran again: exit 0, 11 and 12 tests (`tests-unit-20261129T145447Z-67482.log`) |
+| Host tests | `VEYRANDI_SIMULATOR_ID=9B17C7C2-1B27-4B80-B34A-0BBE481032EE ./tools/test-ios.sh unit VeyrandiMotionTests/LumenChipMathTests VeyrandiCardTests/<12 suites and the catalog test> VeyrandiTypographyTests/FontRegistrationTests "VeyrandiTypographyTests/trackingScalesWithTheFont()" VeyrandiShellTests/NativeEntityMarkTests` | Exit 0: 10, 56, 5, and 7 tests passed (`tests-unit-20261129T133136Z-60363.log`). After the review fixes, `LumenChipMathTests`, `DifferenceValuesTests`, `DifferenceRegressionTests`, `DifferenceCardRenderTests`, and `NativeBudgetOverSentenceTests` ran again: exit 0, 11 and 12 tests (`tests-unit-20261129T145447Z-67482.log`). On the merged tree, with `NativeEntityMarkTests`: exit 0, 30 of 30 (`tests-unit-20261129T184246Z-63637.log`) |
 | Snapshot recording | `VEYRANDI_SIMULATOR_ID=9B17C7C2-1B27-4B80-B34A-0BBE481032EE ./tools/record-snapshots.sh` | Three runs, each with 36 candidates verified. Against `main`, nine Difference card references changed and four are new; the shell, orb, Error, Hidden, Incomplete, hero overflow, and long name references of the last run did not change. Each changed image was inspected after the first run and again after the last run |
-| Snapshot comparison | `VEYRANDI_SIMULATOR_ID=9B17C7C2-1B27-4B80-B34A-0BBE481032EE ./tools/test-ios.sh snapshot VeyrandiSnapshotTests/DifferenceCardSnapshotTests` | First references: exit 0, 17 of 17 (`tests-snapshot-20261129T143732Z-26840.log`). Final references: not run yet; the command waited more than 80 minutes in the shared build queue (`build-gate`, two slots for all sessions) |
-| Simulator build | `xcodebuild -project Veyrandi.xcodeproj -scheme Veyrandi -destination "platform=iOS Simulator,id=232863D3-72F2-4594-AA66-64C046ECC3AD" -derivedDataPath .local-output/dd build` | Exit 0 (`prod-build-12.log`); the app ran on the Simulator `iPhone 18 Pro iOS 27.0 lumen-chip`. This build has each review fix except the display padding of a right-to-left sentence, which the snapshot lane built and rendered |
+| Snapshot comparison | `VEYRANDI_SIMULATOR_ID=9B17C7C2-1B27-4B80-B34A-0BBE481032EE ./tools/test-ios.sh snapshot VeyrandiSnapshotTests/DifferenceCardSnapshotTests` | First references: exit 0, 17 of 17 (`tests-snapshot-20261129T143732Z-26840.log`). Final references, on the merged tree: exit 0, 17 of 17 (`tests-snapshot-20261129T200823Z-41894.log`) |
+| Simulator build | `xcodebuild -project Veyrandi.xcodeproj -scheme Veyrandi -destination "platform=iOS Simulator,id=232863D3-72F2-4594-AA66-64C046ECC3AD" -derivedDataPath .local-output/dd build` | Exit 0 (`prod-build-12.log`); the app ran on the Simulator `iPhone 18 Pro iOS 27.0 lumen-chip`. This build has each review fix except the display padding of a right-to-left sentence, which the snapshot lane built and rendered. On the merged tree a signed build into the test products ran with exit 0 (`final-build.log`) and the app showed the Overview root with the new light in light and dark appearance (`sheet-veil.png`) |
 
 The snapshot lane ran on a Simulator of this session, `iPhone 17 iOS 27.0 lumen-chip`, because the shared iPhone 17 had a build of another session. It has the device type and the runtime build of the profile `xcode27.1-ios27.0`, and the profile check of the runner accepted it.
 
@@ -44,6 +44,7 @@ The snapshot candidates of the second run showed one more defect: in a right-to-
 
 ## Gaps
 
+- **The merged tree.** After the merge of `main`, the lint, the spec check, the token gate, the chip host tests, the snapshot class, and a Simulator build ran again. The tool tests and the other host suites of the first run did not run again; their inputs did not change in the merge.
 - **No device.** Each image is from a Simulator. Gate 7 of the integration record (the owner look on the device in motion) is a separate step.
 - **The cast in the Overview hero was not seen.** The example book has records in one month only, so a period change gives a change of state, not a change of chip. The lab page uses the same production view.
 - **No frame measurement of the cast.** It draws two sentences with a blur for each letter of the wave for 0.45 s.

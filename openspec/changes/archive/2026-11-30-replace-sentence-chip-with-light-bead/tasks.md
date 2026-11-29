@@ -28,8 +28,8 @@
 
 ## 5. Evidence
 
-- [ ] 5.1 Record the Difference card snapshot candidates, inspect each image, add the new cases (Values in dark appearance, a category chip at AX3, a right-to-left sentence, Increase Contrast); Reduce Transparency has no trait for a hosted render, so a host test holds its form selection. Run the class in comparison mode. Verify: `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/DifferenceCardSnapshotTests` exit 0.
-  - Evidence (2026-11-29): the candidates are recorded and inspected, and the comparison of the first references passed 17 of 17. The comparison of the final references (after the review fixes) waits in the shared build queue; it is not run yet.
+- [x] 5.1 Record the Difference card snapshot candidates, inspect each image, add the new cases (Values in dark appearance, a category chip at AX3, a right-to-left sentence, Increase Contrast); Reduce Transparency has no trait for a hosted render, so a host test holds its form selection. Run the class in comparison mode. Verify: `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/DifferenceCardSnapshotTests` exit 0.
+  - Evidence (2026-11-30): the candidates were recorded three times and inspected after the first and the last run. The comparison of the final references on the tree with `main` merged: exit 0, 17 of 17 (`tests-snapshot-20261129T200823Z-41894.log`).
 - [x] 5.2 Capture the chip on each root that has a sentence in light and dark appearance on a Simulator.
   - Evidence (2026-11-29): `sheet-roots.png`: Overview (with the chip), Planning, and Capital (sentences with no chip).
 - [x] 5.3 Run `mise exec -- ./tools/lint.sh` and write `evidence.md`.
