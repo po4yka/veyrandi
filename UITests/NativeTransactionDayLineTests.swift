@@ -1,0 +1,39 @@
+import XCTest
+
+@MainActor
+final class NativeTransactionDayLineTests: XCTestCase {
+    func testTapOnDayFiltersListAndSecondTapRemovesFilter() {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        selectShellRoot(.transactions, in: app)
+        let line = app.shellElement("native.transactions.dayLine")
+        XCTAssertTrue(line.waitForExistence(timeout: shellTimeout), "The day line must show below the period row.")
+        XCTAssertEqual(line.label, "Days of the period")
+        let rest = line.value as? String ?? ""
+        XCTAssertTrue(rest.hasSuffix("days with records"), "The value at rest must count the days: \(rest)")
+        XCTAssertFalse(rest.hasPrefix("0 "), "The example month must have days with records: \(rest)")
+        let token = app.shellElement("native.transactions.token.day")
+        XCTAssertFalse(token.exists, "No day filter must be set before a tap.")
+        let summary = app.shellElement("native.transactions.summary")
+        XCTAssertTrue(summary.waitForExistence(timeout: shellTimeout), "The summary must show the month.")
+        let month = summary.value as? String
+        let frame = line.frame
+
+        let place = line.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.5))
+        place.tap()
+        XCTAssertTrue(token.waitForExistence(timeout: shellTimeout), "A tap on a day must set the day filter.")
+        let chosen = NSPredicate(format: "value CONTAINS %@ AND value CONTAINS %@", "record", "Expense")
+        expectation(for: chosen, evaluatedWith: line)
+        waitForExpectations(timeout: shellTimeout)
+        let selected = line.value as? String ?? ""
+        XCTAssertFalse(selected.contains("nan"), "The spoken value must have real amounts: \(selected)")
+        XCTAssertTrue(line.isHittable, "The day line must stay on the screen after a tap.")
+        XCTAssertEqual(line.frame, frame, "The day line must stay in its place: the list must not scroll.")
+        XCTAssertTrue(summary.waitForExistence(timeout: shellTimeout), "The summary must show the selected day.")
+        XCTAssertNotEqual(summary.value as? String, month, "The summary must change to the selected day.")
+
+        place.tap()
+        XCTAssertTrue(waitForShell(line, property: "value", equals: rest), "A second tap must remove the selection.")
+        XCTAssertFalse(token.exists, "A second tap must remove the day filter.")
+        XCTAssertTrue(waitForShell(summary, property: "value", equals: month ?? ""), "The month must show again.")
+    }
+}

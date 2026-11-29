@@ -9,7 +9,6 @@
             case fan
             case hem
             case capital
-            case dayLine
             case gem
             case goal
             case current
@@ -25,7 +24,6 @@
                 case .fan: "Analytics: the spectrum, target forms"
                 case .hem: "Capital: the hem"
                 case .capital: "Capital: the lead on the optics light"
-                case .dayLine: "Transactions: the day line"
                 case .gem: "Sentence chip: the gem"
                 case .goal: "Goal moment: the film pass"
                 case .current: "Overview: the current and its wave"
@@ -130,7 +128,6 @@
             let responses: LumenOpticsResponses
             @State private var reserve = LumenLabReservePreset(rawValue: LumenLabLaunch.state) ?? .under
             @State private var hem = LumenLabHemPreset(rawValue: LumenLabLaunch.state) ?? .growth
-            @State private var day = LumenLabDayPreset(rawValue: LumenLabLaunch.state) ?? .usual
             @State private var hidden = LumenLabLaunch.state == "hidden"
             @State private var source = LumenLabLaunch.tilt.source
             @State private var fixed = LumenLabLaunch.tilt.fixed
@@ -143,7 +140,6 @@
                 switch item {
                 case .reserve: reserve.mood.lumen
                 case .hem: hem.mood.lumen
-                case .dayLine: hidden ? .neutral : day.days.mood.lumen
                 case .current, .loops, .goal: .surplus
                 default: .neutral
                 }
@@ -164,8 +160,7 @@
                     LumenLabTiltProvider(source: source, fixed: fixed, responses: responses) {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 24) {
-                                LumenLabContent(
-                                    item: item, reserve: reserve, hem: hem, day: day, hidden: hidden, wave: wave)
+                                LumenLabContent(item: item, reserve: reserve, hem: hem, hidden: hidden, wave: wave)
                                 controls
                             }
                             .padding(.horizontal, Lumen.pageMargin)
@@ -243,13 +238,6 @@
                     } label: {
                         Text(verbatim: "State")
                     }
-                case .dayLine:
-                    Picker(selection: $day) {
-                        ForEach(LumenLabDayPreset.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
-                    } label: {
-                        Text(verbatim: "State")
-                    }
-                    Toggle(isOn: $hidden) { Text(verbatim: "Hidden amounts") }
                 case .spectrum:
                     Toggle(isOn: $hidden) { Text(verbatim: "Hidden amounts") }
                 case .current:
@@ -264,7 +252,6 @@
             let item: LumenLabCase
             let reserve: LumenLabReservePreset
             let hem: LumenLabHemPreset
-            var day = LumenLabDayPreset.usual
             let hidden: Bool
             let wave: Bool
             @Environment(\.nativePalette) private var palette
@@ -281,7 +268,6 @@
                 case .fan: LumenLabFanHero()
                 case .hem: LumenLabHemHero(preset: hem)
                 case .capital: EmptyView()
-                case .dayLine: LumenLabDayLineHero(preset: day, hidden: hidden)
                 case .gem:
                     VStack(alignment: .leading, spacing: 28) {
                         LumenLabChipPage(light: light)
