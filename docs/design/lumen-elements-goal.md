@@ -15,7 +15,7 @@ On 2026-11-28 the owner looked at the goal page of the Lumen lab and put it in t
 
 ## Summary
 
-**Round 2 (2026-11-29).** The owner saw the ring variants of round 1 and said that the ring is too default and stands apart from the other elements. [Part 6](#part-6-round-2-the-goal-as-a-thread-mark-2026-11-29) replaces the ring with a mark from the thread language of the heroes. Its recommended form is **Focus**: a bundle of 24 threads goes through a lens, and the lens gathers the threads to one point, the target. An independent review prefers the plainer form, Gate ([6.7](#67-independent-review-of-round-2)). Parts 2 to 5 are the record of round 1.
+**Round 2 (2026-11-29).** The owner saw the ring variants of round 1 and said that the ring is too default and stands apart from the other elements. [Part 6](#part-6-round-2-the-goal-as-a-thread-mark-2026-11-29) replaces the ring with a mark from the thread language of the heroes. **The owner selected Focus on 2026-11-29** ([Owner decision](#owner-decision-2026-11-29)): a bundle of 24 threads goes through a lens, and the lens gathers the threads to one point, the target. An independent review prefers the plainer form, Gate ([6.7](#67-independent-review-of-round-2)). Parts 2 to 5 are the record of round 1.
 
 Round 1:
 
@@ -329,6 +329,18 @@ A separate reviewer (the `design-reviewer` agent) judged the first build of roun
 2. **Gate, if the owner wants the plainest reading.** This is the recommendation of the independent review. It keeps the thread language and loses the idea.
 3. **The compact form is open.** The Overview tile and the widget are square, and section 4 names a progress ring there. Orbit is the form that fits a square today. A short Focus for a tile is not built. The owner must decide if the tile keeps a ring.
 4. **The moment and the film** stay as round 1 recommends: the wave, now from the target point, and the film in the three colors of the light of the page.
+
+## Owner decision (2026-11-29)
+
+The owner saw the sheets of round 2 (Focus at rest, in the film, and reached, in light and dark appearance; the five forms at rest; the live frames of Focus; the two film colors) and both views of [6.8](#68-recommendation-of-round-2), and selected **Focus**. The owner decided from frames of the Simulator, not from the mark on a device.
+
+| Question | Owner answer |
+| --- | --- |
+| The form of the goal mark: Focus (a unique form) or Gate (the plainest reading, the choice of the independent review) | Focus |
+
+What this decision does not settle: the compact form for the Overview tile and the widget, the film color, the mood of the goal page, the place of the lens, and each other question below. `docs/design/decision-log.md` does not have this decision; another session owns that file.
+
+Not selected, and ready for removal from the lab on the word of the owner: Gate (a branch of `LumenLabGoalStrip` in `LumenLabGoalThreads.swift`), Orbit and Lens (`LumenLabGoalDraw` and `LumenLabGoalLens` in `LumenLabGoalRing.swift`, and the ring layout in `LumenLabGoalVariants.swift`), and "Before" (`LumenLabGoal.swift` and the `lumenFilm` function). Their images stay in `.local-output/goal/round1/` and `.local-output/goal/round2/`.
 
 ## Questions for the owner
 
