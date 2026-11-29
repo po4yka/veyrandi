@@ -331,7 +331,20 @@ The changes: a strength above 1 makes the light stronger, and a soft limit holds
 - A card on the paper page has 75 % of the card color (was 85 %), and its bevel shows the light behind it again. The light in the slab has a gain of 6 and a fade of 200 pt in light appearance (was 4 and 150), and 35 % of white (was 55 %).
 - Dark appearance keeps its strength; its rays have deeper gaps from the new range.
 - Display with no range: the page shows the first layer only, which now has the color and the rays.
-- Not measured: the cost of the second page layer. The disk of the computer had 1.7 GB left, so no trace ran. The first bright build drew the page two times and a mask over each whole card, and it lost frames; this build has the second page layer but only a strip of 96 pt on each card. The lint passed and the math tests passed (13); no reviewer saw this build, and the owner did not judge it yet.
+- The lint passed and the math tests passed (13); no reviewer saw this build.
+
+**Folds in place of lines (2026-11-29).** The owner saw the build above and said that the light shows now, but it looks like vertical lines that flicker. A trace also showed that the second page layer costs too much. Three causes, each with a measure of a capture or of a trace:
+
+| Problem | Cause | Change | Before | After |
+| --- | --- | --- | --- | --- |
+| The light flickers | The ray noise changed in its place with the time, and a steep curve made each small change a ray that appears or goes out | Time moves the folds along the curtain (about 2 pt each second); the pattern changes slowly | Change of the top of the page between two captures: 99th percentile 20 levels | 5 levels |
+| The rays are lines | A ray was a function of the page width only, with a steep curve: straight, parallel, with hard sides | A ray is a fold of the curtain. The slope of a noise folds a sheet, and the light is the density of the sheet: 0.6 / sqrt((1 + 1.6 slope)^2 + 0.36). The folds change with the height, and each ray has its own length | Steepest edge 5.8 levels for each pixel | 0.9 |
+| A scroll loses frames | The second page layer ran the light function on each pixel a second time | The page tint is drawn at one half of the size and the cores at one third, then made larger; the light has no fine detail | GPU median 22.4 ms, 214 hitches in 12 seconds | 1.8 ms, 19 hitches |
+
+- The noise gives its slope with the same four hash reads, so a fold costs the same as the old ray.
+- The displayed frames each second were 57 to 60 in light appearance and 55 to 60 in dark appearance. Two seconds of each trace show 41 to 46: the automatic scroll stands still at its turn, and today's look shows the same two values with 1 hitch, so they are not lost frames.
+- Dark appearance had 14 hitches, and today's look had 1. The frames that draw the cards again take about 24 ms on the GPU (95th percentile); the card shader reads the light two times for each pixel at the full size. A production stage must make that part cheaper.
+- The owner did not judge the folds yet.
 
 **Not fixed.**
 

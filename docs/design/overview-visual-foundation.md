@@ -259,7 +259,9 @@ shows it on the device and the owner accepts it.
   change. The light has the form of a curtain with a hem, rays, and folds,
   not soft areas. It has one form (owner decision 2026-11-29): the lower edge
   is soft, and the light is stronger near that edge than at the top, so the
-  rays stay visible.
+  rays stay visible. A ray is a fold of the curtain, not a line: it has soft
+  sides, it bends with the height, and it has its own length. Time moves the
+  folds along the curtain; no ray appears or goes out in its place.
 - **Optics in light appearance, emission in dark appearance.** A light page
   cannot emit light. In light appearance the effect comes from the edges of
   the surfaces: refraction, a dispersion fringe, a rim, a highlight, and a

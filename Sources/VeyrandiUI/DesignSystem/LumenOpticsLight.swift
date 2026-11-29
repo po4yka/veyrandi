@@ -217,10 +217,10 @@
         @Environment(\.lumenOpticsResponses) private var responses
 
         var body: some View {
-            tint(NativeShaderLibrary.library.lumenOpticsPage)
+            tint(NativeShaderLibrary.library.lumenOpticsPage, zoom: 2)
             if let bright = light.bright {
                 Rectangle().fill(bright)
-                    .mask { tint(NativeShaderLibrary.library.lumenOpticsCore) }
+                    .mask { tint(NativeShaderLibrary.library.lumenOpticsCore, zoom: 3) }
                     .frame(height: light.inset.y + LumenOpticsLight.lowest * LumenOpticsLight.reach)
                     .frame(maxHeight: .infinity, alignment: .top)
                     .ignoresSafeArea()
@@ -228,11 +228,18 @@
             }
         }
 
-        private func tint(_ function: ShaderFunction) -> some View {
-            TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
-                let moment = responses?.moment(at: context.date) ?? LumenOpticsMoment()
-                let arguments = light.page(at: context.date, moment: moment)
-                Rectangle().fill(.white).colorEffect(Shader(function: function, arguments: arguments))
+        private func tint(_ function: ShaderFunction, zoom: Double) -> some View {
+            GeometryReader { proxy in
+                TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
+                    let moment = responses?.moment(at: context.date) ?? LumenOpticsMoment()
+                    let arguments = light.page(at: context.date, moment: moment) + [.float(zoom)]
+                    Rectangle().fill(.white)
+                        .frame(width: proxy.size.width / zoom, height: proxy.size.height / zoom)
+                        .colorEffect(Shader(function: function, arguments: arguments))
+                        .drawingGroup()
+                        .scaleEffect(zoom, anchor: .topLeading)
+                        .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                }
             }
             .ignoresSafeArea()
             .allowsHitTesting(false)

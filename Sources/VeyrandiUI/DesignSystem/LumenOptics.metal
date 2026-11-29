@@ -28,6 +28,19 @@ static float opticsNoise(float2 point, uint seed) {
                mix(opticsHash(c + int2(0, 1), seed), opticsHash(c + int2(1, 1), seed), u.x), u.y);
 }
 
+/// Value noise and its slope along x: `.x` is the value, and `.y` is the change of the value for one unit of x.
+static float2 opticsNoiseSlope(float2 point, uint seed) {
+    float2 cell = floor(point);
+    float2 f = point - cell;
+    float2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    float turn = 30.0 * f.x * f.x * (f.x - 1.0) * (f.x - 1.0);
+    int2 c = int2(cell);
+    float2 low = float2(opticsHash(c, seed), opticsHash(c + int2(1, 0), seed));
+    float2 high = float2(opticsHash(c + int2(0, 1), seed), opticsHash(c + int2(1, 1), seed));
+    return float2(mix(mix(low.x, low.y, u.x), mix(high.x, high.y, u.x), u.y),
+                  turn * mix(low.y - low.x, high.y - high.x, u.y));
+}
+
 /// The values that make one light. `clock` is time in seconds, the two seeds, and the pixels in a point.
 /// `shape` is the top line in points, the reach in points, the softness of the lower edge, and the decay
 /// above it. `form` is the strength of the light and the part of the rays in it: 1 gives clear rays, 0 gives a
@@ -53,8 +66,11 @@ static float2 opticsShift(float4 motion) {
 
 /// One curtain: its strength at a point and the height of the point above the hem, in parts of the reach. A
 /// slow noise along the page width scales that height, so the color of the light changes along the curtain.
-/// The hem is a slow bent line across the page. Rays are noise along the page width, so they stay vertical.
-/// `detail` from 0 to 1 removes the rays: 0 gives the light as frosted glass shows it.
+/// The hem is a slow bent line across the page. The rays are the folds of the curtain: a sheet that is folded
+/// along the page width is brighter where a fold turns, because more of the sheet is behind that point. The
+/// folds change slowly with the height, so a ray is not a straight line, and each ray has its own length. Time
+/// moves the folds along the curtain; it does not make a ray appear in its place. `detail` from 0 to 1 removes
+/// the rays: 0 gives the light as frosted glass shows it.
 static float2 opticsCurtain(float2 point, OpticsLight light, float depth, float detail) {
     uint seed = uint(light.clock.y * 1000.0) * 13u + uint(depth * 71.0) + 1u;
     float t = light.clock.x;
@@ -65,17 +81,21 @@ static float2 opticsCurtain(float2 point, OpticsLight light, float depth, float 
     float reach = max(light.shape.y, 1.0);
     float hem = light.shape.x + reach * (0.55 + 0.25 * depth + 0.7 * (warp - 0.5));
     float h = (hem - point.y) / reach;
-    float body = smoothstep(0.0, max(light.shape.z, 0.001), h) * exp(-max(h, 0.0) * light.shape.w);
+    float along = point.x / 90.0 + warp + h * (0.5 + 2.0 * light.sway) + t * 0.02;
+    float bend = h * 1.3 + t * 0.015;
+    float2 wide = opticsNoiseSlope(float2(along, bend), seed + 23u);
+    float2 fine = opticsNoiseSlope(float2(along * 2.3, bend * 1.7 + 3.1), seed + 29u);
+    float body = smoothstep(0.0, max(light.shape.z, 0.001), h)
+               * exp(-max(h, 0.0) * light.shape.w * (0.6 + 0.8 * wide.x));
     // A strength above 1 fills the body of the curtain to its limit. The rays are applied after it, so they
     // keep their dark gaps at each strength.
     if (light.form.x > 1.0) { body = 1.0 - exp(-light.form.x * body); }
-    float rx = point.x / 30.0 + warp * 10.0 + h * (1.5 + 6.0 * light.sway);
-    float rays = 0.6 * opticsNoise(float2(rx, t * 0.12), seed + 23u)
-               + 0.4 * opticsNoise(float2(rx * 2.7, t * 0.2), seed + 29u);
-    // The curve gives each ray a clear edge. Its mean is 0.5, so the light with no rays has the same amount.
-    rays = mix(0.5, smoothstep(0.3, 0.7, rays), detail);
+    // The density of a sheet that the slope folds. 0.6 makes the turn of a fold soft; the mean is 0.55, so the
+    // light with no rays has the same amount.
+    float turn = 1.0 + 1.6 * (0.7 * wide.y + 0.69 * fine.y);
+    float rays = mix(0.55, 0.6 / sqrt(turn * turn + 0.36), detail);
     float folds = 0.4 + 0.6 * smoothstep(0.25, 0.75, opticsNoise(float2(x * 2.2 - t * 0.015, 7.0), seed + 37u));
-    return float2(body * mix(0.55, 0.1 + 0.9 * rays, light.form.y) * folds, h * (0.4 + 1.2 * q));
+    return float2(body * mix(0.55, rays, light.form.y) * folds, h * (0.4 + 1.2 * q));
 }
 
 /// The light at a point of the screen, as a premultiplied tint. Two curtains and a weak tint under the bars.
@@ -132,13 +152,16 @@ static float opticsDither(float2 position, float scale) {
 /// under the largest alpha of the three colors.
 [[ stitchable ]] half4 lumenOpticsPage(
     float2 position, half4 color, float4 clock, float4 shape, float2 form,
-    float4 first, float4 second, float4 third, float4 motion, float4 touch, float sway
+    float4 first, float4 second, float4 third, float4 motion, float4 touch, float sway, float zoom
 ) {
+    // The view is `zoom` times smaller than the screen, and the result is drawn larger: the light has no fine
+    // detail, and a scroll needs each frame in time.
+    position *= zoom;
     OpticsLight light = { clock, shape, form, first, second, third, opticsShift(motion), sway };
     float4 tint = opticsLight(position, light, 1.0);
     float most = max(first.a, max(second.a, third.a));
     tint *= min(1.0 + 1.5 * opticsRing(position, touch), max(most / max(tint.a, 0.001), 1.0));
-    tint.rgb = clamp(tint.rgb + opticsDither(position, clock.w) * min(tint.a * 50.0, 1.0), 0.0, 1.0);
+    tint.rgb = clamp(tint.rgb + opticsDither(position, clock.w / zoom) * min(tint.a * 50.0, 1.0), 0.0, 1.0);
     return half4(tint) * color.a;
 }
 
@@ -147,8 +170,9 @@ static float opticsDither(float2 position, float scale) {
 /// light keeps its color and its cores are brighter than white.
 [[ stitchable ]] half4 lumenOpticsCore(
     float2 position, half4 color, float4 clock, float4 shape, float2 form,
-    float4 first, float4 second, float4 third, float4 motion, float4 touch, float sway
+    float4 first, float4 second, float4 third, float4 motion, float4 touch, float sway, float zoom
 ) {
+    position *= zoom;
     OpticsLight light = { clock, shape, form, first, second, third, opticsShift(motion), sway };
     float amount;
     opticsLightAmount(position, light, 1.0, amount);
