@@ -6,9 +6,11 @@
         case glow
         case strata
         case wedge
+        case carry
 
-        var strata: Bool { self == .strata || self == .wedge }
-        var wedge: Bool { self == .wedge }
+        var strata: Bool { self == .strata || wedge }
+        var wedge: Bool { self == .wedge || self == .carry }
+        var carry: Bool { self == .carry }
     }
 
     extension LumenLabReserve {
@@ -72,12 +74,30 @@
     }
 
     enum LumenLabReserveBand {
-        static func cover(at place: Double, tilt: Double, width: Double = LumenLabBand.width) -> Double {
-            LumenLabBand.limit * min(max(LumenLabBand.gain(at: place, tilt: tilt, width: width), 0), 1)
+        static let limits = LumenLabBand.limit...0.4
+
+        static func cover(
+            at place: Double, tilt: Double, width: Double = LumenLabBand.width, limit: Double = LumenLabBand.limit
+        ) -> Double {
+            let most = min(max(limit, limits.lowerBound), limits.upperBound)
+            return most * min(max(LumenLabBand.gain(at: place, tilt: tilt, width: width), 0), 1)
         }
 
         static func strength(_ base: Double, cover: Double) -> Double {
             base * (1 - cover)
+        }
+    }
+
+    enum LumenLabReserveRun {
+        static let least = 10.0
+
+        static func span(turn: Double, start: Double, end: Double) -> ClosedRange<Double>? {
+            let length = end - start
+            guard length > 0 else { return nil }
+            let tail = max(0.22 * length, min(length, least))
+            let front = start + min(max(turn, 0), 1) * (length + tail)
+            let (low, high) = (max(start, front - tail), min(end, front))
+            return high - low > 0.5 ? low...high : nil
         }
     }
 #endif

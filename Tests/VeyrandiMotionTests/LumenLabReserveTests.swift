@@ -102,10 +102,38 @@
             }
         }
 
-        @Test("Each new variant has a name, and only the wedge cuts the tracks")
+        @Test("A stronger band keeps the order of a lit thread and a track", arguments: [0.15, 0.25, 0.4, 0.9])
+        func bandLimits(limit: Double) {
+            let most = min(limit, LumenLabReserveBand.limits.upperBound)
+            for tilt in LumenLabMathTests.tilts {
+                for place in LumenLabMathTests.places {
+                    let cover = LumenLabReserveBand.cover(at: place, tilt: tilt, limit: limit)
+                    #expect(cover >= 0 && cover <= most + 1e-9)
+                    #expect(LumenLabReserveBand.strength(LumenLabThread.lit, cover: cover) > LumenLabThread.out)
+                }
+            }
+        }
+
+        @Test("The light of a short thread stays on the thread and has a length that a person can see")
+        func run() {
+            for (start, end) in [(200.0, 213.0), (0.0, 240.0), (100.0, 104.0)] {
+                var seen = 0.0
+                for turn in stride(from: 0.0, through: 1.0, by: 0.02) {
+                    guard let span = LumenLabReserveRun.span(turn: turn, start: start, end: end) else { continue }
+                    #expect(span.lowerBound >= start && span.upperBound <= end)
+                    seen = max(seen, span.upperBound - span.lowerBound)
+                }
+                #expect(seen >= min(end - start, LumenLabReserveRun.least) - 1e-9)
+            }
+            #expect(LumenLabReserveRun.span(turn: 0, start: 0, end: 240) == nil)
+            #expect(LumenLabReserveRun.span(turn: 0.5, start: 10, end: 10) == nil)
+        }
+
+        @Test("Each new variant has a name, and the wedge and the carry cut the tracks")
         func variants() {
-            #expect(LumenLabReserveVariant.allCases.filter(\.wedge) == [.wedge])
-            #expect(LumenLabReserveVariant.allCases.filter(\.strata) == [.strata, .wedge])
+            #expect(LumenLabReserveVariant.allCases.filter(\.wedge) == [.wedge, .carry])
+            #expect(LumenLabReserveVariant.allCases.filter(\.strata) == [.strata, .wedge, .carry])
+            #expect(LumenLabReserveVariant.allCases.filter(\.carry) == [.carry])
             #expect(LumenLabReserveVariant(rawValue: "glow") == .glow)
         }
     }

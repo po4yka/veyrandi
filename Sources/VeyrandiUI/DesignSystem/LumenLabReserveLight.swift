@@ -3,6 +3,10 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    extension EnvironmentValues {
+        @Entry var lumenLabReserveBand = LumenLabBand.limit
+    }
+
     struct LumenLabReserveLook: Equatable, Sendable {
         let plan: LumenLabReservePlan
         let variant: LumenLabReserveVariant
@@ -23,6 +27,7 @@
         var shows: Bool { plan.reserve.hasData && !plan.hidden && !plan.incomplete }
         var lit: Int { shows ? plan.reserve.lit(spent: plan.reserve.total) : 0 }
         var over: Bool { shows && plan.reserve.total > plan.reserve.limit }
+        var runs: Bool { lit > 0 || over }
         var fraction: CGFloat { CGFloat(plan.reserve.elapsed) / CGFloat(max(plan.reserve.days, 1)) }
 
         func scene(width: CGFloat, time: Double? = nil) -> LumenLabReserveScene {
@@ -39,6 +44,7 @@
         static let tail: CGFloat = 36
         static let rest = 0.4
         static let stub: CGFloat = 14
+        static let carry = 0.45
 
         let look: LumenLabReserveLook
         let frame: LumenLabFrame
@@ -115,13 +121,20 @@
                 look.variant.strata && look.shows
                 ? LumenLabReserveSpend(reserve: reserve, parts: look.plan.parts).takers : []
             var tracks = Path()
+            var carried = Path()
             for thread in 0..<LumenLabThread.count {
                 let far = look.variant.wedge ? place(reserve.evenDay(thread)) : width
                 let taken = !takers.isEmpty && takers[thread] != nil && !look.variant.wedge
                 let start = taken ? today : stop(thread)
-                if far > start { tracks.addPath(line(level(thread), start, far)) }
+                guard far > start else { continue }
+                if look.variant.carry, thread < look.lit {
+                    carried.addPath(line(level(thread), start, far))
+                } else {
+                    tracks.addPath(line(level(thread), start, far))
+                }
             }
             frame.stroke(tracks, look.ink, base: LumenLabThread.out, width: width, in: &context)
+            frame.stroke(carried, look.arc[1], base: look.plain ? 0.8 : Self.carry, width: width, in: &context)
             for (thread, taker) in takers.enumerated() {
                 if let taker, !look.kinds.isEmpty {
                     drawTrace(thread, color: look.kinds[taker % look.kinds.count], in: &context)
@@ -281,7 +294,7 @@
         }
 
         func drawRuns(in context: inout GraphicsContext) {
-            guard width > 0, look.lit > 0 else { return }
+            guard width > 0, look.runs else { return }
             if let day = look.plan.cut {
                 context.clip(to: Path(CGRect(x: 0, y: 0, width: place(Double(day) + 1), height: look.height)))
             }
@@ -291,6 +304,21 @@
                 guard let turn = frame.turn(seed: LumenLabFrame.seed(thread), speed: speed) else { return }
                 let level = level(thread)
                 frame.run({ line(level, $0, $1) }, along: 0...today, turn: turn, color: color, in: &context)
+            }
+            guard look.over else { return }
+            let shade = look.dark ? Color.white.opacity(0.7) : look.negative.mix(with: look.ink, by: 0.5)
+            for thread in 0..<reserve.overs(spent: reserve.total) {
+                guard let day = reserve.oversDay(thread),
+                    let turn = frame.turn(seed: LumenLabFrame.seed(thread), speed: speed),
+                    let span = LumenLabReserveRun.span(turn: turn, start: place(Double(day)), end: today)
+                else { continue }
+                let (start, end) = (CGFloat(span.lowerBound), CGFloat(span.upperBound))
+                let light = Gradient(colors: [shade.opacity(0), shade])
+                context.stroke(
+                    line(base + pitch * (CGFloat(thread) + 0.5), start, end),
+                    with: .linearGradient(
+                        light, startPoint: CGPoint(x: start, y: 0), endPoint: CGPoint(x: end, y: 0)),
+                    style: StrokeStyle(lineWidth: frame.weight + 1.1, lineCap: .butt))
             }
         }
     }
@@ -323,7 +351,7 @@
                 }
                 LumenLabReserveBandLayer(look: look)
                 LumenLabReserveOverLayer(look: look)
-                if look.lit > 0 {
+                if look.runs {
                     LumenLabClock { time in
                         Canvas(rendersAsynchronously: true) { @Sendable [look] context, size in
                             look.scene(width: size.width, time: time).drawRuns(in: &context)
@@ -351,6 +379,7 @@
         let look: LumenLabReserveLook
         @Environment(\.lumenLabTilt) private var tilt
         @Environment(\.lumenLabBandWidth) private var bandWidth
+        @Environment(\.lumenLabReserveBand) private var limit
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
@@ -358,7 +387,7 @@
                 let color = look.dark ? Color.white : Lumen.page
                 let stops = (0...24).map { step -> Gradient.Stop in
                     let place = Double(step) / 24
-                    let cover = LumenLabReserveBand.cover(at: place, tilt: tilt, width: bandWidth)
+                    let cover = LumenLabReserveBand.cover(at: place, tilt: tilt, width: bandWidth, limit: limit)
                     return .init(color: color.opacity(cover), location: place)
                 }
                 LinearGradient(stops: stops, startPoint: .leading, endPoint: UnitPoint(x: look.fraction, y: 0.5))

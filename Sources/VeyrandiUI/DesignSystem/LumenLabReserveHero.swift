@@ -7,12 +7,17 @@
             LumenLabLaunch.value("-lumen-lab-variant").flatMap(LumenLabReserveVariant.init) ?? .wedge
         }
 
+        static var band: Double {
+            LumenLabLaunch.value("-lumen-lab-band-limit").flatMap(Double.init) ?? LumenLabBand.limit
+        }
+
         var title: String {
             switch self {
             case .prototype: "First"
             case .glow: "Glow"
             case .strata: "Strata"
             case .wedge: "Wedge"
+            case .carry: "Carry"
             }
         }
 
@@ -25,6 +30,8 @@
                 "Axis: what the color states. A spent thread keeps the color of the category that took its part."
             case .wedge:
                 "Axis: the tracks. A track stays only while the even pace keeps it. The bundle narrows to the last day."
+            case .carry:
+                "Axis: the light after today. A lit thread goes on in a quiet form while the even pace keeps it."
             }
         }
     }
@@ -51,6 +58,7 @@
         let preset: LumenLabReservePreset
         @State private var selection: Int?
         @State private var variant = LumenLabReserveVariant.launched
+        @State private var band = LumenLabReserveVariant.band
         @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
@@ -102,6 +110,7 @@
                         .lumenLabScrub(count: max(reserve.elapsed, 1), selection: $selection)
                 } else {
                     LumenLabReserveLightMark(plan: preset.plan(cut: day), variant: variant)
+                        .environment(\.lumenLabReserveBand, band)
                         .lumenLabScrub(count: max(reserve.days, 1), selection: $selection)
                 }
             }
@@ -188,6 +197,12 @@
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("lumenLab.reserve.variant")
                 Text(verbatim: variant.note).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                if variant != .prototype {
+                    Slider(value: $band, in: LumenLabReserveBand.limits) { Text(verbatim: "Band strength") }
+                        .accessibilityIdentifier("lumenLab.reserve.band")
+                    Text(verbatim: "Band strength \(Int((band * 100).rounded())) %, with a tilt")
+                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                }
             }
             .lumenCard()
         }
