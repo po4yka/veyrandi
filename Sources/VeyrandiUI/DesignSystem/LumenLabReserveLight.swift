@@ -10,6 +10,9 @@
     struct LumenLabReserveLook: Equatable, Sendable {
         let plan: LumenLabReservePlan
         let variant: LumenLabReserveVariant
+        let flow: Bool
+        let ends: [Double?]
+        let starts: [Double]
         let ink: Color
         let neutral: Color
         let tint: Color
@@ -45,6 +48,7 @@
         static let rest = 0.4
         static let stub: CGFloat = 14
         static let carry = 0.45
+        static let lift: CGFloat = 1.2
 
         let look: LumenLabReserveLook
         let frame: LumenLabFrame
@@ -70,7 +74,7 @@
 
         private func stop(_ thread: Int) -> CGFloat {
             guard look.shows else { return 0 }
-            return reserve.outDay(thread).map { place(Double($0)) } ?? today
+            return look.ends[thread].map { place($0) } ?? today
         }
 
         private func line(_ level: CGFloat, _ start: CGFloat, _ end: CGFloat) -> Path {
@@ -90,6 +94,16 @@
                 let stop = stop(thread)
                 if stop > 0 { path.addPath(line(level(thread), 0, stop)) }
             }
+            return path
+        }
+
+        private var curve: Path {
+            let flow = LumenLabReserveFlow(spent: reserve.spent)
+            let points = stride(from: 0.0, through: Double(reserve.elapsed), by: 0.25).map {
+                CGPoint(x: place($0), y: depth(flow.amount(at: $0)))
+            }
+            var path = Path()
+            path.addLines(points)
             return path
         }
 
@@ -135,9 +149,12 @@
             }
             frame.stroke(tracks, look.ink, base: LumenLabThread.out, width: width, in: &context)
             frame.stroke(carried, look.arc[1], base: look.plain ? 0.8 : Self.carry, width: width, in: &context)
-            for (thread, taker) in takers.enumerated() {
-                if let taker, !look.kinds.isEmpty {
+            for thread in 0..<LumenLabThread.count where look.shows && look.ends[thread] != nil {
+                if !takers.isEmpty, let taker = takers[thread], !look.kinds.isEmpty {
                     drawTrace(thread, color: look.kinds[taker % look.kinds.count], in: &context)
+                } else if look.flow {
+                    let part = today > 0 ? min(stop(thread) / today, 1) : 0
+                    drawTrace(thread, color: look.arc[0].mix(with: look.arc[1], by: part), in: &context)
                 }
             }
             let bundle = lit
@@ -167,36 +184,51 @@
 
         private func drawTrace(_ thread: Int, color: Color, in context: inout GraphicsContext) {
             let start = stop(thread)
-            let end = look.variant.wedge ? min(start + Self.tail, today) : today
+            let fades = look.variant.wedge || !look.variant.strata
+            let length = look.variant.strata ? Self.tail : Self.tail / 2
+            let end = fades ? min(start + length, today) : today
             guard end > start else { return }
-            let rest = look.variant.wedge ? 0 : (look.plain ? 0.8 : Self.rest)
+            let rest = fades ? 0 : (look.plain ? 0.8 : Self.rest)
+            let level = level(thread)
+            var path = Path()
+            path.move(to: CGPoint(x: start, y: level))
+            if look.flow, fades {
+                let lift = pitch * Self.lift * (end - start) / length
+                path.addQuadCurve(
+                    to: CGPoint(x: end, y: level - lift), control: CGPoint(x: (start + end) / 2, y: level))
+            } else {
+                path.addLine(to: CGPoint(x: end, y: level))
+            }
             context.stroke(
-                line(level(thread), start, end),
+                path,
                 with: .linearGradient(
                     Gradient(colors: [color.opacity(0.95), color.opacity(rest)]),
-                    startPoint: CGPoint(x: start, y: 0), endPoint: CGPoint(x: start + Self.tail, y: 0)),
+                    startPoint: CGPoint(x: start, y: 0), endPoint: CGPoint(x: start + length, y: 0)),
                 style: StrokeStyle(lineWidth: frame.weight, lineCap: .butt))
         }
-
     }
 
     extension LumenLabReserveScene {
         private func drawGuides(in context: inout GraphicsContext) {
             frame.hairline(line(base, 0, width), in: &context)
             guard reserve.hasData, !look.plan.hidden else { return }
-            var above = context
-            above.clip(to: Path(CGRect(x: 0, y: 0, width: width, height: base + 0.5)))
-            above.stroke(
-                edge, with: .color(look.ink.opacity(NativeChartStyle.outlineOpacity)),
-                style: StrokeStyle(
-                    lineWidth: look.plain ? 2 : 1, lineJoin: .round,
-                    dash: look.plan.incomplete ? NativeChartStyle.dash : []))
+            if !look.flow || look.plan.incomplete {
+                var above = context
+                above.clip(to: Path(CGRect(x: 0, y: 0, width: width, height: base + 0.5)))
+                above.stroke(
+                    look.flow ? curve : edge, with: .color(look.ink.opacity(NativeChartStyle.outlineOpacity)),
+                    style: StrokeStyle(
+                        lineWidth: look.plain ? 2 : 1, lineJoin: .round,
+                        dash: look.plan.incomplete ? NativeChartStyle.dash : []))
+            }
             guard look.shows else { return }
-            var marker = Path()
-            marker.move(to: CGPoint(x: today, y: 1))
-            marker.addLine(to: CGPoint(x: today, y: top - 1))
-            frame.hairline(marker, in: &context)
-            drawPace(in: &context)
+            if !look.flow {
+                var marker = Path()
+                marker.move(to: CGPoint(x: today, y: 1))
+                marker.addLine(to: CGPoint(x: today, y: top - 1))
+                frame.hairline(marker, in: &context)
+            }
+            if !look.flow || !look.variant.wedge { drawPace(in: &context) }
             if let day = look.plan.plannedDay, day >= reserve.elapsed {
                 let step = place(Double(day))
                 let (now, then) = (depth(reserve.total), depth(reserve.total + look.plan.planned))
@@ -229,7 +261,7 @@
         }
 
         private func drawFront(in context: inout GraphicsContext) {
-            guard look.lit > 0 else { return }
+            guard look.lit > 0, !look.flow else { return }
             var beads = Path()
             for thread in 0..<look.lit {
                 beads.addEllipse(in: dot(CGPoint(x: today, y: level(thread)), bead))
@@ -246,7 +278,7 @@
         private func drawSelection(in context: inout GraphicsContext) {
             guard let day = look.plan.cut, reserve.spent.indices.contains(day) else { return }
             dim(after: day, in: &context)
-            let point = CGPoint(x: place(Double(day) + 0.5), y: depth(reserve.spent[day]))
+            let point = CGPoint(x: place(Double(day) + (look.flow ? 1 : 0.5)), y: depth(reserve.spent[day]))
             context.fill(
                 Path(ellipseIn: dot(point, NativeChartStyle.markDiameter + (look.plain ? 1 : 0))),
                 with: .color(look.ink))
@@ -262,13 +294,12 @@
         }
 
         func drawOver(in context: inout GraphicsContext) {
-            guard look.over, let first = reserve.crossing else { return }
+            guard look.over, let first = look.starts.first else { return }
             var threads = Path()
             var beads = Path()
-            for thread in 0..<reserve.overs(spent: reserve.total) {
-                guard let day = reserve.oversDay(thread) else { break }
+            for (thread, start) in look.starts.enumerated() {
                 let level = base + pitch * (CGFloat(thread) + 0.5)
-                threads.addPath(line(level, place(Double(day)), today))
+                threads.addPath(line(level, place(start), today))
                 beads.addEllipse(in: dot(CGPoint(x: today, y: level), bead))
             }
             let color = look.negative
@@ -282,14 +313,16 @@
             context.stroke(
                 threads, with: .color(color), style: StrokeStyle(lineWidth: frame.weight + 0.4, lineCap: .round))
             context.stroke(
-                line(base, place(Double(first)), today), with: .color(color),
+                line(base, place(first), today), with: .color(color),
                 style: StrokeStyle(lineWidth: look.plain ? 2.5 : 1.5, lineCap: .round))
-            var below = context
-            below.clip(to: Path(CGRect(x: 0, y: base + 0.5, width: width, height: look.height - base)))
-            below.stroke(
-                edge, with: .color(color.opacity(NativeChartStyle.outlineOpacity)),
-                style: StrokeStyle(lineWidth: look.plain ? 2 : 1, lineJoin: .round))
-            context.fill(beads, with: .color(color))
+            if !look.flow {
+                var below = context
+                below.clip(to: Path(CGRect(x: 0, y: base + 0.5, width: width, height: look.height - base)))
+                below.stroke(
+                    edge, with: .color(color.opacity(NativeChartStyle.outlineOpacity)),
+                    style: StrokeStyle(lineWidth: look.plain ? 2 : 1, lineJoin: .round))
+                context.fill(beads, with: .color(color))
+            }
             if let day = look.plan.cut, reserve.spent.indices.contains(day) { dim(after: day, in: &context) }
         }
 
@@ -307,10 +340,9 @@
             }
             guard look.over else { return }
             let shade = look.dark ? Color.white.opacity(0.7) : look.negative.mix(with: look.ink, by: 0.5)
-            for thread in 0..<reserve.overs(spent: reserve.total) {
-                guard let day = reserve.oversDay(thread),
-                    let turn = frame.turn(seed: LumenLabFrame.seed(thread), speed: speed),
-                    let span = LumenLabReserveRun.span(turn: turn, start: place(Double(day)), end: today)
+            for (thread, day) in look.starts.enumerated() {
+                guard let turn = frame.turn(seed: LumenLabFrame.seed(thread), speed: speed),
+                    let span = LumenLabReserveRun.span(turn: turn, start: place(day), end: today)
                 else { continue }
                 let (start, end) = (CGFloat(span.lowerBound), CGFloat(span.upperBound))
                 let light = Gradient(colors: [shade.opacity(0), shade])
@@ -320,99 +352,6 @@
                         light, startPoint: CGPoint(x: start, y: 0), endPoint: CGPoint(x: end, y: 0)),
                     style: StrokeStyle(lineWidth: frame.weight + 1.1, lineCap: .butt))
             }
-        }
-    }
-
-    struct LumenLabReserveLightMark: View {
-        let plan: LumenLabReservePlan
-        let variant: LumenLabReserveVariant
-        @Environment(\.colorScheme) private var colorScheme
-        @Environment(\.colorSchemeContrast) private var contrast
-        @Environment(\.layoutDirection) private var direction
-        @Environment(\.nativePalette) private var palette
-        @ScaledMetric(relativeTo: .body) private var line: CGFloat = 1.4
-
-        private var look: LumenLabReserveLook {
-            let colors = OverviewColors(palette: palette)
-            let tint = Lumen.tint(palette)
-            let kinds: [CategoryColor] = [.housing, .groceries, .eating, .transport]
-            return LumenLabReserveLook(
-                plan: plan, variant: variant, ink: colors.ink, neutral: colors.neutral, tint: tint,
-                negative: Lumen.overspend, arc: plan.mood.lumen.arc(tint: tint),
-                kinds: kinds.map { OverviewColors.category($0) }, dark: colorScheme == .dark,
-                plain: contrast == .increased, line: min(line, 2.6))
-        }
-
-        var body: some View {
-            let look = look
-            ZStack(alignment: .topLeading) {
-                Canvas { context, size in
-                    look.scene(width: size.width).drawStill(in: &context)
-                }
-                LumenLabReserveBandLayer(look: look)
-                LumenLabReserveOverLayer(look: look)
-                if look.runs {
-                    LumenLabClock { time in
-                        Canvas(rendersAsynchronously: true) { @Sendable [look] context, size in
-                            look.scene(width: size.width, time: time).drawRuns(in: &context)
-                        }
-                    }
-                }
-            }
-            .frame(height: look.height)
-            .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
-            .accessibilityHidden(true)
-        }
-    }
-
-    private struct LumenLabReserveLitMask: View, Equatable {
-        let look: LumenLabReserveLook
-
-        var body: some View {
-            Canvas { context, size in
-                look.scene(width: size.width).drawLit(in: &context)
-            }
-        }
-    }
-
-    private struct LumenLabReserveBandLayer: View {
-        let look: LumenLabReserveLook
-        @Environment(\.lumenLabTilt) private var tilt
-        @Environment(\.lumenLabBandWidth) private var bandWidth
-        @Environment(\.lumenLabReserveBand) private var limit
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-        var body: some View {
-            if let tilt, !reduceMotion, !look.plain, look.lit > 0, look.plan.cut == nil {
-                let color = look.dark ? Color.white : Lumen.page
-                let stops = (0...24).map { step -> Gradient.Stop in
-                    let place = Double(step) / 24
-                    let cover = LumenLabReserveBand.cover(at: place, tilt: tilt, width: bandWidth, limit: limit)
-                    return .init(color: color.opacity(cover), location: place)
-                }
-                LinearGradient(stops: stops, startPoint: .leading, endPoint: UnitPoint(x: look.fraction, y: 0.5))
-                    .mask { LumenLabReserveLitMask(look: look).equatable() }
-                    .allowsHitTesting(false)
-            }
-        }
-    }
-
-    private struct LumenLabReserveOverLayer: View {
-        let look: LumenLabReserveLook
-
-        var body: some View {
-            GeometryReader { proxy in
-                let scene = look.scene(width: proxy.size.width)
-                let zone = scene.zone
-                Canvas { context, _ in
-                    context.translateBy(x: -zone.minX, y: -zone.minY)
-                    scene.drawOver(in: &context)
-                }
-                .frame(width: zone.width, height: zone.height)
-                .inkBleedOnFlip(status: look.over ? .over : .within, size: zone.size, afterSave: true)
-                .offset(x: zone.minX, y: zone.minY)
-            }
-            .allowsHitTesting(false)
         }
     }
 #endif

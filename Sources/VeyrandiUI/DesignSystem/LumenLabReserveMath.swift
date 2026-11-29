@@ -44,6 +44,71 @@
         }
     }
 
+    struct LumenLabReserveFlow: Equatable, Sendable {
+        let knots: [Double]
+        let slopes: [Double]
+
+        init(spent: [Double]) {
+            let knots = [0] + spent
+            let rises = zip(knots, knots.dropFirst()).map { max($1 - $0, 0) }
+            var slopes = Array(repeating: 0.0, count: knots.count)
+            for index in knots.indices where !rises.isEmpty {
+                if index == 0 {
+                    slopes[index] = rises[0]
+                } else if index == rises.count {
+                    slopes[index] = rises[index - 1]
+                } else if rises[index - 1] > 0, rises[index] > 0 {
+                    slopes[index] = 2 * rises[index - 1] * rises[index] / (rises[index - 1] + rises[index])
+                }
+            }
+            self.knots = knots
+            self.slopes = slopes
+        }
+
+        func amount(at day: Double) -> Double {
+            guard knots.count > 1 else { return knots.first ?? 0 }
+            let place = min(max(day, 0), Double(knots.count - 1))
+            let index = min(Int(place), knots.count - 2)
+            let part = place - Double(index)
+            let (square, cube) = (part * part, part * part * part)
+            return (2 * cube - 3 * square + 1) * knots[index] + (cube - 2 * square + part) * slopes[index]
+                + (3 * square - 2 * cube) * knots[index + 1] + (cube - square) * slopes[index + 1]
+        }
+
+        func day(reaching amount: Double) -> Double? {
+            guard let index = knots.dropFirst().firstIndex(where: { $0 >= amount }) else { return nil }
+            var (low, high) = (Double(index - 1), Double(index))
+            for _ in 0..<32 {
+                let middle = (low + high) / 2
+                if self.amount(at: middle) < amount { low = middle } else { high = middle }
+            }
+            return high
+        }
+    }
+
+    extension LumenLabReserve {
+        func ends(flow: Bool) -> [Double?] {
+            let curve = LumenLabReserveFlow(spent: spent)
+            return (0..<LumenLabThread.count).map { thread in
+                guard let day = outDay(thread) else { return nil }
+                guard flow else { return Double(day) }
+                let count = Double(LumenLabThread.count)
+                let part = thread == 0 ? limit : (limit * (count - 0.5 - Double(thread)) / count).nextUp
+                return curve.day(reaching: min(part, total)) ?? Double(day)
+            }
+        }
+
+        func starts(flow: Bool) -> [Double] {
+            let curve = LumenLabReserveFlow(spent: spent)
+            return (0..<overs(spent: total)).compactMap { thread in
+                guard let day = oversDay(thread) else { return nil }
+                guard flow else { return Double(day) }
+                let part = thread == 0 ? limit : limit * (1 + (Double(thread) + 0.5) / Double(LumenLabThread.count))
+                return curve.day(reaching: min(part, total)) ?? Double(day)
+            }
+        }
+    }
+
     struct LumenLabReserveSpend: Equatable, Sendable {
         let reserve: LumenLabReserve
         let parts: [[Double]]

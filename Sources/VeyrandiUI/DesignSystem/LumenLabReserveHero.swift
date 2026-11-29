@@ -59,6 +59,7 @@
         @State private var selection: Int?
         @State private var variant = LumenLabReserveVariant.launched
         @State private var band = LumenLabReserveVariant.band
+        @State private var flow = LumenLabLaunch.value("-lumen-lab-edge") != "steps"
         @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
@@ -109,7 +110,7 @@
                     LumenLabReserveMark(plan: preset.plan(cut: selection))
                         .lumenLabScrub(count: max(reserve.elapsed, 1), selection: $selection)
                 } else {
-                    LumenLabReserveLightMark(plan: preset.plan(cut: day), variant: variant)
+                    LumenLabReserveLightMark(plan: preset.plan(cut: day), variant: variant, flow: flow)
                         .environment(\.lumenLabReserveBand, band)
                         .lumenLabScrub(count: max(reserve.days, 1), selection: $selection)
                 }
@@ -198,6 +199,14 @@
                 .accessibilityIdentifier("lumenLab.reserve.variant")
                 Text(verbatim: variant.note).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 if variant != .prototype {
+                    Picker(selection: $flow) {
+                        Text(verbatim: "Thread edge").tag(true)
+                        Text(verbatim: "Step edge").tag(false)
+                    } label: {
+                        Text(verbatim: "Edge")
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("lumenLab.reserve.edge")
                     Slider(value: $band, in: LumenLabReserveBand.limits) { Text(verbatim: "Band strength") }
                         .accessibilityIdentifier("lumenLab.reserve.band")
                     Text(verbatim: "Band strength \(Int((band * 100).rounded())) %, with a tilt")
