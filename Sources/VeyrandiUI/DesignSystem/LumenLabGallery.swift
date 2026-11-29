@@ -176,11 +176,14 @@
                 .navigationBarTitleDisplayMode(.inline)
                 .onChange(of: [source.rawValue, String(fixed)], initial: true) {
                     switch source {
-                    case .device: responses.start()
+                    case .device:
+                        responses.stop()
+                        responses.start()
                     case .still: responses.hold(LumenLabTiltProvider<EmptyView>.held(fixed))
                     case .off, .sweep: responses.stop()
                     }
                 }
+                .onDisappear { responses.stop() }
                 .task {
                     guard let seconds = LumenLabLaunch.measure else { return }
                     try? await Task.sleep(for: .seconds(3))

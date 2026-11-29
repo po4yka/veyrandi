@@ -92,13 +92,19 @@ enum LumenHeroThreads {
 struct LumenHeroPace: Equatable, Sendable {
     private var phase = 0.0
     private var mark = 0.0
+    private(set) var speed: Double
 
-    func time(at elapsed: Double, speed: Double) -> Double {
+    init(speed: Double = 1) {
+        self.speed = speed
+    }
+
+    func time(at elapsed: Double) -> Double {
         phase + (elapsed - mark) * speed
     }
 
-    mutating func change(from speed: Double, at elapsed: Double) {
-        phase = time(at: elapsed, speed: speed)
+    mutating func change(to speed: Double, at elapsed: Double) {
+        phase = time(at: elapsed)
         mark = elapsed
+        self.speed = speed
     }
 }

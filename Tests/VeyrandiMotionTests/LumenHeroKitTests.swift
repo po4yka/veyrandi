@@ -92,15 +92,16 @@ struct LumenHeroKitTests {
         #expect(LumenHeroThreads.ease(2) == 1)
     }
 
-    @Test("The loop time does not jump at a speed change")
+    @Test("The loop time keeps its speed until the change and does not jump at it")
     func pace() {
-        var pace = LumenHeroPace()
-        #expect(pace.time(at: 4, speed: 1) == 4)
-        pace.change(from: 1, at: 4)
-        #expect(pace.time(at: 4, speed: 2) == 4)
-        #expect(pace.time(at: 6, speed: 2) == 8)
-        pace.change(from: 2, at: 6)
-        #expect(pace.time(at: 6, speed: 0.5) == 8)
-        #expect(pace.time(at: 10, speed: 0.5) == 10)
+        var pace = LumenHeroPace(speed: 1)
+        #expect(pace.time(at: 4) == 4)
+        pace.change(to: 2, at: 4)
+        #expect(pace.time(at: 4) == 4)
+        #expect(pace.time(at: 6) == 8)
+        pace.change(to: 0.5, at: 6)
+        #expect(pace.time(at: 6) == 8)
+        #expect(pace.time(at: 10) == 10)
+        #expect(pace.speed == 0.5)
     }
 }

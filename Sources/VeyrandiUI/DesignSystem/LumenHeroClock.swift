@@ -17,8 +17,8 @@
     struct LumenLoopGate: DynamicProperty {
         @State private var appeared = false
         @State private var visible = true
-        @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
-        @State private var hot = LumenLoop.isHot(ProcessInfo.processInfo.thermalState)
+        @State private var lowPower = false
+        @State private var hot = false
         @Environment(\.scenePhase) private var scenePhase
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -56,7 +56,7 @@
         private let content: (Double?) -> Content
         private var gate = LumenLoopGate()
         @State private var loop = LumenLoop()
-        @State private var pace = LumenHeroPace()
+        @State private var pace: LumenHeroPace
 
         static var frame: Double { 1.0 / 30.0 }
 
@@ -64,6 +64,7 @@
             self.speed = speed
             self.enabled = enabled
             self.content = content
+            _pace = State(initialValue: LumenHeroPace(speed: speed))
         }
 
         var body: some View {
@@ -71,11 +72,11 @@
             let runs = enabled && gate.runs
             gate.watch(
                 TimelineView(.animation(minimumInterval: Self.frame, paused: !runs)) { timeline in
-                    content(moves ? pace.time(at: loop.time(at: timeline.date), speed: speed) : nil)
+                    content(moves ? pace.time(at: loop.time(at: timeline.date)) : nil)
                 }
             )
             .onChange(of: runs, initial: true) { _, runs in loop.set(running: runs, at: .now) }
-            .onChange(of: speed) { old, _ in pace.change(from: old, at: loop.time(at: .now)) }
+            .onChange(of: speed) { _, speed in pace.change(to: speed, at: loop.time(at: .now)) }
         }
     }
 #endif
