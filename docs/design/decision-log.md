@@ -301,3 +301,13 @@ The owner answered the questions of the [integration record](lumen-elements-inte
 
 - The highlight band of a tilt changes a hero thread by 25 % at most, for each hero bundle. This is one value. It replaces the start value of 30 % of the entry above, the 15 % of the first limit, and the separate value of the spectrum. The [Lumen foundation](overview-visual-foundation.md#motion) has the rule; `LumenHeroBand.limit` has the value.
 - Only the hero of a root moves in a loop. Each other mark moves only as the result of an event. The aurora stays a loop: it is the light, not a mark. The [Lumen foundation](overview-visual-foundation.md#motion) and [section 10](spec/10-motion-and-feedback.md) have the rule.
+
+The owner looked at the sentence chip in the Lumen lab over six rounds and answered the questions of the [chip record](lumen-elements-chip.md) and of the [integration record](lumen-elements-integration.md#9-owner-answers-2026-11-29). The chip of a summary sentence gets a new form in production (section 4, Chip; section 9; section 10, Chip change).
+
+- The chip is not a sticker. Its mark is a round bead with a trail of light that has no trailing edge (look J of the record). The sticker stays on the trip cover.
+- The owner looked at the glass bead of the record in the production sentence and found it out of the style of the app. The bead is a solid disc of the category color with a thin rim of light. The reflection, the colored edge, the inner light, and the focus spot of Part 7 of the record are not in the app.
+- The gem in the chip is round and has no tilt. The tilt of 6 degrees stays only on a trip cover. This replaces decision 1 of the Lumen elements plan for the chip.
+- A change of the chip plays the cast: one motion with one front. It takes 0.45 s, the long duration, not the 0.9 s of the Lumen duration.
+- The chip moves only as the result of an event, as the loop rule of the entry above states.
+- The name in a chip uses the size and the weight of the sentence. This replaces Geist Medium at 0.86 of the sentence size (2026-10-07).
+- When an amount follows a chip, the English strings use the colon of the decision of 2026-10-14, as the Russian strings do.
