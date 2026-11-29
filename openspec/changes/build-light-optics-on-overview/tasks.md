@@ -9,7 +9,7 @@
 
 - [x] 2.1 `LumenPageBackdrop` draws the optics for the Overview root and puts the light in the environment; each other page and each sheet surface removes it
 - [x] 2.2 `lumenCard` draws the optical pane when the light is in the environment, with the cross-fade of a mood change
-- [x] 2.3 The scroll of the Overview root makes the folds lean
+- [x] 2.3 The light stays in place during a scroll (the lean of the folds with the scroll speed was built, rejected by the owner, and removed)
 
 ## 3. Cost of a frame
 
@@ -19,8 +19,8 @@
 ## 4. Checks
 
 - [x] 4.1 The contrast tests of the optical veil run in each configuration, and a test covers the bright color with the selected values
-- [ ] 4.2 Capture the Overview root on the device in light and dark appearance, with Reduce Transparency, and with a pushed page and a sheet
-- [ ] 4.3 Lint, the release string check, and the targeted tests pass
+- [x] 4.2 Capture the Overview root on the device in light and dark appearance, with Reduce Transparency, and with a pushed page and a sheet
+- [x] 4.3 Lint, the release string check, and the targeted tests pass
 
 ## 5. Documents
 

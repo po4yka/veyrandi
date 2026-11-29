@@ -76,29 +76,6 @@ struct LumenTiltAngleTests {
     }
 }
 
-@Suite("Scroll sway of the light optics")
-struct LumenScrollSwayTests {
-    @Test("A scroll down is positive, a scroll up is negative, and the value has a limit")
-    func direction() {
-        var down = LumenScrollSway()
-        var back = LumenScrollSway()
-        for step in 0..<20 {
-            down.move(to: Double(step) * 10, at: Double(step) / 60)
-            back.move(to: Double(step) * -100, at: Double(step) / 60)
-        }
-        #expect(down.value(at: 19.0 / 60) > 0.3)
-        #expect(back.value(at: 19.0 / 60) == -1)
-    }
-
-    @Test("The sway goes to zero after the scroll stops")
-    func settles() {
-        var sway = LumenScrollSway()
-        for step in 0..<20 { sway.move(to: Double(step) * 10, at: Double(step) / 60) }
-        #expect(abs(sway.value(at: 19.0 / 60 + 2)) < 0.001)
-        #expect(LumenScrollSway().value(at: 5) == 0)
-    }
-}
-
 @Suite("Text contrast of the light optics")
 struct LumenOpticsContrastTests {
     private static let white = SIMD3<Double>(1, 1, 1)

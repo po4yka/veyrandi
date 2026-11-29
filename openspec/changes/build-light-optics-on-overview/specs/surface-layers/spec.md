@@ -83,19 +83,19 @@ The curtain on the Overview root SHALL move only while the root is on screen, th
 - **WHEN** Increase Contrast is on and the Overview root is shown
 - **THEN** each card is the opaque card of Increase Contrast with its plain edge
 
-### Requirement: Scroll response of the light optics
+### Requirement: Light optics stay in place during a scroll
 
-While the person scrolls the Overview root, the folds of the curtain SHALL lean with the speed of the scroll and SHALL return when the scroll stops. The response SHALL NOT run with Reduce Motion or Low Power Mode.
+While the person scrolls the Overview root, the curtain SHALL stay in place on the screen, and the speed of the scroll SHALL NOT move it or change its form. A card SHALL change with its position under the curtain only.
 
 #### Scenario: Scroll
 
-- **WHEN** the person scrolls the Overview root with Reduce Motion off and Low Power Mode off
-- **THEN** the folds lean while the page moves and stand upright again after it stops
+- **WHEN** the person scrolls the Overview root up and down
+- **THEN** the folds of the curtain do not move to a side, and they are where they are with no scroll
 
-#### Scenario: Reduce Motion
+#### Scenario: Card under the curtain
 
-- **WHEN** Reduce Motion is on and the person scrolls the Overview root
-- **THEN** the curtain does not change
+- **WHEN** a card moves under the curtain during a scroll
+- **THEN** the light in the card follows the position of the card, with no change from the speed of the scroll
 
 ### Requirement: Light optics stay on the Overview root
 

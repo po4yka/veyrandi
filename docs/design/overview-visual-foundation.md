@@ -229,9 +229,8 @@ VoiceOver reads the spoken amount form
 
 ## Light optics
 
-Status (2026-11-29): the Overview root in a compact width has the page light, the
-optical veil, and the scroll response, with the values that the owner
-selected. Not built: the responses to a tilt and to a touch, and the light
+Status (2026-11-29): the Overview root in a compact width has the page light
+and the optical veil, with the values that the owner selected. Not built: the responses to a tilt and to a touch, and the light
 optics on each other root, on a pushed page, in a sheet, and in a regular
 width. Until a part is built, the values of the other sections of this brief
 stay in force for it.
@@ -328,8 +327,11 @@ shows it on the device and the owner accepts it.
     in each slab, the front of each card, and each edge; the card bends the
     light under the finger, and one haptic plays. The band of a tilt and the
     ring keep the color of the light, so a white card shows them as a tint.
-  - Scroll: the speed of the scroll makes the rays lean and makes the
-    refraction at the edges longer.
+  - Scroll: the light stays in place while its page scrolls. A card changes
+    as it moves under the curtain: its edge shows the light behind it, and
+    its top takes more light near the curtain. The speed of the scroll moves
+    nothing (owner decision 2026-11-29): a lean of the folds with that speed
+    made the light jump to each side.
   Reduce Motion and Low Power Mode stop each response. The stop conditions of
   the loops in [Motion](#motion) apply.
 - **Mood colors from the aurora lines.** The surplus mood uses the green
