@@ -56,7 +56,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 The three AvdLee Swift specialist folders were installed with the `skill-installer`
 GitHub helper at full commit revisions. Each upstream folder includes the upstream
 `LICENSE` with its copyright notice. The local Apple skills were written for this
-project; they use the repository's [PolyForm Noncommercial 1.0.0 license](../LICENSE).
+project; they use the repository's [PolyForm Noncommercial license](../LICENSE).
 
 `swiftui-pro` is the upstream `swiftui-pro` folder at the pinned revision. The
 upstream license is at the repository root, so the folder has a copy of it. Upstream
@@ -97,8 +97,8 @@ document forbids automatic sync of plaintext financial models.
 
 `axe` is the upstream `agent-plugin/skills/axe` folder at the v2.2.0 commit, with
 a copy of the upstream root license. From AXe 2.1.0 that license is GPL-3.0, not
-MIT; it applies to this folder only, and the rest of the repository keeps its PolyForm Noncommercial
-1.0.0 license. The project does not copy the upstream plugin manifests.
+MIT; it applies to this folder only, and the rest of the repository keeps its
+PolyForm Noncommercial license. The project does not copy the upstream plugin manifests.
 `.mise.toml` pins the matching AXe CLI. The project note at the top of the skill
 holds the project rules, because an agent that loads the skill does not load this
 document: `mise install` instead of Homebrew, the dedicated Simulator of

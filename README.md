@@ -248,8 +248,7 @@ Veyrandi is source-available, not open source. The project license is the
 [PolyForm Noncommercial License 1.0.0](LICENSE): it permits noncommercial use
 only, and each copy must keep the license terms and the `Required Notice` line.
 The license gives no right to use the Veyrandi name or the app icon as a brand.
-Vendored skills
-retain their own licenses.
+Vendored skills, plugins, fonts, and icons retain their own licenses.
 
 ## Native processing indicators
 
