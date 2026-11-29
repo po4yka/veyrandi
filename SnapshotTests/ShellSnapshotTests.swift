@@ -3,8 +3,6 @@ import Foundation
 import SnapshotTesting
 import SwiftUI
 import UIKit
-import VeyrandiApplication
-import VeyrandiCore
 @testable import VeyrandiUI
 import Vision
 import XCTest

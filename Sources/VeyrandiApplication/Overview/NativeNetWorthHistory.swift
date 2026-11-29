@@ -1,4 +1,3 @@
-import Foundation
 public import VeyrandiCore
 
 public struct NativeNetWorthHistory: Hashable, Sendable {
