@@ -110,7 +110,7 @@
             entry.addQuadCurve(to: CGPoint(x: lens, y: foot), control: CGPoint(x: lens - shape.bulge, y: center))
             var glass = entry
             glass.addQuadCurve(
-                to: CGPoint(x: lens, y: top), control: CGPoint(x: lens + (shape.lens > 0 ? shape.bulge : 0), y: center))
+                to: CGPoint(x: lens, y: top), control: CGPoint(x: lens + shape.bulge, y: center))
             glass.closeSubpath()
             guard paint.glass else {
                 context.stroke(glass, with: .color(paint.guide), lineWidth: paint.plain ? 2 : 1)

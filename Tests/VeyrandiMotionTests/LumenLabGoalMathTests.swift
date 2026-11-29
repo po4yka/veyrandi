@@ -39,20 +39,19 @@
             }
         }
 
-        @Test("A compact mark with the lens at its start gathers from the start and keeps its smaller gap")
-        func compactMarkGathersFromTheStart() {
-            let levels = (0..<9).map { Double($0) * 4 }
-            let center = 16.0
-            #expect(levels.map { LumenLabGoalMath.level($0, center: center, place: 0, lens: 0) } == levels)
-            for place in Self.phases where place > 0 && place < 1 {
-                let gathered = levels.map { LumenLabGoalMath.level($0, center: center, place: place, lens: 0) }
+        @Test("The compact mark of the tile gathers behind its lens and keeps its smaller gap")
+        func compactMarkKeepsItsGap() {
+            let levels = (0..<10).map { Double($0) * 2.5 }
+            let center = 11.25
+            for place in Self.phases where place > LumenLabGoalMath.lensPlace && place < 1 {
+                let gathered = levels.map { LumenLabGoalMath.level($0, center: center, place: place) }
                 #expect(zip(gathered, gathered.dropFirst()).allSatisfy { $0 < $1 })
-                #expect(gathered[8] - gathered[0] < levels[8] - levels[0])
+                #expect(gathered[9] - gathered[0] < levels[9] - levels[0])
             }
             for fraction in Self.fractions {
-                let rest = LumenLabGoalMath.rest(fraction: fraction, length: 63, gap: 6)
+                let rest = LumenLabGoalMath.rest(fraction: fraction, length: 134, gap: 8)
                 #expect(rest <= fraction)
-                #expect((1 - rest) * 63 >= 6 - 1e-9)
+                #expect((1 - rest) * 134 >= 8 - 1e-9)
             }
         }
 

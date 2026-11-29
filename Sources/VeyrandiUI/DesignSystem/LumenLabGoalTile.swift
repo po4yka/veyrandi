@@ -6,8 +6,6 @@
     enum LumenLabGoalPlace: String, CaseIterable, Identifiable, Sendable {
         case page
         case strip
-        case wedge
-        case cone
         case ring
 
         var id: String { rawValue }
@@ -16,8 +14,6 @@
             switch self {
             case .page: "Page"
             case .strip: "Strip"
-            case .wedge: "Wedge"
-            case .cone: "Cone"
             case .ring: "Ring"
             }
         }
@@ -25,8 +21,6 @@
         var shape: LumenLabGoalShape? {
             switch self {
             case .strip: LumenLabGoalShape(count: 10, bleed: 10, target: 4, over: 4, bulge: 7, gap: 8)
-            case .wedge: LumenLabGoalShape(count: 10, bleed: 10, target: 4, over: 4, bulge: 7, lens: 0, gap: 8)
-            case .cone: LumenLabGoalShape(count: 9, pitch: 4, bleed: 10, target: 4, over: 4, bulge: 8, lens: 0, gap: 6)
             case .page, .ring: nil
             }
         }
@@ -111,8 +105,8 @@
         }
 
         @ViewBuilder private var chart: some View {
-            if place == .ring || place == .cone {
-                let figure = self.figure.frame(width: LumenLabGoalTileSample.side, height: LumenLabGoalTileSample.side)
+            if place == .ring {
+                let figure = ring.frame(width: LumenLabGoalTileSample.side, height: LumenLabGoalTileSample.side)
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) {
                         figure
@@ -137,20 +131,13 @@
             }
         }
 
-        @ViewBuilder private var figure: some View {
-            if let shape = place.shape {
-                VStack(spacing: 6) {
-                    mark(shape)
-                    if !hidden { percent }
-                }
-            } else {
-                let side = Double(LumenLabGoalTileSample.side - LumenLabGoalTileSample.line)
-                let trim = OverviewChartGeometry.progressRingTrim(
-                    fraction: sample.fraction, diameter: side, lineWidth: Double(LumenLabGoalTileSample.line))
-                ZStack {
-                    LumenTileRing(trim: hidden ? nil : trim)
-                    if !hidden { percent }
-                }
+        private var ring: some View {
+            let side = Double(LumenLabGoalTileSample.side - LumenLabGoalTileSample.line)
+            let trim = OverviewChartGeometry.progressRingTrim(
+                fraction: sample.fraction, diameter: side, lineWidth: Double(LumenLabGoalTileSample.line))
+            return ZStack {
+                LumenTileRing(trim: hidden ? nil : trim)
+                if !hidden { percent }
             }
         }
 
