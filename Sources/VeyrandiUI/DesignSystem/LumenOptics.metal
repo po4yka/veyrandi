@@ -102,7 +102,7 @@ static float2 opticsCurtain(float2 point, OpticsLight light, float depth, float 
 /// The color depends on the height above the hem only, so time moves the luminance and not the hue. The
 /// weights sum to 1, so the tint is never stronger than its colors permit. `amount` gets the strength of the
 /// two curtains with no color, from 0 to 0.9.
-static float4 opticsLightAmount(float2 point, OpticsLight light, float detail, float &amount) {
+static float4 opticsLightAmount(float2 point, OpticsLight light, float detail, thread float &amount) {
     point += light.shift;
     float4 sum = float4(0.0);
     amount = 0.0;
