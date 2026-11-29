@@ -45,7 +45,7 @@ opening_brace:
   ignore_multiline_statement_conditions: true
   ignore_multiline_type_headers: true
 file_length:
-  warning: 400
+  warning: 350
   error: 600
   ignore_comment_only_lines: true
 type_body_length:
