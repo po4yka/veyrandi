@@ -41,3 +41,6 @@ node_modules/
 
 # Machine-specific Playwright MCP console and page captures.
 /.playwright-mcp/
+
+# Local material that stays out of the repository: artwork, research reports, plans.
+/private/

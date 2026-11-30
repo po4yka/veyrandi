@@ -62,7 +62,7 @@ The composition rules below are proposed defaults, not DESIGN.md rules. Ask the 
 - Use one solid ground from the palette for the series. Do not use a gradient, a rotated or floating device, a cursor, or a caption over the UI.
 - Use synthetic fixtures only. Show no real names, accounts, or amounts.
 - Keep exported images in ignored local output until the owner approves them.
-- The app icon follows [ios-app-icons](../../ios-app-icons/SKILL.md). Capture an App Preview video from the native app with `xcrun simctl io <device> recordVideo`. A tool to trim and encode it to the App Store sizes is not approved; ask the owner.
+- Capture an App Preview video from the native app with `xcrun simctl io <device> recordVideo`. A tool to trim and encode it to the App Store sizes is not approved; ask the owner.
 
 ## Review
 

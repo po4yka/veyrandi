@@ -1,6 +1,6 @@
 # Evidence
 
-Worktree branch `worktree-compact-root-header`, Simulator "iPhone 18 Pro iOS 27.0 root-header" (`1641511F`), iOS 27.0. Logs and captures are in `.local-output/compact-root-header/` of the worktree; the UI test logs are `.local-output/tests-ui-*.log`.
+Built on the branch `worktree-compact-root-header` (merged into `main` as `c6e5f5d7e`), Simulator "iPhone 18 Pro iOS 27.0 root-header" (`1641511F`), iOS 27.0. Logs and captures are in `.local-output/compact-root-header/` of the main checkout; the UI test logs are in its `ui-test-logs/` folder as `tests-ui-*.log`. The merged tree passed `./tools/lint.sh` and `xcodebuild … build-for-testing` (`.local-output/compact-root-header-merge/`).
 
 ## Checks
 

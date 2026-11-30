@@ -18,5 +18,3 @@
 *.[aA][iI] filter=lfs diff=lfs merge=lfs -text
 *.[eE][pP][sS] filter=lfs diff=lfs merge=lfs -text
 *.[sS][kK][eE][tT][cC][hH] filter=lfs diff=lfs merge=lfs -text
-# Preserve complete historical artwork download bundles.
-artwork/**/*.[zZ][iI][pP] filter=lfs diff=lfs merge=lfs -text

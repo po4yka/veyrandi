@@ -130,8 +130,7 @@ glass, and amber accents. The hood remains a defining detail of design 04.
 
 These are modern mythological costumes informed by museum sources, not exact
 archaeological reconstructions. The hood, precise patterns, and Slate palette
-remain authored choices. Read the [costume research](../artwork/veyrandi-norn/full-body-norse/research.md)
-for the source evidence and limits. Avoid modern wrap-dress lapels, corset
+remain authored choices. The costume research, with its source evidence and limits, is kept outside the repository. Avoid modern wrap-dress lapels, corset
 lacing, armour, high heels, theatrical fur, and arbitrary runes. Richness should
 come from garment construction, textile borders, and functional fasteners.
 The retained portrait sheets predate this costume revision.

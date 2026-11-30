@@ -1,0 +1,278 @@
+## MODIFIED Requirements
+
+### Requirement: Life-time wording
+
+The app SHALL name the work time of a cost as life time that the person spent, for example "6 hours of your life". The app SHALL NOT state or imply that a purchase shortens life, that it changes the time of death, or that saving extends life. A compact row MAY use a short unit, for example "6 h", and its spoken text SHALL use the full wording.
+
+#### Scenario: Wording of a cost
+
+- **WHEN** the app shows the work time of a cost in English or in Russian
+- **THEN** the text names it as hours or days of the person's life
+- **AND** the text contains no statement that the purchase reduces the length of life
+
+### Requirement: Default earning basis
+
+The app SHALL let the person select one default earning basis for a space: one job that is not archived, or one entered rate for each eligible hour. Each life-time value outside a saved work-time comparison SHALL use this basis. A selected job SHALL have priority over an entered rate, and an archived or deleted job SHALL give way to the entered rate. The entered rate SHALL be a valid amount above zero. Its currency SHALL be the currency of the earlier rate, or else the reporting currency. The app SHALL NOT save an empty, zero, negative or invalid rate when no job is selected. When no default earning basis is selected, the earning basis SHALL be unavailable for these values.
+
+#### Scenario: Select a rate
+
+- **WHEN** a person enters a default rate of 20 for each eligible hour
+- **THEN** a cost of 120 shows 6 hours of life in the life-time unit
+
+#### Scenario: No default basis
+
+- **WHEN** a person has selected no default earning basis
+- **THEN** each cost row shows the amount with no life time
+
+#### Scenario: Saved comparison keeps its inputs
+
+- **WHEN** a person changes the default earning basis
+- **THEN** a saved work-time comparison shows the same result as before the change
+
+#### Scenario: Invalid rate
+
+- **WHEN** a person enters a zero, negative or invalid rate and selects no job
+- **THEN** the save action is not available
+
+#### Scenario: Job with no entered rate
+
+- **WHEN** a person selects a job and enters no rate
+- **THEN** the person can save the basis
+
+### Requirement: Dated job rate
+
+For a selected job the app SHALL use its net pay terms effective on the record date, balance as-of date, or calculation date for a planned cost or converter. Fixed and piece pay SHALL use the reference hours of those terms. Missing terms, missing required reference hours, or a nonpositive net rate SHALL make the equivalent unavailable. An entered rate SHALL use the selected rate directly. A linked refund SHALL use the terms effective on the date of the original purchase. A refund with no link to a purchase, and the part of a refund that no link covers, SHALL use the refund date and the refund amount.
+
+#### Scenario: Pay changes after a purchase
+
+- **WHEN** a job pays EUR 10 net per hour in January and EUR 20 from February and purchases of EUR 120 occur in each month
+- **THEN** the January purchase represents 12 hours and the February purchase represents 6 hours
+- **AND** reopening January after the raise still gives 12 hours
+
+#### Scenario: Job with no applicable rate
+
+- **WHEN** the selected job has fixed pay with no reference hours on the date of a purchase
+- **THEN** the app shows the monetary value and identifies the missing hours in the detail
+
+#### Scenario: Refund with no purchase link
+
+- **WHEN** a refund of EUR 120 has no link to a purchase and the job pays EUR 20 net per hour on the refund date
+- **THEN** the refund represents 6 hours
+
+### Requirement: Period totals across rate changes
+
+The app SHALL sum exact signed time equivalents for the records included by the monetary report and round only the total for display. A linked refund SHALL reverse the covered part at the original purchase's pay and exchange basis, in the period where the monetary report includes the refund. A partial refund SHALL reverse the same share of the purchase time as the share of the purchase that it covers, and each classification of the refund SHALL receive its share of that time. The time total of the income side and the time total of the expense side SHALL each be complete or unavailable: a missing equivalent for any included record of a side SHALL make the time total of that side unavailable. When one side is unavailable, the time difference SHALL be unavailable and the other side SHALL keep its time total. An unavailable expense total SHALL remove the category shares of the period.
+
+#### Scenario: Two rates in one report
+
+- **WHEN** a report includes the January and February purchases above
+- **THEN** the period total is 18 hours
+
+#### Scenario: Full refund after a raise
+
+- **WHEN** the January purchase of EUR 120 is fully refunded in February
+- **THEN** the refund subtracts 12 hours from the February total and the two records together contribute zero hours
+
+#### Scenario: One side without a quote
+
+- **WHEN** one expense of a month has no usable quote and the income of the month has a time total
+- **THEN** the time difference of the month is unavailable
+- **AND** the income keeps its time total
+
+#### Scenario: Partial refund
+
+- **WHEN** a purchase of EUR 120 represents 12 hours and a linked refund covers EUR 60 of it
+- **THEN** the refund subtracts 6 hours
+
+### Requirement: Life time in cost views
+
+When the earning basis is available and the display unit is life time, the app SHALL show the life time in place of the amount in each cost row and in each period summary. The cost detail SHALL show the amount and the life time in both units. One day of life SHALL be 24 hours of work time. These values SHALL need no life-time profile. A cost with parts in several currencies SHALL show one life-time total: the sum of the exact hours of its parts. When a part has no equivalent, the cost detail SHALL show the reason and no total. A list of transactions SHALL show the time of the income, of the spending and of their difference for its records, and each day header SHALL show the time of its day. A cost row with no equivalent SHALL keep the amount in money.
+
+#### Scenario: Period total
+
+- **WHEN** the display unit is life time, the costs of a month are 4,800, and the earning basis is 20 for each eligible hour
+- **THEN** the period summary shows 10 days of life
+
+#### Scenario: Cost row in the money unit
+
+- **WHEN** the display unit is money
+- **THEN** the cost row shows the amount and no life time
+
+#### Scenario: Cost row without an earning basis
+
+- **WHEN** the earning basis is unavailable
+- **THEN** the cost row shows the amount with no life time
+
+#### Scenario: Cost with two currencies
+
+- **WHEN** a cost has one part of EUR 60 and one part of USD 60, and each part represents 3 hours
+- **THEN** the cost detail shows 6 hours of life
+
+#### Scenario: Cost part with no quote
+
+- **WHEN** one part of a cost has no usable quote on the record date
+- **THEN** the cost detail identifies the missing quote and shows no time total
+
+### Requirement: Unit of a life-time value
+
+A life-time value below 1 hour SHALL show whole minutes, a value below 48 hours SHALL show hours, and a value from 48 hours SHALL show days. Hours and days SHALL show at most one fraction digit. The value SHALL be rounded first, to the nearest value with a tie to the even digit, and the rounded value SHALL select the unit. A value that rounds to 60 minutes SHALL show 1 hour. A value of zero SHALL show 0 hours.
+
+#### Scenario: Hours below two days
+
+- **WHEN** a cost represents 30 hours
+- **THEN** the value shows 30 hours
+
+#### Scenario: Days from two days
+
+- **WHEN** a cost represents 60 hours
+- **THEN** the value shows 2.5 days
+
+#### Scenario: Rounded value at a limit
+
+- **WHEN** a cost represents 47.96 hours
+- **THEN** the value shows 2 days
+
+#### Scenario: Minutes below one hour
+
+- **WHEN** a cost of 15 has an earning basis of 20 for each eligible hour
+- **THEN** the value shows 45 minutes
+
+#### Scenario: Minutes that round to an hour
+
+- **WHEN** a cost represents 59.6 minutes
+- **THEN** the value shows 1 hour
+
+#### Scenario: Zero
+
+- **WHEN** a cost represents no time
+- **THEN** the value shows 0 hours
+
+### Requirement: Display unit scope
+
+The selected unit SHALL apply to costs, income, and balances on these surfaces: each transaction row and transaction detail, the summary and the day headers of the transaction list, the Overview Difference card and period summaries, and account balances in account lists and account details. The purchase check and the converter SHALL show the time of the entered amount in each display unit. Each other screen, and the Mac app, SHALL show money until a later change gives it the life-time unit.
+
+#### Scenario: Screen outside the scope
+
+- **WHEN** the life-time unit is selected and a person opens a budget
+- **THEN** the budget shows its amounts in money
+
+#### Scenario: Converter in the money unit
+
+- **WHEN** the money unit is selected, amounts are visible, and a person enters 120 in the converter with an earning basis of 20 for each eligible hour
+- **THEN** the converter shows 6 hours of life
+
+### Requirement: Display unit switch
+
+The Overview lead SHALL have one switch between the money unit and the life-time unit. The switch SHALL have one button for each unit, and assistive technology SHALL read each button with its name and its selected state. The selected unit SHALL apply on each surface of "Display unit scope". It SHALL stay selected across launches on the device. In the money unit only Overview SHALL show the switch. While the life-time unit is selected, each root screen SHALL show the switch, also during a search, so that one action returns to the money unit. An amount entry field SHALL always use money. The life-time unit SHALL have effect only while a default earning basis is available.
+
+#### Scenario: Select the life-time unit
+
+- **WHEN** a person selects the life-time unit on Overview and opens Transactions
+- **THEN** each cost row shows its life time
+- **AND** the switch is on the Transactions screen
+
+#### Scenario: Return in one action
+
+- **WHEN** the life-time unit is selected and a person uses the switch on any root screen
+- **THEN** each amount shows money again
+
+#### Scenario: Switch without a default earning basis
+
+- **WHEN** a person uses the switch and no default earning basis is selected
+- **THEN** the app opens the selection of the default earning basis
+- **AND** the unit stays money until a basis is selected
+
+#### Scenario: Save a basis from the switch
+
+- **WHEN** a person uses the life-time button with no default earning basis and saves a basis in the selection that opens
+- **THEN** the life-time unit becomes selected
+
+#### Scenario: Switch during a search
+
+- **WHEN** the life-time unit is selected and a person searches Transactions
+- **THEN** the switch stays on the screen
+
+#### Scenario: Money unit on another root
+
+- **WHEN** the money unit is selected and a person opens Transactions
+- **THEN** the Transactions screen shows no switch
+
+### Requirement: Unit switch fallbacks
+
+With Reduce Motion, in Low Power Mode, and when the device cannot draw the effect, the values and the light SHALL change with a cross-fade and no moving effect. With Hide amounts the values SHALL stay hidden and the light SHALL stay neutral. A hidden figure SHALL keep the currency mask in each display unit, so that a hidden screen does not show which unit is selected.
+
+#### Scenario: Reduce Motion
+
+- **WHEN** Reduce Motion is on and a person changes the display unit
+- **THEN** the values and the light change with a cross-fade
+- **AND** no effect moves across the screen
+
+#### Scenario: Hide amounts in the life-time unit
+
+- **WHEN** the life-time unit is selected and a person turns on Hide amounts
+- **THEN** each cost value is hidden and the light has the neutral mood
+
+#### Scenario: Low Power Mode
+
+- **WHEN** Low Power Mode is on and a person changes the display unit
+- **THEN** the values and the light change with a cross-fade
+
+#### Scenario: Hidden figure in the life-time unit
+
+- **WHEN** the life-time unit is selected and Hide amounts is on
+- **THEN** each hidden figure shows the same mask as in the money unit
+
+### Requirement: Reflection question
+
+The app SHALL show one question that asks whether the time was worth it. On Overview the question SHALL follow the sentences of the period summary in the life-time unit, when the time spent in the period is above zero. In the detail of a cost of more than one day of life the question SHALL be the footer of the time section, in each display unit. The question SHALL follow its visible time value. Hide amounts SHALL suppress the question, its layout space and its accessibility element in both display units. The only other surface permitted to show it is the life-time page provided by the life-time-reports capability.
+
+#### Scenario: Review the Overview total
+
+- **WHEN** a person views the visible period total in life time on Overview
+- **THEN** the reflection question follows that total
+
+#### Scenario: Cost of more than one day
+
+- **WHEN** a cost is 600 and the earning basis is 20 for each eligible hour
+- **THEN** the cost detail shows 30 hours of life and the question
+
+#### Scenario: Cost of less than one day
+
+- **WHEN** a cost is 120 and the earning basis is 20 for each eligible hour
+- **THEN** the cost detail shows 6 hours of life and no question
+
+#### Scenario: Hidden costs on either side of the threshold
+
+- **WHEN** the same cost detail is opened with Hide amounts on, at 20 per hour, for costs of 120, 480 and 600
+- **THEN** all three details have the same visible and accessible financial content, layout and actions in either display unit
+- **AND** none shows or speaks the question, its time or a hint that the cost exceeds 24 hours
+
+#### Scenario: Hide a visible reflection
+
+- **WHEN** Hide amounts turns on while the question is on the screen
+- **THEN** the value and the question disappear together from the screen and VoiceOver, on Overview and in the cost detail
+
+#### Scenario: Period with no time spent
+
+- **WHEN** the display unit is life time and the period has no expense time
+- **THEN** the Overview summary shows no question
+
+### Requirement: Money and time rate
+
+When the earning basis is available, the app SHALL show the rate between money and work time in both directions: the work time for one unit of the earning currency, and the amount for one hour of work time. The app SHALL convert an entered amount to work time and an entered work time to an amount with this rate. When the earning basis is unavailable, the rate SHALL be unavailable. The rate SHALL use the earning basis of the current day and its earning currency. The work time for one unit of the earning currency SHALL show in minutes with at most six fraction digits. An entered work time MAY have a fraction of a minute, and the amount SHALL be rounded to the minor unit of the currency.
+
+#### Scenario: Rate in both directions
+
+- **WHEN** the earning basis is 20 for each eligible hour
+- **THEN** the app shows 3 minutes for one currency unit
+- **AND** the app shows 20 for one hour
+
+#### Scenario: Convert time to an amount
+
+- **WHEN** the earning basis is 20 for each eligible hour and a person enters 90 minutes
+- **THEN** the app shows 30
+
+#### Scenario: Fraction of a minute
+
+- **WHEN** the earning basis is 20 for each eligible hour and a person enters 1.5 minutes
+- **THEN** the app shows 0.50

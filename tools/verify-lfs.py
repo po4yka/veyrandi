@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify staged artwork pointers and hydrated working files before checks/builds."""
+"""Verify staged graphics pointers and hydrated working files before checks/builds."""
 import argparse
 from pathlib import Path
 import re
@@ -18,19 +18,16 @@ def verify(root):
     git(root, 'lfs', 'version')
     entries = git(root, 'ls-files', '--stage', '-z').split(b'\0')
     assets = []
-    galleries = []
     errors = []
     for entry in filter(None, entries):
         metadata, raw_name = entry.split(b'\t', 1)
         mode, oid, stage = metadata.decode().split()
         name = raw_name.decode()
         path = Path(name)
-        if path.suffix.lower() in EXTENSIONS or (name.startswith('artwork/') and path.suffix.lower() == '.zip'):
+        if path.suffix.lower() in EXTENSIONS:
             assets.append((name, oid))
             if mode != '100644' or stage != '0':
-                errors.append(f'{name}: artwork must be a regular, resolved file')
-        if path.suffix == '.html' and name.startswith(('artwork/', 'docs/brand-research/')):
-            galleries.append((name, oid))
+                errors.append(f'{name}: graphic must be a regular, resolved file')
     if assets:
         names = b''.join(name.encode() + b'\0' for name, _ in assets)
         for label, flags in [('working', []), ('staged', ['--cached'])]:
@@ -51,7 +48,7 @@ def verify(root):
         paths = [name for name, _ in assets]
         for entry in filter(None, git(root, '--literal-pathspecs', 'ls-files', '-v', '-z', '--', *paths).decode().split('\0')):
             if entry[0].islower() or entry[0] == 'S':
-                errors.append(f'{entry[2:]}: artwork must not be marked assume-unchanged or skip-worktree')
+                errors.append(f'{entry[2:]}: graphic must not be marked assume-unchanged or skip-worktree')
         # No optional locks: the check never writes the index of a checkout that other sessions share. The stat
         # settings are fixed, so a user setting cannot weaken the comparison.
         stat = ('-c', 'core.fileMode=false', '-c', 'core.checkStat=default', '-c', 'core.trustctime=true',
@@ -70,7 +67,7 @@ def verify(root):
                 continue
             path = root / name
             if path.is_symlink() or not path.is_file():
-                errors.append(f'{name}: missing regular artwork file')
+                errors.append(f'{name}: missing regular graphic file')
                 continue
             with path.open('rb') as stream:
                 prefix = stream.read(128)
@@ -78,22 +75,12 @@ def verify(root):
                 errors.append(f'{name}: unresolved LFS pointer; run git lfs pull')
             elif path.stat().st_size != int(match[2]) or name in changed:
                 errors.append(f'{name}: working bytes differ from the staged LFS object; stage intentional edits')
-    for name, oid in galleries:
-        path = root / name
-        if git(root, 'cat-file', 'blob', oid).startswith(b'version https://git-lfs.github.com/spec/v1\n'):
-            errors.append(f'{name}: gallery index contains an LFS pointer; restore and stage HTML text')
-        if not path.is_file():
-            errors.append(f'{name}: missing gallery')
-        elif path.read_bytes().startswith(b'version https://git-lfs.github.com/spec/v1\n'):
-            errors.append(f'{name}: unresolved gallery LFS pointer; restore its HTML payload')
-        elif 'data:image/' in path.read_text():
-            errors.append(f'{name}: embedded image payload; reference a repository file')
     if errors:
         for error in errors:
             print(error, file=sys.stderr)
         print('Install Git LFS, run git lfs install --local and git lfs pull. Stage intentional media edits before checking.', file=sys.stderr)
         return 1
-    print(f'Artwork LFS: {len(assets)} staged assets hydrated; {len(galleries)} galleries checked.')
+    print(f'LFS: {len(assets)} staged graphics hydrated.')
     return 0
 
 
@@ -104,7 +91,7 @@ def main():
     try:
         return verify(args.repo.resolve())
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
-        print(f'Artwork LFS verification failed: {error}', file=sys.stderr)
+        print(f'LFS verification failed: {error}', file=sys.stderr)
         return 1
 
 

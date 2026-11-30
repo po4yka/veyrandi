@@ -11,17 +11,24 @@ final class NativeAnalyticsRootTests: XCTestCase {
 
     private func open(_ identifier: String, in app: XCUIApplication) {
         let element = app.shellElement(identifier)
-        reveal(element, in: app)
-        XCTAssertTrue(element.isHittable, "\(identifier) must exist")
+        XCTAssertTrue(reveal(element, in: app), "\(identifier) must be clear of the bars at the bottom")
         element.tap()
     }
 
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+    @discardableResult
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        let bars = [app.buttons["native.overview.demo.startOwn"], app.tabBars.firstMatch]
+        func clear() -> Bool {
+            guard element.exists, element.isHittable else { return false }
+            let top = bars.filter { $0.exists && !$0.frame.isEmpty }.map(\.frame.minY).min() ?? .infinity
+            return element.frame.maxY <= top
+        }
         for _ in 0..<15 {
-            guard !(element.exists && element.isHittable) else { break }
+            guard !clear() else { return true }
             app.swipeUp()
             _ = element.waitForExistence(timeout: 1)
         }
+        return clear()
     }
 
     private func back(in app: XCUIApplication) {
@@ -77,6 +84,24 @@ final class NativeAnalyticsRootTests: XCTestCase {
             "A tap on a group must open the records of its category.")
         back(in: app)
         XCTAssertTrue(first.waitForExistence(timeout: shellTimeout), "The spectrum keeps no selection after the tap.")
+    }
+
+    func testSwipeThatStartsOnTheSpectrumFanScrollsTheRootAndOpensNoPage() {
+        let app = launchAnalytics()
+        let mark = app.shellElement("native.analytics.spectrum")
+        XCTAssertTrue(mark.waitForExistence(timeout: shellTimeout), "The lead must show the spectrum.")
+        XCTAssertTrue(app.buttons["lumen.spectrum.group.0"].waitForExistence(timeout: shellTimeout))
+        let before = mark.frame
+        let start = mark.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+        start.press(
+            forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -200)), withVelocity: .default,
+            thenHoldForDuration: 0.2)
+        XCTAssertFalse(
+            app.navigationBars["Category"].waitForExistence(timeout: 1.5),
+            "A swipe that starts on the fan must open no page.")
+        XCTAssertTrue(
+            !mark.exists || mark.frame.minY < before.minY - 80,
+            "A swipe that starts on the fan must scroll the root: before \(before), after \(mark.frame).")
     }
 
     func testCashFlowReportReusesTheOverviewComponentAndStaysInAnalytics() {

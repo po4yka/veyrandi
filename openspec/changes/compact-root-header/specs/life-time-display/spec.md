@@ -4,7 +4,7 @@
 
 ### Requirement: Display unit switch
 
-The Overview root SHALL have one switch between the money unit and the life-time unit. The selected unit SHALL apply on each surface of "Display unit scope". It SHALL stay selected across launches on the device. While the life-time unit is selected, each root screen SHALL show the switch, so that one action returns to the money unit. An amount entry field SHALL always use money. On a root that shows a period row, the switch SHALL be at the trailing edge of that row, so that the switch takes no row of its own. On a root with no visible period row, and on each root at an accessibility text size, the switch SHALL be in a row of its own below the large title. In each place the switch SHALL be reachable by assistive technology, and each unit SHALL keep a touch target of at least 44 by 44 points.
+The Overview root SHALL have one switch between the money unit and the life-time unit. The switch SHALL have one button for each unit, and assistive technology SHALL read each button with its name and its selected state. The selected unit SHALL apply on each surface of "Display unit scope". It SHALL stay selected across launches on the device. In the money unit only Overview SHALL show the switch. While the life-time unit is selected, each root screen SHALL show the switch, also during a search, so that one action returns to the money unit. An amount entry field SHALL always use money. The life-time unit SHALL have effect only while a default earning basis is available. On a root that shows a period row, the switch SHALL be at the trailing edge of that row, so that the switch takes no row of its own. On a root with no visible period row, and on each root at an accessibility text size, the switch SHALL be in a row of its own below the large title. In each place the switch SHALL be reachable by assistive technology, and each unit SHALL keep a touch target of at least 44 by 44 points.
 
 #### Scenario: Select the life-time unit
 
@@ -22,6 +22,21 @@ The Overview root SHALL have one switch between the money unit and the life-time
 - **WHEN** a person uses the switch and no default earning basis is selected
 - **THEN** the app opens the selection of the default earning basis
 - **AND** the unit stays money until a basis is selected
+
+#### Scenario: Save a basis from the switch
+
+- **WHEN** a person uses the life-time button with no default earning basis and saves a basis in the selection that opens
+- **THEN** the life-time unit becomes selected
+
+#### Scenario: Switch during a search
+
+- **WHEN** the life-time unit is selected and a person searches Transactions
+- **THEN** the switch stays on the screen
+
+#### Scenario: Money unit on another root
+
+- **WHEN** the money unit is selected and a person opens Transactions
+- **THEN** the Transactions screen shows no switch
 
 #### Scenario: Switch in the period row
 

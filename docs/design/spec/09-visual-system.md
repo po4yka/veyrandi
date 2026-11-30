@@ -478,7 +478,7 @@ ornament. SF Symbols still own controls; Lucide still owns category/context glyp
 Since 2026-10-13, the sticker keeps this treatment with the ink, cover, and category
 values of the palette subsection above.
 
-Custom artwork follows the repository's `ios-app-icons` skill. In-app illustrations
+In-app illustrations
 use solid flat shapes, readable silhouettes, and sparse color. Their source art
 contains no sticker border, tilt, shadow, gradient, texture, or baked lighting.
 

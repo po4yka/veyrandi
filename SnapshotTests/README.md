@@ -20,7 +20,7 @@ A separate test, `testLargestTextTitleIsReadable`, uses Apple's Vision text reco
 data, `en_GB` or `ru_RU`, UTC, and exact comparison; `docs/testing.md` lists them. One case
 uses a right-to-left layout with an Arabic sentence, one case uses the Increase Contrast trait, one case sets Reduce Transparency through the environment value `_accessibilityReduceTransparency`, and one case draws the middle frame of the chip cast.
 
-`LumenSpectrumSnapshotTests` adds thirteen cases for the spectrum, the hero mark of the Analytics root: light and dark appearance, Increase Contrast in the two appearances, an accessibility text size, and each state of its record. Each renders at a width of 350 at 3x with synthetic data. Its baselines exist only in the profile that recorded them.
+`LumenSpectrumSnapshotTests` adds fourteen cases for the spectrum, the hero mark of the Analytics root: light and dark appearance, Increase Contrast in the two appearances, an accessibility text size, and each state of its record. Each renders at a width of 350 at 3x with synthetic data. Its baselines exist only in the profile that recorded them.
 
 `GoalMarkSnapshotTests` adds eleven cases for the goal mark of the `replace-goal-ring-with-focus` change. Six cases render the compact mark of the Overview tile at 8, 55, 99, 100, and 112 percent and with hidden amounts; five cases render the lead of the goal page at 92 percent, reached, and with hidden amounts. A hosted render draws no shader, so no case shows the film of the moment "goal reached"; `docs/testing.md` lists the cases.
 

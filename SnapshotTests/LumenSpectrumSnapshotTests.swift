@@ -87,6 +87,11 @@ final class LumenSpectrumSnapshotTests: XCTestCase {
     }
 
     @MainActor
+    func testSpectrumHiddenAccessibility3() {
+        assertSpectrumSnapshot(spectrum(Self.sample, hidden: true), look: Look(dynamicTypeSize: .accessibility3))
+    }
+
+    @MainActor
     func testSpectrumIncomplete() {
         assertSpectrumSnapshot(spectrum([752.5, 310.2, nil, 96.1, 83.77]))
     }
