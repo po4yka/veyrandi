@@ -32,7 +32,7 @@ class RecordingResultTests(unittest.TestCase):
         verify_summary(recording_summary())
 
     def test_card_cases_are_part_of_the_inventory(self):
-        self.assertEqual(len(CARD_CASES), 17)
+        self.assertEqual(len(CARD_CASES), 19)
         self.assertTrue(CARD_CASES <= CASES)
 
     def test_shell_cases_complete_the_inventory(self):
@@ -41,7 +41,7 @@ class RecordingResultTests(unittest.TestCase):
         self.assertEqual(len(HEM_CASES), 6)
         self.assertEqual(len(GOAL_CASES), 11)
         self.assertEqual(len(DAY_LINE_CASES), 5)
-        self.assertEqual(len(CASES), 71)
+        self.assertEqual(len(CASES), 73)
 
     def test_retired_hosted_sheet_cover_is_rejected(self):
         summary = recording_summary()

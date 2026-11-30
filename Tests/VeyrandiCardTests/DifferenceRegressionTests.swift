@@ -120,4 +120,13 @@ struct DifferenceRegressionTests {
         #expect(values.motionIdentity != estimate.motionIdentity)
         #expect(values.motionIdentity != negative.motionIdentity)
     }
+
+    @Test("The form of the flow sentence names each side from its value")
+    func flowForm() throws {
+        let exact = try Fixture.side("3410.00")
+        let estimated = try Fixture.side("1378.22", estimated: true)
+        #expect(DifferenceSentence.flow(income: exact, expense: estimated).form == "flow-exact-estimate")
+        #expect(DifferenceSentence.flow(income: estimated, expense: nil).form == "flow-estimate-none")
+        #expect(DifferenceSentence.flow(income: nil, expense: exact).form == "flow-none-exact")
+    }
 }
