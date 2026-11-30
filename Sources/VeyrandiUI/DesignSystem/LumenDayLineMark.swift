@@ -21,11 +21,15 @@
         let flipped: Bool
         let size: CGSize
 
-        private var step: CGFloat { size.width / CGFloat(max(line.slots.count, 1)) }
+        private var inset: CGFloat { paint.headSide / 2 }
+        private var span: CGFloat { max(size.width - 2 * inset, 1) }
+        private var step: CGFloat { span / CGFloat(max(line.slots.count, 1)) }
         private var level: CGFloat { line.hasRecords ? Self.level : size.height / 2 }
         private var positive: Color { paint.plain ? paint.ink : Lumen.income }
 
-        private func place(_ distance: CGFloat) -> CGFloat { flipped ? size.width - distance : distance }
+        private func place(_ distance: CGFloat) -> CGFloat {
+            flipped ? size.width - inset - distance : inset + distance
+        }
         private func middle(_ slot: Int) -> CGFloat { place((CGFloat(slot) + 0.5) * step) }
 
         private func strength(_ slot: Int) -> Double {
@@ -65,7 +69,7 @@
             if let selection, line.slots.indices.contains(selection) {
                 paint.head(at: CGPoint(x: middle(selection), y: level), color: paint.tint, in: &context)
             } else if line.todaySlot != nil {
-                let point = CGPoint(x: place(CGFloat(line.past) * size.width), y: level)
+                let point = CGPoint(x: place(CGFloat(line.past) * span), y: level)
                 paint.head(at: point, color: paint.tint, in: &context)
             }
             if let label, !hidden, let slot = line.slots.indices.first(where: line.breaks) {
@@ -74,9 +78,9 @@
         }
 
         private func thread(in context: inout GraphicsContext) {
-            let end = line.hasRecords ? CGFloat(line.past) * size.width : 0
-            if end < size.width {
-                context.stroke(across(end, size.width), with: .color(paint.ink.opacity(Self.out)), style: paint.style())
+            let end = line.hasRecords ? CGFloat(line.past) * span : 0
+            if end < span {
+                context.stroke(across(end, span), with: .color(paint.ink.opacity(Self.out)), style: paint.style())
             }
             guard line.hasRecords else { return }
             let shade = GraphicsContext.Shading.color(paint.ink.opacity(selection == nil ? Self.lit : Self.held))
@@ -182,8 +186,9 @@
             }
             .gesture(
                 SpatialTapGesture().onEnded { tap in
-                    guard width > 0 else { return }
-                    let part = Double(tap.location.x / width)
+                    let inset = paint.headSide / 2
+                    guard width > 2 * inset else { return }
+                    let part = Double((tap.location.x - inset) / (width - 2 * inset))
                     if let slot = line.nearest(line.slot(at: flipped ? 1 - part : part)) { select(slot) }
                 }
             )
