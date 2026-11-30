@@ -520,7 +520,36 @@ change of 5 % for each snapshot. A scrub starts after a press of 0.25 s. With a
 selection the sheet goes to the dim opacity of a chart plus 10 %, or to 60 %
 with Increase Contrast.
 
-By widget: `LumenHem`, `LumenHemScene`, `LumenHemLayout`, `LumenHemLight` (the
+Reserve values (`LumenReserveLook`; `LumenReserveMark` is the view,
+`LumenReserveScene` is the drawing, and `LumenReserve` and `LumenReserveFlow`
+are the math; the reserve is the mark of the main budget block of Planning, and
+[section 5](spec/05-cash-flow-and-chart-language.md) owns its rule). The bundle
+has the 24 threads of `LumenHeroThreads`. The pitch is 2.86 times the line,
+from 4 pt to 6 pt, and the mark limits the line to 2.6 pt, because the threads
+join above that weight. The mark has 6 pt above the bundle and below it, so it
+is 108 pt high at the default text size. Spending over the limit adds one row
+for each thread below the baseline and one more; eight threads show there at
+most. A track has the ink of a thread with no light of `LumenThreadPaint`. The
+trace at the end of a spent thread is 36 pt long, lifts by 1.2 of the pitch,
+and fades from 95 % to nothing; a thread that ends less than 36 pt before
+today has a shorter trace with a smaller lift. The exact curve is 1 pt, or
+2 pt with Increase Contrast: the ink at 55 % above the baseline, and the
+overspend color at 80 % below it. Above the threads of an overspend the
+baseline has the overspend color at 1.5 pt, or at 2.5 pt with Increase
+Contrast. In dark appearance the glow of the
+lit threads is at 55 %; Increase Contrast has no glow. The running light of a
+lit thread has the second mood color with 40 % of the ink, and the light of a
+thread below the baseline has the overspend color with 50 % of the ink. The
+speed of the loop comes from the spending to date as a part of the even pace
+to date (`LumenHeroThreads.speed(pace:)`). With a selected day the part after
+that day is at 30 %, or at 45 % with Increase Contrast, and a 5 pt dot marks
+the exact total of the day on the curve. A scrub starts after a press of
+0.25 s. The [reserve record](lumen-elements-reserve.md#part-9-the-reserve-in-the-app-2026-11-30)
+has the form and its differences from the lab.
+
+By widget: `LumenReserve`, `LumenReserveFlow`, `LumenReserveLook`,
+`LumenReserveScene`, `LumenReserveMark` (the reserve of the main budget block
+of Planning; it uses the hero kit); `LumenHem`, `LumenHemScene`, `LumenHemLayout`, `LumenHemLight` (the
 hem of the net worth history); `LumenChartCallout` (charts); `LumenTileColumns`,
 `LumenTileRanks`, `LumenTileGoal`, `LumenTileTrendLine`, `LumenTileDelta`,
 `LumenTilePressStyle` (tiles); `LumenAccountRow`, `LumenAccountMonogram`,

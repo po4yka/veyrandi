@@ -39,6 +39,7 @@ the decisions here. Each entry names the file that holds the code.
 - With an original, a newer change of the stored budget refuses the removal. (`Sources/VeyrandiApplication/Planning/NativeBudgetRemoval.swift`)
 - Every write of a budget or target advances its revision. Equal revision and state mean that no newer change exists. (`Sources/VeyrandiApplication/Planning/NativeBudgetRemoval.swift`)
 - Archive refuses while an allocation of the cash target still holds cash. (`Sources/VeyrandiApplication/Planning/NativeBudgetRemoval.swift`)
+- margin(after:) gives the amount that remained after a day, or the amount over the limit when that day is over it. It subtracts the exact amounts, so the figure of a selected day of the reserve is not a result of the plotted values. A failed subtraction gives no figure and a record in the failure log. (`Sources/VeyrandiApplication/Planning/NativeBudgetPace.swift`)
 - The first active expense-limit budget decides. A later budget does not stand in for an incomplete one. (`Sources/VeyrandiApplication/Planning/NativePlanningLead.swift`)
 
 ### VeyrandiApplication: Budget bar
@@ -427,10 +428,22 @@ the decisions here. Each entry names the file that holds the code.
 - The section computes the projection off the main actor once for each read basis and period, and discards a stale result. A quick period step keeps the old chart until the new one is ready, so the marks and the title change together. (`Sources/VeyrandiUI/Planning/NativeBudgetPaceSection.swift`)
 - A cancelled load can end after its successor started. Only the current load clears the progress flag. (`Sources/VeyrandiUI/Planning/NativeBudgetPaceSection.swift`)
 
+### VeyrandiUI: Budget reserve
+
+- The reserve gets the plotted values of NativeBudgetPace as geometry only. Each text and each spoken value comes from NativeBudgetPaceText of the exact amount. (`Sources/VeyrandiUI/Planning/NativeBudgetReserve.swift`)
+- The adapter gives the even pace line to the mark only when the line has one value for each day of the period. With a different count, or with no even pace, the tracks end on a straight line from the limit to zero. (`Sources/VeyrandiUI/Planning/NativeBudgetReserve.swift`)
+- The mood of the mark is deficit over the limit, neutral when the spending is ahead of the even pace and within the limit, and surplus in each other state, also with no even pace. The Planning root gives the same mood to its light, so the mark and the light agree. (`Sources/VeyrandiUI/Planning/NativeBudgetReserve.swift`, `Sources/VeyrandiUI/Destinations/PlanningRoot.swift`)
+- A tap selects a day, and a tap on the selected day clears the selection. A scrub needs a press of 0.25 s first, as on the Upcoming runway and the hem, because the block is a row of a list and a swipe on the mark must scroll the page. The end of a scrub clears the selection. (`Sources/VeyrandiUI/Planning/NativeBudgetReserve.swift`)
+- A tap after today selects nothing. A scrub that goes after today stays on the last day with data, so the readout does not go away while the finger is down. (`Sources/VeyrandiUI/Planning/NativeBudgetReserve.swift`)
+- The mark draws left to right and mirrors as one image for a right-to-left reading direction. The gesture is outside the mirror, so the day of a touch comes from the mirrored place. (`Sources/VeyrandiUI/Planning/NativeBudgetReserve.swift`, `Sources/VeyrandiUI/DesignSystem/LumenReserveMark.swift`)
+- The mark and its date axis are one accessibility element with the adjustable action. A decrement goes one day back from today, and an increment on the last day clears the selection, so the value is the summary of today again. The selection goes away when the count of days changes or the amounts hide. (`Sources/VeyrandiUI/Planning/NativeBudgetReserve.swift`)
+- The date axis is a layout of its own. The word Today is below the place of today and stays inside the width. The start date has no ink while today is in the first 30 % of the period, and the end date has none while today is in the last 30 %, so that Today does not cover a date; each of them keeps its place in the layout. The axis does not show at an accessibility text size, and it does not show when today is not in the period. (`Sources/VeyrandiUI/Planning/NativeBudgetReserve.swift`)
+- The card holds the selected day, because three parts read it: the figure shows the margin after that day with its date, the reserve dims the part after it, and the line of the spending of the day replaces the even pace line. (`Sources/VeyrandiUI/Planning/NativeBudgetLeadCard.swift`)
+
 ### VeyrandiUI: Budgets
 
 - The budget bar has no even-pace tick, because the domain model defines no even-pace basis. (`Sources/VeyrandiUI/Planning/NativeBudgetBar.swift`)
-- The over part keeps its container in the tree. The ink bleed then sees the flip from within to over and grows the part once from the crossing point. (`Sources/VeyrandiUI/Planning/NativeBudgetBar.swift`)
+- The budget bar has one height, 8 pt, and no ink bleed. The reserve replaced the 14 pt bar of the main budget block, and the ink bleed plays on the reserve. A budget row changes at once. (`Sources/VeyrandiUI/Planning/NativeBudgetBar.swift`)
 - The loader evaluates budgets off the main actor and drops a stale result. A newer read basis or day cancels the older task, and a result whose basis is no longer the ledger read is not shown. (`Sources/VeyrandiUI/Planning/NativeBudgetBarLoading.swift`)
 - The Check warnings never change whether Save is available. (`Sources/VeyrandiUI/Planning/NativeBudgetCheckSection.swift`)
 - The completion shows the values of the receipt of the operation, not of the draft. (`Sources/VeyrandiUI/Planning/NativeBudgetCompletion.swift`)

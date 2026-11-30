@@ -26,6 +26,8 @@ uses a right-to-left layout with an Arabic sentence, one case uses the Increase 
 
 `DayLineSnapshotTests` adds five cases for the day line, the hero mark of the Transactions root. Each case renders one board of nine synthetic states of `LumenDayLineMark` at a width of 362 at 3x: light, dark, Increase Contrast, the AX3 text size, and a right-to-left layout. One board for each appearance keeps the states of the mark in one reviewed image; `docs/testing.md` lists the states.
 
+`NativeBudgetReserveSnapshotTests` adds five cases for the reserve, the mark of the main budget block of Planning. Each case renders one board of eight states at a width of 370 at 3x: light, dark, Increase Contrast in the two appearances, and the AX3 text size. Three states render the block (`NativeBudgetLeadCard`) and five render the mark with its date axis (`NativeBudgetReserve`); `docs/testing.md` lists the states. The environment value `lumenReserveStill` stops the loop of the mark, so no case shows a running light.
+
 The bundle also includes the orb image cases in `ThinkingOrbSnapshotTests` and
 `ThinkingOrbSequenceSnapshotTests`. `HemSnapshotTests` adds six cases for the
 mark of the net worth history; `docs/testing.md` lists them. The recording verifier owns the complete
