@@ -25,6 +25,13 @@ struct NativeShaderPlanTests {
         #expect(!NativeShaderPlan.playsInkBleed(from: .incomplete, to: .over))
     }
 
+    @Test func aRunWaitsWhileItsViewIsCovered() {
+        #expect(NativeShaderPlan.run(plays: true, held: false) == .now)
+        #expect(NativeShaderPlan.run(plays: true, held: true) == .held)
+        #expect(NativeShaderPlan.run(plays: false, held: true) == .still)
+        #expect(NativeShaderPlan.run(plays: false, held: false) == .still)
+    }
+
     @Test func lensOffsetFollowsRadiusAndScale() {
         let offset = NativeShaderPlan.lensSampleOffset(radius: 18, scale: 1.35)
         #expect(abs(offset - 18 * (1 - 1 / 1.35)) < 1e-9)

@@ -311,3 +311,7 @@ The owner selected the form of the reserve, the hero mark of the Planning root, 
 - The lit threads take the tint when the spending is ahead of the even pace and within the limit. They stay neutral in that state.
 - The pitch of the threads is 4 pt at the default text size, and the reserve has room below the baseline only when something shows there.
 - Not in the app: the category color of a spent thread and the dashed line of a planned payment. `NativeBudgetPace` has no spending of a day by category and no list of planned items. The even pace line gives the planned payments to the tracks.
+
+## 2026-11-30
+
+The owner decided that the ink bleed of the reserve starts when the person can see it. The run started at the moment of the save, below the entry sheet, and it was complete before the sheet closed; the bar that the reserve replaced had the same timing. While a sheet covers the root or the block is off screen, the growth waits, and it starts after the block is visible again ([section 10](spec/10-motion-and-feedback.md)).

@@ -82,6 +82,8 @@
     private struct LumenReserveOverLayer: View {
         let look: LumenReserveLook
         let afterSave: Bool
+        @State private var covered = false
+        @State private var held = false
 
         var body: some View {
             GeometryReader { proxy in
@@ -92,10 +94,59 @@
                     scene.drawOver(in: &context)
                 }
                 .frame(width: zone.width, height: zone.height)
-                .inkBleedOnFlip(status: look.starts.isEmpty ? .within : .over, size: zone.size, afterSave: afterSave)
+                .inkBleedOnFlip(
+                    status: look.starts.isEmpty ? .within : .over, size: zone.size, afterSave: afterSave, held: held
+                )
                 .offset(x: zone.minX, y: zone.minY)
             }
+            .background { LumenReserveCoverProbe { covered = $0 } }
+            .task(id: covered) {
+                guard !covered else {
+                    held = true
+                    return
+                }
+                try? await Task.sleep(for: Motion.long)
+                if !Task.isCancelled { held = false }
+            }
             .allowsHitTesting(false)
+        }
+    }
+
+    private struct LumenReserveCoverProbe: UIViewRepresentable {
+        let onChange: (Bool) -> Void
+
+        func makeUIView(context: Context) -> Probe {
+            let probe = Probe()
+            probe.isUserInteractionEnabled = false
+            probe.isAccessibilityElement = false
+            probe.onChange = onChange
+            return probe
+        }
+
+        func updateUIView(_ probe: Probe, context: Context) {
+            probe.onChange = onChange
+        }
+
+        final class Probe: UIView {
+            var onChange: ((Bool) -> Void)?
+            private var reported: Bool?
+
+            override func tintColorDidChange() {
+                super.tintColorDidChange()
+                report()
+            }
+
+            override func didMoveToWindow() {
+                super.didMoveToWindow()
+                report()
+            }
+
+            private func report() {
+                let covered = window == nil || tintAdjustmentMode == .dimmed
+                guard covered != reported else { return }
+                reported = covered
+                Task { @MainActor [weak self] in self?.onChange?(covered) }
+            }
         }
     }
 

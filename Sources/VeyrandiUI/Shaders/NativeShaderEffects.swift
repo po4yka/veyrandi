@@ -124,18 +124,31 @@
     private struct TimedRunModifier<Trigger: Equatable>: ViewModifier {
         let trigger: Trigger
         let duration: Double
+        var held = false
         let plays: (Trigger, Trigger) -> Bool
         let effect: (AnyView, Double) -> AnyView
         @State private var start: Date?
+        @State private var waits = false
 
         func body(content: Content) -> some View {
             TimelineView(.animation(paused: start == nil)) { timeline in
                 effect(
                     AnyView(content),
-                    NativeShaderPlan.fraction(
-                        elapsed: start.map { timeline.date.timeIntervalSince($0) }, duration: duration))
+                    waits
+                        ? 0
+                        : NativeShaderPlan.fraction(
+                            elapsed: start.map { timeline.date.timeIntervalSince($0) }, duration: duration))
             }
-            .onChange(of: trigger) { old, new in start = plays(old, new) ? Date() : nil }
+            .onChange(of: trigger) { old, new in
+                let run = NativeShaderPlan.run(plays: plays(old, new), held: held)
+                waits = run == .held
+                start = run == .now ? Date() : nil
+            }
+            .onChange(of: held) { _, held in
+                guard waits, !held else { return }
+                waits = false
+                start = Date()
+            }
             .task(id: start) {
                 guard start != nil else { return }
                 try? await Task.sleep(for: .seconds(duration))
@@ -177,10 +190,12 @@
                     effect: { AnyView($0.modifier(PageFrostModifier(progress: 1 - $1))) }))
         }
 
-        func inkBleedOnFlip(status: NativeBudgetBarShares.Status, size: CGSize, afterSave: Bool) -> some View {
+        func inkBleedOnFlip(
+            status: NativeBudgetBarShares.Status, size: CGSize, afterSave: Bool, held: Bool = false
+        ) -> some View {
             modifier(
                 TimedRunModifier(
-                    trigger: status, duration: NativeShaderPlan.inkDuration,
+                    trigger: status, duration: NativeShaderPlan.inkDuration, held: held,
                     plays: { afterSave && NativeShaderPlan.playsInkBleed(from: $0, to: $1) },
                     effect: { AnyView($0.inkBleed(progress: $1, size: size)) }))
         }

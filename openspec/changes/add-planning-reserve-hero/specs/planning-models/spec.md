@@ -86,11 +86,12 @@ The reserve SHALL have one loop: a light runs along each lit thread and along ea
 - **THEN** no light runs on the reserve
 
 ### Requirement: The reserve moves on a change of its data
-A change of the spending or of the limit SHALL move the reserve to its new state with the settle motion, and at once with Reduce Motion. When a save changes the budget from within the limit to over the limit, the part below the baseline SHALL grow one time with the ink bleed. Each other cause SHALL show the final state.
+A change of the spending or of the limit SHALL move the reserve to its new state with the settle motion, and at once with Reduce Motion. When a save changes the budget from within the limit to over the limit, the part below the baseline SHALL grow one time with the ink bleed. While a sheet covers the root or the block is off screen, the growth SHALL wait, and it SHALL start after the block is visible again. Each other cause SHALL show the final state.
 
 #### Scenario: A save puts the budget over its limit
-- **WHEN** a person saves an expense that puts the main budget over its limit
-- **THEN** the part below the baseline grows one time
+- **WHEN** a person saves an expense in the entry sheet that puts the main budget over its limit
+- **THEN** the part below the baseline shows no thread while the sheet covers Planning
+- **AND** the part grows one time after the sheet closes
 
 #### Scenario: A first view of a budget over its limit
 - **WHEN** Planning opens with a main budget that is over its limit
