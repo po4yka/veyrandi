@@ -421,9 +421,12 @@ Developer membership is needed.
 
 A test class that expects Russian interface text needs the compiled String
 Catalog. `NativeNetWorthHistoryStringsTests` and `NativeNetWorthHistoryTrendTests`
-are such classes: they fail in a host run that was built with
-`swift test --build-system native`, which is the host build that needs no Metal
-toolchain. Run them in the `unit` lane:
+are such classes. They pass in the package test command of `./tools/check.sh`,
+which CI runs in its source phase, and in the `unit` lane. They fail only in a
+host run that was built with `swift test --build-system native`: that build
+compiles no String Catalog. It is a local form for a Mac where the package build
+stops at `CompileMetalFile`, and it is not a lane. On such a Mac run the two
+classes in the `unit` lane:
 `./tools/test-ios.sh unit VeyrandiShellTests/NativeNetWorthHistoryStringsTests VeyrandiShellTests/NativeNetWorthHistoryTrendTests`.
 
 `./tools/test-storekit.sh` runs the real StoreKit 2 calls against the local
@@ -696,7 +699,9 @@ more than 40 snapshots: the app gives the hem seven snapshots at most.
 `NativeCapitalHemTests` operates the hem on the Capital root: a tap, a second tap,
 Clear selection, and a press with a drag to the oldest and to the newest snapshot. It
 reads the spoken value of the mark, because AXe prints `nan` for the value of each
-adjustable element. The hem shows only with three or more complete month ends, and
+adjustable element. A second test starts a swipe on the mark, on the Capital root
+and on the net worth page of Overview, and asserts that the page scrolled and that
+no snapshot is selected. The hem shows only with three or more complete month ends, and
 the example book (`-native-test-demo`) has two. The test prepares a book with an
 account that opened 220 days before today (`openedDaysAgo:`), which gives six
 complete month ends; use such a book to see the hem on a Simulator.
