@@ -11,17 +11,24 @@ final class NativeAnalyticsRootTests: XCTestCase {
 
     private func open(_ identifier: String, in app: XCUIApplication) {
         let element = app.shellElement(identifier)
-        reveal(element, in: app)
-        XCTAssertTrue(element.isHittable, "\(identifier) must exist")
+        XCTAssertTrue(reveal(element, in: app), "\(identifier) must be clear of the bars at the bottom")
         element.tap()
     }
 
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+    @discardableResult
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        let bars = [app.buttons["native.overview.demo.startOwn"], app.tabBars.firstMatch]
+        func clear() -> Bool {
+            guard element.exists, element.isHittable else { return false }
+            let top = bars.filter { $0.exists && !$0.frame.isEmpty }.map(\.frame.minY).min() ?? .infinity
+            return element.frame.maxY <= top
+        }
         for _ in 0..<15 {
-            guard !(element.exists && element.isHittable) else { break }
+            guard !clear() else { return true }
             app.swipeUp()
             _ = element.waitForExistence(timeout: 1)
         }
+        return clear()
     }
 
     private func back(in app: XCUIApplication) {
