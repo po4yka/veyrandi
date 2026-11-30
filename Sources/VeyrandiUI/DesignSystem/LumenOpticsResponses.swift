@@ -22,6 +22,7 @@
         private var stamp: TimeInterval?
         private var filters = (x: LumenTiltFilter(), y: LumenTiltFilter())
         private var touch: (point: SIMD2<Double>, start: Date)?
+        private var profile: (query: LumenOpticsProfile.Query, values: [Float])?
         var heldTouch: SIMD4<Double>?
 
         static let settle = 4.0
@@ -41,6 +42,13 @@
                 if age >= 0, age < Self.ring { moment.touch = SIMD4(touch.point.x, touch.point.y, age, 1) }
             }
             return moment
+        }
+
+        func profile(_ query: LumenOpticsProfile.Query) -> [Float] {
+            if let profile, profile.query == query { return profile.values }
+            let values = LumenOpticsProfile.values(query)
+            profile = (query, values)
+            return values
         }
 
         func touched(at point: SIMD2<Double>) {

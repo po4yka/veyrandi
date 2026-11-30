@@ -418,6 +418,26 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - Captures of the gallery and of the Overview root on the device show a filled sky in dark appearance in each mood and bright ribbons above a colored glow in light appearance. The owner looked at this form on the device (2026-11-30) and said that it looks like an aurora.
 - The values of light appearance that the owner selected (strength 5, exposure 1.4 stops, 65 % of white) stay. The part of the rays went from 0.7 to 0.5, because the texture has a different meaning in the new form.
 
+**Cost of the aurora form (2026-11-30).** The aurora form went to `main` with no trace on the device. A trace of the Overview root on the iPhone 17 Pro Max then showed a hot device and a frame that the GPU did not finish in time.
+
+| 12 second trace | GPU time of a frame, median | Hitches | Thermal state |
+| --- | --- | --- | --- |
+| Overview root at rest, aurora form | 48.9 ms | 270 | Serious |
+| Gallery with an automatic scroll, aurora form | 30.9 ms and 35.4 ms | 323 and 379 | Serious |
+| Gallery, the old light and veil (control) | 3.4 ms | 1 | Serious |
+| Gallery, the fold form (2026-11-29) | 4.4 ms | 15 | Nominal |
+| Overview root at rest, with the profile | 13.5 ms | 3 | Nominal |
+| Gallery with an automatic scroll, with the profile | 5.2 ms | 1 | Nominal |
+| Gallery, the old light and veil (control) | 3.7 ms | 0 | Nominal |
+
+- A trace of 60 seconds of the Overview root, which the owner was asked to scroll, showed 24 to 29 displayed frames in each second and 1649 hitches: each frame was late. It does not show if a scroll was in it, so it is not a result for a scroll.
+- The cause is the form, not the heat: the control has the same time in the two thermal states. The aurora form read 13 noises for each read of the light (four along the width and two of the rays for each band, and one for the tone of the glow), and a pixel of a card reads the light two or three times. The fold form read much less.
+- The fix keeps the form. The bend of the hem, the scale of the color, the bright and dim areas, and the tone of the glow depend only on the place along the page width and on time. Swift now calculates them one time for a frame, as a table with a row for each 4 pt (`LumenOpticsProfile`), and gives the table to each shader (`Shader.Argument.floatArray`). A pixel reads two rows and makes a line between them. The noise of the rays stays in the shader. The responses object of the page keeps the table of the last frame, so the page and each card share one calculation; the time of the table moves in steps of 1/30 of a second.
+- The look is the same: on the Simulator, with a fixed seed and no motion, the mean difference between a capture before and after is 0.14 levels of 255 in light appearance and 0.09 in dark appearance, and 0.09 % of the values differ by more than 2 levels (the clock of the status bar).
+- The tilt has no part in the cost: the gallery with the tilt and with no tilt had the same time.
+- Not known: the part of the hero and of the other content in the 13.5 ms of the Overview root at rest, and the cost during a scroll by hand. The phone was hot before the first trace; the long run of the app with the expensive form is the probable cause, and this was not measured.
+- The loop of the page light does not stop in a serious thermal state. With the expensive form this let the heat and the late frames continue.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.

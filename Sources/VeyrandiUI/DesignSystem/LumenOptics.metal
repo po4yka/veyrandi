@@ -45,7 +45,33 @@ struct OpticsLight {
     float4 second;
     float4 third;
     float2 shift;
+    float2 grid;
 };
+
+/// The profile of the light along the page width. The hem of a band, the scale of its color, its bright and dim
+/// areas, and the tone of the glow depend only on the place along the width and on time, and not on the height.
+/// Swift calculates them one time for a frame (`LumenOpticsProfile`), and each pixel reads them here. Before,
+/// each pixel calculated them again, with four noises for each band; a frame of the Overview root then took
+/// about 49 ms on the GPU of a hot device, and the old light took 3 ms. A row has seven values: the bend of the
+/// hem, the slow noise, and the areas for each of the two bands, then the tone. `grid` is the place of the
+/// first row and the step between rows, in points.
+static float3 opticsBand(float x, int band, OpticsLight light, device const float *profile, int count) {
+    int rows = count / 7;
+    if (rows < 2) { return float3(0.5, 0.5, 1.0); }
+    float place = clamp((x - light.grid.x) / light.grid.y, 0.0, float(rows - 1) - 0.001);
+    int row = int(place);
+    int at = row * 7 + band * 3;
+    return mix(float3(profile[at], profile[at + 1], profile[at + 2]),
+               float3(profile[at + 7], profile[at + 8], profile[at + 9]), place - float(row));
+}
+
+static float opticsTone(float x, OpticsLight light, device const float *profile, int count) {
+    int rows = count / 7;
+    if (rows < 2) { return 0.5; }
+    float place = clamp((x - light.grid.x) / light.grid.y, 0.0, float(rows - 1) - 0.001);
+    int row = int(place);
+    return mix(profile[row * 7 + 6], profile[row * 7 + 13], place - float(row));
+}
 
 /// The shift of the light for a tilt. `motion` is the tilt (two values, in parts of gravity), the largest
 /// shift in points, and the strength of the reflection on a card.
@@ -64,13 +90,14 @@ static float2 opticsShift(float4 motion) {
 ///
 /// An earlier form made each ray the density of a folded sheet: a few bright soft streaks on a dim body. The
 /// owner saw them as defects of the display.
-static float3 opticsCurtain(float2 point, OpticsLight light, float depth, float detail) {
+static float3 opticsCurtain(
+    float2 point, OpticsLight light, float depth, float detail, device const float *profile, int count
+) {
     uint seed = uint(light.clock.y * 1000.0) * 13u + uint(depth * 71.0) + 1u;
     float t = light.clock.x;
-    float x = point.x / (200.0 - 40.0 * depth) + light.clock.z;
-    float q = opticsNoise(float2(x * 0.9 + t * 0.010, 0.5), seed);
-    float warp = 0.65 * opticsNoise(float2(x * 0.9 + 4.0 * q, t * 0.02 + 5.2), seed + 11u)
-               + 0.35 * opticsNoise(float2(x * 1.9 + 4.0 * q + 17.1, t * 0.03 + 9.1), seed + 12u);
+    float3 along = opticsBand(point.x, int(depth), light, profile, count);
+    float warp = along.x;
+    float q = along.y;
     float reach = max(light.shape.y, 1.0);
     float hem = light.shape.x + reach * (light.sky.y + 0.16 * depth + 0.42 * (warp - 0.5));
     float h = (hem - point.y) / reach;
@@ -79,10 +106,10 @@ static float3 opticsCurtain(float2 point, OpticsLight light, float depth, float 
     float grain = 0.5;
     float textured = smoothstep(0.02, 0.1, detail);
     if (textured > 0.0) {
-        float along = point.x / 30.0 + warp * 4.0 + h * 0.7 + t * 0.03;
+        float ray = point.x / 30.0 + warp * 4.0 + h * 0.7 + t * 0.03;
         float bend = h * 1.6 + t * 0.012;
-        grain = 0.6 * opticsNoise(float2(along, bend), seed + 23u)
-              + 0.4 * opticsNoise(float2(along * 2.6, bend * 1.7 + 3.1), seed + 29u);
+        grain = 0.6 * opticsNoise(float2(ray, bend), seed + 23u)
+              + 0.4 * opticsNoise(float2(ray * 2.6, bend * 1.7 + 3.1), seed + 29u);
         grain = mix(0.5, grain, textured);
     }
     float body = smoothstep(0.0, max(light.shape.z, 0.001), h)
@@ -93,8 +120,7 @@ static float3 opticsCurtain(float2 point, OpticsLight light, float depth, float 
     if (light.form.x > 1.0) { body = 1.0 - exp(-light.form.x * body); }
     // The mean of the rays is 0.55, so the light with no rays has the same amount.
     float rays = clamp(0.55 + 2.0 * light.sky.z * (grain - 0.5), 0.0, 1.0);
-    float areas = smoothstep(0.25, 0.75, opticsNoise(float2(x * 2.2 - t * 0.015, 7.0), seed + 37u));
-    float folds = light.sky.w + (1.0 - light.sky.w) * areas;
+    float folds = light.sky.w + (1.0 - light.sky.w) * along.z;
     return float3(body * mix(0.55, rays, light.form.y) * folds, h * (0.4 + 1.2 * q), crest * folds);
 }
 
@@ -103,7 +129,9 @@ static float3 opticsCurtain(float2 point, OpticsLight light, float depth, float 
 /// on an empty page. The color of a band depends on the height above its hem only, so time moves the luminance
 /// and not the hue. The weights sum to 1, so the tint is never stronger than its colors permit. `amount` gets
 /// the larger crest of the two bands with no color, from 0 to 1.
-static float4 opticsLightAmount(float2 point, OpticsLight light, float detail, thread float &amount) {
+static float4 opticsLightAmount(
+    float2 point, OpticsLight light, float detail, device const float *profile, int count, thread float &amount
+) {
     point += light.shift;
     float4 sum = float4(0.0);
     amount = 0.0;
@@ -113,7 +141,7 @@ static float4 opticsLightAmount(float2 point, OpticsLight light, float detail, t
     float bands = 0.0;
     for (int index = 0; index < 2; index++) {
         float depth = float(index);
-        float3 curtain = opticsCurtain(point, light, depth, detail);
+        float3 curtain = opticsCurtain(point, light, depth, detail, profile, count);
         float high = clamp(curtain.y * 1.2, 0.0, 1.0);
         float fringe = 0.6 * (1.0 - smoothstep(0.0, 0.14, curtain.y)) * smoothstep(-0.02, 0.0, curtain.y);
         float4 color = mix(mix(light.first, light.second, high), light.third, fringe);
@@ -124,8 +152,7 @@ static float4 opticsLightAmount(float2 point, OpticsLight light, float detail, t
     }
     float end = light.shape.x + light.shape.y * (light.sky.y + 0.45);
     float mist = (1.0 - room) * (1.0 - smoothstep(0.0, 1.0, point.y / max(end, 1.0)));
-    float tone = opticsNoise(float2(point.x / 240.0 + light.clock.z + light.clock.x * 0.005, 3.3),
-                             uint(light.clock.y * 1000.0) + 91u);
+    float tone = opticsTone(point.x, light, profile, count);
     sum += mix(light.second, light.first, tone) * mist;
     // A glow above 1 makes the light stronger. The weights give the part of the permitted alpha that the light
     // has at this point; the glow moves that part to 1 with a soft limit, so the alpha stays under the alpha
@@ -135,9 +162,11 @@ static float4 opticsLightAmount(float2 point, OpticsLight light, float detail, t
     return sum * clamp(light.form.x, 0.0, 1.0);
 }
 
-static float4 opticsLight(float2 point, OpticsLight light, float detail) {
+static float4 opticsLight(
+    float2 point, OpticsLight light, float detail, device const float *profile, int count
+) {
     float amount;
-    return opticsLightAmount(point, light, detail, amount);
+    return opticsLightAmount(point, light, detail, profile, count, amount);
 }
 
 /// A ring that goes out from a touch and fades. `touch` is the point of the screen, the seconds since the touch,
@@ -165,13 +194,14 @@ static float opticsDither(float2 position, float scale) {
 /// under the largest alpha of the three colors.
 [[ stitchable ]] half4 lumenOpticsPage(
     float2 position, half4 color, float4 clock, float4 shape, float3 form, float4 sky,
-    float4 first, float4 second, float4 third, float4 motion, float4 touch, float zoom
+    float4 first, float4 second, float4 third, device const float *profile, int count, float2 grid,
+    float4 motion, float4 touch, float zoom
 ) {
     // The view is `zoom` times smaller than the screen, and the result is drawn larger: the light has no fine
     // detail, and a scroll needs each frame in time.
     position *= zoom;
-    OpticsLight light = { clock, shape, form, sky, first, second, third, opticsShift(motion) };
-    float4 tint = opticsLight(position, light, 1.0);
+    OpticsLight light = { clock, shape, form, sky, first, second, third, opticsShift(motion), grid };
+    float4 tint = opticsLight(position, light, 1.0, profile, count);
     float most = max(first.a, max(second.a, third.a));
     tint *= min(1.0 + 1.5 * opticsRing(position, touch), max(most / max(tint.a, 0.001), 1.0));
     tint.rgb = clamp(tint.rgb + opticsDither(position, clock.w / zoom) * min(tint.a * 50.0, 1.0), 0.0, 1.0);
@@ -183,12 +213,13 @@ static float opticsDither(float2 position, float scale) {
 /// light keeps its color and its cores are brighter than white.
 [[ stitchable ]] half4 lumenOpticsCore(
     float2 position, half4 color, float4 clock, float4 shape, float3 form, float4 sky,
-    float4 first, float4 second, float4 third, float4 motion, float4 touch, float zoom
+    float4 first, float4 second, float4 third, device const float *profile, int count, float2 grid,
+    float4 motion, float4 touch, float zoom
 ) {
     position *= zoom;
-    OpticsLight light = { clock, shape, form, sky, first, second, third, opticsShift(motion) };
+    OpticsLight light = { clock, shape, form, sky, first, second, third, opticsShift(motion), grid };
     float amount;
-    opticsLightAmount(position, light, 1.0, amount);
+    opticsLightAmount(position, light, 1.0, profile, count, amount);
     // Only the part of a band just above its lower edge is brighter than white, as in an aurora.
     float core = smoothstep(0.5, 0.78, amount) * (1.0 + 1.5 * opticsRing(position, touch));
     return half4(half(clamp(core, 0.0, 1.0))) * color.a;
@@ -232,10 +263,10 @@ static float opticsDither(float2 position, float scale) {
 /// worse: 118 hitches in 12 seconds against 19, because each card then has one more pass off the screen.
 [[ stitchable ]] half4 lumenOpticsPane(
     float2 position, half4 color, float4 frame, float4 clock, float4 shape, float3 form, float4 sky,
-    float4 first, float4 second, float4 third, float4 page, float4 card,
-    float4 glass, float4 look, float4 rim, float4 guide, float4 motion, float4 touch
+    float4 first, float4 second, float4 third, device const float *profile, int count, float2 grid,
+    float4 page, float4 card, float4 glass, float4 look, float4 rim, float4 guide, float4 motion, float4 touch
 ) {
-    OpticsLight light = { clock, shape, form, sky, first, second, third, opticsShift(motion) };
+    OpticsLight light = { clock, shape, form, sky, first, second, third, opticsShift(motion), grid };
     float2 halfSize = frame.zw * 0.5;
     float2 p = position - halfSize;
     float radius = min(glass.x, min(halfSize.x, halfSize.y));
@@ -256,7 +287,7 @@ static float opticsDither(float2 position, float scale) {
     // The light that enters the top edge above this pixel, and the part of it that this card gets.
     float source = shape.x + (sky.y - 0.12) * shape.y;
     float depth = max(position.y, 0.0);
-    float4 entry = opticsLight(float2(lensed.x, source), light, exp(-depth / 25.0));
+    float4 entry = opticsLight(float2(lensed.x, source), light, exp(-depth / 25.0), profile, count);
     float near = 1.0 / (1.0 + max(frame.y - source, 0.0) / 300.0);
     float taken = near * smoothstep(-120.0, 40.0, frame.y - source);
 
@@ -273,7 +304,8 @@ static float opticsDither(float2 position, float scale) {
         float3 ray = refract(float3(0.0, 0.0, -1.0), normal, 1.0 / glass.w);
         shift = ray.xy / max(-ray.z, 0.25) * glass.z;
     }
-    float4 through = opticsLight(lensed + shift, light, mix(1.0, look.z, smoothstep(0.5, 1.0, t)));
+    float4 through = opticsLight(
+        lensed + shift, light, mix(1.0, look.z, smoothstep(0.5, 1.0, t)), profile, count);
     through *= min(1.0 + look.y * pow(1.0 - t, 1.5), 1.0 / max(through.a, 0.001));
     float3 back = page.rgb * (1.0 - through.a) + through.rgb;
     float share = look.x * (guide.w + (1.0 - guide.w) * t);
@@ -290,7 +322,7 @@ static float opticsDither(float2 position, float scale) {
     if (motion.w > 0.0 && lean > 0.0) {
         float across = (position.x + position.y) / max(frame.z + frame.w, 1.0);
         float band = (across - 0.5 - 1.2 * (motion.x - motion.y)) / 0.18;
-        float4 seen = opticsLight(float2(lensed.x + motion.x * 900.0, source), light, 0.0);
+        float4 seen = opticsLight(float2(lensed.x + motion.x * 900.0, source), light, 0.0, profile, count);
         gloss = seen * min(motion.w * lean * exp(-band * band), 1.0 / max(seen.a, 0.001));
     }
     // The ring of a touch is a band of the same light on the front. The band and the ring keep the color of
@@ -337,9 +369,10 @@ static float opticsDither(float2 position, float scale) {
 /// a scroll then lost up to 15 of 60 frames in a second, and the device got hot.
 [[ stitchable ]] half4 lumenOpticsShine(
     float2 position, half4 color, float4 frame, float4 clock, float4 shape, float3 form, float4 sky,
-    float4 first, float4 second, float4 third, float4 glass, float4 rim, float4 motion, float4 touch
+    float4 first, float4 second, float4 third, device const float *profile, int count, float2 grid,
+    float4 glass, float4 rim, float4 motion, float4 touch
 ) {
-    OpticsLight light = { clock, shape, form, sky, first, second, third, opticsShift(motion) };
+    OpticsLight light = { clock, shape, form, sky, first, second, third, opticsShift(motion), grid };
     float2 halfSize = frame.zw * 0.5;
     float2 p = position - halfSize;
     float radius = min(glass.x, min(halfSize.x, halfSize.y));
@@ -354,7 +387,7 @@ static float opticsDither(float2 position, float scale) {
 
     float source = shape.x + (sky.y - 0.12) * shape.y;
     float depth = max(position.y, 0.0);
-    float4 entry = opticsLight(float2(world.x, source), light, exp(-depth / 25.0));
+    float4 entry = opticsLight(float2(world.x, source), light, exp(-depth / 25.0), profile, count);
     float near = 1.0 / (1.0 + max(frame.y - source, 0.0) / 300.0);
     float lit = clamp(entry.a * 5.0, 0.0, 1.0) * near;
 

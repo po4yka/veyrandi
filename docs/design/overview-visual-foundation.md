@@ -277,7 +277,10 @@ owner asked to record on the same day. A value becomes a rule when a prototype
 shows it on the device and the owner accepts it.
 
 - **One light.** The light is one function in the shader language. Each
-  surface reads this function, and no surface has a light of its own. A copy
+  surface reads this function, and no surface has a light of its own. The
+  part of the light that depends only on the place along the page width is a
+  table: Swift calculates it one time for a frame, and each surface reads the
+  same table, so a pixel does not calculate that part again. A copy
   of the function in Swift, for a test of each pixel, is not built; the
   prototype has the calculated text limits below in its place.
 - **A quiet page.** On the open page the light at rest has about one third
