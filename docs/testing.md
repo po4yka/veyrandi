@@ -300,6 +300,16 @@ xcrun devicectl device process launch --device <device-udid> --terminate-existin
 
 A launch stops the app that is open on the device, so make sure that no person and no other session uses the device. Each launch has a new pattern of the light.
 
+The Overview root of a Debug build scrolls without a hand with two arguments. Use them for a trace of a scroll of the real root: the gallery has few cards and a short page, and on 2026-11-30 it did not show a cost that the Overview root had.
+
+| Argument | Value |
+| --- | --- |
+| `-overview-probe-travel` | The length of the scroll in points. The page goes from the top to this offset and back; `3400` is the full page of the example book on the iPhone 17 Pro Max |
+| `-overview-probe-period` | The time of one travel down and up in seconds; the default is `24` |
+| `-overview-probe-offset` | A fixed scroll offset in points, 3 seconds after launch, for a capture. It has no effect with `-overview-probe-travel` |
+
+The offset of the page is a function of the clock (`NativeOverviewScrollProbe`), so the start date of a trace gives the place on the page for each frame. Each `xctrace` recording leaves a raw `instruments*.ktrace` file of 3 to 11 GB in the temporary folder of the user (`getconf DARWIN_USER_TEMP_DIR`); delete it when no recorder runs. Run one recorder at a time.
+
 ### Inspect the running app
 
 AXe (pinned in `.mise.toml`, guided by the

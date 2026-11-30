@@ -74,6 +74,9 @@
                     page
                 }
             }
+            #if DEBUG
+                .modifier(NativeOverviewScrollProbe())
+            #endif
             .accessibilityIdentifier("native.accounts")
             .rootChrome(for: .overview, mood: mood)
             .environment(\.overviewCustomizePresentation, $customize)
