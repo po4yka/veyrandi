@@ -446,7 +446,7 @@ The reserve is the mark of the main budget block of Planning. The OpenSpec chang
 | The drawing on the hero kit | `LumenReserveScene.swift`, `LumenReserveMark.swift` |
 | The adapter from `NativeBudgetPace`, the day selection, the date axis, the spoken value | `NativeBudgetReserve.swift` |
 | The block | `NativeBudgetLeadCard.swift`: header, figure, sentence, reserve, even pace line |
-| The mood of the root | `PlanningRoot` gives `LumenHeroMood(pace:)` to `rootChrome(for:hero:)` |
+| The mood of the root | `PlanningRoot` gives `LumenHeroMood(pace:).lumen` to the `mood` argument of `rootChrome(for:)`, as the Capital root does |
 
 The form is the one that the owner selected: the wedge, the thread edge with the thin exact curve, the lift of the thread ends, a pitch of 4 pt, the exact scale below the baseline, a light on the overspend, and neutral threads above the even pace. The band is the kit band at 25 %.
 
@@ -462,7 +462,7 @@ The form is the one that the owner selected: the wedge, the thread edge with the
 
 ### 9.3 Where the kit did not fit
 
-1. A root cannot reach `LumenRootBackdrop(mood:hero:)`: `RootChrome` owns the backdrop. `rootChrome(for:search:mood:hero:)` now passes the hero mood. The Capital root needs the same argument for the hem.
+1. A root cannot reach `LumenRootBackdrop(mood:hero:)`: `RootChrome` owns the backdrop. The Planning root and the Capital root give the mood of their hero with the `mood` argument of `rootChrome(for:)`, so no root calls that initializer.
 2. `LumenThreadPaint.dim` has one value for each thread with no light. The reserve needs a quieter track than a thread of the current.
 3. `LumenThreadPaint.run` has no form for a short thread (see 9.2).
 4. The kit line follows the text size with no upper limit. The reserve caps it at 2.6 pt, because 24 threads in a pitch of 6 pt join above that weight.
@@ -477,7 +477,7 @@ Each log is local, below `.local-output/` of the worktree `lumen-reserve-variant
 | --- | --- | --- |
 | 1 | `swift test --build-system native --filter LumenReserveTests` | 7 tests in 1 suite passed, exit 0 (`reserve-app/host-test-1.log`). The math has no DEBUG condition and no platform condition |
 | 2 | `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/NativeBudgetReserveSnapshotTests` | 5 of 5 passed, exit 0 (`tests-snapshot-20261129T220217Z-45408.log`). Five images, each with eight states: light, dark, Increase Contrast in light and in dark, and an accessibility text size. Each recorded image was inspected before the comparison |
-| 3 | `./tools/test-ios.sh ui VeyrandiUITests/NativeCardSystemTests/testPlanningReserveSelectsADayAndStatesItsValue` | 2 of 2 passed, exit 0, with the neighbor test `testPlanningLeadStatesTheFirstBudget` (`tests-ui-20261130T005936Z-33199.log`). The test makes a budget in the example data, finds the reserve, and reads its label "Cumulative spending" and its value "Spent About 560.47 euros of the 400.00 euros limit through September 24, 2026. Over About 160.47 euros". A tap on the first day changes the value to that day and the figure to "Remaining · Sep 1"; a second tap brings the values of today back. Two runs before it did not start: the system stopped the test process, and the disk was full |
+| 3 | `./tools/test-ios.sh ui VeyrandiUITests/NativeCardSystemTests/testPlanningReserveSelectsADayAndStatesItsValue` (first run, before the merge of `main`) | 2 of 2 passed, exit 0, with the neighbor test `testPlanningLeadStatesTheFirstBudget` (`tests-ui-20261130T005936Z-33199.log`). The test makes a budget in the example data, finds the reserve, and reads its label "Cumulative spending" and its value "Spent About 560.47 euros of the 400.00 euros limit through September 24, 2026. Over About 160.47 euros". A tap on the first day changes the value to that day and the figure to "Remaining · Sep 1"; a second tap brings the values of today back. Two runs before it did not start: the system stopped the test process, and the disk was full |
 | 6 | A search of the sources for `LumenHeroClock`, `TimelineView`, and `repeatForever` | The Planning root has one hero loop: `LumenHeroClock` in `LumenReserveMark.swift`. The other timelines that the root can reach are the light, the band of a tilt, the unit change effect, and the timed shader runs; each of them is the light or the result of an event. This is a read of the code, not a measurement |
 | 8 | A search for `LumenLabReserve` and the lab launch arguments | No result in `Sources`, `App`, `Tests`, `UITests`, `SnapshotTests`, and `tools` |
 | | `mise exec -- ./tools/lint.sh` | Exit 0 (`reserve-app/lint-2.log`) |
@@ -486,10 +486,21 @@ Each log is local, below `.local-output/` of the worktree `lumen-reserve-variant
 | | `swift build --build-system native --jobs 4 --target VeyrandiMotionTests -Xswiftc -warnings-as-errors` | Exit 0 (`reserve-app/host-warnings.log`). The snapshot and UI test targets compiled in their test runs with no flag for warnings |
 | | `./tools/openspec.sh validate add-planning-reserve-hero --strict --no-interactive` | Valid |
 
+After the merge of `origin/main` `9ae2564d5` (the spectrum, the hem, the goal mark, the day line) and the ink bleed correction, each check ran again on the merged tree on 2026-11-30:
+
+| Check | Result |
+| --- | --- |
+| `mise exec -- ./tools/lint.sh` | Exit 0 (`reserve-app/lint-final.log`) |
+| `swift test --build-system native --filter "LumenReserveTests|LumenLabMathTests"` | 12 tests in 2 suites passed, exit 0 (`reserve-app/merge-host-test.log`) |
+| `mise exec -- python3 -m unittest discover -s tools/tests` | Exit 0 (`reserve-app/merge-tool-tests.log`); the recording inventory has 76 cases with the five reserve cases |
+| `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/NativeBudgetReserveSnapshotTests` | 5 of 5, exit 0 (`reserve-app/final-snapshot.log`), with the baselines of the first recording |
+| `./tools/test-ios.sh unit VeyrandiShellTests/NativeShaderPlanTests VeyrandiShellTests/NativeBudgetLeadCardTests` | 14 of 14, exit 0 (`reserve-app/final-unit.log`) |
+| `./tools/test-ios.sh ui` with the three reserve tests of `NativeCardSystemTests` | 3 of 3, exit 0 (`reserve-app/final-ui.log`) |
+
 Not verified in the app:
 
 - **The spoken value with AXe.** AXe cannot read the accessibility tree of the app while the Overview root is on screen: eight tries gave "deadlineExceeded", also with `-native-test-no-animation` and at a normal load. AXe reads the lab page of the same build. The app starts on the Overview root and has no launch argument for a different root, so AXe could not reach Planning. The UI test of gate 3 reads the label and the value of the reserve through the accessibility interface of XCTest.
-- **The motion of a data change and the ink bleed in clear frames.** The code is in the build: the view animates the total and the limit with `Motion.settle`, and the layer below the baseline has `inkBleedOnFlip` with the save state of the ledger session. No run showed them. One finding from the code: `inkBleedOnFlip` starts its run at the moment of the change, and a save comes from an entry sheet that covers the Planning root, so the growth of 0.35 s is complete before the sheet closes. The old bar had the same timing. A person sees the growth only if the run starts when the root is visible again; that is a change of the shared effect in `NativeShaderEffects.swift`, and this record did not make it. The budget of the UI test is over its limit from the start (560.47 EUR of 400 EUR), so it shows no change.
+- **The settle of a data change.** The view animates the total and the limit with `Motion.settle`. The frames of 9.6 show the state before and after a save, and no frame shows the settle itself.
 - **The hand-off in the list, the selection by a press and a drag, the adjustable action, and a right-to-left layout.**
 - **The cost of the loop.** No measurement of the production mark.
 
@@ -506,6 +517,15 @@ The reserve needs a budget, and the example data has none. State: start the app 
 - **Gate 5:** the CPU share of the process on the Planning root at rest against 12.5 % of one core.
 - **Gate 7:** the owner looks at the tracks (9.2), at the light on the overspend, and at the hand-off when the block leaves the top of the screen.
 - A synthetic form with no ledger is on the lab page: `-lumen-lab loops`.
+
+### 9.6 The ink bleed after the sheet closes (2026-11-30)
+
+The run of the ink bleed started at the moment of the change. A save comes from the entry sheet, which covers the Planning root, so the growth of 0.35 s was complete before the sheet closed; the bar that the reserve replaced had the same timing. The owner decided on 2026-11-30 that the growth starts when the person can see it.
+
+- **The rule.** `NativeShaderPlan.run(plays:held:)` gives `still`, `now`, or `held`. A timed run that is held shows its start state and starts when the hold ends. The frost effects do not use the hold.
+- **The hold of the reserve.** A probe view reports that the block is covered when a sheet dims the root or the block is out of its window (a different tab, or a row that the list removed). The hold ends the long duration (0.45 s) after the block is visible again, so the sheet is away before the growth starts. The lights of the overspend threads wait for the same hold.
+- **Evidence.** The UI test `testAnExpenseOverTheLimitGrowsTheReserveAfterTheSheetCloses` raises the first envelope of the example budget (the limit becomes 1 400 EUR), saves an expense of 2 000 EUR in Groceries, and takes 14 screenshots from the tap that closes the sheet. `reserve-app/ink-bleed-run-1/strip.png` has the overspend zone of each frame. Frames 0 to 3: the sheet is away and no thread shows below the baseline. Frame 4: the threads grow with an irregular edge. Frames 5 to 13: eight threads. The count of red pixels in the zone is 514, 514, 514, 513, 782, 1211, and then 1160 to 1243.
+- **A defect that the frames showed.** In frames 1 to 3 two dots of the running light showed on overspend threads that were not there yet. The lights now wait for the hold. A second run after that correction passed, and `reserve-app/ink-bleed-run-2/strip.png` shows frames 0 to 3 with no red mark, frame 4 with the growth, and the lights from frame 9.
 
 ## Not verified
 
