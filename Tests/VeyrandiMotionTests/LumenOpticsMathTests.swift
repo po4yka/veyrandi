@@ -127,3 +127,33 @@ struct LumenOpticsContrastTests {
         #expect(LumenOpticsContrast.luminance(mint, gain: 100) == 1)
     }
 }
+
+@Suite("Profile of the light optics along the page width")
+struct LumenOpticsProfileTests {
+    private let query = LumenOpticsProfile.Query(time: 12.5, seed: 7, offset: 2.59)
+
+    @Test("Each row has seven values from 0 to 1, and the same query gives the same values")
+    func valuesAreStableAndInRange() {
+        let values = LumenOpticsProfile.values(query)
+        #expect(values.count == LumenOpticsProfile.count * LumenOpticsProfile.width)
+        #expect(values.allSatisfy { $0 >= 0 && $0 <= 1 })
+        #expect(values == LumenOpticsProfile.values(query))
+        #expect(values != LumenOpticsProfile.values(LumenOpticsProfile.Query(time: 12.5, seed: 8, offset: 2.59)))
+    }
+
+    @Test("The bend of the hem changes little between two rows, so a line between rows follows it")
+    func theHemIsSmoothBetweenRows() {
+        let values = LumenOpticsProfile.values(query)
+        let width = LumenOpticsProfile.width
+        let steps = (1..<LumenOpticsProfile.count).map { abs(values[$0 * width] - values[($0 - 1) * width]) }
+        #expect((steps.max() ?? 1) < 0.08)
+        #expect((steps.max() ?? 0) > 0)
+    }
+
+    @Test("The noise is the value of its cell at a corner, and the hash matches the shader for a known cell")
+    func theNoiseMatchesItsCells() {
+        let corner = LumenOpticsProfile.noise(SIMD2(3, -2), 41)
+        #expect(corner == LumenOpticsProfile.hash(3, -2, 41))
+        #expect(LumenOpticsProfile.pcg(0) == 129_708_002)
+    }
+}

@@ -122,11 +122,20 @@
 
         var stopped: Bool { still || paused }
 
-        func page(at date: Date, moment: LumenOpticsMoment) -> [Shader.Argument] {
-            arguments(at: date) + moves(moment)
+        @MainActor
+        func profile(at date: Date, from responses: LumenOpticsResponses?) -> [Float] {
+            let rate = LumenOpticsProfile.rate
+            let query = LumenOpticsProfile.Query(
+                time: (Float(time(at: date)) * rate).rounded(.down) / rate, seed: Float(Self.seed.x),
+                offset: Float(Self.seed.y))
+            return responses?.profile(query) ?? LumenOpticsProfile.values(query)
         }
 
-        func pane(frame: CGRect, at date: Date, moment: LumenOpticsMoment) -> [Shader.Argument] {
+        func page(at date: Date, moment: LumenOpticsMoment, profile: [Float]) -> [Shader.Argument] {
+            arguments(at: date, profile: profile) + moves(moment)
+        }
+
+        func pane(frame: CGRect, at date: Date, moment: LumenOpticsMoment, profile: [Float]) -> [Shader.Argument] {
             let place: [Shader.Argument] = [
                 .float4(frame.minX + place.inset.x, frame.minY + place.inset.y, frame.width, frame.height)
             ]
@@ -137,10 +146,10 @@
                 .float4(Self.sheen, Self.plainLine, look.rim, look.hairline),
                 .float4(look.guide, look.guideLength, look.white, edgeShare),
             ]
-            return place + arguments(at: date) + glass + moves(moment)
+            return place + arguments(at: date, profile: profile) + glass + moves(moment)
         }
 
-        func shine(frame: CGRect, at date: Date, moment: LumenOpticsMoment) -> [Shader.Argument] {
+        func shine(frame: CGRect, at date: Date, moment: LumenOpticsMoment, profile: [Float]) -> [Shader.Argument] {
             let place: [Shader.Argument] = [
                 .float4(frame.minX + place.inset.x, frame.minY + place.inset.y, frame.width, Self.noBottom)
             ]
@@ -148,18 +157,24 @@
                 .float4(Self.radius, look.bevel, look.thickness, look.index),
                 .float4(Self.sheen, Self.plainLine, look.rim, Self.shineHeight),
             ]
-            return place + arguments(at: date) + glass + moves(moment)
+            return place + arguments(at: date, profile: profile) + glass + moves(moment)
         }
 
-        private func arguments(at date: Date) -> [Shader.Argument] {
-            let time = still ? 0 : loop.time(at: date)
+        private func time(at date: Date) -> Double {
+            still ? 0 : loop.time(at: date)
+        }
+
+        private func arguments(at date: Date, profile: [Float]) -> [Shader.Argument] {
             let light: [Shader.Argument] = [
-                .float4(time, Self.seed.x, Self.seed.y, scale),
+                .float4(time(at: date), Self.seed.x, Self.seed.y, scale),
                 .float4(place.top, Self.reach, look.edge, look.decay),
                 .float3(look.strength, look.rays, look.glow),
                 .float4(look.haze, look.level, look.grain, look.even),
             ]
-            return light + stops.map(Self.float4)
+            let table: [Shader.Argument] = [
+                .floatArray(profile), .float2(LumenOpticsProfile.origin, LumenOpticsProfile.step),
+            ]
+            return light + stops.map(Self.float4) + table
         }
 
         private func moves(_ moment: LumenOpticsMoment) -> [Shader.Argument] {
@@ -231,7 +246,8 @@
             GeometryReader { proxy in
                 TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
                     let moment = responses?.moment(at: context.date) ?? LumenOpticsMoment()
-                    let arguments = light.page(at: context.date, moment: moment) + [.float(zoom)]
+                    let profile = light.profile(at: context.date, from: responses)
+                    let arguments = light.page(at: context.date, moment: moment, profile: profile) + [.float(zoom)]
                     Rectangle().fill(.white)
                         .frame(width: proxy.size.width / zoom, height: proxy.size.height / zoom)
                         .colorEffect(Shader(function: function, arguments: arguments))
@@ -257,13 +273,14 @@
             TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
                 let date = context.date
                 let moment = responses?.moment(at: date) ?? LumenOpticsMoment()
+                let profile = light.profile(at: date, from: responses)
                 Rectangle().fill(.white)
                     .visualEffect { [light, shine] view, proxy in
                         let frame = proxy.frame(in: .global)
                         let arguments =
                             shine
-                            ? light.shine(frame: frame, at: date, moment: moment)
-                            : light.pane(frame: frame, at: date, moment: moment)
+                            ? light.shine(frame: frame, at: date, moment: moment, profile: profile)
+                            : light.pane(frame: frame, at: date, moment: moment, profile: profile)
                         return view.colorEffect(Shader(function: function, arguments: arguments))
                     }
             }
