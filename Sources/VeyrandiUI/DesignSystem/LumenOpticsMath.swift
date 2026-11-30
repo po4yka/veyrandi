@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 struct LumenTiltFilter: Sendable {
@@ -35,6 +36,15 @@ enum LumenTiltAngle {
         if pitch > .pi { pitch -= 2 * .pi }
         if pitch < -.pi { pitch += 2 * .pi }
         return SIMD2(now.x - rest.x, pitch)
+    }
+}
+
+enum LumenOpticsReach {
+    static let margin = 40.0
+
+    static func draws(_ size: CGSize, in viewport: CGRect?) -> Bool {
+        guard let viewport else { return true }
+        return viewport.insetBy(dx: 0, dy: -margin).intersects(CGRect(origin: .zero, size: size))
     }
 }
 

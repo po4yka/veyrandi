@@ -277,11 +277,13 @@
                 Rectangle().fill(.white)
                     .visualEffect { [light, shine] view, proxy in
                         let frame = proxy.frame(in: .global)
+                        let shown = LumenOpticsReach.draws(proxy.size, in: proxy.bounds(of: .scrollView))
                         let arguments =
                             shine
                             ? light.shine(frame: frame, at: date, moment: moment, profile: profile)
                             : light.pane(frame: frame, at: date, moment: moment, profile: profile)
-                        return view.colorEffect(Shader(function: function, arguments: arguments))
+                        return view.colorEffect(Shader(function: function, arguments: arguments), isEnabled: shown)
+                            .opacity(shown ? 1 : 0)
                     }
             }
             .accessibilityHidden(true)

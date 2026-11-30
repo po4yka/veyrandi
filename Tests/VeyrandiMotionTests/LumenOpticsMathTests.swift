@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 @testable import VeyrandiUI
@@ -125,6 +126,25 @@ struct LumenOpticsContrastTests {
         #expect(LumenOpticsContrast.luminance(mint, gain: 1) == LumenOpticsContrast.luminance(mint))
         #expect(LumenOpticsContrast.luminance(mint, gain: 2) > LumenOpticsContrast.luminance(mint))
         #expect(LumenOpticsContrast.luminance(mint, gain: 100) == 1)
+    }
+}
+
+@Suite("Reach of the card light in a scroll view")
+struct LumenOpticsReachTests {
+    private let card = CGSize(width: 400, height: 300)
+    private let viewport = CGRect(x: 0, y: 1000, width: 400, height: 800)
+
+    @Test("A card in the viewport or at its edge draws the light")
+    func aCardNearTheViewportDrawsTheLight() {
+        #expect(LumenOpticsReach.draws(card, in: viewport.offsetBy(dx: 0, dy: -1200)))
+        #expect(LumenOpticsReach.draws(card, in: viewport.offsetBy(dx: 0, dy: -690)))
+        #expect(LumenOpticsReach.draws(card, in: nil))
+    }
+
+    @Test("A card that is far from the viewport draws no light")
+    func aFarCardDrawsNoLight() {
+        #expect(!LumenOpticsReach.draws(card, in: viewport))
+        #expect(!LumenOpticsReach.draws(card, in: viewport.offsetBy(dx: 0, dy: -2000)))
     }
 }
 

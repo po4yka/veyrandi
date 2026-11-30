@@ -282,7 +282,11 @@ shows it on the device and the owner accepts it.
   surface reads this function, and no surface has a light of its own. The
   part of the light that depends only on the place along the page width is a
   table: Swift calculates it one time for a frame, and each surface reads the
-  same table, so a pixel does not calculate that part again. A copy
+  same table, so a pixel does not calculate that part again. A card draws
+  the light only while it is in the viewport of its scroll view or less than
+  40 pt from it (`LumenOpticsReach`): the light of a card changes in each
+  frame, so a card that is not on the screen has a cost for each frame of a
+  long page. A copy
   of the function in Swift, for a test of each pixel, is not built; the
   prototype has the calculated text limits below in its place.
 - **A quiet page.** On the open page the light at rest has about one third
