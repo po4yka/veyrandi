@@ -31,7 +31,6 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `foundation-models` | On-device Foundation Models sessions, guided generation, tools, limits | [Apple platform skills](#apple-platform-skills), MIT |
 | `widget-generator` | WidgetKit timelines, families, App Intent configuration | [Apple platform skills](#apple-platform-skills), MIT |
 | `fitness-functions` | Tests that enforce documented architecture rules, such as module boundaries | [Apple platform skills](#apple-platform-skills), MIT |
-| `ios-app-icons` | Identity discovery, icon concepts and comparison, 24 material profiles, flat illustrations, safe export, and Icon Composer 27 | Waterlemon Icon Skills 1.0.30 archive, adapted for this project; purchased by the owner with the right to modify and redistribute (`LicenseRef-Waterlemon-Purchase`) |
 | `ios-build-test` | Local check, XcodeGen, unsigned builds, dedicated Simulator tests | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `merge-session-branch` | Merge a finished child session branch into main, check and push the batch, remove the worktree and branch | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-accessibility` | Dynamic Type, VoiceOver, focus, contrast, motion, adaptive layout | Project-authored, PolyForm-Noncommercial-1.0.0 |
@@ -115,18 +114,6 @@ need the Xcode 27.1 SDK or later; with Xcode 27.0 they do not compile, even unde
 with `#available(iOS 27.1, *)`. Upstream recording scripts are
 optional tools; use them only for a requested profiling task and an authorized
 target. Their presence does not grant device or process access.
-
-## Artwork task route
-
-Use [ios-app-icons](../.agents/skills/ios-app-icons/SKILL.md)
-for custom illustrations or app-icon artwork. It derives an application brief,
-explores distinct concepts, compares actual renders, and refines a recommended
-or user-selected direction. All 24 profiles provide material-specific app-icon
-guidance and flat illustration adaptations. Linepop and Nimble are fallbacks
-after identity discovery. Repository-local tooling exports exact image sources;
-native preparation separates authored material from Composer effects.
-DESIGN.md owns palette and placement.
-Controls and category/context glyphs retain SF Symbols and Lucide.
 
 ## Native UI task routes
 
@@ -240,7 +227,7 @@ The project documents own the decisions. Use each skill for API and technique on
 | --- | --- |
 | `ux-writing` | DESIGN.md owns the product wording and states. For permission text, use `ios-privacy` instead of the referenced `generators/permission-priming`. Project overrides: "Lead with the why" yields to the purpose-clause rule of `tools/screen_text_lint.py` and the DESIGN.md section 1 screen text test, and reused identical button labels such as "Next" yield to taste review C7. The reason: direct, specific labels beat safe generic ones ([emilkowalski/skills](https://github.com/emilkowalski/skills/blob/f1090bec277140d02ed202440185ad9d02ac1490/skills/apple-design/SKILL.md) `skills/apple-design/SKILL.md`, revision `f1090bec277140d02ed202440185ad9d02ac1490`, MIT, Emil Kowalski) |
 | `typography` | DESIGN.md section 2 and [typography](typography.md) own Geist and system font roles. Accessibility checks belong to `ios-accessibility` |
-| `sf-symbols` | [Iconography](iconography.md) owns symbol choice. Motion uses `ios-motion-design`; icon artwork uses `ios-app-icons` |
+| `sf-symbols` | [Iconography](iconography.md) owns symbol choice. Motion uses `ios-motion-design`. |
 | `app-intents` | The automation features, for example F-021, F-227, F-229, F-233, and F-237, own intent scope. Intents that expose financial values need an `ios-privacy` review |
 | `foundation-models` | [Foundation Models notes](ai/foundation-models.md) and F-160 own model selection. Private Cloud Compute follows F-188, and third-party models follow [BYOK providers](ai/byok-providers.md); both need F-076 consent. A local failure never moves a request off the device |
 | `widget-generator` | DESIGN.md section 16 and F-084 own widget content, hidden mode, and the Lock Screen and StandBy rules. Do not copy its App Group `UserDefaults` or network templates; shared storage needs an `ios-privacy` review |

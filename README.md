@@ -93,11 +93,10 @@ Git metadata rules and run the fast checks before a push; see
 tracked `pre-push`, `post-checkout`, `post-commit`, and `post-merge` hooks run the
 Git LFS hooks that `git lfs install --local` writes there.
 
-Graphics and artwork bundles use Git LFS. Install the pinned tool before cloning,
+Graphics use Git LFS. Install the pinned tool before cloning,
 or run the commands above after a clone made with smudging disabled. Stage intentional
-media edits before checks. See [artwork storage](docs/artwork-storage.md) for hydration,
-contribution, CI, and history-transfer instructions.
-Run `python3 tools/verify-native-icons.py --index` to check native icon artifacts and staged delivery separately; `check.sh` includes this check.
+media edits before checks. See [graphics storage](docs/lfs-storage.md) for hydration,
+contribution, and recovery instructions.
 
 `project.yml` owns the Xcode project. After a graph change, run
 `python3 tools/verify-project.py --write` and commit the generated project with
@@ -213,7 +212,6 @@ acceptance. The `VeyrandiMac` scheme runs its own desktop UI tests. Watch suppor
 - [Name, origin, and brand meaning](docs/brand-origin.md)
 - [Mascot meaning, appearance, and character guide](docs/mascot.md)
 - [Mythology, money, time, and brand research](docs/brand-research/README.md)
-- [Unified character and symbol icon registry](artwork/index.html)
 - [Product design](DESIGN.md)
 - [Design documentation map](docs/design/README.md)
 - [Icon sources, native motion, and interaction checks](docs/iconography.md)
@@ -249,6 +247,7 @@ Veyrandi is source-available, not open source. The project license is the
 only, and each copy must keep the license terms and the `Required Notice` line.
 The license gives no right to use the Veyrandi name or the app icon as a brand.
 Vendored skills, plugins, fonts, and icons retain their own licenses.
+The project does not accept pull requests; see [CONTRIBUTING.md](CONTRIBUTING.md) for bug reports and questions.
 
 ## Native processing indicators
 
@@ -262,9 +261,3 @@ It contains synthetic examples only and is absent from Release. The public
 indicator supports separately tuned 20-point inline and 64-point regular sizes,
 Reduce Motion, and scene/scroll lifecycle suspension. Covered workflows must
 set `isActive` to false.
-
-## Artwork checkout
-
-Graphics use Git LFS. After installing the pinned tools, run `git lfs install --local`
-and `git lfs pull`. See [artwork storage](docs/artwork-storage.md) for validation
-and recovery instructions.

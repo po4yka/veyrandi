@@ -75,7 +75,7 @@ The owner decided that the settle motion token stays a timing curve (section 10)
 
 ## 2026-11-15
 
-The owner decided that SwiftUI code is the only design source (section 1, the paragraph after the root-screen lead sheet). The HTML, CSS, and JavaScript screen mockups, the design documentation index, and their tools are retired (`openspec/changes/retire-html-mockups`). The image review pages under `artwork/` and `docs/brand-research/` stay. The motion tokens stay as the table of section 10, without a token file. The requirements of the open native gaps moved to `openspec/changes/implement-open-native-gaps/open-gap-requirements.md`.
+The owner decided that SwiftUI code is the only design source (section 1, the paragraph after the root-screen lead sheet). The HTML, CSS, and JavaScript screen mockups, the design documentation index, and their tools are retired (`openspec/changes/retire-html-mockups`). The image review pages under `docs/brand-research/` stay. The motion tokens stay as the table of section 10, without a token file. The requirements of the open native gaps moved to `openspec/changes/implement-open-native-gaps/open-gap-requirements.md`.
 
 The owner set a constrained interface baseline. System text uses Footnote, Subheadline, and Body in Regular or Medium, with the label and secondary label colors; Geist display styles, navigation typography, the compact tile figure, and chart axis labels stay as exceptions, and other existing styles are recorded debt (section 2). The spacing scale adds 20 and 28 points, and custom views use fixed values for label and section gaps, row padding, icon sizes, and buttons; native controls keep their own metrics (section 9). Add a style, weight, or value only when a screen needs it.
 

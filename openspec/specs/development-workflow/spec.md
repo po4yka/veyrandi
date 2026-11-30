@@ -679,45 +679,6 @@ atomic explicit leases. Existing uncommitted work SHALL remain intact.
 - **AND** a fresh remote clone hydrates successfully after the atomic ref update
 - **AND** an unexpected remote ref change prevents publication instead of overwriting it
 
-### Requirement: Project icon skill preserves intent and design
-
-The repository SHALL expose one icon skill with all 24 Waterlemon styles,
-illustration and app-icon modes, and current Veyrandi design rules. Linepop for
-illustrations and Nimble for app icons SHALL be fallbacks after
-identity discovery. Subject and palette choices SHALL survive style selection.
-In-app illustrations SHALL remain flat; app-icon concepts MAY use purposeful
-material, lighting, texture, and depth. Production source layers SHALL distinguish
-inherent artwork treatment from effects supplied by the native renderer. The
-default palette of the color token source and sparse sticker presentation SHALL
-remain application design defaults.
-
-#### Scenario: Select a material style
-- **WHEN** a contributor selects a style based on gloss, texture, or glass
-- **THEN** its reference explains a distinct material recipe for app icons and a flat illustration adaptation
-- **AND** requested subject anatomy and palette roles remain intact
-
-### Requirement: Icon exports identify and validate their source
-
-The exporter MUST require an explicit PNG source and SHALL never discover a
-global latest image. It MUST decode and validate a square image, preserve alpha,
-and produce a 1024-pixel PNG, small previews, and a technical manifest in a unique
-directory. Names SHALL preserve Unicode safely and input text SHALL remain data.
-
-#### Scenario: Export an explicit image
-- **WHEN** a valid square PNG is supplied while unrelated newer images exist
-- **THEN** the output derives only from the supplied image and records its hash
-- **AND** existing files remain unchanged, including under concurrent exports
-
-#### Scenario: Export Unicode names with an ASCII process environment
-- **WHEN** a valid source and Unicode subject are supplied with an ASCII locale or stdout encoding
-- **THEN** export succeeds and returns the artifact path as UTF-8
-- **AND** the manifest preserves the subject as UTF-8
-
-#### Scenario: Reject invalid input or failed conversion
-- **WHEN** a source is missing, corrupt, not PNG, nonsquare, or conversion fails
-- **THEN** the command fails without publishing a completed artifact
-- **AND** missing conversion tools fail explicitly
-
 ### Requirement: Archived skill sources remain verifiable
 
 Skill validation SHALL accept archive sources with a filename, version, and
@@ -1048,7 +1009,7 @@ Veyrandi screens SHALL be designed, reviewed, and accepted in SwiftUI code. The 
 
 - **WHEN** the repository check runs
 - **THEN** no screen mockup exists under `docs/design/` and no check or test reads one
-- **AND** the image review pages under `artwork/` and `docs/brand-research/` stay, because they are not screen mockups
+- **AND** the image review pages under `docs/brand-research/` stay, because they are not screen mockups
 
 ### Requirement: Accepted shell launch fixtures open a prepared book
 

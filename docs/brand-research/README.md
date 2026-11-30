@@ -8,10 +8,7 @@ production app icon, or implement financial behavior.
 
 ## Reading map
 
-The [unified icon registry](../../artwork/index.html) combines the retained
-character and symbol designs, with links to descriptions, prompts, full-body
-studies, and historical galleries. [Registry notes](../../artwork/registry.md)
-define the scope and ID namespaces.
+The icon registry, the generated images, and the full-body studies are kept outside the repository.
 
 | Material | What it adds | Type |
 | --- | --- | --- |
@@ -20,16 +17,13 @@ define the scope and ID namespaces.
 | [Buying time and well-being](buying-time-and-wellbeing.md) | Original studies, observational and experimental distinctions, effect limits, and unpaid-care context. | Empirical and official statistical research. |
 | [Symbols and visual metaphors](symbols-and-visual-metaphors.md) | A source-to-interpretation atlas for threads, care, marks, and open hands. | Authored visual interpretation. |
 | [Money symbols for icon studies](money-symbol-icon-directions.md) | Eight coin, purse, scale, and silver directions that connect the norn motifs with money; literary, museum, and modern design evidence stay separate. | Source research and authored icon proposals. |
-| [Selected symbol icons](symbol-icons/README.md) · [Offline gallery](symbol-icons/index.html) | Fourteen owner-selected renders with original PNGs, exports, prompts, references, descriptions, and retained audit observations. | Selected concept archive; no production integration. |
 | [Time metaphor and language](time-metaphor-and-language.md) | Scope, different life circumstances, and English/Russian draft explanations using existing contracts. | Editorial proposals. |
 | [Mascot story and scenes](mascot-story-and-scenes.md) | One explicitly modern fictional story and six optional scene briefs. | Original creative proposals. |
 
 ## Important distinctions
 
-The owner selected the fourteen archived symbol concepts on 2026-10-16 for
-repository retention and further work. This selection does not choose one final
-app icon or change the product appearance rules. Earlier audit recommendations
-remain review observations and do not override the owner's selection.
+The owner selected fourteen symbol concepts on 2026-10-16 for further work; the images are kept outside the repository. This selection does not choose one final
+app icon or change the product appearance rules.
 
 The mythological texts supply several images, not a complete portrait of a
 single figure. The name Veyrandi remains the owner's modern formation.

@@ -333,8 +333,7 @@ device hears it; use one of them as the evidence of a spoken value.
 Then it starts all source checks at the same time, each with its own log in
 `.local-output/check/`, and waits for all of them. If a check fails, it prints the
 name and the log of each failed check and stops before the package tests. Last, it
-runs the package tests and the coverage floor. The icon validator reuses its pixel
-result while its script and both icon manifests are unchanged, and the artwork check
+runs the package tests and the coverage floor. The graphics LFS check
 trusts Git's stat-based comparison of the working files with the index.
 
 `./tools/check.sh` uses four compilation jobs and a Swift Testing parallelization

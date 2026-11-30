@@ -831,27 +831,17 @@ The local check command SHALL first check the pinned tool versions. It SHALL the
 
 ### Requirement: Source checks reuse unchanged artifact results
 
-A source check MAY skip work only when its inputs are provably unchanged since a passing run. The icon validator SHALL skip only the pixel comparisons, and only when a stamp from a passing run matches a digest of the validator script and both icon manifests. It SHALL still read every icon file, check its pinned SHA-256, and decode its PNG structure. The artwork LFS check SHALL use Git's comparison of working files with the index instead of a full rehash, and it SHALL reject artwork entries that Git does not compare because they are marked assume-unchanged or skip-worktree. A reused result SHALL be reported as reused.
+A source check MAY skip work only when its inputs are provably unchanged since a passing run. The graphics LFS check SHALL use Git's comparison of working files with the index instead of a full rehash, and it SHALL reject graphics entries that Git does not compare because they are marked assume-unchanged or skip-worktree. A reused result SHALL be reported as reused.
 
-#### Scenario: Unchanged icon manifests
+#### Scenario: An edited graphics file
 
-- **WHEN** the validator script and both icon manifests equal those of the last passing run
-- **THEN** the icon validator skips the pixel comparisons, still checks every hash and PNG structure, and says that the pixels match the last pass
+- **WHEN** the bytes of a hydrated graphics file differ from its staged LFS object
+- **THEN** the graphics LFS check fails and names the file
 
-#### Scenario: A refreshed hash after a passing run
+#### Scenario: A hidden graphics entry
 
-- **WHEN** a layer image changes and its manifest hash is updated after a passing run
-- **THEN** the stamp does not match and the icon validator compares the pixels again and rejects the drift
-
-#### Scenario: An edited artwork file
-
-- **WHEN** the bytes of a hydrated artwork file differ from its staged LFS object
-- **THEN** the artwork LFS check fails and names the file
-
-#### Scenario: A hidden artwork entry
-
-- **WHEN** an artwork entry is marked assume-unchanged or skip-worktree
-- **THEN** the artwork LFS check fails and names the entry
+- **WHEN** a graphics entry is marked assume-unchanged or skip-worktree
+- **THEN** the graphics LFS check fails and names the entry
 
 ### Requirement: Measured outside-menu dismissal
 

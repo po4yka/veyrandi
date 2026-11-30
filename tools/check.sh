@@ -40,8 +40,7 @@ start() {
   names+=("$name")
   pids+=("$!")
 }
-start artwork-lfs python3 tools/verify-artwork-lfs.py
-start native-icons python3 tools/verify-native-icons.py --index
+start lfs python3 tools/verify-lfs.py
 start specs ./tools/check-specs.sh
 start actionlint actionlint
 start zizmor zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github

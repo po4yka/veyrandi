@@ -6,11 +6,12 @@ development branch and must pass the repository checks.
 
 ## Report a vulnerability
 
-This repository is private. Report a vulnerability directly to the maintainer
-through a private channel. Do not put exploit details, credentials, or private
-financial data in an issue or pull request. Include the affected commit, impact,
-and a minimal reproduction with synthetic data. Do not access another person's
-data to demonstrate an issue.
+Use GitHub private vulnerability reporting: open the Security tab of this
+repository and select "Report a vulnerability". Do not open a public issue for a
+vulnerability. Do not put exploit details, credentials, or private financial data
+in an issue or pull request. Include the affected commit, impact, and a minimal
+reproduction with synthetic data. Do not access another person's data to
+demonstrate an issue.
 
 The maintainer reviews private reports and coordinates a fix. No response time
 or bug bounty is promised.

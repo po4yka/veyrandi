@@ -104,4 +104,4 @@ For custom-symbol requests: the 6-step authoring checklist above with per-step s
 - https://developer.apple.com/videos/play/wwdc2023/10258/ (Animate symbols)
 - https://developer.apple.com/videos/play/wwdc2022/10158/ (Variable Color)
 - https://developer.apple.com/design/human-interface-guidelines/sf-symbols
-- Related skills: `../ios-motion-design/SKILL.md` (symbol motion), `../typography/SKILL.md` (font pairing), `../ios-app-icons/SKILL.md` (app icons are NOT symbols)
+- Related skills: `../ios-motion-design/SKILL.md` (symbol motion), `../typography/SKILL.md` (font pairing)
