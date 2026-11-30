@@ -7,6 +7,11 @@
         static let range = 200.0
     }
 
+    @MainActor @Observable
+    final class LumenCover {
+        var isCovered = false
+    }
+
     struct LumenBackdrop: View {
         let mood: LumenMood
         var scrolled = 0.0
@@ -91,14 +96,14 @@
         @Environment(\.horizontalSizeClass) private var width
         @State private var scroll = LumenScroll()
         @State private var onScreen = false
-        @State private var covered = false
+        @State private var cover = LumenCover()
         @State private var inSheet: Bool?
         @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         @Environment(\.lumenLightBehind) private var lightBehind
 
         func body(content: Content) -> some View {
             let animated = LumenLoop.runs(
-                onScreen: onScreen, sceneActive: scenePhase == .active, covered: covered || inSheet != false,
+                onScreen: onScreen, sceneActive: scenePhase == .active, covered: cover.isCovered || inSheet != false,
                 reduceMotion: reduceMotion, lowPower: lowPower)
             let usesOptics = optics && width == .compact && contrast != .increased && !reduceTransparency
             if lightBehind {
@@ -118,7 +123,7 @@
 
         private func lit(_ content: some View, animated: Bool, plain: Bool) -> some View {
             content
-                .environment(\.lumenCovered, covered)
+                .environment(\.lumenCover, cover)
                 .scrollContentBackground(.hidden)
                 .background {
                     Group {
@@ -128,7 +133,7 @@
                                 .opacity(fadesIn && reduceMotion && !onScreen ? 0 : 1)
                                 .animation(Motion.settle(Motion.reduced), value: onScreen)
                         }
-                        LumenCoverProbe(onChange: { covered = $0 }, onSheet: { inSheet = $0 })
+                        LumenCoverProbe(onChange: { cover.isCovered = $0 }, onSheet: { inSheet = $0 })
                     }
                     .accessibilityHidden(true)
                 }
@@ -219,7 +224,7 @@
 
     extension EnvironmentValues {
         @Entry var lumenLightBehind = false
-        @Entry var lumenCovered = false
+        @Entry var lumenCover: LumenCover?
     }
 
     extension View {

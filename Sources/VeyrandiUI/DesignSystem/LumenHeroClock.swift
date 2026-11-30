@@ -9,13 +9,13 @@
         @State private var hot = false
         @Environment(\.scenePhase) private var scenePhase
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @Environment(\.lumenCovered) private var covered
+        @Environment(\.lumenCover) private var cover
 
         var moves: Bool { !reduceMotion }
 
         var runs: Bool {
             LumenLoop.Hero(
-                onScreen: appeared && visible, sceneActive: scenePhase == .active, covered: covered,
+                onScreen: appeared && visible, sceneActive: scenePhase == .active, covered: cover?.isCovered ?? false,
                 reduceMotion: reduceMotion, lowPower: lowPower, hot: hot
             ).runs
         }
