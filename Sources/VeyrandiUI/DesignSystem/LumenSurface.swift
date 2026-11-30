@@ -60,26 +60,52 @@
     private struct LumenOpticsTouch: ViewModifier {
         let pane: LumenOpticsLight?
         @Environment(\.lumenOpticsResponses) private var responses
-        @GestureState private var press: CGPoint?
+
+        func body(content: Content) -> some View {
+            content.gesture(
+                LumenOpticsHold(isEnabled: pane != nil) { point in
+                    guard let pane, !pane.stopped else { return }
+                    let inset = pane.place.inset
+                    responses?.touched(at: SIMD2(point.x + inset.x, point.y + inset.y))
+                })
+        }
+    }
+
+    private struct LumenOpticsHold: UIGestureRecognizerRepresentable {
+        let isEnabled: Bool
+        let began: (CGPoint) -> Void
 
         private static let hold = 0.12
         private static let slack = 10.0
 
-        func body(content: Content) -> some View {
-            content
-                .simultaneousGesture(
-                    LongPressGesture(minimumDuration: Self.hold, maximumDistance: Self.slack)
-                        .simultaneously(with: DragGesture(minimumDistance: 0, coordinateSpace: .global))
-                        .updating($press) { value, state, _ in
-                            if value.first == true { state = state ?? value.second?.startLocation }
-                        },
-                    isEnabled: pane != nil
-                )
-                .onChange(of: press) { old, new in
-                    guard old == nil, let new, let pane, !pane.stopped else { return }
-                    let inset = pane.place.inset
-                    responses?.touched(at: SIMD2(new.x + inset.x, new.y + inset.y))
-                }
+        final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+            func gestureRecognizer(
+                _ gestureRecognizer: UIGestureRecognizer,
+                shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+            ) -> Bool {
+                true
+            }
+        }
+
+        func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator {
+            Coordinator()
+        }
+
+        func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
+            let recognizer = UILongPressGestureRecognizer()
+            recognizer.minimumPressDuration = Self.hold
+            recognizer.allowableMovement = Self.slack
+            recognizer.cancelsTouchesInView = false
+            recognizer.delegate = context.coordinator
+            return recognizer
+        }
+
+        func updateUIGestureRecognizer(_ recognizer: UILongPressGestureRecognizer, context: Context) {
+            recognizer.isEnabled = isEnabled
+        }
+
+        func handleUIGestureRecognizerAction(_ recognizer: UILongPressGestureRecognizer, context: Context) {
+            if recognizer.state == .began { began(context.converter.location(in: .global)) }
         }
     }
 

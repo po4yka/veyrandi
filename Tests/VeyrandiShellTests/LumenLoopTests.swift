@@ -82,5 +82,32 @@
             responses.stop()
             #expect(responses.moment(at: .now).tilt == .zero)
         }
+
+        @Test @MainActor func aPageStopsOnlyItsOwnPlaceInTheSharedReader() {
+            let reader = LumenLoopTestReader()
+            let first = LumenOpticsResponses(motion: reader)
+            let second = LumenOpticsResponses(motion: reader)
+            first.start()
+            second.start()
+            #expect(reader.samples.count == 2)
+            first.stop()
+            first.stop()
+            #expect(Array(reader.samples.keys) == [ObjectIdentifier(second)])
+            second.stop()
+            #expect(reader.samples.isEmpty)
+        }
+    }
+
+    @MainActor
+    private final class LumenLoopTestReader: LumenOpticsMotion {
+        var samples: [ObjectIdentifier: @MainActor (SIMD3<Double>, TimeInterval) -> Void] = [:]
+
+        func start(_ owner: ObjectIdentifier, sample: @escaping @MainActor (SIMD3<Double>, TimeInterval) -> Void) {
+            samples[owner] = sample
+        }
+
+        func stop(_ owner: ObjectIdentifier) {
+            samples[owner] = nil
+        }
     }
 #endif
