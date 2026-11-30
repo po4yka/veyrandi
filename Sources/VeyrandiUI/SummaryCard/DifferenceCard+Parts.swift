@@ -129,8 +129,7 @@ struct DifferenceCardText: View {
 extension DifferenceSentence {
     var form: String {
         switch self {
-        case .flow(let income, let expense):
-            "flow-\(String(describing: income?.isEstimated))-\(String(describing: expense?.isEstimated))"
+        case .flow(let income, let expense): "flow-\(Self.side(income))-\(Self.side(expense))"
         case .largest: "largest"
         case .tie: "tie"
         case .tieCount: "tieCount"
@@ -149,5 +148,10 @@ extension DifferenceSentence {
         case .error: "error"
         case .hidden: "hidden"
         }
+    }
+
+    private static func side(_ side: DifferenceTotals.Side?) -> String {
+        guard let side else { return "none" }
+        return side.isEstimated ? "estimate" : "exact"
     }
 }

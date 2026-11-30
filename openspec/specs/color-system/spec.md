@@ -167,7 +167,7 @@ The reporting-currency and daily-logging footer explanations SHALL use the exist
 
 ### Requirement: Chip light contrast
 
-The token source SHALL store the peak alpha values of the chip light: the trail, the focus spot, and the flat fill. The lit color of a category SHALL be its dark appearance value. The token gate SHALL fail when the label color on the lit color at these peak values, on a surface of the mode, is below the text floor of that mode, or when the dark value of a category is not lighter than its light value.
+The token source SHALL store the peak alpha values of the chip light: the trail and the flat fill. The lit color of a category SHALL be its dark appearance value. The token gate SHALL fail when the label color on the lit color at these peak values, on a surface of the mode, is below the text floor of that mode, or when the dark value of a category is not lighter than its light value.
 
 #### Scenario: A chip light that is too strong
 

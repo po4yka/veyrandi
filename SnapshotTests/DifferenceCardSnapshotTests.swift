@@ -12,7 +12,7 @@ final class DifferenceCardSnapshotTests: XCTestCase {
     private static let housingColor = Color(red: 0.49, green: 0.36, blue: 0.26)
 
     private enum Look {
-        case light, dark, rightToLeft, increasedContrast
+        case light, dark, rightToLeft, increasedContrast, reduceTransparency
     }
 
     private func eur(_ amount: String) throws -> Money { try Money(amount, currency: .eur) }
@@ -146,6 +146,37 @@ final class DifferenceCardSnapshotTests: XCTestCase {
     }
 
     @MainActor
+    func testSentenceReduceTransparency() {
+        let housing = SummaryChip(
+            kind: .category(EntityID(), color: Self.housingColor), name: "Housing", glyph: "house")
+        let account = SummaryChip(kind: .account, name: "Main card")
+        let amount = Text(verbatim: "€752.50").foregroundStyle(Color.primary)
+        assertCardSnapshot(
+            VStack(alignment: .leading, spacing: 12) {
+                SummarySentence(chip: housing, trailing: ":") { chip in
+                    Text("\(Text(verbatim: "The largest share went to")) \(chip): \(amount).")
+                }
+                SummarySentence(chip: account, trailing: ".") { chip in Text("Paid from \(chip).") }
+            }, look: .reduceTransparency)
+    }
+
+    @MainActor
+    func testSentenceCastMiddle() {
+        func entry(_ name: String, _ glyph: String, _ color: Color, _ amount: String) -> ChipEntry {
+            let chip = SummaryChip(kind: .category(EntityID(), color: color), name: name, glyph: glyph)
+            let money = Text(verbatim: amount).foregroundStyle(Color.primary)
+            return ChipEntry(chip: chip, trailing: ":") { chip in
+                Text("\(Text(verbatim: "The largest share went to")) \(chip): \(money).")
+            }
+        }
+        let groceries = Color(red: 0.2, green: 0.45, blue: 0.3)
+        assertCardSnapshot(
+            ChipCastPair(
+                progress: 0.5, leaving: entry("Housing", "house", Self.housingColor, "€752.50"),
+                arriving: entry("Groceries", "shopping-basket", groceries, "€310.00"), size: .lead))
+    }
+
+    @MainActor
     func testHeroOverflowAccessibility3() throws {
         assertCardSnapshot(HeroFigure(.amount(try eur("9876543.21"))), dynamicTypeSize: .accessibility3)
     }
@@ -177,6 +208,7 @@ final class DifferenceCardSnapshotTests: XCTestCase {
             .environment(\.timeZone, .gmt)
             .environment(\.dynamicTypeSize, dynamicTypeSize)
             .environment(\.layoutDirection, layoutDirection)
+            .environment(\._accessibilityReduceTransparency, look == .reduceTransparency)
             .preferredColorScheme(colorScheme)
             .transaction { transaction in
                 transaction.animation = nil

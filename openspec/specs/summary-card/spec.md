@@ -304,7 +304,7 @@ When amounts are hidden, the card SHALL show no amount, time value, sign, direct
 
 ### Requirement: Difference card motion
 
-The card SHALL NOT add an animation of its own to a value change: values that the owner supplies without an animation SHALL change at once, which covers the first view, a tab return, a space change, and the change from loading to values. When the owner animates a change of the Difference with the same sign and currency, only the changed digits SHALL roll, and the words SHALL NOT move. A change of the sign, the currency, or the state SHALL crossfade the whole figure and the whole text. A replaced chip SHALL change as the Chip replacement motion requirement states. Hiding amounts SHALL replace the values at once; showing them SHALL fade them in over about 0.2 s with no digit roll; a hide SHALL stop a running show. With Reduce Motion on, every change SHALL show the final value at once.
+The card SHALL add one animation of its own to a change: the chip cast of the Chip replacement motion requirement. The card SHALL NOT add another animation of its own to a value change: values that the owner supplies without an animation SHALL change at once, which covers the first view, a tab return, a space change, and the change from loading to values. A space change replaces the whole content of the root, so the card of the new space is a first view: its values and its chip SHALL show at once, and no cast SHALL play. When the owner animates a change of the Difference with the same sign and currency, only the changed digits SHALL roll, and the words SHALL NOT move. A change of the sign, the currency, or the state SHALL crossfade the whole figure and the whole text. A replaced chip SHALL change as the Chip replacement motion requirement states. Hiding amounts SHALL replace the values at once; showing them SHALL fade them in over about 0.2 s with no digit roll; a hide SHALL stop a running show. With Reduce Motion on, every change SHALL show the final value at once.
 
 #### Scenario: First view
 
@@ -320,6 +320,11 @@ The card SHALL NOT add an animation of its own to a value change: values that th
 
 - **WHEN** a person hides amounts and then shows them
 - **THEN** the values disappear at once, and on show they fade in over about 0.2 s without a digit roll
+
+#### Scenario: Space change
+
+- **WHEN** a person changes the space and the card of the new space names another category
+- **THEN** the new values and the new chip show at once, and no cast plays
 
 ### Requirement: Pinned precision for card amounts
 
@@ -339,7 +344,7 @@ In money mode the hero, summary amounts, and accessibility text SHALL use the re
 
 ### Requirement: Chip replacement motion
 
-A change of the chip entity, kind, glyph, or color while the sentence stays on screen in the same state and form SHALL play the chip cast, even when the name stays the same: in 0.45 s on the settle curve the bead turns to the new color, and the name and the text after it change behind one front. No cast SHALL play on first view or when the state or the form changes. An amount-only update SHALL keep the text identity. With Reduce Motion, the new content SHALL appear at once.
+A change of the chip entity, kind, glyph, or color while the sentence stays on screen in the same state and form SHALL play the chip cast, even when the name stays the same and even when the owner supplies the change without an animation: in 0.45 s on the settle curve the bead turns to the new color, and the name and the text after it change behind one front. No cast SHALL play on first view or when the state or the form changes. A space change is a first view, because it replaces the whole content of the root. An amount-only update SHALL keep the text identity. With Reduce Motion, the new content SHALL appear at once.
 
 #### Scenario: Another category
 
@@ -365,6 +370,11 @@ A change of the chip entity, kind, glyph, or color while the sentence stays on s
 
 - **WHEN** the sentence first shows, or its state changes from Values to Incomplete
 - **THEN** no cast plays
+
+#### Scenario: Middle of the cast
+
+- **WHEN** the cast from Housing to Groceries is at half of its time
+- **THEN** the bead is in its turn, the text behind the front is the new text, and the text before the front is the old text
 
 #### Scenario: Reduce Motion
 
@@ -411,7 +421,7 @@ A category chip SHALL show its glyph in the on-identity color on a round bead, a
 
 ### Requirement: Chip forms for accessibility settings
 
-With Increase Contrast or Reduce Transparency, a category chip SHALL show no trail of light and no rim on the bead. The bead SHALL be a flat disc of the category color of that mode, and the capsule SHALL be a closed opaque fill. With Increase Contrast the capsule SHALL also have a line of 1 pt in the category color. The name SHALL keep the label color. The chip SHALL keep its form with Differentiate Without Color, because the name is next to the mark.
+With Increase Contrast or Reduce Transparency, each chip SHALL show no trail of light and no rim on the bead. The bead SHALL be a flat disc of the chip color of that mode, and the capsule SHALL be a closed opaque fill. The chip color SHALL be the category color for a category chip and the color of the Uncategorized category for a chip of the Uncategorized category, an account, or a trip. With Increase Contrast the capsule SHALL also have a line of 1 pt in the chip color. The name SHALL keep the label color. The chip SHALL keep its form with Differentiate Without Color, because the name is next to the mark.
 
 #### Scenario: Increase Contrast
 
@@ -422,3 +432,8 @@ With Increase Contrast or Reduce Transparency, a category chip SHALL show no tra
 
 - **WHEN** Reduce Transparency is on and a sentence names Housing
 - **THEN** the chip shows a flat disc in a closed opaque capsule with no line and no trail of light
+
+#### Scenario: Reduce Transparency with an account chip
+
+- **WHEN** Reduce Transparency is on and a sentence names the account Main card
+- **THEN** the chip shows a neutral disc in a closed opaque capsule, and the capsule has no translucent fill

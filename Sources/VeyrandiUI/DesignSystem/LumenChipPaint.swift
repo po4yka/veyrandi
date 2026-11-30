@@ -10,14 +10,20 @@ struct LumenChipPaint {
         }
     }
 
+    enum Ground: Sendable {
+        case trail, neutral, flat
+    }
+
     let form: Form
     let dark: Bool
     let body: Color
-    let lit: Color?
+    let lit: Color
+    let neutral: Bool
     let pixel: CGFloat
     var cast = LumenChipCast.rest
 
-    var open: Bool { form == .lit && lit != nil }
+    var fill: Ground { form != .lit ? .flat : neutral ? .neutral : .trail }
+    var open: Bool { fill == .trail }
     static let trail = (light: 0.71, dark: 0.44)
     static let flat = (light: 0.2, dark: 0.14)
 
@@ -26,12 +32,14 @@ struct LumenChipPaint {
 
     func ground(_ plan: LumenChipPlan, span: CGFloat, in context: GraphicsContext) {
         let capsule = Path(roundedRect: plan.capsule, cornerRadius: plan.capsule.height / 2, style: .continuous)
-        guard let lit else {
+        switch fill {
+        case .flat: return flat(capsule, in: context)
+        case .neutral:
             var faded = context
             faded.opacity = cast.plain
             return faded.fill(capsule, with: .style(.fill.tertiary))
+        case .trail: break
         }
-        guard form == .lit else { return flat(capsule, lit: lit, in: context) }
         var clipped = context
         clipped.clip(to: capsule)
         if cast.role == .arriving { clipped.clip(to: Path(ellipseIn: plan.bead), options: .inverse) }
@@ -50,7 +58,7 @@ struct LumenChipPaint {
         if cast.role == .arriving, !cast.calm { crest(plan, lit: lit, front: front, in: clipped) }
     }
 
-    private func flat(_ capsule: Path, lit: Color, in context: GraphicsContext) {
+    private func flat(_ capsule: Path, in context: GraphicsContext) {
         var faded = context
         faded.opacity = cast.plain
         faded.fill(capsule, with: .color(Color("LumenCard", bundle: .module).mix(with: lit, by: flatMix, in: .device)))
