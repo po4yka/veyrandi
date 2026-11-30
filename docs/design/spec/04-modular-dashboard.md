@@ -166,10 +166,12 @@ see Surface below.
   **Owner decision (2026-10-07):** on a card in the page, the sentence uses the
   Title 3 text style (20 points).
 - Chip: a mark and short text in a capsule shape, with its height set by the line.
-  **Owner decision (2026-11-29):** the mark of a category is a round bead: a solid
-  disc of the category color with the glyph (Lucide) in the on-identity color, a
-  thin rim of light on the lit side, and no tilt. It has no reflection, colored
-  edge, or inner light: the owner found the glass form of the lab out of style.
+  **Owner decision (2026-11-29):** the mark of a category is a round bead with no
+  tilt. The bead is a solid disc of the category color with the glyph (Lucide) in
+  the on-identity color and a thin rim of light on the lit side. It has no
+  reflection, colored edge, or inner light: the owner rejected the glass form of
+  the lab (2026-11-29). The owner has not confirmed the solid disc yet
+  ([chip record](../lumen-elements-chip.md#state-2026-11-30)).
   A trail of light of the category starts at the bead, has the shape of the capsule,
   and is clear at the trailing end, so the chip has no trailing edge. A mark after
   the chip, such as a colon, is flush to the last letter of the name. The chip of

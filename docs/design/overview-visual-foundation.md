@@ -190,7 +190,8 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   the blocks stay mounted; a slower calculation shows the loading state.
 - The hero falls back as it leaves the top of the screen: to 0.94 scale,
   45 % opacity, a 6 pt blur, and a 28 pt offset under the first card
-  (`LumenHeroMotion.handOff`). Reduce Motion: opacity only. An
+  (`lumenHeroHandOff()`; `LumenHeroMotion` has the four values). Reduce
+  Motion: opacity only. An
   accessibility text size: no change, because the hero is taller than the
   screen.
 - Cards enter the viewport with a scroll transition: from 0.94 scale, an
@@ -206,16 +207,25 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   holds the conditions.
 - **Owner decision (2026-11-29):** only the hero of a root moves in a loop.
   Each other mark moves only as the result of an event: a tap, a scrub, a
-  change of data, a change of period, or the first show. A hero loop has the
-  stop conditions of the aurora, and it also stops in a thermal state of
-  serious or critical (`LumenLoopGate`). `LumenLoop` holds its time.
+  change of data, a change of period, or the first show. A hero loop moves
+  only while its mark is on screen, the scene is active, Reduce Motion is
+  off, Low Power Mode is off, and the thermal state is below serious
+  (`LumenLoopGate`). `LumenLoop` holds its time.
+  `LumenHeroClock` gives a hero its loop time at 30 frames each second. The
+  time does not jump after a stop or after a change of speed.
 - A tilt moves one highlight band across a hero thread bundle. **Owner
   decision (2026-11-29):** the band changes a thread by 25 % at most, for each
-  hero bundle (`LumenHeroBand.limit`). The band is one gradient above the
-  thread layer; a tilt moves the gradient and draws no thread again. With no
-  live tilt, with Reduce Motion, or with Increase Contrast the band is not
-  drawn. The tilt comes from the responses of the light optics, so the app has
-  one read of the device attitude.
+  hero bundle (`LumenHeroBand.limit`). In light appearance the band makes a
+  thread fainter; in dark appearance it makes a thread brighter. The band has
+  a Gaussian form with a width of 14 % of the bundle, and its center moves
+  from 8 % to 92 % of the bundle across the full tilt range. The band is one
+  gradient above the thread layer (`lumenHeroBand(across:)`); a tilt moves
+  the gradient and draws no thread again. With no live tilt, with Reduce
+  Motion, or with Increase Contrast the band is not drawn. The tilt comes
+  from the responses of the light optics (`LumenHeroTilt`), so a hero does
+  not read the device. No root gives a live tilt, because the tilt response
+  of the [light optics](#light-optics) is not built: the band shows only in
+  the DEBUG lab.
 - The hero current is the second loop: it flows (owner decision 2026-11-18).
   This is an exception to the rule of DESIGN.md section 10 against loops and
   moving chart marks, for this mark only. A slow wave moves through the
@@ -227,11 +237,9 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   more spending as a part of the income makes it faster, from about half of
   the base speed to about twice, and a larger difference has a stronger
   glow. On the light page a moving light has the color that its thread has
-  at that place. The current draws at 30 frames each
-  second only while it is on screen, the scene is active, Reduce Motion is
-  off, and Low Power Mode is off. In each other condition it draws no new
-  frame. A current with no light has the wave only. The figure and the text
-  do not move.
+  at that place. The current has the stop conditions of a hero loop, above:
+  in each of them it draws no new frame. A current with no light has the
+  wave only. The figure and the text do not move.
 
 ## Shaders
 
@@ -442,13 +450,43 @@ Other components: `Lumen` (tokens), `LumenMood`, `LumenScroll`,
 `LumenPressStyle`, `LumenMoneyText`, `LumenHeroCurrent`, `LumenHeroThreads`,
 `LumenCardHeader`, `LumenBadge`, `LumenPlaceholder`.
 
+The hero kit. The hero mark of a root uses these types and adds no thread
+stroke, loop, band, or hand-off of its own. The current (`LumenHeroFlow.swift`)
+is the example of their use. [ADR 0019](../adr/0019-design-system.md#veyrandiui-hero-kit)
+has the reasons and the known limits.
+
+| Type | Use |
+| --- | --- |
+| `LumenHeroMood` | The state of a hero: `surplus`, `neutral`, or `deficit`. Its `lumen` value is the `LumenMood` of the light |
+| `LumenRootBackdrop(mood:hero:optics:)` | The light of a root with the mood of its hero. `hero: nil` keeps the mood of the root |
+| `LumenHeroThreads` | The thread math: `count` (24 threads), `lit(income:spending:)`, `split(_:into:least:)` for the threads of each part, `speed(pace:)`, and `seed(_:)`, `turn(seed:time:)`, and `head(turn:)` for a running light. `least: 1` gives each part with an amount one thread or more |
+| `LumenThreadPaint`, `LumenThreadRun` | The strokes and the colors of a thread: `style(lit:)`, `arc(_:)`, `bright(_:)`, `dim`, `glowWeight`, `glowBlur`, `head(at:color:in:)`, and `run(_:color:in:part:)` for a running light. The view gives the scaled line: `@ScaledMetric(relativeTo: .body) var line = LumenThreadPaint.line` |
+| `LumenHeroClock` | The loop of a hero, around the layer that moves only. Its closure gets the loop time. The time is `nil` with Reduce Motion or with `enabled: false`; draw the still form then |
+| `LumenLoopGate` | The stop conditions only, for a mark with its own timeline: `runs`, `moves`, and `watch(_:)` |
+| `LumenHeroPace` | The loop time across a change of speed, for a mark with its own timeline |
+| `lumenHeroBand(across:)` | The highlight band, on the thread layer and inside the mirror of the hero. `across` is the part of the layer width that the bundle has, from the leading edge |
+| `LumenHeroTilt` | The tilt from -1 to 1, or `nil` with no live tilt, for a mark that needs the value |
+| `LumenHeroBand` | The band math and the band values |
+| `lumenHeroHandOff()` | The fall back of the hero of a root as it leaves the top of the screen |
+
+Thread values (`LumenThreadPaint`): the line is 1.4 pt, scaled with the body
+text size. A lit thread is 0.2 pt heavier, and Increase Contrast adds 0.5 pt.
+A thread with no light has the ink at 40 %, or at 70 % with Increase Contrast.
+The glow stroke is 2.6 times the line, with an 8 pt blur. A head dot is 2.6
+times the weight of a thread. A running light is 0.7 pt heavier than the line,
+and its length is 22 % of its track. In dark appearance it is white at 60 %;
+in light appearance it has the color that the hero gives, at 80 %.
+
 By widget: `LumenChartCallout` (charts); `LumenTileColumns`,
 `LumenTileRanks`, `LumenTileGoal`, `LumenTileTrendLine`, `LumenTileDelta`,
 `LumenTilePressStyle` (tiles); `LumenAccountRow`, `LumenAccountMonogram`,
 `LumenRowPressStyle`, `LumenDueChip`, `LumenColumnLight` (Accounts and
 Upcoming); `LumenCategoryStrip`, `LumenCategoryBar` (Categories);
 `LumenTripCountdown`, `LumenTripFigure`, `LumenTripTrack`,
-`LumenInsightSegments`, `LumenPhrase` (Trips and Insight).
+`LumenInsightSegments`, `LumenPhrase` (Trips and Insight); `LumenChipPlan`,
+`LumenChipCast`, `LumenChipPaint`, `ChipRenderer` (the chip of a summary
+sentence: geometry, cast math, drawing, and the text renderer that
+`SummarySentence` uses).
 
 A new screen uses these and adds no local color, radius, or shadow.
 
