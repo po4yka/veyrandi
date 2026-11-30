@@ -50,11 +50,11 @@ Host note: whole-package `swift test` fails on this host. Build one test target,
 
 ## 9. Mac host
 
-- [ ] 9.1 Replace the stub of 1.1 with the server, opened through `MacBookStore.repository(for:)` for the book of the grant. Verify from a terminal that a search returns the records of the book of the grant while the window shows a different book, that a grant of a deleted book is refused, and that the process listens on no port (`lsof -nP -p <pid>` shows no listening socket); record both in `evidence.md`.
+- [x] 9.1 Replace the stub of 1.1 with the server, opened through `MacBookStore.repository(for:)` for the book of the grant. Verify from a terminal that a search returns the records of the book of the grant while the window shows a different book, that a grant of a deleted book is refused, and that the process listens on no port (`lsof -nP -p <pid>` shows no listening socket); record both in `evidence.md`.
 - [x] 9.2 Add the grant page as a panel of the window with the three levels, propose selected, the disclosure statement, the one-time token, and the two connect commands, in English and Russian. Apply the screen text test of `DESIGN.md` section 1, and the `ios-accessibility` and `ios-localization` skills. Verify with a Mac UI test for the make, revoke, disclosure, and default level scenarios.
 - [x] 9.3 Add the Review page to the sidebar with the waiting count, the changes with values before and after, approve, reject, the outdated state, and the cover that hides the book. Apply the same design, accessibility, and localization checks. Verify with a Mac UI test for each scenario of "Review queue on the Mac".
-- [ ] 9.4 Post the change signal after a commit and after a new proposal, and reload `MacLedger` and start its sync cycle on it. Verify with a Mac UI test for both scenarios of "The Mac window follows agent activity" and with a sync test double that the open app sends a change that the agent process committed.
-- [ ] 9.5 Review the Mac privacy manifest and entitlements against the change with the `ios-privacy` skill and record the result in `evidence.md`.
+- [x] 9.4 Post the change signal after a commit and after a new proposal, and reload `MacLedger` and start its sync cycle on it. Verify with a Mac UI test for both scenarios of "The Mac window follows agent activity" and with a sync test double that the open app sends a change that the agent process committed.
+- [x] 9.5 Review the Mac privacy manifest and entitlements against the change with the `ios-privacy` skill and record the result in `evidence.md`.
 
 ## 10. History model
 
