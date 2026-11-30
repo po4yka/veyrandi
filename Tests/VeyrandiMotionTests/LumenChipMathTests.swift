@@ -66,6 +66,22 @@ struct LumenChipMathTests {
         #expect(LumenChipPaint.Form.select(increasedContrast: true, reduceTransparency: true) == .outlined)
     }
 
+    @Test("A neutral chip has the neutral fill only in the lit form, and only a category chip is open")
+    func fillSelection() {
+        func paint(_ form: LumenChipPaint.Form, neutral: Bool) -> LumenChipPaint {
+            LumenChipPaint(form: form, dark: false, body: .gray, lit: .gray, neutral: neutral, pixel: 1)
+        }
+        #expect(paint(.lit, neutral: false).fill == .trail)
+        #expect(paint(.lit, neutral: true).fill == .neutral)
+        for form in [LumenChipPaint.Form.flat, .outlined] {
+            #expect(paint(form, neutral: false).fill == .flat)
+            #expect(paint(form, neutral: true).fill == .flat)
+        }
+        #expect(paint(.lit, neutral: false).open)
+        #expect(!paint(.lit, neutral: true).open)
+        #expect(!paint(.flat, neutral: false).open)
+    }
+
     @Test("The first frame of a cast is equal to the chip at rest")
     func firstFrame() {
         let leaving = LumenChipCast(role: .leaving, ease: 0)

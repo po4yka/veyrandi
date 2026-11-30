@@ -16,9 +16,9 @@ Each case builds a fixed `ShellState` and hosts the content with the environment
 
 A separate test, `testLargestTextTitleIsReadable`, uses Apple's Vision text recognition on the maximum-text render of the Overview root. It checks that the title "Overview" is readable at that size. Two more tests check the reading order of the recognized text.
 
-`DifferenceCardSnapshotTests` adds seventeen cases for the Difference card of the `add-summary-card` change and the sentence chip. Each renders at its content size at 3x with synthetic
+`DifferenceCardSnapshotTests` adds nineteen cases for the Difference card of the `add-summary-card` change and the sentence chip. Each renders at its content size at 3x with synthetic
 data, `en_GB` or `ru_RU`, UTC, and exact comparison; `docs/testing.md` lists them. One case
-uses a right-to-left layout with an Arabic sentence, and one case uses the Increase Contrast trait.
+uses a right-to-left layout with an Arabic sentence, one case uses the Increase Contrast trait, one case sets Reduce Transparency through the environment value `_accessibilityReduceTransparency`, and one case draws the middle frame of the chip cast.
 
 `LumenSpectrumSnapshotTests` adds thirteen cases for the spectrum, the hero mark of the Analytics root: light and dark appearance, Increase Contrast in the two appearances, an accessibility text size, and each state of its record. Each renders at a width of 350 at 3x with synthetic data. Its baselines exist only in the profile that recorded them.
 

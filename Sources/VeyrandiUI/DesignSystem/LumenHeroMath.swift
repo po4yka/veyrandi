@@ -108,3 +108,45 @@ struct LumenHeroPace: Equatable, Sendable {
         self.speed = speed
     }
 }
+
+struct LumenLoop: Equatable, Sendable {
+    private(set) var elapsed = 0.0
+    private var resumed: Date?
+
+    var isRunning: Bool { resumed != nil }
+
+    mutating func set(running: Bool, at date: Date) {
+        guard running != isRunning else { return }
+        elapsed = time(at: date)
+        resumed = running ? date : nil
+    }
+
+    func time(at date: Date) -> Double {
+        elapsed + (resumed.map { max(0, date.timeIntervalSince($0)) } ?? 0)
+    }
+
+    static func runs(
+        onScreen: Bool, sceneActive: Bool, covered: Bool, reduceMotion: Bool, lowPower: Bool
+    ) -> Bool {
+        onScreen && sceneActive && !covered && !reduceMotion && !lowPower
+    }
+
+    static func isHot(_ state: ProcessInfo.ThermalState) -> Bool {
+        state == .serious || state == .critical
+    }
+
+    struct Hero: Equatable, Sendable {
+        let onScreen: Bool
+        let sceneActive: Bool
+        let covered: Bool
+        let reduceMotion: Bool
+        let lowPower: Bool
+        let hot: Bool
+
+        var runs: Bool {
+            LumenLoop.runs(
+                onScreen: onScreen, sceneActive: sceneActive, covered: covered, reduceMotion: reduceMotion,
+                lowPower: lowPower) && !hot
+        }
+    }
+}

@@ -178,8 +178,8 @@ see Surface below.
   another entity has a neutral bead in a closed capsule with the neutral fill. The
   chip text uses the label color. In a right-to-left layout the bead is at the
   right end and the light goes to the left. With Increase Contrast or Reduce
-  Transparency the bead has no rim and the capsule is a closed opaque fill;
-  Increase Contrast adds a line of 1 pt in the category color. The one unit of
+  Transparency the bead of each chip has no rim and the capsule is a closed opaque
+  fill; Increase Contrast adds a line of 1 pt in the color of the bead. The one unit of
   each inner space is one eighth of the capsule height: one unit from the bead to
   the capsule edge, two units from the bead to the name. The
   [chip record](../lumen-elements-chip.md) holds the measured values, and the token

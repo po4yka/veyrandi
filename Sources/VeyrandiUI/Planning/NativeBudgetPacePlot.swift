@@ -8,7 +8,6 @@
 
     struct NativeBudgetPacePlot: View {
         let pace: NativeBudgetPace
-        var compact = false
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
@@ -32,7 +31,7 @@
         var body: some View {
             if let xDomain {
                 chart(xDomain)
-                    .frame(height: compact ? max(88, plotHeight * 0.75) : max(100, plotHeight))
+                    .frame(height: max(100, plotHeight))
                     .accessibilityIdentifier("native.chart.budgetPace.plot")
             }
         }

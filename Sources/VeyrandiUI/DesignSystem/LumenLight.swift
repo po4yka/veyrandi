@@ -7,27 +7,9 @@
         static let range = 200.0
     }
 
-    struct LumenLoop: Equatable, Sendable {
-        private(set) var elapsed = 0.0
-        private var resumed: Date?
-
-        var isRunning: Bool { resumed != nil }
-
-        mutating func set(running: Bool, at date: Date) {
-            guard running != isRunning else { return }
-            elapsed = time(at: date)
-            resumed = running ? date : nil
-        }
-
-        func time(at date: Date) -> Double {
-            elapsed + (resumed.map { max(0, date.timeIntervalSince($0)) } ?? 0)
-        }
-
-        static func runs(
-            onScreen: Bool, sceneActive: Bool, covered: Bool, reduceMotion: Bool, lowPower: Bool
-        ) -> Bool {
-            onScreen && sceneActive && !covered && !reduceMotion && !lowPower
-        }
+    @MainActor @Observable
+    final class LumenCover {
+        var isCovered = false
     }
 
     struct LumenBackdrop: View {
@@ -114,14 +96,14 @@
         @Environment(\.horizontalSizeClass) private var width
         @State private var scroll = LumenScroll()
         @State private var onScreen = false
-        @State private var covered = false
+        @State private var cover = LumenCover()
         @State private var inSheet: Bool?
         @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         @Environment(\.lumenLightBehind) private var lightBehind
 
         func body(content: Content) -> some View {
             let animated = LumenLoop.runs(
-                onScreen: onScreen, sceneActive: scenePhase == .active, covered: covered || inSheet != false,
+                onScreen: onScreen, sceneActive: scenePhase == .active, covered: cover.isCovered || inSheet != false,
                 reduceMotion: reduceMotion, lowPower: lowPower)
             let usesOptics = optics && width == .compact && contrast != .increased && !reduceTransparency
             if lightBehind {
@@ -141,6 +123,7 @@
 
         private func lit(_ content: some View, animated: Bool, plain: Bool) -> some View {
             content
+                .environment(\.lumenCover, cover)
                 .scrollContentBackground(.hidden)
                 .background {
                     Group {
@@ -150,7 +133,7 @@
                                 .opacity(fadesIn && reduceMotion && !onScreen ? 0 : 1)
                                 .animation(Motion.settle(Motion.reduced), value: onScreen)
                         }
-                        LumenCoverProbe(onChange: { covered = $0 }, onSheet: { inSheet = $0 })
+                        LumenCoverProbe(onChange: { cover.isCovered = $0 }, onSheet: { inSheet = $0 })
                     }
                     .accessibilityHidden(true)
                 }
@@ -241,6 +224,7 @@
 
     extension EnvironmentValues {
         @Entry var lumenLightBehind = false
+        @Entry var lumenCover: LumenCover?
     }
 
     extension View {

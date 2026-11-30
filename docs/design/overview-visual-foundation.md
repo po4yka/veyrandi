@@ -208,9 +208,11 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
 - **Owner decision (2026-11-29):** only the hero of a root moves in a loop.
   Each other mark moves only as the result of an event: a tap, a scrub, a
   change of data, a change of period, or the first show. A hero loop moves
-  only while its mark is on screen, the scene is active, Reduce Motion is
-  off, Low Power Mode is off, and the thermal state is below serious
-  (`LumenLoopGate`). `LumenLoop` holds its time.
+  only while its mark is on screen, the scene is active, no sheet or alert
+  covers its page, Reduce Motion is off, Low Power Mode is off, and the
+  thermal state is below serious (`LumenLoopGate`). The page gives the cover
+  to the loop and to the light from one probe, so the two stop and start
+  together. `LumenLoop` holds its time.
   `LumenHeroClock` gives a hero its loop time at 30 frames each second. The
   time does not jump after a stop or after a change of speed.
 - A tilt moves one highlight band across a hero thread bundle. **Owner

@@ -2,14 +2,61 @@ import XCTest
 
 @MainActor
 final class NativeCapitalHemTests: XCTestCase {
-    func testTheHemSelectsASnapshotAndSpeaksItsThreeAmounts() {
-        let book = NativeTestBook(currency: "EUR")
+    private var book: NativeTestBook {
+        NativeTestBook(currency: "EUR")
             .account("Everyday", opening: "5000", openedDaysAgo: 220)
             .category("Groceries")
             .expense("400", account: "Everyday", category: "Groceries", daysAgo: 150)
             .income("900", account: "Everyday", daysAgo: 90)
             .expense("250", account: "Everyday", category: "Groceries", daysAgo: 40)
             .debt("Car loan", principal: "1200")
+    }
+
+    func testASwipeThatStartsOnTheHemScrollsThePage() {
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        selectShellRoot(.capital, in: app)
+        assertASwipeOnTheHemScrolls(in: app, place: "the Capital root")
+        selectShellRoot(.overview, in: app)
+        let tile = app.buttons["native.overview.tile.netWorth"]
+        revealNativeOverview(tile, in: app)
+        tile.tap()
+        assertASwipeOnTheHemScrolls(in: app, place: "the net worth page of Overview")
+    }
+
+    private func assertASwipeOnTheHemScrolls(in app: XCUIApplication, place: String) {
+        let plot = app.shellElement("native.chart.netWorthHistory.plot")
+        lifeReveal(plot, in: app)
+        XCTAssertTrue(plot.waitForExistence(timeout: shellTimeout), "The hem shows on \(place).")
+        let window = app.windows.firstMatch
+        let screen = window.frame
+        let gutter = window.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 8, dy: screen.height / 2))
+        for _ in 0..<6 {
+            let excess = plot.frame.midY - screen.minY - screen.height * 0.45
+            guard abs(excess) > 24 else { break }
+            gutter.press(
+                forDuration: 0.1, thenDragTo: gutter.withOffset(CGVector(dx: 0, dy: -max(min(excess, 300), -300))),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        let before = plot.frame
+        XCTAssertTrue(
+            (screen.height * 0.3...screen.height * 0.6).contains(before.midY - screen.minY),
+            "The hem is in the middle of the screen before the swipe on \(place). Frame: \(before)")
+        let start = plot.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(
+            forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -160)), withVelocity: .slow,
+            thenHoldForDuration: 0.3)
+        lifeRetain("After a swipe that starts on the hem, \(place)", in: app)
+        XCTAssertEqual(app.state, .runningForeground, "The app stays in front after the swipe on \(place).")
+        XCTAssertTrue(plot.exists, "The hem stays on screen after a swipe of 160 points on \(place).")
+        XCTAssertLessThan(
+            plot.frame.minY, before.minY - 60,
+            "A swipe that starts on the hem scrolls \(place). The mark was at \(before) and is at \(plot.frame).")
+        XCTAssertFalse(
+            app.buttons["native.chart.netWorthHistory.detail"].exists,
+            "A swipe on the hem selects no snapshot on \(place).")
+    }
+
+    func testTheHemSelectsASnapshotAndSpeaksItsThreeAmounts() {
         let app = launchPreparedShell(book, ShellLaunch.english)
         selectShellRoot(.capital, in: app)
         let plot = app.shellElement("native.chart.netWorthHistory.plot")

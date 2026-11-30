@@ -206,6 +206,7 @@ the decisions here. Each entry names the file that holds the code.
 - The hem test taps one point of the plot to select a snapshot and to clear it, with no reveal between the two taps. A reveal of the detail button scrolls the mark, and the second tap then selects a different snapshot. (`UITests/NativeCapitalHemTests.swift`)
 - The hem needs three complete month ends, and the example book has two. The hem test prepares a book with an account that opened 220 days before today, which gives six complete month ends. (`UITests/NativeCapitalHemTests.swift`)
 - The hem test reads the value of the plot element. AXe prints `nan` for the value of an adjustable element, so only this test proves the spoken text of the mark. (`UITests/NativeCapitalHemTests.swift`)
+- The scroll test of the hem first moves the mark to the middle of the screen with a drag in the 8 pt gutter, and it asserts that the app is in front and that the mark is on screen after the swipe. A swipe up that starts on a mark at the lower edge opens the app switcher. The mark then has a different frame, and a check of the frame alone passes with no scroll. (`UITests/NativeCapitalHemTests.swift`)
 
 ### UI test timing
 

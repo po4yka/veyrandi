@@ -54,7 +54,7 @@ final class ChipMemory {
     }
 }
 
-private struct ChipCastPair: View, Animatable {
+struct ChipCastPair: View, Animatable {
     var progress: Double
     let leaving: ChipEntry?
     let arriving: ChipEntry
@@ -135,17 +135,14 @@ private struct SummarySentenceText: View {
         motion.calm = dimFlashing
         var night = environment
         night.colorScheme = .dark
-        return switch chip.style.tone {
-        case .category(let color):
-            LumenChipPaint(
-                form: form, dark: colorScheme == .dark, body: color, lit: Color(color.resolve(in: night)),
-                pixel: 1 / displayScale, cast: motion)
-        case .label:
-            LumenChipPaint(
-                form: form, dark: colorScheme == .dark,
-                body: Color("OverviewCategoryUncat", bundle: SummaryChip.glyphBundle), lit: nil,
-                pixel: 1 / displayScale, cast: motion)
-        }
+        let (body, neutral) =
+            switch chip.style.tone {
+            case .category(let color): (color, false)
+            case .label: (Color("OverviewCategoryUncat", bundle: SummaryChip.glyphBundle), true)
+            }
+        return LumenChipPaint(
+            form: form, dark: colorScheme == .dark, body: body, lit: Color(body.resolve(in: night)),
+            neutral: neutral, pixel: 1 / displayScale, cast: motion)
     }
 
     private func capsule(_ chip: SummaryChip, open: Bool) -> Text {

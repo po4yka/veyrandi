@@ -354,3 +354,17 @@ The owner looked at the Simulator sheets of four variants of the day line, the h
 - The day line is the form Fringe: one thread for the period, a strand below it for the expense of each day that ends in the color of its largest category, and a stem above it for the income. It replaces the first form of the [Lumen elements plan](lumen-elements-plan.md#22-transactions-the-day-line), which was ink only at 44 pt. [Section 6](spec/06-entry-editing-and-review.md) has the rule.
 - A tap on a day of the day line filters the list to that day, and the line stays on the screen. It replaces the scroll of the list to that day.
 - The day line has no loop. This keeps the decision of 2026-11-28.
+
+The owner selected the form of the reserve, the hero mark of the Planning root, from the Lumen lab on the Simulator and on the iPhone 17 Pro Max, and answered the questions of the [reserve record](lumen-elements-reserve.md#owner-answers-2026-11-29). The reserve is in the app now; these decisions change the rules of [section 5](spec/05-cash-flow-and-chart-language.md) and [section 10](spec/10-motion-and-feedback.md).
+
+- The reserve replaces the compact pace chart and the 14 pt spent bar in the main budget block. The budget detail keeps its pace chart, and each budget row keeps its bar. The ink bleed moves from the bar to the threads of the reserve below the baseline.
+- After today the reserve shows a track only while the even pace keeps it, so the bundle narrows to the last day (the Wedge). The owner selected it against a form with light after today. This replaces "after today the bundle is tracks" of the [Lumen elements plan](lumen-elements-plan.md).
+- Each thread stops at its own place: the spending of a day goes across the slot of that day on a smooth curve through the day totals, and one thin curve at the exact level goes through the thread ends. The owner said that the step edge had too many vertical lines. A spent thread ends in a trace that lifts and fades; the lift stays.
+- Over the limit a light runs on the threads below the baseline. This replaces "over the limit no light runs" of the plan. The scale below the baseline is the scale of the bundle.
+- The lit threads take the tint when the spending is ahead of the even pace and within the limit. They stay neutral in that state.
+- The pitch of the threads is 4 pt at the default text size, and the reserve has room below the baseline only when something shows there.
+- Not in the app: the category color of a spent thread and the dashed line of a planned payment. `NativeBudgetPace` has no spending of a day by category and no list of planned items. The even pace line gives the planned payments to the tracks.
+
+## 2026-11-30
+
+The owner decided that the ink bleed of the reserve starts when the person can see it. The run started at the moment of the save, below the entry sheet, and it was complete before the sheet closed; the bar that the reserve replaced had the same timing. While a sheet covers the root or the block is off screen, the growth waits, and it starts after the block is visible again ([section 10](spec/10-motion-and-feedback.md)).

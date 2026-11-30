@@ -9,7 +9,8 @@ SHELL_CASES = {"testShellPhoneLight", "testShellPhoneDark", "testShellPhoneAcces
 CARD_CASES = {"testCardValuesEnglish", "testCardValuesRussian", "testCardLongNameNarrow", "testCardLongNameWide",
               "testCardAccessibility3", "testCardEstimate", "testCardIncomplete", "testCardError", "testCardHidden",
               "testCardPageDark", "testCardUncategorized", "testSentenceAccountChip", "testHeroOverflowAccessibility3",
-              "testCardValuesDark", "testSentenceChipLarge", "testSentenceRightToLeft", "testSentenceIncreaseContrast"}
+              "testCardValuesDark", "testSentenceChipLarge", "testSentenceRightToLeft", "testSentenceIncreaseContrast",
+              "testSentenceReduceTransparency", "testSentenceCastMiddle"}
 ORB_CASES = {"testOrbsLight", "testOrbsDark", "testOrbsIncreasedContrast", "testOrbStatusEnglish", "testOrbStatusRussian",
              "testOrbStatusEnglishDark", "testOrbStatusRussianDark", "testOrbSequencesLight", "testOrbSequencesDark",
              "testOrbSequencesIncreasedContrastLight", "testOrbSequencesIncreasedContrastDark"}
@@ -24,7 +25,9 @@ GOAL_CASES = {"testGoalTileLight", "testGoalTileDark", "testGoalTileIncreasedCon
               "testGoalLeadIncreasedContrast", "testGoalLeadAccessibility3", "testGoalLeadRightToLeft"}
 DAY_LINE_CASES = {"testStatesLight", "testStatesDark", "testStatesIncreasedContrast", "testStatesAccessibilityText",
                   "testStatesRightToLeft"}
-ELEMENT_CASES = SPECTRUM_CASES | HEM_CASES | GOAL_CASES | DAY_LINE_CASES
+RESERVE_CASES = {"testReserveStatesLight", "testReserveStatesDark", "testReserveStatesIncreasedContrastLight",
+                 "testReserveStatesIncreasedContrastDark", "testReserveStatesAccessibilityText"}
+ELEMENT_CASES = SPECTRUM_CASES | HEM_CASES | GOAL_CASES | DAY_LINE_CASES | RESERVE_CASES
 CASES = SHELL_CASES | CARD_CASES | ORB_CASES | ELEMENT_CASES
 # Tests of the bundle that compare no image. They pass in record mode.
 PASSING_TESTS = {"testLargestTextTitleIsReadable", "testRecognizedTextReadsTopToBottomWhateverTheObservationOrder",

@@ -4,7 +4,6 @@
         import VeyrandiCore
 
         enum LumenLabCase: String, CaseIterable, Identifiable, Sendable {
-            case reserve
             case spectrum
             case gem
             case current
@@ -15,7 +14,6 @@
 
             var title: String {
                 switch self {
-                case .reserve: "Planning: the reserve"
                 case .spectrum: "Analytics: the spectrum"
                 case .gem: "Sentence chip: the gem"
                 case .current: "Overview: the current and its wave"
@@ -113,7 +111,6 @@
         struct LumenLabPage: View {
             let item: LumenLabCase
             let responses: LumenOpticsResponses
-            @State private var reserve = LumenLabReservePreset(rawValue: LumenLabLaunch.state) ?? .under
             @State private var source = LumenLabLaunch.tilt.source
             @State private var fixed = LumenLabLaunch.tilt.fixed
             @State private var flows = LumenLabLaunch.flows
@@ -123,17 +120,14 @@
 
             private var mood: LumenMood {
                 switch item {
-                case .reserve: reserve.mood.lumen
                 case .current, .loops: .surplus
                 default: .neutral
                 }
             }
 
             private var run: String {
-                [
-                    item.rawValue, item == .reserve ? reserve.rawValue : "", source.rawValue,
-                ]
-                .filter { !$0.isEmpty }.joined(separator: "-") + (flows ? "" : "-still")
+                [item.rawValue, source.rawValue]
+                    .filter { !$0.isEmpty }.joined(separator: "-") + (flows ? "" : "-still")
             }
 
             var body: some View {
@@ -143,7 +137,7 @@
                     LumenLabTiltProvider(source: source, fixed: fixed, responses: responses) {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 24) {
-                                LumenLabContent(item: item, reserve: reserve, wave: wave)
+                                LumenLabContent(item: item, wave: wave)
                                 controls
                             }
                             .padding(.horizontal, Lumen.pageMargin)
@@ -209,12 +203,6 @@
 
             @ViewBuilder private var states: some View {
                 switch item {
-                case .reserve:
-                    Picker(selection: $reserve) {
-                        ForEach(LumenLabReservePreset.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
-                    } label: {
-                        Text(verbatim: "State")
-                    }
                 case .current:
                     Toggle(isOn: $wave) { Text(verbatim: "Slow wave of the threads") }
                 default:
@@ -225,7 +213,6 @@
 
         struct LumenLabContent: View {
             let item: LumenLabCase
-            let reserve: LumenLabReservePreset
             let wave: Bool
             @Environment(\.nativePalette) private var palette
             @Environment(\.locale) private var locale
@@ -237,7 +224,6 @@
 
             var body: some View {
                 switch item {
-                case .reserve: LumenLabReserveHero(preset: reserve)
                 case .spectrum: LumenLabSpectrumHero()
                 case .gem: LumenLabChipPage().environment(\.lumenLight, light)
                 case .current: LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, wave: wave, refill: 0)
@@ -254,7 +240,9 @@
             private var loops: some View {
                 VStack(alignment: .leading, spacing: 24) {
                     LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, refill: 0)
-                    LumenLabReserveMark(plan: LumenLabReservePlan(reserve: LumenLabReservePreset.under.reserve))
+                    LumenReserveMark(
+                        reserve: LumenReserve(limit: 1200, days: 30, spent: [40, 95, 130, 210, 260, 330, 432]),
+                        mood: .surplus)
                     LumenSpectrum(
                         parts: LumenLabSpectrumHero.parts(.sample, palette: palette, locale: locale), state: .shares
                     ) { _ in }

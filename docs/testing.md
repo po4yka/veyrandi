@@ -421,9 +421,12 @@ Developer membership is needed.
 
 A test class that expects Russian interface text needs the compiled String
 Catalog. `NativeNetWorthHistoryStringsTests` and `NativeNetWorthHistoryTrendTests`
-are such classes: they fail in a host run that was built with
-`swift test --build-system native`, which is the host build that needs no Metal
-toolchain. Run them in the `unit` lane:
+are such classes. They pass in the package test command of `./tools/check.sh`,
+which CI runs in its source phase, and in the `unit` lane. They fail only in a
+host run that was built with `swift test --build-system native`: that build
+compiles no String Catalog. It is a local form for a Mac where the package build
+stops at `CompileMetalFile`, and it is not a lane. On such a Mac run the two
+classes in the `unit` lane:
 `./tools/test-ios.sh unit VeyrandiShellTests/NativeNetWorthHistoryStringsTests VeyrandiShellTests/NativeNetWorthHistoryTrendTests`.
 
 `./tools/test-storekit.sh` runs the real StoreKit 2 calls against the local
@@ -672,16 +675,19 @@ glass, and not acceptance of future screens. An additional rendered-image test u
 Apple Vision to check that the full Overview empty-state title remains readable at
 the maximum text size.
 
-Seventeen Difference card contracts render the card, the summary sentence, and the
+Nineteen Difference card contracts render the card, the summary sentence, and the
 hero figure at their content size with synthetic data, at 3x on the profile device,
 in `en_GB` or `ru_RU`, UTC, and the large or AX3 text size: Values (English and
 Russian), the long category name at 335 and 400 pt, AX3, Estimate, Incomplete,
 Error, hidden mode, the page card in the dark appearance, Uncategorized, an
-account chip in a sentence, and a wide hero at AX3. Four more show the chip of a
+account chip in a sentence, and a wide hero at AX3. Six more show the chip of a
 sentence: Values in the dark appearance, a category chip alone at AX3, an Arabic
-sentence in a right-to-left layout, and a category chip with Increase Contrast. No trait of a
-hosted render sets Reduce Transparency, so the host test `LumenChipMathTests` holds
-the form that the chip selects for that setting.
+sentence in a right-to-left layout, a category chip with Increase Contrast, a
+category chip and an account chip with Reduce Transparency, and the middle frame
+of the chip cast. No trait of a hosted render sets Reduce Transparency, so that
+case sets the environment value `_accessibilityReduceTransparency`. The cast case
+draws `ChipCastPair` at half of its progress, so it has no wait; no UI test plays
+the cast, because the accessibility tree holds only the new sentence.
 
 Six hem contracts (`HemSnapshotTests`) render the mark of the net worth history,
 `LumenHem`, with synthetic snapshots and no loop, at 3x and a width of 335 pt. Each
@@ -696,7 +702,9 @@ more than 40 snapshots: the app gives the hem seven snapshots at most.
 `NativeCapitalHemTests` operates the hem on the Capital root: a tap, a second tap,
 Clear selection, and a press with a drag to the oldest and to the newest snapshot. It
 reads the spoken value of the mark, because AXe prints `nan` for the value of each
-adjustable element. The hem shows only with three or more complete month ends, and
+adjustable element. A second test starts a swipe on the mark, on the Capital root
+and on the net worth page of Overview, and asserts that the page scrolled and that
+no snapshot is selected. The hem shows only with three or more complete month ends, and
 the example book (`-native-test-demo`) has two. The test prepares a book with an
 account that opened 220 days before today (`openedDaysAgo:`), which gives six
 complete month ends; use such a book to see the hem on a Simulator.
@@ -841,10 +849,11 @@ images do not establish pause/resume, VoiceOver speech, or device energy use.
 `LumenHeroKitTests` in `VeyrandiMotionTests` is a host suite for the math of
 `LumenHeroMath.swift`: the one band limit, the composited band profile against
 the band strength in the two appearances, the thread split with and with no
-least count, the lit thread count, the running light, and the loop time at a
-change of speed. `LumenLoopTests` in `VeyrandiShellTests` checks each
-combination of the five stop conditions of a hero loop and the thermal states
-that stop it. `LumenHeroThreadsTests` checks the threads of the current. The
+least count, the lit thread count, the running light, the loop time at a
+change of speed, each combination of the six stop conditions of a hero loop,
+and the loop time when a cover comes and goes. `LumenLoopTests` in
+`VeyrandiShellTests` checks the same combinations and the thermal states
+that stop a loop. `LumenHeroThreadsTests` checks the threads of the current. The
 two files are iOS only, so they run in the `unit` lane. The snapshot cases of
 `DifferenceCardSnapshotTests` and `ShellSnapshotTests` compare the current that
 the kit draws.
@@ -853,8 +862,15 @@ No test covers the band layer, the tilt value, the loop gate as a view, or the
 hand-off. Inspect the band in the DEBUG lab on the Simulator:
 `-lumen-lab current -lumen-lab-tilt 0.6` holds a tilt, and `-lumen-lab-light`
 or `-lumen-lab-dark` sets the appearance.
-A still image does not establish the stop conditions, the frame rate, or the
-cost; these need the device.
+Inspect the cover on the Simulator with the example book
+(`-native-test-store <new UUID> -native-test-demo`): open Add on the Overview
+root. The sheet has a medium height, so the current stays in view above it.
+Two screen captures one second apart are equal while the sheet is open and
+differ before it opens and after it closes. Then play the moment of the goal
+([Goal mark coverage](#goal-mark-coverage)): its film must pass after the
+assignment sheet closes, because the goal mark reads the loop gate in a task.
+A still image does not establish the other stop conditions, the frame rate, or
+the cost; these need the device.
 
 ## Goal mark coverage
 
