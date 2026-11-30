@@ -22,7 +22,9 @@ HEM_CASES = {"testHemStatesLight", "testHemStatesDark", "testHemStatesIncreasedC
 GOAL_CASES = {"testGoalTileLight", "testGoalTileDark", "testGoalTileIncreasedContrast", "testGoalTileAccessibility3",
               "testGoalTileRightToLeft", "testGoalTileSage", "testGoalLeadLight", "testGoalLeadDark",
               "testGoalLeadIncreasedContrast", "testGoalLeadAccessibility3", "testGoalLeadRightToLeft"}
-ELEMENT_CASES = SPECTRUM_CASES | HEM_CASES | GOAL_CASES
+DAY_LINE_CASES = {"testStatesLight", "testStatesDark", "testStatesIncreasedContrast", "testStatesAccessibilityText",
+                  "testStatesRightToLeft"}
+ELEMENT_CASES = SPECTRUM_CASES | HEM_CASES | GOAL_CASES | DAY_LINE_CASES
 CASES = SHELL_CASES | CARD_CASES | ORB_CASES | ELEMENT_CASES
 # Tests of the bundle that compare no image. They pass in record mode.
 PASSING_TESTS = {"testLargestTextTitleIsReadable", "testRecognizedTextReadsTopToBottomWhateverTheObservationOrder",

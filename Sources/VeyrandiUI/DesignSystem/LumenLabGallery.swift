@@ -6,7 +6,6 @@
         enum LumenLabCase: String, CaseIterable, Identifiable, Sendable {
             case reserve
             case spectrum
-            case dayLine
             case gem
             case current
             case loops
@@ -18,7 +17,6 @@
                 switch self {
                 case .reserve: "Planning: the reserve"
                 case .spectrum: "Analytics: the spectrum"
-                case .dayLine: "Transactions: the day line"
                 case .gem: "Sentence chip: the gem"
                 case .current: "Overview: the current and its wave"
                 case .loops: "Four loops on one page"
@@ -116,7 +114,6 @@
             let item: LumenLabCase
             let responses: LumenOpticsResponses
             @State private var reserve = LumenLabReservePreset(rawValue: LumenLabLaunch.state) ?? .under
-            @State private var hidden = LumenLabLaunch.state == "hidden"
             @State private var source = LumenLabLaunch.tilt.source
             @State private var fixed = LumenLabLaunch.tilt.fixed
             @State private var flows = LumenLabLaunch.flows
@@ -146,7 +143,7 @@
                     LumenLabTiltProvider(source: source, fixed: fixed, responses: responses) {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 24) {
-                                LumenLabContent(item: item, reserve: reserve, hidden: hidden, wave: wave)
+                                LumenLabContent(item: item, reserve: reserve, wave: wave)
                                 controls
                             }
                             .padding(.horizontal, Lumen.pageMargin)
@@ -218,8 +215,6 @@
                     } label: {
                         Text(verbatim: "State")
                     }
-                case .dayLine:
-                    Toggle(isOn: $hidden) { Text(verbatim: "Hidden amounts") }
                 case .current:
                     Toggle(isOn: $wave) { Text(verbatim: "Slow wave of the threads") }
                 default:
@@ -231,7 +226,6 @@
         struct LumenLabContent: View {
             let item: LumenLabCase
             let reserve: LumenLabReservePreset
-            let hidden: Bool
             let wave: Bool
             @Environment(\.nativePalette) private var palette
             @Environment(\.locale) private var locale
@@ -245,7 +239,6 @@
                 switch item {
                 case .reserve: LumenLabReserveHero(preset: reserve)
                 case .spectrum: LumenLabSpectrumHero()
-                case .dayLine: LumenLabDayLineHero(hidden: hidden)
                 case .gem: LumenLabChipPage().environment(\.lumenLight, light)
                 case .current: LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, wave: wave, refill: 0)
                 case .loops: loops

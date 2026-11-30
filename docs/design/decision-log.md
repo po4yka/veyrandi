@@ -343,3 +343,9 @@ The owner selected the goal mark and answered the open points of the [goal recor
 - The goal tile of the Overview has the compact form Strip: the mark of the goal page at a smaller size across the tile, with the caption and the percent in one row below it. The compact mark has no loop.
 - The film of the moment "goal reached" has the three colors of the light of the page, not the spectral color. The strong form stays: one pass of 1.5 s at full strength on the mark and on the edge of the goal card ([section 10](spec/10-motion-and-feedback.md)). This corrects decisions 11 and 22 of the [Lumen elements plan](lumen-elements-plan.md).
 - A goal has the neutral mood: the mark has the palette tint on the goal page and in the tile, and the mood does not change when the goal is reached.
+
+The owner looked at the Simulator sheets of four variants of the day line, the hero mark of the Transactions root, and answered the three questions of the [day line record](lumen-elements-dayline.md#owner-selection-2026-11-29). Two answers change a rule.
+
+- The day line is the form Fringe: one thread for the period, a strand below it for the expense of each day that ends in the color of its largest category, and a stem above it for the income. It replaces the first form of the [Lumen elements plan](lumen-elements-plan.md#22-transactions-the-day-line), which was ink only at 44 pt. [Section 6](spec/06-entry-editing-and-review.md) has the rule.
+- A tap on a day of the day line filters the list to that day, and the line stays on the screen. It replaces the scroll of the list to that day.
+- The day line has no loop. This keeps the decision of 2026-11-28.
