@@ -335,12 +335,13 @@ The change `add-transactions-day-line` puts Fringe into the Transactions root. I
 
 ### 6.4 Tests and what the device look must show
 
-The math and the data of a day have host tests (`LumenDayLineMathTests`, `NativeTransactionDayLineDataTests`). Five snapshot contracts render one board of nine states in light and dark appearance, with Increase Contrast, at the AX3 text size, and right to left (`DayLineSnapshotTests`). One UI test taps a day, reads the spoken value and the Day token, and removes the filter (`NativeTransactionDayLineTests`). The `evidence.md` of the change has each command and its result.
+The math and the data of a day have host tests (`LumenDayLineMathTests`, `NativeTransactionDayLineDataTests`). Five snapshot contracts render one board of nine states in light and dark appearance, with Increase Contrast, at the AX3 text size, and right to left (`DayLineSnapshotTests`). One UI test taps a day, reads the spoken value and the Day token, and removes the filter (`NativeTransactionDayLineTests`). The `evidence.md` of the change has each command and its result. In the example book the UI test read "19 days with records" at rest and "Wed, Sep 2, 1 record, Expense 25.00 euros, Income 0.00 euros" for a selected day. AXe shows "nan" for the same element: the Simulator gives an adjustable element to the Mac accessibility interface as a slider with a number, so AXe is not the evidence of the spoken value.
 
 No build ran on a device. For the look of the owner (gate 7 of the integration plan), open the Transactions root of a book with records in the selected month, in light and dark appearance. The line has no loop, so gates 4 and 5 (the trace with a loop, the cost of a loop) do not apply; a trace of a scroll of the root with the line on the screen is sufficient. The states to look at: the month at rest, a tap on a day and a second tap, a month with one large day, and Hide amounts.
 
 ## Not verified
 
+- The production build ran only on the Simulator, with the example book: no device, no VoiceOver, no frame time. The tap on a week, the adjustable action, Search, the life-time unit, and a record with no rate were not operated in the app; the first three have host tests of their logic.
 - No variant ran on a device. Each image is from the Simulator.
 - The owner selected from contact sheets, not from the lab on a device or in motion.
 - No frame time, CPU share, or energy was measured.
