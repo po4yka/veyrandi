@@ -25,6 +25,17 @@ the decisions here. Each entry names the file that holds the code.
 
 - A tap selects a segment. Scrubbing needs a long press first, so a swipe over the strip still scrolls the page. (`Sources/VeyrandiUI/DesignSystem/LumenCategoryStrip.swift`)
 
+### VeyrandiUI: Goal mark
+
+- The goal mark is not a ring (owner decision 2026-11-29: a ring is the default form of progress and stands apart from the thread marks). A ring shows the share as an angle and keeps a gap at its head below 100 percent. The mark shows the share as the part of a way to one point, so the gap rule has another form: below the target the light stops a fixed length before the target point, and only a reached goal fills the target point. LumenGoalMath.rest holds the rule for the two shapes. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMath.swift`)
+- The shape of the mark is a value, LumenGoalShape, with the instances page and tile. One drawing type and one paint draw the two, so the form of the tile cannot drift from the form of the goal page. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMath.swift`, `Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`)
+- The tile mark has no loop and no timeline. A screen has one hero loop, and on the Overview root that loop is the current. The tile mark moves only with the entrance of its tile and with a change of the share. (`Sources/VeyrandiUI/DesignSystem/LumenTileGoal.swift`)
+- A thread with no light has a strength of 0.22, not LumenThreadPaint.dim. The threads come together behind the lens, and at the kit value of 0.4 the part with no light looks heavier than the lit part. The plain paint of Increase Contrast uses the kit value. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`)
+- LumenGoalMark is Animatable for the tile, where SwiftUI animates the share and the growth. The lead card of the goal page animates the same values itself and removes the animation from the mark. Two animations of one value made the light arrive later than the check. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`, `Sources/VeyrandiUI/Planning/NativeGoalLead.swift`)
+- The mark mirrors its drawing for a right-to-left reading direction with a scale effect, so the drawing code has one direction. The film of the mark is in the mirrored layer and takes the opposite lean there; the light of the page does not mirror, so the lean stays toward the light. The film of the card edge is not mirrored and keeps its lean. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`, `Sources/VeyrandiUI/DesignSystem/LumenGoalMoment.swift`)
+- The film of the goal moment has the three colors of the neutral light, not the spectral color of a thin film (owner decision 2026-11-29). The spectral shader divided the color by its largest channel. That gave neon colors with no relation to the light of the page, and each other color in the app has a meaning. lumenGoalFilm has one color path. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMoment.swift`, `Sources/VeyrandiUI/DesignSystem/LumenEffects.metal`)
+- The mark has the palette tint in each state and no status color (owner decision 2026-11-29). The words and the target point state the reached goal. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`)
+
 ### VeyrandiUI: Hero current
 
 - A hero loop outside a scroll view gets no visibility change, so it starts as visible. (`Sources/VeyrandiUI/DesignSystem/LumenHeroClock.swift`)

@@ -1,6 +1,8 @@
 # Lumen elements: the goal mark and the goal moment (2026-11-28, round 2 on 2026-11-29)
 
-This record is for the owner and for the agent that builds the goal element. It belongs to the [Lumen elements plan](lumen-elements-plan.md). It is a dated proposal. It changes no rule.
+This record is for the owner and for the agent that builds the goal element. It belongs to the [Lumen elements plan](lumen-elements-plan.md). It is a dated record, not a rule. The rules of the goal mark are in sections [4](spec/04-modular-dashboard.md), [5](spec/05-cash-flow-and-chart-language.md), and [10](spec/10-motion-and-feedback.md), its values are in the [Lumen foundation](overview-visual-foundation.md), and the reasons for its code are in the ADRs of the [design system](../adr/0019-design-system.md) and of [Planning](../adr/0037-planning.md).
+
+The parts from "Question" to Part 7 are the history of the lab. They name the ring, the lab forms, and lab files that the repository does not have now. [Part 8](#part-8-production-2026-11-29) states what the app has.
 
 ## Question
 
@@ -15,7 +17,7 @@ On 2026-11-28 the owner looked at the goal page of the Lumen lab and put it in t
 
 ## Summary
 
-**Production (2026-11-29).** Focus is in the app: the Strip in the goal tile of the Overview and the large form on the goal page, with the moment "goal reached" and the film in the colors of the light. The ring and the lab page `goal` are removed. [Part 8](#part-8-production-2026-11-29) states what production has, where it differs from the lab frames, and what the device trace must show.
+**Production (2026-11-29).** Focus is in the app: the Strip in the goal tile of the Overview and the large form on the goal page, with the moment "goal reached" and the film in the colors of the light. The ring and the lab page `goal` are removed. [Part 8](#part-8-production-2026-11-29) states what production has, where it differs from the lab frames, and what the device trace must show. Open: the device trace, the cost of the film pass, and the look of the owner at the production card on the device; [Not verified](#not-verified) has the list.
 
 **The Overview tile (2026-11-29).** [Part 7](#part-7-the-compact-form-for-the-overview-tile-2026-11-29) shows three compact forms of Focus in a copy of the goal tile. **The owner selected Strip on 2026-11-29**, the mark of the goal page at a smaller size across the tile. In the same round the owner selected **the film in the colors of the light** and **the neutral mood** (the palette tint) for a goal page and its mark ([7.6](#76-owner-selection-2026-11-29)).
 

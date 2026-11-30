@@ -35,7 +35,6 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiApplication: Overview
 
 - Explicit inputs make a dashboard repeatable and independent of the device clock. (`Sources/VeyrandiApplication/Overview/NativeOverviewModels.swift`)
-- An unfinished goal never shows 100 percent. The percent is floored. (`Sources/VeyrandiApplication/Overview/NativeOverviewProjection.swift`)
 - Largest remainder operates on the exact ratio. No rounded money becomes its weight. (`Sources/VeyrandiApplication/Overview/NativeOverviewShares.swift`)
 - `NativeOverviewState` holds personal noncash inputs and layout. Saving it never posts a ledger event. (`Sources/VeyrandiApplication/Overview/NativeOverviewStore.swift`)
 - Recorded future actuals are not unpaid schedules. Distinct currencies never share one total. (`Sources/VeyrandiApplication/Overview/NativeOverviewUpcomingTotals.swift`)

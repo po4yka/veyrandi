@@ -14,6 +14,7 @@ HTML, CSS, or JavaScript screen mockups.
 | [Lumen foundation](overview-visual-foundation.md) | The visual foundation of each screen that shows the light (owner decisions 2026-11-16 and 2026-11-22): the light, the veil, the surface components, shaders, motion, and the Lumen values that are exceptions to sections 2, 9, and 10. Section 9 owns the stage boundary. |
 | [Shader motion research](shader-motion-research.md) | Research for the shader effects of section 10. |
 | [Sentence chip record](lumen-elements-chip.md) | The audit of the chip of a summary sentence, the six lab rounds, and the form that the app has: the round bead, the trail of light, the cast, and the open points. |
+| [Goal mark record](lumen-elements-goal.md) | The audit of the goal ring, the lab rounds, and the form that the app has: the goal mark Focus on the Overview tile and on the goal page, the moment "goal reached", and the open points. |
 | [Light optics research](light-optics-research.md) | Research of 2026-11-28 for the light optics direction of the Lumen foundation: the device audit of the light and the veil, the review of three reports, and the verdict for each technique. |
 | [Font resources](../typography.md), [Iconography](../iconography.md) | The Geist license and integrity, the icon roles, and the Lucide resource boundary. |
 | [Agent guide](AGENTS.md) | The rules for edits in this directory. |

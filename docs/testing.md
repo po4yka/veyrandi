@@ -660,7 +660,14 @@ hidden amounts. The six images are light, dark, Increase Contrast in light and i
 dark appearance, the AX3 text size, and a right-to-left layout. A hosted render has
 no light optics responses, so no image shows the band of a tilt.
 
-Eleven goal mark contracts render the goal mark at its content size with synthetic shares, at 3x on the profile device. The compact mark of the Overview tile (8, 55, 99, 100, and 112 percent, and hidden mode) has six renders: light, dark, Increase Contrast, AX3, right-to-left, and the Sage palette. The lead of the goal page (92 percent, reached, and hidden mode) has five renders: light, dark, Increase Contrast, AX3, and right-to-left. No render shows the film of the moment "goal reached", because a hosted render draws no shader.
+Eleven goal mark contracts (`GoalMarkSnapshotTests`) render the goal mark at its
+content size with synthetic shares, at 3x on the profile device. The compact mark
+of the Overview tile (8, 55, 99, 100, and 112 percent, and hidden mode) has six
+renders: light, dark, Increase Contrast, AX3, right-to-left, and the Sage palette.
+The lead of the goal page (92 percent, reached, and hidden mode) has five renders:
+light, dark, Increase Contrast, AX3, and right-to-left. No render shows the film of
+the moment "goal reached", because a hosted render draws no shader.
+[Goal mark coverage](#goal-mark-coverage) lists the other tests of the mark.
 
 Five day line contracts render one board of nine synthetic states (a usual month,
 one large day, expense above the income, the first days, one year in weeks, no
@@ -801,6 +808,27 @@ hand-off. Inspect the band in the DEBUG lab on the Simulator:
 or `-lumen-lab-dark` sets the appearance.
 A still image does not establish the stop conditions, the frame rate, or the
 cost; these need the device.
+
+## Goal mark coverage
+
+`LumenGoalMathTests` in `VeyrandiMotionTests` is a host suite for the math of
+`LumenGoalMath.swift`: the gap before the target for the page shape and the tile
+shape, the lens that gathers the threads with no crossing, a goal at 99 percent
+that stays open, the entrance of the tile, the close of the mark, and the front,
+the film, and the caustic of the moment "goal reached", which leave no value after
+the pass. `GoalMarkSnapshotTests` compares the still mark
+([Screenshot profiles](#screenshot-profiles)). `NativeGoalMarkTests` in the `ui`
+lane prepares a book with one goal and checks the spoken value of the mark
+`native.goal.mark` on the goal page: the percent below the target and "Reached" at
+the target.
+
+No test covers the trigger of the moment, its one play for each funding, its forms
+for Reduce Motion, Dim Flashing Lights, Increase Contrast, and Low Power Mode, or
+its absence with hidden amounts. Inspect the moment on a Simulator with the example
+book (`-native-test-store <new UUID> -native-test-demo`): open Planning, the goal
+"Emergency fund" (60 percent), Assign cash, the source "Unassigned pool", the
+amount 2000, Save, and Done. The page scrolls to the mark and plays the moment one
+time. The frame rate and the cost of the film pass need the device.
 
 ## Checks
 
