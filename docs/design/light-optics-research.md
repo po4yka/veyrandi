@@ -435,8 +435,28 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - The fix keeps the form. The bend of the hem, the scale of the color, the bright and dim areas, and the tone of the glow depend only on the place along the page width and on time. Swift now calculates them one time for a frame, as a table with a row for each 4 pt (`LumenOpticsProfile`), and gives the table to each shader (`Shader.Argument.floatArray`). A pixel reads two rows and makes a line between them. The noise of the rays stays in the shader. The responses object of the page keeps the table of the last frame, so the page and each card share one calculation; the time of the table moves in steps of 1/30 of a second.
 - The look is the same: on the Simulator, with a fixed seed and no motion, the mean difference between a capture before and after is 0.14 levels of 255 in light appearance and 0.09 in dark appearance, and 0.09 % of the values differ by more than 2 levels (the clock of the status bar).
 - The tilt has no part in the cost: the gallery with the tilt and with no tilt had the same time.
-- Not known: the part of the hero and of the other content in the 13.5 ms of the Overview root at rest, and the cost during a scroll by hand. The phone was hot before the first trace; the long run of the app with the expensive form is the probable cause, and this was not measured.
+- Not known: the part of the hero and of the other content in the 13.5 ms of the Overview root at rest. The phone was hot before the first trace; the long run of the app with the expensive form is the probable cause, and this was not measured. The scroll by hand is in the next record.
 - The loop of the page light does not stop in a serious thermal state. With the expensive form this let the heat and the late frames continue.
+
+**Scroll of the Overview root (2026-11-30).** The owner scrolled the Overview root by hand on the iPhone 17 Pro Max during two traces. The phone was in a serious thermal state in each trace of this record, but one.
+
+| Trace | Hitches | GPU time of a frame, median | Main thread busy |
+| --- | --- | --- | --- |
+| Debug build, scroll by hand, 50 seconds | 1295 | 6.8 ms | 84 % |
+| Release build with the chart correction, scroll by hand, 25 seconds | 746 | 32.7 ms | 42 % |
+| Release build at rest, 25 seconds | 2 | 12.3 ms | 32 % |
+| Release build at rest, 12 seconds, fair thermal state | 11 | 3.1 ms | 47 % |
+| Gallery with an automatic scroll, the aurora form with the profile, 12 seconds | 2 | 4.1 ms | not read |
+| Gallery with an automatic scroll, the old light and veil (control), 12 seconds | 1 | 3.4 ms | not read |
+
+- In the Debug trace the main thread was the limit: 1197 of the 1295 hitches name an expensive update of the app. The time profile of the main thread gives three parts: the daily chart 30 %, the display of the layers that have a shader 22 %, and the profile table of the light 12 %.
+- The daily chart was the largest part and is not a part of the light. The overlay of the outlier breaks reads the chart geometry, so SwiftUI runs its content again for each frame of a scroll, and that content calculated the upper limit of the scale again for each day. The overlay now gets the limit and the outlier days before the geometry reader (`NativeOverviewDailyChart+Columns.swift`). In the Release trace of a scroll the chart is 0.5 % of the main thread time. `./tools/test-ios.sh ui VeyrandiUITests/NativeOverviewTests/testOverviewChartModeAndCustomizationSurviveRelaunch` passes with the correction.
+- The profile table is cheap in a Release build: 0.25 ms for a calculation and 0.6 % of the main thread time in a scroll. The 12 % was a property of the Debug build.
+- In the Release trace the GPU is the limit: 693 of the 746 hitches name expensive GPU work, and the display showed 25 to 52 frames in each second.
+- The light is not the cause. In the gallery, with an automatic scroll and in the same thermal state, the aurora form and the old light have almost the same GPU time and the same count of hitches. The Overview root has the hero, the charts, and the other elements above the light; the element that makes the GPU work of a scroll was not found.
+- The GPU time of a frame at rest is not a measure of the work of the app. In the Release trace at rest in a fair thermal state it went from 1 ms to 18 ms after 6 seconds, while the main thread did the same work at 30 frames in each second. The power state of the GPU is the probable cause. Compare the count of hitches at rest, and the GPU time only between traces that have the same frame rate.
+- A Debug build gives a wrong picture of the main thread. Record a scroll of a screen with a Release build.
+- Not measured: a scroll of the Overview root with a cool phone, and a scroll of the Overview root with the old light. A trace of 25 seconds in which the owner did no scroll is the "at rest, 25 seconds" row. The trace files were deleted to make room on the disk; the exported tables stay in `.local-output/lumen-audit/` of the main checkout.
 
 **Not fixed.**
 
