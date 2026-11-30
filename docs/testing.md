@@ -419,6 +419,13 @@ iOS app execution. Compilation-only Simulator builds remain unsigned. Installed-
 lanes use the local ad hoc signing settings described above; no paid Apple
 Developer membership is needed.
 
+A test class that expects Russian interface text needs the compiled String
+Catalog. `NativeNetWorthHistoryStringsTests` and `NativeNetWorthHistoryTrendTests`
+are such classes: they fail in a host run that was built with
+`swift test --build-system native`, which is the host build that needs no Metal
+toolchain. Run them in the `unit` lane:
+`./tools/test-ios.sh unit VeyrandiShellTests/NativeNetWorthHistoryStringsTests VeyrandiShellTests/NativeNetWorthHistoryTrendTests`.
+
 `./tools/test-storekit.sh` runs the real StoreKit 2 calls against the local
 `Tests/VeyrandiStoreKitTests/VeyrandiLocal.storekit` file. The tests need an app
 host, so the `VeyrandiStoreKit` scheme has its own hosted target. Run it when
@@ -678,11 +685,21 @@ the form that the chip selects for that setting.
 
 Six hem contracts (`HemSnapshotTests`) render the mark of the net worth history,
 `LumenHem`, with synthetic snapshots and no loop, at 3x and a width of 335 pt. Each
-image has nine states in one column: growth, slow growth, negative, from negative to
-positive, an incomplete month, 60 months, the range of 3 months, a selection, and
-hidden amounts. The six images are light, dark, Increase Contrast in light and in
-dark appearance, the AX3 text size, and a right-to-left layout. A hosted render has
-no light optics responses, so no image shows the band of a tilt.
+image has ten states in one column: growth, slow growth, negative, from negative to
+positive, an incomplete month, a net worth with unknown sides, 60 months, the range
+of 3 months, a selection, and hidden amounts. The six images are light, dark,
+Increase Contrast in light and in dark appearance, the AX3 text size, and a
+right-to-left layout. A hosted render has no light optics responses, so no image
+shows the band of a tilt. The state of 60 months is the only check of the rule for
+more than 40 snapshots: the app gives the hem seven snapshots at most.
+
+`NativeCapitalHemTests` operates the hem on the Capital root: a tap, a second tap,
+Clear selection, and a press with a drag to the oldest and to the newest snapshot. It
+reads the spoken value of the mark, because AXe prints `nan` for the value of each
+adjustable element. The hem shows only with three or more complete month ends, and
+the example book (`-native-test-demo`) has two. The test prepares a book with an
+account that opened 220 days before today (`openedDaysAgo:`), which gives six
+complete month ends; use such a book to see the hem on a Simulator.
 
 Eleven goal mark contracts (`GoalMarkSnapshotTests`) render the goal mark at its
 content size with synthetic shares, at 3x on the profile device. The compact mark

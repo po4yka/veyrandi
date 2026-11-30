@@ -285,7 +285,7 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 | Overview | The current | Income against spending; the difference | Yes | Built |
 | Transactions | The day line | Each day of the period against its amounts in and out | No | Built (2026-11-29, the form Fringe) |
 | Planning | The reserve | The part of the limit that remains, against the days of the period | Yes | Accepted for a prototype |
-| Capital | The hem | Assets, liabilities, and net worth at each reviewed snapshot | Yes | Accepted for a prototype |
+| Capital | The hem | Assets, liabilities, and net worth at each reviewed snapshot | Yes | Built (2026-11-29) |
 | Analytics | The spectrum | The expense of the period divided into its categories | Yes | Built (2026-11-30) |
 
 ### 2.2 Transactions: the day line
@@ -327,6 +327,7 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 - **States.** Hidden: tracks of one height and a rule at the foot, with no marker, no guide, and no label (owner decision 2026-11-29; the true zero line shows the ratio of the liabilities to the assets). Empty: the zero line and the action that adds an account.
 - **Contract change.** The balance bar leaves the lead: the rays of the last snapshot state the same two parts. The lead now answers two questions in one mark, the level and its composition; the owner accepted this on 2026-11-28. The Assets block and the Liabilities block below the lead keep their own marks.
 - **Cost.** M to L: one `Canvas` for the rays under the existing `NativeTrendLineChart`, or one `Canvas` for the whole mark so that the running light and the band draw in one pass. **Risk.** More than about 40 snapshots in a long range need bins by month. The rays must not read as the bars of a flow: they are thin, and the hem is the strong mark. Liabilities that are much smaller than the assets give rays that are too short to see; a least length of one head keeps them visible, and the readout gives the amount.
+- **Built (2026-11-29).** The hem is the mark of the net worth history (`LumenHem`), on the Capital root and on the net worth page of Overview. The text above is the plan; [section 5](spec/05-cash-flow-and-chart-language.md) owns the rule, and [Part 7 of the hem record](lumen-elements-hem.md#part-7-the-hem-in-the-app-2026-11-29) has the build. The build differs from this plan in these points. A tap selects a snapshot, and a drag needs a press of 0.25 s first. The snapshots are the month ends of the capital snapshot, seven at most, so the rule for more than 40 snapshots has no data in the app and no bins by month exist. One canvas draws each layer, and `NativeTrendLineChart` is not below the mark. The band of a tilt and the ring of a press do not show: the Capital root has no light optics.
 
 ### 2.5 Analytics: the spectrum
 
@@ -550,7 +551,7 @@ The chip code of `SummarySentence.swift` changed, so the Difference card snapsho
 
 Evidence, local only, in `.local-output/lumen-lab/` of this worktree: 45 device screenshots (`shots/`), 40 Simulator screenshots and the frames of three interactions (`sim/`), the contact sheets (`sheets/`), the measurement files (`measure/`, `measure-sim/`), and the exported trace tables (`traces/`).
 
-Operated on the Simulator with AXe: the goal button with the film pass, a row of the spectrum, and a day of the day line. Not operated: the scrub of the reserve and of the hem, the tilt from the device attitude, and each haptic.
+Operated on the Simulator with AXe: the goal button with the film pass, a row of the spectrum, and a day of the day line. Not operated: the scrub of the reserve and of the hem, the tilt from the device attitude, and each haptic. Since 2026-11-29 the UI test `NativeCapitalHemTests` operates the scrub of the hem in the app.
 
 ### 4.2 Device measurements
 
@@ -594,7 +595,7 @@ Not measured: the energy (no power trace was recorded; the CPU share is the near
 
 1. **A running light does not work on a light page as it works on a dark page.** In dark appearance the light is white on a lit thread, and it reads as light. In light appearance the first version made the ink darker, and it read as a smudge on the reserve. The lab now uses the tint. On the hem the tint is also the color of the current period, so the running light reads as a second "current period" part of the line. The three new loops need their own answer for light appearance before a build. This agrees with the direction: a light page cannot emit.
 2. **The lit threads of the reserve were too heavy.** At 85 % of the ink, 24 threads read as a black block in light appearance. The lab uses 70 %.
-3. **The hem with the liabilities reads as a range chart.** With 12 snapshots the rays are thin and far from each other. In light appearance the mark looks like a chart with error bars, not like a curtain. In dark appearance the rays read better. The owner selected this form from a text option and did not see it.
+3. **The hem with the liabilities reads as a range chart.** With 12 snapshots the rays are thin and far from each other. In light appearance the mark looks like a chart with error bars, not like a curtain. In dark appearance the rays read better. The owner selected this form from a text option and did not see it. The Sheet of [3.7](#37-owner-decisions-for-the-hem-2026-11-29) replaced this form on 2026-11-29: threads fill the lit part between the rays.
 4. **The caustic of the gem is not visible at the value of today.** At 14 % (light) and 22 % (dark) the capsule looks like the flat capsule of today. At twice that value the color reads as light from the gem, and at three times it is clear. The proposal of [R1](#r1-the-gem-and-its-caustic) held the strongest value at the value of today to keep the contrast; a visible caustic needs a higher value and a contrast test for the chip name.
 5. **The gem reads cleaner than the sticker at the size of the sentence.** With the tilt and with no keyline and no shadow, the tile has a clear edge on the page in light and dark appearance.
 6. **The spectrum works as drawn.** The groups, the rows, and the selection agree. The fan uses 56 % of the width and the rows use the other part.
@@ -603,7 +604,7 @@ Not measured: the energy (no power trace was recorded; the CPU share is the near
 
 ### 4.5 What stays open
 
-1. The owner must look at the lab on the device: the wave of the current, the highlight band at each width, the three moods of Planning, the hem, the three caustic strengths, and the film pass. No screenshot can answer these points.
+1. The owner must look at the lab on the device: the wave of the current, the highlight band at each width, the three moods of Planning, the hem (on the Capital root since 2026-11-29, not in the lab), the three caustic strengths, and the film pass. No screenshot can answer these points.
 2. A cheaper drawing of the highlight band, then the same trace again. Until then the decision "the hero threads respond to a tilt" has a measured cost of one third of the frames.
 3. Faster drawing of the current, with the CPU share of 4.2 as the baseline.
 4. An answer for the running light in light appearance.

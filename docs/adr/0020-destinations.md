@@ -45,6 +45,7 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Hidden amounts
 
 - Export takes the shown records, so the Export item leaves the Transactions menu while amounts are hidden. (`Sources/VeyrandiUI/Destinations/TransactionsRoot.swift`)
+- The light of the Capital root takes its mood from the sign of the net worth: surplus for zero or more, deficit for a negative value. With hidden amounts, and with no net worth, the mood is neutral, because the color of the light would show the sign of a hidden amount. (`Sources/VeyrandiUI/Destinations/CapitalRoot.swift`)
 
 ### VeyrandiUI: Investment valuation
 

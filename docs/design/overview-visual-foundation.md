@@ -499,7 +499,24 @@ has no loop, no band, and no response to a tilt. The
 [day line record](lumen-elements-dayline.md#part-6-the-production-build-2026-11-29)
 has the form and its states.
 
-By widget: `LumenChartCallout` (charts); `LumenTileColumns`,
+Hem values (`LumenHemLayout`, `LumenHemLight`; the hem is the mark of the net
+worth history, and [section 5](spec/05-cash-flow-and-chart-language.md) owns
+its rule). The mark is 164 pt high, scaled with the caption text size, from
+120 pt to 280 pt. The first ray and the last ray are 12 pt from the edges, and
+the scale keeps 8 pt at the top and at the foot. The threads of the sheet have
+a pitch of 2.6 pt, from 2 pt to 3.2 pt, and a thread between two rays has 30 %
+or more of the strength of a ray. The sheet shows from three snapshots. A part
+with no light is 3 pt long or more, so a small liability stays visible. With
+more than 40 snapshots a part with no light is a 1 pt line. The running light
+has a cycle of 5 s at the base speed: it crosses the range in 80 % of the
+cycle and rests for the other part, and its window is 28 % of the range. Its
+speed is 0.5 of the base speed with no change of the net worth and 2 at a
+change of 5 % for each snapshot. A scrub starts after a press of 0.25 s. With a
+selection the sheet goes to the dim opacity of a chart plus 10 %, or to 60 %
+with Increase Contrast.
+
+By widget: `LumenHem`, `LumenHemScene`, `LumenHemLayout`, `LumenHemLight` (the
+hem of the net worth history); `LumenChartCallout` (charts); `LumenTileColumns`,
 `LumenTileRanks`, `LumenTileGoal`, `LumenTileTrendLine`, `LumenTileDelta`,
 `LumenTilePressStyle` (tiles); `LumenAccountRow`, `LumenAccountMonogram`,
 `LumenRowPressStyle`, `LumenDueChip`, `LumenColumnLight` (Accounts and
