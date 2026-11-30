@@ -82,7 +82,9 @@ requires bounded implementation specifications and observed tests.
 The lead of a root screen holds the large title, the period control, the hero
 figure, the summary sentence where section 4 allows one, and the chart. It is the
 first block in the Customize order. The owner accepted restrained sticker accents
-on 2026-10-08; Slate is the default palette since 2026-10-13. The daily Over time
+on 2026-10-08; since 2026-11-29 the sticker is on the trip cover only, and the chip
+of a summary sentence is a round bead with a trail of light (sections 4 and 9).
+Slate is the default palette since 2026-10-13. The daily Over time
 chart with income dots replaced the income marker proposal on 2026-10-11
 (section 5).
 
