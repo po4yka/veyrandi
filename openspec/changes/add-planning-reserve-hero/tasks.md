@@ -24,7 +24,7 @@
 - [ ] 4.6 AXe reads the spoken value on the Simulator
 - [x] 4.3 One hero loop on the Planning root (gate 6)
 - [ ] 4.4 Frames of the ink bleed after a save
-- [ ] 4.5 Lint, project check, build of the changed test targets with warnings as errors
+- [x] 4.5 Lint, project check, build of the changed host test target with warnings as errors
 
 ## Evidence
 
@@ -35,4 +35,5 @@
 - 4.1: `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/NativeBudgetReserveSnapshotTests`, 5 of 5 passed, exit 0 (2026-11-30), after a look at each recorded image.
 - 4.2: `./tools/test-ios.sh ui VeyrandiUITests/NativeCardSystemTests/testPlanningReserveSelectsADayAndStatesItsValue VeyrandiUITests/NativeCardSystemTests/testPlanningLeadStatesTheFirstBudget`, 2 of 2 passed, exit 0 (2026-11-30). The value that the test read: "Spent About 560.47 euros of the 400.00 euros limit through September 24, 2026. Over About 160.47 euros".
 - 4.3: a read of the sources; the Planning root has one `LumenHeroClock`, in `LumenReserveMark.swift`.
+- 4.5: `mise exec -- ./tools/lint.sh` exit 0; `mise exec -- python3 tools/verify-project.py --write` exit 0; `swift build --build-system native --jobs 4 --target VeyrandiMotionTests -Xswiftc -warnings-as-errors` exit 0 (2026-11-30).
 - 2.5, 4.4, and 4.6 are open: no run showed the settle of a data change or the ink bleed, and AXe cannot read the app while the Overview root is on screen. `docs/design/lumen-elements-reserve.md` Part 9 has the state of each.

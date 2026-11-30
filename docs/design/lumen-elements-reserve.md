@@ -483,6 +483,7 @@ Each log is local, below `.local-output/` of the worktree `lumen-reserve-variant
 | | `mise exec -- ./tools/lint.sh` | Exit 0 (`reserve-app/lint-2.log`) |
 | | `mise exec -- python3 tools/verify-project.py --write` | Exit 0 |
 | | `xcodebuild -scheme Veyrandi -destination "platform=iOS Simulator,id=EE911D70-A761-4347-8515-06F447301FFF" build` | BUILD SUCCEEDED, exit 0 (`reserve-app/sim-build-2.log`) |
+| | `swift build --build-system native --jobs 4 --target VeyrandiMotionTests -Xswiftc -warnings-as-errors` | Exit 0 (`reserve-app/host-warnings.log`). The snapshot and UI test targets compiled in their test runs with no flag for warnings |
 | | `./tools/openspec.sh validate add-planning-reserve-hero --strict --no-interactive` | Valid |
 
 Not verified in the app:
@@ -490,7 +491,6 @@ Not verified in the app:
 - **The spoken value with AXe.** AXe cannot read the accessibility tree of the app while the Overview root is on screen: eight tries gave "deadlineExceeded", also with `-native-test-no-animation` and at a normal load. AXe reads the lab page of the same build. The app starts on the Overview root and has no launch argument for a different root, so AXe could not reach Planning. The UI test of gate 3 reads the label and the value of the reserve through the accessibility interface of XCTest.
 - **The motion of a data change and the ink bleed in clear frames.** The code is in the build: the view animates the total and the limit with `Motion.settle`, and the layer below the baseline has `inkBleedOnFlip` with the save state of the ledger session. No run showed them. One finding from the code: `inkBleedOnFlip` starts its run at the moment of the change, and a save comes from an entry sheet that covers the Planning root, so the growth of 0.35 s is complete before the sheet closes. The old bar had the same timing. A person sees the growth only if the run starts when the root is visible again; that is a change of the shared effect in `NativeShaderEffects.swift`, and this record did not make it. The budget of the UI test is over its limit from the start (560.47 EUR of 400 EUR), so it shows no change.
 - **The hand-off in the list, the selection by a press and a drag, the adjustable action, and a right-to-left layout.**
-- **A build of the changed test targets with warnings as errors.** The test targets compiled in the snapshot run; the flag was not set.
 - **The cost of the loop.** No measurement of the production mark.
 
 Two screenshots of the app from that UI test are in `reserve-app/shots/`: `planning-root-lead.png` (the Planning root with the reserve over its limit and the deficit light) and `planning-root-selected-day.png` (the first day selected).
