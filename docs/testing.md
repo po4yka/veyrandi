@@ -59,7 +59,7 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 | `large-text` | Selected `VeyrandiUITests` cases | Each UI test whose own body launches the largest text size (`ShellLaunch.largestText`, `largestText: true`, or `largest: true`). The owner decision of 2026-11-28 gives these tests a lower priority: run this lane on the owner's request or for release validation, and run a single test of it by name when a change affects it |
 | `ipad` | Selected `VeyrandiUITests` cases | Sixteen installed-app cases on a dedicated iPad: three adaptive scenarios, four workspace scenarios (record panes, Trash in the pane, readable columns, Overview block columns), four native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
 | `e2e` | `VeyrandiE2ETests` | Real first-account setup, background/resume, process relaunch with the saved account, scene-local privacy state, and actual app-switcher images |
-| `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted shell-reference renders (the earlier empty-state component and privacy cover), its Vision title check, thirteen Difference card and eleven processing indicator image comparisons; these do not render the current installed native account or transaction roots |
+| `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted shell-reference renders (the earlier empty-state component and privacy cover), its Vision title check, seventeen Difference card and eleven processing indicator image comparisons; these do not render the current installed native account or transaction roots |
 | `all` | All eleven targets | The full Simulator gate across the four layers; the default |
 
 ## Select local checks
@@ -647,7 +647,9 @@ Russian), the long category name at 335 and 400 pt, AX3, Estimate, Incomplete,
 Error, hidden mode, the page card in the dark appearance, Uncategorized, an
 account chip in a sentence, and a wide hero at AX3. Four more show the chip of a
 sentence: Values in the dark appearance, a category chip alone at AX3, an Arabic
-sentence in a right-to-left layout, and a category chip with Increase Contrast.
+sentence in a right-to-left layout, and a category chip with Increase Contrast. No trait of a
+hosted render sets Reduce Transparency, so the host test `LumenChipMathTests` holds
+the form that the chip selects for that setting.
 
 Normal test runs use recording mode `.never`. The runner checks for all reference
 files before invoking Xcode. A missing reference or changed

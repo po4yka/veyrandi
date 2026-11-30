@@ -482,7 +482,10 @@ By widget: `LumenChartCallout` (charts); `LumenTileColumns`,
 `LumenRowPressStyle`, `LumenDueChip`, `LumenColumnLight` (Accounts and
 Upcoming); `LumenCategoryStrip`, `LumenCategoryBar` (Categories);
 `LumenTripCountdown`, `LumenTripFigure`, `LumenTripTrack`,
-`LumenInsightSegments`, `LumenPhrase` (Trips and Insight).
+`LumenInsightSegments`, `LumenPhrase` (Trips and Insight); `LumenChipPlan`,
+`LumenChipCast`, `LumenChipPaint`, `ChipRenderer` (the chip of a summary
+sentence: geometry, cast math, drawing, and the text renderer that
+`SummarySentence` uses).
 
 A new screen uses these and adds no local color, radius, or shadow.
 

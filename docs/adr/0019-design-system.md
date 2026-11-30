@@ -109,6 +109,21 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Right-to-left layout
 
 - The hero current draws left to right and mirrors as one image for a right-to-left reading direction. (`Sources/VeyrandiUI/DesignSystem/LumenHeroFlow.swift`)
+- In a right-to-left layout SwiftUI moves a Text with a TextRenderer to the right by the sum of the leading and the trailing display padding. The chip renderer has no horizontal display padding there. The end of the light can then clip at the end of a line in a right-to-left sentence. (`Sources/VeyrandiUI/DesignSystem/LumenChipRenderer.swift`)
+- The chip plan takes its direction from the place of the name relative to the glyph, and the renderer finds the runs after the chip by their place, not by their order in the line. The order of the runs of a line is not the reading order in a right-to-left sentence. (`Sources/VeyrandiUI/DesignSystem/LumenChipPlan.swift`, `Sources/VeyrandiUI/DesignSystem/LumenChipRenderer.swift`)
+
+### VeyrandiUI: Sentence chip
+
+- The bead is a solid disc of the category color with a thin rim on the lit side. The lab drew a glass bead: a body gradient, an inner light, a colored edge, a reflection, a copy below the glyph, and a focus spot on the capsule. The owner saw it in the production sentence on 2026-11-29 and said that it looks generated and out of the style of the app. Do not add these layers again. (`Sources/VeyrandiUI/DesignSystem/LumenChipPaint.swift`)
+- The light of the chip uses the dark appearance value of the category color in the two appearances: it is lighter than the body and reads as light that went through it. The peak in dark appearance is 0.44, not the 0.60 of the lab, because the white name had 3.3:1 on the lightest dark surface. The values are also in the token source, the token gate checks the contrast, and a host test compares the two copies. (`Sources/VeyrandiUI/DesignSystem/LumenChipPaint.swift`)
+- The flat fill of Increase Contrast and Reduce Transparency mixes the colors in the device color space. The token gate composites in sRGB, and the default perceptual mix gives another color than the one that the gate checks. (`Sources/VeyrandiUI/DesignSystem/LumenChipPaint.swift`)
+- The text renderer of the chip and the bold glyph text are in the design system and not next to SummarySentence. The repository rules permit a blur and a bold weight only there. (`Sources/VeyrandiUI/DesignSystem/LumenChipRenderer.swift`)
+- The horizontal display padding of the renderer follows the text size. The end of the light is 0.38 of the text size after the name, so a fixed value of 8 pt clips it at an accessibility text size. (`Sources/VeyrandiUI/DesignSystem/LumenChipRenderer.swift`)
+- The front of the cast uses the progress to the power of 1.8. The settle curve starts fast, and a front that follows it passes the chip in the first tenth of a second. (`Sources/VeyrandiUI/DesignSystem/LumenChipPlan.swift`)
+- The span of the front is the distance from the bead to the far end of its line, so each letter of a long line changes before the cast ends. (`Sources/VeyrandiUI/DesignSystem/LumenChipRenderer.swift`)
+- During a cast the old bead fades in the last part of its turn. The new bead covers it only when the two are at the same place; with another layout, or with a new sentence that has no chip, the old bead would stay complete and then leave in one frame. (`Sources/VeyrandiUI/DesignSystem/LumenChipPaint.swift`)
+- On a line after the chip line, the old text fades out before the new text fades in, so two amounts are not at one place. Before the chip, the new words show at once and the old words fade under them, so equal words do not move. (`Sources/VeyrandiUI/DesignSystem/LumenChipPlan.swift`, `Sources/VeyrandiUI/DesignSystem/LumenChipRenderer.swift`)
+- The sticker shadow of the trip cover has a radius of 3. The prototype blur is 6 pt, and SwiftUI measures a shadow by its radius, which is half of the blur. (`Sources/VeyrandiUI/DesignSystem/NativeStickerShadow.swift`)
 
 ### VeyrandiUI: SwiftUI animation
 
