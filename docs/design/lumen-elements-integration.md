@@ -14,7 +14,7 @@ The lab is `Sources/VeyrandiUI/DesignSystem/LumenLab*.swift`: 29 files with abou
 | --- | --- | --- | --- | --- |
 | The reserve | The lead of the Planning root | Wedge, with the thread edge and a pitch of 4 pt | [reserve](lumen-elements-reserve.md) | Each question has an owner answer. The motion of a data change is not designed |
 | The spectrum | The lead of the Analytics root | Form A, the prism fan, with the soft thread treatment | [spectrum](lumen-elements-spectrum.md) | Nine owner answers. The record has nine build steps |
-| The hem | The lead of the Capital root | The Sheet | [hem](lumen-elements-hem.md) | The owner answers are in the decision log and in section 5. The record has no build steps |
+| The hem | The lead of the Capital root | The Sheet | [hem](lumen-elements-hem.md) | Built on 2026-11-29 (change `build-hem-on-capital-lead`). Gates 4, 5, and 7 are open |
 | The sentence chip | The summary sentence of each root that has one | The bead with the light trail (look J) and a cast of 0.45 s on a category change | [chip](lumen-elements-chip.md) | The direction is accepted. About eleven points are open, and no dated decision names the final look |
 | The goal mark | The goal tile of Overview, the goal page | Focus: 24 threads through a lens to one target point, with one pass of 1.5 s | [goal](lumen-elements-goal.md) | The form is selected. The mark is not a ring, and sections 4 and 10 require a ring. The compact form for a tile and a widget is not decided |
 | The day line | The lead of the Transactions root | The first prototype only | [plan 2.2](lumen-elements-plan.md#22-transactions-the-day-line) | No audit was made, as the other four hero marks had |

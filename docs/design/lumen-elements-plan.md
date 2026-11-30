@@ -523,8 +523,7 @@ The prototypes are SwiftUI code in `Sources/VeyrandiUI/DesignSystem/LumenLab*.sw
 | --- | --- | --- |
 | Planning: the reserve | `reserve` | The 24 threads, the step edge, the even pace line, the planned step, the heads at today, the overspend threads, a scrub, and five states (`-lumen-lab-state under`, `overPace`, `overLimit`, `empty`, `hidden`) with the mood of each state |
 | Analytics: the spectrum | `spectrum` | The lead bundle, the wedge, the five groups, the legend rows, a selection, and the hidden state |
-| Capital: the hem | `hem` | The assets and liabilities rays, the hem, the light on the hem, a scrub, and five states (`growth`, `slow`, `negative`, `single`, `hidden`). From 2026-11-29 the page shows the Sheet of [the hem record](lumen-elements-hem.md), with a range control and more states |
-| Capital: the lead on the optics light | `capital` | Added on 2026-11-29: the hem lead on the light optics prototype of `main`, with the range control, the press and hold, sample cards, and the hand-off on a scroll |
+| Capital: the hem | removed | The hem is production code from 2026-11-29 (`LumenHem`); the lab pages `hem` and `capital` are gone. The page "Four loops on one page" shows the production mark |
 | Transactions: the day line | `dayLine` | The line, the day ticks, the income marks, and the scroll of a list to a day |
 | Sentence chip: the gem | `gem` | The sticker of today, the gem with three caustic strengths, and the flat chip |
 | Goal moment: the film pass | `goal` | The ring that closes and the film pass on the ring and on the card edge |

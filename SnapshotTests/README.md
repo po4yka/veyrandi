@@ -20,7 +20,8 @@ A separate test, `testLargestTextTitleIsReadable`, uses Apple's Vision text reco
 data, `en_GB` or `ru_RU`, UTC, and exact comparison; `docs/testing.md` lists them.
 
 The bundle also includes the orb image cases in `ThinkingOrbSnapshotTests` and
-`ThinkingOrbSequenceSnapshotTests`. The recording verifier owns the complete
+`ThinkingOrbSequenceSnapshotTests`. `HemSnapshotTests` adds six cases for the
+mark of the net worth history; `docs/testing.md` lists them. The recording verifier owns the complete
 shell, card, and orb inventory; counts must follow that actual case set.
 
 The test target uses Point-Free SnapshotTesting **1.19.7**, exact and test-only.

@@ -301,3 +301,10 @@ The owner answered the questions of the [integration record](lumen-elements-inte
 
 - The highlight band of a tilt changes a hero thread by 25 % at most, for each hero bundle. This is one value. It replaces the start value of 30 % of the entry above, the 15 % of the first limit, and the separate value of the spectrum. The [Lumen foundation](overview-visual-foundation.md#motion) has the rule; `LumenHeroBand.limit` has the value.
 - Only the hero of a root moves in a loop. Each other mark moves only as the result of an event. The aurora stays a loop: it is the light, not a mark. The [Lumen foundation](overview-visual-foundation.md#motion) and [section 10](spec/10-motion-and-feedback.md) have the rule.
+
+The hem is built as the mark of the net worth history (2026-11-29), from the owner decisions of 2026-11-28 and of the entry above. This entry records what the build changes in the rules.
+
+- The net worth history shows the hem in place of a plain trend line, on the Capital root and on the net worth page of Overview ([section 5](spec/05-cash-flow-and-chart-language.md)). The mark has no amount axis; the readout of a selection gives the date and the three amounts.
+- The balance bar leaves the Capital lead. The net worth page of Overview keeps it.
+- The light behind the Capital root takes its mood from the sign of the net worth. Hidden amounts give the neutral mood, so the light does not show the sign.
+- The band of a tilt and the ring of a press need the light optics responses. The Capital root has no light optics, so the two do not show there.
