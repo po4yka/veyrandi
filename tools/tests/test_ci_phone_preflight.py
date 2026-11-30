@@ -84,15 +84,15 @@ class PhonePreflightTests(unittest.TestCase):
         self.assertEqual(calls[-1], ["simctl", "terminate", "exact-owned-phone", "com.apple.Preferences"])
 
     def test_full_phone_capacity_and_preflight_artifact_are_retained(self):
-        self.assertIn("        timeout-minutes: 115\n", step("Run exact compiled native inventory"))
+        self.assertIn("        timeout-minutes: 55\n", step("Run exact compiled native inventory"))
         retention = (ROOT / '.github/actions/retain-ios-results/action.yml').read_text()
         self.assertIn("          .local-output/preflight-phone-appearance-*.png\n", retention)
         self.assertIn("          .local-output/ci-*/preflight-phone-appearance-*.png\n", retention)
 
     def test_source_capacity_preserves_the_complete_check_command(self):
         source = step("Check source, specifications, and tests")
-        self.assertIn("        timeout-minutes: 125\n", source)
-        self.assertIn("        run: build-gate -- python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh\n", source)
+        self.assertIn("        timeout-minutes: 65\n", source)
+        self.assertIn("        run: python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh\n", source)
 
 
 if __name__ == "__main__":

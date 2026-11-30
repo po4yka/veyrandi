@@ -1613,7 +1613,7 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp()
 
     def test_native_public_commands_install_their_cap_in_process_before_identity(self):
         expected = {"source": 3600, "release": 900, "semantic": 14400, "prepare": 1800,
-                    "native": 3000, "finalize": 600, "record": 1200}
+                    "native": 3000, "finalize": 600, "record": 1200, "build": 4500}
         self.assertEqual(self.module.PHASE_SECONDS, expected)
         with tempfile.TemporaryDirectory() as directory:
             identity = pathlib.Path(directory) / "identity.json"; identity.write_text("{}")
@@ -1705,29 +1705,30 @@ class WorkflowContractTests(unittest.TestCase):
         chunks = re.split(r"^  ([a-z][a-z0-9-]*):\n", text.split("\njobs:\n", 1)[1], flags=re.MULTILINE)
         return dict(zip(chunks[1::2], chunks[2::2], strict=True))
 
-    def test_normal_workflow_has_twelve_serial_children_and_separate_source_analysis(self):
+    def test_normal_workflow_has_twelve_parallel_children_and_separate_source_analysis(self):
         jobs = self.jobs()
         self.assertEqual(set(jobs), {"source", "prepare", "native", "finalize", "record"})
         native = jobs["native"]
         self.assertIn("fail-fast: false", native)
-        self.assertIn("max-parallel: 1", native)
+        self.assertNotIn("max-parallel", native)
         self.assertIn("[ui-0, ui-1, ui-2, ui-3, ui-4, ui-5, ui-6, ui-7, unit, e2e, snapshot, ipad]", native)
-        self.assertIn("timeout-minutes: 115", native)
-        self.assertIn("build-gate -- python3 tools/ci-ios.py execute", native)
-        self.assertIn("build-gate -- python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh", jobs["source"])
-        self.assertIn("build-gate -- python3 tools/ci-ios.py run-phase --phase release -- ./tools/verify-release.sh", jobs["source"])
-        self.assertIn("if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}\n        timeout-minutes: 80", jobs["source"])
-        self.assertIn("timeout-minutes: 670", jobs["prepare"])
-        self.assertIn("timeout-minutes: 305", jobs["prepare"])
-        self.assertIn("build-gate -- python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh", jobs["prepare"])
-        # Only the Sunday and manual runs force the full scope; the marker moves only after a pass.
+        self.assertIn("timeout-minutes: 55", native)
+        self.assertIn("python3 tools/ci-ios.py execute", native)
+        self.assertIn("python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh", jobs["source"])
+        self.assertIn("python3 tools/ci-ios.py run-phase --phase release -- ./tools/verify-release.sh", jobs["source"])
+        self.assertIn("if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}\n        timeout-minutes: 20", jobs["source"])
+        self.assertIn("timeout-minutes: 350", jobs["prepare"])
+        self.assertIn("timeout-minutes: 245", jobs["prepare"])
+        self.assertIn("python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh", jobs["prepare"])
+        # A hosted runner keeps nothing between runs, so every night analyzes all files.
         header = (ROOT / ".github/workflows/ci.yml").read_text().split("\njobs:\n", 1)[0]
-        self.assertIn('    - cron: "37 1 * * 1-6"\n    - cron: "37 1 * * 0"\n', header)
-        self.assertIn("FULL_SCOPE: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '37 1 * * 0' }}",
-                      jobs["prepare"])
-        self.assertIn('./tools/analyze.sh "${scope[@]}"\n          git rev-parse HEAD > "$marker"\n', jobs["prepare"])
-        self.assertIn("fetch-depth: 0\n", jobs["prepare"])
-        self.assertIn("build-gate -- python3 tools/ci-ios.py prepare", jobs["prepare"])
+        self.assertIn('    - cron: "37 1 * * *"\n', header)
+        self.assertNotIn("--changed-since", jobs["prepare"])
+        self.assertIn("python3 tools/ci-ios.py prepare", jobs["prepare"])
+        self.assertIn("ci-discovery-", jobs["prepare"])
+        self.assertIn("--plan-from .local-output/ci-inputs", native)
+        self.assertIn("ci-lane-${{ matrix.lane }}-", native)
+        self.assertIn("merge-multiple: true", jobs["finalize"])
 
     def test_ready_pr_events_keep_main_checks_without_path_skips(self):
         header = (ROOT / ".github/workflows/ci.yml").read_text().split("\njobs:\n", 1)[0]
@@ -1747,7 +1748,7 @@ class WorkflowContractTests(unittest.TestCase):
         for name, job in jobs.items():
             with self.subTest(name=name):
                 if name in ("prepare", "native", "finalize", "record"):
-                    # Native and recording jobs never run for pull requests, so no fork or bot PR reaches the private Mac.
+                    # Native and recording jobs never run for pull requests, so no fork or bot PR reaches the Apple jobs.
                     trigger = (
                         "github.event_name == 'workflow_dispatch' && inputs.record_snapshots"
                         if name == "record"
@@ -1768,14 +1769,14 @@ class WorkflowContractTests(unittest.TestCase):
                 self.assertIn("uses: ./.github/actions/apple-setup", job)
         self.assertIn("always()", jobs["finalize"])
         self.assertIn("needs: [source, prepare, native]", jobs["finalize"])
-        self.assertIn("build-gate -- python3 tools/ci-ios.py finalize", jobs["finalize"])
+        self.assertIn("python3 tools/ci-ios.py finalize --identity .local-output/ci-identity.json --inputs .local-output/ci-inputs", jobs["finalize"])
         self.assertNotIn("fromJSON", jobs["native"])
 
     def test_recording_has_an_explicit_separate_candidate_route(self):
         jobs = self.jobs()
         self.assertIn("record", jobs)
         self.assertIn("inputs.record_snapshots", jobs["record"])
-        self.assertIn("build-gate -- python3 tools/ci-ios.py record", jobs["record"])
+        self.assertIn("python3 tools/ci-ios.py record", jobs["record"])
         self.assertIn("snapshot-candidates-", jobs["record"])
         self.assertNotIn("tools/ci-ios.py finalize", jobs["record"])
 
@@ -2044,7 +2045,7 @@ class NativeCoverageTests(unittest.TestCase):
                  patch.object(self.module, "owned_cache", return_value=(cache, {})), \
                  patch.object(self.module, "retain_analysis"), \
                  patch.object(self.module, "retain_facts"), \
-                 patch.object(self.module, "check_cache"), \
+                 patch.object(self.module, "check_cache", return_value=(cache, {})), \
                  patch.object(self.module, "cached_plan", return_value={}), \
                  patch.object(self.module, "aggregate", return_value=1) as aggregate, \
                  patch.object(self.module, "purge_cache") as purge, \

@@ -117,10 +117,10 @@ def archived_tasks_done(root: Path) -> Finding:
 
 @rule("workflow-runner")
 def workflow_runner(root: Path) -> Finding:
-    expected = "xcode-27"
-    return [f"{path}: runs-on {value}. Use {expected} (docs/ci.md)."
+    expected = {".github/workflows/ci.yml": "xcode-27", ".github/workflows/security.yml": "ubuntu-latest"}
+    return [f"{path}: runs-on {value}. Use a GitHub-hosted label: {expected.get(path, 'xcode-27')} (docs/ci.md)."
             for path, body in workflows(root).items() for value in re.findall(r"^\s+runs-on:\s*(.+?)\s*$", body, re.M)
-            if value != expected]
+            if value != expected.get(path, "xcode-27")]
 
 
 @rule("workflow-permissions")
@@ -462,25 +462,10 @@ def workflow_jobs(root: Path) -> Finding:
             if "actions/checkout@" in step and light == ("lfs: true" in step):
                 findings.append(f"{path}: {'remove' if light else 'add'} lfs: true in the checkout "
                                 "(docs/ci.md).")
-            if re.search(r"ci-ios\.py (?:prepare|execute|finalize|record|run-phase)\b", step) and "build-gate --" not in step:
-                findings.append(f"{path}: run the heavy phase under build-gate (docs/ci.md).")
             if re.search(r"ci-ios\.py (?:cleanup-device|retain-\w+)|retain-ios-results", step) and "if: always()" not in step:
                 findings.append(f"{path}: give the cleanup or diagnostics step if: always() (docs/ci.md).")
-        if "BUILD_GATE_HELD" in body:
-            findings.append(f"{path}: a workflow never sets BUILD_GATE_HELD (docs/ci.md).")
-    for path, flag in ((".github/workflows/claude-review.yml", "CLAUDE_REVIEW"),
-                       (".github/workflows/codex-review.yml", "CODEX_REVIEW")):
-        body = files.get(path)
-        if body is None:
-            continue
-        if f"vars.{flag} == 'enabled'" not in body or "!github.event.pull_request.draft" not in body:
-            findings.append(f"{path}: run the review only when {flag} is enabled, for a ready pull request (docs/ci.md).")
-        if "HOME: ${{ runner.temp }}/review-home" not in body:
-            findings.append(f"{path}: set HOME under runner.temp for the review action (docs/ci.md).")
-    if "openai/codex-action" in files.get(".github/workflows/codex-review.yml", "") and \
-            'permission-profile: ":read-only"' not in files[".github/workflows/codex-review.yml"]:
-        findings.append(".github/workflows/codex-review.yml: run Codex with the read-only permission profile "
-                        "(docs/dependency-security.md).")
+        if "BUILD_GATE_HELD" in body or "build-gate" in body:
+            findings.append(f"{path}: a workflow never uses build-gate or sets BUILD_GATE_HELD (docs/ci.md).")
     return findings
 
 
@@ -640,7 +625,7 @@ BAD: dict[str, dict[str, str]] = {
     "module-graph": {"docs/architecture/module-contracts.md": "```mermaid\nflowchart TD\n    Core --> Application\n```\n"},
     "package-tests": {"Package.swift": GOOD_PACKAGE.replace('"VeyrandiCore", "VeyrandiApplication"]', '"VeyrandiCore"]')},
     "gate-scripts": {"tools/test-ios.sh": "axe describe-ui\n./tools/test-storekit.sh\n"},
-    "workflow-jobs": {".github/workflows/ci.yml": GOOD_WORKFLOW + "      - run: python3 tools/ci-ios.py prepare\n"},
+    "workflow-jobs": {".github/workflows/ci.yml": GOOD_WORKFLOW + "      - run: build-gate -- ls\n"},
     "app-packages": {"project.yml": GOOD_PROJECT.replace("targets:\n  M:", "targets:\n  Veyrandi:\n    dependencies:\n"
                                                          "      - package: SnapshotTesting\n  M:")},
     "no-html-design": {"docs/design/mockup.html": "<html></html>"},

@@ -18,9 +18,9 @@ class CIPhaseBudgetTests(unittest.TestCase):
             ("source", "Verify that Release excludes development galleries", 15),
             ("prepare", "Build all test targets and run Swift semantic analysis", 240),
             ("prepare", "Sign and discover all eleven test targets", 30),
+            ("native", "Build signed products for this lane", 75),
             ("native", "Run exact compiled native inventory", 50),
             ("finalize", "Verify every child and release current-attempt products", 10),
-            ("record", "Build all test targets and run Swift semantic analysis", 240),
             ("record", "Record explicit screenshot candidates", 20),
         ]
         jobs = self.jobs()
@@ -28,19 +28,21 @@ class CIPhaseBudgetTests(unittest.TestCase):
             with self.subTest(job=job, phase=name):
                 step = jobs[job].split("      - name: " + name + "\n", 1)[1].split("\n      - name:", 1)[0]
                 cap = int(re.search(r"^        timeout-minutes: (\d+)$", step, re.MULTILINE)[1])
-                self.assertEqual(cap, 60 + execution + 5)
+                self.assertEqual(cap, execution + 5)
 
-    def test_jobs_cover_host_wait_and_all_declared_steps(self):
+    def test_jobs_cover_all_declared_steps(self):
         for name, job in self.jobs().items():
             with self.subTest(job=name):
                 cap = int(re.search(r"^    timeout-minutes: (\d+)$", job, re.MULTILINE)[1])
                 steps = [int(value) for value in re.findall(r"^        timeout-minutes: (\d+)$", job, re.MULTILINE)]
                 self.assertTrue(steps)
-                self.assertGreaterEqual(cap, 120 + sum(steps))
+                self.assertGreaterEqual(cap, sum(steps))
+                self.assertLessEqual(cap, 350)
 
-    def test_ci_pins_admission_without_changing_local_gate(self):
+    def test_ci_selects_the_pinned_xcode_without_a_build_slot(self):
         text = (ROOT / ".github/workflows/ci.yml").read_text().split("\njobs:\n", 1)[0]
-        self.assertRegex(text, r'(?m)^env:\n  BUILD_GATE_TIMEOUT: "3600"$')
+        self.assertRegex(text, r"(?m)^env:\n(?:  #.*\n)?  DEVELOPER_DIR: /Applications/Xcode_27\.2\.app/Contents/Developer$")
+        self.assertNotIn("build-gate", (ROOT / ".github/workflows/ci.yml").read_text())
 
 
 if __name__ == "__main__":

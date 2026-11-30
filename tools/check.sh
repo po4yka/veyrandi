@@ -46,7 +46,7 @@ start actionlint actionlint
 start zizmor zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github
 start gitleaks gitleaks git --no-banner --redact --exit-code 1 --config .gitleaks.toml .
 start ruff ruff check --quiet tools
-start shellcheck shellcheck tools/*.sh tools/ci-host/*.sh
+start shellcheck shellcheck tools/*.sh
 start python-tests python3 tools/run-python-tests.py
 start project python3 tools/verify-project.py
 start skills python3 tools/verify-skills.py
