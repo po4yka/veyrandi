@@ -387,7 +387,8 @@ shows it on the device and the owner accepts it.
    Bento slabs with one reading order: header, scope, figure, the change (an
    arrow and a signed amount in the color of its meaning), then the chart at
    the foot. Top spending is a ranked list of bars; a share that is not known
-   has a dashed track. The goal ring brightens toward a lit head. A press
+   has a dashed track. The goal mark is a strip of threads that a lens gathers
+   to its target point ([section 5](spec/05-cash-flow-and-chart-language.md)). A press
    lights the slab in the color of its subject and moves the chevron.
 4. **Accounts.** One slab; each account row has a monogram in the palette
    tint (the identity colors belong to the categories); the balance aligns to
@@ -438,7 +439,7 @@ Other components: `Lumen` (tokens), `LumenMood`, `LumenScroll`,
 `LumenCardHeader`, `LumenBadge`, `LumenPlaceholder`.
 
 By widget: `LumenChartCallout` (charts); `LumenTileColumns`,
-`LumenTileRanks`, `LumenTileRing`, `LumenTileTrendLine`, `LumenTileDelta`,
+`LumenTileRanks`, `LumenTileGoal`, `LumenTileTrendLine`, `LumenTileDelta`,
 `LumenTilePressStyle` (tiles); `LumenAccountRow`, `LumenAccountMonogram`,
 `LumenRowPressStyle`, `LumenDueChip`, `LumenColumnLight` (Accounts and
 Upcoming); `LumenCategoryStrip`, `LumenCategoryBar` (Categories);

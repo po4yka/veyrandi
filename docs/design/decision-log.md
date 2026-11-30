@@ -301,3 +301,10 @@ The owner answered the questions of the [integration record](lumen-elements-inte
 
 - The highlight band of a tilt changes a hero thread by 25 % at most, for each hero bundle. This is one value. It replaces the start value of 30 % of the entry above, the 15 % of the first limit, and the separate value of the spectrum. The [Lumen foundation](overview-visual-foundation.md#motion) has the rule; `LumenHeroBand.limit` has the value.
 - Only the hero of a root moves in a loop. Each other mark moves only as the result of an event. The aurora stays a loop: it is the light, not a mark. The [Lumen foundation](overview-visual-foundation.md#motion) and [section 10](spec/10-motion-and-feedback.md) have the rule.
+
+The owner selected the goal mark and answered the open points of the [goal record](lumen-elements-goal.md#76-owner-selection-2026-11-29) from Simulator images. Four answers change a rule.
+
+- The goal mark is Focus: a bundle of threads that a glass lens gathers to one target point. It replaces the progress ring of a goal on the Overview tile and on the goal page. Below the target the light stops before the target point; only a reached goal fills the point ([section 5](spec/05-cash-flow-and-chart-language.md), [section 4](spec/04-modular-dashboard.md)).
+- The goal tile of the Overview has the compact form Strip: the mark of the goal page at a smaller size across the tile, with the caption and the percent in one row below it. The compact mark has no loop.
+- The film of the moment "goal reached" has the three colors of the light of the page, not the spectral color. The strong form stays: one pass of 1.5 s at full strength on the mark and on the edge of the goal card ([section 10](spec/10-motion-and-feedback.md)). This corrects decisions 11 and 22 of the [Lumen elements plan](lumen-elements-plan.md).
+- A goal has the neutral mood: the mark has the palette tint on the goal page and in the tile, and the mood does not change when the goal is reached.

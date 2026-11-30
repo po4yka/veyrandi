@@ -162,6 +162,18 @@ of the day, Show operations, and Clear selection. List rows make the same select
   the limit is not reached. An over budget shows "Over" with the negative symbol and
   no tick. Hidden mode hides the tick and the words about pace.
 - A progress ring uses the ink, or the category color for a category.
+- The goal mark shows the progress of a goal. **Owner decision (2026-11-29):** it
+  replaces the progress ring of a goal ([decision log](../decision-log.md)). It is a
+  bundle of threads that a glass lens gathers to one target point. The light goes
+  along the threads from the leading side, and the funded share is the part of the way
+  that the light has gone. Below the target the light stops before the target point, 8
+  pt in the tile and 10 pt on the goal page, and the target point is an empty ring.
+  Only a reached goal has the light on the whole way and a full target point; a goal
+  above its target has the same mark, and the percent states the difference. The lit
+  threads have the palette tint in each state, and no status color. The Overview tile
+  has the compact form with 10 threads across the tile; the goal page has the large
+  form with 24 threads. In hidden mode the threads have no light and the target point
+  is empty.
 
 Recorded cash movement, planned payments, transfers, investment valuations,
 available spending, and net worth have different meanings. Keep their labels
