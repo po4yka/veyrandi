@@ -11,6 +11,10 @@ final class DifferenceCardSnapshotTests: XCTestCase {
     private static let russian = Locale(identifier: "ru_RU")
     private static let housingColor = Color(red: 0.49, green: 0.36, blue: 0.26)
 
+    private enum Look {
+        case light, dark, rightToLeft, increasedContrast
+    }
+
     private func eur(_ amount: String) throws -> Money { try Money(amount, currency: .eur) }
 
     private func summary(_ phase: DifferenceSummary.Phase, hidden: Bool = false) throws -> DifferenceSummary {
@@ -93,7 +97,7 @@ final class DifferenceCardSnapshotTests: XCTestCase {
 
     @MainActor
     func testCardPageDark() throws {
-        assertCardSnapshot(card(try summary(.loaded(totals())), surface: .page), width: 343, colorScheme: .dark)
+        assertCardSnapshot(card(try summary(.loaded(totals())), surface: .page), width: 343, look: .dark)
     }
 
     @MainActor
@@ -109,24 +113,59 @@ final class DifferenceCardSnapshotTests: XCTestCase {
     }
 
     @MainActor
+    func testCardValuesDark() throws {
+        assertCardSnapshot(card(try summary(.loaded(totals()))), look: .dark)
+    }
+
+    @MainActor
+    func testSentenceChipLarge() {
+        let housing = SummaryChip(
+            kind: .category(EntityID(), color: Self.housingColor), name: "Housing", glyph: "house")
+        assertCardSnapshot(SummarySentence(chip: housing) { $0 }, dynamicTypeSize: .accessibility3)
+    }
+
+    @MainActor
+    func testSentenceRightToLeft() {
+        let housing = SummaryChip(kind: .category(EntityID(), color: Self.housingColor), name: "السكن", glyph: "house")
+        let amount = Text(verbatim: "752,50\u{00A0}€").foregroundStyle(Color.primary)
+        assertCardSnapshot(
+            SummarySentence(chip: housing, trailing: ":") { chip in
+                Text("\(Text(verbatim: "أكبر حصة ذهبت إلى")) \(chip): \(amount).")
+            }, look: .rightToLeft)
+    }
+
+    @MainActor
+    func testSentenceIncreaseContrast() {
+        let housing = SummaryChip(
+            kind: .category(EntityID(), color: Self.housingColor), name: "Housing", glyph: "house")
+        let amount = Text(verbatim: "€752.50").foregroundStyle(Color.primary)
+        assertCardSnapshot(
+            SummarySentence(chip: housing, trailing: ":") { chip in
+                Text("\(Text(verbatim: "The largest share went to")) \(chip): \(amount).")
+            }, look: .increasedContrast)
+    }
+
+    @MainActor
     func testHeroOverflowAccessibility3() throws {
         assertCardSnapshot(HeroFigure(.amount(try eur("9876543.21"))), dynamicTypeSize: .accessibility3)
     }
 
     @MainActor
     private func assertCardSnapshot(
-        _ view: some View, width: CGFloat = 335, colorScheme: ColorScheme = .light, locale: Locale = english,
+        _ view: some View, width: CGFloat = 335, look: Look = .light, locale: Locale = english,
         dynamicTypeSize: DynamicTypeSize = .large, file: StaticString = #filePath, testName: String = #function,
         line: UInt = #line
     ) {
+        let colorScheme: ColorScheme = look == .dark ? .dark : .light
+        let layoutDirection: LayoutDirection = look == .rightToLeft ? .rightToLeft : .leftToRight
         let style: UIUserInterfaceStyle = colorScheme == .dark ? .dark : .light
         let category: UIContentSizeCategory = dynamicTypeSize == .large ? .large : .accessibilityExtraLarge
         let traits = UITraitCollection { traits in
             traits.displayScale = 3
             traits.userInterfaceStyle = style
             traits.preferredContentSizeCategory = category
-            traits.layoutDirection = .leftToRight
-            traits.accessibilityContrast = .normal
+            traits.layoutDirection = layoutDirection == .rightToLeft ? .rightToLeft : .leftToRight
+            traits.accessibilityContrast = look == .increasedContrast ? .high : .normal
         }
         let content =
             view
@@ -137,7 +176,7 @@ final class DifferenceCardSnapshotTests: XCTestCase {
             .environment(\.locale, locale)
             .environment(\.timeZone, .gmt)
             .environment(\.dynamicTypeSize, dynamicTypeSize)
-            .environment(\.layoutDirection, .leftToRight)
+            .environment(\.layoutDirection, layoutDirection)
             .preferredColorScheme(colorScheme)
             .transaction { transaction in
                 transaction.animation = nil

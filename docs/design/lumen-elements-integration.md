@@ -129,6 +129,8 @@ Question 2 (the order) has no answer and needs none: the chip, the day line, and
 
 Step 0, the color of the data spans, is merged (commit `c2147fa5f`). The shared work S1 to S8 is merged also: the hero kit (`LumenHero*.swift`, `LumenThreadPaint.swift`) with the current as its first user. The kit reads the tilt with `moment(at:)` of the light optics responses.
 
+The chip, element 4, is merged on 2026-11-30 (OpenSpec change `replace-sentence-chip-with-light-bead`, archived): a solid disc of the category color with a thin rim of light, round, with no tilt. Gates 1, 2, 3, 6, and 8 hold on the merged tree. Gates 4, 5, and 7 are open: no device trace, no loop cost on a device, and no look of the owner on the device. The owner did not answer yet if the solid disc agrees with the style.
+
 ## Limits of this evidence
 
 - No element ran in production code. Each size in this record is an estimate.

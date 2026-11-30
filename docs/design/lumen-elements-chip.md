@@ -679,6 +679,26 @@ One motion with one front. The chip is never empty, and each part follows the sa
 - The lab moved to its own Simulator, `iPhone 18 Pro iOS 27.0 lumen-chip`. Two sibling sessions installed their builds of the same application on the two existing iPhone 18 Simulators, and a capture then showed their pages.
 - Not verified: a device; a veil card; the tilt in motion; a frame measurement of the cast, which draws two sentences with a blur for each letter in the wave; the cast in a right-to-left layout; a name that wraps to a second line during a cast; the interruption rule of [6.4](#64-motion), which is still text only.
 
+## Part 8. The chip in the app (2026-11-29)
+
+The OpenSpec change `replace-sentence-chip-with-light-bead` puts the chip into each summary sentence. This part states what the app has and where it differs from Parts 5 to 7.
+
+| Point | In the app | Difference from the lab |
+| --- | --- | --- |
+| Bead | A solid disc of the category color with a thin rim on the lit side | **Owner correction (2026-11-29):** the glass bead of [7.2](#72-the-glass-bead) looked generated and out of the style of the app in the production sentence. The body gradient, the inner caustic, the colored edge, the copy below the glyph, the reflection, and the focus spot are removed. The bead is the gem of the grammar: a solid body and a rim |
+| Light | The open trail of [6.3](#63-look-j-the-drawing): 0.71 at the bead in light appearance and 0.44 in dark appearance | The lab value of dark appearance was 0.60. The white name had 3.3:1 on the lightest dark surface, below the floor of 4.5:1. The token gate now holds the value |
+| Name | The size and the weight of the sentence | Owner decision of 2026-11-29 |
+| Mark after the chip | A colon in English and in Russian, flush to the last letter of the name; the light ends 2.75 units after the name | The chip text of a category has no trailing space, because the light has no edge. A label chip keeps the closed capsule with its space |
+| Increase Contrast | A flat disc, a closed opaque capsule, and a line of 1 pt in the category color | As [2.5](#25-states-and-fallbacks) |
+| Reduce Transparency | A flat disc and a closed opaque capsule | As [2.5](#25-states-and-fallbacks) |
+| Right-to-left | The bead at the right end; the light vector and the trail mirror | As [2.5](#25-states-and-fallbacks); a round bead has no tilt to mirror |
+| Cast | One animatable view draws the old sentence and the new sentence; `Motion.settle(Motion.long)` | A SwiftUI transition does not update the content of the view that it removes, so the transition of [7.3](#73-the-cast) is not the build. The cast plays in each sentence, not only in the Overview hero |
+| Cast, the other words | Before the chip: the old words fade out in the first third, the new words show at once. After the chip line: the old words go first, then the new words come | New. It is the answer to the two layouts of [6.6](#66-limits-and-open-points) |
+| Reduce Motion | The new chip shows at once | [7.3](#73-the-cast) asked one fade; the summary card contract asks an immediate change |
+| Tilt | The chip reads the `lumenLight` environment value, which is the rest vector today | The light optics work sets the value later |
+
+Not built: the light that fills the capsule while the hero is held (effect 2 of [6.4](#64-motion)), and the continue rule of an interrupted cast (a second change starts a new cast from the complete chip).
+
 ## Evidence
 
 Local only, in `.local-output/chip/` of the worktree of this branch:

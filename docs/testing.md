@@ -641,12 +641,14 @@ glass, and not acceptance of future screens. An additional rendered-image test u
 Apple Vision to check that the full Overview empty-state title remains readable at
 the maximum text size.
 
-Thirteen Difference card contracts render the card, the summary sentence, and the
+Seventeen Difference card contracts render the card, the summary sentence, and the
 hero figure at their content size with synthetic data, at 3x on the profile device,
 in `en_GB` or `ru_RU`, UTC, and the large or AX3 text size: Values (English and
 Russian), the long category name at 335 and 400 pt, AX3, Estimate, Incomplete,
 Error, hidden mode, the page card in the dark appearance, Uncategorized, an
-account chip in a sentence, and a wide hero at AX3.
+account chip in a sentence, and a wide hero at AX3. Four more show the chip of a
+sentence: Values in the dark appearance, a category chip alone at AX3, an Arabic
+sentence in a right-to-left layout, and a category chip with Increase Contrast.
 
 Normal test runs use recording mode `.never`. The runner checks for all reference
 files before invoking Xcode. A missing reference or changed

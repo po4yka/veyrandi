@@ -94,10 +94,10 @@
             let chip = SummaryChip(
                 kind: kind, name: top.name ?? localizer("Uncategorized"), glyph: top.icon?.rawValue)
             return VStack(alignment: .leading, spacing: 12) {
-                SummarySentence(chip: chip, trailing: ".", size: .lead) { chipText in
+                SummarySentence(chip: chip, trailing: ":", size: .lead) { chipText in
                     let share = Text(verbatim: "\(percent)%").foregroundStyle(Color.primary)
                     return Text(
-                        "\(share) of the spending went to \(chipText) \(span(top.amount)).",
+                        "\(share) of the spending went to \(chipText): \(span(top.amount)).",
                         bundle: VeyrandiTypography.localizationBundle)
                 }
                 NativeStoryShareStrip(categories: Array(story.categories.prefix(5)), locale: locale)

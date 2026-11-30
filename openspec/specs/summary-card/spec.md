@@ -124,7 +124,7 @@ When the period has expense, the second sentence names the largest expense categ
 
 | Largest | English | Russian |
 | --- | --- | --- |
-| One category | The largest share went to {chip} {A}. | Больше всего — {chip}: {A}. |
+| One category | The largest share went to {chip}: {A}. | Больше всего — {chip}: {A}. |
 | Two tied categories | {N1} and {N2} share the largest amount, {A} each. | {N1} и {N2} делят наибольшую сумму: по {A}. |
 | Three or more tied | {count categories} share the largest amount, {A} each. | Наибольшая сумма у {count categories}: по {A}. |
 
@@ -142,7 +142,7 @@ The other states have one form each:
 #### Scenario: Income and expense
 
 - **WHEN** the period has income 3410.00 EUR, expense 1378.22 EUR, and the largest category Housing with 752.50 EUR, in English
-- **THEN** the text reads "You earned €3,410.00 and spent €1,378.22. The largest share went to Housing €752.50."
+- **THEN** the text reads "You earned €3,410.00 and spent €1,378.22. The largest share went to Housing: €752.50."
 - **AND** Housing shows as a chip
 
 #### Scenario: Russian order
@@ -196,18 +196,18 @@ The other states have one form each:
 
 ### Requirement: Inline chip fit rule
 
-A summary text SHALL contain at most one chip. A chip SHALL name a category, an account, or a trip. The chip SHALL show a glyph and the name in the label color. A category glyph SHALL use the category color, and the capsule SHALL be tinted with the category color; the Uncategorized category, an account, and a trip SHALL use the label color for the glyph on the neutral fill. A category whose glyph is not bundled SHALL use the generic category glyph. The glyph SHALL scale with the text. The chip SHALL show its capsule only when the whole chip and the punctuation after it fit on one line; then the chip SHALL NOT break. When they do not fit, the chip SHALL show its glyph and words without the capsule, the glyph SHALL stay with the first word, and the line can break between the words of the name. The capsule SHALL NOT be taller than the text line. The chip SHALL NOT be a separate control.
+A summary text SHALL contain at most one chip. A chip SHALL name a category, an account, or a trip. The chip SHALL show a mark with a glyph, and the name in the label color at the size and weight of the sentence. The Chip mark and light requirement states the form of the mark and of the capsule. In the form without a capsule, a category glyph SHALL use the category color, and the glyph of the Uncategorized category, an account, or a trip SHALL use the label color. A category whose glyph is not bundled SHALL use the generic category glyph. The glyph SHALL scale with the text. The chip SHALL show its capsule only when the whole chip and the punctuation after it fit on one line; then the chip SHALL NOT break. When they do not fit, the chip SHALL show its glyph and words without the capsule, the glyph SHALL stay with the first word, and the line can break between the words of the name. The capsule SHALL NOT be taller than the text line. The chip SHALL NOT be a separate control.
 
 #### Scenario: Uncategorized as the largest share
 
 - **WHEN** Uncategorized has the largest expense, 752.50 EUR
-- **THEN** the chip shows the Uncategorized glyph in the label color on the neutral fill
+- **THEN** the chip shows the Uncategorized glyph on a neutral bead in the closed neutral capsule
 - **AND** the menu contains Open Uncategorized
 
 #### Scenario: Account chip
 
 - **WHEN** a summary sentence names the account Main card
-- **THEN** the chip shows the account glyph in the label color on the neutral fill
+- **THEN** the chip shows the account glyph on a neutral bead in the closed neutral capsule
 
 #### Scenario: Short name
 
@@ -261,7 +261,7 @@ The tappable region SHALL be one accessibility element. Its label SHALL be one l
 #### Scenario: VoiceOver label
 
 - **WHEN** VoiceOver focuses the region in the Values state in English for 1–24 Sep in progress
-- **THEN** it reads "Difference, +€2,031.78, 1 – 24 Sep, in progress. You earned €3,410.00 and spent €1,378.22. The largest share went to Housing €752.50.", with the period as the system format writes it
+- **THEN** it reads "Difference, +€2,031.78, 1 – 24 Sep, in progress. You earned €3,410.00 and spent €1,378.22. The largest share went to Housing: €752.50.", with the period as the system format writes it
 - **AND** it offers the actions Open Cash flow, Open Housing, Show as list, and Hide amounts
 
 #### Scenario: Separate action stop
@@ -304,7 +304,7 @@ When amounts are hidden, the card SHALL show no amount, time value, sign, direct
 
 ### Requirement: Difference card motion
 
-The card SHALL NOT add an animation of its own to a value change: values that the owner supplies without an animation SHALL change at once, which covers the first view, a tab return, a space change, and the change from loading to values. When the owner animates a change of the Difference with the same sign and currency, only the changed digits SHALL roll, and the words SHALL NOT move. A change of the sign, the currency, or the state SHALL crossfade the whole figure and the whole text. A replaced chip SHALL crossfade with the text. Hiding amounts SHALL replace the values at once; showing them SHALL fade them in over about 0.2 s with no digit roll; a hide SHALL stop a running show. With Reduce Motion on, every change SHALL show the final value at once.
+The card SHALL NOT add an animation of its own to a value change: values that the owner supplies without an animation SHALL change at once, which covers the first view, a tab return, a space change, and the change from loading to values. When the owner animates a change of the Difference with the same sign and currency, only the changed digits SHALL roll, and the words SHALL NOT move. A change of the sign, the currency, or the state SHALL crossfade the whole figure and the whole text. A replaced chip SHALL change as the Chip replacement motion requirement states. Hiding amounts SHALL replace the values at once; showing them SHALL fade them in over about 0.2 s with no digit roll; a hide SHALL stop a running show. With Reduce Motion on, every change SHALL show the final value at once.
 
 #### Scenario: First view
 
@@ -337,24 +337,39 @@ In money mode the hero, summary amounts, and accessibility text SHALL use the re
 - **THEN** values use zero, two, or three fractional digits respectively
 - **AND** hiding any of these currencies shows four dots and no digits or sign
 
-### Requirement: Same-name chip replacement motion
+### Requirement: Chip replacement motion
 
-A change of the chip entity, kind, glyph, or color SHALL crossfade the whole summary text when the owner animates the change, even when the name stays the same. An amount-only update SHALL keep the text identity. Without an owner animation, or with Reduce Motion, the new content SHALL appear at once.
+A change of the chip entity, kind, glyph, or color while the sentence stays on screen in the same state and form SHALL play the chip cast, even when the name stays the same: in 0.45 s on the settle curve the bead turns to the new color, and the name and the text after it change behind one front. No cast SHALL play on first view or when the state or the form changes. An amount-only update SHALL keep the text identity. With Reduce Motion, the new content SHALL appear at once.
+
+#### Scenario: Another category
+
+- **WHEN** the period changes and the largest category changes from Housing to Groceries while the sentence stays in the Values state
+- **THEN** the bead turns from the Housing color to the Groceries color, and the name and the amount after it change behind one front in 0.45 s
 
 #### Scenario: Same name with another category
 
-- **WHEN** the owner animates replacement of Uncategorized with a category named Uncategorized and another glyph
-- **THEN** the whole summary text crossfades to the new chip
+- **WHEN** Uncategorized is replaced with a category named Uncategorized and another glyph
+- **THEN** the cast plays and the bead shows the new glyph
 
 #### Scenario: Same entity with a changed style
 
-- **WHEN** the owner animates a glyph or color change of the shown category
-- **THEN** the whole summary text crossfades
+- **WHEN** the glyph or the color of the shown category changes
+- **THEN** the cast plays
 
 #### Scenario: Amount-only update
 
 - **WHEN** the owner animates new amounts with the same chip, sentence forms, state, currency, and sign
 - **THEN** the unchanged words keep their position and the text is not replaced as a whole
+
+#### Scenario: First view and state change
+
+- **WHEN** the sentence first shows, or its state changes from Values to Incomplete
+- **THEN** no cast plays
+
+#### Scenario: Reduce Motion
+
+- **WHEN** Reduce Motion is on and the chip changes
+- **THEN** the new chip shows at once
 
 ### Requirement: Difference status emphasis
 The Difference card SHALL render the meaning-changing Estimate caption run in semantic label color even when the surrounding caption uses the canonical secondary-label color. The Incomplete hero SHALL retain semantic label color. Localized status wording, exact financial values, and layout SHALL remain unchanged.
@@ -373,3 +388,37 @@ The Difference card SHALL render the meaning-changing Estimate caption run in se
 - **WHEN** the card is Incomplete without an estimated complete side
 - **THEN** its existing label-colored hero remains unchanged
 - **AND** the caption keeps its existing secondary role and status wording
+
+### Requirement: Chip mark and light
+
+A category chip SHALL show its glyph in the on-identity color on a round bead, a solid disc of the category color with a thin rim of light and no tilt, and a trail of light of the category that starts at the bead and is clear at the trailing end of the name. A chip of the Uncategorized category, an account, or a trip SHALL show a neutral bead in a closed capsule with the neutral fill. In a right-to-left layout the bead SHALL be at the right end and the light SHALL go to the left.
+
+#### Scenario: Category chip
+
+- **WHEN** a summary sentence names the category Housing in light or dark appearance
+- **THEN** the chip shows the house glyph on a round bead of the Housing color
+- **AND** the light of the Housing color starts at the bead and is clear after the name
+
+#### Scenario: Punctuation after a category chip
+
+- **WHEN** a colon or a full stop follows a category chip
+- **THEN** the mark is flush to the last letter of the name, and the light ends after it
+
+#### Scenario: Right-to-left sentence
+
+- **WHEN** an Arabic sentence names a category
+- **THEN** the bead is at the right end of the chip and the light goes to the left, below the name
+
+### Requirement: Chip forms for accessibility settings
+
+With Increase Contrast or Reduce Transparency, a category chip SHALL show no trail of light and no rim on the bead. The bead SHALL be a flat disc of the category color of that mode, and the capsule SHALL be a closed opaque fill. With Increase Contrast the capsule SHALL also have a line of 1 pt in the category color. The name SHALL keep the label color. The chip SHALL keep its form with Differentiate Without Color, because the name is next to the mark.
+
+#### Scenario: Increase Contrast
+
+- **WHEN** Increase Contrast is on and a sentence names Housing
+- **THEN** the chip shows a flat disc in a closed opaque capsule with a line of 1 pt in the Housing color
+
+#### Scenario: Reduce Transparency
+
+- **WHEN** Reduce Transparency is on and a sentence names Housing
+- **THEN** the chip shows a flat disc in a closed opaque capsule with no line and no trail of light

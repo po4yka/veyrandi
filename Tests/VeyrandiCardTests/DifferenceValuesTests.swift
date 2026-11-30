@@ -12,10 +12,10 @@ struct DifferenceValuesTests {
         let content = try content()
         #expect(content.state == .values)
         #expect(
-            content.text == "You earned €3,410.00 and spent €1,378.22. The largest share went to Housing €752.50."
+            content.text == "You earned €3,410.00 and spent €1,378.22. The largest share went to Housing: €752.50."
         )
         #expect(content.chip == Fixture.housing)
-        #expect(content.chipTrailing.isEmpty)
+        #expect(content.chipTrailing == ":")
     }
 
     @Test("The hero is the signed Difference, and the caption states the period and in progress")
@@ -41,7 +41,7 @@ struct DifferenceValuesTests {
         let content = try content()
         let expected =
             "Difference, +€2,031.78, \(content.period), in progress. "
-            + "You earned €3,410.00 and spent €1,378.22. The largest share went to Housing €752.50."
+            + "You earned €3,410.00 and spent €1,378.22. The largest share went to Housing: €752.50."
         #expect(content.accessibilityLabel == expected)
     }
 }

@@ -45,7 +45,7 @@ struct DifferenceLargestTests {
     @Test("Uncategorized as the largest share opens the Uncategorized records")
     func uncategorizedLargest() throws {
         let content = try content(income: "3410.00", expense: "1378.22", largest: [(Self.uncategorized, "752.50")])
-        #expect(content.text.hasSuffix(" The largest share went to Uncategorized €752.50."))
+        #expect(content.text.hasSuffix(" The largest share went to Uncategorized: €752.50."))
         #expect(content.chip == Self.uncategorized)
         #expect(content.menu.map(\.intent) == [.openDetail, .openCategory(nil), .showAsList, .hideAmounts])
         #expect(content.menu.map(\.title) == ["Open Cash flow", "Open Uncategorized", "Show as list", "Hide amounts"])
