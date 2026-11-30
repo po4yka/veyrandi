@@ -145,13 +145,16 @@ Sections 3 to 5 are the plan of 2026-11-29. This section is the state in `main`.
 | The hem | Yes | `LumenHem`, the one mark of the net worth history on the Capital root and on the net worth page of Overview | Gates 4, 5, 7 |
 | The goal mark | Yes | Focus: `LumenTileGoal` (Strip, with no loop) in the goal tile of Overview in place of `LumenTileRing`; the large mark and the film of the moment on the goal page | Gates 4, 5, 7 |
 | The day line | Yes | Fringe below the period row of the Transactions root; a tap on a day filters the list; no loop | Gate 7; the rules that the owner did not confirm, which the day line record lists |
-| The reserve | No | The branch `claude/lumen-reserve-variant-2ed36c` | The UI test and three OpenSpec tasks |
+| The reserve | Yes | Wedge: `NativeBudgetReserve` on `LumenReserveScene` in the budget lead of the Planning root, with the thread edge, a light on the overspend, and a day selection | Gates 4, 5, 7; one task of the change `add-planning-reserve-hero`; the parts that the reserve record lists as not verified in the app |
+
+Corrections after the first merge, in `main` from 2026-11-30: a hero loop stops below a sheet together with the light (the kit); four defects of the sentence chip, with two more snapshot cases; a UI test that a swipe which starts on the hem scrolls the Capital root. The corrections of the spectrum are not in `main`.
 
 Facts of the merge that bind the next element:
 
 - **The band of a tilt shows only on the Overview root.** `lumenOpticsResponses` is in the environment only below the optics page of Overview, so `.lumenHeroBand(across:)` draws no band on the Analytics, Capital, Planning, and Transactions roots. S3 is done for the read of the tilt; the source on each other root is not built.
 - **One inventory of snapshot cases.** `tools/verify_recording.py` has one set for each element in `ELEMENT_CASES`, and `tools/tests/test_recording_result.py` counts each set. An element that adds snapshot cases adds its set to the two files.
 - **A mark that takes a tap on its whole area.** With a menu open, the accessibility tree gives no control of the root. A UI test that dismisses a menu with a tap outside calls `recordShellMenuOrigin(in:)` before it opens the menu, and a mark that is hidden from accessibility and takes a tap has its identifier in `tappableFrames` of `UITests/ShellMenuDismissal.swift`.
+- **A documented test command has its filters.** `tools/tests/test_harness_consistency.py` runs the argument check of `tools/test-ios.sh` on each documented command, so a record that names a lane with no test class fails the tool tests.
 - **No element ran on a device.** Gates 4, 5, and 7 are open for each element.
 
 ## Limits of this evidence
