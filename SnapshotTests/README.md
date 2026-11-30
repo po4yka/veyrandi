@@ -19,9 +19,11 @@ A separate test, `testLargestTextTitleIsReadable`, uses Apple's Vision text reco
 `DifferenceCardSnapshotTests` adds thirteen cases for the Difference card of the `add-summary-card` change. Each renders at its content size at 3x with synthetic
 data, `en_GB` or `ru_RU`, UTC, and exact comparison; `docs/testing.md` lists them.
 
+`GoalMarkSnapshotTests` adds eleven cases for the goal mark of the `replace-goal-ring-with-focus` change. Six cases render the compact mark of the Overview tile at 8, 55, 99, 100, and 112 percent and with hidden amounts; five cases render the lead of the goal page at 92 percent, reached, and with hidden amounts. A hosted render draws no shader, so no case shows the film of the moment "goal reached"; `docs/testing.md` lists the cases.
+
 The bundle also includes the orb image cases in `ThinkingOrbSnapshotTests` and
 `ThinkingOrbSequenceSnapshotTests`. The recording verifier owns the complete
-shell, card, and orb inventory; counts must follow that actual case set.
+shell, card, orb, and goal mark inventory; counts must follow that actual case set.
 
 The test target uses Point-Free SnapshotTesting **1.19.7**, exact and test-only.
 This was the latest stable release checked on 2026-10-03. Tests call UIKit and

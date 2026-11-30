@@ -91,38 +91,6 @@ struct OverviewChartGeometryTests {
         #expect(flow.targetShares == [0.25, 0.25, 0.5])
     }
 
-    @Test(arguments: [0.99, 0.996, Double(1).nextDown])
-    func incompleteGoalRingKeepsTwoStrokeWidthsOfCenterlineGap(fraction: Double) {
-        let diameter = 88.0, lineWidth = 10.0
-        let trim = OverviewChartGeometry.progressRingTrim(
-            fraction: fraction, diameter: diameter, lineWidth: lineWidth)
-        let centerlineGap = (1 - trim) * Double.pi * diameter
-        #expect(trim > 0 && trim < 1)
-        #expect(centerlineGap >= 2 * lineWidth - 0.000000000001)
-        #expect(centerlineGap - lineWidth >= lineWidth - 0.000000000001)
-    }
-
-    @Test func goalRingHidesAnArcShorterThanItsRoundCap() {
-        let diameter = 88.0, lineWidth = 10.0, fraction = 0.01
-        #expect(fraction * Double.pi * diameter < lineWidth)
-        #expect(
-            OverviewChartGeometry.progressRingTrim(fraction: fraction, diameter: diameter, lineWidth: lineWidth) == 0)
-        #expect(OverviewChartGeometry.progressRingTrim(fraction: 0, diameter: diameter, lineWidth: lineWidth) == 0)
-    }
-
-    @Test(arguments: [1.0, 1.2]) func reachedGoalRingCloses(fraction: Double) {
-        #expect(OverviewChartGeometry.progressRingTrim(fraction: fraction, diameter: 88, lineWidth: 10) == 1)
-    }
-
-    @Test(arguments: [0.0, -88.0, Double.nan, Double.infinity])
-    func invalidGoalRingDiameterHasNoProgressArc(diameter: Double) {
-        #expect(OverviewChartGeometry.progressRingTrim(fraction: 0.6, diameter: diameter, lineWidth: 10) == 0)
-    }
-
-    @Test func ordinaryGoalRingKeepsItsSixtyPercentProportion() {
-        #expect(OverviewChartGeometry.progressRingTrim(fraction: 0.6, diameter: 88, lineWidth: 10) == 0.6)
-    }
-
     private func money(_ text: String) throws -> ExactQuantity {
         .init(value: ExactRational(try ExactDecimal(text)), unit: .money(.eur))
     }

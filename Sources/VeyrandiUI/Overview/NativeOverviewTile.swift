@@ -230,26 +230,24 @@
         }
 
         @ViewBuilder var chartRow: some View {
-            if goalBeside {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) {
-                        NativeOverviewTileChart(kind: kind, snapshot: snapshot).frame(width: 72)
-                        if !hidden { goalCaption.fixedSize() }
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        NativeOverviewTileChart(kind: kind, snapshot: snapshot).frame(width: 72)
-                        if !hidden { goalCaption }
+            NativeOverviewTileChart(kind: kind, snapshot: snapshot)
+            if kind == .goals, !hidden {
+                let percent = snapshot.firstGoal?.compactPercent
+                let text = Text(verbatim: OverviewPresentation.percentage(percent, locale: locale, compact: true))
+                if dynamicTypeSize.isAccessibilitySize {
+                    text.font(.headline)
+                    goalCaption
+                } else {
+                    HStack(alignment: .lastTextBaseline, spacing: 8) {
+                        goalCaption
+                        Spacer(minLength: 0)
+                        text.font(.subheadline.weight(.semibold)).monospacedDigit()
+                            .contentTransition(
+                                reduceMotion
+                                    ? .identity
+                                    : .numericText(value: percent.map(NativeChartValue.fraction(percent:)) ?? 0))
                     }
                 }
-            } else {
-                NativeOverviewTileChart(kind: kind, snapshot: snapshot)
-            }
-            if kind == .goals, !hidden, dynamicTypeSize.isAccessibilitySize {
-                Text(
-                    verbatim: OverviewPresentation.percentage(
-                        snapshot.firstGoal?.compactPercent, locale: locale, compact: true)
-                ).font(.headline)
-                goalCaption
             }
         }
 
@@ -267,10 +265,6 @@
             case .goals: goal?.isEstimated == true
             default: false
             }
-        }
-
-        private var goalBeside: Bool {
-            kind == .goals && !dynamicTypeSize.isAccessibilitySize
         }
 
         private var goalReached: Bool {
