@@ -122,11 +122,10 @@
                 .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
                 .accessibilityHidden(true)
                 .contentShape(.rect)
-                .gesture(tap(layout))
+                .gesture(tap(layout).exclusively(before: scrub(layout)))
                 if !ranked { labels(layout) }
             }
             .frame(height: layout.height)
-            .simultaneousGesture(scrub(layout))
         }
 
         private func tap(_ layout: LumenSpectrumLayout) -> some Gesture {
@@ -192,10 +191,8 @@
                 label().contentShape(.rect)
             }
             .buttonStyle(LumenSpectrumPress { focus = $0 ? index : nil })
-            .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: part.name))
             .accessibilityValue(Text(verbatim: part.spoken))
-            .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("lumen.spectrum.group.\(index)")
         }
 
