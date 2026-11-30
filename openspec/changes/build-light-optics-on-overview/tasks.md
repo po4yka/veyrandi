@@ -10,6 +10,7 @@
 - [x] 2.1 `LumenPageBackdrop` draws the optics for the Overview root and puts the light in the environment; each other page and each sheet surface removes it
 - [x] 2.2 `lumenCard` draws the optical pane when the light is in the environment, with the cross-fade of a mood change
 - [x] 2.3 The light stays in place during a scroll (the lean of the folds with the scroll speed was built, rejected by the owner, and removed)
+- [x] 2.4 The curtain changes to the colors of a new mood in a cross-fade (the page color hid the curtain that goes out; the curtain now stays above the page color)
 
 ## 3. Cost of a frame
 

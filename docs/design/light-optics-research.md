@@ -477,8 +477,10 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - A first form of the correction kept the result in a state value and replaced the pane with a plain shape. The GPU time fell to 4.5 ms, but 288 hitches of 304 in 26 seconds came from the main thread, which made the views of a card again at each change. It is not used.
 - With the correction the GPU time is that of the old light, and the hitches that stay name an expensive update of the app and not the GPU: 35 of 37 and 19 of 19. These are traces of a Debug build, where the main thread is slow.
 - Captures of a scroll at 850 pt for each second show each card at the edge of the screen with its light (`.local-output/lumen-audit/cull-mid-all.png` in the main checkout).
-- Not measured: a scroll by hand of a Release build with the correction, and a trace in a nominal thermal state. A trace with the loop of the light stopped had 149 hitches in 14 seconds with a median GPU time of 3.0 ms; this was not examined. A switch that hides the tab bar was not verified on the screen, so its trace is not a result.
+- The owner scrolled the Overview root of a Release build with the correction by hand on the device and confirmed that the scroll is smooth (2026-11-30). No trace of that scroll exists, and no trace in a nominal thermal state. A trace with the loop of the light stopped had 149 hitches in 14 seconds with a median GPU time of 3.0 ms; this was not examined. A switch that hides the tab bar was not verified on the screen, so its trace is not a result.
 - The phone went to a critical thermal state after one hour of traces with the expensive form.
+
+**Cross-fade of a mood change (2026-11-30).** A check before the archive of the Overview change found that the curtain did not change in a cross-fade. The curtain that goes out and the page color are in one `ZStack`, and SwiftUI puts a view that goes out below the others, so the page color hid it: for one frame the page had no light, and then the new curtain came in. The curtain now has a z index above the page color. A video on the Simulator shows the two curtains together during the change from a surplus month to a month with no record. The same change of a card was not examined in the video.
 
 **Not fixed.**
 
