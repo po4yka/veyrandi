@@ -52,12 +52,10 @@ An advisory exception requires an explicit owner decision. No exception is activ
 
 ## Security workflows
 
-The repository is private on a GitHub Pro account. GitHub code scanning, the
-dependency review action, secret scanning, push protection, and private
-vulnerability reporting are not available to it without GitHub Advanced Security
-products. These products require a Team or Enterprise plan. The repository does
-not use them. Dependabot alerts, security updates, and version updates remain
-available.
+The repository is public. Secret scanning, push protection, and private
+vulnerability reporting are on. The repository does not use GitHub code scanning
+or the dependency review action. Dependabot alerts, security updates, and
+version updates remain available.
 [Advanced Security availability](https://docs.github.com/en/get-started/learning-about-github/about-github-advanced-security).
 
 `Security` runs daily at 05:07 Asia/Tbilisi, before the Apple CI nightly, and on
