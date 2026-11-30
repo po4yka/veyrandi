@@ -13,8 +13,8 @@ License: [OFL 1.1](../Sources/VeyrandiUI/Resources/Fonts/OFL.txt), retained unch
 Use `VeyrandiTypography.font` for content. Its title, headline, body, callout,
 caption, `cardCaption`, `stateWordLead`, and `stateWord` styles use the system font;
 its `heroLead` (48), `hero` (34), `heroLeadSymbol` (28), `heroSymbol` (20), `summary`
-(22), `summaryCard` (20), `summaryChip` (19), and `summaryCardChip` (17) styles use
-Geist. All styles scale with native semantic styles. Keep native navigation and
+(22), and `summaryCard` (20) styles use Geist. The name in a summary chip uses the
+style of its sentence. All styles scale with native semantic styles. Keep native navigation and
 system-owned controls. Use `monospacedDigit()` on financial columns that need
 aligned figures. Keep system glyph fallback enabled.
 

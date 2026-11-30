@@ -1330,19 +1330,19 @@
         }
       }
     },
-    "%@ of the spending went to %@ %@." : {
+    "%@ of the spending went to %@: %@." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ of the spending went to %@ %@."
+            "value" : "%@ of the spending went to %@: %@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ расходов пришлось на %@ %@."
+            "value" : "%@ расходов пришлось на %@: %@."
           }
         }
       }
@@ -52557,13 +52557,13 @@
         }
       }
     },
-    "The largest share went to %@ %@." : {
+    "The largest share went to %@: %@." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The largest share went to %@ %@."
+            "value" : "The largest share went to %@: %@."
           }
         },
         "ru" : {

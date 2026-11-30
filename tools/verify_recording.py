@@ -8,7 +8,8 @@ SHELL_CASES = {"testShellPhoneLight", "testShellPhoneDark", "testShellPhoneAcces
                "testShellPhoneRightToLeft", "testShellPadPortrait", "testShellPadLandscape", "testPrivacyCover"}
 CARD_CASES = {"testCardValuesEnglish", "testCardValuesRussian", "testCardLongNameNarrow", "testCardLongNameWide",
               "testCardAccessibility3", "testCardEstimate", "testCardIncomplete", "testCardError", "testCardHidden",
-              "testCardPageDark", "testCardUncategorized", "testSentenceAccountChip", "testHeroOverflowAccessibility3"}
+              "testCardPageDark", "testCardUncategorized", "testSentenceAccountChip", "testHeroOverflowAccessibility3",
+              "testCardValuesDark", "testSentenceChipLarge", "testSentenceRightToLeft", "testSentenceIncreaseContrast"}
 ORB_CASES = {"testOrbsLight", "testOrbsDark", "testOrbsIncreasedContrast", "testOrbStatusEnglish", "testOrbStatusRussian",
              "testOrbStatusEnglishDark", "testOrbStatusRussianDark", "testOrbSequencesLight", "testOrbSequencesDark",
              "testOrbSequencesIncreasedContrastLight", "testOrbSequencesIncreasedContrastDark"}

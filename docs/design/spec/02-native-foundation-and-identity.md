@@ -21,8 +21,7 @@ the Regular, Medium, SemiBold, and Bold faces of Geist locally with the original
 OFL 1.1 license; see the [font resource notice](../../typography.md). Use Dynamic
 Type for both faces. `VeyrandiTypography.font` gives the system content styles and
 the card caption and state word styles. It also gives the Geist display styles
-`heroLead`, `hero`, `heroLeadSymbol`, `heroSymbol`, `summary`, `summaryCard`,
-`summaryChip`, and `summaryCardChip`.
+`heroLead`, `hero`, `heroLeadSymbol`, `heroSymbol`, `summary`, and `summaryCard`.
 Native navigation, system-owned controls, and SF Symbols retain system typography
 and behavior. Keep native glyph fallback enabled for scripts outside the bundled
 font coverage.
