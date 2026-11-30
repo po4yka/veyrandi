@@ -453,10 +453,32 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - The daily chart was the largest part and is not a part of the light. The overlay of the outlier breaks reads the chart geometry, so SwiftUI runs its content again for each frame of a scroll, and that content calculated the upper limit of the scale again for each day. The overlay now gets the limit and the outlier days before the geometry reader (`NativeOverviewDailyChart+Columns.swift`). In the Release trace of a scroll the chart is 0.5 % of the main thread time. `./tools/test-ios.sh ui VeyrandiUITests/NativeOverviewTests/testOverviewChartModeAndCustomizationSurviveRelaunch` passes with the correction.
 - The profile table is cheap in a Release build: 0.25 ms for a calculation and 0.6 % of the main thread time in a scroll. The 12 % was a property of the Debug build.
 - In the Release trace the GPU is the limit: 693 of the 746 hitches name expensive GPU work, and the display showed 25 to 52 frames in each second.
-- The light is not the cause. In the gallery, with an automatic scroll and in the same thermal state, the aurora form and the old light have almost the same GPU time and the same count of hitches. The Overview root has the hero, the charts, and the other elements above the light; the element that makes the GPU work of a scroll was not found.
+- The gallery did not show the cause. In the gallery, with an automatic scroll and in the same thermal state, the aurora form and the old light have almost the same GPU time and the same count of hitches. The first conclusion from this, that the light was not the cause, was wrong: the next record shows that the card light is the cause on a long page.
 - The GPU time of a frame at rest is not a measure of the work of the app. In the Release trace at rest in a fair thermal state it went from 1 ms to 18 ms after 6 seconds, while the main thread did the same work at 30 frames in each second. The power state of the GPU is the probable cause. Compare the count of hitches at rest, and the GPU time only between traces that have the same frame rate.
 - A Debug build gives a wrong picture of the main thread. Record a scroll of a screen with a Release build.
-- Not measured: a scroll of the Overview root with a cool phone, and a scroll of the Overview root with the old light. A trace of 25 seconds in which the owner did no scroll is the "at rest, 25 seconds" row. The trace files were deleted to make room on the disk; the exported tables stay in `.local-output/lumen-audit/` of the main checkout.
+- A trace of 25 seconds in which the owner did no scroll is the "at rest, 25 seconds" row. The trace files were deleted to make room on the disk; the exported tables stay in `.local-output/lumen-audit/` of the main checkout.
+
+**Card light outside the viewport (2026-11-30).** A Debug build got an automatic scroll of the Overview root (`NativeOverviewScrollProbe`, [testing](../testing.md#physical-device)): the offset of the page is a function of the clock, so a trace gives the GPU time for each place on the page, and no hand is necessary. Each trace of this table is the Overview root of the example book on the iPhone 17 Pro Max, with a travel of 3400 pt.
+
+| Trace | Thermal state | GPU time of a frame, median | Hitches |
+| --- | --- | --- | --- |
+| As built, 283 pt for each second, 26 seconds | Serious | 41.6 ms | 662 |
+| The light optics off (the old light and veil), 14 seconds | Serious | 3.8 ms | 10 |
+| The page light on, each card with the plain veil, 14 seconds | Serious | 6.0 ms | 10 |
+| No block below the lead, 14 seconds | Serious | 4.9 ms | 2 |
+| With the correction, 283 pt for each second, 26 seconds | Fair | 5.0 ms | 37 |
+| With the correction, 850 pt for each second, 14 seconds | Critical | 6.1 ms | 19 |
+| With the correction, at rest, 12 seconds | Serious | 5.8 ms | 0 |
+
+- The cost was the same at each place of the page: 35 ms to 51 ms in each band of 250 pt. Thus no single element was the cause.
+- The cause was the light of the cards that are not on the screen. The page is 3600 pt long, more than four screens. The light of a card changes in each frame: the time moves it at 30 frames in each second, and a scroll changes the frame of the card. SwiftUI drew the two shader layers of each card of the page for each frame, also for a card outside the screen. The cost thus went with the length of the page and not with the screen.
+- The gallery has a short page and few cards, so it did not show this cost. It is not a control for a root.
+- The correction: a card draws its light only while it is in the viewport of its scroll view or less than 40 pt from it (`LumenOpticsReach`). The visual effect of the pane reads the bounds of the scroll view in the same pass as the frame of the card, turns the shader off, and makes the layer clear. No state changes and no view is made again, so a card that comes into the viewport has its light in the same frame. With no scroll view the card draws the light.
+- A first form of the correction kept the result in a state value and replaced the pane with a plain shape. The GPU time fell to 4.5 ms, but 288 hitches of 304 in 26 seconds came from the main thread, which made the views of a card again at each change. It is not used.
+- With the correction the GPU time is that of the old light, and the hitches that stay name an expensive update of the app and not the GPU: 35 of 37 and 19 of 19. These are traces of a Debug build, where the main thread is slow.
+- Captures of a scroll at 850 pt for each second show each card at the edge of the screen with its light (`.local-output/lumen-audit/cull-mid-all.png` in the main checkout).
+- Not measured: a scroll by hand of a Release build with the correction, and a trace in a nominal thermal state. A trace with the loop of the light stopped had 149 hitches in 14 seconds with a median GPU time of 3.0 ms; this was not examined. A switch that hides the tab bar was not verified on the screen, so its trace is not a result.
+- The phone went to a critical thermal state after one hour of traces with the expensive form.
 
 **Not fixed.**
 

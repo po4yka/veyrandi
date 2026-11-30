@@ -15,7 +15,8 @@
 
 - [x] 3.1 Make the card shader cheaper: no fold noise where frost removes the rays (a card in two views at two sizes was measured and is not used)
 - [x] 3.3 Read the values of the light that depend only on the page width from a table that Swift calculates one time for a frame
-- [ ] 3.2 Record a scroll trace of the Overview root on the device and compare it with the current look
+- [x] 3.2 Record a scroll trace of the Overview root on the device and compare it with the current look
+- [x] 3.4 Draw the light of a card only while the card is in the viewport of its scroll view or near it
 
 ## 4. Checks
 
