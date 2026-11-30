@@ -12,17 +12,19 @@ Worktree branch `worktree-compact-root-header`, Simulator "iPhone 18 Pro iOS 27.
 | Project graph | `tools/test-ios.sh` start check | "Xcode project matches project.yml." |
 | OpenSpec | `./tools/openspec.sh validate compact-root-header --strict --no-interactive` | valid |
 
-## UI tests before the review fixes
+## UI tests on the final code
 
-The runs used `./tools/test-ios.sh ui <filters>`. The machine had a load average between 235 and 724 from other sessions, and a query of the accessibility tree took 2 to 4 seconds.
+The runs used `./tools/test-ios.sh ui <filters>` (`tests-ui-20261129T211203Z-24944.log` for the table). Other sessions loaded the machine during each run: the load average was between 190 and 740, and a query of the accessibility tree took 1 to 4 seconds.
 
 | Test | Result |
 | --- | --- |
-| `NativeLifeTimeUnitTests` (7 tests) | 6 passed. `testTheLifeTimeUnitInDarkAppearance` failed in its cleanup: "Cannot restore the original system appearance: Settings did not open." The Settings app of the Simulator did not open; the assertions of the test before the cleanup passed. |
-| `ShellDemoHeaderTests/testEnglishExampleHeaderAndSearchPreserveTheExistingExit` | Passed (1420 s): five roots in two orientations, Search, the exit from the notice, and the relaunch. |
-| `NativeOverviewTests/testDemoRussianLargestTextAndHiddenAmounts` | Passed. |
-| `ShellDemoHeaderTests/testRussianLargestExampleHeaderAndSearchPreserveTheExistingExit` | Failed 3 times in `waitForShellWindow` (10 s limit): the navigation bar appeared 6 s after the launch and each frame query took about 2 s. One earlier run passed this point and found the real defect below. |
-| `NativeOverviewTests/testEmptyReplacementExampleKeepsExitBeforeFirstAccount` | Failed 2 times in `waitForNativeAction` for the deletion route in Settings: the control was enabled and hittable in each of 3 samples, and the samples took 10.6 s of a 10 s limit. |
+| `NativeLifeTimeUnitTests` (7 tests) | 7 passed |
+| `ShellDemoHeaderTests/testEnglishExampleHeaderAndSearchPreserveTheExistingExit` | Passed (827 s): five roots in two orientations, Search, the exit from the notice, and the relaunch |
+| `NativeOverviewTests/testDemoRussianLargestTextAndHiddenAmounts` | Passed |
+| `NativeOverviewTests/testEmptyReplacementExampleKeepsExitBeforeFirstAccount` | Passed |
+| `ShellDemoHeaderTests/testRussianLargestExampleHeaderAndSearchPreserveTheExistingExit` | Not passed. See below. |
+
+The Russian largest-text journey did not complete in 7 runs. In 5 runs it stopped in `waitForShellWindow` (4 frame samples in 10 s) before each assertion of the change: the launch took up to 43 s and one sample took about 4 s. In 2 runs it passed that wait and found two defects of the test support, which are fixed: a direct `isHittable` assertion on the label of the notice (in the menu form the control is hittable, not its label), and a count of one button for the menu (the menu has two nested button elements). No run reached the end after the second fix.
 
 Defects that the runs found, and their fixes:
 
@@ -39,7 +41,8 @@ Defects that the runs found, and their fixes:
 | Select the life-time unit, return in one action, no earning basis | `NativeLifeTimeUnitTests` |
 | Example roots keep their exit; Search keeps the notice; the notice command | `ShellDemoHeaderTests` (English journey); `search-states.png` |
 | Notice at the largest text size | `f-overview-ax.png`; `NativeOverviewTests/testDemoRussianLargestTextAndHiddenAmounts` |
-| iPad | `c-ipad-overview.png` (top tab bar) |
+| iPad | `c-ipad-overview.png` (top tab bar); `g-ipad-life.png`: the life-time unit on Overview and on Transactions, a `List` root with the record pane |
+| Switch on a second root in the life-time unit | `g-ipad-life.png`; `NativeLifeTimeUnitTests/testTheSwitchChangesEachRowAndReturnsInOneActionFromAnotherRoot` |
 
 ## Review
 
@@ -47,6 +50,7 @@ An independent review of the patch found no blocker. Three fixes followed: the p
 
 ## Gaps
 
-- No capture of the switch on a `List` root in the life-time unit, and none of an iPad with the sidebar open: the Simulator automation did not respond under the load.
+- `ShellDemoHeaderTests/testRussianLargestExampleHeaderAndSearchPreserveTheExistingExit` needs one run on a machine with no other build; task 3.2 stays open for it.
+- No capture of an iPad with the sidebar open.
 - VoiceOver was not run. The Large Content Viewer of the notice was not observed.
 - The complete `ui` lane was not run; it is an owner run.

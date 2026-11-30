@@ -16,7 +16,7 @@
 
 ## 4. Checks
 
-- [ ] 4.1 Capture Overview on the Simulator: light and dark appearance, an accessibility text size, the life-time unit on a second root, and an iPad
+- [x] 4.1 Capture Overview on the Simulator: light and dark appearance, an accessibility text size, the life-time unit on a second root, and an iPad
 - [x] 4.2 Lint, the screen text check, and the project check pass
 
 ## 5. Documents
