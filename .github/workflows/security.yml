@@ -1,0 +1,72 @@
+name: Security
+
+# tools/check.sh already runs the secret scan and workflow checks on every PR; this adds nightly npm advisories.
+on:
+  schedule:
+    - cron: "7 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: Scan Git history for secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install pinned secret scanner
+        uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+        with:
+          version: 2026.11.7
+          install_args: gitleaks
+          cache: false
+      - name: Reject committed secrets
+        run: gitleaks git --no-banner --redact --exit-code 1 --config .gitleaks.toml .
+
+  npm-audit:
+    name: Audit locked npm dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Node
+        uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+        with:
+          version: 2026.11.7
+          install_args: node
+          cache: false
+      - name: Audit runtime and development packages without install scripts
+        run: npm audit --package-lock-only --ignore-scripts --audit-level=high
+
+  workflows:
+    name: Check workflow syntax and security
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned workflow validators
+        uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+        with:
+          version: 2026.11.7
+          install_args: actionlint zizmor
+          cache: false
+      - name: Validate workflow syntax
+        run: actionlint
+      - name: Check workflows and Dependabot without executing them
+        run: zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github

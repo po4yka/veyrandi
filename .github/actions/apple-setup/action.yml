@@ -1,0 +1,22 @@
+name: Pinned Apple tools
+description: Verify the Xcode that the workflow selects with DEVELOPER_DIR on the GitHub-hosted runner, verify its SDK, and install the repository tools.
+runs:
+  using: composite
+  steps:
+    - name: Verify the selected Xcode
+      shell: bash
+      run: |
+        if [ ! -d "$DEVELOPER_DIR" ]; then
+          echo "Xcode 27.2 is absent from this runner image: $DEVELOPER_DIR" >&2
+          exit 1
+        fi
+        test "$(uname -m)" = arm64
+        test "$(xcrun xcodebuild -version | tail -n 1)" = "Build version 27B52"
+        test "$(xcrun --sdk iphonesimulator --show-sdk-version)" = "27.2"
+        xcrun xcodebuild -version
+        xcrun swift --version
+    - name: Install pinned tools
+      uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      with:
+        version: 2026.11.7
+        cache: false

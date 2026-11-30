@@ -1,0 +1,5 @@
+# xcode-27 is a GitHub-hosted runner label that actionlint does not list.
+paths:
+  .github/workflows/ci.yml:
+    ignore:
+      - 'label "xcode-27" is unknown\..*'
