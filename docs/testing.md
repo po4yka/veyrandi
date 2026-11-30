@@ -841,10 +841,11 @@ images do not establish pause/resume, VoiceOver speech, or device energy use.
 `LumenHeroKitTests` in `VeyrandiMotionTests` is a host suite for the math of
 `LumenHeroMath.swift`: the one band limit, the composited band profile against
 the band strength in the two appearances, the thread split with and with no
-least count, the lit thread count, the running light, and the loop time at a
-change of speed. `LumenLoopTests` in `VeyrandiShellTests` checks each
-combination of the five stop conditions of a hero loop and the thermal states
-that stop it. `LumenHeroThreadsTests` checks the threads of the current. The
+least count, the lit thread count, the running light, the loop time at a
+change of speed, each combination of the six stop conditions of a hero loop,
+and the loop time when a cover comes and goes. `LumenLoopTests` in
+`VeyrandiShellTests` checks the same combinations and the thermal states
+that stop a loop. `LumenHeroThreadsTests` checks the threads of the current. The
 two files are iOS only, so they run in the `unit` lane. The snapshot cases of
 `DifferenceCardSnapshotTests` and `ShellSnapshotTests` compare the current that
 the kit draws.
