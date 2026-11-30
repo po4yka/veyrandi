@@ -2,7 +2,7 @@
 
 ## Why
 
-The lead of the Transactions root is the period row and the summary tiles. It does not show where the weight of the period is before a scroll. The owner selected the form Fringe for the day line on 2026-11-29, from the audit and the four lab variants of [the day line record](../../../docs/design/lumen-elements-dayline.md): one thread for the period, a strand below it for the spending of each day, and a stem above it for the income. The owner also selected that a tap on a day filters the list and that the line is static. The form exists only in the DEBUG lab with synthetic data. This change puts it into the Transactions root as element 6 of [the integration plan](../../../docs/design/lumen-elements-integration.md).
+The lead of the Transactions root is the period row and the summary tiles. It does not show where the weight of the period is before a scroll. The owner selected the form Fringe for the day line on 2026-11-29, from the audit and the four lab variants of [the day line record](../../../../docs/design/lumen-elements-dayline.md): one thread for the period, a strand below it for the spending of each day, and a stem above it for the income. The owner also selected that a tap on a day filters the list and that the line is static. The form exists only in the DEBUG lab with synthetic data. This change puts it into the Transactions root as element 6 of [the integration plan](../../../../docs/design/lumen-elements-integration.md).
 
 ## What Changes
 
