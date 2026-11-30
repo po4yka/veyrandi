@@ -77,7 +77,7 @@ Verdicts: **keep** (no change), **refit** (same role, new drawing), **merge** (o
 | Tile columns | `DesignSystem/LumenTileColumns.swift` | Capsule columns with a gradient fill; a tint glow on the current column | The gradient is a baked light | Refit: flat ink, one head ([R2](#r2-flat-ink-and-one-head)) |
 | Tile shares and ranks | `DesignSystem/LumenTileShares.swift` | Flat capsule bars in category colors; a dashed track for an unknown share | Correct ink | Keep; merge the bar ([R5](#r5-one-bar-and-one-mark-family)) |
 | Tile trend line | `DesignSystem/LumenTileTrend.swift` | A line with an area gradient below it and an end dot with a halo | Generic (assessment): the area under a line is a common chart of finance and trading apps | Refit: no area; the line is a thread with a head ([R2](#r2-flat-ink-and-one-head)) |
-| Tile ring | `DesignSystem/LumenTileRing.swift` | A ring with an angular gradient to a lit head | Agrees with the thread: it brightens toward its head | Keep; use the common head |
+| Tile ring | `DesignSystem/LumenTileRing.swift` | A ring with an angular gradient to a lit head | Agrees with the thread: it brightens toward its head | Keep; use the common head. Replaced on 2026-11-29: the goal mark (`DesignSystem/LumenTileGoal.swift`) is in its place and the ring is removed |
 | Tile delta | `DesignSystem/LumenTileDelta.swift` | An arrow and a signed amount | Correct: sign, arrow, and color | Keep |
 | Category strip and bar | `DesignSystem/LumenCategoryStrip.swift` | Segments with a white gloss; the selected segment grows, glows, and gets a caret | The selection is good. The gloss is a baked light | Refit ([R2](#r2-flat-ink-and-one-head)) |
 | Trip track, figure, countdown | `DesignSystem/LumenTripTrack.swift`, `LumenTripFigure.swift`, `LumenTripCover.swift` | A track with a gradient fill and a tick for today | Quiet | Keep; flat fill with a head; merge the bar |
@@ -470,7 +470,7 @@ The owner answered these questions in the session of this record. An answer in b
 | 8 | The ring in the field | For a hero and a rare moment only; a card press has the lens and no ring |
 | 9 | The tile wash | Only as the caustic of a gem; a wash with no source goes |
 | 10 | The tilt on data marks | **The hero threads respond to a tilt** |
-| 11 | The thin film | **One pass on the goal ring in the goal moment** |
+| 11 | The thin film | **One pass on the goal mark in the goal moment.** Corrected on 2026-11-29: the mark is Focus, not a ring, and the film has the three colors of the light of the page, not the spectral color ([goal record](lumen-elements-goal.md#76-owner-selection-2026-11-29)) |
 | 12 | The light vector in a right-to-left layout | **It mirrors** |
 | 13 | The static mark in widgets and story covers | In the two places |
 | 14 | The control of the tilt response | **One switch in Settings**, next to Haptics; the system settings still stop the response |
@@ -481,7 +481,7 @@ The owner answered these questions in the session of this record. An answer in b
 | 19 | The scope of the Settings switch | The tilt only |
 | 20 | The name of the Settings switch | "Tilt effects" / "Эффекты наклона" |
 | 21 | A loop that does not keep the frame time | **Make the implementations faster first; then the Metal layer of point 6.** No motion is cut |
-| 22 | The form of the thin film pass | **The strong form: 1.5 s, full color, on the ring and on the edge of the goal card** |
+| 22 | The form of the thin film pass | **The strong form: 1.5 s, full strength, on the goal mark and on the edge of the goal card.** Corrected on 2026-11-29: the film has the three colors of the light of the page, not the spectral color |
 | 23 | The lean of the curtain in a right-to-left layout | It mirrors with the light vector |
 | 24 | The loop of the hem under the new loop rule | A light along the hem from the past to today, with its speed from the rate of change of the net worth |
 
@@ -526,7 +526,7 @@ The prototypes are SwiftUI code in `Sources/VeyrandiUI/DesignSystem/LumenLab*.sw
 | Capital: the hem | removed | The hem is production code from 2026-11-29 (`LumenHem`); the lab pages `hem` and `capital` are gone. The page "Four loops on one page" shows the production mark |
 | Transactions: the day line | `dayLine` | The line, the day ticks, the income marks, and the scroll of a list to a day |
 | Sentence chip: the gem | `gem` | The sticker of today, the gem with three caustic strengths, and the flat chip |
-| Goal moment: the film pass | `goal` | The ring that closes and the film pass on the ring and on the card edge |
+| Goal moment: the film pass | `goal` | Removed on 2026-11-29: the goal mark and its moment are in production ([goal record](lumen-elements-goal.md#part-8-production-2026-11-29)) |
 | Overview: the current and its wave | `current` | The hero current with a switch for its slow wave |
 | Four loops on one page | `loops` | The current, the reserve, the spectrum, and the hem on one page |
 | The light only | `aurora` | The aurora of today alone, as the baseline of a measurement |
@@ -539,7 +539,7 @@ To open the gallery on the check device:
 xcrun devicectl device process launch --device <device-udid> --terminate-existing dev.po4yka.veyrandi -- -lumen-lab menu
 ```
 
-Production code got three parts that change no default. The sentence chip has a third treatment, `.gem`, and the `lumenLight` environment value; the default stays the sticker. `LumenHeroCurrent` has a `wave` parameter that is true by default. `LumenEffects.metal` has the `lumenFilm` function. The read of the device attitude is in `App/VeyrandiApp.swift` in a DEBUG condition, because the module rules do not let VeyrandiUI import CoreMotion.
+Production code got three parts that change no default. The sentence chip has a third treatment, `.gem`, and the `lumenLight` environment value; the default stays the sticker. `LumenHeroCurrent` has a `wave` parameter that is true by default. `LumenEffects.metal` had the `lumenFilm` function; since 2026-11-29 it has `lumenGoalFilm`, the film of the goal moment in the colors of the light, and production uses it. The read of the device attitude is in `App/VeyrandiApp.swift` in a DEBUG condition, because the module rules do not let VeyrandiUI import CoreMotion.
 
 Checks: `swift test --build-system native --filter LumenLabMathTests` on the host, 8 tests, exit 0; `tools/lint.sh`, exit 0; `xcodebuild build` for the device and for an iOS 27.0 Simulator, each succeeded. The default host build system stops at the Metal compile step for each `.metal` file of the package; that failure is older than this work.
 

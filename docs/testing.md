@@ -657,6 +657,8 @@ hidden amounts. The six images are light, dark, Increase Contrast in light and i
 dark appearance, the AX3 text size, and a right-to-left layout. A hosted render has
 no light optics responses, so no image shows the band of a tilt.
 
+Eleven goal mark contracts render the goal mark at its content size with synthetic shares, at 3x on the profile device. The compact mark of the Overview tile (8, 55, 99, 100, and 112 percent, and hidden mode) has six renders: light, dark, Increase Contrast, AX3, right-to-left, and the Sage palette. The lead of the goal page (92 percent, reached, and hidden mode) has five renders: light, dark, Increase Contrast, AX3, and right-to-left. No render shows the film of the moment "goal reached", because a hosted render draws no shader.
+
 Normal test runs use recording mode `.never`. The runner checks for all reference
 files before invoking Xcode. A missing reference or changed
 image must fail without accepting a baseline. UI screenshot attachments help

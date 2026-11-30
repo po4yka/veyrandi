@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from verify_recording import (CASES, CARD_CASES, ELEMENT_CASES, HEM_CASES, ORB_CASES, SPECTRUM_CASES,
+from verify_recording import (CASES, CARD_CASES, ELEMENT_CASES, GOAL_CASES, HEM_CASES, ORB_CASES, SPECTRUM_CASES,
                               verify_summary)
 
 SHELL_NAMES = {"testShellPhoneLight", "testShellPhoneDark", "testShellPhoneAccessibility5", "testShellPhoneRussian",
@@ -39,7 +39,8 @@ class RecordingResultTests(unittest.TestCase):
         self.assertEqual(CASES - CARD_CASES - ORB_CASES - ELEMENT_CASES, SHELL_NAMES)
         self.assertEqual(len(SPECTRUM_CASES), 13)
         self.assertEqual(len(HEM_CASES), 6)
-        self.assertEqual(len(CASES), 55)
+        self.assertEqual(len(GOAL_CASES), 11)
+        self.assertEqual(len(CASES), 66)
 
     def test_retired_hosted_sheet_cover_is_rejected(self):
         summary = recording_summary()

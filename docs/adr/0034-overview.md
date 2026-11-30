@@ -99,7 +99,7 @@ the decisions here. Each entry names the file that holds the code.
 - A chart mark has no blend mode. The breaks of clipped columns are an overlay in the compositing group of the plot, so the card surface shows in the gap. (`Sources/VeyrandiUI/Overview/NativeOverviewDailyChart.swift`)
 - pace is the spending as a part of the income and sets the speed of the current only. Spending with no income counts as more than the income. (`Sources/VeyrandiUI/Overview/NativeOverviewHeroFlow.swift`)
 - The net worth tile chart shows the change of the last six months. The first month end of the history only gives the basis of the second month. (`Sources/VeyrandiUI/Overview/NativeOverviewTileChart.swift`)
-- The goal ring closes only when the target is reached. A ring below the target keeps its gap. (`Sources/VeyrandiUI/Overview/NativeOverviewTileChart.swift`)
+- The goal mark fills its target point only when the target is reached. Below the target the light keeps its gap before the target point. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMath.swift`)
 
 ### VeyrandiUI: Overview charts accessibility
 

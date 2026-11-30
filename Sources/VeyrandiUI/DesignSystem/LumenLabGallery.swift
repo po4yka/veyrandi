@@ -8,7 +8,6 @@
             case spectrum
             case dayLine
             case gem
-            case goal
             case current
             case loops
             case aurora
@@ -21,7 +20,6 @@
                 case .spectrum: "Analytics: the spectrum"
                 case .dayLine: "Transactions: the day line"
                 case .gem: "Sentence chip: the gem"
-                case .goal: "Goal moment: the film pass"
                 case .current: "Overview: the current and its wave"
                 case .loops: "Four loops on one page"
                 case .aurora: "The light only"
@@ -41,7 +39,6 @@
             static var opened: LumenLabCase? { value(key).flatMap(LumenLabCase.init) }
             static var state: String { value("-lumen-lab-state") ?? "" }
             static var measure: Double? { value("-lumen-lab-measure").flatMap(Double.init) }
-            static var film: Double? { value("-lumen-lab-film").flatMap(Double.init) }
             static var band: Double { value("-lumen-lab-band").flatMap(Double.init) ?? LumenHeroBand.width }
 
             static var scheme: ColorScheme? {
@@ -130,7 +127,7 @@
             private var mood: LumenMood {
                 switch item {
                 case .reserve: reserve.mood.lumen
-                case .current, .loops, .goal: .surplus
+                case .current, .loops: .surplus
                 default: .neutral
                 }
             }
@@ -250,7 +247,6 @@
                 case .spectrum: LumenLabSpectrumHero()
                 case .dayLine: LumenLabDayLineHero(hidden: hidden)
                 case .gem: LumenLabChipPage().environment(\.lumenLight, light)
-                case .goal: LumenLabGoalLab()
                 case .current: LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, wave: wave, refill: 0)
                 case .loops: loops
                 case .aurora: Color.clear.frame(height: 320)

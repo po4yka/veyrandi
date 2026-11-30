@@ -8,6 +8,12 @@ extension NativeGoalAnalysis {
     }
 }
 
+extension NativeGoalEvaluation {
+    public func compactPercentIfAvailable() -> ExactDecimal? {
+        do { return try compactPercent() } catch { return nil }
+    }
+}
+
 extension NativeGoalInput {
     public static func editingIfAvailable(_ source: NativeGoalSource) -> NativeGoalInput? {
         do { return try NativeGoalInput(editing: source) } catch { return nil }
