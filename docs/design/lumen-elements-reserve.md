@@ -495,7 +495,7 @@ After the merge of `origin/main` `9ae2564d5` (the spectrum, the hem, the goal ma
 | `mise exec -- python3 -m unittest discover -s tools/tests` | Exit 0 (`reserve-app/merge-tool-tests.log`); the recording inventory has 76 cases with the five reserve cases |
 | `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/NativeBudgetReserveSnapshotTests` | 5 of 5, exit 0 (`reserve-app/final-snapshot.log`), with the baselines of the first recording |
 | `./tools/test-ios.sh unit VeyrandiShellTests/NativeShaderPlanTests VeyrandiShellTests/NativeBudgetLeadCardTests` | 14 of 14, exit 0 (`reserve-app/final-unit.log`) |
-| `./tools/test-ios.sh ui` with the three reserve tests of `NativeCardSystemTests` | 3 of 3, exit 0 (`reserve-app/final-ui.log`) |
+| `./tools/test-ios.sh ui VeyrandiUITests/NativeCardSystemTests/testPlanningReserveSelectsADayAndStatesItsValue VeyrandiUITests/NativeCardSystemTests/testPlanningLeadStatesTheFirstBudget VeyrandiUITests/NativeCardSystemTests/testAnExpenseOverTheLimitGrowsTheReserveAfterTheSheetCloses` | 3 of 3, exit 0 (`reserve-app/final-ui.log`) |
 
 Not verified in the app:
 
