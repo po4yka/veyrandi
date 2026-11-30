@@ -311,3 +311,10 @@ The owner looked at the sentence chip in the Lumen lab over six rounds and answe
 - The chip moves only as the result of an event, as the loop rule of the entry above states.
 - The name in a chip uses the size and the weight of the sentence. This replaces Geist Medium at 0.86 of the sentence size (2026-10-07).
 - When an amount follows a chip, the English strings use the colon of the decision of 2026-10-14, as the Russian strings do.
+
+The owner compared four SwiftUI variants of the Overview header on the Simulator and selected the header with no row that holds one control only (OpenSpec change `compact-root-header`). On an iPhone 18 Pro the caption of the hero moves from 398 points to 257 points from the top.
+
+- The display unit switch is at the trailing edge of the period row. This replaces "above the period row" of 2026-11-27. A root with no visible period row, and each root at an accessibility text size, keeps the switch in a row of its own.
+- The owner then selected the switch in the large title row, which gives the period row its full width. It was built and is not used: on iOS 27.0 assistive technology cannot reach a control in that place.
+- The example notice and its exit are in the bottom accessory of the tab bar, and no root holds the notice in its content. This replaces the rule of 2026-11-23 for the example banner. [Section 3](spec/03-information-architecture.md) holds the two rules.
+- A variant with the period row in the large subtitle of the navigation bar was not selected: its text does not grow at an accessibility text size.

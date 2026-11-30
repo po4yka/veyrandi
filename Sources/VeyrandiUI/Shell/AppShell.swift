@@ -15,6 +15,7 @@
         @Environment(\.applicationLockSession) private var lock
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativeBookWritable) private var writable
+        @Environment(\.nativeRootNotice) private var rootNotice
 
         public init(state: ShellState, ledger: NativeLedgerSession) {
             self.state = state
@@ -117,6 +118,9 @@
             .defaultAdaptableTabBarPlacement(.automatic)
             .tabViewSidebarHeader { SidebarSpaceButton().shellEnvironment(state) }
             .tabViewSidebarBottomBar { SidebarSettingsButton().shellEnvironment(state) }
+            .tabViewBottomAccessory(isEnabled: rootNotice != nil) {
+                rootNotice.accessibilityElement(children: .contain).accessibilityIdentifier("shell.rootNotice")
+            }
             .nativeAddSheet(
                 isPresented: addRequested,
                 onDismiss: state.sheetDidDismiss,

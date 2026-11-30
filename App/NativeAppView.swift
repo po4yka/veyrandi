@@ -81,7 +81,7 @@ struct NativeAppView: View {
         .environment(\.unitRingShaderAvailable, Self.unitRingShaderAvailable)
         .environment(\.nativeOverviewReferenceDate, usesExampleReference ? inheritedReferenceDate : nil)
         .environment(\.nativeOverviewValuationInstant, usesExampleReference ? inheritedValuationInstant : nil)
-        .environment(\.nativeRootHeader, demoAction.map { _ in AnyView(exampleBanner) })
+        .environment(\.nativeRootNotice, demoAction.map { _ in AnyView(exampleNotice) })
         .safeAreaInset(edge: .top, spacing: 0) {
             if ledger?.book?.accounts.isEmpty != false, demoAction != nil { exampleBanner }
         }
