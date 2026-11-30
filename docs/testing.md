@@ -158,6 +158,10 @@ use two disk stores, production encryption and an in-memory transport. With eith
 the origin, each expense arrived once after offline entry, replay and reopening the stores.
 Run this check with `build-gate -- swift test --jobs 4 --filter PersonalBookRoundTripTests`.
 
+[NativeSyncSecondProcessTests](../Tests/VeyrandiIntegrationsTests/Sync/NativeSyncSecondProcessTests.swift)
+opens a second handle on the store files of one device, as the agent process does. The
+sync engine of the first handle sent the expense that the second handle committed.
+
 [MacAgentAccessTests](../MacUITests/MacAgentAccessTests.swift) type digits only, because
 a UI test that types Latin letters under a different keyboard layout sends Command
 shortcuts. The runner runs this group with a private test configuration.
