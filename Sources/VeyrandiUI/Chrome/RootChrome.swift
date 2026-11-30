@@ -9,33 +9,38 @@
         var period: AnyView?
         var showsUnitSwitch = false
         @Environment(ShellState.self) private var shell: ShellState?
-        @Environment(\.nativeRootHeader) private var rootHeader
         @Environment(\.nativeRootTitleEdge) private var titleEdge
+        @Environment(\.dynamicTypeSize) private var textSize
         @State private var leadingEdge: CGFloat?
 
         var body: some View {
-            Group {
-                if let period = lead {
-                    if placement == .list {
-                        Section {
-                            EmptyView()
-                        } header: {
-                            measured(period)
-                                .accessibilityElement(children: .contain)
-                                .listRowInsets(EdgeInsets())
-                        }
-                        .listSectionSpacing(.custom(12))
-                    } else {
+            if let period = lead {
+                if placement == .list {
+                    Section {
+                        EmptyView()
+                    } header: {
                         measured(period)
+                            .accessibilityElement(children: .contain)
+                            .listRowInsets(EdgeInsets())
                     }
+                    .listSectionSpacing(.custom(12))
+                } else {
+                    measured(period)
                 }
-                if let rootHeader { rootHeader.listRowBackground(Color.clear) }
             }
         }
 
         private var lead: AnyView? {
             let visiblePeriod = isSearchPresented ? nil : period
             guard showsUnitSwitch || shell?.lifeTimeUnit == true else { return visiblePeriod }
+            let trailing: CGFloat = placement == .list ? 0 : 16
+            if let visiblePeriod, !textSize.isAccessibilitySize {
+                return AnyView(
+                    HStack(spacing: 8) {
+                        visiblePeriod.frame(maxWidth: .infinity, alignment: .leading)
+                        NativeUnitSwitch().padding(.trailing, trailing)
+                    })
+            }
             return AnyView(
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 0) {
@@ -243,7 +248,7 @@
     }
 
     public extension EnvironmentValues {
-        @Entry var nativeRootHeader: AnyView?
+        @Entry var nativeRootNotice: AnyView?
     }
 
     extension EnvironmentValues {

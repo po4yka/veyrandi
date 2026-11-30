@@ -7,6 +7,10 @@ extension NativeAppView {
         NativeOverviewDemoBanner(action: leaveExample, disabled: opening || leavingExample)
     }
 
+    var exampleNotice: some View {
+        NativeOverviewDemoBanner(action: leaveExample, disabled: opening || leavingExample, accessory: true)
+    }
+
     func leaveExample() {
         guard let demoAction, !opening, !leavingExample else { return }
         leavingExample = true

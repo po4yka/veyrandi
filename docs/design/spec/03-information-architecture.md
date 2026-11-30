@@ -58,8 +58,7 @@ text only:
   after the row leaves the content viewport completely. The avatar leaves the bar
   at the same time, so the inline title fits. When the word of Add leaves no room
   for the title and the period, Add shows its "+" symbol only. Active Transactions Search hides the
-  row; app-provided content, including the example banner and its exit, stays
-  available.
+  row.
 
 **Owner decision (2026-11-24):** these rules complete the row:
 
@@ -75,6 +74,26 @@ text only:
 The owner accepted the row in SwiftUI prototype renders, with the period names in
 the Title 2 style. That size is an exception to the system text styles of section 2
 for this row only.
+
+**Owner decision (2026-11-29):** a root header has no row that holds one control
+only. The owner selected this header in a SwiftUI comparison on the Simulator:
+
+- The display unit switch is at the trailing edge of the period row, on each root
+  that shows the switch and a period row. The period row is the first row below the
+  title; it fades before the switch. This replaces the place "above the period row"
+  of 2026-11-27.
+- A root with no visible period row, and each root at an accessibility text size,
+  keeps the switch in a row of its own below the title.
+- The switch is not in the large title row. That place was built and observed on
+  iOS 27.0: assistive technology cannot reach a control there.
+- The example notice and its exit are in the bottom accessory of the tab bar, one
+  for the five roots, and no root holds the notice in its content. The notice is
+  one line; its text stops at the largest standard size, as the text of the tab
+  bar does. When the name and the exit do not fit, the notice is one control that
+  opens the exit. The keyboard of Search can cover the notice; it shows again when
+  the keyboard closes.
+  This replaces the rule of 2026-11-23 that the example banner stays in the root
+  content.
 
 **Design default:** when spaces persist, a space screen uses the Personal
 compositions over the records of that space. It shows only the blocks that its
