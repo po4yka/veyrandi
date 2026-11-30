@@ -74,12 +74,15 @@
         }
 
         func outlierBreaks(_ proxy: ChartProxy) -> some View {
-            GeometryReader { geometry in
+            let limit = upper
+            let outliers = snapshot.days.filter {
+                $0.canSelect && $0.complete && OverviewPresentation.geometry($0.netSpending) > limit
+            }
+            return GeometryReader { geometry in
                 if let anchor = proxy.plotFrame, showAnnotations, !hidden {
                     let plot = geometry[anchor]
-                    ForEach(snapshot.days.filter { $0.canSelect && $0.complete }, id: \.date) { day in
-                        if OverviewPresentation.geometry(day.netSpending) > upper,
-                            let date = NativeFinancialDay.display(day.date),
+                    ForEach(outliers, id: \.date) { day in
+                        if let date = NativeFinancialDay.display(day.date),
                             let start = proxy.position(forX: date),
                             let end = proxy.position(
                                 forX: Calendar.current.date(byAdding: .day, value: 1, to: date) ?? date)
