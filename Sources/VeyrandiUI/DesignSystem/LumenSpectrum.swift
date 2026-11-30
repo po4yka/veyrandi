@@ -213,6 +213,7 @@
                             }
                         }
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
