@@ -91,7 +91,7 @@
         func body(content: Content) -> some View {
             content
                 .modifier(RootTopGeometry(isRegularWidth: horizontalSizeClass == .regular, isPastTitle: $isPastTitle))
-                .modifier(LumenRootBackdrop(mood: lifeTimeUnit ? .life : mood))
+                .modifier(LumenRootBackdrop(mood: lifeTimeUnit ? .life : mood, optics: destination == .overview))
                 .transformAnchorPreference(key: NativeRootHeaderGeometry.self, value: .bounds) { value, anchor in
                     value.viewport = anchor
                 }

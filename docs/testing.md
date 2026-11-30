@@ -295,7 +295,6 @@ xcrun devicectl device process launch --device <device-udid> --terminate-existin
 | `-light-optics-tilt` | `0` turns off the response to the tilt of the device |
 | `-light-optics-tilt-x`, `-light-optics-tilt-y` | A fixed tilt in radians, in place of the motion sensor, for a capture; for example `0.15` |
 | `-light-optics-touch-x`, `-light-optics-touch-y`, `-light-optics-touch-age` | A fixed touch at a point of the screen and its age in seconds, for a capture of the ring and the lens |
-| `-light-optics-sway` | A fixed scroll speed from -1 to 1, for a capture of the lean of the rays |
 | `-light-optics-autoscroll` | `1` scrolls the page down and up without a hand, for a trace during a scroll |
 
 A launch stops the app that is open on the device, so make sure that no person and no other session uses the device. Each launch has a new pattern of the light.
@@ -641,12 +640,14 @@ glass, and not acceptance of future screens. An additional rendered-image test u
 Apple Vision to check that the full Overview empty-state title remains readable at
 the maximum text size.
 
-Thirteen Difference card contracts render the card, the summary sentence, and the
+Seventeen Difference card contracts render the card, the summary sentence, and the
 hero figure at their content size with synthetic data, at 3x on the profile device,
 in `en_GB` or `ru_RU`, UTC, and the large or AX3 text size: Values (English and
 Russian), the long category name at 335 and 400 pt, AX3, Estimate, Incomplete,
 Error, hidden mode, the page card in the dark appearance, Uncategorized, an
-account chip in a sentence, and a wide hero at AX3.
+account chip in a sentence, and a wide hero at AX3. Four more show the chip of a
+sentence: Values in the dark appearance, a category chip alone at AX3, an Arabic
+sentence in a right-to-left layout, and a category chip with Increase Contrast.
 
 Normal test runs use recording mode `.never`. The runner checks for all reference
 files before invoking Xcode. A missing reference or changed

@@ -96,17 +96,22 @@
 
     struct LumenRootBackdrop: ViewModifier {
         let mood: LumenMood
+        var optics = false
 
         func body(content: Content) -> some View {
-            content.modifier(LumenPageBackdrop(mood: mood))
+            content.modifier(LumenPageBackdrop(mood: mood, optics: optics))
         }
     }
 
     struct LumenPageBackdrop: ViewModifier {
         let mood: LumenMood
         var fadesIn = false
+        var optics = false
         @Environment(\.scenePhase) private var scenePhase
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.colorSchemeContrast) private var contrast
+        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+        @Environment(\.horizontalSizeClass) private var width
         @State private var scroll = LumenScroll()
         @State private var onScreen = false
         @State private var covered = false
@@ -115,24 +120,31 @@
         @Environment(\.lumenLightBehind) private var lightBehind
 
         func body(content: Content) -> some View {
-            if lightBehind {
-                content.scrollContentBackground(.hidden)
-                    .containerBackground(.clear, for: .navigation)
-                    .containerBackground(.clear, for: .navigationSplitView)
-            } else {
-                lit(content)
-            }
-        }
-
-        @ViewBuilder private func lit(_ content: Content) -> some View {
             let animated = LumenLoop.runs(
                 onScreen: onScreen, sceneActive: scenePhase == .active, covered: covered || inSheet != false,
                 reduceMotion: reduceMotion, lowPower: lowPower)
+            let usesOptics = optics && width == .compact && contrast != .increased && !reduceTransparency
+            if lightBehind {
+                content.environment(\.lumenOpticsLight, nil)
+                    .scrollContentBackground(.hidden)
+                    .containerBackground(.clear, for: .navigation)
+                    .containerBackground(.clear, for: .navigationSplitView)
+            } else if optics {
+                let page = LumenOpticsPage(
+                    mood: mood, isActive: usesOptics, isShown: inSheet == false, animated: animated,
+                    lowPower: lowPower)
+                lit(content.modifier(page), animated: animated, plain: !usesOptics)
+            } else {
+                lit(content.environment(\.lumenOpticsLight, nil), animated: animated, plain: true)
+            }
+        }
+
+        private func lit(_ content: some View, animated: Bool, plain: Bool) -> some View {
             content
                 .scrollContentBackground(.hidden)
                 .background {
                     Group {
-                        if inSheet == false {
+                        if inSheet == false, plain {
                             Lumen.page.ignoresSafeArea()
                             Light(mood: mood, animated: animated, scroll: scroll)
                                 .opacity(fadesIn && reduceMotion && !onScreen ? 0 : 1)

@@ -8,9 +8,9 @@ The owner selected the look of the light optics prototype on the device in light
 
 - The Overview root draws the light optics page light in place of the current aurora: a curtain with folds in the colors of the mood, on a page that is a little darker than the page color in light appearance, with cores that are brighter than white on a display with the range.
 - A card on the Overview root is the optical veil: its bevel refracts the light behind it, and its top edge takes the light of the curtain.
-- The folds of the light lean with the speed of a scroll.
+- The light stays in place while the page scrolls; a card changes as it moves under the light.
 - The card light is drawn at a lower resolution inside the card and at the full resolution only at its edge, so that a scroll keeps its frames.
-- Each other screen, a pushed page, a sheet, and an iPad split view keep the current light and the current veil.
+- Each other screen, a pushed page, a sheet, and the Overview root in a regular width keep the current light and the current veil.
 - Reduce Transparency and Increase Contrast keep the current opaque card and the current calm aurora.
 - Not in this change: the responses to a tilt of the device and to a touch. The tilt needs a privacy review and a module that owns Core Motion; the touch needs a gesture that does not start with a scroll. The DEBUG gallery keeps both.
 

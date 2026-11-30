@@ -48,7 +48,7 @@
             static var state: String { value("-lumen-lab-state") ?? "" }
             static var measure: Double? { value("-lumen-lab-measure").flatMap(Double.init) }
             static var film: Double? { value("-lumen-lab-film").flatMap(Double.init) }
-            static var band: Double { value("-lumen-lab-band").flatMap(Double.init) ?? LumenLabBand.width }
+            static var band: Double { value("-lumen-lab-band").flatMap(Double.init) ?? LumenHeroBand.width }
 
             static var scheme: ColorScheme? {
                 let arguments = ProcessInfo.processInfo.arguments
@@ -67,10 +67,10 @@
 
         public struct LumenLabGallery: View {
             @State private var path: [LumenLabCase] = LumenLabLaunch.opened.map { [$0] } ?? []
-            private let motion: LumenLabMotion
+            @State private var responses: LumenOpticsResponses
 
-            public init(motion: LumenLabMotion = .none) {
-                self.motion = motion
+            public init(motion: (any LumenOpticsMotion)? = nil) {
+                _responses = State(initialValue: LumenOpticsResponses(motion: motion))
             }
 
             public var body: some View {
@@ -84,7 +84,7 @@
                         if item == .capital {
                             LumenLabCapitalPage()
                         } else {
-                            LumenLabPage(item: item, motion: motion)
+                            LumenLabPage(item: item, responses: responses)
                         }
                     }
                 }
@@ -95,26 +95,39 @@
         private struct LumenLabTiltProvider<Content: View>: View {
             let source: LumenLabTiltSource
             let fixed: Double
-            let tilt: LumenLabTilt
+            let responses: LumenOpticsResponses
             @ViewBuilder let content: Content
+
+            static func held(_ tilt: Double) -> SIMD2<Double> {
+                SIMD2(tilt * LumenOpticsResponses.limit, .leastNonzeroMagnitude)
+            }
 
             var body: some View {
                 switch source {
                 case .off: content.environment(\.lumenLabTilt, nil)
-                case .still: content.environment(\.lumenLabTilt, fixed)
-                case .device: content.environment(\.lumenLabTilt, tilt.value)
-                case .sweep:
+                case .still:
+                    content.environment(\.lumenLabTilt, fixed).environment(\.lumenOpticsResponses, responses)
+                case .sweep, .device:
                     TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { timeline in
-                        content.environment(
-                            \.lumenLabTilt, sin(timeline.date.timeIntervalSinceReferenceDate * 0.9))
+                        content.environment(\.lumenLabTilt, tilt(at: timeline.date))
+                            .environment(\.lumenOpticsResponses, responses)
                     }
                 }
+            }
+
+            private func tilt(at date: Date) -> Double {
+                guard source == .sweep else {
+                    return min(max(responses.moment(at: date).tilt.x / LumenOpticsResponses.limit, -1), 1)
+                }
+                let tilt = sin(date.timeIntervalSinceReferenceDate * 0.9)
+                responses.hold(Self.held(tilt))
+                return tilt
             }
         }
 
         struct LumenLabPage: View {
             let item: LumenLabCase
-            let motion: LumenLabMotion
+            let responses: LumenOpticsResponses
             @State private var reserve = LumenLabReservePreset(rawValue: LumenLabLaunch.state) ?? .under
             @State private var hem = LumenLabHemPreset(rawValue: LumenLabLaunch.state) ?? .growth
             @State private var hidden = LumenLabLaunch.state == "hidden"
@@ -123,7 +136,6 @@
             @State private var flows = LumenLabLaunch.flows
             @State private var wave = LumenLabLaunch.wave
             @State private var band = LumenLabLaunch.band
-            @State private var tilt = LumenLabTilt()
             @State private var meter = LumenLabMeter()
 
             private var mood: LumenMood {
@@ -147,7 +159,7 @@
                 ZStack(alignment: .top) {
                     Lumen.page.ignoresSafeArea()
                     LumenBackdrop(mood: mood, animated: flows)
-                    LumenLabTiltProvider(source: source, fixed: fixed, tilt: tilt) {
+                    LumenLabTiltProvider(source: source, fixed: fixed, responses: responses) {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 24) {
                                 LumenLabContent(item: item, reserve: reserve, hem: hem, hidden: hidden, wave: wave)
@@ -162,9 +174,16 @@
                 .environment(\.lumenLabBandWidth, band)
                 .navigationTitle(Text(verbatim: item.title))
                 .navigationBarTitleDisplayMode(.inline)
-                .onChange(of: source, initial: true) { _, source in
-                    if source == .device { tilt.start(motion) } else { tilt.stop(motion) }
+                .onChange(of: [source.rawValue, String(fixed)], initial: true) {
+                    switch source {
+                    case .device:
+                        responses.stop()
+                        responses.start()
+                    case .still: responses.hold(LumenLabTiltProvider<EmptyView>.held(fixed))
+                    case .off, .sweep: responses.stop()
+                    }
                 }
+                .onDisappear { responses.stop() }
                 .task {
                     guard let seconds = LumenLabLaunch.measure else { return }
                     try? await Task.sleep(for: .seconds(3))
@@ -252,11 +271,7 @@
                 case .hem: LumenLabHemHero(preset: hem)
                 case .capital: EmptyView()
                 case .dayLine: LumenLabDayLineHero(hidden: hidden)
-                case .gem:
-                    VStack(alignment: .leading, spacing: 28) {
-                        LumenLabChipPage(light: light)
-                        gems
-                    }
+                case .gem: LumenLabChipPage().environment(\.lumenLight, light)
                 case .goal: LumenLabGoalLab()
                 case .current: LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, wave: wave, refill: 0)
                 case .loops: loops
@@ -276,31 +291,6 @@
             private var light: CGVector {
                 let turn = (15 + 20 * (tilt ?? 0)) * Double.pi / 180
                 return CGVector(dx: sin(turn), dy: cos(turn))
-            }
-
-            private var gems: some View {
-                let chip = SummaryChip(
-                    kind: .category(EntityID(), color: OverviewColors.category(CategoryColor.housing)), name: "Housing",
-                    glyph: "house")
-                let lead = "You spent an estimated 1.430,97 €. The largest share went to"
-                let treatments: [(SummaryChipTreatment, String, Double)] = [
-                    (.sticker, "Sticker (today)", 1), (.gem, "Gem, caustic at the value of today", 1),
-                    (.gem, "Gem, caustic at twice the value of today", 2),
-                    (.gem, "Gem, caustic at three times the value of today", 3), (.flat, "Flat", 1),
-                ]
-                return VStack(alignment: .leading, spacing: 28) {
-                    ForEach(treatments, id: \.1) { treatment, name, boost in
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(verbatim: name).font(.caption).foregroundStyle(Lumen.secondaryInk)
-                            SummarySentence(chip: chip, trailing: " 752,50 €.") { chip in
-                                Text("\(Text(verbatim: lead)) \(chip) \(Text(verbatim: "752,50 €."))")
-                            }
-                            .environment(\.summaryChipTreatment, treatment)
-                            .environment(\.lumenGemBoost, boost)
-                        }
-                    }
-                }
-                .environment(\.lumenLight, light)
             }
 
             static func text(_ result: LumenLabMeasurement) -> String {

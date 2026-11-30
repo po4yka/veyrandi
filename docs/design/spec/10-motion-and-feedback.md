@@ -26,9 +26,10 @@ decisions in this section are not gated again.
 that shows the light, and that document is the one home of its values. It has
 four exceptions to this section:
 
-- The aurora and the hero current are loops. They are exceptions to "no decorative
-  loops" and to stable chart marks, with the stop conditions of the Lumen
-  foundation.
+- The aurora and the hero mark of a root are loops. They are exceptions to "no
+  decorative loops" and to stable chart marks, with the stop conditions of the
+  Lumen foundation. **Owner decision (2026-11-29):** only the hero of a root
+  moves in a loop. Each other mark moves only as the result of an event.
 - A Lumen card enters the viewport with a scroll transition. It is an exception to
   the platform-only level of the frequency gate and to "no reveal on first view"
   of section 4.
@@ -41,7 +42,11 @@ of the device, to a touch, and to a scroll
 ([light optics](../overview-visual-foundation.md#light-optics)). This reverses
 the verdict of 2026-10-17 against a device motion read for these two layers
 only; a cover and a chart mark get no parallax. Reduce Motion and Low Power Mode
-stop each response. The responses are planned and not built, and a device
+stop each response. **Owner decision (2026-11-29):** the speed of a scroll does
+not move the light. The first build made the folds lean with that speed; the
+light then jumped to each side, and the owner rejected it. The light stays in
+place while its page scrolls (section 9), and a card changes as it moves under
+the light. The responses to a tilt and to a touch are not built, and a device
 motion read needs the privacy review of the root guide before it ships.
 
 **Owner decision (2026-10-04):** "soft and spring-like" means a soft spring with no
@@ -68,6 +73,7 @@ again only for a custom gesture that settles on release.
 | Chart scrub | While the finger is down on the Over time chart, a 36 pt lens above the axis magnifies the columns around the selected day by 1.35 with a hairline rim; the marks outside do not move (owner decision 2026-10-17: the one exception to stable chart marks). On a line chart, such as net worth, a selected value shows a 24 pt round marker of floating glass on the line, with a solid dot in the tint at its center and a dotted guide down to the baseline (owner decision 2026-11-23). The marker moves with the finger at once and stays in the plot, so it never covers the readout. The lens and the marker appear and leave on the fast duration; the readout stays the source of truth, and VoiceOver reads the readout, not the marker. Hidden amounts show no marker and no guide | No lens. The marker fades in and out in the reduced duration, with no movement or scale |
 | Budget over the limit | When a save or a Cover flips the main budget from within to over its limit, the over part of the Planning lead bar grows once from the crossing point over the medium duration with an irregular leading edge (the ink bleed); a first view, a sync, an import, or a rate change shows the static bar; the envelope rows update at once (owner decision 2026-10-17) | Immediate final bar |
 | Amount update | Only the changed digits of a headline figure roll to the new value; a change from the person's save plays once when the sheet closes; a sync, import, or rate change animates only a visible figure; a sign, currency, unit, or Incomplete change crossfades the whole figure; progress marks move with their figure; no motion on first view, tab return, space change, or show after hidden mode | Immediate final value |
+| Chip change | **Owner decision (2026-11-29):** when the chip of a summary sentence changes while the sentence stays on screen in the same state, the chip cast plays once over the long duration on the settle curve, with no overshoot: the bead turns as a ball to the new color, the new light replaces the old light, and the name and the text after it change letter by letter behind one front; no cast on first view, in hidden mode, or on a change of state; no loop, because only the hero of a root moves in a loop | The new chip shows at once |
 | Hide or show amounts | Hide replaces values and marks at once; show returns the hero, the sentence values, and the tile figures through the frost reveal (a 6 pt blur under a transient monochrome grain that clears over about 0.2 s) while the chart marks and captions fade in over about 0.2 s (owner decision 2026-10-17); a hide stops a running show | Immediate change in both directions |
 | Display unit change | **Owner decision (2026-11-27):** one band of light in the first `life` color starts at the unit switch and grows to the edges of the screen over the Lumen duration; the aurora changes to or from the `life` mood under it; each block of values takes its new unit when the band reaches it; one medium impact at the start. It is the one effect that covers the whole screen, and it runs only during the change. The return runs the band back to the switch | The values and the light cross-fade; no band. Low Power Mode uses the same cross-fade |
 | Card height | When hiding or showing amounts shortens or lengthens a card, the card animates to its new height over the medium duration on the settle curve, with no overshoot, and the content below moves with it (owner decision 2026-10-15); catalogs and renders show the final state | Immediate height change |
@@ -152,7 +158,7 @@ once and tunes them on the device.
 | Fast | 0.12 s | A readout or a content crossfade |
 | Short | 0.2 s | A fade, a menu, a show after hidden mode, the app lock cover |
 | Medium | 0.35 s | A travel or a frame change |
-| Long | 0.45 s | A sheet |
+| Long | 0.45 s | A sheet; the chip cast |
 | Reduced | 0.1 s | The one crossfade left when Reduce Motion is on |
 | Stagger | 0.018 s per item | The delay between the Over time columns when they rise (section 5) |
 | Settle curve | cubic-bezier(0.22, 0.61, 0.36, 1) | Every move without overshoot |

@@ -78,7 +78,7 @@
 
         var missing: Set<Int> { self == .gap ? [5] : [] }
 
-        var mood: LumenLabMood {
+        var mood: LumenHeroMood {
             self == .hidden ? .neutral : LumenLabHem.mood(net: snapshots.last?.net)
         }
     }
@@ -120,7 +120,8 @@
 
     struct LumenLabHemHero: View {
         let preset: LumenLabHemPreset
-        @State private var band = LumenLabLaunch.value("-lumen-lab-hem-band").flatMap(Double.init) ?? LumenLabBand.limit
+        @State private var band =
+            LumenLabLaunch.value("-lumen-lab-hem-band").flatMap(Double.init) ?? LumenHeroBand.limit
         @State private var range = LumenLabHemRange(rawValue: LumenLabLaunch.value("-lumen-lab-range") ?? "") ?? .all
 
         var body: some View {
@@ -196,7 +197,7 @@
                     LumenLabHemCurtain(plan: plan, first: first)
                         .lumenLabScrub(count: plan.snapshots.count - first, selection: local)
                         .simultaneousGesture(
-                            DragGesture(minimumDistance: 0, coordinateSpace: .named(LumenOpticsLight.space))
+                            DragGesture(minimumDistance: 0, coordinateSpace: .global)
                                 .updating($touch) { value, state, _ in state = state ?? value.startLocation }
                         )
                         .simultaneousGesture(
@@ -220,7 +221,7 @@
             }
             .onChange(of: held) { _, new in
                 guard new, let touch, let light else { return }
-                responses?.touched(at: SIMD2(touch.x + light.inset.x, touch.y + light.inset.y))
+                responses?.touched(at: SIMD2(touch.x + light.place.inset.x, touch.y + light.place.inset.y))
             }
             .nativeResultHaptic(.impact(flexibility: .soft, intensity: 0.5), when: held)
         }

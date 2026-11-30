@@ -10,185 +10,161 @@ public struct SummarySentence: View {
     let trailing: String
     let size: Size
     let sentence: (Text) -> Text
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.summaryChipTreatment) private var treatment
-    @Environment(\.lumenLight) private var light
-    @Environment(\.lumenGemBoost) private var boost
-    @ScaledMetric(relativeTo: .title2) private var padding = 1.4
-    @ScaledMetric(relativeTo: .title2) private var leadScale: CGFloat = 1
-    @ScaledMetric(relativeTo: .title3) private var cardScale: CGFloat = 1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var memory = ChipMemory()
+    @State private var shown: SummaryChip?
+    @State private var progress = 1.0
 
     public init(chip: SummaryChip?, trailing: String = "", size: Size = .lead, sentence: @escaping (Text) -> Text) {
         self.chip = chip
         self.trailing = trailing
         self.size = size
         self.sentence = sentence
+        _shown = State(initialValue: chip)
     }
 
     public var body: some View {
-        if let chip {
+        let entry = ChipEntry(chip: chip, trailing: trailing, sentence: sentence)
+        let leaving = reduceMotion ? nil : memory.note(entry)
+        ChipCastPair(progress: shown == chip ? progress : 0, leaving: leaving, arriving: entry, size: size)
+            .transaction(value: chip) { $0.animation = nil }
+            .onChange(of: chip) {
+                shown = chip
+                guard leaving != nil else { return }
+                progress = 0
+                withAnimation(Motion.settle(Motion.long)) { progress = 1 }
+            }
+    }
+}
+
+struct ChipEntry {
+    let chip: SummaryChip?
+    let trailing: String
+    let sentence: (Text) -> Text
+}
+
+final class ChipMemory {
+    private var current: ChipEntry?
+    private var previous: ChipEntry?
+
+    func note(_ entry: ChipEntry) -> ChipEntry? {
+        if let current, current.chip != entry.chip { previous = current }
+        current = entry
+        return previous
+    }
+}
+
+private struct ChipCastPair: View, Animatable {
+    var progress: Double
+    let leaving: ChipEntry?
+    let arriving: ChipEntry
+    let size: SummarySentence.Size
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
+        let casting = progress < 1 && leaving != nil
+        ZStack(alignment: .topLeading) {
+            if casting, let leaving {
+                SummarySentenceText(entry: leaving, size: size, cast: LumenChipCast(role: .leaving, ease: progress))
+                    .accessibilityHidden(true)
+                    .transition(.identity)
+            }
+            SummarySentenceText(
+                entry: arriving, size: size, cast: casting ? LumenChipCast(role: .arriving, ease: progress) : .rest)
+        }
+    }
+}
+
+private struct SummarySentenceText: View {
+    let entry: ChipEntry
+    let size: SummarySentence.Size
+    let cast: LumenChipCast
+    @Environment(\.self) private var environment
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.accessibilityDimFlashingLights) private var dimFlashing
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.lumenLight) private var light
+    @Environment(\.layoutDirection) private var layoutDirection
+    @ScaledMetric(relativeTo: .title2) private var leadScale: CGFloat = 1
+    @ScaledMetric(relativeTo: .title3) private var cardScale: CGFloat = 1
+
+    var body: some View {
+        if let chip = entry.chip {
+            let paint = paint(chip)
+            let capsule = capsule(chip, open: paint.open)
             ViewThatFits(in: .horizontal) {
                 ChipFitLayout {
-                    paragraph(capsule(chip))
-                        .textRenderer(
-                            ChipRenderer(colorScheme: colorScheme, treatment: treatment, light: light, boost: boost))
-                    Text("\(capsule(chip))\(trailing)").tracking(tracking).font(font).fixedSize().hidden()
+                    paragraph(capsule).textRenderer(
+                        ChipRenderer(
+                            paint: paint, light: light, unit: unit, mirrored: layoutDirection == .rightToLeft))
+                    Text("\(capsule)\(entry.trailing)").tracking(tracking).font(font).fixedSize().hidden()
                 }
-                paragraph(plain(chip))
+                paragraph(plain(chip)).opacity(cast.plain)
             }
         } else {
-            paragraph(Text(verbatim: ""))
+            paragraph(Text(verbatim: "")).opacity(cast.plain)
         }
     }
 
-    private var font: Font { VeyrandiTypography.font(size == .lead ? .summary : .summaryCard) }
-    private var chipFont: Font { VeyrandiTypography.font(size == .lead ? .summaryChip : .summaryCardChip) }
-    private var tracking: CGFloat {
-        size == .lead
-            ? VeyrandiTypography.tracking(.summary, scale: leadScale)
-            : VeyrandiTypography.tracking(.summaryCard, scale: cardScale)
+    private var style: VeyrandiTypography.Style { size == .lead ? .summary : .summaryCard }
+    private var font: Font { VeyrandiTypography.font(style) }
+    private var scale: CGFloat { size == .lead ? leadScale : cardScale }
+    private var tracking: CGFloat { VeyrandiTypography.tracking(style, scale: scale) }
+    private var unit: CGFloat { (VeyrandiTypography.specification(of: style).size ?? 22) * scale }
+
+    private var form: LumenChipPaint.Form {
+        .select(increasedContrast: contrast == .increased, reduceTransparency: reduceTransparency)
     }
 
     private func paragraph(_ chip: Text) -> some View {
-        sentence(chip).tracking(tracking).font(font).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
-            .lineHeight(.multiple(factor: 1.2))
-            .fixedSize(horizontal: false, vertical: true)
+        entry.sentence(chip).tracking(tracking).font(font).foregroundStyle(
+            Color("ShellSecondaryLabel", bundle: .module)
+        )
+        .lineHeight(.multiple(factor: 1.2))
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func glyph(_ chip: SummaryChip) -> Text {
-        let image = Text(Image(decorative: chip.style.glyph, bundle: SummaryChip.glyphBundle))
+    private func paint(_ chip: SummaryChip) -> LumenChipPaint {
+        var motion = cast
+        motion.calm = dimFlashing
+        var night = environment
+        night.colorScheme = .dark
         return switch chip.style.tone {
-        case .category(let color): image.foregroundStyle(color)
-        case .label: image.foregroundStyle(Color.primary)
+        case .category(let color):
+            LumenChipPaint(
+                form: form, dark: colorScheme == .dark, body: color, lit: Color(color.resolve(in: night)),
+                pixel: 1 / displayScale, cast: motion)
+        case .label:
+            LumenChipPaint(
+                form: form, dark: colorScheme == .dark,
+                body: Color("OverviewCategoryUncat", bundle: SummaryChip.glyphBundle), lit: nil,
+                pixel: 1 / displayScale, cast: motion)
         }
     }
 
-    private func capsule(_ chip: SummaryChip) -> Text {
-        let glued = SummaryChip.capsuleName(chip.name)
-        let edge = Text(verbatim: "\u{00A0}").kerning(padding)
-        let name = Text(verbatim: glued).foregroundStyle(Color.primary)
-        let mark =
-            treatment != .flat
-            ? Text(Image(decorative: chip.style.glyph, bundle: SummaryChip.glyphBundle))
-                .foregroundStyle(Color("OverviewOnIdentity", bundle: SummaryChip.glyphBundle))
-                .customAttribute(ChipGlyphMark())
-            : glyph(chip)
-        return Text("\(edge)\(mark)\u{00A0}\(name)\(edge)").tracking(0).font(chipFont)
-            .customAttribute(ChipMark(tone: chip.style.tone))
+    private func capsule(_ chip: SummaryChip, open: Bool) -> Text {
+        let mark = ChipRenderer.mark(chip.style.glyph)
+        let gap = Text(verbatim: "\u{00A0}").kerning(LumenChipPlan.gap * unit)
+        let name = Text(verbatim: SummaryChip.capsuleName(chip.name)).foregroundStyle(Color.primary)
+        let edge = Text(verbatim: open ? "" : "\u{00A0}").kerning(LumenChipPlan.edge * unit)
+        return Text("\(mark)\(gap)\(name)\(edge)").tracking(0).customAttribute(ChipMark())
     }
 
     private func plain(_ chip: SummaryChip) -> Text {
-        Text("\(glyph(chip))\u{00A0}\(Text(verbatim: chip.name).foregroundStyle(Color.primary))")
-    }
-}
-
-struct ChipMark: TextAttribute {
-    let tone: SummaryChip.Tone
-}
-
-struct ChipGlyphMark: TextAttribute {}
-
-public enum SummaryChipTreatment: Hashable, Sendable {
-    case sticker, flat, gem
-}
-
-extension EnvironmentValues {
-    @Entry public var summaryChipTreatment: SummaryChipTreatment = .sticker
-}
-
-struct ChipRenderer: TextRenderer {
-    let colorScheme: ColorScheme
-    var treatment = SummaryChipTreatment.sticker
-    var light = CGVector(dx: 0.26, dy: 0.97)
-    var boost = 1.0
-
-    var displayPadding: EdgeInsets { .init(top: 6, leading: 6, bottom: 8, trailing: 6) }
-
-    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
-        let chipLines = layout.filter { line in line.contains { $0[ChipMark.self] != nil } }.count
-        for line in layout {
-            let runs = line.filter { $0[ChipMark.self] != nil }
-            let drawn = chipLines == 1 ? runs.first?[ChipMark.self]?.tone : nil
-            if let tone = drawn, let first = runs.first {
-                let union = runs.dropFirst().reduce(first.typographicBounds.rect) {
-                    $0.union($1.typographicBounds.rect)
-                }
-                let rect = union.intersection(line.typographicBounds.rect)
-                let capsule = Path(roundedRect: rect, cornerRadius: rect.height / 2, style: .continuous)
-                let peak = colorScheme == .dark ? 0.22 : 0.14
-                let glyph = line.first { $0[ChipGlyphMark.self] != nil }
-                switch tone {
-                case .category(let color):
-                    if treatment == .gem, let glyph {
-                        context.fill(
-                            capsule,
-                            with: LumenGemPaint.caustic(
-                                color, peak: min(peak * boost, 1), far: peak * LumenGemPaint.floor, tile: tile(glyph),
-                                light: light))
-                    } else {
-                        context.fill(capsule, with: .color(color.opacity(peak)))
-                    }
-                case .label:
-                    context.fill(capsule, with: .style(.fill.tertiary))
-                }
+        let image = Text(Image(decorative: chip.style.glyph, bundle: SummaryChip.glyphBundle))
+        let glyph =
+            switch chip.style.tone {
+            case .category(let color): image.foregroundStyle(color)
+            case .label: image.foregroundStyle(Color.primary)
             }
-            for run in line {
-                if treatment != .flat, let tone = drawn, run[ChipGlyphMark.self] != nil {
-                    drawSticker(run, tone: tone, in: context)
-                } else {
-                    context.draw(run)
-                }
-            }
-        }
+        return Text("\(glyph)\u{00A0}\(Text(verbatim: chip.name).foregroundStyle(Color.primary))")
     }
-
-    private func tile(_ run: Text.Layout.Run) -> CGRect {
-        let box = run.typographicBounds.rect
-        let side = box.height * 0.92
-        return CGRect(x: box.midX - side / 2, y: box.midY - side / 2, width: side, height: side)
-    }
-
-    private func drawSticker(_ run: Text.Layout.Run, tone: SummaryChip.Tone, in context: GraphicsContext) {
-        let tile = tile(run)
-        let side = tile.width
-        let shape = Path(roundedRect: tile, cornerRadius: side * 0.34, style: .continuous)
-        var tilted = context
-        tilted.translateBy(x: tile.midX, y: tile.midY)
-        tilted.rotate(by: .degrees(NativeStickerStyle.tilt))
-        tilted.translateBy(x: -tile.midX, y: -tile.midY)
-        let color: Color =
-            switch tone {
-            case .category(let color): color
-            case .label: Color("OverviewCategoryUncat", bundle: SummaryChip.glyphBundle)
-            }
-        var shadowed = tilted
-        if colorScheme == .light, treatment == .sticker {
-            shadowed.addNativeStickerShadowFilter()
-        }
-        shadowed.fill(shape, with: .color(color))
-        if treatment == .gem {
-            tilted.stroke(
-                shape, with: LumenGemPaint.rim(tile: tile, light: light, dark: colorScheme == .dark), lineWidth: 1)
-        } else {
-            tilted.stroke(
-                shape, with: .color(NativeStickerStyle.keyline), lineWidth: NativeStickerStyle.keylineWidth)
-        }
-        tilted.translateBy(x: tile.midX, y: tile.midY)
-        tilted.scaleBy(x: NativeStickerStyle.glyphScale, y: NativeStickerStyle.glyphScale)
-        tilted.translateBy(x: -tile.midX, y: -tile.midY)
-        tilted.draw(run)
-    }
-}
-
-enum NativeStickerStyle {
-    static let tilt = -6.0
-    static let shadowOpacity = 0.28
-    static let shadowOffset: CGFloat = 3
-    static let shadowRadius: CGFloat = 3
-    static let keylineWidth: CGFloat = 1.5
-    static let glyphScale: CGFloat = 0.68
-
-    static var keyline: Color { Color("OverviewOnIdentity", bundle: SummaryChip.glyphBundle) }
 }
 
 struct ChipFitLayout: Layout {

@@ -11,7 +11,7 @@ Settings cover show them too; the parts that are not built are in the
 This brief replaces the "no gradients" rule of DESIGN.md section 9 for the
 surfaces that it names. The gradient is not decoration: it encodes the state
 of the month. On 2026-11-28 the owner set the next direction,
-[light optics](#light-optics); it is planned and not built.
+[light optics](#light-optics); the Overview root in a compact width has it.
 
 **Owner decision (2026-11-22, Lumen wins):** where this brief and DESIGN.md
 sections 2, 9, and 10 conflict, the value here is the current rule on a screen
@@ -131,6 +131,10 @@ each with light, dark, and two Increase Contrast values. The veil opacity is
   the top category, income green for Net worth, warning for Liabilities, the
   tint for the others. The wash adds no meaning that the title does not give.
   Increase Contrast removes it.
+- The chip of a summary sentence carries a trail of light of its category
+  (DESIGN.md section 4, Chip). The light uses the dark appearance value of the
+  category color in the two appearances. Its peak values are `chipLight` of the
+  token source, and the token gate holds the contrast of the name on it.
 - Category colors keep the existing assets: one category, one color.
 
 ## Typography
@@ -200,6 +204,18 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   while a sheet is open above the page and continues from the same frame when
   the sheet closes. `LumenLoop` holds the time of the loop; `LumenPageBackdrop`
   holds the conditions.
+- **Owner decision (2026-11-29):** only the hero of a root moves in a loop.
+  Each other mark moves only as the result of an event: a tap, a scrub, a
+  change of data, a change of period, or the first show. A hero loop has the
+  stop conditions of the aurora, and it also stops in a thermal state of
+  serious or critical (`LumenLoopGate`). `LumenLoop` holds its time.
+- A tilt moves one highlight band across a hero thread bundle. **Owner
+  decision (2026-11-29):** the band changes a thread by 25 % at most, for each
+  hero bundle (`LumenHeroBand.limit`). The band is one gradient above the
+  thread layer; a tilt moves the gradient and draws no thread again. With no
+  live tilt, with Reduce Motion, or with Increase Contrast the band is not
+  drawn. The tilt comes from the responses of the light optics, so the app has
+  one read of the device attitude.
 - The hero current is the second loop: it flows (owner decision 2026-11-18).
   This is an exception to the rule of DESIGN.md section 10 against loops and
   moving chart marks, for this mark only. A slow wave moves through the
@@ -229,8 +245,11 @@ VoiceOver reads the spoken amount form
 
 ## Light optics
 
-Status: planned, not built. Until a part below is built, the values of the
-other sections of this brief stay in force.
+Status (2026-11-29): the Overview root in a compact width has the page light
+and the optical veil, with the values that the owner selected. Not built: the responses to a tilt and to a touch, and the light
+optics on each other root, on a pushed page, in a sheet, and in a regular
+width. Until a part is built, the values of the other sections of this brief
+stay in force for it.
 [Section 9](spec/09-visual-system.md#stage-boundary) owns the stages. The
 [light optics research](light-optics-research.md) holds the audit, the
 measured values, and the verdict for each technique.
@@ -324,8 +343,11 @@ shows it on the device and the owner accepts it.
     in each slab, the front of each card, and each edge; the card bends the
     light under the finger, and one haptic plays. The band of a tilt and the
     ring keep the color of the light, so a white card shows them as a tint.
-  - Scroll: the speed of the scroll makes the rays lean and makes the
-    refraction at the edges longer.
+  - Scroll: the light stays in place while its page scrolls. A card changes
+    as it moves under the curtain: its edge shows the light behind it, and
+    its top takes more light near the curtain. The speed of the scroll moves
+    nothing (owner decision 2026-11-29): a lean of the folds with that speed
+    made the light jump to each side.
   Reduce Motion and Low Power Mode stop each response. The stop conditions of
   the loops in [Motion](#motion) apply.
 - **Mood colors from the aurora lines.** The surplus mood uses the green

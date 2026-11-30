@@ -4,7 +4,7 @@
 
 ### Requirement: Light optics on the Overview root
 
-On an iPhone, the Overview root SHALL draw its page light as a curtain in the colors of the mood of the month, with soft folds and no hard lines. In light appearance the page behind the curtain SHALL be a little darker than the page color, and the cores of the folds SHALL be brighter than white on a display that has the range. In dark appearance the curtain SHALL be a tint above the page color only.
+In a compact width, the Overview root SHALL draw its page light as a curtain in the colors of the mood of the month, with soft folds and no hard lines. In light appearance the page behind the curtain SHALL be a little darker than the page color, and the cores of the folds SHALL be brighter than white on a display that has the range. In dark appearance the curtain SHALL be a tint above the page color only.
 
 #### Scenario: Light appearance with the range
 
@@ -83,23 +83,23 @@ The curtain on the Overview root SHALL move only while the root is on screen, th
 - **WHEN** Increase Contrast is on and the Overview root is shown
 - **THEN** each card is the opaque card of Increase Contrast with its plain edge
 
-### Requirement: Scroll response of the light optics
+### Requirement: Light optics stay in place during a scroll
 
-While the person scrolls the Overview root, the folds of the curtain SHALL lean with the speed of the scroll and SHALL return when the scroll stops. The response SHALL NOT run with Reduce Motion or Low Power Mode.
+While the person scrolls the Overview root, the curtain SHALL stay in place on the screen, and the speed of the scroll SHALL NOT move it or change its form. A card SHALL change with its position under the curtain only.
 
 #### Scenario: Scroll
 
-- **WHEN** the person scrolls the Overview root with Reduce Motion off and Low Power Mode off
-- **THEN** the folds lean while the page moves and stand upright again after it stops
+- **WHEN** the person scrolls the Overview root up and down
+- **THEN** the folds of the curtain do not move to a side, and they are where they are with no scroll
 
-#### Scenario: Reduce Motion
+#### Scenario: Card under the curtain
 
-- **WHEN** Reduce Motion is on and the person scrolls the Overview root
-- **THEN** the curtain does not change
+- **WHEN** a card moves under the curtain during a scroll
+- **THEN** the light in the card follows the position of the card, with no change from the speed of the scroll
 
 ### Requirement: Light optics stay on the Overview root
 
-The light optics SHALL apply to the Overview root only. A pushed page, each other root, a sheet, and an iPad split view SHALL keep the aurora and the veil that they have without the light optics.
+The light optics SHALL apply to the Overview root in a compact width only. A pushed page, each other root, a sheet, and the Overview root in a regular width SHALL keep the aurora and the veil that they have without the light optics.
 
 #### Scenario: Push from the Overview root
 
@@ -110,6 +110,11 @@ The light optics SHALL apply to the Overview root only. A pushed page, each othe
 
 - **WHEN** the person opens a sheet from the Overview root
 - **THEN** a card in the sheet has the sheet surface, with no optical veil
+
+#### Scenario: Regular width
+
+- **WHEN** the Overview root is shown in a regular width, as on an iPad at its full size
+- **THEN** it shows the aurora of the mood and the veil, with no curtain and no optical veil
 
 #### Scenario: Another root
 

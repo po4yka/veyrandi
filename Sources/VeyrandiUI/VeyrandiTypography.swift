@@ -5,9 +5,9 @@ public import SwiftUI
 public enum VeyrandiTypography {
     public enum Style: Sendable {
         case title, headline, body, callout, caption
-        case hero, summary, summaryChip
+        case hero, summary
         case cardCaption, stateWordLead, stateWord
-        case heroLead, heroLeadSymbol, heroSymbol, summaryCard, summaryCardChip
+        case heroLead, heroLeadSymbol, heroSymbol, summaryCard
 
         fileprivate var display: (name: String, size: CGFloat, tracking: CGFloat)? {
             switch self {
@@ -17,8 +17,6 @@ public enum VeyrandiTypography {
             case .heroSymbol: ("Geist-Medium", 20, 0)
             case .summary: ("Geist-SemiBold", 22, -0.012)
             case .summaryCard: ("Geist-SemiBold", 20, -0.012)
-            case .summaryChip: ("Geist-Medium", 19, 0)
-            case .summaryCardChip: ("Geist-Medium", 17, 0)
             case .title, .headline, .body, .callout, .caption, .cardCaption, .stateWordLead, .stateWord: nil
             }
         }
@@ -27,8 +25,8 @@ public enum VeyrandiTypography {
             switch self {
             case .heroLead, .hero, .heroLeadSymbol, .heroSymbol: .largeTitle
             case .stateWordLead: .title
-            case .title, .summary, .summaryChip, .stateWord: .title2
-            case .summaryCard, .summaryCardChip: .title3
+            case .title, .summary, .stateWord: .title2
+            case .summaryCard: .title3
             case .headline: .headline
             case .body: .body
             case .callout: .callout
@@ -41,7 +39,7 @@ public enum VeyrandiTypography {
             switch self {
             case .title, .heroLead, .hero: .bold
             case .headline, .summary, .summaryCard, .stateWordLead, .stateWord: .semibold
-            case .callout, .summaryChip, .summaryCardChip, .heroLeadSymbol, .heroSymbol: .medium
+            case .callout, .heroLeadSymbol, .heroSymbol: .medium
             case .body, .caption, .cardCaption: .regular
             }
         }
