@@ -147,7 +147,7 @@ Sections 3 to 5 are the plan of 2026-11-29. This section is the state in `main`.
 | The day line | Yes | Fringe below the period row of the Transactions root; a tap on a day filters the list; no loop | Gate 7; the rules that the owner did not confirm, which the day line record lists |
 | The reserve | Yes | Wedge: `NativeBudgetReserve` on `LumenReserveScene` in the budget lead of the Planning root, with the thread edge, a light on the overspend, and a day selection | Gates 4, 5, 7; one task of the change `add-planning-reserve-hero`; the parts that the reserve record lists as not verified in the app |
 
-Corrections after the first merge, in `main` from 2026-11-30: a hero loop stops below a sheet together with the light (the kit); four defects of the sentence chip, with two more snapshot cases; a UI test that a swipe which starts on the hem scrolls the Capital root. The corrections of the spectrum are not in `main`.
+Corrections after the first merge, in `main` from 2026-11-30: a hero loop stops below a sheet together with the light (the kit); four defects of the sentence chip, with two more snapshot cases; a UI test that a swipe which starts on the hem scrolls the Capital root; a limit on the thread line of the spectrum, so that the threads stay separate at an accessibility text size, with one more snapshot case and a UI test that a swipe which starts on the fan scrolls the Analytics root.
 
 Facts of the merge that bind the next element:
 
