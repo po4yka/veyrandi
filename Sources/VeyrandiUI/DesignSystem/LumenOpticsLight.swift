@@ -7,6 +7,10 @@
         var strength: Double
         var rays: Double
         var glow = 1.0
+        var haze = 0.35
+        var level: Double
+        var grain: Double
+        var even = 0.6
         var bevel = 11.0
         var thickness = 14.0
         var index = 1.5
@@ -21,7 +25,8 @@
 
         static func look(dark: Bool, tuning: [String: Double]) -> LumenOpticsLook {
             var look = LumenOpticsLook(
-                edge: 0.45, decay: 1.8, strength: strength(dark: dark), rays: rays(dark: dark), rim: dark ? 0.55 : 0.8,
+                edge: 0.08, decay: 3, strength: strength(dark: dark), rays: rays(dark: dark),
+                level: dark ? 0.45 : 0.42, grain: dark ? 0.9 : 0.4, rim: dark ? 0.55 : 0.8,
                 hairline: dark ? 0.08 : 0.1, guide: dark ? 4 : 6, guideLength: dark ? 150 : 200,
                 white: dark ? 0 : 0.35)
             look.edge = tuning["edge"] ?? look.edge
@@ -29,11 +34,15 @@
             look.rays = tuning["rays"] ?? look.rays
             look.strength = tuning["strength"] ?? look.strength
             look.glow = tuning["glow"] ?? glow(dark: dark)
+            look.haze = tuning["haze"] ?? look.haze
+            look.level = tuning["level"] ?? look.level
+            look.grain = tuning["grain"] ?? look.grain
+            look.even = tuning["even"] ?? look.even
             return look
         }
 
         static func strength(dark: Bool) -> Double { dark ? 1 : 5 }
-        static func rays(dark: Bool) -> Double { dark ? 0.8 : 0.7 }
+        static func rays(dark: Bool) -> Double { dark ? 0.8 : 0.5 }
         static func glow(dark: Bool) -> Double { dark ? 3 : 1 }
     }
 
@@ -148,6 +157,7 @@
                 .float4(time, Self.seed.x, Self.seed.y, scale),
                 .float4(place.top, Self.reach, look.edge, look.decay),
                 .float3(look.strength, look.rays, look.glow),
+                .float4(look.haze, look.level, look.grain, look.even),
             ]
             return light + stops.map(Self.float4)
         }

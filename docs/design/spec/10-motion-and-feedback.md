@@ -46,8 +46,11 @@ stop each response. **Owner decision (2026-11-29):** the speed of a scroll does
 not move the light. The first build made the folds lean with that speed; the
 light then jumped to each side, and the owner rejected it. The light stays in
 place while its page scrolls (section 9), and a card changes as it moves under
-the light. The responses to a tilt and to a touch are not built, and a device
-motion read needs the privacy review of the root guide before it ships.
+the light. The Overview root in a compact width has the responses to a tilt
+and to a touch (2026-11-29). The App target reads the device motion sensor
+only while the light moves; the values stay in memory, and the privacy review
+found no permission, no manifest entry, and no stored value. A tap adds no
+haptic.
 
 **Owner decision (2026-10-04):** "soft and spring-like" means a soft spring with no
 overshoot for figures, chart marks, layout, and sheets. Only selection indicators
@@ -74,6 +77,7 @@ again only for a custom gesture that settles on release.
 | Budget over the limit | When a save or a Cover flips the main budget from within to over its limit, the part of the reserve below the baseline grows once from the crossing point over the medium duration with an irregular leading edge (the ink bleed). The growth starts when the person can see the block: while a sheet covers the root, or the block is off screen, the growth waits, and it starts the long duration after the block is visible again (owner decision 2026-11-30); a first view, a sync, an import, or a rate change shows the final state; the envelope rows update at once (owner decisions 2026-10-17 and 2026-11-29) | Immediate final state |
 | Budget reserve | **Owner decision (2026-11-29):** the reserve of the Planning lead is the hero loop of its root. A light runs along each lit thread and along each thread below the baseline, with a speed from the spending against the even pace; only the lights draw in the loop. A change of the spending or of the limit moves the level of the last day and the limit to their new values on the settle curve; a change of an earlier day shows at once. The room below the baseline opens and closes with the same motion. A tilt changes a lit thread by 25 % at most and does not change a track | No light runs; each change shows its final state at once |
 | Amount update | Only the changed digits of a headline figure roll to the new value; a change from the person's save plays once when the sheet closes; a sync, import, or rate change animates only a visible figure; a sign, currency, unit, or Incomplete change crossfades the whole figure; progress marks move with their figure; no motion on first view, tab return, space change, or show after hidden mode | Immediate final value |
+| Chip change | **Owner decision (2026-11-29):** when the chip of a summary sentence changes while the sentence stays on screen in the same state, the chip cast plays once over the long duration on the settle curve, with no overshoot: the bead turns as a ball to the new color, the new light replaces the old light, and the name and the text after it change letter by letter behind one front; no cast on first view, in hidden mode, or on a change of state; no loop, because only the hero of a root moves in a loop | The new chip shows at once |
 | Hide or show amounts | Hide replaces values and marks at once; show returns the hero, the sentence values, and the tile figures through the frost reveal (a 6 pt blur under a transient monochrome grain that clears over about 0.2 s) while the chart marks and captions fade in over about 0.2 s (owner decision 2026-10-17); a hide stops a running show | Immediate change in both directions |
 | Display unit change | **Owner decision (2026-11-27):** one band of light in the first `life` color starts at the unit switch and grows to the edges of the screen over the Lumen duration; the aurora changes to or from the `life` mood under it; each block of values takes its new unit when the band reaches it; one medium impact at the start. It is the one effect that covers the whole screen, and it runs only during the change. The return runs the band back to the switch | The values and the light cross-fade; no band. Low Power Mode uses the same cross-fade |
 | Card height | When hiding or showing amounts shortens or lengthens a card, the card animates to its new height over the medium duration on the settle curve, with no overshoot, and the content below moves with it (owner decision 2026-10-15); catalogs and renders show the final state | Immediate height change |
@@ -81,7 +85,7 @@ again only for a custom gesture that settles on release.
 | App lock | The opaque cover appears at once; after authentication the page returns through the frost reveal over about 0.2 s (owner decision 2026-10-17) | Immediate cover and removal |
 | Context opening | Continuity between cover/summary and detail | Static cover and native reduced transition |
 | Confirmed save | The Saved state draws its checkmark once after success; optional semantic haptic; the new row enters the list after Done | Clear saved state; optional haptic remains |
-| Goal reached | Once, when the person's own confirmed funding reaches the target and the goal is on screen as the save surface closes: the ring fills, a checkmark replaces the percentage, the icon scales once; a rate change, sync, import, or later first view shows the static reached state | Static reached state with its date |
+| Goal reached | Once, when the person's own confirmed funding reaches the target and the goal is on screen as the save surface closes: the light goes the last part of the way to the target point of the goal mark, a checkmark replaces the percentage and scales once, and one film pass of 1.5 s in the colors of the light of the page crosses the mark and the edge of the goal card; a rate change, sync, import, or later first view shows the static reached state. Dim Flashing Lights, Increase Contrast, and Low Power Mode remove the film pass. The goal mark of the Overview tile has no loop: it moves with the entrance of the tile and with a change of the funded share | Static reached state with its date |
 | Lumen press and tile | The press scale of a card and a row, and the lit slab of a pressed tile, follow the [Lumen foundation](../overview-visual-foundation.md#motion) (owner decision 2026-11-22: "Lumen wins" covers them) | As the Lumen foundation states |
 | Light in a transition | **Owner decision (2026-11-22):** each page of a navigation stack has its own light, and the light moves with its page in a transition, as an ordinary background does. On iPad, a split view has one light behind its columns, and a page in a column has no light of its own (section 9, iPad). **Owner decisions (2026-11-23):** the aurora loop also runs on a pushed page, as on a root; while a sheet is open, the light of the page below stays visible and its loop stops, and it continues from the same frame when the sheet closes. | The light of the old page cross-fades to the light of the new page with no movement, in the reduced duration; the loop does not run |
 | AI package preview | Local highlighting of changed fields; per-change results after Apply | Before/after text and static emphasis |
@@ -158,7 +162,7 @@ once and tunes them on the device.
 | Fast | 0.12 s | A readout or a content crossfade |
 | Short | 0.2 s | A fade, a menu, a show after hidden mode, the app lock cover |
 | Medium | 0.35 s | A travel or a frame change |
-| Long | 0.45 s | A sheet |
+| Long | 0.45 s | A sheet; the chip cast |
 | Reduced | 0.1 s | The one crossfade left when Reduce Motion is on |
 | Stagger | 0.018 s per item | The delay between the Over time columns when they rise (section 5) |
 | Settle curve | cubic-bezier(0.22, 0.61, 0.36, 1) | Every move without overshoot |

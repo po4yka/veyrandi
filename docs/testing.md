@@ -59,7 +59,7 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 | `large-text` | Selected `VeyrandiUITests` cases | Each UI test whose own body launches the largest text size (`ShellLaunch.largestText`, `largestText: true`, or `largest: true`). The owner decision of 2026-11-28 gives these tests a lower priority: run this lane on the owner's request or for release validation, and run a single test of it by name when a change affects it |
 | `ipad` | Selected `VeyrandiUITests` cases | Sixteen installed-app cases on a dedicated iPad: three adaptive scenarios, four workspace scenarios (record panes, Trash in the pane, readable columns, Overview block columns), four native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
 | `e2e` | `VeyrandiE2ETests` | Real first-account setup, background/resume, process relaunch with the saved account, scene-local privacy state, and actual app-switcher images |
-| `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted shell-reference renders (the earlier empty-state component and privacy cover), its Vision title check, thirteen Difference card and eleven processing indicator image comparisons; these do not render the current installed native account or transaction roots |
+| `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted shell-reference renders (the earlier empty-state component and privacy cover), its Vision title check, seventeen Difference card, eleven processing indicator, and thirteen spectrum image comparisons; these do not render the current installed native account or transaction roots |
 | `all` | All eleven targets | The full Simulator gate across the four layers; the default |
 
 ## Select local checks
@@ -289,6 +289,7 @@ xcrun devicectl device process launch --device <device-udid> --terminate-existin
 | `-light-optics-scroll` | The scroll offset in points at launch |
 | `-light-optics-bare` | `1` hides the selector |
 | `-light-optics-strength` | The strength of the light. A value above 1 makes the light stronger under a soft limit; the default is 5 in light appearance (the owner's selection) and 1 in dark appearance |
+| `-light-optics-haze`, `-light-optics-level`, `-light-optics-grain`, `-light-optics-even` | The aurora form: the part of the soft glow of the sky in the light (0 to 0.6), the level of the lower edge of the first band in parts of the reach, the contrast of the ray texture, and the part of a band that has no bright and dim areas along it |
 | `-light-optics-glow` | The glow of the light: a value above 1 moves the light to the alpha that its colors permit, under a soft limit. The default is 3 in dark appearance and 1 in light appearance; the gallery has a slider for it in dark appearance |
 | `-light-optics-lift`, `-light-optics-stops` | The bright color of light appearance: its part of white (0 to 1) and its exposure in stops. The gallery has a slider for each, and for the strength and the rays |
 | `-light-optics-seed` | A number that fixes the pattern of the light, for captures that you compare |
@@ -640,12 +641,31 @@ glass, and not acceptance of future screens. An additional rendered-image test u
 Apple Vision to check that the full Overview empty-state title remains readable at
 the maximum text size.
 
-Thirteen Difference card contracts render the card, the summary sentence, and the
+Seventeen Difference card contracts render the card, the summary sentence, and the
 hero figure at their content size with synthetic data, at 3x on the profile device,
 in `en_GB` or `ru_RU`, UTC, and the large or AX3 text size: Values (English and
 Russian), the long category name at 335 and 400 pt, AX3, Estimate, Incomplete,
 Error, hidden mode, the page card in the dark appearance, Uncategorized, an
-account chip in a sentence, and a wide hero at AX3.
+account chip in a sentence, and a wide hero at AX3. Four more show the chip of a
+sentence: Values in the dark appearance, a category chip alone at AX3, an Arabic
+sentence in a right-to-left layout, and a category chip with Increase Contrast. No trait of a
+hosted render sets Reduce Transparency, so the host test `LumenChipMathTests` holds
+the form that the chip selects for that setting.
+
+Six hem contracts (`HemSnapshotTests`) render the mark of the net worth history,
+`LumenHem`, with synthetic snapshots and no loop, at 3x and a width of 335 pt. Each
+image has nine states in one column: growth, slow growth, negative, from negative to
+positive, an incomplete month, 60 months, the range of 3 months, a selection, and
+hidden amounts. The six images are light, dark, Increase Contrast in light and in
+dark appearance, the AX3 text size, and a right-to-left layout. A hosted render has
+no light optics responses, so no image shows the band of a tilt.
+
+Eleven goal mark contracts render the goal mark at its content size with synthetic shares, at 3x on the profile device. The compact mark of the Overview tile (8, 55, 99, 100, and 112 percent, and hidden mode) has six renders: light, dark, Increase Contrast, AX3, right-to-left, and the Sage palette. The lead of the goal page (92 percent, reached, and hidden mode) has five renders: light, dark, Increase Contrast, AX3, and right-to-left. No render shows the film of the moment "goal reached", because a hosted render draws no shader.
+
+Five day line contracts render one board of nine synthetic states (a usual month,
+one large day, expense above the income, the first days, one year in weeks, no
+records, a selected day, hidden amounts, and two days with no rate) at 362 pt and 3x:
+light, dark, Increase Contrast, the AX3 text size, and a right-to-left layout.
 
 Normal test runs use recording mode `.never`. The runner checks for all reference
 files before invoking Xcode. A missing reference or changed
@@ -761,6 +781,26 @@ Status snapshots cover English and Russian at accessibility text size. They use
 `isActive: false` to select the same initial frame without a test-only clock
 in the production view. Motion itself needs live Simulator inspection; still
 images do not establish pause/resume, VoiceOver speech, or device energy use.
+
+## Lumen hero kit coverage
+
+`LumenHeroKitTests` in `VeyrandiMotionTests` is a host suite for the math of
+`LumenHeroMath.swift`: the one band limit, the composited band profile against
+the band strength in the two appearances, the thread split with and with no
+least count, the lit thread count, the running light, and the loop time at a
+change of speed. `LumenLoopTests` in `VeyrandiShellTests` checks each
+combination of the five stop conditions of a hero loop and the thermal states
+that stop it. `LumenHeroThreadsTests` checks the threads of the current. The
+two files are iOS only, so they run in the `unit` lane. The snapshot cases of
+`DifferenceCardSnapshotTests` and `ShellSnapshotTests` compare the current that
+the kit draws.
+
+No test covers the band layer, the tilt value, the loop gate as a view, or the
+hand-off. Inspect the band in the DEBUG lab on the Simulator:
+`-lumen-lab current -lumen-lab-tilt 0.6` holds a tilt, and `-lumen-lab-light`
+or `-lumen-lab-dark` sets the appearance.
+A still image does not establish the stop conditions, the frame rate, or the
+cost; these need the device.
 
 ## Checks
 

@@ -7,7 +7,7 @@ extension DifferenceSentence {
         case .flow(let income, let expense):
             flow(text, income: income, expense: expense)
         case .largest(let chip, let amount):
-            text("The largest share went to \(chip.name) \(text.money(amount)).")
+            text("The largest share went to \(chip.name): \(text.money(amount)).")
         case .tie(let first, let second, let amount):
             text("\(first) and \(second) share the largest amount, \(text.money(amount)) each.")
         case .tieCount(let count, let amount):

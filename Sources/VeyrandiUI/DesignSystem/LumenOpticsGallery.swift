@@ -40,7 +40,10 @@
 
         private static var tuning: [String: Double] {
             var values: [String: Double] = [:]
-            for name in ["edge", "decay", "rays", "strength", "lift", "stops", "glow"] { values[name] = argument(name) }
+            let names = [
+                "edge", "decay", "rays", "strength", "lift", "stops", "glow", "haze", "level", "grain", "even",
+            ]
+            for name in names { values[name] = argument(name) }
             return values
         }
 

@@ -41,7 +41,33 @@
                     + currency.code
             ) {
                 changeLine(row)
+                if !hidden {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 16) { parts(row) }
+                        VStack(alignment: .leading, spacing: 4) { parts(row) }
+                    }
+                }
             }
+        }
+
+        @ViewBuilder private func parts(_ row: NativeNetWorthHistory.Row) -> some View {
+            part("Assets", row.assets, estimated: row.isEstimated)
+            part("Liabilities", row.liabilities, estimated: false)
+        }
+
+        private func part(_ key: LocalizedStringKey, _ money: Money?, estimated: Bool) -> some View {
+            line {
+                Text.shell(key).font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                OverviewAmount(money: money, estimated: estimated)
+            }
+        }
+
+        private func line(@ViewBuilder content: () -> some View) -> some View {
+            let layout =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+            return layout { content() }
         }
 
         @ViewBuilder private func changeLine(_ row: NativeNetWorthHistory.Row) -> some View {
@@ -52,11 +78,7 @@
                     previous.map {
                         localizer("Change since \(NativeNetWorthHistoryText.date($0.date, locale: locale))")
                     } ?? localizer("Change")
-                let layout =
-                    textSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-                layout {
+                line {
                     Text(verbatim: label).font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                     OverviewAmount(money: row.change, signed: true, estimated: row.isEstimated)
                 }

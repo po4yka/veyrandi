@@ -82,17 +82,9 @@ public enum NativeOverviewProjection {
         }
         let evaluation = try NativeGoalAnalysis.evaluate(
             goalID: goal.id, read: read, cutoff: query.today, rates: query.rates)
-        let percent: ExactDecimal?
-        if case .complete = evaluation.progress.coverage {
-            percent = try evaluation.progress.value?.ratio.map {
-                try $0.multiplied(by: ExactRational(ExactDecimal("100")))
-                    .quantized(using: .init(scale: 0, rounding: .floor)).value
-            }
-        } else {
-            percent = nil
-        }
         return .init(
             goalID: goal.id, name: evaluation.source.target.name,
-            progress: evaluation.progress, compactPercent: percent, isEstimated: evaluation.isEstimated)
+            progress: evaluation.progress, compactPercent: try evaluation.compactPercent(),
+            isEstimated: evaluation.isEstimated)
     }
 }

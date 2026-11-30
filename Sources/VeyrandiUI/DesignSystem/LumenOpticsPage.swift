@@ -1,5 +1,9 @@
 #if os(iOS)
-    import SwiftUI
+    public import SwiftUI
+
+    extension EnvironmentValues {
+        @Entry public var lumenOpticsMotion: (any LumenOpticsMotion)?
+    }
 
     struct LumenOpticsPlace: Equatable, Sendable {
         var top = 0.0
@@ -18,6 +22,7 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.isPresented) private var isPresented
+        @Environment(\.lumenOpticsMotion) private var motion
         @State private var place = LumenOpticsPlace()
         @State private var loop = LumenLoop()
         @State private var responses = LumenOpticsResponses(motion: nil)
@@ -48,6 +53,11 @@
                     place = value
                 }
                 .onChange(of: animated, initial: true) { loop.set(running: animated, at: .now) }
+                .onChange(of: isActive && animated, initial: true) { _, moves in
+                    responses.motion = motion
+                    if moves { responses.start() } else { responses.stop() }
+                }
+                .onDisappear { responses.stop() }
         }
 
         private var light: LumenOpticsLight {

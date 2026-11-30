@@ -1,6 +1,14 @@
 # Lumen elements: the sentence chip (2026-11-28)
 
-Status: a dated design record with an audit and a refactoring plan. It is not a rule. It changes no production code and no contract file. The [Lumen elements plan](lumen-elements-plan.md) owns the grammar, the owner decisions, and R1; this record applies them to one element. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
+Status: a dated design record. It is not a rule. Parts 1 to 7 are the history of the audit and of six rounds in the Lumen lab (2026-11-28 and 2026-11-29); each "today" and each plan in them describes the code before the build. [Part 8](#part-8-the-chip-in-the-app-2026-11-29) states what the app has. [DESIGN.md](../../DESIGN.md) section 4 (Chip) and section 10 (Chip change) own the rules, and the `summary-card`, `color-system`, and `typography` specifications own the requirements. The [Lumen elements plan](lumen-elements-plan.md) owns the grammar.
+
+## State (2026-11-30)
+
+- **In the app:** the round bead with the open trail of light, the flat forms for Increase Contrast and Reduce Transparency, the mirror for a right-to-left layout, the cast on a chip change, the name at the sentence size, and the colon before an amount in English. [Part 8](#part-8-the-chip-in-the-app-2026-11-29) has each point.
+- **Open, owner:** the owner rejected the glass bead of [7.2](#72-the-glass-bead) and has not yet said if the solid disc that replaced it agrees with the style of the app. The owner has not seen the chip on a device in motion.
+- **Open, not built:** the light that fills the capsule while the hero is held, the continue rule of an interrupted cast, and a response to the device tilt (the chip reads the `lumenLight` environment value, and nothing sets it).
+- **Removed from the code:** `SummaryChipTreatment` and its environment value, `lumenGemBoost`, the gem paint functions of `LumenGemPaint` (the file keeps only `lumenLight`), the typography styles `summaryChip` and `summaryCardChip`, and the lab files `LumenLabChip.swift`, `LumenLabChipSentence.swift`, `LumenLabChipGlass.swift`, and `LumenLabChipMotion.swift`. The parts below name them as they were.
+- **Code:** `Sources/VeyrandiUI/SummaryCard/SummarySentence.swift` (the view and the cast) and `Sources/VeyrandiUI/DesignSystem/LumenChipPlan.swift`, `LumenChipPaint.swift`, and `LumenChipRenderer.swift`. The reasons of the code decisions are in [ADR 0053](../adr/0053-summary-card.md) and [ADR 0019](../adr/0019-design-system.md). The lab page `gem` (`-lumen-lab gem`) shows the production sentence with synthetic chips and two controls that change the category.
 
 ## Question
 
@@ -679,6 +687,30 @@ One motion with one front. The chip is never empty, and each part follows the sa
 - The lab moved to its own Simulator, `iPhone 18 Pro iOS 27.0 lumen-chip`. Two sibling sessions installed their builds of the same application on the two existing iPhone 18 Simulators, and a capture then showed their pages.
 - Not verified: a device; a veil card; the tilt in motion; a frame measurement of the cast, which draws two sentences with a blur for each letter in the wave; the cast in a right-to-left layout; a name that wraps to a second line during a cast; the interruption rule of [6.4](#64-motion), which is still text only.
 
+## Part 8. The chip in the app (2026-11-29)
+
+The OpenSpec change `replace-sentence-chip-with-light-bead` puts the chip into each summary sentence. This part states what the app has and where it differs from Parts 5 to 7.
+
+| Point | In the app | Difference from the lab |
+| --- | --- | --- |
+| Bead | A solid disc of the category color with a thin rim on the lit side | **Owner finding (2026-11-29):** the glass bead of [7.2](#72-the-glass-bead) looked generated and out of the style of the app in the production sentence. The body gradient, the inner caustic, the colored edge, the copy below the glyph, the reflection, and the focus spot are removed. The bead is the gem of the grammar: a solid body and a rim. The owner has not yet said if this disc agrees with the style; it is the built form, not an owner decision |
+| Light | The open trail of [6.3](#63-look-j-the-drawing): 0.71 at the bead in light appearance and 0.44 in dark appearance. No focus spot | The lab value of dark appearance was 0.60. The white name had 3.3:1 on the lightest dark surface, below the floor of 4.5:1. The token gate now holds the value (`chipLight` of the token source) |
+| Name | The size and the weight of the sentence | Owner decision of 2026-11-29 |
+| Mark after the chip | A colon in English and in Russian, flush to the last letter of the name; the light ends 2.75 units after the name | The chip text of a category has no trailing space, because the light has no edge. A label chip keeps the closed capsule with its space |
+| Increase Contrast | A flat disc, a closed opaque capsule, and a line of 1 pt in the category color | As [2.5](#25-states-and-fallbacks) |
+| Reduce Transparency | A flat disc and a closed opaque capsule | As [2.5](#25-states-and-fallbacks) |
+| Right-to-left | The bead at the right end; the light vector and the trail mirror. The renderer has no horizontal display padding there | As [2.5](#25-states-and-fallbacks); a round bead has no tilt to mirror. SwiftUI moves a text with a renderer by the sum of the horizontal display padding in a right-to-left layout, so the end of the light can clip at the end of a line |
+| Cast | One animatable view draws the old sentence and the new sentence; `Motion.settle(Motion.long)`. It also plays when the caller animates the change | A SwiftUI transition does not update the content of the view that it removes, so the transition of [7.3](#73-the-cast) is not the build. The cast plays in each sentence, not only in the Overview hero. The old bead fades in the last part of its turn, because the new bead can be at another place |
+| Cast, the other words | Before the chip: the old words fade out in the first third, the new words show at once. After the chip line: the old words go first, then the new words come | New. It is the answer to the two layouts of [6.6](#66-limits-and-open-points) |
+| Reduce Motion | The new chip shows at once | [7.3](#73-the-cast) asked one fade; the summary card contract asks an immediate change |
+| Tilt | The chip reads the `lumenLight` environment value, which is the rest vector today | The light optics work sets the value later |
+
+Not built: the light that fills the capsule while the hero is held (effect 2 of [6.4](#64-motion)), and the continue rule of an interrupted cast (a second change starts a new cast from the complete chip).
+
+Tests of the built form: `LumenChipMathTests` (the geometry, the mirror, the cast math, the form selection, the kept entry, and the light values against the token source), the Difference card suites of `VeyrandiCardTests` (the sentences with the colon), and seventeen cases of `DifferenceCardSnapshotTests`, of which four are for the chip: Values in dark appearance, a category chip alone at AX3, a right-to-left sentence, and a chip with Increase Contrast. Reduce Transparency has no trait for a hosted render; a host test holds its form selection. The evidence of the build is in the archived change `openspec/changes/archive/2026-11-30-replace-sentence-chip-with-light-bead/evidence.md`.
+
+Not verified in the app: a device, a frame measurement of the cast, the cast in the Overview hero (the example book has records in one month, so a period change gives a change of state), the cast in a right-to-left layout, and Reduce Motion on a Simulator.
+
 ## Evidence
 
 Local only, in `.local-output/chip/` of the worktree of this branch:
@@ -697,7 +729,7 @@ Local only, in `.local-output/chip/` of the worktree of this branch:
 - `build-1.log` to `build-17.log`: seventeen `xcodebuild build` runs for an iPhone 18 Pro Simulator (iOS 27.0), each with exit 0. The first-round screenshots (`r3-*`) are from the third run, the second round (`r6-*`) from the sixth, the third round (`r8-*`) from the eighth, the fourth round (`r11-*`) from the eleventh, the fifth round (`r12-*`) from the twelfth, and the sixth round (`r17-*`) from the seventeenth, which has the lab code of the last commit.
 - `lint.log`, `screen-text.log`, `rules.log`: `tools/lint.sh`, `tools/screen_text_lint.py --check`, and `python3 -m unittest tools.tests.test_repository_rules` (7 tests), each with exit 0.
 
-The lab code is `Sources/VeyrandiUI/DesignSystem/LumenLabChip.swift`, `LumenLabChipPage.swift`, `LumenLabChipMotion.swift`, and `LumenLabChipGlass.swift`, in a DEBUG condition. The gem page of the gallery shows the current form first, with two buttons that play the cast, then the earlier rounds and the rows of the first prototype. With the argument `-lumen-lab-state motion` the motion rows are first. The current renders of the first prototype and the snapshot pairs are in `.local-output/lumen-lab/` of the worktree of the plan session.
+The lab code of the six rounds was `LumenLabChip.swift`, `LumenLabChipSentence.swift`, `LumenLabChipMotion.swift`, and `LumenLabChipGlass.swift` in `Sources/VeyrandiUI/DesignSystem/`, in a DEBUG condition. The build removed these files; they are in the Git history before commit `9c34a31ce`. `LumenLabChipPage.swift` stays and shows the production sentence.
 
 ## Limits of this evidence
 

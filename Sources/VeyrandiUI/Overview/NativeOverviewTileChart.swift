@@ -11,7 +11,6 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         var body: some View {
             Group {
                 switch kind {
@@ -33,7 +32,7 @@
             switch kind {
             case .topSpending: return nil
             case .assets: return 12
-            case .goals: return 72
+            case .goals: return LumenGoalShape.tile.tall
             case .liabilities:
                 let values = snapshot.capital.monthly.map(\.liabilities)
                 let flat = values.allSatisfy { $0 != nil } && Set(values.compactMap(\.self)).count == 1
@@ -106,19 +105,7 @@
 
         private var goal: some View {
             let percent = snapshot.firstGoal?.compactPercent
-            let fraction = percent.map(NativeChartValue.fraction(percent:)) ?? 0
-            return GeometryReader { geometry in
-                let diameter = Double(min(geometry.size.width, geometry.size.height) - 10)
-                let trim = OverviewChartGeometry.progressRingTrim(fraction: fraction, diameter: diameter, lineWidth: 10)
-                ZStack {
-                    LumenTileRing(trim: hidden ? nil : trim)
-                    if !hidden, !dynamicTypeSize.isAccessibilitySize {
-                        Text(verbatim: OverviewPresentation.percentage(percent, locale: locale, compact: true))
-                            .font(.subheadline.weight(.semibold)).monospacedDigit()
-                            .contentTransition(reduceMotion ? .identity : .numericText(value: fraction))
-                    }
-                }
-            }
+            return LumenTileGoal(fraction: hidden ? nil : percent.map(NativeChartValue.fraction(percent:)) ?? 0)
         }
     }
 #endif

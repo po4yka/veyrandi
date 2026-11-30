@@ -16,12 +16,18 @@ Each case builds a fixed `ShellState` and hosts the content with the environment
 
 A separate test, `testLargestTextTitleIsReadable`, uses Apple's Vision text recognition on the maximum-text render of the Overview root. It checks that the title "Overview" is readable at that size. Two more tests check the reading order of the recognized text.
 
-`DifferenceCardSnapshotTests` adds thirteen cases for the Difference card of the `add-summary-card` change. Each renders at its content size at 3x with synthetic
-data, `en_GB` or `ru_RU`, UTC, and exact comparison; `docs/testing.md` lists them.
+`DifferenceCardSnapshotTests` adds seventeen cases for the Difference card of the `add-summary-card` change and the sentence chip. Each renders at its content size at 3x with synthetic
+data, `en_GB` or `ru_RU`, UTC, and exact comparison; `docs/testing.md` lists them. One case
+uses a right-to-left layout with an Arabic sentence, and one case uses the Increase Contrast trait.
+
+`LumenSpectrumSnapshotTests` adds thirteen cases for the spectrum, the hero mark of the Analytics root: light and dark appearance, Increase Contrast in the two appearances, an accessibility text size, and each state of its record. Each renders at a width of 350 at 3x with synthetic data. Its baselines exist only in the profile that recorded them.
+
+`GoalMarkSnapshotTests` adds eleven cases for the goal mark of the `replace-goal-ring-with-focus` change. Six cases render the compact mark of the Overview tile at 8, 55, 99, 100, and 112 percent and with hidden amounts; five cases render the lead of the goal page at 92 percent, reached, and with hidden amounts. A hosted render draws no shader, so no case shows the film of the moment "goal reached"; `docs/testing.md` lists the cases.
 
 The bundle also includes the orb image cases in `ThinkingOrbSnapshotTests` and
-`ThinkingOrbSequenceSnapshotTests`. The recording verifier owns the complete
-shell, card, and orb inventory; counts must follow that actual case set.
+`ThinkingOrbSequenceSnapshotTests`. `HemSnapshotTests` adds six cases for the
+mark of the net worth history; `docs/testing.md` lists them. The recording verifier owns the complete
+shell, card, orb, and element mark inventory; counts must follow that actual case set.
 
 The test target uses Point-Free SnapshotTesting **1.19.7**, exact and test-only.
 This was the latest stable release checked on 2026-10-03. Tests call UIKit and

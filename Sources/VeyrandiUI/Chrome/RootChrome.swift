@@ -9,33 +9,38 @@
         var period: AnyView?
         var showsUnitSwitch = false
         @Environment(ShellState.self) private var shell: ShellState?
-        @Environment(\.nativeRootHeader) private var rootHeader
         @Environment(\.nativeRootTitleEdge) private var titleEdge
+        @Environment(\.dynamicTypeSize) private var textSize
         @State private var leadingEdge: CGFloat?
 
         var body: some View {
-            Group {
-                if let period = lead {
-                    if placement == .list {
-                        Section {
-                            EmptyView()
-                        } header: {
-                            measured(period)
-                                .accessibilityElement(children: .contain)
-                                .listRowInsets(EdgeInsets())
-                        }
-                        .listSectionSpacing(.custom(12))
-                    } else {
+            if let period = lead {
+                if placement == .list {
+                    Section {
+                        EmptyView()
+                    } header: {
                         measured(period)
+                            .accessibilityElement(children: .contain)
+                            .listRowInsets(EdgeInsets())
                     }
+                    .listSectionSpacing(.custom(12))
+                } else {
+                    measured(period)
                 }
-                if let rootHeader { rootHeader.listRowBackground(Color.clear) }
             }
         }
 
         private var lead: AnyView? {
             let visiblePeriod = isSearchPresented ? nil : period
             guard showsUnitSwitch || shell?.lifeTimeUnit == true else { return visiblePeriod }
+            let trailing: CGFloat = placement == .list ? 0 : 16
+            if let visiblePeriod, !textSize.isAccessibilitySize {
+                return AnyView(
+                    HStack(spacing: 8) {
+                        visiblePeriod.frame(maxWidth: .infinity, alignment: .leading)
+                        NativeUnitSwitch().padding(.trailing, trailing)
+                    })
+            }
             return AnyView(
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 0) {
@@ -77,7 +82,6 @@
         let destination: RootDestination
         let isSearchPresented: Binding<Bool>
         var mood: LumenMood = .neutral
-        var hero: LumenHeroMood?
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.dismissSearch) private var dismissSearch
@@ -92,11 +96,7 @@
         func body(content: Content) -> some View {
             content
                 .modifier(RootTopGeometry(isRegularWidth: horizontalSizeClass == .regular, isPastTitle: $isPastTitle))
-                .modifier(
-                    LumenRootBackdrop(
-                        mood: lifeTimeUnit ? .life : mood, hero: lifeTimeUnit ? nil : hero,
-                        optics: destination == .overview)
-                )
+                .modifier(LumenRootBackdrop(mood: lifeTimeUnit ? .life : mood, optics: destination == .overview))
                 .transformAnchorPreference(key: NativeRootHeaderGeometry.self, value: .bounds) { value, anchor in
                     value.viewport = anchor
                 }
@@ -248,7 +248,7 @@
     }
 
     public extension EnvironmentValues {
-        @Entry var nativeRootHeader: AnyView?
+        @Entry var nativeRootNotice: AnyView?
     }
 
     extension EnvironmentValues {
@@ -257,10 +257,9 @@
 
     extension View {
         func rootChrome(
-            for destination: RootDestination, search: Binding<Bool> = .constant(false), mood: LumenMood = .neutral,
-            hero: LumenHeroMood? = nil
+            for destination: RootDestination, search: Binding<Bool> = .constant(false), mood: LumenMood = .neutral
         ) -> some View {
-            modifier(RootChrome(destination: destination, isSearchPresented: search, mood: mood, hero: hero))
+            modifier(RootChrome(destination: destination, isSearchPresented: search, mood: mood))
         }
     }
 #endif

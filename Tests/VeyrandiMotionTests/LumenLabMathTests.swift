@@ -57,23 +57,6 @@
             #expect(LumenLabThread.speed(pace: 0) == 0.5)
             #expect(LumenLabThread.speed(pace: 1) == 1)
             #expect(LumenLabThread.speed(pace: 9) == 2)
-            #expect(LumenLabHem.speed([]) == 0)
-            #expect(LumenLabHem.speed([21000]) == 0)
-            #expect(LumenLabHem.speed([100, 100, 100]) == 0.5)
-            #expect(LumenLabHem.speed([100, 200]) == 2)
-            let slow = LumenLabHem.speed([12000, 12100, 12200, 12300])
-            let fast = LumenLabHem.speed([12000, 12500, 13100, 13800])
-            #expect(slow > 0.5 && slow < fast && fast <= 2)
-            #expect(LumenLabHem.speed([-900, -400]) == LumenLabHem.speed([900, 400]))
-        }
-
-        @Test("The mood of Capital reads the sign of the net worth")
-        func hemMood() {
-            #expect(LumenLabHem.mood(net: nil) == .neutral)
-            #expect(LumenLabHem.mood(net: 0) == .surplus)
-            #expect(LumenLabHem.mood(net: 12) == .surplus)
-            #expect(LumenLabHem.mood(net: -1) == .deficit)
-            #expect(LumenLabSnapshot(assets: 4000, liabilities: 9000).net == -5000)
         }
     }
 #endif

@@ -321,6 +321,16 @@
     "light": 0.14,
     "dark": 0.22
   },
+  "chipLight": {
+    "trail": {
+      "light": 0.71,
+      "dark": 0.44
+    },
+    "flat": {
+      "light": 0.2,
+      "dark": 0.14
+    }
+  },
   "veilAlpha": {
     "light": 0.4,
     "dark": 0.35,

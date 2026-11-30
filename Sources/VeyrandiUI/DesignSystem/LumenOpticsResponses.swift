@@ -3,8 +3,10 @@
 
     @MainActor
     public protocol LumenOpticsMotion: AnyObject {
-        func start(_ sample: @escaping @MainActor (_ gravity: SIMD3<Double>, _ time: TimeInterval) -> Void)
-        func stop()
+        func start(
+            _ owner: ObjectIdentifier,
+            sample: @escaping @MainActor (_ gravity: SIMD3<Double>, _ time: TimeInterval) -> Void)
+        func stop(_ owner: ObjectIdentifier)
     }
 
     struct LumenOpticsMoment: Sendable {
@@ -14,7 +16,7 @@
 
     @MainActor
     final class LumenOpticsResponses {
-        private let motion: (any LumenOpticsMotion)?
+        var motion: (any LumenOpticsMotion)?
         private var tilt = SIMD2<Double>.zero
         private var rest: SIMD2<Double>?
         private var stamp: TimeInterval?
@@ -51,11 +53,11 @@
         }
 
         func start() {
-            motion?.start { [weak self] gravity, time in self?.take(gravity, at: time) }
+            motion?.start(ObjectIdentifier(self)) { [weak self] gravity, time in self?.take(gravity, at: time) }
         }
 
         func stop() {
-            motion?.stop()
+            motion?.stop(ObjectIdentifier(self))
             rest = nil
             stamp = nil
             filters = (LumenTiltFilter(), LumenTiltFilter())

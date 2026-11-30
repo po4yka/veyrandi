@@ -5,7 +5,8 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from verify_recording import CASES, CARD_CASES, ORB_CASES, verify_summary
+from verify_recording import (CASES, CARD_CASES, DAY_LINE_CASES, ELEMENT_CASES, GOAL_CASES, HEM_CASES, ORB_CASES,
+                              RESERVE_CASES, SPECTRUM_CASES, verify_summary)
 
 SHELL_NAMES = {"testShellPhoneLight", "testShellPhoneDark", "testShellPhoneAccessibility5", "testShellPhoneRussian",
                "testShellPhoneRightToLeft", "testShellPadPortrait", "testShellPadLandscape", "testPrivacyCover"}
@@ -31,12 +32,17 @@ class RecordingResultTests(unittest.TestCase):
         verify_summary(recording_summary())
 
     def test_card_cases_are_part_of_the_inventory(self):
-        self.assertEqual(len(CARD_CASES), 13)
+        self.assertEqual(len(CARD_CASES), 17)
         self.assertTrue(CARD_CASES <= CASES)
 
     def test_shell_cases_complete_the_inventory(self):
-        self.assertEqual(CASES - CARD_CASES - ORB_CASES, SHELL_NAMES)
-        self.assertEqual(len(CASES), 32)
+        self.assertEqual(CASES - CARD_CASES - ORB_CASES - ELEMENT_CASES, SHELL_NAMES)
+        self.assertEqual(len(SPECTRUM_CASES), 13)
+        self.assertEqual(len(HEM_CASES), 6)
+        self.assertEqual(len(GOAL_CASES), 11)
+        self.assertEqual(len(DAY_LINE_CASES), 5)
+        self.assertEqual(len(RESERVE_CASES), 5)
+        self.assertEqual(len(CASES), 76)
 
     def test_retired_hosted_sheet_cover_is_rejected(self):
         summary = recording_summary()

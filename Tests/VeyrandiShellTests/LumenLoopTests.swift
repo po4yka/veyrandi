@@ -69,5 +69,45 @@
             #expect(LumenLoop.isHot(.serious))
             #expect(LumenLoop.isHot(.critical))
         }
+
+        @Test @MainActor func aTouchGivesOneRingAndAStopClearsTheTilt() {
+            let responses = LumenOpticsResponses(motion: nil)
+            #expect(responses.moment(at: .now).touch.w == 0)
+            responses.touched(at: SIMD2(120, 340))
+            let ring = responses.moment(at: .now + 0.5).touch
+            #expect(ring.x == 120 && ring.y == 340 && ring.w == 1)
+            #expect(responses.moment(at: .now + LumenOpticsResponses.ring + 1).touch.w == 0)
+            responses.hold(SIMD2(0.2, -0.1))
+            #expect(responses.moment(at: .now).tilt == SIMD2(0.2, -0.1))
+            responses.stop()
+            #expect(responses.moment(at: .now).tilt == .zero)
+        }
+
+        @Test @MainActor func aPageStopsOnlyItsOwnPlaceInTheSharedReader() {
+            let reader = LumenLoopTestReader()
+            let first = LumenOpticsResponses(motion: reader)
+            let second = LumenOpticsResponses(motion: reader)
+            first.start()
+            second.start()
+            #expect(reader.samples.count == 2)
+            first.stop()
+            first.stop()
+            #expect(Array(reader.samples.keys) == [ObjectIdentifier(second)])
+            second.stop()
+            #expect(reader.samples.isEmpty)
+        }
+    }
+
+    @MainActor
+    private final class LumenLoopTestReader: LumenOpticsMotion {
+        var samples: [ObjectIdentifier: @MainActor (SIMD3<Double>, TimeInterval) -> Void] = [:]
+
+        func start(_ owner: ObjectIdentifier, sample: @escaping @MainActor (SIMD3<Double>, TimeInterval) -> Void) {
+            samples[owner] = sample
+        }
+
+        func stop(_ owner: ObjectIdentifier) {
+            samples[owner] = nil
+        }
     }
 #endif

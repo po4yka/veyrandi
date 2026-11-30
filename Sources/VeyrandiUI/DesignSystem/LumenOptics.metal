@@ -28,29 +28,19 @@ static float opticsNoise(float2 point, uint seed) {
                mix(opticsHash(c + int2(0, 1), seed), opticsHash(c + int2(1, 1), seed), u.x), u.y);
 }
 
-/// Value noise and its slope along x: `.x` is the value, and `.y` is the change of the value for one unit of x.
-static float2 opticsNoiseSlope(float2 point, uint seed) {
-    float2 cell = floor(point);
-    float2 f = point - cell;
-    float2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-    float turn = 30.0 * f.x * f.x * (f.x - 1.0) * (f.x - 1.0);
-    int2 c = int2(cell);
-    float2 low = float2(opticsHash(c, seed), opticsHash(c + int2(1, 0), seed));
-    float2 high = float2(opticsHash(c + int2(0, 1), seed), opticsHash(c + int2(1, 1), seed));
-    return float2(mix(mix(low.x, low.y, u.x), mix(high.x, high.y, u.x), u.y),
-                  turn * mix(low.y - low.x, high.y - high.x, u.y));
-}
-
 /// The values that make one light. `clock` is time in seconds, the two seeds, and the pixels in a point.
 /// `shape` is the top line in points, the reach in points, the softness of the lower edge, and the decay
 /// above it. `form` is the strength of the light, the part of the rays in it (1 gives clear rays, 0 gives a
-/// curtain with folds only), and the glow. The colors are premultiplied with the strongest alpha that the text contrast permits. `shift` moves
+/// curtain with folds only), and the glow. `sky` is the part of the soft glow of the sky in the light, the level
+/// of the hem of the first band in parts of the reach, the contrast of the rays, and the part of each band that
+/// has no bright and dim areas along it. The colors are premultiplied with the strongest alpha that the text contrast permits. `shift` moves
 /// the whole light by some points when the device tilts. The speed of a scroll does not move the light: a lean
 /// of the folds with that speed moved them to a side that changed with the direction of the scroll.
 struct OpticsLight {
     float4 clock;
     float4 shape;
     float3 form;
+    float4 sky;
     float4 first;
     float4 second;
     float4 third;
@@ -63,14 +53,18 @@ static float2 opticsShift(float4 motion) {
     return clamp(motion.xy * 40.0, -motion.z, motion.z);
 }
 
-/// One curtain: its strength at a point and the height of the point above the hem, in parts of the reach. A
-/// slow noise along the page width scales that height, so the color of the light changes along the curtain.
-/// The hem is a slow bent line across the page. The rays are the folds of the curtain: a sheet that is folded
-/// along the page width is brighter where a fold turns, because more of the sheet is behind that point. The
-/// folds change slowly with the height, so a ray is not a straight line, and each ray has its own length. Time
-/// moves the folds along the curtain; it does not make a ray appear in its place. `detail` from 0 to 1 removes
-/// the rays: 0 gives the light as frosted glass shows it.
-static float2 opticsCurtain(float2 point, OpticsLight light, float depth, float detail) {
+/// One band of the aurora: its strength at a point, the height of the point above the hem in parts of the
+/// reach, and its crest. The crest is the band before a strength above 1 fills it: it is bright only above the
+/// lower edge, where an aurora is brightest. A slow noise along the page width scales that height, so the color of the light changes along the
+/// band. The hem is a slow bent line across the sky: the band has a clear lower edge, is brightest above it, and
+/// fades to the top, so it reads as a ribbon and not as single streaks. The rays are a fine texture in the band:
+/// many, soft, and of a small contrast. They change slowly with the height, and each has its own length. Time
+/// moves them along the band; it does not make a ray appear in its place. `detail` from 0 to 1 removes the rays:
+/// 0 gives the light as frosted glass shows it.
+///
+/// An earlier form made each ray the density of a folded sheet: a few bright soft streaks on a dim body. The
+/// owner saw them as defects of the display.
+static float3 opticsCurtain(float2 point, OpticsLight light, float depth, float detail) {
     uint seed = uint(light.clock.y * 1000.0) * 13u + uint(depth * 71.0) + 1u;
     float t = light.clock.x;
     float x = point.x / (200.0 - 40.0 * depth) + light.clock.z;
@@ -78,58 +72,65 @@ static float2 opticsCurtain(float2 point, OpticsLight light, float depth, float 
     float warp = 0.65 * opticsNoise(float2(x * 0.9 + 4.0 * q, t * 0.02 + 5.2), seed + 11u)
                + 0.35 * opticsNoise(float2(x * 1.9 + 4.0 * q + 17.1, t * 0.03 + 9.1), seed + 12u);
     float reach = max(light.shape.y, 1.0);
-    float hem = light.shape.x + reach * (0.55 + 0.25 * depth + 0.7 * (warp - 0.5));
+    float hem = light.shape.x + reach * (light.sky.y + 0.16 * depth + 0.42 * (warp - 0.5));
     float h = (hem - point.y) / reach;
-    float along = point.x / 90.0 + warp + h * 0.5 + t * 0.02;
-    float bend = h * 1.3 + t * 0.015;
-    // Frost that removes the rays needs no folds: the light then has their mean. This is most of a card. The
-    // folds come in over a range of the detail, so the light has no step where they start.
-    float2 wide = float2(0.5, 0.0);
-    float2 fine = float2(0.0);
-    float folded = smoothstep(0.02, 0.1, detail);
-    if (folded > 0.0) {
-        wide = opticsNoiseSlope(float2(along, bend), seed + 23u);
-        fine = opticsNoiseSlope(float2(along * 2.3, bend * 1.7 + 3.1), seed + 29u) * folded;
-        wide = float2(mix(0.5, wide.x, folded), wide.y * folded);
+    // Frost that removes the rays needs no texture: the light then has its mean. This is most of a card. The
+    // rays come in over a range of the detail, so the light has no step where they start.
+    float grain = 0.5;
+    float textured = smoothstep(0.02, 0.1, detail);
+    if (textured > 0.0) {
+        float along = point.x / 30.0 + warp * 4.0 + h * 0.7 + t * 0.03;
+        float bend = h * 1.6 + t * 0.012;
+        grain = 0.6 * opticsNoise(float2(along, bend), seed + 23u)
+              + 0.4 * opticsNoise(float2(along * 2.6, bend * 1.7 + 3.1), seed + 29u);
+        grain = mix(0.5, grain, textured);
     }
     float body = smoothstep(0.0, max(light.shape.z, 0.001), h)
-               * exp(-max(h, 0.0) * light.shape.w * (0.6 + 0.8 * wide.x));
-    // A strength above 1 fills the body of the curtain to its limit. The rays are applied after it, so they
-    // keep their dark gaps at each strength.
+               * exp(-max(h, 0.0) * light.shape.w * (0.6 + 0.8 * grain));
+    float crest = body;
+    // A strength above 1 fills the body of the band to its limit. The rays are applied after it, so they keep
+    // their texture at each strength.
     if (light.form.x > 1.0) { body = 1.0 - exp(-light.form.x * body); }
-    // The density of a sheet that the slope folds. 0.6 makes the turn of a fold soft; the mean is 0.55, so the
-    // light with no rays has the same amount.
-    float turn = 1.0 + 1.6 * (0.7 * wide.y + 0.69 * fine.y);
-    float rays = mix(0.55, 0.6 / sqrt(turn * turn + 0.36), detail);
-    float folds = 0.4 + 0.6 * smoothstep(0.25, 0.75, opticsNoise(float2(x * 2.2 - t * 0.015, 7.0), seed + 37u));
-    return float2(body * mix(0.55, rays, light.form.y) * folds, h * (0.4 + 1.2 * q));
+    // The mean of the rays is 0.55, so the light with no rays has the same amount.
+    float rays = clamp(0.55 + 2.0 * light.sky.z * (grain - 0.5), 0.0, 1.0);
+    float areas = smoothstep(0.25, 0.75, opticsNoise(float2(x * 2.2 - t * 0.015, 7.0), seed + 37u));
+    float folds = light.sky.w + (1.0 - light.sky.w) * areas;
+    return float3(body * mix(0.55, rays, light.form.y) * folds, h * (0.4 + 1.2 * q), crest * folds);
 }
 
-/// The light at a point of the screen, as a premultiplied tint. Two curtains and a weak tint under the bars.
-/// The color depends on the height above the hem only, so time moves the luminance and not the hue. The
-/// weights sum to 1, so the tint is never stronger than its colors permit. `amount` gets the strength of the
-/// two curtains with no color, from 0 to 0.9.
+/// The light at a point of the screen, as a premultiplied tint: two bands and the glow of the sky. The glow is a
+/// wide soft field in the colors of the mood from the top of the screen, so the bands stand in a lit sky and not
+/// on an empty page. The color of a band depends on the height above its hem only, so time moves the luminance
+/// and not the hue. The weights sum to 1, so the tint is never stronger than its colors permit. `amount` gets
+/// the larger crest of the two bands with no color, from 0 to 1.
 static float4 opticsLightAmount(float2 point, OpticsLight light, float detail, thread float &amount) {
     point += light.shift;
     float4 sum = float4(0.0);
     amount = 0.0;
-    // The lowest hem is at 1.15 of the reach, so a point below that line has no curtain and needs no noise.
-    bool lit = point.y < light.shape.x + 1.2 * light.shape.y;
-    for (int index = 0; lit && index < 2; index++) {
+    // The lowest hem is at 1.15 of the reach, so a point below that line has no light and needs no noise.
+    if (point.y >= light.shape.x + 1.2 * light.shape.y) { return sum; }
+    float room = 1.0 - clamp(light.sky.x, 0.0, 0.6);
+    float bands = 0.0;
+    for (int index = 0; index < 2; index++) {
         float depth = float(index);
-        float2 curtain = opticsCurtain(point, light, depth, detail);
+        float3 curtain = opticsCurtain(point, light, depth, detail);
         float high = clamp(curtain.y * 1.2, 0.0, 1.0);
         float fringe = 0.6 * (1.0 - smoothstep(0.0, 0.14, curtain.y)) * smoothstep(-0.02, 0.0, curtain.y);
         float4 color = mix(mix(light.first, light.second, high), light.third, fringe);
-        sum += color * (curtain.x * (0.55 - 0.2 * depth));
-        amount += curtain.x * (0.55 - 0.2 * depth);
+        float weight = 0.62 - 0.24 * depth;
+        sum += color * (curtain.x * weight * room);
+        bands += curtain.x * weight;
+        amount = max(amount, curtain.z * (1.0 - 0.2 * depth));
     }
-    float fall = 1.0 - smoothstep(0.0, 1.0, max(point.y - light.shape.x, 0.0) / max(light.shape.y * 1.6, 1.0));
-    sum += light.second * (0.1 * fall);
+    float end = light.shape.x + light.shape.y * (light.sky.y + 0.45);
+    float mist = (1.0 - room) * (1.0 - smoothstep(0.0, 1.0, point.y / max(end, 1.0)));
+    float tone = opticsNoise(float2(point.x / 240.0 + light.clock.z + light.clock.x * 0.005, 3.3),
+                             uint(light.clock.y * 1000.0) + 91u);
+    sum += mix(light.second, light.first, tone) * mist;
     // A glow above 1 makes the light stronger. The weights give the part of the permitted alpha that the light
     // has at this point; the glow moves that part to 1 with a soft limit, so the alpha stays under the alpha
     // that the colors of this point permit.
-    float part = amount + 0.1 * fall;
+    float part = bands * room + mist;
     if (light.form.z > 1.0 && part > 0.0001) { sum *= (1.0 - exp(-light.form.z * part)) / part; }
     return sum * clamp(light.form.x, 0.0, 1.0);
 }
@@ -163,13 +164,13 @@ static float opticsDither(float2 position, float scale) {
 /// point of the screen. The ring of a touch makes the light stronger for a part of a second; its alpha stays
 /// under the largest alpha of the three colors.
 [[ stitchable ]] half4 lumenOpticsPage(
-    float2 position, half4 color, float4 clock, float4 shape, float3 form,
+    float2 position, half4 color, float4 clock, float4 shape, float3 form, float4 sky,
     float4 first, float4 second, float4 third, float4 motion, float4 touch, float zoom
 ) {
     // The view is `zoom` times smaller than the screen, and the result is drawn larger: the light has no fine
     // detail, and a scroll needs each frame in time.
     position *= zoom;
-    OpticsLight light = { clock, shape, form, first, second, third, opticsShift(motion) };
+    OpticsLight light = { clock, shape, form, sky, first, second, third, opticsShift(motion) };
     float4 tint = opticsLight(position, light, 1.0);
     float most = max(first.a, max(second.a, third.a));
     tint *= min(1.0 + 1.5 * opticsRing(position, touch), max(most / max(tint.a, 0.001), 1.0));
@@ -181,14 +182,15 @@ static float opticsDither(float2 position, float scale) {
 /// alpha. A view with a color that is brighter than white takes it as its mask above the page light, so the
 /// light keeps its color and its cores are brighter than white.
 [[ stitchable ]] half4 lumenOpticsCore(
-    float2 position, half4 color, float4 clock, float4 shape, float3 form,
+    float2 position, half4 color, float4 clock, float4 shape, float3 form, float4 sky,
     float4 first, float4 second, float4 third, float4 motion, float4 touch, float zoom
 ) {
     position *= zoom;
-    OpticsLight light = { clock, shape, form, first, second, third, opticsShift(motion) };
+    OpticsLight light = { clock, shape, form, sky, first, second, third, opticsShift(motion) };
     float amount;
     opticsLightAmount(position, light, 1.0, amount);
-    float core = smoothstep(0.3, 0.75, amount) * (1.0 + 1.5 * opticsRing(position, touch));
+    // Only the part of a band just above its lower edge is brighter than white, as in an aurora.
+    float core = smoothstep(0.5, 0.78, amount) * (1.0 + 1.5 * opticsRing(position, touch));
     return half4(half(clamp(core, 0.0, 1.0))) * color.a;
 }
 
@@ -229,11 +231,11 @@ static float opticsDither(float2 position, float scale) {
 /// A card in two views (the inside at one half of the size, and the bevel band at the full size) made a scroll
 /// worse: 118 hitches in 12 seconds against 19, because each card then has one more pass off the screen.
 [[ stitchable ]] half4 lumenOpticsPane(
-    float2 position, half4 color, float4 frame, float4 clock, float4 shape, float3 form,
+    float2 position, half4 color, float4 frame, float4 clock, float4 shape, float3 form, float4 sky,
     float4 first, float4 second, float4 third, float4 page, float4 card,
     float4 glass, float4 look, float4 rim, float4 guide, float4 motion, float4 touch
 ) {
-    OpticsLight light = { clock, shape, form, first, second, third, opticsShift(motion) };
+    OpticsLight light = { clock, shape, form, sky, first, second, third, opticsShift(motion) };
     float2 halfSize = frame.zw * 0.5;
     float2 p = position - halfSize;
     float radius = min(glass.x, min(halfSize.x, halfSize.y));
@@ -252,7 +254,7 @@ static float opticsDither(float2 position, float scale) {
     float2 lensed = world - away * (0.25 * bulge);
 
     // The light that enters the top edge above this pixel, and the part of it that this card gets.
-    float source = shape.x + 0.3 * shape.y;
+    float source = shape.x + (sky.y - 0.12) * shape.y;
     float depth = max(position.y, 0.0);
     float4 entry = opticsLight(float2(lensed.x, source), light, exp(-depth / 25.0));
     float near = 1.0 / (1.0 + max(frame.y - source, 0.0) / 300.0);
@@ -334,10 +336,10 @@ static float opticsDither(float2 position, float scale) {
 /// shape has no bottom edge. The band of a tilt and the ring of a touch were in this mask over the whole card;
 /// a scroll then lost up to 15 of 60 frames in a second, and the device got hot.
 [[ stitchable ]] half4 lumenOpticsShine(
-    float2 position, half4 color, float4 frame, float4 clock, float4 shape, float3 form,
+    float2 position, half4 color, float4 frame, float4 clock, float4 shape, float3 form, float4 sky,
     float4 first, float4 second, float4 third, float4 glass, float4 rim, float4 motion, float4 touch
 ) {
-    OpticsLight light = { clock, shape, form, first, second, third, opticsShift(motion) };
+    OpticsLight light = { clock, shape, form, sky, first, second, third, opticsShift(motion) };
     float2 halfSize = frame.zw * 0.5;
     float2 p = position - halfSize;
     float radius = min(glass.x, min(halfSize.x, halfSize.y));
@@ -350,7 +352,7 @@ static float opticsDither(float2 position, float scale) {
     float2 outward = (q.x > 0.0 && q.y > 0.0) ? normalize(q) * side
                    : (q.x > q.y ? float2(side.x, 0.0) : float2(0.0, side.y));
 
-    float source = shape.x + 0.3 * shape.y;
+    float source = shape.x + (sky.y - 0.12) * shape.y;
     float depth = max(position.y, 0.0);
     float4 entry = opticsLight(float2(world.x, source), light, exp(-depth / 25.0));
     float near = 1.0 / (1.0 + max(frame.y - source, 0.0) / 300.0);

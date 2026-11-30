@@ -22,8 +22,6 @@ private typealias Spec = VeyrandiTypography.Specification
         (.heroSymbol, Spec(face: "Geist-Medium", size: 20, textStyle: .largeTitle, weight: .medium)),
         (.summary, Spec(face: "Geist-SemiBold", size: 22, tracking: -0.012, textStyle: .title2, weight: .semibold)),
         (.summaryCard, Spec(face: "Geist-SemiBold", size: 20, tracking: -0.012, textStyle: .title3, weight: .semibold)),
-        (.summaryChip, Spec(face: "Geist-Medium", size: 19, textStyle: .title2, weight: .medium)),
-        (.summaryCardChip, Spec(face: "Geist-Medium", size: 17, textStyle: .title3, weight: .medium)),
     ]
 )
 func styleSpecification(style: VeyrandiTypography.Style, expected: VeyrandiTypography.Specification) {
@@ -37,7 +35,7 @@ func trackingScalesWithTheFont() {
     #expect(abs(VeyrandiTypography.tracking(.heroLead, scale: 1.5) - -2.16) < 0.0001)
     #expect(abs(VeyrandiTypography.tracking(.hero, scale: 1) - -0.68) < 0.0001)
     #expect(abs(VeyrandiTypography.tracking(.summary, scale: 1) - -0.264) < 0.0001)
-    for style in [VeyrandiTypography.Style.heroLeadSymbol, .summaryChip, .body] {
+    for style in [VeyrandiTypography.Style.heroLeadSymbol, .heroSymbol, .body] {
         #expect(VeyrandiTypography.tracking(style, scale: 2) == 0)
     }
 }

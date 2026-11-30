@@ -1,0 +1,27 @@
+# Evidence
+
+The checks ran in the worktree of the branch `claude/lumen-goal-variant-1e661a` on the code of commit `458f812da`. The logs and the images are local, in `.local-output/` of that worktree.
+
+| Task | Evidence |
+| --- | --- |
+| 1.1, 6.1 | `swift test --build-system native --filter 'LumenGoalMath\|LumenLab\|OverviewChartGeometry\|LumenHero'`: exit 0, 63 tests in 7 suites passed (`.local-output/goal2/test-host.log`). `LumenGoalMathTests` checks the gap of 8 pt and of 10 pt for each share, a share of 99 percent that stays open, a share of 1 or more that closes, 60 percent that keeps its proportion, and no light for an invalid share. `mise exec -- ./tools/lint.sh`: exit 0 (`.local-output/goal2/lint.log`) |
+| 1.2, 2.1, 2.2, 6.2 | `GoalMarkSnapshotTests`, 11 cases, recorded for the profile `xcode27.1-ios27.0` and each image inspected: the tile mark at 8, 55, 99, 100, and 112 percent and hidden, in light, dark, Increase Contrast, AX3, right-to-left, and the Sage palette; the lead of the goal page at 92 percent, reached, and hidden, in light, dark, Increase Contrast, AX3, and right-to-left. `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/GoalMarkSnapshotTests`: exit 0, 11 of 11 passed (`.local-output/tests-snapshot-20261129T221525Z-60296.xcresult`) |
+| 2.1, 2.2, 6.5 | Captures of the real Overview root with the example book on the iPhone 18 Pro Simulator (`.local-output/goal2/evidence/`): `tile-light.png` shows the goal tile with the mark at 60 percent, the caption, and the percent in one row; `tile-accessibility-xl.png` shows one column with the percent and the caption as lines below the mark; `tile-right-to-left.png` shows the mirrored mark and row |
+| 2.3 | `rg` finds no `LumenTileRing` and no `progressRingTrim` in `Sources` and `Tests` |
+| 3.1 | The Overview projection and the goal page read `NativeGoalEvaluation.compactPercent()`; the tile and the page show 60 percent for the same goal of the example book in the captures |
+| 3.2, 6.3 | `./tools/test-ios.sh ui VeyrandiUITests/NativeGoalMarkTests` on commit `f38c5b606`: exit 0, 1 of 1 passed (`.local-output/tests-ui-20261130T005911Z-32179.xcresult`). The test reads the mark of the goal page as one element with the label "Trip" and the values "0%", "40%" after an assignment, and "Reached" after an assignment that reaches the target. AXe reads the same element on the Simulator as "Emergency fund" with the value "60%" |
+| 3.3, 6.5 | A screen recording of the Simulator at 12 frames each second, operated with AXe (`.local-output/goal2/evidence/moment-final.png`, a sheet of 24 frames): the person assigns EUR 2000 from the unassigned pool to a goal at 60 percent and closes the confirmation. The page scrolls to the card, the card keeps "60%" while the light goes to the target point, then the check and "Reached" replace the percent and the target point fills, the film crosses the mark and the edge of the card from the target point, and no layer stays (`page-reached.png`) |
+| 4.1 | `rg` finds no `LumenLabGoal`, no `-lumen-lab-film`, and no `case goal` of the lab gallery in `Sources` and `Tests` |
+| 5.1, 5.2 | The lint passes with the changed documents; the decision log has the four owner answers of 2026-11-29 |
+| 6.4 | The Simulator build of the app, the snapshot tests, and the UI tests has no compiler warning in a goal file (`.local-output/goal2/record.log`). `swift build --build-system native --target VeyrandiMotionTests -Xswiftc -warnings-as-errors` and the same for `VeyrandiShellTests`: exit 0 (`.local-output/goal2/werror-motion.log`, `werror-shell.log`) |
+| Review | An independent review of the patch, in two passes, found six major defects: the trigger of the moment in a list row that is not on screen, a wrong state after a cancel of the moment, the reached state before the moment when the funding surface closes, the moment and the haptic with hidden amounts, a compile error in the snapshot tests, and a wrong offset of the caustic that the patch itself added. Each is corrected. The first screen recording then showed two more defects, which are corrected also: the light was late against the check (the mark animated two times), and the card showed "100%" before the moment |
+
+## Gaps
+
+- No test asserts the trigger of the moment: that it plays one time, only for the funding of the person, and not for a sync. The UI test passes with and without the moment. The evidence is the screen recording.
+- The forms of the moment for Reduce Motion, Dim Flashing Lights, Increase Contrast, Low Power Mode, and a serious thermal state were not run. The film stop for Low Power Mode and the thermal state uses `LumenLoopGate`; the other three are conditions in `NativeGoalLead`.
+- Hidden amounts on the goal page have a snapshot; the absence of the moment with hidden amounts was not run.
+- VoiceOver did not run. AXe lists the inner texts of the lead ("60%", "Reached") as text rows beside the combined element; the UI test finds one element with the identifier `native.goal.mark`.
+- The first UI test run of the final code ended with "Test crashed with signal kill" while the Mac had no free disk space and a load average above 500 (`.local-output/tests-ui-20261129T221606Z-60845.xcresult`); the run after that passed.
+- No physical device: the frame rate of the film pass, the haptic, and the look of the owner are gates of the integration plan that this change does not close. An iPad was not run.
+- A reached goal shows no date: the goal data has none.

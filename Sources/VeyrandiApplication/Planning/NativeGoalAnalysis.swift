@@ -13,6 +13,14 @@ public struct NativeGoalEvaluation: Hashable, Sendable {
         self.source = source; self.funding = funding; self.progress = progress
         self.isEstimated = isEstimated; self.poolIsEstimated = poolIsEstimated
     }
+
+    public func compactPercent() throws -> ExactDecimal? {
+        guard case .complete = progress.coverage else { return nil }
+        return try progress.value?.ratio.map {
+            try $0.multiplied(by: ExactRational(ExactDecimal("100")))
+                .quantized(using: .init(scale: 0, rounding: .floor)).value
+        }
+    }
 }
 
 public enum NativeGoalAnalysis {

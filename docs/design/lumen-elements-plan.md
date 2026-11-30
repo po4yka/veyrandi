@@ -19,7 +19,7 @@ Which custom elements agree with the light optics direction, which elements must
 
 1. The system has one distinctive mark, the hero current, and one distinctive primitive inside it: the **thread**. The plan makes the thread the stroke of each root hero. Five roots show five relations with one primitive: a flow (Overview), a position in time (Transactions), a reserve against time (Planning), a level in time (Capital), and a composition (Analytics).
 2. The elements have no common light. The code has at least six different baked top lights, two glows, two drop shadows, and three washes, each with its own values. The grammar below gives one light vector and three rules: ink is flat, a color on a surface has a visible source, and no content element has a drop shadow.
-3. The sentence chip changes from a sticker to a **gem**: a solid tile that keeps its tilt of 6 degrees, loses its keyline and its shadow, has a rim on the lit side, and casts a caustic of its color into the capsule. The same gem replaces the cover sticker and gives the tile wash a source.
+3. The sentence chip changes from a sticker to a **gem**: a solid tile that keeps its tilt of 6 degrees, loses its keyline and its shadow, has a rim on the lit side, and casts a caustic of its color into the capsule. The same gem replaces the cover sticker and gives the tile wash a source. **Built on 2026-11-30 in another form:** the chip is a round bead with no tilt and an open trail of light ([chip record](lumen-elements-chip.md#part-8-the-chip-in-the-app-2026-11-29)). The cover sticker and the tile wash did not change.
 4. The four root heroes are ink on the open page. Their static form needs none of the six points of the direction, so their work can start at once, in parallel with the light and the veil. Their tilt response needs point 4.
 5. The thin film has one use: one pass on the goal ring when a goal is reached. The fiber highlight has one use: the tilt response of a hero thread bundle. Glints are rejected.
 6. The reserve, the spectrum, and the hem are loops, as the current is. The rule against decorative loops changes: a data mark can loop when its motion shows the direction or the pace of its data. The day line is static.
@@ -61,7 +61,7 @@ Verdicts: **keep** (no change), **refit** (same role, new drawing), **merge** (o
 
 | Element | File | What it draws and how | Generic or distinctive | Verdict |
 | --- | --- | --- | --- | --- |
-| Sentence chip and sticker | `SummaryCard/SummarySentence.swift` (`ChipRenderer`, `NativeStickerStyle`) | A `TextRenderer` draws a capsule at 14 % or 22 % of the category color, and a solid tile at 0.92 of the line height with a tilt of 6 degrees, a 1.5 pt keyline, and a black shadow | The inline chip is distinctive: the sentence names a thing that the person can see. The sticker treatment is not: a keyline, a tilt, and a drop shadow are a common trend, the tilt at 17 pt looks like an alignment defect, and the shadow has a light of its own. The owner pointed at this element | Refit to the gem ([R1](#r1-the-gem-and-its-caustic)). The owner keeps the tilt (2026-11-28); the keyline and the shadow go |
+| Sentence chip and sticker | `SummaryCard/SummarySentence.swift` (`ChipRenderer`, `NativeStickerStyle`) | A `TextRenderer` draws a capsule at 14 % or 22 % of the category color, and a solid tile at 0.92 of the line height with a tilt of 6 degrees, a 1.5 pt keyline, and a black shadow | The inline chip is distinctive: the sentence names a thing that the person can see. The sticker treatment is not: a keyline, a tilt, and a drop shadow are a common trend, the tilt at 17 pt looks like an alignment defect, and the shadow has a light of its own. The owner pointed at this element | Refit to the gem ([R1](#r1-the-gem-and-its-caustic)). The owner keeps the tilt (2026-11-28); the keyline and the shadow go. **Built on 2026-11-30:** the renderer is `DesignSystem/LumenChipRenderer.swift` with `LumenChipPlan` and `LumenChipPaint`; the sentence has no sticker, and `NativeStickerStyle` (in `DesignSystem/NativeStickerShadow.swift`) holds only the tilt and the shadow of the cover sticker ([chip record](lumen-elements-chip.md#part-8-the-chip-in-the-app-2026-11-29)) |
 | Cover sticker | `Marks/NativeEntityMark.swift` (`NativeCoverSticker`) | A 36 pt tile with a plane glyph, a 2.5 pt white border, a shadow, a tilt | The same treatment in a second implementation | Merge into the gem |
 | Entity mark | `Marks/NativeEntityMark.swift` (`NativeEntityMark`) | A tile at 14 % or 22 % of the color with a glyph in the color; forms tile, lead, ring, disc | Generic: the tinted icon tile of each finance app. It is correct for a dense list | Keep flat in rows; the lead form becomes a lit gem |
 | Account monogram | `DesignSystem/LumenAccountMonogram.swift` | Initials on the tint at 13 % | Generic, quiet | Merge into one mark family ([R5](#r5-one-bar-and-one-mark-family)) |
@@ -77,7 +77,7 @@ Verdicts: **keep** (no change), **refit** (same role, new drawing), **merge** (o
 | Tile columns | `DesignSystem/LumenTileColumns.swift` | Capsule columns with a gradient fill; a tint glow on the current column | The gradient is a baked light | Refit: flat ink, one head ([R2](#r2-flat-ink-and-one-head)) |
 | Tile shares and ranks | `DesignSystem/LumenTileShares.swift` | Flat capsule bars in category colors; a dashed track for an unknown share | Correct ink | Keep; merge the bar ([R5](#r5-one-bar-and-one-mark-family)) |
 | Tile trend line | `DesignSystem/LumenTileTrend.swift` | A line with an area gradient below it and an end dot with a halo | Generic (assessment): the area under a line is a common chart of finance and trading apps | Refit: no area; the line is a thread with a head ([R2](#r2-flat-ink-and-one-head)) |
-| Tile ring | `DesignSystem/LumenTileRing.swift` | A ring with an angular gradient to a lit head | Agrees with the thread: it brightens toward its head | Keep; use the common head |
+| Tile ring | `DesignSystem/LumenTileRing.swift` | A ring with an angular gradient to a lit head | Agrees with the thread: it brightens toward its head | Keep; use the common head. Replaced on 2026-11-29: the goal mark (`DesignSystem/LumenTileGoal.swift`) is in its place and the ring is removed |
 | Tile delta | `DesignSystem/LumenTileDelta.swift` | An arrow and a signed amount | Correct: sign, arrow, and color | Keep |
 | Category strip and bar | `DesignSystem/LumenCategoryStrip.swift` | Segments with a white gloss; the selected segment grows, glows, and gets a caret | The selection is good. The gloss is a baked light | Refit ([R2](#r2-flat-ink-and-one-head)) |
 | Trip track, figure, countdown | `DesignSystem/LumenTripTrack.swift`, `LumenTripFigure.swift`, `LumenTripCover.swift` | A track with a gradient fill and a tick for today | Quiet | Keep; flat fill with a head; merge the bar |
@@ -122,7 +122,7 @@ Each visual element is one of five materials. The material sets how the element 
 Rules:
 
 - **Ink does not move.** A figure, a text, and a chart mark have no tilt response and no scroll response. This keeps "financial text and chart marks remain stable" of section 10.
-- **A hero thread bundle is the one exception (owner decision 2026-11-28).** A tilt moves one highlight band across the bundle of the current, the reserve, the hem, and the spectrum. The band has no hue. It changes the luminance of a thread by 30 % at most (owner decision 2026-11-29: a start value, with the final value from the device; the first limit was 15 %, and the band did not show at that value). At each point a lit thread stays brighter than a thread with no light, so the band never changes what the data states. No thread changes its place or its length.
+- **A hero thread bundle is the one exception (owner decision 2026-11-28).** A tilt moves one highlight band across the bundle of the current, the reserve, the hem, and the spectrum. The band has no hue. It changes the luminance of a thread by 25 % at most (owner decision 2026-11-29, one value for each hero bundle; the first limit was 15 %, and the band did not show at that value; a start value of 30 % came between the two). At each point a lit thread stays brighter than a thread with no light, so the band never changes what the data states. No thread changes its place or its length.
 - **A hero thread has three more exceptions (owner decision 2026-11-29).** A thread of a hero bundle can have a fall of brightness along its length that is form and not data, the two mood colors along its length, and a glow in dark appearance. The hero current has each of them, and [the hem](lumen-elements-hem.md) uses them to make its edge the brightest part. The rules "Ink fill: flat", "Thread fade", and "Glow" of the table below stay for each other mark.
 - **A gem is lit only where it is the subject.** In a row of a list an identity mark stays the flat tile of today. A list can have 50 rows, and 50 lit marks are noise and cost.
 - **Glass is not a content surface.** A veil and a gem are not Liquid Glass and use no `glassEffect`.
@@ -151,7 +151,7 @@ Rules:
 | Track | The ink at the track opacity (8 % light, 14 % dark). A value that is not known is a dashed 1 pt track with one dash value, `NativeChartStyle.dash` |
 | Thread fade | A thread can fade along its length only when the fade is data: the light goes out where the money goes out |
 | Head | The lit end of a mark: a solid dot in the color of the mark. Dark appearance: a glow with a radius equal to its diameter. Light appearance: no glow |
-| Gem | A solid body in the identity color with the glyph in the on-identity color. A rounded square (radius 0.32 of the side) for a category or a context; a circle for a system subject. A 1 px rim on the lit side (white at 35 % light, 20 % dark). In the sentence chip and on a cover it keeps the tilt of 6 degrees (owner decision 2026-11-28). No keyline and no shadow |
+| Gem | A solid body in the identity color with the glyph in the on-identity color. A rounded square (radius 0.32 of the side) for a category or a context; a circle for a system subject. A 1 px rim on the lit side (white at 35 % light, 20 % dark). In the sentence chip and on a cover it keeps the tilt of 6 degrees (owner decision 2026-11-28). No keyline and no shadow. **Changed on 2026-11-29:** in the sentence chip the gem is a circle with no tilt, also for a category; the tilt stays only on a trip cover ([integration record, section 9](lumen-elements-integration.md#9-owner-answers-2026-11-29)) |
 | Caustic | A radial pool of the gem color on the far side of the gem, inside its container. Its strongest value is the tile mix of today (14 % light, 22 % dark), so the contrast of text on it does not go below the value of today |
 | Shadow | No drop shadow in the content layer |
 | Glow | Dark appearance only, on a head and on a selected mark |
@@ -208,7 +208,7 @@ The token table of section 10 stays. The Lumen values that are literals today be
 | Hidden amounts | The neutral mood | No change | Tracks only; no mark, no head, no light | The neutral glyph of today |
 | VoiceOver | Hidden | Hidden | The readout and the spoken amount | Hidden; the name is in the text |
 
-The thermal state and Dim Flashing Lights are new stop conditions. Today the loops read Reduce Motion, Low Power Mode, the scene phase, and the visibility only.
+The thermal state and Dim Flashing Lights are new stop conditions. Today the loops read Reduce Motion, Low Power Mode, the scene phase, and the visibility only. Since the hero kit (2026-11-29), a hero loop reads the thermal state also (`LumenLoopGate`); the aurora does not.
 
 **Owner decisions (2026-11-28):** Settings gets one switch for the tilt response, next to the Haptics switch, on by default. Its name is "Tilt effects" in English and "Эффекты наклона" in Russian. It stops only the read of the device attitude and each tilt response. The lens, the ring, the scroll shear, and the loops stay; Reduce Motion stops them. Reduce Motion, Low Power Mode, and the thermal state stop the tilt response also when the switch is on. Its place belongs to section 12.
 
@@ -220,6 +220,7 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 
 - **Build.** One view, `LumenGem`, in the design system, and the same drawing in `ChipRenderer`. In `drawSticker`: keep the rotation of 6 degrees (owner decision 2026-11-28); remove the shadow filter and the keyline stroke; fill the tile; stroke the part of the tile path that faces the light with the rim color at 1 px. In `draw(layout:in:)`: replace the flat capsule fill with a radial gradient of the category color. Its center is the gem center moved by 0.6 of the gem side to the far side, its radius is 2.2 of the side, and it goes from the tile mix of today to 35 % of that value, so the capsule keeps its form. Pass the light vector to the renderer as a property. `NativeCoverSticker` and the lead form of `NativeEntityMark` use `LumenGem`. In `lumenCard(hue:)`: move the center of the wash to the badge of the card header and make its radius about 90 pt, so that the badge is the visible source. A card with no badge gets no wash (owner decision 2026-11-28).
 - **Fallback.** `SummaryChipTreatment.flat` stays, and Increase Contrast and Reduce Transparency select it.
+- **Built on 2026-11-30, the chip part only.** The chip has no `LumenGem` view and no treatment: `SummaryChipTreatment`, its environment value, and `lumenGemBoost` are removed. `SummarySentence` selects one of three forms from the environment (lit, flat, flat with a line), and the caustic is an open trail of light, not a radial pool. The cover sticker, the lead form of `NativeEntityMark`, and the wash of `lumenCard(hue:)` are as before ([chip record](lumen-elements-chip.md#part-8-the-chip-in-the-app-2026-11-29)).
 - **Cost.** S for the chip. S for the cover and the lead mark. S for the tile wash.
 - **Risk.** The owner accepted the change on 2026-11-28; it replaces the keyline and the shadow of the decision of 2026-10-08 and keeps its tilt. Section 9 must name the caustic as a Lumen mark, because it is a gradient. The contrast of the chip name on the caustic must be in a test; the strongest value does not go above the value of today.
 
@@ -290,15 +291,15 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 ### 2.2 Transactions: the day line
 
 - **Value.** For each day of the period: the amount that went out and the amount that came in. Today the lead is the period row only; the contract adds one summary row (Income, Expense, Difference) and no chart.
-- **Picture.** One thread across the page is the period. The spending of a day hangs below the thread as a short ink thread. The income of a day rises above it in the positive color. This is "gains rise, losses hang" of section 5, and the side is the cue with no color. A future day is a ghost stub and today has the quiet slot, as in the Over time chart. It is the Over time chart in one line, with the same data.
+- **Picture (owner selection 2026-11-29: the form Fringe of the [day line record](lumen-elements-dayline.md)).** One thread across the page is the period: ink to today, and a track after today. The spending of a day hangs below the thread as a strand that ends in the color of its largest category. The income of a day rises above it as a stem with a head in the positive color. This is "gains rise, losses hang" of section 5, and the side is the cue with no color. Today is a head at the end of the ink. One large day has the break mark and its amount, with the scale rule of the Over time chart. It is the Over time chart in one line, with the same data. A period of more than 62 days shows one slot for each calendar week.
 - **Why this picture.** The list below is the same period in rows. The line shows where the weight of the period is before a scroll, and it is the index of the list.
-- **At rest.** Static ink. Height 44 pt.
-- **Touch.** A tap on a day scrolls the list to that day. A drag scrubs the days with the scrub lens of section 10 and a selection haptic for each day with records; on release the list scrolls to the selected day. A filter or a search changes the line to the result set.
+- **At rest.** Static, with no loop (owner selection 2026-11-29). Height 64 pt, and 24 pt for a period with no records.
+- **Touch (owner selection 2026-11-29).** A tap on a day sets the day filter of the list to the nearest day with records, with a selection haptic. The list does not scroll, and the line stays on the screen with each day of the period. A second tap on the selected day removes the filter. A tap on a week sets the date range of the filters to that week. A drag does not scrub the days. A filter changes the line to the result set. Search hides the line, and so do the Draft, Planned, and Dated after today states. This replaces the first text of 2026-11-28, in which a tap scrolled the list and a drag scrubbed the days.
 - **Tilt.** None.
 - **Scroll.** It leaves with the lead. The collapsed bar keeps the period as its subtitle.
-- **Reduce Motion.** No lens; the selected day gets a head. **Increase Contrast.** Heavier threads and a 2 pt baseline. **Reduce Transparency.** No change. **Accessibility text size.** The line keeps 44 pt below the summary row; it has no text.
-- **States.** Hidden amounts: the baseline only; a tap on a day still scrolls. Incomplete: a dashed baseline for the days with no total. Empty: the baseline.
-- **Accessibility.** One adjustable element. Each step moves one day with records and speaks the date and the two amounts.
+- **Reduce Motion.** No change: the line does not move, and the selected day gets a head. **Increase Contrast.** Ink only, with heavier strokes and no category color. **Reduce Transparency.** No change. **Accessibility text size.** The strokes follow the text size and the line keeps its height above the summary tiles; its only text is the amount of a large day.
+- **States.** Hidden amounts: the thread and one short mark of one length for each day with records; a tap on a day still filters. Incomplete: a dashed part of the thread for the days with no total. Empty: the thread and the head of today.
+- **Accessibility.** One adjustable element. Each step moves one day with records and speaks the date, the count of its records, and the two amounts.
 - **Cost.** M: one `Canvas`, the daily totals that the Over time chart has, and the scroll link through `lumenSectionID`. **Risk.** The scroll link in a long `List`. The owner accepted the mark on this root on 2026-11-28; it stays static, with no loop and no tilt response, because a person opens this root many times a day.
 
 ### 2.3 Planning: the reserve
@@ -460,7 +461,7 @@ The owner answered these questions in the session of this record. An answer in b
 
 | # | Question | Owner answer |
 | --- | --- | --- |
-| 1 | The sticker in the sentence chip and on the trip cover | **The gem with the tilt of 6 degrees.** The keyline and the shadow go |
+| 1 | The sticker in the sentence chip and on the trip cover | **The gem with the tilt of 6 degrees.** The keyline and the shadow go. **Changed on 2026-11-29 for the chip:** round, with no tilt; the tilt stays only on a trip cover |
 | 2 | The thread as the stroke of the hero of each root | One thread for each root |
 | 3 | A mark on Transactions | Add the day line |
 | 4 | Planning: what the reserve replaces | The pace chart and the 14 pt bar |
@@ -470,7 +471,7 @@ The owner answered these questions in the session of this record. An answer in b
 | 8 | The ring in the field | For a hero and a rare moment only; a card press has the lens and no ring |
 | 9 | The tile wash | Only as the caustic of a gem; a wash with no source goes |
 | 10 | The tilt on data marks | **The hero threads respond to a tilt** |
-| 11 | The thin film | **One pass on the goal ring in the goal moment** |
+| 11 | The thin film | **One pass on the goal mark in the goal moment.** Corrected on 2026-11-29: the mark is Focus, not a ring, and the film has the three colors of the light of the page, not the spectral color ([goal record](lumen-elements-goal.md#76-owner-selection-2026-11-29)) |
 | 12 | The light vector in a right-to-left layout | **It mirrors** |
 | 13 | The static mark in widgets and story covers | In the two places |
 | 14 | The control of the tilt response | **One switch in Settings**, next to Haptics; the system settings still stop the response |
@@ -481,7 +482,7 @@ The owner answered these questions in the session of this record. An answer in b
 | 19 | The scope of the Settings switch | The tilt only |
 | 20 | The name of the Settings switch | "Tilt effects" / "Эффекты наклона" |
 | 21 | A loop that does not keep the frame time | **Make the implementations faster first; then the Metal layer of point 6.** No motion is cut |
-| 22 | The form of the thin film pass | **The strong form: 1.5 s, full color, on the ring and on the edge of the goal card** |
+| 22 | The form of the thin film pass | **The strong form: 1.5 s, full strength, on the goal mark and on the edge of the goal card.** Corrected on 2026-11-29: the film has the three colors of the light of the page, not the spectral color |
 | 23 | The lean of the curtain in a right-to-left layout | It mirrors with the light vector |
 | 24 | The loop of the hem under the new loop rule | A light along the hem from the past to today, with its speed from the rate of change of the net worth |
 
@@ -523,11 +524,10 @@ The prototypes are SwiftUI code in `Sources/VeyrandiUI/DesignSystem/LumenLab*.sw
 | --- | --- | --- |
 | Planning: the reserve | `reserve` | The 24 threads, the step edge, the even pace line, the planned step, the heads at today, the overspend threads, a scrub, and five states (`-lumen-lab-state under`, `overPace`, `overLimit`, `empty`, `hidden`) with the mood of each state |
 | Analytics: the spectrum | `spectrum` | The lead bundle, the wedge, the five groups, the legend rows, a selection, and the hidden state |
-| Capital: the hem | `hem` | The assets and liabilities rays, the hem, the light on the hem, a scrub, and five states (`growth`, `slow`, `negative`, `single`, `hidden`). From 2026-11-29 the page shows the Sheet of [the hem record](lumen-elements-hem.md), with a range control and more states |
-| Capital: the lead on the optics light | `capital` | Added on 2026-11-29: the hem lead on the light optics prototype of `main`, with the range control, the press and hold, sample cards, and the hand-off on a scroll |
-| Transactions: the day line | `dayLine` | The line, the day ticks, the income marks, and the scroll of a list to a day |
-| Sentence chip: the gem | `gem` | The sticker of today, the gem with three caustic strengths, and the flat chip |
-| Goal moment: the film pass | `goal` | The ring that closes and the film pass on the ring and on the card edge |
+| Capital: the hem | removed | The hem is production code from 2026-11-29 (`LumenHem`); the lab pages `hem` and `capital` are gone. The page "Four loops on one page" shows the production mark |
+| Transactions: the day line | None; the page `dayLine` left the lab on 2026-11-29 | The form Fringe is in the Transactions root; the [day line record](lumen-elements-dayline.md) has the audit and the variants |
+| Sentence chip: the gem | `gem` | The sticker of today, the gem with three caustic strengths, and the flat chip. **Since 2026-11-30:** the production `SummarySentence` with synthetic chips (each hue, the label tone, the card size, an accessibility text size, a right-to-left sentence, a name that does not fit) and two controls that change the category, one of them in an animation of the caller |
+| Goal moment: the film pass | `goal` | Removed on 2026-11-29: the goal mark and its moment are in production ([goal record](lumen-elements-goal.md#part-8-production-2026-11-29)) |
 | Overview: the current and its wave | `current` | The hero current with a switch for its slow wave |
 | Four loops on one page | `loops` | The current, the reserve, the spectrum, and the hem on one page |
 | The light only | `aurora` | The aurora of today alone, as the baseline of a measurement |
@@ -540,7 +540,7 @@ To open the gallery on the check device:
 xcrun devicectl device process launch --device <device-udid> --terminate-existing dev.po4yka.veyrandi -- -lumen-lab menu
 ```
 
-Production code got three parts that change no default. The sentence chip has a third treatment, `.gem`, and the `lumenLight` environment value; the default stays the sticker. `LumenHeroCurrent` has a `wave` parameter that is true by default. `LumenEffects.metal` has the `lumenFilm` function. The read of the device attitude is in `App/VeyrandiApp.swift` in a DEBUG condition, because the module rules do not let VeyrandiUI import CoreMotion.
+Production code got three parts that change no default. The sentence chip has a third treatment, `.gem`, and the `lumenLight` environment value; the default stays the sticker (the treatments are removed since 2026-11-30, and `lumenLight` stays). `LumenHeroCurrent` has a `wave` parameter that is true by default. `LumenEffects.metal` had the `lumenFilm` function; since 2026-11-29 it has `lumenGoalFilm`, the film of the goal moment in the colors of the light, and production uses it. The read of the device attitude is in `App/VeyrandiApp.swift` in a DEBUG condition, because the module rules do not let VeyrandiUI import CoreMotion.
 
 Checks: `swift test --build-system native --filter LumenLabMathTests` on the host, 8 tests, exit 0; `tools/lint.sh`, exit 0; `xcodebuild build` for the device and for an iOS 27.0 Simulator, each succeeded. The default host build system stops at the Metal compile step for each `.metal` file of the package; that failure is older than this work.
 
@@ -596,7 +596,7 @@ Not measured: the energy (no power trace was recorded; the CPU share is the near
 4. **The caustic of the gem is not visible at the value of today.** At 14 % (light) and 22 % (dark) the capsule looks like the flat capsule of today. At twice that value the color reads as light from the gem, and at three times it is clear. The proposal of [R1](#r1-the-gem-and-its-caustic) held the strongest value at the value of today to keep the contrast; a visible caustic needs a higher value and a contrast test for the chip name.
 5. **The gem reads cleaner than the sticker at the size of the sentence.** With the tilt and with no keyline and no shadow, the tile has a clear edge on the page in light and dark appearance.
 6. **The spectrum works as drawn.** The groups, the rows, and the selection agree. The fan uses 56 % of the width and the rows use the other part.
-7. **The day line scrolls the list, and then it is not on the screen.** A tap on a day moved the list to that day, and the line left with the lead, as [2.2](#22-transactions-the-day-line) states. The person cannot use it again before a scroll to the top.
+7. **The day line scrolls the list, and then it is not on the screen.** A tap on a day moved the list to that day, and the line left with the lead, as the first text of [2.2](#22-transactions-the-day-line) stated. The person cannot use it again before a scroll to the top. The owner selection of 2026-11-29 replaced the scroll with a filter.
 8. **The film pass is strong.** In the frozen frames the whole ring has the film colors. This is the form that the owner selected.
 
 ### 4.5 What stays open

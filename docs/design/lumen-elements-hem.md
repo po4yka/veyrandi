@@ -307,6 +307,48 @@ The owner asked for this work on the same day: write the three rules into their 
 
 The color filter of the Simulator does not show in a screenshot, so the gray frames come from a conversion of the color frames.
 
+## Part 7. The hem in the app (2026-11-29)
+
+The hem is production code from the OpenSpec change `build-hem-on-capital-lead`. The lab pages `hem` and `capital` and the lab hem files are removed. Parts 1 to 6 describe the lab work; a name with `LumenLab` in them is a name of that time.
+
+### 7.1 Build steps
+
+| # | Step | Where |
+| --- | --- | --- |
+| 1 | The rule text: the net worth history shows the hem, and the Capital lead has no balance bar | [Section 5](spec/05-cash-flow-and-chart-language.md), the [decision log](decision-log.md) |
+| 2 | The math leaves the DEBUG condition and the lab names: the geometry, the range frame, the light, the speed, the mood, and the nearest snapshot of a touch | `LumenHemMath.swift`, `LumenHemMathTests` |
+| 3 | A history row carries the assets and the liabilities of its snapshot | `NativeNetWorthHistory.Row` |
+| 4 | The mark: three still canvases (the sheet, the hot sheet, the line), the marker, and the gestures | `LumenHemScene.swift`, `LumenHem.swift` |
+| 5 | The kit: `LumenThreadPaint` for the strokes and the colors, `LumenHeroClock` for the loop, `.lumenHeroBand()` on the sheet, `.lumenHeroHandOff()` on the lead | The same files, `NativeCapitalLead.swift` |
+| 6 | The plot of the history chart draws the hem; the readout of a selection adds the assets and the liabilities | `NativeNetWorthHistoryChart.swift`, `NativeNetWorthHistoryReadout.swift` |
+| 7 | The Capital lead loses the balance bar; the Capital root gives the mood of the net worth to its light | `NativeCapitalLead.swift`, `CapitalRoot.swift` |
+| 8 | The lab variant goes: two pages, five files, one test file | `LumenLabGallery.swift` |
+| 9 | The checks: host tests, snapshot images, a UI test, AXe | Section 7.4 |
+
+### 7.2 What changed from the lab
+
+- **No cached pictures.** The lab drew each layer into a picture. The band of the kit needs a layer with no state, and the measured gain of the pictures was about one point. Production draws each layer as an equatable canvas, and the loop moves one mask above a still canvas.
+- **The paint of the kit.** The thread end is the bright color of the kit: white in dark appearance (the lab mixed 25 % of the mood color into it). A part with no light has the dim value of the kit: 40 % of the ink, and 70 % with Increase Contrast. The glow has the blur and the weight of the kit.
+- **The band is 25 %** (`LumenHeroBand.limit`), with no control. The lab control from 15 % to 50 % is gone.
+- **No scroll response.** The hem does not read the speed of a scroll. The lead falls back with the position of the scroll.
+- **The selection is the selection of the chart.** A tap selects the nearest complete snapshot and a second tap clears it; a press of 0.25 s and a drag scrub, with the selection haptic. The lab press of 350 ms that showed the cents is gone: the readout shows the exact amounts.
+- **The range is the range of the history.** The control shows only when the history offers the recent range. The scale reads only the snapshots of the range, and each ray moves on a change.
+- **A snapshot with a net worth and unknown sides** (a position with an unknown sign) keeps its lit part and its place on the line. Dashed verticals take the place of the parts with no light, as for an incomplete month; the mark does not make up a split.
+- **Hidden amounts** draw the same tracks for each month, so the mark does not show which months are incomplete.
+- **Seven points at most.** The capital snapshot gives six earlier month ends and the current day. The rule for more than 40 snapshots and the 60 month state have a host test and a snapshot image, and no data in the app.
+- **The mark has one accessibility element.** Its value is the date, the net worth, the assets, and the liabilities of the selected snapshot or of the newest one. The adjustable action moves the selection by one complete snapshot of the range.
+
+### 7.3 What does not show in the app
+
+- **The band of a tilt and the ring of a press.** The hem reads the tilt from the light optics responses and sends the point of a press to them. The Capital root has no light optics (only the Overview root has them, with no motion source), so no band and no ring show there. They show when a root gives the responses.
+- **The single state.** With fewer than three complete snapshots the app shows the two-point comparison, so the single ray of the lab does not exist in the app.
+
+### 7.4 Gates
+
+The [integration record](lumen-elements-integration.md#6-gates-for-each-element) has the gates. The evidence of gates 1, 2, 3, 6, and 8 is in `openspec/changes/build-hem-on-capital-lead/evidence.md`. Gates 4, 5, and 7 need the device and are open.
+
+For the device trace: launch the app with the example book (`-native-test-store <UUID> -native-test-demo`), open the Capital root, and keep the lead on screen. The hem loop is the only hero loop of that root. The states to see are the loop at rest, a change of range between "3 months" and "All", a scrub across the mark, and the scroll hand-off.
+
 ## Evidence
 
 Local only, in `.local-output/hem/` of the worktree `lumen-hem-variant-662e2b`:
@@ -322,7 +364,7 @@ Launch arguments of this record, after `-lumen-lab hem`: the variant argument `-
 
 Checks:
 
-- `swift test --build-system native --filter 'LumenLabHemMathTests|LumenLabMathTests'`: 18 tests in 2 suites passed, exit 0, on the final code. `LumenLabHemMathTests` has 10 tests: the true lengths on one scale, the equal parts with no light, the threads, an incomplete snapshot, the edge states, the band, the thin parts of a long range, a range, a change of range, and the light.
+- `swift test --build-system native --filter 'LumenLabHemMathTests|LumenLabMathTests'`: 18 tests in 2 suites passed, exit 0, on the final code. `LumenLabHemMathTests` has 10 tests: the true lengths on one scale, the equal parts with no light, the threads, an incomplete snapshot, the edge states, the band, the thin parts of a long range, a range, a change of range, and the light. These are the lab tests of that time; the production tests are `LumenHemMathTests` (Part 7).
 - `mise exec -- ./tools/lint.sh`: exit 0.
 - `xcodebuild build` for the iPhone 17e Simulator: succeeded.
 - Operated with AXe: one tap on a snapshot of the Sheet in each appearance. The marker, the selected ray, and the three amounts changed.

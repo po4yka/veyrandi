@@ -14,7 +14,7 @@ struct DifferenceRegressionTests {
             (
                 Fixture.english,
                 "You earned MGA\u{00A0}123.45 and spent MGA\u{00A0}123.46. "
-                    + "The largest share went to Housing MGA\u{00A0}123.46.",
+                    + "The largest share went to Housing: MGA\u{00A0}123.46.",
                 "−MGA\u{00A0}0.01"
             ),
             (
@@ -59,7 +59,7 @@ struct DifferenceRegressionTests {
         let chip = SummaryChip(kind: .category(EntityID(), color: .brown), name: "Misc...", glyph: "tag")
         let content = try content(chip: chip, locale: Fixture.english)
         #expect(content.menu.map(\.title).contains("Open Misc..."))
-        #expect(content.accessibilityLabel.hasSuffix("went to Misc... €752.50."))
+        #expect(content.accessibilityLabel.hasSuffix("went to Misc...: €752.50."))
     }
 
     @Test("Without expense there is no largest-share sentence")

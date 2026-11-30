@@ -30,7 +30,7 @@ data must not become a fabricated financial result.
 | Net worth | This month's change, split into cash flow and valuation | Compact tile: monthly change columns | Yes: the change in the selected month |
 | Liabilities | What is owed, its change since the first snapshot, and the next payment | Compact tile: the amount owed, the change in words, and a trend line | No: as of today |
 | Assets | The asset mix as shares that add up to 100% | Compact tile: a neutral share strip and rows | No: as of today |
-| Goal | The progress of the first goal and its next step | Compact tile: the saved amount of its target, a progress ring with what is left, and the next contribution | No: the goal has its own dates |
+| Goal | The progress of the first goal and its next step | Compact tile: the saved amount of its target, the goal mark ([section 5](05-cash-flow-and-chart-language.md)) with what is left and the percent, and the next contribution | No: the goal has its own dates |
 
 **Owner request (2026-10-11):** compact tiles follow Cash flow in the initial
 arrangement, two in a row, and each answers its own question (audit 2026-10-11).
@@ -40,7 +40,7 @@ segments; the month's categories stay in the summary sentence and the Categories
 block. Net worth shows the change by month and splits this month's change into
 cash flow and valuation. Liabilities shows what is owed as a trend line with its
 direction in words, under the name that Capital uses. Assets shows a neutral share
-strip with its largest parts, and the first goal shows a progress ring. A tile
+strip with its largest parts, and the first goal shows the goal mark. A tile
 header with a symbol, the title, and a chevron opens the detail. At larger text
 sizes the tiles use one column. Customize treats each tile as a block. The Top
 spending ring is an exception to the chart defaults of section 5, and the
@@ -80,6 +80,9 @@ exact accessible value of the decision of 2026-10-12.
   insights, and the sheets that a tile opens. The parts of one total add up to 100.00
   by the largest remainder method at 0.01.
 - The spoken value equals the shown value. The detail shows the exact ratio.
+- **Owner decision (2026-11-29):** the labels of the spectrum, the hero mark of
+  the Analytics root, show whole percents that add up to 100. The label is a
+  compact surface on a full view; the Categories block below it keeps two decimals.
 - One percent sign rule serves every view. In Russian, a narrow no-break space
   (U+202F) sits between the number and the sign. In English no space does. A
   test records the string that the platform formatter gives for Russian. Where the
@@ -88,8 +91,8 @@ exact accessible value of the decision of 2026-10-12.
 **Design default:** the normal, hidden, and empty Overview use one arrangement.
 Each block has a version for each mode, or none when the mode has nothing true to
 show. Cash flow leads when it is first in the order and is a section otherwise, in
-every mode. In hidden mode the tiles keep their column and ring tracks and show no
-figure, share, direction, or category name. An empty period keeps the blocks whose
+every mode. In hidden mode the tiles keep their column tracks and the threads of the
+goal mark with no light, and show no figure, share, direction, or category name. An empty period keeps the blocks whose
 values do not come from its records: Accounts, Upcoming, the context, Net worth,
 Assets, the goal, and Liabilities. Week and Top spending show their empty states
 when their week has no records, also on a past period.
@@ -133,7 +136,7 @@ category, an account, or a trip. A screen shows at most one summary sentence car
 a story page (section 7) is its own form.
 Rows or a chart follow it. The `DifferenceCard` snapshot tests show the
 Overview hero and its sentence in the value, state, text size, and hidden cases.
-Sticker styles and kinds, sentences with several stickers, and count, percent,
+Chip kinds, sentences with several chips, and count, percent,
 days, and pace heroes stay proposals (section 15). The card surface is settled:
 see Surface below.
 
@@ -157,15 +160,32 @@ see Surface below.
   with a line height of 1.2. An amount in a sentence uses the sentence size and
   weight, with its currency at the same size. The hero figure style applies to a
   standalone figure only. All data spans use the label color, income
-  included. The chart and the rows below the sentence carry the positive color. A
-  chip uses Geist Medium at 0.86 of the sentence size. **Owner decision
-  (2026-10-07):** on a card in the page, the sentence uses the Title 3 text style
-  (20 points).
-- Chip: a capsule around an icon and short text, with its height set by the line.
-  The glyph uses the category color for a category (Lucide) or the label color for
-  another entity. The fill is the category tile color or a neutral fill. The chip
-  text uses the label color. The plain form of the fit rule keeps the glyph with the
-  first word. **Owner decision (2026-10-07):** the glyph of an inline chip is a
+  included. The chart and the rows below the sentence carry the positive color.
+  **Owner decision (2026-11-29):** the name in a chip uses the size and the weight
+  of the sentence. This replaces Geist Medium at 0.86 of the sentence size.
+  **Owner decision (2026-10-07):** on a card in the page, the sentence uses the
+  Title 3 text style (20 points).
+- Chip: a mark and short text in a capsule shape, with its height set by the line.
+  **Owner decision (2026-11-29):** the mark of a category is a round bead with no
+  tilt. The bead is a solid disc of the category color with the glyph (Lucide) in
+  the on-identity color and a thin rim of light on the lit side. It has no
+  reflection, colored edge, or inner light: the owner rejected the glass form of
+  the lab (2026-11-29). The owner has not confirmed the solid disc yet
+  ([chip record](../lumen-elements-chip.md#state-2026-11-30)).
+  A trail of light of the category starts at the bead, has the shape of the capsule,
+  and is clear at the trailing end, so the chip has no trailing edge. A mark after
+  the chip, such as a colon, is flush to the last letter of the name. The chip of
+  another entity has a neutral bead in a closed capsule with the neutral fill. The
+  chip text uses the label color. In a right-to-left layout the bead is at the
+  right end and the light goes to the left. With Increase Contrast or Reduce
+  Transparency the bead has no rim and the capsule is a closed opaque fill;
+  Increase Contrast adds a line of 1 pt in the category color. The one unit of
+  each inner space is one eighth of the capsule height: one unit from the bead to
+  the capsule edge, two units from the bead to the name. The
+  [chip record](../lumen-elements-chip.md) holds the measured values, and the token
+  source holds the strength of the light with its contrast check. The plain form
+  of the fit rule keeps the glyph with the first word; there the glyph uses the
+  category color for a category or the label color for another entity. **Owner decision (2026-10-07):** the glyph of an inline chip is a
   custom symbol made from the Lucide icon. It scales and aligns with the text.
 - **Owner decision (2026-10-06):** a chip shows its capsule only when the whole chip,
   with the punctuation after it, fits on one line. Then the chip does not break.
@@ -210,7 +230,8 @@ see Surface below.
   in place of the hero. **Owner decision (2026-10-07):** a future month without
   records does the same.
 - Motion: when a value changes, only the changed digits roll, as in Amount update
-  (section 10). Words do not animate. A replaced chip crossfades. A change of state,
+  (section 10). Words do not animate. A replaced chip plays the chip cast
+  (Chip change in section 10). A change of state,
   such as Incomplete or Estimate, crossfades the whole sentence. Hiding and showing
   amounts follow Hide or show amounts in section 10. No reveal, typing, or stagger on
   first view.

@@ -279,7 +279,12 @@ The owner looked at light appearance of the prototype on the device and said tha
 - The owner selected the values of light appearance at the device: a strength of 5, the rays at 0.7, 65 % of white in the bright color, and 1.4 stops. The [light optics research](light-optics-research.md) holds them.
 - The owner selected the values of dark appearance at the device: a strength of 1, the rays at 0.8, and a glow of 3. The glow moves the light to the alpha that the text limit permits.
 - The owner asked to move the selected look to the real Overview root. The Overview root in a compact width has the light and the optical veil; the responses to a tilt and to a touch stay in the gallery until their own stage.
+- The owner asked for the responses to a tilt and to a touch on the Overview root. The App target reads the device motion sensor only while the light moves, and the values stay in memory. A short hold on a card sends the ring, with no haptic.
 - The owner looked at the Overview root on the device and said that the light jumps to each side during a scroll and does not feel native. The lean of the folds with the speed of the scroll is removed: the light stays in place while its page scrolls, and a card changes as it moves under the light.
+
+On 2026-11-30 the owner looked at the light on the device and said that the bright long streaks can look like defects of the display, and asked for a light that is more like an aurora: more of a background, more fill, and the structure of an aurora in the sky.
+
+- The light is an aurora in a lit sky: a soft glow that fills the sky, bands with a clear lower edge, and rays as a fine texture in a band. The [Lumen foundation](overview-visual-foundation.md#light-optics) holds the rule, and the [light optics research](light-optics-research.md) holds the values.
 
 The owner also decided that each screen supports a right-to-left layout and long text before a language needs it, so that languages such as Arabic, Japanese, and Chinese can enter later with their translation only (section 11).
 
@@ -301,6 +306,54 @@ The owner answered the questions of the [integration record](lumen-elements-inte
 
 - The highlight band of a tilt changes a hero thread by 25 % at most, for each hero bundle. This is one value. It replaces the start value of 30 % of the entry above, the 15 % of the first limit, and the separate value of the spectrum. The [Lumen foundation](overview-visual-foundation.md#motion) has the rule; `LumenHeroBand.limit` has the value.
 - Only the hero of a root moves in a loop. Each other mark moves only as the result of an event. The aurora stays a loop: it is the light, not a mark. The [Lumen foundation](overview-visual-foundation.md#motion) and [section 10](spec/10-motion-and-feedback.md) have the rule.
+
+The owner looked at the sentence chip in the Lumen lab over six rounds and answered the questions of the [chip record](lumen-elements-chip.md) and of the [integration record](lumen-elements-integration.md#9-owner-answers-2026-11-29). The chip of a summary sentence gets a new form in production (section 4, Chip; section 9; section 10, Chip change).
+
+- The chip is not a sticker. Its mark is a round bead with a trail of light that has no trailing edge (look J of the record). The sticker stays on the trip cover.
+- The owner looked at the glass bead of the record in the production sentence and found it out of the style of the app. The reflection, the colored edge, the inner light, and the focus spot of Part 7 of the record are not in the app. The built bead is a solid disc of the category color with a thin rim of light; the owner has not yet said if this disc agrees with the style, so the disc is not an owner decision.
+- The gem in the chip is round and has no tilt. The tilt of 6 degrees stays only on a trip cover. This replaces decision 1 of the Lumen elements plan for the chip.
+- A change of the chip plays the cast: one motion with one front. It takes 0.45 s, the long duration, not the 0.9 s of the Lumen duration.
+- The chip moves only as the result of an event, as the loop rule of the entry above states.
+- The name in a chip uses the size and the weight of the sentence. This replaces Geist Medium at 0.86 of the sentence size (2026-10-07).
+- When an amount follows a chip, the English strings use the colon of the decision of 2026-10-14, as the Russian strings do.
+
+The owner compared four SwiftUI variants of the Overview header on the Simulator and selected the header with no row that holds one control only (OpenSpec change `compact-root-header`). On an iPhone 18 Pro the caption of the hero moves from 398 points to 257 points from the top.
+
+- The display unit switch is at the trailing edge of the period row. This replaces "above the period row" of 2026-11-27. A root with no visible period row, and each root at an accessibility text size, keeps the switch in a row of its own.
+- The owner then selected the switch in the large title row, which gives the period row its full width. It was built and is not used: on iOS 27.0 assistive technology cannot reach a control in that place.
+- The example notice and its exit are in the bottom accessory of the tab bar, and no root holds the notice in its content. This replaces the rule of 2026-11-23 for the example banner. [Section 3](spec/03-information-architecture.md) holds the two rules.
+- A variant with the period row in the large subtitle of the navigation bar was not selected: its text does not grow at an accessibility text size.
+
+The owner looked at the Simulator images of the spectrum, the hero mark of the Analytics root, and answered the questions of the [spectrum record](lumen-elements-spectrum.md#owner-decisions-2026-11-29). The spectrum is in the Analytics lead; these answers set its form and change two rules.
+
+- The spectrum is the hero mark of the Analytics root: a bundle of 24 threads that divides at a glass prism into the four largest categories and Other, with the labels beside the fan ([section 5](spec/05-cash-flow-and-chart-language.md)).
+- The threads are soft: a body under each group, a strength that grows from the prism to the head, and two strong edge threads. Threads at full strength on the bare page read as a grating.
+- The loop of the spectrum is one front of light for each group, not one light for each thread.
+- A label of the spectrum shows a whole percent, and the percents add up to 100. This is an exception of the percent rules of [section 4](spec/04-modular-dashboard.md) for a full view.
+- A category with an amount has one thread or more, so the picture of a small category is larger than its share. Its label has the exact values.
+- A tap on a group opens the records of its category. The mark keeps no selection, and the hero figure stays the total of the period.
+- With hidden amounts the spectrum is a neutral fan of equal groups. It shows the count of the groups and no share.
+- The highlight band of the spectrum is the band of each hero bundle, at 25 %. The separate band on the glow layer, which the owner selected first, is replaced by the answer of the integration record above.
+
+The hem is built as the mark of the net worth history (2026-11-29), from the owner decisions of 2026-11-28 and of the entry above. This entry records what the build changes in the rules.
+
+- The net worth history shows the hem in place of a plain trend line, on the Capital root and on the net worth page of Overview ([section 5](spec/05-cash-flow-and-chart-language.md)). The mark has no amount axis; the readout of a selection gives the date and the three amounts.
+- The balance bar leaves the Capital lead. The net worth page of Overview keeps it.
+- The light behind the Capital root takes its mood from the sign of the net worth. Hidden amounts give the neutral mood, so the light does not show the sign.
+- The band of a tilt and the ring of a press need the light optics responses. The Capital root has no light optics, so the two do not show there.
+
+The owner selected the goal mark and answered the open points of the [goal record](lumen-elements-goal.md#76-owner-selection-2026-11-29) from Simulator images. Four answers change a rule.
+
+- The goal mark is Focus: a bundle of threads that a glass lens gathers to one target point. It replaces the progress ring of a goal on the Overview tile and on the goal page. Below the target the light stops before the target point; only a reached goal fills the point ([section 5](spec/05-cash-flow-and-chart-language.md), [section 4](spec/04-modular-dashboard.md)).
+- The goal tile of the Overview has the compact form Strip: the mark of the goal page at a smaller size across the tile, with the caption and the percent in one row below it. The compact mark has no loop.
+- The film of the moment "goal reached" has the three colors of the light of the page, not the spectral color. The strong form stays: one pass of 1.5 s at full strength on the mark and on the edge of the goal card ([section 10](spec/10-motion-and-feedback.md)). This corrects decisions 11 and 22 of the [Lumen elements plan](lumen-elements-plan.md).
+- A goal has the neutral mood: the mark has the palette tint on the goal page and in the tile, and the mood does not change when the goal is reached.
+
+The owner looked at the Simulator sheets of four variants of the day line, the hero mark of the Transactions root, and answered the three questions of the [day line record](lumen-elements-dayline.md#owner-selection-2026-11-29). Two answers change a rule.
+
+- The day line is the form Fringe: one thread for the period, a strand below it for the expense of each day that ends in the color of its largest category, and a stem above it for the income. It replaces the first form of the [Lumen elements plan](lumen-elements-plan.md#22-transactions-the-day-line), which was ink only at 44 pt. [Section 6](spec/06-entry-editing-and-review.md) has the rule.
+- A tap on a day of the day line filters the list to that day, and the line stays on the screen. It replaces the scroll of the list to that day.
+- The day line has no loop. This keeps the decision of 2026-11-28.
 
 The owner selected the form of the reserve, the hero mark of the Planning root, from the Lumen lab on the Simulator and on the iPhone 17 Pro Max, and answered the questions of the [reserve record](lumen-elements-reserve.md#owner-answers-2026-11-29). The reserve is in the app now; these decisions change the rules of [section 5](spec/05-cash-flow-and-chart-language.md) and [section 10](spec/10-motion-and-feedback.md).
 

@@ -8,11 +8,26 @@ SHELL_CASES = {"testShellPhoneLight", "testShellPhoneDark", "testShellPhoneAcces
                "testShellPhoneRightToLeft", "testShellPadPortrait", "testShellPadLandscape", "testPrivacyCover"}
 CARD_CASES = {"testCardValuesEnglish", "testCardValuesRussian", "testCardLongNameNarrow", "testCardLongNameWide",
               "testCardAccessibility3", "testCardEstimate", "testCardIncomplete", "testCardError", "testCardHidden",
-              "testCardPageDark", "testCardUncategorized", "testSentenceAccountChip", "testHeroOverflowAccessibility3"}
+              "testCardPageDark", "testCardUncategorized", "testSentenceAccountChip", "testHeroOverflowAccessibility3",
+              "testCardValuesDark", "testSentenceChipLarge", "testSentenceRightToLeft", "testSentenceIncreaseContrast"}
 ORB_CASES = {"testOrbsLight", "testOrbsDark", "testOrbsIncreasedContrast", "testOrbStatusEnglish", "testOrbStatusRussian",
              "testOrbStatusEnglishDark", "testOrbStatusRussianDark", "testOrbSequencesLight", "testOrbSequencesDark",
              "testOrbSequencesIncreasedContrastLight", "testOrbSequencesIncreasedContrastDark"}
-CASES = SHELL_CASES | CARD_CASES | ORB_CASES
+SPECTRUM_CASES = {"testSpectrumLight", "testSpectrumDark", "testSpectrumIncreasedContrast",
+                  "testSpectrumIncreasedContrastDark", "testSpectrumAccessibility3", "testSpectrumOneCategory",
+                  "testSpectrumDominantCategory", "testSpectrumSmallTail", "testSpectrumHidden", "testSpectrumHiddenDark",
+                  "testSpectrumIncomplete", "testSpectrumNegativeCategory", "testSpectrumEmpty"}
+HEM_CASES = {"testHemStatesLight", "testHemStatesDark", "testHemStatesIncreasedContrast",
+             "testHemStatesIncreasedContrastDark", "testHemStatesAccessibility3", "testHemStatesRightToLeft"}
+GOAL_CASES = {"testGoalTileLight", "testGoalTileDark", "testGoalTileIncreasedContrast", "testGoalTileAccessibility3",
+              "testGoalTileRightToLeft", "testGoalTileSage", "testGoalLeadLight", "testGoalLeadDark",
+              "testGoalLeadIncreasedContrast", "testGoalLeadAccessibility3", "testGoalLeadRightToLeft"}
+DAY_LINE_CASES = {"testStatesLight", "testStatesDark", "testStatesIncreasedContrast", "testStatesAccessibilityText",
+                  "testStatesRightToLeft"}
+RESERVE_CASES = {"testReserveStatesLight", "testReserveStatesDark", "testReserveStatesIncreasedContrastLight",
+                 "testReserveStatesIncreasedContrastDark", "testReserveStatesAccessibilityText"}
+ELEMENT_CASES = SPECTRUM_CASES | HEM_CASES | GOAL_CASES | DAY_LINE_CASES | RESERVE_CASES
+CASES = SHELL_CASES | CARD_CASES | ORB_CASES | ELEMENT_CASES
 # Tests of the bundle that compare no image. They pass in record mode.
 PASSING_TESTS = {"testLargestTextTitleIsReadable", "testRecognizedTextReadsTopToBottomWhateverTheObservationOrder",
                  "testRecognizedTextReadsOneVisualLineLeftToRight"}
