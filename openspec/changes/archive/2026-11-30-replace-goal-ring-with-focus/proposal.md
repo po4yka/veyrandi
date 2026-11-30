@@ -31,6 +31,7 @@ None.
 - `Sources/VeyrandiUI/Overview`: `NativeOverviewTileChart.swift` and the chart row of `NativeOverviewTile.swift`; `OverviewChartGeometry.progressRingTrim` is removed.
 - `Sources/VeyrandiUI/Planning`: `NativeGoalDetail.swift` gets the lead with the mark.
 - `Sources/VeyrandiApplication`: the compact percent of a goal moves from the Overview projection to the goal evaluation, so that the tile and the page show one value.
+- `Sources/VeyrandiUI/Planning`: the goal page scrolls to the lead before the moment.
 - Tests: host tests of the mark math, snapshot cases of the two forms, and a UI test of the spoken value.
-- Documents: sections 4, 5, 9, 10, 11, and 12 of DESIGN.md, the Lumen foundation, the decision log, and the plan record of the Lumen elements.
+- Documents: sections 4, 5, 10, 11, and 12 of DESIGN.md, the Lumen foundation, the decision log, and the plan record of the Lumen elements.
 - No new data access, permission, dependency, or stored format.

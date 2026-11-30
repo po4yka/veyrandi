@@ -498,6 +498,10 @@ Questions 1 and 5 have an owner answer of 2026-11-29 ([7.6](#76-owner-selection-
 - Part 7: Reduce Transparency, a right-to-left layout, and VoiceOver were not checked for a compact form. The copy of the tile has no accessibility label of its own. At an accessibility text size the copy keeps two columns and breaks its texts; the production tile has one column and its own heading at that size, so no image of a compact form at that size is evidence.
 - Part 7: each image has the palette Slate. No image shows the Strip or the film with another palette.
 
+- Part 8: no test asserts the trigger of the moment; the evidence is one screen recording of the Simulator at 12 frames each second. The forms of the moment for Reduce Motion, Dim Flashing Lights, Increase Contrast, Low Power Mode, and a serious thermal state were not run, and the absence of the moment with hidden amounts was not run.
+- Part 8: no physical device and no iPad. The frame rate of the film pass, the haptic, and the look of the film in the colors of the neutral light on a device are not known. VoiceOver did not run; AXe lists the inner texts of the lead beside the combined element.
+- Part 8: the owner did not see the production card of the goal page (the percent and the mark, with no name and no amounts) and did not see the page scroll to the card before the moment.
+
 ## Code
 
 After the production change (2026-11-29, [part 8](#part-8-production-2026-11-29)):
