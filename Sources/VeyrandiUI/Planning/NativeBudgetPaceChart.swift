@@ -5,7 +5,6 @@
 
     struct NativeBudgetPaceChart: View {
         let pace: NativeBudgetPace
-        var showsReadout = true
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
@@ -14,8 +13,8 @@
             VStack(alignment: .leading, spacing: 12) {
                 switch pace.state {
                 case .ready:
-                    if showsReadout { readout }
-                    NativeBudgetPacePlot(pace: pace, compact: !showsReadout)
+                    readout
+                    NativeBudgetPacePlot(pace: pace)
                 case .incomplete:
                     Text.shell("Budget source inputs are incomplete.").foregroundStyle(Color.primary)
                 case .unavailable:

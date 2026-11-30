@@ -5,29 +5,16 @@
     import VeyrandiCore
 
     struct NativeBudgetBar: View {
+        static let height: CGFloat = 8
+
         let shares: NativeBudgetBarShares
-        let style: Style
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var scheme
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
 
-        enum Style {
-            case row, lead
-
-            var height: CGFloat { self == .lead ? 14 : 8 }
-            var bleeds: Bool { self == .lead }
-        }
-
-        private var height: CGFloat { style.height }
-
-        init(shares: NativeBudgetBarShares, style: Style = .row) {
-            self.shares = shares
-            self.style = style
-        }
-
-        fileprivate var colors: OverviewColors { .init(palette: palette) }
+        private var height: CGFloat { Self.height }
+        private var colors: OverviewColors { .init(palette: palette) }
         private var track: Color { colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)) }
         private var fillColor: Color {
             shares.category == nil ? colors.ink : OverviewColors.category(shares.color)
@@ -56,30 +43,10 @@
                 width: Double(width), cap: Double(height), gap: Double(NativeChartStyle.segmentGap))
             return ZStack(alignment: .leading) {
                 if let limit = segments.limit { Capsule().fill(fillColor).frame(width: CGFloat(limit)) }
-                overflowPart(width: CGFloat(segments.overflow ?? 0))
-            }
-        }
-    }
-
-    extension NativeBudgetBar {
-        fileprivate func overflowPart(width: CGFloat) -> some View {
-            bleeding(
-                ZStack {
-                    if width > 0 { Capsule().fill(colors.negative) }
+                if let overflow = segments.overflow, overflow > 0 {
+                    Capsule().fill(colors.negative).frame(width: CGFloat(overflow), height: height)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
-                .frame(width: width, height: height),
-                width: width
-            )
-            .frame(maxWidth: .infinity, alignment: .trailing)
-        }
-
-        @ViewBuilder private func bleeding(_ part: some View, width: CGFloat) -> some View {
-            if style.bleeds {
-                part.inkBleedOnFlip(
-                    status: shares.status, size: CGSize(width: width, height: height),
-                    afterSave: ledger?.justSaved == true)
-            } else {
-                part
             }
         }
     }

@@ -6,15 +6,12 @@
     struct NativePlanningLeadBlock: View {
         let lead: NativePlanningLead
         let plan: BudgetPlan?
-        let shares: NativeBudgetBarShares?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @State private var scope = false
 
         var body: some View {
-            NativeBudgetLeadCard(
-                lead: lead, name: NativeBudgetLeadName.text(plan, hidden: hidden, locale: locale), shares: shares
-            ) {
+            NativeBudgetLeadCard(lead: lead, name: NativeBudgetLeadName.text(plan, hidden: hidden, locale: locale)) {
                 if plan != nil {
                     Button {
                         scope = true

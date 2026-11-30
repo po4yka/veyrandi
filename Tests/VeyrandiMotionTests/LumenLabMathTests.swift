@@ -52,34 +52,6 @@
             #expect(LumenHeroBand.center(tilt: 4) == LumenHeroBand.center(tilt: 1))
         }
 
-        @Test("The reserve counts its lit threads from the remaining part of the limit")
-        func reserveThreads() {
-            let reserve = LumenLabReserve(limit: 1200, days: 30, spent: [100, 300, 600, 1150, 1300])
-            #expect(reserve.lit(spent: 0) == LumenLabThread.count)
-            #expect(reserve.lit(spent: 1) == LumenLabThread.count - 1)
-            #expect(reserve.lit(spent: 600) == 12)
-            #expect(reserve.lit(spent: 1199) == 1)
-            #expect(reserve.lit(spent: 1200) == 0)
-            #expect(reserve.over(spent: 1200) == 0)
-            #expect(reserve.over(spent: 1300) == 2)
-            #expect(reserve.over(spent: 9000) == LumenLabReserve.overLimit)
-            let days = (0..<LumenLabThread.count).map { reserve.outDay($0) ?? Int.max }
-            #expect(zip(days, days.dropFirst()).allSatisfy { $0 >= $1 })
-            #expect(days.last == 0)
-            #expect(reserve.overDay(0) == 4)
-            #expect(reserve.overDay(2) == nil)
-        }
-
-        @Test("The mood of Planning has three states by the pace")
-        func reserveMood() {
-            #expect(LumenLabReserve(limit: 1200, days: 30, spent: [20, 40, 60]).mood == .surplus)
-            #expect(LumenLabReserve(limit: 1200, days: 30, spent: [40, 80, 120]).mood == .surplus)
-            #expect(LumenLabReserve(limit: 1200, days: 30, spent: [100, 200, 300]).mood == .neutral)
-            #expect(LumenLabReserve(limit: 1200, days: 30, spent: [500, 900, 1250]).mood == .deficit)
-            #expect(LumenLabReserve(limit: 0, days: 30, spent: []).mood == .neutral)
-            #expect(LumenLabReserve(limit: 1200, days: 30, spent: []).mood == .neutral)
-        }
-
         @Test("The speed of a running light stays between half and twice the base speed")
         func speeds() {
             #expect(LumenLabThread.speed(pace: 0) == 0.5)

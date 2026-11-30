@@ -24,7 +24,9 @@ GOAL_CASES = {"testGoalTileLight", "testGoalTileDark", "testGoalTileIncreasedCon
               "testGoalLeadIncreasedContrast", "testGoalLeadAccessibility3", "testGoalLeadRightToLeft"}
 DAY_LINE_CASES = {"testStatesLight", "testStatesDark", "testStatesIncreasedContrast", "testStatesAccessibilityText",
                   "testStatesRightToLeft"}
-ELEMENT_CASES = SPECTRUM_CASES | HEM_CASES | GOAL_CASES | DAY_LINE_CASES
+RESERVE_CASES = {"testReserveStatesLight", "testReserveStatesDark", "testReserveStatesIncreasedContrastLight",
+                 "testReserveStatesIncreasedContrastDark", "testReserveStatesAccessibilityText"}
+ELEMENT_CASES = SPECTRUM_CASES | HEM_CASES | GOAL_CASES | DAY_LINE_CASES | RESERVE_CASES
 CASES = SHELL_CASES | CARD_CASES | ORB_CASES | ELEMENT_CASES
 # Tests of the bundle that compare no image. They pass in record mode.
 PASSING_TESTS = {"testLargestTextTitleIsReadable", "testRecognizedTextReadsTopToBottomWhateverTheObservationOrder",

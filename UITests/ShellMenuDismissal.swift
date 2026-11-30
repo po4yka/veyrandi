@@ -124,7 +124,7 @@ extension XCTestCase {
             .button, .cell, .link, .textField, .secureTextField, .searchField, .textView, .switch, .toggle, .slider,
             .stepper, .segmentedControl, .picker, .menuItem, .tab,
         ]
-        let marks: Set<String> = ["native.analytics.spectrum"]
+        let marks: Set<String> = ["native.analytics.spectrum", "native.planning.lead.reserve"]
         guard let tree = try? app.snapshot() else { return [] }
         return tree.allDescendants.filter { types.contains($0.elementType) || marks.contains($0.identifier) }
             .map(\.frame)

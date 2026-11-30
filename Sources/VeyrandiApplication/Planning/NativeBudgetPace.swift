@@ -72,6 +72,17 @@ public struct NativeBudgetPace: Hashable, Sendable {
 
     public var isOver: Bool { overBy != nil }
 
+    public func margin(after day: Day) -> NativeBudgetFigure? {
+        guard let limit else { return nil }
+        do {
+            return NativeBudgetFigure(
+                try day.isOver ? day.cumulative.subtracting(limit.exact) : limit.exact.subtracting(day.cumulative))
+        } catch {
+            NativeFailureLog.record("budget day margin", error)
+            return nil
+        }
+    }
+
     public static func currentPeriod(in plan: BudgetPlan, today: FinancialDate) -> BudgetPeriod? {
         let periods = plan.periods.filter { $0.metadata.state.hasFinancialEffect }
             .sorted { $0.definition.dates.start < $1.definition.dates.start }

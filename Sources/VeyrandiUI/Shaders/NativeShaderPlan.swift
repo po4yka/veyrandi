@@ -24,6 +24,17 @@ enum NativeShaderPlan {
         previous == .within && current == .over
     }
 
+    enum Run: Equatable {
+        case still
+        case now
+        case held
+    }
+
+    static func run(plays: Bool, held: Bool) -> Run {
+        guard plays else { return .still }
+        return held ? .held : .now
+    }
+
     static func lensSampleOffset(radius: Double = lensRadius, scale: Double = lensScale) -> Double {
         radius * (1 - 1 / scale)
     }

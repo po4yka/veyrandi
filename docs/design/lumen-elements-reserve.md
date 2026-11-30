@@ -434,6 +434,99 @@ The form of the reserve after the answers of this record:
 
 The weak first day stays: on the first days the mark is mostly the dim wedge. The owner accepted this with the choice of Wedge.
 
+## Part 9. The reserve in the app (2026-11-30)
+
+The reserve is the mark of the main budget block of Planning. The OpenSpec change `add-planning-reserve-hero` has the contract, and [section 5](spec/05-cash-flow-and-chart-language.md) and [section 10](spec/10-motion-and-feedback.md) have the rule text. The lab page `reserve`, its five variants, its launch arguments, and its tests are removed; Parts 1 to 8 are the record of that lab work. The lab page "Four loops on one page" shows the production mark with synthetic numbers.
+
+### 9.1 What is in the app
+
+| Part | Where |
+| --- | --- |
+| The math: 24 threads, the thread edge, the track ends from the even pace line, the settle of a data change | `LumenReserve` and `LumenReserveFlow` in `LumenReserveMath.swift`, with no platform and no DEBUG condition |
+| The drawing on the hero kit | `LumenReserveScene.swift`, `LumenReserveMark.swift` |
+| The adapter from `NativeBudgetPace`, the day selection, the date axis, the spoken value | `NativeBudgetReserve.swift` |
+| The block | `NativeBudgetLeadCard.swift`: header, figure, sentence, reserve, even pace line |
+| The mood of the root | `PlanningRoot` gives `LumenHeroMood(pace:).lumen` to the `mood` argument of `rootChrome(for:)`, as the Capital root does |
+
+The form is the one that the owner selected: the wedge, the thread edge with the thin exact curve, the lift of the thread ends, a pitch of 4 pt, the exact scale below the baseline, a light on the overspend, and neutral threads above the even pace. The band is the kit band at 25 %.
+
+### 9.2 Differences from the lab form
+
+- **A spent thread has no category color.** `NativeBudgetPace` has the spending of each day as one amount. The trace of a spent thread has the color of the bundle at that place. The lift and the fade stay.
+- **No dashed line for a planned payment.** The pace has no list of planned items. The even pace line knows them, so a planned payment takes its threads of the wedge inside its own day.
+- **The tracks are stronger.** The kit gives a thread with no light 40 % of the ink (70 % with Increase Contrast). The lab had 22 %. In light appearance the wedge is now near the strength of the lit threads.
+- **The light on a short overspend thread.** The kit run has a tail of 22 % of its track, and it draws nothing on a part shorter than 3 pt. The reserve gives each overspend thread the track of the whole lit width, so a short thread shows a light for a part of each turn only.
+- **The selection.** A tap selects a day and a second tap clears it; a press of 0.25 s and a drag scrubs. This is the gesture of the Upcoming runway, because the mark is in a list. The lab had a plain drag.
+- **No incomplete state and no empty state in the mark.** Planning shows the main budget block only when the pace is ready and today is in the period; its other states have their own text.
+- **The block is in the Budgets section of the list, on its veil.** The Overview hero is on the open page. This record did not move the block.
+
+### 9.3 Where the kit did not fit
+
+1. A root cannot reach `LumenRootBackdrop(mood:hero:)`: `RootChrome` owns the backdrop. The Planning root and the Capital root give the mood of their hero with the `mood` argument of `rootChrome(for:)`, so no root calls that initializer.
+2. `LumenThreadPaint.dim` has one value for each thread with no light. The reserve needs a quieter track than a thread of the current.
+3. `LumenThreadPaint.run` has no form for a short thread (see 9.2).
+4. The kit line follows the text size with no upper limit. The reserve caps it at 2.6 pt, because 24 threads in a pitch of 6 pt join above that weight.
+5. `LumenHeroClock` has no switch for a still form. The reserve has the environment value `lumenReserveStill` for its snapshot tests.
+6. The band has no tilt source outside the Overview root: `lumenOpticsResponses` is in the environment only below the optics page. The reserve calls `.lumenHeroBand(across:)`, and it draws no band on Planning.
+
+### 9.4 Checks
+
+Each log is local, below `.local-output/` of the worktree `lumen-reserve-variant-2ed36c`. The revision is the branch `claude/lumen-reserve-variant-2ed36c`.
+
+| Gate | Check | Result |
+| --- | --- | --- |
+| 1 | `swift test --build-system native --filter LumenReserveTests` | 7 tests in 1 suite passed, exit 0 (`reserve-app/host-test-1.log`). The math has no DEBUG condition and no platform condition |
+| 2 | `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/NativeBudgetReserveSnapshotTests` | 5 of 5 passed, exit 0 (`tests-snapshot-20261129T220217Z-45408.log`). Five images, each with eight states: light, dark, Increase Contrast in light and in dark, and an accessibility text size. Each recorded image was inspected before the comparison |
+| 3 | `./tools/test-ios.sh ui VeyrandiUITests/NativeCardSystemTests/testPlanningReserveSelectsADayAndStatesItsValue` (first run, before the merge of `main`) | 2 of 2 passed, exit 0, with the neighbor test `testPlanningLeadStatesTheFirstBudget` (`tests-ui-20261130T005936Z-33199.log`). The test makes a budget in the example data, finds the reserve, and reads its label "Cumulative spending" and its value "Spent About 560.47 euros of the 400.00 euros limit through September 24, 2026. Over About 160.47 euros". A tap on the first day changes the value to that day and the figure to "Remaining · Sep 1"; a second tap brings the values of today back. Two runs before it did not start: the system stopped the test process, and the disk was full |
+| 6 | A search of the sources for `LumenHeroClock`, `TimelineView`, and `repeatForever` | The Planning root has one hero loop: `LumenHeroClock` in `LumenReserveMark.swift`. The other timelines that the root can reach are the light, the band of a tilt, the unit change effect, and the timed shader runs; each of them is the light or the result of an event. This is a read of the code, not a measurement |
+| 8 | A search for `LumenLabReserve` and the lab launch arguments | No result in `Sources`, `App`, `Tests`, `UITests`, `SnapshotTests`, and `tools` |
+| | `mise exec -- ./tools/lint.sh` | Exit 0 (`reserve-app/lint-2.log`) |
+| | `mise exec -- python3 tools/verify-project.py --write` | Exit 0 |
+| | `xcodebuild -scheme Veyrandi -destination "platform=iOS Simulator,id=EE911D70-A761-4347-8515-06F447301FFF" build` | BUILD SUCCEEDED, exit 0 (`reserve-app/sim-build-2.log`) |
+| | `swift build --build-system native --jobs 4 --target VeyrandiMotionTests -Xswiftc -warnings-as-errors` | Exit 0 (`reserve-app/host-warnings.log`). The snapshot and UI test targets compiled in their test runs with no flag for warnings |
+| | `./tools/openspec.sh validate add-planning-reserve-hero --strict --no-interactive` | Valid |
+
+After the merge of `origin/main` `9ae2564d5` (the spectrum, the hem, the goal mark, the day line) and the ink bleed correction, each check ran again on the merged tree on 2026-11-30:
+
+| Check | Result |
+| --- | --- |
+| `mise exec -- ./tools/lint.sh` | Exit 0 (`reserve-app/lint-final.log`) |
+| `swift test --build-system native --filter "LumenReserveTests|LumenLabMathTests"` | 12 tests in 2 suites passed, exit 0 (`reserve-app/merge-host-test.log`) |
+| `mise exec -- python3 -m unittest discover -s tools/tests` | Exit 0 (`reserve-app/merge-tool-tests.log`); the recording inventory has 76 cases with the five reserve cases |
+| `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/NativeBudgetReserveSnapshotTests` | 5 of 5, exit 0 (`reserve-app/final-snapshot.log`), with the baselines of the first recording |
+| `./tools/test-ios.sh unit VeyrandiShellTests/NativeShaderPlanTests VeyrandiShellTests/NativeBudgetLeadCardTests` | 14 of 14, exit 0 (`reserve-app/final-unit.log`) |
+| `./tools/test-ios.sh ui` with the three reserve tests of `NativeCardSystemTests` | 3 of 3, exit 0 (`reserve-app/final-ui.log`) |
+
+Not verified in the app:
+
+- **The spoken value with AXe.** AXe cannot read the accessibility tree of the app while the Overview root is on screen: eight tries gave "deadlineExceeded", also with `-native-test-no-animation` and at a normal load. AXe reads the lab page of the same build. The app starts on the Overview root and has no launch argument for a different root, so AXe could not reach Planning. The UI test of gate 3 reads the label and the value of the reserve through the accessibility interface of XCTest.
+- **The settle of a data change.** The view animates the total and the limit with `Motion.settle`. The frames of 9.6 show the state before and after a save, and no frame shows the settle itself.
+- **The hand-off in the list, the selection by a press and a drag, the adjustable action, and a right-to-left layout.**
+- **The cost of the loop.** No measurement of the production mark.
+
+Two screenshots of the app from that UI test are in `reserve-app/shots/`: `planning-root-lead.png` (the Planning root with the reserve over its limit and the deficit light) and `planning-root-selected-day.png` (the first day selected).
+
+The Mac was the limit of this work: the two build slots had waits of one hour to three hours, the disk was full two times, and one test process was stopped by the system before it started.
+
+
+### 9.5 What the device trace must show
+
+The reserve needs a budget, and the example data has none. State: start the app with `-native-test-store <uuid> -native-test-demo`, open Planning, and make a budget with the name Food, the currency EUR, one envelope Groceries, and a limit of 400 (the steps of `NativeCardSystemTests.createBudget`). The example data is on 24 September 2026, so the reserve shows 24 of 30 days. A second start with the same store identifier keeps the budget.
+
+- **Gate 4:** a trace with the Animation Hitches template on the Planning root at rest, with the reserve on screen: 58 or more displayed frames each second with the loop. The band does not show on the Planning root today: only the optics page of the Overview root puts `lumenOpticsResponses` into the environment, so `LumenHeroTilt` has no source on Planning. A trace with a tilt needs that value on the Planning root first, or the lab page `-lumen-lab loops -lumen-lab-tilt sweep`.
+- **Gate 5:** the CPU share of the process on the Planning root at rest against 12.5 % of one core.
+- **Gate 7:** the owner looks at the tracks (9.2), at the light on the overspend, and at the hand-off when the block leaves the top of the screen.
+- A synthetic form with no ledger is on the lab page: `-lumen-lab loops`.
+
+### 9.6 The ink bleed after the sheet closes (2026-11-30)
+
+The run of the ink bleed started at the moment of the change. A save comes from the entry sheet, which covers the Planning root, so the growth of 0.35 s was complete before the sheet closed; the bar that the reserve replaced had the same timing. The owner decided on 2026-11-30 that the growth starts when the person can see it.
+
+- **The rule.** `NativeShaderPlan.run(plays:held:)` gives `still`, `now`, or `held`. A timed run that is held shows its start state and starts when the hold ends. The frost effects do not use the hold.
+- **The hold of the reserve.** A probe view reports that the block is covered when a sheet dims the root or the block is out of its window (a different tab, or a row that the list removed). The hold ends the long duration (0.45 s) after the block is visible again, so the sheet is away before the growth starts. The lights of the overspend threads wait for the same hold.
+- **Evidence.** The UI test `testAnExpenseOverTheLimitGrowsTheReserveAfterTheSheetCloses` raises the first envelope of the example budget (the limit becomes 1 400 EUR), saves an expense of 2 000 EUR in Groceries, and takes 14 screenshots from the tap that closes the sheet. `reserve-app/ink-bleed-run-1/strip.png` has the overspend zone of each frame. Frames 0 to 3: the sheet is away and no thread shows below the baseline. Frame 4: the threads grow with an irregular edge. Frames 5 to 13: eight threads. The count of red pixels in the zone is 514, 514, 514, 513, 782, 1211, and then 1160 to 1243.
+- **A defect that the frames showed.** In frames 1 to 3 two dots of the running light showed on overspend threads that were not there yet. The lights now wait for the hold. A second run after that correction passed, and `reserve-app/ink-bleed-run-2/strip.png` shows frames 0 to 3 with no red mark, frame 4 with the growth, and the lights from frame 9.
+
 ## Not verified
 
 - No variant ran on a device. The owner saw three contact sheets and no variant in motion. Each judgment of this record is from Simulator screenshots.

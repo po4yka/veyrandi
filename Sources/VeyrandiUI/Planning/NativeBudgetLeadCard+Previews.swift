@@ -30,7 +30,7 @@
 
         var body: some View {
             NativePreviewFixture(makeFixture) { built in
-                NativePlanningLeadBlock(lead: built.lead, plan: built.plan, shares: built.shares)
+                NativePlanningLeadBlock(lead: built.lead, plan: built.plan)
             }
         }
     }
