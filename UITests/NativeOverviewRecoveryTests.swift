@@ -138,7 +138,7 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.scrollViews["native.accounts"].waitForExistence(timeout: shellTimeout))
         revealGoalForInspection(goal, in: app)
-        capture(app, name: "Overview near-complete 99 percent goal ring inspection candidate")
+        capture(app, name: "Overview near-complete 99 percent goal mark inspection candidate")
     }
 
     private func goalInspectionViewport(in app: XCUIApplication) -> CGRect {
@@ -177,7 +177,7 @@ final class NativeOverviewRecoveryTests: XCTestCase {
                 + "tabs: \(app.tabBars.allElementsBoundByIndex.map(\.frame))")
         geometry.name = "Near-complete goal inspection viewport"; geometry.lifetime = .keepAlways; add(geometry)
         XCTAssertTrue(heading.exists && footer.exists)
-        XCTAssertTrue(viewport.contains(heading.frame.union(footer.frame)), "The complete goal ring must clear chrome.")
+        XCTAssertTrue(viewport.contains(heading.frame.union(footer.frame)), "The complete goal mark must clear chrome.")
         XCTAssertTrue(scroll.exists)
     }
 
