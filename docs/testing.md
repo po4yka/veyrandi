@@ -854,8 +854,15 @@ No test covers the band layer, the tilt value, the loop gate as a view, or the
 hand-off. Inspect the band in the DEBUG lab on the Simulator:
 `-lumen-lab current -lumen-lab-tilt 0.6` holds a tilt, and `-lumen-lab-light`
 or `-lumen-lab-dark` sets the appearance.
-A still image does not establish the stop conditions, the frame rate, or the
-cost; these need the device.
+Inspect the cover on the Simulator with the example book
+(`-native-test-store <new UUID> -native-test-demo`): open Add on the Overview
+root. The sheet has a medium height, so the current stays in view above it.
+Two screen captures one second apart are equal while the sheet is open and
+differ before it opens and after it closes. Then play the moment of the goal
+([Goal mark coverage](#goal-mark-coverage)): its film must pass after the
+assignment sheet closes, because the goal mark reads the loop gate in a task.
+A still image does not establish the other stop conditions, the frame rate, or
+the cost; these need the device.
 
 ## Goal mark coverage
 
