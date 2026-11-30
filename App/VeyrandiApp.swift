@@ -28,8 +28,6 @@ struct VeyrandiApp: App {
                         LumenLabGallery(motion: NativeLightOpticsMotion())
                     } else if ProcessInfo.processInfo.arguments.contains("-show-light-optics") {
                         LumenOpticsGallery(motion: NativeLightOpticsMotion())
-                    } else if ProcessInfo.processInfo.arguments.contains("-show-root-header") {
-                        RootHeaderGallery()
                     } else {
                         NativeFirstLaunchView()
                             #if targetEnvironment(simulator)
