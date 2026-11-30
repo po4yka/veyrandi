@@ -76,6 +76,89 @@ final class NativeCardSystemTests: XCTestCase {
         XCTAssertEqual(figure.label, remaining)
     }
 
+    func testAnExpenseOverTheLimitGrowsTheReserveAfterTheSheetCloses() async throws {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        selectShellRoot(.planning, in: app)
+        let reserve = app.shellElement("native.planning.lead.reserve")
+        lifeReveal(reserve, in: app)
+        XCTAssertTrue(reserve.waitForExistence(timeout: shellTimeout))
+        await raiseTheFirstEnvelope(byPrefix: "1", in: app)
+        let within = NSPredicate(format: "value MATCHES %@", ".* of the 1.?400\\.00 euros limit through .*")
+        await fulfillment(of: [expectation(for: within, evaluatedWith: reserve)], timeout: shellTimeout)
+        XCTAssertFalse((reserve.value as? String)?.contains("Over ") == true)
+        attach(app, "Reserve within the raised limit")
+        await saveGroceries("2000", in: app)
+        for frame in 0..<14 {
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            shot.name = "Ink bleed frame \(frame)"
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        let over = NSPredicate(format: "value CONTAINS %@", "Over ")
+        await fulfillment(of: [expectation(for: over, evaluatedWith: reserve)], timeout: shellTimeout)
+        attach(app, "Reserve over the limit")
+    }
+
+    private func raiseTheFirstEnvelope(byPrefix digit: String, in app: XCUIApplication) async {
+        let scope = app.buttons["native.planning.lead.scope"]
+        lifeReveal(scope, in: app)
+        scope.tap()
+        let edit = app.buttons["native.planning.scope.edit"]
+        XCTAssertTrue(edit.waitForExistence(timeout: shellTimeout))
+        edit.tap()
+        let limit = app.textFields.matching(
+            NSPredicate(
+                format: "identifier BEGINSWITH %@ AND identifier ENDSWITH %@", "native.budget.envelope.", ".limit")
+        ).firstMatch
+        for _ in 0..<8 where !limit.exists { app.swipeUp() }
+        XCTAssertTrue(limit.waitForExistence(timeout: shellTimeout))
+        lifeReveal(limit, in: app, inSheet: true)
+        limit.tap()
+        limit.typeText(digit)
+        finishInput(in: app)
+        let save = app.buttons["native.budget.save"]
+        lifeReveal(save, in: app, inSheet: true)
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
+        let done = app.buttons["native.budget.done"]
+        if done.waitForExistence(timeout: 2), done.isHittable { done.tap() }
+        let close = app.buttons["Done"]
+        if close.waitForExistence(timeout: 5), close.isHittable { close.tap() }
+    }
+
+    private func saveGroceries(_ amount: String, in app: XCUIApplication) async {
+        let open = app.shellElement("shell.toolbar.add")
+        let openReady = await waitForNativeAction(open, in: app)
+        XCTAssertTrue(openReady)
+        open.tap()
+        let manual = app.shellElement("native.entry.manual")
+        XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout))
+        manual.tap()
+        let account = app.shellElement("native.entry.account")
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        account.tap()
+        let everyday = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Everyday")).firstMatch
+        XCTAssertTrue(everyday.waitForExistence(timeout: shellTimeout))
+        everyday.tap()
+        let category = app.shellElement("native.entry.category")
+        XCTAssertTrue(category.waitForExistence(timeout: shellTimeout))
+        category.tap()
+        app.buttons.matching(
+            NSPredicate(
+                format: "label == %@ AND NOT (identifier BEGINSWITH %@)", "Groceries", "native.entry.categoryChip.")
+        ).firstMatch.tap()
+        let field = app.textFields["native.entry.amount"]
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        field.tap()
+        field.typeText(amount)
+        let ready = await waitForNativeAction(app.buttons["native.entry.save"], in: app)
+        XCTAssertTrue(ready)
+        app.buttons["native.entry.save"].tap()
+        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.entry.done"].tap()
+    }
+
     private func createBudget(in app: XCUIApplication) async {
         let create = revealRootMoreItem("native.budget.new", in: app)
         let ready = await waitForNativeAction(create, in: app)
