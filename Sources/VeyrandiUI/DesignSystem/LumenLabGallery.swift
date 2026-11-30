@@ -6,8 +6,6 @@
         enum LumenLabCase: String, CaseIterable, Identifiable, Sendable {
             case reserve
             case spectrum
-            case hem
-            case capital
             case dayLine
             case gem
             case goal
@@ -21,8 +19,6 @@
                 switch self {
                 case .reserve: "Planning: the reserve"
                 case .spectrum: "Analytics: the spectrum"
-                case .hem: "Capital: the hem"
-                case .capital: "Capital: the lead on the optics light"
                 case .dayLine: "Transactions: the day line"
                 case .gem: "Sentence chip: the gem"
                 case .goal: "Goal moment: the film pass"
@@ -79,11 +75,7 @@
                     }
                     .navigationTitle(Text(verbatim: "Lumen lab"))
                     .navigationDestination(for: LumenLabCase.self) { item in
-                        if item == .capital {
-                            LumenLabCapitalPage()
-                        } else {
-                            LumenLabPage(item: item, responses: responses)
-                        }
+                        LumenLabPage(item: item, responses: responses)
                     }
                 }
                 .preferredColorScheme(LumenLabLaunch.scheme)
@@ -127,7 +119,6 @@
             let item: LumenLabCase
             let responses: LumenOpticsResponses
             @State private var reserve = LumenLabReservePreset(rawValue: LumenLabLaunch.state) ?? .under
-            @State private var hem = LumenLabHemPreset(rawValue: LumenLabLaunch.state) ?? .growth
             @State private var hidden = LumenLabLaunch.state == "hidden"
             @State private var source = LumenLabLaunch.tilt.source
             @State private var fixed = LumenLabLaunch.tilt.fixed
@@ -139,7 +130,6 @@
             private var mood: LumenMood {
                 switch item {
                 case .reserve: reserve.mood.lumen
-                case .hem: hem.mood.lumen
                 case .current, .loops, .goal: .surplus
                 default: .neutral
                 }
@@ -147,8 +137,7 @@
 
             private var run: String {
                 [
-                    item.rawValue, item == .reserve ? reserve.rawValue : item == .hem ? hem.rawValue : "",
-                    source.rawValue,
+                    item.rawValue, item == .reserve ? reserve.rawValue : "", source.rawValue,
                 ]
                 .filter { !$0.isEmpty }.joined(separator: "-") + (flows ? "" : "-still")
             }
@@ -160,7 +149,7 @@
                     LumenLabTiltProvider(source: source, fixed: fixed, responses: responses) {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 24) {
-                                LumenLabContent(item: item, reserve: reserve, hem: hem, hidden: hidden, wave: wave)
+                                LumenLabContent(item: item, reserve: reserve, hidden: hidden, wave: wave)
                                 controls
                             }
                             .padding(.horizontal, Lumen.pageMargin)
@@ -232,12 +221,6 @@
                     } label: {
                         Text(verbatim: "State")
                     }
-                case .hem:
-                    Picker(selection: $hem) {
-                        ForEach(LumenLabHemPreset.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
-                    } label: {
-                        Text(verbatim: "State")
-                    }
                 case .dayLine:
                     Toggle(isOn: $hidden) { Text(verbatim: "Hidden amounts") }
                 case .current:
@@ -251,7 +234,6 @@
         struct LumenLabContent: View {
             let item: LumenLabCase
             let reserve: LumenLabReservePreset
-            let hem: LumenLabHemPreset
             let hidden: Bool
             let wave: Bool
             @Environment(\.nativePalette) private var palette
@@ -266,8 +248,6 @@
                 switch item {
                 case .reserve: LumenLabReserveHero(preset: reserve)
                 case .spectrum: LumenLabSpectrumHero()
-                case .hem: LumenLabHemHero(preset: hem)
-                case .capital: EmptyView()
                 case .dayLine: LumenLabDayLineHero(hidden: hidden)
                 case .gem: LumenLabChipPage().environment(\.lumenLight, light)
                 case .goal: LumenLabGoalLab()
@@ -277,6 +257,11 @@
                 }
             }
 
+            private static let capital: [LumenHemSnapshot?] = zip(
+                [21.0, 21.8, 23.1, 22.4, 24.9, 26.2, 27.0, 28.8, 30.1, 31.4, 33.0, 34.6],
+                [9.0, 8.8, 8.6, 8.9, 8.2, 8.0, 7.7, 7.5, 7.2, 7.0, 6.8, 6.5]
+            ).map { LumenHemSnapshot(assets: $0 * 1000, liabilities: $1 * 1000) }
+
             private var loops: some View {
                 VStack(alignment: .leading, spacing: 24) {
                     LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, refill: 0)
@@ -284,7 +269,7 @@
                     LumenSpectrum(
                         parts: LumenLabSpectrumHero.parts(.sample, palette: palette, locale: locale), state: .shares
                     ) { _ in }
-                    LumenLabHemCurtain(plan: LumenLabHemPlan(snapshots: LumenLabHemPreset.growth.snapshots))
+                    LumenHem(snapshots: Self.capital, selection: .constant(nil))
                 }
             }
 

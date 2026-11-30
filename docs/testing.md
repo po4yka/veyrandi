@@ -649,6 +649,14 @@ account chip in a sentence, and a wide hero at AX3. Four more show the chip of a
 sentence: Values in the dark appearance, a category chip alone at AX3, an Arabic
 sentence in a right-to-left layout, and a category chip with Increase Contrast.
 
+Six hem contracts (`HemSnapshotTests`) render the mark of the net worth history,
+`LumenHem`, with synthetic snapshots and no loop, at 3x and a width of 335 pt. Each
+image has nine states in one column: growth, slow growth, negative, from negative to
+positive, an incomplete month, 60 months, the range of 3 months, a selection, and
+hidden amounts. The six images are light, dark, Increase Contrast in light and in
+dark appearance, the AX3 text size, and a right-to-left layout. A hosted render has
+no light optics responses, so no image shows the band of a tilt.
+
 Normal test runs use recording mode `.never`. The runner checks for all reference
 files before invoking Xcode. A missing reference or changed
 image must fail without accepting a baseline. UI screenshot attachments help

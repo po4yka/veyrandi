@@ -3,14 +3,21 @@ public import VeyrandiCore
 public struct NativeNetWorthHistory: Hashable, Sendable {
     public struct Row: Hashable, Sendable, Identifiable {
         public let date: FinancialDate
+        public let assets: Money?
+        public let liabilities: Money?
         public let netWorth: Money?
         public let change: Money?
         public let isEstimated: Bool
         public let isCurrent: Bool
         public var id: FinancialDate { date }
 
-        public init(date: FinancialDate, netWorth: Money?, change: Money?, isEstimated: Bool, isCurrent: Bool) {
+        public init(
+            date: FinancialDate, assets: Money?, liabilities: Money?, netWorth: Money?, change: Money?,
+            isEstimated: Bool, isCurrent: Bool
+        ) {
             self.date = date
+            self.assets = assets
+            self.liabilities = liabilities
             self.netWorth = netWorth
             self.change = change
             self.isEstimated = isEstimated
@@ -47,7 +54,7 @@ public struct NativeNetWorthHistory: Hashable, Sendable {
                 let point = ordered[index]
                 let previousIsComplete = index > 0 && ordered[index - 1].netWorth != nil
                 return Row(
-                    date: point.date, netWorth: point.netWorth,
+                    date: point.date, assets: point.assets, liabilities: point.liabilities, netWorth: point.netWorth,
                     change: point.netWorth != nil && previousIsComplete ? point.change : nil,
                     isEstimated: point.isEstimated, isCurrent: point.date == today)
             })
@@ -77,6 +84,10 @@ public struct NativeNetWorthHistory: Hashable, Sendable {
         guard form == .line else { return false }
         let recent = recentRows.filter(\.isComplete).count
         return recent >= 3 && completeRows.count > recent
+    }
+
+    public func firstShown(in range: Range) -> Int {
+        rows.count - chartRows(in: range).count
     }
 
     public func chartRows(in range: Range) -> [Row] {

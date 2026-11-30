@@ -19,7 +19,9 @@
             NativeNetWorthHistory(
                 rows: dates.indices.map { index in
                     NativeNetWorthHistory.Row(
-                        date: dates[index], netWorth: money(amounts[index]), change: money(changes[index]),
+                        date: dates[index], assets: money(amounts[index]),
+                        liabilities: amounts[index] == nil ? nil : money("0.00"), netWorth: money(amounts[index]),
+                        change: money(changes[index]),
                         isEstimated: false, isCurrent: index == dates.count - 1)
                 })
         }

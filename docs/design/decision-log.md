@@ -329,3 +329,10 @@ The owner looked at the Simulator images of the spectrum, the hero mark of the A
 - A tap on a group opens the records of its category. The mark keeps no selection, and the hero figure stays the total of the period.
 - With hidden amounts the spectrum is a neutral fan of equal groups. It shows the count of the groups and no share.
 - The highlight band of the spectrum is the band of each hero bundle, at 25 %. The separate band on the glow layer, which the owner selected first, is replaced by the answer of the integration record above.
+
+The hem is built as the mark of the net worth history (2026-11-29), from the owner decisions of 2026-11-28 and of the entry above. This entry records what the build changes in the rules.
+
+- The net worth history shows the hem in place of a plain trend line, on the Capital root and on the net worth page of Overview ([section 5](spec/05-cash-flow-and-chart-language.md)). The mark has no amount axis; the readout of a selection gives the date and the three amounts.
+- The balance bar leaves the Capital lead. The net worth page of Overview keeps it.
+- The light behind the Capital root takes its mood from the sign of the net worth. Hidden amounts give the neutral mood, so the light does not show the sign.
+- The band of a tilt and the ring of a press need the light optics responses. The Capital root has no light optics, so the two do not show there.

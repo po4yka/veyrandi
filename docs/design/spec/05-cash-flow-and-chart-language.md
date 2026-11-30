@@ -115,12 +115,11 @@ of the day, Show operations, and Clear selection. List rows make the same select
   periods in the neutral color. It draws the current period in the palette tint, with a
   heavier stroke and an end dot (section 9). These are two solid lines that meet at
   the start of the current period.
-  **Owner decision (2026-11-29):** the hem, the hero mark of the Capital root in
-  the Lumen lab, is this trend line with one exception. In dark appearance its
-  earlier periods take the bright color of the light, so the hem is the brightest
-  part of the mark. On the hem the lit part of the selected ray is the dotted
-  guide of the selection marker. The [hem record](../lumen-elements-hem.md) has
-  the form; the hem is a prototype.
+  **Owner decision (2026-11-29):** the hem, the mark of the net worth history, is
+  this trend line with one exception. In dark appearance its earlier periods take
+  the bright color of the light, so the hem is the brightest part of the mark. On
+  the hem the lit part of the selected ray is the dotted guide of the selection
+  marker. The [hem record](../lumen-elements-hem.md) has the form.
 - **Owner decision (2026-11-29):** the spectrum is the hero mark of the Analytics
   root. The expense of the period comes in as one bundle of 24 threads, goes
   through a glass prism, and divides into one group of threads for each of the
@@ -320,9 +319,16 @@ records and indicate missing or stale valuation/rate inputs.
   transfer. It also offers Reconcile and Add a record, because a missing record can
   cause a negative balance.
 - Net worth history keeps the two-point comparison below three snapshots. From
-  three snapshots it shows a line chart with a range control that offers only
-  covered ranges and All. A Snapshots list is the list equivalent. An incomplete
-  snapshot breaks the line. The line follows the trend-line rule above.
+  three snapshots it shows the hem with a range control that offers only covered
+  ranges and All (owner decisions 2026-11-28 and 2026-11-29). Each snapshot is one
+  vertical on one scale: its assets above the zero line, its liabilities below it.
+  The part between the zero line and the net worth is lit in the mood colors, and
+  the net worth line is the edge of that light. The mark has no amount axis; the
+  readout of a selection gives the date, the net worth, the assets, and the
+  liabilities. A Snapshots list is the list equivalent. An incomplete snapshot
+  breaks the line and the light. The line follows the trend-line rule above. With
+  hidden amounts the mark shows tracks of one height with no line. The Capital
+  lead has no balance bar: the rays of the newest snapshot state the two parts.
 - Debt detail shows a repayment timeline. A planned step never changes the
   remaining amount. The repayment sheet offers the next planned amount, the remaining
   amount, and a custom amount. An amount above the remaining debt previews the
