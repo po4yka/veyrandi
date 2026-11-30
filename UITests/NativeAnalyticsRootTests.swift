@@ -55,6 +55,29 @@ final class NativeAnalyticsRootTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.analytics.expense").waitForExistence(timeout: shellTimeout))
     }
 
+    func testSpectrumSpeaksEachShareAndOpensTheRecordsOfACategory() {
+        let app = launchAnalytics()
+        let first = app.buttons["lumen.spectrum.group.0"]
+        XCTAssertTrue(first.waitForExistence(timeout: shellTimeout), "The lead must show the spectrum.")
+        let value = first.value as? String ?? ""
+        XCTAssertFalse(first.label.isEmpty, "A group must speak its category name.")
+        XCTAssertTrue(value.contains("%"), "A group must speak its percent: \(value)")
+        XCTAssertTrue(value.contains("€"), "A group must speak its amount: \(value)")
+        let percents = (0..<5).compactMap { index -> Int? in
+            let group = app.buttons["lumen.spectrum.group.\(index)"]
+            guard group.exists, let text = group.value as? String, let part = text.split(separator: ",").last
+            else { return nil }
+            return Int(part.filter(\.isNumber))
+        }
+        XCTAssertEqual(percents.reduce(0, +), 100, "The whole percents must add up to 100: \(percents)")
+        first.tap()
+        XCTAssertTrue(
+            app.navigationBars["Category"].waitForExistence(timeout: shellTimeout),
+            "A tap on a group must open the records of its category.")
+        back(in: app)
+        XCTAssertTrue(first.waitForExistence(timeout: shellTimeout), "The spectrum keeps no selection after the tap.")
+    }
+
     func testCashFlowReportReusesTheOverviewComponentAndStaysInAnalytics() {
         let app = launchAnalytics()
         open("native.analytics.report.cashFlow", in: app)

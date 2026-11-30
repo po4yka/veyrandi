@@ -318,3 +318,14 @@ The owner compared four SwiftUI variants of the Overview header on the Simulator
 - The owner then selected the switch in the large title row, which gives the period row its full width. It was built and is not used: on iOS 27.0 assistive technology cannot reach a control in that place.
 - The example notice and its exit are in the bottom accessory of the tab bar, and no root holds the notice in its content. This replaces the rule of 2026-11-23 for the example banner. [Section 3](spec/03-information-architecture.md) holds the two rules.
 - A variant with the period row in the large subtitle of the navigation bar was not selected: its text does not grow at an accessibility text size.
+
+The owner looked at the Simulator images of the spectrum, the hero mark of the Analytics root, and answered the questions of the [spectrum record](lumen-elements-spectrum.md#owner-decisions-2026-11-29). The spectrum is in the Analytics lead; these answers set its form and change two rules.
+
+- The spectrum is the hero mark of the Analytics root: a bundle of 24 threads that divides at a glass prism into the four largest categories and Other, with the labels beside the fan ([section 5](spec/05-cash-flow-and-chart-language.md)).
+- The threads are soft: a body under each group, a strength that grows from the prism to the head, and two strong edge threads. Threads at full strength on the bare page read as a grating.
+- The loop of the spectrum is one front of light for each group, not one light for each thread.
+- A label of the spectrum shows a whole percent, and the percents add up to 100. This is an exception of the percent rules of [section 4](spec/04-modular-dashboard.md) for a full view.
+- A category with an amount has one thread or more, so the picture of a small category is larger than its share. Its label has the exact values.
+- A tap on a group opens the records of its category. The mark keeps no selection, and the hero figure stays the total of the period.
+- With hidden amounts the spectrum is a neutral fan of equal groups. It shows the count of the groups and no share.
+- The highlight band of the spectrum is the band of each hero bundle, at 25 %. The separate band on the glow layer, which the owner selected first, is replaced by the answer of the integration record above.

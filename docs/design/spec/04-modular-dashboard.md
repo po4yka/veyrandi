@@ -80,6 +80,9 @@ exact accessible value of the decision of 2026-10-12.
   insights, and the sheets that a tile opens. The parts of one total add up to 100.00
   by the largest remainder method at 0.01.
 - The spoken value equals the shown value. The detail shows the exact ratio.
+- **Owner decision (2026-11-29):** the labels of the spectrum, the hero mark of
+  the Analytics root, show whole percents that add up to 100. The label is a
+  compact surface on a full view; the Categories block below it keeps two decimals.
 - One percent sign rule serves every view. In Russian, a narrow no-break space
   (U+202F) sits between the number and the sign. In English no space does. A
   test records the string that the platform formatter gives for Russian. Where the

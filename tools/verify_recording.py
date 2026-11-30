@@ -13,7 +13,11 @@ CARD_CASES = {"testCardValuesEnglish", "testCardValuesRussian", "testCardLongNam
 ORB_CASES = {"testOrbsLight", "testOrbsDark", "testOrbsIncreasedContrast", "testOrbStatusEnglish", "testOrbStatusRussian",
              "testOrbStatusEnglishDark", "testOrbStatusRussianDark", "testOrbSequencesLight", "testOrbSequencesDark",
              "testOrbSequencesIncreasedContrastLight", "testOrbSequencesIncreasedContrastDark"}
-CASES = SHELL_CASES | CARD_CASES | ORB_CASES
+SPECTRUM_CASES = {"testSpectrumLight", "testSpectrumDark", "testSpectrumIncreasedContrast",
+                  "testSpectrumIncreasedContrastDark", "testSpectrumAccessibility3", "testSpectrumOneCategory",
+                  "testSpectrumDominantCategory", "testSpectrumSmallTail", "testSpectrumHidden", "testSpectrumHiddenDark",
+                  "testSpectrumIncomplete", "testSpectrumNegativeCategory", "testSpectrumEmpty"}
+CASES = SHELL_CASES | CARD_CASES | ORB_CASES | SPECTRUM_CASES
 # Tests of the bundle that compare no image. They pass in record mode.
 PASSING_TESTS = {"testLargestTextTitleIsReadable", "testRecognizedTextReadsTopToBottomWhateverTheObservationOrder",
                  "testRecognizedTextReadsOneVisualLineLeftToRight"}

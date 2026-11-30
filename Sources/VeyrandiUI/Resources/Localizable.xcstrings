@@ -4000,6 +4000,23 @@
         }
       }
     },
+    "A category has more refunds than spending." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A category has more refunds than spending."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В одной из категорий возвратов больше, чем расходов."
+          }
+        }
+      }
+    },
     "A change from another device was not applied: the record changed here first." : {
       "extractionState" : "manual",
       "localizations" : {
