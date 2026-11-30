@@ -764,6 +764,26 @@ Status snapshots cover English and Russian at accessibility text size. They use
 in the production view. Motion itself needs live Simulator inspection; still
 images do not establish pause/resume, VoiceOver speech, or device energy use.
 
+## Lumen hero kit coverage
+
+`LumenHeroKitTests` in `VeyrandiMotionTests` is a host suite for the math of
+`LumenHeroMath.swift`: the one band limit, the composited band profile against
+the band strength in the two appearances, the thread split with and with no
+least count, the lit thread count, the running light, and the loop time at a
+change of speed. `LumenLoopTests` in `VeyrandiShellTests` checks each
+combination of the five stop conditions of a hero loop and the thermal states
+that stop it. `LumenHeroThreadsTests` checks the threads of the current. The
+two files are iOS only, so they run in the `unit` lane. The snapshot cases of
+`DifferenceCardSnapshotTests` and `ShellSnapshotTests` compare the current that
+the kit draws.
+
+No test covers the band layer, the tilt value, the loop gate as a view, or the
+hand-off. Inspect the band in the DEBUG lab on the Simulator:
+`-lumen-lab current -lumen-lab-tilt 0.6` holds a tilt, and `-lumen-lab-light`
+or `-lumen-lab-dark` sets the appearance.
+A still image does not establish the stop conditions, the frame rate, or the
+cost; these need the device.
+
 ## Checks
 
 [Rules and their checks](rules.md) maps the rules of this document to these checks:

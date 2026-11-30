@@ -122,7 +122,7 @@ Each visual element is one of five materials. The material sets how the element 
 Rules:
 
 - **Ink does not move.** A figure, a text, and a chart mark have no tilt response and no scroll response. This keeps "financial text and chart marks remain stable" of section 10.
-- **A hero thread bundle is the one exception (owner decision 2026-11-28).** A tilt moves one highlight band across the bundle of the current, the reserve, the hem, and the spectrum. The band has no hue. It changes the luminance of a thread by 30 % at most (owner decision 2026-11-29: a start value, with the final value from the device; the first limit was 15 %, and the band did not show at that value). At each point a lit thread stays brighter than a thread with no light, so the band never changes what the data states. No thread changes its place or its length.
+- **A hero thread bundle is the one exception (owner decision 2026-11-28).** A tilt moves one highlight band across the bundle of the current, the reserve, the hem, and the spectrum. The band has no hue. It changes the luminance of a thread by 25 % at most (owner decision 2026-11-29, one value for each hero bundle; the first limit was 15 %, and the band did not show at that value; a start value of 30 % came between the two). At each point a lit thread stays brighter than a thread with no light, so the band never changes what the data states. No thread changes its place or its length.
 - **A hero thread has three more exceptions (owner decision 2026-11-29).** A thread of a hero bundle can have a fall of brightness along its length that is form and not data, the two mood colors along its length, and a glow in dark appearance. The hero current has each of them, and [the hem](lumen-elements-hem.md) uses them to make its edge the brightest part. The rules "Ink fill: flat", "Thread fade", and "Glow" of the table below stay for each other mark.
 - **A gem is lit only where it is the subject.** In a row of a list an identity mark stays the flat tile of today. A list can have 50 rows, and 50 lit marks are noise and cost.
 - **Glass is not a content surface.** A veil and a gem are not Liquid Glass and use no `glassEffect`.
@@ -208,7 +208,7 @@ The token table of section 10 stays. The Lumen values that are literals today be
 | Hidden amounts | The neutral mood | No change | Tracks only; no mark, no head, no light | The neutral glyph of today |
 | VoiceOver | Hidden | Hidden | The readout and the spoken amount | Hidden; the name is in the text |
 
-The thermal state and Dim Flashing Lights are new stop conditions. Today the loops read Reduce Motion, Low Power Mode, the scene phase, and the visibility only.
+The thermal state and Dim Flashing Lights are new stop conditions. Today the loops read Reduce Motion, Low Power Mode, the scene phase, and the visibility only. Since the hero kit (2026-11-29), a hero loop reads the thermal state also (`LumenLoopGate`); the aurora does not.
 
 **Owner decisions (2026-11-28):** Settings gets one switch for the tilt response, next to the Haptics switch, on by default. Its name is "Tilt effects" in English and "Эффекты наклона" in Russian. It stops only the read of the device attitude and each tilt response. The lens, the ring, the scroll shear, and the loops stay; Reduce Motion stops them. Reduce Motion, Low Power Mode, and the thermal state stop the tilt response also when the switch is on. Its place belongs to section 12.
 
