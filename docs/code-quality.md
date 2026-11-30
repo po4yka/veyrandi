@@ -164,7 +164,7 @@ area, edit the two counts by hand in the same change and keep the sum.
 ## Python and shell tools
 
 `./tools/check.sh` runs `ruff check tools` and `shellcheck` on `tools/*.sh` and
-`tools/ci-host/*.sh`. [ruff.toml](../ruff.toml) selects the pyflakes rules (`F`:
+[ruff.toml](../ruff.toml) selects the pyflakes rules (`F`:
 undefined names, unused imports and variables), the bugbear rules (`B`: for
 example a closure that reads a loop variable, or a `zip()` without `strict=`), and
 syntax errors (`E9`). shellcheck uses its default rules. Both tools have exact
