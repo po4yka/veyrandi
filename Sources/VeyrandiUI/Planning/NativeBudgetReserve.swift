@@ -133,28 +133,40 @@
         @Environment(\.locale) private var locale
 
         var body: some View {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                if fraction >= 0.25 { date(pace.period.start) }
-                if fraction < 0.25 { today }
-                Spacer(minLength: 8)
-                if fraction >= 0.25, fraction <= 0.75 {
-                    today
-                    Spacer(minLength: 8)
-                }
-                if fraction > 0.75 { today } else { date(pace.period.end) }
+            NativeBudgetReserveAxisLayout(fraction: fraction) {
+                date(pace.period.start).opacity(fraction >= 0.3 ? 1 : 0)
+                Text.shell("Today").foregroundStyle(Color.primary)
+                date(pace.period.end).opacity(fraction <= 0.7 ? 1 : 0)
             }
             .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
             .accessibilityHidden(true)
         }
 
-        private var today: some View {
-            Text.shell("Today").foregroundStyle(Color.primary)
+        private func date(_ day: FinancialDate) -> Text {
+            guard let date = NativeFinancialDay.display(day) else { return Text(verbatim: "") }
+            return Text(date, format: .dateTime.day().month().locale(locale))
+        }
+    }
+
+    private struct NativeBudgetReserveAxisLayout: Layout {
+        let fraction: Double
+
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+            let height = subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0
+            return CGSize(width: proposal.width ?? 0, height: height)
         }
 
-        @ViewBuilder private func date(_ day: FinancialDate) -> some View {
-            if let date = NativeFinancialDay.display(day) {
-                Text(date, format: .dateTime.day().month().locale(locale))
-            }
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+            guard subviews.count == 3 else { return }
+            let today = subviews[1].sizeThatFits(.unspecified).width
+            let place = bounds.minX + bounds.width * fraction - today / 2
+            let free = max(bounds.maxX - today, bounds.minX)
+            subviews[0].place(at: bounds.origin, anchor: .topLeading, proposal: .unspecified)
+            subviews[1].place(
+                at: CGPoint(x: min(max(place, bounds.minX), free), y: bounds.minY), anchor: .topLeading,
+                proposal: .unspecified)
+            subviews[2].place(
+                at: CGPoint(x: bounds.maxX, y: bounds.minY), anchor: .topTrailing, proposal: .unspecified)
         }
     }
 
