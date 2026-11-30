@@ -36,7 +36,7 @@
                     if let light, isShown {
                         ZStack {
                             Color(light.page).ignoresSafeArea()
-                            LumenOpticsBackdrop(light: light).id(mood).transition(.opacity)
+                            LumenOpticsBackdrop(light: light).id(mood).transition(.opacity).zIndex(1)
                         }
                         .animation(hidden ? nil : reduceMotion ? Motion.fade : Motion.lumen, value: mood)
                         .environment(\.lumenOpticsResponses, responses)
