@@ -1,18 +1,6 @@
 #if os(iOS)
     import SwiftUI
 
-    extension LumenLoop {
-        static func isHot(_ state: ProcessInfo.ThermalState) -> Bool {
-            state == .serious || state == .critical
-        }
-
-        static func runs(onScreen: Bool, sceneActive: Bool, reduceMotion: Bool, lowPower: Bool, hot: Bool) -> Bool {
-            runs(
-                onScreen: onScreen, sceneActive: sceneActive, covered: false, reduceMotion: reduceMotion,
-                lowPower: lowPower) && !hot
-        }
-    }
-
     @MainActor
     struct LumenLoopGate: DynamicProperty {
         @State private var appeared = false
@@ -21,13 +9,15 @@
         @State private var hot = false
         @Environment(\.scenePhase) private var scenePhase
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.lumenCover) private var cover
 
         var moves: Bool { !reduceMotion }
 
         var runs: Bool {
-            LumenLoop.runs(
-                onScreen: appeared && visible, sceneActive: scenePhase == .active, reduceMotion: reduceMotion,
-                lowPower: lowPower, hot: hot)
+            LumenLoop.Hero(
+                onScreen: appeared && visible, sceneActive: scenePhase == .active, covered: cover?.isCovered ?? false,
+                reduceMotion: reduceMotion, lowPower: lowPower, hot: hot
+            ).runs
         }
 
         func watch(_ content: some View) -> some View {

@@ -104,4 +104,33 @@ struct LumenHeroKitTests {
         #expect(pace.time(at: 10) == 10)
         #expect(pace.speed == 0.5)
     }
+
+    @Test("A hero loop runs only with no stop condition, and a cover is one of them", arguments: 0..<64)
+    func stopConditions(mask: Int) {
+        let flags = (0..<6).map { mask & (1 << $0) != 0 }
+        let hero = LumenLoop.Hero(
+            onScreen: flags[0], sceneActive: flags[1], covered: flags[2], reduceMotion: flags[3],
+            lowPower: flags[4], hot: flags[5])
+        #expect(hero.runs == (flags[0] && flags[1] && !flags[2] && !flags[3] && !flags[4] && !flags[5]))
+    }
+
+    @Test("A cover stops the loop time, and the time does not jump when the cover goes away")
+    func cover() {
+        func runs(covered: Bool) -> Bool {
+            LumenLoop.Hero(
+                onScreen: true, sceneActive: true, covered: covered, reduceMotion: false, lowPower: false,
+                hot: false
+            ).runs
+        }
+        let start = Date(timeIntervalSinceReferenceDate: 1000)
+        var loop = LumenLoop()
+        loop.set(running: runs(covered: false), at: start)
+        #expect(loop.time(at: start + 4) == 4)
+        loop.set(running: runs(covered: true), at: start + 4)
+        #expect(!loop.isRunning)
+        #expect(loop.time(at: start + 60) == 4)
+        loop.set(running: runs(covered: false), at: start + 60)
+        #expect(loop.time(at: start + 60) == 4)
+        #expect(loop.time(at: start + 62) == 6)
+    }
 }
