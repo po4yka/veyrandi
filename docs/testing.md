@@ -321,6 +321,13 @@ relay. Restore each setting that you change. AXe
 results do not replace a test: tests, lanes, and CI use XCTest, and an AXe
 observation proves only the state that it captured.
 
+AXe cannot read the text value of an adjustable element on the Simulator. The
+Simulator gives an element with the adjustable trait to the Mac accessibility
+interface as a slider (`AXSlider`) with a number, so `axe describe-ui` shows the
+value `nan` for it. The day line of the Transactions root is such an element. A
+UI test reads the text value (`XCUIElement.value`), and a VoiceOver pass on a
+device hears it; use one of them as the evidence of a spoken value.
+
 `./tools/check.sh` runs in three phases. First it checks the pinned tool versions.
 Then it starts all source checks at the same time, each with its own log in
 `.local-output/check/`, and waits for all of them. If a check fails, it prints the
@@ -686,10 +693,16 @@ light, dark, Increase Contrast, AX3, and right-to-left. No render shows the film
 the moment "goal reached", because a hosted render draws no shader.
 [Goal mark coverage](#goal-mark-coverage) lists the other tests of the mark.
 
-Five day line contracts render one board of nine synthetic states (a usual month,
-one large day, expense above the income, the first days, one year in weeks, no
-records, a selected day, hidden amounts, and two days with no rate) at 362 pt and 3x:
-light, dark, Increase Contrast, the AX3 text size, and a right-to-left layout.
+Five day line contracts (`DayLineSnapshotTests`) render one board of nine synthetic
+states (a usual month, one large day, expense above the income, the first days, one
+year in weeks, no records, a selected day, hidden amounts, and two days with no rate)
+at 362 pt and 3x: light, dark, Increase Contrast, the AX3 text size, and a
+right-to-left layout. A board renders the mark (`LumenDayLineMark`) and not the
+Transactions root, so no image shows the period row, the tokens, or the tiles. The
+host suites `LumenDayLineMathTests` and `NativeTransactionDayLineDataTests` cover the
+slots, the scale, the selection steps, and the totals of a day from a test book. The
+UI test `NativeTransactionDayLineTests` taps a day in the example book and checks the
+Day token, the summary of the day, and that the line stays at its place.
 
 Normal test runs use recording mode `.never`. The runner checks for all reference
 files before invoking Xcode. A missing reference or changed

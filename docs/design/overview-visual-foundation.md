@@ -484,6 +484,21 @@ times the weight of a thread. A running light is 0.7 pt heavier than the line,
 and its length is 22 % of its track. In dark appearance it is white at 60 %;
 in light appearance it has the color that the hero gives, at 80 %.
 
+Day line values (`LumenDayLinePaint`; `LumenDayLineMark` is the view and
+`LumenDayLine` is the math). The mark of the Transactions root is 64 pt high,
+and 24 pt for a period with no records. The thread is 20 pt from the top. A
+strand is 40 pt at most and a stem is 15 pt at most; a slot with an amount
+has 12 % of the full length at least. With hidden amounts a slot with records
+has one stub of 5 pt. Each stroke is 0.8 pt heavier than the line of
+`LumenThreadPaint`. At rest the ink is at 70 %. The track after today, and a
+slot that is not selected, are at 22 %; the thread is at 40 % while a slot is
+selected. The category color at the end of a strand is at 30 % at least. The
+mark starts and ends half a head dot from each edge, so a head at the first
+or the last slot is in the width. The mark uses `LumenThreadPaint` only: it
+has no loop, no band, and no response to a tilt. The
+[day line record](lumen-elements-dayline.md#part-6-the-production-build-2026-11-29)
+has the form and its states.
+
 By widget: `LumenChartCallout` (charts); `LumenTileColumns`,
 `LumenTileRanks`, `LumenTileGoal`, `LumenTileTrendLine`, `LumenTileDelta`,
 `LumenTilePressStyle` (tiles); `LumenAccountRow`, `LumenAccountMonogram`,
@@ -497,7 +512,9 @@ its geometry and values);
 `LumenInsightSegments`, `LumenPhrase` (Trips and Insight); `LumenChipPlan`,
 `LumenChipCast`, `LumenChipPaint`, `ChipRenderer` (the chip of a summary
 sentence: geometry, cast math, drawing, and the text renderer that
-`SummarySentence` uses).
+`SummarySentence` uses); `LumenDayLine`, `LumenDayLinePaint`,
+`LumenDayLineMark` (the day line of the Transactions root: math, drawing,
+and the view).
 
 A new screen uses these and adds no local color, radius, or shadow.
 

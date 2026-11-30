@@ -24,6 +24,8 @@ uses a right-to-left layout with an Arabic sentence, and one case uses the Incre
 
 `GoalMarkSnapshotTests` adds eleven cases for the goal mark of the `replace-goal-ring-with-focus` change. Six cases render the compact mark of the Overview tile at 8, 55, 99, 100, and 112 percent and with hidden amounts; five cases render the lead of the goal page at 92 percent, reached, and with hidden amounts. A hosted render draws no shader, so no case shows the film of the moment "goal reached"; `docs/testing.md` lists the cases.
 
+`DayLineSnapshotTests` adds five cases for the day line, the hero mark of the Transactions root. Each case renders one board of nine synthetic states of `LumenDayLineMark` at a width of 362 at 3x: light, dark, Increase Contrast, the AX3 text size, and a right-to-left layout. One board for each appearance keeps the states of the mark in one reviewed image; `docs/testing.md` lists the states.
+
 The bundle also includes the orb image cases in `ThinkingOrbSnapshotTests` and
 `ThinkingOrbSequenceSnapshotTests`. `HemSnapshotTests` adds six cases for the
 mark of the net worth history; `docs/testing.md` lists them. The recording verifier owns the complete

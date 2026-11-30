@@ -153,6 +153,15 @@ the decisions here. Each entry names the file that holds the code.
 
 - A List does not present a sheet that is attached to a Section. The row owns its sheet. (`Sources/VeyrandiUI/Finance/NativeTransactionPlanRows.swift`)
 
+### VeyrandiUI: Transactions day line data
+
+- The day line reads the rows of NativeFinancialReport and not the days of the list result. The list totals have one line for each currency, and a length needs one unit; the report gives each row a value in the reporting currency, as the Over time chart shows it. (`Sources/VeyrandiUI/Finance/NativeTransactionDayLine.swift`)
+- The report has no filters of the list, so the line keeps only the rows of the events that NativeTransactionQuery returns. An event can have a row for each of its categories; with a category filter the line keeps only the rows of that category, so a strand is the amount of the category and not of the event. (`Sources/VeyrandiUI/Finance/NativeTransactionDayLine.swift`)
+- The count of records of a day comes from the events of the list, not from the report rows. An event of the list that has no income, expense, or refund row therefore makes its day a day with records, and a tap can select that day. (`Sources/VeyrandiUI/Finance/NativeTransactionDayLine.swift`)
+- A refund subtracts from the expense of its day and from the amount of its category. A row with no value, which is a row with no rate, makes its day incomplete and not zero. (`Sources/VeyrandiUI/Finance/NativeTransactionDayLine.swift`)
+- The period has 366 days at most, which is the limit of the report. A date range with one open end has no period, because the line needs a first and a last day. The Draft, Planned, and Dated after today states have no period, because the report has recorded rows only. The owner did not confirm the states with no line. (`Sources/VeyrandiUI/Finance/NativeTransactionDayLine.swift`)
+- The weekday of the first day comes from the count of days after Monday, 1970-01-05, so the type needs no Calendar. (`Sources/VeyrandiUI/Finance/NativeTransactionDayLine.swift`)
+
 ### VeyrandiUI: Trash cascade
 
 - Trashing a record also trashes its linked refunds and settlements. The review names them. (`Sources/VeyrandiUI/Finance/NativeRecordReviewSheet.swift`)

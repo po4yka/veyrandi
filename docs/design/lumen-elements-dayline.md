@@ -1,6 +1,6 @@
 # Lumen elements: the day line (2026-11-29)
 
-Status: a dated design record and a proposal, not a rule. It audits the first prototype of the day line, the hero mark of the Transactions root, it records four new variants, and it records the owner selection of 2026-11-29: [Fringe](#owner-selection-2026-11-29). The variants were DEBUG prototypes with synthetic data. Fringe is in the Transactions root since the change `add-transactions-day-line` of 2026-11-29, and the lab page and its code are removed; [Part 6](#part-6-the-production-build-2026-11-29) has the production build. Parts 1 to 5 keep the text of the round, so they name lab code that is in the commits `e8ca98450` and `8b065d52f` and not in the tree. [The Lumen elements plan](lumen-elements-plan.md) owns the shared grammar, the owner decisions, and the first prototype; this record does not change it. [The integration plan](lumen-elements-integration.md) owns the order of the production work. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
+Status: a dated design record and a proposal, not a rule. It audits the first prototype of the day line, the hero mark of the Transactions root, it records four new variants, and it records the owner selection of 2026-11-29: [Fringe](#owner-selection-2026-11-29). The variants were DEBUG prototypes with synthetic data. Fringe is in the Transactions root since the change `add-transactions-day-line` of 2026-11-29 (in `main` since 2026-11-30), and the lab page and its code are removed; [Part 6](#part-6-the-production-build-2026-11-29) has the production build, [6.3](#63-rules-of-the-built-mark-that-the-owner-did-not-confirm) has the rules of the built mark that the owner did not confirm, and [6.5](#65-what-stays-open) has the open points. Parts 1 to 5 keep the text of the round, so they name lab code that is in the commits `e8ca98450` and `8b065d52f` and not in the tree. [The Lumen elements plan](lumen-elements-plan.md) owns the shared grammar, the owner decisions, and the first prototype; this record does not change it. [The integration plan](lumen-elements-integration.md) owns the order of the production work. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes.
 
 ## Question
 
@@ -201,7 +201,7 @@ Each variant keeps these decisions of the plan (section 2.2, owner decisions of 
 | The mark is ink at rest, with the tint on a selection | Changed in each new variant: the color of a category or of the mood is on the mark, because the grammar says that a color has a source. With Increase Contrast the mark is ink |
 | No highlight band and no response to a tilt | Kept |
 | A day after today is a ghost stub; today has a quiet slot | Changed: the future is the track of the period thread, and today is a head |
-| A tap on a day scrolls the list to that day | Changed by the owner selection: a tap filters the list. The lab keeps the scroll as the second response |
+| A tap on a day scrolls the list to that day | Changed by the owner selection: a tap filters the list. The lab kept the scroll as the second response; the production build has no scroll response |
 | The mark is static, with no loop | Kept by the owner selection. The answer of 2026-11-29 in the integration plan permits one loop for the hero of a root; the lab has the light behind a switch |
 | The summary row of the lead: Income, Expense, Difference | Kept. With a selection the row shows the three figures of the slot |
 
@@ -284,13 +284,13 @@ The owner looked at the sheets `forms.png`, `states-light.png`, `states-dark.png
 | The response to a tap on a day | Filter (recommended), Scroll | **Filter**: the list shows the records of that day, and the mark stays on the screen |
 | The rest state | Static (recommended), Running light | **Static**: no loop |
 
-The answer on the tap changes one decision of section 2.2 of the plan ("A tap on a day scrolls the list to that day"). The answer on the rest state keeps the decision of 2026-11-28. This record does not edit the plan; the session that owns the plan must write the two answers there and in row 6 of section 4 of the integration plan.
+The answer on the tap changes one decision of section 2.2 of the plan ("A tap on a day scrolls the list to that day"). The answer on the rest state keeps the decision of 2026-11-28. Section 2.2 of the plan and the [decision log](decision-log.md) have the three answers since the production build.
 
-After the answers the lab starts with Fringe, the filter, and no light. The other variants, the scroll response, and the light stay in the lab as the record of the round.
+After the answers the lab started with Fringe, the filter, and no light. The other variants, the scroll response, and the light stayed in the lab as the record of the round, until the production build removed the lab page.
 
 ## Part 5. The production work
 
-The selected form is not in the production app. This part lists what the production build needs, for the session that builds it. It is not a plan.
+At the end of the lab round the selected form was not in the production app. This part lists what the production build needed, as the round wrote it. [Part 6](#part-6-the-production-build-2026-11-29) has what the build did with each point.
 
 - **Place.** The lead of `TransactionsRoot`, below the period row and above the record count and the totals of `NativeTransactionSummary`. The mark needs the thread kit of the shared hero kit for its stroke.
 - **Data.** The days of the result set with their totals (`NativeTransactionResults.days`), for the month at rest and for the result of a search or a filter. The slots must be calendar days, weeks, and months, not counts of days.
@@ -310,11 +310,11 @@ The change `add-transactions-day-line` puts Fringe into the Transactions root. I
 
 ### 6.1 What is built
 
-- **Place.** A row of the list below the period row and above the filter tokens, the record count, and the summary tiles. Search hides it with the period row.
-- **Data.** The rows of the report that the Over time chart uses, in the reporting currency (`NativeFinancialReport`), for the records that the query of the root returns. With a category filter the line has only the rows of that category. The line has its own load with a key that has no day filter, so a tap does not load it again.
+- **Place.** A row of the list below the period row and above the filter tokens, the record count, and the summary tiles. The period row is the row of the compact root header, with the display unit switch at its trailing end. Search hides the line with the period row.
+- **Data.** The rows of the report that the Over time chart uses, in the reporting currency (`NativeFinancialReport`), for the records that the query of the root returns. With a category filter the line has only the rows of that category. The line has its own load with a key that has no day filter, so a tap does not load it again. A book with no reporting currency shows no line. [ADR 0024](../adr/0024-finance.md#veyrandiui-transactions-day-line-data), [ADR 0020](../adr/0020-destinations.md#veyrandiui-transactions-day-line), and [ADR 0019](../adr/0019-design-system.md#veyrandiui-day-line) have the reasons of the code.
 - **Period.** The selected month, or the date range of the filters when the range has two ends. A period of more than 62 days has one slot for each calendar week with the first weekday of the locale. A period of more than 366 days, a date range with one open end, and the Draft, Planned, and Dated after today states show no line.
 - **Selection.** A tap selects the nearest day with records and sets the day filter. A second tap removes it. A tap on a week sets the date range of the filters to that week.
-- **Drawing.** One static `Canvas` on `LumenThreadPaint` of the shared hero kit, with no clock, no band, and no response to a tilt. The values of the lab stay: 64 pt, the thread 20 pt from the top, strands of 40 pt at most, stems of 15 pt at most, the ink at 70 %, the track and the days that are not selected at 22 %, and a stroke 0.8 pt above the line of the kit.
+- **Drawing.** One static `Canvas` on `LumenThreadPaint` of the shared hero kit, with no clock, no band, and no response to a tilt. The values of the lab stay; the [Lumen foundation](overview-visual-foundation.md#components-sourcesveyrandiuidesignsystem) has them as the day line values.
 
 ### 6.2 The four open points of Part 5
 
@@ -325,21 +325,36 @@ The change `add-transactions-day-line` puts Fringe into the Transactions root. I
 | Incomplete days | A slot that has a record with no rate has no strand and no stem; the thread across it is dashed, and its spoken value is "Incomplete" |
 | The height of the empty form | 24 pt: the track and the head of today, above the text "No records in" with the month |
 
-### 6.3 What the build does not have
+### 6.3 Rules of the built mark that the owner did not confirm
 
-- **No drag.** A drag does not scrub the days: each step changes the filter and loads the list again, and the list has its own gestures. The scrub lens is not used.
-- **No month slot.** The report has a limit of 366 days, so calendar weeks are sufficient.
-- **No mood.** The light of the Transactions root does not take the difference of the period (S7 of the integration plan). The task of this element limits the kit to S5.
-- **A week tap replaces the date range.** The range that the person set before is not kept.
-- **A filtered line and the tiles use different units.** The tiles show each currency; the line shows the reporting currency.
+The owner selected the form, the response to a tap on a day, and the rest state. The production build made each rule of this table with no owner answer, because the lab round did not ask the question. Each is the behavior of the app and a requirement of the `app-shell` contract. None is an owner decision, and the decision log does not have them. An owner answer can change each of them.
+
+| Rule of the built mark | Reason of the build | Alternative that the owner did not see |
+| --- | --- | --- |
+| A drag does not scrub the days. The scrub lens of the lab is not used | Each step of a scrub changes the day filter and loads the list again, and the list has its own vertical and row gestures | A scrub that shows a readout and sets the filter only when the finger lifts |
+| A period of more than 62 days shows one slot for each calendar week, with the first weekday of the locale | In a longer period a day slot is narrower than about 6 pt on a compact width, and a person cannot tap one day | Day slots in each period; calendar months for a period of more than about 6 months |
+| A tap on a week sets the date range of the filters to that week. The range that the person set before is not kept, and no second tap brings it back | The query has one date range and no filter for a week | A week filter that is apart from the date range and that a second tap removes |
+| While the display unit is time, the lengths stay in money. The amount of a large day and the spoken amounts are absent | A length is a share of the largest slot of the period, so the unit does not change the picture; an amount in money does not agree with the time unit of the tiles, so the line gives no amount | Amounts as time in the caption and in the spoken value |
+| No line in Search, in the Draft, Planned, and Dated after today states, for a period of more than 366 days, and for a date range with one open end | Search has no period row. The report has only recorded rows and a limit of 366 days. A range with one open end has no last day | An empty thread with a text in place of no line |
+| The lengths use the reporting currency while the summary tiles show each currency | One unit is necessary for the lengths, and the Over time chart uses the reporting currency | No alternative was built |
+| The light of the Transactions root does not take the difference of the period (the mood, S7 of the integration plan) | The task of this element limited the kit to S5 | The mood of the root from the difference of the selected period |
 
 ### 6.4 Tests and what the device look must show
 
-The math and the data of a day have host tests (`LumenDayLineMathTests`, `NativeTransactionDayLineDataTests`). Five snapshot contracts render one board of nine states in light and dark appearance, with Increase Contrast, at the AX3 text size, and right to left (`DayLineSnapshotTests`). One UI test taps a day, reads the spoken value and the Day token, and removes the filter (`NativeTransactionDayLineTests`). The `evidence.md` of the change has each command and its result. In the example book the UI test read "19 days with records" at rest and "Wed, Sep 2, 1 record, Expense 25.00 euros, Income 0.00 euros" for a selected day. AXe shows "nan" for the same element: the Simulator gives an adjustable element to the Mac accessibility interface as a slider with a number, so AXe is not the evidence of the spoken value.
+The math and the data of a day have host tests (`LumenDayLineMathTests`, `NativeTransactionDayLineDataTests`). Five snapshot contracts render one board of nine states in light and dark appearance, with Increase Contrast, at the AX3 text size, and right to left (`DayLineSnapshotTests`). One UI test taps a day, reads the spoken value and the Day token, and removes the filter (`NativeTransactionDayLineTests`). The `evidence.md` of the change has each command and its result. In the example book the UI test read "19 days with records" at rest and "Wed, Sep 2, 1 record, Expense 25.00 euros, Income 0.00 euros" for a selected day. AXe shows "nan" for the same element, so AXe is not the evidence of the spoken value; [testing](../testing.md#inspect-the-running-app) has this limit of AXe. The recording verifier has the five snapshot contracts as `DAY_LINE_CASES` in `tools/verify_recording.py`. The debug gallery (`LumenLabGallery.swift`) has no day line page.
 
 No build ran on a device. For the look of the owner (gate 7 of the integration plan), open the Transactions root of a book with records in the selected month, in light and dark appearance. The line has no loop, so gates 4 and 5 (the trace with a loop, the cost of a loop) do not apply; a trace of a scroll of the root with the line on the screen is sufficient. The states to look at: the month at rest, a tap on a day and a second tap, a month with one large day, and Hide amounts.
 
+### 6.5 What stays open
+
+- The owner answer on each rule of [6.3](#63-rules-of-the-built-mark-that-the-owner-did-not-confirm).
+- The look of the owner at the built mark on a device (gate 7 of the integration plan) and the scroll trace of the root with the line on the screen.
+- A VoiceOver pass of the adjustable element on a device.
+- The contrast of a strand that ends in a category color, on the light of the root.
+
 ## Not verified
+
+The first item is for the production build. Each other item is for the lab round, and it stays as the round wrote it.
 
 - The production build ran only on the Simulator, with the example book: no device, no VoiceOver, no frame time. The tap on a week, the adjustable action, Search, the life-time unit, and a record with no rate were not operated in the app; the first three have host tests of their logic.
 - No variant ran on a device. Each image is from the Simulator.

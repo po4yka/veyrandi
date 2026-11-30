@@ -9,6 +9,10 @@ the decisions here. Each entry names the file that holds the code.
 
 ## Decisions
 
+### Day line board
+
+- One image has the nine states of the day line in one column, and the suite has one image for each appearance. A state in its own image makes 45 references for one static mark; a board lets a reviewer compare the states at one scale. The board hosts the mark and not the Transactions root; the UI test covers the mark in the root. (`SnapshotTests/DayLineSnapshotTests.swift`)
+
 ### Snapshot tests
 
 - A hosted render cannot draw the system chrome. The software renderer draws no AppShell content, no glass, and no toolbar items, and a prominent toolbar button makes the whole image transparent. ShellSnapshotContent therefore has no tab bar, toolbar, or avatar, and native privacy is tested by the installed-app E2E tests. (`SnapshotTests/ShellSnapshotContent.swift`)

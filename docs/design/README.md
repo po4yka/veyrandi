@@ -16,6 +16,7 @@ HTML, CSS, or JavaScript screen mockups.
 | [Sentence chip record](lumen-elements-chip.md) | The audit of the chip of a summary sentence, the six lab rounds, and the form that the app has: the round bead, the trail of light, the cast, and the open points. |
 | [Goal mark record](lumen-elements-goal.md) | The audit of the goal ring, the lab rounds, and the form that the app has: the goal mark Focus on the Overview tile and on the goal page, the moment "goal reached", and the open points. |
 | [Spectrum record](lumen-elements-spectrum.md) | The spectrum, the hero mark of the Analytics root: the audit of its prototype, the geometry and the values of the built form, the owner review, the production files, the known behavior, and the open points. |
+| [Day line record](lumen-elements-dayline.md) | The audit of the day line, the hero mark of the Transactions root, the lab variants, the owner selection of 2026-11-29, the form that the app has, and the rules of the built mark that the owner did not confirm. It is a dated record, not a rule. |
 | [Light optics research](light-optics-research.md) | Research of 2026-11-28 for the light optics direction of the Lumen foundation: the device audit of the light and the veil, the review of three reports, and the verdict for each technique. |
 | [Font resources](../typography.md), [Iconography](../iconography.md) | The Geist license and integrity, the icon roles, and the Lucide resource boundary. |
 | [Agent guide](AGENTS.md) | The rules for edits in this directory. |

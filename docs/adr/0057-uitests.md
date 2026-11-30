@@ -195,6 +195,11 @@ the decisions here. Each entry names the file that holds the code.
 
 - XCUITest reports a row under the docked action above the keyboard as hittable, but a tap there reaches the action. The drag runs slowly until the row is clear. (`UITests/NativeLifeUITestSupport.swift`)
 
+### UI test of the day line
+
+- The test compares the frame of the line before and after the tap. An equal frame proves that the tap set a filter and did not scroll the list, which is the owner selection of 2026-11-29. (`UITests/NativeTransactionDayLineTests.swift`)
+- The test records the two spoken values as named activities of the result. AXe shows "nan" for an adjustable element on the Simulator, so the result bundle keeps the text that an assistive technology gets. (`UITests/NativeTransactionDayLineTests.swift`)
+
 ### UI test taps
 
 - The 44 pt plain button reports its 13 pt image. A second tap covers a tap lost to a scroll. (`UITests/NativeCapitalRecordsTests.swift`)

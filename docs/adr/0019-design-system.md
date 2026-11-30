@@ -21,6 +21,17 @@ the decisions here. Each entry names the file that holds the code.
 - The rank share is a geometry hint. The `percent` text is the exact shown value. (`Sources/VeyrandiUI/DesignSystem/LumenTileShares.swift`)
 - A share that is not known is not zero. The track is dashed. (`Sources/VeyrandiUI/DesignSystem/LumenTileShares.swift`)
 
+### VeyrandiUI: Day line
+
+- The math of the day line has no platform condition and no SwiftUI type, so the host tests reach each rule of the slots, the scale, and the selection. The drawing is in a different file with the iOS condition. (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMath.swift`)
+- The expense side and the income side have a scale each. With one scale, one salary makes each strand a dot. Each scale uses the rule of the Over time chart: when the largest slot is more than twice the next largest slot, the scale fits the next largest slot, and the largest slot gets the break mark. (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMath.swift`)
+- A slot with an amount has 12 % of the full length at least. A shorter strand is not visible next to the thread, and then a day with records looks the same as a day with none. (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMath.swift`)
+- A period of more than 62 days has week slots. The limit is two months of day slots: above it a day slot is narrower than about 6 pt on a compact width. `lead` is the count of days from the first day of a calendar week to the first day of the period, so each slot is a calendar week and the first and the last slot can have less than seven days. (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMath.swift`)
+- A tap takes the nearest slot that has records, not the slot below the finger. A slot can be narrower than a finger, and a slot with no records gives an empty list. (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMath.swift`)
+- The mark is one static Canvas that uses LumenThreadPaint only. It has no LumenHeroClock, no band, and no tilt, because the owner selected a rest state with no loop (2026-11-29). (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMark.swift`)
+- The drawing starts and ends half a head dot from each edge of the canvas. With no inset the canvas cut the head of today on the last day and the head of an income stem on the first day. The tap uses the same inset, so the slot of a tap is the slot that the person sees. (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMark.swift`)
+- A drag does not scrub the days. Each step of a scrub changes the day filter of the list, the list loads again, and the list has its own gestures. The owner did not confirm this rule. (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMark.swift`)
+
 ### VeyrandiUI: Gestures
 
 - A tap selects a segment. Scrubbing needs a long press first, so a swipe over the strip still scrolls the page. (`Sources/VeyrandiUI/DesignSystem/LumenCategoryStrip.swift`)
