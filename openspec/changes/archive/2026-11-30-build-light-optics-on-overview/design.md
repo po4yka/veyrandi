@@ -2,7 +2,7 @@
 
 ## Context
 
-The light optics prototype is in `Sources/VeyrandiUI/DesignSystem/LumenOptics*` behind a DEBUG condition, and the DEBUG gallery is its only user. The production light is `LumenBackdrop`, which `LumenPageBackdrop` draws behind each page; `RootChrome` gives the Overview root the mood of the month. A production card is `lumenCard`. The [research record](../../../docs/design/light-optics-research.md) holds the owner's values and the measures of the prototype.
+The light optics prototype is in `Sources/VeyrandiUI/DesignSystem/LumenOptics*` behind a DEBUG condition, and the DEBUG gallery is its only user. The production light is `LumenBackdrop`, which `LumenPageBackdrop` draws behind each page; `RootChrome` gives the Overview root the mood of the month. A production card is `lumenCard`. The [research record](../../../../docs/design/light-optics-research.md) holds the owner's values and the measures of the prototype.
 
 ## Goals / Non-Goals
 
