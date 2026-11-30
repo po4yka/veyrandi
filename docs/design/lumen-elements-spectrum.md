@@ -617,7 +617,7 @@ What the sheets show that the text did not: the band at 15 % and at 30 % is not 
 
 ## Part 5. The production build (2026-11-29)
 
-The spectrum is in the lead of the Analytics root. The OpenSpec change `add-analytics-spectrum-hero` has the requirements, the tasks, and the evidence.
+The spectrum is in the lead of the Analytics root. The archived OpenSpec change `2026-11-30-add-analytics-spectrum-hero` has the requirements, the tasks, and the evidence.
 
 | File | Content |
 | --- | --- |
@@ -634,8 +634,12 @@ What the build changes in this record:
 - **The period change.** Each point of each thread is a part of one animatable vector. A change moves the points with the settle curve over `Motion.long`, and an interrupted change starts from the places on the screen. A thread takes the color of its new group at the start of the change; the color does not change over time, because a resolved color read the wrong appearance in the lab. The light stops during the change. With Reduce Motion the change is a fade.
 - **The Other group** opens the Categories report, because Other has no records page of its own in Analytics.
 - **Increase Contrast.** A group is a solid band, and the light does not run.
+- **The hold and drag** is on the fan only, with the gesture pattern of the category strip: a tap that is exclusive before the hold and drag. A gesture on the whole mark stopped a scroll that started on the mark, and a UI test found it. A press on a label fades the other groups.
+- **The ranked list** shows at an accessibility text size and when the largest slope is 1 or more, for example at a large text size that is not an accessibility size.
 
-Not built: the ring of a press and hold; the focus of a pointer hover; the action of an empty root; the text zone that fits its labels; the spoken summary of the mark; the mirror of the light vector on the rim in a right-to-left layout (the canvas mirrors); the Flow bands as thread groups; the mark on the category page.
+Checks of the build (2026-11-30): the host tests of the math, 10 tests; the snapshot comparison, 13 of 13 in the profile `xcode27.1-ios27.0`; the UI tests of the Analytics root, 8 of 8, with a test that reads the spoken value of each group, checks that the whole percents add up to 100, and opens a category; the lint; the screen text check. AXe reads one button for each group with the label "Housing" and the value "€752.50, 52 %". The evidence file of the archived change has the commands and the gaps.
+
+Not built: the caption or the action of an empty period; the ring of a press and hold; the focus of a pointer hover; the action of an empty root; the text zone that fits its labels; the spoken summary of the mark; the mirror of the light vector on the rim in a right-to-left layout (the canvas mirrors); the Flow bands as thread groups; the mark on the category page.
 
 What a device trace must show (gates 4, 5, and 7 of the integration record): launch with `-lumen-lab spectrum -lumen-lab-state sample -lumen-lab-dark`, then with `-lumen-lab-light`, and with `-lumen-lab-tilt sweep` for the band. The page shows the production mark with five groups (13, 5, 3, 2, and 1 threads). The trace needs 58 or more displayed frames each second with the loop and with the sweep, and 12.5 % or less of one core for the loop. The same mark is on the Analytics root of the example book (`-native-test-demo`).
 
