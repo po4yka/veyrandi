@@ -411,7 +411,7 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - In light appearance the color brighter than white was first the whole band, which a capture shows as wide white areas; it is now only the part of a band just above its lower edge, as in an aurora.
 - Start values: the lower edge 0.08, the decay 3, the level of the first band 0.45 in dark appearance and 0.42 in light appearance, the contrast of the rays 0.9 and 0.4, the part of the rays 0.8 and 0.5, the part of the band with no areas 0.6. Each is a launch argument, so a variant needs no build.
 - The weights of the bands and the glow sum to 1, so the alpha of the light stays under the alpha that its colors permit, as before. The contrast tests did not run again for this form.
-- Captures of the gallery and of the Overview root on the device show a filled sky in dark appearance in each mood and bright ribbons above a colored glow in light appearance. The owner did not judge this form yet.
+- Captures of the gallery and of the Overview root on the device show a filled sky in dark appearance in each mood and bright ribbons above a colored glow in light appearance. The owner looked at this form on the device (2026-11-30) and said that it looks like an aurora.
 - The values of light appearance that the owner selected (strength 5, exposure 1.4 stops, 65 % of white) stay. The part of the rays went from 0.7 to 0.5, because the texture has a different meaning in the new form.
 
 **Not fixed.**
