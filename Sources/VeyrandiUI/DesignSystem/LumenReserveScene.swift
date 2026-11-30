@@ -200,13 +200,14 @@
                 style: StrokeStyle(lineWidth: paint.plain ? 2 : 1, lineJoin: .round))
         }
 
-        func drawRuns(time: Double, in context: inout GraphicsContext) {
+        func drawRuns(time: Double, over: Bool, in context: inout GraphicsContext) {
             guard width > 0, today > 0 else { return }
             let deep = look.arc[1].mix(with: paint.ink, by: 0.4)
             for thread in 0..<look.lit {
                 let level = level(thread)
                 paint.run(run(thread, from: 0, time: time), color: deep, in: &context) { line(level, $0, $1) }
             }
+            guard over else { return }
             let shade = look.negative.mix(with: paint.ink, by: 0.5)
             for (thread, start) in look.starts.enumerated() {
                 let level = under(thread)

@@ -36,6 +36,8 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.lumenReserveStill) private var still
+        @State private var covered = false
+        @State private var held = false
         @ScaledMetric(relativeTo: .body) private var line = LumenThreadPaint.line
 
         var animatableData: AnimatablePair<Double, Double> {
@@ -61,18 +63,27 @@
                 Canvas { context, size in look.scene(width: size.width).drawTracks(in: &context) }
                 Canvas { context, size in look.scene(width: size.width).drawLit(in: &context) }
                     .lumenHeroBand(across: look.reserve.fraction)
-                LumenReserveOverLayer(look: look, afterSave: afterSave)
+                LumenReserveOverLayer(look: look, afterSave: afterSave, held: held)
                 if look.runs {
                     LumenHeroClock(speed: LumenHeroThreads.speed(pace: look.reserve.pace), enabled: !still) { time in
                         if let time {
-                            Canvas(rendersAsynchronously: true) { @Sendable [look] context, size in
-                                look.scene(width: size.width).drawRuns(time: time, in: &context)
+                            Canvas(rendersAsynchronously: true) { @Sendable [look, held] context, size in
+                                look.scene(width: size.width).drawRuns(time: time, over: !held, in: &context)
                             }
                         }
                     }
                 }
             }
             .frame(height: look.height)
+            .background { LumenReserveCoverProbe { covered = $0 } }
+            .task(id: covered) {
+                guard !covered else {
+                    held = true
+                    return
+                }
+                try? await Task.sleep(for: Motion.long)
+                if !Task.isCancelled { held = false }
+            }
             .mask { LumenReserveCut(cut: cut, days: look.reserve.days, plain: look.paint.plain) }
             .overlay { LumenReserveDot(look: look, cut: cut) }
             .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
@@ -82,8 +93,7 @@
     private struct LumenReserveOverLayer: View {
         let look: LumenReserveLook
         let afterSave: Bool
-        @State private var covered = false
-        @State private var held = false
+        let held: Bool
 
         var body: some View {
             GeometryReader { proxy in
@@ -98,15 +108,6 @@
                     status: look.starts.isEmpty ? .within : .over, size: zone.size, afterSave: afterSave, held: held
                 )
                 .offset(x: zone.minX, y: zone.minY)
-            }
-            .background { LumenReserveCoverProbe { covered = $0 } }
-            .task(id: covered) {
-                guard !covered else {
-                    held = true
-                    return
-                }
-                try? await Task.sleep(for: Motion.long)
-                if !Task.isCancelled { held = false }
             }
             .allowsHitTesting(false)
         }
