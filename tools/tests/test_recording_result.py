@@ -37,11 +37,11 @@ class RecordingResultTests(unittest.TestCase):
 
     def test_shell_cases_complete_the_inventory(self):
         self.assertEqual(CASES - CARD_CASES - ORB_CASES - ELEMENT_CASES, SHELL_NAMES)
-        self.assertEqual(len(SPECTRUM_CASES), 13)
+        self.assertEqual(len(SPECTRUM_CASES), 14)
         self.assertEqual(len(HEM_CASES), 6)
         self.assertEqual(len(GOAL_CASES), 11)
         self.assertEqual(len(DAY_LINE_CASES), 5)
-        self.assertEqual(len(CASES), 71)
+        self.assertEqual(len(CASES), 72)
 
     def test_retired_hosted_sheet_cover_is_rejected(self):
         summary = recording_summary()

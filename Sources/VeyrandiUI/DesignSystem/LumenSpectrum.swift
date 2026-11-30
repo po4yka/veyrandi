@@ -84,7 +84,7 @@
         private var kit: LumenThreadPaint {
             LumenThreadPaint(
                 ink: OverviewColors(palette: palette).ink, tint: Lumen.tint(palette), dark: colorScheme == .dark,
-                plain: contrast == .increased, line: line)
+                plain: contrast == .increased, line: min(line, LumenSpectrumLayout.pitch - 0.5))
         }
 
         private var ranked: Bool {

@@ -16,7 +16,8 @@ ORB_CASES = {"testOrbsLight", "testOrbsDark", "testOrbsIncreasedContrast", "test
 SPECTRUM_CASES = {"testSpectrumLight", "testSpectrumDark", "testSpectrumIncreasedContrast",
                   "testSpectrumIncreasedContrastDark", "testSpectrumAccessibility3", "testSpectrumOneCategory",
                   "testSpectrumDominantCategory", "testSpectrumSmallTail", "testSpectrumHidden", "testSpectrumHiddenDark",
-                  "testSpectrumIncomplete", "testSpectrumNegativeCategory", "testSpectrumEmpty"}
+                  "testSpectrumHiddenAccessibility3", "testSpectrumIncomplete", "testSpectrumNegativeCategory",
+                  "testSpectrumEmpty"}
 HEM_CASES = {"testHemStatesLight", "testHemStatesDark", "testHemStatesIncreasedContrast",
              "testHemStatesIncreasedContrastDark", "testHemStatesAccessibility3", "testHemStatesRightToLeft"}
 GOAL_CASES = {"testGoalTileLight", "testGoalTileDark", "testGoalTileIncreasedContrast", "testGoalTileAccessibility3",
