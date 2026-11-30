@@ -48,6 +48,34 @@ final class NativeCardSystemTests: XCTestCase {
         attach(app, "Planning lead")
     }
 
+    func testPlanningReserveSelectsADayAndStatesItsValue() async throws {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        selectShellRoot(.planning, in: app)
+        await createBudget(in: app)
+        let reserve = app.shellElement("native.planning.lead.reserve")
+        lifeReveal(reserve, in: app)
+        XCTAssertTrue(reserve.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(reserve.label, "Cumulative spending")
+        let today = try XCTUnwrap(reserve.value as? String)
+        XCTAssertTrue(today.hasPrefix("Spent "), today)
+        XCTAssertTrue(today.contains(" of the 400.00 euros limit through "), today)
+        XCTAssertFalse(today.contains("nan"), today)
+        let figure = app.shellElement("native.planning.lead.remaining")
+        let remaining = figure.label
+        reserve.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.3)).tap()
+        let day = NSPredicate(format: "NOT (value BEGINSWITH %@)", "Spent ")
+        await fulfillment(of: [expectation(for: day, evaluatedWith: reserve)], timeout: shellTimeout)
+        let selected = try XCTUnwrap(reserve.value as? String)
+        XCTAssertTrue(selected.contains(" left") || selected.contains("Over "), selected)
+        XCTAssertNotEqual(figure.label, remaining, "The figure states the selected day.")
+        attach(app, "Planning reserve with a selected day")
+        reserve.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.3)).tap()
+        let rest = NSPredicate(format: "value BEGINSWITH %@", "Spent ")
+        await fulfillment(of: [expectation(for: rest, evaluatedWith: reserve)], timeout: shellTimeout)
+        XCTAssertEqual(figure.label, remaining)
+    }
+
     private func createBudget(in app: XCUIApplication) async {
         let create = revealRootMoreItem("native.budget.new", in: app)
         let ready = await waitForNativeAction(create, in: app)
