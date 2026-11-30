@@ -85,7 +85,7 @@ Verdicts: **keep** (no change), **refit** (same role, new drawing), **merge** (o
 | Chart callout, day slot, flow band | `DesignSystem/LumenChart.swift` | A capsule callout; gradients for the day slot and the Flow bands | The Flow gradient is the usual Sankey gradient | Callout: keep. Flow bands: refit to thread groups with [the unfold](#27-smaller-forms) |
 | Chart style | `Charts/NativeChartStyle.swift` | Line widths, the dash, the planned stripes at 135 degrees, `NativeShareTrack` | The stripes are a good cue with no color | Keep; one dash value |
 | Trend line chart | `Charts/NativeTrendLineChart.swift` | Swift Charts lines with a glass marker (owner decision 2026-11-23) | Native | Keep; the Capital lead gets [the hem](#24-capital-the-hem) |
-| Budget pace chart and bar | `Planning/NativeBudgetPacePlot.swift`, `NativeBudgetBar.swift` | A Swift Charts step chart, and a 14 pt capsule bar | Generic: the same pace chart is in the reference set | Replace in the Planning lead with [the reserve](#23-planning-the-reserve) |
+| Budget pace chart and bar | `Planning/NativeBudgetPacePlot.swift`, `NativeBudgetBar.swift` | A Swift Charts step chart, and a 14 pt capsule bar | Generic: the same pace chart is in the reference set | Replaced in the Planning lead by [the reserve](#23-planning-the-reserve) (2026-11-30). The budget detail keeps the pace chart, and each budget row keeps its bar at 8 pt |
 | Radial plan chart | `Planning/NativeRadialPlanChart.swift`, `NativeRadialPlanCanvas.swift` | A `Canvas` with rings and spokes, an area shape, and dots, for the planned subscription cost of 12 months; a list at an accessibility text size | Distinctive: a year as a circle agrees with a cost that repeats | Keep; apply the stroke set and the head of the grammar |
 
 #### Shader effects
@@ -284,7 +284,7 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 | --- | --- | --- | --- | --- |
 | Overview | The current | Income against spending; the difference | Yes | Built |
 | Transactions | The day line | Each day of the period against its amounts in and out | No | Built (2026-11-29, the form Fringe) |
-| Planning | The reserve | The part of the limit that remains, against the days of the period | Yes | Accepted for a prototype |
+| Planning | The reserve | The part of the limit that remains, against the days of the period | Yes | Built (2026-11-30, the form Wedge) |
 | Capital | The hem | Assets, liabilities, and net worth at each reviewed snapshot | Yes | Built (2026-11-29) |
 | Analytics | The spectrum | The expense of the period divided into its categories | Yes | Built (2026-11-30) |
 
@@ -314,6 +314,7 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 - **States.** Hidden: 24 tracks, no edge. Incomplete: tracks and a dashed edge with the word Incomplete. No budget: 24 tracks and the action that sets a budget.
 - **Contract change (owner decision 2026-11-28).** The reserve replaces the pace chart and the 14 pt spent bar in the lead: the column of today in the bundle says what the bar says. The ink bleed moves from the bar to the threads below the baseline. Each envelope row keeps its bar with the even-pace marker.
 - **Cost.** M: one `Canvas` with the thread drawing of the current, the pace data of `NativeBudgetPace`, and `LumenHeroThreads.split` for the count. **Risk.** The reading of 24 threads on a first view; a prototype with the owner decides. A budget of a few days gives wide steps.
+- **Built form (2026-11-30).** The text above is the first picture. The owner changed it on 2026-11-29, and [section 5](spec/05-cash-flow-and-chart-language.md) and [section 10](spec/10-motion-and-feedback.md) own the rule now. The differences: after today a track stays only while the even pace keeps it (the form Wedge); each thread stops at its own place on a smooth curve through the day totals, with one thin exact curve and no step line, no Even pace line, and the word Today below the mark in place of a marker; a light runs also on the threads below the baseline; the lit threads take the tint when the spending is ahead of the even pace; a tap selects a day and does not open the budget detail, and a scrub needs a press first; the mark has no incomplete state and no empty state, because the block shows only with a ready pace. Not built: the dashed line of a planned item and the category color of a spent thread. The [reserve record](lumen-elements-reserve.md#part-9-the-reserve-in-the-app-2026-11-30) has the build.
 
 ### 2.4 Capital: the hem
 
@@ -525,7 +526,7 @@ The prototypes are SwiftUI code in `Sources/VeyrandiUI/DesignSystem/LumenLab*.sw
 
 | Gallery page | Argument after `-lumen-lab` | Shows |
 | --- | --- | --- |
-| Planning: the reserve | `reserve` | The 24 threads, the step edge, the even pace line, the planned step, the heads at today, the overspend threads, a scrub, and five states (`-lumen-lab-state under`, `overPace`, `overLimit`, `empty`, `hidden`) with the mood of each state |
+| Planning: the reserve | removed | The reserve is production code from 2026-11-30 (`LumenReserveMark`); the lab page `reserve`, its five variants, and its launch arguments are gone. The page "Four loops on one page" shows the production mark with synthetic numbers |
 | Analytics: the spectrum | `spectrum` | **Since 2026-11-30:** the production mark (`LumenSpectrum`) with synthetic data, a hidden switch, and eight data sets (`-lumen-lab-state sample`, `one`, `dominant`, `even`, `tail`, `negative`, `incomplete`, `empty`). The prototype and the page `fan` with its three forms are removed |
 | Capital: the hem | removed | The hem is production code from 2026-11-29 (`LumenHem`); the lab pages `hem` and `capital` are gone. The page "Four loops on one page" shows the production mark |
 | Transactions: the day line | None; the page `dayLine` left the lab on 2026-11-29 | The form Fringe is in the Transactions root; the [day line record](lumen-elements-dayline.md) has the audit and the variants |
@@ -551,7 +552,7 @@ The chip code of `SummarySentence.swift` changed, so the Difference card snapsho
 
 Evidence, local only, in `.local-output/lumen-lab/` of this worktree: 45 device screenshots (`shots/`), 40 Simulator screenshots and the frames of three interactions (`sim/`), the contact sheets (`sheets/`), the measurement files (`measure/`, `measure-sim/`), and the exported trace tables (`traces/`).
 
-Operated on the Simulator with AXe: the goal button with the film pass, a row of the spectrum, and a day of the day line. Not operated: the scrub of the reserve and of the hem, the tilt from the device attitude, and each haptic. Since 2026-11-29 the UI test `NativeCapitalHemTests` operates the scrub of the hem in the app.
+Operated on the Simulator with AXe: the goal button with the film pass, a row of the spectrum, and a day of the day line. Not operated: the scrub of the reserve and of the hem, the tilt from the device attitude, and each haptic. Since 2026-11-29 the UI test `NativeCapitalHemTests` operates the scrub of the hem in the app. Since 2026-11-30 a UI test of `NativeCardSystemTests` taps a day of the reserve in the app; no test operates its scrub.
 
 ### 4.2 Device measurements
 

@@ -324,7 +324,8 @@ observation proves only the state that it captured.
 AXe cannot read the text value of an adjustable element on the Simulator. The
 Simulator gives an element with the adjustable trait to the Mac accessibility
 interface as a slider (`AXSlider`) with a number, so `axe describe-ui` shows the
-value `nan` for it. The day line of the Transactions root is such an element. A
+value `nan` for it. The day line of the Transactions root and the reserve of the
+Planning root are such elements. A
 UI test reads the text value (`XCUIElement.value`), and a VoiceOver pass on a
 device hears it; use one of them as the evidence of a spoken value.
 
@@ -542,7 +543,9 @@ another menu. It selects a place that no control covers.
   not in the recorded controls. Give that view an identifier and add the
   identifier to `marks` in `tappableFrames`. The spectrum of the Analytics root
   (`native.analytics.spectrum`) is such a view: a tap on its fan while a menu is
-  open closes the menu and opens the records of a category.
+  open closes the menu and opens the records of a category. The reserve of the
+  Planning root (`native.planning.lead.reserve`) is in `marks` also: it is an
+  adjustable element that takes a tap on its whole area, and a tap selects a day.
 
 Shell identifiers have the form `shell.<area>.<element>` and do not depend on the
 language. The system exposes the tab identifiers to XCUITest late or not at all,
@@ -728,6 +731,17 @@ host suites `LumenDayLineMathTests` and `NativeTransactionDayLineDataTests` cove
 slots, the scale, the selection steps, and the totals of a day from a test book. The
 UI test `NativeTransactionDayLineTests` taps a day in the example book and checks the
 Day token, the summary of the day, and that the line stays at its place.
+
+Five reserve contracts (`NativeBudgetReserveSnapshotTests`) render one board of
+eight states at 370 pt and 3x: light, dark, Increase Contrast in light and in dark
+appearance, and the AX3 text size. Three states render the main budget block
+(`NativeBudgetLeadCard`): within the limit and slower than the even pace, ahead of
+the even pace, and over the limit. Five states render the mark with its date axis
+(`NativeBudgetReserve`): a planned payment, the first day, the last day, a selected
+day, and hidden amounts. The budgets come from `NativeBudgetPreviewFixture`, and the
+environment value `lumenReserveStill` stops the loop, so no image shows a running
+light. No board has a right-to-left layout.
+[Reserve coverage](#reserve-coverage) lists the other tests of the mark.
 
 Normal test runs use recording mode `.never`. The runner checks for all reference
 files before invoking Xcode. A missing reference or changed
@@ -918,6 +932,48 @@ accessibility text size. Inspect the mark in the DEBUG lab on the Simulator:
 `dominant`, `even`, `tail`, `negative`, `incomplete`, or `empty`; add `hidden`
 to the data set with a hyphen for hidden amounts. The frame rate and the cost of
 the loop need the device.
+
+## Reserve coverage
+
+`LumenReserveTests` in `VeyrandiMotionTests` is a host suite for
+`LumenReserveMath.swift`, which has no platform condition: the count of lit
+threads, the threads below the baseline, the thread edge through each day total,
+the end of each thread inside the day that took its part, the track ends with no
+even pace line and with a planned payment, and the two values that a data change
+animates. `NativeShaderPlanTests` in `VeyrandiShellTests` checks that a timed run
+waits while its view is covered, and `NativeBudgetLeadCardTests` checks the
+figures and the texts of the main budget block. The two are iOS only, so they
+run in the `unit` lane. `NativeBudgetReserveSnapshotTests` compares the still mark
+([Screenshot profiles](#screenshot-profiles)).
+
+`NativeCardSystemTests` has three UI tests of the block. The example book
+(`-native-test-demo`) has one budget with a limit of 400 EUR and three envelopes
+(250, 120, and 30 EUR), and its date is 24 September 2026, so the Planning root
+shows the reserve with 24 of 30 days and no preparation. The spending of the book
+is above that limit, so the reserve is over its limit at rest. The block shows the
+first active budget: a budget that a test adds does not change it.
+`testPlanningLeadStatesTheFirstBudget` reads the sentence of the block.
+`testPlanningReserveSelectsADayAndStatesItsValue` reads the label and the spoken
+value of `native.planning.lead.reserve`, taps the first day, checks that the value
+and the main figure state that day, and taps again to clear the selection.
+`testAnExpenseOverTheLimitGrowsTheReserveAfterTheSheetCloses` raises the first
+envelope to 1 250 EUR, which makes the limit 1 400 EUR, saves an expense of 2 000 EUR from the entry sheet, and keeps 14 screen
+captures from the tap that closes the sheet. The test asserts only the spoken
+values before and after the save. Export the captures and look at them to see
+that the threads below the baseline grow after the sheet is away:
+`xcrun xcresulttool export attachments --path <result bundle> --output-path <folder>`.
+
+```sh
+./tools/test-ios.sh ui VeyrandiUITests/NativeCardSystemTests/testPlanningReserveSelectsADayAndStatesItsValue VeyrandiUITests/NativeCardSystemTests/testAnExpenseOverTheLimitGrowsTheReserveAfterTheSheetCloses
+```
+
+No test covers the scrub by a press and a drag, the adjustable action, the
+settle of a data change, the hand-off of the block, or a right-to-left layout.
+AXe gives no evidence of the spoken value: it shows `nan` for the value of an
+adjustable element ([Inspect the running app](#inspect-the-running-app)). A
+synthetic reserve with no ledger is on the DEBUG lab page `-lumen-lab loops`.
+The Planning root has no light optics, so the band of a tilt does not show on
+the reserve in the app. The frame rate and the cost of the loop need the device.
 
 ## Checks
 
