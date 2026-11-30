@@ -489,6 +489,10 @@ By widget: `LumenChartCallout` (charts); `LumenTileColumns`,
 `LumenTilePressStyle` (tiles); `LumenAccountRow`, `LumenAccountMonogram`,
 `LumenRowPressStyle`, `LumenDueChip`, `LumenColumnLight` (Accounts and
 Upcoming); `LumenCategoryStrip`, `LumenCategoryBar` (Categories);
+`LumenSpectrum`, `LumenSpectrumPart`, `LumenSpectrumLayout`,
+`LumenSpectrumShares` (the spectrum, the hero mark of the Analytics root; it
+uses the hero kit, and the [spectrum record](lumen-elements-spectrum.md) has
+its geometry and values);
 `LumenTripCountdown`, `LumenTripFigure`, `LumenTripTrack`,
 `LumenInsightSegments`, `LumenPhrase` (Trips and Insight); `LumenChipPlan`,
 `LumenChipCast`, `LumenChipPaint`, `ChipRenderer` (the chip of a summary

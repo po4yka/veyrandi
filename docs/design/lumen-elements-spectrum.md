@@ -1,6 +1,6 @@
 # Lumen elements: the spectrum (2026-11-28)
 
-Status: a dated design record and a proposal, not a rule. It is the audit of the spectrum prototype of the [Lumen elements plan](lumen-elements-plan.md) and a plan to build the element again from zero. The owner put the element in the group "refactor" on 2026-11-28. [DESIGN.md](../../DESIGN.md) owns each rule that this record quotes, and the plan owns the grammar and the owner decisions. This record changes none of them. Each number is a start value until the owner sees it on a device. The owner looked at the first renders on 2026-11-28 and found the threads too harsh; [Part 4](#part-4-owner-review-the-threads-and-the-ui-2026-11-28) has the fix, and Part 2 has the values after that review. On 2026-11-29 the owner answered the nine questions of this record from pictures; [Owner decisions](#owner-decisions-2026-11-29) has the answers, and Part 2 includes them.
+Status: a dated design record, not a rule. The spectrum is production code since 2026-11-30: it is the hero mark of the Analytics root. [Part 5](#part-5-the-production-build-2026-11-29) is the built state: the files, what the build changed, the known behavior, what is not built, and what no check covers. Parts 1 to 4 are the history of the lab: the audit of the first prototype, the plan to build the element again from zero, the throwaway variant, and the owner review. Each file, lab page, launch argument, and test name of Parts 1 to 4 is removed, and a check there is a check of that code. Part 2 is still the description of the geometry, the color, and the motion of the built form A; where Part 5 disagrees with Part 2, Part 5 is correct. [DESIGN.md](../../DESIGN.md) owns each rule: [section 5](spec/05-cash-flow-and-chart-language.md) has the rule of the mark, [section 4](spec/04-modular-dashboard.md) has its percent exception, and the [Lumen foundation](overview-visual-foundation.md#motion) has the highlight band. [ADR 0019](../adr/0019-design-system.md#veyrandiui-spectrum) has the reasons of the code. Each number is a start value until the owner sees it on a device. The owner looked at the first renders on 2026-11-28 and found the threads too harsh; [Part 4](#part-4-owner-review-the-threads-and-the-ui-2026-11-28) has the fix, and Part 2 has the values after that review. On 2026-11-29 the owner answered the nine questions of this record from pictures; [Owner decisions](#owner-decisions-2026-11-29) has the answers, and Part 2 includes them.
 
 ## Question
 
@@ -287,7 +287,7 @@ The first form of the loop was one light for each thread, as in the hero current
 **Tilt.** Two responses, and the two stop with the Tilt effects switch.
 
 - The rim of the prism follows the light vector: its strength goes from 50 % to 100 % of its value with the turn of the vector.
-- The highlight band crosses the threads from x = 0 to the heads, not the full width. It follows `LumenLabBand`: 15 % at most, and a Gaussian with a width of 14 % of the thread zone. [2.8](#28-drawing-and-cost) gives its drawing. At 15 % it is not visible on this mark.
+- The highlight band crosses the threads from x = 0 to the heads, not the full width. It is the band of the hero kit, `.lumenHeroBand(across:)`: 25 % at most (`LumenHeroBand.limit`, owner decision 2026-11-29), and a Gaussian with a width of 14 % (`LumenHeroBand.width`). [2.8](#28-drawing-and-cost) gives its drawing. The first limit was 15 %, and the band was not visible on this mark at that value.
 - **Owner decision (2026-11-29): a band on the glow layer.** In dark appearance the same band also crosses the glow layer, and the glow is two times as strong in the band. The threads keep the limit of 15 %, so owner decision 18 of the plan holds for the thread. Light appearance has no glow layer, so there the tilt response of the threads stays below the level of notice.
 - **Replaced on the same day.** The owner answer of the [integration record](lumen-elements-integration.md#9-owner-answers-2026-11-29) gives one band limit of 25 % to each hero bundle. The production spectrum has the band of the hero kit on its thread layer and no separate band on its glow layer ([Part 5](#part-5-the-production-build-2026-11-29)).
 
@@ -363,7 +363,7 @@ Rules:
 
 - The geometry is a value with no view: the points of each thread, the length to each point, and the paths of each group. It is made one time for a size and a set of counts. A front is one gradient between two points of the middle thread; the loop builds no path.
 - The view that owns the three layers does not read the tilt and does not read the clock. Thus a tilt or a tick does not make the static layers draw again.
-- **The tilt band is one composited gradient.** The threads layer is in a compositing group with one gradient above it in the destination-out blend mode. In light appearance the gradient removes `0.15 × gain` of the opacity. In dark appearance the threads are drawn at 1.15 times their strength, and the gradient removes `0.15 × (1 − gain) / 1.15`. The two results are the values of `LumenLabBand.strength`. A tilt changes only the stops of one gradient view, so no canvas draws again.
+- **The tilt band is one composited gradient.** The built mark has the band layer of the hero kit, `.lumenHeroBand(across:)`: the thread layer is in a compositing group with one gradient above it, and a tilt moves the gradient, so no canvas draws again. [ADR 0019](../adr/0019-design-system.md#veyrandiui-hero-kit) has the drawing in the two appearances and the limits of the band. The lab variant drew its own band at 15 % (`LumenLabBand`, removed) in the destination-out blend mode in the two appearances.
 
 Cost against the prototype (10.2 % to 12.5 % of one core, plan 4.2):
 
@@ -429,7 +429,9 @@ Steps 1 to 5 need no shader work and no point of the direction.
 
 ## Part 3. The throwaway variant and the evidence
 
-The variant is DEBUG code in four new files, with one new case in the gallery. It is for the choice of a form. It is not the production code. Sections 3.2 and 3.3 are the evidence of the first round, before the owner review; [4.6](#46-evidence-of-the-review) has the second round.
+**History.** The variant is removed (2026-11-30): the four files, the test file, the lab page `fan`, and the option words of this part are not in the repository. [Part 5](#part-5-the-production-build-2026-11-29) has the production files and the one lab page.
+
+The variant was DEBUG code in four new files, with one new case in the gallery. It was for the choice of a form. It was not the production code. Sections 3.2 and 3.3 are the evidence of the first round, before the owner review; [4.6](#46-evidence-of-the-review) has the second round.
 
 | File | Content |
 | --- | --- |
@@ -641,6 +643,17 @@ Checks of the build (2026-11-30): the host tests of the math, 10 tests; the snap
 
 Not built: the caption or the action of an empty period; the ring of a press and hold; the focus of a pointer hover; the action of an empty root; the text zone that fits its labels; the spoken summary of the mark; the mirror of the light vector on the rim in a right-to-left layout (the canvas mirrors); the Flow bands as thread groups; the mark on the category page.
 
+Known behavior of the build:
+
+- **A tap on the fan while a menu is open.** The fan takes a tap on its whole area. A tap there while the period menu or the More menu is open closes the menu and opens the category below the tap. A UI test must not dismiss a menu with a tap on the mark; [testing.md](../testing.md#dismiss-a-menu-with-a-tap-outside) has the rule.
+- **The fan is not an accessibility element.** The label of each group is the button, with the name as its label and the amount and the percent as its value. With a menu open, the accessibility tree gives no control of the root.
+- **Uncategorized** opens the records with no category.
+- **States with no group.** With an incomplete total, a negative category, or an empty period, the mark draws the neutral threads into the prism and nothing after it. With hidden amounts at an accessibility text size it does the same, with the caption, because the equal groups do not fit the rows at that size.
+- **The loop** runs in the shares state only. It does not run with hidden amounts, during a period change, or with Increase Contrast.
+- **The highlight band does not show in the app.** No root gives a live tilt to a hero today ([ADR 0019](../adr/0019-design-system.md#veyrandiui-hero-kit), known limits). The lab page shows it with `-lumen-lab-tilt`.
+
+What no check covers: no device ran the mark, so the frame rate, the cost, the haptic, and the motion of the loop are not measured or seen. The snapshot baselines exist in the profile `xcode27.1-ios27.0` only. No test covers the period change, the hold and drag, the tap on a group of the fan (the UI test taps a label), a right-to-left layout, or hidden amounts at an accessibility text size. The UI tests scroll the Analytics root from the mark on the Simulator and pass; no person did it on a device. The Russian text of the caption for a negative category has no review. "One hero loop on the root" comes from a read of the source.
+
 What a device trace must show (gates 4, 5, and 7 of the integration record): launch with `-lumen-lab spectrum -lumen-lab-state sample -lumen-lab-dark`, then with `-lumen-lab-light`, and with `-lumen-lab-tilt sweep` for the band. The page shows the production mark with five groups (13, 5, 3, 2, and 1 threads). The trace needs 58 or more displayed frames each second with the loop and with the sweep, and 12.5 % or less of one core for the loop. The same mark is on the Analytics root of the example book (`-native-test-demo`).
 
 ## Owner decisions (2026-11-29)
@@ -660,9 +673,9 @@ The owner answered each question below on 2026-11-29. The owner asked for pictur
 | 9 | The action | One action: a tap opens the category page; no selection that stays |
 | | The thread treatment ([4.2](#42-three-treatments)) | Soft |
 
-The throwaway variant now shows these answers with no option word. Control renders of it are in `.local-output/lumen-spectrum/final/sheet-final.png` of this worktree: light and dark appearance, a tilt of 0.2 in dark appearance, hidden amounts in the two appearances, and a group in focus. Checks for that code: `xcodebuild … build` for the Simulator succeeded; `swift test --build-system native --filter LumenLabFanMathTests`, 8 tests, exit 0; `mise exec -- ./tools/lint.sh`, exit 0.
+Before its removal the throwaway variant showed these answers with no option word. Control renders of it are in `.local-output/lumen-spectrum/final/sheet-final.png` of this worktree: light and dark appearance, a tilt of 0.2 in dark appearance, hidden amounts in the two appearances, and a group in focus. Checks for that code: `xcodebuild … build` for the Simulator succeeded; `swift test --build-system native --filter LumenLabFanMathTests`, 8 tests, exit 0; `mise exec -- ./tools/lint.sh`, exit 0.
 
-Changes that these answers need in files of the main session: the decision log gets the ten decisions; section 5 gets the spectrum as the lead mark of Analytics with its hidden form; section 4 gets the whole percents of the hero labels; the materials of the plan get the clear gem; and the text of owner decision 18 of the plan gets the band on the glow layer.
+These answers are in the rules: the [decision log](decision-log.md) has the decisions; [section 5](spec/05-cash-flow-and-chart-language.md) has the spectrum as the hero mark of Analytics with its glass prism and its hidden form; [section 4](spec/04-modular-dashboard.md) has the whole percents of the labels. Answer 1 was not built: the band of the hero kit at 25 % replaced the band on the glow layer (owner decision 2026-11-29, in the decision log).
 
 ## Questions for the owner
 
@@ -680,6 +693,8 @@ These are the questions as the owner got them. The table above has the answers.
 9. **One action for a group.** A tap on a group, its head, or its label opens the category page, and the mark has no selection that stays ([4.5](#45-other-improvements-of-the-element)). The picture of plan 2.5 has a selection and a chevron.
 
 ## Not verified
+
+This list is for the lab variant of Parts 3 and 4. [Part 5](#part-5-the-production-build-2026-11-29) has the checks of the production build and what no check covers.
 
 - **The cost.** No device measured the variant. On the Simulator the variant with one front for each group is at or below the prototype ([4.6](#46-evidence-of-the-review)); with one light for each thread it was above it ([3.3](#33-the-meter-on-the-simulator)).
 - **The motion.** No person saw the loop, the selection, or the scrub in motion on a device. The screenshots show still frames of the loop.

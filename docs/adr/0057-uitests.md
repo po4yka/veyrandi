@@ -172,6 +172,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### UI test menus
 
+- With a menu open, the accessibility tree gives no control of the root. The outside dismissal avoids the controls that `recordShellMenuOrigin` read before the menu opened. The spectrum of the Analytics root takes a tap on its whole fan and is hidden from accessibility, so `tappableFrames` adds its frame by identifier. A tap on it would close the menu and open the records of a category. (`UITests/ShellMenuDismissal.swift`, `UITests/NativeAnalyticsRootTests.swift`)
 - With text on the pasteboard the menu also has Paste, and the system draws Next Page 2 points past the edge of the owner. The owner frame need not contain the pager. (`UITests/NativeCapitalTests.swift`)
 
 ### UI test observation

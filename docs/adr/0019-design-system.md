@@ -136,6 +136,22 @@ the decisions here. Each entry names the file that holds the code.
 - On a line after the chip line, the old text fades out before the new text fades in, so two amounts are not at one place. Before the chip, the new words show at once and the old words fade under them, so equal words do not move. (`Sources/VeyrandiUI/DesignSystem/LumenChipPlan.swift`, `Sources/VeyrandiUI/DesignSystem/LumenChipRenderer.swift`)
 - The sticker shadow of the trip cover has a radius of 3. The prototype blur is 6 pt, and SwiftUI measures a shadow by its radius, which is half of the blur. (`Sources/VeyrandiUI/DesignSystem/NativeStickerShadow.swift`)
 
+### VeyrandiUI: Spectrum
+
+- The math of the spectrum is in a file with no view and no platform condition, so a host test reaches it. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrumMath.swift`)
+- The hidden form gets only the count of the groups and gives each group an equal weight, so its geometry cannot show a share. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrumMath.swift`)
+- A touch selects a group only within 22 pt of its threads. A touch in the empty area between the prism and the labels opens no category. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrumMath.swift`)
+- The mark has three canvases: the glow, the threads, and the light. Only the light canvas is in the hero clock and draws for each frame; the blur of the glow and the gradients of the threads draw for a data change only. The band is on the thread canvas, so the glow has no band. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
+- Each point of each thread is a part of one animatable vector, so an interrupted period change starts from the places on the screen. The light runs only while the vector is equal to its end value, so no front runs along a thread that moves. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`, `Sources/VeyrandiUI/DesignSystem/LumenSpectrumPaint.swift`)
+- A thread takes the color of its new group at the start of a period change. The canvas gets one `Color` for each group and resolves it. A color that the view resolved from its environment, for a change of the color over time, had the values of the wrong appearance. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrumPaint.swift`)
+- The hold and drag is on the fan only, and the tap is exclusive before it, as on the category strip. A simultaneous gesture on the whole mark stopped a scroll of the page that started on the mark. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
+- The fan is hidden from accessibility, and the label of each group is the button. A second element on the fan gave two buttons for one group. Known behavior: the fan takes a tap on its whole area, so a tap on it while a menu is open closes the menu and opens a category. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
+- The button style of a label only reports its press, so a press fades the other groups and the mark keeps no selection. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
+- The fan draws left to right and mirrors as one image for a right-to-left reading direction. The tap handler mirrors the place of the tap; the hold and drag reads the vertical place only. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
+- A ranked list replaces the fan when a group would rise at 45 degrees or more. A large text size that is not an accessibility size makes the rows that high, and steeper threads come nearer to each other than one pitch. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
+- With hidden amounts at an accessibility text size the mark has no groups. The equal groups would be too steep for the rows of that size, and a ranked list would have no value to show. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
+- In a row of the ranked list, the fixed vertical size is outside the frame with the minimum height. Inside it, the rows were on top of each other at an accessibility text size. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
+
 ### VeyrandiUI: SwiftUI animation
 
 - The label entrance is a modifier without the label type, so that type stays out of the animation closure. (`Sources/VeyrandiUI/DesignSystem/LumenCategoryStrip.swift`)

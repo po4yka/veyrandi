@@ -510,6 +510,23 @@ The shared reveal helpers use one policy: `revealNativeOverview` and
   helper checks that the menu is open and fails when it is closed, so a drag
   never scrolls the root list behind the menu.
 
+### Dismiss a menu with a tap outside
+
+`dismissShellMenu` (`UITests/ShellMenuDismissal.swift`) closes a native menu
+with one tap outside its popup and fails when that tap opens a sheet, a page, or
+another menu. It selects a place that no control covers.
+
+- Call `recordShellMenuOrigin(in:)` before the tap that opens the menu.
+  `openShellMoreMenu` does this for the More menu; a test that opens another
+  menu, such as the period menu of a root, calls it first. With a menu open, the
+  accessibility tree gives no control of the root, so the helper can avoid only
+  the controls that it recorded before.
+- A view that takes a tap on its whole area and is hidden from accessibility is
+  not in the recorded controls. Give that view an identifier and add the
+  identifier to `marks` in `tappableFrames`. The spectrum of the Analytics root
+  (`native.analytics.spectrum`) is such a view: a tap on its fan while a menu is
+  open closes the menu and opens the records of a category.
+
 Shell identifiers have the form `shell.<area>.<element>` and do not depend on the
 language. The system exposes the tab identifiers to XCUITest late or not at all,
 so a UI test finds a tab by its position and label and does not assert the tab
@@ -829,6 +846,32 @@ book (`-native-test-store <new UUID> -native-test-demo`): open Planning, the goa
 "Emergency fund" (60 percent), Assign cash, the source "Unassigned pool", the
 amount 2000, Save, and Done. The page scrolls to the mark and plays the moment one
 time. The frame rate and the cost of the film pass need the device.
+
+## Spectrum coverage
+
+`LumenSpectrumMathTests` in `VeyrandiMotionTests` is a host suite for
+`LumenSpectrumMath.swift`, which has no platform condition: the thread counts
+with one thread at least for a small category, the curve of a thread, the pitch
+between threads, the row where each thread ends, the reach of a touch, the slope
+limit on a phone, the hidden form that has one geometry for each set of
+amounts, the state from the amounts, the track of a front of light, and the
+groups and whole percents of
+`NativeOverviewProjection.chartCategoriesIfAvailable`.
+`LumenSpectrumSnapshotTests` compares thirteen images of the mark with synthetic
+data: light and dark appearance, Increase Contrast in the two appearances, an
+accessibility text size, one category, a dominant category, a small tail, hidden
+amounts in the two appearances, an incomplete total, a negative category, and an
+empty period. `NativeAnalyticsRootTests` has one UI test on the example book: it
+reads the spoken value of each group, checks that the whole percents add up to
+100, and opens the records of a category from a label.
+
+No test covers the period change, the hold and drag, a tap on a group of the
+fan, a right-to-left layout, the front of light, or hidden amounts at an
+accessibility text size. Inspect the mark in the DEBUG lab on the Simulator:
+`-lumen-lab spectrum -lumen-lab-state <data set>` with `sample`, `one`,
+`dominant`, `even`, `tail`, `negative`, `incomplete`, or `empty`; add `hidden`
+to the data set with a hyphen for hidden amounts. The frame rate and the cost of
+the loop need the device.
 
 ## Checks
 

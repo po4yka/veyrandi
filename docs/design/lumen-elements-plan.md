@@ -286,7 +286,7 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 | Transactions | The day line | Each day of the period against its amounts in and out | No | Accepted for a prototype |
 | Planning | The reserve | The part of the limit that remains, against the days of the period | Yes | Accepted for a prototype |
 | Capital | The hem | Assets, liabilities, and net worth at each reviewed snapshot | Yes | Accepted for a prototype |
-| Analytics | The spectrum | The expense of the period divided into its categories | Yes | Accepted for a prototype |
+| Analytics | The spectrum | The expense of the period divided into its categories | Yes | Built (2026-11-30) |
 
 ### 2.2 Transactions: the day line
 
@@ -329,6 +329,8 @@ Cost: **S** is one day or less in one or two files. **M** is two to four days. *
 - **Cost.** M to L: one `Canvas` for the rays under the existing `NativeTrendLineChart`, or one `Canvas` for the whole mark so that the running light and the band draw in one pass. **Risk.** More than about 40 snapshots in a long range need bins by month. The rays must not read as the bars of a flow: they are thin, and the hem is the strong mark. Liabilities that are much smaller than the assets give rays that are too short to see; a least length of one head keeps them visible, and the readout gives the amount.
 
 ### 2.5 Analytics: the spectrum
+
+**Since 2026-11-30** the spectrum is production code (`LumenSpectrum`) in the lead of the Analytics root. The text below is the first proposal. The built mark differs from it in these points: the prism is a glass slab with a fill; each label is beside its group and has a whole percent; the loop is one front of light for each group; a tap opens the records of the category and the mark keeps no selection; with hidden amounts the mark is a neutral fan of equal groups; with Increase Contrast a group is a solid band. [Section 5](spec/05-cash-flow-and-chart-language.md) has the rule, and the [spectrum record](lumen-elements-spectrum.md#part-5-the-production-build-2026-11-29) has the built state.
 
 - **Value.** The Expense figure of the lead, divided into the four largest categories and Other. Today the lead is the Week, Month, Year control, the figure, and a caption, with no mark.
 - **Picture.** 24 neutral ink threads come in from the leading side: the total. They go through one small wedge, a prism, drawn as a rim with no fill. Behind the wedge they fan out into groups in the category colors. The thread count of a group is its share (`LumenHeroThreads.split`, the largest remainder, as the current counts its spent threads). Each group ends at its legend row: the mark, the name, the amount, and the percent. Uncategorized is its own group and a shortfall stays neutral, as the Flow rules of section 5 state.
@@ -523,7 +525,7 @@ The prototypes are SwiftUI code in `Sources/VeyrandiUI/DesignSystem/LumenLab*.sw
 | Gallery page | Argument after `-lumen-lab` | Shows |
 | --- | --- | --- |
 | Planning: the reserve | `reserve` | The 24 threads, the step edge, the even pace line, the planned step, the heads at today, the overspend threads, a scrub, and five states (`-lumen-lab-state under`, `overPace`, `overLimit`, `empty`, `hidden`) with the mood of each state |
-| Analytics: the spectrum | `spectrum` | The lead bundle, the wedge, the five groups, the legend rows, a selection, and the hidden state |
+| Analytics: the spectrum | `spectrum` | **Since 2026-11-30:** the production mark (`LumenSpectrum`) with synthetic data, a hidden switch, and eight data sets (`-lumen-lab-state sample`, `one`, `dominant`, `even`, `tail`, `negative`, `incomplete`, `empty`). The prototype and the page `fan` with its three forms are removed |
 | Capital: the hem | removed | The hem is production code from 2026-11-29 (`LumenHem`); the lab pages `hem` and `capital` are gone. The page "Four loops on one page" shows the production mark |
 | Transactions: the day line | None; the page `dayLine` left the lab on 2026-11-29 | The form Fringe is in the Transactions root; the [day line record](lumen-elements-dayline.md) has the audit and the variants |
 | Sentence chip: the gem | `gem` | The sticker of today, the gem with three caustic strengths, and the flat chip. **Since 2026-11-30:** the production `SummarySentence` with synthetic chips (each hue, the label tone, the card size, an accessibility text size, a right-to-left sentence, a name that does not fit) and two controls that change the category, one of them in an animation of the caller |

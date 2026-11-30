@@ -53,6 +53,8 @@ the decisions here. Each entry names the file that holds the code.
 - NativeAnalyticsRouteView resolves its subject from the current result, so a recalculation refreshes the page. A missing result or subject shows the recovery page. (`Sources/VeyrandiUI/Analytics/NativeAnalyticsReportPages.swift`)
 - The Analytics stack owns one session. A pushed report then reads the same scope as the root. The own snapshot session lets the Overview pages draw that scope. (`Sources/VeyrandiUI/Analytics/NativeAnalyticsSession.swift`)
 - A source edit keeps the figures of the same scope on screen while the session recalculates. (`Sources/VeyrandiUI/Analytics/NativeAnalyticsSession.swift`)
+- The spectrum takes its groups from the grouping of the category strip and the Flow chart, so the three marks agree. When that grouping is not available, the spectrum shows the first five categories with no percent, as an incomplete total. (`Sources/VeyrandiUI/Analytics/NativeAnalyticsLead.swift`)
+- The Other group of the spectrum opens the Categories report, because Other has no records page in Analytics. Uncategorized opens the records with no category. (`Sources/VeyrandiUI/Analytics/NativeAnalyticsLead.swift`)
 
 ### VeyrandiUI: Analytics calendar
 
