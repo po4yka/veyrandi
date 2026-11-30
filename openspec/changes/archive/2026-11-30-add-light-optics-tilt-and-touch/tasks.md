@@ -15,7 +15,7 @@
 - [x] 3.2 A privacy review of the motion read, and an independent review of the patch
 - [x] 3.3 On the Simulator: a tap on a card still opens its page, a hold shows the ring, and a scroll from a card still scrolls
 - [x] 3.4 Lint, the targeted tests, and the release check pass
-- [ ] 3.5 The owner checks the tilt and the touch on the device
+- [x] 3.5 The owner checks the tilt and the touch on the device
 
 ## 4. Documents
 
