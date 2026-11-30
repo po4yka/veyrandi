@@ -22,7 +22,7 @@ access token, deployment, automatic merge, or change to financial behavior.
   workspace lock refresh. Tool and OpenSpec upgrades need related documentation
   and provenance review. Existing gates reject incomplete updates.
 - Linux checks run npm audit, actionlint, and offline zizmor. Dependency review
-  and CodeQL were removed by `prepare-private-repository-ci`: a private
+  and CodeQL were removed by an earlier private-repository CI change (deleted): a private
   repository on the Pro plan cannot use them.
   Pin scanner tools in mise. Register the Apple CI runner label with
   actionlint without suppressing other runner errors.

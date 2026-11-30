@@ -8,7 +8,7 @@ dedicated supported Simulator: all eleven test targets with snapshot comparison.
 The nightly and manual CI runs verify the same complete compiled target inventory through eight
 class-atomic UI batches and complete unit/e2e/snapshot lanes, plus the sixteen-case
 iPad lane. Its final gate requires the exact discovered passed union. See
-[CI execution and cache rules](ci.md#shared-host-coordination).
+[CI execution and cache rules](ci.md#compiled-plan-and-receipts).
 It does not include `./tools/check.sh`, `./tools/build.sh`, or
 `./tools/analyze.sh`; the selection table below lists those separately.
 Use [the development workflow](development-workflow.md) for OpenSpec scenarios,

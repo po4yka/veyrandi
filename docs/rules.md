@@ -20,7 +20,7 @@ and the native design rules are hard.
 | [tools/run-python-tests.py](../tools/run-python-tests.py), in `./tools/check.sh` | The Python tests in `tools/tests/` | [Repository rules](#repository-rules) in `tools/tests/test_repository_rules.py`, and the [other checks](#other-checks) |
 | [tools/screen_text_lint.py](../tools/screen_text_lint.py), in `./tools/check.sh` | The String Catalogs | [Screen text rules](#screen-text-rules) |
 | [tools/git-hooks/](../tools/git-hooks/) | Each commit and push | [Commit rules](agent-workflow.md#git-hooks) |
-| Nightly CI ([CI](ci.md)) | A build on the runner | Semantic `unused_import`, native coverage floors, the Xcode, SDK and runtime identity |
+| Nightly CI ([CI](ci.md)) | A build on a GitHub-hosted runner | Semantic `unused_import`, native coverage floors, the Xcode, SDK and runtime identity |
 
 `python3 tools/swift_rules.py list <rule> [path]` prints each occurrence of a
 source rule. A rule enters with `python3 tools/swift_rules.py update`, which
@@ -145,7 +145,7 @@ sample.
 | `signing-local` | No signing team or profile in the project; installed test lanes sign ad hoc | [AGENTS](../AGENTS.md#apple-and-data-boundaries) |
 | `test-lint-config` | Each test folder links `config/swiftlint-tests.yml` and `project.yml` excludes the link | [code-quality](code-quality.md#size-and-complexity-budgets) |
 | `archived-tasks-done` | An archived OpenSpec change has no open task | [development-workflow](development-workflow.md) |
-| `workflow-runner` | Each workflow job runs on the Xcode 27 runner | [ci](ci.md) |
+| `workflow-runner` | Each Apple job runs on the hosted `xcode-27` runner and each Security job on `ubuntu-latest` | [ci](ci.md) |
 | `workflow-permissions` | Each workflow has top-level `contents: read` or no permissions | [ci](ci.md) |
 | `workflow-triggers` | No path filter, code scanning, dependency review or pull request merge in a workflow | [ci](ci.md) |
 | `action-pins` | Each action has a full commit pin that equals the pin table | [ci](ci.md) |
@@ -166,7 +166,7 @@ sample.
 | `doc-links` | Each relative link in a guide or document has a target | [rules](rules.md) |
 | `privacy-reasons` | A shipped file that uses a required-reason API has its category in the privacy manifest | [AGENTS](../AGENTS.md#apple-and-data-boundaries) |
 | `motion-tokens` | The motion token table equals `Motion.swift` | [10-motion-and-feedback](design/spec/10-motion-and-feedback.md) |
-| `workflow-jobs` | CI skips draft, fork and bot pull requests, hydrates LFS only in Apple jobs, runs heavy phases under `build-gate` and keeps diagnostics under `always()`; reviews are opt-in and read-only | [ci](ci.md) |
+| `workflow-jobs` | CI skips draft, fork and bot pull requests, hydrates LFS only in Apple jobs, uses no `build-gate` and keeps diagnostics under `always()` | [ci](ci.md) |
 | `app-packages` | The app targets link only the local `Veyrandi` package | [ci](ci.md) |
 | `catalog-russian` | Each translatable catalog key has a Russian value with its plural forms | [11-iphone-ipad-accessibility-and-localization](design/spec/11-iphone-ipad-accessibility-and-localization.md) |
 | `lumen-names` | Each Lumen name in the design documents is a type, member or file | [overview-visual-foundation](design/overview-visual-foundation.md) |
@@ -225,4 +225,4 @@ the reason says why no check is possible.
 | No business tools, no merchant logos, no image sharing of a day, no clock image for a work equivalent, the first-release widget set, an extension only for a selected need, Liabilities and not Debts as the tile name, sentence case, fixed names, lowercase вы, the U+2212 minus | [product decisions](product-decisions.md), [spec 02](design/spec/02-native-foundation-and-identity.md), [widgets](design/spec/16-widgets.md) | Scope and wording judgment: the same words are correct in other places |
 | Typography sizes, Lumen constants and mood limits, widget figure sizes, iPad thresholds, sticker and layout values | [spec 02](design/spec/02-native-foundation-and-identity.md), [overview foundation](design/overview-visual-foundation.md), [spec 09](design/spec/09-visual-system.md), [widgets](design/spec/16-widgets.md) | The spec records values that the owner tunes on the device; the code constant is the source, and the design review compares the result |
 | One bounded OpenSpec change, a validated plan, evidence before archive, new requirements under 500 characters, the upgrade procedure, reruns after a toolchain upgrade | [development workflow](development-workflow.md), [code quality](code-quality.md) | A process step; `check-specs.sh` checks the structure |
-| CI tuning: the concurrency group, matrix width, timeouts, the host-lock wait, package resolution flags built in code, the Metal Toolchain on the host | [CI](ci.md) | Tuning values or host state; `test_ci_phase_budgets.py` and the runner identity check cover budgets and the toolchain |
+| CI tuning: the concurrency group, matrix width, timeouts, package resolution flags built in code | [CI](ci.md) | Tuning values; `test_ci_phase_budgets.py` and the Xcode identity check cover budgets and the toolchain |

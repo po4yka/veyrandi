@@ -13,7 +13,7 @@ known vulnerabilities can remain undetected between development sessions.
   npm or action PRs. Require review and retain exact package pins.
 - Add npm audits on PRs, pushes, and a daily schedule, and workflow security
   checks. Dependency review and CodeQL were added, then removed by
-  `prepare-private-repository-ci` because the private repository cannot use them.
+  an earlier private-repository CI change (deleted) because the private repository cannot use them.
 - Document repository security settings, bot activation, and update acceptance.
 
 ## Capabilities

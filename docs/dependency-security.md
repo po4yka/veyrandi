@@ -61,7 +61,7 @@ available.
 [Advanced Security availability](https://docs.github.com/en/get-started/learning-about-github/about-github-advanced-security).
 
 `Security` runs daily at 05:07 Asia/Tbilisi, before the Apple CI nightly, and on
-manual dispatch. All of its jobs use the Mac runner. Pull requests get the secret scan and the
+manual dispatch. All of its jobs use `ubuntu-latest`. Pull requests get the secret scan and the
 workflow checks from `tools/check.sh` in Apple CI.
 
 npm audit checks the whole lock without installation or package scripts.
@@ -72,7 +72,7 @@ actionlint validates syntax; zizmor checks workflows, composite actions and Depe
 gitleaks scans the full Git history with the default rules and
 `.gitleaks.toml`. The allowlist covers skill digests and three exact synthetic key values in their
 respective AI test files. All three tools have exact mise versions. The custom
-`xcode-27` runner label is registered in
+`xcode-27` GitHub-hosted runner label is declared in
 `.github/actionlint.yaml`.
 
 gitleaks replaces GitHub secret scanning after a commit exists. It does not block
@@ -93,21 +93,9 @@ tracer was unsupported upstream on 2026-10-06
 Check jobs use `contents: read`. Checkout does not retain credentials.
 PR jobs use `pull_request`. No privileged `pull_request_target`, personal access
 token, or signing secret is required. Apple CI retains its full gate on the
-Mac; see [continuous integration](ci.md#runner).
+GitHub-hosted runners; see [continuous integration](ci.md#hosted-runners).
 
-Only the two opt-in review workflows use secrets. `Claude review` uses
-`ANTHROPIC_API_KEY`. It runs only for same-repository pull requests that a person
-opened, so a fork or an update bot does not start it. Its job token has
-`contents: read` and `pull-requests: write`, and checkout keeps no credentials.
-In addition to the action's built-in file tools, Claude can use the inline
-comment tool and the `gh pr diff`, `gh pr view`, and `gh pr comment` commands.
-Remove the secret or the `CLAUDE_REVIEW` variable to stop it.
-
-The opt-in `Codex review` workflow uses the `OPENAI_API_KEY` secret with the
-same pull request conditions and the `CODEX_REVIEW` variable. Its review job
-has only `contents: read` and runs Codex with the read-only permission profile;
-a separate job with `pull-requests: write` posts the result through an
-environment variable, not a template expression.
+No workflow uses a secret. The repository accepts no outside pull requests, and no review workflow exists.
 
 ## Local checks
 

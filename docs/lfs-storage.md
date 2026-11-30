@@ -32,4 +32,4 @@ The validator checks index pointers, Git attributes, and working-file SHA-256 an
 
 For unresolved pointers or missing files, run `git lfs pull`. For damaged files, preserve any intentional edits first, fetch objects with `git lfs fetch`, then restore only the reviewed affected paths with `git lfs checkout <path>`. LFS checkout does not overwrite modified files; do not discard changes automatically. A quota or authentication failure is a blocker, not permission to change billing.
 
-GitHub LFS storage and downloads have separate quotas and charges; each changed object version can add storage. Actions still download LFS objects when a job hydrates its checkout.
+GitHub LFS storage and downloads have separate quotas and charges; each changed object version can add storage. GitHub-hosted Actions still download LFS objects when a job hydrates its checkout.
