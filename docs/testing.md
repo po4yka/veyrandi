@@ -59,7 +59,7 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 | `large-text` | Selected `VeyrandiUITests` cases | Each UI test whose own body launches the largest text size (`ShellLaunch.largestText`, `largestText: true`, or `largest: true`). The owner decision of 2026-11-28 gives these tests a lower priority: run this lane on the owner's request or for release validation, and run a single test of it by name when a change affects it |
 | `ipad` | Selected `VeyrandiUITests` cases | Sixteen installed-app cases on a dedicated iPad: three adaptive scenarios, four workspace scenarios (record panes, Trash in the pane, readable columns, Overview block columns), four native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
 | `e2e` | `VeyrandiE2ETests` | Real first-account setup, background/resume, process relaunch with the saved account, scene-local privacy state, and actual app-switcher images |
-| `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted shell-reference renders (the earlier empty-state component and privacy cover), its Vision title check, seventeen Difference card, eleven processing indicator, and thirteen spectrum image comparisons; these do not render the current installed native account or transaction roots |
+| `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted shell-reference renders (the earlier empty-state component and privacy cover), its Vision title check, seventeen Difference card, eleven processing indicator, and fourteen spectrum image comparisons; these do not render the current installed native account or transaction roots |
 | `all` | All eleven targets | The full Simulator gate across the four layers; the default |
 
 ## Select local checks
@@ -917,17 +917,17 @@ limit on a phone, the hidden form that has one geometry for each set of
 amounts, the state from the amounts, the track of a front of light, and the
 groups and whole percents of
 `NativeOverviewProjection.chartCategoriesIfAvailable`.
-`LumenSpectrumSnapshotTests` compares thirteen images of the mark with synthetic
+`LumenSpectrumSnapshotTests` compares fourteen images of the mark with synthetic
 data: light and dark appearance, Increase Contrast in the two appearances, an
 accessibility text size, one category, a dominant category, a small tail, hidden
-amounts in the two appearances, an incomplete total, a negative category, and an
-empty period. `NativeAnalyticsRootTests` has one UI test on the example book: it
+amounts in the two appearances and at an accessibility text size, an incomplete
+total, a negative category, and an empty period. `NativeAnalyticsRootTests` has two UI tests on the example book. One
 reads the spoken value of each group, checks that the whole percents add up to
-100, and opens the records of a category from a label.
+100, and opens the records of a category from a label. The other starts a swipe
+on the fan and fails when the root does not scroll or when a page opens.
 
 No test covers the period change, the hold and drag, a tap on a group of the
-fan, a right-to-left layout, the front of light, or hidden amounts at an
-accessibility text size. Inspect the mark in the DEBUG lab on the Simulator:
+fan, a right-to-left layout, or the front of light. Inspect the mark in the DEBUG lab on the Simulator:
 `-lumen-lab spectrum -lumen-lab-state <data set>` with `sample`, `one`,
 `dominant`, `even`, `tail`, `negative`, `incomplete`, or `empty`; add `hidden`
 to the data set with a hyphen for hidden amounts. The frame rate and the cost of

@@ -79,6 +79,24 @@ final class NativeAnalyticsRootTests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: shellTimeout), "The spectrum keeps no selection after the tap.")
     }
 
+    func testSwipeThatStartsOnTheSpectrumFanScrollsTheRootAndOpensNoPage() {
+        let app = launchAnalytics()
+        let mark = app.shellElement("native.analytics.spectrum")
+        XCTAssertTrue(mark.waitForExistence(timeout: shellTimeout), "The lead must show the spectrum.")
+        XCTAssertTrue(app.buttons["lumen.spectrum.group.0"].waitForExistence(timeout: shellTimeout))
+        let before = mark.frame
+        let start = mark.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+        start.press(
+            forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -200)), withVelocity: .default,
+            thenHoldForDuration: 0.2)
+        XCTAssertFalse(
+            app.navigationBars["Category"].waitForExistence(timeout: 1.5),
+            "A swipe that starts on the fan must open no page.")
+        XCTAssertTrue(
+            !mark.exists || mark.frame.minY < before.minY - 80,
+            "A swipe that starts on the fan must scroll the root: before \(before), after \(mark.frame).")
+    }
+
     func testCashFlowReportReusesTheOverviewComponentAndStaysInAnalytics() {
         let app = launchAnalytics()
         open("native.analytics.report.cashFlow", in: app)
