@@ -30,12 +30,13 @@ the decisions here. Each entry names the file that holds the code.
 - The change of the first snapshot is unavailable. A change across an incomplete snapshot is also unavailable, so no change is inferred across a gap. (`Sources/VeyrandiApplication/Overview/NativeNetWorthHistory.swift`)
 - The change of the first snapshot and a change that crosses an incomplete snapshot are dropped, because the snapshot they start from is not in the list. (`Sources/VeyrandiApplication/Overview/NativeNetWorthHistory.swift`)
 - An incomplete snapshot between the first and last complete snapshot of a range breaks the line. A gap outside the range does not. (`Sources/VeyrandiApplication/Overview/NativeNetWorthHistory.swift`)
+- A row carries the assets and the liabilities of its snapshot for the hem. They can be absent while the net worth is known, because the capital sources give no sides when a position has an unknown sign. Such a row is complete. (`Sources/VeyrandiApplication/Overview/NativeNetWorthHistory.swift`)
+- `firstShown(in:)` is the index of the first row of a range in the full list of rows. The rows of a range are always the newest rows, so the index is the count of the rows before the range. (`Sources/VeyrandiApplication/Overview/NativeNetWorthHistory.swift`)
 - The capital balance bar is the assets of today. Net worth is the ink segment. Liabilities are the outlined segment (DESIGN.md section 5). A negative net worth leaves liabilities only. Incomplete totals give no shares. (`Sources/VeyrandiApplication/Overview/NativeNetWorthHistory.swift`)
 
 ### VeyrandiApplication: Overview
 
 - Explicit inputs make a dashboard repeatable and independent of the device clock. (`Sources/VeyrandiApplication/Overview/NativeOverviewModels.swift`)
-- An unfinished goal never shows 100 percent. The percent is floored. (`Sources/VeyrandiApplication/Overview/NativeOverviewProjection.swift`)
 - Largest remainder operates on the exact ratio. No rounded money becomes its weight. (`Sources/VeyrandiApplication/Overview/NativeOverviewShares.swift`)
 - `NativeOverviewState` holds personal noncash inputs and layout. Saving it never posts a ledger event. (`Sources/VeyrandiApplication/Overview/NativeOverviewStore.swift`)
 - Recorded future actuals are not unpaid schedules. Distinct currencies never share one total. (`Sources/VeyrandiApplication/Overview/NativeOverviewUpcomingTotals.swift`)
@@ -85,7 +86,10 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Net worth history
 
-- The gridline labels come from the ticks of the axis that the chart draws. Each label is exact and no two gridlines share a label. (`Sources/VeyrandiUI/Overview/NativeNetWorthHistoryChart.swift`)
+- The plot is the hem (`LumenHem`), on the Capital root and on the net worth page. It has no axis and no gridline label: the readout and the list below the chart carry each exact amount. (`Sources/VeyrandiUI/Overview/NativeNetWorthHistoryChart.swift`)
+- The plot gets each row of the history and the index of the first row of the range, not only the rows of the range. The hem then knows the place of each ray in the old range and moves it on a change of range. (`Sources/VeyrandiUI/Overview/NativeNetWorthHistoryChart.swift`)
+- The plot is one accessibility element. With no selection its value is the newest snapshot, so the adjustable increment does nothing then, and the decrement selects the snapshot before the newest. (`Sources/VeyrandiUI/Overview/NativeNetWorthHistoryChart.swift`)
+- A row with a net worth and unknown sides gives a hem snapshot with no assets and no liabilities. The spoken value then says Unavailable for each of the two parts, and the readout gives them no amount. No text shows a zero for a part that is not known. (`Sources/VeyrandiUI/Overview/NativeNetWorthHistoryText.swift`)
 
 ### VeyrandiUI: Net worth tile
 

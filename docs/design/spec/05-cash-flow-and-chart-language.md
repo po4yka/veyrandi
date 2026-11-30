@@ -127,15 +127,19 @@ of the day, Show operations, and Clear selection. List rows make the same select
   colors from the grouping of the share strip and the Flow chart. Each group ends
   at a label with the name, the amount, and a whole percent, and the label is its
   legend. Each category with an amount has one thread or more. A tap on a group
-  or its label opens the records of the category; the mark keeps no selection. A
-  touch and hold, then a drag, moves a focus from group to group. With hidden
-  amounts the mark is a neutral fan of equal groups with one neutral track for
-  each label: it shows the count of the groups and no share. With an incomplete
-  total or a negative category it shows no fan and no percent, and a caption
-  gives the reason. With Increase Contrast a group is a solid band with no
-  threads. At an accessibility text size a ranked list with one bar for each
-  group replaces the fan. The [spectrum record](../lumen-elements-spectrum.md)
-  has the geometry and the values.
+  or its label opens the records of the category; the mark keeps no selection.
+  The Other group opens the Categories report, because Other has no records
+  page. A touch and hold, then a drag, moves a focus from group to group. With
+  hidden amounts the mark is a neutral fan of equal groups with one neutral
+  track for each label: it shows the count of the groups and no share. With an
+  incomplete total or a negative category it shows no fan and no percent, and a
+  caption gives the reason. With Increase Contrast a group is a solid band with
+  no threads. At an accessibility text size, or when a group would rise at 45
+  degrees or more, a ranked list with one bar for each group replaces the fan;
+  with hidden amounts at an accessibility text size the mark shows the neutral
+  threads and the caption only. The
+  [spectrum record](../lumen-elements-spectrum.md) has the geometry and the
+  values.
 
 **Design defaults for these charts:**
 

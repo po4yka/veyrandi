@@ -172,6 +172,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### UI test menus
 
+- With a menu open, the accessibility tree gives no control of the root. The outside dismissal avoids the controls that `recordShellMenuOrigin` read before the menu opened. The spectrum of the Analytics root takes a tap on its whole fan and is hidden from accessibility, so `tappableFrames` adds its frame by identifier. A tap on it would close the menu and open the records of a category. (`UITests/ShellMenuDismissal.swift`, `UITests/NativeAnalyticsRootTests.swift`)
 - With text on the pasteboard the menu also has Paste, and the system draws Next Page 2 points past the edge of the owner. The owner frame need not contain the pager. (`UITests/NativeCapitalTests.swift`)
 
 ### UI test observation
@@ -194,9 +195,17 @@ the decisions here. Each entry names the file that holds the code.
 
 - XCUITest reports a row under the docked action above the keyboard as hittable, but a tap there reaches the action. The drag runs slowly until the row is clear. (`UITests/NativeLifeUITestSupport.swift`)
 
+### UI test of the day line
+
+- The test compares the frame of the line before and after the tap. An equal frame proves that the tap set a filter and did not scroll the list, which is the owner selection of 2026-11-29. (`UITests/NativeTransactionDayLineTests.swift`)
+- The test records the two spoken values as named activities of the result. AXe shows "nan" for an adjustable element on the Simulator, so the result bundle keeps the text that an assistive technology gets. (`UITests/NativeTransactionDayLineTests.swift`)
+
 ### UI test taps
 
 - The 44 pt plain button reports its 13 pt image. A second tap covers a tap lost to a scroll. (`UITests/NativeCapitalRecordsTests.swift`)
+- The hem test taps one point of the plot to select a snapshot and to clear it, with no reveal between the two taps. A reveal of the detail button scrolls the mark, and the second tap then selects a different snapshot. (`UITests/NativeCapitalHemTests.swift`)
+- The hem needs three complete month ends, and the example book has two. The hem test prepares a book with an account that opened 220 days before today, which gives six complete month ends. (`UITests/NativeCapitalHemTests.swift`)
+- The hem test reads the value of the plot element. AXe prints `nan` for the value of an adjustable element, so only this test proves the spoken text of the mark. (`UITests/NativeCapitalHemTests.swift`)
 
 ### UI test timing
 

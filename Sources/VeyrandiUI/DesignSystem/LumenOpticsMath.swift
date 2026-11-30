@@ -38,6 +38,74 @@ enum LumenTiltAngle {
     }
 }
 
+enum LumenOpticsProfile {
+    struct Query: Equatable, Sendable {
+        var time: Float
+        var seed: Float
+        var offset: Float
+    }
+
+    static let origin: Float = -512
+    static let step: Float = 4
+    static let count = 513
+    static let width = 7
+    static let rate: Float = 30
+
+    static func values(_ query: Query) -> [Float] {
+        let base = UInt32(query.seed * 1000)
+        let time = query.time
+        var values = [Float](repeating: 0, count: count * width)
+        for index in 0..<count {
+            let place = origin + step * Float(index)
+            for band in 0..<2 {
+                let depth = Float(band)
+                let seed = base &* 13 &+ UInt32(depth * 71) &+ 1
+                let along = place / (200 - 40 * depth) + query.offset
+                let slow = noise(SIMD2(along * 0.9 + time * 0.010, 0.5), seed)
+                let warp =
+                    0.65 * noise(SIMD2(along * 0.9 + 4 * slow, time * 0.02 + 5.2), seed &+ 11)
+                    + 0.35 * noise(SIMD2(along * 1.9 + 4 * slow + 17.1, time * 0.03 + 9.1), seed &+ 12)
+                let areas = smooth(0.25, 0.75, noise(SIMD2(along * 2.2 - time * 0.015, 7), seed &+ 37))
+                let first = index * width + band * 3
+                values[first] = warp
+                values[first + 1] = slow
+                values[first + 2] = areas
+            }
+            values[index * width + 6] = noise(
+                SIMD2(place / 240 + query.offset + time * 0.005, 3.3), base &+ 91)
+        }
+        return values
+    }
+
+    static func pcg(_ value: UInt32) -> UInt32 {
+        let state = value &* 747_796_405 &+ 2_891_336_453
+        let word = ((state >> ((state >> 28) &+ 4)) ^ state) &* 277_803_737
+        return (word >> 22) ^ word
+    }
+
+    static func hash(_ column: Int32, _ row: Int32, _ seed: UInt32) -> Float {
+        let mixed = pcg(UInt32(bitPattern: column) &+ pcg(UInt32(bitPattern: row) &+ pcg(seed)))
+        return Float(mixed >> 8) * (1 / 16_777_216)
+    }
+
+    static func noise(_ point: SIMD2<Float>, _ seed: UInt32) -> Float {
+        let cell = point.rounded(.down)
+        let part = point - cell
+        let curve = part * part * part * (part * (part * 6 - 15) + 10)
+        let column = Int32(cell.x)
+        let row = Int32(cell.y)
+        let upper = hash(column, row, seed) + (hash(column + 1, row, seed) - hash(column, row, seed)) * curve.x
+        let lower =
+            hash(column, row + 1, seed) + (hash(column + 1, row + 1, seed) - hash(column, row + 1, seed)) * curve.x
+        return upper + (lower - upper) * curve.y
+    }
+
+    static func smooth(_ low: Float, _ high: Float, _ value: Float) -> Float {
+        let part = min(max((value - low) / (high - low), 0), 1)
+        return part * part * (3 - 2 * part)
+    }
+}
+
 enum LumenOpticsContrast {
     static func linear(_ value: Double) -> Double {
         value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)

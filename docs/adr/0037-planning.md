@@ -84,6 +84,8 @@ the decisions here. Each entry names the file that holds the code.
 - A monthly goal suggests its amount once for each month. The suggestion is not money until a reviewed assignment accepts it. (`Sources/VeyrandiApplication/Planning/NativeGoalContributions.swift`)
 - Only a reversal keeps a reason, so a withdrawal of everything stays a withdrawal. (`Sources/VeyrandiApplication/Planning/NativeGoalContributions.swift`)
 - A goal is an intent. It allocates no cash until a separate assignment is reviewed. (`Sources/VeyrandiApplication/Planning/NativeGoalPreparation.swift`)
+- An unfinished goal never shows 100 percent: compactPercent floors the percent. The Overview tile and the goal page read this one function, so the two never show different percents. (`Sources/VeyrandiApplication/Planning/NativeGoalAnalysis.swift`)
+- compactPercent throws, and the Overview projection passes the failure on. compactPercentIfAvailable gives no value for the goal page, which shows no mark then and has no error state of its own. (`Sources/VeyrandiApplication/Planning/NativeGoalAvailability.swift`)
 
 ### VeyrandiApplication: Money rounding
 
@@ -465,6 +467,17 @@ the decisions here. Each entry names the file that holds the code.
 
 - A save with an unknown outcome keeps its command. A retry sends the same command again, not a new one. (`Sources/VeyrandiUI/Planning/NativeGoalContributionSection.swift`)
 - Each Save prepares a new command under the operation of the sheet. A refused command must leave no kept review, so commitOnce takes it back. Only an unknown outcome keeps its command, and the next Save sends it again. (`Sources/VeyrandiUI/Planning/NativeGoalContributionSection.swift`)
+
+### VeyrandiUI: Goal reached moment
+
+- The goal page owns the trigger of the moment, not the lead card. The card is a row of a lazy list, and on a phone the Assign cash control is one screen below it, so at the time of the funding the row is off screen and can hold no state. The page records the percent as the funding surface opens and compares it as the surface closes. (`Sources/VeyrandiUI/Planning/NativeGoalDetail.swift`)
+- The page scrolls to the lead card before the moment, for the same reason: without the scroll the moment plays off screen. (`Sources/VeyrandiUI/Planning/NativeGoalDetail.swift`)
+- Only a funding on the goal page gives the moment. A goal that another cause brings to its target (a sync, a change of the target, a new rate) shows the still reached state, because the person did nothing at that time. (`Sources/VeyrandiUI/Planning/NativeGoalDetail.swift`)
+- Hidden amounts give no moment. The mark shows no share there, and a moment would tell that the goal is reached. (`Sources/VeyrandiUI/Planning/NativeGoalDetail.swift`)
+- The card keeps the picture from before the funding while the surface is open, while the earlier percent is recorded, and while the moment is pending. The three conditions make one value, frozen: between the close of the surface and the start of the moment the page has one update in which only one of them is true. (`Sources/VeyrandiUI/Planning/NativeGoalDetail.swift`)
+- The card holds the shown percent in its own state. The value of the page changes at the save, before the surface closes, and the card must show the earlier percent until the light closes the way. (`Sources/VeyrandiUI/Planning/NativeGoalLead.swift`)
+- finish puts the card in the still reached state at the end of the moment and at each cancel, so a cancelled task leaves no mark that is half closed and no pending moment. (`Sources/VeyrandiUI/Planning/NativeGoalLead.swift`)
+- Reduce Motion shows the reached state at once. Dim Flashing Lights, Increase Contrast, and a stopped loop gate (Low Power Mode, a hot thermal state, a scene that is not active) keep the close of the light and the check, with no film. (`Sources/VeyrandiUI/Planning/NativeGoalLead.swift`)
 
 ### VeyrandiUI: Hidden amounts
 

@@ -8,6 +8,8 @@ The lab has a selected form for five elements. How do these forms become product
 
 ## 1. What is on main after the merge
 
+This section is the state of 2026-11-29, before the integration. On 2026-11-30 the lab has 11 files with about 1,950 lines: the pages of the spectrum, the hem, the goal, and the day line left it with their production marks. [Section 10](#10-state-of-the-integration-2026-11-30) has the state after the integration.
+
 The lab is `Sources/VeyrandiUI/DesignSystem/LumenLab*.swift`: 29 files with about 5,800 lines, each in a DEBUG condition, with 44 host tests in 5 suites. The app opens it with the `-lumen-lab` argument.
 
 | Element | Place in the app | Selected form | Record | State of the decisions |
@@ -133,7 +135,7 @@ The chip, element 4, is merged on 2026-11-30 (OpenSpec change `replace-sentence-
 
 ## 10. State of the integration (2026-11-30)
 
-Sections 3 to 5 are the plan of 2026-11-29. This section is the state in `main`. Each element record has the built form and its rules.
+Sections 3 to 5 are the plan of 2026-11-29. This section is the state in `main`. Each element record has the built form and its rules. Three statements of the plan did not hold: the goal mark replaced `LumenTileRing` with `LumenTileGoal`; the day line had its audit and its second round before the build; and the spectrum has no glow layer of its own for the band, because the kit draws the band in dark appearance.
 
 | Element | In `main` | Built form | Open |
 | --- | --- | --- | --- |
