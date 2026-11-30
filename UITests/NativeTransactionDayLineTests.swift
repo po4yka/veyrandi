@@ -11,6 +11,7 @@ final class NativeTransactionDayLineTests: XCTestCase {
         let rest = line.value as? String ?? ""
         XCTAssertTrue(rest.hasSuffix("days with records"), "The value at rest must count the days: \(rest)")
         XCTAssertFalse(rest.hasPrefix("0 "), "The example month must have days with records: \(rest)")
+        XCTContext.runActivity(named: "Day line value at rest: \(rest)") { _ in }
         let token = app.shellElement("native.transactions.token.day")
         XCTAssertFalse(token.exists, "No day filter must be set before a tap.")
         let summary = app.shellElement("native.transactions.summary")
@@ -26,6 +27,7 @@ final class NativeTransactionDayLineTests: XCTestCase {
         waitForExpectations(timeout: shellTimeout)
         let selected = line.value as? String ?? ""
         XCTAssertFalse(selected.contains("nan"), "The spoken value must have real amounts: \(selected)")
+        XCTContext.runActivity(named: "Day line value of the selected day: \(selected)") { _ in }
         XCTAssertTrue(line.isHittable, "The day line must stay on the screen after a tap.")
         XCTAssertEqual(line.frame, frame, "The day line must stay in its place: the list must not scroll.")
         XCTAssertTrue(summary.waitForExistence(timeout: shellTimeout), "The summary must show the selected day.")
