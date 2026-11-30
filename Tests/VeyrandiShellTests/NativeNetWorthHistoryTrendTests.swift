@@ -9,7 +9,7 @@ struct NativeNetWorthHistoryTrendTests {
 
     private func row(_ month: Int, _ day: Int, _ amount: String?, current: Bool = false) throws -> Row {
         Row(
-            date: try FinancialDate(year: 2026, month: month, day: day),
+            date: try FinancialDate(year: 2026, month: month, day: day), assets: nil, liabilities: nil,
             netWorth: try amount.map { try Money($0, currency: .eur) }, change: nil, isEstimated: false,
             isCurrent: current)
     }

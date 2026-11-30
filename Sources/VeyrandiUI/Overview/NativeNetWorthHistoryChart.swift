@@ -53,7 +53,8 @@
                 NativeNetWorthRangeControl(range: $range)
             }
             NativeNetWorthHistoryReadout(history: history, range: range, selected: selectedRow, currency: currency)
-            NativeNetWorthHistoryPlot(rows: shownRows, currency: currency, selection: $selection)
+            NativeNetWorthHistoryPlot(
+                rows: history.rows, first: history.firstShown(in: range), selection: $selection)
             if history.hasGap(in: range) {
                 Text.shell("A missing snapshot breaks the line. No change is inferred across it.")
                     .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
@@ -93,28 +94,47 @@
 
     struct NativeNetWorthHistoryPlot: View {
         let rows: [NativeNetWorthHistory.Row]
-        let currency: Currency
+        let first: Int
         @Binding var selection: FinancialDate?
         @Environment(\.locale) private var locale
-        @ScaledMetric(relativeTo: .caption) private var plotHeight: CGFloat = 160
+        @Environment(\.amountsHidden) private var hidden
 
-        private var includesZero: Bool { rows.contains { ($0.plotted ?? 0) < 0 } }
+        private var index: Binding<Int?> {
+            Binding {
+                rows.firstIndex { $0.date == selection }
+            } set: { index in
+                selection = index.map { rows[$0].date }
+            }
+        }
 
-        private var labels: NativeAmountAxisLabels {
-            let axis = NativeChartGeometry.axis(values: rows.compactMap(\.plotted), includeZero: includesZero)
-            return NativeAmountAxisLabels(ticks: axis.ticks, currency: currency, locale: locale)
+        private var spoken: String {
+            let localizer = Localizer(locale: locale)
+            guard !hidden else { return localizer("Amounts are hidden") }
+            guard
+                let row = rows.first(where: { $0.date == selection && $0.isComplete }) ?? rows.last(where: \.isComplete)
+            else { return localizer("Unavailable") }
+            return NativeNetWorthHistoryText.spokenSnapshot(row, locale: locale)
         }
 
         var body: some View {
-            let labels = labels
-            NativeTrendLineChart(
-                points: NativeNetWorthHistoryText.points(rows, locale: locale), selection: $selection,
-                title: Localizer(locale: locale)("Net worth history"), showsMarks: true,
-                axisDays: [rows.first?.date, rows.last?.date].compactMap { $0 },
-                axisText: { labels($0) }, includeZero: includesZero
+            LumenHem(
+                snapshots: rows.map(NativeNetWorthHistoryText.snapshot), first: first, selection: index, hidden: hidden
             )
-            .frame(height: max(100, plotHeight))
+            .accessibilityElement()
+            .accessibilityLabel(Text.shell("Net worth history"))
+            .accessibilityValue(Text(verbatim: spoken))
+            .accessibilityAdjustableAction { step($0) }
             .accessibilityIdentifier("native.chart.netWorthHistory.plot")
+        }
+
+        private func step(_ direction: AccessibilityAdjustmentDirection) {
+            let complete = rows.indices.filter { $0 >= first && rows[$0].isComplete }
+            guard !hidden, !complete.isEmpty else { return }
+            let selected = complete.firstIndex { rows[$0].date == selection }
+            guard selected != nil || direction == .decrement else { return }
+            let place = selected ?? complete.count - 1
+            let next = min(max(place + (direction == .increment ? 1 : -1), 0), complete.count - 1)
+            selection = rows[complete[next]].date
         }
     }
 #endif

@@ -32,21 +32,20 @@
                 state(capital)
                 NativeNetWorthSentence(capital: capital, period: snapshot.query.period)
                 if capital.netWorth == nil { completion(capital) }
-                NativeCapitalBalanceBar(
-                    shares: NativeCapitalBalanceShares(
-                        assets: capital.assetTotal, liabilities: capital.liabilityTotal, netWorth: capital.netWorth),
-                    isIncomplete: capital.assetTotal == nil || capital.liabilityTotal == nil || capital.netWorth == nil)
                 HStack(alignment: .firstTextBaseline, spacing: 24) {
                     figure("Assets", capital.assetTotal, estimated: capital.isEstimated)
                     figure("Liabilities", capital.liabilityTotal, estimated: false)
                 }
             }
             .padding(.vertical, 4)
+            .lumenHeroHandOff()
             NativeNetWorthHistoryChart(
                 history: .init(points: capital.monthly, today: snapshot.query.today),
                 currency: snapshot.query.reportingCurrency, selection: $selection,
                 showList: { shell.open(ledger.spaceID.overviewRoute(.capitalHistory)) },
-                showSnapshot: { shell.open(ledger.spaceID.overviewRoute(.capitalSnapshot($0))) })
+                showSnapshot: { shell.open(ledger.spaceID.overviewRoute(.capitalSnapshot($0))) }
+            )
+            .lumenHeroHandOff()
         }
 
         @ViewBuilder private func hero(_ capital: NativeOverviewCapital, currency: Currency) -> some View {
