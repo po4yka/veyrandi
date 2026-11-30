@@ -405,7 +405,10 @@ def privacy_reasons(root: Path) -> Finding:
     findings = []
     for manifest, folders in (("App/PrivacyInfo.xcprivacy", ("App", "Sources")),
                               ("Widgets/PrivacyInfo.xcprivacy", ("Widgets",)),
-                              ("Share/PrivacyInfo.xcprivacy", ("Share",))):
+                              ("Share/PrivacyInfo.xcprivacy", ("Share",)),
+                              ("Mac/PrivacyInfo.xcprivacy", ("Mac",) + tuple(
+                                  f"Sources/Veyrandi{module}" for module in
+                                  ("Core", "Application", "Persistence", "Integrations")))):
         declared = text(root, manifest)
         for folder in folders:
             for path in sorted((root / folder).rglob("*.swift")):
