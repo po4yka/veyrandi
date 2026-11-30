@@ -53,10 +53,10 @@ open rows. Each row closes with evidence from the owner's device.
 | Energy use of the bright light | Lumen | Open since 2026-11-28: not measured |
 | Mood color values from the aurora lines | 9, Lumen | Open since 2026-11-28: the values and their contrast limits are not selected |
 | Separate Metal layer for the light | Lumen | Open since 2026-11-28: decided by a frame time measurement on the device |
-| Device motion read for the tilt response | 10 | Open since 2026-11-28: needs the privacy review before it ships |
-| Module that owns Core Motion | 10 | Open since 2026-11-28: `VeyrandiUI` cannot import it; the prototype reads it in the App target |
+| Device motion read for the tilt response | 10 | Closed on 2026-11-29: the privacy review passed; the read needs no permission and no manifest entry, and no value is stored, logged, or sent |
+| Module that owns Core Motion | 10 | Closed on 2026-11-29: the App target owns one reader and gives it to the screen layer through the environment |
 | Light optics on the Overview root | 9, Lumen | Closed on 2026-11-29: the Overview root in a compact width has the page light and the optical veil; the speed of a scroll does not move the light |
-| Responses to a tilt and to a touch | 10 | Open since 2026-11-29: they stay in the DEBUG gallery; the touch needs a gesture that does not start with a scroll |
+| Responses to a tilt and to a touch | 10 | Built on 2026-11-29 on the Overview root in a compact width: the ring starts after a short hold. The owner checked the tilt, the hold, and a scroll from a card on the device on 2026-11-30. Open: a Settings switch, and a response of the hero threads |
 | Frame time and heat of the light optics | Lumen | Open since 2026-11-28: a scroll has 55 to 60 frames in a second, and 8 to 37 hitches in 12 seconds over six traces of the gallery (today's look has 0 to 1); the Overview root itself has no trace |
 
 The retired HTML mockups showed these surfaces, but the owner has not accepted

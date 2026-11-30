@@ -279,7 +279,12 @@ The owner looked at light appearance of the prototype on the device and said tha
 - The owner selected the values of light appearance at the device: a strength of 5, the rays at 0.7, 65 % of white in the bright color, and 1.4 stops. The [light optics research](light-optics-research.md) holds them.
 - The owner selected the values of dark appearance at the device: a strength of 1, the rays at 0.8, and a glow of 3. The glow moves the light to the alpha that the text limit permits.
 - The owner asked to move the selected look to the real Overview root. The Overview root in a compact width has the light and the optical veil; the responses to a tilt and to a touch stay in the gallery until their own stage.
+- The owner asked for the responses to a tilt and to a touch on the Overview root. The App target reads the device motion sensor only while the light moves, and the values stay in memory. A short hold on a card sends the ring, with no haptic.
 - The owner looked at the Overview root on the device and said that the light jumps to each side during a scroll and does not feel native. The lean of the folds with the speed of the scroll is removed: the light stays in place while its page scrolls, and a card changes as it moves under the light.
+
+On 2026-11-30 the owner looked at the light on the device and said that the bright long streaks can look like defects of the display, and asked for a light that is more like an aurora: more of a background, more fill, and the structure of an aurora in the sky.
+
+- The light is an aurora in a lit sky: a soft glow that fills the sky, bands with a clear lower edge, and rays as a fine texture in a band. The [Lumen foundation](overview-visual-foundation.md#light-optics) holds the rule, and the [light optics research](light-optics-research.md) holds the values.
 
 The owner also decided that each screen supports a right-to-left layout and long text before a language needs it, so that languages such as Arabic, Japanese, and Chinese can enter later with their translation only (section 11).
 

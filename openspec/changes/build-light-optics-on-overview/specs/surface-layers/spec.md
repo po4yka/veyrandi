@@ -4,7 +4,7 @@
 
 ### Requirement: Light optics on the Overview root
 
-In a compact width, the Overview root SHALL draw its page light as a curtain in the colors of the mood of the month, with soft folds and no hard lines. In light appearance the page behind the curtain SHALL be a little darker than the page color, and the cores of the folds SHALL be brighter than white on a display that has the range. In dark appearance the curtain SHALL be a tint above the page color only.
+In a compact width, the Overview root SHALL draw its page light as an aurora in the colors of the mood of the month: a soft glow that fills the sky, and bands with a clear lower edge and a fine ray texture, with no single streaks. In light appearance the page SHALL be a little darker than the page color, and the part of a band above its lower edge SHALL be brighter than white on a display with the range. In dark appearance the aurora SHALL be a tint only.
 
 #### Scenario: Light appearance with the range
 

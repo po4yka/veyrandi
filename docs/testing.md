@@ -289,6 +289,7 @@ xcrun devicectl device process launch --device <device-udid> --terminate-existin
 | `-light-optics-scroll` | The scroll offset in points at launch |
 | `-light-optics-bare` | `1` hides the selector |
 | `-light-optics-strength` | The strength of the light. A value above 1 makes the light stronger under a soft limit; the default is 5 in light appearance (the owner's selection) and 1 in dark appearance |
+| `-light-optics-haze`, `-light-optics-level`, `-light-optics-grain`, `-light-optics-even` | The aurora form: the part of the soft glow of the sky in the light (0 to 0.6), the level of the lower edge of the first band in parts of the reach, the contrast of the ray texture, and the part of a band that has no bright and dim areas along it |
 | `-light-optics-glow` | The glow of the light: a value above 1 moves the light to the alpha that its colors permit, under a soft limit. The default is 3 in dark appearance and 1 in light appearance; the gallery has a slider for it in dark appearance |
 | `-light-optics-lift`, `-light-optics-stops` | The bright color of light appearance: its part of white (0 to 1) and its exposure in stops. The gallery has a slider for each, and for the strength and the rays |
 | `-light-optics-seed` | A number that fixes the pattern of the light, for captures that you compare |

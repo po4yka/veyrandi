@@ -46,8 +46,11 @@ stop each response. **Owner decision (2026-11-29):** the speed of a scroll does
 not move the light. The first build made the folds lean with that speed; the
 light then jumped to each side, and the owner rejected it. The light stays in
 place while its page scrolls (section 9), and a card changes as it moves under
-the light. The responses to a tilt and to a touch are not built, and a device
-motion read needs the privacy review of the root guide before it ships.
+the light. The Overview root in a compact width has the responses to a tilt
+and to a touch (2026-11-29). The App target reads the device motion sensor
+only while the light moves; the values stay in memory, and the privacy review
+found no permission, no manifest entry, and no stored value. A tap adds no
+haptic.
 
 **Owner decision (2026-10-04):** "soft and spring-like" means a soft spring with no
 overshoot for figures, chart marks, layout, and sheets. Only selection indicators
