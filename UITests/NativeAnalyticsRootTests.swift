@@ -31,6 +31,7 @@ final class NativeAnalyticsRootTests: XCTestCase {
     func testLeadChangesScopeAndTheCurrentPeriodCommandIsDisabledAtTheCurrentPeriod() {
         let app = launchAnalytics()
         XCTAssertTrue(app.shellElement("native.analytics.expense").waitForExistence(timeout: shellTimeout))
+        recordShellMenuOrigin(in: app)
         app.buttons["native.analytics.period"].tap()
         let currentPeriod = app.buttons["Current period"]
         XCTAssertTrue(currentPeriod.waitForExistence(timeout: shellTimeout))
