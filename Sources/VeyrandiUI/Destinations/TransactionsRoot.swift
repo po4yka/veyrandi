@@ -6,7 +6,8 @@
     struct TransactionsRoot: View {
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(ShellState.self) var shell
-        @Environment(\.locale) private var locale
+        @Environment(\.locale) var locale
+        @Environment(\.nativeCurrencySession) var currency
         @Environment(\.amountsHidden) var hidden
         @Environment(\.nativeBookWritable) var writable
         @Environment(\.nativeAttachmentStore) private var attachmentStore
@@ -25,6 +26,7 @@
         @State var rowAdd: AddSheet.InitialSource?
         @State var drafts: NativeEntrySession?
         @State var memo: (key: ResultsKey, results: NativeTransactionResults?)?
+        @State var dayLine: (key: NativeTransactionDayLine.Key, line: NativeTransactionDayLine?)?
 
         struct ResultsKey: Equatable, Sendable {
             let query: NativeTransactionQuery
@@ -59,9 +61,9 @@
 
         var query: NativeTransactionQuery { shell.transactions.query }
         var monthDate: Date { shell.transactions.monthDate(referenceDate: referenceDate ?? shell.now) }
-        private var month: FinancialDateRange? { OverviewPresentation.month(containing: monthDate) }
+        var month: FinancialDateRange? { OverviewPresentation.month(containing: monthDate) }
         var monthScoped: Bool { query.scoped(to: month, searching: isSearchPresented) != query }
-        private var isSearchPresented: Bool { shell.transactions.isSearchPresented }
+        var isSearchPresented: Bool { shell.transactions.isSearchPresented }
         var selecting: Bool { shell.transactions.selecting }
         var selected: Set<EntityID<LedgerEvent>> { shell.transactions.selected }
 
@@ -71,6 +73,7 @@
                 NativeRootHeader(
                     isSearchPresented: isSearchPresented,
                     period: AnyView(NativeTransactionsPeriodRow()))
+                dayLineRow
                 Group {
                     Section {
                         if writable, selecting { selectionActions }
@@ -145,6 +148,7 @@
                 memo = (key, results)
                 shell.transactions.firstRecord = key.query.firstRecord(in: results)
             }
+            .task(id: dayLineKey) { await loadDayLine() }
             .onChange(of: ledger.book?.generation) { _, _ in
                 let current = Set(ledger.book?.events.filter { $0.metadata.state.isActive }.map(\.id) ?? [])
                 shell.transactions.selected.formIntersection(current)

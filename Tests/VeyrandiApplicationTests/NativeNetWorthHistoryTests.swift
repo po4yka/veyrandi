@@ -150,10 +150,12 @@ struct NativeNetWorthHistoryTests {
     @Test func builtRowsAreKeptInDateOrder() throws {
         let fixture = try NativeNetWorthHistoryFixture.make()
         let june = NativeNetWorthHistory.Row(
-            date: try fixture.day(6, 30), netWorth: try fixture.eur("8420.00"), change: nil, isEstimated: false,
+            date: try fixture.day(6, 30), assets: nil, liabilities: nil, netWorth: try fixture.eur("8420.00"),
+            change: nil, isEstimated: false,
             isCurrent: false)
         let today = NativeNetWorthHistory.Row(
-            date: fixture.today, netWorth: try fixture.eur("11059.00"), change: nil, isEstimated: false,
+            date: fixture.today, assets: nil, liabilities: nil, netWorth: try fixture.eur("11059.00"), change: nil,
+            isEstimated: false,
             isCurrent: true)
         let history = NativeNetWorthHistory(rows: [today, june])
         #expect(history.rows.map(\.date) == [june.date, today.date])

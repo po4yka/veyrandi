@@ -14,7 +14,9 @@
 
         static func row(_ month: Int, _ dayOfMonth: Int, _ amount: String?, current: Bool = false) -> Row? {
             day(month, dayOfMonth).map {
-                Row(date: $0, netWorth: money(amount), change: nil, isEstimated: false, isCurrent: current)
+                Row(
+                    date: $0, assets: nil, liabilities: nil, netWorth: money(amount), change: nil, isEstimated: false,
+                    isCurrent: current)
             }
         }
 

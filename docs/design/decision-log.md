@@ -323,3 +323,34 @@ The owner compared four SwiftUI variants of the Overview header on the Simulator
 - The owner then selected the switch in the large title row, which gives the period row its full width. It was built and is not used: on iOS 27.0 assistive technology cannot reach a control in that place.
 - The example notice and its exit are in the bottom accessory of the tab bar, and no root holds the notice in its content. This replaces the rule of 2026-11-23 for the example banner. [Section 3](spec/03-information-architecture.md) holds the two rules.
 - A variant with the period row in the large subtitle of the navigation bar was not selected: its text does not grow at an accessibility text size.
+
+The owner looked at the Simulator images of the spectrum, the hero mark of the Analytics root, and answered the questions of the [spectrum record](lumen-elements-spectrum.md#owner-decisions-2026-11-29). The spectrum is in the Analytics lead; these answers set its form and change two rules.
+
+- The spectrum is the hero mark of the Analytics root: a bundle of 24 threads that divides at a glass prism into the four largest categories and Other, with the labels beside the fan ([section 5](spec/05-cash-flow-and-chart-language.md)).
+- The threads are soft: a body under each group, a strength that grows from the prism to the head, and two strong edge threads. Threads at full strength on the bare page read as a grating.
+- The loop of the spectrum is one front of light for each group, not one light for each thread.
+- A label of the spectrum shows a whole percent, and the percents add up to 100. This is an exception of the percent rules of [section 4](spec/04-modular-dashboard.md) for a full view.
+- A category with an amount has one thread or more, so the picture of a small category is larger than its share. Its label has the exact values.
+- A tap on a group opens the records of its category. The mark keeps no selection, and the hero figure stays the total of the period.
+- With hidden amounts the spectrum is a neutral fan of equal groups. It shows the count of the groups and no share.
+- The highlight band of the spectrum is the band of each hero bundle, at 25 %. The separate band on the glow layer, which the owner selected first, is replaced by the answer of the integration record above.
+
+The hem is built as the mark of the net worth history (2026-11-29), from the owner decisions of 2026-11-28 and of the entry above. This entry records what the build changes in the rules.
+
+- The net worth history shows the hem in place of a plain trend line, on the Capital root and on the net worth page of Overview ([section 5](spec/05-cash-flow-and-chart-language.md)). The mark has no amount axis; the readout of a selection gives the date and the three amounts.
+- The balance bar leaves the Capital lead. The net worth page of Overview keeps it.
+- The light behind the Capital root takes its mood from the sign of the net worth. Hidden amounts give the neutral mood, so the light does not show the sign.
+- The band of a tilt and the ring of a press need the light optics responses. The Capital root has no light optics, so the two do not show there.
+
+The owner selected the goal mark and answered the open points of the [goal record](lumen-elements-goal.md#76-owner-selection-2026-11-29) from Simulator images. Four answers change a rule.
+
+- The goal mark is Focus: a bundle of threads that a glass lens gathers to one target point. It replaces the progress ring of a goal on the Overview tile and on the goal page. Below the target the light stops before the target point; only a reached goal fills the point ([section 5](spec/05-cash-flow-and-chart-language.md), [section 4](spec/04-modular-dashboard.md)).
+- The goal tile of the Overview has the compact form Strip: the mark of the goal page at a smaller size across the tile, with the caption and the percent in one row below it. The compact mark has no loop.
+- The film of the moment "goal reached" has the three colors of the light of the page, not the spectral color. The strong form stays: one pass of 1.5 s at full strength on the mark and on the edge of the goal card ([section 10](spec/10-motion-and-feedback.md)). This corrects decisions 11 and 22 of the [Lumen elements plan](lumen-elements-plan.md).
+- A goal has the neutral mood: the mark has the palette tint on the goal page and in the tile, and the mood does not change when the goal is reached.
+
+The owner looked at the Simulator sheets of four variants of the day line, the hero mark of the Transactions root, and answered the three questions of the [day line record](lumen-elements-dayline.md#owner-selection-2026-11-29). Two answers change a rule.
+
+- The day line is the form Fringe: one thread for the period, a strand below it for the expense of each day that ends in the color of its largest category, and a stem above it for the income. It replaces the first form of the [Lumen elements plan](lumen-elements-plan.md#22-transactions-the-day-line), which was ink only at 44 pt. [Section 6](spec/06-entry-editing-and-review.md) has the rule.
+- A tap on a day of the day line filters the list to that day, and the line stays on the screen. It replaces the scroll of the list to that day.
+- The day line has no loop. This keeps the decision of 2026-11-28.

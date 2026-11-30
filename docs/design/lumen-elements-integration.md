@@ -8,16 +8,18 @@ The lab has a selected form for five elements. How do these forms become product
 
 ## 1. What is on main after the merge
 
+This section is the state of 2026-11-29, before the integration. On 2026-11-30 the lab has 11 files with about 1,950 lines: the pages of the spectrum, the hem, the goal, and the day line left it with their production marks. [Section 10](#10-state-of-the-integration-2026-11-30) has the state after the integration.
+
 The lab is `Sources/VeyrandiUI/DesignSystem/LumenLab*.swift`: 29 files with about 5,800 lines, each in a DEBUG condition, with 44 host tests in 5 suites. The app opens it with the `-lumen-lab` argument.
 
 | Element | Place in the app | Selected form | Record | State of the decisions |
 | --- | --- | --- | --- | --- |
 | The reserve | The lead of the Planning root | Wedge, with the thread edge and a pitch of 4 pt | [reserve](lumen-elements-reserve.md) | Each question has an owner answer. The motion of a data change is not designed |
 | The spectrum | The lead of the Analytics root | Form A, the prism fan, with the soft thread treatment | [spectrum](lumen-elements-spectrum.md) | Nine owner answers. The record has nine build steps |
-| The hem | The lead of the Capital root | The Sheet | [hem](lumen-elements-hem.md) | The owner answers are in the decision log and in section 5. The record has no build steps |
+| The hem | The lead of the Capital root | The Sheet | [hem](lumen-elements-hem.md) | Built on 2026-11-29 (change `build-hem-on-capital-lead`). Gates 4, 5, and 7 are open |
 | The sentence chip | The summary sentence of each root that has one | The bead with the light trail (look J) and a cast of 0.45 s on a category change | [chip](lumen-elements-chip.md) | The direction is accepted. About eleven points are open, and no dated decision names the final look |
 | The goal mark | The goal tile of Overview, the goal page | Focus: 24 threads through a lens to one target point, with one pass of 1.5 s | [goal](lumen-elements-goal.md) | The form is selected. The mark is not a ring, and sections 4 and 10 require a ring. The compact form for a tile and a widget is not decided |
-| The day line | The lead of the Transactions root | The first prototype only | [plan 2.2](lumen-elements-plan.md#22-transactions-the-day-line) | No audit was made, as the other four hero marks had |
+| The day line | The lead of the Transactions root | Fringe, selected on 2026-11-29; in the app with the change `add-transactions-day-line` | [The day line record](lumen-elements-dayline.md) | A tap filters the list, and the line is static |
 | The current | The lead of the Overview root | Built in production | [plan R8](lumen-elements-plan.md#r8-the-hero-current) | The slow wave waits for the owner. It is the most expensive loop |
 
 Also in the tree, from another line of work: the light optics field (`LumenOptics*.swift`, about 1,000 lines, gallery argument `-show-light-optics`) with its own tilt filter and device motion read (its scroll response was removed on 2026-11-29: the light stays in place while its page scrolls).
@@ -130,6 +132,27 @@ Question 2 (the order) has no answer and needs none: the chip, the day line, and
 Step 0, the color of the data spans, is merged (commit `c2147fa5f`). The shared work S1 to S8 is merged also: the hero kit (`LumenHero*.swift`, `LumenThreadPaint.swift`) with the current as its first user. The kit reads the tilt with `moment(at:)` of the light optics responses.
 
 The chip, element 4, is merged on 2026-11-30 (OpenSpec change `replace-sentence-chip-with-light-bead`, archived): a solid disc of the category color with a thin rim of light, round, with no tilt. Gates 1, 2, 3, 6, and 8 hold on the merged tree. Gates 4, 5, and 7 are open: no device trace, no loop cost on a device, and no look of the owner on the device. The owner did not answer yet if the solid disc agrees with the style.
+
+## 10. State of the integration (2026-11-30)
+
+Sections 3 to 5 are the plan of 2026-11-29. This section is the state in `main`. Each element record has the built form and its rules. Three statements of the plan did not hold: the goal mark replaced `LumenTileRing` with `LumenTileGoal`; the day line had its audit and its second round before the build; and the spectrum has no glow layer of its own for the band, because the kit draws the band in dark appearance.
+
+| Element | In `main` | Built form | Open |
+| --- | --- | --- | --- |
+| Shared work S1 to S8 | Yes | The hero kit, `LumenHero*.swift` and `LumenThreadPaint.swift`; the current is its first user | The kit limits that [the Lumen foundation](overview-visual-foundation.md) lists |
+| The chip | Yes | A solid disc of the category color with a thin rim of light and a cast on a change | Gates 4, 5, 7; the owner answer if the solid disc agrees with the style |
+| The spectrum | Yes | The hero of the Analytics root, `LumenSpectrum`, on one shared grouping | Gates 4, 5, 7; the period change and the hold and drag have no test |
+| The hem | Yes | `LumenHem`, the one mark of the net worth history on the Capital root and on the net worth page of Overview | Gates 4, 5, 7 |
+| The goal mark | Yes | Focus: `LumenTileGoal` (Strip, with no loop) in the goal tile of Overview in place of `LumenTileRing`; the large mark and the film of the moment on the goal page | Gates 4, 5, 7 |
+| The day line | Yes | Fringe below the period row of the Transactions root; a tap on a day filters the list; no loop | Gate 7; the rules that the owner did not confirm, which the day line record lists |
+| The reserve | No | The branch `claude/lumen-reserve-variant-2ed36c` | The UI test and three OpenSpec tasks |
+
+Facts of the merge that bind the next element:
+
+- **The band of a tilt shows only on the Overview root.** `lumenOpticsResponses` is in the environment only below the optics page of Overview, so `.lumenHeroBand(across:)` draws no band on the Analytics, Capital, Planning, and Transactions roots. S3 is done for the read of the tilt; the source on each other root is not built.
+- **One inventory of snapshot cases.** `tools/verify_recording.py` has one set for each element in `ELEMENT_CASES`, and `tools/tests/test_recording_result.py` counts each set. An element that adds snapshot cases adds its set to the two files.
+- **A mark that takes a tap on its whole area.** With a menu open, the accessibility tree gives no control of the root. A UI test that dismisses a menu with a tap outside calls `recordShellMenuOrigin(in:)` before it opens the menu, and a mark that is hidden from accessibility and takes a tap has its identifier in `tappableFrames` of `UITests/ShellMenuDismissal.swift`.
+- **No element ran on a device.** Gates 4, 5, and 7 are open for each element.
 
 ## Limits of this evidence
 

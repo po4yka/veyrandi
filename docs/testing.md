@@ -59,7 +59,7 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 | `large-text` | Selected `VeyrandiUITests` cases | Each UI test whose own body launches the largest text size (`ShellLaunch.largestText`, `largestText: true`, or `largest: true`). The owner decision of 2026-11-28 gives these tests a lower priority: run this lane on the owner's request or for release validation, and run a single test of it by name when a change affects it |
 | `ipad` | Selected `VeyrandiUITests` cases | Sixteen installed-app cases on a dedicated iPad: three adaptive scenarios, four workspace scenarios (record panes, Trash in the pane, readable columns, Overview block columns), four native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
 | `e2e` | `VeyrandiE2ETests` | Real first-account setup, background/resume, process relaunch with the saved account, scene-local privacy state, and actual app-switcher images |
-| `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted shell-reference renders (the earlier empty-state component and privacy cover), its Vision title check, seventeen Difference card and eleven processing indicator image comparisons; these do not render the current installed native account or transaction roots |
+| `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted shell-reference renders (the earlier empty-state component and privacy cover), its Vision title check, seventeen Difference card, eleven processing indicator, and thirteen spectrum image comparisons; these do not render the current installed native account or transaction roots |
 | `all` | All eleven targets | The full Simulator gate across the four layers; the default |
 
 ## Select local checks
@@ -321,6 +321,13 @@ relay. Restore each setting that you change. AXe
 results do not replace a test: tests, lanes, and CI use XCTest, and an AXe
 observation proves only the state that it captured.
 
+AXe cannot read the text value of an adjustable element on the Simulator. The
+Simulator gives an element with the adjustable trait to the Mac accessibility
+interface as a slider (`AXSlider`) with a number, so `axe describe-ui` shows the
+value `nan` for it. The day line of the Transactions root is such an element. A
+UI test reads the text value (`XCUIElement.value`), and a VoiceOver pass on a
+device hears it; use one of them as the evidence of a spoken value.
+
 `./tools/check.sh` runs in three phases. First it checks the pinned tool versions.
 Then it starts all source checks at the same time, each with its own log in
 `.local-output/check/`, and waits for all of them. If a check fails, it prints the
@@ -411,6 +418,13 @@ shared build slot can look idle. For a run that can take more than an hour, set
 iOS app execution. Compilation-only Simulator builds remain unsigned. Installed-app
 lanes use the local ad hoc signing settings described above; no paid Apple
 Developer membership is needed.
+
+A test class that expects Russian interface text needs the compiled String
+Catalog. `NativeNetWorthHistoryStringsTests` and `NativeNetWorthHistoryTrendTests`
+are such classes: they fail in a host run that was built with
+`swift test --build-system native`, which is the host build that needs no Metal
+toolchain. Run them in the `unit` lane:
+`./tools/test-ios.sh unit VeyrandiShellTests/NativeNetWorthHistoryStringsTests VeyrandiShellTests/NativeNetWorthHistoryTrendTests`.
 
 `./tools/test-storekit.sh` runs the real StoreKit 2 calls against the local
 `Tests/VeyrandiStoreKitTests/VeyrandiLocal.storekit` file. The tests need an app
@@ -509,6 +523,23 @@ The shared reveal helpers use one policy: `revealNativeOverview` and
 - Drag only inside the container that scrolls. Before each More menu drag, the
   helper checks that the menu is open and fails when it is closed, so a drag
   never scrolls the root list behind the menu.
+
+### Dismiss a menu with a tap outside
+
+`dismissShellMenu` (`UITests/ShellMenuDismissal.swift`) closes a native menu
+with one tap outside its popup and fails when that tap opens a sheet, a page, or
+another menu. It selects a place that no control covers.
+
+- Call `recordShellMenuOrigin(in:)` before the tap that opens the menu.
+  `openShellMoreMenu` does this for the More menu; a test that opens another
+  menu, such as the period menu of a root, calls it first. With a menu open, the
+  accessibility tree gives no control of the root, so the helper can avoid only
+  the controls that it recorded before.
+- A view that takes a tap on its whole area and is hidden from accessibility is
+  not in the recorded controls. Give that view an identifier and add the
+  identifier to `marks` in `tappableFrames`. The spectrum of the Analytics root
+  (`native.analytics.spectrum`) is such a view: a tap on its fan while a menu is
+  open closes the menu and opens the records of a category.
 
 Shell identifiers have the form `shell.<area>.<element>` and do not depend on the
 language. The system exposes the tab identifiers to XCUITest late or not at all,
@@ -652,6 +683,44 @@ sentence in a right-to-left layout, and a category chip with Increase Contrast. 
 hosted render sets Reduce Transparency, so the host test `LumenChipMathTests` holds
 the form that the chip selects for that setting.
 
+Six hem contracts (`HemSnapshotTests`) render the mark of the net worth history,
+`LumenHem`, with synthetic snapshots and no loop, at 3x and a width of 335 pt. Each
+image has ten states in one column: growth, slow growth, negative, from negative to
+positive, an incomplete month, a net worth with unknown sides, 60 months, the range
+of 3 months, a selection, and hidden amounts. The six images are light, dark,
+Increase Contrast in light and in dark appearance, the AX3 text size, and a
+right-to-left layout. A hosted render has no light optics responses, so no image
+shows the band of a tilt. The state of 60 months is the only check of the rule for
+more than 40 snapshots: the app gives the hem seven snapshots at most.
+
+`NativeCapitalHemTests` operates the hem on the Capital root: a tap, a second tap,
+Clear selection, and a press with a drag to the oldest and to the newest snapshot. It
+reads the spoken value of the mark, because AXe prints `nan` for the value of each
+adjustable element. The hem shows only with three or more complete month ends, and
+the example book (`-native-test-demo`) has two. The test prepares a book with an
+account that opened 220 days before today (`openedDaysAgo:`), which gives six
+complete month ends; use such a book to see the hem on a Simulator.
+
+Eleven goal mark contracts (`GoalMarkSnapshotTests`) render the goal mark at its
+content size with synthetic shares, at 3x on the profile device. The compact mark
+of the Overview tile (8, 55, 99, 100, and 112 percent, and hidden mode) has six
+renders: light, dark, Increase Contrast, AX3, right-to-left, and the Sage palette.
+The lead of the goal page (92 percent, reached, and hidden mode) has five renders:
+light, dark, Increase Contrast, AX3, and right-to-left. No render shows the film of
+the moment "goal reached", because a hosted render draws no shader.
+[Goal mark coverage](#goal-mark-coverage) lists the other tests of the mark.
+
+Five day line contracts (`DayLineSnapshotTests`) render one board of nine synthetic
+states (a usual month, one large day, expense above the income, the first days, one
+year in weeks, no records, a selected day, hidden amounts, and two days with no rate)
+at 362 pt and 3x: light, dark, Increase Contrast, the AX3 text size, and a
+right-to-left layout. A board renders the mark (`LumenDayLineMark`) and not the
+Transactions root, so no image shows the period row, the tokens, or the tiles. The
+host suites `LumenDayLineMathTests` and `NativeTransactionDayLineDataTests` cover the
+slots, the scale, the selection steps, and the totals of a day from a test book. The
+UI test `NativeTransactionDayLineTests` taps a day in the example book and checks the
+Day token, the summary of the day, and that the line stays at its place.
+
 Normal test runs use recording mode `.never`. The runner checks for all reference
 files before invoking Xcode. A missing reference or changed
 image must fail without accepting a baseline. UI screenshot attachments help
@@ -786,6 +855,53 @@ hand-off. Inspect the band in the DEBUG lab on the Simulator:
 or `-lumen-lab-dark` sets the appearance.
 A still image does not establish the stop conditions, the frame rate, or the
 cost; these need the device.
+
+## Goal mark coverage
+
+`LumenGoalMathTests` in `VeyrandiMotionTests` is a host suite for the math of
+`LumenGoalMath.swift`: the gap before the target for the page shape and the tile
+shape, the lens that gathers the threads with no crossing, a goal at 99 percent
+that stays open, the entrance of the tile, the close of the mark, and the front,
+the film, and the caustic of the moment "goal reached", which leave no value after
+the pass. `GoalMarkSnapshotTests` compares the still mark
+([Screenshot profiles](#screenshot-profiles)). `NativeGoalMarkTests` in the `ui`
+lane prepares a book with one goal and checks the spoken value of the mark
+`native.goal.mark` on the goal page: the percent below the target and "Reached" at
+the target.
+
+No test covers the trigger of the moment, its one play for each funding, its forms
+for Reduce Motion, Dim Flashing Lights, Increase Contrast, and Low Power Mode, or
+its absence with hidden amounts. Inspect the moment on a Simulator with the example
+book (`-native-test-store <new UUID> -native-test-demo`): open Planning, the goal
+"Emergency fund" (60 percent), Assign cash, the source "Unassigned pool", the
+amount 2000, Save, and Done. The page scrolls to the mark and plays the moment one
+time. The frame rate and the cost of the film pass need the device.
+
+## Spectrum coverage
+
+`LumenSpectrumMathTests` in `VeyrandiMotionTests` is a host suite for
+`LumenSpectrumMath.swift`, which has no platform condition: the thread counts
+with one thread at least for a small category, the curve of a thread, the pitch
+between threads, the row where each thread ends, the reach of a touch, the slope
+limit on a phone, the hidden form that has one geometry for each set of
+amounts, the state from the amounts, the track of a front of light, and the
+groups and whole percents of
+`NativeOverviewProjection.chartCategoriesIfAvailable`.
+`LumenSpectrumSnapshotTests` compares thirteen images of the mark with synthetic
+data: light and dark appearance, Increase Contrast in the two appearances, an
+accessibility text size, one category, a dominant category, a small tail, hidden
+amounts in the two appearances, an incomplete total, a negative category, and an
+empty period. `NativeAnalyticsRootTests` has one UI test on the example book: it
+reads the spoken value of each group, checks that the whole percents add up to
+100, and opens the records of a category from a label.
+
+No test covers the period change, the hold and drag, a tap on a group of the
+fan, a right-to-left layout, the front of light, or hidden amounts at an
+accessibility text size. Inspect the mark in the DEBUG lab on the Simulator:
+`-lumen-lab spectrum -lumen-lab-state <data set>` with `sample`, `one`,
+`dominant`, `even`, `tail`, `negative`, `incomplete`, or `empty`; add `hidden`
+to the data set with a hyphen for hidden amounts. The frame rate and the cost of
+the loop need the device.
 
 ## Checks
 

@@ -68,7 +68,7 @@ Accessibility is part of every screen contract:
   **Design default:** a large title or a sheet title wraps between words and never
   inside a word. One word that does not fit shrinks to 0.7. At accessibility sizes,
   a figure that cannot wrap shrinks to fit its line, down to the body size. Cash
-  flow facts and ring tile text then take one line each. Check the sizes AX3 and
+  flow facts and goal tile text then take one line each. Check the sizes AX3 and
   AX5 in previews and on the Simulator.
   **Design defaults at accessibility sizes:** a row puts its trailing figure and its
   action under the text. A sheet navigation bar keeps Cancel and Done on its first

@@ -8,15 +8,27 @@
             NativeNetWorthHistorySpeech.amount(row.netWorth, estimated: row.isEstimated, locale: locale)
         }
 
-        static func date(_ day: FinancialDate, locale: Locale) -> String {
-            NativeFinancialDay.display(day)?.formatted(.dateTime.locale(locale).day().month().year()) ?? ""
+        static func snapshot(_ row: NativeNetWorthHistory.Row) -> LumenHemSnapshot? {
+            guard let net = row.plotted else { return nil }
+            guard let assets = row.assets, let liabilities = row.liabilities else { return LumenHemSnapshot(net: net) }
+            return LumenHemSnapshot(
+                assets: assets.amount.doubleApproximation, liabilities: liabilities.amount.doubleApproximation)
         }
 
-        static func points(_ rows: [NativeNetWorthHistory.Row], locale: Locale) -> [NativeTrendPoint] {
-            rows.map {
-                NativeTrendPoint(
-                    day: $0.date, value: $0.plotted, isCurrent: $0.isCurrent, spoken: spoken($0, locale: locale))
-            }
+        static func spokenSnapshot(_ row: NativeNetWorthHistory.Row, locale: Locale) -> String {
+            let localizer = Localizer(locale: locale)
+            let parts = [
+                date(row.date, locale: locale), spoken(row, locale: locale),
+                localizer("Assets") + " "
+                    + NativeNetWorthHistorySpeech.amount(row.assets, estimated: row.isEstimated, locale: locale),
+                localizer("Liabilities") + " "
+                    + NativeNetWorthHistorySpeech.amount(row.liabilities, estimated: false, locale: locale),
+            ]
+            return parts.joined(separator: ", ")
+        }
+
+        static func date(_ day: FinancialDate, locale: Locale) -> String {
+            NativeFinancialDay.display(day)?.formatted(.dateTime.locale(locale).day().month().year()) ?? ""
         }
 
         static func status(isCurrent: Bool, locale: Locale) -> String {

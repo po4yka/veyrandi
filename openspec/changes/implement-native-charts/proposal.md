@@ -23,7 +23,7 @@ The HTML mockups in `docs/design/mockups/` draw every chart that DESIGN.md secti
 
 ### Modified Capabilities
 
-None. The Overview tile corrections implement rules that `service-models` (Native Overview period and charts) and DESIGN.md already state; no requirement text changes.
+None. The Overview tile corrections implement rules that `service-models` (Native Overview period scope, Goal tile mark of the native Overview) and DESIGN.md already state; no requirement text changes.
 
 ## Impact
 

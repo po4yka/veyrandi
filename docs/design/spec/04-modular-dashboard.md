@@ -30,7 +30,7 @@ data must not become a fabricated financial result.
 | Net worth | This month's change, split into cash flow and valuation | Compact tile: monthly change columns | Yes: the change in the selected month |
 | Liabilities | What is owed, its change since the first snapshot, and the next payment | Compact tile: the amount owed, the change in words, and a trend line | No: as of today |
 | Assets | The asset mix as shares that add up to 100% | Compact tile: a neutral share strip and rows | No: as of today |
-| Goal | The progress of the first goal and its next step | Compact tile: the saved amount of its target, a progress ring with what is left, and the next contribution | No: the goal has its own dates |
+| Goal | The progress of the first goal and its next step | Compact tile: the saved amount of its target, the goal mark ([section 5](05-cash-flow-and-chart-language.md)) with what is left and the percent, and the next contribution | No: the goal has its own dates |
 
 **Owner request (2026-10-11):** compact tiles follow Cash flow in the initial
 arrangement, two in a row, and each answers its own question (audit 2026-10-11).
@@ -40,7 +40,7 @@ segments; the month's categories stay in the summary sentence and the Categories
 block. Net worth shows the change by month and splits this month's change into
 cash flow and valuation. Liabilities shows what is owed as a trend line with its
 direction in words, under the name that Capital uses. Assets shows a neutral share
-strip with its largest parts, and the first goal shows a progress ring. A tile
+strip with its largest parts, and the first goal shows the goal mark. A tile
 header with a symbol, the title, and a chevron opens the detail. At larger text
 sizes the tiles use one column. Customize treats each tile as a block. The Top
 spending ring is an exception to the chart defaults of section 5, and the
@@ -80,6 +80,9 @@ exact accessible value of the decision of 2026-10-12.
   insights, and the sheets that a tile opens. The parts of one total add up to 100.00
   by the largest remainder method at 0.01.
 - The spoken value equals the shown value. The detail shows the exact ratio.
+- **Owner decision (2026-11-29):** the labels of the spectrum, the hero mark of
+  the Analytics root, show whole percents that add up to 100. The label is a
+  compact surface on a full view; the Categories block below it keeps two decimals.
 - One percent sign rule serves every view. In Russian, a narrow no-break space
   (U+202F) sits between the number and the sign. In English no space does. A
   test records the string that the platform formatter gives for Russian. Where the
@@ -88,8 +91,8 @@ exact accessible value of the decision of 2026-10-12.
 **Design default:** the normal, hidden, and empty Overview use one arrangement.
 Each block has a version for each mode, or none when the mode has nothing true to
 show. Cash flow leads when it is first in the order and is a section otherwise, in
-every mode. In hidden mode the tiles keep their column and ring tracks and show no
-figure, share, direction, or category name. An empty period keeps the blocks whose
+every mode. In hidden mode the tiles keep their column tracks and the threads of the
+goal mark with no light, and show no figure, share, direction, or category name. An empty period keeps the blocks whose
 values do not come from its records: Accounts, Upcoming, the context, Net worth,
 Assets, the goal, and Liabilities. Week and Top spending show their empty states
 when their week has no records, also on a past period.

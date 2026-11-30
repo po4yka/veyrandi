@@ -45,6 +45,7 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Hidden amounts
 
 - Export takes the shown records, so the Export item leaves the Transactions menu while amounts are hidden. (`Sources/VeyrandiUI/Destinations/TransactionsRoot.swift`)
+- The light of the Capital root takes its mood from the sign of the net worth: surplus for zero or more, deficit for a negative value. With hidden amounts, and with no net worth, the mood is neutral, because the color of the light would show the sign of a hidden amount. (`Sources/VeyrandiUI/Destinations/CapitalRoot.swift`)
 
 ### VeyrandiUI: Investment valuation
 
@@ -67,6 +68,15 @@ the decisions here. Each entry names the file that holds the code.
 - The Capital menu environment value is set after rootChrome. The toolbar More menu then reads the Capital items. (`Sources/VeyrandiUI/Destinations/CapitalRoot.swift`)
 - The Planning menu environment value is set after rootChrome. The toolbar More menu then reads the Planning items. (`Sources/VeyrandiUI/Destinations/PlanningRoot.swift`)
 - The Transactions menu environment value is set after rootChrome. The toolbar More menu then reads the Transactions items. (`Sources/VeyrandiUI/Destinations/TransactionsRoot.swift`)
+
+### VeyrandiUI: Transactions day line
+
+- The load key of the day line has the query with no day filter. A tap on a day changes only the day filter, so the line does not load again and keeps each day of the period while the list shows one day. (`Sources/VeyrandiUI/Destinations/TransactionsRoot+DayLine.swift`)
+- While a new line loads, the root shows the stored line when its query, its period, and its space agree with the new key. A change of the generation, the rates, or the Hide amounts value therefore does not remove the row while the new line loads, and the list below does not jump. (`Sources/VeyrandiUI/Destinations/TransactionsRoot+DayLine.swift`)
+- The first weekday of a week slot comes from the calendar of the locale, as a weekday number that starts at Monday. The data type has no access to the environment. (`Sources/VeyrandiUI/Destinations/TransactionsRoot+DayLine.swift`)
+- The row is one accessibility element with the adjustable trait. A step moves to the next slot with records and sets the filter with no toggle; only a tap toggles, so a step back to the selected day does not remove the filter. (`Sources/VeyrandiUI/Destinations/NativeTransactionDayLineRow.swift`)
+- A tap on a week slot sets the date range of the query, because the query has no filter for a week. The period of the line then is that week, and the line shows its days. The range that the person set before is not kept. The owner did not confirm this rule. (`Sources/VeyrandiUI/Destinations/NativeTransactionDayLineRow.swift`)
+- With hidden amounts or with the time unit the row gives no amount to the mark and speaks no amount. The lengths stay in money with the time unit, because a length is a share of the largest slot. The owner did not confirm the rule for the time unit. (`Sources/VeyrandiUI/Destinations/NativeTransactionDayLineRow.swift`)
 
 ### VeyrandiUI: Transactions list
 

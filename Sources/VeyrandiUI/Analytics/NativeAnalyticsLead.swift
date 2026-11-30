@@ -53,6 +53,7 @@
                     )
                     .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                     .accessibilityIdentifier("native.analytics.caption")
+                    NativeAnalyticsSpectrum(categories: report.categories).padding(.top, 12)
                 }
             } else if session.failed {
                 Text.shell("The report could not be calculated. Check its source and period.")
@@ -67,6 +68,73 @@
                 .accessibilityIdentifier("native.report.currencySettings")
             } else if ledger.financialRead != nil {
                 ProgressView().accessibilityIdentifier("native.analytics.loading")
+            }
+        }
+    }
+
+    struct NativeAnalyticsSpectrum: View {
+        let categories: [NativeOverviewCategory]
+        @Environment(ShellState.self) private var shell
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+
+        private var grouped: [NativeOverviewCategory]? {
+            NativeOverviewProjection.chartCategoriesIfAvailable(categories)
+        }
+
+        private var groups: [NativeOverviewCategory] { grouped ?? Array(categories.prefix(5)) }
+
+        private var state: LumenSpectrumState {
+            let groups = groups
+            return LumenSpectrumShares.state(
+                hidden: hidden,
+                amounts: groups.map { $0.complete ? OverviewChartGeometry.number($0.amount.value) : nil },
+                percents: grouped != nil && groups.allSatisfy { $0.compactPercent != nil })
+        }
+
+        var body: some View {
+            let state = state
+            VStack(alignment: .leading, spacing: 8) {
+                LumenSpectrum(parts: groups.map { part($0, state: state) }, state: state, open: open)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("native.analytics.spectrum")
+                switch state {
+                case .hidden: caption("Amounts are hidden")
+                case .incomplete: caption("Incomplete")
+                case .negative: caption("A category has more refunds than spending.")
+                case .shares, .empty: EmptyView()
+                }
+            }
+        }
+
+        private func caption(_ key: LocalizedStringKey) -> some View {
+            Text.shell(key).font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                .accessibilityIdentifier("native.analytics.spectrum.caption")
+        }
+
+        private func part(
+            _ category: NativeOverviewCategory, state: LumenSpectrumState
+        ) -> LumenSpectrumPart<NativeOverviewCategoryKey> {
+            let money = category.complete ? OverviewPresentation.money(category.amount) : nil
+            let amount =
+                money.map {
+                    NativeAnalyticsText.amount(
+                        $0, estimated: category.isEstimated, signed: state == .negative, locale: locale)
+                } ?? Localizer(locale: locale)("Unavailable")
+            return LumenSpectrumPart(
+                key: category.selectionKey, name: category.displayName(locale), amount: amount,
+                percent: state == .shares
+                    ? OverviewPresentation.percentage(category.compactPercent, locale: locale, compact: true) : nil,
+                weight: OverviewChartGeometry.number(category.amount.value) ?? 0,
+                color: OverviewColors.category(category))
+        }
+
+        private func open(_ key: NativeOverviewCategoryKey) {
+            switch key {
+            case .category(let id):
+                shell.open(.analytics(.categoryRecords(categoryID: id.rawValue, filtered: false)))
+            case .uncategorized: shell.open(.analytics(.categoryRecords(categoryID: nil, filtered: false)))
+            case .other: shell.open(.analytics(.categories))
             }
         }
     }

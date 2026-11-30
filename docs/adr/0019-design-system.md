@@ -21,9 +21,45 @@ the decisions here. Each entry names the file that holds the code.
 - The rank share is a geometry hint. The `percent` text is the exact shown value. (`Sources/VeyrandiUI/DesignSystem/LumenTileShares.swift`)
 - A share that is not known is not zero. The track is dashed. (`Sources/VeyrandiUI/DesignSystem/LumenTileShares.swift`)
 
+### VeyrandiUI: Day line
+
+- The math of the day line has no platform condition and no SwiftUI type, so the host tests reach each rule of the slots, the scale, and the selection. The drawing is in a different file with the iOS condition. (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMath.swift`)
+- The expense side and the income side have a scale each. With one scale, one salary makes each strand a dot. Each scale uses the rule of the Over time chart: when the largest slot is more than twice the next largest slot, the scale fits the next largest slot, and the largest slot gets the break mark. (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMath.swift`)
+- A slot with an amount has 12 % of the full length at least. A shorter strand is not visible next to the thread, and then a day with records looks the same as a day with none. (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMath.swift`)
+- A period of more than 62 days has week slots. The limit is two months of day slots: above it a day slot is narrower than about 6 pt on a compact width. `lead` is the count of days from the first day of a calendar week to the first day of the period, so each slot is a calendar week and the first and the last slot can have less than seven days. (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMath.swift`)
+- A tap takes the nearest slot that has records, not the slot below the finger. A slot can be narrower than a finger, and a slot with no records gives an empty list. (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMath.swift`)
+- The mark is one static Canvas that uses LumenThreadPaint only. It has no LumenHeroClock, no band, and no tilt, because the owner selected a rest state with no loop (2026-11-29). (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMark.swift`)
+- The drawing starts and ends half a head dot from each edge of the canvas. With no inset the canvas cut the head of today on the last day and the head of an income stem on the first day. The tap uses the same inset, so the slot of a tap is the slot that the person sees. (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMark.swift`)
+- A drag does not scrub the days. Each step of a scrub changes the day filter of the list, the list loads again, and the list has its own gestures. The owner did not confirm this rule. (`Sources/VeyrandiUI/DesignSystem/LumenDayLineMark.swift`)
+
 ### VeyrandiUI: Gestures
 
 - A tap selects a segment. Scrubbing needs a long press first, so a swipe over the strip still scrolls the page. (`Sources/VeyrandiUI/DesignSystem/LumenCategoryStrip.swift`)
+
+### VeyrandiUI: Goal mark
+
+- The goal mark is not a ring (owner decision 2026-11-29: a ring is the default form of progress and stands apart from the thread marks). A ring shows the share as an angle and keeps a gap at its head below 100 percent. The mark shows the share as the part of a way to one point, so the gap rule has another form: below the target the light stops a fixed length before the target point, and only a reached goal fills the target point. LumenGoalMath.rest holds the rule for the two shapes. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMath.swift`)
+- The shape of the mark is a value, LumenGoalShape, with the instances page and tile. One drawing type and one paint draw the two, so the form of the tile cannot drift from the form of the goal page. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMath.swift`, `Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`)
+- The tile mark has no loop and no timeline. A screen has one hero loop, and on the Overview root that loop is the current. The tile mark moves only with the entrance of its tile and with a change of the share. (`Sources/VeyrandiUI/DesignSystem/LumenTileGoal.swift`)
+- A thread with no light has a strength of 0.22, not LumenThreadPaint.dim. The threads come together behind the lens, and at the kit value of 0.4 the part with no light looks heavier than the lit part. The plain paint of Increase Contrast uses the kit value. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`)
+- LumenGoalMark is Animatable for the tile, where SwiftUI animates the share and the growth. The lead card of the goal page animates the same values itself and removes the animation from the mark. Two animations of one value made the light arrive later than the check. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`, `Sources/VeyrandiUI/Planning/NativeGoalLead.swift`)
+- The mark mirrors its drawing for a right-to-left reading direction with a scale effect, so the drawing code has one direction. The film of the mark is in the mirrored layer and takes the opposite lean there; the light of the page does not mirror, so the lean stays toward the light. The film of the card edge is not mirrored and keeps its lean. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`, `Sources/VeyrandiUI/DesignSystem/LumenGoalMoment.swift`)
+- The film of the goal moment has the three colors of the neutral light, not the spectral color of a thin film (owner decision 2026-11-29). The spectral shader divided the color by its largest channel. That gave neon colors with no relation to the light of the page, and each other color in the app has a meaning. lumenGoalFilm has one color path. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMoment.swift`, `Sources/VeyrandiUI/DesignSystem/LumenEffects.metal`)
+- The mark has the palette tint in each state and no status color (owner decision 2026-11-29). The words and the target point state the reached goal. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`)
+
+### VeyrandiUI: Hem
+
+- The amounts of a LumenHemSnapshot are geometry only. Each text and each spoken value of the net worth history comes from the exact Money of its row. (`Sources/VeyrandiUI/DesignSystem/LumenHemMath.swift`)
+- A snapshot can have a net worth and no assets or liabilities, because the capital sources give no sides when a position has an unknown sign. The hem keeps the lit part and the place on the line, and it draws dashed verticals in place of the parts with no light. It does not make up a split. (`Sources/VeyrandiUI/DesignSystem/LumenHemMath.swift`, `Sources/VeyrandiUI/DesignSystem/LumenHemScene.swift`)
+- When each amount of the range is zero, the scale has no span. The zero line is then at the foot of the mark, not at its top. (`Sources/VeyrandiUI/DesignSystem/LumenHemMath.swift`)
+- The rule for more than 40 snapshots and the rule that starts the sheet at three snapshots count the snapshots of the selected range only. A long history with a short range keeps the full parts and the sheet rule of that range. (`Sources/VeyrandiUI/DesignSystem/LumenHemMath.swift`)
+- Each layer of the hem is an equatable Canvas, not a cached picture. The band of the hero kit needs a layer with no state, and the cached pictures of the lab gained about one point of one core. The running light is a gradient mask that moves above the still hot layer, so the loop draws no canvas again. (`Sources/VeyrandiUI/DesignSystem/LumenHem.swift`)
+- The range and the range before it are one state value, and `onChange(of: first)` sets the two together. The same change starts the KeyframeAnimator. With two values that changed in different updates, one frame showed the final form before the rays moved. (`Sources/VeyrandiUI/DesignSystem/LumenHem.swift`)
+- The hem draws left to right and mirrors as one image for a right-to-left reading direction, as the hero current does. The marker and the window of the running light use `position` with the coordinates of that drawing, so they have a fixed left-to-right layout direction inside the mirror. Without it SwiftUI mirrors `position` a second time, and the marker is at the wrong side. The touch layer is outside the mirror and mirrors the x of a touch itself. (`Sources/VeyrandiUI/DesignSystem/LumenHem.swift`)
+- A tap selects a snapshot. A scrub needs a press of 0.25 s first (a long press before a drag with no least distance), so that a swipe on the mark is not a scrub. Known limit: a scroll that starts on the mark was not checked in the app. (`Sources/VeyrandiUI/DesignSystem/LumenHem.swift`)
+- With hidden amounts the tracks come from a layout of equal snapshots. The mark then shows no ratio and does not show which month is incomplete. A hold with hidden amounts sends no touch to the light optics. (`Sources/VeyrandiUI/DesignSystem/LumenHemScene.swift`, `Sources/VeyrandiUI/DesignSystem/LumenHem.swift`)
+- The dotted guide of a selection is a stroke with a dash of 0.01 pt and a round cap, which gives round dots. Its period is the period of the guide of NativeChartValueMarker. (`Sources/VeyrandiUI/DesignSystem/LumenHemScene.swift`)
+- Known limit: the hem is on the Capital root and on a pushed page of Overview, and the two have no light optics. The limit of the band in the hero kit applies: no band of a tilt shows, and the touch that the hem sends at the start of a hold starts no ring. (`Sources/VeyrandiUI/DesignSystem/LumenHem.swift`)
 
 ### VeyrandiUI: Hero current
 
@@ -124,6 +160,22 @@ the decisions here. Each entry names the file that holds the code.
 - During a cast the old bead fades in the last part of its turn. The new bead covers it only when the two are at the same place; with another layout, or with a new sentence that has no chip, the old bead would stay complete and then leave in one frame. (`Sources/VeyrandiUI/DesignSystem/LumenChipPaint.swift`)
 - On a line after the chip line, the old text fades out before the new text fades in, so two amounts are not at one place. Before the chip, the new words show at once and the old words fade under them, so equal words do not move. (`Sources/VeyrandiUI/DesignSystem/LumenChipPlan.swift`, `Sources/VeyrandiUI/DesignSystem/LumenChipRenderer.swift`)
 - The sticker shadow of the trip cover has a radius of 3. The prototype blur is 6 pt, and SwiftUI measures a shadow by its radius, which is half of the blur. (`Sources/VeyrandiUI/DesignSystem/NativeStickerShadow.swift`)
+
+### VeyrandiUI: Spectrum
+
+- The math of the spectrum is in a file with no view and no platform condition, so a host test reaches it. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrumMath.swift`)
+- The hidden form gets only the count of the groups and gives each group an equal weight, so its geometry cannot show a share. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrumMath.swift`)
+- A touch selects a group only within 22 pt of its threads. A touch in the empty area between the prism and the labels opens no category. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrumMath.swift`)
+- The mark has three canvases: the glow, the threads, and the light. Only the light canvas is in the hero clock and draws for each frame; the blur of the glow and the gradients of the threads draw for a data change only. The band is on the thread canvas, so the glow has no band. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
+- Each point of each thread is a part of one animatable vector, so an interrupted period change starts from the places on the screen. The light runs only while the vector is equal to its end value, so no front runs along a thread that moves. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`, `Sources/VeyrandiUI/DesignSystem/LumenSpectrumPaint.swift`)
+- A thread takes the color of its new group at the start of a period change. The canvas gets one `Color` for each group and resolves it. A color that the view resolved from its environment, for a change of the color over time, had the values of the wrong appearance. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrumPaint.swift`)
+- The hold and drag is on the fan only, and the tap is exclusive before it, as on the category strip. A simultaneous gesture on the whole mark stopped a scroll of the page that started on the mark. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
+- The fan is hidden from accessibility, and the label of each group is the button. A second element on the fan gave two buttons for one group. Known behavior: the fan takes a tap on its whole area, so a tap on it while a menu is open closes the menu and opens a category. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
+- The button style of a label only reports its press, so a press fades the other groups and the mark keeps no selection. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
+- The fan draws left to right and mirrors as one image for a right-to-left reading direction. The tap handler mirrors the place of the tap; the hold and drag reads the vertical place only. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
+- A ranked list replaces the fan when a group would rise at 45 degrees or more. A large text size that is not an accessibility size makes the rows that high, and steeper threads come nearer to each other than one pitch. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
+- With hidden amounts at an accessibility text size the mark has no groups. The equal groups would be too steep for the rows of that size, and a ranked list would have no value to show. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
+- In a row of the ranked list, the fixed vertical size is outside the frame with the minimum height. Inside it, the rows were on top of each other at an accessibility text size. (`Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift`)
 
 ### VeyrandiUI: SwiftUI animation
 

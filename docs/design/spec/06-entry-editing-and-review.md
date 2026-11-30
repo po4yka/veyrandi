@@ -66,6 +66,20 @@ truncates, and it opens the payee or payer choice.
 **Owner decision (2026-10-04):** a confirmed save shows the Saved state in the sheet
 with Done and Add another. After Done, the new row enters the list at its place.
 
+**Owner decision (2026-11-29):** the Transactions list shows the day line below the
+period row while Search is off: one thread for the period, a strand below it for the
+expense of each day, and a stem above it for the income, in the reporting currency
+and for the records of the filters. A tap on a day sets the day filter and the line
+stays on the screen; a second tap removes the filter. The line does not move at
+rest. The [day line record](../lumen-elements-dayline.md) has the form and its
+states.
+
+**Design default:** the built day line has rules that the owner did not confirm:
+calendar weeks for a period of more than 62 days, a tap on a week, no scrub by a
+drag, the unit of its lengths, and the states that show no line. The
+[day line record](../lumen-elements-dayline.md#63-rules-of-the-built-mark-that-the-owner-did-not-confirm)
+owns them.
+
 **Design defaults for records:** the Transactions list shows one summary row with
 Income, Expense, and Difference under the result line. It follows period, filters,
 and search, and it uses the labels and inclusion rules of the Cash flow block. A

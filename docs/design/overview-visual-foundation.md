@@ -409,7 +409,8 @@ shows it on the device and the owner accepts it.
    Bento slabs with one reading order: header, scope, figure, the change (an
    arrow and a signed amount in the color of its meaning), then the chart at
    the foot. Top spending is a ranked list of bars; a share that is not known
-   has a dashed track. The goal ring brightens toward a lit head. A press
+   has a dashed track. The goal mark is a strip of threads that a lens gathers
+   to its target point ([section 5](spec/05-cash-flow-and-chart-language.md)). A press
    lights the slab in the color of its subject and moves the chevron.
 4. **Accounts.** One slab; each account row has a monogram in the palette
    tint (the identity colors belong to the categories); the balance aligns to
@@ -486,16 +487,54 @@ times the weight of a thread. A running light is 0.7 pt heavier than the line,
 and its length is 22 % of its track. In dark appearance it is white at 60 %;
 in light appearance it has the color that the hero gives, at 80 %.
 
-By widget: `LumenChartCallout` (charts); `LumenTileColumns`,
-`LumenTileRanks`, `LumenTileRing`, `LumenTileTrendLine`, `LumenTileDelta`,
+Day line values (`LumenDayLinePaint`; `LumenDayLineMark` is the view and
+`LumenDayLine` is the math). The mark of the Transactions root is 64 pt high,
+and 24 pt for a period with no records. The thread is 20 pt from the top. A
+strand is 40 pt at most and a stem is 15 pt at most; a slot with an amount
+has 12 % of the full length at least. With hidden amounts a slot with records
+has one stub of 5 pt. Each stroke is 0.8 pt heavier than the line of
+`LumenThreadPaint`. At rest the ink is at 70 %. The track after today, and a
+slot that is not selected, are at 22 %; the thread is at 40 % while a slot is
+selected. The category color at the end of a strand is at 30 % at least. The
+mark starts and ends half a head dot from each edge, so a head at the first
+or the last slot is in the width. The mark uses `LumenThreadPaint` only: it
+has no loop, no band, and no response to a tilt. The
+[day line record](lumen-elements-dayline.md#part-6-the-production-build-2026-11-29)
+has the form and its states.
+
+Hem values (`LumenHemLayout`, `LumenHemLight`; the hem is the mark of the net
+worth history, and [section 5](spec/05-cash-flow-and-chart-language.md) owns
+its rule). The mark is 164 pt high, scaled with the caption text size, from
+120 pt to 280 pt. The first ray and the last ray are 12 pt from the edges, and
+the scale keeps 8 pt at the top and at the foot. The threads of the sheet have
+a pitch of 2.6 pt, from 2 pt to 3.2 pt, and a thread between two rays has 30 %
+or more of the strength of a ray. The sheet shows from three snapshots. A part
+with no light is 3 pt long or more, so a small liability stays visible. With
+more than 40 snapshots a part with no light is a 1 pt line. The running light
+has a cycle of 5 s at the base speed: it crosses the range in 80 % of the
+cycle and rests for the other part, and its window is 28 % of the range. Its
+speed is 0.5 of the base speed with no change of the net worth and 2 at a
+change of 5 % for each snapshot. A scrub starts after a press of 0.25 s. With a
+selection the sheet goes to the dim opacity of a chart plus 10 %, or to 60 %
+with Increase Contrast.
+
+By widget: `LumenHem`, `LumenHemScene`, `LumenHemLayout`, `LumenHemLight` (the
+hem of the net worth history); `LumenChartCallout` (charts); `LumenTileColumns`,
+`LumenTileRanks`, `LumenTileGoal`, `LumenTileTrendLine`, `LumenTileDelta`,
 `LumenTilePressStyle` (tiles); `LumenAccountRow`, `LumenAccountMonogram`,
 `LumenRowPressStyle`, `LumenDueChip`, `LumenColumnLight` (Accounts and
 Upcoming); `LumenCategoryStrip`, `LumenCategoryBar` (Categories);
+`LumenSpectrum`, `LumenSpectrumPart`, `LumenSpectrumLayout`,
+`LumenSpectrumShares` (the spectrum, the hero mark of the Analytics root; it
+uses the hero kit, and the [spectrum record](lumen-elements-spectrum.md) has
+its geometry and values);
 `LumenTripCountdown`, `LumenTripFigure`, `LumenTripTrack`,
 `LumenInsightSegments`, `LumenPhrase` (Trips and Insight); `LumenChipPlan`,
 `LumenChipCast`, `LumenChipPaint`, `ChipRenderer` (the chip of a summary
 sentence: geometry, cast math, drawing, and the text renderer that
-`SummarySentence` uses).
+`SummarySentence` uses); `LumenDayLine`, `LumenDayLinePaint`,
+`LumenDayLineMark` (the day line of the Transactions root: math, drawing,
+and the view).
 
 A new screen uses these and adds no local color, radius, or shadow.
 

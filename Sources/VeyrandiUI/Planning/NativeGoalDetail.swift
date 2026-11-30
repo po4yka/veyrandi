@@ -12,8 +12,11 @@
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var editor: GoalEditorRoute?
         @State private var assignment: GoalAssignmentRoute?
+        @State private var before: ExactDecimal?
+        @State private var pending = false
         private var source: NativeGoalSource? {
             guard let goal = ledger.book?.planning.goals.first(where: { $0.id == goalID }),
                 let target = ledger.book?.planning.targets.first(where: { $0.id == goal.target.id })
@@ -22,28 +25,34 @@
         }
 
         var body: some View {
-            LumenList {
-                if let source {
-                    terms(source)
-                    progress
-                    if source.goal.metadata.state.isActive {
-                        NativeOwnerImageSection(owner: .goal(source.goal.id), image: source.goal.image)
-                    }
-                    if source.goal.metadata.state.isActive, source.target.metadata.state.isActive {
-                        Section {
-                            Button {
-                                open(source)
-                            } label: {
-                                Text.shell("Assign cash")
+            ScrollViewReader { proxy in
+                LumenList {
+                    if let source {
+                        lead(source)
+                        terms(source)
+                        progress
+                        if source.goal.metadata.state.isActive {
+                            NativeOwnerImageSection(owner: .goal(source.goal.id), image: source.goal.image)
+                        }
+                        if source.goal.metadata.state.isActive, source.target.metadata.state.isActive {
+                            Section {
+                                Button {
+                                    open(source)
+                                } label: {
+                                    Text.shell("Assign cash")
+                                }
+                                .accessibilityIdentifier("native.goal.assign").nativeWriteControl()
                             }
-                            .accessibilityIdentifier("native.goal.assign").nativeWriteControl()
+                            NativeGoalContributionSection(source: source) { amount, month in
+                                open(source, amount: amount, month: month)
+                            }
                         }
-                        NativeGoalContributionSection(source: source) { amount, month in
-                            open(source, amount: amount, month: month)
-                        }
+                    } else {
+                        Text.shell("Unavailable").foregroundStyle(Color.primary)
                     }
-                } else {
-                    Text.shell("Unavailable").foregroundStyle(Color.primary)
+                }
+                .onChange(of: assignment == nil) { _, closed in
+                    if closed { funded(proxy) }
                 }
             }
             .accessibilityIdentifier("native.goal.detail")
@@ -77,6 +86,7 @@
                 goal: source, cutoff: day, timeZoneIdentifier: TimeZone.current.identifier)
             input.source = source.goal.account.map { .accountUnit($0) }
             input.period = month
+            before = percent
             assignment = .init(input: input, amount: amount.map { NativeGoalForm.text($0, locale: locale) })
         }
 
@@ -205,6 +215,43 @@
                         Text(verbatim: OverviewPresentation.spoken(value, estimated: rounded, locale: locale)))
             } else {
                 Text.shell("Unavailable").foregroundStyle(Color.primary)
+            }
+        }
+    }
+
+    extension NativeGoalDetail {
+        static let leadRow = "native.goal.lead"
+
+        fileprivate var percent: ExactDecimal? {
+            evaluation?.compactPercentIfAvailable()
+        }
+
+        fileprivate func funded(_ proxy: ScrollViewProxy) {
+            guard !hidden, let before, NativeChartValue.fraction(percent: before) < 1, let percent,
+                NativeChartValue.fraction(percent: percent) >= 1
+            else {
+                before = nil
+                return
+            }
+            pending = true
+            withAnimation(reduceMotion ? nil : Motion.settle()) { proxy.scrollTo(Self.leadRow, anchor: .top) }
+        }
+
+        @ViewBuilder fileprivate func lead(_ source: NativeGoalSource) -> some View {
+            if let percent {
+                Section {
+                    NativeGoalLead(
+                        name: NativePlanningOwnerLabel.text(
+                            source.target.name, kind: .goal, hidden: hidden, locale: locale),
+                        percent: percent, frozen: assignment != nil || before != nil || pending, start: before,
+                        pending: pending
+                    ) {
+                        pending = false
+                        before = nil
+                    }
+                    .lumenRowID(Self.leadRow).lumenOpenRows()
+                    .listRowInsets(.init(top: 8, leading: 0, bottom: 8, trailing: 0))
+                }
             }
         }
     }

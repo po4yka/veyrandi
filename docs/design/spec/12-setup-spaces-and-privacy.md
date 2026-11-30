@@ -83,7 +83,7 @@ with it.
 | --- | --- |
 | Hero figure and amount text | The currency symbol stays in locale order next to the hidden value; no sign and no color |
 | Summary sentence | The hidden variant names the subject and says that amounts are hidden; no amount, sign, direction word, or entity chosen by rank, so no chip (section 4) |
-| Overview tiles | The column and ring tracks stay; no figure, share, direction, or category name (section 4) |
+| Overview tiles | The column tracks and the threads of the goal mark stay, with no light; no figure, share, direction, or category name (section 4) |
 | Charts | The tracks stay and the marks hide; the share strip, the income dots, the pace tick, and the words about pace hide; a part that shows for only one sign hides; the Difference and shortfall nodes of Flow show as one neutral node (section 5) |
 | Ledger rows and totals | No amount sign and no color (section 6) |
 | Status words that reveal a sign: Deficit, Over, the Deficits line, Cover overspend, Cover with a transfer | Hidden |

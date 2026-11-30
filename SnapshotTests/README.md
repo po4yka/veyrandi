@@ -20,9 +20,16 @@ A separate test, `testLargestTextTitleIsReadable`, uses Apple's Vision text reco
 data, `en_GB` or `ru_RU`, UTC, and exact comparison; `docs/testing.md` lists them. One case
 uses a right-to-left layout with an Arabic sentence, and one case uses the Increase Contrast trait.
 
+`LumenSpectrumSnapshotTests` adds thirteen cases for the spectrum, the hero mark of the Analytics root: light and dark appearance, Increase Contrast in the two appearances, an accessibility text size, and each state of its record. Each renders at a width of 350 at 3x with synthetic data. Its baselines exist only in the profile that recorded them.
+
+`GoalMarkSnapshotTests` adds eleven cases for the goal mark of the `replace-goal-ring-with-focus` change. Six cases render the compact mark of the Overview tile at 8, 55, 99, 100, and 112 percent and with hidden amounts; five cases render the lead of the goal page at 92 percent, reached, and with hidden amounts. A hosted render draws no shader, so no case shows the film of the moment "goal reached"; `docs/testing.md` lists the cases.
+
+`DayLineSnapshotTests` adds five cases for the day line, the hero mark of the Transactions root. Each case renders one board of nine synthetic states of `LumenDayLineMark` at a width of 362 at 3x: light, dark, Increase Contrast, the AX3 text size, and a right-to-left layout. One board for each appearance keeps the states of the mark in one reviewed image; `docs/testing.md` lists the states.
+
 The bundle also includes the orb image cases in `ThinkingOrbSnapshotTests` and
-`ThinkingOrbSequenceSnapshotTests`. The recording verifier owns the complete
-shell, card, and orb inventory; counts must follow that actual case set.
+`ThinkingOrbSequenceSnapshotTests`. `HemSnapshotTests` adds six cases for the
+mark of the net worth history; `docs/testing.md` lists them. The recording verifier owns the complete
+shell, card, orb, and element mark inventory; counts must follow that actual case set.
 
 The test target uses Point-Free SnapshotTesting **1.19.7**, exact and test-only.
 This was the latest stable release checked on 2026-10-03. Tests call UIKit and

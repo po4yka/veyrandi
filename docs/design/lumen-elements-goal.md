@@ -1,6 +1,8 @@
 # Lumen elements: the goal mark and the goal moment (2026-11-28, round 2 on 2026-11-29)
 
-This record is for the owner and for the agent that builds the goal element. It belongs to the [Lumen elements plan](lumen-elements-plan.md). It is a dated proposal. It changes no rule.
+This record is for the owner and for the agent that builds the goal element. It belongs to the [Lumen elements plan](lumen-elements-plan.md). It is a dated record, not a rule. The rules of the goal mark are in sections [4](spec/04-modular-dashboard.md), [5](spec/05-cash-flow-and-chart-language.md), and [10](spec/10-motion-and-feedback.md), its values are in the [Lumen foundation](overview-visual-foundation.md), and the reasons for its code are in the ADRs of the [design system](../adr/0019-design-system.md) and of [Planning](../adr/0037-planning.md).
+
+The parts from "Question" to Part 7 are the history of the lab. They name the ring, the lab forms, and lab files that the repository does not have now. [Part 8](#part-8-production-2026-11-29) states what the app has.
 
 ## Question
 
@@ -14,6 +16,10 @@ On 2026-11-28 the owner looked at the goal page of the Lumen lab and put it in t
 - The owner decisions of [3.5](lumen-elements-plan.md#35-owner-decisions-2026-11-28) stay fixed. Where the audit speaks against a decision, the text states it as a question for the owner ([Questions for the owner](#questions-for-the-owner)).
 
 ## Summary
+
+**Production (2026-11-29).** Focus is in the app: the Strip in the goal tile of the Overview and the large form on the goal page, with the moment "goal reached" and the film in the colors of the light. The ring and the lab page `goal` are removed. [Part 8](#part-8-production-2026-11-29) states what production has, where it differs from the lab frames, and what the device trace must show. Open: the device trace, the cost of the film pass, and the look of the owner at the production card on the device; [Not verified](#not-verified) has the list.
+
+**The Overview tile (2026-11-29).** [Part 7](#part-7-the-compact-form-for-the-overview-tile-2026-11-29) shows three compact forms of Focus in a copy of the goal tile. **The owner selected Strip on 2026-11-29**, the mark of the goal page at a smaller size across the tile. In the same round the owner selected **the film in the colors of the light** and **the neutral mood** (the palette tint) for a goal page and its mark ([7.6](#76-owner-selection-2026-11-29)).
 
 **Round 2 (2026-11-29).** The owner saw the ring variants of round 1 and said that the ring is too default and stands apart from the other elements. [Part 6](#part-6-round-2-the-goal-as-a-thread-mark-2026-11-29) replaces the ring with a mark from the thread language of the heroes. **The owner selected Focus on 2026-11-29** ([Owner decision](#owner-decision-2026-11-29)): a bundle of 24 threads goes through a lens, and the lens gathers the threads to one point, the target. An independent review prefers the plainer form, Gate ([6.7](#67-independent-review-of-round-2)). Parts 2 to 5 are the record of round 1.
 
@@ -342,9 +348,126 @@ What this decision does not settle: the compact form for the Overview tile and t
 
 **Removal (2026-11-29, on the word of the owner).** The forms that were not selected left the lab: Gate, Orbit, Lens, and "Before" with `LumenLabGoal.swift` and the `lumenFilm` shader function. The goal page of the lab now shows Focus only, with Replay, Reset, the moment picker, the film switch, and the hidden switch. Commit `ca8cbf9ab` has the code of each form of round 2, of Lens, and of "Before"; commit `481eda8ea` has Arc and Rays. Their images stay in `.local-output/goal/round1/` and `.local-output/goal/round2/`. Parts 2 to 6 describe those forms as they were. `docs/design/lumen-elements-plan.md` still names `lumenFilm` and the old goal page in its section 4.1; another session owns that file.
 
+## Part 7. The compact form for the Overview tile (2026-11-29)
+
+### 7.1 The task
+
+Focus breaks the contract of a ring, and the place that a person sees most often, the goal tile of the Overview, had no form. The owner answered question 4 of the [integration record](lumen-elements-integration.md#9-owner-answers-2026-11-29) with "show compact variants first". This part shows three compact forms of Focus in a copy of the tile and records the selection. The same round asked the two other open points that change the picture: the film color and the mood of a goal page.
+
+The rule of one loop binds the mark: only the hero of a root moves in a loop. The compact mark has no loop. It moves only as the result of an event: the entrance of the tile, and a change of the funded share. The moment "goal reached" plays on the goal page, not in the tile.
+
+### 7.2 The tile today
+
+`Overview/NativeOverviewTileChart.swift` is the one caller of `DesignSystem/LumenTileRing.swift`. The chart row of the goal tile is 72 pt high: a ring of 72 pt with a line of 10 pt and the percent in its center, and the caption ("To go" and the amount, or a check and "Reached") beside it. When the caption does not fit beside the ring, `ViewThatFits` puts it below the ring. In the lab copy of the tile (about 173 pt wide on the iPhone 18 Pro Simulator) an amount of four digits with two decimal places does not fit beside the ring, so the caption goes below and the tile becomes higher.
+
+### 7.3 The three forms
+
+The axis of the comparison is how much of Focus stays at the size of the tile, and where the mark is.
+
+| Form | What it is | Place | Size | Texts |
+| --- | --- | --- | --- | --- |
+| **Strip** | The mark of the goal page at a smaller size: parallel threads, the lens at 40 % of the way, the target point | Across the tile | 10 threads with a pitch of 2.5 pt; 32 pt high | Below the mark, one row: the caption at the leading edge, the percent at the trailing edge, below the target |
+| **Wedge** | The lens at the start and the cone only | Across the tile | 10 threads; 32 pt high | As the Strip |
+| **Cone** | The lens at the start and the cone only | The place of the ring, 72 pt wide | 9 threads with a pitch of 4 pt; 41 pt high | The percent below the mark; the caption beside, or below when it does not fit |
+
+What the frames show:
+
+- **Strip** is the only form that a person knows from the goal page. A low share (8 %) lights the wide parallel part, so it reads. The caption always fits, and the tile is the lowest of the four.
+- **Wedge** is plainer. With no lens in the middle it reads as a common bar that becomes narrow, and the link to the goal page is weaker.
+- **Cone** keeps the layout of today. Its way is 63 pt, so 8 % is a part of 5 pt. With a long amount the caption goes below the mark, as it does with the ring.
+
+Each form uses the drawing type and the paint of the page form; the shape is a value (`LumenLabGoalShape`). A lens at the start of the way is flat on its exit side, so that the light starts at its face.
+
+### 7.4 States and rules
+
+- **Below the target** the light stops before the target, and the target is an empty ring. The gap is 8 pt for the forms across the tile and 6 pt for the Cone (the page form has 10 pt). A host test checks the gap and the gather of a compact mark.
+- **Reached** fills the target point. **An over-funded goal (112 %)** has the mark of a reached goal; only the number shows the difference. No form shows the part above the target.
+- **Hidden amounts** show the dark threads and the empty target, with no percent and no caption, as the ring shows its track only.
+- **Increase Contrast** draws thicker threads in one flat color with no fade and an outline lens. In the parallel part the threads stay apart.
+- **The entrance and a change of the share** are the only motion. The production mark must read `lumenTileGrowth` and animate a change of the share with `Motion.settle`, as the ring does. The lab forms are still.
+
+### 7.5 Evidence
+
+Simulator iPhone 18 Pro (iOS 27), palette Slate, the build of commit `8c2080269`. The images are local, in `.local-output/goal/tile/`.
+
+- `choice-forms.png`: Strip, Wedge, Cone, and the ring of today; each with a goal at 8 %, 55 %, 100 %, and 112 %; light and dark appearance; the surplus mood.
+- `choice-film.png`: the goal page at phase 0.6 of the pass with the spectral film and with the film in the colors of the light; light and dark appearance.
+- `choice-mood.png`: the goal page at rest with the surplus mood, the neutral mood, and the deficit mood; light and dark appearance.
+- `sheet-neutral.png`, `sheet-hidden.png`, `sheet-contrast.png`: the three forms with the neutral mood, with hidden amounts, and with Increase Contrast.
+- `.local-output/goal/selected/`: the selected state, from a build with the selected values as the defaults: the Strip tiles and the goal page at rest, in the pass, and reached, in light and dark appearance.
+
+Checks: `mise exec -- ./tools/lint.sh` exit 0; `swift test --build-system native --filter LumenLab`, 45 tests in 5 suites pass; the Simulator build succeeded with no warning in the goal files.
+
+### 7.6 Owner selection (2026-11-29)
+
+The owner saw `choice-forms.png`, `choice-film.png`, and `choice-mood.png` in the goal session and answered three questions, each from a list of options.
+
+| Question | Owner answer | What it changes |
+| --- | --- | --- |
+| The compact form of Focus in the goal tile of the Overview: Strip, Wedge, or Cone | **Strip** | The tile gets the mark of the goal page at a smaller size, across the tile. The ring leaves the tile. The percent moves from the center of the ring to the row below the mark |
+| The film color of the moment "goal reached": the spectral film (plan decisions 11 and 22) or the colors of the light of the page (question 1) | **The colors of the light** | The film takes the three colors of the light of the page. The strong form stays: one pass of 1.5 s at full strength on the mark and on the edge of the goal card. This replaces the spectral color of plan decisions 11 and 22 for the goal moment |
+| The mood of a goal page and of its mark in the tile: surplus always, the neutral mood, or neutral until the goal is reached (question 5) | **Neutral: the palette tint** | The mark has the palette tint on the goal page and in the tile, as the ring of today has it. The goal page shows the neutral light. The mood does not change when the goal is reached |
+
+The owner decided from frames of the Simulator. The owner saw the film in the colors of the light with the surplus mood, and the neutral mood at rest. The two answers together give a film in the blue and the violet of the neutral light on a mark in the palette tint; `.local-output/goal/selected/sheet-page.png` shows this state.
+
+The lab defaults are the selected values now: the film in the colors of the light and the neutral mood.
+
+**Removal (2026-11-29, on the word of the owner).** Wedge and Cone left the lab, with the flat exit side of a lens at the start of the way. The Place picker now has Page, Strip, and Ring. The ring of today stays for the comparison until the production change replaces it. Commit `54972db97` has the code of Wedge and Cone, and their images stay in `.local-output/goal/tile/`. Sections 7.3 to 7.5 describe the three forms as they were.
+
+### 7.7 What part 2 takes from this part
+
+Part 2 is the production change. It waits for the shared hero kit and it is not in this record.
+
+- The values of the Strip: 10 threads, a pitch of 2.5 pt, the lens at 40 % of the way, a target of 4 pt, a gap of 8 pt, a bleed of 10 pt for the glow in dark appearance.
+- The layout of the chart row: the mark across the tile, then one row with the caption at the leading edge and the percent at the trailing edge.
+- The rule text of sections 4 and 10, where "ring" becomes the goal mark, and the dated entries of the decision log for the three answers of 7.6. `docs/design/decision-log.md` and `docs/design/lumen-elements-plan.md` do not have them; other sessions own those files.
+
+## Part 8. Production (2026-11-29)
+
+The OpenSpec change `replace-goal-ring-with-focus` puts Focus into the app. Its `evidence.md` has the checks and their results. This part states what production has and where it differs from the lab frames that the owner saw.
+
+### 8.1 What production has
+
+- **The Overview tile.** `LumenTileGoal` draws the Strip in place of `LumenTileRing`: 10 threads with a pitch of 2.5 pt, the lens at 40 % of the way, a target of 4 pt, a gap of 8 pt, and a height of 32 pt. The caption ("To go" with the amount, or the check with "Reached") and the percent are in one row below the mark. At an accessibility text size the percent and the caption are lines below the mark, as before. The ring, its trim geometry, and their tests are removed.
+- **The motion of the tile mark.** The light grows with the entrance of the tile (`lumenTileGrowth`, 0.9 s) and moves to a new funded share with `Motion.settle`. Reduce Motion shows the final state at once. The mark has no loop and no timeline: the current is the one hero loop of the Overview root.
+- **The goal page.** `NativeGoalLead` is the lead of the goal page when the progress of the goal is complete: one card with the percent and the large mark (24 threads, a gap of 10 pt). The amounts stay in the rows of the page, so no amount is on the page two times. A reached goal shows a check with "Reached" in place of the percent. The card is one accessibility element: the name of the goal is its label, and the percent or "Reached" is its value.
+- **The moment "goal reached".** The goal page records the funded share as the funding surface opens. A goal that was below its target as the surface opened and is at its target as the surface closes gets the moment: the page scrolls to the card (the Assign cash control is one screen below it on a phone), the light closes the way, the check replaces the percent, the success haptic plays, and one film pass of 1.5 s goes from the target point along the mark and the edge of the card, with the caustic and the ring in the field. Each other cause shows the still reached state.
+- **The film.** `lumenGoalFilm` has one color path: the three colors of the neutral light. The spectral color is removed from the shader.
+- **The mood.** The mark has the palette tint in each state. No code path has another mood.
+- **One percent.** `NativeGoalEvaluation.compactPercent()` is the source for the tile and for the goal page.
+
+### 8.2 Settings and states
+
+| Setting or state | The tile mark | The goal page |
+| --- | --- | --- |
+| Reduce Motion | The final state at once | The reached state at once; the haptic stays |
+| Dim Flashing Lights, Increase Contrast | No change at rest | The light and the check move; no film, no caustic, no ring in the field |
+| Low Power Mode, a serious thermal state, the card not on screen | No change | The light and the check move; no film (`LumenLoopGate`) |
+| Increase Contrast | Thicker threads in one flat color, an outline lens | The same |
+| Reduce Transparency | An outline lens | An outline lens; no caustic |
+| Hidden amounts | Threads with no light, an empty target, no percent, no caption | Threads with no light, an empty target, no percent, no reached state, no accessibility value |
+| Right-to-left | The mark mirrors | The mark, the origin of the wave, and the lean of the film mirror |
+
+### 8.3 Differences from the lab frames
+
+- **A thread with no light keeps 22 % of the ink,** as in the lab. The shared thread paint (`LumenThreadPaint`) has 40 %, and the first production build used it: the threads come together behind the lens, so the part with no light was heavier than the part with the light. With Increase Contrast the mark takes the 70 % of the shared paint.
+- **The glow is the glow of the kit:** a blur of 8 pt (the lab had 7 pt).
+- **The card of the goal page has two rows, not three.** The lab card had the name, the mark, and the amounts with synthetic strings. The page has the name in its title and the amounts in its rows, so the card has the percent and the mark only.
+- **A reached goal shows "Reached" with no date.** The goal data has no date of the reached state. Section 10 names the date for the reduced form; this is not built.
+- **A hidden reached goal shows nothing.** The lab kept the check and "Reached" with hidden amounts. The page conceals the reached state, as the tile does and as the planning contract for financial ratios requires.
+
+### 8.4 What the device trace must show
+
+The gates 4, 5, and 7 of the [integration record](lumen-elements-integration.md#6-gates-for-each-element) need a physical device; this session did not use one.
+
+- Launch arguments for the example book: `-native-test-store goal-trace -native-test-demo`. The example book has the goal "Emergency fund".
+- **The Overview root:** the goal tile at rest, in a scroll of the root, and at its entrance after a launch. The trace must show that the goal mark adds no frame work at rest (it has no timeline), and that the current stays the one loop.
+- **The goal page:** open Planning, open "Emergency fund", select "Assign cash", assign the amount of "Still needed" from the unassigned pool, and close the confirmation. The trace must show 58 or more displayed frames each second during the 1.5 s of the film pass, and no work after the pass.
+- The look of the owner: the tile at a low share, the film in the blue and the violet of the neutral light on the palette tint, and the strength of the haptic.
+
 ## Questions for the owner
 
-Questions 1 to 3, 5, and 7 are also open for the thread mark of round 2. Question 4 is for the Lens of round 1 only.
+Questions 1 and 5 have an owner answer of 2026-11-29 ([7.6](#76-owner-selection-2026-11-29)). The compact form of question 8 has an answer also; its rule text is open. Questions 2, 3, 6, and 7 are open for Focus. Question 4 is for the Lens of round 1 only.
 
 1. **The film color (decisions 11 and 22).** The spectral film at full brightness paints the neutral "reached" moment with the green of the positive status and with the pink and orange of the deficit light. This record proposes the film in the three colors of the light of the page, at the same full strength. The lab keeps the spectral film as its default and has a switch for the proposal. Which one stays?
 2. **The form of the pass (decision 22).** The decision states "one pass on the ring and on the edge of the goal card". The wave from the closure point is one pass, but it is not a band that crosses the card. Is the wave inside the decision? The review also reads the light on the edge as a common "border beam" after the film leaves the ring. Does the edge stay?
@@ -371,19 +494,26 @@ Questions 1 to 3, 5, and 7 are also open for the thread mark of round 2. Questio
 - Round 2: the thread marks have the same limits as round 1. No form ran on a device, the owner did not see a form, the independent review saw the first build of round 2 and not the final frames, and no frame meter ran on a thread mark. A thread mark draws more than a ring: 24 threads, one blur in dark appearance, and one gradient fill, one time at rest.
 - Round 2: the mood of the goal page is the surplus mood in each image. No image shows a thread mark with the neutral mood (the tint), with the deficit mood, or with a goal at a low share.
 - Round 2: a right-to-left layout was not rendered, and the lean of the film does not mirror correctly on a mirrored mark.
-- Round 2: the compact form for the Overview tile and for a widget is not built.
+- Round 2: the compact form for a widget is not built. [Part 7](#part-7-the-compact-form-for-the-overview-tile-2026-11-29) has the form for the Overview tile.
+- Part 7: the compact forms are in a lab copy of the tile, not in the production tile. The copy has the layout, the fonts, and the card of the tile, with synthetic values; its width is about 173 pt, and the production tile was not measured. The statement that the caption of the ring goes below with a long amount comes from this copy.
+- Part 7: the compact forms are still. The entrance and the change of the share were not built or seen. No compact form ran on a device or on an iPad, and no frame meter ran.
+- Part 7: Reduce Transparency, a right-to-left layout, and VoiceOver were not checked for a compact form. The copy of the tile has no accessibility label of its own. At an accessibility text size the copy keeps two columns and breaks its texts; the production tile has one column and its own heading at that size, so no image of a compact form at that size is evidence.
+- Part 7: each image has the palette Slate. No image shows the Strip or the film with another palette.
+
+- Part 8: no test asserts the trigger of the moment; the evidence is one screen recording of the Simulator at 12 frames each second. The forms of the moment for Reduce Motion, Dim Flashing Lights, Increase Contrast, Low Power Mode, and a serious thermal state were not run, and the absence of the moment with hidden amounts was not run.
+- Part 8: no physical device and no iPad. The frame rate of the film pass, the haptic, and the look of the film in the colors of the neutral light on a device are not known. VoiceOver did not run; AXe lists the inner texts of the lead beside the combined element.
+- Part 8: the owner did not see the production card of the goal page (the percent and the mark, with no name and no amounts) and did not see the page scroll to the card before the moment.
 
 ## Code
 
-After the removal of 2026-11-29:
+After the production change (2026-11-29, [part 8](#part-8-production-2026-11-29)):
 
-- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalVariants.swift`: the card of Focus, the layers of the moment, and the lab controls.
-- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalThreads.swift`: the Focus mark: the threads, the lens, the head, and the target.
-- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalPaint.swift`: the thread paint and the film modifier.
-- `Sources/VeyrandiUI/DesignSystem/LumenLabGoalMath.swift` and `Tests/VeyrandiMotionTests/LumenLabGoalMathTests.swift`: the gap of a bundle, the lens, the close, the front of the wave, and their tests.
+- `Sources/VeyrandiUI/DesignSystem/LumenGoalMath.swift`: the shape values of the two forms (`LumenGoalShape`) and the math of the mark and of the moment. It has no platform condition and no DEBUG condition. `Tests/VeyrandiMotionTests/LumenGoalMathTests.swift` has its host tests.
+- `Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`: the paint on the shared thread paint (`LumenGoalPaint`), the drawing of the threads, the lens, the head, and the target (`LumenGoalStrip`), and the view (`LumenGoalMark`).
+- `Sources/VeyrandiUI/DesignSystem/LumenGoalMoment.swift`: the film modifier and the layers of the moment.
+- `Sources/VeyrandiUI/DesignSystem/LumenTileGoal.swift`: the compact mark of the Overview tile, with the entrance and the change of the share.
+- `Sources/VeyrandiUI/Planning/NativeGoalLead.swift`: the lead of the goal page and the trigger of the moment.
 - `Sources/VeyrandiUI/DesignSystem/LumenEffects.metal`: the function `lumenGoalFilm`.
-- `Sources/VeyrandiUI/DesignSystem/LumenLabGallery.swift`: two lines, `case .goal: LumenLabGoalLab()` and the surplus mood for the goal page.
+- `SnapshotTests/GoalMarkSnapshotTests.swift` and `UITests/NativeGoalMarkTests.swift`: the image cases and the spoken value.
 
-Launch arguments, after `-lumen-lab goal`: `-lumen-lab-film <value>`, where a value from 0 to 1 is the phase of the pass, 1 is the reached state, and a value from -1 to 0 is the close; `-lumen-lab-goal-film field` for the film in the colors of the light; `-lumen-lab-goal-form full|dim|still`; `-lumen-lab-state hidden`. The argument `-lumen-lab-goal <form>` of the earlier commits has no effect now.
-
-The render scripts `all.sh`, `rest.sh`, and `sheets.sh` in `.local-output/goal/` are for the build of round 2 with its three forms. `check.sh` renders Focus from the build after the removal, into `.local-output/goal/after-removal/`.
+The lab files `LumenLabGoal*.swift`, the lab page `goal`, and its launch arguments are removed; commit `d69e883cb` has the last lab state. The render scripts of the lab rounds are local, in `.local-output/goal/`.
