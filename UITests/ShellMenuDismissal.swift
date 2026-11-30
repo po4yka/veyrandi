@@ -124,8 +124,10 @@ extension XCTestCase {
             .button, .cell, .link, .textField, .secureTextField, .searchField, .textView, .switch, .toggle, .slider,
             .stepper, .segmentedControl, .picker, .menuItem, .tab,
         ]
+        let marks: Set<String> = ["native.analytics.spectrum"]
         guard let tree = try? app.snapshot() else { return [] }
-        return tree.allDescendants.filter { types.contains($0.elementType) }.map(\.frame)
+        return tree.allDescendants.filter { types.contains($0.elementType) || marks.contains($0.identifier) }
+            .map(\.frame)
             .filter { !$0.isEmpty && (popup.isNull || !popup.contains($0)) }
     }
 
