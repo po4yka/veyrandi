@@ -1023,7 +1023,7 @@ class AdmittedPhaseTests(unittest.TestCase):
                 for slot in (None, "1"):
                     with self.subTest(marker=marker, slot=slot):
                         environment = {key: value for key, value in os.environ.items()
-                                       if key not in ("BUILD_GATE_HELD", "BUILD_GATE_SLOT")}
+                                       if key not in ("BUILD_GATE_HELD", "BUILD_GATE_SLOT", "GITHUB_ACTIONS")}
                         if marker is not None:
                             environment["BUILD_GATE_HELD"] = marker
                         if slot is not None:

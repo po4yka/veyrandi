@@ -1,6 +1,6 @@
-## MODIFIED Requirements
+## ADDED Requirements
 
-### Requirement: Measured CI phase bounds
+### Requirement: Measured hosted CI phase bounds
 
 CI SHALL keep admitted execution bounded at 60 minutes for source checks, 15 for Release exclusions, 240 for semantic analysis, 30 for signed preparation, 75 for the signed build of a native lane, 50 for each native lane, 10 for final verification and 20 for explicit candidate recording. Each outer step SHALL allow its unchanged execution cap and five minutes of bounded ownership cleanup. Each job limit SHALL be 350 minutes or less and SHALL cover every declared step bound. A timeout SHALL fail without omitting tests or granting acceptance. Existing native coordinators SHALL own their timeout in process, without a second subprocess coordinator that can kill them before their separately owned children are reaped.
 
@@ -25,8 +25,16 @@ CI SHALL keep admitted execution bounded at 60 minutes for source checks, 15 for
 - **AND** bounded cleanup reaps that direct child, including when group signalling is denied
 - **AND** group cleanup errors remain visible failures or notes on the original cancellation, without granting cleanup acceptance
 
-#### Scenario: Admission and execution budgets remain independent
+#### Scenario: Step limits stay inside the job limit
 
 - **WHEN** a job declares its step limits
 - **THEN** the job limit covers the sum of all outer step limits and is at most 350 minutes
 - **AND** timeout, cancellation and nonzero child status remain failures with owned cleanup
+
+## REMOVED Requirements
+
+### Requirement: Measured CI phase bounds
+
+**Reason**: The bounds assumed a machine-gate wait and a host-lock wait that a hosted runner does not have.
+
+**Migration**: Use the requirement "Measured hosted CI phase bounds".

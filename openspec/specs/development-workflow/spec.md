@@ -590,7 +590,7 @@ validation and explicit recording SHALL each have separate groups.
 
 ### Requirement: Private repository CI
 
-The private repository SHALL run the full Apple CI gate on a ARM64
+The private repository SHALL run the full Apple CI gate on an ARM64
 Mac runner that the maintainer registers for this repository only. The job MUST
 NOT run automatically for pull requests from forks or dependency bots; a
 maintainer MAY run a reviewed bot branch by manual dispatch. The job MUST remove its own Simulator and
@@ -816,7 +816,7 @@ documented. Scan failures MUST NOT be suppressed to claim acceptance.
 
 ### Requirement: Host-wide job coordination
 
-runners on one Mac SHALL execute at most one job at a time across
+CI jobs on one Mac SHALL execute at most one job at a time across
 all repositories. A job SHALL acquire the host lock before its steps and SHALL
 release it after its steps. The lock MUST be released when the job's runner
 worker process exits, without a release call. A waiting job MUST report the

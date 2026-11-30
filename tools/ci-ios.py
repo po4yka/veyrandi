@@ -820,6 +820,7 @@ def prepare(base, identity, plan_from=None):
         if not derived.is_dir():
             raise ValueError("The fresh analysis DerivedData is missing.")
     else:
+        stage_discovery(cache, plan_from)
         derived = cache / "DerivedData"
         derived.mkdir(mode=0o700)
     try:
@@ -844,9 +845,7 @@ def prepare(base, identity, plan_from=None):
             configure_run(master, child / "execution.xctestrun", child / "snapshot-diffs", "unit", "")
             before = product_state(products)
             raw_path = cache / "discovery.json"
-            if plan_from is not None:
-                stage_discovery(cache, plan_from)
-            else:
+            if plan_from is None:
                 command = common + ["-xctestrun", str(master), "-derivedDataPath", str(cache / "EnumerationData"),
                                     "-enumerate-tests", "-test-enumeration-style", "flat",
                                     "-test-enumeration-format", "json", "-test-enumeration-output-path", str(raw_path),
@@ -994,16 +993,25 @@ def finalize(base, identity, inputs=None):
     try:
         if inputs is not None:
             inputs = inputs.absolute()
+            received = inputs / "results"
+            reject_symlink_ancestors(received)
+            receipts = sorted(received.glob("*.json")) if received.is_dir() else []
+            if not receipts:
+                raise ValueError("The received lane receipts are missing. Re-run all jobs.")
+            for source in receipts:
+                if source.is_symlink() or not source.is_file():
+                    raise ValueError("A received lane receipt must be a regular file.")
+                saved = json.loads(source.read_text()).get("identity")
+                if not isinstance(saved, dict) or any(
+                    saved.get(key) != identity.get(key) for key in ("repository", "repository_id", "run_id", "attempt", "commit")
+                ):
+                    raise ValueError("A received lane receipt belongs to another workflow run or commit: " + source.name)
             stage_discovery(cache, inputs)
             seal_discovery(cache, owner)
             write_json(cache / "owner.json", owner)
             results = cache / "results"
             results.mkdir(mode=0o700, exist_ok=True)
-            received = inputs / "results"
-            reject_symlink_ancestors(received)
-            for source in sorted(received.glob("*.json")):
-                if source.is_symlink() or not source.is_file():
-                    raise ValueError("A received lane receipt must be a regular file.")
+            for source in receipts:
                 shutil.copyfile(source, results / source.name)
         retain_analysis(base, identity)
         retain_facts(cache)
