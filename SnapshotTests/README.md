@@ -28,6 +28,8 @@ uses a right-to-left layout with an Arabic sentence, one case uses the Increase 
 
 `NativeBudgetReserveSnapshotTests` adds five cases for the reserve, the mark of the main budget block of Planning. Each case renders one board of eight states at a width of 370 at 3x: light, dark, Increase Contrast in the two appearances, and the AX3 text size. Three states render the block (`NativeBudgetLeadCard`) and five render the mark with its date axis (`NativeBudgetReserve`); `docs/testing.md` lists the states. The environment value `lumenReserveStill` stops the loop of the mark, so no case shows a running light.
 
+`RecordOriginSnapshotTests` adds five cases for the row of the record detail that names the agent that added a record: light, dark, Russian, a long name, and the long name at the AX3 text size. Each renders the row in a system list at a width of 375 at 3x with a synthetic grant name; the list has the system row surface and not the veil.
+
 The bundle also includes the orb image cases in `ThinkingOrbSnapshotTests` and
 `ThinkingOrbSequenceSnapshotTests`. `HemSnapshotTests` adds six cases for the
 mark of the net worth history; `docs/testing.md` lists them. The recording verifier owns the complete
