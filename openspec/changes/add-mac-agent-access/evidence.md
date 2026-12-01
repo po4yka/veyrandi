@@ -829,3 +829,23 @@ Done tasks with a weak record: 2.3 (the manual read of the architecture document
 | Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `scenarios-lint.log` |
 
 The archive waits for one run of the Mac runner (`tools/test-mac.py`) with the Automation Mode authentication of the owner. That run closes task 9.6 and gives the eleven Mac UI scenarios a run on the current revision.
+
+## Mac runner before the archive (2026-12-01)
+
+Base: `main` at `c2a590ee5` with the commits of branch `test/agent-access-scenarios`. The owner authenticated Automation Mode. Logs are in `.local-output/add-mac-agent-access/` of the main checkout.
+
+The first run failed in two grant tests:
+
+- `testFirstAccountCanBeApprovedInAnEmptyBook`: the runner got `invalid` with "The record metadata could not be made." from `apply`. Cause: the refactor `9005a9604` (2026-11-28) replaced `try?` in the decoder of `NativeAgentJSON` with a check for a type mismatch. A JSON number with a fraction, such as a time with a fraction of a second, cannot be read as an `Int`; `JSONDecoder` then fails the whole value and not only the attempt. `apply` writes the metadata of a new entity with the current time, so each `apply` that made a new entity failed on a real clock. The package tests did not see it, because their clock stands on a whole second. The same call through `veyrandi mcp` on a synthetic book gave the same error, and gave `proposed` after the fix. Fix: the decoder reads a number as a `Double` and keeps a whole value as an integer (`Sources/VeyrandiPersistence/Agent/NativeAgentJSON.swift`). Tests: `NativeAgentInputTests.aFractionalNumberIsReadAsANumberAndAWholeNumberAsAnInteger` and `NativeAgentInputTests.applyMakesANewEntityAtAnInstantWithAFractionOfASecond`.
+- `testAnAgentReadsTheBookOfItsGrantWhileTheWindowShowsADifferentBook` (new, task 9.6): two errors of the test. After the save of an expense the window shows the Journal page, so the test waited for the account field of the Overview page; and a click of "Journal" matched the window title and the sidebar item. A dump of the window tree at each failure showed both. The test now checks "No expenses" of the empty book and has no Journal click. The app needed no change.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Persistence tests with the fix | the Swift Testing helper on the complete bundle `VeyrandiPersistenceTests` | 0 | 574 tests passed | `json-test-VeyrandiPersistenceTests.log` |
+| Command-line tests with the fix | the same helper on `VeyrandiCLITests` | 0 | 11 tests passed | `json-test-VeyrandiCLITests.log` |
+| Mac runner | `build-gate -- python3 tools/test-mac.py .local-output/mac-local/Build/Products/VeyrandiMac_macosx27.2-arm64.xctestrun --results .local-output/mac-tests-20261201T174133Z` | 0 | window tests 3 of 3 passed; grant tests 6 of 6 passed; the app refused each revoked grant | `runner-final.log`, `runner-final-grants.json` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `runner-lint.log` |
+
+The two-book test proved the book of the grant with the window on a different book, and the amounts of a search while the window hides the book. Task 9.6 is done.
+
+After this run the scenario check stands at 82 covered, 5 partial, 0 not run, 0 missing. The eleven scenarios that only a Mac UI test proves have a run on this revision.
