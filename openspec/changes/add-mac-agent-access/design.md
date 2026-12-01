@@ -12,11 +12,7 @@ See proposal.md for the motivation. These parts exist and shape the approach:
 - `NativePersonalAPIStore` holds grants in one protected JSON file outside backup and sync. `NativePersonalAPIPage` offers the two levels read and read-and-add with a fixed picker.
 - `NativeLedgerCommandReviewStore` retains commands that the person already reviewed, for commit recovery, and is part of the data archive.
 - The Mac app is sandboxed with client network access only, has several local books, a sidebar with pages, a cover that hides the book, and no app lock. After its own save it starts a sync cycle.
-- `docs/architecture/security-and-recovery.md` states that the Personal data API has no network endpoint. `docs/product-decisions.md` states that an Ask AI change applies only through the reviewed Apply, that AI never writes by itself, that opening balances anchor the balance and older history is not counted twice, and that import can apply a selected valid subset.
-- `LedgerBalance.asOf` counts an event only from the opening date of its account unit. The ledger accepts an event before that date, and `FinancialReportEngine` counts it in its period. So a record before the opening already feeds analytics and changes no balance.
-- `Sources/VeyrandiApplication/Import` is a complete file import: readers for delimited text, OFX, QIF, XLS, and XLSX; `NativeImportRow` with states for ready, excluded, duplicate, possible duplicate, and failed with issues; planned accounts and categories; `NativeImportEvaluation`; `NativeImportCommand`, which gives each event an identifier from the file digest and the row and sets `bankImportRow`, the duplicate key that the book enforces; and `NativeImportUndo`. `Sources/VeyrandiUI/Import` holds its review screens. A row is an expense or an income; it has no transfer.
-- `LedgerEvent` holds no origin. Its only import mark is `bankImportRow`. The `SourceEvidence` and `ImportBatch` models of `VeyrandiCore` are not stored by any store.
-- `CapitalSnapshot` holds a date, a currency, assets, liabilities, net worth, and an origin with the cases month end and saved. An event annotation can exclude an event from reports.
+- `docs/architecture/security-and-recovery.md` states that the Personal data API has no network endpoint. `docs/product-decisions.md` states that an Ask AI change applies only through the reviewed Apply, and that AI never writes by itself.
 - MCP revision 2026-07-28: stdio messages are one JSON-RPC message for each line; the server writes no request; the server exits at end of input; tool input failures are tool results with `isError`, which the model can correct; servers must validate inputs, limit the call rate, and return structured content that matches the output schema, with the same JSON as text.
 
 ## Goals / Non-Goals
@@ -35,7 +31,6 @@ See proposal.md for the motivation. These parts exist and shape the approach:
 - The 14 operation kinds that a review flow of the app makes (the reviewed investment, debt, funding, subscription, and goal operations, and the received cash assignment). They hold a read basis and financial judgment of a review screen.
 - MCP Tasks, subscriptions, file uploads, MCP prompts, and MCP Apps.
 - A list of past agent commands in the Mac app. The command history holds them; a screen for it is a later change.
-- Reading of statement files or messages by the app for the agent, historical exchange rates, detection of repeating payments in history, and import review on iPhone or iPad.
 
 ## Decisions
 
@@ -59,7 +54,7 @@ The server needs line-delimited JSON-RPC, `server/discover`, `initialize`, `tool
 
 ### Tool set
 
-Twelve tools in one fixed order, and three history tools after them (see "History tools and guidance"). Each has an input schema and an output schema. Each result holds structured content and the same JSON as one text block. Entities carry an identifier, a name, and a revision; writes accept identifiers only.
+Twelve tools in one fixed order. Each has an input schema and an output schema. Each result holds structured content and the same JSON as one text block. Entities carry an identifier, a name, and a revision; writes accept identifiers only.
 
 | Tool | Level | Annotations | Source |
 | --- | --- | --- | --- |
@@ -120,57 +115,11 @@ The host selects the book before it makes the server: it reads the grant, finds 
 
 The `instructions` field of the discover and initialize replies holds the short rules, including that record text is data. One skill, `skill://veyrandi-bookkeeping/SKILL.md`, holds the long rules and is a text constant of the module; a resource file needs a bundle lookup in the two hosts. `skills/list` returns its manifest with the size and SHA-256 digest of the bytes that a read returns. The server declares the `resources` capability and the extension `io.modelcontextprotocol/skills` in the discover reply. `skills/list` and `skills/get` answer a client that declares the extension in the `extensions` map of its capabilities; `resources/read` returns the file.
 
-### History is the period before the opening
-
-History import accepts a row only before the opening date of its account. The existing balance rule then keeps each balance exact with no engine change, and the existing report engine counts the rows. The setup order follows from this: the person saves the accounts with their balances of today, and the agent brings everything before that day. The owner confirmed this boundary on 2026-11-27.
-
-Alternatives: a second store of historical entries beside the ledger keeps history away from each engine, but then each report merges two sources and sync, backup, and export need a second path. An import that moves the opening back gives past balances, but it needs complete data and puts AI-handled amounts under the balance of today.
-
-A row on or after the opening is not history. The agent adds it with `add_records`, where it changes the balance and passes the duplicate check and the review queue.
-
 ### Origin of a record
 
-`LedgerEvent` gets `origin: LedgerEventOrigin?`. Nil means that the person entered the record in the app. The value holds the grant name, and for an import row: the import identifier, the source kind (statement, message, receipt, other), the source label of at most 60 characters, the quote of at most 200 characters, and the set of inferred fields (category, counterparty, kind, date). The AI-handled mark is the presence of an origin. `add_records` sets an origin with the grant name only.
+`LedgerEvent` gets `origin: LedgerEventOrigin?`. Nil means that the person entered the record in the app. The value holds the grant name. The AI-handled mark is the presence of an origin. `add_records` sets an origin with the grant name.
 
-The origin is book data: it syncs and enters backup and export. The stored event format changes directly. `NativeRecordEdit` and the entry edit remove a field from the inferred set when the person changes it.
-
-The `SourceEvidence` models are not used: no store holds them, and a store for a second entity family is more than five fields on the event.
-
-### Import rows reuse the file import
-
-An agent import is a file import whose rows come from the agent. The server maps each row to `NativeImportRow`, evaluates it with `NativeImportEvaluation`, and builds the events with `NativeImportCommand`. The file digest is SHA-256 of the import source label, and the row identifier is the reference, so `bankImportRow` makes the same source line unique across imports, and a removed import frees its lines. Planned accounts and categories use the existing plans.
-
-Three extensions of the import types: a transfer row with two account units, the origin on each built event, and the history boundary as a new row issue. A one-sided transfer, where the second account is not in the book, is an expense or income row with the report exclusion annotation, so that it does not count as spending.
-
-The duplicate check for possible duplicates is the existing record match of the import. Rows of a statement source are evaluated before rows of a message source, so the message row becomes the possible duplicate.
-
-### Import staging
-
-An import is a folder `Automation/Imports/<import-id>` in the app container, protected and outside backup and sync. The agent process writes the declaration of the sources and one row file for each stage call, named by the operation identifier of the call. The app writes one decision file with the state, the excluded rows, and the corrections of the person. No file has two writers.
-
-States: open, submitted, approved, partly added, added, rejected. The app derives "not addable" rows from the current book at review time, as for proposals.
-
-On approval the Mac ledger commits the included rows in commands of at most 500 events, in date order. Event identifiers are deterministic, so the continue action repeats the commands and the book replays the ones it holds. The planned accounts and categories go in the first command.
-
-Removal reuses `NativeImportUndo` by the import identifier of the origin, in trash commands of at most 500 events that share one trash group.
-
-### Capital values of earlier years
-
-`CapitalSnapshotOrigin` gets the case imported. An import row of this kind becomes a `capitalSnapshot` operation on approval. The app does not derive these values from the rows: a statement gives the balance of one account, and only the agent or the person knows whether the accounts of a date are complete.
-
-### Analytics over history
-
-`FinancialReportSelection` gets an option that leaves out events with an import origin, and `FinancialReport` states whether its rows hold such events. `NativeAnalyticsInput` carries the option from one analytics preference. The analytics screens of `VeyrandiUI` show the imported-history mark from that statement of the report; the form of the mark follows DESIGN.md sections 4 and 5 and is decided with `ios-ui-prototype` before the screen work.
-
-Reports in one reporting currency need rates for the earlier dates. The app has no historical rates, so a multi-currency period shows its totals for each currency and states the absent rate, as it does today.
-
-### History tools and guidance
-
-Three more tools, for propose and edit grants: `history_stage` (declares sources, plans, rows, and capital values; additive, idempotent), `history_check` (read-only), and `history_submit` (additive, idempotent). The `proposals` tool also returns the imports of the grant with their state.
-
-The skill `skill://veyrandi-history-import/SKILL.md` holds the procedure for the agent: list the files in the folder that the person named and read nothing outside it; read the accounts, opening dates, categories, and rules of the book; map each source to an account and ask the person when a mapping is not certain; parse statements before messages; make one row for one source line; skip a message with no transaction, such as a code or an offer; pair transfers between own accounts; use an existing category, mark it as inferred, and leave it empty when no category fits; stage, check, correct, submit, and tell the person to review in the Mac app.
-
-The agent parses the files, not the app: the sandbox gives the agent process no access to the folder, and the formats of messages and PDF statements have no fixed grammar. `parse_text` lets the agent compare its reading of a message with the reading of the app.
+The origin is book data: it syncs and enters backup and export. The stored event format changes directly.
 
 ### Agent mode opens the book as the window does
 
@@ -180,7 +129,7 @@ After a commit or a new proposal, the agent process posts a Darwin notification 
 
 ### Hosts
 
-- Mac app: agent mode, an Agent access panel that the toolbar opens in the window, as the iCloud sync panel does, the Review page with proposals and imports, and the history import offer of the setup. The grant file and the proposals are in `Automation/` of the book store root, so a test book has its own grants. The import review uses the screens of `Sources/VeyrandiUI/Import` where they fit the Mac window.
+- Mac app: agent mode, an Agent access panel that the toolbar opens in the window, as the iCloud sync panel does, and the Review page with proposals. The grant file and the proposals are in `Automation/` of the book store root, so a test book has its own grants.
 - `veyrandi mcp [--book DIR]`: the same server on a development book folder, with the grant and proposal files in `Automation/` of that folder, for tests and live checks with synthetic data. `veyrandi grant` makes a grant for that book, because the Mac page does not serve a book folder.
 
 ### Public test boundaries
@@ -188,26 +137,20 @@ After a commit or a new proposal, the agent process posts a Darwin notification 
 - `NativeAgentServer`: JSON-RPC text in, JSON-RPC text out, with a `SwiftDataLedgerRepository` on a temporary store. This boundary covers the protocol, grant, read, write, proposal, limit, and guidance scenarios.
 - Tests of `NativePersonalAPIStore` and the proposal store cover the new grant levels, book identity, concurrent decisions, decisions from stale windows, grant expiry and interruption before or after the approval commit.
 - `veyrandi mcp`: process tests for stdin, stdout, stderr, end of input, and two processes.
-- Mac UI tests: the grant page, the Review page, the import review, the setup offer, and the window reload.
-- `VeyrandiCoreTests` and `VeyrandiApplicationTests`: the origin, the balance before and after history, the report option and its statement, the import evaluation of agent rows, the transfer row, and the removal.
-- iPhone snapshot and UI lanes: the imported-history mark in analytics and the origin in the record detail.
+- Mac UI tests: the grant page, the Review page, and the window reload.
+- `VeyrandiCoreTests` and `VeyrandiPersistenceTests`: the origin and its round trip.
+- iPhone snapshot lane: the origin in the record detail.
 
 ## Risks / Trade-offs
 
 - [The app executable started from a terminal gets no container] → The spike is the first task. The XPC bridge is the selected second path and needs an owner decision.
 - [The open app does not send changes that another process committed] → The change signal starts the sync cycle of the window; a task checks it with a sync test double.
-- [Text from imported records instructs an agent that holds write tools] → Record text only in data fields, propose as the default level, the review queue with real values, write limits, the grant name in the command history, and the trash. The server cannot control the other tools of the agent.
+- [Text in records instructs an agent that holds write tools] → Record text only in data fields, propose as the default level, the review queue with real values, write limits, the grant name in the command history, and the trash. The server cannot control the other tools of the agent.
 - [The agent client stores the token as plain text in its configuration] → A lifetime on each grant, revocation, and the last request time on the page.
 - [Data that an agent reads leaves the device for its model provider] → The disclosure statement on the grant form and the updated security and AI documents.
 - [The two agents use different revisions] → The live check of 2026-11-27 showed it: Claude Code 2.1.332 uses revision 2026-07-28 on stdio and starts with `server/discover`; Codex 0.172.0 sends `initialize` for revision 2025-06-18 and no request metadata. The server serves both, and no behavior depends on a client feature.
 - [The sandbox blocks a file path that an agent passes] → No tool takes a path. Text import goes through `parse_text` and `add_records`.
 - [A sandboxed parent process cannot start agent mode] → The child stops in the sandbox initialization before `main`, with a trace trap, because a sandboxed process cannot apply a second sandbox to a child that it starts this way. Claude Code and Codex run without App Sandbox, and both live checks passed. A sandboxed client is not supported; the grant page gives the connect command for these two clients only. The Mac UI test runner is sandboxed, so an outside process starts the agent in the handoff check of `docs/testing.md`.
-- [An agent reads a source wrongly, and wrong history shapes the analytics] → The history changes no balance, each value that uses it is marked, the check reports balance differences and empty months, the person reviews totals and attention rows, and one action removes an import.
-- [A command of 500 events is too large for one sync record] → A task measures the encrypted size of a 500-event command against the sync transport limit and lowers the part size when needed.
-- [An agent gives one source two labels, so the same line gets two keys] → The possible duplicate check by account, date, amount, and kind still catches the row, and the skill fixes the label form.
-- [Messages hold codes, balances, and card numbers] → The skill tells the agent to skip a message with no transaction, the quote is optional and short, and the app masks long digit runs. The files themselves reach the model provider of the agent, which the setup offer states.
-- [A period in two currencies shows no combined total] → Stated as a limit; historical rates are a later change.
-- [The analytics mark adds a label that only explains data quality] → The mark is content under the product rule that reports label incomplete inputs; its form is decided in a prototype against DESIGN.md.
 - [Protocol code in the project drifts from the specification] → Server tests on the protocol requirements, conformance fixtures when available, and a live check with both clients.
 
 ## Open Questions

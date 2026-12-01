@@ -20,20 +20,16 @@ A person who uses a coding agent (Claude Code, Codex) cannot let it work with th
 - The Mac window shows agent changes and new proposals without a restart.
 - The `veyrandi` command-line tool serves the same tools for a development book folder.
 - A record that an agent created holds an AI-handled mark and the grant name.
-- History import: during setup or later, an agent stages the earlier history of the person from statements and messages as rows of an import. The rows are dated before the opening of their account, so they give analytics its past periods and change no balance. The person reviews the import on the Mac, with duplicate and balance checks, and approves all or a part of it.
-- Each imported record holds its origin: the AI-handled mark, the import, the source kind and label, a short quote, and the fields that the agent inferred. Analytics mark each value that uses imported history, and the person can exclude imported history or remove an import.
-- An import can also hold month-end capital values of earlier years and plan archived accounts and categories for old sources.
-- **BREAKING** Three product decisions get a new path beside them: "financial application needs an approved complete command" (input and automation, rows 76–82), "each change applies only through the reviewed Apply" (Ask AI proposal types), and "AI proposes selected changes for review, never writes by itself" (AI, rows 90–95). An edit grant lets an external agent commit a change of at most 20 entities without a review in the app. Ask AI inside the app does not change, and history import always goes through review.
-- **BREAKING** The stored ledger event gets an origin field and the capital value gets an imported origin. The formats change directly, with no migration.
+- **BREAKING** Three product decisions get a new path beside them: "financial application needs an approved complete command" (input and automation, rows 76–82), "each change applies only through the reviewed Apply" (Ask AI proposal types), and "AI proposes selected changes for review, never writes by itself" (AI, rows 90–95). An edit grant lets an external agent commit a change of at most 20 entities without a review in the app. Ask AI inside the app does not change.
+- **BREAKING** The stored ledger event gets an origin field. The format changes directly, with no migration.
 
-Not in this change: a network transport, confirmation through MCP elicitation, the 14 operation kinds that a review flow of the app makes, MCP Tasks, subscriptions, file uploads, MCP prompts, MCP Apps, a screen for past agent commands, agent access on iPhone or iPad, reading of statement files or messages by the app for an agent, historical exchange rates, detection of repeating payments in history, a history that moves the opening balance of an account, and review of an import on iPhone or iPad.
+Not in this change: a network transport, confirmation through MCP elicitation, the 14 operation kinds that a review flow of the app makes, MCP Tasks, subscriptions, file uploads, MCP prompts, MCP Apps, a screen for past agent commands, and agent access on iPhone or iPad. The import of earlier history by an agent is the separate change `add-agent-history-import`.
 
 ## Capabilities
 
 ### New Capabilities
 
 - `agent-access`: local agent access to the personal book through MCP, with grants, read and write tools, write safety, the review queue, and the grant page.
-- `agent-history-import`: staged import of earlier history by an agent, with origin marks, duplicate and balance checks, review on the Mac, marked analytics, and removal.
 
 ### Modified Capabilities
 
@@ -41,10 +37,9 @@ No existing capability changes. A search of `openspec/specs/` on 2026-11-27 foun
 
 ## Impact
 
-- Code: a new agent server, proposal store, and import staging store in `Sources/VeyrandiPersistence/Agent`, the grant model and `NativeEntryDuplicate` in `Sources/VeyrandiApplication`, the grant page in `Sources/VeyrandiUI/Automation`, the Mac entry point, window, and new pages in `Mac/`, and a new verb in `Sources/VeyrandiCLI`.
-- History import code: the origin of `LedgerEvent` and the imported origin of `CapitalSnapshot` in `Sources/VeyrandiCore`, their wire forms in `Sources/VeyrandiPersistence/Ledger`, the row, evaluation, command, and undo types of `Sources/VeyrandiApplication/Import`, the report selection and analytics input in `Sources/VeyrandiApplication/Reporting`, and the analytics and record detail screens in `Sources/VeyrandiUI`, which the iPhone and iPad app also show.
+- Code: a new agent server and proposal store in `Sources/VeyrandiPersistence/Agent`, the origin of `LedgerEvent` in `Sources/VeyrandiCore` and its wire form in `Sources/VeyrandiPersistence/Ledger`, the grant model and `NativeEntryDuplicate` in `Sources/VeyrandiApplication`, the grant page in `Sources/VeyrandiUI/Automation`, the Mac entry point, window, and new pages in `Mac/`, and a new verb in `Sources/VeyrandiCLI`.
 - Dependencies: none added. The stdio protocol layer is project code.
 - Entitlements: none added when the sandbox spike passes. When it fails, the second path needs an owner decision on signing.
-- Documents: `docs/architecture/security-and-recovery.md` (the Personal data API paragraph and the disclosure rules), `docs/architecture/ai-and-insights.md` (disclosure to an external model provider), `docs/product-decisions.md` (a dated row and the two rows above), `docs/adr/0008-automation.md`, `docs/architecture.md` (the agent server), `docs/testing.md` (the Mac ledger section, when a test command changes), `docs/domain-model.md` and `docs/data-model.md` (the record origin and the history boundary), `docs/architecture/integrations.md` (the agent as an import source), and the `veyrandi-cli` skill. `DESIGN.md` applies to the two Mac pages and gets an edit only when a page needs a new pattern.
+- Documents: `docs/architecture/security-and-recovery.md` (the Personal data API paragraph and the disclosure rules), `docs/architecture/ai-and-insights.md` (disclosure to an external model provider), `docs/product-decisions.md` (a dated row and the two rows above), `docs/adr/0008-automation.md`, `docs/architecture.md` (the agent server), `docs/testing.md` (the Mac ledger section, when a test command changes), and the `veyrandi-cli` skill. `DESIGN.md` applies to the two Mac pages and gets an edit only when a page needs a new pattern.
 - Privacy: no new collected data. The grant form adds a disclosure statement. The privacy manifest needs a review and no expected edit.
 - External facts, read on 2026-11-27: the MCP revision 2026-07-28 specification (stdio, tools, elicitation, security, caching, versioning), its Skills extension, the Claude Code and Codex MCP documents, and public reports of comparable finance servers.
