@@ -55,7 +55,9 @@ jobs:
           scope=$(python3 tools/ci-source.py scope)
           case "$scope" in specs|full) ;; *) exit 1 ;; esac
           echo "scope=$scope" >> "$GITHUB_OUTPUT"
-          echo "mac_build=$(python3 tools/ci-source.py mac-build)" >> "$GITHUB_OUTPUT"
+          mac_build=$(python3 tools/ci-source.py mac-build)
+          case "$mac_build" in yes|no) ;; *) exit 1 ;; esac
+          echo "mac_build=$mac_build" >> "$GITHUB_OUTPUT"
 
   portable:
     name: Check repository contracts

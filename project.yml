@@ -82,7 +82,7 @@ targets:
     platform: macOS
     deploymentTarget: "26.0"
     sources:
-      - MacUITests/Logic
+      - Tests/VeyrandiMacTests
       - Mac/MacEntryInput.swift
       - Mac/MacJournalAmounts.swift
     dependencies:
@@ -98,7 +98,7 @@ targets:
     deploymentTarget: "26.0"
     sources:
       - path: MacUITests
-        excludes: [.swiftlint.yml, Logic]
+        excludes: [.swiftlint.yml]
       - Mac/MacLedgerRefresh.swift
     dependencies:
       - target: VeyrandiMac

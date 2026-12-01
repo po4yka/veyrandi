@@ -51,7 +51,7 @@ def mac_build_changed(revisions):
     if not revisions:
         return True
     paths = (
-        "Mac", "MacUITests", "project.yml", "Veyrandi.xcodeproj", "Package.swift", "Package.resolved",
+        "Mac", "MacUITests", "Tests/VeyrandiMacTests", "project.yml", "Veyrandi.xcodeproj", "Package.swift", "Package.resolved",
         "Sources/VeyrandiCore", "Sources/VeyrandiApplication", "Sources/VeyrandiIntegrations",
         "Sources/VeyrandiPersistence", "App/NativePersonalSyncComposition.swift", "App/VeyrandiNorn04.icon",
         "Widgets/Shared/NativeFailureLogSink.swift", "config", ".mise.toml", ".gitattributes",

@@ -35,6 +35,9 @@ class SourceRangeTests(unittest.TestCase):
         subprocess.run(["git", "add", "-A"], check=True)
         subprocess.run(["git", "commit", "-qm", "move"], check=True)
         self.assertTrue(ci.mac_build_changed((shared, "HEAD")))
+        before = self.git("rev-parse", "HEAD")
+        unit = commit_file("Tests/VeyrandiMacTests/EntryTests.swift")
+        self.assertTrue(ci.mac_build_changed((before, unit)))
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
