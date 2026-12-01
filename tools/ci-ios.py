@@ -806,6 +806,20 @@ def cached_plan(cache, owner):
     return plan
 
 
+def signed_master(products):
+    candidates = []
+    for path in products.glob(f"Veyrandi_iphonesimulator{SDK_VERSION}-*.xctestrun"):
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("The signed execution configuration must be a regular file.")
+        configuration = plistlib.loads(path.read_bytes())
+        metadata = configuration.get("__xctestrun_metadata__", {})
+        if metadata.get("ContainerInfo", {}).get("SchemeName") == "Veyrandi" and set(configuration) == ALL_BUNDLES | {"__xctestrun_metadata__"}:
+            candidates.append(path)
+    if len(candidates) != 1:
+        raise ValueError("Expected one signed Veyrandi Simulator configuration with all eleven test bundles.")
+    return candidates[0]
+
+
 def prepare(base, identity, plan_from=None):
     require_gate()
     cache, owner = check_cache(base, identity, products=False)
@@ -835,10 +849,7 @@ def prepare(base, identity, plan_from=None):
             if logged(build, ROOT / ".local-output/ci-signed-build.log"):
                 raise ValueError("The current signed build-for-testing failed.")
             products = derived / "Build/Products"
-            masters = list(products.glob("*.xctestrun"))
-            if len(masters) != 1:
-                raise ValueError("Expected exactly one current signed xctestrun configuration.")
-            master = masters[0]
+            master = signed_master(products)
             # This validates the actual master without changing its environment or Products.
             child = ROOT / ".local-output/ci-prepare"
             child.mkdir(mode=0o700)

@@ -3,6 +3,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import plistlib
 import shutil
 import tempfile
 import unittest
@@ -35,6 +36,31 @@ class GateTests(unittest.TestCase):
                     self.module.require_gate()
         with patch.dict(os.environ, dict(base, GITHUB_ACTIONS="true"), clear=True):
             self.assertIsNone(self.module.require_gate())
+
+
+class SignedMasterTests(unittest.TestCase):
+    def test_selects_the_unique_full_scheme_for_the_current_sdk(self):
+        ci = load()
+        with tempfile.TemporaryDirectory() as directory:
+            products = pathlib.Path(directory)
+            metadata = {"__xctestrun_metadata__": {"FormatVersion": 1, "ContainerInfo": {"SchemeName": "Veyrandi"}}}
+            full = metadata | dict.fromkeys(ci.ALL_BUNDLES, {})
+            master = products / f"Veyrandi_iphonesimulator{ci.SDK_VERSION}-arm64.xctestrun"
+            for name, contents in (
+                ("VeyrandiStoreKit_iphonesimulator27.2-arm64", metadata | {"VeyrandiStoreKitTests": {}}),
+                ("VeyrandiMac_macosx27.2-arm64", metadata | {"VeyrandiMacUITests": {}}),
+                ("Veyrandi_iphonesimulator27.0-arm64", full),
+            ):
+                (products / (name + ".xctestrun")).write_bytes(plistlib.dumps(contents))
+            for contents in (metadata, full | {"__xctestrun_metadata__": {"ContainerInfo": {"SchemeName": "Other"}}}):
+                master.write_bytes(plistlib.dumps(contents))
+                with self.assertRaisesRegex(ValueError, "Expected one signed"):
+                    ci.signed_master(products)
+            master.write_bytes(plistlib.dumps(full))
+            self.assertEqual(ci.signed_master(products), master)
+            (products / (master.stem + "-copy.xctestrun")).write_bytes(master.read_bytes())
+            with self.assertRaisesRegex(ValueError, "Expected one signed"):
+                ci.signed_master(products)
 
 
 class StageDiscoveryTests(unittest.TestCase):
