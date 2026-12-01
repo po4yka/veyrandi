@@ -21,7 +21,7 @@ PORTABLE = frozenset({
     "test_color_tokens", "test_design_md_colors", "test_git_hooks", "test_lfs", "test_location_privacy",
     "test_lucide_symbol", "test_openspec_strict_report", "test_python_test_runner", "test_repository_rules",
     "test_screen_text_lint", "test_skill_integrity", "test_skill_trigger_eval", "test_swift_comments",
-    "test_swift_rules", "test_swift_settings", "test_trip_live_activity_links", "test_verify_coverage",
+    "test_swift_rules", "test_trip_live_activity_links", "test_verify_coverage",
     "test_verify_test_results",
 })
 mode = sys.argv[1] if len(sys.argv) == 2 and sys.argv[1] in ("--portable", "--host") else None
