@@ -72,10 +72,6 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
     }
 }
 
-public protocol NativeMessageDraftStore: NativeEntryDraftStore {
-    func importMessage(_ requestID: UUID, drafts: [NativeEntryDraft]) async throws -> UUID?
-}
-
 public struct NativeMessageCaptureStore: Sendable {
     let url: URL
     public init(url: URL) { self.url = url }

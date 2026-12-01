@@ -184,6 +184,10 @@ public struct NativeEntryPrepared: Hashable, Sendable {
     }
 }
 
+public protocol NativeEntryDraftImporting: NativeEntryDraftStore {
+    func importDrafts(_ drafts: [NativeEntryDraft], requestID: UUID) async throws -> UUID?
+}
+
 public protocol NativeEntryDraftStore: Sendable {
     func read(spaceID: SpaceID) async throws -> [NativeEntryDraft]
     func save(_ draft: NativeEntryDraft) async throws

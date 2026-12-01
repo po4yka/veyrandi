@@ -22,7 +22,7 @@ final class StoredMessageDraftReceipt {
     }
 }
 
-public actor SwiftDataEntryDraftStore: NativeMessageDraftStore {
+public actor SwiftDataEntryDraftStore: NativeEntryDraftImporting {
     private let spaceID: SpaceID
     private let container: ModelContainer
     private let gate: LedgerStoreGate
@@ -69,7 +69,7 @@ public actor SwiftDataEntryDraftStore: NativeMessageDraftStore {
             try save(context)
         }
     }
-    public func importMessage(_ requestID: UUID, drafts: [NativeEntryDraft]) async throws -> UUID? {
+    public func importDrafts(_ drafts: [NativeEntryDraft], requestID: UUID) async throws -> UUID? {
         guard let last = drafts.last else { return nil }
         for draft in drafts { try require(draft.spaceID) }
         return try gate.criticalSection.withLock { _ in

@@ -31,7 +31,7 @@ struct NativeMessageCaptureHost: ViewModifier {
 
     private func open() async {
         guard let ledger, let book = ledger.book, let store = NativeMessageCaptureLocation.store,
-            let drafts = ledger.draftStore as? any NativeMessageDraftStore
+            let drafts = ledger.draftStore as? any NativeEntryDraftImporting
         else { return }
         let mine = store.pending().filter { $0.spaceID == nil || $0.spaceID == book.spaceID.rawValue }
         guard !mine.isEmpty else { return }
@@ -55,7 +55,7 @@ struct NativeMessageCaptureHost: ViewModifier {
                     finished.append(request)
                     continue
                 }
-                last = try await drafts.importMessage(request.id, drafts: accepted) ?? last
+                last = try await drafts.importDrafts(accepted, requestID: request.id) ?? last
                 finished.append(request)
             } catch {
                 NativeFailureLog.record("message capture import", error)
