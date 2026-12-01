@@ -368,3 +368,7 @@ The owner selected the form of the reserve, the hero mark of the Planning root, 
 ## 2026-11-30
 
 The owner decided that the ink bleed of the reserve starts when the person can see it. The run started at the moment of the save, below the entry sheet, and it was complete before the sheet closed; the bar that the reserve replaced had the same timing. While a sheet covers the root or the block is off screen, the growth waits, and it starts after the block is visible again ([section 10](spec/10-motion-and-feedback.md)).
+
+## 2026-12-01
+
+The owner decided on 2026-11-27 that the day count of the life-time estimate carries "≈" (OpenSpec change `add-life-time-estimate`). [Section 7](spec/07-reports-facts-and-ai-dialogue.md) has the rule: the estimate is a group median with a 10th to 90th percentile range in whole years, the day count carries "≈" and its accessible value says "about", the range with its calculation date is next to the count, and no screen shows a date of death or a timer in hours, minutes, or seconds.

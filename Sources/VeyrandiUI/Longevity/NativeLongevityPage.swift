@@ -1,0 +1,159 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeLongevityPage: View {
+        let session: NativeLongevitySession
+        @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @State private var draft: NativeLongevityDraft?
+        @State private var invalid: NativeLongevityInvalid?
+        @State private var deleting = false
+
+        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var now: Date { NativeFinancialDay.instant(referenceDate) }
+        private var profile: LongevityProfile? { session.model.profile }
+
+        private var fields: Binding<NativeLongevityDraft> {
+            Binding(
+                get: { draft ?? NativeLongevityDraft(profile: profile, locale: locale) },
+                set: { draft = $0 })
+        }
+
+        var body: some View {
+            LumenForm {
+                if profile != nil {
+                    NativeLongevityEstimateSection(session: session, today: today, now: now)
+                }
+                Section {
+                    NativeLongevityFields(draft: fields, session: session, invalid: invalid)
+                    Button {
+                        invalid = fields.wrappedValue.save(in: session, now: now)
+                        if invalid == nil { draft = nil }
+                    } label: {
+                        Text.shell("Save")
+                    }
+                    .disabled(draft == nil && profile != nil)
+                    .accessibilityIdentifier("native.longevity.save")
+                } footer: {
+                    Text.shell("life.storage")
+                }
+                if session.model.saveFailed {
+                    Section {
+                        Text.shell("The profile was not saved.").accessibilityIdentifier("native.longevity.saveFailed")
+                    }
+                }
+                if profile != nil {
+                    Section {
+                        Button(role: .destructive) {
+                            deleting = true
+                        } label: {
+                            Text.shell("Delete profile")
+                        }
+                        .accessibilityIdentifier("native.longevity.delete")
+                    }
+                }
+            }
+            .longevityChoiceFollowsCountry(fields, session: session)
+            .accessibilityIdentifier("native.longevity")
+            .navigationTitle(Text.shell("Life-time estimate")).toolbarTitleDisplayMode(.inline)
+            .settingsSheetClose()
+            .confirmationDialog(
+                Text.shell("Delete the life-time profile?"), isPresented: $deleting, titleVisibility: .visible
+            ) {
+                Button(role: .destructive) {
+                    session.delete()
+                    draft = nil
+                    invalid = nil
+                } label: {
+                    Text.shell("Delete profile")
+                }
+                .accessibilityIdentifier("native.longevity.delete.confirm")
+            } message: {
+                Text.shell("This also removes the estimate, the day count, and each life-time share.")
+            }
+            .task { session.refresh(now: now) }
+        }
+    }
+
+    struct NativeLongevityEstimateSection: View {
+        let session: NativeLongevitySession
+        let today: FinancialDate?
+        let now: Date
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            let text = Localizer(locale: locale)
+            if let today, case .success(let estimate) = session.model.estimate(on: today) {
+                Section {
+                    if session.model.record.showsCount, let days = session.model.remainingDays(now: now),
+                        let count = session.model.count
+                    {
+                        NativeLongevityCountLine(days: days, count: count)
+                    }
+                    LabeledContent {
+                        Text(verbatim: text.years(estimate.medianYears)).monospacedDigit()
+                    } label: {
+                        Text.shell("Median")
+                    }
+                    .accessibilityIdentifier("native.longevity.median")
+                    LabeledContent {
+                        Text(verbatim: text.yearRange(estimate)).monospacedDigit()
+                    } label: {
+                        Text.shell("Range")
+                    }
+                    .accessibilityIdentifier("native.longevity.range")
+                    NavigationLink {
+                        NativeLongevityDetailPage(session: session, estimate: estimate)
+                    } label: {
+                        Text.shell("Sources and method")
+                    }
+                    .accessibilityIdentifier("native.longevity.detail")
+                } footer: {
+                    Text(verbatim: text.estimateGroup(estimate) + " " + text("life.notForecast"))
+                        .accessibilityIdentifier("native.longevity.group")
+                }
+                Section {
+                    Toggle(
+                        isOn: Binding(
+                            get: { session.model.record.showsCount }, set: { session.setShowsCount($0) })
+                    ) {
+                        Text.shell("Show day count")
+                    }
+                    .accessibilityIdentifier("native.longevity.showsCount")
+                }
+            } else if let today, case .failure(let gap) = session.model.estimate(on: today) {
+                Section {
+                    Group {
+                        switch gap {
+                        case .unsupportedCountry: Text.shell("No approved data covers this country.")
+                        case .ageOutsideTable: Text.shell("The age is outside the life table.")
+                        case .noProfile: EmptyView()
+                        }
+                    }
+                    .accessibilityIdentifier("native.longevity.unavailable")
+                }
+            }
+        }
+    }
+
+    struct NativeLongevityCountLine: View {
+        let days: Int
+        let count: NativeLongevityCount
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            let text = Localizer(locale: locale)
+            let figure = text.dayCount(days)
+            let range = text.countRange(count)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: figure.shown).font(.body.weight(.medium)).monospacedDigit()
+                Text(verbatim: range).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: figure.spoken + ". " + range))
+            .accessibilityIdentifier("native.longevity.count")
+        }
+    }
+#endif

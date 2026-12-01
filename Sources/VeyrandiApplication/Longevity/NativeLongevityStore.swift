@@ -47,12 +47,12 @@ public struct NativeLongevityStore: Sendable {
     }
 
     public func save(_ record: NativeLongevityRecord) throws {
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(record).write(to: url, options: [.atomic, .completeFileProtection])
+        var folder = url.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
-        var target = url
-        try target.setResourceValues(values)
+        try folder.setResourceValues(values)
+        try JSONEncoder().encode(record).write(to: url, options: [.atomic, .completeFileProtection])
     }
 
     public static func standard(namespace: UUID? = nil) -> NativeLongevityStore? {

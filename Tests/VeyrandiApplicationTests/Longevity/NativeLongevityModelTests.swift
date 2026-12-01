@@ -214,8 +214,9 @@ struct NativeLongevityModelTests {
 
     @Test func profileFileStaysOutOfDeviceBackup() throws {
         _ = try saved()
-        let values = try store.url.resourceValues(forKeys: [.isExcludedFromBackupKey])
-        #expect(values.isExcludedFromBackup == true)
+        let folder = store.url.deletingLastPathComponent()
+        #expect(try folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["profile.json"])
     }
 
     @Test func failedSaveKeepsTheEarlierState() throws {

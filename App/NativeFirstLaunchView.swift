@@ -19,10 +19,14 @@ struct NativeFirstLaunchView: View {
     @State private var exitFailed = false
     @State private var exampleNamespace: UUID?
     @State private var exampleWasReset = false
+    @State private var longevity: NativeLongevitySession?
+    @State private var offering = false
 
     var body: some View {
         Group {
-            if let selected {
+            if offering, let longevity {
+                NativeLongevityOffer(session: longevity) { offering = false }
+            } else if let selected {
                 NativeAppView(
                     configuration: selected, demoAction: exampleAction,
                     resetExample: example ? { await resetExample() } : nil
@@ -77,6 +81,7 @@ struct NativeFirstLaunchView: View {
             }
         }
         .task { if selected == nil { await open() } }
+        .nativeLongevity(longevity)
     }
 
     private var exampleAction: (() async throws -> Void)? {
@@ -92,6 +97,7 @@ struct NativeFirstLaunchView: View {
         do {
             let base = try NativeStoreConfiguration.current()
             personal = base
+            prepareLongevity(namespace: base.isolatedNamespace)
             let choice = UserDefaults.standard.bool(forKey: choiceKey(base))
             let existing = [base.url, base.rootURL.appending(path: "local-registry.sqlite")]
                 .contains { FileManager.default.fileExists(atPath: $0.path) }
@@ -343,5 +349,13 @@ struct NativeOverviewDemoBanner: View {
         }
         .buttonStyle(.borderless).disabled(disabled)
         .accessibilityIdentifier("native.overview.demo.startOwn")
+    }
+}
+
+extension NativeFirstLaunchView {
+    fileprivate func prepareLongevity(namespace: UUID?) {
+        guard longevity == nil else { return }
+        longevity = NativeLongevityComposition.session(namespace: namespace)
+        offering = NativeLongevityComposition.offers(longevity, namespace: namespace)
     }
 }

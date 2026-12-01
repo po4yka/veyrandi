@@ -46,7 +46,7 @@ struct NativeLongevityBoundaryTests {
         }
     }
 
-    @Test func diagnosticsReportsCarryNoProfileValue() throws {
+    @Test func diagnosticsStoreKeepsOnlyItsPayloadWithAProfilePresent() throws {
         let root = FileManager.default.temporaryDirectory.appending(path: "longevity-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         let profile = NativeLongevityStore(url: root.appending(path: "Longevity").appending(path: "profile.json"))
@@ -70,9 +70,10 @@ struct NativeLongevityBoundaryTests {
         "Sources/VeyrandiApplication/Sync", "Sources/VeyrandiApplication/Data", "Sources/VeyrandiApplication/Analysis",
         "Sources/VeyrandiApplication/AI", "Sources/VeyrandiApplication/Diagnostics",
         "Sources/VeyrandiApplication/Privacy", "Sources/VeyrandiApplication/Automation",
-        "Sources/VeyrandiUI/Analysis", "Sources/VeyrandiUI/Data", "Sources/VeyrandiUI/Sync", "Share",
+        "Sources/VeyrandiUI/Analysis", "Sources/VeyrandiUI/Data", "Sources/VeyrandiUI/Sync", "Share", "Widgets", "Mac",
+        "App/SystemSurfaces",
     ])
-    func syncExportAnalysisLogAndDiagnosticCodeNeverNamesTheProfile(folder: String) throws {
+    func codeThatSendsOrPublishesDataNeverNamesTheProfile(folder: String) throws {
         let root = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../..").standardized
         try #require(FileManager.default.fileExists(atPath: root.appending(path: "project.yml").path))
         let directory = root.appending(path: folder)
