@@ -50,7 +50,10 @@ targets:
     platform: macOS
     deploymentTarget: "26.0"
     sources:
-      - Mac
+      - path: Mac
+        excludes: [Resources/connect-agent.sh]
+      - path: Mac/Resources/connect-agent.sh
+        buildPhase: resources
       - App/NativePersonalSyncComposition.swift
       - Widgets/Shared/NativeFailureLogSink.swift
       - path: App/VeyrandiNorn04.icon
@@ -74,6 +77,21 @@ targets:
         CODE_SIGN_ENTITLEMENTS: $(VEYRANDI_MAC_ENTITLEMENTS)
         ENABLE_APP_SANDBOX: "YES"
         ENABLE_USER_SELECTED_FILES: ""
+  VeyrandiMacTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - Tests/VeyrandiMacTests
+      - Mac/MacEntryInput.swift
+      - Mac/MacJournalAmounts.swift
+    dependencies:
+      - package: Veyrandi
+        product: VeyrandiCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: "YES"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.mac.tests
   VeyrandiMacUITests:
     type: bundle.ui-testing
     platform: macOS
@@ -377,6 +395,7 @@ schemes:
         VeyrandiMac: all
     test:
       targets:
+        - VeyrandiMacTests
         - VeyrandiMacUITests
   VeyrandiStoreKit:
     build:

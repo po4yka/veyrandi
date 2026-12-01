@@ -15,12 +15,14 @@ struct MacBookStore: Sendable {
     static func location() throws -> (root: URL, test: Bool) {
         let support = try FileManager.default.url(
             for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        #if DEBUG
-            if let key = ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] {
+        if let key = ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] {
+            #if DEBUG
                 guard let id = UUID(uuidString: key) else { throw DomainValidationError.invalidValue("test book") }
                 return (support.appending(path: "Veyrandi/UITests").appending(path: id.uuidString), true)
-            }
-        #endif
+            #else
+                throw DomainValidationError.invalidState("test book requires Debug")
+            #endif
+        }
         return (support.appending(path: "Veyrandi/Personal", directoryHint: .isDirectory), false)
     }
 

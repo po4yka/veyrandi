@@ -251,6 +251,16 @@
         }
       }
     },
+    "Choose an account": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите счёт"
+          }
+        }
+      }
+    },
     "Copy": {
       "localizations": {
         "ru": {
@@ -601,6 +611,16 @@
         }
       }
     },
+    "No accounts available": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет доступных счетов"
+          }
+        }
+      }
+    },
     "No changes to review": {
       "localizations": {
         "ru": {
@@ -697,6 +717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Предложение"
+          }
+        }
+      }
+    },
+    "Paste the token when Terminal asks for it.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставьте токен, когда Терминал его запросит."
           }
         }
       }

@@ -2,18 +2,12 @@ import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
 
-struct MacEntryInput {
-    var account = ""
-    var code = Currency.eur.code
-    var amount = ""
-    var note = ""
-}
-
 struct MacEntryForm: View {
     let ledger: MacLedger
     let unit: AccountUnit?
     private var currency: Currency? { unit?.currency }
     @Binding var input: MacEntryInput
+    var sourceAvailable = true
     let finish: (Bool) -> Void
     @Environment(\.locale) private var locale
     @State private var failed = false
@@ -80,13 +74,13 @@ struct MacEntryForm: View {
                 Button("Cancel") { finish(false) }.keyboardShortcut(.cancelAction)
             }
             Button(setup ? LocalizedStringKey("Create account") : "Save expense") {
-                guard let money else { return }
+                guard sourceAvailable, let money else { return }
                 Task { await save(money) }
             }
             .buttonStyle(.borderedProminent)
             .keyboardShortcut(.defaultAction)
             .accessibilityIdentifier("saveEntry")
-            .disabled(money == nil || (setup && name.isEmpty))
+            .disabled(!sourceAvailable || money == nil || (setup && name.isEmpty))
         }
     }
 

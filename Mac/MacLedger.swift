@@ -211,7 +211,7 @@ final class MacLedger {
         busy = true
         defer { busy = false }
         let instant = Date()
-        guard let day = try DomainTimeZone.day(of: instant, in: TimeZone.current.identifier) else {
+        guard let day = try DomainTimeZone.day(of: instant, in: TimeZone.current) else {
             throw DomainValidationError.invalidValue("financial date")
         }
         let command = try makeCommand(read, deviceID, instant, day)
