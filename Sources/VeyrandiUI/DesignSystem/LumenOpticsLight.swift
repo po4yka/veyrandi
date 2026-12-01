@@ -276,12 +276,15 @@
                 let profile = light.profile(at: date, from: responses)
                 Rectangle().fill(.white)
                     .visualEffect { [light, shine] view, proxy in
-                        let frame = proxy.frame(in: .global)
                         let shown = LumenOpticsReach.draws(proxy.size, in: proxy.bounds(of: .scrollView))
-                        let arguments =
-                            shine
-                            ? light.shine(frame: frame, at: date, moment: moment, profile: profile)
-                            : light.pane(frame: frame, at: date, moment: moment, profile: profile)
+                        var arguments: [Shader.Argument] = []
+                        if shown {
+                            let frame = proxy.frame(in: .global)
+                            arguments =
+                                shine
+                                ? light.shine(frame: frame, at: date, moment: moment, profile: profile)
+                                : light.pane(frame: frame, at: date, moment: moment, profile: profile)
+                        }
                         return view.colorEffect(Shader(function: function, arguments: arguments), isEnabled: shown)
                             .opacity(shown ? 1 : 0)
                     }
