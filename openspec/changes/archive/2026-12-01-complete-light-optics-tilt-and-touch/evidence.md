@@ -1,0 +1,38 @@
+# Evidence
+
+| Task | Evidence |
+| --- | --- |
+| 1.1, 1.2 | `Sources/VeyrandiUI/Preferences/NativeDevicePreferences.swift` (`tiltAndTouchEffects`, key `native.tiltAndTouchEffects`, default on), `Sources/VeyrandiUI/DesignSystem/LumenOpticsResponses.swift` (`isOn`), `Sources/VeyrandiUI/DesignSystem/LumenOpticsPage.swift` (the page sets `isOn` and starts or stops the responses), `Sources/VeyrandiUI/Preferences/NativeAppearanceSettings.swift` (the row), and `Sources/VeyrandiUI/Resources/Localizable.xcstrings` ("Tilt and touch effects", "Эффекты наклона и касания") |
+| 2.1 | `App/NativeLightOpticsMotion.swift` gives `UIInterfaceOrientation` with each sample; `LumenOpticsResponses.turned(_:to:)` turns gravity |
+| 3.1 | `-overview-probe-tilt` in `LumenOpticsPage.swift`, in a DEBUG condition; `docs/testing.md` has the argument |
+| 4.1 | `VEYRANDI_SIMULATOR_ID=69DA33B7-2BEB-46CD-9260-F349272E5601 ./tools/test-ios.sh unit VeyrandiShellTests/LumenLoopTests VeyrandiShellTests/NativeDevicePreferencesTests`: exit 0, 14 of 14 tests passed (`.local-output/tests-unit-20261201T114416Z-69581.xcresult` in the worktree of the branch). `aLeanToASideOfTheScreenIsTheSameInEachOrientation` runs for the four orientations, `theSwitchStopsTheReaderAndTheRing` covers the responses object, and `theSwitchIsOnUntilThePersonTurnsItOff` covers the default |
+| 4.2 | `./tools/test-ios.sh ui VeyrandiUITests/NativePreferenceRestartTests/testTiltAndTouchEffectsSwitchIsBelowHapticsAndChanges` on the same Simulator: exit 0, 1 of 1 test passed (`.local-output/tests-ui-20261201T114633Z-73342.xcresult`) |
+| 4.3 | The iPhone 17 Simulator "lumen-kit" (iOS 27.0), Debug build of the branch, the example book, `-light-optics-seed 7`. Captures and scripts are in `.local-output/tilt-touch/` of the worktree. Hero: the lowest value of each of 12 luminance columns in ten captures, against the same value with no tilt. `-overview-probe-tilt 0.3`: the columns between 67 % and 83 % of the width are 8.6 and 8.1 levels of 255 brighter. The switch off, set in Settings with a touch: 0.5 and 0.6. The switch on again: 8.3 and 8.4. Card: `-overview-probe-tilt 0.45 -overview-probe-offset 700` moves the mean color of the right foot of the chart card from (246, 247, 249) to (235, 245, 245). Hold of 1.4 s on a card: 10.52 % of the samples change with the switch on (4.87 % with no touch) and 4.65 % with the switch off (4.67 % with no touch). A swipe that starts on a card scrolls the page (36.97 % of the card area changes) |
+| 4.4 | `mise exec -- ./tools/lint.sh` exit 0; `python3 tools/screen_text_lint.py --check` exit 0; `npm run spec:check` exit 0; `./tools/openspec.sh validate complete-light-optics-tilt-and-touch --strict --no-interactive`: valid; `./tools/verify-release.sh` exit 0 ("Release excludes development galleries and test hooks") |
+| 4.5 | See Review |
+| 5.1 | `docs/design/overview-visual-foundation.md`, `docs/design/spec/09-visual-system.md`, `10-motion-and-feedback.md`, `12-setup-spaces-and-privacy.md`, `15-remaining-implementation-decisions.md`, `docs/design/decision-log.md`, `docs/design/light-optics-research.md`, `docs/design/lumen-elements-plan.md`, `docs/adr/0019-design-system.md`, and `docs/testing.md` |
+
+## Scenarios
+
+| Scenario | Check |
+| --- | --- |
+| Tilt band of the Overview hero threads: tilt to a side; no tilt | Task 4.3, with a held tilt in place of the motion sensor |
+| Switch for the tilt and touch effects: first launch | The default: `theSwitchIsOnUntilThePersonTurnsItOff`. The place and the text: task 4.2 |
+| Switch for the tilt and touch effects: switch off; switch on again | Task 4.3: the band and the ring. The sensor read: `theSwitchStopsTheReaderAndTheRing`, and `LumenOpticsPage` calls `stop()` on each change. The curtain continues to move: the control pairs of task 4.3 change with the switch off |
+| Switch for the tilt and touch effects: restart | The value is in `UserDefaults` through `UserDefaultsPreferenceStore`; `NativeDevicePreferencesTests` covers that the store keeps a value. No UI test restarts the app with the switch off, because a failure of such a test leaves the switch off for each later run on that Simulator |
+| Tilt response of the light optics: landscape orientation | `aLeanToASideOfTheScreenIsTheSameInEachOrientation`: the turn of the gravity vector for each orientation, and the same tilt for a lean to each side. Not checked on a device |
+| Responses stop with the light: switch off | Task 4.3 and `theSwitchStopsTheReaderAndTheRing` |
+| Responses stop with the light: the other scenarios | Not changed by this change; the page still stops the responses when `isActive && animated` is false |
+
+## Review
+
+- An independent review of the patch found no defect in the signs of the turn, in the order of the switch, the start, and the stop, in the concurrency of the reader, or in the binding of the row. Fixed from its findings: the orientation test passed also with no turn for the two landscape orientations, so it now checks the turned vectors and a lean to each side; the UI test turned the switch off across a restart and could leave it off, so it now changes the value and puts it back in one launch. Not a defect: a hold while the light is still sends no ring, because the card and the hem check `light.stopped` before they call the responses. Recorded and not changed: each write of a device preference runs the body of the page of the light optics again; the reader looks for the active window scene for each sample; the DEBUG galleries ignore the switch.
+- The privacy review passed with two notes of low severity. No usage description, permission, or entitlement is necessary for the gravity read; the manifest of the app declares `NSPrivacyAccessedAPICategoryUserDefaults` with the reason `CA92.1`, which covers the new key; no motion or orientation value is stored, logged, or sent; the reader is in the App target only. Notes: a page that goes away with no `onDisappear` call leaves its place in the reader, and the DEBUG galleries ignore the switch.
+- The design review of the row (five captures: English with the switch on and off, Russian in light and in dark appearance, and Russian at the accessibility extra large text size, in `.local-output/tilt-touch/shots/`) found no blocker. Fixed: the row was between the Haptics row and the save state of the appearance preferences, so a failure message was next to a switch that it does not concern, and the row is now below that state; the setting had three names, and the property, the key, and the accessibility identifier now have the name of the switch; the property is now in `NativeDevicePreferences.swift`. Recorded as debt that was there before: the page title, the section header, and the first row are all "Appearance". Questions for the owner: the switch shows on while Reduce Motion or another stop condition keeps the effects off, and a change of the switch has no visible result on the Settings page.
+
+## Gaps
+
+- No check ran on a device. Another session had the iPhone on 2026-12-01, and a Simulator has no motion sensor. The [research record](../../../../docs/design/light-optics-research.md) lists the four device checks with their steps. The check of the landscape orientation needs an iPhone that keeps a compact width in a landscape orientation or an iPad window in a compact width: the iPhone 17 Pro Max has a regular width there and shows no light optics.
+- The captures did not show whether a scroll that starts on a card sends a ring: the page moves below the same pixels. The recognizer is the one of 2026-11-30 and is not changed.
+- VoiceOver was not run on the row. The row is a native `Toggle` with a text label.
+- The checks of task 4.3 ran once, with one pattern of the light.

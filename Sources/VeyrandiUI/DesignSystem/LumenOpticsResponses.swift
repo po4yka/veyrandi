@@ -1,11 +1,14 @@
 #if os(iOS)
-    public import Foundation
+    public import UIKit
 
     @MainActor
     public protocol LumenOpticsMotion: AnyObject {
-        func start(
-            _ owner: ObjectIdentifier,
-            sample: @escaping @MainActor (_ gravity: SIMD3<Double>, _ time: TimeInterval) -> Void)
+        typealias Sample =
+            @MainActor (
+                _ gravity: SIMD3<Double>, _ orientation: UIInterfaceOrientation, _ time: TimeInterval
+            ) -> Void
+
+        func start(_ owner: ObjectIdentifier, sample: @escaping Sample)
         func stop(_ owner: ObjectIdentifier)
     }
 
@@ -24,6 +27,7 @@
         private var touch: (point: SIMD2<Double>, start: Date)?
         private var profile: (query: LumenOpticsProfile.Query, values: [Float])?
         var heldTouch: SIMD4<Double>?
+        var isOn = true
 
         static let settle = 4.0
         static let limit = 0.5
@@ -52,6 +56,7 @@
         }
 
         func touched(at point: SIMD2<Double>) {
+            guard isOn else { return }
             touch = (point, Date())
         }
 
@@ -61,7 +66,19 @@
         }
 
         func start() {
-            motion?.start(ObjectIdentifier(self)) { [weak self] gravity, time in self?.take(gravity, at: time) }
+            guard isOn else { return stop() }
+            motion?.start(ObjectIdentifier(self)) { [weak self] gravity, orientation, time in
+                self?.take(Self.turned(gravity, to: orientation), at: time)
+            }
+        }
+
+        static func turned(_ gravity: SIMD3<Double>, to orientation: UIInterfaceOrientation) -> SIMD3<Double> {
+            switch orientation {
+            case .landscapeRight: SIMD3(-gravity.y, gravity.x, gravity.z)
+            case .portraitUpsideDown: SIMD3(-gravity.x, -gravity.y, gravity.z)
+            case .landscapeLeft: SIMD3(gravity.y, -gravity.x, gravity.z)
+            default: gravity
+            }
         }
 
         func stop() {

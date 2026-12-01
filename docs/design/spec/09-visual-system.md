@@ -317,8 +317,8 @@ decision means the aurora, not the light appearance. Dark appearance is the auro
 in the night: a deep dark page with the aurora on it and the same three layers.
 **Owner decision (2026-11-28):** the next stage of the three layers is light
 optics: a quieter light, and a veil that refracts the light and responds to
-tilt, touch, and scroll. The Overview root in a compact width has it, without the
-tilt and the touch (stage 3 of the [stage boundary](#stage-boundary)).
+tilt, touch, and scroll. The Overview root in a compact width has it, with the
+responses to a tilt and to a touch (stage 3 of the [stage boundary](#stage-boundary)).
 A screen has three layers:
 
 | Layer | What it is | Where |

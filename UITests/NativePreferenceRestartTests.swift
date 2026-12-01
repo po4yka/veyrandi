@@ -72,6 +72,22 @@ final class NativePreferenceRestartTests: XCTestCase {
                 .firstMatch.waitForExistence(timeout: shellTimeout))
     }
 
+    func testTiltAndTouchEffectsSwitchIsBelowHapticsAndChanges() async {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Everyday"),
+            ShellLaunch.english + ["-native-test-auth", "authenticated"])
+        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("appearance", in: app)
+        let haptics = reveal("native.settings.haptics", in: app)
+        let effects = reveal("native.settings.tiltAndTouch", in: app)
+        XCTAssertEqual(effects.label, "Tilt and touch effects")
+        XCTAssertGreaterThanOrEqual(effects.frame.minY, haptics.frame.maxY - 1, "The switch is below Haptics.")
+        if effects.value as? String == "0" { setShellSwitch(effects, to: "1") }
+        setShellSwitch(effects, to: "0")
+        setShellSwitch(effects, to: "1")
+    }
+
     private func reveal(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         let element = app.shellElement(identifier)
         for _ in 0..<4 { guard !element.waitForExistence(timeout: 5) else { break }; app.swipeUp() }

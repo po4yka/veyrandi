@@ -56685,6 +56685,24 @@
         }
       }
     },
+    "Tilt and touch effects" : {
+      "comment" : "Settings switch: the light responds to a tilt of the device and to a hold on a card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilt and touch effects"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эффекты наклона и касания"
+          }
+        }
+      }
+    },
     "Time of day" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -23,6 +23,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.isPresented) private var isPresented
         @Environment(\.lumenOpticsMotion) private var motion
+        @Environment(\.nativeDevicePreferences) private var preferences
         @State private var place = LumenOpticsPlace()
         @State private var loop = LumenLoop()
         @State private var responses = LumenOpticsResponses(motion: nil)
@@ -53,9 +54,15 @@
                     place = value
                 }
                 .onChange(of: animated, initial: true) { loop.set(running: animated, at: .now) }
-                .onChange(of: isActive && animated, initial: true) { _, moves in
+                .onChange(of: [isActive && animated, preferences.tiltAndTouchEffects], initial: true) { _, now in
                     responses.motion = motion
-                    if moves { responses.start() } else { responses.stop() }
+                    responses.isOn = now[1]
+                    if now[0] { responses.start() } else { responses.stop() }
+                    #if DEBUG
+                        if now == [true, true], let tilt = LumenLaunchArgument.double("overview-probe-tilt") {
+                            responses.hold(SIMD2(tilt, 0))
+                        }
+                    #endif
                 }
                 .onDisappear { responses.stop() }
         }

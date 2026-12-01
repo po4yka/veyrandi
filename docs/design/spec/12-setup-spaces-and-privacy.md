@@ -25,7 +25,9 @@ space owns categories and tags, payees, templates, Trash, and export. The person
 all spaces owns these rows. They are appearance and palette, entry mode, reporting
 currency and rate sources, privacy and lock, language and region, notifications,
 backup, sync, and connections. Since 2026-10-05, the person on all spaces also owns
-haptics. The
+haptics. Since 2026-12-01, the Appearance group has the Tilt and touch effects
+switch below Haptics; its value is for the device
+([section 10](10-motion-and-feedback.md)). The
 person in one space owns the dashboard layout and the default account.
 Entry mode is a person-wide preference. The default account is one explicit account
 unit for this person in this space; it includes the currency. Selecting it requires

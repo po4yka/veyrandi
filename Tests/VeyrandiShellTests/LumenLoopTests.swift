@@ -1,6 +1,8 @@
 #if os(iOS)
     import Foundation
     import Testing
+    import UIKit
+    import VeyrandiApplication
     @testable import VeyrandiUI
 
     struct LumenLoopTests {
@@ -70,6 +72,57 @@
             #expect(responses.moment(at: .now).tilt == .zero)
         }
 
+        @Test @MainActor func theSwitchStopsTheReaderAndTheRing() {
+            let reader = LumenLoopTestReader()
+            let responses = LumenOpticsResponses(motion: reader)
+            responses.start()
+            #expect(reader.samples.count == 1)
+            responses.isOn = false
+            responses.start()
+            #expect(reader.samples.isEmpty)
+            responses.touched(at: SIMD2(120, 340))
+            #expect(responses.moment(at: .now).touch.w == 0)
+            responses.isOn = true
+            responses.start()
+            responses.touched(at: SIMD2(120, 340))
+            #expect(reader.samples.count == 1)
+            #expect(responses.moment(at: .now).touch.w == 1)
+        }
+
+        @Test @MainActor func theSwitchIsOnUntilThePersonTurnsItOff() {
+            let preferences = NativeDevicePreferences(store: NativeMemoryPreferenceStore())
+            #expect(preferences.tiltAndTouchEffects)
+            preferences.tiltAndTouchEffects = false
+            #expect(!preferences.tiltAndTouchEffects)
+        }
+
+        @Test(arguments: [
+            (UIInterfaceOrientation.portrait, SIMD3(0.0, -1.0, 0.0), SIMD3(1.0, 0.0, 0.0)),
+            (.landscapeRight, SIMD3(-1.0, 0.0, 0.0), SIMD3(0.0, -1.0, 0.0)),
+            (.portraitUpsideDown, SIMD3(0.0, 1.0, 0.0), SIMD3(-1.0, 0.0, 0.0)),
+            (.landscapeLeft, SIMD3(1.0, 0.0, 0.0), SIMD3(0.0, 1.0, 0.0)),
+        ])
+        @MainActor func aLeanToASideOfTheScreenIsTheSameInEachOrientation(
+            hold: (orientation: UIInterfaceOrientation, down: SIMD3<Double>, right: SIMD3<Double>)
+        ) throws {
+            let back = SIMD3(0.0, 0.0, -1.0)
+            #expect(LumenOpticsResponses.turned(hold.down, to: hold.orientation) == SIMD3(0, -1, 0))
+            #expect(LumenOpticsResponses.turned(hold.right, to: hold.orientation) == SIMD3(1, 0, 0))
+            #expect(LumenOpticsResponses.turned(back, to: hold.orientation) == back)
+            for side in [1.0, -1.0] {
+                let reader = LumenLoopTestReader()
+                let responses = LumenOpticsResponses(motion: reader)
+                responses.start()
+                let sample = try #require(reader.samples.values.first)
+                sample(hold.down, hold.orientation, 10)
+                #expect(responses.moment(at: .now).tilt == .zero)
+                sample(hold.down * cos(0.2) + hold.right * (side * sin(0.2)), hold.orientation, 10.5)
+                let tilt = responses.moment(at: .now).tilt
+                #expect(tilt.x * side > 0.05 && tilt.x * side < 0.2)
+                #expect(abs(tilt.y) < 1e-9)
+            }
+        }
+
         @Test @MainActor func aPageStopsOnlyItsOwnPlaceInTheSharedReader() {
             let reader = LumenLoopTestReader()
             let first = LumenOpticsResponses(motion: reader)
@@ -87,9 +140,9 @@
 
     @MainActor
     private final class LumenLoopTestReader: LumenOpticsMotion {
-        var samples: [ObjectIdentifier: @MainActor (SIMD3<Double>, TimeInterval) -> Void] = [:]
+        var samples: [ObjectIdentifier: Sample] = [:]
 
-        func start(_ owner: ObjectIdentifier, sample: @escaping @MainActor (SIMD3<Double>, TimeInterval) -> Void) {
+        func start(_ owner: ObjectIdentifier, sample: @escaping Sample) {
             samples[owner] = sample
         }
 

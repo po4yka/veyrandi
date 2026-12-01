@@ -210,7 +210,7 @@ The token table of section 10 stays. The Lumen values that are literals today be
 
 The thermal state and Dim Flashing Lights are new stop conditions. Today the loops read Reduce Motion, Low Power Mode, the scene phase, and the visibility only. Since the hero kit (2026-11-29), a hero loop reads the thermal state also (`LumenLoopGate`); the aurora does not.
 
-**Owner decisions (2026-11-28):** Settings gets one switch for the tilt response, next to the Haptics switch, on by default. Its name is "Tilt effects" in English and "Эффекты наклона" in Russian. It stops only the read of the device attitude and each tilt response. The lens, the ring, the scroll shear, and the loops stay; Reduce Motion stops them. Reduce Motion, Low Power Mode, and the thermal state stop the tilt response also when the switch is on. Its place belongs to section 12.
+**Owner decisions (2026-11-28):** Settings gets one switch for the tilt response, next to the Haptics switch, on by default. Its name is "Tilt effects" in English and "Эффекты наклона" in Russian. It stops only the read of the device attitude and each tilt response. The lens, the ring, the scroll shear, and the loops stay; Reduce Motion stops them. Reduce Motion, Low Power Mode, and the thermal state stop the tilt response also when the switch is on. Its place belongs to section 12. The owner decision of 2026-12-01 replaces the name and the scope: the switch is "Tilt and touch effects", and it stops the ring of a touch also ([decision log](decision-log.md)).
 
 ### 1.4 Refit proposals
 
