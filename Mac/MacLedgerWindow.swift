@@ -84,8 +84,15 @@ struct MacLedgerWindow: View {
             selectedUnit = nil
             entryInput = MacEntryInput()
         }
-        .task { await ledger.open() }
-        .task { for await _ in MacAgentSignal.changes() { await ledger.reload() } }
+        .task {
+            let changes = MacAgentSignal.changes()
+            if ledger.read == nil {
+                await ledger.open()
+            } else {
+                await ledger.reload()
+            }
+            for await _ in changes { await ledger.reload() }
+        }
         .task(id: active && ledger.status.enabled) {
             guard active, ledger.status.enabled else { return }
             while !Task.isCancelled {

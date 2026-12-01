@@ -40,6 +40,24 @@ final class MacAgentAccessTests: XCTestCase {
         revokeGrant(in: window)
     }
 
+    func testReopenedWindowReadsAnExpenseCommittedWithAllWindowsClosed() throws {
+        continueAfterFailure = false
+        let book = UUID().uuidString
+        let app = XCUIApplication()
+        let window = openBook(app, book: book)
+        let token = makeEditGrant(in: window, app: app)
+        window.buttons["Done"].click()
+        app.typeKey("w", modifierFlags: .command)
+        XCTAssertTrue(window.waitForNonExistence(timeout: 5))
+        let close = try handOff(token, book: book, marker: "CLOSED", acknowledged: true)
+        defer { close() }
+        app.typeKey("n", modifierFlags: .command)
+        let reopened = app.windows.firstMatch
+        reopened.staticTexts["Journal"].click()
+        XCTAssertTrue(reopened.staticTexts["Agent expense"].waitForExistence(timeout: 10))
+        revokeGrant(in: reopened)
+    }
+
     func testAnAgentReadsTheBookOfItsGrantWhileTheWindowShowsADifferentBook() throws {
         continueAfterFailure = false
         let book = UUID().uuidString

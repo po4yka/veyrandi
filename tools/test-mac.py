@@ -61,6 +61,18 @@ def add_expense(executable, book, fifo):
     return env
 
 
+def acknowledge(fifo):
+    ack = Path(fifo).with_name(Path(fifo).name.replace("agent-handoff-", "agent-ack-"))
+    with os.fdopen(os.open(ack, os.O_WRONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "wb") as stream:
+        stream.write(bytes([1]))
+
+
+def write_with_windows_closed(executable, book, fifo):
+    env = add_expense(executable, book, fifo)
+    acknowledge(fifo)
+    return env
+
+
 def read_other_book(executable, book, fifo):
     env = handoff_env(book, fifo)
     overview = request(executable, env, "overview", {})["result"]["structuredContent"]
@@ -70,9 +82,7 @@ def read_other_book(executable, book, fifo):
     records = request(executable, env, "search_records", {})["result"]["structuredContent"]["records"]
     if sorted(record.get("note") or "" for record in records) != ["77", "Agent expense"]:
         raise RuntimeError("The search did not return the records of the book of the grant")
-    ack = Path(fifo).with_name(Path(fifo).name.replace("agent-handoff-", "agent-ack-"))
-    with os.fdopen(os.open(ack, os.O_WRONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "wb") as stream:
-        stream.write(bytes([1]))
+    acknowledge(fifo)
     return env
 
 
@@ -152,11 +162,11 @@ def grant_tests(plan, results, command, selection):
         account_test = None
         fault_id = str(uuid.uuid4()).upper() + ".json"
         agents = {"HANDOFF": add_expense, "PROPOSAL": propose_records, "ACCOUNT": propose_first_account,
-                  "OTHERBOOK": read_other_book}
+                  "OTHERBOOK": read_other_book, "CLOSED": write_with_windows_closed}
         with subprocess.Popen(command + arguments, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as build:
             for line in build.stdout:
                 print(re.sub(r"vyr_[a-zA-Z0-9_-]{43}", "[redacted]", line), end="", flush=True)
-                handoff = re.search(r"VEYRANDI_AGENT_(HANDOFF|PROPOSAL|ACCOUNT|OTHERBOOK) book=([a-fA-F0-9-]+) fifo=(.+)", line)
+                handoff = re.search(r"VEYRANDI_AGENT_(HANDOFF|PROPOSAL|ACCOUNT|OTHERBOOK|CLOSED) book=([a-fA-F0-9-]+) fifo=(.+)", line)
                 if handoff:
                     book, fifo = handoff[2], handoff[3].strip()
                     granted.append(agents[handoff[1]](executable, book, fifo))
