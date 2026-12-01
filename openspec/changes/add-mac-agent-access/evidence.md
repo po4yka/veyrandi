@@ -577,3 +577,49 @@ Recorded and not changed:
 - The digest comparison is not constant-time. The token has 256 random bits and the access is local.
 
 Not checked: the entitlements of a signed build, the App Store privacy answers, and the current Apple page of required-reason categories (the review used the five categories that the `privacy-reasons` rule holds).
+
+## Write checks: repeated writes, stale entities, and duplicate transfers (2026-12-01)
+
+Base: `main` at `d87537d1b`, branch `feat/agent-write-checks`. Logs are in `.local-output/add-mac-agent-access/` of the main checkout.
+
+### Task 5.4: duplicate check for transfers
+
+`NativeEntryDuplicate.match` returned no match for a transfer. It now compares a transfer with the active transfers of the same date and amount that take the money out of the same account. The return transfer, an expense of the same amount, and the fee of a transfer are not matches. The entry form of the app uses the same function, so its duplicate hint now also shows for a transfer; the hint does not block Save. `docs/adr/0022-entry.md` holds the rule.
+
+| Scenario | Test | Result |
+| --- | --- | --- |
+| Transfer match of the function | `NativeEntryDuplicateTests.aSameDaySameAmountTransferFromTheAccountIsAPossibleDuplicate` | passed |
+| Statement imported two times: ten rows, ten records named, ten records in the book | `NativeAgentWriteToolsTests.likelyDuplicatesStopAnAddUnlessARowAllowsIt` | passed |
+| Intended duplicate | the same test, and for a transfer `NativeAgentWriteGuardTests.aRepeatedTransferIsADuplicateAndTheReturnTransferIsNot` | passed |
+| Permission for one row only: the error names the second row | `NativeAgentWriteToolsTests.likelyDuplicatesStopAnAddUnlessARowAllowsIt` | passed |
+| A transfer sent two times: the error names the row and its record; the return transfer commits | `NativeAgentWriteGuardTests.aRepeatedTransferIsADuplicateAndTheReturnTransferIsNot` | passed |
+
+The check reads the book of the commit attempt: `NativeAgentWrite` builds the add again from a new read after a conflict of the read basis.
+
+### Task 5.3: repeated writes and stale entities
+
+| Scenario | Test | Result |
+| --- | --- | --- |
+| Request sent again; identifier used for a different input | `NativeAgentWriteToolsTests.aRepeatedWriteChangesNothingAndADifferentInputConflicts` | passed |
+| Identifier that the book purged: conflict on `operationId`, and the message tells the agent to use a new identifier | `NativeAgentWriteReceiptTests.reopeningAfterALostCommitReplyRecoversTheResultUntilPurge` | passed |
+| Entity changed in the Mac window: the conflict names the record and its current revision, and the record holds the edit of the person | `NativeAgentWriteGuardTests.anEditOfThePersonStopsAStaleWriteAndAnUnrelatedChangeDoesNot` | passed |
+| Unrelated change in the Mac window: the change of the agent commits | the same test | passed |
+| Two agent processes: the book holds both records | `VeyrandiCLIAgentTests.twoAgentProcessesBothAddTheirRecords`, with two `veyrandi mcp` processes | passed |
+
+In the new stale-entity test the agent server has its own handle on the store files, and the edits of the person go through a second handle, as the Mac window and an agent process do. The Mac window itself was not open in a test.
+
+### Commands
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Package builds | `swift build --target` for `VeyrandiApplicationTests`, `VeyrandiPersistenceTests`, `VeyrandiCLITests`, and `swift build --product veyrandi` | 0, 0, 0, 0 | built | `writes-build-*.log` |
+| Duplicate match | the Swift Testing helper on `VeyrandiApplicationTests` with the filter `NativeEntryDuplicateTests\|NativeEntryRepeatSourceTests` | 0 | 8 tests in 2 suites passed | `writes-test-VeyrandiApplicationTests.log` |
+| Agent server | the same helper on `VeyrandiPersistenceTests` with the filter `NativeAgent` | 0 | 89 tests in 16 suites passed | `writes-test-VeyrandiPersistenceTests.log` |
+| Command-line host | the same helper on `VeyrandiCLITests` with the filter `VeyrandiCLIAgentTests` | 0 | 5 tests in 1 suite passed | `writes-test-VeyrandiCLITests.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `writes-lint.log` |
+| Tool tests | `mise exec -- python3 tools/run-python-tests.py` | 0 | 537 tests, no failure | `writes-python-tests.log` |
+| Project | `mise exec -- python3 tools/verify-project.py` | 0 | `Xcode project matches project.yml.` | none |
+
+Each bundle ran through `swiftpm-testing-helper` of the selected Xcode, because `swift test` builds each test target and `VeyrandiUI` does not build with the package tools on this Mac.
+
+Not checked: the duplicate hint of a transfer on a Simulator, and the complete `VeyrandiApplicationTests` bundle.

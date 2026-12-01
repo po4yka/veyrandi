@@ -28,8 +28,8 @@ Host note: whole-package `swift test` fails on this host. Build one test target,
 
 - [x] 5.1 Implement the write flow of design.md for `add_records`, `update_records`, `trash_records`, and `restore` on the app builders, with the preview flag. Verify with server tests for each scenario of "Write tools build complete commands" and "A preview changes nothing".
 - [x] 5.2 Implement `apply` for the 22 entity kinds and reject the other kinds. Verify with server tests for the category-and-budget, review-bound, book-mismatch, and invalid-third-operation scenarios, and with one test that walks each operation kind and checks its accept or reject outcome.
-- [ ] 5.3 Verify the replay, different-input, purged-identifier, stale-entity, unrelated-change, and two-process scenarios with server tests and one `VeyrandiCLITests` process test.
-- [ ] 5.4 Extend `NativeEntryDuplicate.match` to transfers and use it for each row of an add. Verify with `VeyrandiApplicationTests` cases for transfers and with server tests for the three duplicate scenarios.
+- [x] 5.3 Verify the replay, different-input, purged-identifier, stale-entity, unrelated-change, and two-process scenarios with server tests and one `VeyrandiCLITests` process test.
+- [x] 5.4 Extend `NativeEntryDuplicate.match` to transfers and use it for each row of an add. Verify with `VeyrandiApplicationTests` cases for transfers and with server tests for the three duplicate scenarios.
 - [x] 5.5 Record the grant name and reason in the command and enforce the three write limits from the journal and the proposal store. Verify with server tests for the reason, write rate, entity limit, and waiting proposal scenarios.
 
 - [ ] 5.6 Add `origin` to `LedgerEvent` with its wire form, set it with the grant name in `add_records`, and show it in the record detail of `VeyrandiUI`. Verify with `VeyrandiCoreTests` and `VeyrandiPersistenceTests` cases for the value and its round trip, server tests for both scenarios of "Records that an agent created are marked", and the record detail snapshot.
