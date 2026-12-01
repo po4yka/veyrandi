@@ -13,7 +13,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 ./tools/openspec.sh --version
 ```
 
-Node 26.13.1 is pinned in `.mise.toml`. OpenSpec 2.0.0 is an exact npm development
+Node 26.13.1 is pinned in `.mise.toml`. OpenSpec 2.1.1 is an exact npm development
 dependency; `package-lock.json` pins its transitive packages and integrity values.
 The wrapper uses only that local CLI, disables telemetry and update checks for
 its process, and stops with installation instructions if the CLI is absent.
@@ -143,7 +143,11 @@ source for supported flags at the pinned version. Primary upstream references:
 
 For an upgrade, change the exact npm dependency and lock, review the upstream
 diff, and generate integrations in a temporary project with the pinned local
-CLI and `--tools claude,codex --profile core`. Copy the generated shared skills
+CLI and `--tools claude,codex --profile core --scope project`. Without
+`--scope project`, OpenSpec 2.1 writes the skills into the home folder for all
+projects; set `HOME` to a temporary folder for the generation. Merge the
+difference between the stock skills of the two versions into the tracked copies,
+so that the recorded local changes stay. Copy the generated shared skills
 and the `.openspec-target` marker, retain their MIT licenses, and update `skills-lock.json` hashes
 and provenance. Preserve the Claude directory link, existing skills, root guides,
 and project context. Validate the regenerated instructions and run the gates.

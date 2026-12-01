@@ -145,7 +145,7 @@ contracts. Implement the smallest complete slice, select coverage and validation
 through [docs/testing.md](docs/testing.md), and reuse results while their inputs
 remain unchanged. Archive only completed work. Normal CI retains its full gate.
 
-OpenSpec 2.0.0 is a locked development dependency. Use the local wrapper:
+OpenSpec 2.1.1 is a locked development dependency. Use the local wrapper:
 
 ```sh
 ./tools/openspec.sh list --specs
