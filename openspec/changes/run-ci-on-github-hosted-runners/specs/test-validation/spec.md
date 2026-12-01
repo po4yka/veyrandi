@@ -2,7 +2,7 @@
 
 ### Requirement: Measured hosted CI phase bounds
 
-CI SHALL keep admitted execution bounded at 60 minutes for source checks, 15 for Release exclusions, 240 for semantic analysis, 30 for signed preparation, 75 for the signed build of a native lane, 50 for each native lane, 10 for final verification and 20 for explicit candidate recording. Each outer step SHALL allow its unchanged execution cap and five minutes of bounded ownership cleanup. Each job limit SHALL be 350 minutes or less and SHALL cover every declared step bound. A timeout SHALL fail without omitting tests or granting acceptance. Existing native coordinators SHALL own their timeout in process, without a second subprocess coordinator that can kill them before their separately owned children are reaped.
+CI SHALL keep admitted execution bounded at 60 minutes for source checks, 60 for Release exclusions, 240 for semantic analysis, 30 for signed preparation, 75 for the signed build of a native lane, 50 for each native lane, 10 for final verification and 20 for explicit candidate recording. Each outer step SHALL allow its unchanged execution cap and five minutes of bounded ownership cleanup. Each job limit SHALL be 350 minutes or less and SHALL cover every declared step bound. A timeout SHALL fail without omitting tests or granting acceptance. Existing native coordinators SHALL own their timeout in process, without a second subprocess coordinator that can kill them before their separately owned children are reaped.
 
 #### Scenario: Full semantic work exceeds the old bound
 

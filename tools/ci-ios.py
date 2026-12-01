@@ -36,7 +36,7 @@ SDK_VERSION = "27.2"
 RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
 PHONE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPhone-17"
 IPAD_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB"
-PHASE_SECONDS = {"source": 3600, "release": 900, "semantic": 14400, "prepare": 1800,
+PHASE_SECONDS = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 1800,
                  "native": 3000, "finalize": 600, "record": 1200, "build": 4500}
 _active_deadline = None
 

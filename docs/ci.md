@@ -32,7 +32,7 @@ On the virtual machine of a hosted runner, Vision cannot load accurate text reco
 
 `build-gate` is the owner's local build slot. It does not exist on a hosted runner, and no workflow uses it. `tools/ci-ios.py` skips its gate check when `GITHUB_ACTIONS` is `true` and keeps the check for local use.
 
-The job limits are: source 350 minutes, preparation 350, native lane 300, final verification 120, explicit recording 200. The named step limits are the execution limit plus five minutes for bounded ownership cleanup: 60 minutes for source checks, 15 for Release exclusions, 240 for semantic analysis, 30 for signed preparation, 75 for the per-lane signed build, 50 for each native lane, 10 for final verification and 20 for explicit candidate recording. `tools/ci-ios.py` enforces these limits in process and retains ownership of its child processes and devices. A deadline fails the phase; it does not omit tests or grant acceptance. These are upper failure bounds, not expected durations.
+The job limits are: source 350 minutes, preparation 350, native lane 300, final verification 120, explicit recording 200. The named step limits are the execution limit plus five minutes for bounded ownership cleanup: 60 minutes for source checks, 60 for Release exclusions, 240 for semantic analysis, 30 for signed preparation, 75 for the per-lane signed build, 50 for each native lane, 10 for final verification and 20 for explicit candidate recording. `tools/ci-ios.py` enforces these limits in process and retains ownership of its child processes and devices. A deadline fails the phase; it does not omit tests or grant acceptance. These are upper failure bounds, not expected durations.
 
 ## Runtime evidence
 

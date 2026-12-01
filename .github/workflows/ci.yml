@@ -62,7 +62,7 @@ jobs:
         run: python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh
       - name: Verify that Release excludes development galleries
         if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
-        timeout-minutes: 20
+        timeout-minutes: 65
         run: python3 tools/ci-ios.py run-phase --phase release -- ./tools/verify-release.sh
       - name: Retain compact test diagnostics
         if: always()

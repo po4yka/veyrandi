@@ -1612,7 +1612,7 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp()
             signal.signal(signal.SIGALRM, previous)
 
     def test_native_public_commands_install_their_cap_in_process_before_identity(self):
-        expected = {"source": 3600, "release": 900, "semantic": 14400, "prepare": 1800,
+        expected = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 1800,
                     "native": 3000, "finalize": 600, "record": 1200, "build": 4500}
         self.assertEqual(self.module.PHASE_SECONDS, expected)
         with tempfile.TemporaryDirectory() as directory:
@@ -1716,7 +1716,7 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("python3 tools/ci-ios.py execute", native)
         self.assertIn("python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh", jobs["source"])
         self.assertIn("python3 tools/ci-ios.py run-phase --phase release -- ./tools/verify-release.sh", jobs["source"])
-        self.assertIn("if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}\n        timeout-minutes: 20", jobs["source"])
+        self.assertIn("if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}\n        timeout-minutes: 65", jobs["source"])
         self.assertIn("timeout-minutes: 350", jobs["prepare"])
         self.assertIn("timeout-minutes: 245", jobs["prepare"])
         self.assertIn("python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh", jobs["prepare"])

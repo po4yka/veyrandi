@@ -15,7 +15,7 @@ class CIPhaseBudgetTests(unittest.TestCase):
     def test_heavy_steps_cover_admission_unchanged_execution_and_cleanup(self):
         phases = [
             ("source", "Check source, specifications, and tests", 60),
-            ("source", "Verify that Release excludes development galleries", 15),
+            ("source", "Verify that Release excludes development galleries", 60),
             ("prepare", "Build all test targets and run Swift semantic analysis", 240),
             ("prepare", "Sign and discover all eleven test targets", 30),
             ("native", "Build signed products for this lane", 75),
