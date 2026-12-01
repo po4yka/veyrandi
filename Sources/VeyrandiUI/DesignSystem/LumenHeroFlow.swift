@@ -121,17 +121,19 @@
                 tint: Lumen.tint(palette), dark: colorScheme == .dark, plain: contrast == .increased, line: line)
             let still = LumenHeroCurrentShape(lit: lit, progress: progress, time: nil, mood: mood, wave: wave)
             let paint = LumenHeroCurrentPaint(mood: mood, kit: kit, lit: still.litCount, spent: spent)
-            return LumenHeroClock(speed: LumenHeroThreads.speed(pace: pace)) { time in
-                let flow = time ?? 0
-                let frame = LumenHeroCurrentFrame(
-                    shape: LumenHeroCurrentShape(lit: lit, progress: progress, time: flow, mood: mood, wave: wave),
-                    paint: paint, time: flow)
-                Canvas(rendersAsynchronously: true) { @Sendable context, size in
-                    frame.draw(in: &context, size: size)
+            return GeometryReader { _ in
+                LumenHeroClock(speed: LumenHeroThreads.speed(pace: pace)) { time in
+                    let flow = time ?? 0
+                    let frame = LumenHeroCurrentFrame(
+                        shape: LumenHeroCurrentShape(lit: lit, progress: progress, time: flow, mood: mood, wave: wave),
+                        paint: paint, time: flow)
+                    Canvas(rendersAsynchronously: true) { @Sendable context, size in
+                        frame.draw(in: &context, size: size)
+                    }
+                    .lumenHeroBand()
                 }
-                .frame(height: LumenHeroCurrentShape.height)
-                .lumenHeroBand()
             }
+            .frame(height: LumenHeroCurrentShape.height)
             .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
         }
     }

@@ -172,7 +172,7 @@ State of the gates:
 
 | Element | Gate 4 | Gate 5 (12.5 % at most) | Gate 7 |
 | --- | --- | --- | --- |
-| The current | No hitch at 30 frames each second | **Not met: about 25 %** | Open |
+| The current | No hitch at 30 frames each second | **Not met: about 25 %; 16 % to 17 % after the correction below** | Open |
 | The spectrum | No hitch | Met: 5.6 % | Open |
 | The hem | No hitch | Met: 6.2 % | Open |
 | The reserve | Not measured | Not measured | Open |
@@ -187,7 +187,39 @@ Findings:
 - **The reserve was not measured.** A prepared book gives a budget with no limit, and the lead of the Planning root then shows no reserve. A budget with a limit needs taps, which `devicectl` cannot do.
 - **Not measured:** each motion that an event starts (the cast of the chip, the film of the goal, the ink bleed of the reserve), a scroll of the Analytics, Capital, and Planning roots, and a Release build.
 
-Not changed in the code: the cost of the Overview root and the phase of the two loops. They need a decision on the structure of the page or on a separate host for a loop.
+### Correction of the current (2026-12-01)
+
+A call tree of the main thread, from the same traces, gives the cause of the cost of the current. With the hero loop only, the main thread uses 23.7 % of one core: 11.3 % in the attribute graph (`AG::Subgraph::update` and `AG::Graph::propagate_dirty`), 4.0 % in the drawing code, and 3.2 % in the display list. The second finding above gave the display list as the cause; that was the smaller part. The closure of the timeline held the Canvas with its height and its highlight band. A layout value that the closure makes is new for each frame, so each frame marked the layout of the page above it as changed, and SwiftUI examined that layout again.
+
+The hero loop only, on the Overview root, with each structure:
+
+| Structure of the loop of the current | Cost |
+| --- | --- |
+| The height and the band in the closure (before the correction) | 28.0 % |
+| The band in the closure, the height outside | 23.8 % |
+| The height in the closure, no band | 23.4 % |
+| The Canvas only in the closure, no band | 15.5 % |
+| The band around the timeline, with one loop time for the band copy | 23.9 % |
+| The clock in a `GeometryReader` with the height outside (the correction) | 16.2 % to 17.3 % |
+
+The size of a `GeometryReader` does not come from its content, so the change of each frame stops there. The band stays as it was.
+
+| Overview root, after the correction | Cost | Frames each second |
+| --- | --- | --- |
+| The hero loop only | 16.2 % to 17.3 % (was 23.6 % to 28.0 %) | 30 |
+| The page light only | 21.1 % (no change) | 30 |
+| The two loops, timelines in phase | 30.4 % to 32.2 % (was 40.9 %) | 30 |
+| The two loops, timelines not in phase | 34.2 % to 37.3 % (46.1 % with the structure of row 5 of the table above, which costs as much as the structure before the correction) | 60 |
+
+Gate 5 stays not met for the current: 16 % to 17 % against 12.5 %. What stays is the drawing of the threads (4 % on the main thread and about 5 % on the render threads) and the display list of the page (3.4 %). With the light on and the timelines in phase, the hero loop adds 9 to 11 points to the cost of the page.
+
+Tried and not kept:
+
+- **A timeline schedule on one fixed grid for each loop.** The display showed 33 to 43 frames each second with the two loops, and the cost did not go down.
+- **A restart of each timeline when one loop starts.** In one of three launches the two loops were not in phase. The times of two `TimelineView` loops drift: in one trace the display went from 60 to 37 frames each second with no event.
+- **A stop of the loop of a card that is not on screen.** The page light went from 21.0 % to 18.5 %, but the light alone then showed 60 frames each second, because a card that starts again has a new phase.
+
+Not changed: the phase of the two loops, the cost of the page light of the Overview root, and the drawing cost of the current. The phase is by chance for each launch and is worth 4 to 6 points on the Overview root.
 
 ## Limits of this evidence
 
