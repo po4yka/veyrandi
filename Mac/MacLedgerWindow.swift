@@ -254,11 +254,6 @@ extension MacLedgerWindow {
         }
     }
 
-    private func displayDate(_ day: FinancialDate) -> Date? {
-        Calendar(identifier: .gregorian).date(
-            from: DateComponents(year: day.year, month: day.month, day: day.day, hour: 12))
-    }
-
     @ViewBuilder private func journal(_ book: LedgerBook) -> some View {
         let events = book.events.filter {
             $0.metadata.state.hasFinancialEffect && $0.components.contains { $0.purpose == .expense }
@@ -276,10 +271,8 @@ extension MacLedgerWindow {
                             } else {
                                 Text("Expense")
                             }
-                            if let date = displayDate(event.dates.financialDate) {
-                                Text(date, format: .dateTime.day().month().year())
-                                    .font(.callout).foregroundStyle(.secondary)
-                            }
+                            MacFinancialDateText(day: event.dates.financialDate)
+                                .font(.callout).foregroundStyle(.secondary)
                         }
                         Spacer()
                         let amounts = MacJournalAmounts.expenses(in: event.components)
