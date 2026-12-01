@@ -32,7 +32,7 @@ Host note: whole-package `swift test` fails on this host. Build one test target,
 - [x] 5.4 Extend `NativeEntryDuplicate.match` to transfers and use it for each row of an add. Verify with `VeyrandiApplicationTests` cases for transfers and with server tests for the three duplicate scenarios.
 - [x] 5.5 Record the grant name and reason in the command and enforce the three write limits from the journal and the proposal store. Verify with server tests for the reason, write rate, entity limit, and waiting proposal scenarios.
 
-- [ ] 5.6 Add `origin` to `LedgerEvent` with its wire form, set it with the grant name in `add_records`, and show it in the record detail of `VeyrandiUI`. Verify with `VeyrandiCoreTests` and `VeyrandiPersistenceTests` cases for the value and its round trip, server tests for both scenarios of "Records that an agent created are marked", and the record detail snapshot.
+- [x] 5.6 Add `origin` to `LedgerEvent` with its wire form, set it with the grant name in `add_records`, and show it in the record detail of `VeyrandiUI`. Verify with `VeyrandiCoreTests` and `VeyrandiPersistenceTests` cases for the value and its round trip, server tests for both scenarios of "Records that an agent created are marked", and the record detail snapshot.
 
 ## 6. Proposals
 

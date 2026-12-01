@@ -623,3 +623,56 @@ In the new stale-entity test the agent server has its own handle on the store fi
 Each bundle ran through `swiftpm-testing-helper` of the selected Xcode, because `swift test` builds each test target and `VeyrandiUI` does not build with the package tools on this Mac.
 
 Not checked: the duplicate hint of a transfer on a Simulator, and the complete `VeyrandiApplicationTests` bundle.
+
+## Origin of a record that an agent added (2026-12-01)
+
+Base: `main` at `f9a355e80`, branch `feat/agent-record-origin`. Logs are in `.local-output/add-mac-agent-access/` of the main checkout.
+
+### Task 5.6: what changed
+
+- `LedgerEvent` holds `origin: LedgerEventOrigin?` with the grant name, a label of at most 60 characters. Its archive form is `LedgerWireEvent.origin`. An event of the person has no origin.
+- The book keeps the origin of the first save in `rebasedEvent`, so the builders of the app that rebuild an event do not carry it. `LedgerRestoreRecords`, the refund link removal, and the deposit return correction pass it on.
+- `add_records` sets the origin through `NativeEntryDraft.origin`. `apply` replaces the origin of each event in its input with the grant name.
+- The record detail shows the row "Added by agent" with the grant name (`NativeRecordOriginRow`), in English and Russian.
+
+| Scenario or rule | Test | Result |
+| --- | --- | --- |
+| Agent adds a record: the stored record holds the grant name after the store opens again | `NativeAgentRecordOriginTests.aRecordThatAnAgentAddedHoldsTheGrantNameAndAChangedRecordOfThePersonDoesNot` | passed |
+| Agent changes a record of the person: no origin, and the command history holds the grant name | the same test | passed |
+| A record of an approved proposal holds the grant name | `NativeAgentProposalTests.anApprovedProposalIsInTheBookWithItsGrantAndTheAgentReadsItsState` | passed |
+| The origin stays after an edit of the person and after trash and restore | `NativeAgentRecordOriginTests.theOriginStaysAfterAnEditOfThePersonAndAfterTrashAndRestore` | passed |
+| `apply` gives a new record the grant name, ignores a different name in its input, and cannot mark a record of the person | `NativeAgentRecordOriginTests.applyGivesANewRecordTheGrantNameAndCannotMarkARecordOfThePerson` | passed |
+| Limits of the name; an edit keeps the origin of the first save; a restored book keeps it | `LedgerEventOriginTests`, three cases | passed |
+| The archive returns an event with its origin and refuses an invalid name | `LedgerWireEventOriginTests.originReturnsFromTheArchive` | passed |
+| The record detail row: light, dark, Russian, a long name, and the long name at AX3 | `RecordOriginSnapshotTests`, five images of the profile `xcode27.1-ios27.0` | passed in comparison mode |
+
+### Review findings and their outcomes
+
+An independent review of the patch found no blocker. Fixed from it:
+
+- `apply` accepts the kind `event`, so an agent could add a record with no origin or with a different name. `apply` now sets the origin from the grant.
+- The deposit return correction of a restore from the trash built its event with no origin and no `bankImportRow`. It now passes the two values. No test covers this path.
+
+The design review of the row (`design-reviewer`, with the five images in `.local-output/add-mac-agent-access/origin-design/`) found no blocker. Fixed from it: the row is a `LabeledContent` as its neighbors are, and has no layout of its own. The first render of the row found the reason to check this: a long name at AX3 was cut outside a list; in a list the system layout puts the name below the label and wraps it.
+
+Recorded and not changed:
+
+- The label and the name of the row have the secondary ink, as the "Added by" row above it. The other rows of the detail give the secondary ink to the value only. One decision is necessary for the two rows.
+- The spec names an "AI-handled mark". The row with the text is the mark; the design documents define no symbol for it.
+- In a shared book, a record of an agent of a different member can show the "Added by" row and the "Added by agent" row.
+- On the Mac review page, the changed fields of a proposed record now have the line `origin.agent`.
+- The canonical form of the `get` tool now holds the origin of a record.
+
+### Commands
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Package tests | the Swift Testing helper on the complete bundles `VeyrandiCoreTests`, `VeyrandiApplicationTests`, `VeyrandiPersistenceTests`, `VeyrandiCLITests` | 0, 0, 0, 0 | 1885, 1735, 561, and 11 tests passed | `origin-test-*.log`, `origin-build-*.log` |
+| Snapshot candidates | `./tools/record-snapshots.sh` on the dedicated Simulator | 0 | 84 candidates verified; the 79 earlier images did not change | `origin-record-5.log` |
+| Snapshot comparison | `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/RecordOriginSnapshotTests` | 0 | 5 of 5 tests passed | `origin-snapshot-compare.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `origin-lint.log` |
+| Project | `mise exec -- python3 tools/verify-project.py` | 0 | `Xcode project matches project.yml.` | none |
+
+`mise exec -- python3 tools/run-python-tests.py` exits with 1 on this base (`origin-python-tests.log`). The failures are the rule `action-pins` and the generator version of the OpenSpec skills. The two come from the dependency updates `9cdcf8cde` and `e6eee1a04` on `main`; this change has no edit in those files. The tests of the recording inventory pass.
+
+Not checked: the row in the record detail of the installed app (no UI test adds a record of an agent to a test book), VoiceOver, the xxL text size, a long Cyrillic name, a device, the Mac UI tests, and a sync between two devices with an origin.
