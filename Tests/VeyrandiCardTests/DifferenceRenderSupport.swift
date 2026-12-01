@@ -39,6 +39,9 @@
             renderer.scale = 3
             let image = try #require(renderer.cgImage, "ImageRenderer must produce the actual card")
             try export(image, name: name)
+            if runsInVirtualMachine {
+                try Test.cancel("Vision cannot load accurate text recognition in a virtual machine")
+            }
             let request = VNRecognizeTextRequest()
             request.recognitionLevel = .accurate
             request.recognitionLanguages = [
@@ -52,6 +55,12 @@
                 .joined(separator: " ")
             return .init(image: image, readings: [full, cropped], lines: lines)
         }
+
+        private static let runsInVirtualMachine: Bool = {
+            var guest: Int32 = 0
+            var size = MemoryLayout<Int32>.size
+            return sysctlbyname("kern.hv_vmm_present", &guest, &size, nil, 0) == 0 && guest == 1
+        }()
 
         private static func recognizedLine(
             _ line: VNRecognizedTextObservation, in image: CGImage, languages: [String]
