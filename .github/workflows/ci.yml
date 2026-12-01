@@ -70,11 +70,12 @@ jobs:
           lfs: ${{ needs.route.outputs.scope == 'full' }}
       - name: Install pinned repository tools
         timeout-minutes: 5
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        uses: ./.github/actions/install-tools
         with:
           version: 2026.11.7
-          install_args: ${{ needs.route.outputs.scope == 'specs' && 'node python gitleaks' || 'node python gitleaks actionlint zizmor ruff shellcheck git-lfs' }}
-          cache_save: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+          tools: ${{ needs.route.outputs.scope == 'specs' && 'node python gitleaks' || 'node python gitleaks actionlint zizmor ruff shellcheck git-lfs' }}
+          cache: true
+          save: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
       - name: Install locked workflow dependencies
         timeout-minutes: 5
         run: npm ci --ignore-scripts --no-audit --no-fund

@@ -20,8 +20,9 @@ runs:
         xcrun xcodebuild -version
         xcrun swift --version
     - name: Install pinned tools
-      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      uses: ./.github/actions/install-tools
       with:
         version: 2026.11.7
-        install_args: ${{ inputs.tools }}
-        cache_save: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+        tools: ${{ inputs.tools }}
+        cache: true
+        save: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}

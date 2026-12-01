@@ -1,0 +1,46 @@
+name: Install pinned project tools
+description: Keep all mise integrity checks and retry one expired GitHub release redirect.
+inputs:
+  version:
+    description: Exact mise release
+    required: true
+  tools:
+    description: Pinned project tools to install
+    required: true
+  directory:
+    description: Trusted directory with the tool configuration
+    default: .
+  cache:
+    description: Read the scoped mise cache
+    default: 'false'
+  save:
+    description: Save tools verified on a trusted revision
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Set up the pinned installer and restore its tools
+      id: setup
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      with:
+        version: ${{ inputs.version }}
+        working_directory: ${{ inputs.directory }}
+        install_args: ${{ inputs.tools }}
+        install: false
+        cache: ${{ inputs.cache }}
+        cache_save: false
+    - name: Install and verify the requested tools
+      shell: bash
+      working-directory: ${{ inputs.directory }}
+      env:
+        TOOLS: ${{ inputs.tools }}
+      run: /usr/bin/python3 "$GITHUB_ACTION_PATH/install.py"
+    - name: Save newly verified tools on the trusted branch
+      if: ${{ inputs.save == 'true' && inputs.cache == 'true' && steps.setup.outputs.cache-hit != 'true' }}
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      with:
+        version: ${{ inputs.version }}
+        working_directory: ${{ inputs.directory }}
+        install_args: ${{ inputs.tools }}
+        cache: true
+        cache_save: true

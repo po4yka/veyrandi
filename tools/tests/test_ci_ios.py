@@ -1748,6 +1748,34 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("needs: prepare", jobs["native"])
         self.assertIn("outputs.artifact-id", jobs["prepare"])
 
+    def test_install_retries_only_an_expired_release_redirect_and_keeps_the_lock(self):
+        script = ROOT / ".github/actions/install-tools/install.py"
+        asset = "https://github.com/owner/tool/releases/download/v1/tool.zip?signed-value"
+        for response, first, second, expected, attempts in (
+            (f"GET {asset} 618 unknown", 1, 0, 0, 2),
+            (f"GET {asset} 618 unknown", 1, 5, 5, 2),
+            (f"GET {asset} 618 unknown", 0, 0, 1, 1),
+            ("GET https://example.org/tool 618", 1, 0, 1, 1),
+            (f"GET {asset} 200 OK", 8, 0, 8, 1),
+        ):
+            with self.subTest(response=response, first=first, second=second), tempfile.TemporaryDirectory() as temp:
+                root = pathlib.Path(temp)
+                (root / "mise.lock").touch()
+                binary = root / "mise"
+                binary.write_text("#!/bin/sh\n"
+                                  'echo "$* cache=${MISE_DOWNLOAD_CACHE:-default}" >> calls\n'
+                                  'if [ "$(wc -l < calls)" -eq 1 ]; then echo "$HTTP"; exit "$FIRST"; fi\n'
+                                  'exit "$SECOND"\n')
+                binary.chmod(0o755)
+                env = {**os.environ, "PATH": temp + os.pathsep + os.environ["PATH"], "TOOLS": "xcodegen",
+                       "HTTP": response, "FIRST": str(first), "SECOND": str(second)}
+                env.pop("MISE_DOWNLOAD_CACHE", None)
+                result = subprocess.run([sys.executable, str(script)], cwd=root, env=env, capture_output=True, text=True)
+                self.assertEqual(result.returncode, expected, result.stderr)
+                calls = ["install --locked xcodegen cache=default", "install --locked xcodegen cache=false"]
+                self.assertEqual((root / "calls").read_text().splitlines(), calls[:attempts])
+                self.assertNotIn("signed-value", result.stdout + result.stderr)
+
     def test_ready_pr_events_keep_main_checks_without_path_skips(self):
         header = (ROOT / ".github/workflows/ci.yml").read_text().split("\njobs:\n", 1)[0]
         activity = re.search(r"(?m)^    types: \[([^]]+)\]$", header)
