@@ -61,6 +61,23 @@ struct NativeEntryDuplicateTests {
         #expect(NativeEntryDuplicate.match(foreign, book: withForeign)?.id == purchase.id)
     }
 
+    @Test func aSameDaySameAmountTransferFromTheAccountIsAPossibleDuplicate() throws {
+        let saved = try fixture.transfer()
+        let withTransfer = try book.applying(fixture.command("transfer", [.event(saved)]), at: fixture.instant).book
+        var transfer = draft("100"); transfer.kind = .transfer
+        #expect(NativeEntryDuplicate.match(transfer, book: withTransfer)?.id == saved.id)
+        transfer.destination = .init(spaceID: fixture.space, id: fixture.destinationUnit.id)
+        #expect(NativeEntryDuplicate.match(transfer, book: withTransfer)?.id == saved.id)
+        var fee = transfer; fee.amountText = "2"
+        #expect(NativeEntryDuplicate.match(fee, book: withTransfer) == nil, "A fee is not a transfer amount")
+        var back = transfer
+        back.source = transfer.destination
+        back.destination = transfer.source
+        #expect(NativeEntryDuplicate.match(back, book: withTransfer) == nil, "The return transfer is a separate entry")
+        #expect(NativeEntryDuplicate.match(draft("100"), book: withTransfer) == nil)
+        #expect(NativeEntryDuplicate.match(transfer, book: book) == nil)
+    }
+
     @Test func anEditOfTheRecordAndAnUntouchedRepeatRaiseNoHint() throws {
         var edit = draft("12.50"); edit.original = existing
         #expect(NativeEntryDuplicate.match(edit, book: book) == nil)
