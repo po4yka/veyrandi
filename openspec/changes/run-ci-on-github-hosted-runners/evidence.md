@@ -16,4 +16,8 @@ The audit used main revision `6ce16a496`. The [previous full run](https://github
 | Artifact API | The Linux finalizer's download code verified the GitHub ZIP digest and member list of a retained artifact from run 46604822073. |
 | Specifications | The strict change check passed. The repository check found zero blocking issues in 57 current items and 320 archived items. |
 
+The [PR checks](https://github.com/po4yka/veyrandi/actions/runs/46623102521) passed on revision `c0b2cbb44` in 18 min 53 s. The repository job took 45 s. The Apple job took 17 min 36 s. In the [full run](https://github.com/po4yka/veyrandi/actions/runs/46623108215), the [Release step](https://github.com/po4yka/veyrandi/actions/runs/46623108215/job/142558372493) passed in 22 min 11 s. The earlier recorded Release step took 40 min 09 s on another revision. The [Mac analyzer](https://github.com/po4yka/veyrandi/actions/runs/46623108215/job/142558371908) found an unused import in a CLI test. After its removal, the test file compiled and the local semantic analyzer checked it with zero violations.
+
+A local signed build with the native changes discovered 6,710 tests in eleven bundles. The E2E lane reported 17 passes and one unlock failure. The unit lane reported 6,129 passes and two orb test failures. The receipts retained the failed results.
+
 Full hosted native timings, disk usage, snapshot comparison and the first measured App coverage floor require the full hosted run. A null coverage floor fails and reports the measured value.
