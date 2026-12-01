@@ -311,6 +311,10 @@ The Overview root of a Debug build scrolls without a hand with two arguments. Us
 | `-overview-probe-travel` | The length of the scroll in points. The page goes from the top to this offset and back; `3400` is the full page of the example book on the iPhone 17 Pro Max |
 | `-overview-probe-period` | The time of one travel down and up in seconds; the default is `24` |
 | `-overview-probe-offset` | A fixed scroll offset in points, 3 seconds after launch, for a capture. It has no effect with `-overview-probe-travel` |
+| `-overview-probe-root` | The root that the app opens: `overview`, `transactions`, `planning`, `capital`, or `analytics`. `devicectl` cannot tap, so this is the way to a root on a device |
+| `-overview-probe-stop` | `hero`, `light`, or `hero,light`: stops the hero loop, the page light with its cards, or the two. The difference between two traces is the cost of one loop |
+
+To measure the cost of a loop, build the Debug configuration with optimization (`SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule`), because a Release build has no launch arguments and a plain Debug build gives a wrong time of the main thread. Record 12 seconds at rest with the Animation Hitches template and divide the sample weight of the app in the `time-profile` table by the time of the trace. With `hero,light` the app at rest uses 0.1 % of one core, so each other value is the cost of the loops. A prepared book shows a mark that the example book does not have: `-native-test-store <UUID> -native-test-book <JSON>` works on a device also and makes a separate store.
 
 The offset of the page is a function of the clock (`NativeOverviewScrollProbe`), so the start date of a trace gives the place on the page for each frame. Each `xctrace` recording leaves a raw `instruments*.ktrace` file of 3 to 11 GB in the temporary folder of the user (`getconf DARWIN_USER_TEMP_DIR`); delete it when no recorder runs. Run one recorder at a time.
 

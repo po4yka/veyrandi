@@ -492,6 +492,8 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - Checked on the iPhone 17e Simulator with the thermal pressure level of the system ([testing](../testing.md#lumen-hero-kit-coverage)): at the nominal level 6.7 % of the samples of two captures change, at the heavy level no sample changes in five seconds and the light is visible, and after the return 7.1 % change.
 - Not checked on a device: no command sets the thermal state of the iPhone from this session. `devicectl` has no such command, and Xcode gives only click access.
 
+**Cost of the loops at rest (2026-12-01).** On the iPhone 17 Pro Max in a nominal thermal state, the page light of the Overview root with its cards uses 21.6 % of one core at rest, and the hero loop uses about 25 % more. On the Analytics, Capital, and Planning roots the page light uses about 7 %. The [integration record](lumen-elements-integration.md#11-device-gates-2026-12-01) has the traces and the cause: the Overview page is one stack that is not lazy, and each card has its own loop. It is a probable part of the cause of the heat of 2026-11-30; that is not measured. It is not changed.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.

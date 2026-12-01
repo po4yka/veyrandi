@@ -157,6 +157,38 @@ Facts of the merge that bind the next element:
 - **A documented test command has its filters.** `tools/tests/test_harness_consistency.py` runs the argument check of `tools/test-ios.sh` on each documented command, so a record that names a lane with no test class fails the tool tests.
 - **No element ran on a device.** Gates 4, 5, and 7 are open for each element.
 
+## 11. Device gates (2026-12-01)
+
+The first run of the elements on the iPhone 17 Pro Max: iOS 27.2, an optimized Debug build of `main` with the launch arguments of [the test guide](../testing.md#physical-device), the device at rest on a table, thermal state Nominal in each trace. Each trace is 12 seconds with the Animation Hitches template. The cost is the processor time of the app as a part of one core. With the hero loop and the page light stopped, the app uses 0.1 %.
+
+| Root and its hero | The two loops | The hero loop only | The page light only | Frames each second, hitches |
+| --- | --- | --- | --- | --- |
+| Overview, the current | 40.9 % | 23.6 % and 27.5 % | 21.6 % | 30; 0 and 1 |
+| Analytics, the spectrum | 13.0 % | 5.6 % | 6.7 % | 34 to 60; 0 |
+| Capital, the hem (a prepared book with seven months) | 14.4 % | 6.2 % | 7.0 % (example book) | 33 to 60; 0 |
+| Planning, no reserve on screen | 6.8 % | No loop | 7.3 % | 30; 0 |
+
+State of the gates:
+
+| Element | Gate 4 | Gate 5 (12.5 % at most) | Gate 7 |
+| --- | --- | --- | --- |
+| The current | No hitch at 30 frames each second | **Not met: about 25 %** | Open |
+| The spectrum | No hitch | Met: 5.6 % | Open |
+| The hem | No hitch | Met: 6.2 % | Open |
+| The reserve | Not measured | Not measured | Open |
+| The chip, the goal tile, the day line | No loop at rest | No loop at rest | Open |
+
+Findings:
+
+- **Gate 4 does not agree with the built loops.** A hero loop and the light draw 30 frames each second by design (`LumenHeroClock.frame`, `LumenOpticsLight.frame`), so a screen at rest shows 30 frames, not 58. The value that these traces can give is the count of hitches, and it is 0 or 1. The part of the gate with a tilt that changes 60 times each second was not measured: the device did not move.
+- **The Overview root makes each loop four times more expensive.** The drawing code of the current is 3 % to 4 % of one core, as on each other root. The other 20 % is SwiftUI: each frame of the loop changes one display list, and SwiftUI builds the display list of each parent again up to the root. A trace with the SwiftUI template shows about 18 opacity effects and 23 combiners that update for each frame. The Overview page is one stack that is not lazy, with each block of 3,600 points of page in the tree. The Analytics, Capital, and Planning roots are lists, and the same loops cost 6 % to 7 % there.
+- **The page light of the Overview root costs 21.6 %** for the same reason, and each card there has its own loop that runs also when the card is not on screen.
+- **Two loops can show 60 frames each second.** The hero loop and the light each draw 30 frames, and their timelines do not start together. On the Analytics and the Capital root the display then shows up to 60 different frames each second, so the render work is two times the work of one shared clock.
+- **The reserve was not measured.** A prepared book gives a budget with no limit, and the lead of the Planning root then shows no reserve. A budget with a limit needs taps, which `devicectl` cannot do.
+- **Not measured:** each motion that an event starts (the cast of the chip, the film of the goal, the ink bleed of the reserve), a scroll of the Analytics, Capital, and Planning roots, and a Release build.
+
+Not changed in the code: the cost of the Overview root and the phase of the two loops. They need a decision on the structure of the page or on a separate host for a loop.
+
 ## Limits of this evidence
 
 - No element ran in production code. Each size in this record is an estimate.

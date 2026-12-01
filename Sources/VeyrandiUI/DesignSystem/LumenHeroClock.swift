@@ -14,7 +14,10 @@
         var moves: Bool { !reduceMotion }
 
         var runs: Bool {
-            LumenLoop.Conditions(
+            #if DEBUG
+                if LumenLaunchArgument.stopped.contains("hero") { return false }
+            #endif
+            return LumenLoop.Conditions(
                 onScreen: appeared && visible, sceneActive: scenePhase == .active, covered: cover?.isCovered ?? false,
                 reduceMotion: reduceMotion, lowPower: lowPower, hot: hot
             ).runs
