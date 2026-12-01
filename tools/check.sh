@@ -1,13 +1,22 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-test "$(xcodegen --version)" = 'Version: 2.49.0' || { echo 'Use XcodeGen 2.49.0.' >&2; exit 1; }
-test "$(node --version)" = 'v26.13.1' || { echo 'Use Node 26.13.1: mise exec -- ./tools/check.sh.' >&2; exit 1; }
+mode=${1:-all}
+case "$#:$mode" in
+  0:all|1:portable|1:specs|1:host) ;;
+  *) echo 'Usage: ./tools/check.sh [portable|specs|host]' >&2; exit 2 ;;
+esac
+if [ "$mode" = all ] || [ "$mode" = host ]; then
+  test "$(xcodegen --version)" = 'Version: 2.49.0' || { echo 'Use XcodeGen 2.49.0.' >&2; exit 1; }
+fi
+if [ "$mode" != host ]; then
+  test "$(node --version)" = 'v26.13.1' || { echo 'Use Node 26.13.1: mise exec -- ./tools/check.sh.' >&2; exit 1; }
+fi
 
 # The source checks are independent and write no shared file, so they run at the same time.
 logs=.local-output/check
 mkdir -p "$logs"
-rm -f "$logs"/*.log
+rm -f "$logs"/*.log "$logs"/*.seconds
 names=()
 pids=()
 # An early exit or an interrupt stops each check that still runs, with its children (bash 3.2 has no setsid).
@@ -36,26 +45,47 @@ trap 'exit 143' TERM
 start() {
   local name="$1"
   shift
-  "$@" > "$logs/$name.log" 2>&1 &
+  (
+    started=$SECONDS
+    status=0
+    "$@" > "$logs/$name.log" 2>&1 || status=$?
+    echo "$((SECONDS - started))" > "$logs/$name.seconds"
+    exit "$status"
+  ) &
   names+=("$name")
   pids+=("$!")
 }
-start lfs python3 tools/verify-lfs.py
-start specs ./tools/check-specs.sh
-start actionlint actionlint
-start zizmor zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github
-start gitleaks gitleaks git --no-banner --redact --exit-code 1 --config .gitleaks.toml .
-start ruff ruff check --quiet tools
-start shellcheck shellcheck tools/*.sh
-start python-tests python3 tools/run-python-tests.py
-start project python3 tools/verify-project.py
-start skills python3 tools/verify-skills.py
-# Screen text: no app copy explains the layout (EN) or reads as generated copy (EN and RU) (DESIGN.md section 1).
-start screen-text python3 tools/screen_text_lint.py --check
-# Color tokens: every color set equals docs/design/color-tokens.json, and the stored values meet the floors.
-start color-tokens python3 tools/color_tokens.py --check --gate
-start privacy-manifests plutil -lint App/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy Share/PrivacyInfo.xcprivacy Mac/PrivacyInfo.xcprivacy
-start lint ./tools/lint.sh
+if [ "$mode" != host ]; then
+  start specs ./tools/check-specs.sh
+  if [ "$mode" = all ]; then
+    start gitleaks gitleaks git --no-banner --redact --exit-code 1 --config .gitleaks.toml .
+  else
+    start gitleaks python3 tools/ci-source.py secrets
+  fi
+fi
+if [ "$mode" = specs ]; then
+  start doc-links python3 -m unittest tools.tests.test_repository_rules.RepositoryRuleTests.test_document_links
+fi
+if [ "$mode" = all ] || [ "$mode" = portable ]; then
+  start lfs python3 tools/verify-lfs.py
+  start actionlint actionlint
+  start zizmor zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github
+  start ruff ruff check --quiet tools
+  start shellcheck shellcheck tools/*.sh
+  start skills python3 tools/verify-skills.py
+  start screen-text python3 tools/screen_text_lint.py --check
+  start color-tokens python3 tools/color_tokens.py --check --gate
+fi
+if [ "$mode" = all ]; then
+  start python-tests python3 tools/run-python-tests.py
+elif [ "$mode" != specs ]; then
+  start python-tests python3 tools/run-python-tests.py "--$mode"
+fi
+if [ "$mode" = all ] || [ "$mode" = host ]; then
+  start project python3 tools/verify-project.py
+  start privacy-manifests plutil -lint App/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy Share/PrivacyInfo.xcprivacy Mac/PrivacyInfo.xcprivacy
+  start lint ./tools/lint.sh
+fi
 failed=0
 for index in "${!pids[@]}"; do
   if ! wait "${pids[$index]}"; then
@@ -63,8 +93,13 @@ for index in "${!pids[@]}"; do
     printf '%s failed:\n' "${names[$index]}" >&2
     cat "$logs/${names[$index]}.log" >&2 || true
   fi
+  name=${names[$index]}
+  if [ -f "$logs/$name.seconds" ]; then
+    printf '%s: %s seconds\n' "$name" "$(cat "$logs/$name.seconds")"
+  fi
 done
 test "$failed" = 0 || exit 1
+case "$mode" in specs|portable) exit 0 ;; esac
 
 # Concurrent cases must not lose increments in shared profile counters.
 swift test --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage \

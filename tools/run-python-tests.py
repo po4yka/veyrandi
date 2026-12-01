@@ -15,11 +15,25 @@ import unittest
 
 # Sixteen slow CI tests in one batch ran for 53 s and set the duration; four per batch gave 38 s on eight workers.
 BATCH = 4
-directory = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).parent / 'tests').resolve()
+# These modules use Git, repository data, or Python only. New or Apple-specific tests run on the Mac.
+PORTABLE = frozenset({
+    "test_analysis_compiler", "test_app_identity", "test_ci_source", "test_color_asset_parity",
+    "test_color_tokens", "test_design_md_colors", "test_git_hooks", "test_lfs", "test_location_privacy",
+    "test_lucide_symbol", "test_openspec_strict_report", "test_python_test_runner", "test_repository_rules",
+    "test_screen_text_lint", "test_skill_integrity", "test_skill_trigger_eval", "test_swift_comments",
+    "test_swift_rules", "test_swift_settings", "test_trip_live_activity_links", "test_verify_coverage",
+    "test_verify_test_results",
+})
+mode = sys.argv[1] if len(sys.argv) == 2 and sys.argv[1] in ("--portable", "--host") else None
+directory = (pathlib.Path(sys.argv[1]) if len(sys.argv) == 2 and not mode else pathlib.Path(__file__).parent / 'tests').resolve()
 # Script entry does not add caller CWD, unlike the original python -m unittest command.
 sys.path.insert(0, str(pathlib.Path.cwd()))
 loader = unittest.TestLoader()
-suite = loader.discover(str(directory), top_level_dir=str(directory))
+if mode == "--portable":
+    suite = unittest.TestSuite(loader.discover(str(directory), pattern=name + ".py", top_level_dir=str(directory))
+                               for name in sorted(PORTABLE))
+else:
+    suite = loader.discover(str(directory), top_level_dir=str(directory))
 
 
 def ids(tests):
@@ -28,6 +42,8 @@ def ids(tests):
 
 
 tests = [test for test in ids(suite) if not test.startswith('unittest.loader.')]
+if mode:
+    tests = [test for test in tests if (test.split(".", 1)[0] in PORTABLE) == (mode == "--portable")]
 if not tests:
     for error in loader.errors:
         sys.stderr.write(error + '\n')

@@ -535,8 +535,13 @@ def rules_table(root: Path) -> Finding:
 
 
 class RepositoryRuleTests(unittest.TestCase):
+    def test_document_links(self):
+        self.assertEqual(doc_links(ROOT), [])
+
     def test_this_repository_passes_each_rule(self):
         for name, check in RULES.items():
+            if name == "doc-links":
+                continue
             with self.subTest(rule=name):
                 self.assertEqual(check(ROOT), [], name)
 
