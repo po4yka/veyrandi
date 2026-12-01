@@ -41,7 +41,7 @@ Host note: whole-package `swift test` fails on this host. Build one test target,
 
 ## 7. Guidance
 
-- [ ] 7.1 Write the instructions text and the bundled `SKILL.md` with the `writing-for-agents` skill, and serve `skills/list`, `skills/get`, and the skill file read. Verify with server tests that the manifest size and digest match the served bytes and that a client without the extension gets an error for the skill list.
+- [x] 7.1 Write the instructions text and the bundled `SKILL.md` with the `writing-for-agents` skill, and serve `skills/list`, `skills/get`, and the skill file read. Verify with server tests that the manifest size and digest match the served bytes and that a client without the extension gets an error for the skill list.
 
 ## 8. Command-line host
 
