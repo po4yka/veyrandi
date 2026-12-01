@@ -1,14 +1,14 @@
 # Feature registry
 
 The [product decision baseline](../product-decisions.md) establishes the complete
-199-feature target, EN/RU and iPhone/iPad first release, local-first stages and
+200-feature target, EN/RU and iPhone/iPad first release, local-first stages and
 mandatory E2EE for later sync. All routes use device, iCloud or supported direct
 user connections; no application backend. Conditional features retain their IDs
 but require provider/security/rights evidence before activation. The
 [domain model](../domain-model.md) and [data model](../data-model.md) define their
 shared business and persistence contracts.
 
-Veyrandi planned feature catalog: 199 features. Updated 2026-10-11.
+Veyrandi planned feature catalog: 200 features. Updated 2026-12-01.
 
 The catalog records the target scope. Each feature description gives its implementation status.
 Each feature has one stable ID and one description. Gaps between ID ranges are
