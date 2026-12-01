@@ -219,7 +219,7 @@ jobs:
           suffix: prepare
 
   native:
-    name: Native ${{ matrix.lane }}
+    name: Native ${{ matrix.group }}
     needs: prepare
     # Native lanes run nightly and on manual request only; PRs and pushes use targeted local runs.
     if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
@@ -231,7 +231,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [ui-0, ui-1, ui-2, ui-3, ui-4, ui-5, ui-6, ui-7, unit, e2e, snapshot, ipad]
+        include:
+          - {group: ui-a, first: ui-0, second: ui-1}
+          - {group: ui-b, first: ui-2, second: ui-3}
+          - {group: ui-c, first: ui-4, second: ui-5}
+          - {group: ui-d, first: ui-6, second: ui-7}
+          - {group: unit-e2e, first: unit, second: e2e}
+          - {group: snapshot-ipad, first: snapshot, second: ipad}
     steps:
       - name: Check out source
         timeout-minutes: 5
@@ -257,27 +263,40 @@ jobs:
         with:
           name: ci-discovery-${{ github.run_id }}-${{ github.run_attempt }}
           path: .local-output/ci-inputs
-      - name: Build signed products for this lane
+      - name: Measure space before build and test
+        timeout-minutes: 1
+        run: df -h .
+      - name: Build signed products for this group
+        id: build
         timeout-minutes: 80
         run: python3 tools/ci-ios.py prepare --identity .local-output/ci-identity.json --plan-from .local-output/ci-inputs
+      - name: Measure space after the group build
+        timeout-minutes: 1
+        run: df -h .
       - name: Run exact compiled native inventory
         timeout-minutes: 55
         env:
-          VEYRANDI_CI_LANE: ${{ matrix.lane }}
+          VEYRANDI_CI_LANE: ${{ matrix.first }}
+        run: python3 tools/ci-ios.py execute --identity .local-output/ci-identity.json --lane "$VEYRANDI_CI_LANE"
+      - name: Run second compiled native inventory
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 55
+        env:
+          VEYRANDI_CI_LANE: ${{ matrix.second }}
         run: python3 tools/ci-ios.py execute --identity .local-output/ci-identity.json --lane "$VEYRANDI_CI_LANE"
       - name: Recover only this job's owned Simulator
         if: always()
         timeout-minutes: 5
         run: python3 tools/ci-ios.py cleanup-device --identity .local-output/ci-identity.json
-      - name: Publish this lane's result receipt
+      - name: Publish the group result receipts
         if: always()
         timeout-minutes: 5
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ci-lane-${{ matrix.lane }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .local-output/ci-facts/results/${{ matrix.lane }}.json
+          name: ci-group-${{ matrix.group }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .local-output/ci-facts/results/*.json
           include-hidden-files: true
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 7
       - name: Retain compact test diagnostics
         if: always()
@@ -285,21 +304,35 @@ jobs:
         uses: ./.github/actions/retain-ios-results
         with:
           phase: compact
-          suffix: ${{ matrix.lane }}
+          suffix: ${{ matrix.first }}
       - name: Export failed-test image and text diagnostics
         if: always()
         timeout-minutes: 5
         uses: ./.github/actions/retain-ios-results
         with:
           phase: failures
-          suffix: ${{ matrix.lane }}
+          suffix: ${{ matrix.first }}
+      - name: Retain second compact test diagnostics
+        if: always()
+        timeout-minutes: 3
+        uses: ./.github/actions/retain-ios-results
+        with:
+          phase: compact
+          suffix: ${{ matrix.second }}
+      - name: Export second failed-test image and text diagnostics
+        if: always()
+        timeout-minutes: 5
+        uses: ./.github/actions/retain-ios-results
+        with:
+          phase: failures
+          suffix: ${{ matrix.second }}
       - name: Retain test results and diagnostics
         if: always()
         timeout-minutes: 10
         uses: ./.github/actions/retain-ios-results
         with:
           phase: full
-          suffix: ${{ matrix.lane }}
+          suffix: ${{ matrix.group }}
 
   finalize:
     name: Verify exact union and release owned products
