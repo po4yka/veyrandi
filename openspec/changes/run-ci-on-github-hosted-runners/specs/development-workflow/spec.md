@@ -2,11 +2,11 @@
 
 ### Requirement: CI on GitHub-hosted runners
 
-Every workflow job SHALL run on a GitHub-hosted runner: Apple jobs on the label `xcode-27` and the other jobs on `ubuntu-latest`. A job MUST NOT depend on a runner that the maintainer operates. Each job limit MUST be 350 minutes or less. Apple jobs SHALL select Xcode 27.2 by path and MUST fail with a clear message when that path is absent. The job MUST NOT run automatically for pull requests from forks or dependency bots; a maintainer MAY run a reviewed bot branch by manual dispatch. Workflows MUST use `contents: read` permission, MUST NOT use `pull_request_target`, and MUST NOT give a secret to a job that runs pull request code. Workflows MUST NOT use features that the repository plan does not provide. A pinned scanner MUST check the full Git history for committed secrets in CI and in the repository check. A job that needs the result of another job SHALL receive it as an artifact or make it again.
+Every CI job SHALL use a GitHub-hosted runner with read-only repository access. Apple jobs SHALL select the pinned Xcode and SDK on xcode-27. Fork and bot PR code MUST NOT receive credentials or run on an Apple runner. Linux jobs MAY validate portable inputs. Full nightly CI SHALL verify Release, both semantic platforms, all twelve native inventories and both coverage floors.
 
 #### Scenario: A maintainer pushes to main
 
-- **WHEN** a commit reaches `main` or a same-repository pull request
+- **WHEN** a source change reaches `main` or a ready same-repository pull request
 - **THEN** Apple CI runs on the runner labeled `xcode-27`
 - **AND** it verifies Xcode build `27B52` and SDK 27.2 before validation
 
@@ -35,9 +35,29 @@ Every workflow job SHALL run on a GitHub-hosted runner: Apple jobs on the label 
 #### Scenario: Native lanes run in parallel
 
 - **WHEN** the nightly run reaches the native lanes
-- **THEN** the twelve lanes run in parallel and each builds its own signed products
+- **THEN** groups run in parallel and reuse one signed build for their assigned lanes
 - **AND** each lane receives the compiled discovery of `prepare` as an artifact and publishes its result receipt as an artifact
 - **AND** `finalize` verifies the exact union of the twelve receipts against the plan derived from that discovery
+
+### Requirement: Scoped hosted checks
+
+CI SHALL use the complete changed-path range before it selects a shorter check for proposal-only changes. It SHALL check the specifications and scan all incoming commits for secrets. An unknown range or mixed changes SHALL select full checks. Nightly CI SHALL scan the full history. CI MAY reuse a successful source check only for the same trusted revision and equivalent inputs.
+
+#### Scenario: A pull request changes only an active proposal
+
+- **WHEN** every changed path belongs to an allowed proposal
+- **THEN** CI validates the specifications and their repository contracts
+- **AND** changes to scripts, workflows, or unknown paths select full checks
+
+### Requirement: Independent CI evidence
+
+Release, source and platform analysis SHALL report separate results. Native jobs SHALL select the exact main test product and retain a separate device record and receipt for each executed lane. The final check SHALL bind each result to its successful producer in the same run, revision, SDK and discovery. It MAY consume the successful producer from an earlier attempt when only failed jobs run again.
+
+#### Scenario: A failed group runs again
+
+- **WHEN** the new group passes and the required upstream jobs have passed
+- **THEN** the final check accepts only the current successful producers and their complete distinct receipts
+- **AND** it rejects stale, incomplete, foreign or failed results
 
 ## REMOVED Requirements
 
