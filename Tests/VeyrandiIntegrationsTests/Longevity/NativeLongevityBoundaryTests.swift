@@ -23,7 +23,9 @@ struct NativeLongevityBoundaryTests {
     private func files(in folder: URL, except excluded: URL) throws -> [URL] {
         let entries = try #require(FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil))
         return entries.compactMap { $0 as? URL }.filter {
-            !$0.hasDirectoryPath && !$0.path.hasPrefix(excluded.deletingLastPathComponent().path)
+            !$0.hasDirectoryPath
+                && $0.resolvingSymlinksInPath().deletingLastPathComponent()
+                    != excluded.resolvingSymlinksInPath().deletingLastPathComponent()
         }
     }
 
