@@ -26,6 +26,7 @@ import uuid
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI_BUNDLE = "VeyrandiUITests"
 BATCH_COUNT = 8
+NATIVE_LANES = (*(f"ui-{index}" for index in range(BATCH_COUNT)), "unit", "e2e", "snapshot", "ipad")
 PICKER_FIXTURE_CLASSES = {"NativeEntryTests", "NativeOwnerImageUITests", "NativeSectionSheetTests"}
 UNIT_BUNDLES = {"Veyrandi" + name + "Tests" for name in (
     "Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence")}
@@ -857,7 +858,7 @@ def prepare(base, identity, plan_from=None):
         before = product_state(products)
         raw_path = cache / "discovery.json"
         if plan_from is None:
-            with OwnedSimulator(identity, ROOT / ".local-output/ci-device", "prepare") as simulator:
+            with OwnedSimulator(identity, ROOT / ".local-output/ci-device-prepare", "prepare") as simulator:
                 command = common + ["-destination", "platform=iOS Simulator,id=" + simulator.device,
                                     "-xctestrun", str(master), "-derivedDataPath", str(cache / "EnumerationData"),
                                     "-enumerate-tests", "-test-enumeration-style", "flat",
@@ -943,7 +944,7 @@ def execute(base, identity, lane):
     receipt = {"id": lane, "exit_code": 1, "identity": identity, "checkout": str(ROOT)}
     original_error = None
     try:
-        with OwnedSimulator(identity, ROOT / ".local-output/ci-device", lane) as simulator:
+        with OwnedSimulator(identity, ROOT / f".local-output/ci-device-{lane}", lane) as simulator:
             profile = ""
             if lane == "snapshot":
                 profile = subprocess.check_output([sys.executable, "tools/snapshot_environment.py", simulator.device,
@@ -960,7 +961,7 @@ def execute(base, identity, lane):
                           output / "stage-ui-fixtures.log"):
                     raise ValueError("UI test fixture staging failed.")
             command = execution_command(configuration, output, simulator.device, lane, expected, result)
-            receipt["exit_code"] = logged(command, ROOT / ".local-output/test-ios.log",
+            receipt["exit_code"] = logged(command, ROOT / f".local-output/test-ios-{lane}.log",
                                           dict(os.environ, TZ="UTC"))
             for section in ("summary", "tests"):
                 path = result.with_name(result.stem + "-" + section + ".json")
@@ -1055,7 +1056,7 @@ def record_candidates(identity):
     require_gate()
     if os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch" or os.environ.get("VEYRANDI_RECORD_REQUEST") != "true":
         raise ValueError("Snapshot candidate recording requires the explicit dispatch input.")
-    with OwnedSimulator(identity, ROOT / ".local-output/ci-device", "snapshot") as simulator:
+    with OwnedSimulator(identity, ROOT / ".local-output/ci-device-snapshot", "snapshot") as simulator:
         code = owned_command(["./tools/record-snapshots.sh"],
                              environment=dict(os.environ, VEYRANDI_SIMULATOR_ID=simulator.device))
         if code:
@@ -1064,7 +1065,18 @@ def record_candidates(identity):
 
 
 def cleanup_device(identity):
-    output = ROOT / ".local-output/ci-device"
+    errors = []
+    for lane in ("prepare", *NATIVE_LANES):
+        try:
+            cleanup_lane_device(identity, lane)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            errors.append(f"{lane}: {error}")
+    if errors:
+        raise ValueError("Owned Simulator recovery failed: " + "; ".join(errors))
+
+
+def cleanup_lane_device(identity, lane):
+    output = ROOT / f".local-output/ci-device-{lane}"
     reject_symlink_ancestors(output)
     path = output / "device.json"
     if not path.exists():
@@ -1073,7 +1085,8 @@ def cleanup_device(identity):
     if not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != os.getuid():
         raise ValueError("The saved Simulator owner must be a regular owned file.")
     owner = json.loads(path.read_text())
-    if owner.get("identity") != identity or owner.get("checkout") != str(ROOT) or owner.get("uid") != os.getuid() or owner.get("created") is not True:
+    if owner.get("identity") != identity or owner.get("checkout") != str(ROOT) or owner.get("uid") != os.getuid() \
+            or owner.get("lane") != lane or owner.get("created") is not True:
         raise ValueError("The saved Simulator belongs to another job, host or checkout.")
     if owner.get("device_deleted"):
         return
@@ -1344,8 +1357,7 @@ def main():
             cache.add_argument("--inputs", type=pathlib.Path,
                                help="Directory with the received discovery.json and results/*.json receipts.")
         if name == "execute":
-            cache.add_argument("--lane", choices=tuple(f"ui-{index}" for index in range(BATCH_COUNT)) +
-                               ("unit", "e2e", "snapshot", "ipad"), required=True)
+            cache.add_argument("--lane", choices=NATIVE_LANES, required=True)
     arguments = parser.parse_args()
     try:
         if arguments.command == "decode":

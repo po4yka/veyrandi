@@ -965,8 +965,19 @@ class SimulatorOwnershipTests(unittest.TestCase):
                 self.assertFalse(any(entry[:2] == ["simctl", "shutdown"] for entry in self.recorded()))
                 self.assertFalse(any("foreign-device" in entry for entry in self.recorded()))
 
+    def test_cleanup_checks_each_logical_lane_even_after_an_invalid_receipt(self):
+        visited = []
+        def recover(_identity, lane):
+            visited.append(lane)
+            if lane == "ui-0":
+                raise ValueError("untrusted owner")
+        with patch.object(self.module, "cleanup_lane_device", side_effect=recover):
+            with self.assertRaisesRegex(ValueError, "ui-0: untrusted owner"):
+                self.module.cleanup_device(self.identity)
+        self.assertEqual(visited, ["prepare", *self.module.NATIVE_LANES])
+
     def test_failed_delete_remains_recorded_and_explicit_owned_recovery_removes_the_device(self):
-        output = self.root / ".local-output/ci-device"
+        output = self.root / ".local-output/ci-device-ui-0"
         with patch.object(self.module, "ROOT", self.root), patch.dict(os.environ, self.environment):
             with patch.dict(os.environ, {"CI_CONTROL_DELETE_FAILURE": "1"}):
                 with self.assertRaisesRegex(ValueError, "delete"):
