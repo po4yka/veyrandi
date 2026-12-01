@@ -171,6 +171,8 @@ jobs:
   release:
     name: Check Release boundaries
     if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+    env:
+      VEYRANDI_SHARED_PROJECT_CHECK: '1'
     runs-on: xcode-27
     timeout-minutes: 95
     steps:
@@ -206,6 +208,8 @@ jobs:
   semantic:
     name: Analyze macOS compiler inputs
     if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+    env:
+      VEYRANDI_SHARED_PROJECT_CHECK: '1'
     runs-on: xcode-27
     timeout-minutes: 290
     steps:
@@ -240,6 +244,8 @@ jobs:
     name: Analyze iOS and prepare signed native inventory
     # Native lanes run nightly and on manual request only; PRs and pushes use targeted local runs.
     if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+    env:
+      VEYRANDI_SHARED_PROJECT_CHECK: '1'
     runs-on: xcode-27
     timeout-minutes: 350
     outputs:
