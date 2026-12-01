@@ -1,5 +1,4 @@
 import Foundation
-import UserNotifications
 
 actor NativeNotificationGate {
     static let shared = NativeNotificationGate()
@@ -67,11 +66,5 @@ enum NativeNotificationBudget {
             }
         }
         return held
-    }
-
-    static func pending(dueNamespace: UUID? = nil) async -> [Center: Int] {
-        held(
-            await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier),
-            dueNamespace: dueNamespace)
     }
 }
