@@ -38,6 +38,23 @@ class GateTests(unittest.TestCase):
             self.assertIsNone(self.module.require_gate())
 
 
+class WeightedPlanTests(unittest.TestCase):
+    def test_measured_slow_methods_go_to_separate_batches_and_unknown_cases_use_the_median(self):
+        ci = load()
+        names = [f"Class{i}/testMain()" for i in range(16)] + ["Class15/testSecond()"]
+        entries = [{"bundle": ci.UI_BUNDLE, "identifier": name} for name in names]
+        timings = {names[14]: 900, names[15]: 950, names[16]: 50, names[1]: 10}
+        plan = ci.partition(entries, timings)
+        self.assertEqual(plan, ci.partition(list(reversed(entries)), timings))
+        groups = [[case["identifier"] for case in item["inventory"]] for item in plan["batches"]]
+        self.assertIn(names[15], groups[0])
+        self.assertIn(names[16], groups[0])
+        self.assertIn(names[14], groups[1])
+        self.assertEqual(sorted(case for group in groups for case in group), sorted(names))
+        with self.assertRaisesRegex(ValueError, "positive"):
+            ci.partition(entries, {names[0]: -2})
+
+
 class SignedMasterTests(unittest.TestCase):
     def test_selects_the_unique_full_scheme_for_the_current_sdk(self):
         ci = load()

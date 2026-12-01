@@ -18,6 +18,7 @@ import select
 import shutil
 import signal
 import stat
+import statistics
 import subprocess
 import sys
 import time
@@ -184,7 +185,7 @@ def decode_discovery(raw):
     return sorted(entries, key=lambda item: (item["bundle"], item["identifier"]))
 
 
-def partition(entries):
+def partition(entries, timings=None):
     entries = canonical_inventory(entries)
     classes = collections.defaultdict(list)
     for entry in entries:
@@ -192,9 +193,18 @@ def partition(entries):
     if len(classes) < BATCH_COUNT:
         raise ValueError("Eight nonempty class-atomic UI batches require at least eight discovered classes.")
     batches = [{"id": f"ui-{index}", "inventory": []} for index in range(BATCH_COUNT)]
-    for _name, cases in sorted(classes.items(), key=lambda pair: (-len(pair[1]), pair[0])):
-        batch = min(batches, key=lambda item: (len(item["inventory"]), item["id"]))
-        batch["inventory"].extend(cases)
+    if timings is None:
+        timings = json.loads((ROOT / "config/ci-ui-test-milliseconds.json").read_text())
+    if not timings or any(type(value) is not int or value <= 0 for value in timings.values()):
+        raise ValueError("UI test timings must be positive integer milliseconds.")
+    fallback = statistics.median(timings.values())
+    estimates = {name: sum(timings.get(case["identifier"], fallback) for case in cases)
+                 for name, cases in classes.items()}
+    loads = [0.0] * BATCH_COUNT
+    for name in sorted(classes, key=lambda name: (-estimates[name], name)):
+        index = min(range(BATCH_COUNT), key=lambda index: (loads[index], index))
+        batches[index]["inventory"].extend(classes[name])
+        loads[index] += estimates[name]
     for batch in batches:
         batch["inventory"] = canonical_inventory(batch["inventory"])
     flattened = [entry for batch in batches for entry in batch["inventory"]]
