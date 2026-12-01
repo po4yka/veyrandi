@@ -1788,6 +1788,23 @@
         }
       }
     },
+    "Export is unavailable for this book." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export is unavailable for this book."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспорт этой книги недоступен."
+          }
+        }
+      }
+    },
     "Export records" : {
       "extractionState" : "manual",
       "localizations" : {

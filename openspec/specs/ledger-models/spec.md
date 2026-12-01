@@ -1485,3 +1485,10 @@ Ask AI SHALL use the selected account and model only after verified OAuth and gr
 
 - **WHEN** the user disconnects the account
 - **THEN** local plan access stops and the app reports an unconfirmed remote revocation
+
+### Requirement: Trip settlement cutoff
+Trip balances SHALL include only expenses and settlements through the selected financial day.
+
+#### Scenario: Trip settlement cutoff
+- **WHEN** a settlement falls one day after the balance date
+- **THEN** the amount stays due until the settlement date

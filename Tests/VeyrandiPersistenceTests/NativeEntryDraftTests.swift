@@ -14,16 +14,44 @@ struct NativeEntryDraftTests {
         let receipt = UUID()
         let store = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
         var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
-        #expect(try await store.importMessage(receipt, drafts: [draft]) == draft.id)
+        #expect(try await store.importDrafts([draft], requestID: receipt) == draft.id)
         draft.note = "Edited"
         try await store.save(draft)
 
         let reopened = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
         let retried = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
-        #expect(try await reopened.importMessage(receipt, drafts: [retried]) == draft.id)
+        #expect(try await reopened.importDrafts([retried], requestID: receipt) == draft.id)
         #expect(try await reopened.read(spaceID: fixture.space) == [draft])
         try await reopened.remove(id: draft.id, spaceID: fixture.space)
-        #expect(try await reopened.importMessage(receipt, drafts: [retried]) == nil)
+        #expect(try await reopened.importDrafts([retried], requestID: receipt) == nil)
+        #expect(try await reopened.read(spaceID: fixture.space).isEmpty)
+    }
+
+    @Test(arguments: [NativeEntryKind.expense, .income, .transfer])
+    func shortcutReplayReturnsOnlyTheFirstDraft(_ kind: NativeEntryKind) async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "drafts.sqlite")
+        let fixture = try NativeLedgerFixture()
+        let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let request = NativeAutomationEntryRequest(
+            spaceID: fixture.space.rawValue, kind: kind, amountText: "12.50", currency: "EUR", date: fixture.day,
+            sourceUnitID: fixture.sourceUnit.id.rawValue,
+            destinationUnitID: kind == .transfer ? fixture.destinationUnit.id.rawValue : nil,
+            categoryID: nil, note: "Shortcut")
+        let locale = Locale(identifier: "en_US")
+        let store = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
+        let id = try #require(try await request.importDraft(in: book, locale: locale, store: store))
+        var edited = try #require(try await store.read(spaceID: fixture.space).first)
+        edited.note = "Changed after import"
+        try await store.save(edited)
+
+        let reopened = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
+        #expect(try await request.importDraft(in: book, locale: locale, store: reopened) == id)
+        #expect(try await reopened.read(spaceID: fixture.space) == [edited])
+        try await reopened.remove(id: id, spaceID: fixture.space)
+        #expect(try await request.importDraft(in: book, locale: locale, store: reopened) == nil)
         #expect(try await reopened.read(spaceID: fixture.space).isEmpty)
     }
 

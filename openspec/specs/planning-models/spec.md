@@ -2338,3 +2338,10 @@ Goal detail SHALL play the moment "goal reached" one time when the goal was belo
 #### Scenario: Funding that does not reach the target
 - **WHEN** the person assigns cash and the goal stays below its target
 - **THEN** the light moves to the new funded share and no moment plays
+
+### Requirement: Wallet capture identity within a book
+Wallet SHALL suppress repeated payments only within the same book scope.
+
+#### Scenario: Wallet capture identity within a book
+- **WHEN** two books receive the same card, merchant and amount within a minute
+- **THEN** each book retains its payment

@@ -1,4 +1,5 @@
 public import Foundation
+public import VeyrandiCore
 
 public struct NativeSpreadsheetDelivered: Hashable, Sendable, Codable {
     public let fileName: String
@@ -7,6 +8,13 @@ public struct NativeSpreadsheetDelivered: Hashable, Sendable, Codable {
 }
 
 public enum NativeSpreadsheetDelivery {
+    public static func exportRows(
+        in book: LedgerBook, from start: FinancialDate, through end: FinancialDate, access: any NativeSpaceAccessStore
+    ) throws -> [NativePersonalAPIRecord] {
+        try access.require(.export, spaceID: book.spaceID, at: Date())
+        return NativePersonalAPIRecords.rows(in: book, from: start, through: end)
+    }
+
     public static func csv(_ rows: [NativePersonalAPIRecord]) -> Data {
         let titles = ["Date", "Kind", "Amount", "Currency", "Account", "Category", "Note"]
         let header = NativeCSVCell.row(titles.map { .scalar($0) })
@@ -34,9 +42,11 @@ public enum NativeSpreadsheetDelivery {
     static func fileName(space: String, book: UUID, period: String) -> String {
         let unsafe = CharacterSet(charactersIn: "/\\:?*\"<>|").union(.controlCharacters)
         let clean = { (text: String) in
-            String(text.unicodeScalars.map { unsafe.contains($0) ? "-" : Character($0) }).prefix(60)
+            var part = String(text.unicodeScalars.map { unsafe.contains($0) ? "-" : Character($0) }).prefix(60)
                 .trimmingCharacters(in: CharacterSet(charactersIn: ". "))
+            while part.utf8.count > 100 { part.removeLast() }
+            return part
         }
-        return "Veyrandi \(clean(space)) \(clean(period)) \(book.uuidString.prefix(4)).csv"
+        return "Veyrandi \(clean(space)) \(clean(period)) \(book.uuidString).csv"
     }
 }

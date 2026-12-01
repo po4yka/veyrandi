@@ -5,6 +5,38 @@ import VeyrandiCore
 import VeyrandiPersistence
 
 struct NativeRecordCSVTests {
+    @Test("CSV export checks the current role when it prepares the records")
+    func exportRowsCheckCurrentRole() async throws {
+        let records = try NativeSyncRecords()
+        let owner = try SharingDevice(
+            space: records.space, cloud: NativeSharingTestCloud(zone: NativeSyncTestCloud()), contact: nil)
+        defer { owner.remove() }
+        try await owner.commit(records.setup, at: records.start)
+        try await owner.commit([.event(try records.expense("10"))], at: records.start.addingTimeInterval(60))
+        let book = try await owner.book()
+        func rows() throws -> [NativePersonalAPIRecord] {
+            try NativeSpreadsheetDelivery.exportRows(
+                in: book, from: records.day, through: records.day, access: owner.access)
+        }
+        #expect(try rows().map(\.amount) == ["-10"])
+        for role in [NativeSpaceRole.owner, .editor, .viewer] {
+            try owner.access.save(.init(spaceID: records.space, role: role, issuedAt: records.start))
+            if role == .owner {
+                #expect(try rows().map(\.amount) == ["-10"])
+            } else {
+                #expect(throws: NativeSpaceAccessError.notAllowed) { try rows() }
+            }
+        }
+        let file = owner.directory.appending(path: "space-access/\(records.space.rawValue.uuidString).json")
+        let directory = file.deletingLastPathComponent().path
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: directory)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory) }
+        #expect(throws: NativeSpaceAccessError.accessUnknown) { try rows() }
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory)
+        try Data("invalid".utf8).write(to: file)
+        #expect(throws: NativeSpaceAccessError.accessUnknown) { try rows() }
+    }
+
     @Test func actualRecordProjectionKeepsExactMoneyAndNeutralizesAdverseText() async throws {
         let fixture = try await DataDeliveryFixture.make()
         defer { fixture.dispose() }

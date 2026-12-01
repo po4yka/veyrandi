@@ -58,7 +58,7 @@ struct ReadRecordsAPIIntent: AppIntent {
         else { return .result(value: "", dialog: unavailable) }
         let book: LedgerBook
         do {
-            book = try await Self.openBook()
+            book = try await Self.openBook().ledger
         } catch {
             NativeFailureLog.record("personal API open book", error)
             return .result(value: "", dialog: unavailable)
@@ -78,7 +78,7 @@ struct ReadRecordsAPIIntent: AppIntent {
             dialog: IntentDialog(LocalizedStringResource("\(rows.count) records", table: "AppIntents")))
     }
 
-    static func openBook() async throws -> LedgerBook {
+    static func openBook() async throws -> (ledger: LedgerBook, access: NativeSpaceAccessDisk) {
         let base = try NativeStoreConfiguration.current(readOnly: true)
         guard base.isolatedNamespace == nil else { throw DomainValidationError.scopeMismatch }
         let registry = try await base.registry(readOnly: true).read()
@@ -87,11 +87,12 @@ struct ReadRecordsAPIIntent: AppIntent {
         }
         var selected = base
         selected.selectedBook = book
-        try NativeSpaceAccessDisk(root: base.rootURL).require(.read, spaceID: book.spaceID, at: Date())
+        let access = NativeSpaceAccessDisk(root: base.rootURL)
+        try access.require(.read, spaceID: book.spaceID, at: Date())
         let repository = try SwiftDataLedgerRepository(
             storeURL: selected.activeURL, spaceID: book.spaceID, localOwner: base.localOwner,
             allowsWrites: false, storageAllowsSave: false)
-        return try await repository.read(spaceID: book.spaceID).ledger
+        return (try await repository.read(spaceID: book.spaceID).ledger, access)
     }
 }
 
@@ -152,14 +153,20 @@ struct ExportRecordsIntent: AppIntent {
         guard let start = SystemSurfaceDisplay.financialDay(from, timeZone: .current),
             let end = SystemSurfaceDisplay.financialDay(through, timeZone: .current)
         else { return .result(value: empty, dialog: unavailable) }
-        let book: LedgerBook
+        let rows: [NativePersonalAPIRecord]
         do {
-            book = try await ReadRecordsAPIIntent.openBook()
+            let book = try await ReadRecordsAPIIntent.openBook()
+            rows = try NativeSpreadsheetDelivery.exportRows(
+                in: book.ledger, from: start, through: end, access: book.access)
+        } catch is NativeSpaceAccessError {
+            return .result(
+                value: empty,
+                dialog: IntentDialog(
+                    LocalizedStringResource("Export is unavailable for this book.", table: "AppIntents")))
         } catch {
             NativeFailureLog.record("personal API open book", error)
             return .result(value: empty, dialog: unavailable)
         }
-        let rows = NativePersonalAPIRecords.rows(in: book, from: start, through: end)
         let name = "Veyrandi \(NativePersonalAPIRecords.dateText(start)) \(NativePersonalAPIRecords.dateText(end)).csv"
         return .result(
             value: IntentFile(data: NativeSpreadsheetDelivery.csv(rows), filename: name, type: .commaSeparatedText),

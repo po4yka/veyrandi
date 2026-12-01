@@ -37,10 +37,23 @@ struct NativeMessageCaptureTests {
         defer { try? FileManager.default.removeItem(at: url) }
         let store = NativeMessageCaptureStore(url: url)
         let request = NativeMessageCaptureRequest(spaceID: UUID(), text: "Paid 5 EUR", receivedAt: Date())
-        try store.add(request)
+        #expect(try store.add(request))
         #expect(NativeMessageCaptureStore(url: url).pending() == [request])
         try store.remove([request])
         #expect(store.pending().isEmpty)
+    }
+
+    @Test func aBankNoticeWithoutAPaymentLeavesTheQueueUnchanged() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "messages-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = NativeMessageCaptureStore(url: url)
+        let payment = NativeMessageCaptureRequest(spaceID: UUID(), text: "Paid 5 EUR", receivedAt: .now)
+        #expect(try store.add(payment))
+        for message in ["Your card is ready", "  "] {
+            let notice = NativeMessageCaptureRequest(spaceID: payment.spaceID, text: message, receivedAt: .now)
+            #expect(try !store.add(notice))
+        }
+        #expect(store.pending() == [payment])
     }
 
     @Test func anUnscopedShareStaysWithItsFirstBook() throws {
@@ -48,7 +61,7 @@ struct NativeMessageCaptureTests {
         defer { try? FileManager.default.removeItem(at: url) }
         let store = NativeMessageCaptureStore(url: url)
         let request = NativeMessageCaptureRequest(spaceID: nil, text: "Paid 5 EUR", receivedAt: .now)
-        try store.add(request)
+        #expect(try store.add(request))
         let space = UUID()
         #expect(try store.claim(request.id, for: space)?.spaceID == space)
         let reopened = NativeMessageCaptureStore(url: url)

@@ -22006,6 +22006,22 @@
         }
       }
     },
+    "Export is unavailable for this book." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export is unavailable for this book."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспорт этой книги недоступен."
+          }
+        }
+      }
+    },
     "Export records" : {
       "localizations" : {
         "en" : {

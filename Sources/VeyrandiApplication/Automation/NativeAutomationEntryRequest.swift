@@ -37,6 +37,13 @@ public struct NativeAutomationEntryRequest: Hashable, Sendable, Codable {
         _ = try checkedMoney(in: catalog)
     }
 
+    public func importDraft(in book: LedgerBook, locale: Locale, store: any NativeEntryDraftImporting) async throws
+        -> UUID?
+    {
+        let draft = try draft(in: book, locale: locale)
+        return try await store.importDrafts([draft], requestID: id)
+    }
+
     public func draft(in book: LedgerBook, locale: Locale) throws(NativeAutomationEntryFailure) -> NativeEntryDraft {
         let catalog = NativeAutomationCatalog.make(
             book: book, spaceName: "", today: date, upcoming: [], amountsHidden: true)

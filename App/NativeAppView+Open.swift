@@ -63,11 +63,15 @@ extension NativeAppView {
         self.notifications = notifications
         notificationNamespace = namespace
         if demoAction != nil { exampleNotifications = exampleNotifications.filter(\.busy) + [notifications] }
-        await followDeviceTimeZone()
+    }
+
+    var mountedNotificationSession: ObjectIdentifier? {
+        guard ledger != nil || (emptyLocalRegistry && localBooks != nil) else { return nil }
+        return notifications.map(ObjectIdentifier.init)
     }
 
     func followDeviceTimeZone() async {
-        guard let notifications else { return }
+        guard let notifications, mountedNotificationSession != nil else { return }
         await NativeNotificationComposition.followDeviceTimeZone(notifications, namespace: notificationNamespace)
     }
 }

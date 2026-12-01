@@ -102,6 +102,7 @@ struct SystemSurfaceHost: ViewModifier {
             .onChange(of: scenePhase) {
                 if scenePhase == .active {
                     activations += 1
+                    openEntryRequests()
                     publish()
                 }
             }
@@ -120,7 +121,9 @@ struct SystemSurfaceHost: ViewModifier {
     }
 
     private func openEntryRequests() {
-        guard !input.example, !input.lock.shouldCover, let ledger = input.ledger, let book = ledger.book else { return }
+        guard !input.example, !input.lock.shouldCover, let ledger = input.ledger, let book = ledger.book,
+            let drafts = ledger.draftStore as? any NativeEntryDraftImporting
+        else { return }
         #if DEBUG
             NativeAutomationTesting.submitOnce(book: book, namespace: input.namespace)
         #endif
@@ -131,25 +134,19 @@ struct SystemSurfaceHost: ViewModifier {
         let inbox = entryRequests
         Task {
             var last: UUID?
-            var finished: [NativeAutomationEntryRequest] = []
+            var consumed: [NativeAutomationEntryRequest] = []
             for request in requests {
-                let draft: NativeEntryDraft
                 do {
-                    draft = try request.draft(in: book, locale: locale)
-                } catch {
+                    last = try await request.importDraft(in: book, locale: locale, store: drafts) ?? last
+                    consumed.append(request)
+                } catch is NativeAutomationEntryFailure {
                     entryRequestFailed = true
-                    finished.append(request)
-                    continue
-                }
-                do {
-                    try await ledger.draftStore.save(draft)
-                    last = draft.id
-                    inbox.finished([request])
+                    consumed.append(request)
                 } catch {
                     entryRequestFailed = true
                 }
             }
-            inbox.finished(finished)
+            inbox.finish(requests, consumed: consumed)
             if let last { shell.openEntryReview(draftID: last) }
         }
     }

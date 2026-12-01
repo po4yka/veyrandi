@@ -231,3 +231,14 @@ The real notification adapter SHALL bound each read-only authorization-settings 
 - **WHEN** the visible native.settings.form has a valid viewport while its collection container reports not hittable
 - **THEN** positioning uses the exact named form geometry and still requires the target control and its original tap point to be fully unobscured and hittable
 - **AND** the original attempt bounds, permission command, deadlines and result assertions remain unchanged
+
+### Requirement: Local system reminder updates
+Purchase and warranty updates SHALL preserve valid requests on failure and allow retry. Local book startup SHALL proceed while notification time zone updates are pending.
+
+#### Scenario: Reminder replacement fails
+- **WHEN** the notification center rejects a purchase or warranty request
+- **THEN** unchanged requests stay scheduled and the app can retry the failed update
+
+#### Scenario: Notification settings are slow after travel
+- **WHEN** the app opens after a time zone change and the notification center delays its settings response
+- **THEN** the person can use the app while the settings request is pending

@@ -7,13 +7,12 @@ enum NativeNotificationComposition {
     @MainActor
     static func session(_ store: any NativeNotificationStore, namespace: UUID?) -> NativeNotificationSession {
         var store = store
+        var center: any NativeNotificationCenter = UserNotificationsDailyLoggingCenter(isolatedTestNamespace: namespace)
         #if DEBUG
             store = NativeNotificationTestComposition.store(store, namespace: namespace)
+            center = NativeNotificationTestComposition.center(center, namespace: namespace)
         #endif
-        return NativeNotificationSession(
-            service: NativeNotificationService(
-                store: store, center: UserNotificationsDailyLoggingCenter(isolatedTestNamespace: namespace))
-        )
+        return NativeNotificationSession(service: NativeNotificationService(store: store, center: center))
     }
 
     @MainActor
