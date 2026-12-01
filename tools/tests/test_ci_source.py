@@ -92,3 +92,24 @@ class SourceRangeTests(unittest.TestCase):
     def test_incomplete_history_fails_before_scanning(self):
         with patch.object(ci, "git", return_value=b"true"), self.assertRaisesRegex(SystemExit, "complete history"):
             ci.scan_secrets(None)
+
+
+class HostReuseTests(unittest.TestCase):
+    def test_only_a_successful_push_host_job_at_this_main_revision_qualifies(self):
+        sha = "c" * 40
+        env = {"GITHUB_EVENT_NAME": "schedule", "GITHUB_SHA": sha, "GITHUB_REF": "refs/heads/main",
+               "GITHUB_REPOSITORY": "po4yka/veyrandi"}
+        run = {"id": 13, "run_attempt": 2, "path": ".github/workflows/ci.yml", "head_branch": "main",
+               "head_repository": {"full_name": env["GITHUB_REPOSITORY"]}, "event": "push", "head_sha": sha,
+               "status": "completed", "conclusion": "success"}
+        job = {"name": "Check Apple source and package tests", "status": "completed", "conclusion": "success"}
+        cases = [({}, [job], True), ({"head_sha": "f" * 40}, [job], False),
+                 ({"head_repository": {"full_name": "example/fork"}}, [job], False),
+                 ({}, [dict(job, conclusion="skipped")], False), ({}, [job, job], False)]
+        with patch.dict(os.environ, env), patch.object(ci, "git", return_value=sha.encode()):
+            for change, jobs, expected in cases:
+                with self.subTest(change=change, jobs=jobs), patch.object(
+                        ci, "github", side_effect=[{"workflow_runs": [dict(run, **change)]}, {"jobs": jobs}]):
+                    self.assertEqual(ci.reuse_host(), expected)
+            with patch.object(ci, "github", side_effect=subprocess.TimeoutExpired("gh", 15)):
+                self.assertFalse(ci.reuse_host())

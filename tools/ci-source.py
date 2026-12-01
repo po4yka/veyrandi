@@ -72,10 +72,41 @@ def scan_secrets(revisions):
                             "--config", ".gitleaks.toml", "--log-opts=" + log_options, "."])
 
 
+def github(path):
+    return json.loads(subprocess.check_output(["gh", "api", path], stderr=subprocess.DEVNULL, timeout=15))
+
+
+def reuse_host():
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    head = os.environ.get("GITHUB_SHA", "")
+    if (repo != "po4yka/veyrandi" or os.environ.get("GITHUB_REF") != "refs/heads/main"
+            or os.environ.get("GITHUB_EVENT_NAME") not in {"schedule", "workflow_dispatch"} or not SHA.fullmatch(head)):
+        return False
+    try:
+        if git("rev-parse", "HEAD").decode().strip() != head:
+            return False
+        prefix = f"repos/{repo}/actions"
+        query = f"branch=main&event=push&status=success&head_sha={head}&per_page=10"
+        for run in github(f"{prefix}/workflows/ci.yml/runs?{query}")["workflow_runs"]:
+            if (run["path"] != ".github/workflows/ci.yml" or run["event"] != "push" or run["head_branch"] != "main"
+                    or run["head_sha"] != head or run["head_repository"]["full_name"] != repo
+                    or run["status"] != "completed" or run["conclusion"] != "success"):
+                continue
+            jobs = github(f'{prefix}/runs/{int(run["id"])}/attempts/{int(run["run_attempt"])}/jobs?per_page=100')["jobs"]
+            host = [job for job in jobs if job["name"] == "Check Apple source and package tests"]
+            if len(host) == 1 and host[0]["status"] == "completed" and host[0]["conclusion"] == "success":
+                return True
+    except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
+        return False
+    return False
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["scope"]:
         print(source_scope(event_range()))
     elif sys.argv[1:] == ["secrets"]:
         sys.exit(scan_secrets(event_range()))
+    elif sys.argv[1:] == ["reuse-host"]:
+        print("yes" if reuse_host() else "no")
     else:
-        sys.exit("Usage: python3 tools/ci-source.py {scope|secrets}")
+        sys.exit("Usage: python3 tools/ci-source.py {scope|secrets|reuse-host}")
