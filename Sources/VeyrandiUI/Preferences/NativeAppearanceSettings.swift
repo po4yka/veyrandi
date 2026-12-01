@@ -4,6 +4,7 @@
 
     public struct NativeAppearanceSettings: View {
         @Environment(\.nativeAppearanceSession) private var session
+        @Environment(\.nativeDevicePreferences) private var preferences
 
         public init() {}
 
@@ -70,6 +71,8 @@
                 .buttonStyle(.actionCapsule)
                 .disabled(session.isLoading || session.isSaving)
             }
+            Toggle(isOn: Bindable(preferences).tiltAndTouchEffects) { Text.shell("Tilt and touch effects") }
+                .accessibilityIdentifier("native.settings.tiltAndTouch")
         }
 
         private func modeText(_ mode: NativeAppearanceMode) -> Text {

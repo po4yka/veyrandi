@@ -504,23 +504,41 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - **Dark appearance on the device.** The captures of the top of the page and of the page at an offset of 1,500 points show the curtain, the light of each card, and readable text. At rest the two loops use 32.3 % of one core in a fair state, the same as in light appearance. A scroll in dark appearance had 39 hitches in a fair state and 3 and 61 in a serious state, which is the range of light appearance in those states. The appearance came from the override argument and not from the system setting.
 - **The stop of the light in a hot device, on the device.** The traces put the device in a serious thermal state. At rest in that state, two captures with 2 seconds between them have no changed sample of 217,800, a trace of 6 seconds has no displayed frame, and the light is visible. This closes the open point of the record above.
 
+**Open parts of the tilt and the touch (2026-12-01).** The list of open parts below had five lines about the tilt and the touch. A comparison with the code gave their real state, and the owner decided the parts that were open. The OpenSpec change `complete-light-optics-tilt-and-touch` holds the contract.
+
+- Three lines were old. A touch that starts a scroll sends no ring since the system long press of 2026-11-30. The App target owns Core Motion since 2026-11-29, and the privacy review of that date passed. The hero threads respond to the tilt: `LumenOpticsPage` gives the motion source of the app to its responses object, and the hero of the Overview root reads that object, so the highlight band shows there since 2026-11-29. ADR 0019 and the Lumen foundation said that no root gave a live tilt; the code was different. The owner decided that the band stays.
+- Settings has the switch "Tilt and touch effects" in the Appearance group below Haptics, on by default. It is one Boolean of the device preferences. While it is off, the page starts no motion reader, a hold sends no ring, and the tilt is zero, so the band of a card and of the hero is not drawn. The light continues to move. This replaces the "Tilt effects" switch of the elements plan (2026-11-28), which stopped only the tilt.
+- The tilt used the axes of the device. An iPhone that keeps a compact width in a landscape orientation, and an iPad window in a compact width, have the light optics, and a tilt to a side moved the light up and down there. The reader now gives the interface orientation with each sample, and the responses turn gravity about the screen axis before they calculate the angles. A test gives the gravity of an upright device in each of the four orientations and a lean to the right side of the screen, and gets the same tilt.
+- A slow start is still a hold: a finger that stays for more than 0.12 seconds and then moves the page sends a ring. The contract names a finger that moves at once, so this is not changed.
+- The DEBUG launch argument `-overview-probe-tilt` ([testing](../testing.md#physical-device)) holds a tilt on the Overview root, because a Simulator has no motion sensor.
+- Checked on the iPhone 17 Simulator (iOS 27.0) with the example book and a held tilt. The measure is the mean luminance of the hero in 12 columns across its width. The hero has its own wave of light, which moves across the width and changes a column by 5 to 7 levels of 255, so one capture is not a measure. The measure takes the lowest value of each column in ten captures, which removes the wave, and compares it with the same value of the hero with no tilt.
+- With a tilt of 0.3 to the right, the columns between 67 % and 83 % of the width are 8.6 and 8.1 levels brighter, and the two columns next to them 5.3 and 3.1; each other column differs by 2.4 levels at most. The center of the band for that tilt is 75 % of the bundle. In a mean of three captures the same tilt to the left gives 10.9 and 11.1 levels between 17 % and 33 %, where the center is 25 %.
+- With the switch off and the tilt argument still present, the hero has no band: the two columns of the band differ by 0.5 and 0.6 levels, and no column by more than 2.5. With the switch on again they differ by 8.3 and 8.4.
+- A tilt of 0.45 to the right moves the mean color of the right foot of the chart card from (246, 247, 249) to (235, 245, 245), the tint of the curtain. With the same tilt to the left, the left foot of that card does not change; the light at that side has almost no color in this pattern, and this was not examined.
+- A hold of 1.4 seconds on a card with the switch off changes 4.65 % of the samples of the screen between two captures, and a pair with no touch changes 4.67 %. With the switch on, the same hold changes 10.52 %, against 4.87 % with no touch. An AXe tap does not move a switch of this system; a touch with a delay of 0.15 seconds does.
+- A scroll that starts on a card moves the page. The captures did not show whether a ring starts with it: the page moves below the same pixels. The recognizer of 2026-11-30 is not changed.
+- The privacy review of the change passed: no usage description, no permission, and no new required-reason API (the manifest of the app declares `UserDefaults` with the reason `CA92.1`); no motion or orientation value is stored, logged, or sent; the reader stays in the App target. One note is not changed: a page that leaves with no `onDisappear` call leaves its place in the reader.
+- **Checks that need a device, not done.** The other session had the iPhone on 2026-12-01, and a Simulator has no motion sensor.
+  1. The band of the hero. Open the Overview root on the iPhone in the portrait orientation and tilt it to each side: one band moves across the hero threads to the side of the tilt, and it goes away after some seconds with no move. Repeat in dark appearance.
+  2. The switch. Settings, Appearance, turn "Tilt and touch effects" off, and close Settings: a tilt and a hold on a card change nothing, and the light moves. Turn it on: the two responses come back.
+  3. The landscape orientation. This needs an iPhone that keeps a compact width in a landscape orientation (not a Max or Plus model: the iPhone 17 Pro Max has a regular width there and shows no light optics), or an iPad with the app in a narrow window. Turn the device to each landscape orientation and tilt it to the right side of the screen and then away from you: the light and the bands move as in the portrait orientation, to the right and up or down, and not along the other axis.
+  4. The cost of the hero band. The band draws 60 times each second while the tilt is live, and in dark appearance it draws the thread layer two times. No trace of the Overview root separates this cost.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.
 - Each card has its own loop.
 - The shaders of the prototype are in the Release shader library, because a shader file has no Debug condition.
 - The noise has no copy in Swift.
-- The hero threads do not respond to the tilt, and Settings has no switch for the responses; both are production parts.
-- A touch that starts a scroll also sends a ring.
 - The gallery is a page with synthetic content, not the Overview root.
-- The landscape orientation and iPad are not handled in the tilt.
-- No module owns Core Motion, and the privacy review is not done.
+- The responses in a regular width: an iPad at its full width and a large iPhone in a landscape orientation have no light optics, so they have no tilt and no ring.
+- The device checks of the record of 2026-12-01 above ("Open parts of the tilt and the touch") are not done.
 
 ## Limits of this evidence
 
 - The device evidence of 2026-11-28 is one screen: the Overview root in light appearance. The records of 2026-12-01 above add dark appearance, a scroll, and the other roots at rest. `devicectl` can launch the app and capture the screen; it cannot tap, so a month change was seen only on the Simulator.
 - Extended dynamic range for the output of a SwiftUI shader is not confirmed.
-- The privacy review of a device motion read is not done ([ios-privacy](../../.agents/skills/ios-privacy/SKILL.md)).
+- The privacy review of the device motion read was done on 2026-11-29 and again for the change of 2026-12-01 ([ios-privacy](../../.agents/skills/ios-privacy/SKILL.md)); the records above have the results.
 - No frame time, energy, or temperature value exists for a shader on each card. A prototype on the device must measure them.
 - The effect of refraction under text on the contrast is not measured. The text floor stays 4.5:1.
 
