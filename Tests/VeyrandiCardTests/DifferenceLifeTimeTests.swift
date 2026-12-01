@@ -57,6 +57,25 @@ struct DifferenceLifeTimeTests {
         #expect(!content.text.contains("€"))
     }
 
+    @Test("The period chip keeps the category chip, adds no action and speaks the period total once")
+    func periodChip() throws {
+        let content = try content(housing())
+        #expect(content.chip == Fixture.housing)
+        #expect(content.menu.map(\.intent).contains(.openCategory(Fixture.housingID)))
+        #expect(!content.menu.contains { "\($0.intent)".lowercased().contains("period") })
+        #expect(content.accessibilityLabel.components(separatedBy: "5 hours of your life").count == 2)
+        #expect(content.text.components(separatedBy: "5 hours").count == 2)
+    }
+
+    @Test("Hidden amounts leave no period chip, no time and no category chip")
+    func hiddenPeriodChip() throws {
+        let content = try content(housing(), hidden: true)
+        #expect(content.chip == nil)
+        #expect(!content.text.contains("hours"))
+        #expect(!content.accessibilityLabel.contains("hours"))
+        #expect(content.sentences.allSatisfy { $0.form != "lifeFlow-true-true-[false, false]" })
+    }
+
     @Test("Zero shows zero hours with no sign")
     func zero() throws {
         let life = DifferenceTotals.Life(income: try time("5"), expense: try time("5"), difference: try time("0"))

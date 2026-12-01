@@ -165,6 +165,10 @@ see Surface below.
   of the sentence. This replaces Geist Medium at 0.86 of the sentence size.
   **Owner decision (2026-10-07):** on a card in the page, the sentence uses the
   Title 3 text style (20 points).
+- Period chip (owner decision 2026-11-27): in the life-time unit, the Overview lead
+  shows the expense time of the period in a plain neutral capsule. It has no glyph,
+  no action, and no separate accessibility stop; the category chip keeps its
+  entity and its menu.
 - Chip: a mark and short text in a capsule shape, with its height set by the line.
   **Owner decision (2026-11-29):** the mark of a category is a round bead with no
   tilt. The bead is a solid disc of the category color with the glyph (Lucide) in
@@ -241,6 +245,16 @@ see Surface below.
 **Owner decision (2026-10-06):** a block answers one question. It shows its title,
 its main result, and the rows or the chart that explain the result. The scope shows
 once for a screen, and explanations of rules and calculations move to the detail.
+
+**Owner decision (2026-12-01, day-count block):** the day-count block of the
+life-time estimate has the full width and puts the range first. It shows the
+range in years ("30 to 50 years"), a band from the 10th to the 90th percentile
+with a mark at the median, the day count with "≈" as the secondary value, and one
+caption with the calculation date. The block is one button that opens the
+life-time estimate page. Overview adds it once, when the profile first has an
+estimate; with no profile the block is not in the list of blocks to add. The owner
+compared it with a tile and with a block that shows the count as the large figure
+([section 7](07-reports-facts-and-ai-dialogue.md) has the estimate rules).
 
 **Design defaults:**
 

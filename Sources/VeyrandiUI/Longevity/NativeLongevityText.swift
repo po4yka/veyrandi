@@ -22,6 +22,13 @@ extension Localizer {
         return self("life.countRange \(count.lowYears) \(count.highYears) \(day)")
     }
 
+    func groupRange(_ count: NativeLongevityCount) -> String {
+        let date = Calendar(identifier: .gregorian).date(
+            from: DateComponents(year: count.calculated.year, month: count.calculated.month, day: count.calculated.day))
+        let day = date?.formatted(.dateTime.day().month().year().locale(locale)) ?? ""
+        return self("life.groupRange \(day)")
+    }
+
     func country(_ code: String) -> String { locale.localizedString(forRegionCode: code) ?? code }
 
     func tableChoice(_ choice: LifeTableChoice) -> String {

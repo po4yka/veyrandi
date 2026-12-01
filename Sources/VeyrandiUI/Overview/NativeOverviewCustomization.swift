@@ -8,6 +8,7 @@
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
+        @Environment(\.nativeLongevity) private var longevity
         @State private var draft: [DashboardBlock] = []
         @State private var initialized = false
         @State private var revision: Revision?
@@ -46,17 +47,23 @@
             .interactiveDismissDisabled(content?.isSaving == true)
         }
 
+        private var dayCountAvailable: Bool { longevity?.model.count != nil }
+
+        private var listed: [DashboardBlock] {
+            NativeLongevityOverview.shown(draft, available: dayCountAvailable)
+        }
+
         private var editableSections: some View {
             Group {
                 Section {
-                    ForEach(draft.filter { !$0.hidden }, id: \.kind) { block in row(block) }
+                    ForEach(listed.filter { !$0.hidden }, id: \.kind) { block in row(block) }
                         .onMove(perform: move)
                         .moveDisabled(!initialized || content?.isSaving == true)
                 } header: {
                     Text.shell("On the dashboard")
                 }
                 Section {
-                    ForEach(draft.filter(\.hidden), id: \.kind) { block in row(block) }
+                    ForEach(listed.filter(\.hidden), id: \.kind) { block in row(block) }
                 } header: {
                     Text.shell("Hidden")
                 }
@@ -68,7 +75,8 @@
         private var additions: some View {
             Section {
                 ForEach(
-                    DashboardBlockKind.allCases.filter { kind in !draft.contains { $0.kind == kind } },
+                    NativeLongevityOverview.addable(DashboardBlockKind.allCases, available: dayCountAvailable)
+                        .filter { kind in !draft.contains { $0.kind == kind } },
                     id: \.self
                 ) { kind in
                     Button {

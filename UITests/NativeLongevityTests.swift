@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 @MainActor
@@ -16,7 +17,7 @@ final class NativeLongevityTests: XCTestCase {
         let row = app.shellElement("native.personalFacts.longevity")
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout), "Personal facts must offer the life-time estimate.")
         row.tap()
-        XCTAssertTrue(app.shellElement("native.longevity.save").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.longevity").waitForExistence(timeout: shellTimeout))
     }
 
     private func attach(_ name: String, app: XCUIApplication) {
@@ -226,5 +227,181 @@ final class NativeLongevityTests: XCTestCase {
         checkPurchase("87660", in: app)
         XCTAssertTrue(text("of your life", in: app).waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(element("native.lifeShare", in: app).exists, "No profile gives no life-time share.")
+    }
+
+    private func openCustomization(in app: XCUIApplication) {
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        app.buttons["shell.toolbar.more"].tap()
+        app.buttons["native.overview.customize"].tap()
+        XCTAssertTrue(app.shellElement("native.overview.customization").waitForExistence(timeout: shellTimeout))
+    }
+
+    private func closeCustomization(_ button: String, in app: XCUIApplication) {
+        app.buttons["native.overview.customize." + button].tap()
+        XCTAssertTrue(app.shellElement("native.overview.customization").waitForNonExistence(timeout: shellTimeout))
+    }
+
+    func testWithNoProfileTheDayCountBlockIsNotOffered() {
+        let app = launchShell(arguments())
+        openCustomization(in: app)
+        let list = app.shellElement("native.overview.customization")
+        for _ in 0..<6 { list.swipeUp() }
+        XCTAssertTrue(app.buttons["native.overview.add.capital"].exists, "The list of blocks to add must be in view.")
+        XCTAssertFalse(app.buttons["native.overview.add.dayCount"].exists, "No profile offers no day-count block.")
+        XCTAssertFalse(app.buttons["native.overview.hide.dayCount"].exists)
+        closeCustomization("cancel", in: app)
+        for _ in 0..<6 { app.swipeUp() }
+        XCTAssertFalse(element("native.overview.dayCount", in: app).exists)
+    }
+
+    func testTheDayCountBlockIsAddedOnceAndCanBeHiddenAndMoved() async {
+        let launch = arguments(["-native-test-life-profile", "US", "1990"])
+        let app = launchShell(launch)
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        let block = element("native.overview.dayCount", in: app)
+        lifeReveal(block, in: app)
+        XCTAssertTrue(block.waitForExistence(timeout: shellTimeout), "The first estimate must add the block.")
+        let pattern =
+            #"^Life-time estimate\. about [0-9]{1,2},[0-9]{3} days\. Range [0-9]+ to [0-9]+ years, calculated .+$"#
+        XCTAssertNotNil(block.label.range(of: pattern, options: .regularExpression), block.label)
+        attach("Overview with the day-count block", app: app)
+        for _ in 0..<8 { app.swipeDown() }
+
+        openCustomization(in: app)
+        let hide = app.buttons["native.overview.hide.dayCount"]
+        lifeReveal(hide, in: app, inSheet: true)
+        XCTAssertTrue(hide.waitForExistence(timeout: shellTimeout))
+        hide.tap()
+        closeCustomization("done", in: app)
+        for _ in 0..<6 { app.swipeUp() }
+        XCTAssertFalse(block.exists, "A hidden block leaves Overview.")
+
+        app.terminate(); app.launchArguments = launch + ["-native-test-no-animation"]; app.launch()
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        for _ in 0..<6 { app.swipeUp() }
+        XCTAssertFalse(block.exists, "The app must not add the block again after the person hides it.")
+        for _ in 0..<8 { app.swipeDown() }
+
+        openCustomization(in: app)
+        let show = app.buttons["native.overview.show.dayCount"]
+        lifeReveal(show, in: app, inSheet: true)
+        XCTAssertTrue(show.waitForExistence(timeout: shellTimeout), "The hidden block stays in the layout.")
+        show.tap()
+        let row = app.shellElement("native.overview.customization").cells.containing(
+            .button, identifier: "native.overview.hide.dayCount"
+        ).firstMatch
+        let menu = row.buttons["Move block"]
+        lifeReveal(menu, in: app, inSheet: true)
+        guard await waitForNativeAction(menu, in: app) else {
+            XCTFail("The day-count row must expose its Move block menu")
+            return
+        }
+        menu.tap()
+        let moveToTop = app.buttons["Move to top"]
+        if !moveToTop.waitForExistence(timeout: 5) { menu.tap() }
+        XCTAssertTrue(moveToTop.waitForExistence(timeout: shellTimeout))
+        moveToTop.tap()
+        closeCustomization("done", in: app)
+        lifeReveal(block, in: app)
+        XCTAssertTrue(block.waitForExistence(timeout: shellTimeout), "The shown block returns to Overview.")
+        block.tap()
+        XCTAssertTrue(app.shellElement("native.longevity").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(element("native.longevity.count", in: app).exists)
+    }
+
+    func testACostOf120ShowsOneUnitInTheRowAndBothInTheDetailWithNoProfile() {
+        let book = NativeTestBook(currency: "EUR").account("Main card", opening: "500").expense("120", note: "Shoes")
+        let app = launchShell(
+            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-pay-rate", "20", "EUR"]
+                + book.launchArguments)
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        app.shellRootControl(.transactions).tap()
+        func row(_ fragment: String) -> XCUIElement {
+            app.descendants(matching: .any).matching(
+                NSPredicate(
+                    format: "identifier BEGINSWITH %@ AND identifier != %@ AND identifier != %@ AND label CONTAINS %@",
+                    "native.transaction.", "native.transaction.amount", "native.transaction.lifeTime", fragment)
+            ).firstMatch
+        }
+        let money = row("120.00")
+        XCTAssertTrue(money.waitForExistence(timeout: shellTimeout), "The money unit shows 120 in the row.")
+        XCTAssertFalse(money.label.contains("hours"), money.label)
+        money.tap()
+        let time = element("native.transaction.lifeTime", in: app)
+        XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(time.label, "6 hours of your life")
+        XCTAssertTrue(text("120.00", in: app).exists, "The detail shows the amount.")
+        XCTAssertFalse(element("native.lifeShare", in: app).exists, "No profile shows no percentage.")
+        XCTAssertFalse(text("%", in: app).exists)
+        attach("Record detail of 120 in the money unit, no profile", app: app)
+        if UIDevice.current.userInterfaceIdiom == .phone { app.navigationBars.buttons.element(boundBy: 0).tap() }
+
+        app.shellRootControl(.overview).tap()
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        app.shellRootControl(.transactions).tap()
+        let hours = row("6 hours")
+        XCTAssertTrue(hours.waitForExistence(timeout: shellTimeout), "The life-time unit shows 6 hours in the row.")
+        XCTAssertFalse(hours.label.contains("120"), hours.label)
+        hours.tap()
+        let amount = element("native.transaction.amount", in: app)
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(amount.label.contains("120.00"), amount.label)
+        XCTAssertFalse(element("native.lifeShare", in: app).exists)
+        attach("Record detail of 120 in the life-time unit, no profile", app: app)
+        if UIDevice.current.userInterfaceIdiom == .phone { app.navigationBars.buttons.element(boundBy: 0).tap() }
+
+        app.shellRootControl(.overview).tap()
+        for _ in 0..<6 { app.swipeUp() }
+        XCTAssertFalse(element("native.overview.dayCount", in: app).exists, "No profile shows no counter.")
+    }
+
+    func testTheLeadSummaryStylesTheExpenseTimeAndSpeaksItOnce() {
+        let app = launchShell(
+            arguments(["-native-test-pay-rate", "20", "EUR", "-native-test-life-profile", "US", "1990"]))
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        let card = app.buttons["summary.difference"]
+        let spoken = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "of your life"), object: card)
+        XCTAssertEqual(XCTWaiter.wait(for: [spoken], timeout: shellTimeout), .completed)
+        XCTAssertEqual(card.label.components(separatedBy: "of your life").count, 2, card.label)
+        attach("Overview lead with the period chip", app: app)
+    }
+
+    func testTheLifeTimeScreensPassTheAudit() throws {
+        let app = launchShell(arguments(["-native-test-life-profile", "US", "1990"]))
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        let block = element("native.overview.dayCount", in: app)
+        lifeReveal(block, in: app)
+        XCTAssertTrue(block.waitForExistence(timeout: shellTimeout))
+        XCTAssertGreaterThanOrEqual(block.frame.height, 44)
+        try app.performAccessibilityAudit(for: ShellAccessibilityTests.enforced)
+        block.tap()
+        XCTAssertTrue(app.shellElement("native.longevity").waitForExistence(timeout: shellTimeout))
+        try app.performAccessibilityAudit(for: ShellAccessibilityTests.enforced)
+        element("native.longevity.detail", in: app).tap()
+        XCTAssertTrue(element("native.longevity.attribution", in: app).waitForExistence(timeout: shellTimeout))
+        try app.performAccessibilityAudit(for: ShellAccessibilityTests.enforced)
+    }
+
+    func testTheOfferAndTheRussianProfilePassTheAuditAtTheLargestTextSize() throws {
+        let offer = launchShell(arguments(["-native-test-life-offer"] + ShellLaunch.largestText))
+        XCTAssertTrue(offer.buttons["native.longevity.offer.skip"].waitForExistence(timeout: shellTimeout))
+        try offer.performAccessibilityAudit(for: ShellAccessibilityTests.enforced)
+        attach("First-launch offer at the largest text size", app: offer)
+        offer.terminate()
+        let app = launchShell(
+            arguments(
+                ["-native-test-life-profile", "DE", "1990"] + ShellLaunch.largestText, language: ShellLaunch.russian))
+        openLongevity(in: app)
+        let count = element("native.longevity.count", in: app)
+        XCTAssertTrue(count.waitForExistence(timeout: shellTimeout))
+        try app.performAccessibilityAudit(for: ShellAccessibilityTests.enforced)
+        attach("Life-time estimate in Russian at the largest text size", app: app)
     }
 }

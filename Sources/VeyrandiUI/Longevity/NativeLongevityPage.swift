@@ -98,12 +98,14 @@
                         Text.shell("Median")
                     }
                     .accessibilityIdentifier("native.longevity.median")
-                    LabeledContent {
-                        Text(verbatim: text.yearRange(estimate)).monospacedDigit()
-                    } label: {
-                        Text.shell("Range")
+                    if !session.model.record.showsCount || session.model.count == nil {
+                        LabeledContent {
+                            Text(verbatim: text.yearRange(estimate)).monospacedDigit()
+                        } label: {
+                            Text.shell("Range")
+                        }
+                        .accessibilityIdentifier("native.longevity.range")
                     }
-                    .accessibilityIdentifier("native.longevity.range")
                     NavigationLink {
                         NativeLongevityDetailPage(session: session, estimate: estimate)
                     } label: {
@@ -119,7 +121,7 @@
                         isOn: Binding(
                             get: { session.model.record.showsCount }, set: { session.setShowsCount($0) })
                     ) {
-                        Text.shell("Show day count")
+                        Text.shell("Show day count in Personal facts")
                     }
                     .accessibilityIdentifier("native.longevity.showsCount")
                 }

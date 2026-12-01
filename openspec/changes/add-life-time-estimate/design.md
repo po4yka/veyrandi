@@ -159,6 +159,10 @@ Store the calculation date, time zone, and data version with the profile. Use 1 
 
 Personal facts holds the profile, group estimate and day count. First launch offers the minimal profile. The Overview dashboard holds the day-count block. Compare its SwiftUI variants on iPhone and iPad and record the selected layout here. For the cost share, use the default earning basis from the `life-time-display` capability.
 
+Owner selection (2026-12-01): the Span variant. The block has the full width. It shows the range in years first ("30 to 50 years"), a band from the 10th to the 90th percentile with a mark at the median, the day count with "≈" as the secondary value, and the caption with the calculation date. The block is one button that opens the life-time estimate page. The compared variants were Tile (a small tile in the tile grid) and Line (the count as the large figure); `evidence.md` has the comparison. The stills are in `.local-output/life-time-estimate/day-count/`.
+
+Owner decisions of the same day: the change adds the kind "day count" to the requirement "Dashboard block identity" of `service-models`; the model-estimate mark keeps the rule of decision 6 (186 of 237 countries and areas).
+
 ## Risks / Trade-offs
 
 - [The number looks more exact than it is] → Show a range first, whole years only, with the "group, not you" statement on the same screen.

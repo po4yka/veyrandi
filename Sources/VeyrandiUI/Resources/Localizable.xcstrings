@@ -63810,23 +63810,6 @@
         }
       }
     },
-    "Show day count" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show day count"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показывать счётчик дней"
-          }
-        }
-      }
-    },
     "No approved data covers this country." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -64369,6 +64352,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "примерно %@"
+          }
+        }
+      }
+    },
+    "life.groupRange %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group range, calculated %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диапазон по группе, расчёт %@"
+          }
+        }
+      }
+    },
+    "Show day count in Personal facts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show day count in Personal facts"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать счётчик дней в личных фактах"
           }
         }
       }

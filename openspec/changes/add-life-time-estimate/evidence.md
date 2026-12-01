@@ -1,6 +1,6 @@
 # Evidence for add-life-time-estimate
 
-State: in progress. Tasks 5.5 to 5.10 and section 6 wait for the owner's selection of the day-count block (task 5.7).
+State: in progress.
 
 ## Verified data
 
@@ -116,4 +116,69 @@ References (Appllama, 2 screens examined; local stills only): a quit-smoking das
 
 Not verified: VoiceOver speech, the largest text size, Reduce Transparency, and Increase Contrast for the variants; the variants were inspected as stills only.
 
-Selection: waits for the owner.
+Selection (owner, 2026-12-01): Span. `design.md` decision 12 records it.
+
+## Scenarios and their tests
+
+Core tests are in `Tests/VeyrandiCoreTests/Longevity` and `Analytics/LifeTimeShareTests.swift`; Application tests are in `Tests/VeyrandiApplicationTests/Longevity`; UI tests are in `UITests/NativeLongevityTests.swift`; the tool tests are in `tools/tests/test_life_tables.py`.
+
+| Requirement | Scenario | Test or check |
+| --- | --- | --- |
+| Opt-in life-time profile | No profile | UI `testACostOf120ShowsOneUnitInTheRowAndBothInTheDetailWithNoProfile`, `testNoProfileShowsTheWorkTimeWithNoShare`; `NativeLongevityModelTests.noProfileGivesNoEstimateAndNoCount`. The earning-time code of stage 1 has no change; its tests `LifeTimeTests` and `NativeLifeTimeTests` pass in `./tools/check.sh` |
+| | Create a minimal profile | `NativeLongevityModelTests.minimalProfileIsSavedAndUsesTheBaselineTable`; UI `testCreateHideRestoreAndDeleteTheProfile` |
+| | Country without a combined table | `NativeLongevityModelTests.countryWithoutACombinedTableOffersFemaleAndMale`; `LongevityEngineTests.choicesAreTheTablesOfTheCountry`. No screen test: each bundled country has the three tables (`NativeLifeTablesTests.eachCountryHasTheThreeChoices`) |
+| | Invalid birth year | `NativeLongevityModelTests.invalidBirthYearIsNotSaved`, `invalidBirthYearKeepsTheEarlierProfile`; UI `testAFutureBirthYearIsNotSaved` |
+| | Delete the profile | `NativeLongevityModelTests.deletedProfileRemovesTheEstimateAndTheCount`; UI `testCreateHideRestoreAndDeleteTheProfile` |
+| Optional profile inputs | Leave an optional input empty | The profile offers no optional input, because no model passes the calibration gate; the saved levels are empty (`minimalProfileIsSavedAndUsesTheBaselineTable`). No permission API is in the code (privacy review). The "not stated" value has no control to test |
+| First-launch offer | Skip the offer | UI `testSkipTheFirstLaunchOffer`; `NativeLongevityModelTests.skippedOfferIsRememberedWithNoProfile` |
+| | Accept the offer | UI `testAcceptTheFirstLaunchOffer` |
+| Device-only profile and restricted display values | Sync with a profile | `VeyrandiIntegrationsTests/NativeLongevityBoundaryTests.personalBookSyncCarriesNoProfileAndNoEstimate` |
+| | AI request from a cost card | `NativeConversationDomainTests.lifeTimeProfileAndEstimateStayOutOfTheRequest`. Ask AI from a card passes only a start date or a question (`ShellState.askAbout`); the source scan covers the analysis code |
+| Baseline from an approved life table | Supported country | `NativeLifeTablesTests.eachBundledTableHasSingleAgesAUsableOpenClassAndCompleteTerms`; UI `testCreateHideRestoreAndDeleteTheProfile` (source and licence in the detail) |
+| | Table that is a model estimate | `NativeLifeTablesTests.modelEstimateMarkFollowsTheSourceMetadata`; tool test `test_only_complete_death_registration_has_no_model_estimate_mark`. The detail line has no screen test |
+| | Unsupported country | `LongevityEngineTests.countryWithoutATableGivesNoEstimate`; `NativeLongevityModelTests.unsupportedCountryIsSavedWithAnUnavailableEstimate`. The reason text has no screen test |
+| | No network | The estimate reads only the bundled file; the source rule `network-outside-integrations` in `./tools/lint.sh` keeps network code out of the module. No test turns the network off |
+| Single-age table coverage | Open top age class | `LongevityEngineTests.openClassUsesTheSourceDeathRateAtEachLaterAge`; tool test `test_open_class_rate_gives_the_extension_probability`. The detail line "Ages from 100 use an extension" has no screen test |
+| | Profile near the maximum entry age | `LongevityEngineTests.profileNearTheMaximumEntryAgeContinuesBeyondIt` |
+| | Open class without a usable death rate | `LongevityEngineTests.openClassWithoutAUsableDeathRateGivesNoTable`; `NativeLifeTablesTests.tableWithoutAUsableOpenClassRateIsNotLoaded`; tool test `test_unusable_open_class_rate_leaves_the_table_out` |
+| | Source without single ages | Tool test `test_five_year_groups_leave_the_table_out` |
+| Verified risk coefficients | Coefficient without a verified source | `LongevityEngineTests.factorWithoutAVerifiedCoefficientIsNotOffered` |
+| | Relative risk without calibration | `LongevityEngineTests.relativeRiskWithoutCalibrationIsRejected` |
+| | Unvalidated combination | `LongevityEngineTests.unvalidatedCombinationUsesThePopulationProbability` |
+| | Coefficient record without a citation | `LongevityEngineTests.coefficientRecordWithoutACitationIsNotLoaded` |
+| Coefficient applicability | Factor with no coefficient for the country | `LongevityEngineTests.factorWithNoCoefficientForTheCountryIsNotOffered` |
+| | Age outside the coefficient range | `LongevityEngineTests.multiplierIsOneOutsideTheCoefficientAges` |
+| Risk adjustment calculation | No stated factor | `LongevityEngineTests.noStatedFactorGivesTheBaselineTable` |
+| | One stated factor | `LongevityEngineTests.oneStatedFactorAdjustsTheProbability` |
+| | Multiplier above the limit | `LongevityEngineTests.multiplierAboveTheLimitUsesFive`. The detail line has no screen test: no model is bundled |
+| | Multiplier below the limit | `LongevityEngineTests.multiplierBelowTheLimitUsesOneHalf` |
+| Estimate shown as a group range | Show the estimate | `LongevityEngineTests.estimateIsAMedianWithAGroupRange`; UI `testCreateHideRestoreAndDeleteTheProfile` (median, range, group statement) |
+| | Open the estimate detail | UI `testCreateHideRestoreAndDeleteTheProfile`, `testTheProfileInRussian`. The detail has no date field; no test searches the page for a date of death |
+| Life-time share of a cost | Share of a large cost | `LifeTimeShareTests.largeCostIsARangeOfTheRemainingLifeTime`; UI `testALargeCostShowsItsShareAndHiddenAmountsHideIt` |
+| | Hide a share | UI `testHiddenAmountsHideTheWorkTimeAndTheShare`. VoiceOver speech was not recorded; the hidden screen has no share element |
+| | Linked refund | `LifeTimeShareTests.netCostAfterALinkedRefundSetsTheShare`: the share uses the hours of the net cost. The net cost of a linked refund is stage 1 code (`NativeLifeTimeRecordTests`) |
+| Small life-time share | Small cost | `LifeTimeShareTests.smallCostShowsWorkTimeWithNoPercent`; UI `testASmallCostShowsItsWorkTimeWithNoPercent` |
+| Unavailable life-time share | Earning basis unavailable | `LifeTimeShareTests.earningBasisWithoutPositivePayGivesNoShare`, `missingEarningBasisGivesNoShare`, `incompatibleEarningBasisGivesNoShare` |
+| | Estimate unavailable | `LifeTimeShareTests.unavailableEstimateKeepsTheWorkTimeAndGivesNoShare`; UI `testNoProfileShowsTheWorkTimeWithNoShare` |
+| Remaining-time counter | Count of days | `LongevityDayCountTests.countStartsFromTheMedian`; `NativeLongevityModelTests.countStartsFromTheMedianWithItsRangeAndDate` |
+| | Next day | `LongevityDayCountTests.countDecreasesByOneEachCalendarDay`; `NativeLongevityModelTests.daylightSavingTransitionCountsOneCalendarDay` |
+| | Birthday after a restart | `NativeLongevityModelTests.countContinuesAcrossABirthdayAfterARelaunch` |
+| | Revised estimate | `NativeLongevityModelTests.profileRevisionRestartsTheCount`, `dataRevisionRestartsTheCount`, `sameInputsSavedAgainKeepTheCount` |
+| | Initial day count exhausted | `LongevityDayCountTests.exhaustedCountStaysAtZero`; `NativeLongevityModelTests.exhaustedCountStaysAtZeroAndTheEstimateStays` |
+| Day count in Personal facts | Hide and restore the day count | UI `testCreateHideRestoreAndDeleteTheProfile` (relaunch on the same day); `NativeLongevityModelTests.hiddenCountKeepsTheProfileAndContinuesFromTheOriginalDate` (the next day) |
+| Day-count block on Overview | First estimate | UI `testTheDayCountBlockIsAddedOnceAndCanBeHiddenAndMoved`; `NativeLongevityOverviewTests.firstEstimateAddsTheBlockAfterTheLeadAndItsTiles` |
+| | Hidden block | UI `testTheDayCountBlockIsAddedOnceAndCanBeHiddenAndMoved` (hidden after a relaunch); `NativeLongevityOverviewTests.hiddenBlockStaysHiddenWhenTheProfileChanges`, `blockIsNotAddedAgainAfterItWasOffered` |
+| Inline chip fit rule (`summary-card`) | Period chip beside a category | `DifferenceLifeTimeTests.periodChip`; UI `testTheLeadSummaryStylesTheExpenseTimeAndSpeaksItOnce` with its still. The other scenarios of this requirement have no change; `VeyrandiCardTests` cover them |
+| Dashboard block identity (`service-models`) | Day count kind | `NativeLongevityOverviewTests.dayCountIsNotInTheInitialArrangement`; `ExperienceRecordsTests.dashboardKinds`; UI `testWithNoProfileTheDayCountBlockIsNotOffered` |
+
+## Design review (task 5.10)
+
+`veyrandi-automation:design-reviewer` (2026-12-01, stills and source; it did not operate the Simulator): no blocking finding. Fixed after the review: the life-time page shows the range once (the Range row shows only when the count is hidden); the first-launch offer shows "The profile was not saved." after a failed save; the period capsule and the range band use one neutral fill (`Color.lumenNeutralFill`, secondary label at 0.18); the band labels use Caption; the block and the page have one name, "Life-time estimate"; the switch reads "Show day count in Personal facts", as `design.md` names it, because the Overview block is hidden with Customize Overview.
+
+Not changed: the band labels repeat the range ends (the owner selected these stills); the range uses the Geist card figure as the main result of the block. Pre-existing, outside this change: the lead sentence says "spent an estimated 3 days", where section 2 asks for "≈"; this needs a separate change of the stage 1 strings. Owner question left open: the Russian name "Таблица смертности" for the life-table choice.
+
+Not checked by the review: dark appearance, Increase Contrast, and Reduce Transparency renders of the period chip, the page, and the offer; a VoiceOver pass.
+
+## Accessibility (task 5.9)
+
+`UITests/NativeLongevityTests.testTheLifeTimeScreensPassTheAudit` runs `performAccessibilityAudit` with the enforced types of `ShellAccessibilityTests` (element detection, hit region, element description, trait) on Overview with the day-count block, the life-time page, and the sources page. `testTheOfferAndTheRussianProfilePassTheAuditAtTheLargestTextSize` runs it on the first-launch offer and on the Russian life-time page at the largest text size. The block and the counter are each one element with a combined label that says "about" for "≈" and names the range and its date. Findings: none from the audit; the review findings above were fixed. Not checked: a VoiceOver speech recording of the range.

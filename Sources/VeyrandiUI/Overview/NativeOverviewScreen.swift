@@ -39,6 +39,7 @@
         @State private var monthSteps = 0
         @State private var outgoing: FinancialDateRange?
         @Environment(\.amountsHidden) private var amountsHidden
+        @Environment(\.nativeLongevity) private var longevity
 
         private var input: NativeOverviewInput? {
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
@@ -64,7 +65,8 @@
         }
 
         var blocks: [DashboardBlock] {
-            content?.value?.blocks ?? NativeOverviewState.defaultBlocks
+            NativeLongevityOverview.shown(
+                content?.value?.blocks ?? NativeOverviewState.defaultBlocks, available: longevity?.model.count != nil)
         }
 
         var body: some View {
@@ -95,6 +97,7 @@
             }
             .onDisappear { outgoing = nil }
             .nativeScrubHaptic(monthSteps == 0 ? nil : monthSteps)
+            .modifier(NativeOverviewDayCountOffer(now: referenceDate ?? shell.now))
         }
 
         @ViewBuilder private var calculatedContent: some View {
@@ -178,6 +181,7 @@
             case .categories: NativeOverviewCategories(snapshot: snapshot, weekly: false)
             case .context: NativeOverviewTripsSection()
             case .insights: NativeOverviewInsightSection()
+            case .dayCount: NativeOverviewDayCount()
             default: NativeOverviewOptionalSection(kind: kind, snapshot: snapshot)
             }
         }

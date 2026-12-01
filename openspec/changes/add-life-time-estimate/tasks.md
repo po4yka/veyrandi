@@ -32,14 +32,14 @@
 
 - [x] 5.1 Add the profile form and the estimate with its detail to the Personal facts hub, in English and Russian. Check: the screen text test in `DESIGN.md` section 1; String Catalog entries for both languages; UI tests cover creation, deletion and "Hide and restore the day count", including a relaunch.
 - [x] 5.2 Add the optional minimal-profile step to the first-launch flow in `App/NativeFirstLaunchView.swift`. Check: UI tests for "Skip the offer" and "Accept the offer" pass on the dedicated Simulator.
-- [ ] 5.3 Show the life-time share where the earning-time equivalent appears. Check: a UI test with a synthetic profile shows the range and checks "Hide a share"; with no profile and visible amounts, check the same cost of 120 at 20 per hour in both units. The row shows only the selected unit, the detail shows 120 and 6 hours, and the remaining-life estimate, counter, and percentage are absent.
+- [x] 5.3 Show the life-time share where the earning-time equivalent appears. Check: a UI test with a synthetic profile shows the range and checks "Hide a share"; with no profile and visible amounts, check the same cost of 120 at 20 per hour in both units. The row shows only the selected unit, the detail shows 120 and 6 hours, and the remaining-life estimate, counter, and percentage are absent.
 - [x] 5.4 Add the counter to the Personal facts hub. Check: tests cover "Remaining-time counter" and "Day count in Personal facts", including the accessibility label.
-- [ ] 5.5 Add the day-count block to the Overview dashboard and the period chip to the Overview lead. Check: the block can be added, hidden, and reordered; with no profile the block is not offered; verify the period chip beside the category chip, a single spoken total, and the hidden state in the summary-card scenarios.
-- [ ] 5.6 Add tests for "Day-count block on Overview". Check: the tests pass.
-- [ ] 5.7 Compare SwiftUI variants with `.agents/skills/ios-ui-prototype/SKILL.md`, on iPhone and iPad, in light and dark: the day-count block. Check: the selected variant is recorded in this change’s `design.md` decision 12.
+- [x] 5.5 Add the day-count block to the Overview dashboard and the period chip to the Overview lead. Check: the block can be added, hidden, and reordered; with no profile the block is not offered; verify the period chip beside the category chip, a single spoken total, and the hidden state in the summary-card scenarios.
+- [x] 5.6 Add tests for "Day-count block on Overview". Check: the tests pass.
+- [x] 5.7 Compare SwiftUI variants with `.agents/skills/ios-ui-prototype/SKILL.md`, on iPhone and iPad, in light and dark: the day-count block. Check: the selected variant is recorded in this change’s `design.md` decision 12.
 - [x] 5.8 Update `DESIGN.md` section 7 for "≈" on the counter, with a decision-log entry. Check: the changed rule has a decision-log entry.
-- [ ] 5.9 Check accessibility for the new screens with `.agents/skills/ios-accessibility/SKILL.md`: labels, Dynamic Type, VoiceOver reading of the range. Check: findings recorded and fixed.
-- [ ] 5.10 Run the design review for the changed screens. Check: `veyrandi-automation:design-reviewer` reports no blocking finding.
+- [x] 5.9 Check accessibility for the new screens with `.agents/skills/ios-accessibility/SKILL.md`: labels, Dynamic Type, VoiceOver reading of the range. Check: findings recorded and fixed.
+- [x] 5.10 Run the design review for the changed screens. Check: `veyrandi-automation:design-reviewer` reports no blocking finding.
 
 ## 6. Verification
 

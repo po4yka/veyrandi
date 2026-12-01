@@ -27,6 +27,12 @@
                     Section {
                         Text.shell("life.offer")
                     }
+                    if session.model.saveFailed {
+                        Section {
+                            Text.shell("The profile was not saved.")
+                                .accessibilityIdentifier("native.longevity.saveFailed")
+                        }
+                    }
                     Section {
                         NativeLongevityFields(draft: fields, session: session, invalid: invalid)
                     } footer: {

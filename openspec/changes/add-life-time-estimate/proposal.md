@@ -42,6 +42,7 @@ Out of scope for this change:
 ### Modified Capabilities
 
 - `summary-card`: the Overview period chip styles the expense time in the summary. The category chip keeps its entity and action.
+- `service-models`: the dashboard block kinds get the kind day count, outside the initial arrangement.
 
 ## Impact
 

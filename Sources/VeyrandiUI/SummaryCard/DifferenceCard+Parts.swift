@@ -110,7 +110,7 @@ struct DifferenceCardText: View {
                 ForEach([1.0, 0.88, 0.64], id: \.self) { PlaceholderBar(fraction: $0, height: 20) }
             }
         } else {
-            let spans = SentenceSpans(text: Localizer(locale: content.locale))
+            let spans = SentenceSpans(text: Localizer(locale: content.locale), periodChip: size == .lead)
             SummarySentence(chip: content.chip, trailing: content.chipTrailing, size: size) { chip in
                 content.sentences.dropFirst().reduce(
                     content.sentences.first?.text(spans, chip: chip) ?? Text(verbatim: "")

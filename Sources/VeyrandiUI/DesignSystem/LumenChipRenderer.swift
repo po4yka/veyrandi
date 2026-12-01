@@ -4,6 +4,28 @@ struct ChipMark: TextAttribute {}
 
 struct ChipGlyphMark: TextAttribute {}
 
+struct PeriodMark: TextAttribute {}
+
+extension Color {
+    static let lumenNeutralFill = Color("ShellSecondaryLabel", bundle: .module).opacity(0.18)
+}
+
+struct PeriodRenderer: TextRenderer {
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        for line in layout {
+            Self.ground(line, in: context)
+            for run in line { context.draw(run) }
+        }
+    }
+
+    static func ground(_ line: Text.Layout.Line, in context: GraphicsContext) {
+        let runs = line.filter { $0[PeriodMark.self] != nil }
+        guard let first = runs.first else { return }
+        let box = runs.dropFirst().reduce(first.typographicBounds.rect) { $0.union($1.typographicBounds.rect) }
+        context.fill(Capsule().path(in: box), with: .color(.lumenNeutralFill))
+    }
+}
+
 struct ChipRenderer: TextRenderer {
     let paint: LumenChipPaint
     let light: CGVector
@@ -18,6 +40,7 @@ struct ChipRenderer: TextRenderer {
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
         var passed = false
         for line in layout {
+            PeriodRenderer.ground(line, in: context)
             let runs = line.filter { $0[ChipMark.self] != nil }
             guard let glyph = runs.first(where: { $0[ChipGlyphMark.self] != nil }), let first = runs.first else {
                 for run in line { other(run, late: passed, in: context) }

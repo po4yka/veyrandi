@@ -94,9 +94,9 @@ struct ExperienceRecordsTests {
                 == [
                     "cashFlow", "accounts", "upcomingPayments", "categories", "context", "insights", "capital",
                     "plans", "budget", "subscriptions", "goals", "debt", "week", "topSpending", "netWorth",
-                    "liabilities", "assets",
+                    "liabilities", "assets", "dayCount",
                 ])
-        #expect(names.count == 17)
+        #expect(names.count == 18)
     }
 
     @Test("A layout of the default dashboard blocks keeps its order")
