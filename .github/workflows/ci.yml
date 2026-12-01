@@ -31,7 +31,7 @@ env:
 
 jobs:
   source:
-    name: Check source and Release boundaries
+    name: Check Apple source and package tests
     if: >-
       ${{ (github.event_name != 'pull_request' || (
         !github.event.pull_request.draft &&
@@ -62,10 +62,6 @@ jobs:
       - name: Check source, specifications, and tests
         timeout-minutes: 65
         run: python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh
-      - name: Verify that Release excludes development galleries
-        if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
-        timeout-minutes: 65
-        run: python3 tools/ci-ios.py run-phase --phase release -- ./tools/verify-release.sh
       - name: Retain compact test diagnostics
         if: always()
         timeout-minutes: 3
@@ -88,9 +84,39 @@ jobs:
           phase: full
           suffix: source
 
+  release:
+    name: Check Release boundaries
+    if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+    runs-on: xcode-27
+    timeout-minutes: 95
+    steps:
+      - name: Check out source
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: true
+      - name: Set up pinned Apple tools
+        timeout-minutes: 10
+        uses: ./.github/actions/apple-setup
+        with:
+          tools: xcodegen python
+      - name: Verify that Release excludes development galleries
+        timeout-minutes: 65
+        run: python3 tools/ci-ios.py run-phase --phase release -- ./tools/verify-release.sh
+      - name: Retain Release build log
+        if: always()
+        timeout-minutes: 5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-log-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .local-output/release-build.log
+          include-hidden-files: true
+          retention-days: 7
+
   prepare:
     name: Analyze once and prepare signed native inventory
-    needs: source
     # Native lanes run nightly and on manual request only; PRs and pushes use targeted local runs.
     if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
     runs-on: xcode-27
@@ -248,7 +274,7 @@ jobs:
 
   finalize:
     name: Verify exact union and release owned products
-    needs: [source, prepare, native]
+    needs: [source, release, prepare, native]
     if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
     runs-on: xcode-27
     timeout-minutes: 120
@@ -274,6 +300,11 @@ jobs:
       - name: Create private current-attempt cache
         timeout-minutes: 2
         run: python3 tools/ci-ios.py initialize --identity .local-output/ci-identity.json
+      - name: Require successful Release verification
+        timeout-minutes: 1
+        env:
+          RELEASE_RESULT: ${{ needs.release.result }}
+        run: test "$RELEASE_RESULT" = success
       - name: Receive the compiled discovery
         timeout-minutes: 5
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
