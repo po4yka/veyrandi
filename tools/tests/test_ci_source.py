@@ -1,0 +1,77 @@
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+
+SCRIPT = Path(__file__).resolve().parents[1] / "ci-source.py"
+spec = importlib.util.spec_from_file_location("ci_source", SCRIPT)
+ci = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ci)
+
+
+class SourceRangeTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.addCleanup(os.chdir, Path.cwd())
+        os.chdir(self.root)
+        self.git("init", "-qb", "main")
+        self.git("config", "user.name", "Test")
+        self.git("config", "user.email", "test@example.org")
+        self.git("config", "commit.gpgsign", "false")
+        self.git("config", "core.hooksPath", os.devnull)
+        self.proposal = self.root / "openspec/changes/example/proposal.md"
+        self.proposal.parent.mkdir(parents=True)
+        self.proposal.write_text("proposal")
+        (self.root / "source.swift").write_text("source")
+        self.base = self.commit("initial")
+        self.event = self.root / ".git/event.json"
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], text=True).strip()
+
+    def commit(self, message):
+        self.git("add", "-A")
+        self.git("commit", "-qm", message)
+        return self.git("rev-parse", "HEAD")
+
+    def scope(self, head, before=None, event="push", payload=None):
+        self.event.write_text(json.dumps(payload if payload is not None else {"after": head, "before": before or self.base}))
+        with patch.dict(os.environ, GITHUB_EVENT_NAME=event, GITHUB_EVENT_PATH=str(self.event), GITHUB_SHA=head):
+            return ci.source_scope(ci.event_range())
+
+    def test_changed_and_deleted_active_proposal_are_short(self):
+        self.proposal.write_text("new")
+        self.assertEqual(self.scope(self.commit("update")), "specs")
+        self.proposal.unlink()
+        self.assertEqual(self.scope(self.commit("remove")), "specs")
+
+    def test_rename_from_code_and_a_mixed_push_use_full_checks(self):
+        (self.root / "source.swift").rename(self.proposal.with_name("tasks.md"))
+        self.assertEqual(self.scope(self.commit("rename")), "full")
+
+    def test_symlinks_and_unknown_ranges_use_full_checks(self):
+        self.proposal.unlink()
+        self.proposal.symlink_to("elsewhere")
+        head = self.commit("symlink")
+        self.assertEqual(self.scope(head), "full")
+        self.assertEqual(self.scope(head, "0" * 40), "full")
+        self.assertEqual(self.scope(head, self.base, event="workflow_dispatch"), "full")
+
+    def test_pins_the_pr_merge_parents(self):
+        self.git("checkout", "-qb", "proposal")
+        self.proposal.write_text("new")
+        tip = self.commit("propose")
+        self.git("checkout", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "--no-edit", "proposal")
+        head = self.git("rev-parse", "HEAD")
+        payload = {"pull_request": {"base": {"sha": self.base}, "head": {"sha": tip}}}
+        self.assertEqual(self.scope(head, event="pull_request", payload=payload), "specs")
+        payload["pull_request"]["head"]["sha"] = self.base
+        self.assertEqual(self.scope(head, event="pull_request", payload=payload), "full")
