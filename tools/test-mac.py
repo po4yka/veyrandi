@@ -32,6 +32,17 @@ def request(executable, env, tool, arguments):
     return json.loads(result.stdout)
 
 
+def check_store_isolation(products):
+    env = dict(os.environ, VEYRANDI_MAC_TEST_BOOK=str(uuid.uuid4()))
+    env.pop("VEYRANDI_AGENT_TOKEN", None)
+    for configuration, reason in (("Debug", "token-absent"), ("Release", "book-store")):
+        executable = products / configuration / "Veyrandi.app/Contents/MacOS/Veyrandi"
+        reply = request(executable, env, "overview", {})
+        if reply.get("error", {}).get("data", {}).get("reason") != reason:
+            raise RuntimeError(f"{configuration} did not return the expected store refusal")
+    print("Debug reached the token check. Release refused the test book.")
+
+
 def handoff_env(book, fifo):
     fd = os.open(fifo, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
     with os.fdopen(fd) as stream:
@@ -202,18 +213,23 @@ def require_debug_plan(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("xctestrun", type=Path)
-    parser.add_argument("--results", type=Path, required=True)
+    parser.add_argument("path", type=Path, help="An xctestrun plan, or the Build/Products directory for --verify-stores")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--results", type=Path)
+    mode.add_argument("--verify-stores", action="store_true")
     args = parser.parse_args()
-    require_debug_plan(args.xctestrun)
+    if args.verify_stores:
+        check_store_isolation(args.path)
+        return 0
+    require_debug_plan(args.path)
     args.results.mkdir(parents=True, exist_ok=False)
     destination = f"platform=macOS,arch={platform.machine()}"
     command = ["xcodebuild", "test-without-building", "-destination", destination,
                "-parallel-testing-enabled", "NO"]
     selection = "VeyrandiMacUITests/MacAgentAccessTests"
-    ledger = subprocess.run(command + ["-xctestrun", str(args.xctestrun), "-skip-testing:" + selection,
+    ledger = subprocess.run(command + ["-xctestrun", str(args.path), "-skip-testing:" + selection,
                                         "-resultBundlePath", str(args.results / "ledger.xcresult")])
-    grant_status = grant_tests(args.xctestrun, args.results, command, selection)
+    grant_status = grant_tests(args.path, args.results, command, selection)
     return ledger.returncode or grant_status
 
 

@@ -55,7 +55,7 @@ def mac_build_changed(revisions):
         "Sources/VeyrandiCore", "Sources/VeyrandiApplication", "Sources/VeyrandiIntegrations",
         "Sources/VeyrandiPersistence", "App/NativePersonalSyncComposition.swift", "App/VeyrandiNorn04.icon",
         "Widgets/Shared/NativeFailureLogSink.swift", "config", ".mise.toml", ".gitattributes",
-        ".github/workflows/ci.yml", ".github/actions/apple-setup", "tools/ci-source.py",
+        ".github/workflows/ci.yml", ".github/actions/apple-setup", "tools/ci-source.py", "tools/test-mac.py",
     )
     return bool(git("diff", "--name-only", "--no-renames", "-z", *revisions, "--", *paths))
 
