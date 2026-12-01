@@ -757,3 +757,33 @@ Base: `main` at `f00393fe1`, branch `test/mac-agent-two-books`. Task 9.6 stays o
 | Tool tests | `mise exec -- python3 tools/run-python-tests.py` | 0 | 537 tests, no failure | `twobooks-python-tests.log` |
 
 Not run: the Mac runner. Automation Mode on this Mac is off and needs the authentication of the owner; the owner decided on 2026-12-01 to open the pull request without the run. The new test, the test hook, and the runner step are thus not verified at run time. The run before the archive of this change verifies them and closes task 9.6.
+
+## Symbol of a record that an agent added (2026-12-01)
+
+Base: `main` at `6ce16a496`, branch `feat/agent-record-symbol`. Logs are in `.local-output/add-mac-agent-access/` of the main checkout; the comparison images are in `.local-output/origin-symbol/` of the worktree of the session.
+
+### Task 5.7: comparison and selection
+
+A SwiftUI prototype in the snapshot test target rendered the row in four forms and four environments (light, dark, Russian, and a long name at the AX3 text size): 16 images. The prototype code is not in the repository; a copy is next to its images.
+
+| Form | Helps | Cost |
+| --- | --- | --- |
+| No symbol (the row before) | A clean row | An agent record differs from a member record by the label text only |
+| `sparkles` on the label | A known mark for AI | It suggests an AI feature more than a grant, and differs from the Mac button |
+| `terminal` on the label | The symbol of the "Agent access" button of the Mac app | The row text moves right by the icon width; at AX3 the label breaks after its first word |
+| `sparkles` next to the name | The label keeps its place | At AX3 the symbol is in the middle of a block of five lines |
+
+Owner decision (2026-12-01): `terminal` on the label, and no symbol at an accessibility text size. `docs/design/decision-log.md` holds the decision.
+
+The production row (`NativeRecordOriginRow`) has the selected form. The symbol is hidden from VoiceOver; the row stays one element with its text.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Prototype render | `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/RecordOriginSymbolPrototypeTests` | 0 | 1 of 1 test passed; 16 images | `origin-symbol-run.log` in the worktree |
+| Snapshot candidates | `./tools/record-snapshots.sh` on the dedicated Simulator | 0 | 84 candidates verified; only four record origin images changed, and the AX3 image did not | `symbol-record.log` |
+| Snapshot comparison | `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/RecordOriginSnapshotTests` | 0 | 5 of 5 tests passed | `symbol-snapshot-compare.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `symbol-lint.log` |
+
+Not checked: VoiceOver, the row in the record detail of the installed app, a device, and the text sizes between large and AX3. The prototype did not use the design reference research of the prototype skill, because the question was the choice between three system symbols.
+
+The owner also decided to move the history import to the change `add-agent-history-import`; a separate pull request holds that move.

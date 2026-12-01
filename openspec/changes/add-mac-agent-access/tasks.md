@@ -33,7 +33,7 @@ Host note: whole-package `swift test` fails on this host. Build one test target,
 - [x] 5.5 Record the grant name and reason in the command and enforce the three write limits from the journal and the proposal store. Verify with server tests for the reason, write rate, entity limit, and waiting proposal scenarios.
 
 - [x] 5.6 Add `origin` to `LedgerEvent` with its wire form, set it with the grant name in `add_records`, and show it in the record detail of `VeyrandiUI`. Verify with `VeyrandiCoreTests` and `VeyrandiPersistenceTests` cases for the value and its round trip, server tests for both scenarios of "Records that an agent created are marked", and the record detail snapshot.
-- [ ] 5.7 Compare forms of a symbol for the mark of a record that an agent added with the `ios-ui-prototype` skill, and show the selected symbol in the record detail row (owner decision of 2026-12-01). Verify with the recorded decision of the owner and the record origin snapshots.
+- [x] 5.7 Compare forms of a symbol for the mark of a record that an agent added with the `ios-ui-prototype` skill, and show the selected symbol in the record detail row (owner decision of 2026-12-01). Verify with the recorded decision of the owner and the record origin snapshots.
 
 ## 6. Proposals
 
