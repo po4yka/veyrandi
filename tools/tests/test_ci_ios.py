@@ -1716,30 +1716,31 @@ class WorkflowContractTests(unittest.TestCase):
         chunks = re.split(r"^  ([a-z][a-z0-9-]*):\n", text.split("\njobs:\n", 1)[1], flags=re.MULTILINE)
         return dict(zip(chunks[1::2], chunks[2::2], strict=True))
 
-    def test_normal_workflow_has_twelve_parallel_children_and_separate_source_analysis(self):
+    def test_each_native_lane_has_one_group_build_and_one_result(self):
         jobs = self.jobs()
-        self.assertEqual(set(jobs), {"source", "prepare", "native", "finalize", "record"})
         native = jobs["native"]
+        groups = re.findall(r"- \{group: ([a-z0-9-]+), first: ([\w-]+), second: ([\w-]+)\}", native)
+        self.assertEqual(len({group for group, _, _ in groups}), 6)
+        self.assertCountEqual([lane for _, *pair in groups for lane in pair],
+                              ["ui-" + str(index) for index in range(8)] + ["unit", "e2e", "snapshot", "ipad"])
+        self.assertEqual(native.count("tools/ci-ios.py prepare "), 1)
+        self.assertEqual(native.count("tools/ci-ios.py execute "), 2)
         self.assertIn("fail-fast: false", native)
-        self.assertNotIn("max-parallel", native)
-        self.assertIn("[ui-0, ui-1, ui-2, ui-3, ui-4, ui-5, ui-6, ui-7, unit, e2e, snapshot, ipad]", native)
-        self.assertIn("timeout-minutes: 55", native)
-        self.assertIn("python3 tools/ci-ios.py execute", native)
-        self.assertIn("python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh", jobs["source"])
-        self.assertIn("python3 tools/ci-ios.py run-phase --phase release -- ./tools/verify-release.sh", jobs["source"])
-        self.assertIn("if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}\n        timeout-minutes: 65", jobs["source"])
-        self.assertIn("timeout-minutes: 350", jobs["prepare"])
-        self.assertIn("timeout-minutes: 245", jobs["prepare"])
-        self.assertIn("python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh", jobs["prepare"])
-        # A hosted runner keeps nothing between runs, so every night analyzes all files.
-        header = (ROOT / ".github/workflows/ci.yml").read_text().split("\njobs:\n", 1)[0]
-        self.assertIn('    - cron: "37 1 * * *"\n', header)
-        self.assertNotIn("--changed-since", jobs["prepare"])
-        self.assertIn("python3 tools/ci-ios.py prepare", jobs["prepare"])
-        self.assertIn("ci-discovery-", jobs["prepare"])
-        self.assertIn("--plan-from .local-output/ci-inputs", native)
-        self.assertIn("ci-lane-${{ matrix.lane }}-", native)
-        self.assertIn("merge-multiple: true", jobs["finalize"])
+        self.assertIn("artifact-ids: ${{ needs.prepare.outputs.discovery-id }}", native)
+        self.assertIn('name: ci-group-${{ matrix.group }}-', native)
+        self.assertIn('path: .local-output/ci-facts/results/*.json', native)
+        self.assertIn("matrix.group == 'snapshot-ipad'", native)
+
+    def test_release_and_both_compiler_platforms_are_independent(self):
+        jobs = self.jobs()
+        for name, command in (("release", "./tools/verify-release.sh"),
+                              ("prepare", "./tools/analyze.sh --platform ios"),
+                              ("semantic", "./tools/analyze.sh --platform host")):
+            self.assertIn(command, jobs[name])
+            self.assertNotIn("    needs:", jobs[name])
+            self.assertNotIn("--changed-since", jobs[name])
+        self.assertIn("needs: prepare", jobs["native"])
+        self.assertIn("outputs.artifact-id", jobs["prepare"])
 
     def test_ready_pr_events_keep_main_checks_without_path_skips(self):
         header = (ROOT / ".github/workflows/ci.yml").read_text().split("\njobs:\n", 1)[0]
@@ -1753,35 +1754,25 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("  workflow_dispatch:", header)
         self.assertNotRegex(header, r"(?m)^\s+paths(?:-ignore)?:")
 
-    def test_every_private_job_keeps_security_predicate_and_always_finalization(self):
+    def test_source_routing_and_finalization_use_the_trusted_jobs(self):
         jobs = self.jobs()
-        self.assertEqual(set(jobs), {"source", "prepare", "native", "finalize", "record"})
-        for name, job in jobs.items():
-            with self.subTest(name=name):
-                if name in ("prepare", "native", "finalize", "record"):
-                    # Native and recording jobs never run for pull requests, so no fork or bot PR reaches the Apple jobs.
-                    trigger = (
-                        "github.event_name == 'workflow_dispatch' && inputs.record_snapshots"
-                        if name == "record"
-                        else "(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')"
-                    )
-                    self.assertIn(trigger, job)
-                    condition = re.search(r"(?m)^    if: (.+)$", job)[1]
-                    self.assertNotIn("pull_request", condition)
-                    self.assertNotIn("'push'", condition)
-                else:
-                    self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", job)
-                    self.assertTrue("!github.event.pull_request.draft" in job,
-                                    f"{name} must defer heavy draft-PR execution")
-                    self.assertIn("dependabot[bot]", job)
-                    self.assertIn("renovate[bot]", job)
-                self.assertIn("runs-on: xcode-27", job)
-                self.assertIn("persist-credentials: false", job)
-                self.assertIn("uses: ./.github/actions/apple-setup", job)
-        self.assertIn("always()", jobs["finalize"])
-        self.assertIn("needs: [source, prepare, native]", jobs["finalize"])
-        self.assertIn("python3 tools/ci-ios.py finalize --identity .local-output/ci-identity.json --inputs .local-output/ci-inputs", jobs["finalize"])
-        self.assertNotIn("fromJSON", jobs["native"])
+        for predicate in ("!github.event.pull_request.draft", "head.repo.full_name == github.repository",
+                          "dependabot[bot]", "renovate[bot]"):
+            self.assertIn(predicate, jobs["route"])
+        self.assertIn("needs: route", jobs["portable"])
+        self.assertIn("needs: route", jobs["source"])
+        self.assertIn("needs.route.outputs.scope == 'full'", jobs["source"])
+        self.assertIn("needs.route.outputs.reuse-host != 'yes'", jobs["source"])
+        for name in ("release", "prepare", "semantic", "native", "finalize"):
+            self.assertIn("github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'", jobs[name])
+            self.assertIn("!inputs.record_snapshots", jobs[name])
+        final = jobs["finalize"]
+        self.assertIn("always()", final)
+        self.assertIn("needs: [route, portable, source, release, semantic, prepare, native]", final)
+        self.assertIn("python3 tools/finalize-hosted.py", final)
+        self.assertIn('(.key == "source" and $reused and .value.result == "skipped")', final)
+        self.assertNotIn("apple-setup", final)
+        self.assertTrue(all("persist-credentials: false" in job for job in jobs.values()))
 
     def test_recording_has_an_explicit_separate_candidate_route(self):
         jobs = self.jobs()
@@ -1794,15 +1785,18 @@ class WorkflowContractTests(unittest.TestCase):
     def test_diagnostics_use_supported_metadata_and_independent_phase_bounds(self):
         action = (ROOT / ".github/actions/retain-ios-results/action.yml").read_text()
         self.assertNotIn("timeout-minutes:", action)
-        for name, limit, phase in [("Retain compact test diagnostics", 3, "compact"),
-                                   ("Export failed-test image and text diagnostics", 5, "failures"),
-                                   ("Retain test results and diagnostics", 10, "full")]:
-            for job in self.jobs().values():
-                statement = job.split("      - name: " + name + "\n", 1)[1].split("\n      - name:", 1)[0]
-                self.assertIn("if: always()", statement)
-                self.assertIn("timeout-minutes: " + str(limit), statement)
-                self.assertIn("phase: " + phase, statement)
-        self.assertEqual(action.count("if: ${{ always()"), 5)
+        for job in self.jobs().values():
+            for statement in job.split("      - name: ")[1:]:
+                if "uses: ./.github/actions/retain-ios-results" in statement:
+                    phase = re.search(r"phase: (compact|failures|full)", statement)[1]
+                    self.assertIn("if: always()", statement)
+                    self.assertIn("timeout-minutes: " + {"compact": "3", "failures": "5", "full": "10"}[phase],
+                                  statement)
+        native = self.jobs()["native"]
+        for suffix in ("first", "second"):
+            for phase in ("compact", "failures"):
+                self.assertIn("phase: " + phase + "\n          suffix: ${{ matrix." + suffix + " }}", native)
+        self.assertIn("phase: full\n          suffix: ${{ matrix.group }}", native)
 
     def test_normal_security_gates_scan_composite_action_definitions(self):
         command = "zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github"

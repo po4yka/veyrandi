@@ -89,10 +89,10 @@ class PhonePreflightTests(unittest.TestCase):
         self.assertIn("          .local-output/preflight-phone-appearance-*.png\n", retention)
         self.assertIn("          .local-output/ci-*/preflight-phone-appearance-*.png\n", retention)
 
-    def test_source_capacity_preserves_the_complete_check_command(self):
+    def test_host_capacity_preserves_the_package_check_command(self):
         source = step("Check source, specifications, and tests")
         self.assertIn("        timeout-minutes: 65\n", source)
-        self.assertIn("        run: python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh\n", source)
+        self.assertIn("        run: python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh host\n", source)
 
 
 if __name__ == "__main__":

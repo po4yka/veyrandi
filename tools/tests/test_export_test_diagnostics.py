@@ -151,7 +151,8 @@ else:
         action = (ROOT / '.github/actions/retain-ios-results/action.yml').read_text()
         self.assertEqual(action.count('VEYRANDI_DIAGNOSTIC_JOB: ${{ inputs.suffix }}'), 2)
         scoped = '.local-output/compact-test-diagnostics/${{ github.run_id }}-${{ github.run_attempt }}/${{ inputs.suffix }}/'
-        self.assertEqual(action.count('path: ' + scoped), 2)
+        self.assertIn('path: ' + scoped + '\n', action)
+        self.assertIn('path: ' + scoped + 'failed-attachments/\n', action)
 
 
 class DiagnosticExportTests(unittest.TestCase):
@@ -252,7 +253,7 @@ class DiagnosticExportTests(unittest.TestCase):
         for name in ('Retain compact test diagnostics', 'Export failed-test image and text diagnostics',
                      'Retain failed-test image and text diagnostics'):
             block = workflow.split('- name: ' + name, 1)[1].split('\n    - name:', 1)[0]
-            self.assertIn('always()', block)
+            self.assertIn('failure()' if name.startswith('Export') else 'always()', block)
 
 
 if __name__ == '__main__':
