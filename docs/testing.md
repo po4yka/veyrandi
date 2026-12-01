@@ -177,7 +177,13 @@ separate test starts with an empty book. Its grant proposes the first account, a
 EUR unit and an opening balance of 15.00. The runner adds an unreadable proposal
 to that test book. The test checks that Review hides the pending change and
 its actions. After the runner removes the unreadable file, the test uses Retry,
-approves the proposal, checks the balance in Overview and revokes the grant. The runner checks
+approves the proposal, checks the balance in Overview and revokes the grant. One more
+test starts the app with `VEYRANDI_MAC_TEST_SECOND_BOOK`, which adds a second book to
+the test store of a Debug build. It makes a grant in one book and selects the other book
+in the sync panel. The runner then reads and adds through the grant: the overview and the
+search hold the account and the records of the book of the grant, while the window shows
+the other book. The runner confirms through a second FIFO. The test then selects the
+first book again and sees the expense of the agent. The runner checks
 that the app refuses each revoked grant. The window tests keep their result bundle.
 The grant tests use a temporary result bundle because XCTest can attach a
 view hierarchy on failure. The runner saves only the test status and counts

@@ -742,3 +742,18 @@ Recorded and not changed:
 The Core and Application bundles ran before the last edits of the skill text and the server; those edits are in `VeyrandiPersistence` only, and its bundle and the command-line bundle ran after them.
 
 Not checked: the Mac host at run time (the Mac runner did not run), a real client with the Skills extension, and an agent that works from the skill text on a synthetic book.
+
+## Book of a grant with the open window: the test is written, not run (2026-12-01)
+
+Base: `main` at `f00393fe1`, branch `test/mac-agent-two-books`. Task 9.6 stays open.
+
+- `MacAgentAccessTests.testAnAgentReadsTheBookOfItsGrantWhileTheWindowShowsADifferentBook` makes a grant in one book and selects the other book with the picker of the sync panel. The runner step `read_other_book` of `tools/test-mac.py` then reads the overview, adds one expense, and searches through the grant. It fails when the overview does not hold the account of the book of the grant or when the search does not hold exactly its two records. It confirms to the test through a second FIFO. The test checks that the window still shows the other book, selects the first book again, and sees the expense of the agent.
+- A Debug build adds the second book to an isolated test store when the test sets `VEYRANDI_MAC_TEST_SECOND_BOOK` (`Mac/MacBookStore.swift`). The picker of the sync panel has the identifier `bookPicker`.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Mac target with its UI tests | `xcodebuild ... -scheme VeyrandiMac build-for-testing` with the local entitlements | 0 | built | `twobooks-mac-build.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `twobooks-lint.log` |
+| Tool tests | `mise exec -- python3 tools/run-python-tests.py` | 0 | 537 tests, no failure | `twobooks-python-tests.log` |
+
+Not run: the Mac runner. Automation Mode on this Mac is off and needs the authentication of the owner; the owner decided on 2026-12-01 to open the pull request without the run. The new test, the test hook, and the runner step are thus not verified at run time. The run before the archive of this change verifies them and closes task 9.6.

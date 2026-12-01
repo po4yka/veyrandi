@@ -32,6 +32,13 @@ struct MacBookStore: Sendable {
         let registry = try SwiftDataLocalDataRegistry(
             rootURL: root, currentLedgerURL: root.appending(path: "ledger.sqlite"),
             currentSpaceID: SpaceID(identity.spaceID), owner: owner)
+        #if DEBUG
+            if test, ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_SECOND_BOOK"] != nil,
+                try await registry.read().books.count == 1
+            {
+                _ = try await registry.create(try await registry.prepareCreation(name: "Second book"), at: Date())
+            }
+        #endif
         return Self(
             root: root, deviceID: identity.deviceID, owner: owner, registry: registry, cloudAvailable: available)
     }

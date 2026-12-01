@@ -40,6 +40,30 @@ final class MacAgentAccessTests: XCTestCase {
         revokeGrant(in: window)
     }
 
+    func testAnAgentReadsTheBookOfItsGrantWhileTheWindowShowsADifferentBook() throws {
+        continueAfterFailure = false
+        let book = UUID().uuidString
+        let app = XCUIApplication()
+        app.launchEnvironment["VEYRANDI_MAC_TEST_SECOND_BOOK"] = "1"
+        let window = openBook(app, book: book)
+        let token = makeEditGrant(in: window, app: app)
+        window.buttons["Done"].click()
+        saveExpense(in: window, note: "77")
+        selectBook("Personal", in: window)
+        XCTAssertTrue(window.textFields["accountName"].waitForExistence(timeout: 12))
+        XCTAssertFalse(window.staticTexts["77"].exists)
+        let close = try handOff(token, book: book, marker: "OTHERBOOK", acknowledged: true)
+        defer { close() }
+        XCTAssertTrue(window.textFields["accountName"].exists)
+        XCTAssertFalse(window.staticTexts["Agent expense"].exists)
+        attach(window, name: "Mac window of a different book after an agent expense")
+        selectBook("Second book", in: window)
+        window.staticTexts["Journal"].click()
+        XCTAssertTrue(window.staticTexts["Agent expense"].waitForExistence(timeout: 12))
+        XCTAssertTrue(window.staticTexts["77"].exists)
+        revokeGrant(in: window)
+    }
+
     func testFirstAccountCanBeApprovedInAnEmptyBook() throws {
         continueAfterFailure = false
         let book = UUID().uuidString
@@ -236,8 +260,35 @@ extension MacAgentAccessTests {
         XCTAssertEqual(approvals.count, 1)
     }
 
-    private func handOff(_ token: String, book: String, marker: String) throws -> () -> Void {
+    private func selectBook(_ name: String, in window: XCUIElement) {
+        window.buttons["iCloud sync"].click()
+        let picker = window.popUpButtons["bookPicker"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        picker.click()
+        picker.menuItems[name].click()
+        window.buttons["Done"].click()
+    }
+
+    private func handOff(
+        _ token: String, book: String, marker: String, acknowledged: Bool = false
+    ) throws -> () -> Void {
         let pipe = FileManager.default.temporaryDirectory.appending(path: "agent-handoff-\(book)")
+        let reply = FileManager.default.temporaryDirectory.appending(path: "agent-ack-\(book)")
+        var answer: Int32 = -1
+        if acknowledged {
+            guard mkfifo(reply.path, 0o600) == 0 else { throw POSIXError(.init(rawValue: errno) ?? .EIO) }
+            answer = open(reply.path, O_RDWR | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW)
+            guard answer >= 0 else {
+                unlink(reply.path)
+                throw POSIXError(.init(rawValue: errno) ?? .EIO)
+            }
+        }
+        defer {
+            if answer >= 0 {
+                Darwin.close(answer)
+                unlink(reply.path)
+            }
+        }
         guard mkfifo(pipe.path, 0o600) == 0 else { throw POSIXError(.init(rawValue: errno) ?? .EIO) }
         let descriptor = open(pipe.path, O_RDWR | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW)
         guard descriptor >= 0 else {
@@ -257,6 +308,14 @@ extension MacAgentAccessTests {
         }
         print("VEYRANDI_AGENT_\(marker) book=\(book) fifo=\(pipe.path)")
         fflush(stdout)
+        if answer >= 0 {
+            var input = pollfd(fd: answer, events: Int16(POLLIN), revents: 0)
+            var ack: UInt8 = 0
+            guard poll(&input, 1, 120_000) == 1, Darwin.read(answer, &ack, 1) == 1, ack == 1 else {
+                close()
+                throw POSIXError(.EIO)
+            }
+        }
         return close
     }
 
