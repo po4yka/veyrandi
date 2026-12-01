@@ -171,9 +171,8 @@ jobs:
             -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
             VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- \
             build-for-testing
-          xcodebuild test-without-building -destination 'platform=macOS' \
-            -xctestrun .local-output/mac-pr/Build/Products/VeyrandiMac_*.xctestrun \
-            -only-testing:VeyrandiMacTests
+          python3 tools/test-mac.py .local-output/mac-pr/Build/Products/VeyrandiMac_*.xctestrun \
+            --logic-results .local-output/mac-pr-results
       - name: Verify store isolation in the built Mac apps
         if: ${{ github.event_name == 'pull_request' && needs.route.outputs.mac_build == 'yes' }}
         timeout-minutes: 35

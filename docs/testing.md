@@ -185,6 +185,7 @@ search hold the account and the records of the book of the grant, while the wind
 the other book. The runner confirms through a second FIFO. The test then selects the
 first book again and sees the expense of the agent. The runner checks
 that the app refuses each revoked grant. The window tests keep their result bundle.
+The runner enumerates the compiled tests and checks the exact passed cases for each run. It requires each private handoff once.
 The grant tests use a temporary result bundle because XCTest can attach a
 view hierarchy on failure. The runner saves only the test status and counts
 in `grants.json` and deletes the temporary bundle. The handoff line holds the
