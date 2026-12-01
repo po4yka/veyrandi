@@ -182,7 +182,8 @@ test starts the app with `VEYRANDI_MAC_TEST_SECOND_BOOK`, which adds a second bo
 the test store of a Debug build. It makes a grant in one book and selects the other book
 in the sync panel. The runner then reads and adds through the grant: the overview and the
 search hold the account and the records of the book of the grant, while the window shows
-the other book. The runner confirms through a second FIFO. The test then selects the
+the other book, and the window hides the book. The runner also checks the amounts of
+the search. The runner confirms through a second FIFO. The test then selects the
 first book again and sees the expense of the agent. The runner checks
 that the app refuses each revoked grant. The window tests keep their result bundle.
 The grant tests use a temporary result bundle because XCTest can attach a
