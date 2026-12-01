@@ -84,7 +84,8 @@ public enum DepositReturnCash {
                     content: .init(
                         components: event.components, movements: [corrected],
                         classifications: event.content.classifications, tagLinks: event.content.tagLinks,
-                        annotations: event.content.annotations)))
+                        annotations: event.content.annotations), bankImportRow: event.bankImportRow,
+                    origin: event.origin))
         }
         return result
     }
