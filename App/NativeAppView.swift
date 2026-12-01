@@ -169,6 +169,7 @@ struct NativeAppView: View {
         .onReceive(protectionAvailable) { _ in
             protectedDataAvailable = UIApplication.shared.isProtectedDataAvailable
         }
+        .task(id: mountedNotificationSession) { await followDeviceTimeZone() }
         .task {
             if ledger == nil, dataDeletion?.unknown != true, dataDeletion?.hasUnacknowledgedResult != true {
                 await open()

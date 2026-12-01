@@ -12,6 +12,23 @@ final class NativeSetupTests: XCTestCase {
         XCTAssertFalse(app.shellElement("native.setup.save").isEnabled)
     }
 
+    func testTimeZoneChangeKeepsSetupAvailableWhileNotificationAuthorizationIsPending() {
+        let storeID = UUID().uuidString
+        let previousZone = TimeZone.current.identifier == "Pacific/Honolulu" ? "Europe/Paris" : "Pacific/Honolulu"
+        let pending = XCTDarwinNotificationExpectation(
+            notificationName: "dev.po4yka.veyrandi.tests.held-authorization." + storeID)
+        let app = launchShell(
+            ShellLaunch.english + [
+                "-native-test-store", storeID, "-native.notifications.device-zone." + storeID, previousZone,
+                "-native-test-hold-notification-authorization",
+            ])
+        XCTAssertEqual(XCTWaiter.wait(for: [pending], timeout: shellTimeout), .completed)
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap()
+        app.shellElement("native.setup.continue").tap()
+        XCTAssertTrue(app.shellElement("native.setup.account").waitForExistence(timeout: shellTimeout))
+    }
+
     func testAcceptedOpeningSurvivesRelaunchAndOpensScopedDetail() async {
         let storeID = UUID().uuidString
         let app = launchShell(ShellLaunch.english + ["-native-test-store", storeID])
