@@ -2,9 +2,7 @@ public import VeyrandiCore
 
 public enum NativeEntryDuplicate {
     public static func match(_ draft: NativeEntryDraft, book: LedgerBook, arithmetic: Bool = false) -> LedgerEvent? {
-        guard draft.kind != .transfer, let source = draft.source,
-            let unit = book.units.first(where: { $0.id == source.id })
-        else { return nil }
+        guard let source = draft.source, let unit = book.units.first(where: { $0.id == source.id }) else { return nil }
         let digits = (draft.foreignCurrency ?? unit.currency).minorUnits
         let parsed: ExactDecimal?
         if arithmetic {
@@ -25,10 +23,13 @@ public enum NativeEntryDuplicate {
             guard component.purpose == draft.purpose, component.amount == amount else { return false }
             return draft.counterparty == nil || component.counterparty == draft.counterparty
         }
+        func moved(_ movement: AccountMovement) -> Bool {
+            movement.accountUnit.id == unit.id && (draft.kind != .transfer || movement.amount.isNegative)
+        }
         return book.events.first { event in
             guard event.metadata.state.isActive, !excluded.contains(event.id), event.dates.financialDate == draft.date
             else { return false }
-            return event.movements.contains { $0.accountUnit.id == unit.id } && event.components.contains(where: same)
+            return event.movements.contains(where: moved) && event.components.contains(where: same)
         }
     }
 }
