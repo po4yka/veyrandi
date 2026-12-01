@@ -1,5 +1,6 @@
 #if DEBUG
     import Foundation
+    import Observation
     import VeyrandiApplication
     import VeyrandiCore
 
@@ -20,17 +21,24 @@
         }
     }
 
+    @MainActor
+    @Observable
+    final class NativeTestNotificationRead {
+        static let shared = NativeTestNotificationRead()
+        var pending: UUID?
+    }
+
     private struct NativeTestPendingAuthorization: NativeNotificationCenter {
         let original: any NativeNotificationCenter
         let namespace: UUID
 
+        @MainActor
         func authorization() async throws -> NativeNotificationAuthorization {
-            let result = try await original.authorization()
-            let name = "dev.po4yka.veyrandi.tests.held-authorization." + namespace.uuidString
-            CFNotificationCenterPostNotification(
-                CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName(name as CFString), nil, nil, true)
+            async let result = original.authorization()
+            NativeTestNotificationRead.shared.pending = namespace
+            defer { NativeTestNotificationRead.shared.pending = nil }
             try await Task.sleep(for: .seconds(120))
-            return result
+            return try await result
         }
 
         func requestAuthorization() async throws -> NativeNotificationAuthorization {

@@ -169,6 +169,15 @@ struct NativeAppView: View {
         .onReceive(protectionAvailable) { _ in
             protectedDataAvailable = UIApplication.shared.isProtectedDataAvailable
         }
+        #if DEBUG
+            .overlay(alignment: .topTrailing) {
+                if let notificationNamespace, NativeTestNotificationRead.shared.pending == notificationNamespace {
+                    Text(verbatim: "Notification read pending")
+                    .accessibilityIdentifier("native.test.notificationReadPending")
+                    .allowsHitTesting(false)
+                }
+            }
+        #endif
         .task(id: mountedNotificationSession) { await followDeviceTimeZone() }
         .task {
             if ledger == nil, dataDeletion?.unknown != true, dataDeletion?.hasUnacknowledgedResult != true {
