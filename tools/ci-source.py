@@ -109,17 +109,34 @@ def github(path):
     return json.loads(subprocess.check_output(["gh", "api", path], stderr=subprocess.DEVNULL, timeout=15))
 
 
-def reuse_host():
+def host_key():
+    # A label such as macos-27 tracks new images. Unknown images cannot share check results.
+    values = [os.environ.get(name, "").encode() for name in ("ImageOS", "ImageVersion", "DEVELOPER_DIR")]
+    if not all(values):
+        return "disabled"
+    for cmd in (["sw_vers", "-buildVersion"], ["uname", "-m"], ["xcodebuild", "-version"],
+                ["xcrun", "--sdk", "macosx", "--show-sdk-build-version"],
+                ["xcrun", "--sdk", "iphonesimulator", "--show-sdk-build-version"],
+                ["xcrun", "swift", "--version"], ["swiftlint", "version"], ["xcodegen", "--version"],
+                ["python3", "--version"], ["node", "--version"], ["git", "--version"], ["git", "lfs", "version"]):
+        value = subprocess.check_output(cmd, timeout=5).strip()
+        if not value:
+            return "disabled"
+        values.append(value)
+    return hashlib.sha256(b"\0".join(values)).hexdigest()
+
+
+def reuse_host(key):
     repo = os.environ.get("GITHUB_REPOSITORY")
     head = os.environ.get("GITHUB_SHA", "")
-    if (repo != "po4yka/veyrandi" or os.environ.get("GITHUB_REF") != "refs/heads/main"
+    if (not re.fullmatch(r"[0-9a-f]{64}", key) or repo != "po4yka/veyrandi" or os.environ.get("GITHUB_REF") != "refs/heads/main"
             or os.environ.get("GITHUB_EVENT_NAME") not in {"schedule", "workflow_dispatch"} or not SHA.fullmatch(head)):
         return False
     try:
         if git("rev-parse", "HEAD").decode().strip() != head:
             return False
         prefix = f"repos/{repo}/actions"
-        query = f"branch=main&event=push&status=success&head_sha={head}&per_page=10"
+        query = f"branch=main&event=push&status=success&head_sha={head}&per_page=1"
         for run in github(f"{prefix}/workflows/ci.yml/runs?{query}")["workflow_runs"]:
             if (run["path"] != ".github/workflows/ci.yml" or run["event"] != "push" or run["head_branch"] != "main"
                     or run["head_sha"] != head or run["head_repository"]["full_name"] != repo
@@ -127,7 +144,14 @@ def reuse_host():
                 continue
             jobs = github(f'{prefix}/runs/{int(run["id"])}/attempts/{int(run["run_attempt"])}/jobs?per_page=100')["jobs"]
             host = [job for job in jobs if job["name"] == "Check Apple source and package tests"]
-            if len(host) == 1 and host[0]["status"] == "completed" and host[0]["conclusion"] == "success":
+            if len(host) != 1 or host[0]["status"] != "completed" or host[0]["conclusion"] != "success":
+                continue
+            passed = {step["name"] for step in host[0]["steps"] if step["conclusion"] == "success"}
+            if not {"Check source, specifications, and tests", "Publish verified host identity"} <= passed:
+                continue
+            name = f'host-check-{int(run["run_attempt"])}-{key}'
+            artifacts = github(f'{prefix}/runs/{int(run["id"])}/artifacts?name={name}&per_page=2')["artifacts"]
+            if len(artifacts) == 1 and artifacts[0]["name"] == name and artifacts[0]["expired"] is False:
                 return True
     except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
         return False
@@ -139,8 +163,13 @@ if __name__ == "__main__":
         print(source_scope(event_range()))
     elif sys.argv[1:] == ["secrets"]:
         sys.exit(scan_secrets(event_range()))
-    elif sys.argv[1:] == ["reuse-host"]:
-        print("yes" if reuse_host() else "no")
+    elif sys.argv[1:] == ["host-key"]:
+        try:
+            print(host_key())
+        except (OSError, subprocess.SubprocessError):
+            print("disabled")
+    elif len(sys.argv) == 3 and sys.argv[1] == "reuse-host":
+        print("yes" if reuse_host(sys.argv[2]) else "no")
     elif sys.argv[1:] == ["package-key"]:
         try:
             print(package_key())
@@ -148,4 +177,4 @@ if __name__ == "__main__":
             print("Cannot establish the package product identity. Build from source.", file=sys.stderr)
             print("disabled")
     else:
-        sys.exit("Usage: python3 tools/ci-source.py {scope|secrets|reuse-host|package-key}")
+        sys.exit("Usage: python3 tools/ci-source.py {scope|secrets|host-key|reuse-host KEY|package-key}")

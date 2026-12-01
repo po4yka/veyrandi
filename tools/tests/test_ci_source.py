@@ -139,14 +139,37 @@ class HostReuseTests(unittest.TestCase):
         run = {"id": 13, "run_attempt": 2, "path": ".github/workflows/ci.yml", "head_branch": "main",
                "head_repository": {"full_name": env["GITHUB_REPOSITORY"]}, "event": "push", "head_sha": sha,
                "status": "completed", "conclusion": "success"}
-        job = {"name": "Check Apple source and package tests", "status": "completed", "conclusion": "success"}
-        cases = [({}, [job], True), ({"head_sha": "f" * 40}, [job], False),
-                 ({"head_repository": {"full_name": "example/fork"}}, [job], False),
-                 ({}, [dict(job, conclusion="skipped")], False), ({}, [job, job], False)]
+        key = "a" * 64
+        proof = {"name": "host-check-2-" + key, "expired": False}
+        checks = [{"name": name, "conclusion": "success"} for name in
+                  ("Check source, specifications, and tests", "Publish verified host identity")]
+        job = {"name": "Check Apple source and package tests", "status": "completed", "conclusion": "success",
+               "steps": checks}
+        cases = [({}, [job], [proof], True), ({"head_sha": "f" * 40}, [job], [proof], False),
+                 ({"head_repository": {"full_name": "example/fork"}}, [job], [proof], False),
+                 ({}, [dict(job, conclusion="skipped")], [proof], False), ({}, [job, job], [proof], False),
+                 ({}, [dict(job, steps=checks[:1])], [proof], False),
+                 ({}, [job], [dict(proof, expired=True)], False), ({}, [job], [], False),
+                 ({}, [job], [dict(proof, name="host-check-2-" + "b" * 64)], False),
+                 ({}, [job], [dict(proof, name="host-check-1-" + key)], False)]
         with patch.dict(os.environ, env), patch.object(ci, "git", return_value=sha.encode()):
-            for change, jobs, expected in cases:
-                with self.subTest(change=change, jobs=jobs), patch.object(
-                        ci, "github", side_effect=[{"workflow_runs": [dict(run, **change)]}, {"jobs": jobs}]):
-                    self.assertEqual(ci.reuse_host(), expected)
+            for change, jobs, proofs, expected in cases:
+                with self.subTest(change=change, jobs=jobs, proofs=proofs), patch.object(ci, "github", side_effect=[
+                        {"workflow_runs": [dict(run, **change)]}, {"jobs": jobs}, {"artifacts": proofs}]):
+                    self.assertEqual(ci.reuse_host(key), expected)
             with patch.object(ci, "github", side_effect=subprocess.TimeoutExpired("gh", 15)):
-                self.assertFalse(ci.reuse_host())
+                self.assertFalse(ci.reuse_host(key))
+            self.assertFalse(ci.reuse_host("disabled"))
+
+    def test_image_and_installed_tool_versions_bind_the_host_identity(self):
+        env = {"ImageOS": "macos", "ImageVersion": "20261201", "DEVELOPER_DIR": "/test/Xcode"}
+        with patch.dict(os.environ, env, clear=True), patch.object(ci.subprocess, "check_output", return_value=b"pinned"):
+            prior = ci.host_key()
+            self.assertRegex(prior, "^[0-9a-f]{64}$")
+            self.assertEqual(ci.host_key(), prior)
+            with patch.dict(os.environ, ImageVersion="20261202"):
+                self.assertNotEqual(ci.host_key(), prior)
+            with patch.object(ci.subprocess, "check_output", side_effect=lambda cmd, **_: b"new" if cmd[0] == "node" else b"pinned"):
+                self.assertNotEqual(ci.host_key(), prior)
+            with patch.dict(os.environ, ImageOS=""):
+                self.assertEqual(ci.host_key(), "disabled")

@@ -38,12 +38,8 @@ jobs:
         github.event.pull_request.user.login != 'renovate[bot]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
-      actions: read
     outputs:
       scope: ${{ steps.route.outputs.scope }}
-      reuse-host: ${{ steps.reuse.outputs.hit }}
     steps:
       - name: Check out both sides of the change
         timeout-minutes: 5
@@ -58,15 +54,6 @@ jobs:
           scope=$(python3 tools/ci-source.py scope)
           case "$scope" in specs|full) ;; *) exit 1 ;; esac
           echo "scope=$scope" >> "$GITHUB_OUTPUT"
-      - name: Find a successful host check for this main revision
-        id: reuse
-        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
-        timeout-minutes: 2
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          hit=$(python3 tools/ci-source.py reuse-host)
-          echo "hit=$hit" >> "$GITHUB_OUTPUT"
 
   portable:
     name: Check repository contracts
@@ -109,7 +96,10 @@ jobs:
   source:
     name: Check Apple source and package tests
     needs: route
-    if: ${{ needs.route.outputs.scope == 'full' && needs.route.outputs.reuse-host != 'yes' }}
+    if: ${{ needs.route.outputs.scope == 'full' }}
+    permissions:
+      contents: read
+      actions: read
     runs-on: xcode-27
     timeout-minutes: 350
     defaults:
@@ -127,28 +117,65 @@ jobs:
         uses: ./.github/actions/apple-setup
         with:
           tools: xcodegen swiftlint python node git-lfs
+      - name: Identify the hosted image and tools
+        id: host
+        if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !inputs.record_snapshots }}
+        timeout-minutes: 2
+        run: |
+          key=$(python3 tools/ci-source.py host-key)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - name: Find a successful host check for this main revision
+        id: reuse
+        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+        timeout-minutes: 2
+        env:
+          HOST_KEY: ${{ steps.host.outputs.key }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          hit=$(python3 tools/ci-source.py reuse-host "$HOST_KEY")
+          echo "hit=$hit" >> "$GITHUB_OUTPUT"
       - name: Identify compatible native package products
         id: package
+        if: ${{ steps.reuse.outputs.hit != 'yes' }}
         timeout-minutes: 2
         run: |
           key=$(python3 tools/ci-source.py package-key)
           echo "key=$key" >> "$GITHUB_OUTPUT"
       - name: Restore exact host test products
         id: restore
-        if: ${{ steps.package.outputs.key != 'disabled' }}
+        if: ${{ steps.package.outcome == 'success' && steps.package.outputs.key != 'disabled' }}
         timeout-minutes: 5
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: ${{ steps.package.outputs.key }}
           path: .build/out/Products/Debug
       - name: Check source, specifications, and tests
+        id: checks
+        if: ${{ steps.reuse.outputs.hit != 'yes' }}
         timeout-minutes: 65
         env:
           VEYRANDI_PACKAGE_CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
         run: python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh host
+      - name: Write the verified host identity
+        id: proof
+        if: ${{ steps.checks.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.host.outputs.key != 'disabled' }}
+        env:
+          HOST_KEY: ${{ steps.host.outputs.key }}
+        run: printf '%s\n' "$HOST_KEY" > .local-output/host-check.txt
+      - name: Publish verified host identity
+        continue-on-error: true
+        if: ${{ steps.proof.outcome == 'success' }}
+        timeout-minutes: 2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: host-check-${{ github.run_attempt }}-${{ steps.host.outputs.key }}
+          path: .local-output/host-check.txt
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
       - name: Exclude coverage counters from the package cache
         id: strip-coverage
-        if: ${{ success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.package.outputs.key != 'disabled' && steps.restore.outputs.cache-hit != 'true' }}
+        if: ${{ steps.checks.outcome == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.package.outputs.key != 'disabled' && steps.restore.outputs.cache-hit != 'true' }}
         timeout-minutes: 1
         run: rm -rf .build/out/Products/Debug/codecov
       - name: Save verified host test products
@@ -459,12 +486,7 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |
-          jq -e '
-            (.route.outputs["reuse-host"] == "yes") as $reused |
-            all(to_entries[];
-                .value.result == "success" or
-                (.key == "source" and $reused and .value.result == "skipped"))
-          ' <<< "$RESULTS"
+          jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
       - name: Check out source
         timeout-minutes: 5
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

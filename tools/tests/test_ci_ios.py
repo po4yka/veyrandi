@@ -1768,7 +1768,11 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("needs: route", jobs["portable"])
         self.assertIn("needs: route", jobs["source"])
         self.assertIn("needs.route.outputs.scope == 'full'", jobs["source"])
-        self.assertIn("needs.route.outputs.reuse-host != 'yes'", jobs["source"])
+        self.assertNotIn("reuse-host", jobs["route"])
+        self.assertIn("python3 tools/ci-source.py host-key", jobs["source"])
+        self.assertIn("python3 tools/ci-source.py reuse-host", jobs["source"])
+        self.assertIn("steps.reuse.outputs.hit != 'yes'", jobs["source"])
+        self.assertIn("Publish verified host identity", jobs["source"])
         for name in ("release", "prepare", "semantic", "native", "finalize"):
             self.assertIn("github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'", jobs[name])
             self.assertIn("!inputs.record_snapshots", jobs[name])
@@ -1776,7 +1780,7 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("always()", final)
         self.assertIn("needs: [route, portable, source, release, semantic, prepare, native]", final)
         self.assertIn("python3 tools/finalize-hosted.py", final)
-        self.assertIn('(.key == "source" and $reused and .value.result == "skipped")', final)
+        self.assertIn('all(.[]; .result == "success")', final)
         self.assertNotIn("apple-setup", final)
         self.assertTrue(all("persist-credentials: false" in job for job in jobs.values()))
 
