@@ -32,7 +32,8 @@ Host note: whole-package `swift test` fails on this host. Build one test target,
 - [x] 5.4 Extend `NativeEntryDuplicate.match` to transfers and use it for each row of an add. Verify with `VeyrandiApplicationTests` cases for transfers and with server tests for the three duplicate scenarios.
 - [x] 5.5 Record the grant name and reason in the command and enforce the three write limits from the journal and the proposal store. Verify with server tests for the reason, write rate, entity limit, and waiting proposal scenarios.
 
-- [ ] 5.6 Add `origin` to `LedgerEvent` with its wire form, set it with the grant name in `add_records`, and show it in the record detail of `VeyrandiUI`. Verify with `VeyrandiCoreTests` and `VeyrandiPersistenceTests` cases for the value and its round trip, server tests for both scenarios of "Records that an agent created are marked", and the record detail snapshot.
+- [x] 5.6 Add `origin` to `LedgerEvent` with its wire form, set it with the grant name in `add_records`, and show it in the record detail of `VeyrandiUI`. Verify with `VeyrandiCoreTests` and `VeyrandiPersistenceTests` cases for the value and its round trip, server tests for both scenarios of "Records that an agent created are marked", and the record detail snapshot.
+- [ ] 5.7 Compare forms of a symbol for the mark of a record that an agent added with the `ios-ui-prototype` skill, and show the selected symbol in the record detail row (owner decision of 2026-12-01). Verify with the recorded decision of the owner and the record origin snapshots.
 
 ## 6. Proposals
 
@@ -55,6 +56,7 @@ Host note: whole-package `swift test` fails on this host. Build one test target,
 - [x] 9.3 Add the Review page to the sidebar with the waiting count, the changes with values before and after, approve, reject, the outdated state, and the cover that hides the book. Apply the same design, accessibility, and localization checks. Verify with a Mac UI test for each scenario of "Review queue on the Mac".
 - [x] 9.4 Post the change signal after a commit and after a new proposal, and reload `MacLedger` and start its sync cycle on it. Verify with a Mac UI test for both scenarios of "The Mac window follows agent activity" and with a sync test double that the open app sends a change that the agent process committed.
 - [x] 9.5 Review the Mac privacy manifest and entitlements against the change with the `ios-privacy` skill and record the result in `evidence.md`.
+- [ ] 9.6 Add a Mac UI test with two books and the open window: a search through the grant of the book that the window does not show returns the records of the book of the grant (owner decision of 2026-12-01: the terminal check of 9.1 with no window is not sufficient). Verify with the Mac runner.
 
 ## 10. History model
 

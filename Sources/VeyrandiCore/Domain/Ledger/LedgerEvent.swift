@@ -103,6 +103,18 @@ public struct LedgerEventContent: Hashable, Sendable {
     }
 }
 
+public struct LedgerEventOrigin: Hashable, Sendable {
+    public static let agentLimit = 60
+    public let agent: String
+
+    public init(agent: String) throws {
+        guard let label = DomainText.label(agent, maximumLength: Self.agentLimit) else {
+            throw DomainValidationError.invalidValue("event origin agent")
+        }
+        self.agent = label
+    }
+}
+
 public struct LedgerEvent: Hashable, DomainEntity {
     public static let stableTag = "LedgerEvent"
     public let id: EntityID<LedgerEvent>
@@ -110,12 +122,14 @@ public struct LedgerEvent: Hashable, DomainEntity {
     public let dates: DateRoles
     public let content: LedgerEventContent
     public let bankImportRow: UUID?
+    public let origin: LedgerEventOrigin?
     public var components: [EventComponent] { content.components }
     public var movements: [AccountMovement] { content.movements }
 
     public init(
         id: EntityID<LedgerEvent> = .init(), metadata: RecordMetadata,
-        dates: DateRoles, content: LedgerEventContent, bankImportRow: UUID? = nil
+        dates: DateRoles, content: LedgerEventContent, bankImportRow: UUID? = nil,
+        origin: LedgerEventOrigin? = nil
     ) throws {
         guard !content.components.isEmpty, !content.movements.isEmpty else {
             throw DomainValidationError.invalidValue("empty financial event")
@@ -125,6 +139,7 @@ public struct LedgerEvent: Hashable, DomainEntity {
         self.dates = dates
         self.content = content
         self.bankImportRow = bankImportRow
+        self.origin = origin
         try validateReferences()
         try validateRefundOwners()
         try validateTagLinks()

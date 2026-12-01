@@ -37,7 +37,8 @@ public enum NativeAgentWriteTools {
         ) { (arguments, level) async throws(NativeAgentToolError) in
             let write = NativeAgentWrite(book: book, tool: "add_records", level: level)
             return try await write.run(arguments) { (read, _, instant) throws(NativeAgentToolError) in
-                try NativeAgentRecordWrites.add(arguments, read: read, device: book.device, instant: instant)
+                try NativeAgentRecordWrites.add(
+                    arguments, read: read, agent: book.agent, device: book.device, instant: instant)
             }
         }
     }
@@ -104,7 +105,8 @@ extension NativeAgentWriteTools {
         ) { (arguments, level) async throws(NativeAgentToolError) in
             let write = NativeAgentWrite(book: book, tool: "apply", level: level)
             return try await write.run(arguments) { (read, _, instant) throws(NativeAgentToolError) in
-                try NativeAgentApply.change(arguments, book: read.ledger, device: book.device, instant: instant)
+                try NativeAgentApply.change(
+                    arguments, book: read.ledger, agent: book.agent, device: book.device, instant: instant)
             }
         }
     }

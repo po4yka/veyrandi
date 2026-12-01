@@ -52,7 +52,7 @@ public enum NativeEntryPreparation {
             id: draft.eventID, metadata: metadata,
             dates: .init(
                 financialDate: draft.date, event: original?.dates.event, bank: original?.dates.bank ?? .init(),
-                recordedAt: original?.dates.recordedAt ?? instant), content: content
+                recordedAt: original?.dates.recordedAt ?? instant), content: content, origin: draft.origin
         )
         let expected: [ExpectedLedgerRevision] =
             original.map {

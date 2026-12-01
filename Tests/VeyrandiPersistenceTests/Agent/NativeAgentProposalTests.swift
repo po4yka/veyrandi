@@ -78,6 +78,8 @@ struct NativeAgentProposalTests {
         #expect(try await fixture.records(server).count == 3)
         let journal = try await fixture.repository.read(spaceID: fixture.space).ledger.journal
         #expect(journal.last?.command.reason == "Agent Laptop agent: Import of three")
+        let approved = try await fixture.repository.read(spaceID: fixture.space).ledger.events
+        #expect(approved.map { $0.origin?.agent } == Array(repeating: "Laptop agent", count: 3))
         #expect(try await Self.proposals(server).first?["state"] == "approved")
         let again = try #require(try await NativeAgentFixture.call(server, "add_records", call).value)
         #expect(again["status"] == "replayed")

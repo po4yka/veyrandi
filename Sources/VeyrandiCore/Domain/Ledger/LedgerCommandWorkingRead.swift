@@ -257,7 +257,8 @@ extension LedgerCommandWorkingRead {
             content: .init(
                 components: components, movements: movements, classifications: classifications,
                 tagLinks: value.content.tagLinks, annotations: value.content.annotations),
-            bankImportRow: previous?.bankImportRow ?? value.bankImportRow)
+            bankImportRow: previous?.bankImportRow ?? value.bankImportRow,
+            origin: previous == nil ? value.origin : previous?.origin)
     }
 }
 
