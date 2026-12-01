@@ -133,15 +133,17 @@
         var body: some View {
             if let member = author {
                 LabeledContent {
-                    if let name = member.name, !name.isEmpty {
-                        Text(verbatim: name)
-                    } else {
-                        Text.shell(NativeSharingText.role(member.role))
+                    Group {
+                        if let name = member.name, !name.isEmpty {
+                            Text(verbatim: name)
+                        } else {
+                            Text.shell(NativeSharingText.role(member.role))
+                        }
                     }
+                    .foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Added by")
                 }
-                .foregroundStyle(Lumen.secondaryInk)
                 .accessibilityIdentifier("native.transaction.author")
             }
         }

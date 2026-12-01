@@ -8,11 +8,10 @@
         var body: some View {
             if let origin {
                 LabeledContent {
-                    Text(verbatim: origin.agent)
+                    Text(verbatim: origin.agent).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Added by agent")
                 }
-                .foregroundStyle(Lumen.secondaryInk)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.transaction.origin")
             }
