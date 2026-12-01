@@ -41,8 +41,8 @@ four exceptions to this section:
 of the device, to a touch, and to a scroll
 ([light optics](../overview-visual-foundation.md#light-optics)). This reverses
 the verdict of 2026-10-17 against a device motion read for these two layers
-only; a cover and a chart mark get no parallax. Reduce Motion and Low Power Mode
-stop each response. **Owner decision (2026-11-29):** the speed of a scroll does
+only; a cover and a chart mark get no parallax. Reduce Motion, Low Power Mode,
+and a serious thermal state stop each response. **Owner decision (2026-11-29):** the speed of a scroll does
 not move the light. The first build made the folds lean with that speed; the
 light then jumped to each side, and the owner rejected it. The light stays in
 place while its page scrolls (section 9), and a card changes as it moves under

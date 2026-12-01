@@ -147,7 +147,7 @@
             .overlay { GeometryReader { geometry in touch(scene, geometry) } }
             .nativeScrubHaptic(hold == nil ? nil : shown)
             .onChange(of: hold) { old, new in
-                guard old == nil, let new, let light else { return }
+                guard old == nil, let new, let light, !light.stopped else { return }
                 responses?.touched(at: SIMD2(new.x + light.place.inset.x, new.y + light.place.inset.y))
             }
         }

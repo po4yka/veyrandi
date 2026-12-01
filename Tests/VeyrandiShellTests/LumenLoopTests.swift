@@ -41,27 +41,13 @@
             #expect(loop.time(at: start) == 0)
         }
 
-        @Test(arguments: [true, false], [true, false])
-        func theLoopRunsOnlyOnAVisibleUncoveredPage(covered: Bool, onScreen: Bool) {
-            let runs = LumenLoop.runs(
-                onScreen: onScreen, sceneActive: true, covered: covered, reduceMotion: false, lowPower: false)
-            #expect(runs == (onScreen && !covered))
-        }
-
-        @Test(arguments: [[false, false, false], [true, true, false], [true, false, true]])
-        func theLoopStopsForTheSceneAndTheSystemSettings(state: [Bool]) {
-            let runs = LumenLoop.runs(
-                onScreen: true, sceneActive: state[0], covered: false, reduceMotion: state[1], lowPower: state[2])
-            #expect(!runs)
-        }
-
         @Test(arguments: 0..<64)
-        func aHeroLoopRunsOnlyWithNoStopCondition(mask: Int) {
+        func aLoopRunsOnlyWithNoStopCondition(mask: Int) {
             let flags = (0..<6).map { mask & (1 << $0) != 0 }
-            let hero = LumenLoop.Hero(
+            let loop = LumenLoop.Conditions(
                 onScreen: flags[0], sceneActive: flags[1], covered: flags[2], reduceMotion: flags[3],
                 lowPower: flags[4], hot: flags[5])
-            #expect(hero.runs == (flags[0] && flags[1] && !flags[2] && !flags[3] && !flags[4] && !flags[5]))
+            #expect(loop.runs == (flags[0] && flags[1] && !flags[2] && !flags[3] && !flags[4] && !flags[5]))
         }
 
         @Test func onlyASeriousOrCriticalThermalStateIsHot() {

@@ -368,3 +368,7 @@ The owner selected the form of the reserve, the hero mark of the Planning root, 
 ## 2026-11-30
 
 The owner decided that the ink bleed of the reserve starts when the person can see it. The run started at the moment of the save, below the entry sheet, and it was complete before the sheet closed; the bar that the reserve replaced had the same timing. While a sheet covers the root or the block is off screen, the growth waits, and it starts after the block is visible again ([section 10](spec/10-motion-and-feedback.md)).
+
+## 2026-12-01
+
+The owner decided that the loop of the page light stops in a serious or critical thermal state, as a hero loop does. The light stays visible and still, and the tilt response and the touch response stop with it. On 2026-11-30 the device went to a critical state while the light continued to draw ([Lumen foundation](overview-visual-foundation.md#motion)).
