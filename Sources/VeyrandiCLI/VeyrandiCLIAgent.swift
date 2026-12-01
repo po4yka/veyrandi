@@ -71,6 +71,7 @@ extension VeyrandiCLI {
             })
         return NativeAgentServer(
             version: "development", instructions: NativeAgentGuidance.instructions,
+            skills: [NativeAgentGuidance.bookkeeping],
             tools: NativeAgentReadTools.tools(context) + NativeAgentWriteTools.tools(context)
         ) { () throws(NativeAgentRefusal) in try access.level(serving: identity.space) }
     }

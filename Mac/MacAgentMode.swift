@@ -89,6 +89,7 @@ enum MacAgentMode {
             }, changed: { MacAgentSignal.post() })
         return NativeAgentServer(
             version: version, instructions: NativeAgentGuidance.instructions,
+            skills: [NativeAgentGuidance.bookkeeping],
             tools: NativeAgentReadTools.tools(context) + NativeAgentWriteTools.tools(context)
         ) { () async throws(NativeAgentRefusal) in try await access.level(serving: id, in: store.registry) }
     }

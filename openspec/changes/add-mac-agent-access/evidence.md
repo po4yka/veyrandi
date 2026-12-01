@@ -692,3 +692,53 @@ The owner answered the open points of this change in the session:
 | Mac UI tests on the current `main` | One run before the archive | Needs the Automation Mode authentication of the owner |
 
 The design decisions are also in `docs/design/decision-log.md`.
+
+## Guidance for the agent: instructions and the bookkeeping skill (2026-12-01)
+
+Base: `main` at `7bb91c43b`, branch `feat/agent-guidance`. Logs are in `.local-output/add-mac-agent-access/` of the main checkout.
+
+### Task 7.1: what changed
+
+- The instructions of the discover and initialize replies keep their short rules and get one pointer to the skill and one rule for a rejected change.
+- The skill `skill://veyrandi-bookkeeping/SKILL.md` holds the procedure (read, plan, preview, write, report) and the cases: values, kinds, statuses, errors, change and remove, totals. It is a text constant of the module (`NativeAgentGuidance.bookkeeping`).
+- On revision 2026-07-28 the server declares the `resources` capability and the extension `io.modelcontextprotocol/skills`, and answers `skills/list`, `skills/get`, `resources/list`, `resources/templates/list`, and `resources/read`. The two hosts pass the skill to the server.
+- The wire forms follow the Skills extension overview and SEP-2640 of the MCP documentation, read on 2026-12-01.
+
+| Scenario or rule | Test | Result |
+| --- | --- | --- |
+| Client with the Skills extension: the list holds the skill with its file, size, and digest, and a read returns content with that size and digest | `NativeAgentSkillTests.aClientWithTheSkillsExtensionGetsTheSkillWithTheSizeAndDigestOfItsFile` | passed |
+| Client without the Skills extension: the discover reply holds the instructions, and `skills/list` and `skills/get` fail | `NativeAgentSkillTests.aClientWithoutTheSkillsExtensionGetsTheInstructionsAndNoSkillList` | passed |
+| A legacy handshake gets the instructions and no skill method | `NativeAgentSkillTests.aLegacyHandshakeOffersNoSkill` | passed |
+| The instructions state the amount, date, transfer, revision, duplicate, and review rules; the SKILL.md text starts with its frontmatter; each tool that the skill names is a tool of the server | `NativeAgentSkillTests.theInstructionsStateEachRuleAndTheSkillNamesToolsOfTheServer` | passed |
+| A server with no skill has no resource method | `NativeAgentServerTests.malformedAndUnknownRequestsFailWithProtocolCodes` | passed |
+| The command-line host declares the extension | `VeyrandiCLIAgentTests.anAgentWithAnEditGrantAddsARecordThroughTheHost` | passed |
+
+### Review findings and their outcomes
+
+An independent review found the protocol part correct and no blocker. Fixed from it in the skill text:
+
+- The text told the agent to compare the balance of a preview with the closing balance of a statement and to find the row behind a difference. A preview gives the balances of today, so a correct import of an earlier month has a difference, and the agent could change rows to remove it. The text now states what the balances are, and tells the agent to give the two values to the person and keep the rows of the source.
+- The status `rejected` and the reply of a repeated call for a proposal were absent.
+- Three errors have no items; one conflict means "send the same call again"; `update_records` refuses a call for five reasons and not only for a split; `unavailable` is not always temporary; a null total has more causes than a missing rate.
+- The text let the agent move a record that looks wrong to the trash. It now limits the trash to a record that the agent added in the task or that the person named.
+
+Also fixed: the client declaration of the extension must be an object.
+
+Recorded and not changed:
+
+- The Skills extension pages define no client declaration. The server reads the `extensions` map of the client capabilities; the scenario of the spec needs a client without the extension to fail.
+- The instructions name the skill also for a legacy client, with the condition "when your client has skills".
+- The tests of the instructions check key words, not sentences.
+
+### Commands
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Package tests | the Swift Testing helper on the complete bundles `VeyrandiCoreTests`, `VeyrandiApplicationTests`, `VeyrandiPersistenceTests`, `VeyrandiCLITests` | 0, 0, 0, 0 | 1885, 1735, 565, and 11 tests passed | `guidance-test-*.log`, `guidance-build-*.log` |
+| Mac target | `xcodebuild ... -scheme VeyrandiMac build-for-testing` with the local entitlements | 0 | `TEST BUILD SUCCEEDED` | `guidance-mac-build.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `guidance-lint.log` |
+| Project | `mise exec -- python3 tools/verify-project.py` | 0 | `Xcode project matches project.yml.` | none |
+
+The Core and Application bundles ran before the last edits of the skill text and the server; those edits are in `VeyrandiPersistence` only, and its bundle and the command-line bundle ran after them.
+
+Not checked: the Mac host at run time (the Mac runner did not run), a real client with the Skills extension, and an agent that works from the skill text on a synthetic book.

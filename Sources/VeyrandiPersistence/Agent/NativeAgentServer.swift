@@ -11,16 +11,18 @@ public actor NativeAgentServer {
 
     private let version: String
     private let instructions: String
+    private let skills: [NativeAgentSkill]
     private let tools: [NativeAgentTool]
     private let authorize: @Sendable () async throws(NativeAgentRefusal) -> NativeAgentLevel
     private var handshake = false
 
     public init(
-        version: String, instructions: String, tools: [NativeAgentTool],
+        version: String, instructions: String, skills: [NativeAgentSkill] = [], tools: [NativeAgentTool],
         authorize: @escaping @Sendable () async throws(NativeAgentRefusal) -> NativeAgentLevel
     ) {
         self.version = version
         self.instructions = instructions
+        self.skills = skills
         self.tools = tools
         self.authorize = authorize
     }
@@ -93,7 +95,7 @@ public actor NativeAgentServer {
                 id,
                 Self.complete(
                     [
-                        "supportedVersions": Self.revisions, "capabilities": ["tools": [:]],
+                        "supportedVersions": Self.revisions, "capabilities": capabilities,
                         "instructions": .string(instructions), "_meta": [Self.serverKey: serverInfo],
                     ], modern: true, cached: true))
         case "ping" where !modern:
@@ -107,9 +109,46 @@ public actor NativeAgentServer {
             }
             let result = await call(tool, arguments: params["arguments"] ?? [:], level: level)
             return Self.success(id, Self.complete(result, modern: modern, cached: false))
+        case "skills/list" where modern, "skills/get" where modern, "resources/list" where modern,
+            "resources/templates/list" where modern, "resources/read" where modern:
+            return guidance(id: id, method: method, params: params)
         default:
             return Self.failure(id, -32601, "Method not found")
         }
+    }
+
+    private var capabilities: NativeAgentJSON {
+        guard !skills.isEmpty else { return ["tools": [:]] }
+        return ["tools": [:], "resources": [:], "extensions": [NativeAgentSkill.extensionKey: [:]]]
+    }
+
+    private func guidance(id: NativeAgentJSON, method: String, params: NativeAgentJSON) -> NativeAgentJSON {
+        guard !skills.isEmpty else { return Self.failure(id, -32601, "Method not found") }
+        let declared: Bool
+        if case .object? = params["_meta"]?[Self.capabilitiesKey]?["extensions"]?[NativeAgentSkill.extensionKey] {
+            declared = true
+        } else {
+            declared = false
+        }
+        let skill = skills.first { .string($0.uri) == params["uri"] }
+        let fields: [String: NativeAgentJSON]
+        switch method {
+        case "skills/list" where declared:
+            fields = ["skills": .array(skills.map(\.entry))]
+        case "skills/get" where declared:
+            guard let skill else { return Self.failure(id, -32602, "Unknown skill") }
+            fields = ["skill": skill.entry]
+        case "resources/list":
+            fields = ["resources": .array(skills.map(\.resource))]
+        case "resources/templates/list":
+            fields = ["resourceTemplates": []]
+        case "resources/read":
+            guard let skill else { return Self.failure(id, -32602, "Unknown resource") }
+            fields = ["contents": [skill.contents]]
+        default:
+            return Self.failure(id, -32601, "Method not found")
+        }
+        return Self.success(id, Self.complete(fields, modern: true, cached: true))
     }
 
     private func call(_ tool: NativeAgentTool, arguments: NativeAgentJSON, level: NativeAgentLevel) async

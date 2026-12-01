@@ -73,6 +73,7 @@ struct VeyrandiCLIAgentTests {
             [discover, Self.add("12.50", note: "Synthetic market", account: account, id: 2), "", Self.search(id: 3)])
         #expect(replies.count == 3)
         #expect(replies[0]["result"]?["instructions"]?.text?.contains("overview") == true)
+        #expect(replies[0]["result"]?["capabilities"]?["extensions"]?["io.modelcontextprotocol/skills"] == [:])
         #expect(replies[1]["result"]?["structuredContent"]?["status"] == "committed")
         let records = try #require(replies[2]["result"]?["structuredContent"]?["records"]?.items)
         #expect(records.count == 1)

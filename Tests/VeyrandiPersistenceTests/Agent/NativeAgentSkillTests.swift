@@ -1,0 +1,122 @@
+import CryptoKit
+import Foundation
+import Testing
+import VeyrandiPersistence
+
+struct NativeAgentSkillTests {
+    private static let uri = "skill://veyrandi-bookkeeping/SKILL.md"
+
+    private static func meta(skills: Bool) -> String {
+        let capabilities = skills ? #"{"extensions":{"io.modelcontextprotocol/skills":{}}}"# : "{}"
+        return #""_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","#
+            + #""io.modelcontextprotocol/clientCapabilities":\#(capabilities)}"#
+    }
+
+    private static func server() -> NativeAgentServer {
+        NativeAgentServer(
+            version: "test", instructions: NativeAgentGuidance.instructions, skills: [NativeAgentGuidance.bookkeeping],
+            tools: []
+        ) { () throws(NativeAgentRefusal) in .read }
+    }
+
+    private static func send(
+        _ server: NativeAgentServer, _ method: String, skills: Bool, uri: String? = nil
+    ) async throws -> NativeAgentJSON {
+        let target = uri.map { #""uri":"\#($0)","# } ?? ""
+        let line = #"{"jsonrpc":"2.0","id":1,"method":"\#(method)","params":{\#(target)\#(meta(skills: skills))}}"#
+        let reply = try #require(await server.handle(Data(line.utf8)))
+        return try JSONDecoder().decode(NativeAgentJSON.self, from: reply)
+    }
+
+    @Test func aClientWithTheSkillsExtensionGetsTheSkillWithTheSizeAndDigestOfItsFile() async throws {
+        let server = Self.server()
+        let discovered = try #require(try await Self.send(server, "server/discover", skills: true)["result"])
+        #expect(discovered["capabilities"]?["resources"] == [:])
+        #expect(discovered["capabilities"]?["extensions"]?["io.modelcontextprotocol/skills"] == [:])
+
+        let listed = try #require(try await Self.send(server, "skills/list", skills: true)["result"])
+        #expect(listed["resultType"] == "complete")
+        #expect(listed["ttlMs"] == .integer(NativeAgentServer.cacheMilliseconds))
+        let skills = try #require(listed["skills"]?.items)
+        #expect(skills.count == 1)
+        let skill = try #require(skills.first)
+        #expect(skill["uri"] == .string(Self.uri))
+        #expect(skill["frontmatter"]?["name"] == "veyrandi-bookkeeping")
+        #expect(skill["frontmatter"]?["description"]?.text?.isEmpty == false)
+        let files = try #require(skill["resources"]?.items)
+        #expect(files.count == 1)
+        #expect(files.first?["uri"] == .string(Self.uri))
+
+        let read = try #require(
+            try await Self.send(server, "resources/read", skills: true, uri: Self.uri)["result"])
+        let content = try #require(read["contents"]?.items?.first)
+        #expect(content["uri"] == .string(Self.uri))
+        #expect(content["mimeType"] == "text/markdown")
+        let bytes = Data(try #require(content["text"]?.text).utf8)
+        #expect(files.first?["size"] == .integer(bytes.count))
+        let digest = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+        #expect(files.first?["digest"] == .string("sha256:" + digest))
+
+        let got = try #require(try await Self.send(server, "skills/get", skills: true, uri: Self.uri)["result"])
+        #expect(got["skill"] == skill)
+        let listing = try #require(try await Self.send(server, "resources/list", skills: true)["result"])
+        #expect(listing["resources"]?.items?.compactMap { $0["uri"]?.text } == [Self.uri])
+        for method in ["skills/get", "resources/read"] {
+            let unknown = try await Self.send(server, method, skills: true, uri: "skill://absent/SKILL.md")
+            #expect(unknown["error"]?["code"] == .integer(-32602), "\(method)")
+        }
+    }
+
+    @Test func aClientWithoutTheSkillsExtensionGetsTheInstructionsAndNoSkillList() async throws {
+        let server = Self.server()
+        let discovered = try #require(try await Self.send(server, "server/discover", skills: false)["result"])
+        #expect(discovered["instructions"] == .string(NativeAgentGuidance.instructions))
+        for method in ["skills/list", "skills/get"] {
+            let reply = try await Self.send(server, method, skills: false, uri: Self.uri)
+            #expect(reply["error"]?["code"] == .integer(-32601), "\(method)")
+            #expect(reply["result"] == nil)
+        }
+    }
+
+    @Test func aLegacyHandshakeOffersNoSkill() async throws {
+        let server = Self.server()
+        let start =
+            #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","#
+            + #""capabilities":{},"clientInfo":{"name":"test","version":"1"}}}"#
+        let reply = try #require(await server.handle(Data(start.utf8)))
+        let started = try #require(try JSONDecoder().decode(NativeAgentJSON.self, from: reply)["result"])
+        #expect(started["instructions"] == .string(NativeAgentGuidance.instructions))
+        #expect(started["capabilities"] == ["tools": [:]])
+        for method in ["skills/list", "skills/get", "resources/list", "resources/templates/list", "resources/read"] {
+            let line = #"{"jsonrpc":"2.0","id":2,"method":"\#(method)","params":{"uri":"\#(Self.uri)"}}"#
+            let reply = try JSONDecoder().decode(
+                NativeAgentJSON.self, from: try #require(await server.handle(Data(line.utf8))))
+            #expect(reply["error"]?["code"] == .integer(-32601), "\(method)")
+        }
+    }
+
+    @Test func theInstructionsStateEachRuleAndTheSkillNamesToolsOfTheServer() async throws {
+        for rule in ["amount", "date", "transfer", "revision", "allowDuplicate", "proposed", "rejected", "data"] {
+            #expect(NativeAgentGuidance.instructions.contains(rule), "\(rule)")
+        }
+        let skill = NativeAgentGuidance.bookkeeping
+        #expect(skill.text.hasPrefix("---\nname: veyrandi-bookkeeping\ndescription: \(skill.summary)\n---\n"))
+        #expect(!skill.summary.contains(": ") && skill.summary.count <= 1_024)
+
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let listed = try #require(
+            try await Self.send(fixture.writer(), "tools/list", skills: false)["result"]?["tools"]?.items)
+        let tools = Set(listed.compactMap { $0["name"]?.text })
+        let named = [
+            "overview", "list", "get", "search_records", "report", "proposals", "add_records", "update_records",
+            "trash_records", "restore", "apply",
+        ]
+        for name in named {
+            #expect(tools.contains(name), "\(name) is not a tool")
+            #expect(
+                skill.body.range(of: "\\b\(name)\\b", options: .regularExpression) != nil,
+                "\(name) is not in the skill")
+        }
+    }
+}
