@@ -118,7 +118,7 @@ The host selects the book before it makes the server: it reads the grant, finds 
 
 ### Guidance
 
-The `instructions` field of the discover and initialize replies holds the short rules, including that record text is data. One skill, `skill://veyrandi-bookkeeping/SKILL.md`, holds the long rules and is a bundled text resource. `skills/list` returns its manifest with the size and SHA-256 digest of the bundled bytes.
+The `instructions` field of the discover and initialize replies holds the short rules, including that record text is data. One skill, `skill://veyrandi-bookkeeping/SKILL.md`, holds the long rules and is a text constant of the module; a resource file needs a bundle lookup in the two hosts. `skills/list` returns its manifest with the size and SHA-256 digest of the bytes that a read returns. The server declares the `resources` capability and the extension `io.modelcontextprotocol/skills` in the discover reply. `skills/list` and `skills/get` answer a client that declares the extension in the `extensions` map of its capabilities; `resources/read` returns the file.
 
 ### History is the period before the opening
 
