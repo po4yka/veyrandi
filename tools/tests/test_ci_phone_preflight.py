@@ -17,7 +17,7 @@ def step(name):
 
 
 class PhonePreflightTests(unittest.TestCase):
-    def run_boot(self, getter=None):
+    def run_boot(self, getter=None, lane='ui-0'):
         with tempfile.TemporaryDirectory() as temporary:
             root = pathlib.Path(temporary)
             binary = root / "bin"
@@ -49,7 +49,7 @@ class PhonePreflightTests(unittest.TestCase):
                 "module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)\n"
                 # Transport-only fixture: the separate lifecycle tests hold the actual owned lease.
                 "phone=module.OwnedSimulator.__new__(module.OwnedSimulator)\n"
-                "phone.device='exact-owned-phone'; phone.lane='ui-0'; phone.output=pathlib.Path('.local-output')\n"
+                f"phone.device='exact-owned-phone'; phone.lane={lane!r}; phone.output=pathlib.Path('.local-output')\n"
                 "phone.output.mkdir(); phone.boot()\n"
             )
             result = subprocess.run([sys.executable, "-c", script], cwd=root,
@@ -101,6 +101,17 @@ class PhonePreflightTests(unittest.TestCase):
             phone.boot()
         limits = {arguments[0]: timeout for arguments, timeout in calls if arguments[0] in ('launch', 'ui', 'terminate')}
         self.assertEqual(limits, {'launch': 300, 'ui': 120, 'terminate': 120})
+
+    def test_the_ipad_launches_settings_once_before_its_dark_appearance(self):
+        result, calls, artifacts, _ = self.run_boot(lane='ipad')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(calls, [
+            ["simctl", "boot", "exact-owned-phone"], ["simctl", "bootstatus", "exact-owned-phone", "-b"],
+            ["simctl", "launch", "exact-owned-phone", "com.apple.Preferences"],
+            ["simctl", "ui", "exact-owned-phone", "appearance", "dark"],
+            ["simctl", "terminate", "exact-owned-phone", "com.apple.Preferences"],
+        ])
+        self.assertEqual(artifacts, [])
 
     def test_bad_getter_fails_and_terminates_only_owned_settings(self):
         result, calls, _, _ = self.run_boot(getter="unknown")

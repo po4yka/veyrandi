@@ -612,7 +612,10 @@ def diagnostic_results(job, identity):
     if any(saved[key] != value for key, value in identity.items()) \
             or receipt.get("id") != job or receipt.get("checkout") != str(ROOT):
         raise ValueError("The native diagnostic receipt belongs to another workflow or job.")
-    relative = pathlib.PurePosixPath(receipt.get("result", ""))
+    if "result" not in receipt:
+        # The lane stopped before it named a result bundle, for example while the device booted.
+        return []
+    relative = pathlib.PurePosixPath(receipt["result"])
     prefix = "tests-" + job + "-"
     if relative.parent != pathlib.PurePosixPath(".local-output") or not relative.name.startswith(prefix) \
             or not relative.name.endswith(".xcresult"):
@@ -1322,28 +1325,30 @@ class OwnedSimulator:
     def boot(self):
         self.command("boot", self.device)
         self.command("bootstatus", self.device, "-b", timeout=600)
-        if self.lane == "ipad":
-            self.command("ui", self.device, "appearance", "dark")
-        else:
-            self.prime_phone()
+        # A first app launch also waits until the fresh device answers `ui`; the iPad needed more than
+        # 120 seconds for `ui appearance` without it (run 46736591965).
+        self.command("launch", self.device, "com.apple.Preferences", timeout=self.FIRST_LAUNCH_SECONDS)
+        try:
+            if self.lane == "ipad":
+                self.command("ui", self.device, "appearance", "dark")
+            else:
+                self.prime_phone()
+        finally:
+            self.command("terminate", self.device, "com.apple.Preferences")
 
     # The first app launch after boot takes more than 30 seconds on a 3-core hosted runner (run 46668475958).
     FIRST_LAUNCH_SECONDS = 300
 
     def prime_phone(self):
-        self.command("launch", self.device, "com.apple.Preferences", timeout=self.FIRST_LAUNCH_SECONDS)
-        try:
-            with (self.output / "preflight-phone-appearance.log").open("w") as stream:
-                for appearance in ("dark", "light"):
-                    self.command("ui", self.device, "appearance", appearance)
-                    actual = self.command("ui", self.device, "appearance").strip()
-                    stream.write(f"{appearance}: {actual}\n")
-                    self.command("io", self.device, "screenshot",
-                                 str(self.output / f"preflight-phone-appearance-{appearance}.png"))
-                    if actual != appearance:
-                        raise ValueError("Owned phone appearance getter did not reach " + appearance + ".")
-        finally:
-            self.command("terminate", self.device, "com.apple.Preferences")
+        with (self.output / "preflight-phone-appearance.log").open("w") as stream:
+            for appearance in ("dark", "light"):
+                self.command("ui", self.device, "appearance", appearance)
+                actual = self.command("ui", self.device, "appearance").strip()
+                stream.write(f"{appearance}: {actual}\n")
+                self.command("io", self.device, "screenshot",
+                             str(self.output / f"preflight-phone-appearance-{appearance}.png"))
+                if actual != appearance:
+                    raise ValueError("Owned phone appearance getter did not reach " + appearance + ".")
 
     def close(self, original_error=None):
         with defer_phase_deadline(original_error):
