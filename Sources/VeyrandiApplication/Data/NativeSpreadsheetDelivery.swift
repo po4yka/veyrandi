@@ -1,4 +1,5 @@
 public import Foundation
+public import VeyrandiCore
 
 public struct NativeSpreadsheetDelivered: Hashable, Sendable, Codable {
     public let fileName: String
@@ -7,6 +8,13 @@ public struct NativeSpreadsheetDelivered: Hashable, Sendable, Codable {
 }
 
 public enum NativeSpreadsheetDelivery {
+    public static func exportRows(
+        in book: LedgerBook, from start: FinancialDate, through end: FinancialDate, access: any NativeSpaceAccessStore
+    ) throws -> [NativePersonalAPIRecord] {
+        try access.require(.export, spaceID: book.spaceID, at: Date())
+        return NativePersonalAPIRecords.rows(in: book, from: start, through: end)
+    }
+
     public static func csv(_ rows: [NativePersonalAPIRecord]) -> Data {
         let titles = ["Date", "Kind", "Amount", "Currency", "Account", "Category", "Note"]
         let header = NativeCSVCell.row(titles.map { .scalar($0) })
