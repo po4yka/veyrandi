@@ -28,10 +28,9 @@ final class ShareViewController: UIViewController {
         let text = texts.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
         let saved: Bool
         let request = NativeMessageCaptureRequest(spaceID: nil, text: text, receivedAt: Date())
-        if !text.isEmpty, request.holdsAmount, let store = NativeMessageCaptureStore.shared {
+        if let store = NativeMessageCaptureStore.shared {
             do {
-                try store.add(request)
-                saved = true
+                saved = try store.add(request)
             } catch {
                 NativeFailureLog.record("share capture save", error)
                 saved = false
