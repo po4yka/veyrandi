@@ -65,7 +65,8 @@ def main():
             parser.exit(1, "Semantic analyzer evidence contains skipped files or diagnostics.\n")
         if not analyzed:
             print("No first-party Swift file needs semantic analysis in this scope.")
-    print(f"Verified compiler evidence for {len(analyzed)} selected first-party Swift files.")
+    scope = "selected" if arguments.expected_files else "all"
+    print(f"Compiler evidence covers {scope} {len(analyzed)} first-party Swift files.")
 
 
 if __name__ == "__main__":
