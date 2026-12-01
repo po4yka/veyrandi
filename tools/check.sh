@@ -54,7 +54,7 @@ start skills python3 tools/verify-skills.py
 start screen-text python3 tools/screen_text_lint.py --check
 # Color tokens: every color set equals docs/design/color-tokens.json, and the stored values meet the floors.
 start color-tokens python3 tools/color_tokens.py --check --gate
-start privacy-manifests plutil -lint App/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy Share/PrivacyInfo.xcprivacy
+start privacy-manifests plutil -lint App/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy Share/PrivacyInfo.xcprivacy Mac/PrivacyInfo.xcprivacy
 start lint ./tools/lint.sh
 failed=0
 for index in "${!pids[@]}"; do

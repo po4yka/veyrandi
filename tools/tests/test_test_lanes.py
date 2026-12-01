@@ -691,7 +691,7 @@ class PackageCheckCommandTests(unittest.TestCase):
                 self.assertEqual(sorted(call[1] for call in probe_calls), sorted(probes.values()), probe_calls)
                 self.assertEqual(swift_calls, [])
                 self.assertIn(["plutil", "-lint", "App/PrivacyInfo.xcprivacy", "Widgets/PrivacyInfo.xcprivacy",
-                               "Share/PrivacyInfo.xcprivacy"], invocations, "checks after the failed ones still run")
+                               "Share/PrivacyInfo.xcprivacy", "Mac/PrivacyInfo.xcprivacy"], invocations, "checks after the failed ones still run")
                 # Each failed check prints its own log in one block, apart from the other checks.
                 blocks = re.split(r"^(" + "|".join(probes) + r") failed:\n", result.stderr, flags=re.M)[1:]
                 reported = dict(zip(blocks[::2], blocks[1::2], strict=True))

@@ -528,3 +528,52 @@ CI after the publication of the Review page (2026-11-28):
 - The native Mac runner passed all three window tests and all four private grant tests. A separate agent proposed the first account in an empty book. A damaged proposal file hid the decision controls. After file removal, Retry restored the proposal and approval produced an opening balance of EUR 15.00. The tests also exercised the privacy cover, application deactivation, revocation, outdated changes and the Journal after approval.
 - The English Mac queue was captured on a synthetic book after the token screen closed. Local evidence includes `.local-output/mac-review.png`, `.local-output/mac-tests/grants.json` and `.local-output/review34/agent-tests.log`. VoiceOver and the Russian layout were not exercised in this run.
 - All 524 Python tool tests passed on a stable checkout with its Git LFS files available. Strict Swift lint, the Xcode project check, screen text and strict validation of this OpenSpec change passed.
+
+## Mac host: book of the grant, deleted book, sync, and privacy (2026-11-30)
+
+Base: `main` at `f0a9589a3`, branch `feat/mac-agent-host`. The builds and the terminal check ran one revision earlier; the two revisions differ in documents only. This batch changes no file under `Mac`, `MacUITests`, or `Sources`. Logs are in `.local-output/add-mac-agent-access/` of the main checkout.
+
+### Task 9.1: terminal check of the Mac executable
+
+A scratch package test made a synthetic store with two books in the test location of the Mac app (`VEYRANDI_MAC_TEST_BOOK`), with the same calls as `MacBookStore.open`. Each book got one account and one edit grant. The Debug build of the Mac app (`host-mac-build.log`, exit 0) ran in agent mode from a terminal. The scratch test and the check script are kept beside the logs (`host-seed.swift.txt`, `host-check.py.txt`) and are not in the repository. The store and its tokens were removed after the check; no log holds a token.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Search returns the records of the book of the grant | `search_records` through `Veyrandi mcp` with the grant of the book that the registry does not select, after one `add_records` in each book | 0 | one record, the record of the book of the grant; the record of the selected book is absent; `overview` names the book of the grant | `host-terminal-before.log` |
+| No listener with a valid grant | the open agent process after one `overview` answer: `lsof -nP -p <pid>`, `lsof -nP -a -p <pid> -i`, `lsappinfo list` | 0 | 19 open files, 0 network files, 0 listening sockets, 0 app entries; exit 0 after end of input; nothing on standard error | `host-terminal-before.log` |
+| Grant of a deleted book | a registry deletion of one book with the other book as its replacement, then `search_records` through the grant of the deleted book | 0 | refused with the reason `book-absent`; the grant of the other book still returns its record | `host-seed-delete.log`, `host-terminal-after.log` |
+
+Limits of this check:
+
+- No window was open. "The window shows a different book" is here the selected book of the registry, which is the book that `MacLedger.load` opens. The agent host does not read the selection (`MacAgentMode.makeServer` finds the book by the identifier of the grant).
+- The Mac window has no action that creates or deletes a book. A second book comes to the Mac only from an iCloud join. For that reason the store came from the registry functions and not from the window.
+- The registry deletes only the selected book and needs a replacement when a different book stays. The deleted book of the check was thus the selected book.
+- The package test `anOpenServerRefusesRequestsAfterTheGrantedBookIsDeleted` covers the refusal by a server that was open before the deletion.
+
+### Task 9.4: the open app sends a change of the agent process
+
+- Both scenarios of "The Mac window follows agent activity" pass in the Mac runner: the open Journal shows an expense that the agent committed, and the open Review page shows a new proposal (run 7 and the run of "Review queue regressions on PR 34").
+- New test `NativeSyncSecondProcessTests/openAppSendsTheCommitOfASecondProcess`: a second handle on the store files of a device commits an expense, as the agent process does. The sync engine of the first handle reports the expense as waiting, sends it through the in-memory transport with production encryption, and a second device receives it.
+- Command: `VEYRANDI_SIMULATOR_ID=<dedicated Simulator> mise exec -- ./tools/test-ios.sh unit VeyrandiIntegrationsTests/NativeSyncSecondProcessTests`, exit 0, 1 of 1 tests passed (`host-sync-test.log`, `host-sync-test-xcodebuild.log`). The package command of `docs/testing.md` does not build on this Mac, because the test target links `VeyrandiUI`.
+- The window part of the chain is source only in this batch: `MacLedgerWindow` calls `reload` for each signal, and `reload` ends with the sync cycle. No Mac test runs with iCloud, so no test observes the window start the cycle.
+
+### Task 9.5: privacy review of the Mac target
+
+The privacy reviewer read the source with the `ios-privacy` skill and found no blocker.
+
+- Entitlements (`Mac/VeyrandiMac.entitlements`): app sandbox, network client, and the CloudKit container. There is no network server entitlement and no file access entitlement. The change needs no new entitlement and no usage description.
+- Privacy manifest (`Mac/PrivacyInfo.xcprivacy`): valid (`plutil -lint`, exit 0). `UserDefaults` with the reason `CA92.1` covers `@AppStorage` in the Mac target and the `UserDefaults` use in the linked modules. A scan of `Mac` and the four linked modules with the patterns of the `privacy-reasons` rule finds no other required-reason API.
+- Fixed: the Mac manifest was outside the manifest lint of `tools/check.sh` and outside the `privacy-reasons` rule, so a new required-reason API in the Mac target could pass CI with no declaration. Both checks now include the Mac manifest with the folder `Mac` and the four linked modules. The two single files that the Mac target takes from `App` and `Widgets/Shared` stay under the manifests of their own folders only.
+- Logs: agent mode writes one constant line to standard error on an input failure. `Mac`, `Sources/VeyrandiPersistence/Agent`, and `Sources/VeyrandiApplication/Automation` have no `print`, `Logger`, or `os_log` call. The failure log gets a stage, an error domain, and a code.
+- Token: the grant file holds a SHA-256 digest and not the token. The token shows one time. The copy action marks the pasteboard item as concealed. Agent mode opens no socket; the Darwin notification has no payload.
+- Disclosure: the statement is in the form before the "Make token" action, in English and Russian, for each level.
+- File modes, measured on the synthetic store (`host-file-modes.log`): files 0644 and folders 0755 in the store, and 0700 on the container of the Mac app and its `Data` folder. A different local account cannot reach the grant file, the proposal files, or the ledger of the Mac app. The command-line host writes into a folder that the person selects, and its agent files get the same default mode as the ledger file in that folder.
+
+Recorded and not changed:
+
+- An operation receipt (`Automation/AgentOperations`) holds a grant identifier and a digest of the request, and has no retention limit, because the replay check needs it. A proposal leaves seven days after its resolution.
+- The connect command with the token stays on the pasteboard until a different copy replaces it, and the agent client stores the token in its own configuration.
+- The error text of a refused write holds field names from the domain error. The test of task 4.3 checks that no error text holds a note or a name from the book.
+- The digest comparison is not constant-time. The token has 256 random bits and the access is local.
+
+Not checked: the entitlements of a signed build, the App Store privacy answers, and the current Apple page of required-reason categories (the review used the five categories that the `privacy-reasons` rule holds).
