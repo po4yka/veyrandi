@@ -12,25 +12,21 @@ struct OrbRenderingTests {
             let line = OrbLine(
                 start: point, end: OrbPoint(horizontal: 0.8, vertical: 0, depth: 0), opacity: 0.8,
                 visibility: visibility)
-            let frame = OrbFrame(
-                dots: [OrbDot(point: point, radius: 1.2, opacity: 0.8, visibility: visibility)], lines: [line])
-            let renderer = ImageRenderer(
-                content: OrbDrawing(frame: frame, size: .regular)
-                    .frame(width: 64, height: 64))
-            let pixels = try drawnPixels(#require(renderer.cgImage))
-            #expect(visibility == 0 ? pixels == 0 : pixels > 0)
+            let dot = OrbDot(point: point, radius: 1.2, opacity: 0.8, visibility: visibility)
+            for frame in [OrbFrame(dots: [dot], lines: []), OrbFrame(dots: [], lines: [line])] {
+                let image = try pixels(OrbDrawing(frame: frame, size: .regular).frame(width: 64, height: 64))
+                #expect((image.drawn > 0) == (visibility > 0))
+            }
         }
     }
 
     @Test("Every inactive pattern renders at its requested size", arguments: ThinkingOrbState.allCases)
     func render(state: ThinkingOrbState) throws {
         for size in ThinkingOrbSize.allCases {
-            let renderer = ImageRenderer(content: ThinkingOrb(state: state, size: size, isActive: false))
-            renderer.scale = 2
-            let image = try #require(renderer.cgImage)
+            let image = try pixels(ThinkingOrb(state: state, size: size, isActive: false), scale: 2)
             #expect(image.width == Int(size.points * 2))
             #expect(image.height == Int(size.points * 2))
-            #expect(try drawnPixels(image) >= 20)
+            #expect(image.drawn >= 20)
         }
     }
 
@@ -74,16 +70,24 @@ struct OrbRenderingTests {
         #expect(renderer.cgImage != nil)
     }
 
-    private func drawnPixels(_ image: CGImage) throws -> Int {
-        var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
-        try bytes.withUnsafeMutableBytes { buffer in
-            let context = try #require(
-                CGContext(
-                    data: buffer.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8,
-                    bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(),
-                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+    private func pixels(_ view: some View, scale: CGFloat = 1) throws -> (width: Int, height: Int, drawn: Int) {
+        var bitmap: CGContext?
+        ImageRenderer(content: view).render(rasterizationScale: scale) { size, draw in
+            let width = Int(ceil(size.width * scale))
+            let height = Int(ceil(size.height * scale))
+            guard
+                let context = CGContext(
+                    data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+                    space: nil, bitmapInfo: CGBitmapInfo(alpha: .alphaOnly))
+            else { return }
+            context.clear(CGRect(x: 0, y: 0, width: width, height: height))
+            context.scaleBy(x: scale, y: scale)
+            draw(context)
+            bitmap = context
         }
-        return stride(from: 3, to: bytes.count, by: 4).filter { bytes[$0] > 16 }.count
+        let context = try #require(bitmap)
+        let data = try #require(context.data)
+        let alpha = Data(bytes: data, count: context.bytesPerRow * context.height)
+        return (context.width, context.height, alpha.count { $0 > 16 })
     }
 }
