@@ -134,7 +134,7 @@ struct MacAgentReviewView: View {
                     }
                     if record.excluded { Text("Excluded from reports") }
                 }
-                .font(.callout).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(.secondary)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {

@@ -272,7 +272,7 @@ extension MacLedgerWindow {
                                 Text("Expense")
                             }
                             MacFinancialDateText(day: event.dates.financialDate)
-                                .font(.callout).foregroundStyle(.secondary)
+                                .font(.footnote).foregroundStyle(.secondary)
                         }
                         Spacer()
                         let amounts = MacJournalAmounts.expenses(in: event.components)
