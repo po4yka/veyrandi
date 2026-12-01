@@ -44,6 +44,26 @@ struct NativeConversationDomainTests {
         #expect(!prompt.contains("Food"))
     }
 
+    @Test func lifeTimeProfileAndEstimateStayOutOfTheRequest() async throws {
+        let store = NativeLongevityFixture.store()
+        var profile = NativeLongevityModel(store: store, tables: try NativeLongevityFixture.tables())
+        let utc = try #require(DomainTimeZone.zone(for: "UTC"))
+        let now = NativeLongevityFixture.instant(2026, 7, 1, zone: utc)
+        #expect(profile.save(country: "AA", birthYear: 1990, choice: .combined, now: now, zone: utc) == nil)
+        #expect(profile.count?.days == 14_610)
+        let fixture = try SpendingFixture()
+        let scope = try NativeAccountAnalysisRequest.scope(
+            spaceID: fixture.entry.space, domains: Set(NativeConversationDomain.allCases))
+        let model = BudgetModel()
+        let prepared = try await service(budgetRead(fixture), model: model).prepare(fixture.request(scope: scope))
+        let prompt = try #require(String(data: prepared.conversationInput.prompt(), encoding: .utf8))
+        let sent = prompt + NativeConversationInput.instructions
+        for marker in NativeLongevityBoundaryTests.markers + ["life table", "remaining life", "life-time"] {
+            #expect(!sent.contains(marker))
+        }
+        #expect(await model.inputs.isEmpty)
+    }
+
     @Test func theBudgetsDomainSendsTheLimitAndTheSpendingAsValues() async throws {
         let fixture = try SpendingFixture()
         let scope = try NativeAccountAnalysisRequest.scope(spaceID: fixture.entry.space, domains: [.budgets])
