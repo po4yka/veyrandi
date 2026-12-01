@@ -676,3 +676,19 @@ Recorded and not changed:
 `mise exec -- python3 tools/run-python-tests.py` exits with 1 on this base (`origin-python-tests.log`). The failures are the rule `action-pins` and the generator version of the OpenSpec skills. The two come from the dependency updates `9cdcf8cde` and `e6eee1a04` on `main`; this change has no edit in those files. The tests of the recording inventory pass.
 
 Not checked: the row in the record detail of the installed app (no UI test adds a record of an agent to a test book), VoiceOver, the xxL text size, a long Cyrillic name, a device, the Mac UI tests, and a sync between two devices with an origin.
+
+### Owner decisions on the open points (2026-12-01)
+
+The owner answered the open points of this change in the session:
+
+| Point | Decision | Outcome |
+| --- | --- | --- |
+| Ink of the rows "Added by" and "Added by agent" | Only the name has the secondary ink | Changed in the two rows; the five record origin images are recorded again |
+| Symbol for the mark of a record of an agent | Add a symbol | New task 5.7: a prototype compares the forms and the owner selects one |
+| Shared book: the member row and the agent row | Two rows | No change |
+| Hidden mode | The two rows stay visible | No change |
+| Terminal check of task 9.1 with no window | Not sufficient; check with the open window | New task 9.6: a Mac UI test with two books |
+| History import, groups 10 to 14 | Move them to a separate change | After task 7.1; then this change can be checked against its scenarios and archived |
+| Mac UI tests on the current `main` | One run before the archive | Needs the Automation Mode authentication of the owner |
+
+The design decisions are also in `docs/design/decision-log.md`.

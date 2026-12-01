@@ -372,3 +372,5 @@ The owner decided that the ink bleed of the reserve starts when the person can s
 ## 2026-12-01
 
 The owner decided that the loop of the page light stops in a serious or critical thermal state, as a hero loop does. The light stays visible and still, and the tilt response and the touch response stop with it. On 2026-11-30 the device went to a critical state while the light continued to draw ([Lumen foundation](overview-visual-foundation.md#motion)).
+
+The owner decided four points of the record detail for a record that an agent added. In the rows "Added by" and "Added by agent" the label has the label color and only the name has the secondary ink, as in the other rows of the detail. The mark of such a record gets a symbol; a SwiftUI prototype compares the forms before the owner selects one, and until then the row with its text is the mark. In a shared book the member and the agent stay in two rows. In hidden mode the two rows stay visible, because a name is not an amount ([section 6](spec/06-entry-editing-and-review.md)).
