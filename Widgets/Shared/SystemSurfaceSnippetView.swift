@@ -8,7 +8,7 @@ struct SystemSurfaceSnippetView: View {
         case budgetRemaining
         case categorySpending(categoryID: UUID?, name: String)
         case subscriptionCount
-        case due(title: String)
+        case due(title: String, answer: SystemSurfaceUpcoming.DueAnswer)
     }
 
     let snapshot: SystemSurfaceSnapshot?
@@ -73,15 +73,6 @@ struct SystemSurfaceSnippetAnswer {
         SystemSurfaceDisplay.financialDay(now, timeZone: TimeZone(identifier: snapshot.timeZoneID) ?? .current)
     }
 
-    nonisolated static func nextDue(
-        _ title: String, in content: SystemSurfaceContent, snapshot: SystemSurfaceSnapshot?, now: Date = Date()
-    ) -> SystemSurfaceUpcoming.Item? {
-        guard let snapshot, let today = today(snapshot, now: now) else { return nil }
-        return SystemSurfaceDisplay.items(content.upcoming, on: today)
-            .filter { $0.title.compare(title, options: .caseInsensitive) == .orderedSame }
-            .min { ($0.date, $0.id) < ($1.date, $1.id) }
-    }
-
     @ViewBuilder var body: some View {
         if case .locked = snapshot?.state {
             Label {
@@ -91,8 +82,8 @@ struct SystemSurfaceSnippetAnswer {
             }
             .font(.title2.weight(.semibold))
             Text(verbatim: text("Open to unlock")).font(.footnote).foregroundStyle(.secondary)
-        } else if case .due(let title) = kind, let content {
-            dueView(Self.nextDue(title, in: content, snapshot: snapshot), title: title)
+        } else if case .due(let title, let answer) = kind, content != nil {
+            dueView(answer, title: title)
         } else if let content, let hero = hero(content) {
             if let count = hero.count {
                 Text(verbatim: count).font(SystemSurfaceFigure.font(face: "Geist-Bold", size: 34)).lineLimit(1)
@@ -118,8 +109,8 @@ struct SystemSurfaceSnippetAnswer {
     var label: String {
         if case .locked = snapshot?.state { return text("locked") }
         guard let content else { return text("No data yet") }
-        if case .due(let title) = kind {
-            return dueLabel(Self.nextDue(title, in: content, snapshot: snapshot), title: title)
+        if case .due(let title, let answer) = kind {
+            return dueLabel(answer, title: title)
         }
         if let hero = hero(content) { return isHidden ? hero.hiddenSaid : hero.said }
         guard let sentence = sentence(content) else { return text("No data yet") }
@@ -207,13 +198,16 @@ struct SystemSurfaceSnippetAnswer {
         }
     }
 
-    @ViewBuilder private func dueView(_ item: SystemSurfaceUpcoming.Item?, title: String) -> some View {
-        if let item {
+    @ViewBuilder private func dueView(_ answer: SystemSurfaceUpcoming.DueAnswer, title: String) -> some View {
+        switch answer {
+        case .payment(let item):
             Text(dueSentence(item))
             if isHidden {
                 Text(verbatim: text("Amounts are hidden")).font(.footnote).foregroundStyle(.secondary)
             }
-        } else {
+        case .needsUpdate:
+            Text(verbatim: text("Open to view"))
+        case .noneDue:
             Text(verbatim: text("Nothing named \(title) is due in the next 14 days.")).font(.title3.weight(.semibold))
         }
     }
@@ -237,8 +231,13 @@ struct SystemSurfaceSnippetAnswer {
         return sentence
     }
 
-    private func dueLabel(_ item: SystemSurfaceUpcoming.Item?, title: String) -> String {
-        guard let item else { return text("Nothing named \(title) is due in the next 14 days.") }
+    private func dueLabel(_ answer: SystemSurfaceUpcoming.DueAnswer, title: String) -> String {
+        let item: SystemSurfaceUpcoming.Item
+        switch answer {
+        case .payment(let value): item = value
+        case .needsUpdate: return text("Open to view")
+        case .noneDue: return text("Nothing named \(title) is due in the next 14 days.")
+        }
         let date = text.dayMonth(item.date)
         guard !isHidden, let amount = item.amount else {
             return text("\(item.title) is due on \(date)") + (isHidden ? ", " + text("amounts hidden") : "")
