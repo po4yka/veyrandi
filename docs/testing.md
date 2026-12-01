@@ -319,6 +319,8 @@ The Overview root of a Debug build scrolls without a hand with two arguments. Us
 | `-overview-probe-offset` | A fixed scroll offset in points, 3 seconds after launch, for a capture. It has no effect with `-overview-probe-travel` |
 | `-overview-probe-root` | The root that the app opens: `overview`, `transactions`, `planning`, `capital`, or `analytics`. `devicectl` cannot tap, so this is the way to a root on a device |
 | `-overview-probe-stop` | `hero`, `light`, or `hero,light`: stops the hero loop, the page light with its cards, or the two. The difference between two traces is the cost of one loop |
+| `-overview-probe-scheme` | `dark`: the app in dark appearance through an override of the root view. `devicectl` cannot change the appearance of a device. The system setting does not change |
+| `-overview-probe-slow` | A factor for the time of a mood change of the light, for example `8`. With it a capture each second shows the steps of the cross-fade of the page and of the cards, also on a host with a high load |
 
 To measure the cost of a loop, build the Debug configuration with optimization (`SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule`), because a Release build has no launch arguments and a plain Debug build gives a wrong time of the main thread. Record 12 seconds at rest with the Animation Hitches template and divide the sample weight of the app in the `time-profile` table by the time of the trace. With `hero,light` the app at rest uses 0.1 % of one core, so each other value is the cost of the loops. A prepared book shows a mark that the example book does not have: `-native-test-store <UUID> -native-test-book <JSON>` works on a device also and makes a separate store.
 
@@ -909,6 +911,11 @@ then `notifyutil -p` with the same name. The app gets a serious thermal state
 and its notification. The level `0` with one more post puts the nominal state
 back; put it back after the check, because the level stays for each app of that
 Simulator. A physical device has no such command.
+
+Low Power Mode has the same method with the name
+`com.apple.system.lowpowermode` and the values `1` and `0`. The status bar of
+the Simulator shows the yellow battery, and the app gets
+`NSProcessInfoPowerStateDidChange`.
 
 No test covers the band layer, the tilt value, the loop gate as a view, or the
 hand-off. Inspect the band in the DEBUG lab on the Simulator:
