@@ -27,6 +27,7 @@
         @State private var onScreen = false
         @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         @State private var loop = LumenLoop()
+        @State private var clock = LumenClock()
         @Environment(\.self) private var environment
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.displayScale) private var displayScale
@@ -69,6 +70,7 @@
                     .scrollPosition($position)
                 }
                 .background {
+                    LumenClockSource(clock: clock, paused: !runs) { _ in Color.clear }
                     if Self.argument("autoscroll") == 1 {
                         TimelineView(.animation(paused: !runs)) { context in
                             let turn = context.date.timeIntervalSinceReferenceDate / Self.glide * 2 * Double.pi
@@ -80,6 +82,7 @@
                 }
                 .environment(\.lumenOpticsLight, light)
                 .environment(\.lumenOpticsResponses, responses)
+                .environment(\.lumenClock, clock)
             }
             .safeAreaInset(edge: .bottom) {
                 if Self.argument("bare") != 1 { controls }
@@ -95,7 +98,10 @@
                 onScreen = false
                 responses.stop()
             }
-            .onChange(of: runs, initial: true) { loop.set(running: runs, at: .now) }
+            .onChange(of: runs, initial: true) {
+                loop.set(running: runs, at: .now)
+                clock.driven = runs
+            }
             .onChange(of: moves, initial: true) { _, moves in
                 if !moves {
                     responses.stop()
