@@ -40,8 +40,12 @@ jobs:
         github.event.pull_request.user.login != 'renovate[bot]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
     outputs:
       scope: ${{ steps.route.outputs.scope }}
+      reuse-host: ${{ steps.reuse.outputs.hit }}
     steps:
       - name: Check out both sides of the change
         timeout-minutes: 5
@@ -54,7 +58,17 @@ jobs:
         timeout-minutes: 2
         run: |
           scope=$(python3 tools/ci-source.py scope)
+          case "$scope" in specs|full) ;; *) exit 1 ;; esac
           echo "scope=$scope" >> "$GITHUB_OUTPUT"
+      - name: Find a successful host check for this main revision
+        id: reuse
+        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          hit=$(python3 tools/ci-source.py reuse-host)
+          echo "hit=$hit" >> "$GITHUB_OUTPUT"
 
   portable:
     name: Check repository contracts
@@ -97,7 +111,7 @@ jobs:
   source:
     name: Check Apple source and package tests
     needs: route
-    if: ${{ needs.route.outputs.scope == 'full' }}
+    if: ${{ needs.route.outputs.scope == 'full' && needs.route.outputs.reuse-host != 'yes' }}
     runs-on: xcode-27
     timeout-minutes: 350
     defaults:
@@ -114,10 +128,7 @@ jobs:
         timeout-minutes: 10
         uses: ./.github/actions/apple-setup
         with:
-          tools: xcodegen swiftlint python node actionlint zizmor gitleaks ruff shellcheck git-lfs
-      - name: Install locked workflow dependencies
-        timeout-minutes: 5
-        run: npm ci --ignore-scripts --no-audit --no-fund
+          tools: xcodegen swiftlint python node git-lfs
       - name: Check source, specifications, and tests
         timeout-minutes: 65
         run: python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh host
@@ -411,7 +422,13 @@ jobs:
         timeout-minutes: 1
         env:
           RESULTS: ${{ toJSON(needs) }}
-        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
+        run: |
+          jq -e '
+            (.route.outputs["reuse-host"] == "yes") as $reused |
+            all(to_entries[];
+                .value.result == "success" or
+                (.key == "source" and $reused and .value.result == "skipped"))
+          ' <<< "$RESULTS"
       - name: Check out source
         timeout-minutes: 5
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
