@@ -26,6 +26,7 @@ import uuid
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI_BUNDLE = "VeyrandiUITests"
 BATCH_COUNT = 8
+PICKER_FIXTURE_CLASSES = {"NativeEntryTests", "NativeOwnerImageUITests", "NativeSectionSheetTests"}
 UNIT_BUNDLES = {"Veyrandi" + name + "Tests" for name in (
     "Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence")}
 ALL_BUNDLES = UNIT_BUNDLES | {UI_BUNDLE, "VeyrandiE2ETests", "VeyrandiSnapshotTests"}
@@ -953,8 +954,8 @@ def execute(base, identity, lane):
             result = ROOT / (".local-output/tests-" + lane + "-" + str(uuid.uuid4()) + ".xcresult")
             receipt["result"] = str(result.relative_to(ROOT))
             write_json(output / "receipt.json", receipt)
-            if lane.startswith("ui-"):
-                # The file and photo capture tests open synthetic files and a receipt with the system pickers.
+            if any(item["bundle"] == UI_BUNDLE and item["identifier"].split("/", 1)[0] in PICKER_FIXTURE_CLASSES
+                   for item in expected):
                 if logged([sys.executable, "tools/stage-ui-fixtures.py", simulator.device],
                           output / "stage-ui-fixtures.log"):
                     raise ValueError("UI test fixture staging failed.")

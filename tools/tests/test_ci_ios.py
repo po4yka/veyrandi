@@ -1892,14 +1892,15 @@ class ExecutionSelectionTests(unittest.TestCase):
         self.assertEqual(observed, ["native interrupted", "owned cleanup"])
         self.assertEqual(json.loads((cache / "results/ui-0.json").read_text()), receipt)
 
-    def test_only_ui_batches_stage_the_capture_fixtures_on_the_owned_device_before_the_tests(self):
+    def test_only_batches_with_a_file_or_photo_picker_consumer_stage_fixtures(self):
         self.module.ROOT = self.root
         cache = self.root / "cache"
         (cache / "Products").mkdir(parents=True)
         (cache / "Products/master.xctestrun").write_text("controlled configuration")
         (self.root / ".local-output").mkdir()
         owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"}}
-        plan = {"batches": [{"id": "ui-0", "inventory": inventory("Original/testFailed()")}],
+        plan = {"batches": [{"id": "ui-0", "inventory": []},
+                            {"id": "ui-1", "inventory": inventory("OtherTests/testExample()")}],
                 "lanes": {"unit": inventory("Original/testFailed()")}}
 
         class Simulator:
@@ -1908,7 +1909,9 @@ class ExecutionSelectionTests(unittest.TestCase):
             def __enter__(self): return self
             def __exit__(self, *_args): pass
 
-        for lane, staged, code in (("ui-0", True, 0), ("ui-0", True, 1), ("unit", False, 0)):
+        for lane, consumer, code in (("ui-0", "NativeEntryTests", 0), ("ui-0", "NativeOwnerImageUITests", 0),
+                                     ("ui-0", "NativeSectionSheetTests", 1), ("ui-1", None, 0), ("unit", None, 0)):
+            plan["batches"][0]["inventory"] = inventory(f"{consumer}/testPicker()")
             commands = []
 
             def record(command, _path, _environment=None, *, commands=commands, code=code):
@@ -1931,7 +1934,7 @@ class ExecutionSelectionTests(unittest.TestCase):
                 with self.assertRaises(ValueError if code else self.module.CIInterrupted):
                     self.module.execute(self.root / "cache-base", {}, lane)
                 stage = [sys.executable, "tools/stage-ui-fixtures.py", "controlled-device"]
-                self.assertEqual(commands, [stage] if code else [stage, ["native"]] if staged else [["native"]])
+                self.assertEqual(commands, [stage] if code else [stage, ["native"]] if consumer else [["native"]])
             for path in (self.root / ".local-output").iterdir():
                 self.module.shutil.rmtree(path)
             self.module.shutil.rmtree(cache / "results")
