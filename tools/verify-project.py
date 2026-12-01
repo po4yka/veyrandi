@@ -27,13 +27,18 @@ if pinned:
 with tempfile.TemporaryDirectory(prefix="veyrandi-project-") as directory:
     scratch = pathlib.Path(directory) / CHECKOUT_NAME
     scratch.mkdir()
-    for name in ("project.yml", "Package.swift", "App", "Sources", "Tests", "UITests", "E2ETests",
-                 "SnapshotTests", "Widgets", "Share", "Mac", "MacUITests", "config"):
-        source = root / name
-        if source.is_dir():
-            shutil.copytree(source, scratch / name)
-        else:
-            shutil.copy2(source, scratch / name)
+    inputs = ("project.yml", "Package.swift", "App", "Sources", "Tests", "UITests", "E2ETests",
+              "SnapshotTests", "Widgets", "Share", "Mac", "MacUITests", "config")
+    if sys.platform == "darwin":
+        # APFS clones keep generated plists isolated and avoid copying the snapshot and artwork bytes.
+        subprocess.run(["/bin/cp", "-cRL", *(root / name for name in inputs), scratch], check=True)
+    else:
+        for name in inputs:
+            source = root / name
+            if source.is_dir():
+                shutil.copytree(source, scratch / name)
+            else:
+                shutil.copy2(source, scratch / name)
     xcodegen = subprocess.run(["xcodegen", "generate"], cwd=scratch, env=environment, capture_output=True,
                               text=True, check=False)
     if xcodegen.returncode:
