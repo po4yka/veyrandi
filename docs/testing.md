@@ -770,7 +770,8 @@ Five record origin contracts (`RecordOriginSnapshotTests`) render the row of the
 record detail that names the agent that added a record, in a system list at
 375 pt and 3x with a synthetic grant name: light, dark, Russian, a long name, and
 the long name at the AX3 text size. A name that does not fit on the line of its
-label goes below the label and wraps. The list has the system row surface and
+label goes below the label and wraps. The label has the `terminal` symbol, and no
+symbol at the AX3 text size. The list has the system row surface and
 not the veil; no hosted image shows the record detail with a ledger session.
 
 Normal test runs use recording mode `.never`. The runner checks for all reference
