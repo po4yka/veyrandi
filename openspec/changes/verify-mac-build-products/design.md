@@ -9,3 +9,5 @@ Use a fixed zone to render the original day on both Mac surfaces. Keep dates of 
 ## Risks / Trade-offs
 
 Desktop window tests need an interactive Mac session. The product probe runs without a window or cloud credentials.
+
+The desktop review also decodes wire metadata through the agent JSON value type. A fractional timestamp must remain a number. Exact integer fields must keep their original integer precision.
