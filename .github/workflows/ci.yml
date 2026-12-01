@@ -129,9 +129,37 @@ jobs:
         uses: ./.github/actions/apple-setup
         with:
           tools: xcodegen swiftlint python node git-lfs
+      - name: Identify compatible native package products
+        id: package
+        timeout-minutes: 2
+        run: |
+          key=$(python3 tools/ci-source.py package-key)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - name: Restore exact host test products
+        id: restore
+        if: ${{ steps.package.outputs.key != 'disabled' }}
+        timeout-minutes: 5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.package.outputs.key }}
+          path: .build/out/Products/Debug
       - name: Check source, specifications, and tests
         timeout-minutes: 65
+        env:
+          VEYRANDI_PACKAGE_CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
         run: python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh host
+      - name: Exclude coverage counters from the package cache
+        id: strip-coverage
+        if: ${{ success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.package.outputs.key != 'disabled' && steps.restore.outputs.cache-hit != 'true' }}
+        timeout-minutes: 1
+        run: rm -rf .build/out/Products/Debug/codecov
+      - name: Save verified host test products
+        if: ${{ steps.strip-coverage.outcome == 'success' }}
+        timeout-minutes: 5
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.package.outputs.key }}
+          path: .build/out/Products/Debug
       - name: Retain compact test diagnostics
         if: always()
         timeout-minutes: 3
