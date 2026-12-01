@@ -14,7 +14,7 @@
         var moves: Bool { !reduceMotion }
 
         var runs: Bool {
-            LumenLoop.Hero(
+            LumenLoop.Conditions(
                 onScreen: appeared && visible, sceneActive: scenePhase == .active, covered: cover?.isCovered ?? false,
                 reduceMotion: reduceMotion, lowPower: lowPower, hot: hot
             ).runs

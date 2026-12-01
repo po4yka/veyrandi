@@ -111,9 +111,10 @@
         }
 
         private var runs: Bool {
-            LumenLoop.runs(
+            LumenLoop.Conditions(
                 onScreen: onScreen, sceneActive: scenePhase == .active, covered: false, reduceMotion: reduceMotion,
-                lowPower: lowPower)
+                lowPower: lowPower, hot: false
+            ).runs
         }
 
         private var moves: Bool { tilts && runs }

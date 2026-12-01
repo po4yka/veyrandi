@@ -873,13 +873,21 @@ images do not establish pause/resume, VoiceOver speech, or device energy use.
 `LumenHeroMath.swift`: the one band limit, the composited band profile against
 the band strength in the two appearances, the thread split with and with no
 least count, the lit thread count, the running light, the loop time at a
-change of speed, each combination of the six stop conditions of a hero loop,
+change of speed,
 and the loop time when a cover comes and goes. `LumenLoopTests` in
-`VeyrandiShellTests` checks the same combinations and the thermal states
+`VeyrandiShellTests` checks each combination of the six stop conditions that
+the page light and a hero loop share, and the thermal states
 that stop a loop. `LumenHeroThreadsTests` checks the threads of the current. The
 two files are iOS only, so they run in the `unit` lane. The snapshot cases of
 `DifferenceCardSnapshotTests` and `ShellSnapshotTests` compare the current that
 the kit draws.
+
+To see a loop stop for the thermal state, set the thermal pressure level of the
+Simulator: `xcrun simctl spawn <id> notifyutil -s com.apple.system.thermalpressurelevel 30`,
+then `notifyutil -p` with the same name. The app gets a serious thermal state
+and its notification. The level `0` with one more post puts the nominal state
+back; put it back after the check, because the level stays for each app of that
+Simulator. A physical device has no such command.
 
 No test covers the band layer, the tilt value, the loop gate as a view, or the
 hand-off. Inspect the band in the DEBUG lab on the Simulator:

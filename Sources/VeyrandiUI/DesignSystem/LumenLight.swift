@@ -99,12 +99,14 @@
         @State private var cover = LumenCover()
         @State private var inSheet: Bool?
         @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+        @State private var hot = LumenLoop.isHot(ProcessInfo.processInfo.thermalState)
         @Environment(\.lumenLightBehind) private var lightBehind
 
         func body(content: Content) -> some View {
-            let animated = LumenLoop.runs(
+            let animated = LumenLoop.Conditions(
                 onScreen: onScreen, sceneActive: scenePhase == .active, covered: cover.isCovered || inSheet != false,
-                reduceMotion: reduceMotion, lowPower: lowPower)
+                reduceMotion: reduceMotion, lowPower: lowPower, hot: hot
+            ).runs
             let usesOptics = optics && width == .compact && contrast != .increased && !reduceTransparency
             if lightBehind {
                 content.environment(\.lumenOpticsLight, nil)
@@ -142,10 +144,18 @@
                 } action: { _, value in
                     scroll.value = value
                 }
-                .onAppear { onScreen = true }
+                .onAppear {
+                    onScreen = true
+                    hot = LumenLoop.isHot(ProcessInfo.processInfo.thermalState)
+                }
                 .onDisappear { onScreen = false }
                 .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
                     Task { @MainActor in lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled }
+                }
+                .onReceive(
+                    NotificationCenter.default.publisher(for: ProcessInfo.thermalStateDidChangeNotification)
+                ) { _ in
+                    Task { @MainActor in hot = LumenLoop.isHot(ProcessInfo.processInfo.thermalState) }
                 }
         }
 

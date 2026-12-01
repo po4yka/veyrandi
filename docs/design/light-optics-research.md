@@ -405,7 +405,7 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - Not built: a Settings switch (Reduce Motion stops the responses), a response of the hero threads, and the responses in a regular width.
 - An independent review and a check on the Simulator (2026-11-30) found three defects in the first build, and each is fixed. First, the SwiftUI long press gave its value when the finger went down, so each tap and each start of a scroll sent a ring. Second, the drag gesture with no minimum distance, which gave the point, stopped the scroll: on the iPhone 17e Simulator a swipe that started on a card did not move the page. The card now has a system long press recognizer (`UILongPressGestureRecognizer` through `UIGestureRecognizerRepresentable`, 0.12 seconds, 10 pt) that works together with each other recognizer; it gives the point when the hold starts and takes nothing from the scroll or the button. Third, the stop of one page stopped the shared reader for each page; the reader now keeps one closure for each page and stops Core Motion when the last page stops.
 - On the Simulator with the fixed build: a swipe that starts on the Week card scrolls the page up and down, a tap on the Week card opens its page, and a hold on the Daily average card shows the ring in the difference of two captures; three seconds after the release the ring is gone.
-- The review also noted that the loop of the page light does not stop in a serious thermal state, as the loop of the hero does. That is not changed.
+- The review also noted that the loop of the page light does not stop in a serious thermal state, as the loop of the hero does. That was not changed then; the record of 2026-12-01 below changes it.
 - The owner checked the fixed build on the device (2026-11-30): the tilt, the ring after a hold on a card, and a scroll that starts on a card work.
 
 **Aurora in a lit sky (2026-11-30).** The owner looked at the light on the device and said that the blue streaks can look like defects of the display: bright long bands. The owner asked for more of a background, more fill, and the structure of an aurora in the sky.
@@ -436,7 +436,7 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - The look is the same: on the Simulator, with a fixed seed and no motion, the mean difference between a capture before and after is 0.14 levels of 255 in light appearance and 0.09 in dark appearance, and 0.09 % of the values differ by more than 2 levels (the clock of the status bar).
 - The tilt has no part in the cost: the gallery with the tilt and with no tilt had the same time.
 - Not known: the part of the hero and of the other content in the 13.5 ms of the Overview root at rest. The phone was hot before the first trace; the long run of the app with the expensive form is the probable cause, and this was not measured. The scroll by hand is in the next record.
-- The loop of the page light does not stop in a serious thermal state. With the expensive form this let the heat and the late frames continue.
+- The loop of the page light does not stop in a serious thermal state. With the expensive form this let the heat and the late frames continue. The record of 2026-12-01 below changes this.
 
 **Scroll of the Overview root (2026-11-30).** The owner scrolled the Overview root by hand on the iPhone 17 Pro Max during two traces. The phone was in a serious thermal state in each trace of this record, but one.
 
@@ -481,6 +481,16 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - The phone went to a critical thermal state after one hour of traces with the expensive form.
 
 **Cross-fade of a mood change (2026-11-30).** A check before the archive of the Overview change found that the curtain did not change in a cross-fade. The curtain that goes out and the page color are in one `ZStack`, and SwiftUI puts a view that goes out below the others, so the page color hid it: for one frame the page had no light, and then the new curtain came in. The curtain now has a z index above the page color. A video on the Simulator shows the two curtains together during the change from a surplus month to a month with no record. The same change of a card was not examined in the video.
+
+**Stop of the page light in a hot device (2026-12-01).** The owner decided that the loop of the page light stops in a serious or critical thermal state, as a hero loop does.
+
+- `LumenPageBackdrop` reads the thermal state when the page is made and at each `ProcessInfo.thermalStateDidChangeNotification`. `LumenLoop.Conditions` is the one rule of the page light and of a hero loop, and the thermal state is its sixth stop condition.
+- The light stays visible and still. On the Overview root the curtain, the light in each card, the tilt response, and the touch response stop with it, because each of them reads the one value of the page.
+- The touch on the hem did not check that the light moves, so a hold on it kept a ring for the time after a stop. It now has the check of a card. This also corrects the same case in Low Power Mode.
+- A stop puts the tilt at rest, so the light of a tilted device moves a small distance one time at the stop. A stop for Low Power Mode or for the scene does the same. This is not changed.
+- The DEBUG gallery ignores the thermal state for the page light and the cards; a hero band in one of its sample cards stops. A trace of the Overview root in a serious state now shows the still light, so the trace table of 2026-11-30 above cannot be repeated in that state.
+- Checked on the iPhone 17e Simulator with the thermal pressure level of the system ([testing](../testing.md#lumen-hero-kit-coverage)): at the nominal level 6.7 % of the samples of two captures change, at the heavy level no sample changes in five seconds and the light is visible, and after the return 7.1 % change.
+- Not checked on a device: no command sets the thermal state of the iPhone from this session. `devicectl` has no such command, and Xcode gives only click access.
 
 **Not fixed.**
 

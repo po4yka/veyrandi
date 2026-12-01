@@ -199,12 +199,15 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   card shows. Reduce Motion and accessibility text sizes: opacity only.
 - Press: every card that opens a detail scales to 0.97 with no overshoot.
 - The aurora is a loop. It moves at 30 frames each second only while
-  its root is on screen, the scene is active, Reduce Motion is off, and Low
-  Power Mode is off. In each other condition the GPU draws no new frame.
+  its root is on screen, the scene is active, Reduce Motion is off, Low
+  Power Mode is off, and the thermal state is below serious. In each other
+  condition the GPU draws no new frame.
   **Owner decisions (2026-11-23):** the loop also runs on a pushed page. It stops
   while a sheet is open above the page and continues from the same frame when
   the sheet closes. `LumenLoop` holds the time of the loop; `LumenPageBackdrop`
-  holds the conditions.
+  holds the conditions. **Owner decision (2026-12-01):** the loop stops in a
+  serious or critical thermal state, as a hero loop does. The light stays
+  visible and still. `LumenLoop.Conditions` is the one rule for the two loops.
 - **Owner decision (2026-11-29):** only the hero of a root moves in a loop.
   Each other mark moves only as the result of an event: a tap, a scrub, a
   change of data, a change of period, or the first show. A hero loop moves
@@ -372,7 +375,8 @@ shows it on the device and the owner accepts it.
     its top takes more light near the curtain. The speed of the scroll moves
     nothing (owner decision 2026-11-29): a lean of the folds with that speed
     made the light jump to each side.
-  Reduce Motion and Low Power Mode stop each response. The stop conditions of
+  Reduce Motion, Low Power Mode, and a serious thermal state stop each
+  response. The stop conditions of
   the loops in [Motion](#motion) apply.
 - **Mood colors from the aurora lines.** The surplus mood uses the green
   line of oxygen, the deficit mood uses the red line of oxygen, and the
