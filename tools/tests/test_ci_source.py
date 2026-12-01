@@ -75,3 +75,20 @@ class SourceRangeTests(unittest.TestCase):
         self.assertEqual(self.scope(head, event="pull_request", payload=payload), "specs")
         payload["pull_request"]["head"]["sha"] = self.base
         self.assertEqual(self.scope(head, event="pull_request", payload=payload), "full")
+
+
+    def test_secret_scan_covers_intermediate_commits_and_full_fallback(self):
+        self.proposal.write_text("intermediate")
+        intermediate = self.commit("temporary")
+        self.proposal.write_text("final")
+        head = self.commit("final")
+        self.assertIn(intermediate, self.git("rev-list", self.base + ".." + head).splitlines())
+        with patch.object(ci.subprocess, "call", return_value=1) as scan:
+            self.assertEqual(ci.scan_secrets((self.base, head)), 1)
+            self.assertIn(f"--log-opts=--full-history -m {self.base}..{head}", scan.call_args.args[0])
+            ci.scan_secrets(None)
+            self.assertIn("--log-opts=--all --full-history -m", scan.call_args.args[0])
+
+    def test_incomplete_history_fails_before_scanning(self):
+        with patch.object(ci, "git", return_value=b"true"), self.assertRaisesRegex(SystemExit, "complete history"):
+            ci.scan_secrets(None)

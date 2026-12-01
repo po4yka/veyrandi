@@ -61,8 +61,21 @@ def source_scope(revisions):
     return "specs"
 
 
+def scan_secrets(revisions):
+    if git("rev-parse", "--is-shallow-repository").strip() != b"false":
+        sys.exit("Fetch complete history before scanning incoming commits.")
+    log_options = "--all --full-history -m"
+    if revisions:
+        base, head = revisions
+        log_options = f"--full-history -m {base}..{head}"
+    return subprocess.call(["gitleaks", "git", "--no-banner", "--redact", "--exit-code", "1",
+                            "--config", ".gitleaks.toml", "--log-opts=" + log_options, "."])
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["scope"]:
         print(source_scope(event_range()))
+    elif sys.argv[1:] == ["secrets"]:
+        sys.exit(scan_secrets(event_range()))
     else:
-        sys.exit("Usage: python3 tools/ci-source.py scope")
+        sys.exit("Usage: python3 tools/ci-source.py {scope|secrets}")
