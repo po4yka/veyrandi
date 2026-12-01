@@ -481,7 +481,7 @@ has the reasons and the known limits.
 | `LumenRootBackdrop(mood:hero:optics:)` | The light of a root with the mood of its hero. `hero: nil` keeps the mood of the root |
 | `LumenHeroThreads` | The thread math: `count` (24 threads), `lit(income:spending:)`, `split(_:into:least:)` for the threads of each part, `speed(pace:)`, and `seed(_:)`, `turn(seed:time:)`, and `head(turn:)` for a running light. `least: 1` gives each part with an amount one thread or more |
 | `LumenThreadPaint`, `LumenThreadRun` | The strokes and the colors of a thread: `style(lit:)`, `arc(_:)`, `bright(_:)`, `dim`, `glowWeight`, `glowBlur`, `head(at:color:in:)`, and `run(_:color:in:part:)` for a running light. The view gives the scaled line: `@ScaledMetric(relativeTo: .body) var line = LumenThreadPaint.line` |
-| `LumenHeroClock` | The loop of a hero, around the layer that moves only. Its closure gets the loop time. The time is `nil` with Reduce Motion or with `enabled: false`; draw the still form then |
+| `LumenHeroClock` | The loop of a hero, around the layer that moves only. Its closure gets the loop time. The time is `nil` with Reduce Motion or with `enabled: false`; draw the still form then. On a page that is not lazy, keep layout modifiers out of the closure or put the clock in a `GeometryReader` ([ADR 0019](../adr/0019-design-system.md)) |
 | `LumenLoopGate` | The stop conditions only, for a mark with its own timeline: `runs`, `moves`, and `watch(_:)` |
 | `LumenHeroPace` | The loop time across a change of speed, for a mark with its own timeline |
 | `lumenHeroBand(across:)` | The highlight band, on the thread layer and inside the mirror of the hero. `across` is the part of the layer width that the bundle has, from the leading edge |
