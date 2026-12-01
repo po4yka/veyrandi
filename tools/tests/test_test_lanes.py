@@ -661,6 +661,8 @@ class PackageCheckCommandTests(unittest.TestCase):
             for name in ("xcodegen", "actionlint", "zizmor", "gitleaks", "ruff", "shellcheck", "python3", "plutil", "swift", "xcrun"):
                 (root / "bin" / name).symlink_to(stub)
             environment = os.environ.copy()
+            # A CI phase sets this for the real check; the test asserts the plain command.
+            environment.pop("VEYRANDI_PACKAGE_EVENTS", None)
             environment.update({
                 "PATH": str(root / "bin") + os.pathsep + environment["PATH"],
                 "CHECK_CALLS": str(calls),
