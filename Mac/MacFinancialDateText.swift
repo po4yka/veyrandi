@@ -13,7 +13,7 @@ struct MacFinancialDateText: View {
         }
     }
 
-    static func label(_ day: FinancialDate, locale: Locale, calendar: Calendar) -> String? {
+    nonisolated static func label(_ day: FinancialDate, locale: Locale, calendar: Calendar) -> String? {
         let components = DateComponents(
             calendar: Calendar(identifier: .gregorian), timeZone: .gmt,
             year: day.year, month: day.month, day: day.day)
