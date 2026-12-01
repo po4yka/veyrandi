@@ -160,20 +160,6 @@ jobs:
         with:
           key: ${{ steps.package.outputs.key }}
           path: .build/out/Products/Debug
-      - name: Retain compact test diagnostics
-        if: always()
-        timeout-minutes: 3
-        uses: ./.github/actions/retain-ios-results
-        with:
-          phase: compact
-          suffix: source
-      - name: Export failed-test image and text diagnostics
-        if: always()
-        timeout-minutes: 5
-        uses: ./.github/actions/retain-ios-results
-        with:
-          phase: failures
-          suffix: source
       - name: Retain test results and diagnostics
         if: always()
         timeout-minutes: 10
@@ -315,13 +301,6 @@ jobs:
         uses: ./.github/actions/retain-ios-results
         with:
           phase: compact
-          suffix: prepare
-      - name: Export failed-test image and text diagnostics
-        if: always()
-        timeout-minutes: 5
-        uses: ./.github/actions/retain-ios-results
-        with:
-          phase: failures
           suffix: prepare
       - name: Retain test results and diagnostics
         if: always()
@@ -534,13 +513,6 @@ jobs:
         uses: ./.github/actions/retain-ios-results
         with:
           phase: compact
-          suffix: recording
-      - name: Export failed-test image and text diagnostics
-        if: always()
-        timeout-minutes: 5
-        uses: ./.github/actions/retain-ios-results
-        with:
-          phase: failures
           suffix: recording
       - name: Retain test results and diagnostics
         if: always()

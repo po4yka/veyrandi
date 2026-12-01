@@ -28,18 +28,18 @@ runs:
         retention-days: 7
 
     - name: Export failed-test image and text diagnostics
-      if: ${{ always() && inputs.phase == 'failures' }}
+      if: ${{ failure() && inputs.phase == 'failures' }}
       shell: bash
       env:
         VEYRANDI_DIAGNOSTIC_JOB: ${{ inputs.suffix }}
       run: python3 tools/ci-ios.py collect-diagnostics --phase failures
 
     - name: Retain failed-test image and text diagnostics
-      if: ${{ always() && inputs.phase == 'failures' }}
+      if: ${{ always() && inputs.phase == 'failures' && hashFiles(format('.local-output/compact-test-diagnostics/{0}-{1}/{2}/failed-attachments/**/*', github.run_id, github.run_attempt, inputs.suffix)) != '' }}
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ios-failed-test-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.suffix }}
-        path: .local-output/compact-test-diagnostics/${{ github.run_id }}-${{ github.run_attempt }}/${{ inputs.suffix }}/
+        path: .local-output/compact-test-diagnostics/${{ github.run_id }}-${{ github.run_attempt }}/${{ inputs.suffix }}/failed-attachments/
         include-hidden-files: true
         if-no-files-found: warn
         retention-days: 7
@@ -57,6 +57,7 @@ runs:
           .local-output/tests-*-tests.json
           .local-output/*.xcresult
           .local-output/*.log
+          .local-output/check/*.log
           .local-output/static-analysis.*/build.log
           .local-output/static-analysis.*/analyze-*.log
           .local-output/static-analysis.*/**/*.log
