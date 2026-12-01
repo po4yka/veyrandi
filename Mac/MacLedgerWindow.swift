@@ -265,10 +265,11 @@ extension MacLedgerWindow {
                             }
                         }
                         Spacer()
-                        if let movement = event.movements.first(where: { move in
-                            event.components.contains { $0.id == move.component.id && $0.purpose == .expense }
-                        }) {
-                            MacMoneyText(money: movement.amount)
+                        VStack(alignment: .trailing) {
+                            ForEach(Array(MacJournalAmounts.expenses(in: event.components).enumerated()), id: \.offset)
+                            {
+                                _, amount in MacMoneyText(money: amount)
+                            }
                         }
                     }
                     .padding(.vertical, 4)

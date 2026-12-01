@@ -81,6 +81,7 @@ targets:
     sources:
       - MacUITests/Logic
       - Mac/MacEntryInput.swift
+      - Mac/MacJournalAmounts.swift
     dependencies:
       - package: Veyrandi
         product: VeyrandiCore
