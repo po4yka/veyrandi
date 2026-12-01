@@ -193,11 +193,19 @@ def grant_tests(plan, results, command, selection):
         return 0
 
 
+def require_debug_plan(path):
+    with path.open("rb") as stream:
+        target = plistlib.load(stream).get("VeyrandiMacUITests", {})
+    if target.get("UITargetAppPath") != "__TESTROOT__/Debug/Veyrandi.app":
+        raise ValueError("Mac window tests require the Debug app with isolated test books")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("xctestrun", type=Path)
     parser.add_argument("--results", type=Path, required=True)
     args = parser.parse_args()
+    require_debug_plan(args.xctestrun)
     args.results.mkdir(parents=True, exist_ok=False)
     destination = f"platform=macOS,arch={platform.machine()}"
     command = ["xcodebuild", "test-without-building", "-destination", destination,
