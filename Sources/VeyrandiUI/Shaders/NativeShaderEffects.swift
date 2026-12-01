@@ -27,10 +27,15 @@
             content
                 .blur(radius: plays ? NativeShaderPlan.pageFrostRadius * progress : 0)
                 .overlay {
-                    Color.black
+                    Rectangle()
+                        .fill(
+                            ImagePaint(
+                                image: Image("PageFrostGrain", bundle: VeyrandiTypography.localizationBundle)
+                                    .interpolation(.none),
+                                scale: 2 / 3)
+                        )
                         .ignoresSafeArea()
-                        .colorEffect(NativeShaderLibrary.library.veyrandiGrain(.float(progress)), isEnabled: plays)
-                        .opacity(plays ? 1 : 0)
+                        .opacity(plays ? progress : 0)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
