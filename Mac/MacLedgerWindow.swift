@@ -184,12 +184,9 @@ extension MacLedgerWindow {
                     }
                     .padding(.horizontal)
                 }
-                MacEntryForm(ledger: ledger, unit: source, input: $entryInput, sourceAvailable: available != nil) {
-                    saved in
-                    enteringExpense = false
-                    entryInput = MacEntryInput()
-                    if saved { page = .journal }
-                }
+                MacEntryForm(
+                    ledger: ledger, unit: source, input: $entryInput, sourceAvailable: available != nil,
+                    finish: finishExpense)
             }
         } else if let unit = units.first(where: { $0.id == selectedUnit }) ?? units.first,
             let account = book.accounts.first(where: { $0.id == unit.account.id })
@@ -210,6 +207,12 @@ extension MacLedgerWindow {
         } else {
             Button("Journal") { page = .journal }
         }
+    }
+
+    private func finishExpense(_ saved: Bool) {
+        enteringExpense = false
+        entryInput = MacEntryInput()
+        if saved { page = .journal }
     }
 
     private func accountLabel(_ unit: AccountUnit, in book: LedgerBook) -> Text {
@@ -277,10 +280,10 @@ extension MacLedgerWindow {
                             }
                         }
                         Spacer()
+                        let amounts = MacJournalAmounts.expenses(in: event.components)
                         VStack(alignment: .trailing) {
-                            ForEach(Array(MacJournalAmounts.expenses(in: event.components).enumerated()), id: \.offset)
-                            {
-                                _, amount in MacMoneyText(money: amount)
+                            ForEach(Array(amounts.enumerated()), id: \.offset) { _, amount in
+                                MacMoneyText(money: amount)
                             }
                         }
                     }
