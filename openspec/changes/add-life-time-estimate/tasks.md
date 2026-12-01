@@ -43,6 +43,6 @@
 
 ## 6. Verification
 
-- [ ] 6.1 Run `./tools/check.sh` and the selected iOS lanes under `docs/testing.md`. Check: commands, revision, exit codes, and log paths are in `evidence.md`.
-- [ ] 6.2 Map each spec scenario to a test or a manual check in `evidence.md`. Check: `veyrandi-automation:spec-verifier` reports no missing scenario.
-- [ ] 6.3 Run `./tools/openspec.sh validate add-life-time-estimate --strict --no-interactive`. Check: exit code 0.
+- [x] 6.1 Run `./tools/check.sh` and the selected iOS lanes under `docs/testing.md`. Check: commands, revision, exit codes, and log paths are in `evidence.md`.
+- [x] 6.2 Map each spec scenario to a test or a manual check in `evidence.md`. Check: `veyrandi-automation:spec-verifier` reports no missing scenario.
+- [x] 6.3 Run `./tools/openspec.sh validate add-life-time-estimate --strict --no-interactive`. Check: exit code 0.

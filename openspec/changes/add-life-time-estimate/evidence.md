@@ -1,6 +1,6 @@
 # Evidence for add-life-time-estimate
 
-State: in progress.
+State: implemented. Tested revision `153b924b1` (code and tests; later commits change only this change's documents).
 
 ## Verified data
 
@@ -182,3 +182,28 @@ Not checked by the review: dark appearance, Increase Contrast, and Reduce Transp
 ## Accessibility (task 5.9)
 
 `UITests/NativeLongevityTests.testTheLifeTimeScreensPassTheAudit` runs `performAccessibilityAudit` with the enforced types of `ShellAccessibilityTests` (element detection, hit region, element description, trait) on Overview with the day-count block, the life-time page, and the sources page. `testTheOfferAndTheRussianProfilePassTheAuditAtTheLargestTextSize` runs it on the first-launch offer and on the Russian life-time page at the largest text size. The block and the counter are each one element with a combined label that says "about" for "≈" and names the range and its date. Findings: none from the audit; the review findings above were fixed. Not checked: a VoiceOver speech recording of the range.
+
+## Checks (task 6.1)
+
+| Check | Command | Exit | Log |
+| --- | --- | --- | --- |
+| Repository check: lint, specs, Python tool tests (547), project, screen text, color tokens, privacy manifests, and the whole package tests (Core 1925, Application 1773, Integrations 716, and the other targets) | `mise exec -- ./tools/check.sh` at `153b924b1` | 0 | `.local-output/life-time-estimate/check.log` |
+| Card, Overview session, and sync and export boundary tests on the iPhone 17 iOS 27.0 Simulator `BA908F84` | `./tools/test-ios.sh unit VeyrandiCardTests/DifferenceLifeTimeTests VeyrandiShellTests/NativeOverviewContentSessionTests` (21 tests) and `./tools/test-ios.sh unit VeyrandiIntegrationsTests/NativeLongevityBoundaryTests` (2) | 0 | `.local-output/tests-unit-20261201T161752Z-41803.log`, `.local-output/tests-unit-20261201T041245Z-51583.log` |
+| UI tests: `NativeLongevityTests` (18, including the first-launch offer and the two accessibility audits), `NativePersonalFactsTests` (2), `NativeLifeTimeUnitTests` (5) | `./tools/test-ios.sh ui VeyrandiUITests/NativeLongevityTests VeyrandiUITests/NativePersonalFactsTests VeyrandiUITests/NativeLifeTimeUnitTests` | 65: 23 passed, 2 failed | `.local-output/tests-ui-20261201T163137Z-65884.log` |
+| The two failed UI tests after the fix of the test only (a second tap when the Move block menu does not open; the stage 1 test failed once and passed with no change) | `./tools/test-ios.sh ui VeyrandiUITests/NativeLongevityTests/testTheDayCountBlockIsAddedOnceAndCanBeHiddenAndMoved VeyrandiUITests/NativeLifeTimeUnitTests/testTheSwitchWithoutAnEarningBasisOpensItsSelectionAndKeepsMoney` | 0 | `.local-output/tests-ui-20261201T170233Z-42854.log` |
+| Life table tool tests (10) | `python3 -m unittest test_life_tables` in `tools/tests`, also in `check.sh` | 0 | terminal output |
+| Documents of section 1 | `git diff --check`; `rg -n -i 'remaining lifespan' docs README.md DESIGN.md` (one hit, the new product decision that replaces the old rule) | 0 | terminal output |
+| Strict validation | `./tools/openspec.sh validate add-life-time-estimate --strict --no-interactive` | 0 | terminal output |
+
+The UI lanes ran on one iPhone Simulator only. Not run: the complete `ui` lane, the iPad and large-text lanes, the snapshot lane, a physical device, and the Mac scheme (the change has no Mac code).
+
+`veyrandi-automation:spec-verifier` (task 6.2, static): no missing scenario; all 50 scenarios of the three delta specs are mapped and each named test exists. Its notes are the gaps that the table above already states.
+
+## Not verified
+
+- Jha et al. 2013 was read as an abstract only; the Wood band ratios and the Arem rows by sex were not read. No risk factor ships, so no shipped number depends on them.
+- The WPP Data Sources notes were read for seven countries only; the mark of each other country comes from the metadata rule.
+- ONS publishes no combined-sex UK table: consistent with the bulletin, not confirmed in its data tables.
+- Dark appearance, Increase Contrast, and Reduce Transparency renders of the period chip, the life-time page, and the offer; a VoiceOver speech recording of the range and of a hidden share.
+- The file protection class of the profile file (the host does not report it); iCloud device backup behavior.
+- The pre-existing wording "spent an estimated" in the lead sentence of stage 1 (section 2 asks for "≈").
