@@ -102,11 +102,18 @@
         @State private var hot = LumenLoop.isHot(ProcessInfo.processInfo.thermalState)
         @Environment(\.lumenLightBehind) private var lightBehind
 
-        func body(content: Content) -> some View {
-            let animated = LumenLoop.Conditions(
+        private var moves: Bool {
+            #if DEBUG
+                if LumenLaunchArgument.stopped.contains("light") { return false }
+            #endif
+            return LumenLoop.Conditions(
                 onScreen: onScreen, sceneActive: scenePhase == .active, covered: cover.isCovered || inSheet != false,
                 reduceMotion: reduceMotion, lowPower: lowPower, hot: hot
             ).runs
+        }
+
+        func body(content: Content) -> some View {
+            let animated = moves
             let usesOptics = optics && width == .compact && contrast != .increased && !reduceTransparency
             if lightBehind {
                 content.environment(\.lumenOpticsLight, nil)
