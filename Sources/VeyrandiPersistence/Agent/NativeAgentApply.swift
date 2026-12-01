@@ -18,7 +18,7 @@ enum NativeAgentApply {
         "trashEvents", "restore",
     ]
 
-    static func change(_ arguments: NativeAgentJSON, book: LedgerBook, device: UUID, instant: Date)
+    static func change(_ arguments: NativeAgentJSON, book: LedgerBook, agent: String, device: UUID, instant: Date)
         throws(NativeAgentToolError) -> NativeAgentChange
     {
         guard let items = arguments["operations"]?.items, (1...operationLimit).contains(items.count) else {
@@ -27,7 +27,7 @@ enum NativeAgentApply {
         }
         var wires: [LedgerWireOperation] = []
         for (index, item) in items.enumerated() {
-            wires.append(try wire(item, index: index, book: book, instant: instant))
+            wires.append(try wire(item, index: index, book: book, agent: agent, instant: instant))
         }
         let operations = try values(wires, book: book)
         let targets: [LedgerEntityReference]
@@ -48,7 +48,7 @@ enum NativeAgentApply {
             operations: operations, expected: expected, detailed: true, events: events, entities: operations.count)
     }
 
-    private static func wire(_ item: NativeAgentJSON, index: Int, book: LedgerBook, instant: Date)
+    private static func wire(_ item: NativeAgentJSON, index: Int, book: LedgerBook, agent: String, instant: Date)
         throws(NativeAgentToolError) -> LedgerWireOperation
     {
         guard let kind = item["kind"]?.text, var value = item["value"] else {
@@ -74,6 +74,10 @@ enum NativeAgentApply {
         default: break
         }
         value = try filled(value, index: index, book: book, instant: instant)
+        if kind == "event", case .object(var fields) = value {
+            fields["origin"] = ["agent": .string(agent)]
+            value = .object(fields)
+        }
         do {
             return try JSONDecoder().decode(
                 LedgerWireOperation.self, from: NativeAgentJSON.object([kind: ["_0": value]]).encoded())

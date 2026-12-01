@@ -5,10 +5,16 @@ import VeyrandiCore
 enum NativeAgentRecordWrites {
     static let rowLimit = 500
 
-    static func add(_ arguments: NativeAgentJSON, read: FinancialEngineRead, device: UUID, instant: Date)
-        throws(NativeAgentToolError) -> NativeAgentChange
-    {
+    static func add(
+        _ arguments: NativeAgentJSON, read: FinancialEngineRead, agent: String, device: UUID, instant: Date
+    ) throws(NativeAgentToolError) -> NativeAgentChange {
         let book = read.ledger
+        let origin: LedgerEventOrigin
+        do {
+            origin = try LedgerEventOrigin(agent: agent)
+        } catch {
+            throw NativeAgentToolError(.unavailable, "The grant has no valid name.")
+        }
         guard let rows = arguments["records"]?.items, (1...rowLimit).contains(rows.count) else {
             throw NativeAgentToolError(
                 .invalid, "The field records holds 1 to \(rowLimit) rows.", items: ["records"])
@@ -18,7 +24,9 @@ enum NativeAgentRecordWrites {
         for (index, row) in rows.enumerated() {
             do throws(NativeAgentRowFailure) {
                 let parsed = try NativeAgentEntryRow(row, book: book)
-                drafts.append((parsed.draft, parsed.amounts, row["allowDuplicate"] == true))
+                var draft = parsed.draft
+                draft.origin = origin
+                drafts.append((draft, parsed.amounts, row["allowDuplicate"] == true))
             } catch {
                 failures.append(error.json(row: index))
             }

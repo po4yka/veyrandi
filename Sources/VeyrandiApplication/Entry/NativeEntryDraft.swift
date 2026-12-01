@@ -50,6 +50,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
     public var place: NativeRecordPlaceChoice?
     public var overviewTripID: UUID?
     public var captureSource: NativeCaptureSource?
+    public var origin: LedgerEventOrigin?
     public var purpose: ComponentPurpose { planPayment?.refundable == true ? .depositExposure : kind.purpose }
     public var planPayment: NativeEntryPlanPayment?
     public let operationID: UUID
