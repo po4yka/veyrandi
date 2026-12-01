@@ -74,13 +74,27 @@ targets:
         CODE_SIGN_ENTITLEMENTS: $(VEYRANDI_MAC_ENTITLEMENTS)
         ENABLE_APP_SANDBOX: "YES"
         ENABLE_USER_SELECTED_FILES: ""
+  VeyrandiMacTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - MacUITests/Logic
+      - Mac/MacEntryInput.swift
+    dependencies:
+      - package: Veyrandi
+        product: VeyrandiCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: "YES"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.mac.tests
   VeyrandiMacUITests:
     type: bundle.ui-testing
     platform: macOS
     deploymentTarget: "26.0"
     sources:
       - path: MacUITests
-        excludes: [.swiftlint.yml]
+        excludes: [.swiftlint.yml, Logic]
       - Mac/MacLedgerRefresh.swift
     dependencies:
       - target: VeyrandiMac
@@ -377,6 +391,7 @@ schemes:
         VeyrandiMac: all
     test:
       targets:
+        - VeyrandiMacTests
         - VeyrandiMacUITests
   VeyrandiStoreKit:
     build:

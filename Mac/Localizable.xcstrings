@@ -251,6 +251,16 @@
         }
       }
     },
+    "Choose an account": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите счёт"
+          }
+        }
+      }
+    },
     "Copy": {
       "localizations": {
         "ru": {

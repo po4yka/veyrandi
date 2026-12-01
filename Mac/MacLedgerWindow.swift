@@ -58,7 +58,7 @@ struct MacLedgerWindow: View {
         .toolbar {
             if !covered {
                 if !entryUnits.isEmpty {
-                    Button("New expense", systemImage: "plus") { enteringExpense = true }
+                    Button("New expense", systemImage: "plus") { beginExpense() }
                         .disabled(!canEnterExpense)
                 }
                 if ledger.read != nil && !showingSync && !showingAgents && !enteringExpense {
@@ -68,7 +68,10 @@ struct MacLedgerWindow: View {
                 Button("Hide book", systemImage: "eye.slash") { hidden = true }
             }
         }
-        .focusedSceneValue(\.macExpenseEntry, canEnterExpense ? $enteringExpense : nil)
+        .focusedSceneValue(
+            \.macExpenseEntry,
+            canEnterExpense ? Binding(get: { enteringExpense }, set: { if $0 { beginExpense() } }) : nil
+        )
         .onAppear { active = NSApp.isActive }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             active = true
@@ -81,7 +84,6 @@ struct MacLedgerWindow: View {
             selectedUnit = nil
             entryInput = MacEntryInput()
         }
-        .onChange(of: enteringExpense) { _, _ in entryInput = MacEntryInput() }
         .task { await ledger.open() }
         .task { for await _ in MacAgentSignal.changes() { await ledger.reload() } }
         .task(id: active && ledger.status.enabled) {
@@ -95,6 +97,13 @@ struct MacLedgerWindow: View {
                 do { try await Task.sleep(for: interval) } catch { return }
             }
         }
+    }
+
+    private func beginExpense() {
+        guard canEnterExpense else { return }
+        let units = entryUnits
+        entryInput = MacEntryInput(source: units.first { $0.id == selectedUnit } ?? units.first)
+        enteringExpense = true
     }
 
     private var canEnterExpense: Bool {
@@ -143,27 +152,44 @@ struct MacLedgerWindow: View {
 extension MacLedgerWindow {
     @ViewBuilder private func accountPage(_ book: LedgerBook) -> some View {
         let units = entryUnits
-        if let unit = units.first(where: { $0.id == selectedUnit }) ?? units.first,
+        if enteringExpense, let source = entryInput.source {
+            let available = entryInput.availableSource(in: units)
+            VStack(spacing: 0) {
+                if units.count > 1 || available == nil {
+                    Picker(
+                        "Account",
+                        selection: Binding(
+                            get: { available?.id },
+                            set: { id in
+                                if let unit = units.first(where: { $0.id == id }) {
+                                    selectedUnit = unit.id
+                                    entryInput.source = unit
+                                }
+                            })
+                    ) {
+                        if available == nil { Text("Choose an account").tag(Optional<EntityID<AccountUnit>>.none) }
+                        ForEach(units, id: \.id) { item in accountLabel(item, in: book).tag(Optional(item.id)) }
+                    }
+                    .padding(.horizontal)
+                }
+                MacEntryForm(ledger: ledger, unit: source, input: $entryInput, sourceAvailable: available != nil) {
+                    saved in
+                    enteringExpense = false
+                    entryInput = MacEntryInput()
+                    if saved { page = .journal }
+                }
+            }
+        } else if let unit = units.first(where: { $0.id == selectedUnit }) ?? units.first,
             let account = book.accounts.first(where: { $0.id == unit.account.id })
         {
             VStack(spacing: 0) {
                 if units.count > 1 {
                     Picker("Account", selection: Binding(get: { unit.id }, set: { selectedUnit = $0 })) {
-                        ForEach(units, id: \.id) { item in
-                            let name = book.accounts.first { $0.id == item.account.id }?.name ?? ""
-                            Text(verbatim: name + " · " + item.currency.code).tag(item.id)
-                        }
+                        ForEach(units, id: \.id) { item in accountLabel(item, in: book).tag(item.id) }
                     }
                     .padding(.horizontal)
                 }
-                if enteringExpense {
-                    MacEntryForm(ledger: ledger, unit: unit, input: $entryInput) { saved in
-                        enteringExpense = false
-                        if saved { page = .journal }
-                    }
-                } else {
-                    overview(book, unit: unit, account: account)
-                }
+                overview(book, unit: unit, account: account)
             }
         } else if book.accounts.isEmpty && (!ledger.status.enabled || ledger.status.lastSync != nil) {
             MacEntryForm(ledger: ledger, unit: nil, input: $entryInput) { _ in entryInput = MacEntryInput() }
@@ -172,6 +198,11 @@ extension MacLedgerWindow {
         } else {
             Button("Journal") { page = .journal }
         }
+    }
+
+    private func accountLabel(_ unit: AccountUnit, in book: LedgerBook) -> Text {
+        let name = book.accounts.first { $0.id == unit.account.id }?.name ?? ""
+        return Text(verbatim: name + " · " + unit.currency.code)
     }
 
     private func overview(_ book: LedgerBook, unit: AccountUnit, account: Account) -> some View {
