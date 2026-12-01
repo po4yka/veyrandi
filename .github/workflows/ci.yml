@@ -216,7 +216,7 @@ jobs:
         timeout-minutes: 10
         uses: ./.github/actions/apple-setup
         with:
-          tools: xcodegen python
+          tools: python
       - name: Verify that Release excludes development galleries
         timeout-minutes: 65
         run: python3 tools/ci-ios.py run-phase --phase release -- ./tools/verify-release.sh
@@ -253,7 +253,7 @@ jobs:
         timeout-minutes: 10
         uses: ./.github/actions/apple-setup
         with:
-          tools: xcodegen swiftlint python
+          tools: swiftlint python
       - name: Build and analyze host compiler inputs
         timeout-minutes: 245
         run: python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh --platform host
@@ -294,7 +294,7 @@ jobs:
         timeout-minutes: 10
         uses: ./.github/actions/apple-setup
         with:
-          tools: xcodegen swiftlint python
+          tools: swiftlint python
       - name: Bind current source and host
         timeout-minutes: 2
         run: python3 tools/ci-ios.py identity --output .local-output/ci-identity.json
