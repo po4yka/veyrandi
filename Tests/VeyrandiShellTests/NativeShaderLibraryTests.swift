@@ -2,7 +2,7 @@ import SwiftUI
 import Testing
 import VeyrandiUI
 #if os(iOS)
-    import UIKit
+    import ImageIO
 #endif
 
 @MainActor
@@ -11,9 +11,11 @@ struct NativeShaderLibraryTests {
 
     #if os(iOS)
         @Test func unlockFrostGrainLoadsFromTheUIBundle() throws {
-            let image = try #require(
-                UIImage(named: "PageFrostGrain", in: VeyrandiTypography.localizationBundle, with: nil))
-            #expect(image.size.width > 0 && image.size.height > 0)
+            let url = try #require(
+                VeyrandiTypography.localizationBundle.url(forResource: "PageFrostGrain", withExtension: "png"))
+            let source = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))
+            let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+            #expect([.first, .last, .premultipliedFirst, .premultipliedLast].contains(image.alphaInfo))
         }
     #endif
 
