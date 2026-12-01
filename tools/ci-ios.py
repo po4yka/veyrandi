@@ -21,6 +21,7 @@ import stat
 import statistics
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 
@@ -136,7 +137,71 @@ def run_phase(phase, command):
     require_gate()
     if phase not in ("source", "release", "semantic") or not command:
         raise ValueError("An external admitted phase requires a named script and command.")
+    if (phase == "source" and command == ["./tools/check.sh", "host"]
+            and sys.platform == "darwin" and os.environ.get("GITHUB_ACTIONS") == "true"
+            and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted"):
+        with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"], prefix="swiftpm-source-") as scratch:
+            return owned_command(command, timeout=PHASE_SECONDS[phase],
+                                 environment=dict(os.environ, VEYRANDI_PACKAGE_EVENTS=scratch),
+                                 on_timeout=lambda: retain_package_events(pathlib.Path(scratch)))
     return owned_command(command, timeout=PHASE_SECONDS[phase])
+
+
+def retain_package_events(scratch):
+    # SwiftPM runs products in numeric order and merges their streams only after all products exit.
+    streams = []
+    for path in scratch.glob("swiftpm-test-output-*/event-stream-*.jsonl"):
+        match = re.fullmatch(r"event-stream-(\d+)-(Veyrandi[A-Za-z]+Tests)\.jsonl", path.name)
+        if match and not path.parent.is_symlink() and path.is_file() and not path.is_symlink():
+            streams.append((int(match[1]), match[2], path))
+    if not streams:
+        return
+    _, product, stream = max(streams)
+    running = {}
+    ordinals = {}
+    status = "No run start recorded"
+    # Read only a snapshot of complete records. The runner can still be appending its final event.
+    with stream.open("rb") as handle:
+        size = os.fstat(handle.fileno()).st_size
+        within_limit = size <= 64 * 1024 * 1024
+        if not within_limit:
+            status = "Event stream exceeds the diagnostic size limit"
+        else:
+            for line in handle.read(size).splitlines(keepends=True):
+                if not line.endswith(b"\n"):
+                    break
+                record = json.loads(line)
+                payload = record["payload"]
+                kind = payload["kind"]
+                test = payload.get("id") if record["kind"] == "test" else payload.get("testID")
+                if record["kind"] == "event" and kind in {"runStarted", "runEnded"}:
+                    status = "Run started" if kind == "runStarted" else "Run ended"
+                if not isinstance(test, str) or not test.startswith(product + "."):
+                    continue
+                if record["kind"] == "test" and kind == "function" and re.fullmatch(r"[A-Za-z0-9._:/()]{1,384}", test):
+                    ordinals[test] = {case["id"]: i for i, case in enumerate(payload.get("_testCases") or (), 1)}
+                elif record["kind"] == "event" and test in ordinals:
+                    if kind == "testStarted":
+                        running[test] = set()
+                    elif kind == "testEnded":
+                        running.pop(test, None)
+                    elif kind in {"testCaseStarted", "testCaseEnded"} and test in running:
+                        ordinal = ordinals[test].get(payload.get("_testCase", {}).get("id"))
+                        if ordinal is not None:
+                            if kind == "testCaseStarted":
+                                running[test].add(ordinal)
+                            else:
+                                running[test].discard(ordinal)
+    lines = [f"SwiftPM test product: {product}", status]
+    if within_limit:
+        lines.append(f"Started tests without an end event: {len(running)}")
+    for test, cases in sorted(running.items()):
+        suffix = " (open parameter cases: " + ", ".join(map(str, sorted(cases))) + ")" if cases else ""
+        lines.append(test + suffix)
+    output = ROOT / ".local-output" / "check" / "swiftpm-timeout.log"
+    reject_symlink_ancestors(output.parent)
+    with output.open("x") as handle:
+        handle.write("\n".join(lines) + "\n")
 
 
 class CIInterrupted(BaseException):
@@ -773,7 +838,7 @@ def stop_owned_group(process):
             raise CIInterrupted(pending[0])
 
 
-def owned_command(command, *, environment=None, stdout=None, stderr=None, timeout=None):
+def owned_command(command, *, environment=None, stdout=None, stderr=None, timeout=None, on_timeout=None):
     process = None
     error = None
     try:
@@ -783,6 +848,11 @@ def owned_command(command, *, environment=None, stdout=None, stderr=None, timeou
         observe_owned_exit(process, timeout)
     except BaseException as caught:
         error = caught
+        if on_timeout and isinstance(caught, subprocess.TimeoutExpired) and caught.cmd == command:
+            try:
+                on_timeout()
+            except Exception:
+                caught.add_note("Could not retain SwiftPM test identifiers.")
         raise
     finally:
         try:

@@ -109,7 +109,11 @@ if [ "$mode" = host ] && [ "${GITHUB_ACTIONS:-}" = true ] && [ "${VEYRANDI_PACKA
   rm -rf .build/out/Products/Debug/codecov
   set -- "$@" --skip-build
 fi
-"$@"
+if [ -n "${VEYRANDI_PACKAGE_EVENTS:-}" ]; then
+  TMPDIR="$VEYRANDI_PACKAGE_EVENTS" "$@" --event-stream-version 0 --event-stream-output-path "$VEYRANDI_PACKAGE_EVENTS/merged.jsonl"
+else
+  "$@"
+fi
 # SwiftPM in Swift 6.4 exports each test bundle to the same report path, so only the last bundle
 # survives (fixed upstream in swiftlang/swift-package-manager 62c2f8d). Export every bundle at once.
 report="$(swift test --show-codecov-path)"

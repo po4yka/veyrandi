@@ -1314,6 +1314,39 @@ class AdmittedPhaseTests(unittest.TestCase):
                 self.module.stop_owned_group(child)
         group_signal.assert_not_called()
 
+    def test_timeout_report_keeps_only_the_active_product_test_and_case_index(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder).resolve()
+            streams = root / "private" / "swiftpm-test-output-test"
+            streams.mkdir(parents=True)
+            artifacts = root / ".local-output" / "check"
+            artifacts.mkdir(parents=True)
+            product = "VeyrandiProbeTests"
+            function = product + ".Example/wait(value:)/Example.swift:3:7"
+            finished = product + ".Example/finished()/Example.swift:12:7"
+            marker = "PRIVATE-ARGUMENT-MARKER"
+            def event(kind, **fields):
+                return {"kind": "event", "payload": {"kind": kind, "messages": [marker], **fields}}
+            def definition(identifier, cases):
+                return {"kind": "test", "payload": {"kind": "function", "id": identifier, "_testCases": cases}}
+            cases = [{"id": marker + suffix, "displayName": marker} for suffix in ("1", "2")]
+            records = [definition(function, cases), definition(finished, []), event("runStarted"),
+                       event("testStarted", testID=function), event("testStarted", testID=finished),
+                       event("testCaseStarted", testID=function, _testCase=cases[0]),
+                       event("testCaseStarted", testID=function, _testCase=cases[1]),
+                       event("testCaseEnded", testID=function, _testCase=cases[0]), event("testEnded", testID=finished)]
+            (streams / "event-stream-9-VeyrandiOldTests.jsonl").write_text("not the active product")
+            (streams / "event-stream-10-VeyrandiProbeTests.jsonl").write_text(
+                "".join(json.dumps(record) + "\n" for record in records) + '{"partial":')
+            (streams / "event-stream-11-VeyrandiForeignTests.jsonl").symlink_to(root / "foreign")
+            (root / "foreign").write_text(marker)
+            with patch.object(self.module, "ROOT", root):
+                self.module.retain_package_events(streams.parent)
+            self.assertEqual([file.name for file in artifacts.iterdir()], ["swiftpm-timeout.log"])
+            self.assertEqual((artifacts / "swiftpm-timeout.log").read_text().splitlines(),
+                             ["SwiftPM test product: " + product, "Run started",
+                              "Started tests without an end event: 1", function + " (open parameter cases: 2)"])
+
     def test_external_timeout_reaps_the_real_child_and_keeps_unrelated_work(self):
         original = self.module.subprocess.Popen
         owned = []
