@@ -40,6 +40,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       scope: ${{ steps.route.outputs.scope }}
+      mac_build: ${{ steps.route.outputs.mac_build }}
     steps:
       - name: Check out both sides of the change
         timeout-minutes: 5
@@ -54,6 +55,7 @@ jobs:
           scope=$(python3 tools/ci-source.py scope)
           case "$scope" in specs|full) ;; *) exit 1 ;; esac
           echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          echo "mac_build=$(python3 tools/ci-source.py mac-build)" >> "$GITHUB_OUTPUT"
 
   portable:
     name: Check repository contracts
@@ -157,6 +159,19 @@ jobs:
         env:
           VEYRANDI_PACKAGE_CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
         run: python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh host
+      - name: Build the affected Mac app and its tests
+        if: ${{ github.event_name == 'pull_request' && needs.route.outputs.mac_build == 'yes' }}
+        timeout-minutes: 35
+        run: |
+          xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme VeyrandiMac \
+            -configuration Debug -destination 'platform=macOS' \
+            -derivedDataPath .local-output/mac-pr \
+            -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
+            VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- \
+            build-for-testing
+          xcodebuild test-without-building -destination 'platform=macOS' \
+            -xctestrun .local-output/mac-pr/Build/Products/VeyrandiMac_*.xctestrun \
+            -only-testing:VeyrandiMacTests
       - name: Write the verified host identity
         id: proof
         if: ${{ steps.checks.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.host.outputs.key != 'disabled' }}

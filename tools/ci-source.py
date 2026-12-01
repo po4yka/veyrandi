@@ -47,6 +47,19 @@ def event_range():
         return None
 
 
+def mac_build_changed(revisions):
+    if not revisions:
+        return True
+    paths = (
+        "Mac", "MacUITests", "project.yml", "Veyrandi.xcodeproj", "Package.swift", "Package.resolved",
+        "Sources/VeyrandiCore", "Sources/VeyrandiApplication", "Sources/VeyrandiIntegrations",
+        "Sources/VeyrandiPersistence", "App/NativePersonalSyncComposition.swift", "App/VeyrandiNorn04.icon",
+        "Widgets/Shared/NativeFailureLogSink.swift", "config", ".mise.toml", ".gitattributes",
+        ".github/workflows/ci.yml", ".github/actions/apple-setup", "tools/ci-source.py",
+    )
+    return bool(git("diff", "--name-only", "--no-renames", "-z", *revisions, "--", *paths))
+
+
 def source_scope(revisions):
     if not revisions:
         return "full"
@@ -161,6 +174,8 @@ def reuse_host(key):
 if __name__ == "__main__":
     if sys.argv[1:] == ["scope"]:
         print(source_scope(event_range()))
+    elif sys.argv[1:] == ["mac-build"]:
+        print("yes" if mac_build_changed(event_range()) else "no")
     elif sys.argv[1:] == ["secrets"]:
         sys.exit(scan_secrets(event_range()))
     elif sys.argv[1:] == ["host-key"]:
@@ -177,4 +192,4 @@ if __name__ == "__main__":
             print("Cannot establish the package product identity. Build from source.", file=sys.stderr)
             print("disabled")
     else:
-        sys.exit("Usage: python3 tools/ci-source.py {scope|secrets|host-key|reuse-host KEY|package-key}")
+        sys.exit("Usage: python3 tools/ci-source.py {scope|mac-build|secrets|host-key|reuse-host KEY|package-key}")

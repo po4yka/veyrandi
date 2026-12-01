@@ -15,6 +15,27 @@ spec.loader.exec_module(ci)
 
 
 class SourceRangeTests(unittest.TestCase):
+    def test_mac_build_tracks_shared_files_and_both_sides_of_a_move(self):
+        def commit_file(name):
+            file = Path(name)
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("input")
+            subprocess.run(["git", "add", "--", name], check=True)
+            subprocess.run(["git", "commit", "-qm", "input"], check=True)
+            return ci.git("rev-parse", "HEAD").decode().strip()
+
+        self.assertTrue(ci.mac_build_changed(None))
+        first = commit_file("guide.md")
+        docs = commit_file("docs/guide.md")
+        self.assertFalse(ci.mac_build_changed((first, docs)))
+        shared = commit_file("Sources/VeyrandiApplication/entry.swift")
+        self.assertTrue(ci.mac_build_changed((docs, shared)))
+        Path("docs/entry.swift").write_bytes(Path("Sources/VeyrandiApplication/entry.swift").read_bytes())
+        Path("Sources/VeyrandiApplication/entry.swift").unlink()
+        subprocess.run(["git", "add", "-A"], check=True)
+        subprocess.run(["git", "commit", "-qm", "move"], check=True)
+        self.assertTrue(ci.mac_build_changed((shared, "HEAD")))
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
