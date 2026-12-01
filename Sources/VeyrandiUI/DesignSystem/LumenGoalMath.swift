@@ -50,7 +50,7 @@ enum LumenGoalMath {
     }
 
     static func front(phase: Double, reach: Double, width: Double = bandWidth) -> Double {
-        let part = pow(min(max(phase, 0), 1), frontPower)
+        let part = Foundation.pow(min(max(phase, 0), 1), frontPower)
         return -width + (reach + 2 * width) * part
     }
 

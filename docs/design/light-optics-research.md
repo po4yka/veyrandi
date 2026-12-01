@@ -543,6 +543,21 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - Tools: on the device, the launch argument `-native.tiltAndTouchEffects <66616c7365>` did not turn the switch off, although the same argument does on the Simulator and on the Mac; the cause was not examined, and `-overview-probe-tilt 0` was used in its place. A `-native-test-store` identifier that was launched many times opened the first launch screen (Currency) on the device; a new identifier for each launch fixed it.
 - **Not checked on the device.** A tilt by hand, which the owner can do: the band of the hero must go to the side of the tilt and go away some seconds after the device is still. The switch in Settings by hand on the device. The landscape orientation: the iPhone 17 Pro Max has a regular width there and shows no light optics, so it needs an iPhone that keeps a compact width or an iPad window in a compact width.
 
+**Cost of the hero band (2026-12-01).** The band draws 60 times each second while the tilt is live, and in dark appearance it draws the thread layer two times. The DEBUG argument `-overview-probe-tilt-period` swings the held tilt from one side to the other in the given seconds, so the band moves in each frame. Traces of 12 seconds at rest on the iPhone 17 Pro Max, optimized Debug build of `main` at `67346f071`, nominal thermal state, the example book in a separate test store, a tilt of 0.3 with a period of 3 seconds:
+
+| Overview root | No tilt | Swinging tilt |
+| --- | --- | --- |
+| Light appearance, the two loops | 28.0 % and 30.7 % (60 frames each second) | 26.8 % (30 frames each second) |
+| Light appearance, the light only | 20.2 % | 17.8 % |
+| Dark appearance, the two loops | 31.2 % (43 frames each second) | 29.8 % (60) and 28.7 % (30) |
+| Dark appearance, the light only | 14.2 % | 14.6 % |
+
+- The band adds no cost that these traces can show: each value with the swinging tilt is in the range of the values with no tilt. The spread of one case is 2 to 3 points, and the phase of the hero loop and of the light (30 or 60 displayed frames each second) is a larger effect. With the hero loop stopped, the band also stops, so the rows "the light only" give the cost of the tilt in the shaders of the light, which is also in the noise.
+- A held tilt that does not move gave the same result in a series before: 27.6 % against 28.0 % and 28.2 % with the two loops.
+- Two traces of the series are not used: one showed 10 frames each second and 0.7 % of one core, one 7.9 % in dark appearance; the cause was not examined.
+- Not measured: a tilt from the motion sensor of a hand, which also runs the filter of the tilt at the rate of the sensor.
+- Note from the record "The tilt on the device (2026-12-01)" above: the column "No tilt" of this table is a still device with the live sensor. Before the correction of that record such a device drew the band in the middle of the hero at 60 frames each second, so that column is not a hero with no band. `-overview-probe-tilt 0` gives a hero with no tilt response.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.
