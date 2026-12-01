@@ -987,6 +987,19 @@ def execute(base, identity, lane):
             original_error.add_note("Result receipt retention also failed: " + str(retention_error))
 
 
+def verify_native_results(plan, results):
+    count = aggregate(plan, results)
+    print(f"Verified all twelve compiled result inventories: {count} passed leaves.")
+    children = [json.loads(path.read_text()) for path in sorted(results.glob("*.json"))]
+    areas = native_coverage(children)
+    for area, (covered, executable) in sorted(areas.items()):
+        print(f"Native coverage {area}: {covered} of {executable} lines (per file, the best lane).")
+    floors = json.loads((ROOT / "config/native-coverage-floor.json").read_text())["areas"]
+    errors = coverage_errors(areas, floors)
+    if errors:
+        raise ValueError("Native coverage check failed:\n" + "\n".join(errors))
+
+
 def finalize(base, identity, inputs=None):
     require_gate()
     cache, owner = owned_cache(base, identity)
@@ -1020,16 +1033,7 @@ def finalize(base, identity, inputs=None):
         for name in ("SOURCE", "PREPARE", "NATIVE"):
             if os.environ.get("VEYRANDI_" + name + "_RESULT") != "success":
                 raise ValueError("A required workflow job did not succeed: " + name.lower())
-        count = aggregate(plan, cache / "results")
-        print(f"Verified all twelve compiled result inventories: {count} passed leaves.")
-        children = [json.loads(path.read_text()) for path in sorted((cache / "results").glob("*.json"))]
-        areas = native_coverage(children)
-        for area, (covered, executable) in sorted(areas.items()):
-            print(f"Native coverage {area}: {covered} of {executable} lines (per file, the best lane).")
-        floors = json.loads((ROOT / "config/native-coverage-floor.json").read_text())["areas"]
-        errors = coverage_errors(areas, floors)
-        if errors:
-            raise ValueError("Native coverage check failed:\n" + "\n".join(errors))
+        verify_native_results(plan, cache / "results")
     finally:
         purge_cache(base, identity)
 
