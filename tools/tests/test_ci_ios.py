@@ -1866,7 +1866,8 @@ class ExecutionSelectionTests(unittest.TestCase):
         master = products / "master.xctestrun"
         master.write_text("controlled configuration")
         (self.root / ".local-output").mkdir()
-        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"}}
+        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"},
+                 "discovery": {"sha256": "d" * 64}}
         plan = {"batches": [], "lanes": {"ui-0": inventory("Original/testFailed()")}}
         receipt_path = self.root / ".local-output/ci-child-ui-0/receipt.json"
         observed = []
@@ -1909,7 +1910,8 @@ class ExecutionSelectionTests(unittest.TestCase):
         (cache / "Products").mkdir(parents=True)
         (cache / "Products/master.xctestrun").write_text("controlled configuration")
         (self.root / ".local-output").mkdir()
-        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"}}
+        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"},
+                 "discovery": {"sha256": "d" * 64}}
         plan = {"batches": [{"id": "ui-0", "inventory": []},
                             {"id": "ui-1", "inventory": inventory("OtherTests/testExample()")}],
                 "lanes": {"unit": inventory("Original/testFailed()")}}
@@ -1993,7 +1995,8 @@ class NativeCoverageTests(unittest.TestCase):
         (cache / "Products").mkdir(parents=True)
         (cache / "Products/master.xctestrun").write_text("controlled configuration")
         (self.root / ".local-output").mkdir(exist_ok=True)
-        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"}}
+        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"},
+                 "discovery": {"sha256": "d" * 64}}
         plan = {"batches": [], "lanes": {"unit": inventory("Rules/testOriginal()")}}
         return cache, owner, plan
 
@@ -2035,6 +2038,7 @@ class NativeCoverageTests(unittest.TestCase):
         receipt = self.run_lane(cache, owner, plan, 0)
         self.assertEqual(receipt["exit_code"], 0)
         self.assertEqual(receipt["coverage"], {"App/A.swift": [2, 4]})
+        self.assertEqual(receipt["discovery_sha256"], owner["discovery"]["sha256"])
 
     def test_a_failed_coverage_extraction_fails_the_lane_and_keeps_the_receipt(self):
         cache, owner, plan = self.lane_fixture()

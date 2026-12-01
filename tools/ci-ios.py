@@ -951,7 +951,8 @@ def execute(base, identity, lane):
     private_directory(output)
     expected = jobs[lane]
     write_json(output / "expected.json", expected)
-    receipt = {"id": lane, "exit_code": 1, "identity": identity, "checkout": str(ROOT)}
+    receipt = {"id": lane, "exit_code": 1, "identity": identity, "checkout": str(ROOT),
+               "discovery_sha256": owner["discovery"]["sha256"]}
     original_error = None
     try:
         with OwnedSimulator(identity, ROOT / f".local-output/ci-device-{lane}", lane) as simulator:
