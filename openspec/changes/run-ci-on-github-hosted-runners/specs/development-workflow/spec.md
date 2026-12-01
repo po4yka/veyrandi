@@ -53,6 +53,13 @@ CI SHALL use the complete changed-path range before it selects a shorter check f
 
 Release, source and platform analysis SHALL report separate results. Native jobs SHALL select the exact main test product and retain a separate device record and receipt for each executed lane. The final check SHALL bind each result to its successful producer in the same run, revision, SDK and discovery. It MAY consume the successful producer from an earlier attempt when only failed jobs run again.
 
+#### Scenario: The iOS analyzer input is divided among jobs
+
+- **WHEN** a full run analyzes the iOS compiler inputs
+- **THEN** four jobs each analyze one part of the same sorted file list, and the parts are disjoint and cover each file once
+- **AND** each job checks the complete iOS compiler evidence before its part
+- **AND** the final check fails when one of these jobs did not pass
+
 #### Scenario: A failed group runs again
 
 - **WHEN** the new group passes and the required upstream jobs have passed

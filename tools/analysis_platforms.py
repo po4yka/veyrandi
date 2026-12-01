@@ -8,6 +8,7 @@ from analysis_compiler import invocations, option
 from analysis_scope import host_only, inventory
 
 
+MAXIMUM_SHARDS = 16
 DIRECTIVE = re.compile(r'^\s*#(?:if|elseif)\s+([^\n]+)', re.MULTILINE)
 ATOM = re.compile(r'\s*(\&\&|\|\||!|\(|\)|[A-Za-z_][\w.]*(?:\([^()]*\))?)')
 
@@ -97,7 +98,15 @@ def require_clean(log, expected, root):
                 raise ValueError('First-party compiler diagnostic: ' + line)
 
 
-def plan(root, scope, ios_log, host_log, platform_filter=None):
+def shard(value):
+    """Read 'INDEX/COUNT': one of COUNT equal parts of a platform, counted from 1."""
+    found = re.fullmatch(r'([1-9]\d*)/([1-9]\d*)', value)
+    if not found or not int(found[1]) <= int(found[2]) <= MAXIMUM_SHARDS:
+        raise argparse.ArgumentTypeError(f'use INDEX/COUNT with 1 <= INDEX <= COUNT <= {MAXIMUM_SHARDS}')
+    return int(found[1]), int(found[2])
+
+
+def plan(root, scope, ios_log, host_log, platform_filter=None, part=(1, 1)):
     expected = inventory(root)
     selected = {pathlib.Path(line).resolve() for line in (scope / 'expected.txt').read_text().splitlines() if line}
     if not expected or selected - expected:
@@ -119,12 +128,14 @@ def plan(root, scope, ios_log, host_log, platform_filter=None):
             raise ValueError(f'Missing {label} compiler context: ' + ', '.join(str(p) for p in sorted(missing)))
         destination = scope.parent / platform / 'scope'
         destination.mkdir(parents=True, exist_ok=False)
-        ordered = sorted(paths)
+        # Every part checks the complete compiler evidence above; only the analyzer input is divided.
+        ordered = sorted(paths)[part[0] - 1::part[1]]
         (destination / 'expected.txt').write_text(''.join(f'{path}\n' for path in ordered))
-        for index in range(min(groups, len(paths))):
+        for index in range(min(groups, len(ordered))):
             (destination / f'group-{index}.txt').write_text(''.join(f'{p}\n' for p in ordered[index::groups]))
     print(f'Platform plan covers {len(selected)} files: {len(partitions["host"])} host, '
-          f'{len(partitions["ios"])} iOS; full iOS compiler inventory {len(expected)}.')
+          f'{len(partitions["ios"])} iOS; full iOS compiler inventory {len(expected)}; '
+          f'analyzer part {part[0]} of {part[1]}.')
 
 
 def main():
@@ -133,10 +144,15 @@ def main():
     parser.add_argument('ios_log', type=pathlib.Path)
     parser.add_argument('host_log', type=pathlib.Path)
     parser.add_argument('--platform', choices=('ios', 'host'))
+    parser.add_argument('--shard', type=shard, default=(1, 1), metavar='INDEX/COUNT',
+                        help='Analyze one of COUNT equal parts of the selected platform.')
     parser.add_argument('--root', type=pathlib.Path, default=pathlib.Path(__file__).resolve().parents[1])
     args = parser.parse_args()
+    if args.shard != (1, 1) and not args.platform:
+        parser.error('--shard needs --platform')
     try:
-        plan(args.root.resolve(), args.scope.resolve(), args.ios_log.resolve(), args.host_log.resolve(), args.platform)
+        plan(args.root.resolve(), args.scope.resolve(), args.ios_log.resolve(), args.host_log.resolve(),
+             args.platform, args.shard)
     except (OSError, ValueError) as error:
         parser.exit(1, f'Invalid analysis platform evidence: {error}\n')
 

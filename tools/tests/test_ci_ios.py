@@ -1773,13 +1773,18 @@ class WorkflowContractTests(unittest.TestCase):
     def test_release_and_both_compiler_platforms_are_independent(self):
         jobs = self.jobs()
         for name, command in (("release", "./tools/verify-release.sh"),
-                              ("prepare", "./tools/analyze.sh --platform ios"),
+                              ("prepare", "./tools/analyze.sh --platform ios --shard 1/4\n"),
+                              ("ios-semantic", './tools/analyze.sh --platform ios --shard "$SHARD/4"\n'),
                               ("semantic", "./tools/analyze.sh --platform host")):
             self.assertIn(command, jobs[name])
             self.assertNotIn("    needs:", jobs[name])
             self.assertNotIn("--changed-since", jobs[name])
         self.assertIn("needs: prepare", jobs["native"])
         self.assertIn("outputs.artifact-id", jobs["prepare"])
+        # Preparation takes part 1; the matrix takes each other part once.
+        self.assertIn("        shard: [2, 3, 4]\n", jobs["ios-semantic"])
+        self.assertIn("          SHARD: ${{ matrix.shard }}\n", jobs["ios-semantic"])
+        self.assertIn("fail-fast: false", jobs["ios-semantic"])
 
     def test_install_retries_only_an_expired_release_redirect_and_keeps_the_lock(self):
         script = ROOT / ".github/actions/install-tools/install.py"
@@ -1834,12 +1839,12 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("python3 tools/ci-source.py reuse-host", jobs["source"])
         self.assertIn("steps.reuse.outputs.hit != 'yes'", jobs["source"])
         self.assertIn("Publish verified host identity", jobs["source"])
-        for name in ("release", "prepare", "semantic", "native", "finalize"):
+        for name in ("release", "prepare", "semantic", "ios-semantic", "native", "finalize"):
             self.assertIn("github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'", jobs[name])
             self.assertIn("!inputs.record_snapshots", jobs[name])
         final = jobs["finalize"]
         self.assertIn("always()", final)
-        self.assertIn("needs: [route, portable, source, release, semantic, prepare, native]", final)
+        self.assertIn("needs: [route, portable, source, release, semantic, ios-semantic, prepare, native]", final)
         self.assertIn("python3 tools/finalize-hosted.py", final)
         self.assertIn('all(.[]; .result == "success")', final)
         self.assertNotIn("apple-setup", final)

@@ -69,6 +69,39 @@ class AnalysisPlatformTests(unittest.TestCase):
         self.assertEqual(self.chosen('host'), self.files[-1:])
         self.assertCountEqual(self.chosen('ios') + self.chosen('host'), self.files)
 
+    def test_the_parts_of_a_platform_are_disjoint_and_cover_each_file_once(self):
+        parts = []
+        for index in (1, 2):
+            result = self.run_plan('--platform', 'ios', '--shard', f'{index}/2')
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(f'analyzer part {index} of 2', result.stdout)
+            expected = (self.root / 'ios/scope/expected.txt').read_text().splitlines()
+            self.assertEqual(sorted(map(str, self.chosen('ios'))), expected)
+            parts.append(self.chosen('ios'))
+            shutil.rmtree(self.root / 'ios')
+        self.assertEqual([len(part) for part in parts], [2, 1])
+        self.assertCountEqual(parts[0] + parts[1], self.files[:-1])
+
+    def test_a_part_beyond_the_file_count_is_empty_and_valid(self):
+        result = self.run_plan('--platform', 'ios', '--shard', '4/4')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.root / 'ios/scope/expected.txt').read_text(), '')
+        self.assertEqual(self.chosen('ios'), [])
+
+    def test_a_part_still_needs_the_compiler_evidence_of_the_whole_platform(self):
+        self.ios.write_text(self.command(self.files[:1], 'ios'))
+        result = self.run_plan('--platform', 'ios', '--shard', '1/2')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Missing iOS compiler context', result.stderr)
+
+    def test_an_invalid_part_is_refused(self):
+        for arguments in (['--platform', 'ios', '--shard', '3/2'], ['--platform', 'ios', '--shard', '0/2'],
+                          ['--platform', 'ios', '--shard', '1/17'], ['--shard', '1/2']):
+            with self.subTest(arguments=arguments):
+                result = self.run_plan(*arguments)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertFalse((self.root / 'ios').exists())
+
     def test_host_evidence_is_required_even_if_only_ios_source_changed(self):
         self.select(self.files[:1]); self.host.write_text('')
         result = self.run_plan()
