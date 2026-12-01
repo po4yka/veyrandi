@@ -18,8 +18,8 @@
 
 ## 4. Hosted CI audit
 
-- [ ] 4.1 Select the intended signed test configuration, isolate devices and check fixture staging.
-- [ ] 4.2 Group native builds, use recorded test timing and verify all producer receipts on a partial rerun.
-- [ ] 4.3 Scope source checks, tools, history, caches and graphics. Check full fallback and fresh coverage.
-- [ ] 4.4 Run independent Release and platform checks. Retain distinct diagnostics and timing evidence.
+- [x] 4.1 Select the intended signed test configuration, isolate devices and check fixture staging.
+- [x] 4.2 Group native builds, use recorded test timing and verify all producer receipts on a partial rerun.
+- [x] 4.3 Scope source checks, tools, history, caches and graphics. Check full fallback and fresh coverage.
+- [x] 4.4 Run independent Release and platform checks. Retain distinct diagnostics and timing evidence.
 - [ ] 4.5 Validate the combined workflow and record the local and hosted results.

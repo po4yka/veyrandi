@@ -1,0 +1,17 @@
+# Hosted validation evidence
+
+The audit used main revision `6ce16a496`. The [previous full run](https://github.com/po4yka/veyrandi/actions/runs/46592205093) spent 57 min 07 s on source and Release before preparation. The [proposal-only PR](https://github.com/po4yka/veyrandi/actions/runs/46607230021) took 26 min 52 s. These are measurements of the earlier workflow.
+
+| Boundary | Observed check |
+| --- | --- |
+| Main test plan | The selector read a real Xcode 27.2 Products directory with Veyrandi, Mac and StoreKit configurations. It selected the Simulator configuration with the eleven expected targets. |
+| Platform analysis | The analysis suites passed 44 tests. An independent iOS job and a host job checked the same complete file union as local analysis. Each checked the compiler evidence for its selected platform. |
+| Partial rerun | The finalizer tests exercised two attempts, artifact digests and member sets, producer identity, twelve receipts and coverage. A later cancelled producer invalidated its earlier successful result. |
+| UI timing | The input contains median durations for 117 methods from 394 passed observations in 51 iPhone UI logs. New methods receive the median known duration. These are local timings. |
+| Workflow syntax | Pinned actionlint and offline zizmor passed. ShellCheck and Ruff passed. |
+| Repository checks | The portable lane passed locally. GitLeaks reported zero findings across 4,184 commits. An incoming-range test also detected a committed and removed synthetic marker. |
+| Swift package products | Swift 6.4.2 ran a real package from an empty scratch directory after restoration of only the exact Debug products. A new coverage report contained three files. For this small package the cold check took 138.57 s and the restored check took 13.73 s. |
+| Artifact API | The Linux finalizer's download code verified the GitHub ZIP digest and member list of a retained artifact from run 46604822073. |
+| Specifications | The strict change check passed. The repository check found zero blocking issues in 57 current items and 320 archived items. |
+
+Full hosted native timings, disk usage, snapshot comparison and the first measured App coverage floor require the full hosted run. A null coverage floor fails and reports the measured value.

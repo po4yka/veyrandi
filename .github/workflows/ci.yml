@@ -6,8 +6,6 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
-  # Preparation owns semantic analysis once and publishes the compiled discovery; each native child builds its own products from the same source.
-  # Each night analyzes all files because a hosted runner keeps nothing between runs.
   schedule:
     - cron: "37 1 * * *"
   workflow_dispatch:
