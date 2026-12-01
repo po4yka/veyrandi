@@ -42,9 +42,11 @@ public enum NativeSpreadsheetDelivery {
     static func fileName(space: String, book: UUID, period: String) -> String {
         let unsafe = CharacterSet(charactersIn: "/\\:?*\"<>|").union(.controlCharacters)
         let clean = { (text: String) in
-            String(text.unicodeScalars.map { unsafe.contains($0) ? "-" : Character($0) }).prefix(60)
+            var part = String(text.unicodeScalars.map { unsafe.contains($0) ? "-" : Character($0) }).prefix(60)
                 .trimmingCharacters(in: CharacterSet(charactersIn: ". "))
+            while part.utf8.count > 100 { part.removeLast() }
+            return part
         }
-        return "Veyrandi \(clean(space)) \(clean(period)) \(book.uuidString.prefix(4)).csv"
+        return "Veyrandi \(clean(space)) \(clean(period)) \(book.uuidString).csv"
     }
 }

@@ -39,14 +39,15 @@ struct NativeSpreadsheetDeliveryTests {
     func sameName() throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let other = try #require(UUID(uuidString: "0A1B0000-0000-4000-8000-000000000001"))
+        let other = try #require(UUID(uuidString: "F00D0000-0000-4000-8000-000000000001"))
         let mine = try #require(UUID(uuidString: "F00D0000-0000-4000-8000-000000000002"))
         let first = try NativeSpreadsheetDelivery.deliver(
             [row], book: ("Home", mine), period: "2026-11", to: folder, at: Date())
         let second = try NativeSpreadsheetDelivery.deliver(
             [row, row], book: ("Home", other), period: "2026-11", to: folder, at: Date())
-        #expect(first.fileName == "Veyrandi Home 2026-11 F00D.csv")
-        #expect(second.fileName == "Veyrandi Home 2026-11 0A1B.csv")
+        #expect(first.fileName != second.fileName)
+        let secondFile = try Data(contentsOf: folder.appending(path: second.fileName))
+        #expect(secondFile == NativeSpreadsheetDelivery.csv([row, row]))
         #expect(try Data(contentsOf: folder.appending(path: first.fileName)) == NativeSpreadsheetDelivery.csv([row]))
     }
 
@@ -55,8 +56,10 @@ struct NativeSpreadsheetDeliveryTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let delivered = try NativeSpreadsheetDelivery.deliver(
-            [row], book: ("../Home/x", book), period: "2026-11", to: folder, at: Date())
+            [row], book: ("../Home/x" + String(repeating: "👨‍👩‍👧‍👦", count: 60), book),
+            period: "2026-11", to: folder, at: Date())
         #expect(!delivered.fileName.contains("/"))
+        #expect(delivered.fileName.utf8.count <= 255)
         #expect(FileManager.default.fileExists(atPath: folder.appending(path: delivered.fileName).path))
     }
 }
