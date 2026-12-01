@@ -1330,7 +1330,7 @@ class OwnedSimulator:
         self.command("launch", self.device, "com.apple.Preferences", timeout=self.FIRST_LAUNCH_SECONDS)
         try:
             if self.lane == "ipad":
-                self.command("ui", self.device, "appearance", "dark")
+                self.command("ui", self.device, "appearance", "dark", timeout=self.APPEARANCE_SECONDS)
             else:
                 self.prime_phone()
         finally:
@@ -1338,11 +1338,13 @@ class OwnedSimulator:
 
     # The first app launch after boot takes more than 30 seconds on a 3-core hosted runner (run 46668475958).
     FIRST_LAUNCH_SECONDS = 300
+    # A change of appearance after that launch took more than 120 seconds there (run 46736591965).
+    APPEARANCE_SECONDS = 600
 
     def prime_phone(self):
         with (self.output / "preflight-phone-appearance.log").open("w") as stream:
             for appearance in ("dark", "light"):
-                self.command("ui", self.device, "appearance", appearance)
+                self.command("ui", self.device, "appearance", appearance, timeout=self.APPEARANCE_SECONDS)
                 actual = self.command("ui", self.device, "appearance").strip()
                 stream.write(f"{appearance}: {actual}\n")
                 self.command("io", self.device, "screenshot",

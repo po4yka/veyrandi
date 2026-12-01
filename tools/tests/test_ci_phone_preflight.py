@@ -101,6 +101,8 @@ class PhonePreflightTests(unittest.TestCase):
             phone.boot()
         limits = {arguments[0]: timeout for arguments, timeout in calls if arguments[0] in ('launch', 'ui', 'terminate')}
         self.assertEqual(limits, {'launch': 300, 'ui': 120, 'terminate': 120})
+        changes = [timeout for arguments, timeout in calls if arguments[0] == 'ui' and len(arguments) == 4]
+        self.assertEqual(changes, [600, 600])
 
     def test_the_ipad_launches_settings_once_before_its_dark_appearance(self):
         result, calls, artifacts, _ = self.run_boot(lane='ipad')
