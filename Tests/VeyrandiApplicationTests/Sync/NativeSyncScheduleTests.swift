@@ -5,6 +5,16 @@ import VeyrandiCore
 
 @Suite("When sync runs without a tap")
 struct NativeSyncScheduleTests {
+    @Test func leavingLowPowerModeRestartsOnlyAnActiveEnabledSchedule() {
+        typealias Schedule = NativeSyncSchedule.Foreground
+        #expect(Schedule(active: true, enabled: true, lowPower: true) == .once)
+        #expect(Schedule(active: true, enabled: true, lowPower: false) == .polling)
+        for lowPower in [true, false] {
+            #expect(Schedule(active: false, enabled: true, lowPower: lowPower) == .inactive)
+            #expect(Schedule(active: true, enabled: false, lowPower: lowPower) == .inactive)
+        }
+    }
+
     @Test("The app polls every two minutes while it is active, and not in Low Power Mode")
     func foregroundPoll() {
         #expect(NativeSyncSchedule.pollInterval(lowPower: false) == .seconds(120))

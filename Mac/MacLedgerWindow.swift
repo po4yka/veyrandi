@@ -10,6 +10,7 @@ private enum MacPage: Hashable {
 struct MacLedgerWindow: View {
     let ledger: MacLedger
     @Binding var hidden: Bool
+    @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     @State private var active = false
     @State private var page: MacPage? = .overview
     @State private var enteringExpense = false
@@ -93,17 +94,21 @@ struct MacLedgerWindow: View {
             }
             for await _ in changes { await ledger.reload() }
         }
-        .task(id: active && ledger.status.enabled) {
-            guard active, ledger.status.enabled else { return }
+        .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+            lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+        }
+        .task(id: syncSchedule) {
+            guard syncSchedule != .inactive else { return }
             while !Task.isCancelled {
                 await ledger.sync()
-                guard
-                    let interval = NativeSyncSchedule.pollInterval(
-                        lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
-                else { return }
+                guard let interval = NativeSyncSchedule.pollInterval(lowPower: lowPower) else { return }
                 do { try await Task.sleep(for: interval) } catch { return }
             }
         }
+    }
+
+    private var syncSchedule: NativeSyncSchedule.Foreground {
+        .init(active: active, enabled: ledger.status.enabled, lowPower: lowPower)
     }
 
     private func beginExpense() {
