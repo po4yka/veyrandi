@@ -115,8 +115,37 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
+  semantic:
+    name: Analyze macOS compiler inputs
+    if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+    runs-on: xcode-27
+    timeout-minutes: 290
+    steps:
+      - name: Check out source
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: true
+      - name: Set up pinned Apple tools
+        timeout-minutes: 10
+        uses: ./.github/actions/apple-setup
+        with:
+          tools: xcodegen swiftlint python
+      - name: Build and analyze host compiler inputs
+        timeout-minutes: 245
+        run: python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh --platform host
+      - name: Retain test results and diagnostics
+        if: always()
+        timeout-minutes: 10
+        uses: ./.github/actions/retain-ios-results
+        with:
+          phase: full
+          suffix: host-analysis
+
   prepare:
-    name: Analyze once and prepare signed native inventory
+    name: Analyze iOS and prepare signed native inventory
     # Native lanes run nightly and on manual request only; PRs and pushes use targeted local runs.
     if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
     runs-on: xcode-27
@@ -146,7 +175,7 @@ jobs:
       - name: Build all test targets and run Swift semantic analysis
         # Keep admitted analysis at 240 minutes; allow the phase cleanup.
         timeout-minutes: 245
-        run: python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh
+        run: python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh --platform ios
       - name: Sign and discover all eleven test targets
         timeout-minutes: 35
         run: python3 tools/ci-ios.py prepare --identity .local-output/ci-identity.json
@@ -274,7 +303,7 @@ jobs:
 
   finalize:
     name: Verify exact union and release owned products
-    needs: [source, release, prepare, native]
+    needs: [source, release, semantic, prepare, native]
     if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
     runs-on: xcode-27
     timeout-minutes: 120
@@ -304,7 +333,8 @@ jobs:
         timeout-minutes: 1
         env:
           RELEASE_RESULT: ${{ needs.release.result }}
-        run: test "$RELEASE_RESULT" = success
+          SEMANTIC_RESULT: ${{ needs.semantic.result }}
+        run: test "$RELEASE_RESULT" = success && test "$SEMANTIC_RESULT" = success
       - name: Receive the compiled discovery
         timeout-minutes: 5
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
