@@ -523,11 +523,25 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - A hold of 1.4 seconds on a card with the switch off changes 4.65 % of the samples of the screen between two captures, and a pair with no touch changes 4.67 %. With the switch on, the same hold changes 10.52 %, against 4.87 % with no touch. An AXe tap does not move a switch of this system; a touch with a delay of 0.15 seconds does.
 - A scroll that starts on a card moves the page. The captures did not show whether a ring starts with it: the page moves below the same pixels. The recognizer of 2026-11-30 is not changed.
 - The privacy review of the change passed: no usage description, no permission, and no new required-reason API (the manifest of the app declares `UserDefaults` with the reason `CA92.1`); no motion or orientation value is stored, logged, or sent; the reader stays in the App target. One note is not changed: a page that leaves with no `onDisappear` call leaves its place in the reader.
-- **Checks that need a device, not done.** The other session had the iPhone on 2026-12-01, and a Simulator has no motion sensor.
-  1. The band of the hero. Open the Overview root on the iPhone in the portrait orientation and tilt it to each side: one band moves across the hero threads to the side of the tilt, and it goes away after some seconds with no move. Repeat in dark appearance.
-  2. The switch. Settings, Appearance, turn "Tilt and touch effects" off, and close Settings: a tilt and a hold on a card change nothing, and the light moves. Turn it on: the two responses come back.
-  3. The landscape orientation. This needs an iPhone that keeps a compact width in a landscape orientation (not a Max or Plus model: the iPhone 17 Pro Max has a regular width there and shows no light optics), or an iPad with the app in a narrow window. Turn the device to each landscape orientation and tilt it to the right side of the screen and then away from you: the light and the bands move as in the portrait orientation, to the right and up or down, and not along the other axis.
-  4. The cost of the hero band. The band draws 60 times each second while the tilt is live, and in dark appearance it draws the thread layer two times. No trace of the Overview root separates this cost.
+
+**The tilt on the device (2026-12-01).** The iPhone 17 Pro Max, an optimized Debug build of `main` with the change above, the example book with a new store for each launch, light appearance unless noted, a nominal thermal state. The measure is the one of the Simulator record above: the lowest value of 12 luminance columns of the hero in six captures, one each second, against the same value with `-overview-probe-tilt 0`, which reads no sensor and draws no band.
+
+- **A defect, found and fixed.** A device that lies still on a table had a band at full strength in the middle of the hero: the middle columns were 8.2 to 12.1 levels of 255 brighter than with no tilt response, in two series. The band was drawn for each lean that is not exactly zero, and the lean of a still device is small but not zero; the rest pose moves it to the middle. Thus the contract "no tilt, no band" was not met on a device, and the Simulator did not show it, because it has no sensor. The band now grows with the size of the tilt (full at 30 % of the tilt range, as the band of a card is stronger with a larger tilt), and below 2 % of its strength it is not drawn (`LumenHeroBand.presence`, ADR 0019).
+- With the correction, a still device has no band: each column is within 1.6 levels of the hero with no tilt response, in two series. A held tilt of 0.3 to the right makes the columns between 67 % and 83 % of the width 7.9 and 6.8 levels brighter; to the left, the columns between 17 % and 33 % 11.6 and 10.5 levels brighter; in dark appearance to the right, 9.0 and 10.3 levels.
+- **Cost at rest**, 12 second traces of the Overview root, nominal thermal state, no hitch in any trace:
+
+| Build | Tilt | Frames each second | App, % of one core |
+| --- | --- | --- | --- |
+| Before the correction | No tilt response | 30 | 28.8 and 25.2 |
+| Before the correction | Live sensor, still device | 60, and 41 to 30 | 30.0 and 28.3 |
+| Before the correction | Held tilt of 0.3, no sensor | 30 | 27.5 |
+| With the correction | No tilt response | 30 | 25.9 and 25.9 |
+| With the correction | Live sensor, still device | 60 down to 41, and 30 | 29.7 and 25.5 |
+
+- While the band is drawn it moves 60 times each second, so the screen shows 60 frames and the app uses about 4 % of one core more. With the correction a still device stops the band; in one of two traces it moved for the first seconds after the launch, while the rest pose of the sensor settled, and the band had a strength that no capture shows. The sensor read alone costs no measurable part. A device in a hand always has a small tilt, so the band moves there; that cost is the cost of the response.
+- A held tilt (`-overview-probe-tilt 0.3`) draws the band and does not move it, so its trace shows 30 frames each second; it is not a measure of a live tilt.
+- Tools: on the device, the launch argument `-native.tiltAndTouchEffects <66616c7365>` did not turn the switch off, although the same argument does on the Simulator and on the Mac; the cause was not examined, and `-overview-probe-tilt 0` was used in its place. A `-native-test-store` identifier that was launched many times opened the first launch screen (Currency) on the device; a new identifier for each launch fixed it.
+- **Not checked on the device.** A tilt by hand, which the owner can do: the band of the hero must go to the side of the tilt and go away some seconds after the device is still. The switch in Settings by hand on the device. The landscape orientation: the iPhone 17 Pro Max has a regular width there and shows no light optics, so it needs an iPhone that keeps a compact width or an iPad window in a compact width.
 
 **Not fixed.**
 

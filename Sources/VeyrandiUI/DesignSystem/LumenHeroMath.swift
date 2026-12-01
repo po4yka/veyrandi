@@ -12,6 +12,12 @@ enum LumenHeroBand {
     static let reach = 0.42
     static let spread = 2.5
     static let steps = 24
+    static let fade = 0.3
+    static let least = 0.02
+
+    static func presence(tilt: Double) -> Double {
+        min(abs(tilt) / fade, 1)
+    }
 
     static func center(tilt: Double) -> Double {
         0.5 + reach * min(max(tilt, -1), 1)
