@@ -128,6 +128,7 @@ def run():
 
 if __name__ == '__main__':
     try:
-        run()
+        with coordinator().admitted_phase("finalize"):
+            run()
     except (KeyError, OSError, ValueError, zipfile.BadZipFile) as error:
         sys.exit(f'Hosted final verification failed: {error}')
