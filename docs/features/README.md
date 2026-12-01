@@ -216,7 +216,7 @@ authority, confirmed results, and an implementation decision.
 ## Personal financial facts and open statistics
 
 The [separate overview](../insights/README.md) gives examples, calculation
-boundaries, and source requirements. Every entry remains Planned.
+boundaries, and source requirements. Each entry is Planned unless its description states another status.
 
 | ID | Feature | Outcome |
 | --- | --- | --- |
@@ -234,6 +234,7 @@ boundaries, and source requirements. Every entry remains Planned.
 | F-151 | [Statistical retrieval, updates, and offline use](insights/f-151-statistical-data-retrieval.md) | Retrieve approved public statistics without replacing a valid result with incomplete, incompatible, or unauthorized data. |
 | F-152 | [Statistical normalization and comparability](insights/f-152-statistical-comparability.md) | Align a user's selected financial basis with public statistics before calculating a comparison or time equivalent. |
 | F-153 | [Statistical provenance, freshness, and uncertainty](insights/f-153-statistical-provenance-and-availability.md) | Make every statistical fact understandable through its evidence, age, uncertainty, and limits of availability. |
+| F-270 | [Life-time estimate](insights/f-270-life-time-estimate.md) | Give an opt-in group estimate of remaining life time from a bundled life table, and show the work time of a cost as a share of it. The profile stays on the device. |
 
 ## AI analysis and provider connections
 

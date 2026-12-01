@@ -1,9 +1,9 @@
 ## 1. Decisions and documents
 
 - [x] 1.1 Record the owner's answers to the open questions in `design.md`. Check: the "Open Questions" section lists each answer of 2026-11-27 that concerns this change.
-- [ ] 1.2 Add feature note F-270 "Life-time estimate" under `docs/features/insights/` and its row in `docs/features/README.md` and `docs/insights/README.md`. Check: link review and `git diff --check`.
-- [ ] 1.3 Change the statements that forbid a remaining-lifespan estimate in `docs/brand-origin.md`, `docs/insights/README.md`, `docs/insights/calculation-rules.md`, `docs/architecture/ai-and-insights.md`, and `docs/product-decisions.md`. Keep the rule that no text says a purchase shortens life. Check: `rg -n -i 'remaining lifespan'` shows no statement that conflicts with the spec.
-- [ ] 1.4 Add the formulas and one synthetic example to `docs/insights/calculation-rules.md`. Check: the example values match the spec scenarios.
+- [x] 1.2 Add feature note F-270 "Life-time estimate" under `docs/features/insights/` and its row in `docs/features/README.md` and `docs/insights/README.md`. Check: link review and `git diff --check`.
+- [x] 1.3 Change the statements that forbid a remaining-lifespan estimate in `docs/brand-origin.md`, `docs/insights/README.md`, `docs/insights/calculation-rules.md`, `docs/architecture/ai-and-insights.md`, and `docs/product-decisions.md`. Keep the rule that no text says a purchase shortens life. Check: `rg -n -i 'remaining lifespan'` shows no statement that conflicts with the spec.
+- [x] 1.4 Add the formulas and one synthetic example to `docs/insights/calculation-rules.md`. Check: the example values match the spec scenarios.
 
 ## 2. Verified data
 
