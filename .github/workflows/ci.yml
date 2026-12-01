@@ -367,7 +367,7 @@ jobs:
         timeout-minutes: 245
         run: python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh --platform ios --shard 1/4
       - name: Sign and discover all eleven test targets
-        timeout-minutes: 35
+        timeout-minutes: 55
         run: python3 tools/ci-ios.py prepare --identity .local-output/ci-identity.json
       - name: Recover only this job's owned Simulator
         if: always()

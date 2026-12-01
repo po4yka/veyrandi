@@ -1662,7 +1662,7 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp()
             signal.signal(signal.SIGALRM, previous)
 
     def test_native_public_commands_install_their_cap_in_process_before_identity(self):
-        expected = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 1800,
+        expected = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 3000,
                     "native": 3000, "finalize": 600, "record": 1200, "build": 4500}
         self.assertEqual(self.module.PHASE_SECONDS, expected)
         with tempfile.TemporaryDirectory() as directory:

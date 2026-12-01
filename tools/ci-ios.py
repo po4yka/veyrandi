@@ -40,7 +40,7 @@ SDK_VERSION = "27.2"
 RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
 PHONE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPhone-17"
 IPAD_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB"
-PHASE_SECONDS = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 1800,
+PHASE_SECONDS = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 3000,
                  "native": 3000, "finalize": 600, "record": 1200, "build": 4500}
 _active_deadline = None
 
@@ -1263,7 +1263,11 @@ class OwnedSimulator:
     def save(self):
         write_json(self.output / "device.json", self.owner)
 
-    def command(self, *arguments, timeout=30):
+    # A fresh Simulator on a 3-core hosted runner answers simctl slowly; `ui appearance` took more
+    # than 30 seconds in run 46705586449. The phase deadline still bounds the whole step.
+    COMMAND_SECONDS = 120
+
+    def command(self, *arguments, timeout=COMMAND_SECONDS):
         return subprocess.check_output(["xcrun", "simctl", *arguments], text=True,
                                        stderr=subprocess.STDOUT, timeout=timeout)
 

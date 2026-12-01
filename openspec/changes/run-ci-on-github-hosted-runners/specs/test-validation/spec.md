@@ -2,7 +2,7 @@
 
 ### Requirement: Measured hosted CI phase bounds
 
-CI SHALL bound source and Release at 60 minutes each, semantic analysis at 240, signed preparation at 30, a group build at 75, each native lane at 50, final verification at 10 and recording at 20. Outer steps SHALL allow five more minutes for cleanup. Each job SHALL cover its step limits within 350 minutes. Native coordinators SHALL own their deadline and reap their children before exit. A timeout MUST fail without omitting tests.
+CI SHALL bound source and Release at 60 minutes each, semantic analysis at 240, signed preparation at 50, a group build at 75, each native lane at 50, final verification at 10 and recording at 20. Outer steps SHALL allow five more minutes for cleanup. Each job SHALL cover its step limits within 350 minutes. Native coordinators SHALL own their deadline and reap their children before exit. A timeout MUST fail without omitting tests.
 
 #### Scenario: Full semantic work exceeds the old bound
 

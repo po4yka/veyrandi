@@ -87,7 +87,7 @@ class PhonePreflightTests(unittest.TestCase):
         calls = []
         appearance = ['light']
 
-        def command(*arguments, timeout=30):
+        def command(*arguments, timeout=module.OwnedSimulator.COMMAND_SECONDS):
             calls.append((arguments, timeout))
             if arguments[:3] == ('ui', 'exact-owned-phone', 'appearance'):
                 if len(arguments) == 4:
@@ -99,8 +99,8 @@ class PhonePreflightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             phone.output = pathlib.Path(temporary)
             phone.boot()
-        limits = {arguments[0]: timeout for arguments, timeout in calls if arguments[0] in ('launch', 'terminate')}
-        self.assertEqual(limits, {'launch': 300, 'terminate': 30})
+        limits = {arguments[0]: timeout for arguments, timeout in calls if arguments[0] in ('launch', 'ui', 'terminate')}
+        self.assertEqual(limits, {'launch': 300, 'ui': 120, 'terminate': 120})
 
     def test_bad_getter_fails_and_terminates_only_owned_settings(self):
         result, calls, _, _ = self.run_boot(getter="unknown")
