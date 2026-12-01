@@ -75,8 +75,6 @@ def scan_secrets(revisions):
 
 def package_key():
     root = Path.cwd().resolve()
-    if git("status", "--porcelain", "--untracked-files=normal").strip():
-        return "disabled"
     graph = json.loads(subprocess.check_output(["swift", "package", "describe", "--type", "json"]))
     if graph["dependencies"]:
         return "disabled"
@@ -93,7 +91,10 @@ def package_key():
             return "disabled"
         target_paths.add(directory.as_posix())
     # Git trees include every source and resource byte, as well as additions, deletions, and modes.
-    files = git("ls-tree", "-r", "-z", "HEAD", "--", *sorted(inputs | target_paths))
+    paths = sorted(inputs | target_paths)
+    if not target_paths or git("status", "--porcelain", "--untracked-files=normal", "--", *paths).strip():
+        return "disabled"
+    files = git("ls-tree", "-r", "-z", "HEAD", "--", *paths)
     if not files or any(row.startswith((b"120000 ", b"160000 ")) for row in files.split(b"\0")):
         return "disabled"
     identity = [str(root).encode(), files, json.dumps(graph, sort_keys=True).encode()]
@@ -141,6 +142,10 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["reuse-host"]:
         print("yes" if reuse_host() else "no")
     elif sys.argv[1:] == ["package-key"]:
-        print(package_key())
+        try:
+            print(package_key())
+        except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
+            print("Cannot establish the package product identity. Build from source.", file=sys.stderr)
+            print("disabled")
     else:
         sys.exit("Usage: python3 tools/ci-source.py {scope|secrets|reuse-host|package-key}")

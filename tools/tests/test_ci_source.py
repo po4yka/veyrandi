@@ -117,6 +117,8 @@ class SourceRangeTests(unittest.TestCase):
             cold = ci.package_key()
             self.assertRegex(cold, "^swift-package-[0-9a-f]{64}$")
             self.assertEqual(ci.package_key(), cold)
+            Path("temporary.log").write_text("outside the package")
+            self.assertEqual(ci.package_key(), cold)
             source.write_text("let value = 2")
             self.assertEqual(ci.package_key(), "disabled")
             self.commit("change source")
