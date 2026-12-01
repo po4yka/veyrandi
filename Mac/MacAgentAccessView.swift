@@ -77,8 +77,12 @@ struct MacAgentAccessView: View {
         Text("This token shows only now.")
         Text(verbatim: issued.token).font(.body.monospaced()).textSelection(.enabled)
             .accessibilityIdentifier("agentToken")
-        command("Claude Code", text: claude(issued.token), identifier: "agentCommandClaude")
-        command("Codex", text: codex(issued.token), identifier: "agentCommandCodex")
+        if let script = Bundle.main.url(forResource: "connect-agent", withExtension: "sh") {
+            Text("Paste the token when Terminal asks for it.")
+            let path = script.path.replacingOccurrences(of: "'", with: "'\\''")
+            command("Claude Code", text: "/bin/bash '\(path)' claude", identifier: "agentCommandClaude")
+            command("Codex", text: "/bin/bash '\(path)' codex", identifier: "agentCommandCodex")
+        }
         Button("Done") {
             self.issued = nil
             load()
@@ -138,16 +142,6 @@ struct MacAgentAccessView: View {
         if grant.revokedAt != nil { return "Revoked" }
         if grant.expiresAt <= Date() { return "Expired" }
         return "Expires \(grant.expiresAt, format: .dateTime.day().month().year())"
-    }
-
-    private func claude(_ token: String) -> String {
-        "claude mcp add --transport stdio veyrandi --env \(NativeAgentAccess.tokenVariable)=\(token) -- "
-            + "\"\(Bundle.main.executablePath ?? "")\" mcp"
-    }
-
-    private func codex(_ token: String) -> String {
-        "codex mcp add veyrandi --env \(NativeAgentAccess.tokenVariable)=\(token) -- "
-            + "\"\(Bundle.main.executablePath ?? "")\" mcp"
     }
 
     private func load() {

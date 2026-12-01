@@ -711,6 +711,16 @@
         }
       }
     },
+    "Paste the token when Terminal asks for it.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставьте токен, когда Терминал его запросит."
+          }
+        }
+      }
+    },
     "Read": {
       "localizations": {
         "ru": {

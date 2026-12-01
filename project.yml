@@ -50,7 +50,10 @@ targets:
     platform: macOS
     deploymentTarget: "26.0"
     sources:
-      - Mac
+      - path: Mac
+        excludes: [Resources/connect-agent.sh]
+      - path: Mac/Resources/connect-agent.sh
+        buildPhase: resources
       - App/NativePersonalSyncComposition.swift
       - Widgets/Shared/NativeFailureLogSink.swift
       - path: App/VeyrandiNorn04.icon

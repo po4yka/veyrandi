@@ -228,9 +228,10 @@ final class MacAgentAccessTests: XCTestCase {
         XCTAssertTrue(shown.waitForExistence(timeout: 5))
         let token = text(shown)
         XCTAssertTrue(token.hasPrefix("vyr_"))
-        XCTAssertTrue(
-            text(window.staticTexts["agentCommandClaude"]).hasPrefix("claude mcp add --transport stdio veyrandi"))
-        XCTAssertTrue(text(window.staticTexts["agentCommandCodex"]).hasPrefix("codex mcp add veyrandi"))
+        let claude = text(window.staticTexts["agentCommandClaude"])
+        let second = text(window.staticTexts["agentCommandCodex"])
+        XCTAssertTrue(claude.hasSuffix("connect-agent.sh' claude") && !claude.contains(token))
+        XCTAssertTrue(second.hasSuffix("connect-agent.sh' codex") && !second.contains(token))
         window.buttons["Done"].click()
         XCTAssertTrue(window.staticTexts["2026"].waitForExistence(timeout: 5))
         XCTAssertFalse(shown.exists)
