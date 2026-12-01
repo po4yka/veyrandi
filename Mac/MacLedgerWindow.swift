@@ -234,7 +234,7 @@ extension MacLedgerWindow {
 
     private func anchoredBalance(_ book: LedgerBook, unit: AccountUnit, at date: Date) -> Money? {
         do {
-            guard let day = try DomainTimeZone.day(of: date, in: TimeZone.current.identifier) else { return nil }
+            guard let day = try DomainTimeZone.day(of: date, in: TimeZone.current) else { return nil }
             let balance = try book.balance(for: .init(spaceID: book.spaceID, id: unit.id), asOf: day)
             guard case .anchored(let amount) = balance.basis else { return nil }
             return amount

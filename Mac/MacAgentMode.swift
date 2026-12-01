@@ -82,7 +82,7 @@ enum MacAgentMode {
             repository: try await store.repository(for: book), space: book.spaceID, grant: grant.id,
             agent: grant.name, device: store.deviceID, proposals: MacAgentFiles.proposals(root: root),
             today: {
-                guard let day = try DomainTimeZone.day(of: Date(), in: TimeZone.current.identifier) else {
+                guard let day = try DomainTimeZone.day(of: Date(), in: TimeZone.current) else {
                     throw DomainValidationError.invalidValue("financial date")
                 }
                 return day

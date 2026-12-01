@@ -12,6 +12,14 @@ struct DateRolesTests {
         #expect(try DomainTimeZone.day(of: Date(timeIntervalSinceReferenceDate: .infinity), in: "UTC") == nil)
     }
 
+    @Test(arguments: [("Etc/UTC", "UTC"), ("US/Pacific", "America/Los_Angeles")])
+    func systemTimeZoneAliasesUseTheSameFinancialDay(alias: String, canonical: String) throws {
+        let instant = Date(timeIntervalSince1970: 1_793_664_000)
+        let zone = try #require(TimeZone(identifier: alias))
+        let expected = try #require(DomainTimeZone.day(of: instant, in: canonical))
+        #expect(try DomainTimeZone.day(of: instant, in: zone) == expected)
+    }
+
     @Test("Record dates reject nonfinite instants")
     func rejectsInvalidRecordedAt() throws {
         let day = try FinancialDate(year: 2026, month: 10, day: 3)
