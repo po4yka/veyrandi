@@ -382,11 +382,13 @@ jobs:
         timeout-minutes: 1
         run: df -h .
       - name: Run exact compiled native inventory
+        id: first
         timeout-minutes: 55
         env:
           VEYRANDI_CI_LANE: ${{ matrix.first }}
         run: python3 tools/ci-ios.py execute --identity .local-output/ci-identity.json --lane "$VEYRANDI_CI_LANE"
       - name: Run second compiled native inventory
+        id: second
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 55
         env:
@@ -420,6 +422,7 @@ jobs:
         with:
           phase: failures
           suffix: ${{ matrix.first }}
+          lane-failed: ${{ steps.first.outcome == 'failure' }}
       - name: Retain second compact test diagnostics
         if: always()
         timeout-minutes: 3
@@ -434,6 +437,7 @@ jobs:
         with:
           phase: failures
           suffix: ${{ matrix.second }}
+          lane-failed: ${{ steps.second.outcome == 'failure' }}
       - name: Retain test results and diagnostics
         if: always()
         timeout-minutes: 10

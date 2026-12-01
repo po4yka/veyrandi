@@ -253,7 +253,9 @@ class DiagnosticExportTests(unittest.TestCase):
         for name in ('Retain compact test diagnostics', 'Export failed-test image and text diagnostics',
                      'Retain failed-test image and text diagnostics'):
             block = workflow.split('- name: ' + name, 1)[1].split('\n    - name:', 1)[0]
-            self.assertIn('failure()' if name.startswith('Export') else 'always()', block)
+            self.assertIn('always()', block)
+            if name.startswith('Export'):
+                self.assertIn("inputs.lane-failed == 'true'", block)
 
 
 if __name__ == '__main__':

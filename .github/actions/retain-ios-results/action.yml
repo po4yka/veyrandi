@@ -4,6 +4,9 @@ inputs:
   suffix:
     description: Unique static child identity within this run and attempt
     required: true
+  lane-failed:
+    description: The selected logical lane failed its execution step
+    default: 'false'
   phase:
     description: compact, failures, or full diagnostics with a workflow-level time bound
     required: true
@@ -28,7 +31,7 @@ runs:
         retention-days: 7
 
     - name: Export failed-test image and text diagnostics
-      if: ${{ failure() && inputs.phase == 'failures' }}
+      if: ${{ always() && inputs.phase == 'failures' && inputs.lane-failed == 'true' }}
       shell: bash
       env:
         VEYRANDI_DIAGNOSTIC_JOB: ${{ inputs.suffix }}
