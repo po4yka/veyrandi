@@ -167,7 +167,9 @@ extension MacLedgerWindow {
         if enteringExpense, let source = entryInput.source {
             let available = entryInput.availableSource(in: units)
             VStack(spacing: 0) {
-                if units.count > 1 || available == nil {
+                if units.isEmpty {
+                    Text("No accounts available").foregroundStyle(.secondary)
+                } else if units.count > 1 || available == nil {
                     Picker(
                         "Account",
                         selection: Binding(

@@ -611,6 +611,16 @@
         }
       }
     },
+    "No accounts available": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет доступных счетов"
+          }
+        }
+      }
+    },
     "No changes to review": {
       "localizations": {
         "ru": {
