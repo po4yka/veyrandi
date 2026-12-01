@@ -16,7 +16,8 @@ struct DateRolesTests {
     func systemTimeZoneAliasesUseTheSameFinancialDay(alias: String, canonical: String) throws {
         let instant = Date(timeIntervalSince1970: 1_793_664_000)
         let zone = try #require(TimeZone(identifier: alias))
-        let expected = try #require(DomainTimeZone.day(of: instant, in: canonical))
+        let canonicalDay = try DomainTimeZone.day(of: instant, in: canonical)
+        let expected = try #require(canonicalDay)
         #expect(try DomainTimeZone.day(of: instant, in: zone) == expected)
     }
 
