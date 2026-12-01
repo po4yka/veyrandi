@@ -47,7 +47,8 @@ public enum NativeTripBalance {
                 share[code] = shareRow
             }
         }
-        for amount in sharing.settlements.flatMap(\.transfers).map(\.amount)
+        let settlements = sharing.settlements.filter { $0.day <= today }
+        for amount in settlements.flatMap(\.transfers).map(\.amount)
         where currencies[amount.currency.code] == nil {
             currencies[amount.currency.code] = amount.currency
             paid[amount.currency.code] = Array(repeating: .zero, count: count)
@@ -57,7 +58,7 @@ public enum NativeTripBalance {
             guard let currency = currencies[code], let paidRow = paid[code], let shareRow = share[code] else {
                 return nil
             }
-            return try balance(currency, paid: paidRow, share: shareRow, settlements: sharing.settlements)
+            return try balance(currency, paid: paidRow, share: shareRow, settlements: settlements)
         }
     }
 
