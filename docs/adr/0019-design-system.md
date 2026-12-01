@@ -125,6 +125,8 @@ the decisions here. Each entry names the file that holds the code.
 - A color on the near-black page shows more than a pastel on the light page, so dark mode uses a part of the strength. The neutral mood uses a smaller part, because a root with no month state is quieter than Overview. (`Sources/VeyrandiUI/DesignSystem/LumenLight.swift`)
 - Text on the open page keeps 7:1 at the Increase Contrast strength. LumenAuroraContrastTests checks it. Lower the value when a text color or a stop changes and the test fails. (`Sources/VeyrandiUI/DesignSystem/LumenLight.swift`)
 - The system dims the tint of each view below a presentation. LumenCoverProbe uses tintColorDidChange to detect that a sheet, alert, or menu covers the page. (`Sources/VeyrandiUI/DesignSystem/LumenLight.swift`)
+- The light of a card makes its shader arguments only while the card draws. A card that is far from the viewport keeps its timeline: a timeline that stops and starts again has a new phase, and the display then shows 60 frames each second in place of 30. (`Sources/VeyrandiUI/DesignSystem/LumenOpticsLight.swift`)
+- The page light and each card keep their own `TimelineView`. One observable clock for the page, which one timeline moves, was tried on 2026-12-01. It keeps each loop in one phase and stops the work of a far card, but a change of an observable value outside an update goes through a layout pass of UIKit, which costs as much as the clock saves. (`Sources/VeyrandiUI/DesignSystem/LumenOpticsLight.swift`)
 
 ### VeyrandiUI: Lumen list surface
 
@@ -135,6 +137,7 @@ the decisions here. Each entry names the file that holds the code.
 
 - The Lumen card has no shadow, because a shadow shows through a translucent fill. (`Sources/VeyrandiUI/DesignSystem/LumenSurface.swift`)
 - A card counts as entered when 15 percent of it shows, so a tall card at a large text size is never left faded on screen. (`Sources/VeyrandiUI/DesignSystem/LumenSurface.swift`)
+- The content of a card is one geometry group. SwiftUI draws the views of a scroll content that have no group as one flat list of layers, and a loop that changes one layer of the page makes SwiftUI examine each entry of that list for each frame. On the Overview root, which is not lazy and has each block of the page in that list, this cost 3.5 % of one core for the page light and as much for the hero loop (iPhone 17 Pro Max, 2026-12-01). With the group the content of a card is one entry, and the cost is 0.7 %. The group is around the content and not around the card, so the light of the card, which changes for each frame, is not in the group. A compositing group costs the same, but it changes how the content fades and blends; a geometry group changes only how an animation of the position or the size of the card reaches the content. The [device gates](../design/lumen-elements-integration.md#correction-of-the-page-light-2026-12-01) have the traces. (`Sources/VeyrandiUI/DesignSystem/LumenSurface.swift`)
 
 ### VeyrandiUI: Money display
 

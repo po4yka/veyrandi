@@ -18,6 +18,7 @@
             content
                 .padding(padding)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .geometryGroup()
                 .background {
                     Group {
                         if let pane {
