@@ -1283,8 +1283,10 @@ class AdmittedPhaseTests(unittest.TestCase):
                         if kwargs.get("start_new_session"): children.append(child)
                         return child
                     def narrow_only(command, *, queries=queries, **kwargs):
-                        expected = ["ps", "-g", str(children[-1].pid), "-o", "pid=,pgid=,uid=,stat="]
-                        if command != expected or kwargs.get("env", {}).get("COMMAND_MODE") != "unix2003":
+                        pid = str(children[-1].pid)
+                        group = ["ps", "-g", pid, "-o", "pid=,pgid=,uid=,stat="]
+                        direct = ["ps", "-p", pid, "-o", "pid=,ppid=,pgid=,uid=,stat="]
+                        if command not in (group, direct) or kwargs.get("env", {}).get("COMMAND_MODE") != "unix2003":
                             raise subprocess.TimeoutExpired(command, kwargs.get("timeout"), output="Broad metadata refused")
                         queries.append(command)
                         return original_run(command, **kwargs)
@@ -1296,7 +1298,7 @@ class AdmittedPhaseTests(unittest.TestCase):
                                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                     self.assertEqual(actual, code)
                     self.assertEqual(children[-1].returncode, code)
-                    self.assertTrue(queries)
+                    self.assertIn(["ps", "-g", str(children[-1].pid), "-o", "pid=,pgid=,uid=,stat="], queries)
                     self.assertIsNone(unrelated.poll(), "Owned metadata must preserve the unrelated live fixture.")
         finally:
             for child in children:
@@ -1409,6 +1411,7 @@ class AdmittedPhaseTests(unittest.TestCase):
 
     def test_unknown_or_foreign_group_metadata_fails_closed_and_reaps_the_child(self):
         original = self.module.subprocess.Popen
+        original_run = self.module.subprocess.run
         for kind in ("malformed", "missing", "foreign", "unknown-state", "other-group"):
             with self.subTest(kind=kind):
                 children = []
@@ -1418,6 +1421,9 @@ class AdmittedPhaseTests(unittest.TestCase):
                     return child
                 def metadata(*args, kind=kind, children=children, **kwargs):
                     pid = children[0].pid
+                    if args[0] == ["ps", "-p", str(pid), "-o", "pid=,ppid=,pgid=,uid=,stat="]:
+                        return original_run(*args, **kwargs)
+                    self.assertEqual(args[0], ["ps", "-g", str(pid), "-o", "pid=,pgid=,uid=,stat="])
                     rows = {"malformed": "not process metadata", "missing": "",
                             "foreign": f"{pid} {pid} {os.geteuid()+1} Z",
                             "unknown-state": f"{pid} {pid} {os.geteuid()} Q",
