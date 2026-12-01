@@ -6,7 +6,9 @@ if [ "$#" -ne 0 ]; then
     echo 'Usage: ./tools/verify-release.sh' >&2
     exit 2
 fi
-python3 tools/verify-project.py
+if [ "${VEYRANDI_SHARED_PROJECT_CHECK:-}" != 1 ]; then
+    python3 tools/verify-project.py
+fi
 mkdir -p .local-output
 derived_data=.local-output/ReleaseDerivedData
 xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi \

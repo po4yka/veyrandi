@@ -15,7 +15,9 @@ elif [ "$#" -ne 0 ]; then
     exit 2
 fi
 test "$(swiftlint version)" = '0.65.1' || { echo 'Use SwiftLint 0.65.1 from mise.' >&2; exit 1; }
-python3 tools/verify-project.py
+if [ "${VEYRANDI_SHARED_PROJECT_CHECK:-}" != 1 ]; then
+    python3 tools/verify-project.py
+fi
 analysis_root="${VEYRANDI_ANALYSIS_OUTPUT_ROOT:-$PWD/.local-output}"
 mkdir -p "$analysis_root"
 analysis_directory=$(mktemp -d "$analysis_root/static-analysis.XXXXXX")
