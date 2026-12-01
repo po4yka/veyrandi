@@ -58,7 +58,7 @@ struct LumenHemLayout: Equatable, Sendable {
     var held: LumenHemFrame?
 
     static func fall(_ part: Double) -> Double {
-        let turn = cos(min(max(part, 0), 1) * Double.pi / 2)
+        let turn = Foundation.cos(min(max(part, 0), 1) * Double.pi / 2)
         return turn * turn
     }
 
