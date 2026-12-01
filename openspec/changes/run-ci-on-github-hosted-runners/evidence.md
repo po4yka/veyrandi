@@ -6,10 +6,12 @@ The audit used main revision `6ce16a496`. The [previous full run](https://github
 | --- | --- |
 | Main test plan | The selector read a real Xcode 27.2 Products directory with Veyrandi, Mac and StoreKit configurations. It selected the Simulator configuration with the eleven expected targets. |
 | Platform analysis | The analysis suites passed 44 tests. An independent iOS job and a host job checked the same complete file union as local analysis. Each checked the compiler evidence for its selected platform. |
-| Partial rerun | The finalizer tests exercised two attempts, artifact digests and member sets, producer identity, twelve receipts and coverage. A later cancelled producer invalidated its earlier successful result. |
+| Partial rerun | The finalizer tests exercised two attempts, artifact digests and member sets, producer identity, twelve receipts and coverage. A later cancelled producer invalidated its earlier successful result. All three finalizer tests also passed in a read-only Linux container. |
 | UI timing | The input contains median durations for 117 methods from 394 passed observations in 51 iPhone UI logs. New methods receive the median known duration. These are local timings. |
+| Native coordinator | The hosted input, coordinator, preflight and budget suites passed 110 tests. The product seal also passed on a fixed integration revision. |
+| Project generation | Five XcodeGen tests passed, including stale output detection. A local copy comparison took 33.0 s with regular copies and 12.13 s with APFS clones. |
 | Workflow syntax | Pinned actionlint and offline zizmor passed. ShellCheck and Ruff passed. |
-| Repository checks | The portable lane passed locally. GitLeaks reported zero findings across 4,184 commits. An incoming-range test also detected a committed and removed synthetic marker. |
+| Repository checks | The portable lane passed locally. An independent Debian/Python 3.13 run passed all 234 selected Linux tests. The three package settings tests ran on macOS. GitLeaks reported zero findings across 4,184 commits. An incoming-range test also detected a committed and removed synthetic marker. |
 | Swift package products | Swift 6.4.2 ran a real package from an empty scratch directory after restoration of only the exact Debug products. A new coverage report contained three files. For this small package the cold check took 138.57 s and the restored check took 13.73 s. |
 | Artifact API | The Linux finalizer's download code verified the GitHub ZIP digest and member list of a retained artifact from run 46604822073. |
 | Specifications | The strict change check passed. The repository check found zero blocking issues in 57 current items and 320 archived items. |
