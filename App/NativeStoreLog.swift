@@ -1,5 +1,5 @@
 import Foundation
-import OSLog
+import os
 
 enum NativeStoreLog {
     private static let logger = Logger(subsystem: "dev.po4yka.veyrandi", category: "store")

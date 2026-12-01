@@ -1,6 +1,5 @@
 public import Foundation
 import Synchronization
-import VeyrandiApplication
 public import VeyrandiCore
 
 public struct NativeTransactionQuery: Hashable, Sendable {

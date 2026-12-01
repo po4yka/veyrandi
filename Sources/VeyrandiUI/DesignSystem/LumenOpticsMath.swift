@@ -1,5 +1,4 @@
 import CoreGraphics
-import Foundation
 
 struct LumenTiltFilter: Sendable {
     var minimumCutoff = 1.0
