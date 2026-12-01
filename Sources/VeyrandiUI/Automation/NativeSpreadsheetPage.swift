@@ -20,7 +20,7 @@
         private enum Failure {
             case access, file
 
-            var message: Text {
+            @MainActor var message: Text {
                 switch self {
                 case .access: Text.shell("Export is unavailable for this book.")
                 case .file:
