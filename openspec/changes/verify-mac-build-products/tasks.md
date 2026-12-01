@@ -1,0 +1,3 @@
+- [ ] 1. Correct and test Mac financial date labels.
+- [ ] 2. Verify the Debug and Release store responses and CI routing.
+- [ ] 3. Reject incomplete desktop runs and test skipped and duplicate results.
