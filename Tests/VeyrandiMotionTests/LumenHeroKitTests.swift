@@ -25,6 +25,17 @@ struct LumenHeroKitTests {
         }
     }
 
+    @Test("The band grows with the tilt and is gone at the neutral position")
+    func bandPresence() {
+        #expect(LumenHeroBand.presence(tilt: 0) == 0)
+        #expect(LumenHeroBand.presence(tilt: 0.003) < LumenHeroBand.least)
+        #expect(abs(LumenHeroBand.presence(tilt: -0.15) - 0.5) < 1e-12)
+        #expect(LumenHeroBand.presence(tilt: 0.3) == 1)
+        #expect(LumenHeroBand.presence(tilt: -1) == 1)
+        let tilts = stride(from: 0.0, through: 1.0, by: 0.05).map { LumenHeroBand.presence(tilt: $0) }
+        #expect(zip(tilts, tilts.dropFirst()).allSatisfy { $0 <= $1 })
+    }
+
     @Test("The band profile ends below one step of an 8 bit channel")
     func bandProfileEnds() throws {
         let profile = LumenHeroBand.profile(peak: 1)
