@@ -838,42 +838,43 @@ def prepare(base, identity, plan_from=None):
         derived = cache / "DerivedData"
         derived.mkdir(mode=0o700)
     try:
-        with OwnedSimulator(identity, ROOT / ".local-output/ci-device", "prepare") as simulator:
-            common = ["xcodebuild", "-jobs", "4", "-destination", "platform=iOS Simulator,id=" + simulator.device,
-                      "-parallel-testing-enabled", "NO"]
-            build = common + ["-project", str(ROOT / "Veyrandi.xcodeproj"), "-scheme", "Veyrandi",
-                              "-configuration", "Debug", "-disableAutomaticPackageResolution",
-                              "-onlyUsePackageVersionsFromResolvedFile", "-derivedDataPath", str(derived),
-                              "-enableCodeCoverage", "YES",
-                              "CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-", "DEVELOPMENT_TEAM=", "build-for-testing"]
-            if logged(build, ROOT / ".local-output/ci-signed-build.log"):
-                raise ValueError("The current signed build-for-testing failed.")
-            products = derived / "Build/Products"
-            master = signed_master(products)
-            # This validates the actual master without changing its environment or Products.
-            child = ROOT / ".local-output/ci-prepare"
-            child.mkdir(mode=0o700)
-            configure_run(master, child / "execution.xctestrun", child / "snapshot-diffs", "unit", "")
-            before = product_state(products)
-            raw_path = cache / "discovery.json"
-            if plan_from is None:
-                command = common + ["-xctestrun", str(master), "-derivedDataPath", str(cache / "EnumerationData"),
+        common = ["xcodebuild", "-jobs", "4", "-parallel-testing-enabled", "NO"]
+        build = common + ["-destination", "generic/platform=iOS Simulator",
+                          "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES", "-project", str(ROOT / "Veyrandi.xcodeproj"), "-scheme", "Veyrandi",
+                          "-configuration", "Debug", "-disableAutomaticPackageResolution",
+                          "-onlyUsePackageVersionsFromResolvedFile", "-derivedDataPath", str(derived),
+                          "-enableCodeCoverage", "YES",
+                          "CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-", "DEVELOPMENT_TEAM=", "build-for-testing"]
+        if logged(build, ROOT / ".local-output/ci-signed-build.log"):
+            raise ValueError("The current signed build-for-testing failed.")
+        products = derived / "Build/Products"
+        master = signed_master(products)
+        # This validates the actual master without changing its environment or Products.
+        child = ROOT / ".local-output/ci-prepare"
+        child.mkdir(mode=0o700)
+        configure_run(master, child / "execution.xctestrun", child / "snapshot-diffs", "unit", "")
+        before = product_state(products)
+        raw_path = cache / "discovery.json"
+        if plan_from is None:
+            with OwnedSimulator(identity, ROOT / ".local-output/ci-device", "prepare") as simulator:
+                command = common + ["-destination", "platform=iOS Simulator,id=" + simulator.device,
+                                    "-xctestrun", str(master), "-derivedDataPath", str(cache / "EnumerationData"),
                                     "-enumerate-tests", "-test-enumeration-style", "flat",
                                     "-test-enumeration-format", "json", "-test-enumeration-output-path", str(raw_path),
                                     "test-without-building"]
                 if logged(command, ROOT / ".local-output/ci-enumeration.log"):
                     raise ValueError("The current compiled SDK discovery failed.")
-                if product_state(products) != before:
-                    raise ValueError("SDK discovery changed the immutable signed products.")
-                entries = decode_discovery(json.loads(raw_path.read_text()))
-                plan = coverage_plan(entries)
-                write_plan(plan, cache / "plan")
-            check_cache(base, identity, products=False)
-            owner.update(products={"path": str(products.relative_to(cache)), "files": before},
-                         master=str(master.relative_to(cache)))
-            seal_discovery(cache, owner)
-            write_json(cache / "owner.json", owner)
-            check_cache(base, identity)
+            if product_state(products) != before:
+                raise ValueError("SDK discovery changed the immutable signed products.")
+            entries = decode_discovery(json.loads(raw_path.read_text()))
+            plan = coverage_plan(entries)
+            write_plan(plan, cache / "plan")
+        check_cache(base, identity, products=False)
+        owner.update(products={"path": str(products.relative_to(cache)), "files": before},
+                     master=str(master.relative_to(cache)))
+        seal_discovery(cache, owner)
+        write_json(cache / "owner.json", owner)
+        check_cache(base, identity)
     except BaseException as error:
         try:
             retain_analysis(base, identity)

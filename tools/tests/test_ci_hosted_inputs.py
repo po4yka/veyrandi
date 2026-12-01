@@ -87,6 +87,23 @@ class StageDiscoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "regular file"):
             self.module.stage_discovery(self.cache, self.source)
 
+    def test_received_plan_builds_without_creating_a_simulator_before_execution(self):
+        commands = []
+        def stop_after_build(command, _path):
+            commands.append(command)
+            return 1
+        with patch.object(self.module, "require_gate"), \
+             patch.object(self.module, "check_cache", return_value=(self.cache, {})), \
+             patch.object(self.module, "stage_discovery"), \
+             patch.object(self.module, "OwnedSimulator", side_effect=AssertionError("build created a device")), \
+             patch.object(self.module, "logged", side_effect=stop_after_build), \
+             patch.object(self.module, "retain_analysis"), patch.object(self.module, "retain_facts"):
+            with self.assertRaisesRegex(ValueError, "signed build-for-testing failed"):
+                self.module.prepare(self.root / "base", {}, plan_from=self.source)
+        self.assertIn("generic/platform=iOS Simulator", commands[0])
+        self.assertIn("ARCHS=arm64", commands[0])
+        self.assertFalse((self.root / ".local-output/ci-device").exists())
+
     def test_prepare_with_a_bad_plan_source_fails_before_any_build(self):
         with patch.object(self.module, "require_gate"), \
              patch.object(self.module, "check_cache", return_value=(self.cache, {})), \
