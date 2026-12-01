@@ -12,11 +12,22 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var state
         @Environment(\.nativeDevicePreferences) private var preferences
-        @State private var choosing = false
         @Environment(\.nativeSpreadsheetAccess) private var spreadsheetAccess
+        @State private var choosing = false
         @State private var failure: Failure?
-        private enum Failure { case access, file }
         @State private var busy = false
+
+        private enum Failure {
+            case access, file
+
+            var message: Text {
+                switch self {
+                case .access: Text.shell("Export is unavailable for this book.")
+                case .file:
+                    Text.shell("The file was not delivered. Check that the folder is still there, then try again.")
+                }
+            }
+        }
 
         private static let folderKey = "native.spreadsheet.folder", lastKey = "native.spreadsheet.last"
 
@@ -51,14 +62,8 @@
                             }
                             .accessibilityIdentifier("native.sheets.last")
                         }
-                        if failure == .access {
-                            Text.shell("Export is unavailable for this book.")
-                                .accessibilityIdentifier("native.sheets.failed")
-                        } else if failure == .file {
-                            Text.shell(
-                                "The file was not delivered. Check that the folder is still there, then try again."
-                            )
-                            .accessibilityIdentifier("native.sheets.failed")
+                        if let failure {
+                            failure.message.accessibilityIdentifier("native.sheets.failed")
                         }
                     } footer: {
                         Text.shell("Each month has one file. A new delivery replaces it with the current records.")
