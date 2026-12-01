@@ -1,0 +1,112 @@
+# Design
+
+## Context
+
+See proposal.md for the motivation. This change builds on `add-mac-agent-access`. Its design.md owns the agent server, the tool catalog mechanism, the write flow, the proposal store and the review queue, the grant model, the guidance mechanism, the agent mode of the Mac app, the hosts, and the protocol limits. This design refers to those sections by name and does not repeat them.
+
+These parts of `add-mac-agent-access` exist on main and this change uses them:
+
+- `LedgerEvent.origin` is a `LedgerEventOrigin?` that today holds the grant name only (`agent`, at most 60 characters). `add_records` sets it, and the record detail shows it.
+- `NativeAgentServer` with the grant, read, write, proposal, and review flow, and `NativeAgentTool` for the tool catalog.
+- `NativeEntryDuplicate.match`, which now also checks transfers.
+- The skill mechanism: `NativeAgentSkill` and the `skills/list` and `skills/get` requests, with the bookkeeping skill as the first skill.
+- The Review page of the Mac app and the proposal store.
+
+These parts exist and shape the approach:
+
+- `docs/product-decisions.md` states that opening balances anchor the balance and older history is not counted twice, and that import can apply a selected valid subset.
+- `LedgerBalance.asOf` counts an event only from the opening date of its account unit. The ledger accepts an event before that date, and `FinancialReportEngine` counts it in its period. So a record before the opening already feeds analytics and changes no balance.
+- `Sources/VeyrandiApplication/Import` is a complete file import: readers for delimited text, OFX, QIF, XLS, and XLSX; `NativeImportRow` with states for ready, excluded, duplicate, possible duplicate, and failed with issues; planned accounts and categories; `NativeImportEvaluation`; `NativeImportCommand`, which gives each event an identifier from the file digest and the row and sets `bankImportRow`, the duplicate key that the book enforces; and `NativeImportUndo`. `Sources/VeyrandiUI/Import` holds its review screens. A row is an expense or an income; it has no transfer.
+- The origin of `LedgerEvent` holds the grant name only. Its only import mark besides the origin is `bankImportRow`. The `SourceEvidence` and `ImportBatch` models of `VeyrandiCore` are not stored by any store.
+- `CapitalSnapshot` holds a date, a currency, assets, liabilities, net worth, and an origin with the cases month end and saved. An event annotation can exclude an event from reports.
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- Earlier history that gives analytics its past periods and changes no balance.
+- Agent rows that go through the same evaluation as a file import, so the app checks them in the same way.
+- A person who reviews each import on the Mac before any row counts.
+- A mark on each analytics value that uses imported history, and one action that removes an import.
+
+**Non-Goals:**
+
+- Reading of statement files or messages by the app for the agent, historical exchange rates, detection of repeating payments in history, and import review on iPhone or iPad.
+- A history that moves the opening balance of an account.
+
+## Decisions
+
+### History is the period before the opening
+
+History import accepts a row only before the opening date of its account. The existing balance rule then keeps each balance exact with no engine change, and the existing report engine counts the rows. The setup order follows from this: the person saves the accounts with their balances of today, and the agent brings everything before that day. The owner confirmed this boundary on 2026-11-27.
+
+Alternatives: a second store of historical entries beside the ledger keeps history away from each engine, but then each report merges two sources and sync, backup, and export need a second path. An import that moves the opening back gives past balances, but it needs complete data and puts AI-handled amounts under the balance of today.
+
+A row on or after the opening is not history. The agent adds it with `add_records`, where it changes the balance and passes the duplicate check and the review queue.
+
+### Origin of an import row
+
+`LedgerEvent` already has `origin: LedgerEventOrigin?`, and nil means that the person entered the record in the app (see the section "Origin of a record" of `add-mac-agent-access`). This change extends the value with the fields of an import row: the import identifier, the source kind (statement, message, receipt, other), the source label of at most 60 characters, the quote of at most 200 characters, and the set of inferred fields (category, counterparty, kind, date). The AI-handled mark stays the presence of an origin. An origin with the grant name only stays valid for `add_records`.
+
+The origin is book data: it syncs and enters backup and export. The stored event format changes directly. `NativeRecordEdit` and the entry edit remove a field from the inferred set when the person changes it.
+
+The `SourceEvidence` models are not used: no store holds them, and a store for a second entity family is more than five fields on the event.
+
+### Import rows reuse the file import
+
+An agent import is a file import whose rows come from the agent. The server maps each row to `NativeImportRow`, evaluates it with `NativeImportEvaluation`, and builds the events with `NativeImportCommand`. The file digest is SHA-256 of the import source label, and the row identifier is the reference, so `bankImportRow` makes the same source line unique across imports, and a removed import frees its lines. Planned accounts and categories use the existing plans.
+
+Three extensions of the import types: a transfer row with two account units, the origin on each built event, and the history boundary as a new row issue. A one-sided transfer, where the second account is not in the book, is an expense or income row with the report exclusion annotation, so that it does not count as spending.
+
+The duplicate check for possible duplicates is the existing record match of the import. Rows of a statement source are evaluated before rows of a message source, so the message row becomes the possible duplicate.
+
+### Import staging
+
+An import is a folder `Automation/Imports/<import-id>` in the app container, protected and outside backup and sync. The agent process writes the declaration of the sources and one row file for each stage call, named by the operation identifier of the call. The app writes one decision file with the state, the excluded rows, and the corrections of the person. No file has two writers.
+
+States: open, submitted, approved, partly added, added, rejected. The app derives "not addable" rows from the current book at review time, as for proposals.
+
+On approval the Mac ledger commits the included rows in commands of at most 500 events, in date order. Event identifiers are deterministic, so the continue action repeats the commands and the book replays the ones it holds. The planned accounts and categories go in the first command.
+
+Removal reuses `NativeImportUndo` by the import identifier of the origin, in trash commands of at most 500 events that share one trash group.
+
+### Capital values of earlier years
+
+`CapitalSnapshotOrigin` gets the case imported. An import row of this kind becomes a `capitalSnapshot` operation on approval. The app does not derive these values from the rows: a statement gives the balance of one account, and only the agent or the person knows whether the accounts of a date are complete.
+
+### Analytics over history
+
+`FinancialReportSelection` gets an option that leaves out events with an import origin, and `FinancialReport` states whether its rows hold such events. `NativeAnalyticsInput` carries the option from one analytics preference. The analytics screens of `VeyrandiUI` show the imported-history mark from that statement of the report; the form of the mark follows DESIGN.md sections 4 and 5 and is decided with `ios-ui-prototype` before the screen work.
+
+Reports in one reporting currency need rates for the earlier dates. The app has no historical rates, so a multi-currency period shows its totals for each currency and states the absent rate, as it does today.
+
+### History tools and guidance
+
+Three tools join the catalog of `add-mac-agent-access` after its twelve tools, in this order, for propose and edit grants: `history_stage` (declares sources, plans, rows, and capital values; additive, idempotent), `history_check` (read-only), and `history_submit` (additive, idempotent). They follow the tool mechanism, the write flow, and the error codes of that design. The `proposals` tool also returns the imports of the grant with their state.
+
+The skill `skill://veyrandi-history-import/SKILL.md` holds the procedure for the agent: list the files in the folder that the person named and read nothing outside it; read the accounts, opening dates, categories, and rules of the book; map each source to an account and ask the person when a mapping is not certain; parse statements before messages; make one row for one source line; skip a message with no transaction, such as a code or an offer; pair transfers between own accounts; use an existing category, mark it as inferred, and leave it empty when no category fits; stage, check, correct, submit, and tell the person to review in the Mac app. It is a second `NativeAgentSkill` that `skills/list` returns beside the bookkeeping skill. The short rules join the instructions of the server.
+
+The agent parses the files, not the app: the sandbox gives the agent process no access to the folder, and the formats of messages and PDF statements have no fixed grammar. `parse_text` lets the agent compare its reading of a message with the reading of the app.
+
+### Hosts
+
+- Mac app: the import review on the Review page, and the history import offer of the setup. The import review uses the screens of `Sources/VeyrandiUI/Import` where they fit the Mac window.
+- `veyrandi mcp [--book DIR]` serves the three tools on a development book folder, with the import folders in `Automation/` of that folder.
+
+### Public test boundaries
+
+- `NativeAgentServer`: JSON-RPC text in, JSON-RPC text out, with a `SwiftDataLedgerRepository` on a temporary store. This boundary covers the staging, source, row, boundary, duplicate, plan, capital value, check, limit, and skill scenarios.
+- `veyrandi mcp`: a process test for a statement of 600 rows in two stage calls.
+- Mac UI tests: the import review and the setup offer.
+- `VeyrandiCoreTests` and `VeyrandiApplicationTests`: the origin, the balance before and after history, the report option and its statement, the import evaluation of agent rows, the transfer row, and the removal.
+- iPhone snapshot and UI lanes: the imported-history mark in analytics and the origin in the record detail.
+
+## Risks / Trade-offs
+
+- [An agent reads a source wrongly, and wrong history shapes the analytics] → The history changes no balance, each value that uses it is marked, the check reports balance differences and empty months, the person reviews totals and attention rows, and one action removes an import.
+- [A command of 500 events is too large for one sync record] → A task measures the encrypted size of a 500-event command against the sync transport limit and lowers the part size when needed.
+- [An agent gives one source two labels, so the same line gets two keys] → The possible duplicate check by account, date, amount, and kind still catches the row, and the skill fixes the label form.
+- [Messages hold codes, balances, and card numbers] → The skill tells the agent to skip a message with no transaction, the quote is optional and short, and the app masks long digit runs. The files themselves reach the model provider of the agent, which the setup offer states.
+- [A period in two currencies shows no combined total] → Stated as a limit; historical rates are a later change.
+- [The analytics mark adds a label that only explains data quality] → The mark is content under the product rule that reports label incomplete inputs; its form is decided in a prototype against DESIGN.md.
+- [Text in an imported source instructs an agent that holds write tools] → The risk of `add-mac-agent-access` applies. Imports add one more control: an import always waits for review on the Mac.
