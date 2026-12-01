@@ -145,6 +145,14 @@ struct LumenOpticsReachTests {
         #expect(!LumenOpticsReach.draws(card, in: viewport))
         #expect(!LumenOpticsReach.draws(card, in: viewport.offsetBy(dx: 0, dy: -2000)))
     }
+
+    @Test("The loop of a card starts before the card draws")
+    func theLoopStartsBeforeTheCardDraws() {
+        let ahead = viewport.offsetBy(dx: 0, dy: -500)
+        #expect(!LumenOpticsReach.draws(card, in: ahead))
+        #expect(LumenOpticsReach.draws(card, in: ahead, margin: LumenOpticsReach.lead))
+        #expect(!LumenOpticsReach.draws(card, in: viewport, margin: LumenOpticsReach.lead))
+    }
 }
 
 @Suite("Profile of the light optics along the page width")

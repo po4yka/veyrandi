@@ -22,6 +22,7 @@
         @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.displayScale) private var displayScale
+        @Environment(\.lumenClock) private var clock
         @State private var loop = LumenLoop()
 
         private static let seed = CGPoint(x: .random(in: 0...64), y: .random(in: 0...64))
@@ -44,9 +45,9 @@
                 ZStack {
                     let top = proxy.safeAreaInsets.top
                     let reach = 420 - 240 * scrolled
-                    TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused)) { context in
+                    LumenClockSource(clock: clock, paused: paused) { date in
                         field(
-                            time: reduceMotion ? 0 : Self.time(loop.time(at: context.date)), top: top,
+                            time: reduceMotion ? 0 : Self.time(loop.time(at: date)), top: top,
                             reach: reach, crown: Self.crown * strength, base: Self.base * strength)
                     }
                     .id(mood)
@@ -97,6 +98,7 @@
         @State private var scroll = LumenScroll()
         @State private var onScreen = false
         @State private var cover = LumenCover()
+        @State private var clock = LumenClock()
         @State private var inSheet: Bool?
         @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         @State private var hot = LumenLoop.isHot(ProcessInfo.processInfo.thermalState)
@@ -143,6 +145,9 @@
                                 .animation(Motion.settle(Motion.reduced), value: onScreen)
                         }
                         LumenCoverProbe(onChange: { cover.isCovered = $0 }, onSheet: { inSheet = $0 })
+                        if !plain {
+                            LumenClockSource(clock: clock, paused: !animated) { _ in Color.clear }
+                        }
                     }
                     .accessibilityHidden(true)
                 }
@@ -156,6 +161,8 @@
                     hot = LumenLoop.isHot(ProcessInfo.processInfo.thermalState)
                 }
                 .onDisappear { onScreen = false }
+                .onChange(of: animated, initial: true) { clock.driven = animated }
+                .environment(\.lumenClock, clock)
                 .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
                     Task { @MainActor in lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled }
                 }

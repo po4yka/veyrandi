@@ -218,6 +218,9 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   together. `LumenLoop` holds its time.
   `LumenHeroClock` gives a hero its loop time at 30 frames each second. The
   time does not jump after a stop or after a change of speed.
+  **Owner decision (2026-12-01):** a page has one clock (`LumenClock`). The
+  light, the light of each card, and each hero loop of the page draw in the
+  same frames, so the display shows 30 frames each second and not 60.
 - A tilt moves one highlight band across a hero thread bundle. **Owner
   decision (2026-11-29):** the band changes a thread by 25 % at most, for each
   hero bundle (`LumenHeroBand.limit`). In light appearance the band makes a

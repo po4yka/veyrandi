@@ -255,7 +255,7 @@ Gate 5 for the current: 13.0 % against 12.5 %, in one trace.
 
 Findings:
 
-- **The light alone can show 60 frames each second.** The page light and the cards have separate timelines of 30 frames each second. The cards are made after the page, so their timelines do not start with the timeline of the page light. In three of nine traces of the light only (the old and the new app) the display showed 60 frames each second for a part or for the whole of the trace; this costs 4 to 5 points. In one trace the frames went from 60 to 30 with no event.
+- **The light alone can show 60 frames each second.** The page light and the cards have separate timelines of 30 frames each second. The cards are made after the page, so their timelines do not start with the timeline of the page light. In three of nine traces of the light only (the old and the new app) the display showed 60 frames each second for a part or for the whole of the trace; this costs 4 to 5 points. In one trace the frames went from 60 to 30 with no event. The next record corrects this.
 - **Not measured:** the animation of a card that changes its size (a change of the chart mode) was not compared in a video, because a geometry group changes how such an animation reaches the content; the UI test of that change passes. Dark appearance, a Release build, and each other root were not traced with the correction. A second trace of the hero loop only with the correction did not record: the recorder of Instruments did not find the app process in 17 of 57 recordings of this work.
 - **The draw of the shader layers is 5 % to 6 % and did not change.** In light appearance the page light has two layers (the tint and the bright cores), and a card has two (the pane and its bright line). Each layer that changes is drawn on the main thread, about 0.5 ms for each frame of a layer.
 
@@ -269,8 +269,34 @@ Tried and not kept:
 Options that need a decision of the owner, because they change the look or the structure:
 
 - **A lower frame rate of the light.** The cost of the light goes with its frames, so 20 frames each second is about two thirds of the cost. This is an estimate; it was not measured.
-- **One clock for the light and each hero loop.** It removes the 60 frames each second (4 to 6 points in the launches that have them), at a fixed cost of about 2 points for the layout pass of UIKit. It changes `LumenHeroClock`, which each root uses.
+- **One clock for the light and each hero loop.** The owner selected it on 2026-12-01; the next record has the result.
 - **One layer for the page light and the light of each card,** drawn by the page. It removes the timelines of the cards and the separate shader layers of a card. It is a new structure of the card surface; it was not built and not measured.
+
+### One clock for each page (2026-12-01)
+
+The owner selected one clock for the light and each hero loop. A page has one `LumenClock`: one `TimelineView` of 30 frames each second moves it, and the optics light, each card, and each hero loop of the page read its date. The plain light of the Analytics, Capital, Planning, and Transactions roots draws in the timeline that moves the clock. A card that is more than 240 points from the viewport does not read the clock. No shader changed, and the picture of a frame is the same: only the time at which each loop draws changes.
+
+Each value is a trace of 12 seconds at rest in a nominal thermal state, iPhone 17 Pro Max, optimized Debug build, the example book in a separate test store. "Before" is `main` with the correction of the page light above.
+
+| Root | Before | One clock | Frames each second with one clock |
+| --- | --- | --- | --- |
+| Overview, the two loops | 27.7 % | 27.5 %, 27.7 % | 30 |
+| Overview, the light only | 17.2 % to 19.0 % (earlier series) | 18.0 %, 18.1 % | 30 |
+| Overview, the hero only | 14.0 % | 14.6 % | 30 |
+| Analytics | 10.6 % at 30 frames; 13.1 % at 60 frames (earlier series) | 11.1 % | 30, the first 2 seconds 39 to 47 |
+| Capital | 7.3 % | 7.4 % | 30 |
+| Planning | 7.0 % | 7.1 %, 7.5 % | 30 |
+
+- **The phase is fixed.** Each of the 9 traces with one clock had 30 frames each second, except the first 2 seconds of one Analytics trace. Before, about one launch of three showed up to 60 frames each second for a part of the trace: on that day a trace of the two loops on Overview (34.7 %), one of the light only (24.2 %), and one of the Analytics root (13.1 %).
+- **The cost at 30 frames each second did not change.** The gain is the cost of the second phase in the launches that had it: 4 to 6 points on Overview and about 2 points on Analytics.
+- **The hero alone moves the page clock** when the page light stops (the probe `-overview-probe-stop light`), so that trace has the cost of an observable value with a reader: 14.6 % against 14.0 %. In the app the light and a hero stop for the same conditions.
+
+Tried and not kept:
+
+- **Each loop as a reader of the clock, also the plain light.** The Planning root then cost 9.3 % and 9.4 % in place of 7.5 %: a change of an observable value with a reader goes through a layout pass of UIKit (`layoutSublayersOfLayer`, about 2 %). The plain light now draws in the timeline that moves the clock, so a root with no hero has no reader.
+- **The optics tint of the page as the timeline that moves the clock.** The light and the two loops cost the same, but the display showed 31 to 37 frames each second in some seconds.
+
+Not measured: the clock in dark appearance, in a Release build, on the Transactions root, and with a scroll.
 
 ## Limits of this evidence
 
