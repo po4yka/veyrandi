@@ -54,6 +54,8 @@ jobs:
       - name: Set up pinned Apple tools
         timeout-minutes: 10
         uses: ./.github/actions/apple-setup
+        with:
+          tools: xcodegen swiftlint python node actionlint zizmor gitleaks ruff shellcheck git-lfs
       - name: Install locked workflow dependencies
         timeout-minutes: 5
         run: npm ci --ignore-scripts --no-audit --no-fund
@@ -107,6 +109,8 @@ jobs:
       - name: Set up pinned Apple tools
         timeout-minutes: 10
         uses: ./.github/actions/apple-setup
+        with:
+          tools: xcodegen swiftlint python
       - name: Bind current source and host
         timeout-minutes: 2
         run: python3 tools/ci-ios.py identity --output .local-output/ci-identity.json
@@ -184,6 +188,8 @@ jobs:
       - name: Set up pinned Apple tools
         timeout-minutes: 10
         uses: ./.github/actions/apple-setup
+        with:
+          tools: python
       - name: Bind current source and host
         timeout-minutes: 2
         run: python3 tools/ci-ios.py identity --output .local-output/ci-identity.json
@@ -260,6 +266,8 @@ jobs:
       - name: Set up pinned Apple tools
         timeout-minutes: 10
         uses: ./.github/actions/apple-setup
+        with:
+          tools: python
       - name: Bind current source and host
         timeout-minutes: 2
         run: python3 tools/ci-ios.py identity --output .local-output/ci-identity.json
@@ -329,6 +337,8 @@ jobs:
       - name: Set up pinned Apple tools
         timeout-minutes: 10
         uses: ./.github/actions/apple-setup
+        with:
+          tools: xcodegen python
       - name: Bind current source and host
         timeout-minutes: 2
         run: python3 tools/ci-ios.py identity --output .local-output/ci-identity.json
