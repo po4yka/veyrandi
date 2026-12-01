@@ -4,6 +4,7 @@ The audit used main revision `6ce16a496`. The [previous full run](https://github
 
 | Boundary | Observed check |
 | --- | --- |
+| SwiftPM timeout | A two-product package ran on Xcode 27.2. At the deadline, the report named one unfinished function and its second parameter case. The completed case, argument values, and raw messages were absent. A successful run and a run cancelled with SIGTERM left no report. An unrelated process and its file survived. |
 | Main test plan | The selector read a real Xcode 27.2 Products directory with Veyrandi, Mac and StoreKit configurations. It selected the Simulator configuration with the eleven expected targets. |
 | Platform analysis | The analysis suites passed 44 tests. An independent iOS job and a host job checked the same complete file union as local analysis. Each checked the compiler evidence for its selected platform. |
 | Partial rerun | The finalizer tests exercised two attempts, artifact digests and member sets, producer identity, twelve receipts and coverage. A later cancelled producer invalidated its earlier successful result. All three finalizer tests also passed in a read-only Linux container. |
