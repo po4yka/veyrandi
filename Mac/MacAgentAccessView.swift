@@ -101,7 +101,7 @@ struct MacAgentAccessView: View {
             .accessibilityInputLabels([Text("Copy"), Text("Copy the command for \(client)")])
         } label: {
             Text(verbatim: client)
-            Text(verbatim: text).font(.caption.monospaced()).textSelection(.enabled)
+            Text(verbatim: text).font(.footnote.monospaced()).textSelection(.enabled)
                 .accessibilityIdentifier(identifier)
         }
     }
