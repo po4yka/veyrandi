@@ -22,7 +22,7 @@
 - `LumenPageBackdrop` holds the thermal state next to Low Power Mode and reads it again at `ProcessInfo.thermalStateDidChangeNotification`. No other type decides if the page light moves, so the cards and the responses need no change.
 - The limit is `LumenLoop.isHot`: serious or critical. It is the limit of a hero loop.
 - The light stops and does not fade or hide. `LumenLoop` keeps the time of the loop, so the light continues from the same frame, as it does after a sheet.
-- No DEBUG argument sets the thermal state. The unit test covers the rule. For the check of the whole path, `notifyutil` in the Simulator sets the thermal pressure level of the system, and the app gets the state and its notification as on a device ([testing](../../../docs/testing.md#lumen-hero-kit-coverage)).
+- No DEBUG argument sets the thermal state. The unit test covers the rule. For the check of the whole path, `notifyutil` in the Simulator sets the thermal pressure level of the system, and the app gets the state and its notification as on a device ([testing](../../../../docs/testing.md#lumen-hero-kit-coverage)).
 
 ## Risks / Trade-offs
 
