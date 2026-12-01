@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Classify the exact event diff and select source checks on GitHub Actions."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -72,6 +73,37 @@ def scan_secrets(revisions):
                             "--config", ".gitleaks.toml", "--log-opts=" + log_options, "."])
 
 
+def package_key():
+    root = Path.cwd().resolve()
+    if git("status", "--porcelain", "--untracked-files=normal").strip():
+        return "disabled"
+    graph = json.loads(subprocess.check_output(["swift", "package", "describe", "--type", "json"]))
+    if graph["dependencies"]:
+        return "disabled"
+    inputs = {"Package.swift", "Package.resolved", "tools/check.sh", "tools/ci-source.py",
+              ".github/workflows/ci.yml", ".github/actions/apple-setup/action.yml", ".mise.toml"}
+    target_paths = set()
+    for target in graph["targets"]:
+        directory = Path(target["path"])
+        if (target["type"] not in {"test", "library", "executable"} or directory.is_absolute()
+                or ".." in directory.parts or not directory.parts):
+            return "disabled"
+        if any(not Path(resource["path"]).resolve().is_relative_to(root / directory)
+               for resource in target.get("resources", [])):
+            return "disabled"
+        target_paths.add(directory.as_posix())
+    # Git trees include every source and resource byte, as well as additions, deletions, and modes.
+    files = git("ls-tree", "-r", "-z", "HEAD", "--", *sorted(inputs | target_paths))
+    if not files or any(row.startswith((b"120000 ", b"160000 ")) for row in files.split(b"\0")):
+        return "disabled"
+    identity = [str(root).encode(), files, json.dumps(graph, sort_keys=True).encode()]
+    for command in (["xcrun", "swift", "--version"], ["xcodebuild", "-version"], ["xcode-select", "-p"],
+                    ["xcrun", "--sdk", "macosx", "--show-sdk-path"], ["xcrun", "--sdk", "macosx", "--show-sdk-build-version"],
+                    ["sw_vers", "-buildVersion"], ["uname", "-m"]):
+        identity.append(subprocess.check_output(command).strip())
+    return "swift-package-" + hashlib.sha256(b"\0".join(identity)).hexdigest()
+
+
 def github(path):
     return json.loads(subprocess.check_output(["gh", "api", path], stderr=subprocess.DEVNULL, timeout=15))
 
@@ -108,5 +140,7 @@ if __name__ == "__main__":
         sys.exit(scan_secrets(event_range()))
     elif sys.argv[1:] == ["reuse-host"]:
         print("yes" if reuse_host() else "no")
+    elif sys.argv[1:] == ["package-key"]:
+        print(package_key())
     else:
-        sys.exit("Usage: python3 tools/ci-source.py {scope|secrets|reuse-host}")
+        sys.exit("Usage: python3 tools/ci-source.py {scope|secrets|reuse-host|package-key}")

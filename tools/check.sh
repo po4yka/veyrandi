@@ -102,8 +102,14 @@ test "$failed" = 0 || exit 1
 case "$mode" in specs|portable) exit 0 ;; esac
 
 # Concurrent cases must not lose increments in shared profile counters.
-swift test --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage \
+set -- swift test --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage \
     -Xswiftc -Xllvm -Xswiftc -instrprof-atomic-counter-update-all -Xswiftc -warnings-as-errors
+if [ "$mode" = host ] && [ "${GITHUB_ACTIONS:-}" = true ] && [ "${VEYRANDI_PACKAGE_CACHE_HIT:-}" = true ]; then
+  # The exact-key cache holds only this toolchain's package products. Each test run owns its counters.
+  rm -rf .build/out/Products/Debug/codecov
+  set -- "$@" --skip-build
+fi
+"$@"
 # SwiftPM in Swift 6.4 exports each test bundle to the same report path, so only the last bundle
 # survives (fixed upstream in swiftlang/swift-package-manager 62c2f8d). Export every bundle at once.
 report="$(swift test --show-codecov-path)"

@@ -94,6 +94,41 @@ class SourceRangeTests(unittest.TestCase):
             ci.scan_secrets(None)
 
 
+    def test_package_key_changes_for_source_edits_and_removed_tests(self):
+        target = Path("Sources/Example")
+        tests = Path("Tests/ExampleTests")
+        target.mkdir(parents=True)
+        tests.mkdir(parents=True)
+        source = target / "Example.swift"
+        source.write_text("let value = 1")
+        test = tests / "ExampleTests.swift"
+        test.write_text("test")
+        self.commit("package")
+        graph = {"dependencies": [], "targets": [{"type": "library", "path": str(target)},
+                                                 {"type": "test", "path": str(tests)}]}
+        actual = subprocess.check_output
+
+        def output(command, **opts):
+            if command[0] == "git":
+                return actual(command, **opts)
+            return json.dumps(graph).encode() if command[0] == "swift" else b"pinned"
+
+        with patch.object(subprocess, "check_output", side_effect=output):
+            cold = ci.package_key()
+            self.assertRegex(cold, "^swift-package-[0-9a-f]{64}$")
+            self.assertEqual(ci.package_key(), cold)
+            source.write_text("let value = 2")
+            self.assertEqual(ci.package_key(), "disabled")
+            self.commit("change source")
+            edited = ci.package_key()
+            self.assertNotEqual(edited, cold)
+            test.unlink()
+            self.commit("remove test")
+            self.assertNotEqual(ci.package_key(), edited)
+            graph["dependencies"] = ["external"]
+            self.assertEqual(ci.package_key(), "disabled")
+
+
 class HostReuseTests(unittest.TestCase):
     def test_only_a_successful_push_host_job_at_this_main_revision_qualifies(self):
         sha = "c" * 40
