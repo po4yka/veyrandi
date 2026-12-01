@@ -965,8 +965,19 @@ class SimulatorOwnershipTests(unittest.TestCase):
                 self.assertFalse(any(entry[:2] == ["simctl", "shutdown"] for entry in self.recorded()))
                 self.assertFalse(any("foreign-device" in entry for entry in self.recorded()))
 
+    def test_cleanup_checks_each_logical_lane_even_after_an_invalid_receipt(self):
+        visited = []
+        def recover(_identity, lane):
+            visited.append(lane)
+            if lane == "ui-0":
+                raise ValueError("untrusted owner")
+        with patch.object(self.module, "cleanup_lane_device", side_effect=recover):
+            with self.assertRaisesRegex(ValueError, "ui-0: untrusted owner"):
+                self.module.cleanup_device(self.identity)
+        self.assertEqual(visited, ["prepare", *self.module.NATIVE_LANES])
+
     def test_failed_delete_remains_recorded_and_explicit_owned_recovery_removes_the_device(self):
-        output = self.root / ".local-output/ci-device"
+        output = self.root / ".local-output/ci-device-ui-0"
         with patch.object(self.module, "ROOT", self.root), patch.dict(os.environ, self.environment):
             with patch.dict(os.environ, {"CI_CONTROL_DELETE_FAILURE": "1"}):
                 with self.assertRaisesRegex(ValueError, "delete"):
@@ -1272,8 +1283,10 @@ class AdmittedPhaseTests(unittest.TestCase):
                         if kwargs.get("start_new_session"): children.append(child)
                         return child
                     def narrow_only(command, *, queries=queries, **kwargs):
-                        expected = ["ps", "-g", str(children[-1].pid), "-o", "pid=,pgid=,uid=,stat="]
-                        if command != expected or kwargs.get("env", {}).get("COMMAND_MODE") != "unix2003":
+                        pid = str(children[-1].pid)
+                        group = ["ps", "-g", pid, "-o", "pid=,pgid=,uid=,stat="]
+                        direct = ["ps", "-p", pid, "-o", "pid=,ppid=,pgid=,uid=,stat="]
+                        if command not in (group, direct) or kwargs.get("env", {}).get("COMMAND_MODE") != "unix2003":
                             raise subprocess.TimeoutExpired(command, kwargs.get("timeout"), output="Broad metadata refused")
                         queries.append(command)
                         return original_run(command, **kwargs)
@@ -1285,7 +1298,7 @@ class AdmittedPhaseTests(unittest.TestCase):
                                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                     self.assertEqual(actual, code)
                     self.assertEqual(children[-1].returncode, code)
-                    self.assertTrue(queries)
+                    self.assertIn(["ps", "-g", str(children[-1].pid), "-o", "pid=,pgid=,uid=,stat="], queries)
                     self.assertIsNone(unrelated.poll(), "Owned metadata must preserve the unrelated live fixture.")
         finally:
             for child in children:
@@ -1398,6 +1411,7 @@ class AdmittedPhaseTests(unittest.TestCase):
 
     def test_unknown_or_foreign_group_metadata_fails_closed_and_reaps_the_child(self):
         original = self.module.subprocess.Popen
+        original_run = self.module.subprocess.run
         for kind in ("malformed", "missing", "foreign", "unknown-state", "other-group"):
             with self.subTest(kind=kind):
                 children = []
@@ -1407,6 +1421,9 @@ class AdmittedPhaseTests(unittest.TestCase):
                     return child
                 def metadata(*args, kind=kind, children=children, **kwargs):
                     pid = children[0].pid
+                    if args[0] == ["ps", "-p", str(pid), "-o", "pid=,ppid=,pgid=,uid=,stat="]:
+                        return original_run(*args, **kwargs)
+                    self.assertEqual(args[0], ["ps", "-g", str(pid), "-o", "pid=,pgid=,uid=,stat="])
                     rows = {"malformed": "not process metadata", "missing": "",
                             "foreign": f"{pid} {pid} {os.geteuid()+1} Z",
                             "unknown-state": f"{pid} {pid} {os.geteuid()} Q",
@@ -1705,30 +1722,59 @@ class WorkflowContractTests(unittest.TestCase):
         chunks = re.split(r"^  ([a-z][a-z0-9-]*):\n", text.split("\njobs:\n", 1)[1], flags=re.MULTILINE)
         return dict(zip(chunks[1::2], chunks[2::2], strict=True))
 
-    def test_normal_workflow_has_twelve_parallel_children_and_separate_source_analysis(self):
+    def test_each_native_lane_has_one_group_build_and_one_result(self):
         jobs = self.jobs()
-        self.assertEqual(set(jobs), {"source", "prepare", "native", "finalize", "record"})
         native = jobs["native"]
+        groups = re.findall(r"- \{group: ([a-z0-9-]+), first: ([\w-]+), second: ([\w-]+)\}", native)
+        self.assertEqual(len({group for group, _, _ in groups}), 6)
+        self.assertCountEqual([lane for _, *pair in groups for lane in pair],
+                              ["ui-" + str(index) for index in range(8)] + ["unit", "e2e", "snapshot", "ipad"])
+        self.assertEqual(native.count("tools/ci-ios.py prepare "), 1)
+        self.assertEqual(native.count("tools/ci-ios.py execute "), 2)
         self.assertIn("fail-fast: false", native)
-        self.assertNotIn("max-parallel", native)
-        self.assertIn("[ui-0, ui-1, ui-2, ui-3, ui-4, ui-5, ui-6, ui-7, unit, e2e, snapshot, ipad]", native)
-        self.assertIn("timeout-minutes: 55", native)
-        self.assertIn("python3 tools/ci-ios.py execute", native)
-        self.assertIn("python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh", jobs["source"])
-        self.assertIn("python3 tools/ci-ios.py run-phase --phase release -- ./tools/verify-release.sh", jobs["source"])
-        self.assertIn("if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}\n        timeout-minutes: 65", jobs["source"])
-        self.assertIn("timeout-minutes: 350", jobs["prepare"])
-        self.assertIn("timeout-minutes: 245", jobs["prepare"])
-        self.assertIn("python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh", jobs["prepare"])
-        # A hosted runner keeps nothing between runs, so every night analyzes all files.
-        header = (ROOT / ".github/workflows/ci.yml").read_text().split("\njobs:\n", 1)[0]
-        self.assertIn('    - cron: "37 1 * * *"\n', header)
-        self.assertNotIn("--changed-since", jobs["prepare"])
-        self.assertIn("python3 tools/ci-ios.py prepare", jobs["prepare"])
-        self.assertIn("ci-discovery-", jobs["prepare"])
-        self.assertIn("--plan-from .local-output/ci-inputs", native)
-        self.assertIn("ci-lane-${{ matrix.lane }}-", native)
-        self.assertIn("merge-multiple: true", jobs["finalize"])
+        self.assertIn("artifact-ids: ${{ needs.prepare.outputs.discovery-id }}", native)
+        self.assertIn('name: ci-group-${{ matrix.group }}-', native)
+        self.assertIn('path: .local-output/ci-facts/results/*.json', native)
+        self.assertIn("matrix.group == 'snapshot-ipad'", native)
+
+    def test_release_and_both_compiler_platforms_are_independent(self):
+        jobs = self.jobs()
+        for name, command in (("release", "./tools/verify-release.sh"),
+                              ("prepare", "./tools/analyze.sh --platform ios"),
+                              ("semantic", "./tools/analyze.sh --platform host")):
+            self.assertIn(command, jobs[name])
+            self.assertNotIn("    needs:", jobs[name])
+            self.assertNotIn("--changed-since", jobs[name])
+        self.assertIn("needs: prepare", jobs["native"])
+        self.assertIn("outputs.artifact-id", jobs["prepare"])
+
+    def test_install_retries_only_an_expired_release_redirect_and_keeps_the_lock(self):
+        script = ROOT / ".github/actions/install-tools/install.py"
+        asset = "https://github.com/owner/tool/releases/download/v1/tool.zip?signed-value"
+        for response, first, second, expected, attempts in (
+            (f"GET {asset} 618 unknown", 1, 0, 0, 2),
+            (f"GET {asset} 618 unknown", 1, 5, 5, 2),
+            (f"GET {asset} 618 unknown", 0, 0, 1, 1),
+            ("GET https://example.org/tool 618", 1, 0, 1, 1),
+            (f"GET {asset} 200 OK", 8, 0, 8, 1),
+        ):
+            with self.subTest(response=response, first=first, second=second), tempfile.TemporaryDirectory() as temp:
+                root = pathlib.Path(temp)
+                (root / "mise.lock").touch()
+                binary = root / "mise"
+                binary.write_text("#!/bin/sh\n"
+                                  'echo "$* cache=${MISE_DOWNLOAD_CACHE:-default}" >> calls\n'
+                                  'if [ "$(wc -l < calls)" -eq 1 ]; then echo "$HTTP"; exit "$FIRST"; fi\n'
+                                  'exit "$SECOND"\n')
+                binary.chmod(0o755)
+                env = {**os.environ, "PATH": temp + os.pathsep + os.environ["PATH"], "TOOLS": "xcodegen",
+                       "HTTP": response, "FIRST": str(first), "SECOND": str(second)}
+                env.pop("MISE_DOWNLOAD_CACHE", None)
+                result = subprocess.run([sys.executable, str(script)], cwd=root, env=env, capture_output=True, text=True)
+                self.assertEqual(result.returncode, expected, result.stderr)
+                calls = ["install --locked xcodegen cache=default", "install --locked xcodegen cache=false"]
+                self.assertEqual((root / "calls").read_text().splitlines(), calls[:attempts])
+                self.assertNotIn("signed-value", result.stdout + result.stderr)
 
     def test_ready_pr_events_keep_main_checks_without_path_skips(self):
         header = (ROOT / ".github/workflows/ci.yml").read_text().split("\njobs:\n", 1)[0]
@@ -1742,35 +1788,29 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("  workflow_dispatch:", header)
         self.assertNotRegex(header, r"(?m)^\s+paths(?:-ignore)?:")
 
-    def test_every_private_job_keeps_security_predicate_and_always_finalization(self):
+    def test_source_routing_and_finalization_use_the_trusted_jobs(self):
         jobs = self.jobs()
-        self.assertEqual(set(jobs), {"source", "prepare", "native", "finalize", "record"})
-        for name, job in jobs.items():
-            with self.subTest(name=name):
-                if name in ("prepare", "native", "finalize", "record"):
-                    # Native and recording jobs never run for pull requests, so no fork or bot PR reaches the Apple jobs.
-                    trigger = (
-                        "github.event_name == 'workflow_dispatch' && inputs.record_snapshots"
-                        if name == "record"
-                        else "(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')"
-                    )
-                    self.assertIn(trigger, job)
-                    condition = re.search(r"(?m)^    if: (.+)$", job)[1]
-                    self.assertNotIn("pull_request", condition)
-                    self.assertNotIn("'push'", condition)
-                else:
-                    self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", job)
-                    self.assertTrue("!github.event.pull_request.draft" in job,
-                                    f"{name} must defer heavy draft-PR execution")
-                    self.assertIn("dependabot[bot]", job)
-                    self.assertIn("renovate[bot]", job)
-                self.assertIn("runs-on: xcode-27", job)
-                self.assertIn("persist-credentials: false", job)
-                self.assertIn("uses: ./.github/actions/apple-setup", job)
-        self.assertIn("always()", jobs["finalize"])
-        self.assertIn("needs: [source, prepare, native]", jobs["finalize"])
-        self.assertIn("python3 tools/ci-ios.py finalize --identity .local-output/ci-identity.json --inputs .local-output/ci-inputs", jobs["finalize"])
-        self.assertNotIn("fromJSON", jobs["native"])
+        for predicate in ("!github.event.pull_request.draft", "head.repo.full_name == github.repository",
+                          "dependabot[bot]", "renovate[bot]"):
+            self.assertIn(predicate, jobs["route"])
+        self.assertIn("needs: route", jobs["portable"])
+        self.assertIn("needs: route", jobs["source"])
+        self.assertIn("needs.route.outputs.scope == 'full'", jobs["source"])
+        self.assertNotIn("reuse-host", jobs["route"])
+        self.assertIn("python3 tools/ci-source.py host-key", jobs["source"])
+        self.assertIn("python3 tools/ci-source.py reuse-host", jobs["source"])
+        self.assertIn("steps.reuse.outputs.hit != 'yes'", jobs["source"])
+        self.assertIn("Publish verified host identity", jobs["source"])
+        for name in ("release", "prepare", "semantic", "native", "finalize"):
+            self.assertIn("github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'", jobs[name])
+            self.assertIn("!inputs.record_snapshots", jobs[name])
+        final = jobs["finalize"]
+        self.assertIn("always()", final)
+        self.assertIn("needs: [route, portable, source, release, semantic, prepare, native]", final)
+        self.assertIn("python3 tools/finalize-hosted.py", final)
+        self.assertIn('all(.[]; .result == "success")', final)
+        self.assertNotIn("apple-setup", final)
+        self.assertTrue(all("persist-credentials: false" in job for job in jobs.values()))
 
     def test_recording_has_an_explicit_separate_candidate_route(self):
         jobs = self.jobs()
@@ -1783,15 +1823,18 @@ class WorkflowContractTests(unittest.TestCase):
     def test_diagnostics_use_supported_metadata_and_independent_phase_bounds(self):
         action = (ROOT / ".github/actions/retain-ios-results/action.yml").read_text()
         self.assertNotIn("timeout-minutes:", action)
-        for name, limit, phase in [("Retain compact test diagnostics", 3, "compact"),
-                                   ("Export failed-test image and text diagnostics", 5, "failures"),
-                                   ("Retain test results and diagnostics", 10, "full")]:
-            for job in self.jobs().values():
-                statement = job.split("      - name: " + name + "\n", 1)[1].split("\n      - name:", 1)[0]
-                self.assertIn("if: always()", statement)
-                self.assertIn("timeout-minutes: " + str(limit), statement)
-                self.assertIn("phase: " + phase, statement)
-        self.assertEqual(action.count("if: ${{ always()"), 5)
+        for job in self.jobs().values():
+            for statement in job.split("      - name: ")[1:]:
+                if "uses: ./.github/actions/retain-ios-results" in statement:
+                    phase = re.search(r"phase: (compact|failures|full)", statement)[1]
+                    self.assertIn("if: always()", statement)
+                    self.assertIn("timeout-minutes: " + {"compact": "3", "failures": "5", "full": "10"}[phase],
+                                  statement)
+        native = self.jobs()["native"]
+        for suffix in ("first", "second"):
+            for phase in ("compact", "failures"):
+                self.assertIn("phase: " + phase + "\n          suffix: ${{ matrix." + suffix + " }}", native)
+        self.assertIn("phase: full\n          suffix: ${{ matrix.group }}", native)
 
     def test_normal_security_gates_scan_composite_action_definitions(self):
         command = "zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github"
@@ -1855,7 +1898,8 @@ class ExecutionSelectionTests(unittest.TestCase):
         master = products / "master.xctestrun"
         master.write_text("controlled configuration")
         (self.root / ".local-output").mkdir()
-        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"}}
+        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"},
+                 "discovery": {"sha256": "d" * 64}}
         plan = {"batches": [], "lanes": {"ui-0": inventory("Original/testFailed()")}}
         receipt_path = self.root / ".local-output/ci-child-ui-0/receipt.json"
         observed = []
@@ -1892,14 +1936,16 @@ class ExecutionSelectionTests(unittest.TestCase):
         self.assertEqual(observed, ["native interrupted", "owned cleanup"])
         self.assertEqual(json.loads((cache / "results/ui-0.json").read_text()), receipt)
 
-    def test_only_ui_batches_stage_the_capture_fixtures_on_the_owned_device_before_the_tests(self):
+    def test_only_batches_with_a_file_or_photo_picker_consumer_stage_fixtures(self):
         self.module.ROOT = self.root
         cache = self.root / "cache"
         (cache / "Products").mkdir(parents=True)
         (cache / "Products/master.xctestrun").write_text("controlled configuration")
         (self.root / ".local-output").mkdir()
-        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"}}
-        plan = {"batches": [{"id": "ui-0", "inventory": inventory("Original/testFailed()")}],
+        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"},
+                 "discovery": {"sha256": "d" * 64}}
+        plan = {"batches": [{"id": "ui-0", "inventory": []},
+                            {"id": "ui-1", "inventory": inventory("OtherTests/testExample()")}],
                 "lanes": {"unit": inventory("Original/testFailed()")}}
 
         class Simulator:
@@ -1908,7 +1954,9 @@ class ExecutionSelectionTests(unittest.TestCase):
             def __enter__(self): return self
             def __exit__(self, *_args): pass
 
-        for lane, staged, code in (("ui-0", True, 0), ("ui-0", True, 1), ("unit", False, 0)):
+        for lane, consumer, code in (("ui-0", "NativeEntryTests", 0), ("ui-0", "NativeOwnerImageUITests", 0),
+                                     ("ui-0", "NativeSectionSheetTests", 1), ("ui-1", None, 0), ("unit", None, 0)):
+            plan["batches"][0]["inventory"] = inventory(f"{consumer}/testPicker()")
             commands = []
 
             def record(command, _path, _environment=None, *, commands=commands, code=code):
@@ -1931,7 +1979,7 @@ class ExecutionSelectionTests(unittest.TestCase):
                 with self.assertRaises(ValueError if code else self.module.CIInterrupted):
                     self.module.execute(self.root / "cache-base", {}, lane)
                 stage = [sys.executable, "tools/stage-ui-fixtures.py", "controlled-device"]
-                self.assertEqual(commands, [stage] if code else [stage, ["native"]] if staged else [["native"]])
+                self.assertEqual(commands, [stage] if code else [stage, ["native"]] if consumer else [["native"]])
             for path in (self.root / ".local-output").iterdir():
                 self.module.shutil.rmtree(path)
             self.module.shutil.rmtree(cache / "results")
@@ -1979,7 +2027,8 @@ class NativeCoverageTests(unittest.TestCase):
         (cache / "Products").mkdir(parents=True)
         (cache / "Products/master.xctestrun").write_text("controlled configuration")
         (self.root / ".local-output").mkdir(exist_ok=True)
-        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"}}
+        owner = {"master": "Products/master.xctestrun", "products": {"path": "Products"},
+                 "discovery": {"sha256": "d" * 64}}
         plan = {"batches": [], "lanes": {"unit": inventory("Rules/testOriginal()")}}
         return cache, owner, plan
 
@@ -2021,6 +2070,7 @@ class NativeCoverageTests(unittest.TestCase):
         receipt = self.run_lane(cache, owner, plan, 0)
         self.assertEqual(receipt["exit_code"], 0)
         self.assertEqual(receipt["coverage"], {"App/A.swift": [2, 4]})
+        self.assertEqual(receipt["discovery_sha256"], owner["discovery"]["sha256"])
 
     def test_a_failed_coverage_extraction_fails_the_lane_and_keeps_the_receipt(self):
         cache, owner, plan = self.lane_fixture()

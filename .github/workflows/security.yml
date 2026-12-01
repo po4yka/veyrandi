@@ -1,7 +1,9 @@
 name: Security
 
-# tools/check.sh already runs the secret scan and workflow checks on every PR; this adds nightly npm advisories.
 on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   schedule:
     - cron: "7 1 * * *"
   workflow_dispatch:
@@ -15,6 +17,7 @@ concurrency:
 
 jobs:
   secrets:
+    if: ${{ github.event_name != 'pull_request' }}
     name: Scan Git history for secrets
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -25,15 +28,16 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Install pinned secret scanner
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        uses: ./.github/actions/install-tools
         with:
           version: 2026.11.7
-          install_args: gitleaks
+          tools: gitleaks
           cache: false
       - name: Reject committed secrets
         run: gitleaks git --no-banner --redact --exit-code 1 --config .gitleaks.toml .
 
   npm-audit:
+    if: ${{ github.event_name != 'pull_request' }}
     name: Audit locked npm dependencies
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -43,15 +47,16 @@ jobs:
         with:
           persist-credentials: false
       - name: Install pinned Node
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        uses: ./.github/actions/install-tools
         with:
           version: 2026.11.7
-          install_args: node
+          tools: node
           cache: false
       - name: Audit runtime and development packages without install scripts
         run: npm audit --package-lock-only --ignore-scripts --audit-level=high
 
   workflows:
+    if: ${{ github.event_name != 'pull_request' }}
     name: Check workflow syntax and security
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -61,12 +66,52 @@ jobs:
         with:
           persist-credentials: false
       - name: Install pinned workflow validators
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        uses: ./.github/actions/install-tools
         with:
           version: 2026.11.7
-          install_args: actionlint zizmor
+          tools: actionlint zizmor
           cache: false
       - name: Validate workflow syntax
         run: actionlint
       - name: Check workflows and Dependabot without executing them
         run: zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github
+
+  review:
+    name: Scan a bot or fork contribution
+    if: >-
+      ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft &&
+        (github.event.pull_request.head.repo.full_name != github.repository ||
+         github.event.pull_request.user.login == 'dependabot[bot]' ||
+         github.event.pull_request.user.login == 'renovate[bot]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the base tool configuration
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: policy
+          persist-credentials: false
+      - name: Install tools from the base revision
+        uses: ./policy/.github/actions/install-tools
+        with:
+          version: 2026.11.7
+          directory: policy
+          tools: actionlint zizmor gitleaks shellcheck
+          cache: false
+      - name: Check out the proposed merge for scanning
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check contribution history and workflow files
+        working-directory: policy
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          gitleaks git --no-banner --redact --exit-code 1 --config .gitleaks.toml --log-opts="$BASE_SHA..$GITHUB_SHA" ../candidate
+          actionlint_path=$(mise which actionlint)
+          shellcheck_path=$(mise which shellcheck)
+          (cd ../candidate && "$actionlint_path" -shellcheck "$shellcheck_path" -config-file ../policy/.github/actionlint.yaml)
+          zizmor --offline --config .github/zizmor.yml --no-progress --strict-collection --collect workflows actions dependabot -- ../candidate/.github

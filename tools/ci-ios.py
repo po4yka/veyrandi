@@ -18,6 +18,7 @@ import select
 import shutil
 import signal
 import stat
+import statistics
 import subprocess
 import sys
 import time
@@ -26,6 +27,8 @@ import uuid
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 UI_BUNDLE = "VeyrandiUITests"
 BATCH_COUNT = 8
+NATIVE_LANES = (*(f"ui-{index}" for index in range(BATCH_COUNT)), "unit", "e2e", "snapshot", "ipad")
+PICKER_FIXTURE_CLASSES = {"NativeEntryTests", "NativeOwnerImageUITests", "NativeSectionSheetTests"}
 UNIT_BUNDLES = {"Veyrandi" + name + "Tests" for name in (
     "Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence")}
 ALL_BUNDLES = UNIT_BUNDLES | {UI_BUNDLE, "VeyrandiE2ETests", "VeyrandiSnapshotTests"}
@@ -182,7 +185,7 @@ def decode_discovery(raw):
     return sorted(entries, key=lambda item: (item["bundle"], item["identifier"]))
 
 
-def partition(entries):
+def partition(entries, timings=None):
     entries = canonical_inventory(entries)
     classes = collections.defaultdict(list)
     for entry in entries:
@@ -190,9 +193,18 @@ def partition(entries):
     if len(classes) < BATCH_COUNT:
         raise ValueError("Eight nonempty class-atomic UI batches require at least eight discovered classes.")
     batches = [{"id": f"ui-{index}", "inventory": []} for index in range(BATCH_COUNT)]
-    for _name, cases in sorted(classes.items(), key=lambda pair: (-len(pair[1]), pair[0])):
-        batch = min(batches, key=lambda item: (len(item["inventory"]), item["id"]))
-        batch["inventory"].extend(cases)
+    if timings is None:
+        timings = json.loads((ROOT / "config/ci-ui-test-milliseconds.json").read_text())
+    if not timings or any(type(value) is not int or value <= 0 for value in timings.values()):
+        raise ValueError("UI test timings must be positive integer milliseconds.")
+    fallback = statistics.median(timings.values())
+    estimates = {name: sum(timings.get(case["identifier"], fallback) for case in cases)
+                 for name, cases in classes.items()}
+    loads = [0.0] * BATCH_COUNT
+    for name in sorted(classes, key=lambda name: (-estimates[name], name)):
+        index = min(range(BATCH_COUNT), key=lambda index: (loads[index], index))
+        batches[index]["inventory"].extend(classes[name])
+        loads[index] += estimates[name]
     for batch in batches:
         batch["inventory"] = canonical_inventory(batch["inventory"])
     flattened = [entry for batch in batches for entry in batch["inventory"]]
@@ -806,6 +818,20 @@ def cached_plan(cache, owner):
     return plan
 
 
+def signed_master(products):
+    candidates = []
+    for path in products.glob(f"Veyrandi_iphonesimulator{SDK_VERSION}-*.xctestrun"):
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("The signed execution configuration must be a regular file.")
+        configuration = plistlib.loads(path.read_bytes())
+        metadata = configuration.get("__xctestrun_metadata__", {})
+        if metadata.get("ContainerInfo", {}).get("SchemeName") == "Veyrandi" and set(configuration) == ALL_BUNDLES | {"__xctestrun_metadata__"}:
+            candidates.append(path)
+    if len(candidates) != 1:
+        raise ValueError("Expected one signed Veyrandi Simulator configuration with all eleven test bundles.")
+    return candidates[0]
+
+
 def prepare(base, identity, plan_from=None):
     require_gate()
     cache, owner = check_cache(base, identity, products=False)
@@ -824,45 +850,43 @@ def prepare(base, identity, plan_from=None):
         derived = cache / "DerivedData"
         derived.mkdir(mode=0o700)
     try:
-        with OwnedSimulator(identity, ROOT / ".local-output/ci-device", "prepare") as simulator:
-            common = ["xcodebuild", "-jobs", "4", "-destination", "platform=iOS Simulator,id=" + simulator.device,
-                      "-parallel-testing-enabled", "NO"]
-            build = common + ["-project", str(ROOT / "Veyrandi.xcodeproj"), "-scheme", "Veyrandi",
-                              "-configuration", "Debug", "-disableAutomaticPackageResolution",
-                              "-onlyUsePackageVersionsFromResolvedFile", "-derivedDataPath", str(derived),
-                              "-enableCodeCoverage", "YES",
-                              "CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-", "DEVELOPMENT_TEAM=", "build-for-testing"]
-            if logged(build, ROOT / ".local-output/ci-signed-build.log"):
-                raise ValueError("The current signed build-for-testing failed.")
-            products = derived / "Build/Products"
-            masters = list(products.glob("*.xctestrun"))
-            if len(masters) != 1:
-                raise ValueError("Expected exactly one current signed xctestrun configuration.")
-            master = masters[0]
-            # This validates the actual master without changing its environment or Products.
-            child = ROOT / ".local-output/ci-prepare"
-            child.mkdir(mode=0o700)
-            configure_run(master, child / "execution.xctestrun", child / "snapshot-diffs", "unit", "")
-            before = product_state(products)
-            raw_path = cache / "discovery.json"
-            if plan_from is None:
-                command = common + ["-xctestrun", str(master), "-derivedDataPath", str(cache / "EnumerationData"),
+        common = ["xcodebuild", "-jobs", "4", "-parallel-testing-enabled", "NO"]
+        build = common + ["-destination", "generic/platform=iOS Simulator",
+                          "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES", "-project", str(ROOT / "Veyrandi.xcodeproj"), "-scheme", "Veyrandi",
+                          "-configuration", "Debug", "-disableAutomaticPackageResolution",
+                          "-onlyUsePackageVersionsFromResolvedFile", "-derivedDataPath", str(derived),
+                          "-enableCodeCoverage", "YES",
+                          "CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-", "DEVELOPMENT_TEAM=", "build-for-testing"]
+        if logged(build, ROOT / ".local-output/ci-signed-build.log"):
+            raise ValueError("The current signed build-for-testing failed.")
+        products = derived / "Build/Products"
+        master = signed_master(products)
+        # This validates the actual master without changing its environment or Products.
+        child = ROOT / ".local-output/ci-prepare"
+        child.mkdir(mode=0o700)
+        configure_run(master, child / "execution.xctestrun", child / "snapshot-diffs", "unit", "")
+        before = product_state(products)
+        raw_path = cache / "discovery.json"
+        if plan_from is None:
+            with OwnedSimulator(identity, ROOT / ".local-output/ci-device-prepare", "prepare") as simulator:
+                command = common + ["-destination", "platform=iOS Simulator,id=" + simulator.device,
+                                    "-xctestrun", str(master), "-derivedDataPath", str(cache / "EnumerationData"),
                                     "-enumerate-tests", "-test-enumeration-style", "flat",
                                     "-test-enumeration-format", "json", "-test-enumeration-output-path", str(raw_path),
                                     "test-without-building"]
                 if logged(command, ROOT / ".local-output/ci-enumeration.log"):
                     raise ValueError("The current compiled SDK discovery failed.")
-                if product_state(products) != before:
-                    raise ValueError("SDK discovery changed the immutable signed products.")
-                entries = decode_discovery(json.loads(raw_path.read_text()))
-                plan = coverage_plan(entries)
-                write_plan(plan, cache / "plan")
-            check_cache(base, identity, products=False)
-            owner.update(products={"path": str(products.relative_to(cache)), "files": before},
-                         master=str(master.relative_to(cache)))
-            seal_discovery(cache, owner)
-            write_json(cache / "owner.json", owner)
-            check_cache(base, identity)
+            if product_state(products) != before:
+                raise ValueError("SDK discovery changed the immutable signed products.")
+            entries = decode_discovery(json.loads(raw_path.read_text()))
+            plan = coverage_plan(entries)
+            write_plan(plan, cache / "plan")
+        check_cache(base, identity, products=False)
+        owner.update(products={"path": str(products.relative_to(cache)), "files": before},
+                     master=str(master.relative_to(cache)))
+        seal_discovery(cache, owner)
+        write_json(cache / "owner.json", owner)
+        check_cache(base, identity)
     except BaseException as error:
         try:
             retain_analysis(base, identity)
@@ -927,10 +951,11 @@ def execute(base, identity, lane):
     private_directory(output)
     expected = jobs[lane]
     write_json(output / "expected.json", expected)
-    receipt = {"id": lane, "exit_code": 1, "identity": identity, "checkout": str(ROOT)}
+    receipt = {"id": lane, "exit_code": 1, "identity": identity, "checkout": str(ROOT),
+               "discovery_sha256": owner["discovery"]["sha256"]}
     original_error = None
     try:
-        with OwnedSimulator(identity, ROOT / ".local-output/ci-device", lane) as simulator:
+        with OwnedSimulator(identity, ROOT / f".local-output/ci-device-{lane}", lane) as simulator:
             profile = ""
             if lane == "snapshot":
                 profile = subprocess.check_output([sys.executable, "tools/snapshot_environment.py", simulator.device,
@@ -941,13 +966,13 @@ def execute(base, identity, lane):
             result = ROOT / (".local-output/tests-" + lane + "-" + str(uuid.uuid4()) + ".xcresult")
             receipt["result"] = str(result.relative_to(ROOT))
             write_json(output / "receipt.json", receipt)
-            if lane.startswith("ui-"):
-                # The file and photo capture tests open synthetic files and a receipt with the system pickers.
+            if any(item["bundle"] == UI_BUNDLE and item["identifier"].split("/", 1)[0] in PICKER_FIXTURE_CLASSES
+                   for item in expected):
                 if logged([sys.executable, "tools/stage-ui-fixtures.py", simulator.device],
                           output / "stage-ui-fixtures.log"):
                     raise ValueError("UI test fixture staging failed.")
             command = execution_command(configuration, output, simulator.device, lane, expected, result)
-            receipt["exit_code"] = logged(command, ROOT / ".local-output/test-ios.log",
+            receipt["exit_code"] = logged(command, ROOT / f".local-output/test-ios-{lane}.log",
                                           dict(os.environ, TZ="UTC"))
             for section in ("summary", "tests"):
                 path = result.with_name(result.stem + "-" + section + ".json")
@@ -987,6 +1012,19 @@ def execute(base, identity, lane):
             original_error.add_note("Result receipt retention also failed: " + str(retention_error))
 
 
+def verify_native_results(plan, results):
+    count = aggregate(plan, results)
+    print(f"Verified all twelve compiled result inventories: {count} passed leaves.")
+    children = [json.loads(path.read_text()) for path in sorted(results.glob("*.json"))]
+    areas = native_coverage(children)
+    for area, (covered, executable) in sorted(areas.items()):
+        print(f"Native coverage {area}: {covered} of {executable} lines (per file, the best lane).")
+    floors = json.loads((ROOT / "config/native-coverage-floor.json").read_text())["areas"]
+    errors = coverage_errors(areas, floors)
+    if errors:
+        raise ValueError("Native coverage check failed:\n" + "\n".join(errors))
+
+
 def finalize(base, identity, inputs=None):
     require_gate()
     cache, owner = owned_cache(base, identity)
@@ -1020,16 +1058,7 @@ def finalize(base, identity, inputs=None):
         for name in ("SOURCE", "PREPARE", "NATIVE"):
             if os.environ.get("VEYRANDI_" + name + "_RESULT") != "success":
                 raise ValueError("A required workflow job did not succeed: " + name.lower())
-        count = aggregate(plan, cache / "results")
-        print(f"Verified all twelve compiled result inventories: {count} passed leaves.")
-        children = [json.loads(path.read_text()) for path in sorted((cache / "results").glob("*.json"))]
-        areas = native_coverage(children)
-        for area, (covered, executable) in sorted(areas.items()):
-            print(f"Native coverage {area}: {covered} of {executable} lines (per file, the best lane).")
-        floors = json.loads((ROOT / "config/native-coverage-floor.json").read_text())["areas"]
-        errors = coverage_errors(areas, floors)
-        if errors:
-            raise ValueError("Native coverage check failed:\n" + "\n".join(errors))
+        verify_native_results(plan, cache / "results")
     finally:
         purge_cache(base, identity)
 
@@ -1038,7 +1067,7 @@ def record_candidates(identity):
     require_gate()
     if os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch" or os.environ.get("VEYRANDI_RECORD_REQUEST") != "true":
         raise ValueError("Snapshot candidate recording requires the explicit dispatch input.")
-    with OwnedSimulator(identity, ROOT / ".local-output/ci-device", "snapshot") as simulator:
+    with OwnedSimulator(identity, ROOT / ".local-output/ci-device-snapshot", "snapshot") as simulator:
         code = owned_command(["./tools/record-snapshots.sh"],
                              environment=dict(os.environ, VEYRANDI_SIMULATOR_ID=simulator.device))
         if code:
@@ -1047,7 +1076,18 @@ def record_candidates(identity):
 
 
 def cleanup_device(identity):
-    output = ROOT / ".local-output/ci-device"
+    errors = []
+    for lane in ("prepare", *NATIVE_LANES):
+        try:
+            cleanup_lane_device(identity, lane)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            errors.append(f"{lane}: {error}")
+    if errors:
+        raise ValueError("Owned Simulator recovery failed: " + "; ".join(errors))
+
+
+def cleanup_lane_device(identity, lane):
+    output = ROOT / f".local-output/ci-device-{lane}"
     reject_symlink_ancestors(output)
     path = output / "device.json"
     if not path.exists():
@@ -1056,7 +1096,8 @@ def cleanup_device(identity):
     if not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != os.getuid():
         raise ValueError("The saved Simulator owner must be a regular owned file.")
     owner = json.loads(path.read_text())
-    if owner.get("identity") != identity or owner.get("checkout") != str(ROOT) or owner.get("uid") != os.getuid() or owner.get("created") is not True:
+    if owner.get("identity") != identity or owner.get("checkout") != str(ROOT) or owner.get("uid") != os.getuid() \
+            or owner.get("lane") != lane or owner.get("created") is not True:
         raise ValueError("The saved Simulator belongs to another job, host or checkout.")
     if owner.get("device_deleted"):
         return
@@ -1327,8 +1368,7 @@ def main():
             cache.add_argument("--inputs", type=pathlib.Path,
                                help="Directory with the received discovery.json and results/*.json receipts.")
         if name == "execute":
-            cache.add_argument("--lane", choices=tuple(f"ui-{index}" for index in range(BATCH_COUNT)) +
-                               ("unit", "e2e", "snapshot", "ipad"), required=True)
+            cache.add_argument("--lane", choices=NATIVE_LANES, required=True)
     arguments = parser.parse_args()
     try:
         if arguments.command == "decode":

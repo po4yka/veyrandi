@@ -79,6 +79,9 @@ class XcodeWorkerCommandTests(unittest.TestCase):
             else:
                 self.assertEqual(routed[routed.index("-destination") + 1],
                                  "generic/platform=iOS Simulator")
+                if script == "verify-release.sh":
+                    self.assertIn("ARCHS=arm64", routed)
+                    self.assertIn("ONLY_ACTIVE_ARCH=YES", routed)
 
     def test_build_limits_workers(self):
         self.assert_worker_limit("build.sh", "build", "Debug")

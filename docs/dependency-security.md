@@ -59,8 +59,8 @@ version updates remain available.
 [Advanced Security availability](https://docs.github.com/en/get-started/learning-about-github/about-github-advanced-security).
 
 `Security` runs daily at 05:07 Asia/Tbilisi, before the Apple CI nightly, and on
-manual dispatch. All of its jobs use `ubuntu-latest`. Pull requests get the secret scan and the
-workflow checks from `tools/check.sh` in Apple CI.
+manual dispatch. Its Linux jobs also cover ready fork and dependency-bot PRs.
+Ready same-repository changes use the portable source checks.
 
 npm audit checks the whole lock without installation or package scripts.
 Each High or Critical advisory, and an audit that cannot complete, fails the job.
@@ -79,7 +79,7 @@ a push. Before publishing new commits, use the existing committed-history scan:
 `./tools/check.sh` already includes it; reuse a passed scan while that history
 and scanner configuration remain unchanged. This does not require the other
 local CI lanes for every push. The history scan does not inspect uncommitted
-files. Apple CI fetches the full history for pushes to `main`. A detected secret must be revoked; removing
+files. CI scans incoming commits when it can establish the complete range. Unknown ranges use the full history. A detected secret must be revoked; removing
 it from the next commit does not remove it from history.
 
 No Swift or Actions code scanning runs. zizmor covers workflow security. ruff and
@@ -90,8 +90,7 @@ tracer was unsupported upstream on 2026-10-06
 
 Check jobs use `contents: read`. Checkout does not retain credentials.
 PR jobs use `pull_request`. No privileged `pull_request_target`, personal access
-token, or signing secret is required. Apple CI retains its full gate on the
-GitHub-hosted runners; see [continuous integration](ci.md#hosted-runners).
+token, or signing secret is required. Full Apple validation runs nightly and on manual request; see [continuous integration](ci.md#hosted-runners).
 
 No workflow uses a secret. The repository accepts no outside pull requests, and no review workflow exists.
 

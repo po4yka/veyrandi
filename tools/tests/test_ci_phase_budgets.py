@@ -15,12 +15,13 @@ class CIPhaseBudgetTests(unittest.TestCase):
     def test_heavy_steps_cover_admission_unchanged_execution_and_cleanup(self):
         phases = [
             ("source", "Check source, specifications, and tests", 60),
-            ("source", "Verify that Release excludes development galleries", 60),
+            ("release", "Verify that Release excludes development galleries", 60),
             ("prepare", "Build all test targets and run Swift semantic analysis", 240),
             ("prepare", "Sign and discover all eleven test targets", 30),
-            ("native", "Build signed products for this lane", 75),
+            ("native", "Build signed products for this group", 75),
             ("native", "Run exact compiled native inventory", 50),
-            ("finalize", "Verify every child and release current-attempt products", 10),
+            ("native", "Run second compiled native inventory", 50),
+            ("finalize", "Verify successful producers and their exact result union", 10),
             ("record", "Record explicit screenshot candidates", 20),
         ]
         jobs = self.jobs()

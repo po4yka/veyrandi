@@ -41,9 +41,9 @@ class AnalysisPlatformTests(unittest.TestCase):
         return shlex.join(['/toolchain/usr/bin/swiftc', '-target', target, '-sdk', sdk,
                            '-module-name', 'Fixture', *map(str, paths)]) + '\n'
 
-    def run_plan(self):
+    def run_plan(self, *arguments):
         return subprocess.run(['python3', str(PLAN), str(self.scope), str(self.ios), str(self.host),
-                               '--root', str(self.root)], capture_output=True, text=True)
+                               '--root', str(self.root), *arguments], capture_output=True, text=True)
 
     def chosen(self, platform):
         folder = self.root / platform / 'scope'
@@ -56,6 +56,18 @@ class AnalysisPlatformTests(unittest.TestCase):
         self.assertEqual(self.chosen('host'), self.files[-1:])
         self.assertEqual(set(self.chosen('ios')), set(self.files[:-1]))
         self.assertEqual(sorted(self.chosen('host') + self.chosen('ios')), sorted(self.files))
+
+    def test_independent_jobs_verify_the_same_disjoint_file_sets(self):
+        self.host.rename(self.root / 'saved-host.log')
+        ios = self.run_plan('--platform', 'ios')
+        self.assertEqual(ios.returncode, 0, ios.stderr)
+        self.assertFalse((self.root / 'host').exists())
+        self.ios.unlink()
+        (self.root / 'saved-host.log').rename(self.host)
+        host = self.run_plan('--platform', 'host')
+        self.assertEqual(host.returncode, 0, host.stderr)
+        self.assertEqual(self.chosen('host'), self.files[-1:])
+        self.assertCountEqual(self.chosen('ios') + self.chosen('host'), self.files)
 
     def test_host_evidence_is_required_even_if_only_ios_source_changed(self):
         self.select(self.files[:1]); self.host.write_text('')

@@ -115,12 +115,23 @@ def archived_tasks_done(root: Path) -> Finding:
             if re.search(r"^\s*- \[ \]", path.read_text(encoding="utf-8"), re.MULTILINE)]
 
 
+def workflow_job_blocks(body: str) -> dict[str, str]:
+    body = body.partition("\njobs:\n")[2]
+    parts = re.split(r"^  ([a-z][a-z0-9-]*):\n", body, flags=re.MULTILINE)
+    return dict(zip(parts[1::2], parts[2::2], strict=True))
+
+
 @rule("workflow-runner")
 def workflow_runner(root: Path) -> Finding:
-    expected = {".github/workflows/ci.yml": "xcode-27", ".github/workflows/security.yml": "ubuntu-latest"}
-    return [f"{path}: runs-on {value}. Use a GitHub-hosted label: {expected.get(path, 'xcode-27')} (docs/ci.md)."
-            for path, body in workflows(root).items() for value in re.findall(r"^\s+runs-on:\s*(.+?)\s*$", body, re.M)
-            if value != expected.get(path, "xcode-27")]
+    findings = []
+    for path, body in workflows(root).items():
+        for name, block in workflow_job_blocks(body).items():
+            linux = path == ".github/workflows/security.yml" or name in {"route", "portable", "finalize"}
+            expected = "ubuntu-latest" if linux else "xcode-27"
+            runner = re.search(r"^    runs-on: (.+)$", block, re.MULTILINE)
+            if not runner or runner[1] != expected:
+                findings.append(f"{path}: use {expected} for {name} (docs/ci.md).")
+    return findings
 
 
 @rule("workflow-permissions")
@@ -450,23 +461,29 @@ def workflow_jobs(root: Path) -> Finding:
     files = workflows(root)
     ci = files.get(".github/workflows/ci.yml", "")
     findings = []
-    source = re.search(r"^  source:\n(.*?)(?=^  \S)", ci + "\n  end:", re.MULTILINE | re.DOTALL)
+    route = workflow_job_blocks(ci).get("route", "")
     for part in ("pull_request.draft", "head.repo.full_name == github.repository", "dependabot[bot]", "renovate[bot]"):
-        if not source or part not in source.group(1):
-            findings.append(f".github/workflows/ci.yml: the source job must skip a draft, fork, or bot pull request "
+        if part not in route:
+            findings.append(f".github/workflows/ci.yml: the route job must skip a draft, fork, or bot pull request "
                             f"({part}) (docs/ci.md).")
     lfs = tomllib.loads(text(root, ".mise.toml") or "").get("tools", {}).get("git-lfs")
     for version in re.findall(r'git-lfs = "([^"]+)"', ci):
         if version != lfs:
             findings.append(f".github/workflows/ci.yml: git-lfs {version} differs from .mise.toml {lfs} (docs/ci.md).")
     for path, body in files.items():
-        light = path != ".github/workflows/ci.yml"
-        for step in re.split(r"\n\s+- (?=name:|uses:|run:)", body):
-            if "actions/checkout@" in step and light == ("lfs: true" in step):
-                findings.append(f"{path}: {'remove' if light else 'add'} lfs: true in the checkout "
-                                "(docs/ci.md).")
-            if re.search(r"ci-ios\.py (?:cleanup-device|retain-\w+)|retain-ios-results", step) and "if: always()" not in step:
-                findings.append(f"{path}: give the cleanup or diagnostics step if: always() (docs/ci.md).")
+        for name, job in workflow_job_blocks(body).items():
+            for step in re.split(r"\n\s+- (?=name:|uses:|run:)", job):
+                if "actions/checkout@" in step:
+                    if path != ".github/workflows/ci.yml" or name in {"route", "finalize"}:
+                        if "lfs:" in step:
+                            findings.append(f"{path}: omit LFS from {name} (docs/ci.md).")
+                    elif name == "portable":
+                        if "lfs: ${{ needs.route.outputs.scope == 'full' }}" not in step:
+                            findings.append(f"{path}: hydrate LFS for the full portable check (docs/ci.md).")
+                    elif "lfs: true" not in step:
+                        findings.append(f"{path}: hydrate graphics for {name} (docs/ci.md).")
+                if re.search(r"ci-ios\.py (?:cleanup-device|retain-\w+)|retain-ios-results", step) and "if: always()" not in step:
+                    findings.append(f"{path}: give the cleanup or diagnostics step if: always() (docs/ci.md).")
         if "BUILD_GATE_HELD" in body or "build-gate" in body:
             findings.append(f"{path}: a workflow never uses build-gate or sets BUILD_GATE_HELD (docs/ci.md).")
     return findings
@@ -535,8 +552,13 @@ def rules_table(root: Path) -> Finding:
 
 
 class RepositoryRuleTests(unittest.TestCase):
+    def test_document_links(self):
+        self.assertEqual(doc_links(ROOT), [])
+
     def test_this_repository_passes_each_rule(self):
         for name, check in RULES.items():
+            if name == "doc-links":
+                continue
             with self.subTest(rule=name):
                 self.assertEqual(check(ROOT), [], name)
 
@@ -561,11 +583,11 @@ GOOD_PACKAGE = ('platforms: [.iOS(.v26), .macOS(.v26)],\n    targets: [\n'
                 '        .target(name: "VeyrandiApplication", dependencies: ["VeyrandiCore"], swiftSettings: s),\n'
                 '        .testTarget(name: "VeyrandiCoreTests", dependencies: ["VeyrandiCore", "VeyrandiApplication"]),\n'
                 '    ],\n')
-GOOD_WORKFLOW = ("on:\n  push:\npermissions:\n  contents: read\njobs:\n  source:\n    if: ${{ !github.event."
+GOOD_WORKFLOW = ("on:\n  push:\npermissions:\n  contents: read\njobs:\n  route:\n    if: ${{ !github.event."
                  "pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository && "
                  "a != 'dependabot[bot]' && b != 'renovate[bot]' }}\n"
-                 "    runs-on: xcode-27\n    steps:\n"
-                 "      - uses: actions/checkout@" + "a" * 40 + " # v1.0.0\n        with:\n          lfs: true\n")
+                 "    runs-on: ubuntu-latest\n    steps:\n"
+                 "      - uses: actions/checkout@" + "a" * 40 + " # v1.0.0\n        with:\n          persist-credentials: false\n")
 GOOD_CI_DOC = "| Action | Release | Full commit |\n| --- | --- | --- |\n| `actions/checkout` | v1.0.0 | `" + "a" * 40 + "` |\n"
 GOOD = {
     "README.md": WARNING, "AGENTS.md": WARNING + "The deployment targets are iOS 26.0 and macOS 26.0.\n",
@@ -615,7 +637,7 @@ BAD: dict[str, dict[str, str]] = {
     "test-lint-config": {"project.yml": GOOD_PROJECT.replace("      - path: UITests\n        excludes: [.swiftlint.yml]\n",
                                                              "      - UITests\n")},
     "archived-tasks-done": {"openspec/changes/archive/a/tasks.md": "- [x] 1.1 Done\n- [ ] 1.2 Open\n"},
-    "workflow-runner": {".github/workflows/ci.yml": GOOD_WORKFLOW.replace("xcode-27",
+    "workflow-runner": {".github/workflows/ci.yml": GOOD_WORKFLOW.replace("ubuntu-latest",
                                                                           "macos-latest")},
     "workflow-permissions": {".github/workflows/ci.yml": GOOD_WORKFLOW.replace("contents: read", "contents: write")},
     "workflow-triggers": {".github/workflows/ci.yml": GOOD_WORKFLOW.replace("  push:\n", "  push:\n    paths: [App/**]\n")},
