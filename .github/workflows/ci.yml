@@ -191,6 +191,10 @@ jobs:
       - name: Check out source
         timeout-minutes: 5
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: lfs.fetchexclude
+          GIT_CONFIG_VALUE_0: SnapshotTests/Baselines/**
         with:
           fetch-depth: 2
           persist-credentials: false
@@ -222,6 +226,10 @@ jobs:
       - name: Check out source
         timeout-minutes: 5
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: lfs.fetchexclude
+          GIT_CONFIG_VALUE_0: SnapshotTests/Baselines/**
         with:
           fetch-depth: 2
           persist-credentials: false
@@ -257,6 +265,10 @@ jobs:
       - name: Check out source
         timeout-minutes: 5
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: lfs.fetchexclude
+          GIT_CONFIG_VALUE_0: SnapshotTests/Baselines/**
         with:
           fetch-depth: 2
           persist-credentials: false
@@ -343,6 +355,10 @@ jobs:
       - name: Check out source
         timeout-minutes: 5
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: ${{ matrix.group == 'snapshot-ipad' && '0' || '1' }}
+          GIT_CONFIG_KEY_0: lfs.fetchexclude
+          GIT_CONFIG_VALUE_0: SnapshotTests/Baselines/**
         with:
           fetch-depth: ${{ github.event_name == 'push' && '0' || '2' }}
           persist-credentials: false
