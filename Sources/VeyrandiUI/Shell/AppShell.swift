@@ -43,6 +43,9 @@
             .shellEnvironment(state)
             .modifier(ShellClockModifier(state: state))
             .modifier(NativeWindowWidthReader())
+            #if DEBUG
+                .preferredColorScheme(LumenLaunchArgument.string("overview-probe-scheme") == "dark" ? .dark : nil)
+            #endif
             .task { if ledger.book == nil { await ledger.load() } }
         }
 
