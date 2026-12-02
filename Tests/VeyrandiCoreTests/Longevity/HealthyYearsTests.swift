@@ -33,8 +33,8 @@ struct HealthyYearsTests {
         let years = HealthyYearsEngine.sullivan(life: life, healthy: try healthy(prevalence: [0.2, 0.2]), age: 40)
         #expect(abs(years - 0.8 * expectation(life, from: 40)) < 1e-9)
         let banded = HealthyYearsEngine.sullivan(life: life, healthy: try healthy(), age: 40)
-        let before = expectation(life, from: 40) - expectation(life, from: 65) * pow(0.99, 25)
-        let after = expectation(life, from: 65) * pow(0.99, 25)
+        let before = expectation(life, from: 40) - expectation(life, from: 65) * Foundation.pow(0.99, 25)
+        let after = expectation(life, from: 65) * Foundation.pow(0.99, 25)
         #expect(abs(banded - (0.8 * before + 0.5 * after)) < 1e-9)
     }
 

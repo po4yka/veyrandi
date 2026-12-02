@@ -34,7 +34,7 @@ public enum LongevityEngine: Sendable {
     }
 
     public static func adjusted(_ probability: Double, multiplier: Double) -> Double {
-        multiplier == 1 ? probability : 1 - pow(1 - probability, multiplier)
+        multiplier == 1 ? probability : 1 - Foundation.pow(1 - probability, multiplier)
     }
 
     public static func estimate(
@@ -83,7 +83,7 @@ private struct Survival {
             if !years.contains(nil) { break }
         }
         let reached = years.enumerated().map { index, value in
-            value ?? current - age + Int((log(alive / Self.thresholds[index]) / table.openRate).rounded(.up))
+            value ?? current - age + Int((Foundation.log(alive / Self.thresholds[index]) / table.openRate).rounded(.up))
         }
         let last = age + reached[2] - 1
         if stated, years.contains(nil), last >= current { unadjusted.append(contentsOf: current...last) }
