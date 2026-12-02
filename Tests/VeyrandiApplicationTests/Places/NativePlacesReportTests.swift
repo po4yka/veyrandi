@@ -22,7 +22,7 @@ struct NativePlacesReportTests {
         @discardableResult
         mutating func record(
             _ purpose: ComponentPurpose, _ amount: String, at place: Place?, category: VeyrandiCore.Category? = nil,
-            unit: AccountUnit? = nil, excluded: Bool = false, on day: FinancialDate? = nil
+            unit: AccountUnit? = nil, excluded: Bool = false, on day: FinancialDate? = nil, imported: Bool = false
         ) throws -> LedgerEvent {
             let plain = try fixture.event(purpose, amount, unit: unit, category: category, on: day)
             if let place, !catalog.contains(where: { $0.id == place.id }) { catalog.append(place) }
@@ -32,24 +32,51 @@ struct NativePlacesReportTests {
                 content: .init(
                     components: plain.content.components, movements: plain.content.movements,
                     classifications: plain.content.classifications,
-                    annotations: .init(excludedFromReports: excluded, place: reference)))
+                    annotations: .init(excludedFromReports: excluded, place: reference)),
+                origin: imported ? try Self.importOrigin() : nil)
             events.append(event)
             return event
         }
 
-        func report(currency: Currency = .eur, filter: NativeAnalyticsFilter = .init()) throws -> NativePlacesReport {
+        private static func importOrigin() throws -> LedgerEventOrigin {
+            try LedgerEventOrigin(
+                agent: "Laptop agent",
+                imported: LedgerEventImport(
+                    id: UUID(), sourceKind: .statement, sourceLabel: "Card 2025", quote: nil, inferred: []))
+        }
+
+        func report(
+            currency: Currency = .eur, filter: NativeAnalyticsFilter = .init(), includesImported: Bool = true
+        ) throws -> NativePlacesReport {
             let book = try fixture.book(events, places: catalog)
             let today = fixture.day
             return try NativePlacesProjection.calculate(
                 .init(
                     read: fixture.base.read(book),
                     scope: .init(range: .month, containing: today, firstWeekday: 1), today: today,
-                    reportingCurrency: currency, filter: filter),
+                    reportingCurrency: currency, filter: filter, includesImported: includesImported),
                 places: places)
         }
     }
 
     private func amount(_ text: String) throws -> ExactRational { try ExactRational(ExactDecimal(text)) }
+
+    @Test func placesWithoutImportedHistoryEqualPlacesOfTheBookWithoutTheImport() throws {
+        var ledger = try Ledger()
+        let market = try ledger.place("Central Market")
+        let bakery = try ledger.place("Bakery", latitude: 41.8)
+        try ledger.record(.expense, "50", at: market)
+        try ledger.record(.expense, "30", at: bakery)
+        let base = try ledger.report()
+        try ledger.record(.expense, "40", at: bakery, imported: true)
+        try ledger.record(.expense, "9", at: nil, imported: true)
+
+        let excluded = try ledger.report(includesImported: false)
+        #expect(excluded == base)
+        let included = try ledger.report()
+        #expect(included.places.map(\.name) == ["Bakery", "Central Market"])
+        #expect(included.expense?.value == (try amount("129")))
+    }
 
     @Test func placesAndNotOnTheMapAddUpToTheExpenseOfTheScope() throws {
         var ledger = try Ledger()

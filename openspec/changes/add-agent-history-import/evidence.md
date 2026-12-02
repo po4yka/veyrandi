@@ -71,3 +71,29 @@ An independent review found a loop without end in the generation of a history fi
 | Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 581 tests passed | `rows-tool-tests.log` |
 | Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `rows-lint.log` |
 | Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `rows-openspec.log` |
+
+## Task 1.4: the report option for imported history (2026-12-02)
+
+Base: `main` at `1bbf62551`, branch `feat/history-report-option`. Logs are in `.local-output/add-agent-history-import/` of the main checkout (`report-*`).
+
+`FinancialReportSelection.includesImported` leaves out each event with an import origin, and `FinancialReport.holdsImported` states that the rows hold such an event. `NativeAnalyticsInput.includesImported` carries the option to the analytics report, the places report, and the analytics chart (`NativeOverviewQuery`).
+
+| Rule | Test | Result |
+| --- | --- | --- |
+| A report with the option equals the report of a book without the import: rows, totals, complete flow totals, groups by category and by day, gaps | `FinancialReportImportedHistoryTests` "A report without imported history equals the report of a book without the import" (`VeyrandiCoreTests`; with the import the report holds 3 more rows, expenses 57.25, income 1200) | passed |
+| A period without an imported record has no statement | "A period without an imported record does not hold imported history" | passed |
+| An agent record with no import is not history | "An event with an agent origin and no import is not imported history" | passed |
+| The analytics report with the option equals the analytics of the book without the import, also with a category filter | `NativeAnalyticsReportTests.analyticsWithoutImportedHistoryEqualAnalyticsOfTheBookWithoutTheImport` (`VeyrandiApplicationTests`) | passed |
+| The analytics chart with the option: days, categories, week, totals equal; with the import the days and the week change | `NativeAnalyticsReportTests.chartWithoutImportedHistoryEqualsTheChartOfTheBookWithoutTheImport` | passed |
+| The places report with the option equals the places of the book without the import | `NativePlacesReportTests.placesWithoutImportedHistoryEqualPlacesOfTheBookWithoutTheImport` | passed |
+
+An independent review found that the analytics chart ignored the option; the chart query now carries it. The review also asked for the rule of a current record that refers to an imported one, such as a refund of an imported purchase: the option works on each event, and design.md and the spec requirement limit the equality to a book in which no current record refers to an imported one. A follow-up review found no defect and asked for an imported event inside the chart week; the chart test has one.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Package tests | the Swift Testing helper on the complete bundles `VeyrandiCoreTests`, `VeyrandiApplicationTests`, `VeyrandiPersistenceTests`, `VeyrandiCLITests` | 0, 0, 0, 0 | 1935, 1797, 578, and 11 tests passed | `report-test-*.log` |
+| UI module | `swift build --target VeyrandiUI` | 0 | built | `report-build-ui.log` |
+| Xcode project | `mise exec -- python3 tools/verify-project.py --write`, then without `--write` | 0, 0 | current | `report-verify-project*.log` |
+| Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 584 tests passed | `report-tool-tests.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `report-lint.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `report-openspec.log` |

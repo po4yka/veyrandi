@@ -31,7 +31,7 @@
             let filter = filter
             let filteredInput = NativeAnalyticsInput(
                 read: input.read, scope: input.scope, today: input.today, reportingCurrency: input.reportingCurrency,
-                rates: input.rates, filter: filter)
+                rates: input.rates, filter: filter, includesImported: input.includesImported)
             do {
                 let (lead, narrowed, snapshot, places) = try await offMainActor {
                     try Task.checkCancellation()
@@ -40,7 +40,8 @@
                     let query = try NativeOverviewQuery(
                         period: input.scope.chartPeriod(today: input.today), today: input.today,
                         firstWeekday: input.scope.firstWeekday, reportingCurrency: input.reportingCurrency,
-                        rates: input.rates, valuationInstant: Date(), timeZone: .current)
+                        rates: input.rates, valuationInstant: Date(), timeZone: .current,
+                        includesImported: input.includesImported)
                     let snapshot = try NativeOverviewProjection.calculate(read: input.read, query: query)
                     let places = try NativePlacesProjection.calculate(input, places: input.read.ledger.catalog.places)
                     return (lead, narrowed, snapshot, places)

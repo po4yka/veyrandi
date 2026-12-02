@@ -225,7 +225,7 @@ The app SHALL replace each run of 12 or more digits in a quote or a note of a st
 
 ### Requirement: Analytics show history and mark it
 
-Analytics SHALL count the records of an approved history import in their periods. A value whose period holds such records SHALL show the imported-history mark. The person SHALL be able to exclude imported history from analytics; then each value SHALL equal the value of a book without the imports.
+Analytics SHALL count the records of an approved history import in their periods. A value whose period holds such records SHALL show the imported-history mark. The person SHALL be able to exclude imported history from analytics; then each value SHALL equal the value of a book without the imports, when no current record refers to an imported one.
 
 #### Scenario: First month of use
 

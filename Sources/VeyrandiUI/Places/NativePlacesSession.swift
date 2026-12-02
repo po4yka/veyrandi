@@ -26,7 +26,7 @@
             }
             let narrowed = NativeAnalyticsInput(
                 read: input.read, scope: input.scope, today: input.today, reportingCurrency: input.reportingCurrency,
-                rates: input.rates, filter: filter)
+                rates: input.rates, filter: filter, includesImported: input.includesImported)
             do {
                 let next = try await offMainActor {
                     try NativePlacesProjection.calculate(narrowed, places: narrowed.read.ledger.catalog.places)

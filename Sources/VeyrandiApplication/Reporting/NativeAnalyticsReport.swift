@@ -29,23 +29,33 @@ public struct NativeAnalyticsInput: Hashable, Sendable {
     public let reportingCurrency: Currency
     public let rates: [ExchangeRateBasis]
     public let filter: NativeAnalyticsFilter
+    public let includesImported: Bool
 
     public init(
         read: FinancialEngineRead, scope: NativeAnalyticsScope, today: FinancialDate,
-        reportingCurrency: Currency, rates: [ExchangeRateBasis] = [], filter: NativeAnalyticsFilter = .init()
+        reportingCurrency: Currency, rates: [ExchangeRateBasis] = [], filter: NativeAnalyticsFilter = .init(),
+        includesImported: Bool = true
     ) {
         self.read = read; self.scope = scope; self.today = today
         self.reportingCurrency = reportingCurrency; self.rates = rates; self.filter = filter
+        self.includesImported = includesImported
+    }
+
+    func query(_ period: FinancialDateRange, _ selection: FinancialReportSelection) -> FinancialReportQuery {
+        var selection = selection
+        selection.includesImported = includesImported
+        return .init(period: period, selection: selection)
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.read.basis == rhs.read.basis && lhs.scope == rhs.scope && lhs.today == rhs.today
             && lhs.reportingCurrency == rhs.reportingCurrency && lhs.rates == rhs.rates && lhs.filter == rhs.filter
+            && lhs.includesImported == rhs.includesImported
     }
 
     public func hash(into hasher: inout Hasher) {
         hasher.combine(read.basis); hasher.combine(scope); hasher.combine(today)
-        hasher.combine(reportingCurrency); hasher.combine(filter)
+        hasher.combine(reportingCurrency); hasher.combine(filter); hasher.combine(includesImported)
     }
 }
 
@@ -156,7 +166,7 @@ public enum NativeAnalyticsProjection {
         _ input: NativeAnalyticsInput, period: FinancialDateRange, selection: FinancialReportSelection = .init()
     ) throws -> FinancialCalculationResult<FinancialReport> {
         try NativeFinancialReport.calculate(
-            read: input.read, query: .init(period: period, selection: selection), cutoff: max(input.today, period.end),
+            read: input.read, query: input.query(period, selection), cutoff: max(input.today, period.end),
             reportingCurrency: input.reportingCurrency, rates: input.rates)
     }
 
