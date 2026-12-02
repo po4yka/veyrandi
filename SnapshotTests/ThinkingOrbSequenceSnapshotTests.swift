@@ -96,7 +96,9 @@ final class ThinkingOrbSequenceSnapshotTests: XCTestCase {
             environment["VEYRANDI_RECORD_SNAPSHOTS"] == "1" ? .all : .never
         let failure = verifySnapshot(
             of: content,
-            as: .image(precision: 1, perceptualPrecision: 1, layout: .sizeThatFits, traits: traits),
+            as: .image(
+                precision: 1,
+                perceptualPrecision: reviewedPerceptualPrecision, layout: .sizeThatFits, traits: traits),
             record: record, snapshotDirectory: directory, testName: testName)
         if let failure { XCTFail(failure, line: line) }
     }

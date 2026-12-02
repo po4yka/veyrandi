@@ -59,7 +59,9 @@ final class RecordOriginSnapshotTests: XCTestCase {
         }
         verifyReviewedSnapshot(
             of: content,
-            as: .image(precision: 1, perceptualPrecision: 1, layout: .sizeThatFits, traits: traits),
+            as: .image(
+                precision: 1,
+                perceptualPrecision: reviewedPerceptualPrecision, layout: .sizeThatFits, traits: traits),
             file: file, testName: testName, line: line)
     }
 }

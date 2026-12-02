@@ -135,6 +135,8 @@ if [ "$lane" = all ] || [ "$lane" = ui ] || [ "$lane" = large-text ]; then
 fi
 # Normal validation always compares; recording has a separate explicit command.
 export VEYRANDI_RECORD_SNAPSHOTS=0
+# The hosted snapshot tolerance is for CI only; a local run compares exactly.
+export VEYRANDI_HOSTED_RENDERER=0
 export TZ=UTC
 # CI passes the fresh analysis build directory, so the test action builds only out-of-date tasks.
 derived_data="${VEYRANDI_DERIVED_DATA:-.local-output/DerivedData}"

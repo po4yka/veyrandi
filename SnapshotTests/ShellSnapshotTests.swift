@@ -171,7 +171,9 @@ final class ShellSnapshotTests: XCTestCase {
         }
         verifyReviewedSnapshot(
             of: hostingController(content, state: state, render: render),
-            as: .image(on: render.configuration, precision: 1, perceptualPrecision: 1, traits: traits),
+            as: .image(
+                on: render.configuration, precision: 1,
+                perceptualPrecision: reviewedPerceptualPrecision, traits: traits),
             file: file, testName: testName, line: line)
     }
 }

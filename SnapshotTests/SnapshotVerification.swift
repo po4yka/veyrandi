@@ -2,6 +2,9 @@ import SnapshotTesting
 import UIKit
 import XCTest
 
+let reviewedPerceptualPrecision: Float =
+    ProcessInfo.processInfo.environment["VEYRANDI_HOSTED_RENDERER"] == "1" ? 0.98 : 1
+
 @MainActor
 func verifyReviewedSnapshot<Value>(
     of value: Value, as snapshotting: Snapshotting<Value, UIImage>, file: StaticString, testName: String,

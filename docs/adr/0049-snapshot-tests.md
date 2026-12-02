@@ -9,6 +9,10 @@ the decisions here. Each entry names the file that holds the code.
 
 ## Decisions
 
+### Hosted comparison
+
+- On a GitHub-hosted runner a reviewed image may differ by a perceptual difference of up to 2 percent for each pixel (`perceptualPrecision` 0.98). The virtual GPU there changed 329 anti-aliased pixels of the dark goal image by at most 3 of 255 in one run and none in the next (runs 46736591965 and 46805384320). The owner chose this on 2026-12-02; the owner's Mac still compares exactly. (`SnapshotTests/SnapshotVerification.swift`)
+
 ### Day line board
 
 - One image has the nine states of the day line in one column, and the suite has one image for each appearance. A state in its own image makes 45 references for one static mark; a board lets a reviewer compare the states at one scale. The board hosts the mark and not the Transactions root; the UI test covers the mark in the root. (`SnapshotTests/DayLineSnapshotTests.swift`)

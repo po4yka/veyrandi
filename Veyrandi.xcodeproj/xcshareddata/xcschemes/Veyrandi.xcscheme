@@ -171,6 +171,11 @@
             isEnabled = "YES">
          </EnvironmentVariable>
          <EnvironmentVariable
+            key = "VEYRANDI_HOSTED_RENDERER"
+            value = "$(VEYRANDI_HOSTED_RENDERER)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
             key = "VEYRANDI_RECORD_SNAPSHOTS"
             value = "$(VEYRANDI_RECORD_SNAPSHOTS)"
             isEnabled = "YES">
