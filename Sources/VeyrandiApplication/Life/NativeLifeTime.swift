@@ -237,3 +237,41 @@ extension MoneyTimeRate {
         }
     }
 }
+
+public struct NativeLifeTimeReport: Hashable, Sendable {
+    public let flow: NativeLifeTimeFlow
+    public let completeIncome: Bool
+    public let completeExpense: Bool
+
+    public var income: ExactRational? { completeIncome ? flow.income : nil }
+    public var expense: ExactRational? { completeExpense ? flow.expense : nil }
+    public var difference: ExactRational? { completeIncome && completeExpense ? flow.difference : nil }
+}
+
+extension NativeLifeTime {
+    public func report(_ report: FinancialReport) -> NativeLifeTimeReport {
+        let refunds = NativeLifeTimeRefunds(events: report.read.source.ledger.events)
+        var parts: [NativeLifeTimePart] = []
+        var completeIncome = true
+        var completeExpense = true
+        for row in report.rows where row.income || row.expense || row.refund {
+            if row.refund {
+                do {
+                    parts.append(contentsOf: try refunds.parts(for: row))
+                } catch {
+                    completeExpense = false
+                }
+            } else if let part = NativeLifeTimePart(
+                kind: row.income ? .income : .expense, original: row.original, share: row.share, date: row.date,
+                category: row.category?.id)
+            {
+                parts.append(part)
+            } else if row.income {
+                completeIncome = false
+            } else {
+                completeExpense = false
+            }
+        }
+        return .init(flow: flow(parts), completeIncome: completeIncome, completeExpense: completeExpense)
+    }
+}

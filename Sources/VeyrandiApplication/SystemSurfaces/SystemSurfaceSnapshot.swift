@@ -16,16 +16,18 @@ public struct SystemSurfaceSnapshot: Hashable, Sendable, Codable {
     public let palette: NativePalette
     public let state: State
     public let otherSpaces: [SystemSurfaceContent]
+    public let lifeTime: SystemSurfaceLifeTime?
 
     public init(
         generatedAt: Date, day: FinancialDate, timeZoneID: String, localeIdentifier: String,
         amountsHidden: Bool, palette: NativePalette = .slate,
-        state: State, otherSpaces: [SystemSurfaceContent] = []
+        state: State, otherSpaces: [SystemSurfaceContent] = [], lifeTime: SystemSurfaceLifeTime? = nil
     ) {
         self.generatedAt = generatedAt; self.day = day; self.timeZoneID = timeZoneID
         self.localeIdentifier = localeIdentifier; self.amountsHidden = amountsHidden
         self.palette = palette; self.state = state
         self.otherSpaces = otherSpaces
+        self.lifeTime = state == .locked || amountsHidden ? nil : lifeTime
     }
 }
 

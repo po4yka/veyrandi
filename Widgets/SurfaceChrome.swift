@@ -4,7 +4,7 @@ import VeyrandiCore
 import WidgetKit
 
 enum SurfaceBlock: Hashable, Sendable {
-    case cashFlow, budget, accounts, upcoming, netWorth, trip
+    case cashFlow, budget, accounts, upcoming, netWorth, trip, lifeTime
 
     var symbol: String {
         switch self {
@@ -14,6 +14,7 @@ enum SurfaceBlock: Hashable, Sendable {
         case .upcoming: "calendar.badge.clock"
         case .netWorth: "chart.line.uptrend.xyaxis"
         case .trip: "map"
+        case .lifeTime: "hourglass"
         }
     }
 
@@ -25,6 +26,7 @@ enum SurfaceBlock: Hashable, Sendable {
         case .upcoming: text("Upcoming")
         case .netWorth: text("Net worth")
         case .trip: text("Trip")
+        case .lifeTime: text("Life time")
         }
     }
 
@@ -42,6 +44,7 @@ enum SurfaceBlock: Hashable, Sendable {
         case .upcoming: return .upcoming(spaceID: space)
         case .netWorth: return .capital(spaceID: space)
         case .trip: return content.trip.map { .trip(spaceID: space, tripID: $0.tripID) } ?? .overview(spaceID: space)
+        case .lifeTime: return .overview(spaceID: space)
         }
     }
 }

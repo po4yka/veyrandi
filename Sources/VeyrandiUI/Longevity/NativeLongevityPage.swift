@@ -125,6 +125,9 @@
                     }
                     .accessibilityIdentifier("native.longevity.showsCount")
                 }
+                if session.model.count != nil {
+                    NativeLongevityOutputs(session: session)
+                }
             } else if let today, case .failure(let gap) = session.model.estimate(on: today) {
                 Section {
                     Group {

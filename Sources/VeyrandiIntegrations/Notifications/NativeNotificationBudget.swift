@@ -16,15 +16,16 @@ enum NativeNotificationBudget {
     static let systemLimit = 64
 
     enum Center: CaseIterable, Sendable {
-        case dailyLogging, budgetWarning, upcomingDue, purchase, warranty
+        case dailyLogging, budgetWarning, upcomingDue, purchase, warranty, lifeTime
 
         var share: Int {
             switch self {
             case .dailyLogging: 1
-            case .budgetWarning: 7
+            case .budgetWarning: 3
             case .upcomingDue: 32
             case .purchase: 16
             case .warranty: 8
+            case .lifeTime: 4
             }
         }
 
@@ -63,6 +64,8 @@ enum NativeNotificationBudget {
                 held[.purchase, default: 0] += 1
             } else if identifier.hasPrefix(UserNotificationsWarrantyReminderCenter.prefix) {
                 held[.warranty, default: 0] += 1
+            } else if identifier.hasPrefix(UserNotificationsLifeTimeReminderCenter.base) {
+                held[.lifeTime, default: 0] += 1
             }
         }
         return held

@@ -21,6 +21,7 @@ owns the scope and platform gates.
 | Upcoming | medium, large; circular, rectangular | Counts and dates for planned payments. | Planning, Upcoming |
 | Net worth | small, medium | The as-of date. | Capital |
 | Trip | small, medium | The day count and dates. | The trip page |
+| Life time | small; inline, rectangular | The day count of the life-time estimate and the work time of this month, with its as-of date. | Overview |
 | Add entry | Control Center, Lock Screen control, Action button | Opens entry with the current space prefilled. | Entry |
 
 - Configuration: a widget has the space, and where it applies the period, the budget,
@@ -91,6 +92,13 @@ owns the scope and platform gates.
   stay visible on an unlocked device for a short time. A full-color small widget
   with no background can be in StandBy or in CarPlay; it shows the same content
   as the Lock Screen and has the same privacy mark.
+- Life time: **Owner decision (2026-11-27, OpenSpec change `add-life-time-outputs`):** the Life time widget is off until
+  the person turns on "Show in widget" in Personal facts, Life-time estimate. The switch explains that the system can show
+  the values on the Lock Screen and on a paired device. Before the opt-in the widget says Turned off and shows no value.
+  The snapshot holds only the day count with its calculation date and the work time of the month with the period and the
+  as-of date; no profile input leaves the app. The widget marks the values privacy sensitive. Hidden mode, the app lock,
+  the opt-out, and a deleted profile remove the values from the snapshot and request a reload. The day count carries
+  "≈" (section 7). The "Show day count in Personal facts" switch does not change the widget.
 - Stale data: the caption shows the time of the data, such as Updated 08:12.
   Each local midnight has its own timeline entry, so day counts stay current.
 - Other states: a placeholder redacts the figure and the caption on the same layout.

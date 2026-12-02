@@ -56,6 +56,14 @@ struct NativeAppView: View {
     @State var opening = false
     @State var lock: AppLockSession
     @State var protectedDataAvailable = UIApplication.shared.isProtectedDataAvailable
+    @Environment(\.nativeLongevity) private var longevity
+
+    private var lifeTime: NativeLifeTime? {
+        purchases.flatMap {
+            NativeLifeTime(
+                settings: $0.book.settings, jobs: life?.book?.jobs ?? [], rates: currencySettings?.value?.activeRates)
+        }
+    }
 
     private var usesExampleReference: Bool {
         configurationOverride.map { ledger?.spaceID == $0.spaceID } ?? false
@@ -129,7 +137,8 @@ struct NativeAppView: View {
                 notifications: notifications, lock: lock,
                 locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale,
                 namespace: configurationOverride?.isolatedNamespace, example: demoAction != nil,
-                palette: appearance?.value.palette ?? .slate, localBooks: localBooks, otherSpaces: otherSpaces)
+                palette: appearance?.value.palette ?? .slate, localBooks: localBooks, otherSpaces: otherSpaces,
+                lifeTime: longevity?.model.outputs(time: lifeTime))
         )
         .onChange(of: dataDeletion?.unknown) { _, unknown in
             if unknown == true { invalidateFinancialMount() }

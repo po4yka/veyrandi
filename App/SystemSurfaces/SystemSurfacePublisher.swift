@@ -10,6 +10,7 @@ final class SystemSurfacePublisher {
     private let writer = SystemSurfaceSnapshotWriter()
     private let reminders: any NativeUpcomingDueCenter
     private let warnings: any NativeBudgetWarningCenter
+    private let lifeTime: any NativeLifeTimeReminderCenter
     private var task: Task<Void, Never>?
     private let namespace: UUID?
     private var revokedNotificationDetails = false
@@ -18,11 +19,18 @@ final class SystemSurfacePublisher {
         self.namespace = namespace
         reminders = UserNotificationsUpcomingDueCenter(isolatedTestNamespace: namespace)
         warnings = UserNotificationsBudgetWarningCenter(isolatedTestNamespace: namespace)
+        lifeTime = UserNotificationsLifeTimeReminderCenter(isolatedTestNamespace: namespace)
     }
 
     func invalidate() {
         task?.cancel()
         SystemSurfaceSnapshotWriter.invalidate()
+        let lifeTime = self.lifeTime
+        let background = UIApplication.shared.beginBackgroundTask(withName: "life-time revoke")
+        task = Task {
+            await lifeTime.revoke()
+            UIApplication.shared.endBackgroundTask(background)
+        }
     }
 
     private static func signalCatalog(_ publication: SystemSurfacePublication) {
@@ -53,6 +61,7 @@ final class SystemSurfacePublisher {
             guard !Task.isCancelled else { return }
             Self.signalCatalog(publication)
             await announce(published, preferences: preferences, locale: locale)
+            await remind(published, schedule: publication.lifeTime?.reminder, locale: locale)
         }
     }
 
@@ -63,6 +72,20 @@ final class SystemSurfacePublisher {
             revokedNotificationDetails = true
         } catch {
             NativeFailureLog.record("notification privacy revoke", error)
+        }
+    }
+
+    private func remind(
+        _ published: SystemSurfacePublished, schedule: SystemSurfaceLifeTimeSource.Schedule?, locale: Locale
+    ) async {
+        guard !Task.isCancelled else { return }
+        let snapshot = published.snapshot
+        if let values = published.lifeTime, let schedule {
+            await lifeTime.replace(
+                values, schedule: schedule, locale: locale,
+                timeZone: DomainTimeZone.zone(for: snapshot.timeZoneID) ?? .current, now: snapshot.generatedAt)
+        } else {
+            await lifeTime.revoke()
         }
     }
 

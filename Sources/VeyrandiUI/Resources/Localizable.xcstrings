@@ -64440,6 +64440,74 @@
           }
         }
       }
+    },
+    "Show in widget" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in widget"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать в виджете"
+          }
+        }
+      }
+    },
+    "Weekly reminder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly reminder"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминание раз в неделю"
+          }
+        }
+      }
+    },
+    "Outside the app" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outside the app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вне приложения"
+          }
+        }
+      }
+    },
+    "life.outputs.disclosure" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The widget and the reminder show the day count and the work time of this month. The system can show them on the Lock Screen and on a paired device, such as Apple Watch. When amounts are hidden or the app lock is on, they show no values. Deleting the profile turns them off."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виджет и напоминание показывают счётчик дней и рабочее время за этот месяц. Система может показать их на экране блокировки и на связанном устройстве, например на Apple Watch. Когда суммы скрыты или включена блокировка приложения, значения не показываются. Удаление профиля выключает их."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

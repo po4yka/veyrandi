@@ -89,7 +89,27 @@ public struct NativeLongevityModel: Sendable {
         next.profile = nil
         next.count = nil
         next.showsCount = true
+        next.widget = false
+        next.reminder = nil
         write(next)
+    }
+
+    public mutating func setWidget(_ on: Bool) {
+        var next = record
+        next.widget = on
+        write(next)
+    }
+
+    public mutating func setReminder(_ schedule: SystemSurfaceLifeTimeSource.Schedule?) {
+        var next = record
+        next.reminder = schedule
+        write(next)
+    }
+
+    public func outputs(time: NativeLifeTime?) -> SystemSurfaceLifeTimeSource? {
+        guard record.widget || record.reminder != nil, let count else { return nil }
+        return .init(
+            days: count.days, counted: count.calculated, time: time, widget: record.widget, reminder: record.reminder)
     }
 
     public mutating func setShowsCount(_ shows: Bool) {

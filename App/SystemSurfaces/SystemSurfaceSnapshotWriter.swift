@@ -17,12 +17,21 @@ enum SystemSurfacePublication: Sendable {
         let amountsHidden: Bool
         let keepsCatalog: Bool
         let palette: NativePalette
+        let lifeTime: SystemSurfaceLifeTimeSource?
+    }
+
+    var lifeTime: SystemSurfaceLifeTimeSource? {
+        switch self {
+        case .space(let input): input.lifeTime
+        case .unavailable(_, let context): context.lifeTime
+        }
     }
 }
 
 struct SystemSurfacePublished: Sendable {
     let snapshot: SystemSurfaceSnapshot
     let content: SystemSurfaceContent?
+    let lifeTime: SystemSurfaceLifeTime?
 }
 
 actor SystemSurfaceSnapshotWriter {
@@ -48,7 +57,7 @@ actor SystemSurfaceSnapshotWriter {
         let published: SystemSurfacePublished
         switch publication {
         case .space(let input):
-            let snapshot = SystemSurfaceSnapshotBuilder.snapshot(input)
+            let (snapshot, lifeTime) = SystemSurfaceSnapshotBuilder.published(input)
             try Self.publications.withLock { count in
                 guard count == generation else { throw CancellationError() }
                 Self.writeCatalog(input, snapshot: snapshot)
@@ -59,7 +68,7 @@ actor SystemSurfaceSnapshotWriter {
             } else {
                 content = Self.lockedContent(input)
             }
-            published = .init(snapshot: snapshot, content: content)
+            published = .init(snapshot: snapshot, content: content, lifeTime: lifeTime)
         case .unavailable(let reason, let context):
             try Self.publications.withLock { count in
                 guard count == generation else { throw CancellationError() }
@@ -68,8 +77,11 @@ actor SystemSurfaceSnapshotWriter {
             let snapshot = SystemSurfaceSnapshotBuilder.unavailable(
                 reason, appLocked: context.appLocked, day: context.day, timeZone: context.timeZone,
                 now: context.now, localeIdentifier: context.localeIdentifier, amountsHidden: context.amountsHidden,
-                palette: context.palette)
-            published = .init(snapshot: snapshot, content: nil)
+                palette: context.palette, lifeTime: context.lifeTime)
+            let lifeTime = SystemSurfaceLifeTime.values(
+                context.lifeTime, report: nil, period: nil, today: context.day, hidden: context.amountsHidden,
+                locked: context.appLocked)
+            published = .init(snapshot: snapshot, content: nil, lifeTime: lifeTime)
         }
         try Task.checkCancellation()
         do {

@@ -16,18 +16,19 @@ public enum SystemSurfaceSnapshotBuilder {
         public let appLocked: Bool
         public let palette: NativePalette
         public let otherSpaces: [OtherSpace]
+        public let lifeTime: SystemSurfaceLifeTimeSource?
 
         public init(
             read: FinancialEngineRead, spaceName: String, currency: NativeCurrencyPreferences,
             overview: NativeOverviewState?, today: FinancialDate, firstWeekday: Int, timeZone: TimeZone, now: Date,
             localeIdentifier: String, amountsHidden: Bool, appLocked: Bool,
             palette: NativePalette = .slate,
-            otherSpaces: [OtherSpace] = []
+            otherSpaces: [OtherSpace] = [], lifeTime: SystemSurfaceLifeTimeSource? = nil
         ) {
             self.read = read; self.spaceName = spaceName; self.currency = currency; self.overview = overview
             self.today = today; self.firstWeekday = firstWeekday; self.timeZone = timeZone; self.now = now
             self.localeIdentifier = localeIdentifier; self.amountsHidden = amountsHidden; self.appLocked = appLocked
-            self.palette = palette; self.otherSpaces = otherSpaces
+            self.palette = palette; self.otherSpaces = otherSpaces; self.lifeTime = lifeTime
         }
     }
 
@@ -42,6 +43,16 @@ public enum SystemSurfaceSnapshotBuilder {
     }
 
     public static func content(_ input: Input) throws -> SystemSurfaceContent? {
+        try built(input)?.content
+    }
+
+    private struct Built {
+        let content: SystemSurfaceContent
+        let report: FinancialReport?
+        let period: FinancialDateRange
+    }
+
+    private static func built(_ input: Input) throws -> Built? {
         guard let reporting = input.currency.reportingCurrency else { return nil }
         let period = try month(containing: input.today)
         let query = try NativeOverviewQuery(
@@ -66,20 +77,33 @@ public enum SystemSurfaceSnapshotBuilder {
             previousCashFlow: previousParts.cashFlow(firstWeekday: input.firstWeekday), budgets: parts.budgets(),
             accounts: parts.accounts(), upcoming: parts.upcoming(), netWorth: parts.netWorth(),
             trips: parts.trips(input.overview?.trips ?? []), subscriptions: parts.subscriptions())
-        return input.amountsHidden ? content.hidingAmounts() : content
+        return .init(
+            content: input.amountsHidden ? content.hidingAmounts() : content, report: overview.report.value,
+            period: period)
     }
 
     public static func snapshot(_ input: Input) -> SystemSurfaceSnapshot {
+        published(input).snapshot
+    }
+
+    public static func published(
+        _ input: Input
+    ) -> (snapshot: SystemSurfaceSnapshot, lifeTime: SystemSurfaceLifeTime?) {
         let state: SystemSurfaceSnapshot.State
+        var built: Built?
         if input.appLocked {
             state = .locked
         } else {
             do {
-                state = try content(input).map { .ready($0) } ?? .unavailable(.noReportingCurrency)
+                built = try Self.built(input)
+                state = built.map { .ready($0.content) } ?? .unavailable(.noReportingCurrency)
             } catch {
                 state = .unavailable(.calculationFailed)
             }
         }
+        let lifeTime = SystemSurfaceLifeTime.values(
+            input.lifeTime, report: built?.report, period: built?.period, today: input.today,
+            hidden: input.amountsHidden, locked: input.appLocked)
         var others: [SystemSurfaceContent] = []
         if case .ready = state {
             for space in input.otherSpaces {
@@ -90,21 +114,25 @@ public enum SystemSurfaceSnapshotBuilder {
                 }
             }
         }
-        return .init(
+        let snapshot = SystemSurfaceSnapshot(
             generatedAt: input.now, day: input.today, timeZoneID: input.timeZone.identifier,
             localeIdentifier: input.localeIdentifier, amountsHidden: input.amountsHidden,
-            palette: input.palette, state: state, otherSpaces: others)
+            palette: input.palette, state: state, otherSpaces: others,
+            lifeTime: input.lifeTime?.widget == true ? lifeTime : nil)
+        return (snapshot, lifeTime)
     }
 
     public static func unavailable(  // swiftlint:disable:this function_parameter_count
         _ reason: SystemSurfaceUnavailableReason, appLocked: Bool, day: FinancialDate, timeZone: TimeZone,
         now: Date, localeIdentifier: String, amountsHidden: Bool,
-        palette: NativePalette = .slate
+        palette: NativePalette = .slate, lifeTime: SystemSurfaceLifeTimeSource? = nil
     ) -> SystemSurfaceSnapshot {
-        .init(
+        let values = SystemSurfaceLifeTime.values(
+            lifeTime, report: nil, period: nil, today: day, hidden: amountsHidden, locked: appLocked)
+        return .init(
             generatedAt: now, day: day, timeZoneID: timeZone.identifier, localeIdentifier: localeIdentifier,
             amountsHidden: amountsHidden, palette: palette,
-            state: appLocked ? .locked : .unavailable(reason))
+            state: appLocked ? .locked : .unavailable(reason), lifeTime: lifeTime?.widget == true ? values : nil)
     }
 
     static func month(containing day: FinancialDate) throws -> FinancialDateRange {
