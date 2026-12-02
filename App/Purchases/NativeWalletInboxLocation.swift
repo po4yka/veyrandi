@@ -65,6 +65,22 @@ enum NativePurchaseComposition {
                     assertionFailure("-native-test-pay-rate needs an amount and a currency code")
                 }
             }
+            if namespace != nil, let index = arguments.firstIndex(of: "-native-test-independence"),
+                arguments.indices.contains(index + 6)
+            {
+                do {
+                    let values = Array(arguments[(index + 1)...(index + 6)])
+                    let currency = try Currency(code: values[5])
+                    let inputs = try NativeIndependenceInputs(
+                        spending: Money(values[0], currency: currency), saving: Money(values[1], currency: currency),
+                        savings: Money(values[2], currency: currency), withdrawalPercent: ExactDecimal(values[3]),
+                        realReturnPercent: ExactDecimal(values[4]))
+                    await session.update { $0.settings.independence = inputs }
+                } catch {
+                    assertionFailure(
+                        "-native-test-independence needs spending, saving, savings, rate, return, currency")
+                }
+            }
         #endif
         await session.receiveWalletPayments()
         return session

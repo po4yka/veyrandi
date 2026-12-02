@@ -76,6 +76,7 @@
                 row("Daily allowance after") { allowance }
                 row("Time") { hours }
                 row("Goal delay") { goalDelay }
+                independence
                 if similarRecords.isEmpty {
                     row("Similar purchases in 90 days") { similar }
                 } else {
@@ -178,6 +179,27 @@
                 }
             case .unavailable(let reason): gap(reason)
             }
+        }
+
+        private var independence: some View {
+            LabeledContent {
+                switch check.independence {
+                case .value:
+                    if hidden {
+                        Text.shell("Amounts are hidden")
+                    } else {
+                        NativeIndependenceText.line(check.independence, locale: locale).monospacedDigit()
+                    }
+                case .unavailable(let reason): gap(reason)
+                }
+            } label: {
+                Text.shell("Financial independence")
+                if !hidden, case .value(let value) = check.independence {
+                    Text(verbatim: NativeIndependenceText.assumptions(value.inputs, locale: locale))
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("native.purchases.check.independence")
         }
 
         @ViewBuilder private var hours: some View {
@@ -292,6 +314,7 @@
             case .missingRate(let rate): notAvailable(rate, text)
             case .currencySettingsUnavailable: Text.shell("Currency settings could not be opened.")
             case .setPayBasis, .noGoal, .noSaving, .noSavingRate, .parts: savingText(reason)
+            case .noIndependenceInputs, .independence: NativeIndependenceText.gap(reason)
             }
         }
 
