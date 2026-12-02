@@ -62,7 +62,7 @@ public struct LifeTable: Hashable, Sendable {
 
     public var openAge: Int { probabilities.count }
 
-    public var openProbability: Double { 1 - exp(-openRate) }
+    public var openProbability: Double { 1 - Foundation.exp(-openRate) }
 
     public func probability(at age: Int) -> Double {
         age < openAge ? probabilities[age] : openProbability

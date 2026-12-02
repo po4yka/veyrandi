@@ -21,9 +21,9 @@ enum LongevityFixture {
     }
 
     static func rangeTable() throws -> LifeTable {
-        let first = 1 - pow(0.8999, 1.0 / 30)
-        let second = 1 - pow(0.4999 / 0.8999, 1.0 / 10)
-        let third = 1 - pow(0.0999 / 0.4999, 1.0 / 10)
+        let first = 1 - Foundation.pow(0.8999, 1.0 / 30)
+        let second = 1 - Foundation.pow(0.4999 / 0.8999, 1.0 / 10)
+        let third = 1 - Foundation.pow(0.0999 / 0.4999, 1.0 / 10)
         let probabilities =
             Array(repeating: 0.001, count: 30) + Array(repeating: first, count: 30)
             + Array(repeating: second, count: 10) + Array(repeating: third, count: 10)

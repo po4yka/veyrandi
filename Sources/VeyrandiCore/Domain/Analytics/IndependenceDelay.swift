@@ -92,7 +92,7 @@ public enum IndependenceEngine: Sendable {
         guard real != 0 else { return .success(.init(target: target, years: (target - savings) / saving)) }
         let growth = saving + real * savings
         guard growth > 0, real > 0 || target < saving / -real else { return .failure(.unreachable) }
-        let years = log1p(real * (target - savings) / growth) / log1p(real)
+        let years = Foundation.log1p(real * (target - savings) / growth) / Foundation.log1p(real)
         guard years.isFinite else { return .failure(.unreachable) }
         return .success(.init(target: target, years: years))
     }

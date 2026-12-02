@@ -3,7 +3,6 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
-import VeyrandiPersistence
 
 struct NativeLongevityBoundaryTests {
     private static let markers = ["birthYear", "medianYears", "lowYears", "highYears", "overviewOffered", "showsCount"]
