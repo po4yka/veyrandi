@@ -106,17 +106,30 @@ public struct NativeImportCommand {
         categories: [String: ScopedReference<VeyrandiCore.Category>]
     ) throws -> LedgerEvent {
         guard let amount = row.amount, let date = row.date else { throw DomainValidationError.invalidValue("row") }
-        let unit = try unit(of: row, units: units)
+        let unit = try unit(of: row.account, units: units)
+        let signed = row.isIncome ? amount : amount.negated()
+        var purpose: ComponentPurpose = row.isIncome ? .income : .expense
+        var other: AccountUnit?
+        if case .account(let ref)? = row.transfer {
+            purpose = .transferPrincipal
+            other = try self.unit(of: ref, units: units)
+        }
         let component = try EventComponent(
-            id: id("component", row.id), metadata: metadata, purpose: row.isIncome ? .income : .expense,
-            amount: amount, counterparty: row.counterparty)
+            id: id("component", row.id), metadata: metadata, purpose: purpose, amount: amount,
+            counterparty: row.counterparty)
         let reference = ScopedReference<EventComponent>(spaceID: book.spaceID, id: component.id)
-        let movement = try AccountMovement(
-            id: id("movement", row.id), metadata: metadata, component: reference, unit: unit,
-            amount: row.isIncome ? amount : amount.negated())
-        let category = category(of: row, categories: categories)
+        var movements = [
+            try AccountMovement(
+                id: id("movement", row.id), metadata: metadata, component: reference, unit: unit, amount: signed)
+        ]
+        if let other {
+            movements.append(
+                try AccountMovement(
+                    id: id("transfer", row.id), metadata: metadata, component: reference, unit: other,
+                    amount: signed.negated()))
+        }
         var splits: [ClassificationSplit] = []
-        if let category {
+        if other == nil, let category = category(of: row, categories: categories) {
             splits.append(
                 try ClassificationSplit(
                     id: id("split", row.id), metadata: metadata, component: reference, amount: amount,
@@ -124,18 +137,20 @@ public struct NativeImportCommand {
         }
         return try LedgerEvent(
             id: NativeImportIdentity.event(
-                space: book.spaceID, digest: file.digest, row: row.id, generation: preview.generation),
+                space: book.spaceID, file: file, row: row.id, generation: preview.generation),
             metadata: metadata,
             dates: .init(financialDate: date, bank: .init(booking: date), recordedAt: instant),
             content: .init(
-                components: [component], movements: [movement], classifications: splits,
-                annotations: .init(note: row.note.isEmpty ? nil : String(row.note.prefix(500)))),
-            bankImportRow: NativeImportIdentity.bankRow(digest: file.digest, row: row.id))
+                components: [component], movements: movements, classifications: splits,
+                annotations: .init(
+                    note: row.note.isEmpty ? nil : String(row.note.prefix(500)),
+                    excludedFromReports: row.transfer == .outside)),
+            bankImportRow: NativeImportIdentity.bankRow(file, row: row.id), origin: file.lines[row.id]?.origin)
     }
 
-    func unit(of row: NativeImportRow, units: [String: AccountUnit]) throws -> AccountUnit {
+    func unit(of ref: NativeImportAccountRef?, units: [String: AccountUnit]) throws -> AccountUnit {
         let unit: AccountUnit? =
-            switch row.account {
+            switch ref {
             case .existing(let unit): unit
             case .planned(let key): units[key]
             case nil: nil

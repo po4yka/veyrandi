@@ -64440,6 +64440,40 @@
           }
         }
       }
+    },
+    "The second account of this transfer is not clear." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The second account of this transfer is not clear."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Второй счёт перевода не определён."
+          }
+        }
+      }
+    },
+    "The date is on or after the opening of the account." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The date is on or after the opening of the account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата приходится на день открытия счёта или позже."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
