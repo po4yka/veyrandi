@@ -1390,10 +1390,10 @@ class OwnedSimulator:
                         raise ValueError("The owned Simulator identity changed before cleanup.")
                     else:
                         attempt["observed_state"] = matches[0][1]["state"]
-                        operations = [] if matches[0][1]["state"] == "Shutdown" else [("shutdown", 30)]
-                        for operation, timeout in operations + [("delete", 45)]:
+                        operations = [] if matches[0][1]["state"] == "Shutdown" else ["shutdown"]
+                        for operation in operations + ["delete"]:
                             try:
-                                self.command(operation, self.device, timeout=timeout)
+                                self.command(operation, self.device)
                                 if operation == "delete":
                                     deleted = True
                             except (OSError, subprocess.SubprocessError) as error:
