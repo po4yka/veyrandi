@@ -54,7 +54,7 @@ class HostedFinalTests(unittest.TestCase):
                                                            enabledTests=enabled)])).encode()
         self.add_artifact('ci-discovery-70-1', {'discovery.json': discovery})
         for group, lanes in hosted.GROUPS.items():
-            current = 2 if group == 'ui-a' else 1
+            current = 2 if group == 'unit-e2e' else 1
             if current == 2:
                 self.add_job(group, 1, 'failure')
             self.add_job(group, current)
@@ -91,7 +91,7 @@ class HostedFinalTests(unittest.TestCase):
             ci = hosted.coordinator()
             with patch.object(ci, 'ROOT', Path(tmp)), patch.object(hosted, 'coordinator', return_value=ci):
                 self.verify()
-                self.add_job('ui-b', 2, 'cancelled')
+                self.add_job('snapshot-ipad', 2, 'cancelled')
                 with self.assertRaisesRegex(ValueError, 'did not succeed'):
                     self.verify()
 
@@ -105,9 +105,14 @@ class HostedFinalTests(unittest.TestCase):
             hosted.verified_files(item, self.data['artifacts/100/zip'], ['ui-0.json'])
 
     def test_foreign_commit_and_duplicate_producers_fail(self):
-        self.add_job('ui-a', 1)
+        self.add_job('unit-e2e', 1)
         with self.assertRaisesRegex(ValueError, 'did not succeed'):
-            hosted.successful_attempt(self.jobs, 'ui-a', 'f' * 40, 2)
-        self.add_job('ui-a', 1)
+            hosted.successful_attempt(self.jobs, 'unit-e2e', 'f' * 40, 2)
+        self.add_job('unit-e2e', 1)
         with self.assertRaisesRegex(ValueError, 'Ambiguous'):
-            hosted.successful_attempt(self.jobs, 'ui-a', self.sha, 2)
+            hosted.successful_attempt(self.jobs, 'unit-e2e', self.sha, 2)
+
+    def test_hosted_groups_run_every_lane_except_the_ui_batches(self):
+        self.assertEqual(hosted.LANES, ('unit', 'e2e', 'snapshot', 'ipad'))
+        ci = hosted.coordinator()
+        self.assertEqual(set(ci.NATIVE_LANES) - set(hosted.LANES), {f'ui-{index}' for index in range(8)})

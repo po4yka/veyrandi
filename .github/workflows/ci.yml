@@ -419,10 +419,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {group: ui-a, first: ui-0, second: ui-1}
-          - {group: ui-b, first: ui-2, second: ui-3}
-          - {group: ui-c, first: ui-4, second: ui-5}
-          - {group: ui-d, first: ui-6, second: ui-7}
+          # The eight UI batches run only on the owner's Mac (docs/ci.md, opening section).
           - {group: unit-e2e, first: unit, second: e2e}
           - {group: snapshot-ipad, first: snapshot, second: ipad}
     steps:

@@ -2,12 +2,15 @@
 
 Veyrandi has four test layers. Select local checks for the changed
 boundary and risk. Focused validation can complete a bounded change, including
-its merge; release validation and the nightly CI run use the full Simulator gate.
+its merge; release validation uses the full Simulator gate.
 The local full Simulator gate is `./tools/test-ios.sh --full all` on a
 dedicated supported Simulator: all eleven test targets with snapshot comparison.
-The nightly and manual CI runs verify the same complete compiled target inventory through eight
-class-atomic UI batches and complete unit/e2e/snapshot lanes, plus the sixteen-case
-iPad lane. Its final gate requires the exact discovered passed union. See
+The nightly and manual CI runs compile the same complete target inventory and run the
+complete unit/e2e/snapshot lanes, plus the sixteen-case iPad lane. The eight
+class-atomic UI batches run only on the owner's Mac, because a 3-core hosted runner is
+about four times slower there. The hosted final gate requires the exact passed leaves of
+each hosted lane; a local final verification still requires all twelve lanes and the
+exact UI union. See
 [CI execution and cache rules](ci.md#compiled-plan-and-receipts).
 It does not include `./tools/check.sh`, `./tools/build.sh`, or
 `./tools/analyze.sh`; the selection table below lists those separately.
@@ -385,7 +388,9 @@ Its signed build and every native lane use `-enableCodeCoverage YES`. Each lane 
 the covered and executable lines of each file under `App`, `Widgets` and `Share`.
 The final job counts each file with the lane that covers the most of its lines,
 adds the files of each area, and compares the result with
-`config/native-coverage-floor.json`. This is a lower bound of the union. An area
+`config/native-coverage-floor.json`. This is a lower bound of the union. The floor
+comes from the four hosted lanes; a local run of all twelve lanes covers each file at
+least as well, so the same floor holds there. An area
 without a floor, a floor without data, and a value below its floor fail. A `null`
 floor fails with the measured value: set the floor to the whole percent that the
 message names, in a separate change. Raise a floor when tests raise the coverage;

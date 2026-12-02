@@ -675,6 +675,27 @@ class AggregateTests(unittest.TestCase):
         path.write_text(json.dumps(changed))
         self.assertNotEqual(self.invoke("aggregate", self.output / "plan.json", results).returncode, 0)
 
+    def test_the_hosted_lanes_need_no_ui_batch_but_cannot_take_only_some(self):
+        spec = importlib.util.spec_from_file_location("ci_hosted_lanes", ROOT / "tools/ci-ios.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        results = self.make_results()
+        plan = json.loads((self.output / "plan.json").read_text())
+        hosted = ("unit", "e2e", "snapshot", "ipad")
+        for batch in plan["batches"]:
+            (results / (batch["id"] + ".json")).unlink()
+        self.assertEqual(module.aggregate(plan, results, hosted), (4, sum(len(plan["lanes"][name]) for name in hosted)))
+        for lanes in ((), hosted + ("unit",)):
+            with self.assertRaisesRegex(ValueError, "distinct known lanes"):
+                module.aggregate(plan, results, lanes)
+        with self.assertRaisesRegex(ValueError, "all UI batches or none"):
+            module.aggregate(plan, results, hosted + ("ui-0",))
+        with self.assertRaisesRegex(ValueError, "known lanes"):
+            module.aggregate(plan, results, hosted + ("other",))
+        (results / "e2e.json").unlink()
+        with self.assertRaisesRegex(ValueError, "result inventory"):
+            module.aggregate(plan, results, hosted)
+
     def test_missing_unit_bundle_is_rejected(self):
         result = self.invoke("plan", self.path, self.output)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -1759,9 +1780,9 @@ class WorkflowContractTests(unittest.TestCase):
         jobs = self.jobs()
         native = jobs["native"]
         groups = re.findall(r"- \{group: ([a-z0-9-]+), first: ([\w-]+), second: ([\w-]+)\}", native)
-        self.assertEqual(len({group for group, _, _ in groups}), 6)
-        self.assertCountEqual([lane for _, *pair in groups for lane in pair],
-                              ["ui-" + str(index) for index in range(8)] + ["unit", "e2e", "snapshot", "ipad"])
+        # The eight UI batches run only on the owner's Mac; hosted groups run the other four lanes.
+        self.assertEqual(len({group for group, _, _ in groups}), 2)
+        self.assertCountEqual([lane for _, *pair in groups for lane in pair], ["unit", "e2e", "snapshot", "ipad"])
         self.assertEqual(native.count("tools/ci-ios.py prepare "), 1)
         self.assertEqual(native.count("tools/ci-ios.py execute "), 2)
         self.assertIn("fail-fast: false", native)
@@ -2135,7 +2156,7 @@ class NativeCoverageTests(unittest.TestCase):
                  patch.object(self.module, "retain_facts"), \
                  patch.object(self.module, "check_cache", return_value=(cache, {})), \
                  patch.object(self.module, "cached_plan", return_value={}), \
-                 patch.object(self.module, "aggregate", return_value=1) as aggregate, \
+                 patch.object(self.module, "aggregate", return_value=(12, 1)) as aggregate, \
                  patch.object(self.module, "purge_cache") as purge, \
                  contextlib.redirect_stdout(io.StringIO()):
                 if failure:

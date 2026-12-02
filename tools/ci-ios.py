@@ -300,12 +300,18 @@ def coverage_plan(entries):
     return plan
 
 
-def aggregate(plan, results):
+def aggregate(plan, results, lanes=None):
     if coverage_plan(plan["inventory"]) != plan:
         raise ValueError("The plan differs from its exhaustive compiled inventory.")
-    jobs = {item["id"]: item["inventory"] for item in plan["batches"]} | plan["lanes"]
+    every = {item["id"]: item["inventory"] for item in plan["batches"]} | plan["lanes"]
+    lanes = tuple(every) if lanes is None else lanes
+    ui = {name for name in lanes if name.startswith("ui-")}
+    if not lanes or len(set(lanes)) != len(lanes) or set(lanes) - set(every) \
+            or ui not in (set(), {name for name in every if name.startswith("ui-")}):
+        raise ValueError("The required lanes must be distinct known lanes and all UI batches or none.")
+    jobs = {name: every[name] for name in lanes}
     if {path.name for path in results.iterdir()} != {name + ".json" for name in jobs}:
-        raise ValueError("The child result inventory must contain all twelve distinct expected jobs.")
+        raise ValueError(f"The child result inventory must contain the {len(jobs)} distinct expected jobs.")
     verifier = load_verifier()
     actual_ui = []
     total = 0
@@ -321,9 +327,9 @@ def aggregate(plan, results):
         if name.startswith("ui-"):
             actual_ui += [{"bundle": bundle, "identifier": identifier}
                           for bundle, identifier, _ in verifier.test_cases(child["tests"].get("testNodes"))]
-    if canonical_inventory(actual_ui) != plan["uiInventory"]:
+    if ui and canonical_inventory(actual_ui) != plan["uiInventory"]:
         raise ValueError("The executed UI union differs from its exact compiled discovery.")
-    return total
+    return len(jobs), total
 
 
 def coverage_files(report):
@@ -1085,9 +1091,9 @@ def execute(base, identity, lane):
             original_error.add_note("Result receipt retention also failed: " + str(retention_error))
 
 
-def verify_native_results(plan, results):
-    count = aggregate(plan, results)
-    print(f"Verified all twelve compiled result inventories: {count} passed leaves.")
+def verify_native_results(plan, results, lanes=None):
+    jobs, count = aggregate(plan, results, lanes)
+    print(f"Verified {jobs} compiled result inventories: {count} passed leaves.")
     children = [json.loads(path.read_text()) for path in sorted(results.glob("*.json"))]
     areas = native_coverage(children)
     for area, (covered, executable) in sorted(areas.items()):
@@ -1464,8 +1470,8 @@ def main():
             plan = partition(entries) if arguments.command == "partition" else coverage_plan(entries)
             write_plan(plan, arguments.output)
         elif arguments.command == "aggregate":
-            count = aggregate(json.loads(arguments.plan.read_text()), arguments.results)
-            print(f"Verified complete recorded result inventories: {count} passed leaves across twelve jobs.")
+            jobs, count = aggregate(json.loads(arguments.plan.read_text()), arguments.results)
+            print(f"Verified complete recorded result inventories: {count} passed leaves across {jobs} jobs.")
         elif arguments.command == "configure-run":
             configure_run(arguments.master, arguments.output, arguments.artifacts, arguments.lane, arguments.profile)
         elif arguments.command == "identity":

@@ -2,7 +2,7 @@
 
 ### Requirement: CI on GitHub-hosted runners
 
-Every CI job SHALL use a GitHub-hosted runner with read-only repository access. Apple jobs SHALL select the pinned Xcode and SDK on xcode-27. Fork and bot PR code MUST NOT receive credentials or run on an Apple runner. Linux jobs MAY validate portable inputs. Full nightly CI SHALL verify Release, both semantic platforms, all twelve native inventories and both coverage floors.
+Every CI job SHALL use a GitHub-hosted runner with read-only repository access. Apple jobs SHALL select the pinned Xcode and SDK on xcode-27. Fork and bot PR code MUST NOT receive credentials or run on an Apple runner. Linux jobs MAY validate portable inputs. Full nightly CI SHALL verify Release, both semantic platforms, the unit, e2e, snapshot and iPad inventories and both coverage floors. The eight UI batches SHALL run on the owner's Mac, not on a hosted runner.
 
 #### Scenario: A maintainer pushes to main
 
@@ -37,7 +37,13 @@ Every CI job SHALL use a GitHub-hosted runner with read-only repository access. 
 - **WHEN** the nightly run reaches the native lanes
 - **THEN** groups run in parallel and reuse one signed build for their assigned lanes
 - **AND** each lane receives the compiled discovery of `prepare` as an artifact and publishes its result receipt as an artifact
-- **AND** `finalize` verifies the exact union of the twelve receipts against the plan derived from that discovery
+- **AND** `finalize` verifies the receipts of the four hosted lanes against the plan derived from that discovery
+
+#### Scenario: The UI batches stay off hosted runners
+
+- **WHEN** a full hosted run plans its native groups
+- **THEN** no hosted group runs a UI batch
+- **AND** the final check rejects a missing hosted lane and a part of the UI batches
 
 ### Requirement: Scoped hosted checks
 
