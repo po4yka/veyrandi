@@ -37,7 +37,8 @@ public actor UserNotificationsLifeTimeReminderCenter: NativeLifeTimeReminderCent
         timeZone: TimeZone, now: Date
     ) async -> Bool {
         let planned = Self.requests(
-            values, schedule: schedule, locale: locale, timeZone: timeZone, now: now, prefix: prefix)
+            values, at: Self.deliveries(schedule, timeZone: timeZone, after: now), locale: locale,
+            timeZone: timeZone, prefix: prefix)
         return await NativePendingReminders.replace(planned, for: .lifeTime, prefix: prefix)
     }
 
@@ -70,12 +71,11 @@ public actor UserNotificationsLifeTimeReminderCenter: NativeLifeTimeReminderCent
     }
 
     static func requests(
-        _ values: SystemSurfaceLifeTime, schedule: SystemSurfaceLifeTimeSource.Schedule, locale: Locale,
-        timeZone: TimeZone, now: Date, prefix: String
+        _ values: SystemSurfaceLifeTime, at dates: [Date], locale: Locale, timeZone: TimeZone, prefix: String
     ) -> [UNNotificationRequest] {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
-        return deliveries(schedule, timeZone: timeZone, after: now).compactMap { date in
+        return dates.compactMap { date in
             let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
             guard let year = parts.year, let month = parts.month, let day = parts.day,
                 let delivery = FinancialDate(checkedYear: year, month: month, day: day)
@@ -106,12 +106,13 @@ public actor UserNotificationsLifeTimeReminderCenter: NativeLifeTimeReminderCent
         let count = russian ? "Осталось дней: \u{2248}\(days)." : "Days left: \u{2248}\(days)."
         guard let total = values.total else { return count }
         let shown = time(total, locale: locale, russian: russian)
-        let period = dayMonth(total.period.start, locale: locale, timeZone: timeZone) + "–"
+        let period =
+            dayMonth(total.period.start, locale: locale, timeZone: timeZone) + "–"
             + dayMonth(total.period.end, locale: locale, timeZone: timeZone)
         let asOf = dayMonth(total.asOf, locale: locale, timeZone: timeZone)
         return russian
-            ? "\(count) Расходы за \(period): \(shown) рабочего времени на \(asOf)."
-            : "\(count) Spending for \(period): \(shown) of work time as of \(asOf)."
+            ? "\(count) Расходы за \(period): \(shown) вашей жизни, на \(asOf)."
+            : "\(count) Spending for \(period): \(shown) of your life, as of \(asOf)."
     }
 
     static func time(_ total: SystemSurfaceLifeTime.Total, locale: Locale, russian: Bool) -> String {

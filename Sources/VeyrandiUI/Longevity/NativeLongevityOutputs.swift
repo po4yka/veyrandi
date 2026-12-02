@@ -38,6 +38,13 @@
                         Text.shell("Time")
                     }
                     .accessibilityIdentifier("native.longevity.reminder.time")
+                    if notifications?.status?.authorization == .denied {
+                        Text.shell("Notifications are denied in system settings.")
+                            .accessibilityIdentifier("native.longevity.reminder.denied")
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            Link(destination: url) { Text.shell("Open system settings") }
+                        }
+                    }
                 }
             } header: {
                 Text.shell("Outside the app").foregroundStyle(Color.primary)
@@ -45,12 +52,18 @@
                 Text.shell("life.outputs.disclosure")
                     .accessibilityIdentifier("native.longevity.outputs.disclosure")
             }
+            .task(id: record.reminder != nil) {
+                if record.reminder != nil, notifications?.status == nil { await notifications?.load() }
+            }
         }
 
-        private func setReminder(_ on: Bool) {
-            guard on else { return session.setReminder(nil) }
+        private func setReminder(_ enabled: Bool) {
+            guard enabled else { return session.setReminder(nil) }
             session.setReminder(.init(weekday: calendar.firstWeekday, hour: 9, minute: 0))
-            Task { await notifications?.requestPermission() }
+            Task {
+                if notifications?.status == nil { await notifications?.load() }
+                await notifications?.requestPermission()
+            }
         }
 
         private func weekday(_ schedule: SystemSurfaceLifeTimeSource.Schedule) -> Binding<Int> {

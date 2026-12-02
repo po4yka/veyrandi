@@ -27,7 +27,7 @@ struct NativeLongevityOutputsTests {
     }
 
     private func encoded(_ snapshot: SystemSurfaceSnapshot) throws -> String {
-        String(decoding: try SystemSurfaceSnapshotFile.encode(snapshot), as: UTF8.self)
+        try #require(String(bytes: try SystemSurfaceSnapshotFile.encode(snapshot), encoding: .utf8))
     }
 
     private func rate() throws -> NativeLifeTime? {
@@ -42,12 +42,12 @@ struct NativeLongevityOutputsTests {
         for marker in Self.profileMarkers { #expect(!(try encoded(off)).contains(marker)) }
 
         model.setWidget(true)
-        let on = try snapshot(model.outputs(time: try rate()))
-        let values = try #require(on.lifeTime)
+        let shown = try snapshot(model.outputs(time: try rate()))
+        let values = try #require(shown.lifeTime)
         let count = try #require(model.count)
         #expect(values.days == count.days)
         #expect(values.counted == count.calculated)
-        let text = try encoded(on)
+        let text = try encoded(shown)
         #expect(text.contains("\"lifeTime\""))
         for marker in Self.profileMarkers { #expect(!text.contains(marker), "snapshot holds \(marker)") }
     }

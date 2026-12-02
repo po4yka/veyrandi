@@ -23,7 +23,7 @@ public final class NativeLongevitySession {
 
     public func setShowsCount(_ shows: Bool) { model.setShowsCount(shows) }
 
-    public func setWidget(_ on: Bool) { model.setWidget(on) }
+    public func setWidget(_ enabled: Bool) { model.setWidget(enabled) }
 
     public func setReminder(_ schedule: SystemSurfaceLifeTimeSource.Schedule?) { model.setReminder(schedule) }
 

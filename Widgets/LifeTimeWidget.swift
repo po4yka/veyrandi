@@ -53,9 +53,7 @@ struct LifeTimeWidgetView: View {
     var body: some View {
         content
             .widgetURL(snapshot?.spaces.first.map { SystemSurfaceLink.overview(spaceID: $0.spaceID).url })
-            .containerBackground(for: .widget) {
-                if !isAccessory { Rectangle().fill(.background) }
-            }
+            .surfaceBackground(isAccessory: isAccessory)
     }
 
     private var snapshot: SystemSurfaceSnapshot? {
@@ -72,8 +70,12 @@ struct LifeTimeWidgetView: View {
             SurfaceNotice(block: .lifeTime, text: text, family: family, kind: .loading)
         } else if let snapshot, snapshot.state == .locked {
             SurfaceNotice(block: .lifeTime, text: text, family: family, kind: .locked)
-        } else if let snapshot, !snapshot.amountsHidden, let values = snapshot.lifeTime {
+        } else if let snapshot, snapshot.amountsHidden {
+            SurfaceNotice(block: .lifeTime, text: text, family: family, kind: .hidden)
+        } else if let snapshot, let values = snapshot.lifeTime {
             LifeTimeValuesView(values: values, day: day(snapshot), text: text, family: family)
+        } else if snapshot == nil {
+            SurfaceNotice(block: .lifeTime, text: text, family: family, kind: .noSnapshot)
         } else {
             LifeTimeOffView(text: text, family: family)
         }
@@ -104,7 +106,7 @@ struct LifeTimeValuesView: View {
 
     private var label: String {
         var parts = [text("Life time"), text("Days left: about \(days)")]
-        if let total, let period { parts.append(text("Spent this month: \(total) of work, \(period)")) }
+        if let total, let period { parts.append(text("Spent this month: \(total) of your life, \(period)")) }
         return text.clauses(parts)
     }
 

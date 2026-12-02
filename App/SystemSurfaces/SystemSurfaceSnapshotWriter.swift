@@ -79,8 +79,8 @@ actor SystemSurfaceSnapshotWriter {
                 now: context.now, localeIdentifier: context.localeIdentifier, amountsHidden: context.amountsHidden,
                 palette: context.palette, lifeTime: context.lifeTime)
             let lifeTime = SystemSurfaceLifeTime.values(
-                context.lifeTime, report: nil, period: nil, today: context.day, hidden: context.amountsHidden,
-                locked: context.appLocked)
+                context.lifeTime, report: nil, period: nil, today: context.day,
+                withheld: context.amountsHidden || context.appLocked)
             published = .init(snapshot: snapshot, content: nil, lifeTime: lifeTime)
         }
         try Task.checkCancellation()

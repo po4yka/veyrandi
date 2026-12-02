@@ -103,7 +103,7 @@ public enum SystemSurfaceSnapshotBuilder {
         }
         let lifeTime = SystemSurfaceLifeTime.values(
             input.lifeTime, report: built?.report, period: built?.period, today: input.today,
-            hidden: input.amountsHidden, locked: input.appLocked)
+            withheld: input.amountsHidden || input.appLocked)
         var others: [SystemSurfaceContent] = []
         if case .ready = state {
             for space in input.otherSpaces {
@@ -128,7 +128,7 @@ public enum SystemSurfaceSnapshotBuilder {
         palette: NativePalette = .slate, lifeTime: SystemSurfaceLifeTimeSource? = nil
     ) -> SystemSurfaceSnapshot {
         let values = SystemSurfaceLifeTime.values(
-            lifeTime, report: nil, period: nil, today: day, hidden: amountsHidden, locked: appLocked)
+            lifeTime, report: nil, period: nil, today: day, withheld: amountsHidden || appLocked)
         return .init(
             generatedAt: now, day: day, timeZoneID: timeZone.identifier, localeIdentifier: localeIdentifier,
             amountsHidden: amountsHidden, palette: palette,

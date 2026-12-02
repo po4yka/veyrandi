@@ -21,7 +21,7 @@ owns the scope and platform gates.
 | Upcoming | medium, large; circular, rectangular | Counts and dates for planned payments. | Planning, Upcoming |
 | Net worth | small, medium | The as-of date. | Capital |
 | Trip | small, medium | The day count and dates. | The trip page |
-| Life time | small; inline, rectangular | The day count of the life-time estimate and the work time of this month, with its as-of date. | Overview |
+| Life time | small; inline, rectangular | The day count of the life-time estimate and the work time of this month as life spent; the small widget adds its as-of date. | Overview |
 | Add entry | Control Center, Lock Screen control, Action button | Opens entry with the current space prefilled. | Entry |
 
 - Configuration: a widget has the space, and where it applies the period, the budget,

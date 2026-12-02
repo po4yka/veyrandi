@@ -94,9 +94,9 @@ public struct NativeLongevityModel: Sendable {
         write(next)
     }
 
-    public mutating func setWidget(_ on: Bool) {
+    public mutating func setWidget(_ enabled: Bool) {
         var next = record
-        next.widget = on
+        next.widget = enabled
         write(next)
     }
 

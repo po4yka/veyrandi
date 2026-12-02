@@ -30,8 +30,8 @@ struct NativeLifeTimeReminderTests {
 
     private func requests(_ values: SystemSurfaceLifeTime, locale: String = "en") -> [UNNotificationRequest] {
         Center.requests(
-            values, schedule: monday, locale: Locale(identifier: locale), timeZone: zone,
-            now: instant(2026, 12, 2), prefix: Center.prefix(namespace: nil))
+            values, at: Center.deliveries(monday, timeZone: zone, after: instant(2026, 12, 2)),
+            locale: Locale(identifier: locale), timeZone: zone, prefix: Center.prefix(namespace: nil))
     }
 
     @Test func aWeeklyScheduleHasFourDeliveriesOneWeekApart() throws {
@@ -88,8 +88,8 @@ struct NativeLifeTimeReminderTests {
         let source = try #require(model.outputs(time: nil))
         let published = try #require(
             SystemSurfaceLifeTime.values(
-                source, report: nil, period: nil, today: FinancialDate(year: 2026, month: 12, day: 2), hidden: false,
-                locked: false))
+                source, report: nil, period: nil, today: FinancialDate(year: 2026, month: 12, day: 2),
+                withheld: false))
         let estimate = try #require(
             try? model.estimate(on: FinancialDate(year: 2026, month: 12, day: 2)).get())
         let markers = [
@@ -97,7 +97,8 @@ struct NativeLifeTimeReminderTests {
         ]
         for locale in ["en", "ru"] {
             for request in requests(published, locale: locale) {
-                let text = request.content.title + " " + request.content.body + " " + request.identifier
+                let text =
+                    request.content.title + " " + request.content.body + " " + request.identifier
                     + " \(request.content.userInfo)"
                 for marker in markers { #expect(!text.contains(marker), "reminder holds \(marker)") }
             }

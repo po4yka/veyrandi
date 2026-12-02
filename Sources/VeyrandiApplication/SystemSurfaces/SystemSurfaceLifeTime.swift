@@ -25,18 +25,18 @@ public struct SystemSurfaceLifeTimeSource: Hashable, Sendable {
     public var isPublished: Bool { widget || reminder != nil }
 }
 
+public enum SystemSurfaceLifeTimeUnit: String, Hashable, Sendable, Codable {
+    case minutes, hours, days
+}
+
 public struct SystemSurfaceLifeTime: Hashable, Sendable, Codable {
     public struct Total: Hashable, Sendable, Codable {
-        public enum Unit: String, Hashable, Sendable, Codable {
-            case minutes, hours, days
-        }
-
-        public let unit: Unit
+        public let unit: SystemSurfaceLifeTimeUnit
         public let number: Decimal
         public let period: FinancialDateRange
         public let asOf: FinancialDate
 
-        public init(unit: Unit, number: Decimal, period: FinancialDateRange, asOf: FinancialDate) {
+        public init(unit: SystemSurfaceLifeTimeUnit, number: Decimal, period: FinancialDateRange, asOf: FinancialDate) {
             self.unit = unit; self.number = number; self.period = period; self.asOf = asOf
         }
     }
@@ -55,14 +55,14 @@ public struct SystemSurfaceLifeTime: Hashable, Sendable, Codable {
 
     public static func values(
         _ source: SystemSurfaceLifeTimeSource?, report: FinancialReport?, period: FinancialDateRange?,
-        today: FinancialDate, hidden: Bool, locked: Bool
+        today: FinancialDate, withheld: Bool
     ) -> SystemSurfaceLifeTime? {
-        guard let source, source.isPublished, !hidden, !locked else { return nil }
+        guard let source, source.isPublished, !withheld else { return nil }
         var total: Total?
         if let report, let period, let time = source.time,
             let value = NativeLifeTimeValue.shown(time.expense(NativeLifeTimeReportParts(report: report))?.expense)
         {
-            let unit: Total.Unit =
+            let unit: SystemSurfaceLifeTimeUnit =
                 switch value.unit {
                 case .minutes: .minutes
                 case .hours: .hours
