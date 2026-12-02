@@ -63,7 +63,7 @@ public enum FinancialReportEngine {
         }
         let report = try FinancialReport(
             read: read, rows: state.rows, totals: state.totals(),
-            flowTotalsComplete: state.flowTotalsComplete)
+            flowTotalsComplete: state.flowTotalsComplete, holdsImported: state.holdsImported)
         return try .init(
             context: context, formula: "ledger-report", value: report,
             gaps: state.gaps)
@@ -118,11 +118,14 @@ struct FinancialReportState {
     var rows: [FinancialReportRow] = []
     var gaps: [String] = []
     var flowTotalsComplete = true
+    var holdsImported = false
 
     private var scope: ReportScope { .init(read: read, index: index) }
 
     mutating func include(_ event: LedgerEvent) throws {
         guard !event.content.annotations.excludedFromReports else { return }
+        let imported = event.origin?.imported != nil
+        guard read.query.selection.includesImported || !imported else { return }
         guard event.dates.financialDate <= read.source.context.cutoff else { return }
         guard let date = event.dates.day(for: read.query.dateBasis) else { return try includeUndated(event) }
         guard read.query.period.contains(date), date <= read.source.context.cutoff else { return }
@@ -130,6 +133,7 @@ struct FinancialReportState {
             let pieces = try ReportRowSelection.rows(event: event, component: component, date: date, scope: scope)
             recordGaps(of: pieces)
             rows += pieces
+            if imported, !pieces.isEmpty { holdsImported = true }
         }
     }
 

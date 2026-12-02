@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -93,9 +94,11 @@ struct NativeAnalyticsReportTests {
 
         mutating func expense(
             _ amount: String, on date: FinancialDate, category: VeyrandiCore.Category,
-            currency: Currency = .eur, kind: NativeEntryKind = .expense, unit: AccountUnit? = nil
+            currency: Currency = .eur, kind: NativeEntryKind = .expense, unit: AccountUnit? = nil,
+            origin: LedgerEventOrigin? = nil
         ) throws {
             var draft = NativeEntryDraft(spaceID: fixture.space, date: date, kind: kind)
+            draft.origin = origin
             draft.source = .init(spaceID: fixture.space, id: (unit ?? fixture.sourceUnit).id)
             if kind == .expense { draft.category = .init(spaceID: fixture.space, id: category.id) }
             let prepared = try NativeEntryPreparation.prepare(
@@ -106,12 +109,12 @@ struct NativeAnalyticsReportTests {
 
         func input(
             _ range: NativeAnalyticsRange, today: FinancialDate, currency: Currency = .eur,
-            filter: NativeAnalyticsFilter = .init()
+            filter: NativeAnalyticsFilter = .init(), includesImported: Bool = true
         ) throws -> NativeAnalyticsInput {
             try .init(
                 read: fixture.read(book),
                 scope: .init(range: range, containing: today, firstWeekday: 1), today: today,
-                reportingCurrency: currency, filter: filter)
+                reportingCurrency: currency, filter: filter, includesImported: includesImported)
         }
     }
 
@@ -156,6 +159,60 @@ struct NativeAnalyticsReportTests {
         #expect(comparison.contributions[0].first.value == (try rational("20")))
         #expect(comparison.contributions[0].second.value == (try rational("60")))
         #expect(comparison.contributions[0].events.count == 2)
+    }
+
+    @Test func analyticsWithoutImportedHistoryEqualAnalyticsOfTheBookWithoutTheImport() throws {
+        let base = try twoWeeks()
+        var history = base
+        let origin = try LedgerEventOrigin(
+            agent: "Laptop agent",
+            imported: LedgerEventImport(
+                id: UUID(), sourceKind: .statement, sourceLabel: "Card 2026", quote: nil, inferred: []))
+        try history.expense("50", on: day(9, 10), category: history.food, origin: origin)
+        try history.expense("30", on: day(9, 16), category: history.travel, origin: origin)
+        let today = try day(9, 22)
+        let expected = try NativeAnalyticsProjection.calculate(base.input(.month, today: today))
+        let excluded = try NativeAnalyticsProjection.calculate(
+            history.input(.month, today: today, includesImported: false))
+        #expect(excluded == expected)
+        let included = try NativeAnalyticsProjection.calculate(history.input(.month, today: today))
+        #expect(included.expense?.value == (try rational("284")))
+        var filter = NativeAnalyticsFilter()
+        filter.category = history.food.id
+        let food = try NativeAnalyticsProjection.calculate(
+            history.input(.month, today: today, filter: filter, includesImported: false))
+        #expect(food.expense?.value == (try rational("124")))
+    }
+
+    @Test func chartWithoutImportedHistoryEqualsTheChartOfTheBookWithoutTheImport() throws {
+        let base = try twoWeeks()
+        var history = base
+        let origin = try LedgerEventOrigin(
+            agent: "Laptop agent",
+            imported: LedgerEventImport(
+                id: UUID(), sourceKind: .statement, sourceLabel: "Card 2026", quote: nil, inferred: []))
+        try history.expense("50", on: day(9, 10), category: history.food, origin: origin)
+        try history.expense("30", on: day(9, 21), category: history.travel, origin: origin)
+        let today = try day(9, 22)
+        func chart(_ ledger: Ledger, includesImported: Bool) throws -> NativeOverviewSnapshot {
+            let input = try ledger.input(.month, today: today, includesImported: includesImported)
+            let query = try NativeOverviewQuery(
+                period: input.scope.chartPeriod(today: today), today: today, reportingCurrency: .eur,
+                valuationInstant: Date(timeIntervalSinceReferenceDate: 0), timeZone: .gmt,
+                includesImported: includesImported)
+            return try NativeOverviewProjection.calculate(read: input.read, query: query)
+        }
+        let excluded = try chart(history, includesImported: false)
+        let expected = try chart(base, includesImported: false)
+        #expect(excluded.days == expected.days)
+        #expect(excluded.categories == expected.categories)
+        #expect(excluded.week == expected.week)
+        #expect(excluded.report.value?.totals == expected.report.value?.totals)
+        #expect(excluded.report.value?.holdsImported == false)
+        let included = try chart(history, includesImported: true)
+        #expect(included.days != expected.days)
+        #expect(included.week != expected.week)
+        #expect(included.report.value?.holdsImported == true)
     }
 
     @Test func weekViewHasNoComparison() throws {

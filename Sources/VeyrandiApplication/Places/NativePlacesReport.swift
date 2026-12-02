@@ -124,7 +124,7 @@ public enum NativePlacesProjection {
         _ input: NativeAnalyticsInput, covered: FinancialDateRange, selection: FinancialReportSelection
     ) throws -> FinancialCalculationResult<FinancialReport> {
         try NativeFinancialReport.calculate(
-            read: input.read, query: .init(period: covered, selection: selection),
+            read: input.read, query: input.query(covered, selection),
             cutoff: max(input.today, covered.end), reportingCurrency: input.reportingCurrency, rates: input.rates)
     }
 

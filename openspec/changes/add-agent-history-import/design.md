@@ -80,6 +80,8 @@ Removal reuses `NativeImportUndo` by the import identifier of the origin, in tra
 
 `FinancialReportSelection` gets an option that leaves out events with an import origin, and `FinancialReport` states whether its rows hold such events. `NativeAnalyticsInput` carries the option from one analytics preference. The analytics screens of `VeyrandiUI` show the imported-history mark from that statement of the report; the form of the mark follows DESIGN.md sections 4 and 5 and is decided with `ios-ui-prototype` before the screen work.
 
+The option works on each event. A current record that refers to an imported one, such as a refund of an imported purchase, stays in the report when the option leaves out imported history, and the reverse; a book without the import cannot hold such a reference, so the equality with that book applies only when no current record refers to an imported one. The statement of the report describes its rows: an imported event with no date for the report basis is a gap of the report, not a row, and does not set the statement. The analytics chart gets the option through `NativeOverviewQuery`. The month results of the root screen (`MonthlyReports`) are not analytics and keep all events.
+
 Reports in one reporting currency need rates for the earlier dates. The app has no historical rates, so a multi-currency period shows its totals for each currency and states the absent rate, as it does today.
 
 ### History tools and guidance

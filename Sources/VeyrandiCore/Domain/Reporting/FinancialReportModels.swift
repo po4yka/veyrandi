@@ -7,6 +7,7 @@ public struct FinancialReportSelection: Hashable, Sendable {
     public var contexts: Set<ScopedReference<Context>> = []
     public var purposes: Set<ComponentPurpose> = []
     public var currencies: Set<Currency> = []
+    public var includesImported = true
     public init() {}
 }
 
@@ -95,6 +96,7 @@ public struct FinancialReport: Hashable, Sendable {
     public let rows: [FinancialReportRow]
     public let totals: FinancialReportTotals
     public let flowTotalsComplete: Bool
+    public let holdsImported: Bool
     public var drillDown: [FinancialReportSource] { get throws { try FinancialReportSource.sources(of: rows) } }
 }
 
