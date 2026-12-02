@@ -53,3 +53,19 @@ Dynamic Type: the page uses only `LumenForm` sections, `LabeledContent`, `TextFi
 | Country without an approved healthy-years source | `HealthyYearsTests.countryWithoutAnApprovedSourceIsUnavailable`; UI `testHealthyYearsAreUnavailableWithoutASourceAndTheEstimateStays` |
 
 Package tests at e5a8853fa: Core 56 tests in 4 suites, Application 43 in 6 suites (with the calibration gate), Persistence 11; logs `.local-output/test-core.log`, `.local-output/test-app.log`, `.local-output/test-pers.log`.
+
+## Design review (task 3.3)
+
+`veyrandi-automation:design-reviewer` ran on diff base 1a372b68f, revision 8ab8a3f1c, with the screenshots in `.local-output/life-time-scenarios/run4/`. Verdict: no blocking finding. Deterministic checks: `python3 tools/screen_text_lint.py --check` exits 0; `./tools/lint.sh` exits 0 at 9297b9396 (it found the composition length, an off-scale spacing, a `try?`, and a money-named `Double`, fixed in 442f41559 and 9297b9396).
+
+| Finding | Class | Outcome |
+| --- | --- | --- |
+| A failed Save showed no state (major) | introduced | Fixed in 9297b9396: the page names each cause, including "The scenario could not be saved. Try again." |
+| One invalid-input message for every cause | introduced | Fixed: separate messages for no reporting currency, an amount, and a percent |
+| An empty field repeated its label as the placeholder | introduced | Fixed: the prompt is "0" |
+| The purchase check named "Set a scenario in Personal facts" with no control | introduced | Fixed: a "Set a scenario" action pushes the page; UI test `testThePurchaseCheckOpensTheScenarioWhenNoneIsSet` |
+| With amounts hidden, an unavailable reason could show the scale of the saving | introduced | Fixed: the row shows "Amounts are hidden" for each reason except "no scenario" |
+| The hidden page has no Show amounts action | introduced, matches other hidden captions | Not changed: the app has no in-page reveal on any hidden caption; Settings owns Hide amounts. Sent to the owner |
+| The healthy-years share sits inside the Time row's value | pre-existing structure on a touched element | Recorded as debt: the life-time share lines of stage 2 use the same value stack; a move is a separate layout change |
+
+Owner questions from the review: should the assumptions caption stay in the purchase-check row (the spec asks to show each assumption next to the result), and should the rounded-up target show ".00" (it uses the house money format). Evidence gaps: no xxL or dark renders and no live VoiceOver session; the Delay row is under the keyboard in the screenshots, and the UI tests read its label.
