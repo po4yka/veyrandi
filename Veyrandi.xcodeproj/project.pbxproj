@@ -768,6 +768,7 @@
 		7E42ECD98C28E226D2B2E404 /* NativeImportReadingRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C9718CE1B1FF1CA93189409 /* NativeImportReadingRulesTests.swift */; };
 		7E664ED90829D8278146CD31 /* ExportPresentationDeliveryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B68C7EA746FED73B1FACE71 /* ExportPresentationDeliveryStore.swift */; };
 		7E6E43D74C3F25B1614425CA /* SystemSurfaceFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90C59F33C9B4C983B69B42A /* SystemSurfaceFixture.swift */; };
+		7E79D7247E709110D583B344 /* LedgerHistoryBoundaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF721745A81C937C78093376 /* LedgerHistoryBoundaryTests.swift */; };
 		7E8A2CDCA892B213932189BB /* ServiceOutcomeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F19124F5C6119E51A656571 /* ServiceOutcomeTests.swift */; };
 		7EBFA3CC07A34462AB33BA50 /* NativeBudgetPaceForeignPeriodTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82685F2D607B6645140CD42B /* NativeBudgetPaceForeignPeriodTests.swift */; };
 		7EC3084D7A77680F2B56D336 /* NativeSpreadsheetFolderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7024DD09A911D19DEB65C16D /* NativeSpreadsheetFolderTests.swift */; };
@@ -2628,6 +2629,7 @@
 		BF3188714DB9B30F23A09298 /* NativeEntryDraftReadTesting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeEntryDraftReadTesting.swift; sourceTree = "<group>"; };
 		BF4A897D2EF104BC4CAA8F9E /* NativeWeekendLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeWeekendLinkTests.swift; sourceTree = "<group>"; };
 		BF52C6CAAFBF6ACE049B5CBA /* NativeSubscriptionPlanStringsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSubscriptionPlanStringsTests.swift; sourceTree = "<group>"; };
+		BF721745A81C937C78093376 /* LedgerHistoryBoundaryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LedgerHistoryBoundaryTests.swift; sourceTree = "<group>"; };
 		BFAC7772B5BDFF447E4B7EE3 /* NativeReviewedCommandExecutorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeReviewedCommandExecutorTests.swift; sourceTree = "<group>"; };
 		BFE8E7F55B825FDE02AC83D8 /* FXCapabilitiesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FXCapabilitiesTests.swift; sourceTree = "<group>"; };
 		BFFEDC893C109F106CE1777D /* CapitalLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapitalLifecycleTests.swift; sourceTree = "<group>"; };
@@ -4731,6 +4733,7 @@
 				E8E77867DC8D7FB2A2F1B8DD /* LedgerEventOriginTests.swift */,
 				1C5EF77180CF959F28FE364D /* LedgerEventPlaceTests.swift */,
 				BD23B0253993BA06C71499E6 /* LedgerEvidenceTests.swift */,
+				BF721745A81C937C78093376 /* LedgerHistoryBoundaryTests.swift */,
 				9DAB38A9E27ACBAACD3CE862 /* LedgerInterestAuditTests.swift */,
 				0C9A59A35AA7E59997E620F6 /* LedgerLifecycleTests.swift */,
 				1F5FBF8D0F1247EF8B2CF70C /* LedgerPurgedReferenceTests.swift */,
@@ -6797,6 +6800,7 @@
 				F42A6CD599D00C1D06FCA7AA /* LedgerEventOriginTests.swift in Sources */,
 				9DBD8806C8B2ED901019461F /* LedgerEventPlaceTests.swift in Sources */,
 				7B869E92254E00E861808BD1 /* LedgerEvidenceTests.swift in Sources */,
+				7E79D7247E709110D583B344 /* LedgerHistoryBoundaryTests.swift in Sources */,
 				C20E94D09AE4BFEA41A98E5D /* LedgerInterestAuditTests.swift in Sources */,
 				1D48BA9FF8E8CCD7E71C25E1 /* LedgerLifecycleTests.swift in Sources */,
 				CB7A2995DC308F5B30C14DCF /* LedgerPurgedReferenceTests.swift in Sources */,
