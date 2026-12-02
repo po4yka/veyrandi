@@ -9,7 +9,8 @@ enum NativeLongevityComposition {
         do {
             let session = NativeLongevitySession(
                 model: NativeLongevityModel(
-                    store: NativeLongevityStore.standard(namespace: namespace), tables: try NativeLifeTables.bundled()))
+                    store: NativeLongevityStore.standard(namespace: namespace), tables: try NativeLifeTables.bundled(),
+                    healthy: healthyYears()))
             #if DEBUG
                 seed(session, namespace: namespace)
             #endif
@@ -17,6 +18,15 @@ enum NativeLongevityComposition {
             return session
         } catch {
             NativeFailureLog.record("life tables load", error)
+            return nil
+        }
+    }
+
+    private static func healthyYears() -> NativeHealthyYears? {
+        do {
+            return try NativeHealthyYears.bundled()
+        } catch {
+            NativeFailureLog.record("healthy years load", error)
             return nil
         }
     }

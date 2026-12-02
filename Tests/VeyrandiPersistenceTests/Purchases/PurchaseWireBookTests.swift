@@ -73,7 +73,10 @@ struct PurchaseWireBookTests {
             settings: .init(
                 reviewCategories: [.init(), .init()], smallPurchaseThreshold: try eur("10"),
                 payPerHour: try eur("18.00"),
-                waitTiers: try NativeWaitTiers(rows: [.init(from: ExactDecimal("40.50"), days: 3)]), payJob: .init()),
+                waitTiers: try NativeWaitTiers(rows: [.init(from: ExactDecimal("40.50"), days: 3)]), payJob: .init(),
+                independence: try NativeIndependenceInputs(
+                    spending: eur("24000"), saving: eur("20000"), savings: eur("100000"),
+                    withdrawalPercent: ExactDecimal("2.31"), realReturnPercent: ExactDecimal("-1.5"))),
             revision: Revision(3))
 
         let read = try roundTrip(PurchaseWireBook(book)).value()

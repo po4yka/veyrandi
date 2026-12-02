@@ -162,12 +162,15 @@ public struct NativePurchaseSettings: Hashable, Sendable {
     public var payPerHour: Money?
     public var waitTiers: NativeWaitTiers
     public var payJob: EntityID<Job>?
+    public var independence: NativeIndependenceInputs?
 
     public init(
         reviewCategories: Set<EntityID<VeyrandiCore.Category>> = [], smallPurchaseThreshold: Money? = nil,
-        payPerHour: Money? = nil, waitTiers: NativeWaitTiers = .standard, payJob: EntityID<Job>? = nil
+        payPerHour: Money? = nil, waitTiers: NativeWaitTiers = .standard, payJob: EntityID<Job>? = nil,
+        independence: NativeIndependenceInputs? = nil
     ) {
         self.payJob = payJob
+        self.independence = independence
         self.reviewCategories = reviewCategories
         self.smallPurchaseThreshold = smallPurchaseThreshold
         self.payPerHour = payPerHour

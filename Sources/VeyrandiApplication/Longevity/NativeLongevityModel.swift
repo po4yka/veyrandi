@@ -20,12 +20,17 @@ public struct NativeLongevityModel: Sendable {
     public private(set) var saveFailed = false
     public let tables: NativeLifeTables
     public let models: [LongevityModel]
+    public let healthy: NativeHealthyYears?
     private let store: NativeLongevityStore?
 
-    public init(store: NativeLongevityStore?, tables: NativeLifeTables, models: [LongevityModel] = []) {
+    public init(
+        store: NativeLongevityStore?, tables: NativeLifeTables, models: [LongevityModel] = [],
+        healthy: NativeHealthyYears? = nil
+    ) {
         self.store = store
         self.tables = tables
         self.models = models
+        self.healthy = healthy
         do {
             record = try store?.load() ?? NativeLongevityRecord()
         } catch {
@@ -47,6 +52,11 @@ public struct NativeLongevityModel: Sendable {
 
     public func estimate(on date: FinancialDate) -> Result<LongevityEstimate, LongevityGap> {
         estimate(of: record, on: date)
+    }
+
+    public func healthyYears(on date: FinancialDate) -> Result<HealthyYears, HealthyYearsGap> {
+        HealthyYearsEngine.remaining(
+            profile: profile, lifeTables: tables.tables, healthyTables: healthy?.tables ?? [], on: date)
     }
 
     public func choices(for country: String) -> [LifeTableChoice] {

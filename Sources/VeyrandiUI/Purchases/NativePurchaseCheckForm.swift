@@ -60,6 +60,7 @@
         @State private var buying: NativePurchaseWait?
         @State private var budgetEditor: NativeBudgetInputItem?
         @State private var payBasis = false
+        @State private var scenario = false
 
         var body: some View {
             let check = self.check
@@ -72,6 +73,7 @@
                             check: check, similarRecords: similarRecords,
                             setBudget: { budgetEditor = newBudget() },
                             setPayBasis: { payBasis = true },
+                            setScenario: { scenario = true },
                             addRate: { rateEditor = .init(previous: nil, missing: $0) }
                         )
                     }
@@ -92,6 +94,7 @@
                 .onAppear(perform: fill)
                 .navigationDestination(for: ShellRoute.self) { ShellRouteView(route: $0) }
                 .navigationDestination(isPresented: $payBasis) { NativePurchasePatternsPage(session: session) }
+                .navigationDestination(isPresented: $scenario) { NativeIndependencePage(session: session) }
             }
             .interactiveDismissDisabled()
             .sheet(item: $budgetEditor) { input in

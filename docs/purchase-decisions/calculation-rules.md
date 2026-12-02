@@ -40,6 +40,11 @@ The check is a derived result and is not stored. Closing the sheet writes nothin
 - 95.00 ÷ 10.00 = 9.5, rounded up to 10 days.
 - Unavailable: no goal, or a goal with no date or with nothing left to save, shows "Not available" with the reason.
 
+**Financial independence.** The scenario inputs are in Personal facts › Financial independence: yearly spending, yearly saving, current savings in one currency, the withdrawal rate, and the real yearly return. Veyrandi sets no default for the two rates. The price converts to the currency of the inputs. A price with a repeat is a yearly cost (the price times 52, 12, or 1); otherwise it is a one-time cost. The delay is the time to the target with the cost minus the time without it, as in `IndependenceEngine` and decision 1 of `openspec/changes/add-life-time-scenarios/design.md`. The line shows the delay in days below one year and in years with one decimal place from one year, and it shows each assumption under its title. Hide amounts hides the delay and the assumptions.
+
+- Spending 24,000, withdrawal rate 4%, savings 100,000, saving 20,000, real return 0%: the target is 600,000. A price of 2,000 is a delay of 0.1 years, shown as "37 days later".
+- Unavailable: no scenario, no yearly saving after a yearly cost, or a target that savings never reach shows "Not available" with the reason.
+
 **Work hours.** Work hours = price ÷ selected net hourly basis, as in [F-144](../features/insights/f-144-purchase-wage-equivalents.md). The qualifier says "Shown in money terms."
 
 - 90.00 ÷ 18.00 = 5 hours.

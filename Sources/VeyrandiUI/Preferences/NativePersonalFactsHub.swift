@@ -4,6 +4,7 @@
 
     struct NativePersonalFactsHub: View {
         @Environment(\.nativeStatisticsSession) private var statistics
+        @Environment(\.nativePurchases) private var purchases
         @Environment(\.nativeLongevity) private var longevity
 
         var body: some View {
@@ -61,6 +62,14 @@
                     Text.shell("Money and time")
                 }
                 .accessibilityIdentifier("native.personalFacts.timeRate")
+                if let purchases {
+                    NavigationLink {
+                        NativeIndependencePage(session: purchases)
+                    } label: {
+                        Text.shell("Financial independence")
+                    }
+                    .accessibilityIdentifier("native.personalFacts.independence")
+                }
                 if let longevity {
                     NavigationLink {
                         NativeLongevityPage(session: longevity)
