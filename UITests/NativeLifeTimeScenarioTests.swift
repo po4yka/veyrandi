@@ -90,6 +90,18 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         attach("Purchase check, financial independence", app)
     }
 
+    func testThePurchaseCheckOpensTheScenarioWhenNoneIsSet() {
+        let app = launch([])
+        openPurchaseCheck(price: "2000", in: app)
+        let button = app.buttons["native.purchases.check.setScenario"]
+        lifeReveal(button, in: app, inSheet: true)
+        XCTAssertTrue(button.waitForExistence(timeout: shellTimeout))
+        button.tap()
+        XCTAssertTrue(element("native.independence", in: app).waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.textFields["native.independence.spending"].exists)
+        attach("Purchase check, set a scenario", app)
+    }
+
     func testHideAKnownDelay() {
         let app = launch(scenario)
         openPersonalFacts(

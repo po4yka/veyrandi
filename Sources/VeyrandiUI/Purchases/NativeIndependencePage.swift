@@ -16,7 +16,7 @@
         @State private var real = ""
         @State private var cost = ""
         @State private var yearly = false
-        @State private var invalid = false
+        @State private var problem: LocalizedStringKey?
 
         private var stored: NativeIndependenceInputs? { session.book.settings.independence }
 
@@ -53,8 +53,8 @@
                     Text.shell("Save")
                 }
                 .accessibilityIdentifier("native.independence.save")
-                if invalid {
-                    Text.shell("Enter a valid amount.").foregroundStyle(Lumen.secondaryInk)
+                if let problem {
+                    Text.shell(problem).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("native.independence.invalid")
                 }
             } header: {
@@ -69,7 +69,7 @@
         ) -> some View {
             LabeledContent {
                 HStack(spacing: 8) {
-                    TextField(text: text) { Text.shell(title) }
+                    TextField(text: text, prompt: Text(verbatim: "0")) { Text.shell(title) }
                         .keyboardType(.numbersAndPunctuation)
                         .multilineTextAlignment(.trailing)
                         .accessibilityIdentifier("native.independence.\(id)")
@@ -92,23 +92,30 @@
         }
 
         private func save() async {
-            guard let currency,
-                let spent = LocalizedMoneyInput.money(spending, currency: currency, locale: locale),
+            guard let currency else {
+                problem = "Set a reporting currency in Settings."
+                return
+            }
+            guard let spent = LocalizedMoneyInput.money(spending, currency: currency, locale: locale),
                 let saved = LocalizedMoneyInput.money(saving, currency: currency, locale: locale),
-                let held = LocalizedMoneyInput.money(savings, currency: currency, locale: locale),
-                let rate = Self.decimal(withdrawal, locale: locale), let growth = Self.decimal(real, locale: locale)
+                let held = LocalizedMoneyInput.money(savings, currency: currency, locale: locale)
             else {
-                invalid = true
+                problem = "Enter a valid amount."
+                return
+            }
+            guard let rate = Self.decimal(withdrawal, locale: locale), let growth = Self.decimal(real, locale: locale)
+            else {
+                problem = "Enter a valid percent."
                 return
             }
             do {
                 let value = try NativeIndependenceInputs(
                     spending: spent, saving: saved, savings: held, withdrawalPercent: rate,
                     realReturnPercent: growth)
-                invalid = false
-                _ = await session.update { $0.settings.independence = value }
+                let saved = await session.update { $0.settings.independence = value }
+                problem = saved ? nil : "The scenario could not be saved. Try again."
             } catch {
-                invalid = true
+                problem = "Enter a valid amount."
             }
         }
 
@@ -153,7 +160,7 @@
             Section {
                 LabeledContent {
                     HStack(spacing: 8) {
-                        TextField(text: $cost) { Text.shell("Cost") }
+                        TextField(text: $cost, prompt: Text(verbatim: "0")) { Text.shell("Cost") }
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .accessibilityIdentifier("native.independence.cost")

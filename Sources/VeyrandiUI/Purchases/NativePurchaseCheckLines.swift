@@ -66,6 +66,7 @@
         var similarRecords: [EntityID<LedgerEvent>] = []
         var setBudget: (() -> Void)?
         var setPayBasis: (() -> Void)?
+        var setScenario: (() -> Void)?
         let addRate: (NativeMissingRate) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -99,20 +100,29 @@
                 if let rate = check.missingRate(includingTotal: !hidden) {
                     NativeAddRateButton(rate: rate, action: addRate)
                 }
-                if check.envelope == .unavailable(.noBudget), let setBudget {
-                    Button(action: setBudget) { Text.shell("Set a budget") }
-                        .buttonStyle(.actionCapsule)
-                        .accessibilityIdentifier("native.purchases.check.setBudget")
-                }
-                if check.workHours == .unavailable(.setPayBasis), let setPayBasis {
-                    Button(action: setPayBasis) { Text.shell("Set a pay basis") }
-                        .buttonStyle(.actionCapsule)
-                        .accessibilityIdentifier("native.purchases.check.setPayBasis")
-                }
+                actions
             } header: {
                 Text.shell("Before you buy")
             }
             if let parts = check.parts { NativePartsPreview(price: check.price, line: parts) }
+        }
+
+        @ViewBuilder private var actions: some View {
+            if check.envelope == .unavailable(.noBudget), let setBudget {
+                Button(action: setBudget) { Text.shell("Set a budget") }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.purchases.check.setBudget")
+            }
+            if check.workHours == .unavailable(.setPayBasis), let setPayBasis {
+                Button(action: setPayBasis) { Text.shell("Set a pay basis") }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.purchases.check.setPayBasis")
+            }
+            if check.independence == .unavailable(.noIndependenceInputs), let setScenario {
+                Button(action: setScenario) { Text.shell("Set a scenario") }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.purchases.check.setScenario")
+            }
         }
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
@@ -190,7 +200,9 @@
                     } else {
                         NativeIndependenceText.line(check.independence, locale: locale).monospacedDigit()
                     }
-                case .unavailable(let reason): gap(reason)
+                case .unavailable(.noIndependenceInputs): gap(.noIndependenceInputs)
+                case .unavailable(let reason):
+                    if hidden { Text.shell("Amounts are hidden") } else { gap(reason) }
                 }
             } label: {
                 Text.shell("Financial independence")
