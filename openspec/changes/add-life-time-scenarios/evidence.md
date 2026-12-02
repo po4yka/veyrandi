@@ -69,3 +69,17 @@ Package tests at e5a8853fa: Core 56 tests in 4 suites, Application 43 in 6 suite
 | The healthy-years share sits inside the Time row's value | pre-existing structure on a touched element | Recorded as debt: the life-time share lines of stage 2 use the same value stack; a move is a separate layout change |
 
 Owner questions from the review: should the assumptions caption stay in the purchase-check row (the spec asks to show each assumption next to the result), and should the rounded-up target show ".00" (it uses the house money format). Evidence gaps: no xxL or dark renders and no live VoiceOver session; the Delay row is under the keyboard in the screenshots, and the UI tests read its label.
+
+## Final checks (task 4.1)
+
+UI at 9297b9396 (after the merge of `main` and the review fixes): `mise exec -- ./tools/test-ios.sh ui VeyrandiUITests/NativeLifeTimeScenarioTests VeyrandiUITests/NativeLifeTimeUnitTests`, exit 1: 14 tests, 13 passed, 1 failed. All 7 `NativeLifeTimeScenarioTests` passed, with the new `testThePurchaseCheckOpensTheScenarioWhenNoneIsSet`. Log `.local-output/tests-ui-20261202T142224Z-19003.log`.
+
+The failure was `NativeLifeTimeUnitTests.testTheSwitchWithoutAnEarningBasisOpensItsSelectionAndKeepsMoney` (line 104, the unit is not selected in time after Save). The same test passed alone with no code change: `.local-output/tests-ui-20261202T143940Z-64717.log`, exit 0. The stage 2 run had the same pattern: failed in `tests-ui-20261201T163137Z-65884`, passed alone in `tests-ui-20261201T170233Z-42854`. This change does not touch the earning-basis flow; the failure is a timing failure on a loaded machine.
+
+`mise exec -- ./tools/check.sh` at e7847a7d9 (code identical to 9297b9396; the commit adds only the Codex rule), log `.local-output/check-e7847a7d9-2.log`, exit 1. Every step passed (specs, gitleaks, lfs, actionlint, zizmor, ruff, shellcheck, skills, screen-text, color-tokens, python-tests, project, privacy-manifests, lint) and 8 of 9 package test runs passed (927, 578, 139, 718, 1953, 11, 1801 and 8 tests). The one failed run is `VeyrandiCardTests` (102 tests, 14 issues). Each issue is `e5rtError("e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed", 13)` from `VNRecognizeTextRequest`. The run failed again alone (`swift test --filter VeyrandiCardTests`, `.local-output/card-tests.log`, exit 1). A standalone Vision script outside the repository fails with the same error on this host, so Vision text recognition is not available on this Mac now. This change does not touch `Tests/VeyrandiCardTests` or the card sources. Gap: the card OCR tests are not proven at this revision; CI runs them.
+
+Earlier attempts: `.local-output/check-9297b9396.log` (the OpenSpec install differed from `package.json`, fixed with `npm ci`; the harness test needed the Codex rule for `tools/healthy_years.py`, fixed in e7847a7d9) and `.local-output/check-e7847a7d9.log` (the disk was full; the package build stopped while it wrote a library).
+
+## Validation (task 4.3)
+
+`./tools/openspec.sh validate add-life-time-scenarios --strict --no-interactive` at e7847a7d9: "Change 'add-life-time-scenarios' is valid", exit 0. `veyrandi-automation:spec-verifier`: missing scenarios none; the "no goal contribution or cash allocation" clause has a code check only.
