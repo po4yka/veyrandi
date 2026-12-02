@@ -3,6 +3,28 @@ import Testing
 import VeyrandiPersistence
 
 struct NativeAgentInputTests {
+    @Test func aFractionalNumberIsReadAsANumberAndAWholeNumberAsAnInteger() throws {
+        let value = try JSONDecoder().decode(
+            NativeAgentJSON.self, from: Data(#"{"part":818000000.25,"whole":12,"large":1e30}"#.utf8))
+        #expect(value["part"] == .number(818_000_000.25))
+        #expect(value["whole"] == .integer(12))
+        #expect(value["large"] == .number(1e30))
+    }
+
+    @Test func applyMakesANewEntityAtAnInstantWithAFractionOfASecond() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        _ = try await fixture.setUp()
+        let book = fixture.book(at: NativeAgentFixture.instant.addingTimeInterval(0.25))
+        let server = fixture.server(tools: NativeAgentReadTools.tools(book) + NativeAgentWriteTools.tools(book))
+        let call =
+            #"{"operationId":"\#(UUID())","reason":"New tag","operations":[{"kind":"tag","value":{"name":"Trip"}}]}"#
+        let applied = try #require(try await NativeAgentFixture.call(server, "apply", call).value)
+        #expect(applied["status"] == "committed")
+        let tags = try #require(try await NativeAgentFixture.call(server, "list", #"{"kind":"tags"}"#).value)
+        #expect(tags["items"]?.items?.compactMap { $0["name"]?.text } == ["Trip"])
+    }
+
     @Test func invalidPreviewAndUnknownFieldsLeaveTheLedgerAndQueueUnchanged() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }

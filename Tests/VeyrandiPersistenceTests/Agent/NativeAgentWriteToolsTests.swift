@@ -211,6 +211,8 @@ struct NativeAgentWriteToolsTests {
         #expect(failure["code"] == "invalid")
         #expect(failure["items"]?.items?.count == 1)
         #expect(failure["items"]?.items?.first?["reason"] == "split")
+        let split = try #require(before.first { $0["note"] != "Plain" })
+        #expect(failure["items"]?.items?.first?["record"] == split["id"])
         #expect(try await fixture.records(server) == before)
     }
 
@@ -237,7 +239,7 @@ struct NativeAgentWriteToolsTests {
             #"{"operationId":"\#(UUID().uuidString)","reason":"Late","records":[\#(refs)],\#(set)}"#
         let gone = try #require(try await NativeAgentFixture.call(server, "update_records", update).failure)
         #expect(gone["code"] == "invalid")
-        #expect(gone["items"]?.items?.count == 2)
+        #expect(Set(gone["items"]?.items ?? []) == Set(before.compactMap { $0["id"] }))
         let listed = try #require(try await NativeAgentFixture.call(server, "list", #"{"kind":"trash"}"#).value)
         #expect(listed["items"]?.items?.first?["id"] == .string(group))
         let restore = #"{"operationId":"\#(UUID().uuidString)","reason":"Undo","trashGroup":"\#(group)"}"#
@@ -271,7 +273,8 @@ struct NativeAgentWriteToolsTests {
         let next = NativeAgentFixture.add(NativeAgentFixture.row("999", account: unit))
         let rate = try #require(try await NativeAgentFixture.call(server, "add_records", next).failure)
         #expect(rate["code"] == "rate")
-        #expect(rate["message"]?.text?.contains("60") == true)
+        #expect(rate["message"]?.text?.contains("60 writes") == true)
+        #expect(rate["message"]?.text?.contains("Wait 60 seconds") == true)
         #expect(try await fixture.records(server).count == 60)
         let second = try fixture.grants.issue(
             name: "Laptop agent", scope: .readAndEdit, lifetime: .days(30), book: fixture.space.rawValue,

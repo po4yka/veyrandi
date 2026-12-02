@@ -154,6 +154,7 @@ struct NativeAgentApplyTests {
         ]
         #expect(allowed.count == 22)
         #expect(refused.count == 16)
+        let before = try await fixture.repository.read(spaceID: fixture.space).ledger
         for kind in allowed {
             let failure = try #require(
                 try await NativeAgentFixture.call(
@@ -169,6 +170,8 @@ struct NativeAgentApplyTests {
             #expect(failure["code"] == "unsupported", "\(kind)")
             #expect(failure["items"]?.items?.first?["field"] == .string(kind))
         }
+        #expect(try await fixture.repository.read(spaceID: fixture.space).ledger == before)
+        #expect(try await fixture.proposals.all(at: NativeAgentFixture.instant).isEmpty)
         let unknown = try #require(
             try await NativeAgentFixture.call(
                 server, "apply", try Self.call([["kind": "grant", "value": [:]]])

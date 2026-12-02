@@ -89,6 +89,9 @@ struct NativeAgentApprovalRecoveryTests {
         #expect(stored.state == .rejected)
         #expect(stored.resolvedAt == expiry)
         #expect(try await fixture.records(fixture.server()).isEmpty)
+        let retention = NativeAgentProposalStore.retention
+        #expect(try await fixture.proposals.find(proposal.id, at: expiry.addingTimeInterval(retention - 1)) != nil)
+        #expect(try await fixture.proposals.find(proposal.id, at: expiry.addingTimeInterval(retention)) == nil)
     }
 
     private func propose(

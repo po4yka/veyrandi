@@ -82,6 +82,9 @@ def read_other_book(executable, book, fifo):
     records = request(executable, env, "search_records", {})["result"]["structuredContent"]["records"]
     if sorted(record.get("note") or "" for record in records) != ["77", "Agent expense"]:
         raise RuntimeError("The search did not return the records of the book of the grant")
+    amounts = sorted(movement["amount"] for record in records for movement in record["movements"])
+    if amounts != ["-1", "-7"]:
+        raise RuntimeError("The search of a hidden window did not return the amounts")
     acknowledge(fifo)
     return env
 
