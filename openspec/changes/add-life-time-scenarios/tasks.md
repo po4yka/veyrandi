@@ -1,11 +1,11 @@
 ## 1. Verified data
 
-- [ ] 1.1 Read which ages Eurostat `hlth_hlye` gives and select the healthy-years method, or record that healthy years are unavailable. Check: the result and the source record are in `design.md` decision 2.
+- [x] 1.1 Read which ages Eurostat `hlth_hlye` gives and select the healthy-years method, or record that healthy years are unavailable. Check: the result and the source record are in `design.md` decision 2.
 
 ## 2. Calculation
 
-- [ ] 2.1 Add the financial independence delay engine. Check each delay scenario, including a cost that crosses the target, a reachable negative-return target, an unreachable target, and invalid inputs before or after a recurring cost.
-- [ ] 2.2 Add healthy years as task 1.1 decides. Check: a Swift Testing case for "Healthy years" passes.
+- [x] 2.1 Add the financial independence delay engine. Check each delay scenario, including a cost that crosses the target, a reachable negative-return target, an unreachable target, and invalid inputs before or after a recurring cost.
+- [x] 2.2 Add healthy years as task 1.1 decides. Check: a Swift Testing case for "Healthy years" passes.
 
 ## 3. Interface
 

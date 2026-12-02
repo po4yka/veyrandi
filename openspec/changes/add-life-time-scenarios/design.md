@@ -29,7 +29,21 @@ The app has no hidden default for `w` and `r`. The input screen shows two publis
 
 ### 2. Healthy years
 
-Healthy years need a source that gives healthy life years by age, or ill-health prevalence by age for the Sullivan method. Eurostat `hlth_hlye` (2024, EU-27 except Luxembourg) has confirmed reuse terms; the research did not read which ages it gives. WHO healthy life expectancy has conflicting terms and is not used. The first slice therefore shows healthy years only where task 1.1 confirms an approved source and a method, and shows "unavailable" elsewhere. The remaining life time does not depend on it.
+Task 1.1 read the sources on 2026-12-02.
+
+**Ages in `hlth_hlye`.** The Eurostat API (`https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_hlye`, updated 2026-07-17) gives healthy life years and life expectancy only at three ages: at birth (`HLY_Y0`), at 50 (`HLY_Y50`), and at 65 (`HLY_Y65`). It has the sexes total, female and male, the years 2004 to 2024, and 33 areas (EU-27, Iceland, Norway, Switzerland, the United Kingdom, and two EU totals). A profile age is rarely 0, 50 or 65, so `hlth_hlye` alone cannot give the healthy years of a profile.
+
+**Method: Sullivan.** Eurostat calculates `hlth_hlye` with the Sullivan method from the EU-SILC prevalence of a long-standing limitation in usual activities (GALI). The app uses the same method with the same prevalence and the bundled WPP 2024 life table of the profile:
+
+- Prevalence: Eurostat `hlth_silc_12` ("Level of disability (activity limitation) by sex, age and income quintile"), unit `PC`, `lev_limit=SM_SEV` (some or severe), `quant_inc=TOTAL`, year 2024, sexes `T`, `F`, `M` for the life-table choices combined, female, male. Age bands: 16–24, 25–34, 35–44, 45–54, 55–64, 65–74, 75–84, 85 and over.
+- Calculation for age `x`: healthy years = Σ over ages `a ≥ x` of `L(a) × (1 − π(a)) / l(x)`, where `l` is the survivors of the life table, `L(a) = (l(a) + l(a+1)) / 2`, the open age class has `L = l(open) / m(open)`, and `π(a)` is the prevalence of the band that holds `a`. The result is an average (an expectation), not a median, and the screen says so.
+- Ages below 16 have no prevalence; for them the healthy years are unavailable with a reason.
+
+**Calibration gate.** For each country and life-table choice, the method must give the published `HLY_Y50` and `HLY_Y65` of 2024 within 1 year; a pair that fails is not bundled. A Swift test repeats this check on the bundled data. Result on 2026-12-02: 28 countries (EU-27 except Luxembourg, which has no 2024 value, plus Norway and Switzerland) × 3 choices pass; the largest difference is 0.66 years (Cyprus, total, at 50). Iceland and the United Kingdom have no 2024 data. Every other country has no approved source, and its healthy years are unavailable with a stated reason.
+
+**Reuse terms.** Read on 2026-12-02 at `https://ec.europa.eu/eurostat/web/main/help/copyright-notice`: reuse of Eurostat statistical data for commercial or non-commercial purposes is authorised provided the source is acknowledged; a modification of the data must be stated clearly, with a disclaimer that Eurostat is not responsible. The app names Eurostat and the two datasets, says that Veyrandi computed the value with WPP 2024 life tables, and shows the disclaimer (the same rule as the income comparison, ADR 0039). WHO healthy life expectancy has conflicting terms and is not used.
+
+The remaining life time does not depend on the healthy years. The life-time share against healthy years uses the same hours as the life-time share and the average healthy years.
 
 ### 3. Interface placement
 
@@ -45,6 +59,4 @@ Resolved by the owner on 2026-11-27:
 
 - Extra methods: the financial independence delay and healthy years.
 
-Open:
-
-- Which ages does Eurostat `hlth_hlye` give, and is a healthy-years value possible for other ages? Task 1.1 answers this.
+Resolved by task 1.1 on 2026-12-02: `hlth_hlye` gives the ages 0, 50 and 65 only; other ages use the Sullivan method of decision 2.
