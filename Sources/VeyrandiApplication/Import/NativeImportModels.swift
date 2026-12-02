@@ -7,19 +7,41 @@ public struct NativeImportFile: Hashable, Sendable {
     public let digest: String
     public let table: NativeBankFileTable
     public let encodings: [NativeTextEncoding]
+    public let lines: [String: NativeImportSourceLine]
 
-    public init(name: String, digest: String, table: NativeBankFileTable, encodings: [NativeTextEncoding] = []) {
+    public init(
+        name: String, digest: String, table: NativeBankFileTable, encodings: [NativeTextEncoding] = [],
+        lines: [String: NativeImportSourceLine] = [:]
+    ) {
         self.name = name
         self.digest = digest
         self.table = table
         self.encodings = encodings
+        self.lines = lines
     }
+
+    var isHistory: Bool { !lines.isEmpty }
 
     public static func open(_ data: Data, fileName: String, encoding: NativeTextEncoding? = nil) throws -> Self {
         let table = try NativeBankFileReader.read(data, fileName: fileName, encoding: encoding)
         let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         let encodings = table.encoding == nil ? [] : NativeTextEncoding.choices(for: data)
         return .init(name: fileName, digest: digest, table: table, encodings: encodings)
+    }
+}
+
+public struct NativeImportSourceLine: Hashable, Sendable {
+    public let origin: LedgerEventOrigin
+    public let source: LedgerEventImport
+    public let reference: String
+
+    public init(origin: LedgerEventOrigin, reference: String) throws {
+        guard let source = origin.imported, !reference.isEmpty else {
+            throw DomainValidationError.invalidValue("import source line")
+        }
+        self.origin = origin
+        self.source = source
+        self.reference = reference
     }
 }
 
@@ -81,7 +103,7 @@ public struct NativeImportSettings: Hashable, Sendable {
 }
 
 public enum NativeImportIssue: String, Hashable, Sendable, CaseIterable {
-    case date, amount, precision, currency, account, category
+    case date, amount, precision, currency, account, category, transfer, opening
 }
 
 public enum NativeImportRowState: Hashable, Sendable {
@@ -98,6 +120,11 @@ public enum NativeImportAccountRef: Hashable, Sendable {
     case planned(String)
 }
 
+public enum NativeImportTransfer: Hashable, Sendable {
+    case account(NativeImportAccountRef)
+    case outside
+}
+
 public enum NativeImportCategoryRef: Hashable, Sendable {
     case existing(ScopedReference<VeyrandiCore.Category>)
     case planned(String)
@@ -110,6 +137,7 @@ public struct NativeImportRow: Hashable, Sendable, Identifiable {
     public let amount: Money?
     public let isIncome: Bool
     public let account: NativeImportAccountRef?
+    public let transfer: NativeImportTransfer?
     public let category: NativeImportCategoryRef?
     public let counterparty: ScopedReference<Counterparty>?
     public let note: String

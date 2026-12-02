@@ -38,7 +38,8 @@ extension NativeImportEvaluation {
 
     func repeatPlans(_ rows: [NativeImportRow]) -> [NativeImportRepeatPlan] {
         zip(sheet.rows.indices, rows).compactMap { index, row in
-            guard row.state == .ready, !row.isIncome, let cadence = NativeImportRepeat(word: cell(.repeat, index))
+            guard row.state == .ready, !row.isIncome, row.transfer == nil,
+                let cadence = NativeImportRepeat(word: cell(.repeat, index))
             else { return nil }
             let name = [cell(.payee, index), cell(.note, index), cell(.category, index)]
                 .lazy.compactMap { NativeImportValues.name($0) }.first
@@ -101,7 +102,7 @@ extension NativeImportCommand {
                 throw DomainValidationError.invalidValue("repeat row")
             }
             let start = try proposal.cadence.firstDate(after: date, onOrAfter: today)
-            let unit = try unit(of: row, units: units)
+            let unit = try unit(of: row.account, units: units)
             var input = NativeRepeatingPaymentInput(
                 spaceID: book.spaceID, name: proposal.name, amount: amount, isEstimate: false,
                 account: .init(spaceID: book.spaceID, id: unit.id), category: category(of: row, categories: categories),

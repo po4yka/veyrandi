@@ -39,3 +39,35 @@ Documents: `docs/domain-model.md` gets the history boundary in "Dates and balanc
 | --- | --- | --- | --- | --- |
 | Core tests | the Swift Testing helper on the complete bundle `VeyrandiCoreTests` | 0 | 1932 tests in 328 suites passed | `boundary-test.log`, `boundary-build.log` |
 | Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `boundary-lint.log` |
+
+## Task 1.3: agent rows in the import types (2026-12-02)
+
+Base: `main` at `1a372b68f`, branch `feat/history-import-rows`. Logs are in `.local-output/add-agent-history-import/` of the main checkout (`rows-*`).
+
+A `NativeImportFile` with source lines is a history file. Each case below is a `NativeImportHistoryRowTests` test in `VeyrandiApplicationTests`.
+
+| Rule | Test | Result |
+| --- | --- | --- |
+| Each built event carries the origin of its line; history changes no balance | "A history expense keeps its origin and changes no balance" | passed |
+| History boundary: a row on or after the opening of its account, or of the second account of a transfer, gets the opening issue | "A row on or after the opening of its account is not history" (2026-09-23 ready; 2026-09-24 and 2026-10-02 fail; a transfer into an account on its opening day fails) | passed |
+| A bank file import has no boundary | "A file import has no history boundary" | passed |
+| Transfer row with two account units | "A transfer between two accounts of the book moves both and keeps each balance" (one transfer principal, −40 and +40, no split, both balances unchanged) | passed |
+| One-sided transfer with the report exclusion | "A transfer to an account outside the book is a payment out of reports" (expense and income, both excluded from reports) | passed |
+| A transfer to its own account | "A transfer to its own account fails with the transfer issue" | passed |
+| Transfer to a planned account, and to a skipped plan | "A transfer to a planned account moves into it, and a skipped plan makes it one-sided" | passed |
+| Statement sources before message sources | "A statement row is staged before a message row of the same purchase" (the message row is the possible duplicate of the statement row; two rows of one source stay ready; the approval adds the statement row only) | passed |
+| A transfer in the statements of both accounts | "A transfer in the statements of both accounts is one transfer" | passed |
+| A one-sided transfer against an added record | "A one-sided transfer of a later import matches the payment that an earlier import added" | passed |
+| Same line and removed import through `bankImportRow` | "A source line is added one time, and a removed import frees it" (the line of an added import is a duplicate, another line with the same values is a possible duplicate of the record, and after the removal both lines are ready and added) | passed |
+| The same import after its removal | "The same import after its removal ends its evaluation and holds its rows as added" | passed |
+
+An independent review found a loop without end in the generation of a history file after an undo, a transfer that matched on one account only, a one-sided transfer keyed as a transfer, an extra transfer issue on a row with a failed account, a category check on transfer rows, and a transfer row as a repeat proposal. Each is fixed and has a test above where it changes a row state. The review points that the server owns (a transfer row with no second account, the opening date in the state, unique source labels, the archived zero opening of a planned account) are in `design.md` and task 2.1.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Package tests | the Swift Testing helper on the complete bundles `VeyrandiApplicationTests`, `VeyrandiPersistenceTests`, `VeyrandiCLITests` | 0, 0, 0 | 1791, 576, and 11 tests passed | `rows-test-*.log`, `rows-build-*.log` |
+| UI module | `swift build --target VeyrandiUI` (the two new issue texts) | 0 | built | `rows-build-ui.log` |
+| Xcode project | `mise exec -- python3 tools/verify-project.py --write`, then without `--write` | 0, 0 | current | `rows-verify-project*.log` |
+| Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 581 tests passed | `rows-tool-tests.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `rows-lint.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `rows-openspec.log` |
