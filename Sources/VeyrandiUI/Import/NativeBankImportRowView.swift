@@ -83,6 +83,8 @@
             case .currency: "No account unit in this currency."
             case .account: "Choose an account for this row."
             case .category: "The category does not fit this record."
+            case .transfer: "The second account of this transfer is not clear."
+            case .opening: "The date is on or after the opening of the account."
             }
         }
     }

@@ -5,7 +5,7 @@ The category report and the month review show where the money went. When the per
 ## What Changes
 
 - Make the category report follow the display unit.
-- Add one page with the life time of the month to the month review story.
+- Add one paragraph with the life time of the month to the month review story.
 
 ## Capabilities
 

@@ -48,12 +48,15 @@
         private func lifeTotals(_ time: NativeLifeTime, report: FinancialReport, locale: Locale)
             -> DifferenceTotals.Life
         {
-            let life = time.report(report)
-            let flow = life.flow
+            let life = NativeLifeTimeReportParts(report: report)
+            let completeIncome = life.incomeComplete
+            let completeExpense = life.expenseComplete
+            let flow = time.flow(life.parts)
             return .init(
-                income: value(life.income), expense: value(life.expense), difference: value(life.difference),
-                largest: life.completeExpense ? lifeShares(flow, locale: locale) : [],
-                categoryHours: life.completeExpense ? flow.categories : [:])
+                income: completeIncome ? value(flow.income) : nil, expense: completeExpense ? value(flow.expense) : nil,
+                difference: completeIncome && completeExpense ? value(flow.difference) : nil,
+                largest: completeExpense ? lifeShares(flow, locale: locale) : [],
+                categoryHours: completeExpense ? flow.categories : [:])
         }
 
         private func value(_ hours: ExactRational?) -> NativeLifeTimeValue? {

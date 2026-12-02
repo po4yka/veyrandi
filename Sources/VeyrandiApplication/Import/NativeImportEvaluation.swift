@@ -78,11 +78,12 @@ public struct NativeImportEvaluation {
     }
 
     private func generation(of rows: [String]) -> Int {
+        guard !file.isHistory else { return 0 }
         var generation = 0
         while true {
             let known = rows.compactMap { row -> EntityID<LedgerEvent>? in
                 let id = NativeImportIdentity.event(
-                    space: book.spaceID, digest: file.digest, row: row, generation: generation)
+                    space: book.spaceID, file: file, row: row, generation: generation)
                 return events[id] == nil ? nil : id
             }
             let removedTogether =
@@ -90,6 +91,14 @@ public struct NativeImportEvaluation {
                 && undoGroups.contains { $0.isSuperset(of: known) }
             guard removedTogether else { return generation }
             generation += 1
+        }
+    }
+
+    private func rank(_ draft: NativeImportRowDraft) -> Int {
+        switch file.lines[draft.id]?.source.sourceKind {
+        case .statement: 0
+        case .receipt, .other, nil: 1
+        case .message: 2
         }
     }
 
@@ -103,11 +112,14 @@ public struct NativeImportEvaluation {
         let generation = generation(of: drafts.map(\.id))
         let plans = accountPlans(drafts)
         let catalog = NativeImportCatalogPlanner(book: book, settings: settings, sheet: sheet)
-        var rows: [NativeImportRow] = []
-        for draft in drafts {
+        var lines = file.isHistory ? NativeImportLineMatches(book: book) : nil
+        var finished = [NativeImportRow?](repeating: nil, count: drafts.count)
+        for index in drafts.indices.sorted(by: { (rank(drafts[$0]), $0) < (rank(drafts[$1]), $1) }) {
             try check()
-            rows.append(finish(draft, plans: plans, catalog: catalog, generation: generation))
+            finished[index] = finish(
+                drafts[index], plans: plans, catalog: catalog, generation: generation, lines: &lines)
         }
+        let rows = finished.compactMap(\.self)
         let categories = catalog.plans(rows)
         var seen: Set<String> = []
         let ambiguous = drafts.compactMap { draft -> NativeImportAmbiguousAccount? in

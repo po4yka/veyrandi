@@ -55,6 +55,7 @@
     struct NativeOverviewCategoryBreakdown: View {
         let categories: [NativeOverviewCategory]
         var fullList = false
+        let life: [EntityID<VeyrandiCore.Category>?: ExactRational]?
         let route: (NativeOverviewCategory) -> ShellRoute
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
@@ -67,10 +68,12 @@
 
         init(
             categories: [NativeOverviewCategory], fullList: Bool = false,
+            life: [EntityID<VeyrandiCore.Category>?: ExactRational]? = nil,
             route: @escaping (NativeOverviewCategory) -> ShellRoute
         ) {
             self.categories = categories
             self.fullList = fullList
+            self.life = life
             self.route = route
             grouped = NativeOverviewProjection.chartCategoriesIfAvailable(categories) ?? []
         }
@@ -160,8 +163,7 @@
                         }
                         if textSize.isAccessibilitySize { percent(selected) }
                         if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
-                        LumenMoneyText(
-                            money: amount(selected), size: .row, estimated: selected.isEstimated)
+                        figure(selected)
                     }
                     .transition(.opacity)
                     .accessibilityHidden(true)
@@ -213,7 +215,6 @@
             let large = textSize.isAccessibilitySize
             let name = category.displayName(locale)
             let percent = OverviewPresentation.percentage(category.percent, locale: locale)
-            let money = amount(category)
             let layout =
                 large
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
@@ -229,7 +230,7 @@
                         Text(verbatim: name).font(.body.weight(.medium)).foregroundStyle(.primary)
                             .fixedSize(horizontal: false, vertical: true)
                         if !large { Spacer(minLength: 8) }
-                        LumenMoneyText(money: money, size: .row, estimated: category.isEstimated)
+                        figure(category)
                     }
                     let share =
                         large
@@ -256,7 +257,7 @@
             .frame(minHeight: 60).contentShape(.rect)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(
-                Text(verbatim: "\(name), \(percent), \(spoken(money, estimated: category.isEstimated))"))
+                Text(verbatim: "\(name), \(percent), \(spoken(category))"))
         }
     }
 
@@ -266,9 +267,33 @@
                 .max { $0.count < $1.count } ?? ""
         }
 
-        private func spoken(_ money: Money?, estimated: Bool) -> String {
-            guard let money else { return Localizer(locale: locale)("Unavailable") }
-            return OverviewPresentation.spoken(money, estimated: estimated, locale: locale)
+        private func spoken(_ category: NativeOverviewCategory) -> String {
+            let text = Localizer(locale: locale)
+            if life != nil {
+                guard let value = time(category) else { return text("Unavailable") }
+                let long = text.lifeTimeLong(value)
+                return category.isEstimated ? text("About \(long)") : long
+            }
+            guard let money = amount(category) else { return text("Unavailable") }
+            return OverviewPresentation.spoken(money, estimated: category.isEstimated, locale: locale)
+        }
+
+        @ViewBuilder private func figure(_ category: NativeOverviewCategory) -> some View {
+            if life != nil, let value = time(category) {
+                LumenTimeText(value: value, size: .row, estimated: category.isEstimated, signed: false)
+            } else {
+                LumenMoneyText(
+                    money: life == nil ? amount(category) : nil, size: .row, estimated: category.isEstimated)
+            }
+        }
+
+        private func time(_ category: NativeOverviewCategory) -> NativeLifeTimeValue? {
+            guard let life else { return nil }
+            guard category.isOther else { return NativeLifeTimeValue.shown(life[category.categoryID]) }
+            let named = Set(grouped.filter { !$0.isOther }.map(\.categoryID))
+            let rest = life.filter { !named.contains($0.key) }.values
+            guard !rest.isEmpty else { return nil }
+            return NativeLifeTimeValue.shown(rest.reduce(ExactRational?.some(.zero)) { NativeLifeTime.sum($0, $1) })
         }
     }
 

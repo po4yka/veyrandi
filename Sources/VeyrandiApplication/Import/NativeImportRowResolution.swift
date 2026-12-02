@@ -90,37 +90,62 @@ extension NativeImportEvaluation {
 
     func finish(
         _ draft: NativeImportRowDraft, plans: [NativeImportAccountPlan], catalog: NativeImportCatalogPlanner,
-        generation: Int
+        generation: Int, lines: inout NativeImportLineMatches?
     ) -> NativeImportRow {
         var issues = draft.issues
         let income = isIncome(draft)
         let resolved = account(draft, plans: plans)
         if let issue = resolved.issue { issues.append(issue) }
+        let transfer = transfer(draft, from: resolved, plans: plans)
+        if let issue = transfer.issue { issues.append(issue) }
+        let other: NativeImportAccountRef? = if case .account(let ref)? = transfer.value { ref } else { nil }
+        if let issue = boundary(draft.date, [resolved.ref, other]) { issues.append(issue) }
         var amount: Money?
         if let signed = draft.signed, !signed.isZero, let currency = resolved.currency {
             let money = Money(signed.isNegative ? signed.negated() : signed, currency: currency)
             if money.hasEntryPrecision { amount = money } else { issues.append(.precision) }
         }
-        let category = catalog.resolve(draft.index, income: income)
+        let category = other == nil ? catalog.resolve(draft.index, income: income) : (ref: nil, failed: false)
         if category.failed { issues.append(.category) }
         let payee = NativeImportValues.plain(cell(.payee, draft.index))
         let counterparty = payee.isEmpty ? nil : counterparties[NativeImportValues.key(payee)]
         let note = [counterparty == nil ? payee : "", NativeImportValues.plain(cell(.note, draft.index))]
             .filter { !$0.isEmpty }.joined(separator: "; ")
-        var match: NativeRecordMatch?
-        if let amount, let date = draft.date {
-            let keys = [payee, note].compactMap {
-                NativeRecordMatchIndex.Key(date: date, amount: amount, isIncome: income, name: $0)
+        let source = file.lines[draft.id]?.source.sourceLabel
+        let lineKeys = [resolved.ref, other].compactMap {
+            key(draft.date, amount, account: $0, transfer: other != nil, income: income)
+        }
+        let match: NativeRecordMatch? =
+            if let source { lineKeys.compactMap { lines?.match($0, source: source) }.first } else {
+                nameMatch(draft.date, amount, income: income, names: [payee, note])
             }
-            match = keys.lazy.compactMap(matches.match).first
+        let state = state(draft, issues: issues, skipped: resolved.skipped, generation: generation, match: match)
+        for key in lineKeys where state == .ready {
+            if let source { lines?.stage(key, source: source, row: draft.id) }
         }
         return NativeImportRow(
-            id: draft.id,
-            state: state(draft, issues: issues, skipped: resolved.skipped, generation: generation, match: match),
-            date: draft.date,
-            amount: amount, isIncome: income, account: resolved.ref, category: category.ref,
+            id: draft.id, state: state, date: draft.date,
+            amount: amount, isIncome: income, account: resolved.ref, transfer: transfer.value,
+            category: category.ref,
             counterparty: counterparty.map { .init(spaceID: book.spaceID, id: $0.id) }, note: note,
             repeatNotRecognized: repeatNotRecognized(draft.index))
+    }
+
+    private func nameMatch(
+        _ date: FinancialDate?, _ amount: Money?, income: Bool, names: [String]
+    ) -> NativeRecordMatch? {
+        guard let date, let amount else { return nil }
+        return names.lazy
+            .compactMap { NativeRecordMatchIndex.Key(date: date, amount: amount, isIncome: income, name: $0) }
+            .compactMap(matches.match).first
+    }
+
+    private func key(
+        _ date: FinancialDate?, _ amount: Money?, account: NativeImportAccountRef?, transfer: Bool, income: Bool
+    ) -> NativeImportLineMatches.Key? {
+        guard let date, let amount, let account else { return nil }
+        let purpose: ComponentPurpose = transfer ? .transferPrincipal : income ? .income : .expense
+        return .init(account: account, date: date, amount: amount, purpose: purpose)
     }
 
     private func state(
@@ -130,11 +155,8 @@ extension NativeImportEvaluation {
         if settings.excluded.contains(draft.id) { return .excluded }
         if skipped { return .skipped }
         if !issues.isEmpty { return .failed(Array(Set(issues)).sorted { $0.rawValue < $1.rawValue }) }
-        let event = NativeImportIdentity.event(
-            space: book.spaceID, digest: file.digest, row: draft.id, generation: generation)
-        if events[event] != nil
-            || importedRows.contains(NativeImportIdentity.bankRow(digest: file.digest, row: draft.id))
-        {
+        let event = NativeImportIdentity.event(space: book.spaceID, file: file, row: draft.id, generation: generation)
+        if events[event] != nil || importedRows.contains(NativeImportIdentity.bankRow(file, row: draft.id)) {
             return .duplicate
         }
         if let match, !settings.keptDuplicates.contains(draft.id) { return .possibleDuplicate(match) }

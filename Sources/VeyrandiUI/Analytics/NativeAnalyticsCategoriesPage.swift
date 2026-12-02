@@ -8,16 +8,23 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
+        @Environment(\.nativeLifeTime) private var lifeTime
         @State private var filtering = false
 
         var body: some View {
             LumenList {
                 if !hidden { Section { filterBar } }
                 if let report = session.categoriesReport {
+                    let life = lifeTimeUnit ? lifeTime?.expense(report.life) : nil
                     Section {
                         Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                        NativeOverviewCategoryBreakdown(categories: report.categories, fullList: true) {
+                        if lifeTimeUnit { lifeTotal(life, estimated: report.estimate.expense) }
+                        NativeOverviewCategoryBreakdown(
+                            categories: report.categories, fullList: true,
+                            life: lifeTimeUnit ? life?.categories ?? [:] : nil
+                        ) {
                             .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: true))
                         }
                     }
@@ -84,6 +91,20 @@
                     }
                 }
             }
+        }
+
+        private func lifeTotal(_ life: NativeLifeTimeFlow?, estimated: Bool) -> some View {
+            LabeledContent {
+                if let value = NativeLifeTimeValue.shown(life?.expense) {
+                    LumenTimeText(value: value, size: .row, estimated: estimated, signed: false)
+                } else {
+                    Text.shell("Unavailable").foregroundStyle(Lumen.secondaryInk)
+                }
+            } label: {
+                Text.shell("Expense")
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("native.analytics.categories.lifeTotal")
         }
 
         private var accountName: String? {

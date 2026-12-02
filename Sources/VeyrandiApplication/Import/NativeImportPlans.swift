@@ -48,7 +48,10 @@ public struct NativeImportPreview: Hashable, Sendable {
     public var skippedCount: Int { rows.filter { $0.state == .skipped }.count }
 
     public var createdAccounts: [NativeImportAccountPlan] {
-        let used = Set(readyRows.compactMap { if case .planned(let key) = $0.account { key } else { nil } })
+        let used = Set(
+            readyRows.flatMap { row in
+                [row.account, row.transfer.flatMap { if case .account(let ref) = $0 { ref } else { nil } }]
+            }.compactMap { if case .planned(let key) = $0 { key } else { nil } })
         return accounts.filter { $0.choice == .create && used.contains($0.key) }
     }
 
@@ -81,10 +84,16 @@ enum NativeImportIdentity {
             ))
     }
 
-    static func bankRow(digest: String, row: String) -> UUID { uuid([digest, "bank-row", row]) }
+    static func bankRow(_ file: NativeImportFile, row: String) -> UUID {
+        guard let line = file.lines[row] else { return uuid([file.digest, "bank-row", row]) }
+        return uuid([line.source.sourceLabel, "bank-row", line.reference])
+    }
 
-    static func event(space: SpaceID, digest: String, row: String, generation: Int) -> EntityID<LedgerEvent> {
-        .init(uuid([space.rawValue.uuidString, digest, "event", row, String(generation)]))
+    static func event(space: SpaceID, file: NativeImportFile, row: String, generation: Int) -> EntityID<LedgerEvent> {
+        guard let line = file.lines[row] else {
+            return .init(uuid([space.rawValue.uuidString, file.digest, "event", row, String(generation)]))
+        }
+        return .init(uuid([space.rawValue.uuidString, line.source.id.uuidString, "event", row]))
     }
 }
 

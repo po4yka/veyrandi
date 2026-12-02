@@ -89,7 +89,7 @@ public struct NativeBankFileTable: Hashable, Sendable {
 }
 
 public enum NativeImportTarget: String, Hashable, Sendable, CaseIterable {
-    case date, amount, currency, account, accountType, category, group, payee, note, `repeat`
+    case date, amount, currency, account, transfer, accountType, category, group, payee, note, `repeat`
 
     public var field: ImportField? {
         switch self {
@@ -100,7 +100,7 @@ public enum NativeImportTarget: String, Hashable, Sendable, CaseIterable {
         case .category: .category
         case .payee: .counterparty
         case .note: .note
-        case .accountType, .group, .repeat: nil
+        case .transfer, .accountType, .group, .repeat: nil
         }
     }
 }

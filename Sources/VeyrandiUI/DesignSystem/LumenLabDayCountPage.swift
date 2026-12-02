@@ -2,22 +2,6 @@
     #if os(iOS)
         import SwiftUI
 
-        enum LumenLabDayCountVariant: String, CaseIterable, Identifiable, Sendable {
-            case tile
-            case line
-            case span
-
-            var id: String { rawValue }
-
-            var title: String {
-                switch self {
-                case .tile: "Tile"
-                case .line: "Line"
-                case .span: "Span"
-                }
-            }
-        }
-
         struct LumenLabDayCountSample: Sendable {
             var days = "14,610"
             var low = 30
@@ -31,35 +15,15 @@
         }
 
         struct LumenLabDayCountPage: View {
-            @State private var variant =
-                LumenLabDayCountVariant(rawValue: LumenLabLaunch.state) ?? .tile
             private let sample = LumenLabDayCountSample()
 
             var body: some View {
                 VStack(alignment: .leading, spacing: Lumen.cardGap) {
-                    Picker(selection: $variant) {
-                        ForEach(LumenLabDayCountVariant.allCases) { item in
-                            Text(verbatim: item.title).tag(item)
-                        }
-                    } label: {
-                        Text(verbatim: "Variant")
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("lumenLab.dayCount.variant")
                     lead
-                    switch variant {
-                    case .tile:
-                        tiles(with: AnyView(LumenLabDayCountTile(sample: sample)))
-                    case .line:
-                        tiles(with: nil)
-                        LumenLabDayCountLine(sample: sample)
-                    case .span:
-                        tiles(with: nil)
-                        LumenLabDayCountSpan(sample: sample)
-                    }
+                    tiles
+                    LumenLabDayCountSpan(sample: sample)
                     accounts
                 }
-                .transaction { $0.animation = nil }
             }
 
             private var lead: some View {
@@ -77,11 +41,11 @@
                 .accessibilityHidden(true)
             }
 
-            private func tiles(with extra: AnyView?) -> some View {
+            private var tiles: some View {
                 Grid(horizontalSpacing: Lumen.cardGap, verticalSpacing: Lumen.cardGap) {
                     GridRow {
                         stubTile("Week", "€182.40", "24 to 30 Nov")
-                        if let extra { extra } else { stubTile("Net worth", "+€412.00", "Change in Nov 2026") }
+                        stubTile("Net worth", "+€412.00", "Change in Nov 2026")
                     }
                 }
             }
@@ -112,59 +76,6 @@
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .lumenCard()
                 .accessibilityHidden(true)
-            }
-        }
-
-        struct LumenLabDayCountTile: View {
-            let sample: LumenLabDayCountSample
-
-            var body: some View {
-                Button {
-                } label: {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(verbatim: "Life time").font(.body.weight(.medium)).frame(minHeight: 44)
-                        Text(verbatim: "\(sample.low) to \(sample.high) years").font(.footnote)
-                            .foregroundStyle(Lumen.secondaryInk)
-                        Text(verbatim: sample.figure).font(VeyrandiTypography.font(.summaryCard)).monospacedDigit()
-                        Text(verbatim: "days").font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                        Spacer(minLength: 4)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .lumenCard(padding: 16)
-                .accessibilityElement(children: .ignore)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityLabel(Text(verbatim: sample.spoken))
-                .accessibilityIdentifier("lumenLab.dayCount.tile")
-            }
-        }
-
-        struct LumenLabDayCountLine: View {
-            let sample: LumenLabDayCountSample
-
-            var body: some View {
-                Button {
-                } label: {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(verbatim: "Life time").font(.body.weight(.medium)).frame(minHeight: 44)
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(verbatim: sample.figure).font(VeyrandiTypography.font(.hero)).monospacedDigit()
-                            Text(verbatim: "days").font(.body).foregroundStyle(Lumen.secondaryInk)
-                        }
-                        Text(verbatim: sample.range).font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .lumenCard()
-                .accessibilityElement(children: .ignore)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityLabel(Text(verbatim: sample.spoken))
-                .accessibilityIdentifier("lumenLab.dayCount.line")
             }
         }
 
