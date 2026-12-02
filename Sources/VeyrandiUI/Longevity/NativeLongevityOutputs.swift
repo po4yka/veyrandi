@@ -40,7 +40,7 @@
                     .accessibilityIdentifier("native.longevity.reminder.time")
                 }
             } header: {
-                Text.shell("Outside the app")
+                Text.shell("Outside the app").foregroundStyle(Color.primary)
             } footer: {
                 Text.shell("life.outputs.disclosure")
                     .accessibilityIdentifier("native.longevity.outputs.disclosure")
