@@ -23,16 +23,18 @@ struct LifeTimeEntry: TimelineEntry {
 }
 
 struct LifeTimeProvider: TimelineProvider {
-    func placeholder(in context: Context) -> LifeTimeEntry {
+    typealias Entry = LifeTimeEntry
+
+    func placeholder(in context: TimelineProviderContext) -> LifeTimeEntry {
         LifeTimeEntry(date: .now, isPlaceholder: true)
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (LifeTimeEntry) -> Void) {
+    func getSnapshot(in context: TimelineProviderContext, completion: @escaping (LifeTimeEntry) -> Void) {
         let placeholder = context.isPreview && SystemSurfaceSnapshotReader.read() == nil
         completion(LifeTimeEntry(date: .now, isPlaceholder: placeholder))
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<LifeTimeEntry>) -> Void) {
+    func getTimeline(in context: TimelineProviderContext, completion: @escaping (Timeline<LifeTimeEntry>) -> Void) {
         let snapshot = SystemSurfaceSnapshotReader.read()
         let now = Date.now
         let zone = snapshot.flatMap { DomainTimeZone.zone(for: $0.timeZoneID) } ?? .current
