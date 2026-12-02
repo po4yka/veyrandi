@@ -51,8 +51,11 @@ Checked with `.agents/skills/ios-accessibility/SKILL.md`:
 | Life-time UI classes: `NativeLongevityOutputsTests`, `NativeLongevityTests`, `NativePersonalFactsTests` (19 tests, including both accessibility audits) | `./tools/test-ios.sh ui VeyrandiUITests/NativeLongevityOutputsTests VeyrandiUITests/NativeLongevityTests VeyrandiUITests/NativePersonalFactsTests` | working tree of `b2eb11ed9` | 0 | `.local-output/tests-ui-20261202T144957Z-32540.log` |
 | Audit and Move block tests after the header fix | `./tools/test-ios.sh ui VeyrandiUITests/NativeLongevityTests/testTheLifeTimeScreensPassTheAudit VeyrandiUITests/NativeLongevityTests/testTheDayCountBlockIsAddedOnceAndCanBeHiddenAndMoved` | `04b34f10c` | 0 | `.local-output/tests-ui-20261202T143428Z-57741.log` |
 | Strict validation | `./tools/openspec.sh validate add-life-time-outputs --strict --no-interactive` | `b2eb11ed9` | 0 | terminal output |
+| Repository check after the merge of `main` (healthy years, life-time scenarios) | `mise exec -- ./tools/check.sh` | `6ad6a390a` | 0 | `.local-output/lto-check-merged.log` |
+| Life-time UI classes after the merge: 16 passed, 1 failed (Move block menu) | `./tools/test-ios.sh ui VeyrandiUITests/NativeLongevityOutputsTests VeyrandiUITests/NativeLongevityTests` | `6ad6a390a` | 1 | `.local-output/tests-ui-20261202T161630Z-28904.log` |
+| The failed Move block test alone, no code change | `./tools/test-ios.sh ui VeyrandiUITests/NativeLongevityTests/testTheDayCountBlockIsAddedOnceAndCanBeHiddenAndMoved` | `6ad6a390a` | 0 | `.local-output/tests-ui-20261202T164954Z-83266.log` |
 
-`testTheDayCountBlockIsAddedOnceAndCanBeHiddenAndMoved` failed in two earlier runs on the Move block menu (the menu was scrolled under the navigation bar) and passed in the two later runs with no change to it; stage 2 recorded the same flaky failure. The UI lanes ran on one iPhone 17 Simulator only. Not run: the complete `ui` lane, iPad, large-text and snapshot lanes, a physical device, the Mac scheme (no Mac code changed), and a rendered widget.
+`testTheDayCountBlockIsAddedOnceAndCanBeHiddenAndMoved` failed in three runs on the Move block menu (the menu was scrolled under the navigation bar) and passed alone each time with no change to it; stage 2 recorded the same flaky failure. The UI lanes ran on one iPhone 17 Simulator only. Not run: the complete `ui` lane, iPad, large-text and snapshot lanes, a physical device, the Mac scheme (no Mac code changed), and a rendered widget.
 
 ## Spec verification (task 3.2)
 
