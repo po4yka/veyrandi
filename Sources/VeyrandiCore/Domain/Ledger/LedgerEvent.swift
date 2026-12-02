@@ -106,12 +106,72 @@ public struct LedgerEventContent: Hashable, Sendable {
 public struct LedgerEventOrigin: Hashable, Sendable {
     public static let agentLimit = 60
     public let agent: String
+    public let imported: LedgerEventImport?
 
-    public init(agent: String) throws {
+    public init(agent: String, imported: LedgerEventImport? = nil) throws {
         guard let label = DomainText.label(agent, maximumLength: Self.agentLimit) else {
             throw DomainValidationError.invalidValue("event origin agent")
         }
         self.agent = label
+        self.imported = imported
+    }
+
+    func after(_ previous: LedgerEvent, changesTo value: LedgerEvent) throws -> LedgerEventOrigin {
+        guard let imported else { return self }
+        let changed = LedgerEventImport.Field.allCases.filter { $0.value(of: previous) != $0.value(of: value) }
+        return try LedgerEventOrigin(agent: agent, imported: imported.inferring(imported.inferred.subtracting(changed)))
+    }
+}
+
+public struct LedgerEventImport: Hashable, Sendable {
+    public enum SourceKind: String, CaseIterable, Hashable, Sendable {
+        case statement, message, receipt, other
+    }
+
+    public enum Field: String, CaseIterable, Hashable, Sendable {
+        case category, counterparty, kind, date
+
+        func value(of event: LedgerEvent) -> [String] {
+            switch self {
+            case .category:
+                Set(event.content.classifications.compactMap { $0.category?.id.rawValue.uuidString }).sorted()
+            case .counterparty: Set(event.components.compactMap { $0.counterparty?.id.rawValue.uuidString }).sorted()
+            case .kind: Set(event.components.map(\.purpose.rawValue)).sorted()
+            case .date:
+                [event.dates.financialDate].map { "\($0.year)-\($0.month)-\($0.day)" }
+            }
+        }
+    }
+
+    public static let labelLimit = 60
+    public static let quoteLimit = 200
+    public let id: UUID
+    public let sourceKind: SourceKind
+    public let sourceLabel: String
+    public let quote: String?
+    public let inferred: Set<Field>
+
+    public init(id: UUID, sourceKind: SourceKind, sourceLabel: String, quote: String?, inferred: Set<Field>) throws {
+        guard let label = DomainText.label(sourceLabel, maximumLength: Self.labelLimit) else {
+            throw DomainValidationError.invalidValue("import source label")
+        }
+        var text: String?
+        let line = quote?.split(whereSeparator: \.isWhitespace).joined(separator: " ") ?? ""
+        if !line.isEmpty {
+            guard let checked = DomainText.label(line, maximumLength: Self.quoteLimit) else {
+                throw DomainValidationError.invalidValue("import quote")
+            }
+            text = checked
+        }
+        self.id = id
+        self.sourceKind = sourceKind
+        self.sourceLabel = label
+        self.quote = text
+        self.inferred = inferred
+    }
+
+    func inferring(_ fields: Set<Field>) throws -> LedgerEventImport {
+        try .init(id: id, sourceKind: sourceKind, sourceLabel: sourceLabel, quote: quote, inferred: fields)
     }
 }
 

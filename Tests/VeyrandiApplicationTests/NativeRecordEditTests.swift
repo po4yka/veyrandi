@@ -46,6 +46,25 @@ struct NativeRecordEditTests {
         }
     }
 
+    @Test func aCategoryChangeOfAnImportedRecordRemovesOnlyTheInferredCategory() throws {
+        let fixture = try NativeRecordFixture()
+        let entered = try fixture.event(.expense, "60", category: fixture.food)
+        let origin = try LedgerEventOrigin(
+            agent: "Laptop agent",
+            imported: LedgerEventImport(
+                id: UUID(), sourceKind: .statement, sourceLabel: "Card 2024", quote: nil,
+                inferred: [.category, .counterparty]))
+        let imported = try LedgerEvent(
+            id: entered.id, metadata: entered.metadata, dates: entered.dates, content: entered.content, origin: origin)
+        let book = try fixture.book([imported])
+        let changed = try plan(fixture, .category(fixture.reference(fixture.home)), [imported], book)
+        let after = try fixture.current(imported, in: book.applying(#require(changed.command), at: fixture.later).book)
+        #expect(after.content.classifications.first?.category?.id == fixture.home.id)
+        #expect(after.origin?.agent == "Laptop agent")
+        #expect(after.origin?.imported?.id == origin.imported?.id)
+        #expect(after.origin?.imported?.inferred == [.counterparty])
+    }
+
     @Test func categoryInPlaceKeepsIdentityMoneyAndReplays() throws {
         let fixture = try NativeRecordFixture()
         let categorized = try fixture.event(.expense, "60", category: fixture.food)
