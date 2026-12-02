@@ -9,6 +9,7 @@
             case current
             case loops
             case aurora
+            case dayCount
 
             var id: String { rawValue }
 
@@ -19,6 +20,7 @@
                 case .current: "Overview: the current and its wave"
                 case .loops: "Four loops on one page"
                 case .aurora: "The light only"
+                case .dayCount: "Overview: the day-count block"
                 }
             }
         }
@@ -229,6 +231,7 @@
                 case .current: LumenHeroCurrent(lit: 14, mood: .surplus, pace: 0.6, spent: spent, wave: wave, refill: 0)
                 case .loops: loops
                 case .aurora: Color.clear.frame(height: 320)
+                case .dayCount: LumenLabDayCountPage()
                 }
             }
 

@@ -96,7 +96,8 @@ Synthetic example: a 2,400 purchase, 1,200 net monthly earnings, and 160 matched
 hours equal two salary months, 320 work hours, or one sixth of a 14,400 annual
 salary. A 240 monthly saving pace gives ten saving months. None of these values
 measures a change to the length of life, biological age, or a predicted date of
-death.
+death. The [life-time estimate](#life-time-estimate) is a separate, opt-in group
+estimate; it also gives no date of death.
 
 Keep gross/net basis, job mix, irregular pay, coverage, and earning period visible.
 `FinancialEquivalentEngine.earning` combines income and hours from the same
@@ -117,6 +118,25 @@ and refunds before aggregation. A net credit is not negative work time.
 `FinancialEquivalentEngine.saving` retains the original need, saving amount and
 observed saving period. Its ratio does not predict a calendar completion date or
 assign money to a goal. A negative need is a credit: zero periods and the credit amount, with no gap.
+
+## Life-time estimate
+
+The [life-time estimate](../features/insights/f-270-life-time-estimate.md) is opt-in. It is the average of a group of similar people. It is not a forecast for one person, not a date of death, and not medical advice. No value says that a purchase changes the length of life.
+
+Let `q_a` be the probability of death at age `a` from the bundled single-age life table of the profile country and life-table choice, `x` the current age, and `m_a` the multiplier at age `a`:
+
+- Adjusted probability: `q'_a = 1 - (1 - q_a)^m_a`. The multiplier is the ratio of group to population cumulative hazard from a model that is calibrated to that table, limited to 0.5 to 5. With no stated factor or no matching model, `m_a = 1`.
+- Survival from the current age: `S(x + t) = Π (1 - q'_a)` for `a` from `x` to `x + t - 1`.
+- The median and the 10th and 90th percentiles of remaining time are the first whole `t` where `S` falls to 0.5, 0.9, and 0.1.
+- Open class: from its start age the table has one death rate `M`, and `q_a = 1 - exp(-M)` at each later age. Survival after `k` more years with a constant multiplier `m` is `S_start × exp(-k × M × m)`, so the first whole year that reaches a threshold `p` is `ceil(ln(S_start / p) / (M × m))`.
+- Life-time share of a cost: `work hours / (remaining years × 8,766)`. The lower bound uses the 90th percentile years and the upper bound uses the 10th percentile years. When the upper bound is below 0.01%, show the work time and no percent.
+- Day count: `round(median years × 365.25)` with halves up, minus the elapsed calendar days since the saved calculation date in the saved time zone, with zero as the lower bound. The birthday is 1 July of the birth year. The count restarts only when an estimate input or the data version changes.
+
+Synthetic example: an open class from age 100 with `M = 0.30` gives `q = 1 - exp(-0.30) = 0.2592` at each age from 100. A group that starts at age 109 with `m = 1` has survival `exp(-0.30 × k)`: the 10th percentile is `ceil(ln(1 / 0.9) / 0.30) = 1` year, the median is `ceil(ln 2 / 0.30) = 3` years, and the 90th percentile is `ceil(ln 10 / 0.30) = 8` years. A baseline probability of 0.010 with `m = 2` gives `1 - 0.99^2 = 0.0199`.
+
+Synthetic example: survival of 0.9 after 30 years, 0.5 after 40 years, and 0.1 after 50 years gives a median of 40 years and a range of 30 to 50 years. A cost of 87,660 at 20 per eligible hour is 4,383 work hours. Its share is `4,383 / (50 × 8,766) = 1.0%` to `4,383 / (30 × 8,766) = 1.7%`. A cost of 120 is 6 hours; its upper bound is `6 / (30 × 8,766) = 0.002%`, so the result is 6 hours with no percent. The day count starts at `40 × 365.25 = 14,610` days and is 14,609 on the next calendar day; a median of 20 years starts at 7,305 days.
+
+A published hazard ratio against a reference group does not scale a whole-population table. A model is enabled only with a primary citation, a study population, a reference group, the matching table version, and evidence that its limited multipliers reproduce the observed absolute risk of the target groups. The bundled tables are period tables from the United Nations World Population Prospects 2024 (estimate year 2023, CC BY 3.0 IGO); a period table does not include future mortality improvement.
 
 ## Context and projections
 

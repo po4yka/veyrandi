@@ -1,6 +1,6 @@
 # Personal financial facts
 
-Status: Planned. This family adds 14 features and 14 user journeys to the
+Status: Planned. This family adds 15 features and 14 user journeys to the
 [feature registry](../features/README.md). It covers personal comparisons and
 cost context, including open-statistics retrieval. No connector or calculation
 is implemented by these documents.
@@ -18,6 +18,7 @@ is implemented by these documents.
 | What does the amount mean in another period or place? | Qualified basket, inflation or purchasing-power context; no invented specific-item prices. | F-147 |
 | How do I inspect and control these facts? | Explainable cards, saved snapshots, optional summaries, topics, privacy and share preview. | F-148/F-149 |
 | Where do current inputs come from? | Approved metric/source contracts, retrieval and revision control, compatible normalization, freshness and uncertainty. | F-150–F-153 |
+| How does this cost compare with the life time that probably remains? | For a person who opts in: a group estimate of remaining life time from a bundled life table, as a median with a 10th to 90th percentile range, and the work time of a cost as a share of it. This is a population average, not a personal forecast; no text says that a purchase shortens life. | F-270 |
 
 ## Feature descriptions
 
@@ -37,6 +38,7 @@ is implemented by these documents.
 | F-151 | [Statistical retrieval, updates, and offline use](../features/insights/f-151-statistical-data-retrieval.md) | Retrieve approved public statistics without replacing a valid result with incomplete, incompatible, or unauthorized data. |
 | F-152 | [Statistical normalization and comparability](../features/insights/f-152-statistical-comparability.md) | Align a user's selected financial basis with public statistics before calculating a comparison or time equivalent. |
 | F-153 | [Statistical provenance, freshness, and uncertainty](../features/insights/f-153-statistical-provenance-and-availability.md) | Make every statistical fact understandable through its evidence, age, uncertainty, and limits of availability. |
+| F-270 | [Life-time estimate](../features/insights/f-270-life-time-estimate.md) | Give an opt-in group estimate of remaining life time from a bundled life table, and show the work time of a cost as a share of it. The profile stays on the device. |
 
 ## Calculation and wording
 

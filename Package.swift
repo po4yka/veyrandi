@@ -24,7 +24,12 @@ let package = Package(
     ],
     targets: [
         .target(name: "VeyrandiCore", swiftSettings: swiftSettings),
-        .target(name: "VeyrandiApplication", dependencies: ["VeyrandiCore"], swiftSettings: swiftSettings),
+        .target(
+            name: "VeyrandiApplication",
+            dependencies: ["VeyrandiCore"],
+            resources: [.process("Resources")],
+            swiftSettings: swiftSettings
+        ),
         .target(
             name: "VeyrandiPersistence",
             dependencies: ["VeyrandiApplication", "VeyrandiCore"],

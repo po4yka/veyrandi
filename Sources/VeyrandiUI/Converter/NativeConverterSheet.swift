@@ -131,6 +131,7 @@
                         Text.shell("Time")
                     }
                     .accessibilityIdentifier("native.converter.lifeTime")
+                    NativeLifeShareText(hours: value.hours)
                 }
             }
         }

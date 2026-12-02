@@ -39,6 +39,8 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
     import VeyrandiApplication
 
     struct NativeAboutSettings: View {
+        @Environment(\.nativeLongevity) private var longevity
+
         var body: some View {
             Section {
                 LabeledContent {
@@ -62,6 +64,18 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
                         Text(verbatim: license.name)
                     }
                     .accessibilityIdentifier("native.settings.about.license.\(license.rawValue)")
+                }
+                if let tables = longevity?.model.tables {
+                    NavigationLink {
+                        LumenForm {
+                            NativeLongevityAttribution(terms: tables.terms, year: tables.referenceYear)
+                        }
+                        .navigationTitle(Text.shell("Life table data")).toolbarTitleDisplayMode(.inline)
+                        .settingsSheetClose()
+                    } label: {
+                        Text.shell("Life table data")
+                    }
+                    .accessibilityIdentifier("native.settings.about.lifeTables")
                 }
             } header: {
                 Text.shell("Licenses").foregroundStyle(Color.primary)

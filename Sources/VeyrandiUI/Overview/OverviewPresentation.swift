@@ -222,6 +222,7 @@
             case .netWorth: "Net worth"
             case .liabilities: "Liabilities"
             case .assets: "Assets"
+            case .dayCount: "Life-time estimate"
             }
         }
 
@@ -247,12 +248,13 @@
             case .upcomingPayments: "calendar"
             case .context: "suitcase.rolling"
             case .insights: "lightbulb"
+            case .dayCount: "ruler"
             default: "square.grid.2x2"
             }
         }
 
         var isOverviewTile: Bool {
-            [.week, .topSpending, .netWorth, .liabilities, .assets, .goals].contains(self)
+            NativeLongevityOverview.tiles.contains(self)
         }
     }
 #endif

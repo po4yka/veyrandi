@@ -1,14 +1,14 @@
 # Feature registry
 
 The [product decision baseline](../product-decisions.md) establishes the complete
-199-feature target, EN/RU and iPhone/iPad first release, local-first stages and
+200-feature target, EN/RU and iPhone/iPad first release, local-first stages and
 mandatory E2EE for later sync. All routes use device, iCloud or supported direct
 user connections; no application backend. Conditional features retain their IDs
 but require provider/security/rights evidence before activation. The
 [domain model](../domain-model.md) and [data model](../data-model.md) define their
 shared business and persistence contracts.
 
-Veyrandi planned feature catalog: 199 features. Updated 2026-10-11.
+Veyrandi planned feature catalog: 200 features. Updated 2026-12-01.
 
 The catalog records the target scope. Each feature description gives its implementation status.
 Each feature has one stable ID and one description. Gaps between ID ranges are
@@ -216,7 +216,7 @@ authority, confirmed results, and an implementation decision.
 ## Personal financial facts and open statistics
 
 The [separate overview](../insights/README.md) gives examples, calculation
-boundaries, and source requirements. Every entry remains Planned.
+boundaries, and source requirements. Each entry is Planned unless its description states another status.
 
 | ID | Feature | Outcome |
 | --- | --- | --- |
@@ -234,6 +234,7 @@ boundaries, and source requirements. Every entry remains Planned.
 | F-151 | [Statistical retrieval, updates, and offline use](insights/f-151-statistical-data-retrieval.md) | Retrieve approved public statistics without replacing a valid result with incomplete, incompatible, or unauthorized data. |
 | F-152 | [Statistical normalization and comparability](insights/f-152-statistical-comparability.md) | Align a user's selected financial basis with public statistics before calculating a comparison or time equivalent. |
 | F-153 | [Statistical provenance, freshness, and uncertainty](insights/f-153-statistical-provenance-and-availability.md) | Make every statistical fact understandable through its evidence, age, uncertainty, and limits of availability. |
+| F-270 | [Life-time estimate](insights/f-270-life-time-estimate.md) | Give an opt-in group estimate of remaining life time from a bundled life table, and show the work time of a cost as a share of it. The profile stays on the device. |
 
 ## AI analysis and provider connections
 

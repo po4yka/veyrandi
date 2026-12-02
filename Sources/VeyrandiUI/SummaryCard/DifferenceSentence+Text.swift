@@ -4,6 +4,14 @@ import VeyrandiCore
 
 struct SentenceSpans {
     let text: Localizer
+    var periodChip = false
+
+    func period(_ string: String) -> Text {
+        guard periodChip else { return data(string) }
+        let joined = string.replacingOccurrences(of: " ", with: "\u{00A0}")
+        return Text(verbatim: "\u{200A}\(joined)\u{200A}").foregroundStyle(Color.primary).monospacedDigit()
+            .customAttribute(PeriodMark())
+    }
 
     func money(_ money: Money) -> Text {
         Text(verbatim: text.money(money)).foregroundStyle(Color.primary).monospacedDigit()
@@ -99,7 +107,7 @@ extension DifferenceSentence {
         _ spans: SentenceSpans, income: NativeLifeTimeValue?, expense: NativeLifeTimeValue?, estimated: [Bool]
     ) -> Text {
         let earned = income.map { spans.data(spans.text.lifeTimeLong($0)) } ?? Text(verbatim: "")
-        let spent = expense.map { spans.data(spans.text.lifeTimeLong($0)) } ?? Text(verbatim: "")
+        let spent = expense.map { spans.period(spans.text.lifeTimeLong($0)) } ?? Text(verbatim: "")
         switch (income.map { _ in estimated[0] }, expense.map { _ in estimated[1] }) {
         case (false, false):
             return Text("You earned the equivalent of \(earned) and spent \(spent) of your life.", bundle: .module)

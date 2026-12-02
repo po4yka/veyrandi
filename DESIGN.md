@@ -28,6 +28,7 @@ extends life (2026-11-27).
 | Area | Owner decision |
 | --- | --- |
 | Simplicity | Simple purpose, architecture, design, and implementation; each word on a screen carries content; each decision serves the user, the developer, and the next agent (2026-11-03) |
+| Life-time estimate | Opt-in group estimate: a median with a 10th to 90th percentile range; "≈" on the day count; no date of death and no timer to the second ([section 7](docs/design/spec/07-reports-facts-and-ai-dialogue.md), 2026-11-27) |
 | Identity | Veyrandi, consistently throughout the project |
 | Devices | iPhone and iPad in the first release |
 | Languages and markets | EN/RU; EU, US, Russia and Georgia |

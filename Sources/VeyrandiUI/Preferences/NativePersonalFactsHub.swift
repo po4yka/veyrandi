@@ -4,6 +4,7 @@
 
     struct NativePersonalFactsHub: View {
         @Environment(\.nativeStatisticsSession) private var statistics
+        @Environment(\.nativeLongevity) private var longevity
 
         var body: some View {
             LumenForm {
@@ -60,6 +61,14 @@
                     Text.shell("Money and time")
                 }
                 .accessibilityIdentifier("native.personalFacts.timeRate")
+                if let longevity {
+                    NavigationLink {
+                        NativeLongevityPage(session: longevity)
+                    } label: {
+                        Text.shell("Life-time estimate")
+                    }
+                    .accessibilityIdentifier("native.personalFacts.longevity")
+                }
             }
         }
     }
