@@ -80,6 +80,7 @@ that a task ran, a reminder arrived, or a source is current.
 | Shared spaces | Mandatory encrypted contents, verified key grants and enforceable local/CloudKit rights; see [security and recovery](security-and-recovery.md) |
 | Widgets, notifications, search, shortcuts | Minimum published fields, current access, lock state, display privacy |
 | Diagnostics | Optional redacted evidence; no raw finance content, prompts, source bodies, secrets |
+| Life-time profile | One device-only file with complete file protection and no device backup; absent from sync, shared spaces, exports, AI requests, logs, and diagnostics; one action deletes the profile data |
 | Export/restore | Explicit coverage, destination, disclosure/replacement preview, delivery outcome |
 
 Local use stays useful when optional permissions or networks fail. A failed route

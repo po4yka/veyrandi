@@ -187,7 +187,11 @@
                     Text.shell("Amounts are hidden")
                 } else {
                     if let time = NativeLifeTimeValue.shown(value) {
-                        Text(verbatim: Localizer(locale: locale).lifeOfYours(time))
+                        VStack(alignment: .trailing) {
+                            Text(verbatim: Localizer(locale: locale).lifeOfYours(time))
+                            NativeLifeShareText(hours: value)
+                                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        }
                     }
                 }
             case .unavailable(let reason): gap(reason)

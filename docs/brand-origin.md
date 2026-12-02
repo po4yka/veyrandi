@@ -120,6 +120,14 @@ The truth boundary stays. No text says or implies that a purchase shortens
 life, that it changes the time of death, or that saving extends life. The
 phrase does not assign a monetary value to a person.
 
+For a person who opts in, the application estimates the remaining life time
+of a group of similar people from a published life table (owner decision of
+2026-11-27, [F-270](features/insights/f-270-life-time-estimate.md)). The
+estimate is a median with a wide range. It is a population average, not a
+forecast for one person, not a date of death, and not medical advice. The
+application compares the work time of a cost with this estimate. This
+comparison does not say that the cost changes the length of life.
+
 An earning-time equivalent is an estimate based on the person's selected income
 and work-time inputs. It must retain its period, assumptions, and calculation
 basis. Work equivalents and saving-time estimates remain distinct under the

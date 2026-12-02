@@ -105,7 +105,6 @@
 
         static let reach = 420.0
         static let lowest = 1.2
-        static let frame = 1.0 / 30.0
         static let sheen = 0.35
         static let plainLine = 0.3
         static let parallax = 16.0
@@ -244,21 +243,25 @@
 
         private func tint(_ function: ShaderFunction, zoom: Double) -> some View {
             GeometryReader { proxy in
-                TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
-                    let moment = responses?.moment(at: context.date) ?? LumenOpticsMoment()
-                    let profile = light.profile(at: context.date, from: responses)
-                    let arguments = light.page(at: context.date, moment: moment, profile: profile) + [.float(zoom)]
-                    Rectangle().fill(.white)
-                        .frame(width: proxy.size.width / zoom, height: proxy.size.height / zoom)
-                        .colorEffect(Shader(function: function, arguments: arguments))
-                        .drawingGroup()
-                        .scaleEffect(zoom, anchor: .topLeading)
-                        .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                LumenClockView(paused: light.stopped) { date in
+                    layer(function, zoom: zoom, size: proxy.size, at: date)
                 }
             }
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+        }
+
+        private func layer(_ function: ShaderFunction, zoom: Double, size: CGSize, at date: Date) -> some View {
+            let moment = responses?.moment(at: date) ?? LumenOpticsMoment()
+            let profile = light.profile(at: date, from: responses)
+            let arguments = light.page(at: date, moment: moment, profile: profile) + [.float(zoom)]
+            return Rectangle().fill(.white)
+                .frame(width: size.width / zoom, height: size.height / zoom)
+                .colorEffect(Shader(function: function, arguments: arguments))
+                .drawingGroup()
+                .scaleEffect(zoom, anchor: .topLeading)
+                .frame(width: size.width, height: size.height, alignment: .topLeading)
         }
     }
 
@@ -266,25 +269,33 @@
         let light: LumenOpticsLight
         var shine = false
         @Environment(\.lumenOpticsResponses) private var responses
+        @State private var near = true
 
         var body: some View {
             let library = NativeShaderLibrary.library
             let function = shine ? library.lumenOpticsShine : library.lumenOpticsPane
-            TimelineView(.animation(minimumInterval: LumenOpticsLight.frame, paused: light.stopped)) { context in
-                let date = context.date
+            LumenClockView(paused: light.stopped || !near) { date in
                 let moment = responses?.moment(at: date) ?? LumenOpticsMoment()
                 let profile = light.profile(at: date, from: responses)
                 Rectangle().fill(.white)
                     .visualEffect { [light, shine] view, proxy in
-                        let frame = proxy.frame(in: .global)
                         let shown = LumenOpticsReach.draws(proxy.size, in: proxy.bounds(of: .scrollView))
-                        let arguments =
-                            shine
-                            ? light.shine(frame: frame, at: date, moment: moment, profile: profile)
-                            : light.pane(frame: frame, at: date, moment: moment, profile: profile)
+                        var arguments: [Shader.Argument] = []
+                        if shown {
+                            let frame = proxy.frame(in: .global)
+                            arguments =
+                                shine
+                                ? light.shine(frame: frame, at: date, moment: moment, profile: profile)
+                                : light.pane(frame: frame, at: date, moment: moment, profile: profile)
+                        }
                         return view.colorEffect(Shader(function: function, arguments: arguments), isEnabled: shown)
                             .opacity(shown ? 1 : 0)
                     }
+            }
+            .onGeometryChange(for: Bool.self) { proxy in
+                LumenOpticsReach.draws(proxy.size, in: proxy.bounds(of: .scrollView), margin: LumenOpticsReach.lead)
+            } action: { value in
+                near = value
             }
             .accessibilityHidden(true)
         }

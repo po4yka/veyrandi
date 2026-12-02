@@ -97,6 +97,7 @@ public enum DashboardBlockKind: Hashable, Sendable, CaseIterable, Codable {
     case cashFlow, accounts, upcomingPayments, categories, context, insights, capital, plans
     case budget, subscriptions, goals, debt
     case week, topSpending, netWorth, liabilities, assets
+    case dayCount
 }
 
 public struct DashboardBlock: Hashable, Sendable {

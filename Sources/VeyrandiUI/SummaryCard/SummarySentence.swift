@@ -108,7 +108,7 @@ private struct SummarySentenceText: View {
                 paragraph(plain(chip)).opacity(cast.plain)
             }
         } else {
-            paragraph(Text(verbatim: "")).opacity(cast.plain)
+            paragraph(Text(verbatim: "")).textRenderer(PeriodRenderer()).opacity(cast.plain)
         }
     }
 

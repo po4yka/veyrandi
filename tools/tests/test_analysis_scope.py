@@ -325,6 +325,19 @@ class AnalyzeCommandTests(unittest.TestCase):
                 self.assertIn("Usage: ./tools/analyze.sh [--changed-since REVISION]", result.stderr)
                 self.assertEqual(result.stdout, "")
 
+    def test_an_invalid_part_stops_before_the_build(self):
+        for arguments in (["--platform", "ios", "--shard", "5/4"], ["--platform", "ios", "--shard", "0/4"],
+                          ["--platform", "ios", "--shard", "1/17"], ["--platform", "ios", "--shard"],
+                          ["--platform", "ios", "--shard", "1/18446744073709551632"],
+                          ["--platform", "ios", "--shard", "9223372036854775808/4"],
+                          ["--shard", "1/4"], ["--changed-since", "main", "--shard", "1/4"]):
+            with self.subTest(arguments=arguments):
+                result = subprocess.run(["bash", str(ROOT / "tools/analyze.sh"), *arguments],
+                                        capture_output=True, text=True, check=False)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("--platform ios|host [--shard INDEX/COUNT]", result.stderr)
+                self.assertEqual(result.stdout, "")
+
 
 if __name__ == "__main__":
     unittest.main()

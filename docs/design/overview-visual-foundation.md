@@ -218,6 +218,9 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   together. `LumenLoop` holds its time.
   `LumenHeroClock` gives a hero its loop time at 30 frames each second. The
   time does not jump after a stop or after a change of speed.
+  **Owner decision (2026-12-01):** a page has one clock (`LumenClock`). The
+  light, the light of each card, and each hero loop of the page draw in the
+  same frames, so the display shows 30 frames each second and not 60.
 - A tilt moves one highlight band across a hero thread bundle. **Owner
   decision (2026-11-29):** the band changes a thread by 25 % at most, for each
   hero bundle (`LumenHeroBand.limit`). In light appearance the band makes a
@@ -225,7 +228,9 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   a Gaussian form with a width of 14 % of the bundle, and its center moves
   from 8 % to 92 % of the bundle across the full tilt range. The band is one
   gradient above the thread layer (`lumenHeroBand(across:)`); a tilt moves
-  the gradient and draws no thread again. With no live tilt, with Reduce
+  the gradient and draws no thread again. The band is stronger with a
+  larger tilt: it is full at 30 % of the tilt range, and a still device has
+  no band. With no live tilt, with Reduce
   Motion, or with Increase Contrast the band is not drawn. The tilt comes
   from the responses of the light optics (`LumenHeroTilt`), so a hero does
   not read the device. The Overview root in a compact width gives a live

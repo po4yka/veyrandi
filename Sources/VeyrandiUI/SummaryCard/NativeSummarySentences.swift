@@ -19,8 +19,8 @@
         Text(verbatim: (estimated ? "≈\u{00A0}" : "") + value).foregroundStyle(Color.primary)
     }
 
-    private func day(_ date: FinancialDate) -> String {
-        (NativeFinancialDay.display(date)?.formatted(.dateTime.day().month()) ?? "")
+    private func day(_ date: FinancialDate, locale: Locale) -> String {
+        (NativeFinancialDay.display(date)?.formatted(.dateTime.day().month().locale(locale)) ?? "")
             .replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
@@ -36,7 +36,7 @@
         }
 
         private var text: Text {
-            let date = span(day(lead.through))
+            let date = span(day(lead.through, locale: locale))
             let days = Text("\(lead.daysLeft) days", bundle: bundle).foregroundStyle(Color.primary)
             if hidden {
                 return lead.daysLeft > 0
@@ -63,7 +63,10 @@
         }
 
         private var text: Text? {
-            if hidden { return Text("Net worth: amounts as of \(span(day(capital.asOf))) are hidden.", bundle: bundle) }
+            if hidden {
+                let asOf = span(day(capital.asOf, locale: locale))
+                return Text("Net worth: amounts as of \(asOf) are hidden.", bundle: bundle)
+            }
             guard capital.netWorth != nil else {
                 let price = (capital.assets + capital.liabilities).contains { $0.amount == nil && $0.holdingID != nil }
                 return price
@@ -75,7 +78,7 @@
                 return Text("Your net worth has no earlier month end to compare with.", bundle: bundle)
             }
             let money = Localizer(locale: locale)
-            let end = span(day(baseline))
+            let end = span(day(baseline, locale: locale))
             if change.isZero { return Text("Your net worth did not change since \(end).", bundle: bundle) }
             let gap = span(
                 money.money(change.isNegative ? change.negated() : change),

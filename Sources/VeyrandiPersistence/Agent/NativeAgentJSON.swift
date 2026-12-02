@@ -16,7 +16,7 @@ public enum NativeAgentJSON: Hashable, Sendable, Codable {
         } else if let value = try Self.decodeIfTypeMatches(Bool.self, from: container) {
             self = .bool(value)
         } else if let value = try Self.decodeIfTypeMatches(Double.self, from: container) {
-            if value.rounded() == value {
+            if value.rounded() == value, (Double(Int.min)...Double(Int.max)).contains(value) {
                 self = .integer(try container.decode(Int.self))
             } else {
                 self = .number(value)

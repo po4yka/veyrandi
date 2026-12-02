@@ -130,6 +130,16 @@ else:
                 self.assertNotEqual(result.returncode, 0)
                 self.assertFalse(self.calls.exists())
 
+    def test_a_lane_that_stopped_before_its_result_bundle_has_no_diagnostics(self):
+        _, path, receipt = self.register_native()
+        stopped = {key: value for key, value in receipt.items() if key != 'result'}
+        path.write_text(json.dumps(dict(stopped, error='simctl timed out', exit_code=1)))
+        result = self.collect('ui-0')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(self.calls.exists())
+        path.write_text(json.dumps(dict(receipt, result='')))
+        self.assertNotEqual(self.collect('ui-0').returncode, 0)
+
     def test_missing_receipt_and_symlink_receipt_or_bundle_fail_before_sdk_access(self):
         result = self.collect('ui-0')
         self.assertNotEqual(result.returncode, 0)

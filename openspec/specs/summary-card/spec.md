@@ -196,7 +196,7 @@ The other states have one form each:
 
 ### Requirement: Inline chip fit rule
 
-A summary text SHALL contain at most one chip. A chip SHALL name a category, an account, or a trip. The chip SHALL show a mark with a glyph, and the name in the label color at the size and weight of the sentence. The Chip mark and light requirement states the form of the mark and of the capsule. In the form without a capsule, a category glyph SHALL use the category color, and the glyph of the Uncategorized category, an account, or a trip SHALL use the label color. A category whose glyph is not bundled SHALL use the generic category glyph. The glyph SHALL scale with the text. The chip SHALL show its capsule only when the whole chip and the punctuation after it fit on one line; then the chip SHALL NOT break. When they do not fit, the chip SHALL show its glyph and words without the capsule, the glyph SHALL stay with the first word, and the line can break between the words of the name. The capsule SHALL NOT be taller than the text line. The chip SHALL NOT be a separate control.
+A summary text SHALL contain at most one entity chip. When the Overview lead offers the period chip in life-time mode, it SHALL style the existing expense time in place. This numeric chip SHALL have no entity glyph, menu action, or separate accessibility stop. An entity chip SHALL name a category, an account, or a trip. The chip SHALL show a mark with a glyph, and the name in the label color at the size and weight of the sentence. The Chip mark and light requirement states the form of the mark and of the capsule. In the form without a capsule, a category glyph SHALL use the category color, and the glyph of the Uncategorized category, an account, or a trip SHALL use the label color. A category whose glyph is not bundled SHALL use the generic category glyph. The glyph SHALL scale with the text. The chip SHALL show its capsule only when the whole chip and the punctuation after it fit on one line; then the chip SHALL NOT break. When they do not fit, the chip SHALL show its glyph and words without the capsule, the glyph SHALL stay with the first word, and the line can break between the words of the name. The capsule SHALL NOT be taller than the text line. The chip SHALL NOT be a separate control.
 
 #### Scenario: Uncategorized as the largest share
 
@@ -234,6 +234,12 @@ A summary text SHALL contain at most one chip. A chip SHALL name a category, an 
 
 - **WHEN** the chip names Housing at the AX3 text size with a 335 pt content width
 - **THEN** the chip keeps its capsule and can move to its own line
+
+#### Scenario: Period chip beside a category
+
+- **WHEN** the Overview lead displays the period chip with an expense total of 5 hours and Housing as the largest category
+- **THEN** the expense slot contains one period chip for 5 hours and Housing keeps its entity chip
+- **AND** the period chip adds no action and VoiceOver reads the period total once
 
 ### Requirement: Difference card structure and intents
 

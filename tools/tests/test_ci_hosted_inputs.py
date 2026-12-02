@@ -169,10 +169,10 @@ class FinalizeInputsTests(unittest.TestCase):
 
     def test_extra_missing_and_duplicate_receipts_fail(self):
         self.receipt("ui-0")
-        self.finalize_fails("twelve distinct")
+        self.finalize_fails("the 2 distinct expected")
         self.receipt("unit")
         self.receipt("extra")
-        self.finalize_fails("twelve distinct")
+        self.finalize_fails("the 2 distinct expected")
         (self.inputs / "results/extra.json").unlink()
         (self.inputs / "results/unit.json").unlink()
         shutil.rmtree(self.cache / "results")

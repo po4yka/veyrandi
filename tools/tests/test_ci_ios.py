@@ -675,6 +675,27 @@ class AggregateTests(unittest.TestCase):
         path.write_text(json.dumps(changed))
         self.assertNotEqual(self.invoke("aggregate", self.output / "plan.json", results).returncode, 0)
 
+    def test_the_hosted_lanes_need_no_ui_batch_but_cannot_take_only_some(self):
+        spec = importlib.util.spec_from_file_location("ci_hosted_lanes", ROOT / "tools/ci-ios.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        results = self.make_results()
+        plan = json.loads((self.output / "plan.json").read_text())
+        hosted = ("unit", "e2e", "snapshot", "ipad")
+        for batch in plan["batches"]:
+            (results / (batch["id"] + ".json")).unlink()
+        self.assertEqual(module.aggregate(plan, results, hosted), (4, sum(len(plan["lanes"][name]) for name in hosted)))
+        for lanes in ((), hosted + ("unit",)):
+            with self.assertRaisesRegex(ValueError, "distinct known lanes"):
+                module.aggregate(plan, results, lanes)
+        with self.assertRaisesRegex(ValueError, "all UI batches or none"):
+            module.aggregate(plan, results, hosted + ("ui-0",))
+        with self.assertRaisesRegex(ValueError, "known lanes"):
+            module.aggregate(plan, results, hosted + ("other",))
+        (results / "e2e.json").unlink()
+        with self.assertRaisesRegex(ValueError, "result inventory"):
+            module.aggregate(plan, results, hosted)
+
     def test_missing_unit_bundle_is_rejected(self):
         result = self.invoke("plan", self.path, self.output)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -1662,7 +1683,7 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp()
             signal.signal(signal.SIGALRM, previous)
 
     def test_native_public_commands_install_their_cap_in_process_before_identity(self):
-        expected = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 1800,
+        expected = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 3000,
                     "native": 3000, "finalize": 600, "record": 1200, "build": 4500}
         self.assertEqual(self.module.PHASE_SECONDS, expected)
         with tempfile.TemporaryDirectory() as directory:
@@ -1759,9 +1780,9 @@ class WorkflowContractTests(unittest.TestCase):
         jobs = self.jobs()
         native = jobs["native"]
         groups = re.findall(r"- \{group: ([a-z0-9-]+), first: ([\w-]+), second: ([\w-]+)\}", native)
-        self.assertEqual(len({group for group, _, _ in groups}), 6)
-        self.assertCountEqual([lane for _, *pair in groups for lane in pair],
-                              ["ui-" + str(index) for index in range(8)] + ["unit", "e2e", "snapshot", "ipad"])
+        # The eight UI batches run only on the owner's Mac; hosted groups run the other four lanes.
+        self.assertEqual(len({group for group, _, _ in groups}), 2)
+        self.assertCountEqual([lane for _, *pair in groups for lane in pair], ["unit", "e2e", "snapshot", "ipad"])
         self.assertEqual(native.count("tools/ci-ios.py prepare "), 1)
         self.assertEqual(native.count("tools/ci-ios.py execute "), 2)
         self.assertIn("fail-fast: false", native)
@@ -1773,13 +1794,18 @@ class WorkflowContractTests(unittest.TestCase):
     def test_release_and_both_compiler_platforms_are_independent(self):
         jobs = self.jobs()
         for name, command in (("release", "./tools/verify-release.sh"),
-                              ("prepare", "./tools/analyze.sh --platform ios"),
+                              ("prepare", "./tools/analyze.sh --platform ios --shard 1/4\n"),
+                              ("ios-semantic", './tools/analyze.sh --platform ios --shard "$SHARD/4"\n'),
                               ("semantic", "./tools/analyze.sh --platform host")):
             self.assertIn(command, jobs[name])
             self.assertNotIn("    needs:", jobs[name])
             self.assertNotIn("--changed-since", jobs[name])
         self.assertIn("needs: prepare", jobs["native"])
         self.assertIn("outputs.artifact-id", jobs["prepare"])
+        # Preparation takes part 1; the matrix takes each other part once.
+        self.assertIn("        shard: [2, 3, 4]\n", jobs["ios-semantic"])
+        self.assertIn("          SHARD: ${{ matrix.shard }}\n", jobs["ios-semantic"])
+        self.assertIn("fail-fast: false", jobs["ios-semantic"])
 
     def test_install_retries_only_an_expired_release_redirect_and_keeps_the_lock(self):
         script = ROOT / ".github/actions/install-tools/install.py"
@@ -1834,12 +1860,12 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("python3 tools/ci-source.py reuse-host", jobs["source"])
         self.assertIn("steps.reuse.outputs.hit != 'yes'", jobs["source"])
         self.assertIn("Publish verified host identity", jobs["source"])
-        for name in ("release", "prepare", "semantic", "native", "finalize"):
+        for name in ("release", "prepare", "semantic", "ios-semantic", "native", "finalize"):
             self.assertIn("github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'", jobs[name])
             self.assertIn("!inputs.record_snapshots", jobs[name])
         final = jobs["finalize"]
         self.assertIn("always()", final)
-        self.assertIn("needs: [route, portable, source, release, semantic, prepare, native]", final)
+        self.assertIn("needs: [route, portable, source, release, semantic, ios-semantic, prepare, native]", final)
         self.assertIn("python3 tools/finalize-hosted.py", final)
         self.assertIn('all(.[]; .result == "success")', final)
         self.assertNotIn("apple-setup", final)
@@ -2130,7 +2156,7 @@ class NativeCoverageTests(unittest.TestCase):
                  patch.object(self.module, "retain_facts"), \
                  patch.object(self.module, "check_cache", return_value=(cache, {})), \
                  patch.object(self.module, "cached_plan", return_value={}), \
-                 patch.object(self.module, "aggregate", return_value=1) as aggregate, \
+                 patch.object(self.module, "aggregate", return_value=(12, 1)) as aggregate, \
                  patch.object(self.module, "purge_cache") as purge, \
                  contextlib.redirect_stdout(io.StringIO()):
                 if failure:

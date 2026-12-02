@@ -9,6 +9,10 @@ the decisions here. Each entry names the file that holds the code.
 
 ## Decisions
 
+### File protection
+
+- A Simulator keeps a requested file protection class only when the file system of its host has data protection classes. On a GitHub-hosted runner every class that is not none reads back as complete until first user authentication (run 46736591965). The test probes the file system first; there, it expects that class, and it cannot show that a stronger class stays. The local Simulator and a device still show it. (`Tests/VeyrandiPersistenceTests/Data/NativeLocalBookCreationRecoveryTests.swift`)
+
 ### Investment actions
 
 - Restore from the trash gives records new identities. Tests compare the removed cash and its trash group by count. (`Tests/VeyrandiPersistenceTests/NativeInvestmentActionReversalTests.swift`)

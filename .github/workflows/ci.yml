@@ -292,6 +292,49 @@ jobs:
           phase: full
           suffix: host-analysis
 
+  ios-semantic:
+    # One job analyzes about 9 files a minute, so the whole iOS inventory does not fit one job.
+    # Preparation analyzes part 1; these jobs analyze parts 2 to 4 of the same file order.
+    name: Analyze iOS compiler inputs ${{ matrix.shard }} of 4
+    if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+    env:
+      VEYRANDI_SHARED_PROJECT_CHECK: '1'
+    runs-on: xcode-27
+    timeout-minutes: 290
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [2, 3, 4]
+    steps:
+      - name: Check out source
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: lfs.fetchexclude
+          GIT_CONFIG_VALUE_0: SnapshotTests/Baselines/**
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: true
+      - name: Set up pinned Apple tools
+        timeout-minutes: 10
+        uses: ./.github/actions/apple-setup
+        with:
+          tools: swiftlint python
+      - name: Build and analyze one part of the iOS compiler inputs
+        timeout-minutes: 245
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh --platform ios --shard "$SHARD/4"
+      - name: Retain test results and diagnostics
+        if: always()
+        timeout-minutes: 10
+        uses: ./.github/actions/retain-ios-results
+        with:
+          phase: full
+          suffix: ios-analysis-${{ matrix.shard }}
+
   prepare:
     name: Analyze iOS and prepare signed native inventory
     # Native lanes run nightly and on manual request only; PRs and pushes use targeted local runs.
@@ -331,9 +374,9 @@ jobs:
       - name: Build all test targets and run Swift semantic analysis
         # Keep admitted analysis at 240 minutes; allow the phase cleanup.
         timeout-minutes: 245
-        run: python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh --platform ios
+        run: python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh --platform ios --shard 1/4
       - name: Sign and discover all eleven test targets
-        timeout-minutes: 35
+        timeout-minutes: 55
         run: python3 tools/ci-ios.py prepare --identity .local-output/ci-identity.json
       - name: Recover only this job's owned Simulator
         if: always()
@@ -385,10 +428,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {group: ui-a, first: ui-0, second: ui-1}
-          - {group: ui-b, first: ui-2, second: ui-3}
-          - {group: ui-c, first: ui-4, second: ui-5}
-          - {group: ui-d, first: ui-6, second: ui-7}
+          # The eight UI batches run only on the owner's Mac (docs/ci.md, opening section).
           - {group: unit-e2e, first: unit, second: e2e}
           - {group: snapshot-ipad, first: snapshot, second: ipad}
     steps:
@@ -500,7 +540,7 @@ jobs:
 
   finalize:
     name: Verify test inventory and native coverage
-    needs: [route, portable, source, release, semantic, prepare, native]
+    needs: [route, portable, source, release, semantic, ios-semantic, prepare, native]
     if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
     runs-on: ubuntu-latest
     timeout-minutes: 25

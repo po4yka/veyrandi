@@ -59,9 +59,20 @@ A published ratio against a reference group cannot directly scale a whole-popula
 
 For each covered age use the validated group-to-population cumulative hazard ratio. If no model covers the stated combination at an age, use the table probability at that age and identify the baseline ages in the detail. With no calibrated model the median, range, share, and counter all use the population table. No calibration for the proposed country tables has been verified.
 
+Implementation record (2026-12-01): the gate was applied to the four studies of task 2.1. None gives the prevalence of a factor level for a named country, sex, and age, and none validates predicted against observed absolute all-cause mortality for a 2023 national population. So no model qualifies. The app bundles no model, the profile offers no risk factor, and each estimate uses the population table. The engine keeps the gate: a model without a calibration record, a model for another country, life-table choice, or table version, and a combination of stated levels without its own model do not change a probability.
+
 ### 4. Smoking and body mass are candidate inputs
 
 Smoking and body-mass studies supply candidate factors. The former-smoker and alcohol bands also need verification in the full papers. Offer a level only when its coefficient source and applicable calibration are both available.
+
+Implementation record (2026-12-01), full texts read for task 2.1:
+
+- Jha et al., NEJM 2013: only the abstract was read (the journal site refused the request and the paper is not in PubMed Central). Current against never smokers at ages 25 to 79: hazard ratio 3.0 for women and 2.8 for men. The former-smoker ratios by sex were not read; they are not available.
+- Wood et al., Lancet 2018 (full text, PMC5899998): 599,912 current drinkers in 83 studies; never-drinkers are not in the main analysis. The all-cause hazard ratio for each band is only in a figure; the text gives years of life lost at age 40. No ratio for a band was read; the alcohol bands are not available.
+- Arem et al., JAMA Intern Med 2015 (full text, PMC4451435): six cohorts from the United States and Europe, reference 0 MET-hours a week. All-cause hazard ratios: 0.80 (0.1 to below 7.5), 0.69 (7.5 to below 15), 0.63 (15 to below 22.5), 0.61 (22.5 to below 40), 0.61 (40 to below 75), 0.68 (75 and more). The rows by sex were not read.
+- Chen et al., Lancet 2015 (full text, PMC4691901): ages 40 to 79, smokers against never smokers. Men in the China Kadoorie Biobank: 1.33 (rural 1.22, urban 1.65). Women: 1.51 (rural 1.40, urban 1.72). The cohort covers 10 study areas and gives no national figure by sex.
+
+These are ratios against a reference group. Decision 3 does not let them scale a population table, so no row is enabled.
 
 The bundled model records the primary publication, study population, reference group, and read date with the calibration record in decision 3.
 
@@ -70,6 +81,8 @@ The bundled model records the primary publication, study population, reference g
 Each table file holds `q` by single age for one country, one sex choice, and one reference year, with source name, source URL, terms name, and the date the terms were read. A build-time tool converts the source files to this format; the source files stay out of the repository when their terms forbid redistribution of the original. The first set uses one source for all countries: the United Nations World Population Prospects 2024 single-age life tables, for female, male, and both sexes, with the latest estimate year (2023). The notice inside a WPP 2024 data file reads "made available under a Creative Commons license CC BY 3.0 IGO", read on 2026-11-27 in `WPP2024_GEN_F01_DEMOGRAPHIC_INDICATORS_COMPACT.xlsx`. This licence permits commercial use with attribution. The UN site terms speak of personal, non-commercial use for site content; the notice in the data file is the more specific text, and this design relies on it. Period tables are used. The estimate detail states that a period table does not include future mortality improvement.
 
 One source gives one converter, one file shape, and a combined table for each country. The source files are large (the single-age estimates workbook is about 293 MB), so the build-time tool reads them outside the repository and writes only the compact table.
+
+Implementation record (2026-12-01): `tools/life_tables.py` reads the three WPP 2024 workbooks `WPP2024_MORT_F06_1_SINGLE_AGE_LIFE_TABLE_ESTIMATES_BOTH_SEXES.xlsx`, `..._F06_2_..._MALE.xlsx`, and `..._F06_3_..._FEMALE.xlsx`. Each workbook has this notice on its data sheet: "© July 2024 by United Nations, made available under a Creative Commons license CC BY 3.0 IGO: http://creativecommons.org/licenses/by/3.0/igo/". The tool stops when a workbook has no such notice or when the notices differ, and it writes the notice into the bundled file. The bundled file `Sources/VeyrandiApplication/Resources/LifeTables.json` holds 711 tables for 237 countries and areas: the probability of death for ages 0 to 99 as parts per 100 million (the eight decimal places of the source) and the death rate of the open class 100+. The tool leaves out a table when the life expectancy at age 0 from the compact values differs from the source value by more than 0.2 years; no table was left out.
 
 Alternative: national and regional sources (Eurostat, ONS, CDC NCHS) for the countries that have them. Deferred, because each adds a converter and a file shape. They stay as approved fallback sources with confirmed terms, and the tool test compares the WPP result with them.
 
@@ -87,6 +100,8 @@ The country research covered the EU, the United Kingdom, China, and India.
 | Russia, Georgia | None verified | No verified national table. |
 
 For China and India the UN table is a model estimate, because death registration is not complete in these countries. The estimate detail states this for each country where the UN marks the mortality data as estimated from incomplete registration or from surveys. The research did not read the WPP data-source notes for each country; task 2.4 reads them.
+
+Implementation record (2026-12-01): the per-country source is the WPP 2024 metadata workbook, File 0-2 "List of sources of data by demographic components and estimation methods" (`WPP2024_F02_Metadata.xlsx`, sheet `Overall_Mortality`). A country has no model-estimate mark only when a row with the data process VR (vital registration) has registered deaths in use, no row has the age pattern "Model-based", and no row has registered adult deaths adjusted with death distribution methods. A country with no row has the mark. The result: 186 of 237 countries and areas have the mark, and 51 do not. China, India, and Georgia have the mark; Germany, the United Kingdom, the United States, and the Russian Federation do not. The UN column `Age_Specific_Type_of_Pattern` alone gives "Empirical" for China and India, because their sample registration systems count as empirical data; the rule above follows the wording of the spec ("incomplete death registration or surveys"), so it is stricter than that column. Six areas have no row (CF, EH, GM, KM, SO, VA) and have the mark.
 
 The WPP single-age table ends with the open class 100+. Bundle its start age and finite positive death rate `M` once. The supported age at entry remains 0 through 110. Continue survival beyond age 110 until each required percentile is known. Use the annual probability `1 - exp(-M)` in the open class and apply the matched age-specific adjustment from decision 3.
 
@@ -115,11 +130,15 @@ The profile is not part of the ledger book, so it cannot enter personal sync, sh
 
 State ownership: one main-actor observable model in `VeyrandiApplication` owns the loaded profile and publishes the current estimate. Views read it. The engine call is synchronous and cheap (one pass over the age rows and a closed-form tail), so it needs no task and no cancellation.
 
+Implementation record (2026-12-01): the module contract does not let `VeyrandiApplication` import Observation. `NativeLongevityModel` in `VeyrandiApplication` is a value type that owns the loaded record and calculates the estimate; the main-actor observable wrapper `NativeLongevitySession` is in `VeyrandiUI`, as `NativeLifeSession` is. The file protection is `completeFileProtection` with the backup exclusion, the same as the other device-only files. The file keeps two flags with no profile: the answered first-launch offer and the day-count block that was added once.
+
 Alternative: store the profile in the ledger book and filter it from sync. Rejected, because one missed filter would send health data to iCloud.
 
 ### 9. Two entry points
 
 The owner selected both paths. The first-launch flow (`App/NativeFirstLaunchView.swift`, F-067) gets one optional step that offers the minimal profile: country, birth year, life-table choice, with a skip action. It asks for no habit. The full profile, with the optional inputs, the estimate, and its detail, is a new part of Settings › Privacy › Personal facts. The share appears where the earning-time equivalent appears today.
+
+Implementation record (2026-12-01): the offer is one screen before the first screen, with Skip and Save, on the first launch of the device. The share shows in the record detail, the purchase check, and the converter. A row shows only the selected unit.
 
 ### 10. No schema compatibility work
 
@@ -139,6 +158,10 @@ Physical activity and body mass can share effects. Use both only where the model
 Store the calculation date, time zone, and data version with the profile. Use 1 July of the birth year for the birthday. Round the median years × 365.25 to the nearest day, with halves up. Subtract elapsed Gregorian calendar days in the saved zone. Use zero as the lower bound for elapsed days and for the result. Restart the count only when an estimate input or the applicable data version changes. Show "≈" and label the range with its calculation date. Use the current age for the group estimate and the cost share.
 
 Personal facts holds the profile, group estimate and day count. First launch offers the minimal profile. The Overview dashboard holds the day-count block. Compare its SwiftUI variants on iPhone and iPad and record the selected layout here. For the cost share, use the default earning basis from the `life-time-display` capability.
+
+Owner selection (2026-12-01): the Span variant. The block has the full width. It shows the range in years first ("30 to 50 years"), a band from the 10th to the 90th percentile with a mark at the median, the day count with "≈" as the secondary value, and the caption with the calculation date. The block is one button that opens the life-time estimate page. The compared variants were Tile (a small tile in the tile grid) and Line (the count as the large figure); `evidence.md` has the comparison. The stills are in `.local-output/life-time-estimate/day-count/`.
+
+Owner decisions of the same day: the change adds the kind "day count" to the requirement "Dashboard block identity" of `service-models`; the model-estimate mark keeps the rule of decision 6 (186 of 237 countries and areas).
 
 ## Risks / Trade-offs
 

@@ -172,7 +172,7 @@ State of the gates:
 
 | Element | Gate 4 | Gate 5 (12.5 % at most) | Gate 7 |
 | --- | --- | --- | --- |
-| The current | No hitch at 30 frames each second | **Not met: about 25 %; 16 % to 17 % after the correction below** | Open |
+| The current | No hitch at 30 frames each second | **Not met: about 25 %; 16 % to 17 % after the first correction below and 13.0 % after the second** | Open |
 | The spectrum | No hitch | Met: 5.6 % | Open |
 | The hem | No hitch | Met: 6.2 % | Open |
 | The reserve | Not measured | Not measured | Open |
@@ -219,7 +219,84 @@ Tried and not kept:
 - **A restart of each timeline when one loop starts.** In one of three launches the two loops were not in phase. The times of two `TimelineView` loops drift: in one trace the display went from 60 to 37 frames each second with no event.
 - **A stop of the loop of a card that is not on screen.** The page light went from 21.0 % to 18.5 %, but the light alone then showed 60 frames each second, because a card that starts again has a new phase.
 
-Not changed: the phase of the two loops, the cost of the page light of the Overview root, and the drawing cost of the current. The phase is by chance for each launch and is worth 4 to 6 points on the Overview root.
+Not changed: the phase of the two loops and the drawing cost of the current. The phase is by chance for each launch and is worth 4 to 6 points on the Overview root. The next record changes the cost of the page light and lowers the cost of the hero loop again.
+
+### Correction of the page light (2026-12-01)
+
+A new call tree of the main thread with the light only (16.8 % and 19.3 % on the main thread, 19.9 % and 22.7 % for the app) has three parts of almost the same size: the attribute graph 6.0 %, the draw of the shader layers in the app (`RBLayer`) 5.2 % to 5.8 %, and the pass of the display list (`DisplayList.ViewUpdater`) 3.5 % to 3.9 %. At rest at the top of the page one card is on the screen.
+
+| The light of the Overview root, the hero loop stopped | Cost | Display list pass |
+| --- | --- | --- |
+| As built | 19.9 % to 23.0 % (four traces) | 3.5 % to 3.9 % |
+| The page light only, each card with no light | 11.3 % | 0.3 % |
+| The cards only, no page light | 17.5 % | 3.5 % |
+
+- **The cause is the display list of the scroll content.** SwiftUI draws the views of the scroll content that have no group as one flat list of layers. The light of one card changes in each frame, and SwiftUI then examines each entry of that list. The Overview page is not lazy, so the list has the content of each block of the page. The page light alone does not have this cost, because it is not in the scroll content. This is also the "display list of the page" in the cost of the current above.
+- **The correction: the content of a card is one geometry group** (`LumenCardModifier`). The content of a card is then one entry of the list. The group is around the content and not around the card, so the light of the card is not in it. The pass of the display list is 0.7 % to 0.8 %.
+- **The light of a card that does not draw makes no shader arguments.** Before, a card that is far from the viewport made the arguments of its two shaders in each frame.
+- **The picture is the same.** With a fixed pattern and the two loops stopped, 0.02 % of the samples of a capture of the top of the page and 0.04 % of a capture at an offset of 1,500 points differ by more than 2 levels between the old and the new app on the device. `ShellSnapshotTests` (11 tests) and `NativeOverviewTests/testOverviewChartModeAndCustomizationSurviveRelaunch` pass.
+
+Each value is a trace of 12 seconds at rest in a nominal thermal state, iPhone 17 Pro Max, optimized Debug build. "Old" is `main` before the correction, in a build that also has the temporary launch arguments of this work, not set.
+
+| Overview root | Old | New |
+| --- | --- | --- |
+| The page light only, 30 frames each second | 19.9 %, 20.8 %, 22.7 %, 23.0 % | 17.2 %; 17.7 % and 17.9 % with the group only |
+| The page light only, 60 frames each second | 24.2 % | 22.0 % |
+| The hero loop only | 16.4 %, 16.8 % | 13.0 % with the group only |
+| The two loops, 30 frames each second | 30.5 %, 31.0 %, 31.1 % | 27.7 % |
+| The two loops, 60 frames each second | 34.7 % | 30.1 %; 29.0 % and 30.8 % with the group only |
+| A scroll of the full page in 26 seconds, 60 frames each second | 44.1 %, 10 hitches, GPU 6.4 ms | 43.1 %, 1 hitch, GPU 6.3 ms |
+
+The values "with the group only" are from that build with the temporary launch argument for the group, so they and the old values have the same binary. Each other new value is from the build of the correction. The scroll is the automatic scroll of [the test guide](../testing.md#physical-device) with a travel of 3400 points; the GPU value is the median time of a frame.
+
+A second pair of scroll traces is not a comparison: the device was warm from the series. The new app had 38 hitches in a fair thermal state (the old app had 39 and 74 in that state on the same day, in the record of the open cases of the Overview light in the [light optics research](light-optics-research.md)), and the old app had 4 in a serious state, in which the light stops.
+
+Gate 5 for the current: 13.0 % against 12.5 %, in one trace.
+
+Findings:
+
+- **The light alone can show 60 frames each second.** The page light and the cards have separate timelines of 30 frames each second. The cards are made after the page, so their timelines do not start with the timeline of the page light. In three of nine traces of the light only (the old and the new app) the display showed 60 frames each second for a part or for the whole of the trace; this costs 4 to 5 points. In one trace the frames went from 60 to 30 with no event. The next record corrects this.
+- **Not measured:** the animation of a card that changes its size (a change of the chart mode) was not compared in a video, because a geometry group changes how such an animation reaches the content; the UI test of that change passes. Dark appearance, a Release build, and each other root were not traced with the correction. A second trace of the hero loop only with the correction did not record: the recorder of Instruments did not find the app process in 17 of 57 recordings of this work.
+- **The draw of the shader layers is 5 % to 6 % and did not change.** In light appearance the page light has two layers (the tint and the bright cores), and a card has two (the pane and its bright line). Each layer that changes is drawn on the main thread, about 0.5 ms for each frame of a layer.
+
+Tried and not kept:
+
+- **One observable clock for the page light and each card, which one timeline moves, with no clock read in a card that is more than 240 points from the viewport.** The attribute graph went from 6.0 % to 3.9 %, and eight traces of the light only showed 30 frames each second, but the last two seconds of one trace. But a change of an observable value outside an update makes UIKit lay out the hosting view (`_updateContentOverlayInsetsFromParentIfNecessary` of the navigation controller), which cost 2.0 %. The light cost 20.7 %, 20.7 %, and 21.1 %, the same as before, and the page light alone 13.4 % in place of 11.3 %.
+- **A geometry group around each block of the page** in place of the content of a card: 20.1 % against 18.4 % in the same build, because the content of the card on the screen stays in the list that the light of that card changes.
+- **A compositing group around the content of a card:** 18.1 %, the same as the geometry group. Not used, because it changes how the content fades and blends.
+- **Fewer rows in the profile table.** The table is 0.7 % of one core. Its 513 rows go 512 points past each side of the screen, because the reflection of a tilt reads the light up to 450 points to a side. The other session changes the tilt, so the table is not changed.
+
+Options that need a decision of the owner, because they change the look or the structure:
+
+- **A lower frame rate of the light.** The cost of the light goes with its frames, so 20 frames each second is about two thirds of the cost. This is an estimate; it was not measured.
+- **One clock for the light and each hero loop.** The owner selected it on 2026-12-01; the next record has the result.
+- **One layer for the page light and the light of each card,** drawn by the page. It removes the timelines of the cards and the separate shader layers of a card. It is a new structure of the card surface; it was not built and not measured.
+
+### One clock for each page (2026-12-01)
+
+The owner selected one clock for the light and each hero loop. A page has one `LumenClock`: one `TimelineView` of 30 frames each second moves it, and the optics light, each card, and each hero loop of the page read its date. The plain light of the Analytics, Capital, Planning, and Transactions roots draws in the timeline that moves the clock. A card that is more than 240 points from the viewport does not read the clock. No shader changed, and the picture of a frame is the same: only the time at which each loop draws changes.
+
+Each value is a trace of 12 seconds at rest in a nominal thermal state, iPhone 17 Pro Max, optimized Debug build, the example book in a separate test store. "Before" is `main` with the correction of the page light above.
+
+| Root | Before | One clock | Frames each second with one clock |
+| --- | --- | --- | --- |
+| Overview, the two loops | 27.7 % | 27.5 %, 27.7 % | 30 |
+| Overview, the light only | 17.2 % to 19.0 % (earlier series) | 18.0 %, 18.1 % | 30 |
+| Overview, the hero only | 14.0 % | 14.6 % | 30 |
+| Analytics | 10.6 % at 30 frames; 13.1 % at 60 frames (earlier series) | 11.1 % | 30, the first 2 seconds 39 to 47 |
+| Capital | 7.3 % | 7.4 % | 30 |
+| Planning | 7.0 % | 7.1 %, 7.5 % | 30 |
+
+- **The phase is fixed.** Each of the 9 traces with one clock had 30 frames each second, except the first 2 seconds of one Analytics trace. Before, about one launch of three showed up to 60 frames each second for a part of the trace: on that day a trace of the two loops on Overview (34.7 %), one of the light only (24.2 %), and one of the Analytics root (13.1 %).
+- **The cost at 30 frames each second did not change.** The gain is the cost of the second phase in the launches that had it: 4 to 6 points on Overview and about 2 points on Analytics.
+- **The hero alone moves the page clock** when the page light stops (the probe `-overview-probe-stop light`), so that trace has the cost of an observable value with a reader: 14.6 % against 14.0 %. In the app the light and a hero stop for the same conditions.
+
+Tried and not kept:
+
+- **Each loop as a reader of the clock, also the plain light.** The Planning root then cost 9.3 % and 9.4 % in place of 7.5 %: a change of an observable value with a reader goes through a layout pass of UIKit (`layoutSublayersOfLayer`, about 2 %). The plain light now draws in the timeline that moves the clock, so a root with no hero has no reader.
+- **The optics tint of the page as the timeline that moves the clock.** The light and the two loops cost the same, but the display showed 31 to 37 frames each second in some seconds.
+
+Not measured: the clock in dark appearance, in a Release build, on the Transactions root, and with a scroll.
 
 ## Limits of this evidence
 

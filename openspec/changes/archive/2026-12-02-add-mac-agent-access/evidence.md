@@ -787,3 +787,65 @@ The production row (`NativeRecordOriginRow`) has the selected form. The symbol i
 Not checked: VoiceOver, the row in the record detail of the installed app, a device, and the text sizes between large and AX3. The prototype did not use the design reference research of the prototype skill, because the question was the choice between three system symbols.
 
 The owner also decided to move the history import to the change `add-agent-history-import`; a separate pull request holds that move.
+
+## Scenario check before the archive (2026-12-01)
+
+Base: `main` at `c2a590ee5`, branch `test/agent-access-scenarios`. The history import moved to `add-agent-history-import` and is not part of this check. Logs are in `.local-output/add-mac-agent-access/` of the main checkout.
+
+A read-only check mapped each of the 87 scenarios of `specs/agent-access/spec.md` to the test or record that proves it. Before this branch: 68 covered, 17 partial, 1 not run, 1 missing. This branch adds the tests that a package test can hold:
+
+| Scenario | Test | Gap that it closes |
+| --- | --- | --- |
+| Annotations | `NativeAgentScenarioTests.eachToolOfAnEditGrantCarriesTheAnnotationOfItsEffect` | The annotations of the real tool list, not of stub tools |
+| Grant data is not readable | `NativeAgentScenarioTests.noListedKindHoldsAGrantATokenOrItsDigest` | Each offered kind is listed, and no reply holds a token, a grant identifier, or a stored digest |
+| Note that reads as an instruction | `NativeAgentScenarioTests.aNoteThatReadsAsAnInstructionChangesNeitherTheToolsNorTheInstructions` | The tool list and the instructions are equal before and after the note |
+| Edit grant changes 20 records; Edit grant changes 21 records | `NativeAgentScenarioTests.anEditGrantCommitsACategoryChangeOfTwentyRecordsAndProposesOneOfTwentyOne` | A category change of existing records at the boundary |
+| Search over the default page | `NativeAgentScenarioTests.aSearchOfFourHundredFiftyRecordsGivesFiftyAndACursorToTheNextFifty` | 450 records; the second page holds the next 50 |
+| Spending by category | `NativeAgentScenarioTests.eachCategoryTotalOfTheReportEqualsTheAppCalculation` | The reply against `NativeAnalyticsProjection.calculate`, not against numbers worked out by hand; also task 4.2 |
+| Category change on a split record | `NativeAgentWriteToolsTests.aCategoryChangeOnASplitRecordFailsAndChangesNoRecordOfTheCall` | The item names the record |
+| Change of a record in the trash | `NativeAgentWriteToolsTests.trashedRecordsLeaveTheSearchAndComeBackWithTheirValues` | The items name the records |
+| Write rate | `NativeAgentWriteToolsTests.aCallOverALimitFailsAndNamesTheLimit` | The message names the wait time |
+| Review-bound operation | `NativeAgentApplyTests.eachOperationKindIsEitherForApplyOrRefusedByName` | The book and the queue are unchanged after the refusals |
+| Grant expires with waiting proposals | `NativeAgentApprovalRecoveryTests.theQueueResolvesAWaitingProposalWhenItsGrantExpires` | The seven-day retention starts at the expiry |
+
+The scenario "Screen privacy is on" of "Protected data stays outside agent access" had no proof. The Mac test of task 9.6 now hides the book before the agent reads, and its runner step checks the amounts of the search (`tools/test-mac.py`, `read_other_book`). That test has not run.
+
+After this branch: 80 covered, 5 partial, 2 not run, 0 missing. Nine of the covered scenarios have their proof in a Mac UI test that has no run on the current revision (first account, unreadable queue, review privacy, make a grant, revoke a grant, disclosure, default level, the window shows an expense, the window shows a proposal).
+
+Partial, with the reason that they stay partial:
+
+- Agent starts the server: the absence of a window and of a listener for the Mac executable is a terminal check ("Task 9.1"); the test runner cannot start the sandboxed app as a child process.
+- Diagnostic text during a request: no host writes a diagnostic during a request that a test can cause; the Mac host writes one constant line on an input failure. The process test checks that standard output holds only protocol lines.
+- Last request time: the grant store records the time (`NativeAgentAccessTests`); no test reads the row of the grant page.
+- Agent adds a record: the stored origin and the row view have tests; no test opens the record detail of a record that an agent added.
+- Failed write: the process test checks that standard error holds no token, amount, or note of a failed write; the rules `console-log` and `log-public-value` of `docs/rules.md` check the log calls in source. No test reads the unified log.
+
+Done tasks with a weak record: 2.3 (the manual read of the architecture document is not recorded) and 8.2 (the documented connect command was not run against a synthetic book). Task 4.2 now has its comparison with the app calculation.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Persistence tests | the Swift Testing helper on the complete bundle `VeyrandiPersistenceTests` | 0 | 572 tests in 172 suites passed | `scenarios-test.log`, `scenarios-build.log` |
+| Mac target with its UI tests | `xcodebuild ... -scheme VeyrandiMac build-for-testing` with the local entitlements | 0 | built | `scenarios-mac-build.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `scenarios-lint.log` |
+
+The archive waits for one run of the Mac runner (`tools/test-mac.py`) with the Automation Mode authentication of the owner. That run closes task 9.6 and gives the eleven Mac UI scenarios a run on the current revision.
+
+## Mac runner before the archive (2026-12-01)
+
+Base: `main` at `c2a590ee5` with the commits of branch `test/agent-access-scenarios`. The owner authenticated Automation Mode. Logs are in `.local-output/add-mac-agent-access/` of the main checkout.
+
+The first run failed in two grant tests:
+
+- `testFirstAccountCanBeApprovedInAnEmptyBook`: the runner got `invalid` with "The record metadata could not be made." from `apply`. Cause: the refactor `9005a9604` (2026-11-28) replaced `try?` in the decoder of `NativeAgentJSON` with a check for a type mismatch. A JSON number with a fraction, such as a time with a fraction of a second, cannot be read as an `Int`; `JSONDecoder` then fails the whole value and not only the attempt. `apply` writes the metadata of a new entity with the current time, so each `apply` that made a new entity failed on a real clock. The package tests did not see it, because their clock stands on a whole second. The same call through `veyrandi mcp` on a synthetic book gave the same error, and gave `proposed` after the fix. Fix: the decoder reads a number as a `Double` and keeps a whole value as an integer (`Sources/VeyrandiPersistence/Agent/NativeAgentJSON.swift`). Tests: `NativeAgentInputTests.aFractionalNumberIsReadAsANumberAndAWholeNumberAsAnInteger` and `NativeAgentInputTests.applyMakesANewEntityAtAnInstantWithAFractionOfASecond`.
+- `testAnAgentReadsTheBookOfItsGrantWhileTheWindowShowsADifferentBook` (new, task 9.6): two errors of the test. After the save of an expense the window shows the Journal page, so the test waited for the account field of the Overview page; and a click of "Journal" matched the window title and the sidebar item. A dump of the window tree at each failure showed both. The test now checks "No expenses" of the empty book and has no Journal click. The app needed no change.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Persistence tests with the fix | the Swift Testing helper on the complete bundle `VeyrandiPersistenceTests` | 0 | 574 tests passed | `json-test-VeyrandiPersistenceTests.log` |
+| Command-line tests with the fix | the same helper on `VeyrandiCLITests` | 0 | 11 tests passed | `json-test-VeyrandiCLITests.log` |
+| Mac runner | `build-gate -- python3 tools/test-mac.py .local-output/mac-local/Build/Products/VeyrandiMac_macosx27.2-arm64.xctestrun --results .local-output/mac-tests-20261201T174133Z` | 0 | window tests 3 of 3 passed; grant tests 6 of 6 passed; the app refused each revoked grant | `runner-final.log`, `runner-final-grants.json` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `runner-lint.log` |
+
+The two-book test proved the book of the grant with the window on a different book, and the amounts of a search while the window hides the book. Task 9.6 is done.
+
+After this run the scenario check stands at 82 covered, 5 partial, 0 not run, 0 missing. The eleven scenarios that only a Mac UI test proves have a run on this revision.

@@ -33,6 +33,10 @@ struct NativeLocalBookCreationRecoveryTests {
             try NativeBookDirectory.create(directory, withParents: true)
             defer { try? FileManager.default.removeItem(at: directory) }
             let database = directory.appending(path: "ledger.sqlite")
+            let probe = directory.appending(path: "probe")
+            try Data([1]).write(to: probe)
+            try (probe as NSURL).setResourceValue(URLFileProtection.complete.rawValue, forKey: .fileProtectionKey)
+            let keepsClasses = try probe.resourceValues(forKeys: [.fileProtectionKey]).fileProtection == .complete
             let inputs: [(String, URLFileProtection)] = [
                 ("", .complete), ("-wal", .none), ("-shm", .completeUnlessOpen),
             ]
@@ -43,7 +47,9 @@ struct NativeLocalBookCreationRecoveryTests {
                 file.removeCachedResourceValue(forKey: .fileProtectionKey)
                 let original = try #require(file.resourceValues(forKeys: [.fileProtectionKey]).fileProtection)
                 #if targetEnvironment(simulator)
-                    if requested != .none { #expect(original == requested) }
+                    if requested != .none {
+                        #expect(original == (keepsClasses ? requested : .completeUntilFirstUserAuthentication))
+                    }
                 #else
                     #expect(original == requested)
                 #endif

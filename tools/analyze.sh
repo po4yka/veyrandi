@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-usage='Usage: ./tools/analyze.sh [--changed-since REVISION] | --platform ios|host'
+usage='Usage: ./tools/analyze.sh [--changed-since REVISION] | --platform ios|host [--shard INDEX/COUNT]'
 scope_arguments=()
 platforms=(ios host)
 platform_arguments=()
@@ -10,6 +10,12 @@ if [ "$#" -eq 2 ] && [ "$1" = '--changed-since' ] && [ -n "$2" ]; then
 elif [ "$#" -eq 2 ] && [ "$1" = '--platform' ] && [[ "$2" == ios || "$2" == host ]]; then
     platforms=("$2")
     platform_arguments=(--platform "$2")
+# One hosted job cannot analyze every iOS file in its time limit, so a job takes one part.
+elif [ "$#" -eq 4 ] && [ "$1" = '--platform' ] && [[ "$2" == ios || "$2" == host ]] \
+    && [ "$3" = '--shard' ] && [[ "$4" =~ ^[1-9][0-9]?/[1-9][0-9]?$ ]] \
+    && (( ${4%/*} <= ${4#*/} && ${4#*/} <= 16 )); then
+    platforms=("$2")
+    platform_arguments=(--platform "$2" --shard "$4")
 elif [ "$#" -ne 0 ]; then
     echo "$usage" >&2
     exit 2

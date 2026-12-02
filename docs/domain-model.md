@@ -116,6 +116,8 @@ When the balances differ, the same command saves the adjustment and its referenc
 The account keeps this comparison when later activity changes its balance.
 Future openings do not establish today's balance.
 
+History is the period before the opening anchor of an account unit. An event dated before the anchor counts in period reports and analytics and changes no balance on any date: a balance before the anchor stays unknown, and a balance on or after the anchor starts at the opening. A history import uses this boundary: it adds only events before the opening of their account, so the balance that the person saved stays exact. An event on or after the opening is current activity and goes through normal entry with its duplicate check.
+
 Negative balances are permitted for every account unit. Show the signed value,
 deficit, and funding shortage. Default funding eligibility includes active cash,
 bank, and savings units; deposit units need an explicit liquidity setting.
@@ -133,6 +135,8 @@ expense and transfer components, with their own movements and eligible report
 bases. A transfer groups both principal sides and any fees. Same-currency
 principal balances to zero; cross-currency principal retains both accepted
 amounts and conversion basis. Fees have separate expense components.
+
+An event can hold an origin. No origin means that the person entered the event. An origin names the agent grant that added the event; for a history import it also holds the import, the source kind (statement, message, receipt, or other) and label, a short quote, and the fields that the agent inferred instead of read (category, counterparty, kind, or date). The origin of the first save stays when the event changes. When the person changes an inferred field, that field leaves the inferred set; a change by an agent keeps the set.
 
 Transfer and debt principal movements net per account unit before the amount check, so offsetting movements on one unit are not a second side. A cross-currency transfer principal has exactly two currencies: every unit of one nets negative, every unit of the other nets positive, and each side equals the component amount converted with the accepted basis; any other shape fails as `invalidValue("cross-currency transfer sides")`. Other purposes, such as asset principal and reconciliation, check only the net total of their movements.
 
@@ -408,6 +412,7 @@ retain conditional error evidence and do not replace exact ledger amounts.
 | --- | --- |
 | Opening EUR 100; expense 12.50; correction to 10; fresh expense 5 | As-of balance 85 after relaunch. Repeating either command changes nothing. |
 | Opening EUR 100 on Oct 1; Sep 30 expense 20; Oct 2 expense 10 | Oct 2 balance 90; Sep expense remains in Sep reports; pre-Oct balance basis is unknown. |
+| Opening EUR 100 on Nov 1; Nov 2 expense 10; imported history Oct 31 expense 40, Oct 1 expense 7, Dec 31 of the earlier year expense 1000 | Each balance on each date equals the balance of the book without the history: Nov 2 balance 90, each balance before Nov 1 unknown. The history counts in the reports of its months. |
 | Today Oct 3; opening 100; Oct 5 accepted expense 25 | Today's balance 100; Oct 5 as-of balance 75; forecast includes 25 once. |
 | EUR transfer source -100/destination +100; fee -2 | Combined cash decreases 2; transfer principal is no income/expense; expense is 2. |
 | Equal three-way split of EUR 10 | Stable recipients receive 3.34, 3.33, 3.33; sum is 10 exactly. |

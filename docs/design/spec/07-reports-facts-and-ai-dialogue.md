@@ -35,6 +35,16 @@ uses the Laptop plan fixture or any Personal plan. The comparison always uses th
 viewing person's own jobs and pay, and one line on the page and in its inputs says
 so ("Uses your own jobs and pay"). A Viewer sees the read-only state of the inputs.
 
+**Owner decision (2026-11-27, life-time estimate):** the life-time estimate is a
+group estimate for a person who opts in. It shows a median and a 10th to 90th
+percentile range in whole years, with the statement that it is a group average and
+not a personal forecast. The day count carries "≈" before the figure, and its
+accessible value says "about"; the range with its calculation date is next to
+it. No screen shows a date of death or a timer in hours, minutes, or seconds. The
+life-time share of a cost is a range in percent; a share below 0.01% shows the
+work time only. The estimate, like the work-time fact, uses no clock or hourglass
+imagery.
+
 **Owner decision (2026-10-16):** each space has its own Purchase decisions entry in
 that space's Planning, with Reviews to answer and Purchase patterns in that space's
 Analytics. The entry counts only the plans and records of its own space, and the

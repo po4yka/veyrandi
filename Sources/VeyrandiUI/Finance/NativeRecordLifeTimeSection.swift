@@ -45,6 +45,7 @@
                             }
                             .accessibilityIdentifier("native.transaction.lifeTime")
                         }
+                        NativeLifeShareText(hours: value.hours)
                     case .failure(let gap)?: gapRow(gap)
                     case nil: EmptyView()
                     }

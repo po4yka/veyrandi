@@ -4,8 +4,8 @@ Host note: whole-package `swift test` fails on this host. Build one test target,
 
 ## 1. History model
 
-- [ ] 1.1 Extend the origin with the import identifier, source kind, source label, quote, and inferred fields, and remove a field from the inferred set in `NativeRecordEdit` and the entry edit. Verify with `VeyrandiCoreTests` and `VeyrandiApplicationTests` cases for the limits and for the changed-category scenario.
-- [ ] 1.2 Add a test that an event before the opening date of its account changes no balance on any date, and update `docs/domain-model.md` and `docs/data-model.md` with the history boundary and the origin. Verify with the new `VeyrandiCoreTests` case and a manual read of both documents.
+- [x] 1.1 Extend the origin with the import identifier, source kind, source label, quote, and inferred fields, and remove a field from the inferred set in `NativeRecordEdit` and the entry edit. Verify with `VeyrandiCoreTests` and `VeyrandiApplicationTests` cases for the limits and for the changed-category scenario.
+- [x] 1.2 Add a test that an event before the opening date of its account changes no balance on any date, and update `docs/domain-model.md` and `docs/data-model.md` with the history boundary and the origin. Verify with the new `VeyrandiCoreTests` case and a manual read of both documents.
 - [ ] 1.3 Extend the import types for agent rows: the transfer row, the origin on each built event, the history boundary issue, the one-sided transfer with the report exclusion, and statement sources before message sources. Verify with `VeyrandiApplicationTests` cases for each, and for the same-line and removed-import scenarios through `bankImportRow`.
 - [ ] 1.4 Add the report option that leaves out imported events and the statement of the report that its rows hold such events, and carry the option through `NativeAnalyticsInput` from one analytics preference. Verify with `VeyrandiCoreTests` cases that a report with the option equals the report of a book without the import.
 - [ ] 1.5 Add the imported case to `CapitalSnapshotOrigin` with its wire form. Verify with a round-trip test and a test that an imported value does not replace a saved value.

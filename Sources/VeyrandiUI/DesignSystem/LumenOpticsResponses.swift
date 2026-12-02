@@ -39,6 +39,11 @@
 
         func moment(at date: Date) -> LumenOpticsMoment {
             var moment = LumenOpticsMoment(tilt: tilt)
+            #if DEBUG
+                if let period = LumenLaunchArgument.tiltPeriod {
+                    moment.tilt.x *= sin(2 * .pi * date.timeIntervalSinceReferenceDate / period)
+                }
+            #endif
             if let heldTouch {
                 moment.touch = heldTouch
             } else if let touch {

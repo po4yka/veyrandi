@@ -2,12 +2,15 @@
 
 Veyrandi has four test layers. Select local checks for the changed
 boundary and risk. Focused validation can complete a bounded change, including
-its merge; release validation and the nightly CI run use the full Simulator gate.
+its merge; release validation uses the full Simulator gate.
 The local full Simulator gate is `./tools/test-ios.sh --full all` on a
 dedicated supported Simulator: all eleven test targets with snapshot comparison.
-The nightly and manual CI runs verify the same complete compiled target inventory through eight
-class-atomic UI batches and complete unit/e2e/snapshot lanes, plus the sixteen-case
-iPad lane. Its final gate requires the exact discovered passed union. See
+The nightly and manual CI runs compile the same complete target inventory and run the
+complete unit/e2e/snapshot lanes, plus the sixteen-case iPad lane. The eight
+class-atomic UI batches run only on the owner's Mac, because a 3-core hosted runner is
+about four times slower there. The hosted final gate requires the exact passed leaves of
+each hosted lane; a local final verification still requires all twelve lanes and the
+exact UI union. See
 [CI execution and cache rules](ci.md#compiled-plan-and-receipts).
 It does not include `./tools/check.sh`, `./tools/build.sh`, or
 `./tools/analyze.sh`; the selection table below lists those separately.
@@ -182,7 +185,8 @@ test starts the app with `VEYRANDI_MAC_TEST_SECOND_BOOK`, which adds a second bo
 the test store of a Debug build. It makes a grant in one book and selects the other book
 in the sync panel. The runner then reads and adds through the grant: the overview and the
 search hold the account and the records of the book of the grant, while the window shows
-the other book. The runner confirms through a second FIFO. The test then selects the
+the other book, and the window hides the book. The runner also checks the amounts of
+the search. The runner confirms through a second FIFO. The test then selects the
 first book again and sees the expense of the agent. The runner checks
 that the app refuses each revoked grant. The window tests keep their result bundle.
 The runner enumerates the compiled tests and checks the exact passed cases for each run. It requires each private handoff once.
@@ -322,7 +326,8 @@ The Overview root of a Debug build scrolls without a hand with two arguments. Us
 | `-overview-probe-stop` | `hero`, `light`, or `hero,light`: stops the hero loop, the page light with its cards, or the two. The difference between two traces is the cost of one loop |
 | `-overview-probe-scheme` | `dark`: the app in dark appearance through an override of the root view. `devicectl` cannot change the appearance of a device. The system setting does not change |
 | `-overview-probe-slow` | A factor for the time of a mood change of the light, for example `8`. With it a capture each second shows the steps of the cross-fade of the page and of the cards, also on a host with a high load |
-| `-overview-probe-tilt` | A fixed tilt to a side in radians, for example `0.3`, in place of the motion sensor, which a Simulator does not have. It holds only while the tilt response runs, so the stop conditions and the Tilt and touch effects switch of Settings remove it. The limit of the response is `0.5` |
+| `-overview-probe-tilt` | A fixed tilt to a side in radians, for example `0.3`, in place of the motion sensor, which a Simulator does not have. It holds only while the tilt response runs, so the stop conditions and the Tilt and touch effects switch of Settings remove it. The limit of the response is `0.5`. `0` reads no sensor and draws no band: use it for a trace of a device with no tilt response, because a device on a table moves the band for some seconds after a launch |
+| `-overview-probe-tilt-period` | The time in seconds of one swing of the tilt of `-overview-probe-tilt` from one side to the other, for example `3`. The band of the hero then moves in each frame, for a trace of its cost |
 
 To measure the cost of a loop, build the Debug configuration with optimization (`SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule`), because a Release build has no launch arguments and a plain Debug build gives a wrong time of the main thread. Record 12 seconds at rest with the Animation Hitches template and divide the sample weight of the app in the `time-profile` table by the time of the trace. With `hero,light` the app at rest uses 0.1 % of one core, so each other value is the cost of the loops. A prepared book shows a mark that the example book does not have: `-native-test-store <UUID> -native-test-book <JSON>` works on a device also and makes a separate store.
 
@@ -384,7 +389,9 @@ Its signed build and every native lane use `-enableCodeCoverage YES`. Each lane 
 the covered and executable lines of each file under `App`, `Widgets` and `Share`.
 The final job counts each file with the lane that covers the most of its lines,
 adds the files of each area, and compares the result with
-`config/native-coverage-floor.json`. This is a lower bound of the union. An area
+`config/native-coverage-floor.json`. This is a lower bound of the union. The floor
+comes from the four hosted lanes; a local run of all twelve lanes covers each file at
+least as well, so the same floor holds there. An area
 without a floor, a floor without data, and a value below its floor fail. A `null`
 floor fails with the measured value: set the floor to the whole percent that the
 message names, in a separate change. Raise a floor when tests raise the coverage;

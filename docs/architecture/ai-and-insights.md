@@ -171,7 +171,10 @@ cannot support precision. Preserve snapshot, personal input, formula, rounding,
 coverage and uncertainty with each fact. [Calculation rules](../insights/calculation-rules.md)
 own percentile ties, population counts and monetary equivalents. Work, income
 and saving time are monetary comparisons. The interface names work time as
-spent life; no fact says that a purchase changes the length of life.
+spent life; no fact says that a purchase changes the length of life. The
+opt-in life-time estimate (F-270) is a group average from a bundled life table.
+Its profile, its estimate, and each life-time share stay on the device and are
+absent from each AI request scope.
 
 ## Retrieval, revisions and acceptance
 

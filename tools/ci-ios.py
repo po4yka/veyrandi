@@ -40,7 +40,7 @@ SDK_VERSION = "27.2"
 RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
 PHONE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPhone-17"
 IPAD_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB"
-PHASE_SECONDS = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 1800,
+PHASE_SECONDS = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 3000,
                  "native": 3000, "finalize": 600, "record": 1200, "build": 4500}
 _active_deadline = None
 
@@ -300,12 +300,18 @@ def coverage_plan(entries):
     return plan
 
 
-def aggregate(plan, results):
+def aggregate(plan, results, lanes=None):
     if coverage_plan(plan["inventory"]) != plan:
         raise ValueError("The plan differs from its exhaustive compiled inventory.")
-    jobs = {item["id"]: item["inventory"] for item in plan["batches"]} | plan["lanes"]
+    every = {item["id"]: item["inventory"] for item in plan["batches"]} | plan["lanes"]
+    lanes = tuple(every) if lanes is None else lanes
+    ui = {name for name in lanes if name.startswith("ui-")}
+    if not lanes or len(set(lanes)) != len(lanes) or set(lanes) - set(every) \
+            or ui not in (set(), {name for name in every if name.startswith("ui-")}):
+        raise ValueError("The required lanes must be distinct known lanes and all UI batches or none.")
+    jobs = {name: every[name] for name in lanes}
     if {path.name for path in results.iterdir()} != {name + ".json" for name in jobs}:
-        raise ValueError("The child result inventory must contain all twelve distinct expected jobs.")
+        raise ValueError(f"The child result inventory must contain the {len(jobs)} distinct expected jobs.")
     verifier = load_verifier()
     actual_ui = []
     total = 0
@@ -321,9 +327,9 @@ def aggregate(plan, results):
         if name.startswith("ui-"):
             actual_ui += [{"bundle": bundle, "identifier": identifier}
                           for bundle, identifier, _ in verifier.test_cases(child["tests"].get("testNodes"))]
-    if canonical_inventory(actual_ui) != plan["uiInventory"]:
+    if ui and canonical_inventory(actual_ui) != plan["uiInventory"]:
         raise ValueError("The executed UI union differs from its exact compiled discovery.")
-    return total
+    return len(jobs), total
 
 
 def coverage_files(report):
@@ -612,7 +618,10 @@ def diagnostic_results(job, identity):
     if any(saved[key] != value for key, value in identity.items()) \
             or receipt.get("id") != job or receipt.get("checkout") != str(ROOT):
         raise ValueError("The native diagnostic receipt belongs to another workflow or job.")
-    relative = pathlib.PurePosixPath(receipt.get("result", ""))
+    if "result" not in receipt:
+        # The lane stopped before it named a result bundle, for example while the device booted.
+        return []
+    relative = pathlib.PurePosixPath(receipt["result"])
     prefix = "tests-" + job + "-"
     if relative.parent != pathlib.PurePosixPath(".local-output") or not relative.name.startswith(prefix) \
             or not relative.name.endswith(".xcresult"):
@@ -1082,9 +1091,9 @@ def execute(base, identity, lane):
             original_error.add_note("Result receipt retention also failed: " + str(retention_error))
 
 
-def verify_native_results(plan, results):
-    count = aggregate(plan, results)
-    print(f"Verified all twelve compiled result inventories: {count} passed leaves.")
+def verify_native_results(plan, results, lanes=None):
+    jobs, count = aggregate(plan, results, lanes)
+    print(f"Verified {jobs} compiled result inventories: {count} passed leaves.")
     children = [json.loads(path.read_text()) for path in sorted(results.glob("*.json"))]
     areas = native_coverage(children)
     for area, (covered, executable) in sorted(areas.items()):
@@ -1263,7 +1272,11 @@ class OwnedSimulator:
     def save(self):
         write_json(self.output / "device.json", self.owner)
 
-    def command(self, *arguments, timeout=30):
+    # A fresh Simulator on a 3-core hosted runner answers simctl slowly; `ui appearance` took more
+    # than 30 seconds in run 46705586449. The phase deadline still bounds the whole step.
+    COMMAND_SECONDS = 120
+
+    def command(self, *arguments, timeout=COMMAND_SECONDS):
         return subprocess.check_output(["xcrun", "simctl", *arguments], text=True,
                                        stderr=subprocess.STDOUT, timeout=timeout)
 
@@ -1318,25 +1331,32 @@ class OwnedSimulator:
     def boot(self):
         self.command("boot", self.device)
         self.command("bootstatus", self.device, "-b", timeout=600)
-        if self.lane == "ipad":
-            self.command("ui", self.device, "appearance", "dark")
-        else:
-            self.prime_phone()
-
-    def prime_phone(self):
-        self.command("launch", self.device, "com.apple.Preferences")
+        # A first app launch also waits until the fresh device answers `ui`; the iPad needed more than
+        # 120 seconds for `ui appearance` without it (run 46736591965).
+        self.command("launch", self.device, "com.apple.Preferences", timeout=self.FIRST_LAUNCH_SECONDS)
         try:
-            with (self.output / "preflight-phone-appearance.log").open("w") as stream:
-                for appearance in ("dark", "light"):
-                    self.command("ui", self.device, "appearance", appearance)
-                    actual = self.command("ui", self.device, "appearance").strip()
-                    stream.write(f"{appearance}: {actual}\n")
-                    self.command("io", self.device, "screenshot",
-                                 str(self.output / f"preflight-phone-appearance-{appearance}.png"))
-                    if actual != appearance:
-                        raise ValueError("Owned phone appearance getter did not reach " + appearance + ".")
+            if self.lane == "ipad":
+                self.command("ui", self.device, "appearance", "dark", timeout=self.APPEARANCE_SECONDS)
+            else:
+                self.prime_phone()
         finally:
             self.command("terminate", self.device, "com.apple.Preferences")
+
+    # The first app launch after boot takes more than 30 seconds on a 3-core hosted runner (run 46668475958).
+    FIRST_LAUNCH_SECONDS = 300
+    # A change of appearance after that launch took more than 120 seconds there (run 46736591965).
+    APPEARANCE_SECONDS = 600
+
+    def prime_phone(self):
+        with (self.output / "preflight-phone-appearance.log").open("w") as stream:
+            for appearance in ("dark", "light"):
+                self.command("ui", self.device, "appearance", appearance, timeout=self.APPEARANCE_SECONDS)
+                actual = self.command("ui", self.device, "appearance").strip()
+                stream.write(f"{appearance}: {actual}\n")
+                self.command("io", self.device, "screenshot",
+                             str(self.output / f"preflight-phone-appearance-{appearance}.png"))
+                if actual != appearance:
+                    raise ValueError("Owned phone appearance getter did not reach " + appearance + ".")
 
     def close(self, original_error=None):
         with defer_phase_deadline(original_error):
@@ -1450,8 +1470,8 @@ def main():
             plan = partition(entries) if arguments.command == "partition" else coverage_plan(entries)
             write_plan(plan, arguments.output)
         elif arguments.command == "aggregate":
-            count = aggregate(json.loads(arguments.plan.read_text()), arguments.results)
-            print(f"Verified complete recorded result inventories: {count} passed leaves across twelve jobs.")
+            jobs, count = aggregate(json.loads(arguments.plan.read_text()), arguments.results)
+            print(f"Verified complete recorded result inventories: {count} passed leaves across {jobs} jobs.")
         elif arguments.command == "configure-run":
             configure_run(arguments.master, arguments.output, arguments.artifacts, arguments.lane, arguments.profile)
         elif arguments.command == "identity":
