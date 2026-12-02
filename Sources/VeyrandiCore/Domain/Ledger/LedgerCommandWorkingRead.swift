@@ -28,6 +28,7 @@ struct LedgerCommandWorkingRead {
     var uses: [FundingUse]
     var reassignments: [FundingReassignment]
     let sourceBook: LedgerBook
+    var agentCommand = false
 
     init(book: LedgerBook) {
         spaceID = book.spaceID
@@ -252,13 +253,16 @@ extension LedgerCommandWorkingRead {
                     at: instant, state: state), component: split.component, amount: split.amount,
                 category: split.category, note: split.note)
         }
+        var origin = value.origin
+        if let previous {
+            origin = agentCommand ? previous.origin : try previous.origin?.after(previous, changesTo: value)
+        }
         return try LedgerEvent(
             id: value.id, metadata: metadata, dates: value.dates,
             content: .init(
                 components: components, movements: movements, classifications: classifications,
                 tagLinks: value.content.tagLinks, annotations: value.content.annotations),
-            bankImportRow: previous?.bankImportRow ?? value.bankImportRow,
-            origin: previous == nil ? value.origin : previous?.origin)
+            bankImportRow: previous?.bankImportRow ?? value.bankImportRow, origin: origin)
     }
 }
 

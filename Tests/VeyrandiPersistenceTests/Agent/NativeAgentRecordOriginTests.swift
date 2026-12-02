@@ -77,6 +77,48 @@ struct NativeAgentRecordOriginTests {
         #expect(restored.origin?.agent == "Laptop agent")
     }
 
+    @Test func anAgentChangeKeepsTheInferredFieldsAndTrashAndRestoreKeepTheImportOrigin() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let (unit, category) = try await fixture.setUp()
+        let origin = try LedgerEventOrigin(
+            agent: "Laptop agent",
+            imported: LedgerEventImport(
+                id: UUID(), sourceKind: .statement, sourceLabel: "Card 2024", quote: "MARKET 12.50",
+                inferred: [.category, .date]))
+        let read = try await fixture.repository.read(spaceID: fixture.space)
+        var draft = NativeEntryDraft(
+            spaceID: fixture.space, date: try FinancialDate(year: 2026, month: 11, day: 3),
+            inputLocaleIdentifier: "en_US")
+        draft.source = .init(spaceID: fixture.space, id: unit.id)
+        draft.origin = origin
+        let command = try NativeEntryPreparation.prepare(
+            draft, amounts: .init(amount: Money("12.50", currency: .eur)), read: read, deviceID: UUID(),
+            instant: NativeAgentFixture.instant
+        ).command
+        _ = try await fixture.repository.commit(command, expectedBasis: read.basis, at: NativeAgentFixture.instant)
+
+        let server = fixture.writer()
+        let changed = try #require(
+            try await NativeAgentFixture.call(
+                server, "update_records", Self.assign(category, try await fixture.records(server))
+            ).value)
+        #expect(changed["status"] == "committed")
+        let afterAgent = try #require(try await Self.reopened(fixture).events.first)
+        #expect(afterAgent.content.classifications.first?.category?.id == category.id)
+        #expect(afterAgent.origin == origin)
+
+        let refs = NativeAgentFixture.refs(try await fixture.records(server))
+        let trash = #"{"operationId":"\#(UUID())","reason":"Wrong import","records":[\#(refs)]}"#
+        let trashed = try #require(try await NativeAgentFixture.call(server, "trash_records", trash).value)
+        let group = try #require(trashed["trashGroup"]?.text)
+        let restore = #"{"operationId":"\#(UUID())","reason":"Undo","trashGroup":"\#(group)"}"#
+        _ = try #require(try await NativeAgentFixture.call(server, "restore", restore).value)
+        let restored = try #require(try await Self.reopened(fixture).events.first)
+        #expect(restored.metadata.state.isActive)
+        #expect(restored.origin == origin)
+    }
+
     @Test func applyGivesANewRecordTheGrantNameAndCannotMarkARecordOfThePerson() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }

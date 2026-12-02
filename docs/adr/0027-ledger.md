@@ -80,6 +80,7 @@ the decisions here. Each entry names the file that holds the code.
 - The prior-import key is the source content digest plus the row identity inside that source. Equal row numbers in different files never match. (`Sources/VeyrandiCore/Domain/Ledger/CaptureModels.swift`)
 - bankImportRow is a stable source identity across attempts to import one bank-file row. (`Sources/VeyrandiCore/Domain/Ledger/LedgerEvent.swift`)
 - The origin of an event names the agent grant that added it. No origin means that the person entered the record. The book keeps the origin of the first save: a later command does not add, change, or remove it, so an agent that changes a record of the person gives it no mark, and the edit builders do not carry the origin. (`Sources/VeyrandiCore/Domain/Ledger/LedgerCommandWorkingRead.swift`)
+- An origin of a history import adds the import, the source kind and label, a quote, and the fields that the agent inferred. A later command of the person that changes the value of an inferred field (the set of categories, the set of counterparties, the set of kinds, or the date) removes that field from the set; the rest of the origin stays. A command with an agent receipt keeps the set, because its value is also a guess of a model. The core applies the rule, so no edit builder carries it. (`Sources/VeyrandiCore/Domain/Ledger/LedgerCommandWorkingRead.swift`)
 
 ### VeyrandiCore: Capture drafts
 

@@ -35,6 +35,79 @@ struct LedgerEventOriginTests {
         ).book
     }
 
+    private func imported(_ inferred: Set<LedgerEventImport.Field>) throws -> LedgerEventOrigin {
+        try LedgerEventOrigin(
+            agent: "Laptop agent",
+            imported: LedgerEventImport(
+                id: UUID(), sourceKind: .statement, sourceLabel: "Current account 2024", quote: "MARKET 12.50",
+                inferred: inferred))
+    }
+
+    @Test("The source label holds at most 60 characters and the quote at most 200")
+    func importLimits() throws {
+        func make(label: String, quote: String?) throws -> LedgerEventImport {
+            try LedgerEventImport(id: UUID(), sourceKind: .message, sourceLabel: label, quote: quote, inferred: [])
+        }
+        let longest = try make(label: String(repeating: "l", count: 60), quote: String(repeating: "q", count: 200))
+        #expect(longest.quote?.count == 200)
+        #expect(try make(label: " Bank SMS ", quote: nil).sourceLabel == "Bank SMS")
+        let long = String(repeating: "l", count: 61)
+        let quote = String(repeating: "q", count: 201)
+        #expect(throws: DomainValidationError.self) { try make(label: long, quote: nil) }
+        #expect(throws: DomainValidationError.self) { try make(label: "Bank", quote: quote) }
+        #expect(throws: DomainValidationError.self) { try make(label: " ", quote: nil) }
+        #expect(throws: DomainValidationError.self) { try make(label: "Bank", quote: "line\u{0}") }
+        let message = try make(label: "Bank SMS", quote: "Card *1234\n\tPaid 12.50  EUR\r\n")
+        #expect(message.quote == "Card *1234 Paid 12.50 EUR")
+        #expect(try make(label: "Bank SMS", quote: " \n ").quote == nil)
+    }
+
+    @Test("A change of an inferred field removes it from the set and keeps the origin")
+    func changedInferredFieldLeavesTheSet() throws {
+        let source = try imported([.date, .kind])
+        let added = try copy(ledger.expense("20", date: day), origin: source)
+        let created = try book([added])
+        let space = ledger.metadata.spaceID
+        func edit(_ book: LedgerBook, _ value: LedgerEvent, _ label: String) throws -> LedgerBook {
+            let current = try #require(book.events.first { $0.id == value.id })
+            let target = LedgerEntityReference.event(.init(spaceID: space, id: value.id))
+            return try book.applying(
+                LedgerCommand(
+                    identity: CommandIdentity(
+                        payloadDigest: label,
+                        expectedRevisions: [.init(target: target, revision: current.metadata.revision)]),
+                    operations: [.event(value)], authorDeviceID: UUID()),
+                at: instant.addingTimeInterval(1)
+            ).book
+        }
+        let noted = try edit(created, try copy(added, note: "Checked", origin: nil), "note")
+        #expect(noted.events.first?.origin == source)
+        let later = try FinancialDate(year: 2026, month: 10, day: 4)
+        let moved = try LedgerEvent(
+            id: added.id, metadata: added.metadata, dates: .init(financialDate: later, recordedAt: instant),
+            content: added.content)
+        let dated = try edit(noted, moved, "date")
+        let kept = try #require(dated.events.first?.origin)
+        #expect(kept.agent == "Laptop agent")
+        #expect(kept.imported?.id == source.imported?.id)
+        #expect(kept.imported?.inferred == [.kind])
+        #expect(kept.imported?.quote == "MARKET 12.50")
+
+        let byAgent = try created.applying(
+            LedgerCommand(
+                identity: CommandIdentity(
+                    payloadDigest: "agent",
+                    expectedRevisions: [
+                        .init(target: .event(.init(spaceID: space, id: added.id)), revision: added.metadata.revision)
+                    ]),
+                operations: [.event(moved)], authorDeviceID: UUID(),
+                agentReceipt: LedgerAgentReceipt(grantID: UUID(), records: Data(), trashGroupID: nil)),
+            at: instant.addingTimeInterval(2)
+        ).book
+        #expect(byAgent.events.first?.dates.financialDate == later)
+        #expect(byAgent.events.first?.origin == source)
+    }
+
     @Test("The agent name is a label of at most 60 characters")
     func agentNameLimits() throws {
         #expect(try LedgerEventOrigin(agent: "  Laptop agent ").agent == "Laptop agent")

@@ -103,7 +103,44 @@ struct LedgerWireContent: Codable {
 }
 
 struct LedgerWireEventOrigin: Codable {
+    struct Imported: Codable {
+        let id: UUID
+        let kind: String
+        let label: String
+        let quote: String?
+        let inferred: [String]
+    }
+
     let agent: String
+    let imported: Imported?
+
+    init(_ value: LedgerEventOrigin) {
+        agent = value.agent
+        imported = value.imported.map {
+            .init(
+                id: $0.id, kind: $0.sourceKind.rawValue, label: $0.sourceLabel, quote: $0.quote,
+                inferred: $0.inferred.map(\.rawValue).sorted())
+        }
+    }
+
+    func value() throws -> LedgerEventOrigin {
+        let source = try imported.map { imported in
+            guard let kind = LedgerEventImport.SourceKind(rawValue: imported.kind) else {
+                throw LedgerPersistenceError.invalidArchive
+            }
+            let fields = try imported.inferred.map { name in
+                guard let field = LedgerEventImport.Field(rawValue: name) else {
+                    throw LedgerPersistenceError.invalidArchive
+                }
+                return field
+            }
+            guard Set(fields).count == fields.count else { throw LedgerPersistenceError.invalidArchive }
+            return try LedgerEventImport(
+                id: imported.id, sourceKind: kind, sourceLabel: imported.label, quote: imported.quote,
+                inferred: Set(fields))
+        }
+        return try LedgerEventOrigin(agent: agent, imported: source)
+    }
 }
 
 struct LedgerWireEvent: Codable {
@@ -116,11 +153,11 @@ struct LedgerWireEvent: Codable {
     init(_ value: LedgerEvent) {
         id = value.id.rawValue; metadata = .init(value.metadata); dates = .init(value.dates)
         content = .init(value.content); bankImportRow = value.bankImportRow
-        origin = value.origin.map { .init(agent: $0.agent) }
+        origin = value.origin.map(LedgerWireEventOrigin.init)
     }
     func value(units: [UUID: AccountUnit]) throws -> LedgerEvent {
         try .init(
             id: .init(id), metadata: metadata.value(), dates: dates.value(), content: content.value(units: units),
-            bankImportRow: bankImportRow, origin: origin.map { try .init(agent: $0.agent) })
+            bankImportRow: bankImportRow, origin: origin?.value())
     }
 }
