@@ -3,6 +3,7 @@ import Foundation
 public enum CapitalSnapshotOrigin: String, Hashable, Sendable, CaseIterable {
     case monthEnd
     case saved
+    case imported
 }
 
 public struct CapitalSnapshot: DomainEntity, Hashable, Sendable {
@@ -35,10 +36,16 @@ extension LedgerCommandWorkingRead {
         guard !snapshots.contains(where: { $0.id == value.id }) else {
             throw DomainValidationError.invalidState("capital snapshot is retained")
         }
-        if value.origin == .monthEnd {
+        switch value.origin {
+        case .monthEnd:
             guard !snapshots.contains(where: { $0.origin == .monthEnd && $0.date == value.date }) else {
                 throw DomainValidationError.duplicateIdentity
             }
+        case .imported:
+            guard !snapshots.contains(where: { $0.date == value.date }) else {
+                throw DomainValidationError.duplicateIdentity
+            }
+        case .saved: break
         }
         snapshots.append(
             try .init(

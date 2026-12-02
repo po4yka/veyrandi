@@ -74,7 +74,7 @@ Removal reuses `NativeImportUndo` by the import identifier of the origin, in tra
 
 ### Capital values of earlier years
 
-`CapitalSnapshotOrigin` gets the case imported. An import row of this kind becomes a `capitalSnapshot` operation on approval. The app does not derive these values from the rows: a statement gives the balance of one account, and only the agent or the person knows whether the accounts of a date are complete.
+`CapitalSnapshotOrigin` gets the case imported. An import row of this kind becomes a `capitalSnapshot` operation on approval. The app does not derive these values from the rows: a statement gives the balance of one account, and only the agent or the person knows whether the accounts of a date are complete. The ledger refuses an imported value on a date that already has a value of any origin, so an import never replaces a saved or month-end value and never adds a second value for one date. The capital history labels the value as imported.
 
 ### Analytics over history
 

@@ -97,3 +97,23 @@ An independent review found that the analytics chart ignored the option; the cha
 | Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 584 tests passed | `report-tool-tests.log` |
 | Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `report-lint.log` |
 | Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `report-openspec.log` |
+
+## Task 1.5: the imported capital value (2026-12-02)
+
+Base: `main` at `2f421fce4`, branch `feat/history-capital-origin`. Logs are in `.local-output/add-agent-history-import/` of the main checkout (`capital-*`).
+
+`CapitalSnapshotOrigin.imported` has the wire form `imported`. The ledger refuses an imported value on a date that already has a value of any origin. The capital history labels the value "Imported" ("Импортировано").
+
+| Rule | Test | Result |
+| --- | --- | --- |
+| Round trip: the imported value keeps its origin and figures through the archive and a restore | `NativeCapitalSnapshotTests` "An imported capital value keeps its origin in the archive and does not replace a saved value" (`VeyrandiPersistenceTests`; net worth 12,400.00 EUR on 2024-12-31) | passed |
+| An imported value does not replace a saved value, and a second imported value for one date fails | the same test (`duplicateIdentity` for both dates; the book keeps one imported and one saved value) | passed |
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Package tests | the Swift Testing helper on the complete bundles `VeyrandiCoreTests`, `VeyrandiApplicationTests`, `VeyrandiPersistenceTests`, `VeyrandiCLITests` | 0, 0, 0, 0 | 1956, 1804, 579, and 11 tests passed | `capital-test-*.log` |
+| UI module | `swift build --target VeyrandiUI` | 0 | built; the capital history row is iOS only, so this macOS build does not compile it, and the iOS build of CI checks it | `capital-build-ui.log` |
+| Xcode project | `mise exec -- python3 tools/verify-project.py` | 0 | current | `capital-verify-project.log` |
+| Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 584 tests passed | `capital-tool-tests.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `capital-lint.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `capital-openspec.log` |

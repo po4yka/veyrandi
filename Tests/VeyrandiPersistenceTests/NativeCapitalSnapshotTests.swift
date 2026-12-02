@@ -51,6 +51,41 @@ struct NativeCapitalSnapshotTests {
         #expect(NativeCapitalSnapshotPreparation.isStale(snapshot, current: other))
     }
 
+    @Test("An imported capital value keeps its origin in the archive and does not replace a saved value")
+    func importedValue() throws {
+        let fixture = try NativeLedgerFixture()
+        let start = try book(fixture)
+        let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
+        func imported(_ date: FinancialDate) throws -> CapitalSnapshot {
+            try .init(
+                metadata: metadata, date: date, origin: .imported, currency: .eur, assets: nil, liabilities: nil,
+                netWorth: Money("12400.00", currency: .eur))
+        }
+        let earlier = try imported(FinancialDate(year: 2024, month: 12, day: 31))
+        let history = try start.applying(
+            fixture.command("history", [.capitalSnapshot(earlier)]), at: fixture.instant
+        ).book
+        let stored = try #require(history.capital.snapshots.first)
+        #expect(stored.origin == .imported && stored.netWorth == earlier.netWorth)
+        #expect(try LedgerArchive.decode(LedgerArchive.encode(history), spaceID: fixture.space) == history)
+        let restored = try LedgerRestore.rebuild(history, destination: SpaceID()).book
+        #expect(restored.capital.snapshots.map(\.origin) == [.imported])
+
+        let now = try capital(fixture, history, today: fixture.day)
+        let prepared = try NativeCapitalSnapshotPreparation.save(
+            capital: now, today: fixture.day, currency: .eur, read: fixture.read(history), deviceID: fixture.device,
+            operationID: UUID(), at: fixture.instant.addingTimeInterval(60))
+        let saved = try history.applying(prepared.command, at: fixture.instant.addingTimeInterval(60)).book
+        for date in [fixture.day, earlier.date] {
+            #expect(throws: DomainValidationError.duplicateIdentity) {
+                try saved.applying(
+                    fixture.command("import \(date)", [.capitalSnapshot(try imported(date))]),
+                    at: fixture.instant.addingTimeInterval(120))
+            }
+        }
+        #expect(saved.capital.snapshots.map(\.origin) == [.imported, .saved])
+    }
+
     @Test func eachCompletedMonthEndGetsOneAutomaticSnapshot() throws {
         let fixture = try NativeLedgerFixture()
         let start = try book(fixture)
