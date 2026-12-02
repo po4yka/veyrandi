@@ -38,6 +38,8 @@ class SourceRangeTests(unittest.TestCase):
         before = self.git("rev-parse", "HEAD")
         unit = commit_file("Tests/VeyrandiMacTests/EntryTests.swift")
         self.assertTrue(ci.mac_build_changed((before, unit)))
+        probe = commit_file("tools/test-mac.py")
+        self.assertTrue(ci.mac_build_changed((unit, probe)))
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

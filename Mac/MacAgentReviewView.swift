@@ -127,19 +127,14 @@ struct MacAgentReviewView: View {
             VStack(alignment: .leading, spacing: 2) {
                 if let note = record.note { Text(verbatim: note) } else { Text("Record") }
                 HStack(spacing: 6) {
-                    if let date = Calendar(identifier: .gregorian).date(
-                        from: DateComponents(
-                            year: record.date.year, month: record.date.month, day: record.date.day, hour: 12))
-                    {
-                        Text(date, format: .dateTime.day().month().year())
-                    }
+                    MacFinancialDateText(day: record.date)
                     let names = record.categories + record.tags + record.counterparties
                     ForEach(Array(names.enumerated()), id: \.offset) { _, name in
                         Text(verbatim: name)
                     }
                     if record.excluded { Text("Excluded from reports") }
                 }
-                .font(.callout).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(.secondary)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {

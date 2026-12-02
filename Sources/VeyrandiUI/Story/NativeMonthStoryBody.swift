@@ -4,9 +4,16 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    struct NativeMonthStoryLife: Hashable {
+        let parts: NativeLifeTimeReportParts
+        let estimated: Bool
+    }
+
     struct NativeStoryBody: View {
         let story: NativeMonthStory
+        var life: NativeMonthStoryLife?
         @Environment(\.locale) private var locale
+        @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.nativeAnalytics) private var analytics
         @Environment(ShellState.self) private var shell: ShellState?
 
@@ -19,6 +26,7 @@
 
         var body: some View {
             flow
+            if let cost { lifeSection(cost) }
             if let top = story.topCategory, let percent = top.compactPercent.flatMap({ Int($0.canonicalString) }) {
                 category(top, percent: percent)
             }
@@ -72,6 +80,22 @@
                 .accessibilityIdentifier("native.story.cashFlow")
             }
             .foregroundStyle(.primary)
+        }
+
+        private var cost: NativeLifeTimeValue? {
+            guard let life, let hours = lifeTime?.expense(life.parts)?.expense, hours.isPositive else { return nil }
+            return NativeLifeTimeValue.shown(hours)
+        }
+
+        private func lifeSection(_ value: NativeLifeTimeValue) -> some View {
+            let spent = localizer.lifeOfYours(value)
+            let sentence =
+                life?.estimated == true
+                ? localizer("You spent an estimated \(spent).") : localizer("You spent \(spent).")
+            var styled = AttributedString(sentence + " " + localizer("Was it worth the time?"))
+            if let range = styled.range(of: spent) { styled[range].foregroundColor = Color.primary }
+            return Text(styled).monospacedDigit().modifier(NativeStoryParagraph())
+                .accessibilityIdentifier("native.story.lifeTime")
         }
 
         private var flow: some View {

@@ -119,6 +119,14 @@ plan (F-104), and a trip summary (F-052).
 - Motion: native navigation only; no typing, reveal, or stagger. VoiceOver reads the
   title, then the paragraphs in order; the cover artwork is decorative.
 - Sharing: no image sharing in the first release (owner decision of 2026-10-05).
+- Life time: when an earning basis is set, the month review has one paragraph after
+  the flow paragraph: "You spent 10 days of your life. Was it worth the time?". The
+  time is a data span. The paragraph shows in both display units and only when each
+  cost of the month has a time equivalent (`add-life-time-reports`).
+
+The category report follows the display unit. In the life-time unit, each category
+row and the expense total of the period show time. The bars and percents stay the
+share of the money expense, as the lengths of the day line do.
 
 ### AI change preview
 

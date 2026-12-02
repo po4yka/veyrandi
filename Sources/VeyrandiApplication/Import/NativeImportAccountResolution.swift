@@ -30,6 +30,53 @@ extension NativeImportEvaluation {
         }
     }
 
+    func transfer(
+        _ draft: NativeImportRowDraft, from account: NativeImportResolvedAccount, plans: [NativeImportAccountPlan]
+    ) -> (value: NativeImportTransfer?, issue: NativeImportIssue?) {
+        let name = cell(.transfer, draft.index)
+        guard !name.isEmpty, let currency = account.currency else { return (nil, nil) }
+        let key = NativeImportValues.key(name)
+        guard key != draft.accountKey,
+            let value = secondAccount(key, currency: currency, draft: draft, plans: plans),
+            account.ref.map({ value != .account($0) }) ?? true
+        else { return (nil, .transfer) }
+        return (value, nil)
+    }
+
+    private func secondAccount(
+        _ key: String, currency: Currency, draft: NativeImportRowDraft, plans: [NativeImportAccountPlan]
+    ) -> NativeImportTransfer? {
+        if let matches = openAccounts[key] {
+            guard matches.count == 1, let match = matches.first,
+                let unit = book.units.first(where: {
+                    $0.account.id == match.id && $0.metadata.state.isActive && $0.currency == currency
+                })
+            else { return nil }
+            return .account(.existing(unit))
+        }
+        guard let plan = plans.first(where: { $0.key == key }) else { return .outside }
+        switch plan.choice {
+        case .skip: return .outside
+        case .create: return plan.currency == currency ? .account(.planned(key)) : nil
+        case .target:
+            guard let ref = target(draft).ref, case .existing(let unit) = ref, unit.currency == currency else {
+                return nil
+            }
+            return .account(ref)
+        }
+    }
+
+    func boundary(_ date: FinancialDate?, _ refs: [NativeImportAccountRef?]) -> NativeImportIssue? {
+        guard file.isHistory, let date else { return nil }
+        for case .existing(let unit)? in refs {
+            let opening = book.openings.first {
+                $0.accountUnit.id == unit.id && $0.metadata.state.hasFinancialEffect
+            }
+            guard let opening, date < opening.date else { return .opening }
+        }
+        return nil
+    }
+
     private func target(_ draft: NativeImportRowDraft) -> NativeImportResolvedAccount {
         guard let id = settings.target,
             let unit = book.units.first(where: { $0.id == id && $0.metadata.state.isActive }),

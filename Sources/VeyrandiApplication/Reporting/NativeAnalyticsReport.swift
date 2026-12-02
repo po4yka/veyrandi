@@ -122,6 +122,7 @@ public struct NativeAnalyticsReport: Hashable, Sendable {
     public let comparison: NativeAnalyticsWeekComparison?
     public let estimate: NativeAnalyticsEstimate
     public let gaps: [String]
+    public let life: NativeLifeTimeReportParts
 }
 
 public enum NativeAnalyticsProjection {
@@ -147,7 +148,8 @@ public enum NativeAnalyticsProjection {
             estimate: .init(
                 rows: report.rows, income: report.totals.income, expense: report.totals.netSpending,
                 currency: input.reportingCurrency),
-            gaps: result.gaps)
+            gaps: result.gaps,
+            life: .init(report: report))
     }
 
     private static func report(

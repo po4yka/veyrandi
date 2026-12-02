@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
@@ -47,6 +48,37 @@ struct NativeAgentReviewTests {
             let amount = try #require(record.amounts.first).money.amount.canonicalString
             #expect(fields.contains { $0.path == "content.movements.1.amount.amount" && $0.after == amount })
             #expect(fields.allSatisfy { $0.before == nil })
+        }
+    }
+
+    @Test func aProposalCreatedBetweenWholeSecondsCanBeReviewedAndApproved() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let (unit, _) = try await fixture.setUp()
+        let instant = NativeAgentFixture.instant.addingTimeInterval(0.25)
+        let book = fixture.book(at: instant)
+        let server = fixture.server(level: .propose, tools: NativeAgentWriteTools.tools(book))
+        let row = NativeAgentFixture.row("1.25", day: 1, account: unit)
+        _ = try #require(try await NativeAgentFixture.call(server, "add_records", NativeAgentFixture.add(row)).value)
+        let proposal = try #require(try await fixture.proposals.all(at: instant).first)
+        let read = try await fixture.repository.read(spaceID: fixture.space)
+        let review = NativeAgentProposalReview.review(proposal, in: read.ledger, at: instant)
+        #expect(!review.outdated)
+        let record = try #require(Self.records(review).first?.1)
+        #expect(record.amounts.first?.money == (try Money("-1.25", currency: .eur)))
+        let accepted = try await NativeAgentProposalReview.approve(
+            proposal, store: fixture.proposals, repository: fixture.repository, at: instant)
+        #expect(accepted.read.ledger.events.count == 1)
+    }
+
+    @Test func agentNumbersPreserveExactIntegersAndFractionalValues() throws {
+        let input = Data("[9007199254740993,9223372036854775807,-0.25]".utf8)
+        let decoded = try JSONDecoder().decode(NativeAgentJSON.self, from: input)
+        #expect(decoded == [.integer(9_007_199_254_740_993), .integer(Int.max), .number(-0.25)])
+        for number in ["9223372036854775808", "1e999"] {
+            #expect(throws: DecodingError.self) {
+                try JSONDecoder().decode(NativeAgentJSON.self, from: Data(number.utf8))
+            }
         }
     }
 
