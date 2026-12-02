@@ -1,0 +1,105 @@
+import XCTest
+
+@MainActor
+final class NativeLifeTimeReportsTests: XCTestCase {
+    private let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|days?).*")
+
+    private func launch(payRate: Bool = true, time: Bool = false) -> XCUIApplication {
+        var arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        if payRate { arguments += ["-native-test-pay-rate", "20", "EUR"] }
+        let app = launchShell(arguments)
+        if time { select("time", in: app) }
+        selectShellRoot(.analytics, in: app)
+        XCTAssertTrue(app.segmentedControls["native.analytics.range"].waitForExistence(timeout: shellTimeout))
+        return app
+    }
+
+    private func open(_ identifier: String, in app: XCUIApplication) {
+        let element = app.shellElement(identifier)
+        for _ in 0..<15 where !(element.exists && element.isHittable) {
+            app.swipeUp()
+            _ = element.waitForExistence(timeout: 1)
+        }
+        XCTAssertTrue(element.isHittable, identifier)
+        element.tap()
+    }
+
+    private func back(_ app: XCUIApplication) {
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+    }
+
+    private func select(_ unit: String, in app: XCUIApplication) {
+        let control = app.buttons["shell.unitSwitch.\(unit)"]
+        for _ in 0..<15 where !(control.exists && control.isHittable) { app.swipeDown() }
+        control.tap()
+        XCTAssertTrue(control.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout * 3), unit)
+    }
+
+    private func categoryRows(_ app: XCUIApplication) -> XCUIElementQuery {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "%,"))
+    }
+
+    private func attach(_ name: String, _ app: XCUIApplication) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    func testTheCategoryReportFollowsTheDisplayUnit() {
+        let app = launch(time: true)
+        open("native.analytics.report.categories", in: app)
+        let total = app.shellElement("native.analytics.categories.lifeTotal")
+        XCTAssertTrue(total.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(lifeTime.evaluate(with: total), total.label)
+        let rows = categoryRows(app)
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
+        for row in rows.allElementsBoundByIndex {
+            XCTAssertTrue(lifeTime.evaluate(with: row), row.label)
+            XCTAssertFalse(row.label.contains("euro"), row.label)
+        }
+        attach("Categories, life time", app)
+        back(app)
+        selectShellRoot(.overview, in: app)
+        select("money", in: app)
+        selectShellRoot(.analytics, in: app)
+        open("native.analytics.report.categories", in: app)
+        XCTAssertTrue(categoryRows(app).firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(total.exists)
+        for row in categoryRows(app).allElementsBoundByIndex {
+            XCTAssertTrue(row.label.contains("euros"), row.label)
+            XCTAssertFalse(lifeTime.evaluate(with: row), row.label)
+        }
+        attach("Categories, money", app)
+    }
+
+    func testTheMonthStoryStatesTheLifeTimeThenAsksAndHidesBoth() {
+        let app = launch()
+        open("native.analytics.story.current", in: app)
+        XCTAssertTrue(app.shellElement("native.story.page").waitForExistence(timeout: shellTimeout))
+        let cost = app.shellElement("native.story.lifeTime")
+        XCTAssertTrue(cost.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(cost.label.hasPrefix("You spent "), cost.label)
+        XCTAssertTrue(cost.label.hasSuffix("of your life. Was it worth the time?"), cost.label)
+        attach("Month story, life time", app)
+        back(app)
+        let amounts = revealRootMoreItem("shell.more.amounts", in: app)
+        XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout))
+        amounts.tap()
+        open("native.analytics.story.current", in: app)
+        XCTAssertTrue(
+            app.staticTexts["This story shows amounts. Amounts are hidden."].waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(cost.exists)
+        let question = NSPredicate(format: "label CONTAINS %@", "worth the time")
+        XCTAssertFalse(app.staticTexts.matching(question).firstMatch.exists)
+        XCTAssertEqual(app.staticTexts.matching(lifeTime).count, 0)
+        attach("Month story, hidden", app)
+    }
+
+    func testTheMonthStoryHasNoLifeTimeWithoutAnEarningBasis() {
+        let app = launch(payRate: false)
+        open("native.analytics.story.current", in: app)
+        XCTAssertTrue(app.shellElement("native.story.daysCovered").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.story.lifeTime").exists)
+    }
+}

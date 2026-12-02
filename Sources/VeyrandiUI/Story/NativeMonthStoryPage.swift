@@ -12,6 +12,7 @@
         @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.amountsHidden) private var hidden
         @State private var story: NativeMonthStory?
+        @State private var life: NativeMonthStoryLife?
         @State private var failed = false
 
         private var storyMonth: NativeStoryMonth? { NativeStoryMonth.ifValid(year: year, month: month) }
@@ -54,7 +55,7 @@
                 } else if !story.isComplete {
                     NativeStoryLine(key: "Incomplete. A rate is missing, so the figures are not final.")
                 } else {
-                    NativeStoryBody(story: story)
+                    NativeStoryBody(story: story, life: life)
                 }
             } else if failed {
                 NativeStoryLine(key: "The report could not be calculated. Check its source and period.")
@@ -66,12 +67,16 @@
         }
 
         private func load() async {
-            failed = false; story = nil
+            failed = false; story = nil; life = nil
             guard let input else { return }
             let report = await input.report()
             guard !Task.isCancelled else { return }
             if let report, let built = NativeMonthStoryCalculation.makeIfAvailable(report: report, today: input.today) {
+                let parts = await offMainActor { NativeLifeTimeReportParts(report: report) }
+                guard !Task.isCancelled else { return }
                 story = built
+                let converted = parts.parts.contains { $0.kind != .income && $0.currency != input.currency }
+                life = .init(parts: parts, estimated: converted)
             } else {
                 failed = true
             }
