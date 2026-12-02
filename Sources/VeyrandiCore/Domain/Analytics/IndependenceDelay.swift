@@ -14,9 +14,9 @@ public enum IndependenceCost: Hashable, Sendable {
     case once(Double)
     case yearly(Double)
 
-    var amount: Double {
+    var value: Double {
         switch self {
-        case .once(let amount), .yearly(let amount): amount
+        case .once(let value), .yearly(let value): value
         }
     }
 }
@@ -68,8 +68,8 @@ public enum IndependenceEngine: Sendable {
     public static func delay(
         inputs: IndependenceInputs, cost: IndependenceCost
     ) -> Result<IndependenceDelay, IndependenceGap> {
-        guard cost.amount.isFinite else { return .failure(.notFinite) }
-        guard cost.amount >= 0 else { return .failure(.negativeCost) }
+        guard cost.value.isFinite else { return .failure(.notFinite) }
+        guard cost.value >= 0 else { return .failure(.negativeCost) }
         return scenario(inputs).flatMap { without in
             scenario(inputs.after(cost)).map { with in
                 IndependenceDelay(inputs: inputs, cost: cost, without: without, with: with)

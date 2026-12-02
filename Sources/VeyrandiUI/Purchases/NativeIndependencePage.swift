@@ -68,7 +68,7 @@
             _ title: LocalizedStringKey, _ text: Binding<String>, id: String, unit: String? = nil
         ) -> some View {
             LabeledContent {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     TextField(text: text) { Text.shell(title) }
                         .keyboardType(.numbersAndPunctuation)
                         .multilineTextAlignment(.trailing)
@@ -96,16 +96,20 @@
                 let spent = LocalizedMoneyInput.money(spending, currency: currency, locale: locale),
                 let saved = LocalizedMoneyInput.money(saving, currency: currency, locale: locale),
                 let held = LocalizedMoneyInput.money(savings, currency: currency, locale: locale),
-                let rate = Self.decimal(withdrawal, locale: locale), let growth = Self.decimal(real, locale: locale),
-                let value = try? NativeIndependenceInputs(
-                    spending: spent, saving: saved, savings: held, withdrawalPercent: rate,
-                    realReturnPercent: growth)
+                let rate = Self.decimal(withdrawal, locale: locale), let growth = Self.decimal(real, locale: locale)
             else {
                 invalid = true
                 return
             }
-            invalid = false
-            _ = await session.update { $0.settings.independence = value }
+            do {
+                let value = try NativeIndependenceInputs(
+                    spending: spent, saving: saved, savings: held, withdrawalPercent: rate,
+                    realReturnPercent: growth)
+                invalid = false
+                _ = await session.update { $0.settings.independence = value }
+            } catch {
+                invalid = true
+            }
         }
 
         static func decimal(_ text: String, locale: Locale) -> ExactDecimal? {
@@ -148,7 +152,7 @@
             }
             Section {
                 LabeledContent {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         TextField(text: $cost) { Text.shell("Cost") }
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)

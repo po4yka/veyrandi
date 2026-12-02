@@ -54,8 +54,17 @@ enum NativePurchaseComposition {
             reminders: isExample ? nil : UserNotificationsPurchaseReminderCenter(locale: locale))
         await session.load()
         #if DEBUG
+            if namespace != nil { await applyTestSettings(to: session) }
+        #endif
+        await session.receiveWalletPayments()
+        return session
+    }
+
+    #if DEBUG
+        @MainActor
+        private static func applyTestSettings(to session: NativePurchaseSession) async {
             let arguments = ProcessInfo.processInfo.arguments
-            if namespace != nil, let index = arguments.firstIndex(of: "-native-test-pay-rate"),
+            if let index = arguments.firstIndex(of: "-native-test-pay-rate"),
                 arguments.indices.contains(index + 2)
             {
                 do {
@@ -65,7 +74,7 @@ enum NativePurchaseComposition {
                     assertionFailure("-native-test-pay-rate needs an amount and a currency code")
                 }
             }
-            if namespace != nil, let index = arguments.firstIndex(of: "-native-test-independence"),
+            if let index = arguments.firstIndex(of: "-native-test-independence"),
                 arguments.indices.contains(index + 6)
             {
                 do {
@@ -81,8 +90,6 @@ enum NativePurchaseComposition {
                         "-native-test-independence needs spending, saving, savings, rate, return, currency")
                 }
             }
-        #endif
-        await session.receiveWalletPayments()
-        return session
-    }
+        }
+    #endif
 }
