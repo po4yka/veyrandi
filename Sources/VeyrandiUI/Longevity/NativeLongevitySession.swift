@@ -36,6 +36,21 @@ public final class NativeLongevitySession {
         return estimate
     }
 
+    public func healthyYears(on day: FinancialDate?) -> Result<HealthyYears, HealthyYearsGap>? {
+        guard let day, model.profile != nil else { return nil }
+        return model.healthyYears(on: day)
+    }
+
+    public func healthyShare(ofHours hours: ExactRational, on day: FinancialDate?) -> LifeTimeShare? {
+        guard case .success(let healthy) = healthyYears(on: day) else { return nil }
+        do {
+            return try LifeTimeShare(hours: hours, healthy: healthy)
+        } catch {
+            NativeFailureLog.record("healthy-years share", error)
+            return nil
+        }
+    }
+
     public func share(ofHours hours: ExactRational, on day: FinancialDate?) -> LifeTimeShare? {
         guard let estimate = estimate(on: day) else { return nil }
         do {

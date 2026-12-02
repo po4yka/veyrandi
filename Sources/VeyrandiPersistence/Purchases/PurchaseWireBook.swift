@@ -272,6 +272,7 @@ struct PurchaseWireBook: Codable {
     let payPerHour: PurchaseWireMoney?
     let waitTiers: [PurchaseWireTier]
     let payJob: UUID?
+    let independence: PurchaseWireIndependence?
     let revision: UInt64
 
     init(_ value: NativePurchaseBook) {
@@ -283,6 +284,7 @@ struct PurchaseWireBook: Codable {
         smallThreshold = value.settings.smallPurchaseThreshold.map(PurchaseWireMoney.init)
         payPerHour = value.settings.payPerHour.map(PurchaseWireMoney.init)
         payJob = value.settings.payJob?.rawValue
+        independence = value.settings.independence.map(PurchaseWireIndependence.init)
         waitTiers = value.settings.waitTiers.rows.map { .init(from: $0.from.canonicalString, days: $0.days) }
         revision = value.revision.rawValue
     }
@@ -303,7 +305,7 @@ struct PurchaseWireBook: Codable {
                 smallPurchaseThreshold: try smallThreshold?.value(), payPerHour: try payPerHour?.value(),
                 waitTiers: try NativeWaitTiers(
                     rows: waitTiers.map { try .init(from: ExactDecimal($0.from), days: $0.days) }),
-                payJob: payJob.map { .init($0) }),
+                payJob: payJob.map { .init($0) }, independence: try independence?.value()),
             revision: Revision(revision))
     }
 }
@@ -311,4 +313,26 @@ struct PurchaseWireBook: Codable {
 struct PurchaseWireTier: Codable, Equatable {
     let from: String
     let days: Int
+}
+
+struct PurchaseWireIndependence: Codable {
+    let spending: PurchaseWireMoney
+    let saving: PurchaseWireMoney
+    let savings: PurchaseWireMoney
+    let withdrawalPercent: String
+    let realReturnPercent: String
+
+    init(_ value: NativeIndependenceInputs) {
+        spending = .init(value.spending)
+        saving = .init(value.saving)
+        savings = .init(value.savings)
+        withdrawalPercent = value.withdrawalPercent.canonicalString
+        realReturnPercent = value.realReturnPercent.canonicalString
+    }
+
+    func value() throws -> NativeIndependenceInputs {
+        try .init(
+            spending: spending.value(), saving: saving.value(), savings: savings.value(),
+            withdrawalPercent: ExactDecimal(withdrawalPercent), realReturnPercent: ExactDecimal(realReturnPercent))
+    }
 }

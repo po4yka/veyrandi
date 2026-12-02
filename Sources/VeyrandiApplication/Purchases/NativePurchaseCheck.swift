@@ -11,6 +11,8 @@ public enum NativeCheckGap: Hashable, Sendable {
     case noGoal
     case noSavingRate(String)
     case parts(NativePayInPartsGap)
+    case noIndependenceInputs
+    case independence(IndependenceGap)
 }
 
 public enum NativeCheckLine<Value: Hashable & Sendable>: Hashable, Sendable {
@@ -105,6 +107,7 @@ public struct NativePurchaseCheck: Hashable, Sendable {
     public let wait: NativeCheckLine<NativeRequiredWait>
     public var savingTime: NativeCheckLine<NativeSavingTime> = .unavailable(.noSaving)
     public var repeatedCosts: [NativeRepeatedCost] = []
+    public var independence: NativeCheckLine<NativeIndependenceDelay> = .unavailable(.noIndependenceInputs)
     public var waitDays: NativeCheckLine<Int> {
         switch wait {
         case .value(let wait): .value(wait.days)
@@ -116,7 +119,7 @@ public struct NativePurchaseCheck: Hashable, Sendable {
         var total: NativeMissingRate?
         if includingTotal, case .value(let value) = similar, case .missingRate(let rate) = value.total { total = rate }
         return envelope.missingRate ?? workHours.missingRate ?? goalDelay.missingRate ?? total
-            ?? savingTime.missingRate ?? waitDays.missingRate
+            ?? savingTime.missingRate ?? waitDays.missingRate ?? independence.missingRate
     }
 }
 

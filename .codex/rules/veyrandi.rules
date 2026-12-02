@@ -33,6 +33,7 @@ PYTHON_TOOLS = [
     "tools/color_tokens.py",
     "tools/export-test-diagnostics.py",
     "tools/finalize-hosted.py",
+    "tools/healthy_years.py",
     "tools/install-xcode-build-server.py",
     "tools/life_tables.py",
     "tools/lucide_symbol.py",

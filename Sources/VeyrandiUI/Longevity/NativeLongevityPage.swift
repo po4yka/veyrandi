@@ -116,6 +116,7 @@
                     Text(verbatim: text.estimateGroup(estimate) + " " + text("life.notForecast"))
                         .accessibilityIdentifier("native.longevity.group")
                 }
+                NativeHealthyYearsSection(session: session, today: today)
                 Section {
                     Toggle(
                         isOn: Binding(
@@ -159,6 +160,43 @@
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: figure.spoken + ". " + range))
             .accessibilityIdentifier("native.longevity.count")
+        }
+    }
+
+    struct NativeHealthyYearsSection: View {
+        let session: NativeLongevitySession
+        let today: FinancialDate?
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            if let result = session.healthyYears(on: today) {
+                Section {
+                    switch result {
+                    case .success(let healthy):
+                        LabeledContent {
+                            Text(verbatim: Localizer(locale: locale).years(Int(healthy.years.rounded())))
+                                .monospacedDigit()
+                        } label: {
+                            Text.shell("Healthy years, on average")
+                        }
+                        .accessibilityIdentifier("native.longevity.healthy")
+                    case .failure(let gap):
+                        LabeledContent {
+                            Group {
+                                switch gap {
+                                case .ageBelowSource: Text.shell("Not available: The source starts at age 16")
+                                default: Text.shell("Not available: No approved data covers this country")
+                                }
+                            }
+                        } label: {
+                            Text.shell("Healthy years")
+                        }
+                        .accessibilityIdentifier("native.longevity.healthy.unavailable")
+                    }
+                } footer: {
+                    if case .success = result { Text.shell("life.healthy.footer") }
+                }
+            }
         }
     }
 #endif

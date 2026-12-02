@@ -48,6 +48,12 @@ extension Localizer {
         }
     }
 
+    func lifeSharePoint(_ percent: ExactDecimal) -> String {
+        let digits = percent.canonicalString.split(separator: ".").dropFirst().first?.count ?? 0
+        let style = Decimal.FormatStyle.Percent.percent.locale(locale).precision(.fractionLength(digits))
+        return self("life.about \((percent.decimalValue / 100).formatted(style))")
+    }
+
     func lifeShare(_ percent: ClosedRange<ExactDecimal>) -> String {
         let digits = percent.lowerBound.canonicalString.split(separator: ".").dropFirst().first?.count ?? 0
         let style = Decimal.FormatStyle.Percent.percent.locale(locale).precision(.fractionLength(digits))

@@ -1,3 +1,5 @@
+import Foundation
+
 public enum LifeTimeShareGap: Error, Hashable, Sendable {
     case estimate(LongevityGap)
     case earningBasis(LifeTimeGap)
@@ -10,9 +12,22 @@ public struct LifeTimeShare: Hashable, Sendable {
     public let percent: ClosedRange<ExactDecimal>?
 
     public init(hours: ExactRational, estimate: LongevityEstimate) throws {
+        try self.init(
+            hours: hours, longest: Self.lifeHours(ExactDecimal(integer: Int64(estimate.highYears))),
+            shortest: Self.lifeHours(ExactDecimal(integer: Int64(estimate.lowYears))))
+    }
+
+    public init(hours: ExactRational, healthy: HealthyYears) throws {
+        let years = try ExactDecimal(String(format: "%.1f", healthy.years))
+        let life = try Self.lifeHours(years)
+        try self.init(hours: hours, longest: life, shortest: life)
+    }
+
+    private init(hours: ExactRational, longest: ExactRational, shortest: ExactRational) throws {
         self.hours = hours
-        let low = try Self.percent(of: hours, years: estimate.highYears)
-        let high = try Self.percent(of: hours, years: estimate.lowYears)
+        let hundred = ExactRational(ExactDecimal(integer: 100))
+        let low = try hours.multiplied(by: hundred).divided(by: longest)
+        let high = try hours.multiplied(by: hundred).divided(by: shortest)
         let floor = try ExactRational(ExactDecimal("0.01"))
         guard try !high.subtracting(floor).isNegative else {
             percent = nil
@@ -33,8 +48,7 @@ public struct LifeTimeShare: Hashable, Sendable {
         }
     }
 
-    private static func percent(of hours: ExactRational, years: Int) throws -> ExactRational {
-        let life = ExactRational(ExactDecimal(integer: Int64(years) * hoursPerYear))
-        return try hours.multiplied(by: ExactRational(ExactDecimal(integer: 100))).divided(by: life)
+    private static func lifeHours(_ years: ExactDecimal) throws -> ExactRational {
+        try ExactRational(years).multiplied(by: ExactRational(ExactDecimal(integer: hoursPerYear)))
     }
 }

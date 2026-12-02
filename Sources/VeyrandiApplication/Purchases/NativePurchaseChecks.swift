@@ -12,7 +12,7 @@ public enum NativePurchaseChecks {
         let todayRates = try NativeRatesToday.forPurchase(
             price: price, read: read, rates: rates, reportingCurrency: input.reportingCurrency, today: today)
         let envelope = try envelopeLine(input, read: read, rates: todayRates, today: today)
-        return .init(
+        var check = NativePurchaseCheck(
             price: price, envelope: envelope, allowance: try allowanceLine(envelope, today: today),
             workHours: try input.payJob.map { try hours(price, job: $0, today: today, rates: todayRates) }
                 ?? hours(price, basis: book.settings.payPerHour, rates: todayRates),
@@ -34,6 +34,20 @@ public enum NativePurchaseChecks {
                     NativeRepeatedCost(years: $0, total: try year.multiplied(by: ExactDecimal(integer: Int64($0))))
                 }
             } ?? [])
+        check.independence = try independence(
+            price, repeats: input.repeats, inputs: book.settings.independence, rates: todayRates)
+        return check
+    }
+
+    static func independence(
+        _ price: Money, repeats: NativeRepeat?, inputs: NativeIndependenceInputs?, rates: NativeRatesToday
+    ) throws -> NativeCheckLine<NativeIndependenceDelay> {
+        guard let inputs else { return .unavailable(.noIndependenceInputs) }
+        let cost = try repeats.map { try yearly(price, $0) } ?? price
+        guard let exact = try rates.exact(cost, in: inputs.currency) else {
+            return .unavailable(rates.gap([price.currency], to: inputs.currency))
+        }
+        return inputs.delay(of: try rates.rounded(exact, to: inputs.currency), yearly: repeats != nil)
     }
 
     static func savingTime(

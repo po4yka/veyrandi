@@ -7,6 +7,7 @@
         let session: NativeLongevitySession
         let estimate: LongevityEstimate
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
             let text = Localizer(locale: locale)
@@ -24,6 +25,13 @@
                 tableNotes
                 riskFactors
                 method
+                if case .success = session.healthyYears(on: NativeFinancialDay.current(referenceDate)) {
+                    Section {
+                        Text.shell("life.healthy.source").accessibilityIdentifier("native.longevity.healthy.source")
+                    } header: {
+                        Text.shell("Healthy years").foregroundStyle(Color.primary)
+                    }
+                }
             }
             .accessibilityIdentifier("native.longevity.detailPage")
             .navigationTitle(Text.shell("Sources and method")).toolbarTitleDisplayMode(.inline)
