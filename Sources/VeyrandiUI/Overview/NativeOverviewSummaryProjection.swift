@@ -48,30 +48,10 @@
         private func lifeTotals(_ time: NativeLifeTime, report: FinancialReport, locale: Locale)
             -> DifferenceTotals.Life
         {
-            let refunds = NativeLifeTimeRefunds(events: report.read.source.ledger.events)
-            var parts: [NativeLifeTimePart] = []
-            var completeIncome = true
-            var completeExpense = true
-            for row in report.rows where row.income || row.expense || row.refund {
-                if row.refund {
-                    do {
-                        let covered = try refunds.parts(for: row)
-                        parts.append(contentsOf: covered)
-                    } catch {
-                        completeExpense = false
-                    }
-                } else if let part = NativeLifeTimePart(
-                    kind: row.income ? .income : .expense, original: row.original, share: row.share,
-                    date: row.date, category: row.category?.id)
-                {
-                    parts.append(part)
-                } else if row.income {
-                    completeIncome = false
-                } else {
-                    completeExpense = false
-                }
-            }
-            let flow = time.flow(parts)
+            let life = NativeLifeTimeReportParts(report: report)
+            let completeIncome = life.incomeComplete
+            let completeExpense = life.expenseComplete
+            let flow = time.flow(life.parts)
             return .init(
                 income: completeIncome ? value(flow.income) : nil, expense: completeExpense ? value(flow.expense) : nil,
                 difference: completeIncome && completeExpense ? value(flow.difference) : nil,
