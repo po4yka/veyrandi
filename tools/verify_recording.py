@@ -29,7 +29,9 @@ DAY_LINE_CASES = {"testStatesLight", "testStatesDark", "testStatesIncreasedContr
 RESERVE_CASES = {"testReserveStatesLight", "testReserveStatesDark", "testReserveStatesIncreasedContrastLight",
                  "testReserveStatesIncreasedContrastDark", "testReserveStatesAccessibilityText"}
 ELEMENT_CASES = SPECTRUM_CASES | HEM_CASES | GOAL_CASES | DAY_LINE_CASES | RESERVE_CASES
-CASES = SHELL_CASES | CARD_CASES | ORB_CASES | ELEMENT_CASES
+RECORD_CASES = {"testRecordOriginLight", "testRecordOriginDark", "testRecordOriginRussian",
+                "testRecordOriginLongName", "testRecordOriginAccessibility3"}
+CASES = SHELL_CASES | CARD_CASES | ORB_CASES | ELEMENT_CASES | RECORD_CASES
 # Tests of the bundle that compare no image. They pass in record mode.
 PASSING_TESTS = {"testLargestTextTitleIsReadable", "testRecognizedTextReadsTopToBottomWhateverTheObservationOrder",
                  "testRecognizedTextReadsOneVisualLineLeftToRight"}

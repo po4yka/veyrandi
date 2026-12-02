@@ -239,9 +239,20 @@ public struct SystemSurfaceUpcoming: Hashable, Sendable, Codable {
         self.horizonEnd = horizonEnd; self.total = total; self.items = items
     }
 
-    public func next(titled title: String) -> Item? {
-        items.filter { $0.title.compare(title, options: .caseInsensitive) == .orderedSame }
-            .min { ($0.date, $0.id) < ($1.date, $1.id) }
+    public enum DueAnswer: Hashable, Sendable {
+        case payment(Item)
+        case noneDue
+        case needsUpdate
+    }
+
+    public func answer(titled title: String, on today: FinancialDate, snapshotDay: FinancialDate) -> DueAnswer {
+        guard snapshotDay <= today else { return .needsUpdate }
+        let match = items.filter {
+            $0.date <= horizonEnd && (0..<14).contains(today.days(to: $0.date))
+                && $0.title.compare(title, options: .caseInsensitive) == .orderedSame
+        }.min { ($0.date, $0.id) < ($1.date, $1.id) }
+        if let match { return .payment(match) }
+        return today.days(to: horizonEnd) >= 13 ? .noneDue : .needsUpdate
     }
 
     public var titles: [String] { Set(items.map(\.title)).sorted() }

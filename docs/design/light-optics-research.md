@@ -405,7 +405,7 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - Not built: a Settings switch (Reduce Motion stops the responses), a response of the hero threads, and the responses in a regular width.
 - An independent review and a check on the Simulator (2026-11-30) found three defects in the first build, and each is fixed. First, the SwiftUI long press gave its value when the finger went down, so each tap and each start of a scroll sent a ring. Second, the drag gesture with no minimum distance, which gave the point, stopped the scroll: on the iPhone 17e Simulator a swipe that started on a card did not move the page. The card now has a system long press recognizer (`UILongPressGestureRecognizer` through `UIGestureRecognizerRepresentable`, 0.12 seconds, 10 pt) that works together with each other recognizer; it gives the point when the hold starts and takes nothing from the scroll or the button. Third, the stop of one page stopped the shared reader for each page; the reader now keeps one closure for each page and stops Core Motion when the last page stops.
 - On the Simulator with the fixed build: a swipe that starts on the Week card scrolls the page up and down, a tap on the Week card opens its page, and a hold on the Daily average card shows the ring in the difference of two captures; three seconds after the release the ring is gone.
-- The review also noted that the loop of the page light does not stop in a serious thermal state, as the loop of the hero does. That is not changed.
+- The review also noted that the loop of the page light does not stop in a serious thermal state, as the loop of the hero does. That was not changed then; the record of 2026-12-01 below changes it.
 - The owner checked the fixed build on the device (2026-11-30): the tilt, the ring after a hold on a card, and a scroll that starts on a card work.
 
 **Aurora in a lit sky (2026-11-30).** The owner looked at the light on the device and said that the blue streaks can look like defects of the display: bright long bands. The owner asked for more of a background, more fill, and the structure of an aurora in the sky.
@@ -436,7 +436,7 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 - The look is the same: on the Simulator, with a fixed seed and no motion, the mean difference between a capture before and after is 0.14 levels of 255 in light appearance and 0.09 in dark appearance, and 0.09 % of the values differ by more than 2 levels (the clock of the status bar).
 - The tilt has no part in the cost: the gallery with the tilt and with no tilt had the same time.
 - Not known: the part of the hero and of the other content in the 13.5 ms of the Overview root at rest. The phone was hot before the first trace; the long run of the app with the expensive form is the probable cause, and this was not measured. The scroll by hand is in the next record.
-- The loop of the page light does not stop in a serious thermal state. With the expensive form this let the heat and the late frames continue.
+- The loop of the page light does not stop in a serious thermal state. With the expensive form this let the heat and the late frames continue. The record of 2026-12-01 below changes this.
 
 **Scroll of the Overview root (2026-11-30).** The owner scrolled the Overview root by hand on the iPhone 17 Pro Max during two traces. The phone was in a serious thermal state in each trace of this record, but one.
 
@@ -482,23 +482,99 @@ Cost of a frame, from 12 second traces of the gallery during an automatic scroll
 
 **Cross-fade of a mood change (2026-11-30).** A check before the archive of the Overview change found that the curtain did not change in a cross-fade. The curtain that goes out and the page color are in one `ZStack`, and SwiftUI puts a view that goes out below the others, so the page color hid it: for one frame the page had no light, and then the new curtain came in. The curtain now has a z index above the page color. A video on the Simulator shows the two curtains together during the change from a surplus month to a month with no record. The same change of a card was not examined in the video.
 
+**Stop of the page light in a hot device (2026-12-01).** The owner decided that the loop of the page light stops in a serious or critical thermal state, as a hero loop does.
+
+- `LumenPageBackdrop` reads the thermal state when the page is made and at each `ProcessInfo.thermalStateDidChangeNotification`. `LumenLoop.Conditions` is the one rule of the page light and of a hero loop, and the thermal state is its sixth stop condition.
+- The light stays visible and still. On the Overview root the curtain, the light in each card, the tilt response, and the touch response stop with it, because each of them reads the one value of the page.
+- The touch on the hem did not check that the light moves, so a hold on it kept a ring for the time after a stop. It now has the check of a card. This also corrects the same case in Low Power Mode.
+- A stop puts the tilt at rest, so the light of a tilted device moves a small distance one time at the stop. A stop for Low Power Mode or for the scene does the same. This is not changed.
+- The DEBUG gallery ignores the thermal state for the page light and the cards; a hero band in one of its sample cards stops. A trace of the Overview root in a serious state now shows the still light, so the trace table of 2026-11-30 above cannot be repeated in that state.
+- Checked on the iPhone 17e Simulator with the thermal pressure level of the system ([testing](../testing.md#lumen-hero-kit-coverage)): at the nominal level 6.7 % of the samples of two captures change, at the heavy level no sample changes in five seconds and the light is visible, and after the return 7.1 % change.
+- Not checked on a device: no command sets the thermal state of the iPhone from this session. `devicectl` has no such command, and Xcode gives only click access.
+
+**Cost of the loops at rest (2026-12-01).** On the iPhone 17 Pro Max in a nominal thermal state, the page light of the Overview root with its cards uses 21.6 % of one core at rest, and the hero loop uses about 25 % more. On the Analytics, Capital, and Planning roots the page light uses about 7 %. The [integration record](lumen-elements-integration.md#11-device-gates-2026-12-01) has the traces and the cause: the Overview page is one stack that is not lazy, and each card has its own loop. It is a probable part of the cause of the heat of 2026-11-30; that is not measured. The hero loop of the Overview root was corrected the same day: it uses 16 % to 17 % alone, and the two loops use 30 % to 37 % in place of 41 % to 46 %. The cause was layout in the closure of the hero timeline, not the page stack. The page light is not changed.
+
+**Cost of the page light of the Overview root (2026-12-01).** A second set of traces the same day gave the cause of the cost of the page light and a correction; the [integration record](lumen-elements-integration.md#correction-of-the-page-light-2026-12-01) has each trace. The loops of the cards that are not on the screen were not the largest part. The light of the one card on the screen changes a layer in the scroll content, and SwiftUI then examined the layer of each view of the page for each frame (3.5 % of one core), because the page is not lazy and a card had no group. The content of a card is now one geometry group, and a card that does not draw makes no shader arguments. At rest in a nominal thermal state the page light with its cards uses 17.2 % to 17.9 % in place of 19.9 % to 23.0 %, the hero loop 13.0 % in place of 16.4 % to 16.8 %, and the two loops 27.7 % in place of 30.5 % to 31.1 % (each at 30 frames each second). The picture did not change: 0.02 % and 0.04 % of the samples of two device captures with a fixed pattern differ. No shader changed.
+
+- The light alone shows 60 frames each second in about one of three launches, because the timelines of the cards do not start with the timeline of the page light; this costs 4 to 5 points. It is not fixed. One observable clock for the page was tried and gives one phase, but its cost is the same as the cost it removes.
+- The draw of the four shader layers of the light (5 % to 6 %) and the profile table (0.7 %) are not changed.
+
+**One clock for each page (2026-12-01).** The owner selected one clock for the light and each hero loop. A page has one `LumenClock`, which one timeline of 30 frames each second moves; the optics light, each card, and each hero loop read it. Before, each loop had its own timeline, and in about one launch of three the display showed up to 60 frames each second, which cost 4 to 6 points of one core on the Overview root. With one clock, 9 traces on four roots showed 30 frames each second, and the cost at 30 frames each second is the same as before. The [integration record](lumen-elements-integration.md#one-clock-for-each-page-2026-12-01) has the traces.
+
+**Open cases of the Overview light (2026-12-01).** Five cases of the Overview root had no evidence. A Debug build with two new launch arguments ([testing](../testing.md#physical-device)) gave it. The Simulator is the iPhone 17e; the device is the iPhone 17 Pro Max with an optimized Debug build.
+
+- **A change from a surplus month to a deficit month, and the cross-fade in the cards.** A prepared book has December with a surplus and November with a deficit. With the time of the mood change multiplied by 8, a capture each 0.9 seconds shows the page light and the light of a card go from the first color to the second in the same steps, in light and in dark appearance. The mean color of a region of the page went from (217, 229, 233) through (224, 228, 228) to (233, 226, 220), and that of a card from (235, 246, 247) through (239, 241, 240) to (250, 242, 235). No capture shows a page or a card with no light. In the middle of the change the card is 1 to 3 levels nearer to the page color than a linear mix, because two layers change their opacity. The hero, the amount, and the sentence change at once; only the light takes the 0.9 seconds.
+- **The change at its normal speed was not judged.** In a video of the Simulator the picture did not change for 0.4 seconds during the month change; the host had a load average of 48 at that time. This is not evidence for a device.
+- **Low Power Mode.** On the Simulator, with the state of the system set, the light and the hero stop: no sample of 170,819 changes in 5 seconds, against 5.4 % before and 6.7 % after. The page keeps the weak tint and has no bright part of the curtain, as the design says. Not checked on a device.
+- **A scroll of a cool device.** One travel of the full page down and up in 26 seconds, in a nominal thermal state and light appearance: 60 frames each second, 6 hitches with 104 ms in total (4.0 ms for each second), a median GPU time of 6.4 ms, and 43.5 % of one core. The probe scroll draws 60 frames each second; a scroll of 120 frames each second is not measured.
+- **The same scroll of a warm device has many hitches.** The device went from nominal to fair and to serious in about 12 minutes of scroll traces, while it charged. In a fair state the scroll had 39 and 74 hitches (25 and 47 ms for each second). In a serious state three traces had 3, 62, and 61 hitches. Each hitch is one frame of 16.7 ms. The cause was not examined; the system limits the processor of a hot device.
+- **Dark appearance on the device.** The captures of the top of the page and of the page at an offset of 1,500 points show the curtain, the light of each card, and readable text. At rest the two loops use 32.3 % of one core in a fair state, the same as in light appearance. A scroll in dark appearance had 39 hitches in a fair state and 3 and 61 in a serious state, which is the range of light appearance in those states. The appearance came from the override argument and not from the system setting.
+- **The stop of the light in a hot device, on the device.** The traces put the device in a serious thermal state. At rest in that state, two captures with 2 seconds between them have no changed sample of 217,800, a trace of 6 seconds has no displayed frame, and the light is visible. This closes the open point of the record above.
+
+**Open parts of the tilt and the touch (2026-12-01).** The list of open parts below had five lines about the tilt and the touch. A comparison with the code gave their real state, and the owner decided the parts that were open. The OpenSpec change `complete-light-optics-tilt-and-touch` holds the contract.
+
+- Three lines were old. A touch that starts a scroll sends no ring since the system long press of 2026-11-30. The App target owns Core Motion since 2026-11-29, and the privacy review of that date passed. The hero threads respond to the tilt: `LumenOpticsPage` gives the motion source of the app to its responses object, and the hero of the Overview root reads that object, so the highlight band shows there since 2026-11-29. ADR 0019 and the Lumen foundation said that no root gave a live tilt; the code was different. The owner decided that the band stays.
+- Settings has the switch "Tilt and touch effects" in the Appearance group below Haptics, on by default. It is one Boolean of the device preferences. While it is off, the page starts no motion reader, a hold sends no ring, and the tilt is zero, so the band of a card and of the hero is not drawn. The light continues to move. This replaces the "Tilt effects" switch of the elements plan (2026-11-28), which stopped only the tilt.
+- The tilt used the axes of the device. An iPhone that keeps a compact width in a landscape orientation, and an iPad window in a compact width, have the light optics, and a tilt to a side moved the light up and down there. The reader now gives the interface orientation with each sample, and the responses turn gravity about the screen axis before they calculate the angles. A test gives the gravity of an upright device in each of the four orientations and a lean to the right side of the screen, and gets the same tilt.
+- A slow start is still a hold: a finger that stays for more than 0.12 seconds and then moves the page sends a ring. The contract names a finger that moves at once, so this is not changed.
+- The DEBUG launch argument `-overview-probe-tilt` ([testing](../testing.md#physical-device)) holds a tilt on the Overview root, because a Simulator has no motion sensor.
+- Checked on the iPhone 17 Simulator (iOS 27.0) with the example book and a held tilt. The measure is the mean luminance of the hero in 12 columns across its width. The hero has its own wave of light, which moves across the width and changes a column by 5 to 7 levels of 255, so one capture is not a measure. The measure takes the lowest value of each column in ten captures, which removes the wave, and compares it with the same value of the hero with no tilt.
+- With a tilt of 0.3 to the right, the columns between 67 % and 83 % of the width are 8.6 and 8.1 levels brighter, and the two columns next to them 5.3 and 3.1; each other column differs by 2.4 levels at most. The center of the band for that tilt is 75 % of the bundle. In a mean of three captures the same tilt to the left gives 10.9 and 11.1 levels between 17 % and 33 %, where the center is 25 %.
+- With the switch off and the tilt argument still present, the hero has no band: the two columns of the band differ by 0.5 and 0.6 levels, and no column by more than 2.5. With the switch on again they differ by 8.3 and 8.4.
+- A tilt of 0.45 to the right moves the mean color of the right foot of the chart card from (246, 247, 249) to (235, 245, 245), the tint of the curtain. With the same tilt to the left, the left foot of that card does not change; the light at that side has almost no color in this pattern, and this was not examined.
+- A hold of 1.4 seconds on a card with the switch off changes 4.65 % of the samples of the screen between two captures, and a pair with no touch changes 4.67 %. With the switch on, the same hold changes 10.52 %, against 4.87 % with no touch. An AXe tap does not move a switch of this system; a touch with a delay of 0.15 seconds does.
+- A scroll that starts on a card moves the page. The captures did not show whether a ring starts with it: the page moves below the same pixels. The recognizer of 2026-11-30 is not changed.
+- The privacy review of the change passed: no usage description, no permission, and no new required-reason API (the manifest of the app declares `UserDefaults` with the reason `CA92.1`); no motion or orientation value is stored, logged, or sent; the reader stays in the App target. One note is not changed: a page that leaves with no `onDisappear` call leaves its place in the reader.
+
+**The tilt on the device (2026-12-01).** The iPhone 17 Pro Max, an optimized Debug build of `main` with the change above, the example book with a new store for each launch, light appearance unless noted, a nominal thermal state. The measure is the one of the Simulator record above: the lowest value of 12 luminance columns of the hero in six captures, one each second, against the same value with `-overview-probe-tilt 0`, which reads no sensor and draws no band.
+
+- **A defect, found and fixed.** A device that lies still on a table had a band at full strength in the middle of the hero: the middle columns were 8.2 to 12.1 levels of 255 brighter than with no tilt response, in two series. The band was drawn for each lean that is not exactly zero, and the lean of a still device is small but not zero; the rest pose moves it to the middle. Thus the contract "no tilt, no band" was not met on a device, and the Simulator did not show it, because it has no sensor. The band now grows with the size of the tilt (full at 30 % of the tilt range, as the band of a card is stronger with a larger tilt), and below 2 % of its strength it is not drawn (`LumenHeroBand.presence`, ADR 0019).
+- With the correction, a still device has no band: each column is within 1.6 levels of the hero with no tilt response, in two series. A held tilt of 0.3 to the right makes the columns between 67 % and 83 % of the width 7.9 and 6.8 levels brighter; to the left, the columns between 17 % and 33 % 11.6 and 10.5 levels brighter; in dark appearance to the right, 9.0 and 10.3 levels.
+- **Cost at rest**, 12 second traces of the Overview root, nominal thermal state, no hitch in any trace:
+
+| Build | Tilt | Frames each second | App, % of one core |
+| --- | --- | --- | --- |
+| Before the correction | No tilt response | 30 | 28.8 and 25.2 |
+| Before the correction | Live sensor, still device | 60, and 41 to 30 | 30.0 and 28.3 |
+| Before the correction | Held tilt of 0.3, no sensor | 30 | 27.5 |
+| With the correction | No tilt response | 30 | 25.9 and 25.9 |
+| With the correction | Live sensor, still device | 60 down to 41, and 30 | 29.7 and 25.5 |
+
+- While the band is drawn it moves 60 times each second, so the screen shows 60 frames and the app uses about 4 % of one core more. With the correction a still device stops the band; in one of two traces it moved for the first seconds after the launch, while the rest pose of the sensor settled, and the band had a strength that no capture shows. The sensor read alone costs no measurable part. A device in a hand always has a small tilt, so the band moves there; that cost is the cost of the response.
+- A held tilt (`-overview-probe-tilt 0.3`) draws the band and does not move it, so its trace shows 30 frames each second; it is not a measure of a live tilt.
+- Tools: on the device, the launch argument `-native.tiltAndTouchEffects <66616c7365>` did not turn the switch off, although the same argument does on the Simulator and on the Mac; the cause was not examined, and `-overview-probe-tilt 0` was used in its place. A `-native-test-store` identifier that was launched many times opened the first launch screen (Currency) on the device; a new identifier for each launch fixed it.
+- **The owner checked the build with the correction on the device by hand (2026-12-01):** a tilt to each side moves the band of the hero to the side of the tilt, a device that lies still has no band after some seconds, and with the Tilt and touch effects switch off in Settings a tilt and a hold on a card change nothing while the light moves. Not checked: the landscape orientation. The iPhone 17 Pro Max has a regular width there and shows no light optics, so it needs an iPhone that keeps a compact width or an iPad window in a compact width.
+
+**Cost of the hero band (2026-12-01).** The band draws 60 times each second while the tilt is live, and in dark appearance it draws the thread layer two times. The DEBUG argument `-overview-probe-tilt-period` swings the held tilt from one side to the other in the given seconds, so the band moves in each frame. Traces of 12 seconds at rest on the iPhone 17 Pro Max, optimized Debug build of `main` at `67346f071`, nominal thermal state, the example book in a separate test store, a tilt of 0.3 with a period of 3 seconds:
+
+| Overview root | No tilt | Swinging tilt |
+| --- | --- | --- |
+| Light appearance, the two loops | 28.0 % and 30.7 % (60 frames each second) | 26.8 % (30 frames each second) |
+| Light appearance, the light only | 20.2 % | 17.8 % |
+| Dark appearance, the two loops | 31.2 % (43 frames each second) | 29.8 % (60) and 28.7 % (30) |
+| Dark appearance, the light only | 14.2 % | 14.6 % |
+
+- The band adds no cost that these traces can show: each value with the swinging tilt is in the range of the values with no tilt. The spread of one case is 2 to 3 points, and the phase of the hero loop and of the light (30 or 60 displayed frames each second) is a larger effect. With the hero loop stopped, the band also stops, so the rows "the light only" give the cost of the tilt in the shaders of the light, which is also in the noise.
+- A held tilt that does not move gave the same result in a series before: 27.6 % against 28.0 % and 28.2 % with the two loops.
+- Two traces of the series are not used: one showed 10 frames each second and 0.7 % of one core, one 7.9 % in dark appearance; the cause was not examined.
+- Not measured: a tilt from the motion sensor of a hand, which also runs the filter of the tilt at the rate of the sensor.
+- Note from the record "The tilt on the device (2026-12-01)" above: the column "No tilt" of this table is a still device with the live sensor. Before the correction of that record such a device drew the band in the middle of the hero at 60 frames each second, so that column is not a hero with no band. `-overview-probe-tilt 0` gives a hero with no tilt response.
+
 **Not fixed.**
 
 - The corners of the card shader are circular.
 - Each card has its own loop.
 - The shaders of the prototype are in the Release shader library, because a shader file has no Debug condition.
 - The noise has no copy in Swift.
-- The hero threads do not respond to the tilt, and Settings has no switch for the responses; both are production parts.
-- A touch that starts a scroll also sends a ring.
 - The gallery is a page with synthetic content, not the Overview root.
-- The landscape orientation and iPad are not handled in the tilt.
-- No module owns Core Motion, and the privacy review is not done.
+- The responses in a regular width: an iPad at its full width and a large iPhone in a landscape orientation have no light optics, so they have no tilt and no ring.
+- The device checks of the record of 2026-12-01 above ("Open parts of the tilt and the touch") are not done.
 
 ## Limits of this evidence
 
-- The device evidence is one screen: the Overview root in light appearance. Dark appearance, the other roots, and a scroll were not seen. `devicectl` can launch the app and capture the screen; it cannot tap.
+- The device evidence of 2026-11-28 is one screen: the Overview root in light appearance. The records of 2026-12-01 above add dark appearance, a scroll, and the other roots at rest. `devicectl` can launch the app and capture the screen; it cannot tap, so a month change was seen only on the Simulator.
 - Extended dynamic range for the output of a SwiftUI shader is not confirmed.
-- The privacy review of a device motion read is not done ([ios-privacy](../../.agents/skills/ios-privacy/SKILL.md)).
+- The privacy review of the device motion read was done on 2026-11-29 and again for the change of 2026-12-01 ([ios-privacy](../../.agents/skills/ios-privacy/SKILL.md)); the records above have the results.
 - No frame time, energy, or temperature value exists for a shader on each card. A prototype on the device must measure them.
 - The effect of refraction under text on the contrast is not measured. The text floor stays 4.5:1.
 

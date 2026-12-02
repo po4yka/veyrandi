@@ -93,6 +93,20 @@ struct NativeTripBalanceTests {
         #expect(ledger.events.count == 1)
     }
 
+    @Test func settlementsFirstAffectBalancesOnTheirFinancialDay() throws {
+        let event = try expense("90")
+        let ledger = try book([event])
+        let tomorrow = try fixture.day.adding(days: 1)
+        let open = try NativeTripBalance.balances(trip([event], payers: [0]), ledger: ledger, today: fixture.day)
+        let transfers = try #require(open.first?.transfers)
+        let foreign = try NativeTripTransfer(from: 1, recipient: 0, amount: Money("2", currency: .usd))
+        let trip = try trip([event], payers: [0], settlements: [.init(day: tomorrow, transfers: transfers + [foreign])])
+        #expect(try NativeTripBalance.balances(trip, ledger: ledger, today: fixture.day) == open)
+        let after = try NativeTripBalance.balances(trip, ledger: ledger, today: tomorrow)
+        #expect(after.first { $0.currency == .eur }?.isSettled == true)
+        #expect(after.first { $0.currency == .usd }?.settled == (try Money("2", currency: .usd)))
+    }
+
     @Test func settledRowCountsSettledAgainstEverythingOwed() throws {
         let events = [try expense("90")]
         let ledger = try book(events)

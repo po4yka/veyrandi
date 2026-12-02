@@ -1,5 +1,3 @@
-import Foundation
-
 struct LumenDayEntry: Hashable, Sendable {
     var spent = 0.0
     var income = 0.0

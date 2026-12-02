@@ -3,6 +3,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import plistlib
 import shutil
 import tempfile
 import unittest
@@ -37,6 +38,48 @@ class GateTests(unittest.TestCase):
             self.assertIsNone(self.module.require_gate())
 
 
+class WeightedPlanTests(unittest.TestCase):
+    def test_measured_slow_methods_go_to_separate_batches_and_unknown_cases_use_the_median(self):
+        ci = load()
+        names = [f"Class{i}/testMain()" for i in range(16)] + ["Class15/testSecond()"]
+        entries = [{"bundle": ci.UI_BUNDLE, "identifier": name} for name in names]
+        timings = {names[14]: 900, names[15]: 950, names[16]: 50, names[1]: 10}
+        plan = ci.partition(entries, timings)
+        self.assertEqual(plan, ci.partition(list(reversed(entries)), timings))
+        groups = [[case["identifier"] for case in item["inventory"]] for item in plan["batches"]]
+        self.assertIn(names[15], groups[0])
+        self.assertIn(names[16], groups[0])
+        self.assertIn(names[14], groups[1])
+        self.assertEqual(sorted(case for group in groups for case in group), sorted(names))
+        with self.assertRaisesRegex(ValueError, "positive"):
+            ci.partition(entries, {names[0]: -2})
+
+
+class SignedMasterTests(unittest.TestCase):
+    def test_selects_the_unique_full_scheme_for_the_current_sdk(self):
+        ci = load()
+        with tempfile.TemporaryDirectory() as directory:
+            products = pathlib.Path(directory)
+            metadata = {"__xctestrun_metadata__": {"FormatVersion": 1, "ContainerInfo": {"SchemeName": "Veyrandi"}}}
+            full = metadata | dict.fromkeys(ci.ALL_BUNDLES, {})
+            master = products / f"Veyrandi_iphonesimulator{ci.SDK_VERSION}-arm64.xctestrun"
+            for name, contents in (
+                ("VeyrandiStoreKit_iphonesimulator27.2-arm64", metadata | {"VeyrandiStoreKitTests": {}}),
+                ("VeyrandiMac_macosx27.2-arm64", metadata | {"VeyrandiMacUITests": {}}),
+                ("Veyrandi_iphonesimulator27.0-arm64", full),
+            ):
+                (products / (name + ".xctestrun")).write_bytes(plistlib.dumps(contents))
+            for contents in (metadata, full | {"__xctestrun_metadata__": {"ContainerInfo": {"SchemeName": "Other"}}}):
+                master.write_bytes(plistlib.dumps(contents))
+                with self.assertRaisesRegex(ValueError, "Expected one signed"):
+                    ci.signed_master(products)
+            master.write_bytes(plistlib.dumps(full))
+            self.assertEqual(ci.signed_master(products), master)
+            (products / (master.stem + "-copy.xctestrun")).write_bytes(master.read_bytes())
+            with self.assertRaisesRegex(ValueError, "Expected one signed"):
+                ci.signed_master(products)
+
+
 class StageDiscoveryTests(unittest.TestCase):
     def setUp(self):
         self.module = load()
@@ -60,6 +103,23 @@ class StageDiscoveryTests(unittest.TestCase):
         (self.source / "discovery.json").symlink_to(target)
         with self.assertRaisesRegex(ValueError, "regular file"):
             self.module.stage_discovery(self.cache, self.source)
+
+    def test_received_plan_builds_without_creating_a_simulator_before_execution(self):
+        commands = []
+        def stop_after_build(command, _path):
+            commands.append(command)
+            return 1
+        with patch.object(self.module, "require_gate"), \
+             patch.object(self.module, "check_cache", return_value=(self.cache, {})), \
+             patch.object(self.module, "stage_discovery"), \
+             patch.object(self.module, "OwnedSimulator", side_effect=AssertionError("build created a device")), \
+             patch.object(self.module, "logged", side_effect=stop_after_build), \
+             patch.object(self.module, "retain_analysis"), patch.object(self.module, "retain_facts"):
+            with self.assertRaisesRegex(ValueError, "signed build-for-testing failed"):
+                self.module.prepare(self.root / "base", {}, plan_from=self.source)
+        self.assertIn("generic/platform=iOS Simulator", commands[0])
+        self.assertIn("ARCHS=arm64", commands[0])
+        self.assertFalse((self.root / ".local-output/ci-device").exists())
 
     def test_prepare_with_a_bad_plan_source_fails_before_any_build(self):
         with patch.object(self.module, "require_gate"), \

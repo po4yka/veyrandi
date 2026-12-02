@@ -1,4 +1,5 @@
 """Execute the actual CI boot helper without a real device or native acceptance credit."""
+import importlib.util
 import json
 import os
 import pathlib
@@ -16,7 +17,7 @@ def step(name):
 
 
 class PhonePreflightTests(unittest.TestCase):
-    def run_boot(self, getter=None):
+    def run_boot(self, getter=None, lane='ui-0'):
         with tempfile.TemporaryDirectory() as temporary:
             root = pathlib.Path(temporary)
             binary = root / "bin"
@@ -48,7 +49,7 @@ class PhonePreflightTests(unittest.TestCase):
                 "module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)\n"
                 # Transport-only fixture: the separate lifecycle tests hold the actual owned lease.
                 "phone=module.OwnedSimulator.__new__(module.OwnedSimulator)\n"
-                "phone.device='exact-owned-phone'; phone.lane='ui-0'; phone.output=pathlib.Path('.local-output')\n"
+                f"phone.device='exact-owned-phone'; phone.lane={lane!r}; phone.output=pathlib.Path('.local-output')\n"
                 "phone.output.mkdir(); phone.boot()\n"
             )
             result = subprocess.run([sys.executable, "-c", script], cwd=root,
@@ -78,6 +79,42 @@ class PhonePreflightTests(unittest.TestCase):
         self.assertIn("dark: dark", log)
         self.assertIn("light: light", log)
 
+    def test_the_first_launch_after_boot_has_a_longer_limit_than_other_commands(self):
+        spec = importlib.util.spec_from_file_location('ci_ios_limits', ROOT / 'tools/ci-ios.py')
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        phone = module.OwnedSimulator.__new__(module.OwnedSimulator)
+        phone.device = 'exact-owned-phone'; phone.lane = 'ui-0'
+        calls = []
+        appearance = ['light']
+
+        def command(*arguments, timeout=module.OwnedSimulator.COMMAND_SECONDS):
+            calls.append((arguments, timeout))
+            if arguments[:3] == ('ui', 'exact-owned-phone', 'appearance'):
+                if len(arguments) == 4:
+                    appearance[0] = arguments[3]
+                return appearance[0]
+            return ''
+
+        phone.command = command
+        with tempfile.TemporaryDirectory() as temporary:
+            phone.output = pathlib.Path(temporary)
+            phone.boot()
+        limits = {arguments[0]: timeout for arguments, timeout in calls if arguments[0] in ('launch', 'ui', 'terminate')}
+        self.assertEqual(limits, {'launch': 300, 'ui': 120, 'terminate': 120})
+        changes = [timeout for arguments, timeout in calls if arguments[0] == 'ui' and len(arguments) == 4]
+        self.assertEqual(changes, [600, 600])
+
+    def test_the_ipad_launches_settings_once_before_its_dark_appearance(self):
+        result, calls, artifacts, _ = self.run_boot(lane='ipad')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(calls, [
+            ["simctl", "boot", "exact-owned-phone"], ["simctl", "bootstatus", "exact-owned-phone", "-b"],
+            ["simctl", "launch", "exact-owned-phone", "com.apple.Preferences"],
+            ["simctl", "ui", "exact-owned-phone", "appearance", "dark"],
+            ["simctl", "terminate", "exact-owned-phone", "com.apple.Preferences"],
+        ])
+        self.assertEqual(artifacts, [])
+
     def test_bad_getter_fails_and_terminates_only_owned_settings(self):
         result, calls, _, _ = self.run_boot(getter="unknown")
         self.assertNotEqual(result.returncode, 0)
@@ -89,10 +126,10 @@ class PhonePreflightTests(unittest.TestCase):
         self.assertIn("          .local-output/preflight-phone-appearance-*.png\n", retention)
         self.assertIn("          .local-output/ci-*/preflight-phone-appearance-*.png\n", retention)
 
-    def test_source_capacity_preserves_the_complete_check_command(self):
+    def test_host_capacity_preserves_the_package_check_command(self):
         source = step("Check source, specifications, and tests")
         self.assertIn("        timeout-minutes: 65\n", source)
-        self.assertIn("        run: python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh\n", source)
+        self.assertIn("        run: python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh host\n", source)
 
 
 if __name__ == "__main__":

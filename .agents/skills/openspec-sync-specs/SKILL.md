@@ -6,7 +6,6 @@ compatibility: Requires the project wrapper ./tools/openspec.sh (local OpenSpec 
 metadata:
   author: openspec
   version: "1.0"
-  generatedBy: "2.0.0"
 ---
 
 **Veyrandi project note:** Run each `openspec ...` example below as `./tools/openspec.sh ...` from the repository root. This repository has a local root at `openspec/` and no external store: skip every `--store` flag and never run `init` or `store`.

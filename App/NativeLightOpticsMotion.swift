@@ -1,13 +1,20 @@
 import CoreMotion
+import UIKit
 import VeyrandiUI
 
 @MainActor
 final class NativeLightOpticsMotion: LumenOpticsMotion {
     static let shared = NativeLightOpticsMotion()
     private lazy var manager = CMMotionManager()
-    private var samples: [ObjectIdentifier: @MainActor (SIMD3<Double>, TimeInterval) -> Void] = [:]
+    private var samples: [ObjectIdentifier: Sample] = [:]
 
-    func start(_ owner: ObjectIdentifier, sample: @escaping @MainActor (SIMD3<Double>, TimeInterval) -> Void) {
+    private var orientation: UIInterfaceOrientation {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+        return scene?.effectiveGeometry.interfaceOrientation ?? .portrait
+    }
+
+    func start(_ owner: ObjectIdentifier, sample: @escaping Sample) {
         samples[owner] = sample
         guard manager.isDeviceMotionAvailable, !manager.isDeviceMotionActive else { return }
         manager.deviceMotionUpdateInterval = 1.0 / 60.0
@@ -15,7 +22,11 @@ final class NativeLightOpticsMotion: LumenOpticsMotion {
             guard let motion else { return }
             let gravity = SIMD3(motion.gravity.x, motion.gravity.y, motion.gravity.z)
             let time = motion.timestamp
-            MainActor.assumeIsolated { self?.samples.values.forEach { $0(gravity, time) } }
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                let orientation = self.orientation
+                self.samples.values.forEach { $0(gravity, orientation, time) }
+            }
         }
     }
 

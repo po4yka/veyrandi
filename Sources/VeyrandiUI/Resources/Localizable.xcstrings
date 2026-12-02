@@ -6614,6 +6614,23 @@
         }
       }
     },
+    "Added by agent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added by agent"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавил агент"
+          }
+        }
+      }
+    },
     "Adjustment" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -21985,6 +22002,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Экспортировать записи в CSV"
+          }
+        }
+      }
+    },
+    "Export is unavailable for this book." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export is unavailable for this book."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспорт этой книги недоступен."
           }
         }
       }
@@ -56648,6 +56681,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По дату"
+          }
+        }
+      }
+    },
+    "Tilt and touch effects" : {
+      "comment" : "Settings switch: the light responds to a tilt of the device and to a hold on a card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilt and touch effects"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эффекты наклона и касания"
           }
         }
       }

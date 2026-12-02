@@ -1,4 +1,4 @@
-import SwiftUI
+import CoreGraphics
 
 struct LumenChipPlan: Sendable, Equatable {
     static let capHeight: CGFloat = 0.70

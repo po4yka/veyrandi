@@ -42,6 +42,17 @@ struct NativeWalletInboxFileTests {
         #expect(stored.map(\.capturedAt) == [noon, noon.addingTimeInterval(30), noon.addingTimeInterval(61)])
     }
 
+    @Test func identicalWalletPaymentsAreDeduplicatedWithinEachBook() throws {
+        let root = folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let inbox = NativeWalletInbox(url: root.appending(path: "inbox.json"))
+        let first = entry(spaceID: UUID())
+        let second = entry(after: 20, spaceID: UUID())
+        let unscoped = entry(after: 30)
+        for payment in [first, second, unscoped, first, second, unscoped] { try inbox.append(payment) }
+        #expect(try inbox.read() == [first, second, unscoped])
+    }
+
     @Test func unreadableFileIsReplacedByTheNewEntry() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }

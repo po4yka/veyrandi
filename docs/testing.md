@@ -177,7 +177,14 @@ separate test starts with an empty book. Its grant proposes the first account, a
 EUR unit and an opening balance of 15.00. The runner adds an unreadable proposal
 to that test book. The test checks that Review hides the pending change and
 its actions. After the runner removes the unreadable file, the test uses Retry,
-approves the proposal, checks the balance in Overview and revokes the grant. The runner checks
+approves the proposal, checks the balance in Overview and revokes the grant. One more
+test starts the app with `VEYRANDI_MAC_TEST_SECOND_BOOK`, which adds a second book to
+the test store of a Debug build. It makes a grant in one book and selects the other book
+in the sync panel. The runner then reads and adds through the grant: the overview and the
+search hold the account and the records of the book of the grant, while the window shows
+the other book, and the window hides the book. The runner also checks the amounts of
+the search. The runner confirms through a second FIFO. The test then selects the
+first book again and sees the expense of the agent. The runner checks
 that the app refuses each revoked grant. The window tests keep their result bundle.
 The grant tests use a temporary result bundle because XCTest can attach a
 view hierarchy on failure. The runner saves only the test status and counts
@@ -311,6 +318,14 @@ The Overview root of a Debug build scrolls without a hand with two arguments. Us
 | `-overview-probe-travel` | The length of the scroll in points. The page goes from the top to this offset and back; `3400` is the full page of the example book on the iPhone 17 Pro Max |
 | `-overview-probe-period` | The time of one travel down and up in seconds; the default is `24` |
 | `-overview-probe-offset` | A fixed scroll offset in points, 3 seconds after launch, for a capture. It has no effect with `-overview-probe-travel` |
+| `-overview-probe-root` | The root that the app opens: `overview`, `transactions`, `planning`, `capital`, or `analytics`. `devicectl` cannot tap, so this is the way to a root on a device |
+| `-overview-probe-stop` | `hero`, `light`, or `hero,light`: stops the hero loop, the page light with its cards, or the two. The difference between two traces is the cost of one loop |
+| `-overview-probe-scheme` | `dark`: the app in dark appearance through an override of the root view. `devicectl` cannot change the appearance of a device. The system setting does not change |
+| `-overview-probe-slow` | A factor for the time of a mood change of the light, for example `8`. With it a capture each second shows the steps of the cross-fade of the page and of the cards, also on a host with a high load |
+| `-overview-probe-tilt` | A fixed tilt to a side in radians, for example `0.3`, in place of the motion sensor, which a Simulator does not have. It holds only while the tilt response runs, so the stop conditions and the Tilt and touch effects switch of Settings remove it. The limit of the response is `0.5`. `0` reads no sensor and draws no band: use it for a trace of a device with no tilt response, because a device on a table moves the band for some seconds after a launch |
+| `-overview-probe-tilt-period` | The time in seconds of one swing of the tilt of `-overview-probe-tilt` from one side to the other, for example `3`. The band of the hero then moves in each frame, for a trace of its cost |
+
+To measure the cost of a loop, build the Debug configuration with optimization (`SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule`), because a Release build has no launch arguments and a plain Debug build gives a wrong time of the main thread. Record 12 seconds at rest with the Animation Hitches template and divide the sample weight of the app in the `time-profile` table by the time of the trace. With `hero,light` the app at rest uses 0.1 % of one core, so each other value is the cost of the loops. A prepared book shows a mark that the example book does not have: `-native-test-store <UUID> -native-test-book <JSON>` works on a device also and makes a separate store.
 
 The offset of the page is a function of the clock (`NativeOverviewScrollProbe`), so the start date of a trace gives the place on the page for each frame. Each `xctrace` recording leaves a raw `instruments*.ktrace` file of 3 to 11 GB in the temporary folder of the user (`getconf DARWIN_USER_TEMP_DIR`); delete it when no recorder runs. Run one recorder at a time.
 
@@ -756,6 +771,14 @@ environment value `lumenReserveStill` stops the loop, so no image shows a runnin
 light. No board has a right-to-left layout.
 [Reserve coverage](#reserve-coverage) lists the other tests of the mark.
 
+Five record origin contracts (`RecordOriginSnapshotTests`) render the row of the
+record detail that names the agent that added a record, in a system list at
+375 pt and 3x with a synthetic grant name: light, dark, Russian, a long name, and
+the long name at the AX3 text size. A name that does not fit on the line of its
+label goes below the label and wraps. The label has the `terminal` symbol, and no
+symbol at the AX3 text size. The list has the system row surface and
+not the veil; no hosted image shows the record detail with a ledger session.
+
 Normal test runs use recording mode `.never`. The runner checks for all reference
 files before invoking Xcode. A missing reference or changed
 image must fail without accepting a baseline. UI screenshot attachments help
@@ -877,18 +900,34 @@ images do not establish pause/resume, VoiceOver speech, or device energy use.
 `LumenHeroMath.swift`: the one band limit, the composited band profile against
 the band strength in the two appearances, the thread split with and with no
 least count, the lit thread count, the running light, the loop time at a
-change of speed, each combination of the six stop conditions of a hero loop,
+change of speed,
 and the loop time when a cover comes and goes. `LumenLoopTests` in
-`VeyrandiShellTests` checks the same combinations and the thermal states
+`VeyrandiShellTests` checks each combination of the six stop conditions that
+the page light and a hero loop share, and the thermal states
 that stop a loop. `LumenHeroThreadsTests` checks the threads of the current. The
 two files are iOS only, so they run in the `unit` lane. The snapshot cases of
 `DifferenceCardSnapshotTests` and `ShellSnapshotTests` compare the current that
 the kit draws.
 
+To see a loop stop for the thermal state, set the thermal pressure level of the
+Simulator: `xcrun simctl spawn <id> notifyutil -s com.apple.system.thermalpressurelevel 30`,
+then `notifyutil -p` with the same name. The app gets a serious thermal state
+and its notification. The level `0` with one more post puts the nominal state
+back; put it back after the check, because the level stays for each app of that
+Simulator. A physical device has no such command.
+
+Low Power Mode has the same method with the name
+`com.apple.system.lowpowermode` and the values `1` and `0`. The status bar of
+the Simulator shows the yellow battery, and the app gets
+`NSProcessInfoPowerStateDidChange`.
+
 No test covers the band layer, the tilt value, the loop gate as a view, or the
 hand-off. Inspect the band in the DEBUG lab on the Simulator:
 `-lumen-lab current -lumen-lab-tilt 0.6` holds a tilt, and `-lumen-lab-light`
 or `-lumen-lab-dark` sets the appearance.
+On the Overview root, `-overview-probe-tilt 0.3` holds a tilt: the hero threads
+and each card then show the band ([physical device](#physical-device) has the
+argument).
 Inspect the cover on the Simulator with the example book
 (`-native-test-store <new UUID> -native-test-demo`): open Add on the Overview
 root. The sheet has a medium height, so the current stays in view above it.

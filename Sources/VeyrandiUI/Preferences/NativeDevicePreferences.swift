@@ -20,6 +20,11 @@ public final class NativeDevicePreferences {
         store.set(value, forKey: key)
         revision += 1
     }
+
+    var tiltAndTouchEffects: Bool {
+        get { value(Bool.self, forKey: "native.tiltAndTouchEffects") ?? true }
+        set { set(newValue, forKey: "native.tiltAndTouchEffects") }
+    }
 }
 
 extension EnvironmentValues {

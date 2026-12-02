@@ -72,10 +72,6 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
     }
 }
 
-public protocol NativeMessageDraftStore: NativeEntryDraftStore {
-    func importMessage(_ requestID: UUID, drafts: [NativeEntryDraft]) async throws -> UUID?
-}
-
 public struct NativeMessageCaptureStore: Sendable {
     let url: URL
     public init(url: URL) { self.url = url }
@@ -90,7 +86,11 @@ public struct NativeMessageCaptureStore: Sendable {
         }
     }
 
-    public func add(_ request: NativeMessageCaptureRequest) throws { try change { $0 + [request] } }
+    public func add(_ request: NativeMessageCaptureRequest) throws -> Bool {
+        guard request.holdsAmount else { return false }
+        try change { $0 + [request] }
+        return true
+    }
 
     public func claim(_ id: UUID, for spaceID: UUID) throws -> NativeMessageCaptureRequest? {
         var claimed: NativeMessageCaptureRequest?

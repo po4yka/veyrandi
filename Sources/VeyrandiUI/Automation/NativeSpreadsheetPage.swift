@@ -1,16 +1,33 @@
 #if os(iOS)
-    import SwiftUI
+    public import SwiftUI
     import UniformTypeIdentifiers
-    import VeyrandiApplication
+    public import VeyrandiApplication
     import VeyrandiCore
+
+    extension EnvironmentValues {
+        @Entry public var nativeSpreadsheetAccess: (any NativeSpaceAccessStore)?
+    }
 
     struct NativeSpreadsheetPage: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var state
         @Environment(\.nativeDevicePreferences) private var preferences
+        @Environment(\.nativeSpreadsheetAccess) private var spreadsheetAccess
         @State private var choosing = false
-        @State private var failed = false
+        @State private var failure: Failure?
         @State private var busy = false
+
+        private enum Failure {
+            case access, file
+
+            @MainActor var message: Text {
+                switch self {
+                case .access: Text.shell("Export is unavailable for this book.")
+                case .file:
+                    Text.shell("The file was not delivered. Check that the folder is still there, then try again.")
+                }
+            }
+        }
 
         private static let folderKey = "native.spreadsheet.folder", lastKey = "native.spreadsheet.last"
 
@@ -45,11 +62,8 @@
                             }
                             .accessibilityIdentifier("native.sheets.last")
                         }
-                        if failed {
-                            Text.shell(
-                                "The file was not delivered. Check that the folder is still there, then try again."
-                            )
-                            .accessibilityIdentifier("native.sheets.failed")
+                        if let failure {
+                            failure.message.accessibilityIdentifier("native.sheets.failed")
                         }
                     } footer: {
                         Text.shell("Each month has one file. A new delivery replaces it with the current records.")
@@ -99,20 +113,22 @@
         private func deliver() async {
             guard let folder, let book = ledger.book,
                 let today = SystemSurfaceDisplay.financialDay(Date(), timeZone: .current)
-            else { failed = true; return }
+            else { failure = .file; return }
             let start: FinancialDate
             do {
                 start = try NativeStoryMonth(containing: today).first
             } catch {
-                failed = true; return
+                failure = .file; return
             }
             busy = true
             defer { busy = false }
             let access = folder.startAccessingSecurityScopedResource()
             defer { if access { folder.stopAccessingSecurityScopedResource() } }
-            let rows = NativePersonalAPIRecords.rows(in: book, from: start, through: today)
             let period = NativePersonalAPIRecords.dateText(start).prefix(7)
             do {
+                guard let spreadsheetAccess else { throw NativeSpaceAccessError.accessUnknown }
+                let rows = try NativeSpreadsheetDelivery.exportRows(
+                    in: book, from: start, through: today, access: spreadsheetAccess)
                 let delivered = try NativeSpreadsheetDelivery.deliver(
                     rows, book: (state.space.name, book.spaceID.rawValue), period: String(period), to: folder,
                     at: Date())
@@ -121,8 +137,10 @@
                         fileName: delivered.fileName, deliveredAt: delivered.deliveredAt, spaceID: book.spaceID.rawValue
                     ),
                     forKey: Self.lastKey)
-                failed = false
-            } catch { failed = true }
+                failure = nil
+            } catch is NativeSpaceAccessError {
+                failure = .access
+            } catch { failure = .file }
         }
     }
 

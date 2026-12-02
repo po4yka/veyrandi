@@ -21,6 +21,7 @@ struct MacBookSyncView: View {
                         }
                     }
                     .disabled(ledger.changingBook || revealed != nil)
+                    .accessibilityIdentifier("bookPicker")
                 }
                 if let revealed {
                     recovery(revealed)

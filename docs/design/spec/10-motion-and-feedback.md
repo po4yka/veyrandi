@@ -41,8 +41,8 @@ four exceptions to this section:
 of the device, to a touch, and to a scroll
 ([light optics](../overview-visual-foundation.md#light-optics)). This reverses
 the verdict of 2026-10-17 against a device motion read for these two layers
-only; a cover and a chart mark get no parallax. Reduce Motion and Low Power Mode
-stop each response. **Owner decision (2026-11-29):** the speed of a scroll does
+only; a cover and a chart mark get no parallax. Reduce Motion, Low Power Mode,
+and a serious thermal state stop each response. **Owner decision (2026-11-29):** the speed of a scroll does
 not move the light. The first build made the folds lean with that speed; the
 light then jumped to each side, and the owner rejected it. The light stays in
 place while its page scrolls (section 9), and a card changes as it moves under
@@ -50,7 +50,11 @@ the light. The Overview root in a compact width has the responses to a tilt
 and to a touch (2026-11-29). The App target reads the device motion sensor
 only while the light moves; the values stay in memory, and the privacy review
 found no permission, no manifest entry, and no stored value. A tap adds no
-haptic.
+haptic. **Owner decision (2026-12-01):** Settings has one switch, "Tilt and
+touch effects", below the Haptics switch, on by default. While it is off, the
+tilt response, the touch response, and the read of the motion sensor stop; the
+light continues to move. The tilt follows the orientation of the interface, and
+the hero threads of the Overview root have the highlight band of a tilt.
 
 **Owner decision (2026-10-04):** "soft and spring-like" means a soft spring with no
 overshoot for figures, chart marks, layout, and sheets. Only selection indicators

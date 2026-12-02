@@ -35,7 +35,12 @@ enum Motion {
     static let select = Animation.spring(duration: seconds(medium), bounce: selectBounce)
 
     static let lumenDuration = Duration.milliseconds(900)
-    static let lumen = settle(lumenDuration)
+    static let lumen: Animation = {
+        #if DEBUG && os(iOS)
+            if let slow = LumenLaunchArgument.double("overview-probe-slow") { return settle(lumenDuration * slow) }
+        #endif
+        return settle(lumenDuration)
+    }()
 
     static let unitCurve = UnitCurve.bezier(
         startControlPoint: UnitPoint(x: settleCurve.firstX, y: settleCurve.firstY),

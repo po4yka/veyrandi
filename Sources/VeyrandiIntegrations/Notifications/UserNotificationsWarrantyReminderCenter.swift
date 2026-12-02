@@ -37,38 +37,21 @@ public actor UserNotificationsWarrantyReminderCenter: NativeWarrantyReminderSche
     }
 
     private func replaceNow(_ requests: [NativeWarrantyReminderRequest]) async -> Bool {
-        let owned = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.prefix) }
-        center.removePendingNotificationRequests(withIdentifiers: owned)
-        let settings = await center.notificationSettings()
-        guard UserNotificationsPurchaseReminderCenter.permits(settings.authorizationStatus) else { return false }
         let russian = locale.language.languageCode?.identifier == "ru"
-        let planned: [(request: NativeWarrantyReminderRequest, trigger: UNCalendarNotificationTrigger, date: Date)] =
-            requests.compactMap { request in
-                var components = DateComponents(
-                    calendar: Calendar(identifier: .gregorian), timeZone: timeZone, year: request.day.year,
-                    month: request.day.month, day: request.day.day,
-                    hour: UserNotificationsPurchaseReminderCenter.fireHour,
-                    minute: 0)
-                components.calendar?.timeZone = timeZone
-                let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-                return trigger.nextTriggerDate().map { (request, trigger, $0) }
-            }
-        let pending = await NativeNotificationBudget.pending()
-        for (request, trigger, _) in NativeNotificationBudget.kept(
-            planned, for: .warranty, pending: pending, fireDate: \.date)
-        {
+        let planned = requests.map { request in
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = timeZone
+            let components = DateComponents(
+                calendar: calendar, timeZone: timeZone, year: request.day.year, month: request.day.month,
+                day: request.day.day, hour: UserNotificationsPurchaseReminderCenter.fireHour, minute: 0)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
             let content = UNMutableNotificationContent()
             content.title = russian ? "Гарантия" : "Warranty"
             content.body = Self.body(daysLeft: request.daysLeft, russian: russian)
             content.sound = .default
-            do {
-                try await center.add(
-                    UNNotificationRequest(identifier: Self.prefix + request.id, content: content, trigger: trigger))
-            } catch {
-                NativeFailureLog.record("warranty reminder add", error)
-            }
+            return UNNotificationRequest(identifier: Self.prefix + request.id, content: content, trigger: trigger)
         }
-        return true
+        return await NativePendingReminders.replace(planned, for: .warranty, prefix: Self.prefix)
     }
 
     static func body(daysLeft: Int, russian: Bool) -> String {

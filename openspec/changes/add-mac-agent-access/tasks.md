@@ -28,11 +28,12 @@ Host note: whole-package `swift test` fails on this host. Build one test target,
 
 - [x] 5.1 Implement the write flow of design.md for `add_records`, `update_records`, `trash_records`, and `restore` on the app builders, with the preview flag. Verify with server tests for each scenario of "Write tools build complete commands" and "A preview changes nothing".
 - [x] 5.2 Implement `apply` for the 22 entity kinds and reject the other kinds. Verify with server tests for the category-and-budget, review-bound, book-mismatch, and invalid-third-operation scenarios, and with one test that walks each operation kind and checks its accept or reject outcome.
-- [ ] 5.3 Verify the replay, different-input, purged-identifier, stale-entity, unrelated-change, and two-process scenarios with server tests and one `VeyrandiCLITests` process test.
-- [ ] 5.4 Extend `NativeEntryDuplicate.match` to transfers and use it for each row of an add. Verify with `VeyrandiApplicationTests` cases for transfers and with server tests for the three duplicate scenarios.
+- [x] 5.3 Verify the replay, different-input, purged-identifier, stale-entity, unrelated-change, and two-process scenarios with server tests and one `VeyrandiCLITests` process test.
+- [x] 5.4 Extend `NativeEntryDuplicate.match` to transfers and use it for each row of an add. Verify with `VeyrandiApplicationTests` cases for transfers and with server tests for the three duplicate scenarios.
 - [x] 5.5 Record the grant name and reason in the command and enforce the three write limits from the journal and the proposal store. Verify with server tests for the reason, write rate, entity limit, and waiting proposal scenarios.
 
-- [ ] 5.6 Add `origin` to `LedgerEvent` with its wire form, set it with the grant name in `add_records`, and show it in the record detail of `VeyrandiUI`. Verify with `VeyrandiCoreTests` and `VeyrandiPersistenceTests` cases for the value and its round trip, server tests for both scenarios of "Records that an agent created are marked", and the record detail snapshot.
+- [x] 5.6 Add `origin` to `LedgerEvent` with its wire form, set it with the grant name in `add_records`, and show it in the record detail of `VeyrandiUI`. Verify with `VeyrandiCoreTests` and `VeyrandiPersistenceTests` cases for the value and its round trip, server tests for both scenarios of "Records that an agent created are marked", and the record detail snapshot.
+- [x] 5.7 Compare forms of a symbol for the mark of a record that an agent added with the `ios-ui-prototype` skill, and show the selected symbol in the record detail row (owner decision of 2026-12-01). Verify with the recorded decision of the owner and the record origin snapshots.
 
 ## 6. Proposals
 
@@ -40,7 +41,7 @@ Host note: whole-package `swift test` fails on this host. Build one test target,
 
 ## 7. Guidance
 
-- [ ] 7.1 Write the instructions text and the bundled `SKILL.md` with the `writing-for-agents` skill, and serve `skills/list`, `skills/get`, and the skill file read. Verify with server tests that the manifest size and digest match the served bytes and that a client without the extension gets an error for the skill list.
+- [x] 7.1 Write the instructions text and the bundled `SKILL.md` with the `writing-for-agents` skill, and serve `skills/list`, `skills/get`, and the skill file read. Verify with server tests that the manifest size and digest match the served bytes and that a client without the extension gets an error for the skill list.
 
 ## 8. Command-line host
 
@@ -55,35 +56,4 @@ Host note: whole-package `swift test` fails on this host. Build one test target,
 - [x] 9.3 Add the Review page to the sidebar with the waiting count, the changes with values before and after, approve, reject, the outdated state, and the cover that hides the book. Apply the same design, accessibility, and localization checks. Verify with a Mac UI test for each scenario of "Review queue on the Mac".
 - [x] 9.4 Post the change signal after a commit and after a new proposal, and reload `MacLedger` and start its sync cycle on it. Verify with a Mac UI test for both scenarios of "The Mac window follows agent activity" and with a sync test double that the open app sends a change that the agent process committed.
 - [x] 9.5 Review the Mac privacy manifest and entitlements against the change with the `ios-privacy` skill and record the result in `evidence.md`.
-
-## 10. History model
-
-- [ ] 10.1 Extend the origin with the import identifier, source kind, source label, quote, and inferred fields, and remove a field from the inferred set in `NativeRecordEdit` and the entry edit. Verify with `VeyrandiCoreTests` and `VeyrandiApplicationTests` cases for the limits and for the changed-category scenario.
-- [ ] 10.2 Add a test that an event before the opening date of its account changes no balance on any date, and update `docs/domain-model.md` and `docs/data-model.md` with the history boundary and the origin. Verify with the new `VeyrandiCoreTests` case and a manual read of both documents.
-- [ ] 10.3 Extend the import types for agent rows: the transfer row, the origin on each built event, the history boundary issue, the one-sided transfer with the report exclusion, and statement sources before message sources. Verify with `VeyrandiApplicationTests` cases for each, and for the same-line and removed-import scenarios through `bankImportRow`.
-- [ ] 10.4 Add the report option that leaves out imported events and the statement of the report that its rows hold such events, and carry the option through `NativeAnalyticsInput` from one analytics preference. Verify with `VeyrandiCoreTests` cases that a report with the option equals the report of a book without the import.
-- [ ] 10.5 Add the imported case to `CapitalSnapshotOrigin` with its wire form. Verify with a round-trip test and a test that an imported value does not replace a saved value.
-
-## 11. History tools
-
-- [ ] 11.1 Add the import staging store and the tools `history_stage`, `history_check`, and `history_submit`, with the row states, the digit mask, and the three limits, and return imports from `proposals`. Verify with server tests for each scenario of the staging, source, row, boundary, same-line, duplicate, plan, capital value, check, and limit requirements.
-- [ ] 11.2 Write the history import skill with the `writing-for-agents` skill and add the short rules to the instructions. Verify with a server test for the skill list scenario.
-- [ ] 11.3 Add one `VeyrandiCLITests` process test that stages a synthetic statement of 600 rows in two calls, checks it, and submits it. Verify that the book is unchanged and the import is submitted.
-- [ ] 11.4 Update `docs/architecture/integrations.md` with the agent as an import source. Verify with a manual read against design.md.
-
-## 12. History on the Mac
-
-- [ ] 12.1 Add the import review to the Review page: sources, period, counts, totals, balance checks, attention rows first, exclude, include, category change, approve, and reject, with the cover that hides the book, in English and Russian. Apply the design, accessibility, and localization checks of 9.2. Verify with a Mac UI test for each scenario of "The person reviews an import on the Mac".
-- [ ] 12.2 Add the addition in parts, the partly added state, the continue action, and the removal of an import. Verify with `VeyrandiApplicationTests` cases for the continue and removal scenarios and a Mac UI test that relaunches during an addition.
-- [ ] 12.3 Add the history import offer to the window of a book with accounts and no record, and the entry on the Review page. Verify with a Mac UI test for the three scenarios of "The Mac offers history import during setup".
-- [ ] 12.4 Measure the encrypted size of a 500-event command against the sync transport limit and lower the part size when needed; verify with a sync test double that the records and their origin reach a second store. Record the sizes in `evidence.md`.
-
-## 13. History in analytics
-
-- [ ] 13.1 Compare forms of the imported-history mark for charts and tiles with the `ios-ui-prototype` skill against DESIGN.md sections 4 and 5, and record the selected form in design.md. Verify with the recorded decision of the owner.
-- [ ] 13.2 Show the mark in the analytics screens of `VeyrandiUI`, add the preference that excludes imported history, and show the import origin in the record detail, in English and Russian. Apply the `ios-charts`, `ios-accessibility`, and `ios-localization` skills. Verify with the iPhone snapshot and UI lanes for the three scenarios of "Analytics show history and mark it" and for the record detail scenario.
-
-## 14. Integration
-
-- [ ] 14.1 With the go-ahead of the owner, run one history import with Claude Code from a folder of synthetic statements and messages into a synthetic book: stage, check, submit, review on the Mac, approve a part, and remove. Record the client version, the row counts, and the outcome in `evidence.md`.
-- [ ] 14.2 Run `./tools/openspec.sh validate add-mac-agent-access --strict --no-interactive`, the selected checks of `docs/testing.md`, the Mac scheme tests of its Mac ledger section, and the iPhone lanes that the analytics change selects. Record each command, exit code, and log path in `evidence.md`, and map each scenario of both specs to its test or manual check.
+- [x] 9.6 Add a Mac UI test with two books and the open window: a search through the grant of the book that the window does not show returns the records of the book of the grant (owner decision of 2026-12-01: the terminal check of 9.1 with no window is not sufficient). Verify with the Mac runner.

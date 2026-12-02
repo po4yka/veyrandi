@@ -16,14 +16,18 @@ struct CaptureMessageIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, let store = NativeMessageCaptureLocation.store else {
+        guard let store = NativeMessageCaptureLocation.store else {
             return .result(
                 dialog: IntentDialog(LocalizedStringResource("The message could not be saved.", table: "AppIntents")))
         }
         let request = NativeMessageCaptureRequest(
             spaceID: NativeWalletInboxLocation.activeSpace(namespace: nil), text: text, receivedAt: Date())
         do {
-            try store.add(request)
+            guard try store.add(request) else {
+                return .result(
+                    dialog: IntentDialog(
+                        LocalizedStringResource("Amount not available. Nothing was saved.", table: "AppIntents")))
+            }
         } catch {
             return .result(
                 dialog: IntentDialog(LocalizedStringResource("The message could not be saved.", table: "AppIntents")))

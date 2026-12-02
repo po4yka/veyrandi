@@ -260,7 +260,7 @@
     struct NativeChartValueMarker: View {
         static let diameter: CGFloat = 24
         static let dotDiameter: CGFloat = 7
-        static let guideDash: [CGFloat] = [1, 3]
+        nonisolated static let guideDash: [CGFloat] = [1, 3]
 
         var body: some View {
             Circle().fill(.tint)

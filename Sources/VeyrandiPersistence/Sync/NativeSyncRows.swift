@@ -1,6 +1,5 @@
 import Foundation
 import SwiftData
-import VeyrandiApplication
 
 @Model
 final class StoredSyncRow {

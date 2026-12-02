@@ -102,19 +102,25 @@ struct LedgerWireContent: Codable {
     }
 }
 
+struct LedgerWireEventOrigin: Codable {
+    let agent: String
+}
+
 struct LedgerWireEvent: Codable {
     let id: UUID
     let metadata: LedgerWireMetadata
     let dates: LedgerWireDates
     let content: LedgerWireContent
     let bankImportRow: UUID?
+    let origin: LedgerWireEventOrigin?
     init(_ value: LedgerEvent) {
         id = value.id.rawValue; metadata = .init(value.metadata); dates = .init(value.dates)
         content = .init(value.content); bankImportRow = value.bankImportRow
+        origin = value.origin.map { .init(agent: $0.agent) }
     }
     func value(units: [UUID: AccountUnit]) throws -> LedgerEvent {
         try .init(
             id: .init(id), metadata: metadata.value(), dates: dates.value(), content: content.value(units: units),
-            bankImportRow: bankImportRow)
+            bankImportRow: bankImportRow, origin: origin.map { try .init(agent: $0.agent) })
     }
 }

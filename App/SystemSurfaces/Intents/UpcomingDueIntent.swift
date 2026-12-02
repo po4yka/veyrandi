@@ -48,16 +48,30 @@ struct UpcomingDueIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
         let snapshot = SystemSurfaceSnapshotReader.read()
+        let answer: SystemSurfaceUpcoming.DueAnswer
+        if let snapshot, case .ready(let content) = snapshot.state,
+            let today = SystemSurfaceSnippetAnswer.today(snapshot)
+        {
+            answer = content.upcoming.answer(titled: payment.id, on: today, snapshotDay: snapshot.day)
+        } else {
+            answer = .needsUpdate
+        }
         return .result(
-            dialog: dialog(snapshot), view: SystemSurfaceSnippetView(snapshot: snapshot, kind: .due(title: payment.id)))
+            dialog: dialog(snapshot, answer: answer),
+            view: SystemSurfaceSnippetView(snapshot: snapshot, kind: .due(title: payment.id, answer: answer)))
     }
 
-    private func dialog(_ stored: SystemSurfaceSnapshot?) -> IntentDialog {
+    private func dialog(_ stored: SystemSurfaceSnapshot?, answer: SystemSurfaceUpcoming.DueAnswer) -> IntentDialog {
         switch SystemSurfaceIntentAnswer.gate(stored) {
         case .closed(let dialog):
             return dialog
-        case .open(let content, let snapshot):
-            guard let item = SystemSurfaceSnippetAnswer.nextDue(payment.id, in: content, snapshot: snapshot) else {
+        case .open(_, let snapshot):
+            let item: SystemSurfaceUpcoming.Item
+            switch answer {
+            case .payment(let value): item = value
+            case .needsUpdate:
+                return IntentDialog(LocalizedStringResource("Open Veyrandi to see this.", table: "AppIntents"))
+            case .noneDue:
                 return IntentDialog(
                     LocalizedStringResource(
                         "Nothing named \(payment.id) is due in the next 14 days.", table: "AppIntents"))

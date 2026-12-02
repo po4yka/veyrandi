@@ -1,6 +1,8 @@
 #if os(iOS)
     import Foundation
     import Testing
+    import UIKit
+    import VeyrandiApplication
     @testable import VeyrandiUI
 
     struct LumenLoopTests {
@@ -41,27 +43,13 @@
             #expect(loop.time(at: start) == 0)
         }
 
-        @Test(arguments: [true, false], [true, false])
-        func theLoopRunsOnlyOnAVisibleUncoveredPage(covered: Bool, onScreen: Bool) {
-            let runs = LumenLoop.runs(
-                onScreen: onScreen, sceneActive: true, covered: covered, reduceMotion: false, lowPower: false)
-            #expect(runs == (onScreen && !covered))
-        }
-
-        @Test(arguments: [[false, false, false], [true, true, false], [true, false, true]])
-        func theLoopStopsForTheSceneAndTheSystemSettings(state: [Bool]) {
-            let runs = LumenLoop.runs(
-                onScreen: true, sceneActive: state[0], covered: false, reduceMotion: state[1], lowPower: state[2])
-            #expect(!runs)
-        }
-
         @Test(arguments: 0..<64)
-        func aHeroLoopRunsOnlyWithNoStopCondition(mask: Int) {
+        func aLoopRunsOnlyWithNoStopCondition(mask: Int) {
             let flags = (0..<6).map { mask & (1 << $0) != 0 }
-            let hero = LumenLoop.Hero(
+            let loop = LumenLoop.Conditions(
                 onScreen: flags[0], sceneActive: flags[1], covered: flags[2], reduceMotion: flags[3],
                 lowPower: flags[4], hot: flags[5])
-            #expect(hero.runs == (flags[0] && flags[1] && !flags[2] && !flags[3] && !flags[4] && !flags[5]))
+            #expect(loop.runs == (flags[0] && flags[1] && !flags[2] && !flags[3] && !flags[4] && !flags[5]))
         }
 
         @Test func onlyASeriousOrCriticalThermalStateIsHot() {
@@ -84,6 +72,57 @@
             #expect(responses.moment(at: .now).tilt == .zero)
         }
 
+        @Test @MainActor func theSwitchStopsTheReaderAndTheRing() {
+            let reader = LumenLoopTestReader()
+            let responses = LumenOpticsResponses(motion: reader)
+            responses.start()
+            #expect(reader.samples.count == 1)
+            responses.isOn = false
+            responses.start()
+            #expect(reader.samples.isEmpty)
+            responses.touched(at: SIMD2(120, 340))
+            #expect(responses.moment(at: .now).touch.w == 0)
+            responses.isOn = true
+            responses.start()
+            responses.touched(at: SIMD2(120, 340))
+            #expect(reader.samples.count == 1)
+            #expect(responses.moment(at: .now).touch.w == 1)
+        }
+
+        @Test @MainActor func theSwitchIsOnUntilThePersonTurnsItOff() {
+            let preferences = NativeDevicePreferences(store: NativeMemoryPreferenceStore())
+            #expect(preferences.tiltAndTouchEffects)
+            preferences.tiltAndTouchEffects = false
+            #expect(!preferences.tiltAndTouchEffects)
+        }
+
+        @Test(arguments: [
+            (UIInterfaceOrientation.portrait, SIMD3(0.0, -1.0, 0.0), SIMD3(1.0, 0.0, 0.0)),
+            (.landscapeRight, SIMD3(-1.0, 0.0, 0.0), SIMD3(0.0, -1.0, 0.0)),
+            (.portraitUpsideDown, SIMD3(0.0, 1.0, 0.0), SIMD3(-1.0, 0.0, 0.0)),
+            (.landscapeLeft, SIMD3(1.0, 0.0, 0.0), SIMD3(0.0, 1.0, 0.0)),
+        ])
+        @MainActor func aLeanToASideOfTheScreenIsTheSameInEachOrientation(
+            hold: (orientation: UIInterfaceOrientation, down: SIMD3<Double>, right: SIMD3<Double>)
+        ) throws {
+            let back = SIMD3(0.0, 0.0, -1.0)
+            #expect(LumenOpticsResponses.turned(hold.down, to: hold.orientation) == SIMD3(0, -1, 0))
+            #expect(LumenOpticsResponses.turned(hold.right, to: hold.orientation) == SIMD3(1, 0, 0))
+            #expect(LumenOpticsResponses.turned(back, to: hold.orientation) == back)
+            for side in [1.0, -1.0] {
+                let reader = LumenLoopTestReader()
+                let responses = LumenOpticsResponses(motion: reader)
+                responses.start()
+                let sample = try #require(reader.samples.values.first)
+                sample(hold.down, hold.orientation, 10)
+                #expect(responses.moment(at: .now).tilt == .zero)
+                sample(hold.down * cos(0.2) + hold.right * (side * sin(0.2)), hold.orientation, 10.5)
+                let tilt = responses.moment(at: .now).tilt
+                #expect(tilt.x * side > 0.05 && tilt.x * side < 0.2)
+                #expect(abs(tilt.y) < 1e-9)
+            }
+        }
+
         @Test @MainActor func aPageStopsOnlyItsOwnPlaceInTheSharedReader() {
             let reader = LumenLoopTestReader()
             let first = LumenOpticsResponses(motion: reader)
@@ -101,9 +140,9 @@
 
     @MainActor
     private final class LumenLoopTestReader: LumenOpticsMotion {
-        var samples: [ObjectIdentifier: @MainActor (SIMD3<Double>, TimeInterval) -> Void] = [:]
+        var samples: [ObjectIdentifier: Sample] = [:]
 
-        func start(_ owner: ObjectIdentifier, sample: @escaping @MainActor (SIMD3<Double>, TimeInterval) -> Void) {
+        func start(_ owner: ObjectIdentifier, sample: @escaping Sample) {
             samples[owner] = sample
         }
 

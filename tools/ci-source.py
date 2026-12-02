@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Classify the exact event diff and select source checks on GitHub Actions."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+SHA = re.compile(r"[0-9a-f]{40}")
+PROPOSAL = re.compile(
+    rb"openspec/changes/(?!archive/)[a-z0-9][a-z0-9-]*/"
+    rb"(?:\.openspec\.yaml|proposal\.md|design\.md|tasks\.md|specs/(?:[a-z0-9][a-z0-9-]*/)+spec\.md)"
+)
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], stderr=subprocess.PIPE)
+
+
+def event_range():
+    event = os.environ.get("GITHUB_EVENT_NAME")
+    if event not in {"push", "pull_request"}:
+        return None
+    try:
+        payload = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
+        head = os.environ["GITHUB_SHA"]
+        if event == "push":
+            base = payload["before"]
+            if payload["after"] != head:
+                return None
+        else:
+            base = payload["pull_request"]["base"]["sha"]
+            tip = payload["pull_request"]["head"]["sha"]
+            # GitHub checks the proposed merge. Include the entire PR history in the range.
+            if git("show", "-s", "--format=%P", "HEAD").decode().split() != [base, tip]:
+                return None
+        if not all(isinstance(value, str) and SHA.fullmatch(value) for value in (base, head)):
+            return None
+        if base == head or git("rev-parse", "HEAD").decode().strip() != head:
+            return None
+        git("merge-base", "--is-ancestor", base, head)
+        return base, head
+    except (KeyError, TypeError, ValueError, OSError, subprocess.CalledProcessError):
+        return None
+
+
+def mac_build_changed(revisions):
+    if not revisions:
+        return True
+    paths = (
+        "Mac", "MacUITests", "Tests/VeyrandiMacTests", "project.yml", "Veyrandi.xcodeproj", "Package.swift", "Package.resolved",
+        "Sources/VeyrandiCore", "Sources/VeyrandiApplication", "Sources/VeyrandiIntegrations",
+        "Sources/VeyrandiPersistence", "App/NativePersonalSyncComposition.swift", "App/VeyrandiNorn04.icon",
+        "Widgets/Shared/NativeFailureLogSink.swift", "config", ".mise.toml", ".gitattributes",
+        ".github/workflows/ci.yml", ".github/actions/apple-setup", "tools/ci-source.py",
+    )
+    return bool(git("diff", "--name-only", "--no-renames", "-z", *revisions, "--", *paths))
+
+
+def source_scope(revisions):
+    if not revisions:
+        return "full"
+    # A rename is a deletion and an addition. Inspect both paths, both modes and all statuses.
+    entries = git("diff", "--raw", "--no-renames", "-z", *revisions, "--").split(b"\0")[:-1]
+    if not entries or len(entries) % 2:
+        return "full"
+    for meta, path in zip(entries[::2], entries[1::2], strict=True):
+        old, new, _old_oid, _new_oid, status = meta.removeprefix(b":").split()
+        if (status not in {b"A", b"M", b"D"} or not PROPOSAL.fullmatch(path)
+                or {old, new} - {b"100644", b"000000"}):
+            return "full"
+    return "specs"
+
+
+def scan_secrets(revisions):
+    if git("rev-parse", "--is-shallow-repository").strip() != b"false":
+        sys.exit("Fetch complete history before scanning incoming commits.")
+    log_options = "--all --full-history -m"
+    if revisions:
+        base, head = revisions
+        log_options = f"--full-history -m {base}..{head}"
+    return subprocess.call(["gitleaks", "git", "--no-banner", "--redact", "--exit-code", "1",
+                            "--config", ".gitleaks.toml", "--log-opts=" + log_options, "."])
+
+
+def package_key():
+    root = Path.cwd().resolve()
+    graph = json.loads(subprocess.check_output(["swift", "package", "describe", "--type", "json"]))
+    if graph["dependencies"]:
+        return "disabled"
+    inputs = {"Package.swift", "Package.resolved", "tools/check.sh", "tools/ci-source.py",
+              ".github/workflows/ci.yml", ".github/actions/apple-setup/action.yml", ".mise.toml"}
+    target_paths = set()
+    for target in graph["targets"]:
+        directory = Path(target["path"])
+        if (target["type"] not in {"test", "library", "executable"} or directory.is_absolute()
+                or ".." in directory.parts or not directory.parts):
+            return "disabled"
+        if any(not Path(resource["path"]).resolve().is_relative_to(root / directory)
+               for resource in target.get("resources", [])):
+            return "disabled"
+        target_paths.add(directory.as_posix())
+    # Git trees include every source and resource byte, as well as additions, deletions, and modes.
+    paths = sorted(inputs | target_paths)
+    if not target_paths or git("status", "--porcelain", "--untracked-files=normal", "--", *paths).strip():
+        return "disabled"
+    files = git("ls-tree", "-r", "-z", "HEAD", "--", *paths)
+    if not files or any(row.startswith((b"120000 ", b"160000 ")) for row in files.split(b"\0")):
+        return "disabled"
+    identity = [str(root).encode(), files, json.dumps(graph, sort_keys=True).encode()]
+    for command in (["xcrun", "swift", "--version"], ["xcodebuild", "-version"], ["xcode-select", "-p"],
+                    ["xcrun", "--sdk", "macosx", "--show-sdk-path"], ["xcrun", "--sdk", "macosx", "--show-sdk-build-version"],
+                    ["sw_vers", "-buildVersion"], ["uname", "-m"]):
+        identity.append(subprocess.check_output(command).strip())
+    return "swift-package-" + hashlib.sha256(b"\0".join(identity)).hexdigest()
+
+
+def github(path):
+    return json.loads(subprocess.check_output(["gh", "api", path], stderr=subprocess.DEVNULL, timeout=15))
+
+
+def host_key():
+    # A label such as macos-27 tracks new images. Unknown images cannot share check results.
+    values = [os.environ.get(name, "").encode() for name in ("ImageOS", "ImageVersion", "DEVELOPER_DIR")]
+    if not all(values):
+        return "disabled"
+    for cmd in (["sw_vers", "-buildVersion"], ["uname", "-m"], ["xcodebuild", "-version"],
+                ["xcrun", "--sdk", "macosx", "--show-sdk-build-version"],
+                ["xcrun", "--sdk", "iphonesimulator", "--show-sdk-build-version"],
+                ["xcrun", "swift", "--version"], ["swiftlint", "version"], ["xcodegen", "--version"],
+                ["python3", "--version"], ["node", "--version"], ["git", "--version"], ["git", "lfs", "version"]):
+        value = subprocess.check_output(cmd, timeout=5).strip()
+        if not value:
+            return "disabled"
+        values.append(value)
+    return hashlib.sha256(b"\0".join(values)).hexdigest()
+
+
+def reuse_host(key):
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    head = os.environ.get("GITHUB_SHA", "")
+    if (not re.fullmatch(r"[0-9a-f]{64}", key) or repo != "po4yka/veyrandi" or os.environ.get("GITHUB_REF") != "refs/heads/main"
+            or os.environ.get("GITHUB_EVENT_NAME") not in {"schedule", "workflow_dispatch"} or not SHA.fullmatch(head)):
+        return False
+    try:
+        if git("rev-parse", "HEAD").decode().strip() != head:
+            return False
+        prefix = f"repos/{repo}/actions"
+        query = f"branch=main&event=push&status=success&head_sha={head}&per_page=1"
+        for run in github(f"{prefix}/workflows/ci.yml/runs?{query}")["workflow_runs"]:
+            if (run["path"] != ".github/workflows/ci.yml" or run["event"] != "push" or run["head_branch"] != "main"
+                    or run["head_sha"] != head or run["head_repository"]["full_name"] != repo
+                    or run["status"] != "completed" or run["conclusion"] != "success"):
+                continue
+            jobs = github(f'{prefix}/runs/{int(run["id"])}/attempts/{int(run["run_attempt"])}/jobs?per_page=100')["jobs"]
+            host = [job for job in jobs if job["name"] == "Check Apple source and package tests"]
+            if len(host) != 1 or host[0]["status"] != "completed" or host[0]["conclusion"] != "success":
+                continue
+            passed = {step["name"] for step in host[0]["steps"] if step["conclusion"] == "success"}
+            if not {"Check source, specifications, and tests", "Publish verified host identity"} <= passed:
+                continue
+            name = f'host-check-{int(run["run_attempt"])}-{key}'
+            artifacts = github(f'{prefix}/runs/{int(run["id"])}/artifacts?name={name}&per_page=2')["artifacts"]
+            if len(artifacts) == 1 and artifacts[0]["name"] == name and artifacts[0]["expired"] is False:
+                return True
+    except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
+        return False
+    return False
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["scope"]:
+        print(source_scope(event_range()))
+    elif sys.argv[1:] == ["mac-build"]:
+        print("yes" if mac_build_changed(event_range()) else "no")
+    elif sys.argv[1:] == ["secrets"]:
+        sys.exit(scan_secrets(event_range()))
+    elif sys.argv[1:] == ["host-key"]:
+        try:
+            print(host_key())
+        except (OSError, subprocess.SubprocessError):
+            print("disabled")
+    elif len(sys.argv) == 3 and sys.argv[1] == "reuse-host":
+        print("yes" if reuse_host(sys.argv[2]) else "no")
+    elif sys.argv[1:] == ["package-key"]:
+        try:
+            print(package_key())
+        except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
+            print("Cannot establish the package product identity. Build from source.", file=sys.stderr)
+            print("disabled")
+    else:
+        sys.exit("Usage: python3 tools/ci-source.py {scope|mac-build|secrets|host-key|reuse-host KEY|package-key}")

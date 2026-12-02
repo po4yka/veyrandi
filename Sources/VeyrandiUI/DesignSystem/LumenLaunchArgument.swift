@@ -2,10 +2,18 @@
     import Foundation
 
     enum LumenLaunchArgument {
+        static let stopped = Set(string("overview-probe-stop")?.split(separator: ",").map(String.init) ?? [])
+
+        static let tiltPeriod = double("overview-probe-tilt-period")
+
         static func double(_ name: String) -> Double? {
+            string(name).flatMap(Double.init)
+        }
+
+        static func string(_ name: String) -> String? {
             let arguments = ProcessInfo.processInfo.arguments
             guard let index = arguments.firstIndex(of: "-\(name)"), index + 1 < arguments.count else { return nil }
-            return Double(arguments[index + 1])
+            return arguments[index + 1]
         }
     }
 #endif

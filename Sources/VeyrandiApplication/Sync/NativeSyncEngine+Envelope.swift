@@ -1,5 +1,4 @@
 import Foundation
-import VeyrandiCore
 
 extension NativeSyncEngine {
     func seal(_ command: NativeSyncCommand, key: NativeSyncKey, epoch: Int) throws -> NativeSyncEnvelope {

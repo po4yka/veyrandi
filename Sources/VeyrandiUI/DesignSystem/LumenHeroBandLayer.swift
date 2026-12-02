@@ -8,8 +8,9 @@
         var hasSource: Bool { responses != nil }
 
         func value(at date: Date) -> Double? {
-            guard let lean = responses?.moment(at: date).tilt, lean != .zero else { return nil }
-            return min(max(lean.x / LumenOpticsResponses.limit, -1), 1)
+            guard let lean = responses?.moment(at: date).tilt else { return nil }
+            let tilt = min(max(lean.x / LumenOpticsResponses.limit, -1), 1)
+            return LumenHeroBand.presence(tilt: tilt) < LumenHeroBand.least ? nil : tilt
         }
     }
 
@@ -69,19 +70,21 @@
         @ViewBuilder private func layer(_ content: Content, lean: Double?) -> some View {
             if let lean {
                 let center = LumenHeroBand.center(tilt: direction == .rightToLeft ? -lean : lean)
-                content.overlay { band(content, center: center) }.compositingGroup()
+                content.overlay { band(content, center: center, presence: LumenHeroBand.presence(tilt: lean)) }
+                    .compositingGroup()
             } else {
                 content
             }
         }
 
-        @ViewBuilder private func band(_ content: Content, center: Double) -> some View {
+        @ViewBuilder private func band(_ content: Content, center: Double, presence: Double) -> some View {
             if colorScheme == .dark {
-                content.opacity(LumenHeroBand.limit)
+                content.opacity(LumenHeroBand.limit * presence)
                     .mask { LumenHeroBandShape(stops: LumenHeroBandShape.dark, center: center, across: across) }
                     .blendMode(.plusLighter)
             } else {
                 LumenHeroBandShape(stops: LumenHeroBandShape.light, center: center, across: across)
+                    .opacity(presence)
                     .blendMode(.destinationOut)
             }
         }

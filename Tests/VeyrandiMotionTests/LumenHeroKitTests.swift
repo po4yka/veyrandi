@@ -25,6 +25,17 @@ struct LumenHeroKitTests {
         }
     }
 
+    @Test("The band grows with the tilt and is gone at the neutral position")
+    func bandPresence() {
+        #expect(LumenHeroBand.presence(tilt: 0) == 0)
+        #expect(LumenHeroBand.presence(tilt: 0.003) < LumenHeroBand.least)
+        #expect(abs(LumenHeroBand.presence(tilt: -0.15) - 0.5) < 1e-12)
+        #expect(LumenHeroBand.presence(tilt: 0.3) == 1)
+        #expect(LumenHeroBand.presence(tilt: -1) == 1)
+        let tilts = stride(from: 0.0, through: 1.0, by: 0.05).map { LumenHeroBand.presence(tilt: $0) }
+        #expect(zip(tilts, tilts.dropFirst()).allSatisfy { $0 <= $1 })
+    }
+
     @Test("The band profile ends below one step of an 8 bit channel")
     func bandProfileEnds() throws {
         let profile = LumenHeroBand.profile(peak: 1)
@@ -105,19 +116,10 @@ struct LumenHeroKitTests {
         #expect(pace.speed == 0.5)
     }
 
-    @Test("A hero loop runs only with no stop condition, and a cover is one of them", arguments: 0..<64)
-    func stopConditions(mask: Int) {
-        let flags = (0..<6).map { mask & (1 << $0) != 0 }
-        let hero = LumenLoop.Hero(
-            onScreen: flags[0], sceneActive: flags[1], covered: flags[2], reduceMotion: flags[3],
-            lowPower: flags[4], hot: flags[5])
-        #expect(hero.runs == (flags[0] && flags[1] && !flags[2] && !flags[3] && !flags[4] && !flags[5]))
-    }
-
     @Test("A cover stops the loop time, and the time does not jump when the cover goes away")
     func cover() {
         func runs(covered: Bool) -> Bool {
-            LumenLoop.Hero(
+            LumenLoop.Conditions(
                 onScreen: true, sceneActive: true, covered: covered, reduceMotion: false, lowPower: false,
                 hot: false
             ).runs

@@ -19,7 +19,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiApplication: Duplicate detection
 
-- The form shows a hint and still saves. The record that it edits or repeats is not a duplicate. With amount arithmetic the hint reads the sum. (`Sources/VeyrandiApplication/Entry/NativeEntryDuplicate.swift`)
+- The form shows a hint and still saves. The record that it edits or repeats is not a duplicate. With amount arithmetic the hint reads the sum. A transfer is a duplicate of a transfer out of the same account; the return transfer is a separate entry. (`Sources/VeyrandiApplication/Entry/NativeEntryDuplicate.swift`)
 
 ### VeyrandiApplication: Entry defaults
 

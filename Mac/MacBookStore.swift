@@ -15,12 +15,14 @@ struct MacBookStore: Sendable {
     static func location() throws -> (root: URL, test: Bool) {
         let support = try FileManager.default.url(
             for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        #if DEBUG
-            if let key = ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] {
+        if let key = ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] {
+            #if DEBUG
                 guard let id = UUID(uuidString: key) else { throw DomainValidationError.invalidValue("test book") }
                 return (support.appending(path: "Veyrandi/UITests").appending(path: id.uuidString), true)
-            }
-        #endif
+            #else
+                throw DomainValidationError.invalidState("test book requires Debug")
+            #endif
+        }
         return (support.appending(path: "Veyrandi/Personal", directoryHint: .isDirectory), false)
     }
 
@@ -32,6 +34,13 @@ struct MacBookStore: Sendable {
         let registry = try SwiftDataLocalDataRegistry(
             rootURL: root, currentLedgerURL: root.appending(path: "ledger.sqlite"),
             currentSpaceID: SpaceID(identity.spaceID), owner: owner)
+        #if DEBUG
+            if test, ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_SECOND_BOOK"] != nil,
+                try await registry.read().books.count == 1
+            {
+                _ = try await registry.create(try await registry.prepareCreation(name: "Second book"), at: Date())
+            }
+        #endif
         return Self(
             root: root, deviceID: identity.deviceID, owner: owner, registry: registry, cloudAvailable: available)
     }

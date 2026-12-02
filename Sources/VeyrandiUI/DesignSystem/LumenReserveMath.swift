@@ -1,5 +1,3 @@
-import Foundation
-
 struct LumenReserve: Equatable, Sendable {
     static let overLimit = 8
 

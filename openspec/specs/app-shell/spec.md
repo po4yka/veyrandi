@@ -1395,3 +1395,44 @@ The day line SHALL be one adjustable accessibility element with the label "Days 
 
 - **WHEN** no day is selected and the person swipes up
 - **THEN** the first day with a record is selected and VoiceOver reads its date and its amounts
+
+### Requirement: Upcoming payment answer coverage
+A payment shortcut SHALL give a negative answer for the next 14 days only when its snapshot covers that period.
+
+#### Scenario: Upcoming payment answer coverage
+- **WHEN** an older snapshot has no matching payment and ends before the last requested day
+- **THEN** Siri and the snippet indicate that fresh data is needed
+
+### Requirement: Mac ledger audit guarantees
+
+The native Mac app SHALL preserve the selected expense source during a book refresh, display the complete expense in each original currency and refresh a reopened window. It SHALL accept system time zones, resume polling after Low Power Mode and keep grant tokens out of commands that enter shell history.
+
+#### Scenario: Archived source
+
+- **WHEN** the source of an open expense draft becomes unavailable
+- **THEN** saving requires an explicit source choice
+
+#### Scenario: Split payment
+
+- **WHEN** one expense uses two accounts
+- **THEN** the journal shows the complete expense amount
+
+#### Scenario: Reopen after an external write
+
+- **WHEN** the person opens a window after an external edit with all windows closed
+- **THEN** the window shows the current balance
+
+#### Scenario: System time zone alias
+
+- **WHEN** the device uses a valid time zone alias
+- **THEN** the person can record a dated expense
+
+#### Scenario: Resume polling
+
+- **WHEN** Low Power Mode ends in an active synced book
+- **THEN** periodic polling resumes
+
+#### Scenario: Connect an agent
+
+- **WHEN** the person copies a connection command
+- **THEN** the command contains no grant token and accepts it separately

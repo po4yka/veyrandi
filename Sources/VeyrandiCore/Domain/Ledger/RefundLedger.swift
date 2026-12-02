@@ -52,6 +52,7 @@ extension LedgerEvent {
                 annotations: .init(
                     note: basis.note, conversionRates: basis.conversionRates,
                     transferTopology: basis.transferTopology, excludedFromReports: basis.excludedFromReports,
-                    place: basis.place, settles: basis.settles, refundLinks: links)), bankImportRow: bankImportRow)
+                    place: basis.place, settles: basis.settles, refundLinks: links)), bankImportRow: bankImportRow,
+            origin: origin)
     }
 }

@@ -102,7 +102,7 @@ public struct NativeWalletInbox: Sendable {
             NativeFailureLog.record("wallet inbox new entry", error)
         }
         let repeated = entries.contains { known in
-            guard let capture else { return false }
+            guard known.spaceID == entry.spaceID, let capture else { return false }
             do {
                 return try capture.isRepeat(of: known.capture())
             } catch {

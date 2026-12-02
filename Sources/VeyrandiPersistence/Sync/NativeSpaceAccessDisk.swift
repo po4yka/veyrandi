@@ -11,10 +11,13 @@ public struct NativeSpaceAccessDisk: NativeSpaceAccessStore {
 
     public func read(spaceID: SpaceID) throws -> NativeSpaceAccessRecord? {
         let url = file(spaceID)
-        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .secondsSince1970
-        return try decoder.decode(NativeSpaceAccessRecord.self, from: Data(contentsOf: url))
+        do {
+            return try decoder.decode(NativeSpaceAccessRecord.self, from: Data(contentsOf: url))
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        }
     }
 
     public func save(_ record: NativeSpaceAccessRecord) throws {

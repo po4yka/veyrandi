@@ -12,6 +12,7 @@ the decisions here. Each entry names the file that holds the code.
 ### Card tests
 
 - The test runs in the iOS unit lane because the app loads the glyphs on iOS. (`Tests/VeyrandiCardTests/GlyphTests.swift`)
+- In a virtual machine a render test draws the card and then cancels before text recognition. Vision cannot load the accurate recognizer there, and the fast level misreads the euro sign and Cyrillic text. A Mac that is not a virtual machine runs the recognition. (`Tests/VeyrandiCardTests/DifferenceRenderSupport.swift`)
 
 ### Localization
 

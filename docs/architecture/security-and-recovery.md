@@ -302,6 +302,7 @@ one book and one level: read, propose, or edit. A local agent starts the Mac app
 executable in agent mode and uses its standard streams; there is still no
 network endpoint. The token comes from the environment of that process, and each
 request checks it again, so a revocation ends the access at the next request.
+The connection command starts a bundled script. The script reads the token with terminal echo off and passes it to the selected client. Shell history holds only the script path and client name.
 The time of the last request of a grant is a separate device file, so the agent
 process never writes the grant file. What an agent reads leaves the device for
 the model provider of that agent. This is an authorized disclosure outside the

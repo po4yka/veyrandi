@@ -59,6 +59,7 @@
                             .accessibilityIdentifier("native.transaction.summary")
                             .modifier(NativeRecordAuthorLoad(event: event.id))
                         NativeRecordAuthorRow(event: event.id)
+                        NativeRecordOriginRow(origin: event.origin)
                     }
                     NativeRecordLifeTimeSection(event: event)
                     recordContext(event)

@@ -14,7 +14,10 @@
         var moves: Bool { !reduceMotion }
 
         var runs: Bool {
-            LumenLoop.Hero(
+            #if DEBUG
+                if LumenLaunchArgument.stopped.contains("hero") { return false }
+            #endif
+            return LumenLoop.Conditions(
                 onScreen: appeared && visible, sceneActive: scenePhase == .active, covered: cover?.isCovered ?? false,
                 reduceMotion: reduceMotion, lowPower: lowPower, hot: hot
             ).runs
@@ -48,8 +51,6 @@
         @State private var loop = LumenLoop()
         @State private var pace: LumenHeroPace
 
-        static var frame: Double { 1.0 / 30.0 }
-
         init(speed: Double = 1, enabled: Bool = true, @ViewBuilder content: @escaping (Double?) -> Content) {
             self.speed = speed
             self.enabled = enabled
@@ -61,8 +62,8 @@
             let moves = enabled && gate.moves
             let runs = enabled && gate.runs
             gate.watch(
-                TimelineView(.animation(minimumInterval: Self.frame, paused: !runs)) { timeline in
-                    content(moves ? pace.time(at: loop.time(at: timeline.date)) : nil)
+                LumenClockView(paused: !runs) { date in
+                    content(moves ? pace.time(at: loop.time(at: date)) : nil)
                 }
             )
             .onChange(of: runs, initial: true) { _, runs in loop.set(running: runs, at: .now) }

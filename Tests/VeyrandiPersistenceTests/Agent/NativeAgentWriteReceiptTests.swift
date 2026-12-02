@@ -91,6 +91,7 @@ struct NativeAgentWriteReceiptTests {
         let refused = try await NativeAgentFixture.call(server(afterPurge), "add_records", input)
         #expect(refused.failure?["code"] == "conflict")
         #expect(refused.failure?["items"] == ["operationId"])
+        #expect(refused.failure?["message"]?.text?.contains("Use a new operationId") == true)
         #expect(try await afterPurge.read(spaceID: fixture.space).ledger.events.isEmpty)
     }
 

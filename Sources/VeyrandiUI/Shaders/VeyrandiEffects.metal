@@ -33,14 +33,6 @@ static float veyrandiNoise(float value) {
     return color * half(keep);
 }
 
-/// Frost grain: the grain of the frost reveal alone, as a black mask that darkens what is under it as much as
-/// the frost does. A page with UIKit views cannot go through a layer effect, so it blurs with the system blur
-/// under this mask.
-[[ stitchable ]] half4 veyrandiGrain(float2 position, half4 color, float progress) {
-    float grain = veyrandiHash(floor(position * 1.5));
-    return half4(0.0h, 0.0h, 0.0h, half(0.55 * clamp(progress, 0.0, 1.0) * grain));
-}
-
 /// Ink bleed: the colored part grows from its left edge with an irregular leading edge. At progress 0 nothing
 /// shows; at progress 1 the whole part shows.
 [[ stitchable ]] half4 veyrandiInk(float2 position, half4 color, float progress, float2 size) {

@@ -6,8 +6,6 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
-  # Preparation owns semantic analysis once and publishes the compiled discovery; each native child builds its own products from the same source.
-  # Each night analyzes all files because a hosted runner keeps nothing between runs.
   schedule:
     - cron: "37 1 * * *"
   workflow_dispatch:
@@ -30,14 +28,83 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 
 jobs:
-  source:
-    name: Check source and Release boundaries
+  route:
+    name: Select source checks
     if: >-
       ${{ (github.event_name != 'pull_request' || (
         !github.event.pull_request.draft &&
         github.event.pull_request.head.repo.full_name == github.repository &&
         github.event.pull_request.user.login != 'dependabot[bot]' &&
         github.event.pull_request.user.login != 'renovate[bot]')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      scope: ${{ steps.route.outputs.scope }}
+      mac_build: ${{ steps.route.outputs.mac_build }}
+    steps:
+      - name: Check out both sides of the change
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select the source scope
+        id: route
+        timeout-minutes: 2
+        run: |
+          scope=$(python3 tools/ci-source.py scope)
+          case "$scope" in specs|full) ;; *) exit 1 ;; esac
+          echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          mac_build=$(python3 tools/ci-source.py mac-build)
+          case "$mac_build" in yes|no) ;; *) exit 1 ;; esac
+          echo "mac_build=$mac_build" >> "$GITHUB_OUTPUT"
+
+  portable:
+    name: Check repository contracts
+    needs: route
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    steps:
+      - name: Check out source and scan history
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          lfs: ${{ needs.route.outputs.scope == 'full' }}
+      - name: Install pinned repository tools
+        timeout-minutes: 5
+        uses: ./.github/actions/install-tools
+        with:
+          version: 2026.11.7
+          tools: ${{ needs.route.outputs.scope == 'specs' && 'node python gitleaks' || 'node python gitleaks actionlint zizmor ruff shellcheck git-lfs' }}
+          cache: true
+          save: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+      - name: Install locked workflow dependencies
+        timeout-minutes: 5
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check the selected repository contracts
+        timeout-minutes: 65
+        env:
+          MODE: ${{ needs.route.outputs.scope == 'specs' && 'specs' || 'portable' }}
+        run: ./tools/check.sh "$MODE"
+      - name: Retain portable check logs
+        if: failure()
+        timeout-minutes: 3
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: portable-check-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .local-output/check/*.log
+          include-hidden-files: true
+          retention-days: 7
+
+  source:
+    name: Check Apple source and package tests
+    needs: route
+    if: ${{ needs.route.outputs.scope == 'full' }}
+    permissions:
+      contents: read
+      actions: read
     runs-on: xcode-27
     timeout-minutes: 350
     defaults:
@@ -48,36 +115,94 @@ jobs:
         timeout-minutes: 5
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: ${{ github.event_name == 'push' && '0' || '2' }}
           persist-credentials: false
           lfs: true
       - name: Set up pinned Apple tools
         timeout-minutes: 10
         uses: ./.github/actions/apple-setup
-      - name: Install locked workflow dependencies
+        with:
+          tools: xcodegen swiftlint python node git-lfs
+      - name: Identify the hosted image and tools
+        id: host
+        if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !inputs.record_snapshots }}
+        timeout-minutes: 2
+        run: |
+          key=$(python3 tools/ci-source.py host-key)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - name: Find a successful host check for this main revision
+        id: reuse
+        if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+        timeout-minutes: 2
+        env:
+          HOST_KEY: ${{ steps.host.outputs.key }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          hit=$(python3 tools/ci-source.py reuse-host "$HOST_KEY")
+          echo "hit=$hit" >> "$GITHUB_OUTPUT"
+      - name: Identify compatible native package products
+        id: package
+        if: ${{ steps.reuse.outputs.hit != 'yes' }}
+        timeout-minutes: 2
+        run: |
+          key=$(python3 tools/ci-source.py package-key)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - name: Restore exact host test products
+        id: restore
+        if: ${{ steps.package.outcome == 'success' && steps.package.outputs.key != 'disabled' }}
         timeout-minutes: 5
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.package.outputs.key }}
+          path: .build/out/Products/Debug
       - name: Check source, specifications, and tests
+        id: checks
+        if: ${{ steps.reuse.outputs.hit != 'yes' }}
         timeout-minutes: 65
-        run: python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh
-      - name: Verify that Release excludes development galleries
-        if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
-        timeout-minutes: 20
-        run: python3 tools/ci-ios.py run-phase --phase release -- ./tools/verify-release.sh
-      - name: Retain compact test diagnostics
-        if: always()
-        timeout-minutes: 3
-        uses: ./.github/actions/retain-ios-results
+        env:
+          VEYRANDI_PACKAGE_CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
+        run: python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh host
+      - name: Build the affected Mac app and its tests
+        if: ${{ github.event_name == 'pull_request' && needs.route.outputs.mac_build == 'yes' }}
+        timeout-minutes: 35
+        run: |
+          xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme VeyrandiMac \
+            -configuration Debug -destination 'platform=macOS' \
+            -derivedDataPath .local-output/mac-pr \
+            -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
+            VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- \
+            build-for-testing
+          xcodebuild test-without-building -destination 'platform=macOS' \
+            -xctestrun .local-output/mac-pr/Build/Products/VeyrandiMac_*.xctestrun \
+            -only-testing:VeyrandiMacTests
+      - name: Write the verified host identity
+        id: proof
+        if: ${{ steps.checks.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.host.outputs.key != 'disabled' }}
+        env:
+          HOST_KEY: ${{ steps.host.outputs.key }}
+        run: printf '%s\n' "$HOST_KEY" > .local-output/host-check.txt
+      - name: Publish verified host identity
+        continue-on-error: true
+        if: ${{ steps.proof.outcome == 'success' }}
+        timeout-minutes: 2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          phase: compact
-          suffix: source
-      - name: Export failed-test image and text diagnostics
-        if: always()
+          name: host-check-${{ github.run_attempt }}-${{ steps.host.outputs.key }}
+          path: .local-output/host-check.txt
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: Exclude coverage counters from the package cache
+        id: strip-coverage
+        if: ${{ steps.checks.outcome == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.package.outputs.key != 'disabled' && steps.restore.outputs.cache-hit != 'true' }}
+        timeout-minutes: 1
+        run: rm -rf .build/out/Products/Debug/codecov
+      - name: Save verified host test products
+        if: ${{ steps.strip-coverage.outcome == 'success' }}
         timeout-minutes: 5
-        uses: ./.github/actions/retain-ios-results
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          phase: failures
-          suffix: source
+          key: ${{ steps.package.outputs.key }}
+          path: .build/out/Products/Debug
       - name: Retain test results and diagnostics
         if: always()
         timeout-minutes: 10
@@ -86,20 +211,21 @@ jobs:
           phase: full
           suffix: source
 
-  prepare:
-    name: Analyze once and prepare signed native inventory
-    needs: source
-    # Native lanes run nightly and on manual request only; PRs and pushes use targeted local runs.
+  release:
+    name: Check Release boundaries
     if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+    env:
+      VEYRANDI_SHARED_PROJECT_CHECK: '1'
     runs-on: xcode-27
-    timeout-minutes: 350
-    defaults:
-      run:
-        shell: bash
+    timeout-minutes: 95
     steps:
       - name: Check out source
         timeout-minutes: 5
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: lfs.fetchexclude
+          GIT_CONFIG_VALUE_0: SnapshotTests/Baselines/**
         with:
           fetch-depth: 2
           persist-credentials: false
@@ -107,6 +233,129 @@ jobs:
       - name: Set up pinned Apple tools
         timeout-minutes: 10
         uses: ./.github/actions/apple-setup
+        with:
+          tools: python
+      - name: Verify that Release excludes development galleries
+        timeout-minutes: 65
+        run: python3 tools/ci-ios.py run-phase --phase release -- ./tools/verify-release.sh
+      - name: Retain Release build log
+        if: always()
+        timeout-minutes: 5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-log-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .local-output/release-build.log
+          include-hidden-files: true
+          retention-days: 7
+
+  semantic:
+    name: Analyze macOS compiler inputs
+    if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+    env:
+      VEYRANDI_SHARED_PROJECT_CHECK: '1'
+    runs-on: xcode-27
+    timeout-minutes: 290
+    steps:
+      - name: Check out source
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: lfs.fetchexclude
+          GIT_CONFIG_VALUE_0: SnapshotTests/Baselines/**
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: true
+      - name: Set up pinned Apple tools
+        timeout-minutes: 10
+        uses: ./.github/actions/apple-setup
+        with:
+          tools: swiftlint python
+      - name: Build and analyze host compiler inputs
+        timeout-minutes: 245
+        run: python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh --platform host
+      - name: Retain test results and diagnostics
+        if: always()
+        timeout-minutes: 10
+        uses: ./.github/actions/retain-ios-results
+        with:
+          phase: full
+          suffix: host-analysis
+
+  ios-semantic:
+    # One job analyzes about 9 files a minute, so the whole iOS inventory does not fit one job.
+    # Preparation analyzes part 1; these jobs analyze parts 2 to 4 of the same file order.
+    name: Analyze iOS compiler inputs ${{ matrix.shard }} of 4
+    if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+    env:
+      VEYRANDI_SHARED_PROJECT_CHECK: '1'
+    runs-on: xcode-27
+    timeout-minutes: 290
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [2, 3, 4]
+    steps:
+      - name: Check out source
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: lfs.fetchexclude
+          GIT_CONFIG_VALUE_0: SnapshotTests/Baselines/**
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: true
+      - name: Set up pinned Apple tools
+        timeout-minutes: 10
+        uses: ./.github/actions/apple-setup
+        with:
+          tools: swiftlint python
+      - name: Build and analyze one part of the iOS compiler inputs
+        timeout-minutes: 245
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh --platform ios --shard "$SHARD/4"
+      - name: Retain test results and diagnostics
+        if: always()
+        timeout-minutes: 10
+        uses: ./.github/actions/retain-ios-results
+        with:
+          phase: full
+          suffix: ios-analysis-${{ matrix.shard }}
+
+  prepare:
+    name: Analyze iOS and prepare signed native inventory
+    # Native lanes run nightly and on manual request only; PRs and pushes use targeted local runs.
+    if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+    env:
+      VEYRANDI_SHARED_PROJECT_CHECK: '1'
+    runs-on: xcode-27
+    timeout-minutes: 350
+    outputs:
+      discovery-id: ${{ steps.discovery.outputs.artifact-id }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out source
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: lfs.fetchexclude
+          GIT_CONFIG_VALUE_0: SnapshotTests/Baselines/**
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: true
+      - name: Set up pinned Apple tools
+        timeout-minutes: 10
+        uses: ./.github/actions/apple-setup
+        with:
+          tools: swiftlint python
       - name: Bind current source and host
         timeout-minutes: 2
         run: python3 tools/ci-ios.py identity --output .local-output/ci-identity.json
@@ -116,9 +365,9 @@ jobs:
       - name: Build all test targets and run Swift semantic analysis
         # Keep admitted analysis at 240 minutes; allow the phase cleanup.
         timeout-minutes: 245
-        run: python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh
+        run: python3 tools/ci-ios.py run-phase --phase semantic -- ./tools/analyze.sh --platform ios --shard 1/4
       - name: Sign and discover all eleven test targets
-        timeout-minutes: 35
+        timeout-minutes: 55
         run: python3 tools/ci-ios.py prepare --identity .local-output/ci-identity.json
       - name: Recover only this job's owned Simulator
         if: always()
@@ -129,6 +378,7 @@ jobs:
         timeout-minutes: 3
         run: python3 tools/ci-ios.py retain-analysis --identity .local-output/ci-identity.json
       - name: Publish the compiled discovery for the native lanes
+        id: discovery
         timeout-minutes: 5
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -144,13 +394,6 @@ jobs:
         with:
           phase: compact
           suffix: prepare
-      - name: Export failed-test image and text diagnostics
-        if: always()
-        timeout-minutes: 5
-        uses: ./.github/actions/retain-ios-results
-        with:
-          phase: failures
-          suffix: prepare
       - name: Retain test results and diagnostics
         if: always()
         timeout-minutes: 10
@@ -160,10 +403,13 @@ jobs:
           suffix: prepare
 
   native:
-    name: Native ${{ matrix.lane }}
+    name: Native ${{ matrix.group }}
     needs: prepare
     # Native lanes run nightly and on manual request only; PRs and pushes use targeted local runs.
     if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+    permissions:
+      contents: read
+      actions: read
     runs-on: xcode-27
     timeout-minutes: 300
     defaults:
@@ -172,11 +418,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [ui-0, ui-1, ui-2, ui-3, ui-4, ui-5, ui-6, ui-7, unit, e2e, snapshot, ipad]
+        include:
+          - {group: ui-a, first: ui-0, second: ui-1}
+          - {group: ui-b, first: ui-2, second: ui-3}
+          - {group: ui-c, first: ui-4, second: ui-5}
+          - {group: ui-d, first: ui-6, second: ui-7}
+          - {group: unit-e2e, first: unit, second: e2e}
+          - {group: snapshot-ipad, first: snapshot, second: ipad}
     steps:
       - name: Check out source
         timeout-minutes: 5
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: ${{ matrix.group == 'snapshot-ipad' && '0' || '1' }}
+          GIT_CONFIG_KEY_0: lfs.fetchexclude
+          GIT_CONFIG_VALUE_0: SnapshotTests/Baselines/**
         with:
           fetch-depth: ${{ github.event_name == 'push' && '0' || '2' }}
           persist-credentials: false
@@ -184,6 +440,8 @@ jobs:
       - name: Set up pinned Apple tools
         timeout-minutes: 10
         uses: ./.github/actions/apple-setup
+        with:
+          tools: python
       - name: Bind current source and host
         timeout-minutes: 2
         run: python3 tools/ci-ios.py identity --output .local-output/ci-identity.json
@@ -194,29 +452,47 @@ jobs:
         timeout-minutes: 5
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ci-discovery-${{ github.run_id }}-${{ github.run_attempt }}
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
+          artifact-ids: ${{ needs.prepare.outputs.discovery-id }}
+          merge-multiple: true
           path: .local-output/ci-inputs
-      - name: Build signed products for this lane
+      - name: Measure space before build and test
+        timeout-minutes: 1
+        run: df -h .
+      - name: Build signed products for this group
+        id: build
         timeout-minutes: 80
         run: python3 tools/ci-ios.py prepare --identity .local-output/ci-identity.json --plan-from .local-output/ci-inputs
+      - name: Measure space after the group build
+        timeout-minutes: 1
+        run: df -h .
       - name: Run exact compiled native inventory
+        id: first
         timeout-minutes: 55
         env:
-          VEYRANDI_CI_LANE: ${{ matrix.lane }}
+          VEYRANDI_CI_LANE: ${{ matrix.first }}
+        run: python3 tools/ci-ios.py execute --identity .local-output/ci-identity.json --lane "$VEYRANDI_CI_LANE"
+      - name: Run second compiled native inventory
+        id: second
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 55
+        env:
+          VEYRANDI_CI_LANE: ${{ matrix.second }}
         run: python3 tools/ci-ios.py execute --identity .local-output/ci-identity.json --lane "$VEYRANDI_CI_LANE"
       - name: Recover only this job's owned Simulator
         if: always()
         timeout-minutes: 5
         run: python3 tools/ci-ios.py cleanup-device --identity .local-output/ci-identity.json
-      - name: Publish this lane's result receipt
+      - name: Publish the group result receipts
         if: always()
         timeout-minutes: 5
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ci-lane-${{ matrix.lane }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .local-output/ci-facts/results/${{ matrix.lane }}.json
+          name: ci-group-${{ matrix.group }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .local-output/ci-facts/results/*.json
           include-hidden-files: true
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 7
       - name: Retain compact test diagnostics
         if: always()
@@ -224,94 +500,69 @@ jobs:
         uses: ./.github/actions/retain-ios-results
         with:
           phase: compact
-          suffix: ${{ matrix.lane }}
+          suffix: ${{ matrix.first }}
       - name: Export failed-test image and text diagnostics
         if: always()
         timeout-minutes: 5
         uses: ./.github/actions/retain-ios-results
         with:
           phase: failures
-          suffix: ${{ matrix.lane }}
-      - name: Retain test results and diagnostics
-        if: always()
-        timeout-minutes: 10
-        uses: ./.github/actions/retain-ios-results
-        with:
-          phase: full
-          suffix: ${{ matrix.lane }}
-
-  finalize:
-    name: Verify exact union and release owned products
-    needs: [source, prepare, native]
-    if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
-    runs-on: xcode-27
-    timeout-minutes: 120
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Check out source
-        timeout-minutes: 5
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: ${{ github.event_name == 'push' && '0' || '2' }}
-          persist-credentials: false
-          lfs: true
-      - name: Set up pinned Apple tools
-        timeout-minutes: 10
-        uses: ./.github/actions/apple-setup
-      - name: Bind current source and host
-        timeout-minutes: 2
-        run: python3 tools/ci-ios.py identity --output .local-output/ci-identity.json
-      - name: Create private current-attempt cache
-        timeout-minutes: 2
-        run: python3 tools/ci-ios.py initialize --identity .local-output/ci-identity.json
-      - name: Receive the compiled discovery
-        timeout-minutes: 5
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ci-discovery-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .local-output/ci-inputs
-      - name: Receive every lane result receipt
-        timeout-minutes: 5
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: ci-lane-*-${{ github.run_id }}-${{ github.run_attempt }}
-          merge-multiple: true
-          path: .local-output/ci-inputs/results
-      - name: Verify every child and release current-attempt products
-        if: always()
-        timeout-minutes: 15
-        env:
-          VEYRANDI_SOURCE_RESULT: ${{ needs.source.result }}
-          VEYRANDI_PREPARE_RESULT: ${{ needs.prepare.result }}
-          VEYRANDI_NATIVE_RESULT: ${{ needs.native.result }}
-        run: python3 tools/ci-ios.py finalize --identity .local-output/ci-identity.json --inputs .local-output/ci-inputs
-      - name: Retain compact test diagnostics
+          suffix: ${{ matrix.first }}
+          lane-failed: ${{ steps.first.outcome == 'failure' }}
+      - name: Retain second compact test diagnostics
         if: always()
         timeout-minutes: 3
         uses: ./.github/actions/retain-ios-results
         with:
           phase: compact
-          suffix: finalize
-      - name: Export failed-test image and text diagnostics
+          suffix: ${{ matrix.second }}
+      - name: Export second failed-test image and text diagnostics
         if: always()
         timeout-minutes: 5
         uses: ./.github/actions/retain-ios-results
         with:
           phase: failures
-          suffix: finalize
+          suffix: ${{ matrix.second }}
+          lane-failed: ${{ steps.second.outcome == 'failure' }}
       - name: Retain test results and diagnostics
         if: always()
         timeout-minutes: 10
         uses: ./.github/actions/retain-ios-results
         with:
           phase: full
-          suffix: finalize
+          suffix: ${{ matrix.group }}
+
+  finalize:
+    name: Verify test inventory and native coverage
+    needs: [route, portable, source, release, semantic, ios-semantic, prepare, native]
+    if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check required job results
+        timeout-minutes: 1
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
+      - name: Check out source
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify successful producers and their exact result union
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISCOVERY_ARTIFACT_ID: ${{ needs.prepare.outputs.discovery-id }}
+        run: python3 tools/finalize-hosted.py
 
   record:
     name: Create screenshot review candidates
-    needs: source
+    needs: [portable, source]
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.record_snapshots }}
     runs-on: xcode-27
     timeout-minutes: 200
@@ -329,6 +580,8 @@ jobs:
       - name: Set up pinned Apple tools
         timeout-minutes: 10
         uses: ./.github/actions/apple-setup
+        with:
+          tools: xcodegen python
       - name: Bind current source and host
         timeout-minutes: 2
         run: python3 tools/ci-ios.py identity --output .local-output/ci-identity.json
@@ -356,13 +609,6 @@ jobs:
         uses: ./.github/actions/retain-ios-results
         with:
           phase: compact
-          suffix: recording
-      - name: Export failed-test image and text diagnostics
-        if: always()
-        timeout-minutes: 5
-        uses: ./.github/actions/retain-ios-results
-        with:
-          phase: failures
           suffix: recording
       - name: Retain test results and diagnostics
         if: always()

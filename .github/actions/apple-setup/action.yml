@@ -1,5 +1,9 @@
 name: Pinned Apple tools
 description: Verify the Xcode that the workflow selects with DEVELOPER_DIR on the GitHub-hosted runner, verify its SDK, and install the repository tools.
+inputs:
+  tools:
+    description: Space-separated tools from the pinned project configuration
+    required: true
 runs:
   using: composite
   steps:
@@ -16,7 +20,9 @@ runs:
         xcrun xcodebuild -version
         xcrun swift --version
     - name: Install pinned tools
-      uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      uses: ./.github/actions/install-tools
       with:
         version: 2026.11.7
-        cache: false
+        tools: ${{ inputs.tools }}
+        cache: true
+        save: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}

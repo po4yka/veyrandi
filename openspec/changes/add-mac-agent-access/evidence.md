@@ -577,3 +577,275 @@ Recorded and not changed:
 - The digest comparison is not constant-time. The token has 256 random bits and the access is local.
 
 Not checked: the entitlements of a signed build, the App Store privacy answers, and the current Apple page of required-reason categories (the review used the five categories that the `privacy-reasons` rule holds).
+
+## Write checks: repeated writes, stale entities, and duplicate transfers (2026-12-01)
+
+Base: `main` at `d87537d1b`, branch `feat/agent-write-checks`. Logs are in `.local-output/add-mac-agent-access/` of the main checkout.
+
+### Task 5.4: duplicate check for transfers
+
+`NativeEntryDuplicate.match` returned no match for a transfer. It now compares a transfer with the active transfers of the same date and amount that take the money out of the same account. The return transfer, an expense of the same amount, and the fee of a transfer are not matches. The entry form of the app uses the same function, so its duplicate hint now also shows for a transfer; the hint does not block Save. `docs/adr/0022-entry.md` holds the rule.
+
+| Scenario | Test | Result |
+| --- | --- | --- |
+| Transfer match of the function | `NativeEntryDuplicateTests.aSameDaySameAmountTransferFromTheAccountIsAPossibleDuplicate` | passed |
+| Statement imported two times: ten rows, ten records named, ten records in the book | `NativeAgentWriteToolsTests.likelyDuplicatesStopAnAddUnlessARowAllowsIt` | passed |
+| Intended duplicate | the same test, and for a transfer `NativeAgentWriteGuardTests.aRepeatedTransferIsADuplicateAndTheReturnTransferIsNot` | passed |
+| Permission for one row only: the error names the second row | `NativeAgentWriteToolsTests.likelyDuplicatesStopAnAddUnlessARowAllowsIt` | passed |
+| A transfer sent two times: the error names the row and its record; the return transfer commits | `NativeAgentWriteGuardTests.aRepeatedTransferIsADuplicateAndTheReturnTransferIsNot` | passed |
+
+The check reads the book of the commit attempt: `NativeAgentWrite` builds the add again from a new read after a conflict of the read basis.
+
+### Task 5.3: repeated writes and stale entities
+
+| Scenario | Test | Result |
+| --- | --- | --- |
+| Request sent again; identifier used for a different input | `NativeAgentWriteToolsTests.aRepeatedWriteChangesNothingAndADifferentInputConflicts` | passed |
+| Identifier that the book purged: conflict on `operationId`, and the message tells the agent to use a new identifier | `NativeAgentWriteReceiptTests.reopeningAfterALostCommitReplyRecoversTheResultUntilPurge` | passed |
+| Entity changed in the Mac window: the conflict names the record and its current revision, and the record holds the edit of the person | `NativeAgentWriteGuardTests.anEditOfThePersonStopsAStaleWriteAndAnUnrelatedChangeDoesNot` | passed |
+| Unrelated change in the Mac window: the change of the agent commits | the same test | passed |
+| Two agent processes: the book holds both records | `VeyrandiCLIAgentTests.twoAgentProcessesBothAddTheirRecords`, with two `veyrandi mcp` processes | passed |
+
+In the new stale-entity test the agent server has its own handle on the store files, and the edits of the person go through a second handle, as the Mac window and an agent process do. The Mac window itself was not open in a test.
+
+### Commands
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Package builds | `swift build --target` for `VeyrandiApplicationTests`, `VeyrandiPersistenceTests`, `VeyrandiCLITests`, and `swift build --product veyrandi` | 0, 0, 0, 0 | built | `writes-build-*.log` |
+| Duplicate match | the Swift Testing helper on `VeyrandiApplicationTests` with the filter `NativeEntryDuplicateTests\|NativeEntryRepeatSourceTests` | 0 | 8 tests in 2 suites passed | `writes-test-VeyrandiApplicationTests.log` |
+| Agent server | the same helper on `VeyrandiPersistenceTests` with the filter `NativeAgent` | 0 | 89 tests in 16 suites passed | `writes-test-VeyrandiPersistenceTests.log` |
+| Command-line host | the same helper on `VeyrandiCLITests` with the filter `VeyrandiCLIAgentTests` | 0 | 5 tests in 1 suite passed | `writes-test-VeyrandiCLITests.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `writes-lint.log` |
+| Tool tests | `mise exec -- python3 tools/run-python-tests.py` | 0 | 537 tests, no failure | `writes-python-tests.log` |
+| Project | `mise exec -- python3 tools/verify-project.py` | 0 | `Xcode project matches project.yml.` | none |
+
+Each bundle ran through `swiftpm-testing-helper` of the selected Xcode, because `swift test` builds each test target and `VeyrandiUI` does not build with the package tools on this Mac.
+
+Not checked: the duplicate hint of a transfer on a Simulator, and the complete `VeyrandiApplicationTests` bundle.
+
+## Origin of a record that an agent added (2026-12-01)
+
+Base: `main` at `f9a355e80`, branch `feat/agent-record-origin`. Logs are in `.local-output/add-mac-agent-access/` of the main checkout.
+
+### Task 5.6: what changed
+
+- `LedgerEvent` holds `origin: LedgerEventOrigin?` with the grant name, a label of at most 60 characters. Its archive form is `LedgerWireEvent.origin`. An event of the person has no origin.
+- The book keeps the origin of the first save in `rebasedEvent`, so the builders of the app that rebuild an event do not carry it. `LedgerRestoreRecords`, the refund link removal, and the deposit return correction pass it on.
+- `add_records` sets the origin through `NativeEntryDraft.origin`. `apply` replaces the origin of each event in its input with the grant name.
+- The record detail shows the row "Added by agent" with the grant name (`NativeRecordOriginRow`), in English and Russian.
+
+| Scenario or rule | Test | Result |
+| --- | --- | --- |
+| Agent adds a record: the stored record holds the grant name after the store opens again | `NativeAgentRecordOriginTests.aRecordThatAnAgentAddedHoldsTheGrantNameAndAChangedRecordOfThePersonDoesNot` | passed |
+| Agent changes a record of the person: no origin, and the command history holds the grant name | the same test | passed |
+| A record of an approved proposal holds the grant name | `NativeAgentProposalTests.anApprovedProposalIsInTheBookWithItsGrantAndTheAgentReadsItsState` | passed |
+| The origin stays after an edit of the person and after trash and restore | `NativeAgentRecordOriginTests.theOriginStaysAfterAnEditOfThePersonAndAfterTrashAndRestore` | passed |
+| `apply` gives a new record the grant name, ignores a different name in its input, and cannot mark a record of the person | `NativeAgentRecordOriginTests.applyGivesANewRecordTheGrantNameAndCannotMarkARecordOfThePerson` | passed |
+| Limits of the name; an edit keeps the origin of the first save; a restored book keeps it | `LedgerEventOriginTests`, three cases | passed |
+| The archive returns an event with its origin and refuses an invalid name | `LedgerWireEventOriginTests.originReturnsFromTheArchive` | passed |
+| The record detail row: light, dark, Russian, a long name, and the long name at AX3 | `RecordOriginSnapshotTests`, five images of the profile `xcode27.1-ios27.0` | passed in comparison mode |
+
+### Review findings and their outcomes
+
+An independent review of the patch found no blocker. Fixed from it:
+
+- `apply` accepts the kind `event`, so an agent could add a record with no origin or with a different name. `apply` now sets the origin from the grant.
+- The deposit return correction of a restore from the trash built its event with no origin and no `bankImportRow`. It now passes the two values. No test covers this path.
+
+The design review of the row (`design-reviewer`, with the five images in `.local-output/add-mac-agent-access/origin-design/`) found no blocker. Fixed from it: the row is a `LabeledContent` as its neighbors are, and has no layout of its own. The first render of the row found the reason to check this: a long name at AX3 was cut outside a list; in a list the system layout puts the name below the label and wraps it.
+
+Recorded and not changed:
+
+- The label and the name of the row have the secondary ink, as the "Added by" row above it. The other rows of the detail give the secondary ink to the value only. One decision is necessary for the two rows.
+- The spec names an "AI-handled mark". The row with the text is the mark; the design documents define no symbol for it.
+- In a shared book, a record of an agent of a different member can show the "Added by" row and the "Added by agent" row.
+- On the Mac review page, the changed fields of a proposed record now have the line `origin.agent`.
+- The canonical form of the `get` tool now holds the origin of a record.
+
+### Commands
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Package tests | the Swift Testing helper on the complete bundles `VeyrandiCoreTests`, `VeyrandiApplicationTests`, `VeyrandiPersistenceTests`, `VeyrandiCLITests` | 0, 0, 0, 0 | 1885, 1735, 561, and 11 tests passed | `origin-test-*.log`, `origin-build-*.log` |
+| Snapshot candidates | `./tools/record-snapshots.sh` on the dedicated Simulator | 0 | 84 candidates verified; the 79 earlier images did not change | `origin-record-5.log` |
+| Snapshot comparison | `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/RecordOriginSnapshotTests` | 0 | 5 of 5 tests passed | `origin-snapshot-compare.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `origin-lint.log` |
+| Project | `mise exec -- python3 tools/verify-project.py` | 0 | `Xcode project matches project.yml.` | none |
+
+`mise exec -- python3 tools/run-python-tests.py` exits with 1 on this base (`origin-python-tests.log`). The failures are the rule `action-pins` and the generator version of the OpenSpec skills. The two come from the dependency updates `9cdcf8cde` and `e6eee1a04` on `main`; this change has no edit in those files. The tests of the recording inventory pass.
+
+Not checked: the row in the record detail of the installed app (no UI test adds a record of an agent to a test book), VoiceOver, the xxL text size, a long Cyrillic name, a device, the Mac UI tests, and a sync between two devices with an origin.
+
+### Owner decisions on the open points (2026-12-01)
+
+The owner answered the open points of this change in the session:
+
+| Point | Decision | Outcome |
+| --- | --- | --- |
+| Ink of the rows "Added by" and "Added by agent" | Only the name has the secondary ink | Changed in the two rows; the five record origin images are recorded again |
+| Symbol for the mark of a record of an agent | Add a symbol | New task 5.7: a prototype compares the forms and the owner selects one |
+| Shared book: the member row and the agent row | Two rows | No change |
+| Hidden mode | The two rows stay visible | No change |
+| Terminal check of task 9.1 with no window | Not sufficient; check with the open window | New task 9.6: a Mac UI test with two books |
+| History import, groups 10 to 14 | Move them to a separate change | After task 7.1; then this change can be checked against its scenarios and archived |
+| Mac UI tests on the current `main` | One run before the archive | Needs the Automation Mode authentication of the owner |
+
+The design decisions are also in `docs/design/decision-log.md`.
+
+## Guidance for the agent: instructions and the bookkeeping skill (2026-12-01)
+
+Base: `main` at `7bb91c43b`, branch `feat/agent-guidance`. Logs are in `.local-output/add-mac-agent-access/` of the main checkout.
+
+### Task 7.1: what changed
+
+- The instructions of the discover and initialize replies keep their short rules and get one pointer to the skill and one rule for a rejected change.
+- The skill `skill://veyrandi-bookkeeping/SKILL.md` holds the procedure (read, plan, preview, write, report) and the cases: values, kinds, statuses, errors, change and remove, totals. It is a text constant of the module (`NativeAgentGuidance.bookkeeping`).
+- On revision 2026-07-28 the server declares the `resources` capability and the extension `io.modelcontextprotocol/skills`, and answers `skills/list`, `skills/get`, `resources/list`, `resources/templates/list`, and `resources/read`. The two hosts pass the skill to the server.
+- The wire forms follow the Skills extension overview and SEP-2640 of the MCP documentation, read on 2026-12-01.
+
+| Scenario or rule | Test | Result |
+| --- | --- | --- |
+| Client with the Skills extension: the list holds the skill with its file, size, and digest, and a read returns content with that size and digest | `NativeAgentSkillTests.aClientWithTheSkillsExtensionGetsTheSkillWithTheSizeAndDigestOfItsFile` | passed |
+| Client without the Skills extension: the discover reply holds the instructions, and `skills/list` and `skills/get` fail | `NativeAgentSkillTests.aClientWithoutTheSkillsExtensionGetsTheInstructionsAndNoSkillList` | passed |
+| A legacy handshake gets the instructions and no skill method | `NativeAgentSkillTests.aLegacyHandshakeOffersNoSkill` | passed |
+| The instructions state the amount, date, transfer, revision, duplicate, and review rules; the SKILL.md text starts with its frontmatter; each tool that the skill names is a tool of the server | `NativeAgentSkillTests.theInstructionsStateEachRuleAndTheSkillNamesToolsOfTheServer` | passed |
+| A server with no skill has no resource method | `NativeAgentServerTests.malformedAndUnknownRequestsFailWithProtocolCodes` | passed |
+| The command-line host declares the extension | `VeyrandiCLIAgentTests.anAgentWithAnEditGrantAddsARecordThroughTheHost` | passed |
+
+### Review findings and their outcomes
+
+An independent review found the protocol part correct and no blocker. Fixed from it in the skill text:
+
+- The text told the agent to compare the balance of a preview with the closing balance of a statement and to find the row behind a difference. A preview gives the balances of today, so a correct import of an earlier month has a difference, and the agent could change rows to remove it. The text now states what the balances are, and tells the agent to give the two values to the person and keep the rows of the source.
+- The status `rejected` and the reply of a repeated call for a proposal were absent.
+- Three errors have no items; one conflict means "send the same call again"; `update_records` refuses a call for five reasons and not only for a split; `unavailable` is not always temporary; a null total has more causes than a missing rate.
+- The text let the agent move a record that looks wrong to the trash. It now limits the trash to a record that the agent added in the task or that the person named.
+
+Also fixed: the client declaration of the extension must be an object.
+
+Recorded and not changed:
+
+- The Skills extension pages define no client declaration. The server reads the `extensions` map of the client capabilities; the scenario of the spec needs a client without the extension to fail.
+- The instructions name the skill also for a legacy client, with the condition "when your client has skills".
+- The tests of the instructions check key words, not sentences.
+
+### Commands
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Package tests | the Swift Testing helper on the complete bundles `VeyrandiCoreTests`, `VeyrandiApplicationTests`, `VeyrandiPersistenceTests`, `VeyrandiCLITests` | 0, 0, 0, 0 | 1885, 1735, 565, and 11 tests passed | `guidance-test-*.log`, `guidance-build-*.log` |
+| Mac target | `xcodebuild ... -scheme VeyrandiMac build-for-testing` with the local entitlements | 0 | `TEST BUILD SUCCEEDED` | `guidance-mac-build.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `guidance-lint.log` |
+| Project | `mise exec -- python3 tools/verify-project.py` | 0 | `Xcode project matches project.yml.` | none |
+
+The Core and Application bundles ran before the last edits of the skill text and the server; those edits are in `VeyrandiPersistence` only, and its bundle and the command-line bundle ran after them.
+
+Not checked: the Mac host at run time (the Mac runner did not run), a real client with the Skills extension, and an agent that works from the skill text on a synthetic book.
+
+## Book of a grant with the open window: the test is written, not run (2026-12-01)
+
+Base: `main` at `f00393fe1`, branch `test/mac-agent-two-books`. Task 9.6 stays open.
+
+- `MacAgentAccessTests.testAnAgentReadsTheBookOfItsGrantWhileTheWindowShowsADifferentBook` makes a grant in one book and selects the other book with the picker of the sync panel. The runner step `read_other_book` of `tools/test-mac.py` then reads the overview, adds one expense, and searches through the grant. It fails when the overview does not hold the account of the book of the grant or when the search does not hold exactly its two records. It confirms to the test through a second FIFO. The test checks that the window still shows the other book, selects the first book again, and sees the expense of the agent.
+- A Debug build adds the second book to an isolated test store when the test sets `VEYRANDI_MAC_TEST_SECOND_BOOK` (`Mac/MacBookStore.swift`). The picker of the sync panel has the identifier `bookPicker`.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Mac target with its UI tests | `xcodebuild ... -scheme VeyrandiMac build-for-testing` with the local entitlements | 0 | built | `twobooks-mac-build.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `twobooks-lint.log` |
+| Tool tests | `mise exec -- python3 tools/run-python-tests.py` | 0 | 537 tests, no failure | `twobooks-python-tests.log` |
+
+Not run: the Mac runner. Automation Mode on this Mac is off and needs the authentication of the owner; the owner decided on 2026-12-01 to open the pull request without the run. The new test, the test hook, and the runner step are thus not verified at run time. The run before the archive of this change verifies them and closes task 9.6.
+
+## Symbol of a record that an agent added (2026-12-01)
+
+Base: `main` at `6ce16a496`, branch `feat/agent-record-symbol`. Logs are in `.local-output/add-mac-agent-access/` of the main checkout; the comparison images are in `.local-output/origin-symbol/` of the worktree of the session.
+
+### Task 5.7: comparison and selection
+
+A SwiftUI prototype in the snapshot test target rendered the row in four forms and four environments (light, dark, Russian, and a long name at the AX3 text size): 16 images. The prototype code is not in the repository; a copy is next to its images.
+
+| Form | Helps | Cost |
+| --- | --- | --- |
+| No symbol (the row before) | A clean row | An agent record differs from a member record by the label text only |
+| `sparkles` on the label | A known mark for AI | It suggests an AI feature more than a grant, and differs from the Mac button |
+| `terminal` on the label | The symbol of the "Agent access" button of the Mac app | The row text moves right by the icon width; at AX3 the label breaks after its first word |
+| `sparkles` next to the name | The label keeps its place | At AX3 the symbol is in the middle of a block of five lines |
+
+Owner decision (2026-12-01): `terminal` on the label, and no symbol at an accessibility text size. `docs/design/decision-log.md` holds the decision.
+
+The production row (`NativeRecordOriginRow`) has the selected form. The symbol is hidden from VoiceOver; the row stays one element with its text.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Prototype render | `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/RecordOriginSymbolPrototypeTests` | 0 | 1 of 1 test passed; 16 images | `origin-symbol-run.log` in the worktree |
+| Snapshot candidates | `./tools/record-snapshots.sh` on the dedicated Simulator | 0 | 84 candidates verified; only four record origin images changed, and the AX3 image did not | `symbol-record.log` |
+| Snapshot comparison | `./tools/test-ios.sh snapshot VeyrandiSnapshotTests/RecordOriginSnapshotTests` | 0 | 5 of 5 tests passed | `symbol-snapshot-compare.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `symbol-lint.log` |
+
+Not checked: VoiceOver, the row in the record detail of the installed app, a device, and the text sizes between large and AX3. The prototype did not use the design reference research of the prototype skill, because the question was the choice between three system symbols.
+
+The owner also decided to move the history import to the change `add-agent-history-import`; a separate pull request holds that move.
+
+## Scenario check before the archive (2026-12-01)
+
+Base: `main` at `c2a590ee5`, branch `test/agent-access-scenarios`. The history import moved to `add-agent-history-import` and is not part of this check. Logs are in `.local-output/add-mac-agent-access/` of the main checkout.
+
+A read-only check mapped each of the 87 scenarios of `specs/agent-access/spec.md` to the test or record that proves it. Before this branch: 68 covered, 17 partial, 1 not run, 1 missing. This branch adds the tests that a package test can hold:
+
+| Scenario | Test | Gap that it closes |
+| --- | --- | --- |
+| Annotations | `NativeAgentScenarioTests.eachToolOfAnEditGrantCarriesTheAnnotationOfItsEffect` | The annotations of the real tool list, not of stub tools |
+| Grant data is not readable | `NativeAgentScenarioTests.noListedKindHoldsAGrantATokenOrItsDigest` | Each offered kind is listed, and no reply holds a token, a grant identifier, or a stored digest |
+| Note that reads as an instruction | `NativeAgentScenarioTests.aNoteThatReadsAsAnInstructionChangesNeitherTheToolsNorTheInstructions` | The tool list and the instructions are equal before and after the note |
+| Edit grant changes 20 records; Edit grant changes 21 records | `NativeAgentScenarioTests.anEditGrantCommitsACategoryChangeOfTwentyRecordsAndProposesOneOfTwentyOne` | A category change of existing records at the boundary |
+| Search over the default page | `NativeAgentScenarioTests.aSearchOfFourHundredFiftyRecordsGivesFiftyAndACursorToTheNextFifty` | 450 records; the second page holds the next 50 |
+| Spending by category | `NativeAgentScenarioTests.eachCategoryTotalOfTheReportEqualsTheAppCalculation` | The reply against `NativeAnalyticsProjection.calculate`, not against numbers worked out by hand; also task 4.2 |
+| Category change on a split record | `NativeAgentWriteToolsTests.aCategoryChangeOnASplitRecordFailsAndChangesNoRecordOfTheCall` | The item names the record |
+| Change of a record in the trash | `NativeAgentWriteToolsTests.trashedRecordsLeaveTheSearchAndComeBackWithTheirValues` | The items name the records |
+| Write rate | `NativeAgentWriteToolsTests.aCallOverALimitFailsAndNamesTheLimit` | The message names the wait time |
+| Review-bound operation | `NativeAgentApplyTests.eachOperationKindIsEitherForApplyOrRefusedByName` | The book and the queue are unchanged after the refusals |
+| Grant expires with waiting proposals | `NativeAgentApprovalRecoveryTests.theQueueResolvesAWaitingProposalWhenItsGrantExpires` | The seven-day retention starts at the expiry |
+
+The scenario "Screen privacy is on" of "Protected data stays outside agent access" had no proof. The Mac test of task 9.6 now hides the book before the agent reads, and its runner step checks the amounts of the search (`tools/test-mac.py`, `read_other_book`). That test has not run.
+
+After this branch: 80 covered, 5 partial, 2 not run, 0 missing. Nine of the covered scenarios have their proof in a Mac UI test that has no run on the current revision (first account, unreadable queue, review privacy, make a grant, revoke a grant, disclosure, default level, the window shows an expense, the window shows a proposal).
+
+Partial, with the reason that they stay partial:
+
+- Agent starts the server: the absence of a window and of a listener for the Mac executable is a terminal check ("Task 9.1"); the test runner cannot start the sandboxed app as a child process.
+- Diagnostic text during a request: no host writes a diagnostic during a request that a test can cause; the Mac host writes one constant line on an input failure. The process test checks that standard output holds only protocol lines.
+- Last request time: the grant store records the time (`NativeAgentAccessTests`); no test reads the row of the grant page.
+- Agent adds a record: the stored origin and the row view have tests; no test opens the record detail of a record that an agent added.
+- Failed write: the process test checks that standard error holds no token, amount, or note of a failed write; the rules `console-log` and `log-public-value` of `docs/rules.md` check the log calls in source. No test reads the unified log.
+
+Done tasks with a weak record: 2.3 (the manual read of the architecture document is not recorded) and 8.2 (the documented connect command was not run against a synthetic book). Task 4.2 now has its comparison with the app calculation.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Persistence tests | the Swift Testing helper on the complete bundle `VeyrandiPersistenceTests` | 0 | 572 tests in 172 suites passed | `scenarios-test.log`, `scenarios-build.log` |
+| Mac target with its UI tests | `xcodebuild ... -scheme VeyrandiMac build-for-testing` with the local entitlements | 0 | built | `scenarios-mac-build.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `scenarios-lint.log` |
+
+The archive waits for one run of the Mac runner (`tools/test-mac.py`) with the Automation Mode authentication of the owner. That run closes task 9.6 and gives the eleven Mac UI scenarios a run on the current revision.
+
+## Mac runner before the archive (2026-12-01)
+
+Base: `main` at `c2a590ee5` with the commits of branch `test/agent-access-scenarios`. The owner authenticated Automation Mode. Logs are in `.local-output/add-mac-agent-access/` of the main checkout.
+
+The first run failed in two grant tests:
+
+- `testFirstAccountCanBeApprovedInAnEmptyBook`: the runner got `invalid` with "The record metadata could not be made." from `apply`. Cause: the refactor `9005a9604` (2026-11-28) replaced `try?` in the decoder of `NativeAgentJSON` with a check for a type mismatch. A JSON number with a fraction, such as a time with a fraction of a second, cannot be read as an `Int`; `JSONDecoder` then fails the whole value and not only the attempt. `apply` writes the metadata of a new entity with the current time, so each `apply` that made a new entity failed on a real clock. The package tests did not see it, because their clock stands on a whole second. The same call through `veyrandi mcp` on a synthetic book gave the same error, and gave `proposed` after the fix. Fix: the decoder reads a number as a `Double` and keeps a whole value as an integer (`Sources/VeyrandiPersistence/Agent/NativeAgentJSON.swift`). Tests: `NativeAgentInputTests.aFractionalNumberIsReadAsANumberAndAWholeNumberAsAnInteger` and `NativeAgentInputTests.applyMakesANewEntityAtAnInstantWithAFractionOfASecond`.
+- `testAnAgentReadsTheBookOfItsGrantWhileTheWindowShowsADifferentBook` (new, task 9.6): two errors of the test. After the save of an expense the window shows the Journal page, so the test waited for the account field of the Overview page; and a click of "Journal" matched the window title and the sidebar item. A dump of the window tree at each failure showed both. The test now checks "No expenses" of the empty book and has no Journal click. The app needed no change.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Persistence tests with the fix | the Swift Testing helper on the complete bundle `VeyrandiPersistenceTests` | 0 | 574 tests passed | `json-test-VeyrandiPersistenceTests.log` |
+| Command-line tests with the fix | the same helper on `VeyrandiCLITests` | 0 | 11 tests passed | `json-test-VeyrandiCLITests.log` |
+| Mac runner | `build-gate -- python3 tools/test-mac.py .local-output/mac-local/Build/Products/VeyrandiMac_macosx27.2-arm64.xctestrun --results .local-output/mac-tests-20261201T174133Z` | 0 | window tests 3 of 3 passed; grant tests 6 of 6 passed; the app refused each revoked grant | `runner-final.log`, `runner-final-grants.json` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `runner-lint.log` |
+
+The two-book test proved the book of the grant with the window on a different book, and the amounts of a search while the window hides the book. Task 9.6 is done.
+
+After this run the scenario check stands at 82 covered, 5 partial, 0 not run, 0 missing. The eleven scenarios that only a Mac UI test proves have a run on this revision.

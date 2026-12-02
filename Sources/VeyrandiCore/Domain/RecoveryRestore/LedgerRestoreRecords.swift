@@ -40,7 +40,7 @@ extension LedgerRestoreMapper {
     func event(_ value: LedgerEvent) throws -> LedgerEvent {
         try .init(
             id: id(value.id), metadata: metadata(value.metadata), dates: value.dates, content: content(value.content),
-            bankImportRow: value.bankImportRow)
+            bankImportRow: value.bankImportRow, origin: value.origin)
     }
     func content(_ value: LedgerEventContent) throws -> LedgerEventContent {
         try .init(

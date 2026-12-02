@@ -9,6 +9,7 @@ final class NativeAutomationEntryInbox {
     static let shared = NativeAutomationEntryInbox(store: NativeAutomationEntryInbox.file)
 
     private(set) var pending: [NativeAutomationEntryRequest]
+    @ObservationIgnored private var inFlight: Set<UUID> = []
     @ObservationIgnored private let store: NativeAutomationRequestStore?
 
     init(store: NativeAutomationRequestStore?) {
@@ -17,19 +18,22 @@ final class NativeAutomationEntryInbox {
     }
 
     func receive(_ request: NativeAutomationEntryRequest) throws {
-        try store?.add(request)
+        guard let store else { throw CocoaError(.fileWriteUnknown) }
+        try store.add(request)
         pending.append(request)
     }
 
     func take(spaceID: UUID) -> [NativeAutomationEntryRequest] {
-        let taken = pending.filter { $0.spaceID == spaceID }
-        pending.removeAll { $0.spaceID == spaceID }
-        return taken
+        pending.filter { $0.spaceID == spaceID && inFlight.insert($0.id).inserted }
     }
 
-    func finished(_ requests: [NativeAutomationEntryRequest]) {
+    func finish(_ requests: [NativeAutomationEntryRequest], consumed: [NativeAutomationEntryRequest]) {
+        defer { inFlight.subtract(requests.map(\.id)) }
+        guard !consumed.isEmpty, let store else { return }
         do {
-            try store?.remove(requests)
+            try store.remove(consumed)
+            let saved = Set(consumed.map(\.id))
+            pending.removeAll { saved.contains($0.id) }
         } catch {
             NativeFailureLog.record("automation request remove", error)
         }

@@ -286,7 +286,7 @@ references; production use needs a license review.
 
 ## OpenSpec integrations
 
-The core profile of OpenSpec 2.0.0 adds six generated shared skills:
+The core profile of OpenSpec 2.1.1 adds six generated shared skills:
 `openspec-propose`, `openspec-explore`, `openspec-apply-change`,
 `openspec-update-change`, `openspec-sync-specs`, and `openspec-archive-change`.
 OpenSpec 2.0 removed the `/opsx:*` commands. Claude Code reads the skills through
@@ -294,12 +294,13 @@ the `.claude/skills` link; Codex uses them directly. All tools read the same
 repository specs.
 
 Generation used the locked project CLI with `init --tools claude,codex
---profile core` in a temporary project. The canonical copies retain their
-MIT license and generator version. `skills-lock.json` records the npm package
-integrity and the upstream v2.0.0 commit
-`d12c2817776779e06891d68230773b3bb673b106`.
+--profile core --scope project` in a temporary project. The canonical copies
+retain their MIT license. `skills-lock.json` records the generator version, the
+npm package integrity and the upstream v2.1.1 commit
+`0c737dc1b543249b38b0f4716816fcf493d894dd`. The stock text of 2.1.1 has no
+`generatedBy` field.
 The `.openspec-target` discovery marker is tracked and hashed separately.
-[Generator source](https://github.com/Fission-AI/OpenSpec/tree/d12c2817776779e06891d68230773b3bb673b106).
+[Generator source](https://github.com/Fission-AI/OpenSpec/tree/0c737dc1b543249b38b0f4716816fcf493d894dd).
 
 Use `./tools/openspec.sh` for every CLI example in these generated files.
 Keep test value and validation in `docs/testing.md`, authority in `AGENTS.md`,
@@ -326,6 +327,11 @@ the generated text makes each workflow planning-only and asks before each write.
 status and file reads within a batch instead of a refresh after each artifact or
 task. After a regeneration, apply these changes again: the diff from the stock
 generated files to the locked copies is the record.
+
+Local change: in `openspec-update-change`, step 6 keeps `openspec-archive-change`
+as the archive route. That skill has the project archive gate; the stock text of
+2.1.1 names the bare `openspec archive` command. After a regeneration, apply
+this change again.
 
 Local change: the six generated skills do not contain the store-selection,
 project-check, and missing-root paragraphs. Those paragraphs told the agent to
