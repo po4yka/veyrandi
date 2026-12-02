@@ -26,7 +26,7 @@ Not in this change: reading of statement files or messages by the app for an age
 
 ### Modified Capabilities
 
-No existing capability changes. This change uses the capability `agent-access` of `add-mac-agent-access`, which is not yet archived, so no delta applies to it.
+No existing capability changes. This change uses the capability `agent-access` (`openspec/specs/agent-access/spec.md`), which `add-mac-agent-access` added, and changes none of its requirements.
 
 ## Impact
 
