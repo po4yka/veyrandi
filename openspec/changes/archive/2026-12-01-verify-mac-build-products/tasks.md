@@ -1,0 +1,4 @@
+- [x] 1. Correct and test Mac financial date labels.
+- [x] 2. Verify the Debug and Release store responses and CI routing.
+- [x] 3. Reject incomplete desktop runs and test skipped and duplicate results.
+- [x] 4. Preserve fractional timestamps when the Mac displays an agent proposal and verify approval.

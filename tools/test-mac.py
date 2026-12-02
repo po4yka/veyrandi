@@ -9,6 +9,7 @@ from pathlib import Path
 import plistlib
 import platform
 import re
+import runpy
 import stat
 import subprocess
 import tempfile
@@ -30,6 +31,17 @@ def request(executable, env, tool, arguments):
     if result.stderr:
         raise RuntimeError("The agent wrote to standard error")
     return json.loads(result.stdout)
+
+
+def check_store_isolation(products):
+    env = dict(os.environ, VEYRANDI_MAC_TEST_BOOK=str(uuid.uuid4()))
+    env.pop("VEYRANDI_AGENT_TOKEN", None)
+    for configuration, reason in (("Debug", "token-absent"), ("Release", "book-store")):
+        executable = products / configuration / "Veyrandi.app/Contents/MacOS/Veyrandi"
+        reply = request(executable, env, "overview", {})
+        if reply.get("error", {}).get("data", {}).get("reason") != reason:
+            raise RuntimeError(f"{configuration} did not return the expected store refusal")
+    print("Debug reached the token check. Release refused the test book.")
 
 
 def handoff_env(book, fifo):
@@ -145,7 +157,44 @@ def queue_fault(action, book, account_test, fault_id, cleanup):
         ack.write(bytes([1]))
 
 
-def grant_tests(plan, results, command, selection):
+RESULT_RULES = runpy.run_path(str(Path(__file__).with_name("verify-test-results.py")))
+
+
+def discover_tests(command, plan):
+    with tempfile.TemporaryDirectory(prefix="veyrandi-mac-discovery-") as directory:
+        output = Path(directory) / "tests.json"
+        subprocess.run(command + ["-xctestrun", str(plan), "-enumerate-tests", "-test-enumeration-style", "flat",
+                                  "-test-enumeration-format", "json", "-test-enumeration-output-path", str(output)],
+                       check=True)
+        discovery = json.loads(output.read_bytes())
+    if discovery["errors"] or len(discovery["values"]) != 1:
+        raise ValueError("Mac test discovery did not return a single plan")
+    config = discovery["values"][0]
+    if config["testPlan"] != "VeyrandiMac" or config["disabledTests"]:
+        raise ValueError("The complete Mac test plan is required")
+    leaves = []
+    for item in config["enabledTests"]:
+        bundle, identifier = item["identifier"].split("/", 1)
+        leaves.append({"bundle": bundle, "identifier": identifier})
+    RESULT_RULES["expected_cases"](leaves)
+    return leaves
+
+
+def result_data(bundle, kind):
+    return json.loads(subprocess.check_output(
+        ["xcrun", "xcresulttool", "get", "test-results", kind, "--path", str(bundle)]))
+
+
+def verify_results(bundle, expected, summary):
+    RESULT_RULES["verify"]("ui", summary, result_data(bundle, "tests"), expected)
+
+
+def check_handoffs(received, agents):
+    if sorted(marker for marker, _ in received) != sorted(agents):
+        raise RuntimeError("The tests must hand off each grant exactly once")
+
+
+def grant_tests(plan, results, command, selection, expected):
     products = plan.resolve().parent
     config = plistlib.loads(plan.read_bytes())
     target = config["VeyrandiMacUITests"]
@@ -172,23 +221,22 @@ def grant_tests(plan, results, command, selection):
                 handoff = re.search(r"VEYRANDI_AGENT_(HANDOFF|PROPOSAL|ACCOUNT|OTHERBOOK|CLOSED) book=([a-fA-F0-9-]+) fifo=(.+)", line)
                 if handoff:
                     book, fifo = handoff[2], handoff[3].strip()
-                    granted.append(agents[handoff[1]](executable, book, fifo))
+                    granted.append((handoff[1], agents[handoff[1]](executable, book, fifo)))
                     if handoff[1] == "ACCOUNT":
                         account_test = (str(uuid.UUID(book)).upper(), fifo)
                 fault = re.search(r"VEYRANDI_REVIEW_QUEUE_(INSTALL|REMOVE) book=([a-fA-F0-9-]+)", line)
                 if fault:
                     queue_fault(fault[1], fault[2], account_test, fault_id, cleanup)
             status = build.wait()
-        if bundle.exists():
-            summary = json.loads(subprocess.check_output(
-                ["xcrun", "xcresulttool", "get", "test-results", "summary", "--path", str(bundle)]))
+        if bundle.exists() or status == 0:
+            summary = result_data(bundle, "summary")
             counts = {key: summary[key] for key in ("result", "passedTests", "failedTests", "skippedTests")}
             (results / "grants.json").write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8")
         if status:
             return status
-        if len(granted) != len(agents):
-            raise RuntimeError("The tests did not hand off each grant")
-        for env in granted:
+        verify_results(bundle, expected, summary)
+        check_handoffs(granted, agents)
+        for _, env in granted:
             reply = request(executable, env, "overview", {})
             if reply.get("error", {}).get("data", {}).get("reason") != "token-revoked":
                 raise RuntimeError("The agent accepted a revoked grant")
@@ -205,18 +253,47 @@ def require_debug_plan(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("xctestrun", type=Path)
-    parser.add_argument("--results", type=Path, required=True)
+    parser.add_argument("path", type=Path, help="An xctestrun plan, or the Build/Products directory for --verify-stores")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--results", type=Path)
+    mode.add_argument("--verify-stores", action="store_true")
+    mode.add_argument("--logic-results", type=Path, help="Run only the Mac unit tests and check their result")
     args = parser.parse_args()
-    require_debug_plan(args.xctestrun)
-    args.results.mkdir(parents=True, exist_ok=False)
+    if args.verify_stores:
+        check_store_isolation(args.path)
+        return 0
+    require_debug_plan(args.path)
+    results = args.results or args.logic_results
+    results.mkdir(parents=True, exist_ok=False)
     destination = f"platform=macOS,arch={platform.machine()}"
     command = ["xcodebuild", "test-without-building", "-destination", destination,
                "-parallel-testing-enabled", "NO"]
+    if args.logic_results:
+        logic = command + ["-only-testing:VeyrandiMacTests"]
+        expected = discover_tests(logic, args.path)
+        if {leaf["bundle"] for leaf in expected} != {"VeyrandiMacTests"}:
+            raise ValueError("The Mac logic run must contain only the unit test bundle")
+        bundle = results / "logic.xcresult"
+        subprocess.run(logic + ["-xctestrun", str(args.path), "-resultBundlePath", str(bundle)], check=True)
+        verify_results(bundle, expected, result_data(bundle, "summary"))
+        return 0
     selection = "VeyrandiMacUITests/MacAgentAccessTests"
-    ledger = subprocess.run(command + ["-xctestrun", str(args.xctestrun), "-skip-testing:" + selection,
-                                        "-resultBundlePath", str(args.results / "ledger.xcresult")])
-    grant_status = grant_tests(args.xctestrun, args.results, command, selection)
+    leaves = discover_tests(command, args.path)
+    private, standard = [], []
+    for leaf in leaves:
+        selector = leaf["bundle"] + "/" + leaf["identifier"]
+        if selector.startswith(selection + "/"):
+            private.append(leaf)
+        else:
+            standard.append(leaf)
+    if not private or not any(leaf["bundle"] == "VeyrandiMacUITests" for leaf in standard):
+        raise ValueError("The Mac plan must include both ledger window and grant tests")
+    bundle = args.results / "ledger.xcresult"
+    ledger = subprocess.run(command + ["-xctestrun", str(args.path), "-skip-testing:" + selection,
+                                        "-resultBundlePath", str(bundle)])
+    if ledger.returncode == 0:
+        verify_results(bundle, standard, result_data(bundle, "summary"))
+    grant_status = grant_tests(args.path, args.results, command, selection, private)
     return ledger.returncode or grant_status
 
 
