@@ -14,9 +14,10 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-# The eight UI batches run only on the owner's Mac: on a 3-core hosted runner each one passed its
-# 50 minute bound with most of its cases left (run 46736591965). The iPad lane stays here.
-GROUPS = {'unit-e2e': ('unit', 'e2e'), 'snapshot-ipad': ('snapshot', 'ipad')}
+# The XCUITest lanes run only on the owner's Mac: on a 3-core hosted runner the UI batches and the
+# iPad lane passed their 50 minute bound with most cases left, and e2e lost cases on waits
+# (runs 46736591965 and 46805384320).
+GROUPS = {'unit-snapshot': ('unit', 'snapshot')}
 LANES = tuple(lane for lanes in GROUPS.values() for lane in lanes)
 MAX_BYTES = 64 * 1024 * 1024
 

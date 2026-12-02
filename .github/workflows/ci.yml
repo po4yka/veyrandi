@@ -428,15 +428,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The eight UI batches run only on the owner's Mac (docs/ci.md, opening section).
-          - {group: unit-e2e, first: unit, second: e2e}
-          - {group: snapshot-ipad, first: snapshot, second: ipad}
+          # The XCUITest lanes (eight UI batches, e2e, iPad) run only on the owner's Mac (docs/ci.md, opening section).
+          - {group: unit-snapshot, first: unit, second: snapshot}
     steps:
       - name: Check out source
         timeout-minutes: 5
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         env:
-          GIT_CONFIG_COUNT: ${{ matrix.group == 'snapshot-ipad' && '0' || '1' }}
+          GIT_CONFIG_COUNT: ${{ matrix.group == 'unit-snapshot' && '0' || '1' }}
           GIT_CONFIG_KEY_0: lfs.fetchexclude
           GIT_CONFIG_VALUE_0: SnapshotTests/Baselines/**
         with:

@@ -694,10 +694,14 @@ def retain_analysis(base, identity):
                     shutil.copyfile(source, target)
 
 
-def execution_command(configuration, output, device, lane, expected, result):
-    command = ["xcodebuild", "-jobs", "4", "-xctestrun", str(configuration),
+def execution_command(derived, output, device, lane, expected, result):
+    # A run from an .xctestrun file records no coverage with Xcode 27.2; a scheme run on the signed
+    # DerivedData does, and it writes only Logs and Build/ProfileData/<device> there.
+    command = ["xcodebuild", "-jobs", "4", "-project", str(ROOT / "Veyrandi.xcodeproj"), "-scheme", "Veyrandi",
+               "-configuration", "Debug",
                "-destination", "platform=iOS Simulator,id=" + device,
-               "-parallel-testing-enabled", "NO", "-derivedDataPath", str(output / "DerivedData"),
+               "-parallel-testing-enabled", "NO", "-derivedDataPath", str(derived),
+               "-disableAutomaticPackageResolution", "-onlyUsePackageVersionsFromResolvedFile",
                "-enableCodeCoverage", "YES", "-resultBundlePath", str(result)]
     if re.fullmatch(r"ui-[0-7]", lane) or lane == "ipad":
         cases = canonical_inventory(expected)
@@ -1039,8 +1043,7 @@ def execute(base, identity, lane):
             if lane == "snapshot":
                 profile = subprocess.check_output([sys.executable, "tools/snapshot_environment.py", simulator.device,
                                                    "--require-baselines"], cwd=ROOT, text=True).strip()
-            configuration = output / "execution.xctestrun"
-            configure_run(master, configuration, output / "snapshot-diffs",
+            configure_run(master, output / "execution.xctestrun", output / "snapshot-diffs",
                           "ui" if lane.startswith("ui-") else lane, profile)
             result = ROOT / (".local-output/tests-" + lane + "-" + str(uuid.uuid4()) + ".xcresult")
             receipt["result"] = str(result.relative_to(ROOT))
@@ -1050,9 +1053,16 @@ def execute(base, identity, lane):
                 if logged([sys.executable, "tools/stage-ui-fixtures.py", simulator.device],
                           output / "stage-ui-fixtures.log"):
                     raise ValueError("UI test fixture staging failed.")
-            command = execution_command(configuration, output, simulator.device, lane, expected, result)
-            receipt["exit_code"] = logged(command, ROOT / f".local-output/test-ios-{lane}.log",
-                                          dict(os.environ, TZ="UTC"))
+            derived = (cache / owner["products"]["path"]).parents[1]
+            command = execution_command(derived, output, simulator.device, lane, expected, result)
+            # The scheme reads these settings from the environment; configure_run checked the master.
+            # The virtual GPU of a hosted runner varies a few anti-aliased pixels by up to 3 of 255
+            # (run 46805384320); snapshots there allow that perceptual difference.
+            hosted = "1" if os.environ.get("GITHUB_ACTIONS") == "true" else "0"
+            environment = dict(os.environ, TZ="UTC", SNAPSHOT_ARTIFACTS=str(output / "snapshot-diffs"),
+                               VEYRANDI_RECORD_SNAPSHOTS="0", VEYRANDI_SNAPSHOT_PROFILE=profile,
+                               VEYRANDI_HOSTED_RENDERER=hosted)
+            receipt["exit_code"] = logged(command, ROOT / f".local-output/test-ios-{lane}.log", environment)
             for section in ("summary", "tests"):
                 path = result.with_name(result.stem + "-" + section + ".json")
                 code = logged(["xcrun", "xcresulttool", "get", "test-results", section, "--path", str(result)], path)

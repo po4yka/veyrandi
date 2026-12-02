@@ -681,10 +681,10 @@ class AggregateTests(unittest.TestCase):
         spec.loader.exec_module(module)
         results = self.make_results()
         plan = json.loads((self.output / "plan.json").read_text())
-        hosted = ("unit", "e2e", "snapshot", "ipad")
-        for batch in plan["batches"]:
-            (results / (batch["id"] + ".json")).unlink()
-        self.assertEqual(module.aggregate(plan, results, hosted), (4, sum(len(plan["lanes"][name]) for name in hosted)))
+        hosted = ("unit", "snapshot")
+        for name in [batch["id"] for batch in plan["batches"]] + ["e2e", "ipad"]:
+            (results / (name + ".json")).unlink()
+        self.assertEqual(module.aggregate(plan, results, hosted), (2, sum(len(plan["lanes"][name]) for name in hosted)))
         for lanes in ((), hosted + ("unit",)):
             with self.assertRaisesRegex(ValueError, "distinct known lanes"):
                 module.aggregate(plan, results, lanes)
@@ -692,7 +692,7 @@ class AggregateTests(unittest.TestCase):
             module.aggregate(plan, results, hosted + ("ui-0",))
         with self.assertRaisesRegex(ValueError, "known lanes"):
             module.aggregate(plan, results, hosted + ("other",))
-        (results / "e2e.json").unlink()
+        (results / "snapshot.json").unlink()
         with self.assertRaisesRegex(ValueError, "result inventory"):
             module.aggregate(plan, results, hosted)
 
@@ -1780,16 +1780,16 @@ class WorkflowContractTests(unittest.TestCase):
         jobs = self.jobs()
         native = jobs["native"]
         groups = re.findall(r"- \{group: ([a-z0-9-]+), first: ([\w-]+), second: ([\w-]+)\}", native)
-        # The eight UI batches run only on the owner's Mac; hosted groups run the other four lanes.
-        self.assertEqual(len({group for group, _, _ in groups}), 2)
-        self.assertCountEqual([lane for _, *pair in groups for lane in pair], ["unit", "e2e", "snapshot", "ipad"])
+        # The XCUITest lanes run only on the owner's Mac; the hosted group runs unit and snapshot.
+        self.assertEqual(len({group for group, _, _ in groups}), 1)
+        self.assertCountEqual([lane for _, *pair in groups for lane in pair], ["unit", "snapshot"])
         self.assertEqual(native.count("tools/ci-ios.py prepare "), 1)
         self.assertEqual(native.count("tools/ci-ios.py execute "), 2)
         self.assertIn("fail-fast: false", native)
         self.assertIn("artifact-ids: ${{ needs.prepare.outputs.discovery-id }}", native)
         self.assertIn('name: ci-group-${{ matrix.group }}-', native)
         self.assertIn('path: .local-output/ci-facts/results/*.json', native)
-        self.assertIn("matrix.group == 'snapshot-ipad'", native)
+        self.assertIn("matrix.group == 'unit-snapshot'", native)
 
     def test_release_and_both_compiler_platforms_are_independent(self):
         jobs = self.jobs()
@@ -1912,7 +1912,7 @@ class ExecutionSelectionTests(unittest.TestCase):
         spec.loader.exec_module(self.module)
 
     def command(self, lane, expected):
-        return self.module.execution_command(self.root / "execution.xctestrun", self.root,
+        return self.module.execution_command(self.root / "DerivedData", self.root,
                                              "owned-uuid", lane, expected, self.root / "tests.xcresult")
 
     def test_ui_and_ipad_receive_only_the_exact_safe_declared_methods(self):
@@ -2017,9 +2017,12 @@ class ExecutionSelectionTests(unittest.TestCase):
                                      ("ui-0", "NativeSectionSheetTests", 1), ("ui-1", None, 0), ("unit", None, 0)):
             plan["batches"][0]["inventory"] = inventory(f"{consumer}/testPicker()")
             commands = []
+            environments = []
 
-            def record(command, _path, _environment=None, *, commands=commands, code=code):
+            def record(command, _path, _environment=None, *, commands=commands, code=code, environments=environments):
                 commands.append(command)
+                if command == ["native"]:
+                    environments.append(_environment)
                 if len(commands) == 1 and code:
                     return code
                 if command == ["native"]:
@@ -2027,6 +2030,7 @@ class ExecutionSelectionTests(unittest.TestCase):
                 return 0
 
             with self.subTest(lane=lane, code=code), \
+                 patch.dict(os.environ, GITHUB_ACTIONS="true"), \
                  patch.object(self.module, "require_gate"), \
                  patch.object(self.module, "check_cache", return_value=(cache, owner)), \
                  patch.object(self.module, "owned_cache", return_value=(cache, owner)), \
@@ -2039,6 +2043,10 @@ class ExecutionSelectionTests(unittest.TestCase):
                     self.module.execute(self.root / "cache-base", {}, lane)
                 stage = [sys.executable, "tools/stage-ui-fixtures.py", "controlled-device"]
                 self.assertEqual(commands, [stage] if code else [stage, ["native"]] if consumer else [["native"]])
+                for environment in environments:
+                    self.assertEqual(environment["VEYRANDI_HOSTED_RENDERER"], "1")
+                    self.assertEqual(environment["VEYRANDI_RECORD_SNAPSHOTS"], "0")
+                    self.assertEqual(environment["TZ"], "UTC")
             for path in (self.root / ".local-output").iterdir():
                 self.module.shutil.rmtree(path)
             self.module.shutil.rmtree(cache / "results")
@@ -2191,10 +2199,13 @@ class NativeCoverageTests(unittest.TestCase):
                          ["App: 33.33% of 3 lines. Set its floor in config/native-coverage-floor.json to 33."])
 
     def test_build_and_lanes_collect_coverage(self):
-        command = self.module.execution_command(self.root / "execution.xctestrun", self.root, "owned-uuid", "unit",
+        command = self.module.execution_command(self.root / "DerivedData", self.root, "owned-uuid", "unit",
                                                 [{"bundle": name, "identifier": "Rules/testOriginal()"}
                                                  for name in self.module.UNIT_BUNDLES], self.root / "tests.xcresult")
         self.assertEqual(command[command.index("-enableCodeCoverage") + 1], "YES")
+        self.assertEqual(command[command.index("-scheme") + 1], "Veyrandi")
+        self.assertEqual(command[command.index("-derivedDataPath") + 1], str(self.root / "DerivedData"))
+        self.assertNotIn("-xctestrun", command)
         source = (ROOT / "tools/ci-ios.py").read_text()
         build = source[source.index("def prepare("):source.index('"build-for-testing"]')]
         self.assertIn('"-enableCodeCoverage", "YES"', build)
