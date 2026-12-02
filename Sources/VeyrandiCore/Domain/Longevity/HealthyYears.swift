@@ -1,5 +1,3 @@
-import Foundation
-
 public enum HealthyYearsGap: Error, Hashable, Sendable {
     case estimate(LongevityGap)
     case noSource
