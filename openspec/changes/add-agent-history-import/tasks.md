@@ -15,7 +15,7 @@ Host note: whole-package `swift test` fails on this host. Build one test target,
 - [x] 2.1 Add the import staging store and the tools `history_stage`, `history_check`, and `history_submit`, with the archived zero opening of a planned account on the approval date, the row states, the digit mask, and the three limits, and return imports from `proposals`. Verify with server tests for each scenario of the staging, source, row, boundary, same-line, duplicate, plan, capital value, check, and limit requirements.
 - [x] 2.2 Write the history import skill with the `writing-for-agents` skill and add the short rules to the instructions. Verify with a server test for the skill list scenario.
 - [x] 2.3 Add one `VeyrandiCLITests` process test that stages a synthetic statement of 600 rows in two calls, checks it, and submits it. Verify that the book is unchanged and the import is submitted.
-- [ ] 2.4 Update `docs/architecture/integrations.md` with the agent as an import source. Verify with a manual read against design.md.
+- [x] 2.4 Update `docs/architecture/integrations.md` with the agent as an import source. Verify with a manual read against design.md.
 
 ## 3. History on the Mac
 
