@@ -138,7 +138,10 @@ struct MacHistoryReviewSection: View {
                 }
                 .font(.footnote).foregroundStyle(.secondary)
             }
+            Spacer()
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("historySourceRow")
     }
 
     private var input: MacHistoryInput {
@@ -218,6 +221,7 @@ private struct MacHistoryRow: View {
             }
             MacMoneyText(money: row.kind == "expense" ? row.money.negated() : row.money)
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("historyRow")
     }
 
