@@ -2,7 +2,7 @@
 
 ### Requirement: Display unit scope
 
-The selected unit SHALL apply to each amount of the person's money on each screen of the iPhone and iPad app, except the values of "Values that keep money". The purchase check and the converter SHALL show the time of the entered amount in each display unit. The Mac app SHALL show money.
+The selected unit SHALL apply to each amount of the person's money on each screen of the iPhone and iPad app, except the values of "Values that keep money". Investments, the capital lead, net worth, noncash capital, and AI answers SHALL show money. The purchase check and the converter SHALL show the time of the entered amount in each display unit. The Mac app SHALL show money.
 
 #### Scenario: Budget in the life-time unit
 
@@ -18,6 +18,16 @@ The selected unit SHALL apply to each amount of the person's money on each scree
 
 - **WHEN** the life-time unit is selected on the iPhone and the person opens the Mac app
 - **THEN** the Mac app shows each amount in money
+
+#### Scenario: Investment in the life-time unit
+
+- **WHEN** the life-time unit is selected and a person opens an investment with a market value of 9,600 and a gain of 1,440
+- **THEN** the investment shows both amounts in money
+
+#### Scenario: AI answer in the life-time unit
+
+- **WHEN** the life-time unit is selected and an AI answer names spending of 480
+- **THEN** the answer shows 480 in money
 
 ## ADDED Requirements
 
@@ -88,9 +98,9 @@ A planned or future amount, such as a scheduled payment, a goal contribution, a 
 - **WHEN** the life-time unit is selected, the next debt payment is 480 next month, and the earning basis today is 20 for each eligible hour
 - **THEN** the payment shows 24 hours
 
-### Requirement: Goals, debts, and investments in time
+### Requirement: Goals and debts in time
 
-In the life-time unit a goal SHALL show its target, its savings, and its contribution in time. A debt SHALL show its balance, its interest, and its payments in time. An investment SHALL show its market value and its gain or loss in time; a gain or a loss SHALL read as a signed equivalent. A return percent, a price, a quantity, and an interest rate SHALL keep their form.
+In the life-time unit a goal SHALL show its target, its savings, and its contribution in time. A debt SHALL show its balance, its interest, and its payments in time. A percent and an interest rate SHALL keep their form.
 
 #### Scenario: Goal
 
@@ -101,16 +111,6 @@ In the life-time unit a goal SHALL show its target, its savings, and its contrib
 
 - **WHEN** the life-time unit is selected, a loan has 1,440 of interest still to pay, and the earning basis is 20 for each eligible hour
 - **THEN** the debt shows the interest as 3 days
-
-#### Scenario: Gain
-
-- **WHEN** the life-time unit is selected, an investment has an unrealized gain of 1,440, and the earning basis is 20 for each eligible hour
-- **THEN** the gain shows the equivalent of +3 days
-
-#### Scenario: Loss
-
-- **WHEN** the life-time unit is selected, an investment has a loss of 240, and the earning basis is 20 for each eligible hour
-- **THEN** the loss shows the equivalent of −12 hours
 
 ### Requirement: Charts in the life-time unit
 
@@ -125,22 +125,3 @@ A chart of amounts in the life-time unit SHALL plot time and SHALL label its val
 
 - **WHEN** the life-time unit is selected, the axis shows days, and the person selects a day with 6 hours
 - **THEN** the readout shows 6 hours
-
-### Requirement: AI answer amounts in the life-time unit
-
-In the life-time unit an amount part of an AI answer SHALL follow the unit only when it equals the amount of an evidence value of its sentence. A spending or total value SHALL use the dated equivalents of its records, and a balance, limit, charge, or planned payment SHALL use the date of the answer. Each other amount part SHALL show money. The model text, the request, and the saved answer SHALL not change.
-
-#### Scenario: Answer with record evidence
-
-- **WHEN** the life-time unit is selected and an answer names current spending of 480 with two records of 240, each at an earning basis of 20 for each eligible hour on its date
-- **THEN** the answer shows 24 hours for that amount
-
-#### Scenario: Amount with no matching value
-
-- **WHEN** the life-time unit is selected and an amount part of an answer equals no evidence value of its sentence
-- **THEN** that amount shows money
-
-#### Scenario: Switch back to money
-
-- **WHEN** a person returns to the money unit while an answer is on the screen
-- **THEN** the answer shows 480 in money and its stored text is unchanged
