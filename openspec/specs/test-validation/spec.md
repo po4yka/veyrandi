@@ -491,38 +491,6 @@ CI SHALL run source checks and semantic analysis once and reuse its signed nativ
 - **WHEN** a normal snapshot consumer runs
 - **THEN** the exact supported profile is required and baseline recording remains disabled
 
-### Requirement: Measured CI phase bounds
-
-CI SHALL keep admitted execution bounded at 60 minutes for source checks, 15 for Release exclusions, 120 for semantic analysis, 30 for signed preparation, 50 for each native child, 10 for final verification and 20 for explicit candidate recording. Machine-gate admission SHALL retain its default 60-minute bound. Each outer step SHALL allow admission, its unchanged execution cap and five minutes of bounded ownership cleanup. Each job SHALL allow the existing 120-minute host-lock wait plus every declared step bound. A timeout SHALL fail without omitting tests or granting acceptance. Existing native coordinators SHALL own their timeout in process, without a second subprocess coordinator that can kill them before their separately owned children are reaped.
-
-#### Scenario: Full semantic work exceeds the old bound
-
-- **WHEN** the retained complete semantic run spans91minutes49.852seconds of admitted elapsed metadata
-- **THEN** CI provides the separately bounded 120-minute admitted semantic phase
-- **AND** the outer step also permits the default machine-gate wait and bounded cleanup
-- **AND** the allowance does not claim a faster future run or change native assertions
-
-#### Scenario: Deadline at the native create receipt
-
-- **WHEN** an admitted deadline arrives after device creation returns but before the exact UUID is saved
-- **THEN** the creation receipt and owned metadata finish before the deadline is raised
-- **AND** only the new device and its owned child processes are cleaned up
-- **AND** the phase fails, no native body or lease begins, and unrelated resources remain intact
-
-#### Scenario: Cancellation at a child-process receipt
-
-- **WHEN** cancellation arrives after process creation returns but before the caller stores its handle
-- **THEN** the exact child handle is stored before the original interruption or termination status propagates
-- **AND** bounded cleanup reaps that direct child, including when group signalling is denied
-- **AND** group cleanup errors remain visible failures or notes on the original cancellation, without granting cleanup acceptance
-
-#### Scenario: Admission and execution budgets remain independent
-
-- **WHEN** a heavy phase waits for a machine slot
-- **THEN** that wait does not consume its admitted execution allowance
-- **AND** job limits cover the host-lock wait and the sum of all outer step limits
-- **AND** timeout, cancellation and nonzero child status remain failures with owned cleanup
-
 ### Requirement: Explicit complete workflow recovery
 
 CI SHALL remove only its validated current-run cache at finalization, including after failed normal children. Missing or wrong-attempt products SHALL fail with an actionable whole-workflow rerun instruction, without cross-attempt reuse. Explicit snapshot recording SHALL use a separate candidate-only route and SHALL NOT require or earn normal twelve-job acceptance.
@@ -912,3 +880,34 @@ Lifecycle fixtures SHALL create the first account through real native setup in a
 
 - **WHEN** an accepted root or Settings sheet enters the app switcher with amounts hidden
 - **THEN** the original positive control, real system-card capture and image assertions execute unchanged
+
+### Requirement: Measured hosted CI phase bounds
+
+CI SHALL bound source and Release at 60 minutes each, semantic analysis at 240, signed preparation at 50, a group build at 75, each native lane at 50, final verification at 10 and recording at 20. Outer steps SHALL allow five more minutes for cleanup. Each job SHALL cover its step limits within 350 minutes. Native coordinators SHALL own their deadline and reap their children before exit. A timeout MUST fail without omitting tests.
+
+#### Scenario: Full semantic work exceeds the old bound
+
+- **WHEN** the retained complete semantic run spans91minutes49.852seconds of admitted elapsed metadata
+- **THEN** CI provides the separately bounded 240-minute admitted semantic phase
+- **AND** the outer step also permits bounded cleanup
+- **AND** the allowance does not claim a faster future run or change native assertions
+
+#### Scenario: Deadline at the native create receipt
+
+- **WHEN** an admitted deadline arrives after device creation returns but before the exact UUID is saved
+- **THEN** the creation receipt and owned metadata finish before the deadline is raised
+- **AND** only the new device and its owned child processes are cleaned up
+- **AND** the phase fails, no native body or lease begins, and unrelated resources remain intact
+
+#### Scenario: Cancellation at a child-process receipt
+
+- **WHEN** cancellation arrives after process creation returns but before the caller stores its handle
+- **THEN** the exact child handle is stored before the original interruption or termination status propagates
+- **AND** bounded cleanup reaps that direct child, including when group signalling is denied
+- **AND** group cleanup errors remain visible failures or notes on the original cancellation, without granting cleanup acceptance
+
+#### Scenario: Step limits stay inside the job limit
+
+- **WHEN** a job declares its step limits
+- **THEN** the job limit covers the sum of all outer step limits and is at most 350 minutes
+- **AND** timeout, cancellation and nonzero child status remain failures with owned cleanup
