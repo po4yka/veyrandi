@@ -85,8 +85,7 @@ enum NativeImportIdentity {
     }
 
     static func bankRow(_ file: NativeImportFile, row: String) -> UUID {
-        guard let line = file.lines[row] else { return uuid([file.digest, "bank-row", row]) }
-        return uuid([line.source.sourceLabel, "bank-row", line.reference])
+        file.lines[row]?.bankImportRow ?? uuid([file.digest, "bank-row", row])
     }
 
     static func event(space: SpaceID, file: NativeImportFile, row: String, generation: Int) -> EntityID<LedgerEvent> {

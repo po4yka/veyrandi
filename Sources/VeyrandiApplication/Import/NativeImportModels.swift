@@ -43,6 +43,8 @@ public struct NativeImportSourceLine: Hashable, Sendable {
         self.source = source
         self.reference = reference
     }
+
+    public var bankImportRow: UUID { NativeImportIdentity.uuid([source.sourceLabel, "bank-row", reference]) }
 }
 
 public enum NativeImportAccountChoice: String, Hashable, Sendable, CaseIterable {

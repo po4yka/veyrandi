@@ -115,7 +115,7 @@ A row with the same account, date, amount, and kind as a record of the book, or 
 #### Scenario: Message and statement of one purchase
 
 - **WHEN** a message row and a statement row have the same account, date, amount, and kind
-- **THEN** the row that was staged second is a possible duplicate of the first
+- **THEN** the message row is a possible duplicate of the statement row, in either order of staging
 - **AND** an approval without a change adds one record
 
 #### Scenario: Agent includes a duplicate
