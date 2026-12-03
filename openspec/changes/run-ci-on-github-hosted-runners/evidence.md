@@ -21,4 +21,4 @@ The [PR checks](https://github.com/po4yka/veyrandi/actions/runs/46623102521) pas
 
 A local signed build with the native changes discovered 6,710 tests in eleven bundles. The E2E lane reported 17 passes and one unlock failure. The unit lane reported 6,129 passes and two orb test failures. The receipts retained the failed results.
 
-Full hosted native timings, disk usage, snapshot comparison and the first measured App coverage floor require the full hosted run. A null coverage floor fails and reports the measured value.
+Full hosted native timings, disk usage and snapshot comparison require the full hosted run. Run 46965718080 recorded scheme-run coverage for the unit lane (6296 tests passed): 0 of 5903 App lines, 0 of 3350 Widgets lines and 0 of 134 Share lines, because no hosted bundle launches the app. The owner removed the native coverage floor on 2026-12-03.

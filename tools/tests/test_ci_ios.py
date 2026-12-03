@@ -2066,28 +2066,15 @@ class ExecutionSelectionTests(unittest.TestCase):
                         self.module.collect_diagnostics(phase, "source")
 
 
-class NativeCoverageTests(unittest.TestCase):
+class NativeLaneTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = pathlib.Path(self.temporary.name).resolve()
-        spec = importlib.util.spec_from_file_location("native_coverage", ROOT / "tools/ci-ios.py")
+        spec = importlib.util.spec_from_file_location("native_lane", ROOT / "tools/ci-ios.py")
         self.module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.module)
         self.module.ROOT = self.root
-
-    def report(self, *files):
-        return {"targets": [{"name": "Veyrandi.app", "files": [
-            {"path": str(self.root / path), "coveredLines": covered, "executableLines": executable}
-            for path, covered, executable in files]}]}
-
-    def test_report_keeps_only_app_extension_files_inside_the_checkout(self):
-        report = self.report(("App/A.swift", 3, 10), ("Widgets/W.swift", 1, 4), ("Sources/VeyrandiUI/V.swift", 9, 9))
-        report["targets"][0]["files"].append({"path": "/elsewhere/App/B.swift", "coveredLines": 1, "executableLines": 1})
-        self.assertEqual(self.module.coverage_files(report), {"App/A.swift": [3, 10], "Widgets/W.swift": [1, 4]})
-
-    def test_files_without_executable_lines_are_skipped(self):
-        self.assertEqual(self.module.coverage_files(self.report(("Share/Protocols.swift", 0, 0))), {})
 
     def lane_fixture(self):
         cache = self.root / "cache"
@@ -2099,9 +2086,7 @@ class NativeCoverageTests(unittest.TestCase):
         plan = {"batches": [], "lanes": {"unit": inventory("Rules/testOriginal()")}}
         return cache, owner, plan
 
-    def run_lane(self, cache, owner, plan, xccov_code):
-        report = self.report(("App/A.swift", 2, 4))
-
+    def run_lane(self, cache, owner, plan, native_code):
         class Simulator:
             device = "controlled-device"
             def __init__(self, *_args): pass
@@ -2110,13 +2095,9 @@ class NativeCoverageTests(unittest.TestCase):
 
         def logged(command, path, _environment=None):
             if command[:3] == ["xcrun", "xcresulttool", "get"]:
-                path.write_text("{}")
-            return 0
-
-        def owned(command, stdout=None, **_kwargs):
-            self.assertEqual(command[:4], ["xcrun", "xccov", "view", "--report"])
-            json.dump(report, stdout)
-            return xccov_code
+                path.write_text(json.dumps({"section": command[4]}))
+                return 0
+            return native_code
 
         verifier = type("Verifier", (), {"verify": lambda *_args: 1})()
         with patch.object(self.module, "require_gate"), \
@@ -2127,36 +2108,35 @@ class NativeCoverageTests(unittest.TestCase):
              patch.object(self.module, "execution_command", return_value=["native"]), \
              patch.object(self.module, "OwnedSimulator", Simulator), \
              patch.object(self.module, "load_verifier", return_value=verifier), \
-             patch.object(self.module, "logged", side_effect=logged), \
-             patch.object(self.module, "owned_command", side_effect=owned):
+             patch.object(self.module, "logged", side_effect=logged):
             self.module.execute(self.root / "cache-base", {}, "unit")
         return json.loads((cache / "results/unit.json").read_text())
 
-    def test_a_passed_lane_keeps_its_app_coverage_in_the_receipt(self):
+    def test_a_passed_lane_keeps_its_result_in_the_receipt(self):
         cache, owner, plan = self.lane_fixture()
         receipt = self.run_lane(cache, owner, plan, 0)
         self.assertEqual(receipt["exit_code"], 0)
-        self.assertEqual(receipt["coverage"], {"App/A.swift": [2, 4]})
         self.assertEqual(receipt["discovery_sha256"], owner["discovery"]["sha256"])
+        self.assertEqual(receipt["summary"], {"section": "summary"})
+        self.assertEqual(receipt["tests"], {"section": "tests"})
+        self.assertNotIn("coverage", receipt)
 
-    def test_a_failed_coverage_extraction_fails_the_lane_and_keeps_the_receipt(self):
+    def test_a_failed_native_command_fails_the_lane_and_keeps_the_receipt(self):
         cache, owner, plan = self.lane_fixture()
-        with self.assertRaises(ValueError):
-            self.run_lane(cache, owner, plan, 1)
+        with self.assertRaisesRegex(ValueError, "despite its reported result leaves"):
+            self.run_lane(cache, owner, plan, 65)
         receipt = json.loads((cache / "results/unit.json").read_text())
         self.assertNotEqual(receipt["exit_code"], 0)
-        self.assertIn("coverage extraction failed", receipt["error"])
+        self.assertIn("despite its reported result leaves", receipt["error"])
 
-    def test_finalize_checks_the_floor_after_the_result_union(self):
+    def test_finalize_purges_the_cache_after_the_result_union(self):
         cache = self.root / "cache"
         (cache / "results").mkdir(parents=True)
-        (cache / "results/unit.json").write_text(json.dumps({"id": "unit", "coverage": {"App/A.swift": [1, 4]}}))
-        (self.root / "config").mkdir()
+        (cache / "results/unit.json").write_text(json.dumps({"id": "unit"}))
         environment = {"VEYRANDI_SOURCE_RESULT": "success", "VEYRANDI_PREPARE_RESULT": "success",
                        "VEYRANDI_NATIVE_RESULT": "success"}
-        for floor, failure in ((None, "Set its floor"), (30, "below the floor"), (25, None)):
-            (self.root / "config/native-coverage-floor.json").write_text(json.dumps({"areas": {"App": floor}}))
-            with self.subTest(floor=floor), \
+        for failure in (None, ValueError("controlled union failure")):
+            with self.subTest(failure=failure), \
                  patch.dict(os.environ, environment), \
                  patch.object(self.module, "require_gate"), \
                  patch.object(self.module, "owned_cache", return_value=(cache, {})), \
@@ -2164,58 +2144,27 @@ class NativeCoverageTests(unittest.TestCase):
                  patch.object(self.module, "retain_facts"), \
                  patch.object(self.module, "check_cache", return_value=(cache, {})), \
                  patch.object(self.module, "cached_plan", return_value={}), \
-                 patch.object(self.module, "aggregate", return_value=(12, 1)) as aggregate, \
+                 patch.object(self.module, "aggregate", return_value=(12, 1), side_effect=failure) as aggregate, \
                  patch.object(self.module, "purge_cache") as purge, \
                  contextlib.redirect_stdout(io.StringIO()):
                 if failure:
-                    with self.assertRaisesRegex(ValueError, failure):
+                    with self.assertRaisesRegex(ValueError, "controlled union failure"):
                         self.module.finalize(self.root / "cache-base", {})
                 else:
                     self.module.finalize(self.root / "cache-base", {})
                 aggregate.assert_called_once()
                 purge.assert_called_once()
 
-    def test_invalid_line_counts_fail(self):
-        for covered, executable in ((5, 4), (-1, 4), (1.5, 4)):
-            with self.subTest(covered=covered), self.assertRaises(ValueError):
-                self.module.coverage_files(self.report(("App/A.swift", covered, executable)))
-
-    def test_each_file_counts_its_best_lane(self):
-        children = [{"coverage": {"App/A.swift": [3, 10], "App/B.swift": [0, 5]}},
-                    {"coverage": {"App/A.swift": [6, 10], "Widgets/W.swift": [2, 4]}}]
-        self.assertEqual(self.module.native_coverage(children), {"App": (6, 15), "Widgets": (2, 4)})
-        with self.assertRaises(ValueError):
-            self.module.native_coverage([{"summary": {}}])
-
-    def test_floor_errors_name_the_next_step(self):
-        areas = {"App": (1, 3), "Widgets": (2, 4)}
-        self.assertEqual(self.module.coverage_errors(areas, {"App": 33, "Widgets": 50}), [])
-        errors = self.module.coverage_errors(areas, {"App": 34, "Share": 10})
-        self.assertEqual(len(errors), 3)
-        self.assertIn("App: 33.33% of 3 lines is below the floor 34%.", errors)
-        self.assertTrue(any(error.startswith("Share: no native coverage data.") for error in errors))
-        self.assertIn("Widgets: 50.0% of 4 lines has no floor. Add it to config/native-coverage-floor.json.", errors)
-        self.assertEqual(self.module.coverage_errors({"App": (1, 3)}, {"App": None}),
-                         ["App: 33.33% of 3 lines. Set its floor in config/native-coverage-floor.json to 33."])
-
-    def test_build_and_lanes_collect_coverage(self):
+    def test_lanes_run_the_scheme_on_the_signed_derived_data(self):
         command = self.module.execution_command(self.root / "DerivedData", self.root, "owned-uuid", "unit",
                                                 [{"bundle": name, "identifier": "Rules/testOriginal()"}
                                                  for name in self.module.UNIT_BUNDLES], self.root / "tests.xcresult")
-        self.assertEqual(command[command.index("-enableCodeCoverage") + 1], "YES")
         self.assertEqual(command[command.index("-scheme") + 1], "Veyrandi")
         self.assertEqual(command[command.index("-derivedDataPath") + 1], str(self.root / "DerivedData"))
         self.assertNotIn("-xctestrun", command)
+        self.assertNotIn("-enableCodeCoverage", command)
         source = (ROOT / "tools/ci-ios.py").read_text()
-        build = source[source.index("def prepare("):source.index('"build-for-testing"]')]
-        self.assertIn('"-enableCodeCoverage", "YES"', build)
-
-    def test_repository_floor_names_known_areas(self):
-        floors = json.loads((ROOT / "config/native-coverage-floor.json").read_text())["areas"]
-        self.assertTrue(floors)
-        self.assertLessEqual(set(floors), set(self.module.COVERAGE_AREAS))
-        for value in floors.values():
-            self.assertTrue(value is None or 0 <= value <= 100)
+        self.assertNotIn("-enableCodeCoverage", source)
 
 
 if __name__ == "__main__":

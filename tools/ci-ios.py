@@ -8,7 +8,6 @@ import fcntl
 import importlib.util
 import hashlib
 import json
-import math
 import os
 import pathlib
 import platform
@@ -33,7 +32,6 @@ PICKER_FIXTURE_CLASSES = {"NativeEntryTests", "NativeOwnerImageUITests", "Native
 UNIT_BUNDLES = {"Veyrandi" + name + "Tests" for name in (
     "Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence")}
 ALL_BUNDLES = UNIT_BUNDLES | {UI_BUNDLE, "VeyrandiE2ETests", "VeyrandiSnapshotTests"}
-COVERAGE_AREAS = ("App", "Widgets", "Share")
 UI_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z_0-9]*/test[A-Za-z_0-9]+\(\)\Z")
 XCODE_BUILD = "27B52"
 SDK_VERSION = "27.2"
@@ -330,59 +328,6 @@ def aggregate(plan, results, lanes=None):
     if ui and canonical_inventory(actual_ui) != plan["uiInventory"]:
         raise ValueError("The executed UI union differs from its exact compiled discovery.")
     return len(jobs), total
-
-
-def coverage_files(report):
-    files = {}
-    for target in report["targets"]:
-        for item in target.get("files", []):
-            path = pathlib.Path(item["path"])
-            if not path.is_absolute() or not path.is_relative_to(ROOT):
-                continue
-            relative = path.relative_to(ROOT).as_posix()
-            if relative.split("/")[0] not in COVERAGE_AREAS:
-                continue
-            covered, executable = item["coveredLines"], item["executableLines"]
-            if type(covered) is not int or type(executable) is not int or not 0 <= covered <= executable:
-                raise ValueError("The SDK coverage report has invalid line counts.")
-            if not executable:
-                continue
-            old = files.get(relative, (0, 0))
-            files[relative] = [max(old[0], covered), max(old[1], executable)]
-    return files
-
-
-def native_coverage(children):
-    files = {}
-    for child in children:
-        if type(child.get("coverage")) is not dict:
-            raise ValueError("A child result has no native coverage.")
-        for name, (covered, executable) in child["coverage"].items():
-            old = files.get(name, (0, 0))
-            files[name] = (max(old[0], covered), max(old[1], executable))
-    areas = {}
-    for name, (covered, executable) in files.items():
-        old = areas.get(name.split("/")[0], (0, 0))
-        areas[name.split("/")[0]] = (old[0] + covered, old[1] + executable)
-    return areas
-
-
-def coverage_errors(areas, floors):
-    errors = []
-    for area in sorted(set(floors) | set(areas)):
-        covered, executable = areas.get(area, (0, 0))
-        value = math.floor(10000 * covered / executable) / 100 if executable else None
-        if area not in floors:
-            errors.append(f"{area}: {value}% of {executable} lines has no floor. Add it to config/native-coverage-floor.json.")
-        elif value is None:
-            errors.append(f"{area}: no native coverage data. Run its code in a test, or remove its floor; "
-                          "a report path outside this checkout also drops data.")
-        elif floors[area] is None:
-            errors.append(f"{area}: {value}% of {executable} lines. Set its floor in "
-                          f"config/native-coverage-floor.json to {math.floor(value)}.")
-        elif value < floors[area]:
-            errors.append(f"{area}: {value}% of {executable} lines is below the floor {floors[area]}%.")
-    return errors
 
 
 def write_json(path, value):
@@ -695,14 +640,14 @@ def retain_analysis(base, identity):
 
 
 def execution_command(derived, output, device, lane, expected, result):
-    # A run from an .xctestrun file records no coverage with Xcode 27.2; a scheme run on the signed
-    # DerivedData does, and it writes only Logs and Build/ProfileData/<device> there.
+    # A scheme run without a build on the signed DerivedData reads the snapshot settings from the
+    # process environment and does not change the signed products there.
     command = ["xcodebuild", "-jobs", "4", "-project", str(ROOT / "Veyrandi.xcodeproj"), "-scheme", "Veyrandi",
                "-configuration", "Debug",
                "-destination", "platform=iOS Simulator,id=" + device,
                "-parallel-testing-enabled", "NO", "-derivedDataPath", str(derived),
                "-disableAutomaticPackageResolution", "-onlyUsePackageVersionsFromResolvedFile",
-               "-enableCodeCoverage", "YES", "-resultBundlePath", str(result)]
+               "-resultBundlePath", str(result)]
     if re.fullmatch(r"ui-[0-7]", lane) or lane == "ipad":
         cases = canonical_inventory(expected)
         response = output / "selectors.txt"
@@ -938,7 +883,6 @@ def prepare(base, identity, plan_from=None):
                           "ARCHS=arm64", "ONLY_ACTIVE_ARCH=YES", "-project", str(ROOT / "Veyrandi.xcodeproj"), "-scheme", "Veyrandi",
                           "-configuration", "Debug", "-disableAutomaticPackageResolution",
                           "-onlyUsePackageVersionsFromResolvedFile", "-derivedDataPath", str(derived),
-                          "-enableCodeCoverage", "YES",
                           "CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-", "DEVELOPMENT_TEAM=", "build-for-testing"]
         if logged(build, ROOT / ".local-output/ci-signed-build.log"):
             raise ValueError("The current signed build-for-testing failed.")
@@ -1071,12 +1015,6 @@ def execute(base, identity, lane):
                 receipt[section] = json.loads(path.read_text())
             load_verifier().verify("ui" if lane.startswith("ui-") else lane,
                                    receipt["summary"], receipt["tests"], expected)
-            report = result.with_name(result.stem + "-coverage.json")
-            with report.open("w") as stream, (output / "coverage.log").open("w") as errors:
-                if owned_command(["xcrun", "xccov", "view", "--report", "--json", str(result)],
-                                 stdout=stream, stderr=errors):
-                    raise ValueError("SDK coverage extraction failed.")
-            receipt["coverage"] = coverage_files(json.loads(report.read_text()))
             if receipt["exit_code"]:
                 raise ValueError("The native command failed despite its reported result leaves.")
         check_cache(base, identity)
@@ -1104,14 +1042,6 @@ def execute(base, identity, lane):
 def verify_native_results(plan, results, lanes=None):
     jobs, count = aggregate(plan, results, lanes)
     print(f"Verified {jobs} compiled result inventories: {count} passed leaves.")
-    children = [json.loads(path.read_text()) for path in sorted(results.glob("*.json"))]
-    areas = native_coverage(children)
-    for area, (covered, executable) in sorted(areas.items()):
-        print(f"Native coverage {area}: {covered} of {executable} lines (per file, the best lane).")
-    floors = json.loads((ROOT / "config/native-coverage-floor.json").read_text())["areas"]
-    errors = coverage_errors(areas, floors)
-    if errors:
-        raise ValueError("Native coverage check failed:\n" + "\n".join(errors))
 
 
 def finalize(base, identity, inputs=None):

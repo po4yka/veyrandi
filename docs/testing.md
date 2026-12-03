@@ -384,19 +384,11 @@ notifications, on-device models, device authentication). Exclude only such an
 adapter, by its exact path under `Sources/`; the check fails when a listed file does
 not exist. Do not exclude a file to make a change pass, and keep financial logic
 out of these adapters so that the floor still measures it.
-The nightly Simulator run measures the app targets that package tests cannot reach.
-Its signed build and every native lane use `-enableCodeCoverage YES`. Each lane keeps
-the covered and executable lines of each file under `App`, `Widgets` and `Share`.
-The final job counts each file with the lane that covers the most of its lines,
-adds the files of each area, and compares the result with
-`config/native-coverage-floor.json`. This is a lower bound of the union. The floor
-comes from the two hosted lanes; a local run of all twelve lanes covers each file at
-least as well, so the same floor holds there. An area
-without a floor, a floor without data, and a value below its floor fail. A `null`
-floor fails with the measured value: set the floor to the whole percent that the
-message names, in a separate change. Raise a floor when tests raise the coverage;
-never lower it to make a change pass. The Mac ledger tests run only locally, so
-`Mac` has no native floor. Local `./tools/test-ios.sh` lanes collect no coverage.
+No floor measures the code under `App`, `Widgets` and `Share`. The hosted unit
+and snapshot test bundles do not launch the app, so their coverage of that code is
+zero, and the XCUITest lanes that run the app are local only (owner decision,
+2026-12-03). Put financial and other testable logic in `Sources/`, where the package
+floor measures it.
 
 `./tools/check.sh` runs the Python tool tests with `tools/run-python-tests.py`.
 It runs batches of test IDs in at most eight parallel worker processes, or fewer

@@ -2,7 +2,7 @@
 
 ### Requirement: CI on GitHub-hosted runners
 
-Every CI job SHALL use a GitHub-hosted runner with read-only repository access. Apple jobs SHALL select the pinned Xcode and SDK on xcode-27. Fork and bot PR code MUST NOT receive credentials or run on an Apple runner. Linux jobs MAY validate portable inputs. Full nightly CI SHALL verify Release, both semantic platforms, the unit and snapshot inventories and both coverage floors. The XCUITest lanes (the eight UI batches, e2e and iPad) SHALL run on the owner's Mac, not on a hosted runner.
+Every CI job SHALL use a GitHub-hosted runner with read-only repository access. Apple jobs SHALL select the pinned Xcode and SDK on xcode-27. Fork and bot PR code MUST NOT receive credentials or run on an Apple runner. Linux jobs MAY validate portable inputs. Full nightly CI SHALL verify Release, both semantic platforms, the unit and snapshot inventories and the package coverage floor. The XCUITest lanes (the eight UI batches, e2e and iPad) SHALL run on the owner's Mac, not on a hosted runner.
 
 #### Scenario: A maintainer pushes to main
 
@@ -45,11 +45,12 @@ Every CI job SHALL use a GitHub-hosted runner with read-only repository access. 
 - **THEN** no hosted group runs a UI batch, e2e or iPad
 - **AND** the final check rejects a missing hosted lane and a part of the UI batches
 
-#### Scenario: A lane records native coverage
+#### Scenario: A lane runs the scheme on the signed products
 
 - **WHEN** a hosted lane runs its tests
-- **THEN** it runs the scheme without a build on the signed DerivedData, so that its result bundle has coverage data
+- **THEN** it runs the scheme without a build on the signed DerivedData and passes the snapshot settings in its environment
 - **AND** the sealed signed products stay the same
+- **AND** no hosted check measures the coverage of App, Widgets or Share, because no hosted test bundle launches the app
 
 ### Requirement: Scoped hosted checks
 

@@ -65,8 +65,7 @@ class HostedFinalTests(unittest.TestCase):
                                              run_id='70', attempt=str(current), commit=self.sha,
                                              host='b' * 64, sdk=dict(xcode='27B52', sdk='27.2',
                                                                     arch='arm64', runtime='24A434')),
-                               discovery_sha256=hashlib.sha256(discovery).hexdigest(),
-                               coverage={'App/View.swift': [9, 10]})
+                               discovery_sha256=hashlib.sha256(discovery).hexdigest())
                 files[lane + '.json'] = json.dumps(receipt)
             self.add_artifact(f'ci-group-{group}-70-{current}', files)
 
@@ -77,24 +76,13 @@ class HostedFinalTests(unittest.TestCase):
                 patch.object(hosted, 'read_api', side_effect=lambda _, path: self.data[path]):
             hosted.run()
 
-    def test_mixed_attempts_reach_the_real_union_and_coverage_gate(self):
+    def test_mixed_attempts_reach_the_real_union(self):
         self.build_run()
-        # The repository requires a measured floor; supply this test run's independent threshold.
-        from tempfile import TemporaryDirectory
-        with TemporaryDirectory() as tmp:
-            (Path(tmp) / 'tools').symlink_to(ROOT / 'tools', target_is_directory=True)
-            (Path(tmp) / 'config').mkdir()
-            for config in (ROOT / 'config').glob('*.json'):
-                if config.name != 'native-coverage-floor.json':
-                    (Path(tmp) / 'config' / config.name).symlink_to(config)
-            (Path(tmp) / 'config/native-coverage-floor.json').write_text('{"areas":{"App":90}}')
-            ci = hosted.coordinator()
-            with patch.object(ci, 'ROOT', Path(tmp)), patch.object(hosted, 'coordinator', return_value=ci):
-                self.verify()
-                self.run_env['GITHUB_RUN_ATTEMPT'] = '3'
-                self.add_job('unit-snapshot', 3, 'cancelled')
-                with self.assertRaisesRegex(ValueError, 'did not succeed'):
-                    self.verify()
+        self.verify()
+        self.run_env['GITHUB_RUN_ATTEMPT'] = '3'
+        self.add_job('unit-snapshot', 3, 'cancelled')
+        with self.assertRaisesRegex(ValueError, 'did not succeed'):
+            self.verify()
 
     def test_digest_and_exact_members_are_checked_before_reading_receipts(self):
         self.add_artifact('group', {'ui-0.json': '{}', 'extra.json': '{}'})

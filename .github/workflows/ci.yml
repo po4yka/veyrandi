@@ -538,7 +538,7 @@ jobs:
           suffix: ${{ matrix.group }}
 
   finalize:
-    name: Verify test inventory and native coverage
+    name: Verify test inventory
     needs: [route, portable, source, release, semantic, ios-semantic, prepare, native]
     if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !inputs.record_snapshots }}
     runs-on: ubuntu-latest

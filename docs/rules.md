@@ -20,7 +20,7 @@ and the native design rules are hard.
 | [tools/run-python-tests.py](../tools/run-python-tests.py), in `./tools/check.sh` | The Python tests in `tools/tests/` | [Repository rules](#repository-rules) in `tools/tests/test_repository_rules.py`, and the [other checks](#other-checks) |
 | [tools/screen_text_lint.py](../tools/screen_text_lint.py), in `./tools/check.sh` | The String Catalogs | [Screen text rules](#screen-text-rules) |
 | [tools/git-hooks/](../tools/git-hooks/) | Each commit and push | [Commit rules](agent-workflow.md#git-hooks) |
-| Nightly CI ([CI](ci.md)) | A build on a GitHub-hosted runner | Semantic `unused_import`, native coverage floors, the Xcode, SDK and runtime identity |
+| Nightly CI ([CI](ci.md)) | A build on a GitHub-hosted runner | Semantic `unused_import`, the Xcode, SDK and runtime identity |
 
 `python3 tools/swift_rules.py list <rule> [path]` prints each occurrence of a
 source rule. A rule enters with `python3 tools/swift_rules.py update`, which
