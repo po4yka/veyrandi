@@ -1,0 +1,99 @@
+public import Foundation
+
+public struct NativeHistoryImportStore: Sendable {
+    public static let callLimit = 500
+    public static let rowLimit = 50_000
+    public static let openLimit = 3
+
+    let folder: URL
+
+    public init(folder: URL) { self.folder = folder }
+
+    public func all(book: UUID) async throws(NativeAgentToolError) -> [NativeHistoryContent] {
+        try await access { try entries(book: book) }
+    }
+
+    public func find(_ id: UUID) async throws(NativeAgentToolError) -> NativeHistoryContent? {
+        try await access { try content(id) }
+    }
+
+    func access<Value: Sendable>(_ body: @escaping @Sendable () async throws -> Value)
+        async throws(NativeAgentToolError) -> Value
+    {
+        do {
+            return try await NativeAgentFileLock.withLock(at: folder.appending(path: ".imports.lock")) {
+                try await body()
+            }
+        } catch let error as NativeAgentToolError {
+            throw error
+        } catch {
+            throw NativeAgentToolError(.unavailable, "The import store could not complete the request.")
+        }
+    }
+
+    func entries(book: UUID) throws -> [NativeHistoryContent] {
+        guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
+        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        return try names.compactMap(UUID.init(uuidString:)).compactMap(content)
+            .filter { $0.header.book == book }
+            .sorted { ($0.header.createdAt, $0.header.id.uuidString) < ($1.header.createdAt, $1.header.id.uuidString) }
+    }
+
+    func content(_ id: UUID) throws -> NativeHistoryContent? {
+        let header = directory(id).appending(path: "import.json")
+        guard FileManager.default.fileExists(atPath: header.path) else { return nil }
+        let stages = try stageFiles(id)
+        let decisionURL = directory(id).appending(path: "decision.json")
+        let decision =
+            FileManager.default.fileExists(atPath: decisionURL.path)
+            ? try JSONDecoder().decode(NativeHistoryDecision.self, from: Data(contentsOf: decisionURL)) : nil
+        return NativeHistoryContent(
+            header: try JSONDecoder().decode(NativeHistoryImport.self, from: Data(contentsOf: header)),
+            rows: stages.flatMap(\.rows), capital: stages.flatMap(\.capital), decision: decision)
+    }
+
+    func stageFile(_ operation: UUID, in id: UUID) throws -> NativeHistoryStageFile? {
+        let url = directory(id).appending(path: "rows").appending(path: "\(operation.uuidString).json")
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return try JSONDecoder().decode(NativeHistoryStageFile.self, from: Data(contentsOf: url))
+    }
+
+    func save(_ header: NativeHistoryImport) throws {
+        try write(header, to: directory(header.id).appending(path: "import.json"))
+    }
+
+    func save(_ stage: NativeHistoryStageFile, in id: UUID) throws {
+        let url = directory(id).appending(path: "rows").appending(path: "\(stage.operation.uuidString).json")
+        try write(stage, to: url)
+    }
+
+    func save(_ decision: NativeHistoryDecision, in id: UUID) throws {
+        try write(decision, to: directory(id).appending(path: "decision.json"))
+    }
+
+    private func stageFiles(_ id: UUID) throws -> [NativeHistoryStageFile] {
+        let rows = directory(id).appending(path: "rows")
+        guard FileManager.default.fileExists(atPath: rows.path) else { return [] }
+        return try FileManager.default.contentsOfDirectory(at: rows, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "json" }
+            .map { try JSONDecoder().decode(NativeHistoryStageFile.self, from: Data(contentsOf: $0)) }
+            .sorted { ($0.createdAt, $0.operation.uuidString) < ($1.createdAt, $1.operation.uuidString) }
+    }
+
+    private func directory(_ id: UUID) -> URL { folder.appending(path: id.uuidString, directoryHint: .isDirectory) }
+
+    private func write(_ value: some Encodable, to url: URL) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try JSONEncoder().encode(value).write(to: url, options: [.atomic, .completeFileProtection])
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        var target = url
+        try target.setResourceValues(values)
+    }
+}
+
+extension NativeAgentBook {
+    public var imports: NativeHistoryImportStore {
+        NativeHistoryImportStore(folder: proposals.folder.deletingLastPathComponent().appending(path: "Imports"))
+    }
+}

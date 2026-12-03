@@ -73,6 +73,7 @@ extension VeyrandiCLI {
             version: "development", instructions: NativeAgentGuidance.instructions,
             skills: [NativeAgentGuidance.bookkeeping],
             tools: NativeAgentReadTools.tools(context) + NativeAgentWriteTools.tools(context)
+                + NativeHistoryTools.tools(context)
         ) { () throws(NativeAgentRefusal) in try access.level(serving: identity.space) }
     }
 

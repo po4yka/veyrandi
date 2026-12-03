@@ -44,11 +44,15 @@ public struct NativeImportCommand {
     func operations() throws -> [LedgerCommandOperation] {
         var operations: [LedgerCommandOperation] = []
         var units: [String: AccountUnit] = [:]
+        let approval = file.isHistory ? try DomainTimeZone.day(of: instant, in: timeZone) : nil
+        let archived = try RecordMetadata(spaceID: book.spaceID, createdAt: instant, state: .archived)
         for plan in preview.createdAccounts {
-            guard let currency = plan.currency, let date = plan.openingDate else {
+            guard let currency = plan.currency, let date = file.isHistory ? approval : plan.openingDate else {
                 throw DomainValidationError.invalidValue("planned account")
             }
-            let account = try Account(id: id("account", plan.key), metadata: metadata, name: plan.name, type: plan.type)
+            let account = try Account(
+                id: id("account", plan.key), metadata: file.isHistory ? archived : metadata, name: plan.name,
+                type: plan.type)
             let unit = try AccountUnit(
                 id: id("unit", plan.key), metadata: metadata, account: .init(spaceID: book.spaceID, id: account.id),
                 currency: currency)

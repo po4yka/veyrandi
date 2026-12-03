@@ -117,3 +117,43 @@ Base: `main` at `2f421fce4`, branch `feat/history-capital-origin`. Logs are in `
 | Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 584 tests passed | `capital-tool-tests.log` |
 | Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `capital-lint.log` |
 | Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `capital-openspec.log` |
+
+## Task 2.1: the staging store and the history tools (2026-12-03)
+
+Base: `main` at `a5dfaaadd`, branch `feat/history-tools`. Logs are in `.local-output/add-agent-history-import/` of the main checkout (`tools-*`).
+
+The store keeps each import in `Automation/Imports/<id>/`: `import.json` (sources and plans), one file in `rows/` for each stage call, and `decision.json`. The files are written atomically, with complete file protection, and are excluded from backup. A stage call names its operation; the same call again returns the stored reply, and a different call with the same operationId fails with `conflict`. The ownership check comes before the replay, so an agent of another grant gets `forbidden`. A row must be of the account that its source declares. The mask replaces each run of 12 or more digits, also with single spaces or dashes between the digits, with `****` and the last four digits. Approval applies the row command and the capital command to the book in memory first, then commits them, and skips capital values that the book already holds, so a failed approval changes nothing and a repeated approval completes.
+
+The scenario "Message and statement of one purchase" now says that the message row is the possible duplicate in either order of staging, as design.md states ("Rows of a statement source are evaluated before rows of a message source").
+
+The tests use the fixture account opening of 2026-09-01, so the boundary rows are 2026-08-31 and 2026-09-01, and the moved opening is 2026-08-01.
+
+| Scenario | Test (`VeyrandiPersistenceTests`) | Result |
+| --- | --- | --- |
+| Agent stages rows (300 rows; no record found) | `NativeHistoryStageTests.agentStagesRowsWithoutChangingTheBook` | passed |
+| Edit grant stages rows | `NativeHistoryStageTests.editGrantStagesRowsForReview` | passed |
+| Read grant | `NativeHistoryStageTests.readGrantCannotStage` | passed |
+| Undeclared source; quote of 201 characters; one bad amount `12,5O` among 99 valid rows; transfer with one account; unknown category | `NativeHistoryStageTests.rowsFailOneByOne` | passed |
+| Row before the opening; row on the opening date; opening moved after the staging | `NativeHistoryStageTests.historyEndsAtTheOpening` | passed |
+| Call over the row limit (501 rows); fourth open import | `NativeHistoryStageTests.callsKeepTheLimits` | passed |
+| Agent stages after the submit; message with a card number | `NativeHistoryStageTests.submittedImportTakesNoRowsAndMasksDigits` | passed |
+| Replay of an operation; another grant cannot stage, check, submit, or list an import | `NativeHistoryStageTests.operationReplaysAndOtherGrantsAreKeptOut` | passed |
+| Statement staged two times; statement of an approved import; statement of a removed import | `NativeHistoryApprovalTests.sameSourceLineIsAddedOneTime` | passed |
+| Message and statement of one purchase; agent includes a duplicate | `NativeHistoryApprovalTests.likelyDuplicatesAreStagedApart` | passed |
+| Closed card of an earlier year; balance after an import of 2,000 rows (500.00 EUR) | `NativeHistoryApprovalTests.approvedPlanAddsAnArchivedAccountWithoutBalance` | passed |
+| Rejected import | `NativeHistoryApprovalTests.rejectedImportLeavesTheBook` | passed |
+| Net worth of an earlier year; date that has a saved value | `NativeHistoryApprovalTests.approvedCapitalValueIsImported` | passed |
+| A capital value saved after the staging stops the approval, and the book stays unchanged | `NativeHistoryApprovalGuardTests.approvalChangesNothingWhenOnePartFails` | passed |
+| Statement with balances (difference 5); month without rows (2024-07); source without balances | `NativeHistoryCheckTests.checkReportsBalancesAndEmptyMonths` | passed |
+
+No test stages 50,000 rows; the limit of 50,000 rows for each import is checked in code only.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Package tests | the Swift Testing helper on the complete bundles `VeyrandiCoreTests`, `VeyrandiApplicationTests`, `VeyrandiPersistenceTests`, `VeyrandiCLITests` | 0, 0, 0, 0 | 1956, 1804, 594, and 11 tests passed; Persistence and CLI ran again after the review fixes, which changed only Persistence files | `tools-test-*.log`, `tools-all-checks.log` |
+| UI module | `swift build --target VeyrandiUI` | 0 | built before the review fixes | `tools-build-ui.log` |
+| Xcode project | `mise exec -- python3 tools/verify-project.py` | 0 | current, after `--write` added the four test files | `tools-verify-project.log` |
+| Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 578 tests passed | `tools-tool-tests.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `tools-lint.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `tools-openspec.log` |
+| Review | `reviewer` agent on the patch | n/a | no blocker; fixed: approval that fails in its second part, a row of another account than its source, replay before the ownership check, an operationId used in two imports, transfer to the same account, period bounds, capital values per call, month-end capital dates, names of archived accounts and categories, digit groups with spaces or dashes; left for later tasks: approval in parts (task 3.2), a corrupt import file that stops the import tools of the book, the length of payee and note | n/a |

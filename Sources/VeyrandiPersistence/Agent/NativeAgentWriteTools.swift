@@ -10,7 +10,7 @@ public enum NativeAgentWriteTools {
         NativeAgentTool(
             name: "proposals", title: "Proposals of this grant",
             summary: "The changes of this grant that wait for review in Veyrandi, or that the person approved "
-                + "or rejected in the last seven days.",
+                + "or rejected in the last seven days, and the history imports of this grant.",
             level: .propose, effect: .read, input: ["type": "object", "additionalProperties": false],
             output: NativeAgentWriteSchemas.proposals
         ) { (_, _) async throws(NativeAgentToolError) in
@@ -22,7 +22,8 @@ public enum NativeAgentWriteTools {
                     "resolvedAt": $0.resolvedAt.map { .string($0.ISO8601Format()) } ?? .null,
                 ] as NativeAgentJSON
             }
-            return ["proposals": .array(rows)]
+            let imports = try await book.imports.all(book: book.space.rawValue).filter { $0.header.grant == book.grant }
+            return ["proposals": .array(rows), "imports": .array(imports.map(NativeHistorySchemas.summary))]
         }
     }
 
@@ -214,8 +215,9 @@ enum NativeAgentWriteSchemas {
         required: ["trashGroup"])
 
     static let proposals: NativeAgentJSON = [
-        "type": "object", "required": ["proposals"],
+        "type": "object", "required": ["proposals", "imports"],
         "properties": [
+            "imports": NativeHistorySchemas.imports,
             "proposals": [
                 "type": "array",
                 "items": [
@@ -226,7 +228,7 @@ enum NativeAgentWriteSchemas {
                         "createdAt": text, "resolvedAt": ["type": ["string", "null"]],
                     ],
                 ],
-            ]
+            ],
         ],
     ]
 
