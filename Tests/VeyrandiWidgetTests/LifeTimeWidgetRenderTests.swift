@@ -67,6 +67,7 @@ struct LifeTimeWidgetRenderTests {
         let text = try renderedText(snapshot(locked: true, lifeTime: try values()))
         #expect(!text.contains("18,000"), "\(text)")
         #expect(!text.contains("12.5"), "\(text)")
+        #expect(text.contains("Locked"), "\(text)")
     }
 
     @Test func aWidgetBeforeOptInDrawsNoLifeTimeValue() throws {
@@ -76,8 +77,10 @@ struct LifeTimeWidgetRenderTests {
     }
 
     @Test func aRevokedSnapshotDrawsNoLifeTimeValue() throws {
+        try #require(
+            SystemSurfaceSnapshotReader.read() == nil, "Another process left a widget snapshot on this device.")
         let text = try renderedText(nil)
         #expect(!text.contains("18,000"), "\(text)")
-        #expect(!text.isEmpty, "The widget names the missing snapshot.")
+        #expect(text.contains("Open Veyrandi"), "\(text)")
     }
 }

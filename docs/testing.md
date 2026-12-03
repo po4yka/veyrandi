@@ -386,7 +386,7 @@ not exist. Do not exclude a file to make a change pass, and keep financial logic
 out of these adapters so that the floor still measures it.
 No floor measures the code under `App`, `Widgets` and `Share`. Only
 `VeyrandiAppTests` launches the app as its test host; the app then shows an empty
-window and starts no book. The XCUITest lanes that run the app are local only
+window instead of the first-launch flow; its app delegate still runs. The XCUITest lanes that run the app are local only
 (owner decision, 2026-12-03). Put financial and other testable logic in `Sources/`, where the package
 floor measures it.
 

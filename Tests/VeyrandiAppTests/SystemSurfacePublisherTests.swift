@@ -9,7 +9,7 @@ import VeyrandiCore
 
 @MainActor
 @Suite("System surface publisher", .serialized)
-struct SystemSurfacePublisherTests {
+final class SystemSurfacePublisherTests {
     private final class Reloads: Sendable {
         private let count = Mutex(0)
         var value: Int { count.withLock { $0 } }
@@ -23,14 +23,19 @@ struct SystemSurfacePublisherTests {
     private let other = "dev.po4yka.veyrandi.due.2026-12-07"
 
     init() {
+        SystemSurfaceSnapshotWriter.invalidate(reload: {})
         owned = UserNotificationsLifeTimeReminderCenter.prefix(namespace: namespace)
         list = NativeNotificationListFake(
             pending: [owned + "2026-12-07", owned + "2026-12-14", other], delivered: [owned + "2026-11-30", other])
     }
 
+    deinit {
+        SystemSurfaceSnapshotWriter.invalidate(reload: {})
+    }
+
     private func publisher() -> SystemSurfacePublisher {
         let reloads = self.reloads
-        return SystemSurfacePublisher(namespace: namespace, notifications: list, reload: { reloads.record() })
+        return SystemSurfacePublisher(namespace: namespace, lifeTimeNotifications: list, reload: { reloads.record() })
     }
 
     private func publication(

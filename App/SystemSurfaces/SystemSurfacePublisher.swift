@@ -18,7 +18,7 @@ final class SystemSurfacePublisher {
     private var revokedNotificationDetails = false
 
     init(
-        namespace: UUID?, notifications: any NativeNotificationList = UserNotificationsList(),
+        namespace: UUID?, lifeTimeNotifications: any NativeNotificationList = UserNotificationsList(),
         reload: @escaping @Sendable () -> Void = { WidgetCenter.shared.reloadAllTimelines() }
     ) {
         self.namespace = namespace
@@ -26,7 +26,8 @@ final class SystemSurfacePublisher {
         writer = SystemSurfaceSnapshotWriter(reload: reload)
         reminders = UserNotificationsUpcomingDueCenter(isolatedTestNamespace: namespace)
         warnings = UserNotificationsBudgetWarningCenter(isolatedTestNamespace: namespace)
-        lifeTime = UserNotificationsLifeTimeReminderCenter(isolatedTestNamespace: namespace, list: notifications)
+        lifeTime = UserNotificationsLifeTimeReminderCenter(
+            isolatedTestNamespace: namespace, list: lifeTimeNotifications)
     }
 
     func invalidate() {
