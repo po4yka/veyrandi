@@ -208,6 +208,12 @@ continues the addition, and removes the import. After each decision the runner r
 the state of the import and the records through the grant, and confirms through the
 handoff FIFO.
 
+[MacHistorySetupTests](../MacUITests/MacHistorySetupTests.swift) also run in the private
+group, because one test shows a token. One test opens the history import offer of a new
+book, checks the disclosure, makes the propose grant, checks the connect command and the
+request for the agent, and revokes the grant. The other test adds an expense and checks
+that the window shows no offer and that the Review page keeps the entry.
+
 Live Mac–iPhone delivery through iCloud remains unverified.
 For a live check, sign both apps for
 the same CloudKit environment and use a test Apple Account. Create a EUR 500 account on

@@ -173,6 +173,16 @@
         }
       }
     },
+    "An agent prepares your earlier records from statements and messages. You review them before they are added.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Агент готовит ваши прошлые записи из выписок и сообщений. Вы проверяете их до того, как они будут добавлены."
+          }
+        }
+      }
+    },
     "Approve": {
       "localizations": {
         "ru": {
@@ -413,6 +423,16 @@
         }
       }
     },
+    "Copy the request": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать запрос"
+          }
+        }
+      }
+    },
     "Could not load changes": {
       "localizations": {
         "ru": {
@@ -639,6 +659,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Импорт истории"
+          }
+        }
+      }
+    },
+    "Import history": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импорт истории"
+          }
+        }
+      }
+    },
+    "Import history…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импортировать историю…"
+          }
+        }
+      }
+    },
+    "Import my history into Veyrandi from the folder that I name and submit it for my review.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импортируй мою историю в Veyrandi из папки, которую я назову, и отправь её на мою проверку."
           }
         }
       }
@@ -1103,6 +1153,16 @@
         }
       }
     },
+    "Request for the agent": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запрос для агента"
+          }
+        }
+      }
+    },
     "Restored": {
       "localizations": {
         "ru": {
@@ -1329,6 +1389,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Агент читает эту книгу и не может её менять."
+          }
+        }
+      }
+    },
+    "The agent sends the files you give it and the book data it reads to its model provider.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Агент отправляет провайдеру своей модели файлы, которые вы ему даёте, и данные книги, которые он читает."
           }
         }
       }
