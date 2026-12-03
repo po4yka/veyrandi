@@ -1,6 +1,68 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%lld of %lld": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld из %lld"
+          }
+        }
+      }
+    },
+    "%lld rows": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld row"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld rows"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld строки"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld строк"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld строка"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld строки"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "1 year": {
       "localizations": {
         "ru": {
@@ -57,6 +119,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Валюта счёта"
+          }
+        }
+      }
+    },
+    "Add %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить %@"
           }
         }
       }
@@ -131,6 +203,26 @@
         }
       }
     },
+    "Balance differs by": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Баланс расходится на"
+          }
+        }
+      }
+    },
+    "Balance matches": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Баланс сходится"
+          }
+        }
+      }
+    },
     "Balance unavailable": {
       "localizations": {
         "ru": {
@@ -181,12 +273,32 @@
         }
       }
     },
+    "Cannot be added": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нельзя добавить"
+          }
+        }
+      }
+    },
     "Capital snapshot": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Снимок капитала"
+          }
+        }
+      }
+    },
+    "Capital values": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Значения капитала"
           }
         }
       }
@@ -501,6 +613,36 @@
         }
       }
     },
+    "History import": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импорт истории"
+          }
+        }
+      }
+    },
+    "Included by the agent": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включено агентом"
+          }
+        }
+      }
+    },
+    "Inferred": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предположено"
+          }
+        }
+      }
+    },
     "Item": {
       "localizations": {
         "ru": {
@@ -581,6 +723,16 @@
         }
       }
     },
+    "Message": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сообщение"
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "ru": {
@@ -617,6 +769,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нет доступных счетов"
+          }
+        }
+      }
+    },
+    "No balance check": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет проверки баланса"
+          }
+        }
+      }
+    },
+    "No category": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без категории"
           }
         }
       }
@@ -681,6 +853,16 @@
         }
       }
     },
+    "Other": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другое"
+          }
+        }
+      }
+    },
     "Outdated": {
       "localizations": {
         "ru": {
@@ -701,12 +883,42 @@
         }
       }
     },
+    "Period": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Период"
+          }
+        }
+      }
+    },
     "Place": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Место"
+          }
+        }
+      }
+    },
+    "Possible duplicate": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возможный дубликат"
+          }
+        }
+      }
+    },
+    "Possible duplicate of %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возможный дубликат: %@"
           }
         }
       }
@@ -737,6 +949,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Чтение"
+          }
+        }
+      }
+    },
+    "Receipt": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чек"
           }
         }
       }
@@ -891,6 +1113,16 @@
         }
       }
     },
+    "Rows to add": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Строки к добавлению"
+          }
+        }
+      }
+    },
     "Rule": {
       "localizations": {
         "ru": {
@@ -977,6 +1209,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось прочитать некоторые записи в iCloud."
+          }
+        }
+      }
+    },
+    "Statement": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выписка"
           }
         }
       }
@@ -1091,6 +1333,16 @@
         }
       }
     },
+    "The import could not be read.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать импорт."
+          }
+        }
+      }
+    },
     "This book cannot be rebuilt from its command history.": {
       "localizations": {
         "ru": {
@@ -1127,6 +1379,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Токен показывается только сейчас."
+          }
+        }
+      }
+    },
+    "Transfers": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переводы"
           }
         }
       }

@@ -11,6 +11,10 @@ struct MacAgentReviewView: View {
         ledger.proposals.filter { $0.state == .waiting } + ledger.proposals.filter { $0.state != .waiting }.reversed()
     }
 
+    private var imports: [NativeHistoryContent] {
+        ledger.imports.filter { $0.state == .submitted } + ledger.imports.filter { $0.state != .submitted }.reversed()
+    }
+
     var body: some View {
         Group {
             if ledger.reviewUnavailable {
@@ -19,11 +23,16 @@ struct MacAgentReviewView: View {
                 } actions: {
                     Button("Retry") { Task { await ledger.reload() } }
                 }
-            } else if proposals.isEmpty {
+            } else if proposals.isEmpty && imports.isEmpty {
                 ContentUnavailableView("No changes to review", systemImage: "checklist")
             } else {
                 List {
                     if failed { Text("The change could not be saved.") }
+                    if let read = ledger.read {
+                        ForEach(imports, id: \.header.id) { content in
+                            MacHistoryReviewSection(ledger: ledger, content: content, read: read)
+                        }
+                    }
                     ForEach(proposals) { proposal in
                         Section { rows(proposal) }
                     }

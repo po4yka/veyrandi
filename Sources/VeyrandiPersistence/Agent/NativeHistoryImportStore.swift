@@ -13,6 +13,10 @@ public struct NativeHistoryImportStore: Sendable {
         try await access { try entries(book: book) }
     }
 
+    public func summaries(book: UUID) async throws(NativeAgentToolError) -> [NativeHistoryContent] {
+        try await access { try entries(book: book, resolvedRows: false) }
+    }
+
     public func find(_ id: UUID) async throws(NativeAgentToolError) -> NativeHistoryContent? {
         try await access { try content(id) }
     }
@@ -31,22 +35,22 @@ public struct NativeHistoryImportStore: Sendable {
         }
     }
 
-    func entries(book: UUID) throws -> [NativeHistoryContent] {
+    func entries(book: UUID, resolvedRows: Bool = true) throws -> [NativeHistoryContent] {
         guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
-        return try names.compactMap(UUID.init(uuidString:)).compactMap(content)
+        return try names.compactMap(UUID.init(uuidString:)).compactMap { try content($0, resolvedRows: resolvedRows) }
             .filter { $0.header.book == book }
             .sorted { ($0.header.createdAt, $0.header.id.uuidString) < ($1.header.createdAt, $1.header.id.uuidString) }
     }
 
-    func content(_ id: UUID) throws -> NativeHistoryContent? {
+    func content(_ id: UUID, resolvedRows: Bool = true) throws -> NativeHistoryContent? {
         let header = directory(id).appending(path: "import.json")
         guard FileManager.default.fileExists(atPath: header.path) else { return nil }
-        let stages = try stageFiles(id)
         let decisionURL = directory(id).appending(path: "decision.json")
         let decision =
             FileManager.default.fileExists(atPath: decisionURL.path)
             ? try JSONDecoder().decode(NativeHistoryDecision.self, from: Data(contentsOf: decisionURL)) : nil
+        let stages = decision == nil || resolvedRows ? try stageFiles(id) : []
         return NativeHistoryContent(
             header: try JSONDecoder().decode(NativeHistoryImport.self, from: Data(contentsOf: header)),
             rows: stages.flatMap(\.rows), capital: stages.flatMap(\.capital), decision: decision)
