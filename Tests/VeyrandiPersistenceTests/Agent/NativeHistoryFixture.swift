@@ -12,6 +12,7 @@ extension NativeAgentFixture {
                 + NativeHistoryTools.tools(book))
     }
 
+    @discardableResult
     func approve(
         _ id: String, excludedRows: Set<String> = [], includedRows: Set<String> = []
     ) async throws -> LedgerCommand? {
