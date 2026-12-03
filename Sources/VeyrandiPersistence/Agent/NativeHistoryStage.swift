@@ -85,7 +85,7 @@ struct NativeHistoryStage {
         guard waiting.count < NativeHistoryImportStore.openLimit else {
             let ids = waiting.map { $0.header.id.uuidString }.joined(separator: ", ")
             throw NativeAgentToolError(
-                .rate, "A grant holds at most 3 imports that wait. Submit or finish one first: \(ids).",
+                .rate, "A grant holds at most 3 imports that wait. Ask the person to review one first: \(ids).",
                 items: waiting.map { NativeAgentValue.id($0.header.id) })
         }
         let header = NativeHistoryImport(

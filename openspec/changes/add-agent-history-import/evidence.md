@@ -157,3 +157,29 @@ No test stages 50,000 rows; the limit of 50,000 rows for each import is checked 
 | Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `tools-lint.log` |
 | Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `tools-openspec.log` |
 | Review | `reviewer` agent on the patch | n/a | no blocker; fixed: approval that fails in its second part, a row of another account than its source, replay before the ownership check, an operationId used in two imports, transfer to the same account, period bounds, capital values per call, month-end capital dates, names of archived accounts and categories, digit groups with spaces or dashes; left for later tasks: approval in parts (task 3.2), a corrupt import file that stops the import tools of the book, the length of payee and note | n/a |
+
+## Task 2.2: the history import skill and the short rules (2026-12-03)
+
+Base: `main` at `3290e5e4a`, branch `feat/history-skill`. Logs are in `.local-output/add-agent-history-import/` of the main checkout (`skill-*`).
+
+The skill `skill://veyrandi-history-import/SKILL.md` (`NativeAgentGuidance.historyImport`) has the steps scope, map, parse, stage, check, and submit and report, each with a completion criterion, and the errors of the history tools. The instructions get a History section with the five short rules and a pointer to the skill. The CLI host and the Mac host serve both skills and the three history tools; before this task the Mac host did not serve the history tools.
+
+The tool message for the limit of waiting imports now asks for a review by the person, because a submitted import still waits. The link in `docs/ci.md` now points to the archived evidence of the hosted runner change; the tool test for document links failed on `main` without it.
+
+| Scenario | Test (`VeyrandiPersistenceTests`) | Result |
+| --- | --- | --- |
+| Skill list: both skills, each with the size and digest of its file, equal to `resources/read`; `skills/get` for each | `NativeAgentSkillTests.aClientWithTheSkillsExtensionGetsEachSkillWithTheSizeAndDigestOfItsFile` | passed |
+| The instructions state the five short rules; the frontmatter of each skill is valid | `NativeAgentSkillTests.theInstructionsStateEachRuleAndTheSkillNamesToolsOfTheServer` | passed |
+
+The first test run found a summary with `: `, which breaks the YAML frontmatter; the summary was changed.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Package tests | `swift build -Xswiftc -warnings-as-errors --target <bundle>` and the Swift Testing helper on `VeyrandiPersistenceTests` and `VeyrandiCLITests` | 0, 0 | 594 and 11 tests passed | `skill-build-*.log`, `skill-test-*.log` |
+| UI module | `swift build --target VeyrandiUI` | 0 | built | `skill-build-ui.log` |
+| Mac app | `xcodebuild -scheme VeyrandiMac -destination 'platform=macOS' build` with the local entitlements of docs/testing.md | 0 | built | `skill-build-mac.log` |
+| Xcode project | `mise exec -- python3 tools/verify-project.py` | 0 | current | `skill-verify.log` |
+| Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 578 tests passed | `skill-unittest.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `skill-lint.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `skill-openspec.log` |
+| Review | `reviewer` agent on the patch | n/a | fixed: a staged possible duplicate cannot be staged again with allowDuplicate (the skill now sets it in the first call), a submit does not free a waiting slot, the Mac host had the skill without the tools, the states excluded and includedByAgent, the errors for a used operationId and the import limit, `skills/get` for the history skill | n/a |
