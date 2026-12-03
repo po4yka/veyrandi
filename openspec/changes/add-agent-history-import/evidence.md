@@ -216,3 +216,33 @@ Manual read: the design statements match the sections "History is the period bef
 | Review | `reviewer` agent on the patch against design.md and the code | n/a | fixed: the approval was called implemented although only the store operation exists; "agent process" now reads "server process"; the section now states the two approval commands, capital values, transfer rows, the account with no opening, the duplicate targets and the reason for the statement order, the unique source labels, the open or submitted limit, the optional quote, and the provider and instruction risk. The document names no file protection, because its effect on the Mac container was not checked. | n/a |
 
 The change is documentation only, so no Swift build or test ran.
+
+## Task 3.4: the size of a 500-event command in sync (2026-12-03)
+
+Base: `main` at `839f8c81b`, branch `claude/history-sync-size-aeeefe`. Logs are in `.local-output/add-agent-history-import/` of the main checkout (`sync-*`).
+
+The sync unit is one encrypted ledger command. `CloudKitSyncTransport.setCiphertext` keeps a sealed command of at most 700,000 bytes (`NativeSyncEnvelope.inlineLimit`) in the record and sends a larger one as a CloudKit asset. `NativeSyncEnvelope` refuses more than 64 MiB (`NativeSyncEnvelope.assetLimit`, 67,108,864 bytes), so the asset limit is the limit of the transport. The upload sends a command over 1,000,000 bytes (`NativeSyncEngine.batchBytes`) alone in one request.
+
+`HistoryImportSyncTests.anApprovedPartOfFiveHundredEventsFitsTheSyncTransportAndReachesASecondStore` stages 500 rows (`NativeHistoryImportStore.callLimit`) through `history_stage` in one call, submits them, and approves them with `NativeHistoryImportStore.approve` into the SwiftData ledger of a synthetic Mac device. A third of the rows are expenses of a book account, a third are transfers between two book accounts, and a third are expenses of a planned account; the import also plans one category. Each row has the largest number of characters that each limit permits, in Cyrillic (2 bytes in each character): a 60-character agent name and source label, a 100-character reference, a 200-character quote, an 80-character payee, a 500-character note, and all four inferred fields. The device syncs through the test double `NativeSyncTestCloud` with `CryptoKitSyncCrypto`. A second synthetic device joins with the recovery kit, syncs, and holds 500 imported events equal to the events of the first device, with their import origins, and the planned account.
+
+| Value | Bytes |
+| --- | --- |
+| Plain payload of the command | 1,719,263 |
+| Sealed command | 1,719,307 |
+| Inline limit | 700,000 |
+| Asset limit | 67,108,864 |
+
+The sealed command goes as an asset and uses 2.6% of the asset limit, so the part size stays at 500 events and no constant changes. Task 3.2 can keep commands of at most 500 events. At this size, about 200 events fit in the inline limit. The test records the sizes as the attachment `sync-attachments/history-500-sync-size.txt` and checks that the sealed command is larger than the inline limit and smaller than 5% of the asset limit.
+
+The text limits count characters, not bytes, and one character can hold many combining marks. design.md records this as a risk, and a byte limit on each text at `history_stage` is a follow-up.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Integrations tests | `swift build -Xswiftc -warnings-as-errors --target VeyrandiIntegrationsTests` and the Swift Testing helper on that bundle with `--filter "HistoryImportSyncTests\|PersonalBookRoundTripTests\|NativeSyncEngineTests"` | 0, 0 | 21 tests in 5 suites passed | `sync-build-VeyrandiIntegrationsTests.log`, `sync-test-VeyrandiIntegrationsTests.log` |
+| Xcode project | `mise exec -- python3 tools/verify-project.py --write`, then without `--write` | 0, 0 | the new test file joined the project; current | `sync-verify-write.log`, `sync-verify.log` |
+| Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 578 tests passed | `sync-unittest.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `sync-lint.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `sync-openspec.log` |
+| Review | `reviewer` agent on the patch | n/a | fixed: the task box was checked before the sizes were in this file; the rows now hold transfers with two movements and a planned account; the test checks the asset path and the headroom instead of the limit that the envelope already enforces; the second device is compared on whole events; the two status checks are separate. Recorded, not fixed: the character limits do not bound bytes (risk in design.md, follow-up). | n/a |
+
+The change adds one test and changes no product source, so the package tests of other targets, the UI module, and the Mac app were not run again.
