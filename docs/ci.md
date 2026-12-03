@@ -36,7 +36,7 @@ The workflow declares bounds for each step and job. Admitted limits are 60 minut
 
 ## Runtime evidence
 
-A [hosted source and Release job](https://github.com/po4yka/veyrandi/actions/runs/46592205093/job/142452559467) took 57 minutes before the jobs were split. For the new graph, record the runner wait, group build and execution times, free disk space, snapshot result, exact-union result and measured coverage in the [change evidence](../openspec/changes/run-ci-on-github-hosted-runners/evidence.md).
+A [hosted source and Release job](https://github.com/po4yka/veyrandi/actions/runs/46592205093/job/142452559467) took 57 minutes before the jobs were split. For the new graph, record the runner wait, group build and execution times, free disk space, snapshot result, exact-union result and measured coverage in the [change evidence](../openspec/changes/archive/2026-12-03-run-ci-on-github-hosted-runners/evidence.md).
 
 ## Compiled plan and receipts
 
