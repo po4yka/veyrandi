@@ -1583,20 +1583,23 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps({"pid":child,"pgid":os.getpgrp()
         with tempfile.TemporaryDirectory() as directory:
             receipt = pathlib.Path(directory) / "owned-descendant"
             original = self.module.subprocess.run
-            observations = []
+            signals = []
             def metadata(*args, **kwargs):
-                observations.append(True)
-                if len(observations) > 1:
+                if signals:
                     raise PermissionError("controlled recheck metadata denial")
                 return original(*args, **kwargs)
+            def deny(*args):
+                signals.append(args)
+                raise PermissionError("original group denial")
             try:
                 with patch.object(self.module.subprocess, "run", side_effect=metadata), \
-                     patch.object(self.module.os, "killpg", side_effect=PermissionError("original group denial")):
+                     patch.object(self.module.os, "killpg", side_effect=deny):
                     with self.assertRaises(PermissionError) as error:
                         self.module.owned_command(self.lingering_command(receipt), timeout=3,
                                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 self.assertEqual(str(error.exception), "original group denial")
                 self.assertIn("recheck metadata denial", " ".join(getattr(error.exception, "__notes__", [])))
+                self.assertEqual(len(signals), 1)
             finally:
                 self.reap_lingering_fixture(receipt)
 

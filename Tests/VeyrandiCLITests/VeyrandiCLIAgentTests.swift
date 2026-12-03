@@ -187,5 +187,87 @@ struct VeyrandiCLIAgentTests {
                 .compactMap { $0["note"]?.text }
             #expect(Set(notes) == ["Synthetic 0", "Synthetic 1"])
         }
+
+        private static func ledger(_ folder: URL) async throws -> LedgerBook {
+            let (repository, identity) = try Book.open(folder)
+            return try await repository.read(spaceID: identity.spaceID).ledger
+        }
+
+        private static func statement(_ count: Int, account: String) -> [NativeAgentJSON] {
+            (0..<count).map { index in
+                .object([
+                    "source": "Bank 2025", "reference": .string("line-\(index)"),
+                    "date": .string(String(format: "2025-%02d-%02d", index / 28 % 12 + 1, index % 28 + 1)),
+                    "kind": "expense", "amount": .string("\(index + 1).00"), "currency": "EUR",
+                    "account": .string(account),
+                ])
+            }
+        }
+
+        private static func exchange(
+            _ running: Running, _ id: Int, _ name: String, _ arguments: [String: NativeAgentJSON],
+            buffer: inout Data
+        ) throws -> NativeAgentJSON {
+            let body = try JSONEncoder().encode(NativeAgentJSON.object(arguments))
+            let encoded = try #require(String(bytes: body, encoding: .utf8))
+            let line =
+                #"{"jsonrpc":"2.0","id":\#(id),"method":"tools/call","params":{"name":"\#(name)","#
+                + #""arguments":\#(encoded),\#(meta)}}"# + "\n"
+            try running.input.fileHandleForWriting.write(contentsOf: Data(line.utf8))
+            while !buffer.contains(UInt8(ascii: "\n")) {
+                let chunk = running.output.fileHandleForReading.availableData
+                try #require(!chunk.isEmpty)
+                buffer.append(chunk)
+            }
+            let end = try #require(buffer.firstIndex(of: UInt8(ascii: "\n")))
+            let reply = try JSONDecoder().decode(NativeAgentJSON.self, from: buffer[buffer.startIndex..<end])
+            buffer.removeSubrange(buffer.startIndex...end)
+            #expect(reply["id"] == .integer(id))
+            return try #require(reply["result"]?["structuredContent"])
+        }
+
+        @Test func anAgentProcessStagesAStatementOf600RowsInTwoCallsAndSubmitsIt() async throws {
+            let (folder, account) = try await Self.book()
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let token = try await Self.token(folder, level: "propose")
+            let before = try await Self.ledger(folder)
+            let running = try Self.process(folder, token: token)
+            defer { if running.process.isRunning { running.process.terminate() } }
+            let cash = account.id.rawValue.uuidString
+            let rows = Self.statement(600, account: cash)
+            var buffer = Data()
+            let source: NativeAgentJSON = ["label": "Bank 2025", "kind": "statement", "account": .string(cash)]
+            let first = try Self.exchange(
+                running, 1, "history_stage",
+                ["operationId": .string(UUID().uuidString), "sources": [source], "rows": .array(Array(rows[..<500]))],
+                buffer: &buffer)
+            let id = try #require(first["importId"]?.text)
+            let rest: [String: NativeAgentJSON] = [
+                "operationId": .string(UUID().uuidString), "importId": .string(id), "rows": .array(Array(rows[500...])),
+            ]
+            let second = try Self.exchange(running, 2, "history_stage", rest, buffer: &buffer)
+            for reply in [first, second] {
+                #expect(reply["rows"]?.items?.allSatisfy { $0["state"] == "staged" } == true)
+            }
+            #expect(first["rows"]?.items?.count == 500)
+            #expect(second["rows"]?.items?.count == 100)
+            #expect(second["importId"]?.text == id)
+            #expect(second["total"] == 600)
+            let check = try Self.exchange(running, 3, "history_check", ["importId": .string(id)], buffer: &buffer)
+            #expect(check["balances"]?.items?.first?["source"] == "Bank 2025")
+            #expect(check["notIncluded"]?.items?.isEmpty == true)
+            let submitted = try Self.exchange(running, 4, "history_submit", ["importId": .string(id)], buffer: &buffer)
+            #expect(submitted["state"] == "submitted")
+            let listed = try Self.exchange(running, 5, "proposals", [:], buffer: &buffer)
+            let imports = try #require(listed["imports"]?.items)
+            #expect(imports.count == 1)
+            #expect(imports.first?["id"]?.text == id)
+            #expect(imports.first?["state"] == "submitted")
+            #expect(imports.first?["rows"] == 600)
+            try running.input.fileHandleForWriting.close()
+            running.process.waitUntilExit()
+            #expect(running.process.terminationStatus == 0)
+            #expect(try await Self.ledger(folder) == before)
+        }
     }
 #endif
