@@ -24,7 +24,7 @@ enum NativeHistorySchemas {
 
     private static let source = object(
         [
-            "label": ["type": "string", "description": "Name of the source, at most 60 characters."],
+            "label": ["type": "string", "description": "Name of the source, at most 60 characters and 240 bytes."],
             "kind": ["type": "string", "enum": ["statement", "message", "receipt", "other"]],
             "account": ["type": "string", "description": "Account identifier, or the key of a planned account."],
             "currency": text, "openingBalance": decimal, "closingBalance": decimal,
@@ -43,8 +43,11 @@ enum NativeHistorySchemas {
             "account": ["type": "string", "description": "Account identifier, or the key of a planned account."],
             "toAccount": ["type": "string", "description": "Second account of a transfer, or its name."],
             "category": ["type": "string", "description": "Category identifier, or the key of a planned category."],
-            "payee": text, "note": text,
-            "quote": ["type": "string", "description": "Source text of the row, at most 200 characters."],
+            "payee": ["type": "string", "description": "Payee of the row, at most 400 bytes."],
+            "note": ["type": "string", "description": "Note of the row, at most 2,000 bytes."],
+            "quote": [
+                "type": "string", "description": "Source text of the row, at most 200 characters and 800 bytes.",
+            ],
             "inferred": list(["type": "string", "enum": ["category", "counterparty", "kind", "date"]]),
             "allowDuplicate": ["type": "boolean", "description": "True when a likely duplicate is a separate entry."],
         ], required: ["source", "reference", "date", "kind", "amount", "currency", "account"])

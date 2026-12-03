@@ -40,6 +40,11 @@ An import SHALL declare each source with a kind (statement, message, receipt, or
 - **WHEN** a row holds a quote of 201 characters
 - **THEN** the row is not staged and its state names the quote field and the limit
 
+#### Scenario: Text over the byte limit
+
+- **WHEN** a row holds a quote, payee, note, or reference of few characters with many combining marks, and the text has more UTF-8 bytes than the limit of its field (quote 800, payee 400, note 2,000, reference 400)
+- **THEN** the row is not staged and its state names the field and the limit in bytes
+
 ### Requirement: Rows are valid one by one
 
 A stage call SHALL stage each valid row and SHALL return the state of each row: staged, possible duplicate, or not staged with the field and the reason. An invalid row SHALL NOT stop the valid rows of the call. A row SHALL hold a date, a kind (expense, income, or transfer), an amount as a decimal string, a currency, and an account.

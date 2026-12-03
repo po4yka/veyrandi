@@ -96,6 +96,38 @@ import VeyrandiPersistence
         #expect(reply["total"] == 99)
     }
 
+    @Test func combiningMarksCountAsBytes() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let cash = try await fixture.setUp().unit.account.id.rawValue.uuidString
+        let marked = "е" + String(repeating: "\u{301}", count: 450)
+        let full = { (characters: Int) in String(repeating: "е\u{301}", count: characters) }
+        #expect(marked.count == 1 && marked.utf8.count == 902)
+        let rows: [NativeAgentJSON] = [
+            NativeAgentFixture.line("quote", account: cash, extra: ["quote": .string(marked)]),
+            NativeAgentFixture.line("payee", account: cash, extra: ["payee": .string(marked)]),
+            NativeAgentFixture.line("note", account: cash, extra: ["note": .string(marked + marked + marked)]),
+            NativeAgentFixture.line("r" + marked, account: cash),
+            NativeAgentFixture.line(
+                full(100), account: cash,
+                extra: ["quote": .string(full(200)), "payee": .string(full(100)), "note": .string(full(500))]),
+        ]
+        let reply = try #require(
+            try await NativeAgentFixture.stage(
+                fixture.historian(), ["sources": [NativeAgentFixture.source(account: cash)], "rows": .array(rows)]
+            ).value)
+        let states = try #require(reply["rows"]?.items)
+        #expect(states.map { $0["field"]?.text } == ["quote", "payee", "note", "reference", nil])
+        #expect(states.prefix(4).allSatisfy { $0["reason"]?.text?.contains("bytes") == true })
+        #expect(states.last?["state"] == "staged")
+
+        let label = try #require(
+            try await NativeAgentFixture.stage(
+                fixture.historian(), ["sources": [NativeAgentFixture.source("B" + marked, account: cash)]]
+            ).failure)
+        #expect(label["code"] == "invalid")
+    }
+
     @Test func historyEndsAtTheOpening() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }

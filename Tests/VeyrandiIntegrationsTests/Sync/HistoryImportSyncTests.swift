@@ -63,28 +63,34 @@ struct HistoryImportSyncTests {
         #expect(try await phone.book().accounts.count == 3)
         let origin = try #require(received.first?.origin?.imported)
         #expect(origin.sourceLabel.count == LedgerEventImport.labelLimit)
+        #expect(origin.sourceLabel.utf8.count >= LedgerEventImport.labelBytes - 1)
         #expect(origin.quote?.count == LedgerEventImport.quoteLimit)
+        #expect((origin.quote?.utf8.count ?? 0) >= LedgerEventImport.quoteBytes - 1)
+        #expect((received.first?.origin?.agent.utf8.count ?? 0) >= LedgerEventOrigin.agentBytes - 1)
+        #expect(received.allSatisfy { ($0.content.note?.utf8.count ?? 0) > 2_300 })
         #expect(origin.inferred == Set(LedgerEventImport.Field.allCases))
     }
 
-    private static func text(_ prefix: String, _ length: Int) -> String {
-        let filler = "Синтетическаястрока"
-        let padded = prefix + " " + String(repeating: filler, count: length / filler.count + 1)
-        return String(padded.prefix(length))
+    private static func text(_ prefix: String, _ characters: Int, bytes: Int) -> String {
+        let base = prefix + " " + String(repeating: "е", count: max(1, characters - prefix.count - 1))
+        return base + String(repeating: "\u{301}", count: (bytes - base.utf8.count) / 2)
     }
 
     private static func stage(_ records: NativeSyncRecords, transfers: Account) -> NativeAgentJSON {
-        let bank = text("Выписка", LedgerEventImport.labelLimit), card = text("Карта", LedgerEventImport.labelLimit)
+        let bank = text("Выписка", LedgerEventImport.labelLimit, bytes: LedgerEventImport.labelBytes)
+        let card = text("Карта", LedgerEventImport.labelLimit, bytes: LedgerEventImport.labelBytes)
         let account = NativeAgentJSON.string(records.account.id.rawValue.uuidString)
         let inferred = NativeAgentJSON.array(LedgerEventImport.Field.allCases.map { .string($0.rawValue) })
         let rows: [NativeAgentJSON] = (0..<Self.rows).map { index in
             var row: [String: NativeAgentJSON] = [
-                "source": .string(bank), "reference": .string(text("Строка \(index)", 100)),
+                "source": .string(bank), "reference": .string(text("Строка \(index)", 100, bytes: 400)),
                 "date": .string(String(format: "2025-%02d-%02d", index / 28 % 12 + 1, index % 28 + 1)),
                 "kind": "expense", "amount": .string("\(index + 1).99"), "currency": "EUR", "account": account,
-                "category": "groceries", "payee": .string(text("Магазин \(index)", 80)),
-                "note": .string(text("Заметка \(index)", 500)),
-                "quote": .string(text("Покупка \(index)", LedgerEventImport.quoteLimit)), "inferred": inferred,
+                "category": "groceries", "payee": .string(text("Магазин \(index)", 1, bytes: 400)),
+                "note": .string(text("Заметка \(index)", 1, bytes: 2000)),
+                "quote": .string(
+                    text("Покупка \(index)", LedgerEventImport.quoteLimit, bytes: LedgerEventImport.quoteBytes)),
+                "inferred": inferred,
             ]
             switch index % 3 {
             case 1:
@@ -104,9 +110,11 @@ struct HistoryImportSyncTests {
                 .object(["label": .string(card), "kind": "message", "account": "card"]),
             ],
             "accounts": [
-                .object(["key": "card", "name": .string(text("Карта", 40)), "currency": "EUR", "type": "credit"])
+                .object([
+                    "key": "card", "name": .string(text("Карта", 40, bytes: 160)), "currency": "EUR", "type": "credit",
+                ])
             ],
-            "categories": [.object(["key": "groceries", "name": .string(text("Продукты", 40))])],
+            "categories": [.object(["key": "groceries", "name": .string(text("Продукты", 40, bytes: 160))])],
             "rows": .array(rows),
         ])
     }
@@ -115,7 +123,7 @@ struct HistoryImportSyncTests {
         -> (agent: NativeAgentServer, imports: NativeHistoryImportStore)
     {
         let grants = NativePersonalAPIStore(url: device.directory.appending(path: "api-grants.json"))
-        let agent = text("Агент", LedgerEventOrigin.agentLimit)
+        let agent = text("Агент", LedgerEventOrigin.agentLimit, bytes: LedgerEventOrigin.agentBytes)
         let grant = try grants.issue(
             name: agent, scope: .readAndEdit, lifetime: .days(30), book: device.space.rawValue,
             at: NativeSyncRecords.clock
