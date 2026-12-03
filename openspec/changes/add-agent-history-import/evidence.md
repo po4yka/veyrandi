@@ -199,3 +199,20 @@ Base: `main` at `bffc82c0b`, branch `test/history-cli-process`. Logs are in `.lo
 | Review | `reviewer` agent on the patch | n/a | fixed: the reply id of each call, the total of 600, the empty `notIncluded` list of the check, and the id of the listed import are now checked. Not changed: the line reader has no deadline, and a server that stops without a reply holds the test until the CI job time limit | n/a |
 
 The test changes no product source, so the package tests of other targets, the UI module, and the Mac app were not run again.
+
+## Task 2.4: the agent as an import source in the integrations document (2026-12-03)
+
+Base: `main` at `b0b4ecb8e`, branch `docs/history-agent-source`. Logs are in `.local-output/add-agent-history-import/` of the main checkout (`docs-*`).
+
+`docs/architecture/integrations.md` gets the section "Agent history import" after "One evidence and commit path". It states that the agent is an import source of that path, the three history tools and the skill, why the agent and not the app reads the files, the boundary before the opening date, why history changes no balance, the reuse of the file import types, the origin, the `bankImportRow` key and the unique source labels, the possible duplicate match and the order of statements and messages, transfer rows, capital values, the staging folder, the three limits, the approval and its two commands, the provider and instruction risk and its control, and which parts are implemented and which are planned.
+
+Manual read: the design statements match the sections "History is the period before the opening", "Origin of an import row", "Import rows reuse the file import", "Import staging", "Capital values of earlier years", "History tools and guidance", "Hosts", and "Risks / Trade-offs" of design.md. These statements come from the code and not from design.md: the folder beside `Automation/Proposals` and the backup exclusion (`NativeHistoryImportStore.swift`), the limits of 500 rows for each call, 50,000 for each import, and 3 open or submitted imports for each grant (`NativeHistoryImportStore.swift`, `NativeHistoryStage.swift`), and the approval in one command for the rows and a second for the capital values (`NativeHistoryReview.swift`). No product code calls the approval yet, so the document says that the Mac review page is planned. The section names no list of import states, because the states partly added and added come with task 3.2.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Tool tests, including the document links | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 578 tests passed | `docs-unittest.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `docs-lint.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `docs-openspec.log` |
+| Review | `reviewer` agent on the patch against design.md and the code | n/a | fixed: the approval was called implemented although only the store operation exists; "agent process" now reads "server process"; the section now states the two approval commands, capital values, transfer rows, the account with no opening, the duplicate targets and the reason for the statement order, the unique source labels, the open or submitted limit, the optional quote, and the provider and instruction risk. The document names no file protection, because its effect on the Mac container was not checked. | n/a |
+
+The change is documentation only, so no Swift build or test ran.

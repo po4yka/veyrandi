@@ -93,6 +93,61 @@ unresolved work. Do not claim universal atomicity
 for every file or capture batch. [Capture reconciliation](../features/records/f-022-capture-review-and-reconciliation.md)
 and [file review](../features/records/f-024-file-import-review.md) own these decisions.
 
+## Agent history import
+
+A local agent is an import source of the
+[evidence and commit path](#one-evidence-and-commit-path). It adds the history
+of the person from before the opening date of each account. The agent reads
+statements and messages in a folder that the person names, and sends rows and
+capital values through the history tools of `NativeAgentServer`:
+`history_stage`, `history_check`, and `history_submit`. The app does not read
+those files: the sandbox gives the server process no access to the folder, and
+messages and PDF statements have no fixed grammar. The skill
+`skill://veyrandi-history-import/SKILL.md` gives the agent the procedure.
+
+History is the period before the opening date. A row on or after the opening
+date of its account, or of the second account of a transfer, gets the opening
+issue, and so does a row of an account with no opening; the agent adds a current
+record with `add_records`. A bank file import has no such boundary. History
+changes no balance, because a balance counts an event only from the opening date
+of its account unit, and the report engine counts the rows in their periods.
+
+The server maps the rows of one import to one `NativeImportFile`.
+`NativeImportEvaluation` evaluates it and `NativeImportCommand` builds the
+events, as for a file import. Each event gets an origin with the import
+identifier, the source kind and label, the inferred fields, and an optional
+quote. The server keeps source labels unique in a book, and the source label and
+the reference give `bankImportRow`, so a source line is unique across imports; a
+removed import frees its lines. A possible duplicate matches a record of the
+book or a ready row of a different source by account, date, amount, and kind,
+with no name match. The rows of a statement come first, so that the row of a
+message about the same purchase becomes the possible duplicate.
+
+A transfer row holds two account units and is a possible duplicate on both, so
+the statements of two accounts give one transfer. A transfer whose second
+account is not in the book or in the plan becomes an expense or income row with
+the report exclusion annotation. A capital value becomes a capital snapshot with
+the imported origin; the ledger refuses it on a date that already has a value.
+
+An import is a folder `Automation/Imports/<import-id>` beside the
+`Automation/Proposals` folder, outside backup and sync. The server process writes the source
+declaration and one row file for each stage call; the app writes the decision
+file. A stage call holds at most 500 rows, an import at most 50,000 rows, and a
+grant at most 3 imports that are open or submitted. No row counts until the
+person approves the import in the Mac app. The approval commits the included
+rows in one command and then the capital values in a second command.
+
+The files that the agent reads go to the model provider of the agent, and text
+in a file can carry instructions to an agent that holds write tools. The review
+of each import on the Mac is the control. The app masks long digit runs in a
+quote.
+
+The tools, the staging, and the approval operation of the store are
+implemented. The Mac review page that calls the approval, the addition in parts
+of at most 500 events with a continue action, the removal of an import, and the
+imported-history mark of analytics are planned in the OpenSpec change
+`add-agent-history-import`.
+
 ## Durable pages and complete change batches
 
 Track progress per connection, account and dataset. Durable staging checkpoints,
