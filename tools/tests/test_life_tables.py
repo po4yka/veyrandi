@@ -1,4 +1,6 @@
 """The life table tool converts a source workbook to the compact bundled table."""
+import csv
+import gzip
 import importlib.util
 import json
 import pathlib
@@ -73,6 +75,7 @@ class LifeTableTests(unittest.TestCase):
             {"version": "WPP2024-2023", "referenceYear": 2023, "terms": "CC BY 3.0 IGO",
              "termsURL": "http://creativecommons.org/licenses/by/3.0/igo/", "termsRead": "2026-12-01"})
         self.assertEqual(document["termsNotice"], NOTICE)
+        self.assertEqual(document["id"], "un")
         self.assertEqual(document["scale"], 100_000_000)
 
     def test_probability_below_the_kept_precision_leaves_the_table_out(self):
@@ -136,12 +139,81 @@ class LifeTableTests(unittest.TestCase):
         metadata = self.metadata([["AA", "VR", "Used", "", "Empirical"]])
         output = self.directory / "LifeTables.json"
         result = subprocess.run(
-            [str(ROOT / "tools/life_tables.py"), "--female", str(sources["female"]), "--male", str(sources["male"]),
+            [str(ROOT / "tools/life_tables.py"), "wpp", "--female", str(sources["female"]), "--male", str(sources["male"]),
              "--combined", str(sources["combined"]), "--metadata", str(metadata), "--terms-read", "2026-12-01",
              "--output", str(output)],
             capture_output=True, text=True, check=True, timeout=30)
-        self.assertIn("1 countries, 3 tables, 0 model estimates, CC BY 3.0 IGO; open-class probability 0.2592 to 0.2592", result.stdout)
+        self.assertIn("1 countries, 3 tables, 0 projections, 0 model estimates, CC BY 3.0 IGO; open-class probability 0.2592 to 0.2592", result.stdout)
         self.assertEqual(json.loads(output.read_text())["countries"]["AA"]["male"]["open"], 100)
+
+    def projection_file(self, name, rates):
+        """A WPP projection CSV whose probability at every age in `year` is `rates(year)`."""
+        path = self.directory / f"WPP2024_Life_Table_Complete_Medium_{name}_2024-2100.csv.gz"
+        with gzip.open(path, "wt", encoding="utf-8-sig", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(["ISO2_code", "LocTypeName", "Time", "AgeGrpStart", "AgeGrpSpan", "mx", "qx"])
+            for year in range(2024, 2101):
+                q = rates(year)
+                for age in range(100):
+                    writer.writerow(["AA", "Country/Area", year, age, 1, q, q])
+                writer.writerow(["AA", "Country/Area", year, 100, -1, 0.30, 1])
+                writer.writerow(["ZZ", "Region", year, 0, 1, q, q])
+        return path
+
+    def test_projection_keeps_the_anchor_years(self):
+        for name in ("Female", "Male", "Both"):
+            self.projection_file(name, lambda year: 0.02 * 0.99 ** (year - 2024))
+        document, skipped = life_tables.convert(self.sources(single_ages("AA")), 2023, "2026-12-01", set())
+        life_tables.add_projections(document, self.directory, skipped)
+        self.assertEqual(skipped, [])
+        projection = document["countries"]["AA"]["female"]["projection"]
+        self.assertEqual(projection["years"], [2024, 2035, 2050, 2075, 2100])
+        self.assertEqual(projection["q"][0][:2], [2_000_000, 2_000_000])
+        self.assertEqual(projection["q"][4][0], round(0.02 * 0.99 ** 76 * 100_000_000))
+        self.assertEqual(projection["rates"], [0.30] * 5)
+
+    def test_projection_that_anchors_cannot_follow_is_left_out(self):
+        for name in ("Female", "Male", "Both"):
+            self.projection_file(name, lambda year: 0.30 if 2036 <= year <= 2049 else 0.01)
+        document, skipped = life_tables.convert(self.sources(single_ages("AA")), 2023, "2026-12-01", set())
+        life_tables.add_projections(document, self.directory, skipped)
+        self.assertNotIn("projection", document["countries"]["AA"]["female"])
+        self.assertIn("anchor years differ from all years", skipped[0])
+
+    def test_interpolation_between_anchors_is_log_linear(self):
+        years = {year: ([0.04 if year <= 2035 else 0.01], 0.30) for year in range(2024, 2101)}
+        years[2055] = ([0.5], 0.30)
+        self.assertEqual(life_tables.cohort_years(years, 0, 2055, (2024, 2035, 2075, 2100))[:1],
+                         life_tables.cohort_years({2055: ([0.02], 0.30)}, 0, 2055)[:1])
+
+    def test_ons_workbook_gives_female_and_male_with_the_age_100_rate(self):
+        header = ["age", "mx", "qx", "lx", "dx", "ex", "", "age", "mx", "qx", "lx", "dx", "ex"]
+        rows = [["Males", "", "", "", "", "", "", "Females"], header]
+        for age in range(101):
+            rate = "0.30" if age == 100 else "0.01"
+            rows.append([str(age), rate, "0.01", "", "", "", "", str(age), rate, "0.01", "", "", ""])
+        path = workbook(self.directory / "ons.xlsx", rows, notice=None, sheet="2022-2024", header=["title"])
+        tables = life_tables.ons_tables(path, "2022-2024")
+        self.assertEqual(sorted(tables), ["female", "male"])
+        self.assertEqual(tables["male"], {"open": 100, "rate": 0.30, "q": [1_000_000] * 100})
+
+    def nchs(self, title, label="100 and over"):
+        rows = [[str(age) + "\u2013" + str(age + 1), "0.01", "", "", "", "", ""] for age in range(100)]
+        rows.append([label, "1", "36.6", "36.6", "110", "110", "3"])
+        header = ["", "qx", "lx", "dx", "Lx", "Tx", "ex"]
+        return workbook(self.directory / "nchs.xlsx", rows, notice=title, sheet="Table 1", header=header)
+
+    def test_nchs_open_class_rate_is_survivors_over_person_years(self):
+        path = self.nchs("Table 1. Life table for the total population: United States, 2024")
+        table, year = life_tables.nchs_table(path, "combined")
+        self.assertEqual(year, 2024)
+        self.assertEqual(len(table["q"]), 100)
+        self.assertAlmostEqual(table["rate"], 36.6 / 110)
+
+    def test_nchs_table_for_another_group_stops_the_tool(self):
+        path = self.nchs("Table 2. Life table for males: United States, 2024")
+        with self.assertRaisesRegex(life_tables.SourceError, "is not the female table"):
+            life_tables.nchs_table(path, "female")
 
 
 if __name__ == "__main__":

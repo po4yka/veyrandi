@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Convert the UN World Population Prospects single-age life table workbooks to the compact bundled table.
+"""Convert single-age life tables from approved sources to the compact bundled table.
 
-Usage: tools/life_tables.py --female F.xlsx --male M.xlsx --combined B.xlsx --metadata WPP2024_F02_Metadata.xlsx
-           --terms-read YYYY-MM-DD [--year 2023] --output LifeTables.json
+Usage: tools/life_tables.py wpp --female F.xlsx --male M.xlsx --combined B.xlsx --metadata WPP2024_F02_Metadata.xlsx
+           [--projections DIR] --terms-read YYYY-MM-DD [--year 2023] --output LifeTables.json
+       tools/life_tables.py ons --workbook nltuk198020223.xlsx [--sheet 2022-2024] --terms-read YYYY-MM-DD
+           --output LifeTablesONS.json
+       tools/life_tables.py nchs --female Table03.xlsx --male Table02.xlsx --combined Table01.xlsx
+           --terms-read YYYY-MM-DD --output LifeTablesNCHS.json
 
 The source workbooks stay outside the repository (each is about 290 MB). The tool reads only the sheet that holds
 the year, keeps the rows of type Country/Area, and writes the probability of death by single age as parts per
@@ -13,8 +17,19 @@ The metadata workbook (File 0-2, sheet Overall_Mortality) gives the mark "model 
 only when a row with the data process VR (vital registration) has registered deaths in use, no row has a
 model-based age pattern, and no row has registered adult deaths that were adjusted with death distribution
 methods. A country with no row has the mark.
+
+With --projections, the directory holds the WPP medium-variant CSV files
+WPP2024_Life_Table_Complete_Medium_{Female,Male,Both}_2024-2100.csv.gz. Each table then also gets the projected
+probabilities and open-class rates at the anchor years. The tool leaves out a projection whose 10th, 50th, or 90th
+percentile of remaining years from the check ages differs from the result with all projected years by more than
+one year.
+
+The ONS workbook gives males and females side by side, ages 0 to 100; the row of age 100 gives the open-class rate
+mx. The NCHS tables give ages 0 to 99 and the open class "100 and over"; its rate is lx / Lx.
 """
 import argparse
+import csv
+import gzip
 import json
 import math
 import pathlib
@@ -36,6 +51,29 @@ SOURCE_URL = 'https://population.un.org/wpp/'
 EXPECTATION_TOLERANCE = 0.2
 # The source gives eight decimal places; the compact table keeps them as whole numbers.
 SCALE = 100_000_000
+ANCHORS = (2024, 2035, 2050, 2075, 2100)
+CHECK_AGES = (0, 20, 40, 60, 80)
+CHECK_START = 2026
+THRESHOLDS = (0.9, 0.5, 0.1)
+PROJECTION_TOLERANCE = 1
+PROJECTION_FILES = {'female': 'Female', 'male': 'Male', 'combined': 'Both'}
+ONS = {
+    'source': 'Office for National Statistics, National life tables: UK, 2022 to 2024 (released 10 December 2025).',
+    'sourceURL': ('https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/lifeexpectancies/'
+                  'datasets/nationallifetablesunitedkingdomreferencetables'),
+    'terms': 'Open Government Licence v3.0',
+    'termsURL': 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/',
+    'termsNotice': 'All content is available under the Open Government Licence v3.0, except where otherwise stated',
+}
+NCHS = {
+    'source': ('Arias E, Xu J, Tejada-Vera B. United States Life Tables, 2024. National Vital Statistics Reports, '
+               'vol. 75 no. 5. National Center for Health Statistics, 2026.'),
+    'sourceURL': 'https://www.cdc.gov/nchs/products/life_tables.htm',
+    'terms': 'Public domain',
+    'termsURL': 'https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-05.pdf',
+    'termsNotice': ('All material appearing in this report is in the public domain and may be reproduced or copied '
+                    'without permission; citation as to source, however, is appreciated.'),
+}
 
 
 class SourceError(Exception):
@@ -220,38 +258,241 @@ def convert(sources, year, terms_read, registered):
     for country in sorted(countries):
         countries[country]['modelEstimate'] = country not in registered
     document = {
-        'version': f'WPP2024-{year}', 'scale': SCALE, 'source': SOURCE, 'sourceURL': SOURCE_URL, 'referenceYear': year,
+        'id': 'un', 'version': f'WPP2024-{year}', 'scale': SCALE, 'source': SOURCE, 'sourceURL': SOURCE_URL, 'referenceYear': year,
         'terms': terms.group(0).strip(), 'termsURL': terms_url.group(0), 'termsNotice': notice,
         'termsRead': terms_read, 'countries': dict(sorted(countries.items())),
     }
     return document, skipped
 
 
+def read_projection(path):
+    """{country: {year: (q by single age, open-class rate)}} for the Country/Area rows of one WPP projection file."""
+    rows = {}
+    with gzip.open(path, 'rt', encoding='utf-8-sig', newline='') as file:
+        reader = csv.reader(file)
+        header = next(reader)
+        try:
+            column = {name: header.index(name) for name in
+                      ('ISO2_code', 'LocTypeName', 'Time', 'AgeGrpStart', 'AgeGrpSpan', 'mx', 'qx')}
+        except ValueError as error:
+            raise SourceError(f'{path}: {error}') from None
+        for row in reader:
+            country = row[column['ISO2_code']]
+            if row[column['LocTypeName']] != 'Country/Area' or not re.fullmatch(r'[A-Z]{2}', country):
+                continue
+            rows.setdefault(country, {}).setdefault(int(row[column['Time']]), []).append({
+                'age': row[column['AgeGrpStart']], 'interval': row[column['AgeGrpSpan']],
+                'q': row[column['qx']], 'rate': row[column['mx']], 'expectation': ''})
+    return rows
+
+
+def cohort_years(years, age, start, anchors=None):
+    """Whole years from `age` in `start` until survival crosses each threshold, with projected mortality.
+
+    `years` maps a calendar year to (q, rate). With `anchors`, years between anchors use log-linear interpolation.
+    """
+    first, last = min(years), max(years)
+
+    def probability(calendar, current):
+        calendar = min(max(calendar, first), last)
+        if anchors is None or calendar in anchors:
+            q, rate = years[calendar]
+            return q[current] if current < len(q) else open_probability(rate)
+        low = max(year for year in anchors if year <= calendar)
+        high = min(year for year in anchors if year >= calendar)
+        share = (calendar - low) / (high - low)
+        (low_q, low_rate), (high_q, high_rate) = years[low], years[high]
+        if current < len(low_q):
+            return math.exp((1 - share) * math.log(low_q[current]) + share * math.log(high_q[current]))
+        return open_probability(math.exp((1 - share) * math.log(low_rate) + share * math.log(high_rate)))
+
+    alive, found, years_on = 1.0, [], 0
+    while len(found) < len(THRESHOLDS):
+        alive *= 1 - probability(start + years_on, age + years_on)
+        years_on += 1
+        while len(found) < len(THRESHOLDS) and alive <= THRESHOLDS[len(found)]:
+            found.append(years_on)
+    return found
+
+
+def projection(rows_by_year):
+    """The anchor-year projection of one table, or a SourceError with the reason."""
+    years = {}
+    for year, rows in rows_by_year.items():
+        table = compact(rows)
+        years[year] = ([value / SCALE for value in table['q']], table['rate'])
+    missing = [year for year in ANCHORS if year not in years]
+    if missing or set(range(ANCHORS[0], ANCHORS[-1] + 1)) - set(years):
+        raise SourceError(f'projection years missing: {missing}')
+    if len({len(q) for q, _ in years.values()}) != 1:
+        raise SourceError('projection years have different open ages')
+    for age in CHECK_AGES:
+        exact = cohort_years(years, age, CHECK_START)
+        anchored = cohort_years(years, age, CHECK_START, ANCHORS)
+        if max(abs(a - b) for a, b in zip(exact, anchored)) > PROJECTION_TOLERANCE:
+            raise SourceError(f'anchor years differ from all years at age {age}: {anchored} against {exact}')
+    return {'years': list(ANCHORS), 'q': [[round(value * SCALE) for value in years[year][0]] for year in ANCHORS],
+            'rates': [years[year][1] for year in ANCHORS]}
+
+
+def add_projections(document, directory, skipped):
+    for choice, name in PROJECTION_FILES.items():
+        path = directory / f'WPP2024_Life_Table_Complete_Medium_{name}_2024-2100.csv.gz'
+        projected = read_projection(path)
+        for country, tables in document['countries'].items():
+            if choice not in tables:
+                continue
+            try:
+                if country not in projected:
+                    raise SourceError('no projection')
+                tables[choice]['projection'] = projection(projected[country])
+            except SourceError as error:
+                skipped.append(f'{country} {choice} projection: {error}')
+
+
+def workbook_rows(path, sheet):
+    with zipfile.ZipFile(path) as archive:
+        found = sheet_path(archive, lambda name: name == sheet)
+        if found is None:
+            raise SourceError(f'{path}: no sheet {sheet}')
+        return list(cell_rows(archive, found, shared_strings(archive)))
+
+
+def ons_tables(path, sheet):
+    """{choice: compact table} from the ONS National Life Tables workbook; males and females only."""
+    rows = workbook_rows(path, sheet)
+    header = next((row for row in rows if list(row.values()).count('age') == 2 and 'qx' in row.values()), None)
+    if header is None:
+        raise SourceError(f'{path}: no header row with two age columns')
+    starts = sorted(column for column, text in header.items() if text == 'age')
+    titles = next(row for row in rows if 'Males' in row.values() or 'Females' in row.values())
+    blocks = {}
+    for start in starts:
+        choice = {'Males': 'male', 'Females': 'female'}.get(titles.get(start, ''))
+        if choice is None:
+            raise SourceError(f'{path}: no Males or Females title above column {start}')
+        names = {}
+        for column, text in sorted(header.items()):
+            if len(column) == len(start) and column >= start and text in ('age', 'mx', 'qx', 'ex') and text not in names:
+                names[text] = column
+        blocks[choice] = names
+    tables = {}
+    for choice, names in blocks.items():
+        values = [row for row in rows[rows.index(header) + 1:] if re.fullmatch(r'\d+', row.get(names['age'], ''))]
+        source = [{'age': row[names['age']], 'interval': '1', 'q': row[names['qx']], 'rate': row[names['mx']],
+                   'expectation': row[names['ex']]} for row in values]
+        if not source:
+            raise SourceError(f'{path}: no rows for {choice}')
+        source[-1]['interval'] = '-1'
+        tables[choice] = compact(source)
+    return tables
+
+
+def nchs_table(path, choice):
+    """One compact table from an NCHS life table workbook, and its data year."""
+    rows = workbook_rows(path, sheet_path_name(path))
+    title = next(iter(rows[0].values()), '')
+    wanted = {'combined': 'total population', 'male': 'males', 'female': 'females'}[choice]
+    year = re.search(rf'Life table for (?:the )?{wanted}: United States, (\d{{4}})', title)
+    if year is None:
+        raise SourceError(f'{path}: the title "{title}" is not the {choice} table')
+    header = next((row for row in rows if 'qx' in row.values() and 'Lx' in row.values()), None)
+    if header is None:
+        raise SourceError(f'{path}: no header row with qx and Lx')
+    names = {text: column for column, text in header.items() if text in ('qx', 'lx', 'Lx', 'ex')}
+    source = []
+    for row in rows[rows.index(header) + 1:]:
+        label = row.get('A', '')
+        closed = re.fullmatch(r'(\d+)\s*[-–]\s*(\d+)', label)
+        if closed and int(closed.group(2)) == int(closed.group(1)) + 1:
+            source.append({'age': closed.group(1), 'interval': '1', 'q': row[names['qx']], 'rate': '',
+                           'expectation': row[names['ex']]})
+            continue
+        opened = re.fullmatch(r'(\d+) and (?:over|older)', label)
+        if opened:
+            survivors, years = number(row[names['lx']]), number(row[names['Lx']])
+            rate = survivors / years if survivors and years else None
+            source.append({'age': opened.group(1), 'interval': '-1', 'q': '1', 'rate': str(rate),
+                           'expectation': row[names['ex']]})
+            break
+    return compact(source), int(year.group(1))
+
+
+def sheet_path_name(path):
+    with zipfile.ZipFile(path) as archive:
+        return re.search(r'<sheet name="([^"]+)"', archive.read('xl/workbook.xml').decode()).group(1)
+
+
+def national(identifier, version, year, record, terms_read, country, tables):
+    return {
+        'id': identifier, 'version': version, 'scale': SCALE, 'source': record['source'],
+        'sourceURL': record['sourceURL'], 'referenceYear': year, 'terms': record['terms'],
+        'termsURL': record['termsURL'], 'termsNotice': record['termsNotice'], 'termsRead': terms_read,
+        'countries': {country: {'modelEstimate': False, **tables}},
+    }
+
+
+def write(path, document):
+    path.write_text(json.dumps(document, separators=(',', ':'), ensure_ascii=False) + '\n')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    commands = parser.add_subparsers(dest='command', required=True)
+    wpp = commands.add_parser('wpp')
     for choice in ('female', 'male', 'combined'):
-        parser.add_argument(f'--{choice}', type=pathlib.Path, required=True)
-    parser.add_argument('--year', type=int, default=2023)
-    parser.add_argument('--terms-read', required=True, help='date when the licence notice was read, YYYY-MM-DD')
-    parser.add_argument('--metadata', type=pathlib.Path, required=True,
-                        help='WPP metadata workbook (File 0-2) with the sheet Overall_Mortality')
-    parser.add_argument('--output', type=pathlib.Path, required=True)
+        wpp.add_argument(f'--{choice}', type=pathlib.Path, required=True)
+    wpp.add_argument('--year', type=int, default=2023)
+    wpp.add_argument('--metadata', type=pathlib.Path, required=True,
+                     help='WPP metadata workbook (File 0-2) with the sheet Overall_Mortality')
+    wpp.add_argument('--projections', type=pathlib.Path, help='directory with the WPP medium-variant CSV files')
+    ons = commands.add_parser('ons')
+    ons.add_argument('--workbook', type=pathlib.Path, required=True)
+    ons.add_argument('--sheet', default='2022-2024')
+    nchs = commands.add_parser('nchs')
+    for choice in ('female', 'male', 'combined'):
+        nchs.add_argument(f'--{choice}', type=pathlib.Path, required=True)
+    for command in (wpp, ons, nchs):
+        command.add_argument('--terms-read', required=True, help='date when the terms were read, YYYY-MM-DD')
+        command.add_argument('--output', type=pathlib.Path, required=True)
     arguments = parser.parse_args()
     if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', arguments.terms_read):
         parser.error('--terms-read needs a date as YYYY-MM-DD')
+    skipped = []
     try:
-        document, skipped = convert(
-            {choice: getattr(arguments, choice) for choice in ('female', 'male', 'combined')},
-            arguments.year, arguments.terms_read, complete_registration(arguments.metadata))
+        if arguments.command == 'wpp':
+            document, skipped = convert(
+                {choice: getattr(arguments, choice) for choice in ('female', 'male', 'combined')},
+                arguments.year, arguments.terms_read, complete_registration(arguments.metadata))
+            if arguments.projections:
+                add_projections(document, arguments.projections, skipped)
+        elif arguments.command == 'ons':
+            span = re.fullmatch(r'(\d{4})-(\d{4})', arguments.sheet)
+            if span is None:
+                parser.error('--sheet needs a period as YYYY-YYYY')
+            middle = (int(span.group(1)) + int(span.group(2))) // 2
+            document = national('ons', f'ONS-{arguments.sheet}', middle, ONS, arguments.terms_read, 'GB',
+                                ons_tables(arguments.workbook, arguments.sheet))
+        else:
+            tables, years = {}, set()
+            for choice in ('female', 'male', 'combined'):
+                tables[choice], year = nchs_table(getattr(arguments, choice), choice)
+                years.add(year)
+            if len(years) != 1:
+                raise SourceError(f'the NCHS tables have different years: {sorted(years)}')
+            year = years.pop()
+            document = national('nchs', f'NCHS-{year}', year, NCHS, arguments.terms_read, 'US', tables)
     except SourceError as error:
         sys.exit(f'life_tables: {error}')
-    arguments.output.write_text(json.dumps(document, separators=(',', ':'), ensure_ascii=False) + '\n')
+    write(arguments.output, document)
     marked = sum(country['modelEstimate'] for country in document['countries'].values())
-    rates = [table['rate'] for country in document['countries'].values()
-             for table in country.values() if isinstance(table, dict)]
+    tables = [table for country in document['countries'].values() for table in country.values()
+              if isinstance(table, dict)]
+    rates = [table['rate'] for table in tables]
+    projected = sum('projection' in table for table in tables)
     sys.stdout.write(
-        f"{len(document['countries'])} countries, {len(rates)} tables, {marked} model estimates, "
-        f"{document['terms']}; open-class probability "
+        f"{len(document['countries'])} countries, {len(rates)} tables, {projected} projections, "
+        f"{marked} model estimates, {document['terms']}; open-class probability "
         f'{open_probability(min(rates)):.4f} to {open_probability(max(rates)):.4f}\n')
     for line in skipped:
         sys.stdout.write(f'left out: {line}\n')
