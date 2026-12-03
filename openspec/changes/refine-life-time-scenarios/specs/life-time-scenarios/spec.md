@@ -21,6 +21,12 @@ The app SHALL show how long a cost delays financial independence from the yearly
 - **THEN** the purchase check line shows "37 days later" with the withdrawal rate 4% and the real return 0%
 - **AND** the line shows no spending, saving, or savings amount
 
+#### Scenario: Shares as rows under Time
+
+- **WHEN** a profile has remaining life time and healthy years, and the purchase check shows the work time of a price
+- **THEN** the share of remaining life time and the share of remaining healthy years are rows of their own under the Time row
+- **AND** with Hide amounts on, neither share row shows
+
 #### Scenario: One-time cost with zero real return
 
 - **WHEN** the yearly spending is 24,000, the withdrawal rate is 4%, the current savings are 100,000, the yearly saving is 20,000, the real return is 0%, and a one-time cost is 2,000

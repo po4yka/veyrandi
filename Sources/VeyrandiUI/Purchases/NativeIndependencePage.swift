@@ -9,7 +9,6 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeCurrencySession) private var currencySession
-        @Environment(ShellState.self) private var shell
         @State private var spending = ""
         @State private var saving = ""
         @State private var savings = ""
@@ -31,15 +30,7 @@
                 if hidden {
                     Section {
                         Text.shell("Amounts are hidden").accessibilityIdentifier("native.independence.hidden")
-                        Button {
-                            shell.setAmountsHidden(false)
-                        } label: {
-                            Text.shell("Show amounts")
-                        }
-                        .buttonStyle(.actionCapsule)
-                        .accessibilityIdentifier("native.independence.showAmounts")
-                    } footer: {
-                        Text.shell("Shows amounts across the app.")
+                        NativeShowAmountsButton(identifier: "native.independence.showAmounts")
                     }
                 } else {
                     inputs

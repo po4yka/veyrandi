@@ -97,12 +97,20 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
     func testThePurchaseCheckShowsTheSharesAsRowsUnderTheTime() {
         let app = launch(["-native-test-pay-rate", "20", "EUR", "-native-test-life-profile", "DE", "1980"])
         openPurchaseCheck(price: "87660", in: app)
-        let healthy = element("native.lifeShare.healthy", in: app)
-        lifeReveal(healthy, in: app, inSheet: true)
-        XCTAssertTrue(healthy.waitForExistence(timeout: shellTimeout))
-        let share = element("native.lifeShare", in: app)
         let time = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "of your life")).firstMatch
-        XCTAssertTrue(share.exists && time.exists)
+        XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
+        let share = element("native.lifeShare", in: app)
+        let healthy = app.staticTexts["Share of remaining healthy years"]
+        XCTAssertTrue(share.waitForExistence(timeout: shellTimeout))
+        let keyboard = app.keyboards.firstMatch
+        let window = app.windows.firstMatch
+        let top = keyboard.exists ? keyboard.frame.minY : window.frame.maxY
+        let start = window.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: window.frame.midX, dy: top - 60))
+        start.press(
+            forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -260)),
+            withVelocity: .slow, thenHoldForDuration: 0.1)
+        XCTAssertTrue(healthy.waitForExistence(timeout: shellTimeout))
         XCTAssertGreaterThanOrEqual(share.frame.minY, time.frame.maxY, "The share must be a row under the Time row.")
         XCTAssertGreaterThanOrEqual(healthy.frame.minY, share.frame.maxY)
         attach("Purchase check, share rows", app)
