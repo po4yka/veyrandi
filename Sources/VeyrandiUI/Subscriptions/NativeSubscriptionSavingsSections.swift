@@ -11,6 +11,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var lifecycle: SubscriptionLifecycleRoute?
+        @Figures private var figures
 
         var body: some View {
             if !model.couldSave.isEmpty {
@@ -71,7 +72,7 @@
                     Text.shell("Amounts are hidden")
                 } else if let amount {
                     HStack(spacing: 4) {
-                        Text(verbatim: text.money(amount)).monospacedDigit()
+                        price(amount)
                         Text.shell(suffix)
                     }
                 } else {
@@ -79,6 +80,15 @@
                 }
             } label: {
                 Text(verbatim: name)
+            }
+        }
+
+        @ViewBuilder private func price(_ amount: Money) -> some View {
+            let today = NativeFinancialDay.current(referenceDate)
+            if let today, let time = figures.text(NativeFigure(.dated(amount, today), as: .cost)) {
+                Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
+            } else {
+                Text(verbatim: text.money(amount)).monospacedDigit()
             }
         }
 
@@ -93,7 +103,7 @@
                 if !hidden {
                     ForEach(group.monthlyTotals, id: \.currency.code) { total in
                         HStack(spacing: 4) {
-                            Text(verbatim: text.money(total)).monospacedDigit()
+                            price(total)
                             Text.shell("each month")
                         }
                         .font(.subheadline)

@@ -48,6 +48,28 @@ final class NativeCardSystemTests: XCTestCase {
         attach(app, "Planning lead")
     }
 
+    func testPlanningLeadStatesTheBudgetInLifeTime() async {
+        let app = launchShell(
+            ShellLaunch.english + [
+                "-native-test-store", UUID().uuidString, "-native-test-demo", "-native-test-pay-rate", "20", "EUR",
+            ])
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        selectShellRoot(.planning, in: app)
+        await createBudget(in: app)
+        let lead = app.shellElement("native.planning.lead.sentence")
+        lifeReveal(lead, in: app)
+        let inTime = NSPredicate(format: "label CONTAINS %@", " of your 20 hours limit through ")
+        await fulfillment(of: [expectation(for: inTime, evaluatedWith: lead)], timeout: shellTimeout)
+        XCTAssertFalse(lead.label.contains("€"), lead.label)
+        let figure = app.shellElement("native.planning.lead.remaining")
+        let time = figure.label.range(of: "[0-9] (minutes?|hours?|days?)", options: .regularExpression)
+        XCTAssertNotNil(time, figure.label)
+        attach(app, "Planning lead, life time")
+    }
+
     func testPlanningReserveSelectsADayAndStatesItsValue() async throws {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))

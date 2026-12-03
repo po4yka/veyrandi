@@ -47,7 +47,7 @@ Three shapes were compared.
 - `times(_:)` returns the values of a comparison block, or nil (the block fallback);
 - `basis`, `available`, and `selected` serve the stage-1 loaders that already compute hours off the main actor and the record detail, which shows the other unit.
 
-Later stages add what their first user needs, in the same files: a per-cycle form ("3 h each month") with stage 2, a time case of `HeroFigure.Value` for a lead with stage 2, and the axis rule in `NativeChartValue` with stage 4.
+Later stages add what their first user needs, in the same files. Stage 2 added a time form to `LumenMoneyText`, which the budget lead uses, and `NativeBudgetTime` for the budget block; it needed no per-cycle form, because each subscription view already writes the cycle ("each month") as a separate suffix after the amount. Stage 4 adds the axis rule in `NativeChartValue`.
 
 The renderer is the only place that combines the unit, the basis, and Hide amounts for a figure. It returns nil (money) when the unit is money, when no basis exists, when amounts are hidden, or when the figure has no equivalent, and the time forms otherwise. The view keeps its money path, which already shows the currency mask when amounts are hidden.
 

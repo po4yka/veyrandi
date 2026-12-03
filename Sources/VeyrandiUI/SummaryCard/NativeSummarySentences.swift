@@ -30,6 +30,7 @@
         let lead: NativePlanningLead
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Figures private var figures
 
         var body: some View {
             NativeSentenceText(text: text, identifier: "native.planning.lead.sentence")
@@ -44,8 +45,15 @@
                     : Text("Budget: amounts through \(date) are hidden.", bundle: bundle)
             }
             let money = Localizer(locale: locale)
-            let spent = span(money.money(lead.spent.money), estimated: lead.spent.isEstimated)
-            let limit = span(money.money(lead.limit.money), estimated: lead.limit.isEstimated)
+            var spent = span(money.money(lead.spent.money), estimated: lead.spent.isEstimated)
+            var limit = span(money.money(lead.limit.money), estimated: lead.limit.isEstimated)
+            if let time = figures.basis.flatMap({ lead.pace.time(in: $0, today: lead.through) }),
+                let spentTime = figures.text(NativeFigure(.hours(time.spent), as: .cost)),
+                let limitTime = figures.text(NativeFigure(.hours(time.limit), as: .cost))
+            {
+                spent = span(spentTime.spoken)
+                limit = span(limitTime.spoken)
+            }
             return lead.daysLeft > 0
                 ? Text("You spent \(spent) of your \(limit) limit through \(date), with \(days) left.", bundle: bundle)
                 : Text("You spent \(spent) of your \(limit) limit through \(date).", bundle: bundle)

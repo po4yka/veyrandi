@@ -15,6 +15,7 @@
         @State private var comparison: NativeSubscriptionYearComparison?
         @State private var parts: [NativeSubscriptionTypeMonth] = []
         @State private var lines: NativeSubscriptionCumulative?
+        @Figures private var figures
 
         var body: some View {
             Group {
@@ -38,7 +39,7 @@
                     if !hidden, !parts.isEmpty { columns }
                     ForEach(types) { row in
                         LabeledContent {
-                            if hidden { Text.shell("Amounts are hidden") } else { money(row.total) }
+                            if hidden { Text.shell("Amounts are hidden") } else { planned(row.total) }
                         } label: {
                             Text.shell(row.kind.label)
                             Text.shell("\(row.count) subscriptions")
@@ -129,6 +130,15 @@
 
         private func money(_ value: Money) -> some View {
             Text(verbatim: Localizer(locale: locale).money(value)).monospacedDigit()
+        }
+
+        @ViewBuilder private func planned(_ value: Money) -> some View {
+            let today = NativeFinancialDay.current(referenceDate)
+            if let today, let time = figures.text(NativeFigure(.dated(value, today), as: .cost)) {
+                Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
+            } else {
+                money(value)
+            }
         }
 
         private func refresh() {

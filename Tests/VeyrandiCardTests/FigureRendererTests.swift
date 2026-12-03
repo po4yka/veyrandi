@@ -26,6 +26,8 @@ struct FigureRendererTests {
         .init(
             amount: "160", meaning: .income, locale: Fixture.russian, shown: "эквивалент +8 ч",
             spoken: "эквивалент +8\u{00A0}часов"),
+        .init(amount: "60", meaning: .cost, locale: Fixture.english, shown: "3 h", spoken: "3 hours"),
+        .init(amount: "60", meaning: .cost, locale: Fixture.russian, shown: "3 ч", spoken: "3\u{00A0}часа"),
         .init(amount: "60", meaning: .change, locale: Fixture.english, shown: "+3 h", spoken: "+3 hours"),
         .init(amount: "-60", meaning: .change, locale: Fixture.russian, shown: "\u{2212}3 ч", spoken: "\u{2212}3\u{00A0}часа"),
         .init(amount: "-9600", meaning: .level, locale: Fixture.english, shown: "\u{2212}20 d", spoken: "\u{2212}20 days"),

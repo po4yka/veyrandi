@@ -52,10 +52,21 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Figures private var figures
 
-        private var isOver: Bool { day?.isOver ?? (lead.remaining == nil) }
+        private var timeLeft: ExactRational? {
+            guard let time = figures.basis.flatMap({ lead.pace.time(in: $0, today: lead.through) }) else { return nil }
+            guard let day else { return time.left }
+            return lead.pace.days.firstIndex(of: day).flatMap { time.left(after: $0) }
+        }
+        private var isOver: Bool { timeLeft.map(\.isNegative) ?? day?.isOver ?? (lead.remaining == nil) }
         private var figure: NativeBudgetFigure? {
             day.flatMap { lead.pace.margin(after: $0) } ?? lead.remaining ?? lead.pace.overBy
+        }
+        private var time: (shown: String, spoken: String)? {
+            guard let timeLeft else { return nil }
+            let magnitude = timeLeft.isNegative ? NativeLifeTime.difference(.zero, timeLeft) : timeLeft
+            return figures.text(NativeFigure(.hours(magnitude), as: .level))
         }
 
         var body: some View {
@@ -76,7 +87,7 @@
                     .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                 }
                 if let figure {
-                    LumenMoneyText(money: figure.money, size: .hero, estimated: figure.isEstimated)
+                    LumenMoneyText(money: figure.money, size: .hero, estimated: figure.isEstimated, time: time)
                         .accessibilityIdentifier("native.planning.lead.remaining")
                 }
             }
@@ -89,6 +100,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
+        @Figures private var figures
 
         var body: some View {
             if !hidden, !pace.isOver, let even = pace.even, let amount = even.amount {
@@ -119,10 +131,18 @@
             }
         }
 
+        private func time(_ amount: NativeBudgetFigure) -> (shown: String, spoken: String)? {
+            pace.today.flatMap { figures.text(NativeFigure(.dated(amount.money, $0), as: .level)) }
+        }
+
         private func evenText(_ amount: NativeBudgetFigure) -> some View {
-            Text(verbatim: NativeBudgetPaceText.evenPace(amount, locale: locale))
+            let localizer = Localizer(locale: locale)
+            let shown = time(amount).map { localizer("Even pace: \($0.shown)") }
+            let spoken = time(amount).map { localizer("Even pace: \($0.spoken)") }
+            return Text(verbatim: shown ?? NativeBudgetPaceText.evenPace(amount, locale: locale))
                 .foregroundStyle(Lumen.secondaryInk)
-                .accessibilityLabel(Text(verbatim: NativeBudgetPaceText.evenPace(amount, locale: locale, spoken: true)))
+                .accessibilityLabel(
+                    Text(verbatim: spoken ?? NativeBudgetPaceText.evenPace(amount, locale: locale, spoken: true)))
         }
 
         @ViewBuilder private func aheadText(_ status: NativeBudgetEvenPace.Status) -> some View {
@@ -130,9 +150,16 @@
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Image(systemName: "exclamationmark.triangle").foregroundStyle(Lumen.warning)
                         .accessibilityHidden(true)
-                    Text(verbatim: NativeBudgetPaceText.ahead(excess, locale: locale)).foregroundStyle(Color.primary)
-                        .accessibilityLabel(
-                            Text(verbatim: NativeBudgetPaceText.ahead(excess, locale: locale, spoken: true)))
+                    let localizer = Localizer(locale: locale)
+                    let excessTime = time(excess)
+                    Text(
+                        verbatim: excessTime.map { localizer("Ahead of even pace by \($0.shown)") }
+                            ?? NativeBudgetPaceText.ahead(excess, locale: locale)
+                    ).foregroundStyle(Color.primary)
+                    .accessibilityLabel(
+                        Text(
+                            verbatim: excessTime.map { localizer("Ahead of even pace by \($0.spoken)") }
+                                ?? NativeBudgetPaceText.ahead(excess, locale: locale, spoken: true)))
                 }
             }
         }
