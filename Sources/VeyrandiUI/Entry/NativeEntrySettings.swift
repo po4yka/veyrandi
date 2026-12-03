@@ -7,7 +7,6 @@
         enum Page { case mode, account(SpaceID) }
         let page: Page
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @State private var session: NativeEntrySettingsSession?
@@ -22,7 +21,9 @@
                 case .mode: modePicker
                 case .account: accountPicker
                 }
-                if case .account = page, hidden { revealAccountDetails }
+                if case .account = page, hidden {
+                    NativeShowAmountsButton(identifier: "native.settings.showAccountDetails")
+                }
                 saveControls
             } header: {
                 Text.shell(pageTitle).foregroundStyle(Color.primary)
@@ -144,19 +145,6 @@
                 set: {
                     selected = $0; saved = false
                 })
-        }
-
-        private var revealAccountDetails: some View {
-            VStack(alignment: .leading) {
-                Button {
-                    shell.setAmountsHidden(false)
-                } label: {
-                    Text.shell("Show amounts")
-                }
-                .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.settings.showAccountDetails")
-                Text.shell("Shows amounts across the app.").font(.footnote).foregroundStyle(Color.primary)
-            }
         }
 
         private func accountLabel(_ unit: AccountUnit) -> String {

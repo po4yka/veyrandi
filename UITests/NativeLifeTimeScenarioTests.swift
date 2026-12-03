@@ -55,7 +55,8 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         openPersonalFacts("native.personalFacts.independence", page: "native.independence", in: app)
         let target = element("native.independence.target", in: app)
         XCTAssertTrue(target.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(target.label.contains("600,000"), target.label)
+        XCTAssertTrue(target.label.contains("€600,000"), target.label)
+        XCTAssertFalse(target.label.contains("600,000.00"), target.label)
         XCTAssertTrue(element("native.independence.time", in: app).label.contains("25.0 years"))
         XCTAssertEqual(app.textFields["native.independence.withdrawal"].value as? String, "4")
         lifeType("2000", into: app.textFields["native.independence.cost"], in: app)
@@ -78,16 +79,41 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         attach("Financial independence, Russian", app)
     }
 
-    func testThePurchaseCheckShowsTheDelayWithEachAssumption() {
+    func testThePurchaseCheckShowsTheDelayWithTheRates() {
         let app = launch(scenario)
         openPurchaseCheck(price: "2000", in: app)
         let line = element("native.purchases.check.independence", in: app)
         lifeReveal(line, in: app, inSheet: true)
         XCTAssertTrue(line.waitForExistence(timeout: shellTimeout))
-        for fragment in ["37 days later", "spending €24,000", "saving €20,000", "savings €100,000", "4%", "0%"] {
+        for fragment in ["37 days later", "Withdrawal rate 4%", "real return 0%"] {
             XCTAssertTrue(line.label.contains(fragment), "\(fragment) in \(line.label)")
         }
+        for fragment in ["24,000", "20,000", "100,000"] {
+            XCTAssertFalse(line.label.contains(fragment), "\(fragment) in \(line.label)")
+        }
         attach("Purchase check, financial independence", app)
+    }
+
+    func testThePurchaseCheckShowsTheSharesAsRowsUnderTheTime() {
+        let app = launch(["-native-test-pay-rate", "20", "EUR", "-native-test-life-profile", "DE", "1980"])
+        openPurchaseCheck(price: "87660", in: app)
+        let time = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "of your life")).firstMatch
+        XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
+        let share = element("native.lifeShare", in: app)
+        let healthy = app.staticTexts["Share of remaining healthy years"]
+        XCTAssertTrue(share.waitForExistence(timeout: shellTimeout))
+        let keyboard = app.keyboards.firstMatch
+        let window = app.windows.firstMatch
+        let top = keyboard.exists ? keyboard.frame.minY : window.frame.maxY
+        let start = window.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: window.frame.midX, dy: top - 60))
+        start.press(
+            forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -260)),
+            withVelocity: .slow, thenHoldForDuration: 0.1)
+        XCTAssertTrue(healthy.waitForExistence(timeout: shellTimeout))
+        XCTAssertGreaterThanOrEqual(share.frame.minY, time.frame.maxY, "The share must be a row under the Time row.")
+        XCTAssertGreaterThanOrEqual(healthy.frame.minY, share.frame.maxY)
+        attach("Purchase check, share rows", app)
     }
 
     func testThePurchaseCheckOpensTheScenarioWhenNoneIsSet() {
@@ -100,6 +126,20 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         XCTAssertTrue(element("native.independence", in: app).waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.textFields["native.independence.spending"].exists)
         attach("Purchase check, set a scenario", app)
+    }
+
+    func testShowAmountsFromTheHiddenPage() {
+        let app = launch(scenario)
+        openPersonalFacts(
+            "native.personalFacts.independence", page: "native.independence", in: app, hideAmounts: true)
+        let show = app.buttons["native.independence.showAmounts"]
+        XCTAssertTrue(show.waitForExistence(timeout: shellTimeout))
+        attach("Financial independence, hidden with Show amounts", app)
+        show.tap()
+        let target = element("native.independence.target", in: app)
+        XCTAssertTrue(target.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(target.label.contains("€600,000"), target.label)
+        XCTAssertFalse(element("native.independence.hidden", in: app).exists)
     }
 
     func testHideAKnownDelay() {
@@ -117,7 +157,7 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         lifeReveal(line, in: app, inSheet: true)
         XCTAssertTrue(line.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(line.label.contains("Amounts are hidden"), line.label)
-        for fragment in ["later", "Scenario", "24,000"] {
+        for fragment in ["later", "Withdrawal", "24,000"] {
             XCTAssertFalse(line.label.contains(fragment), "\(fragment) in \(line.label)")
         }
         attach("Purchase check, hidden", app)

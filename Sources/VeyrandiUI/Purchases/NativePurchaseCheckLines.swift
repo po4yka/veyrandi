@@ -76,6 +76,9 @@
                 row("Envelope after") { envelope }
                 row("Daily allowance after") { allowance }
                 row("Time") { hours }
+                if case .value(let value) = check.workHours, NativeLifeTimeValue.shown(value) != nil {
+                    NativeLifeShareText(hours: value)
+                }
                 row("Goal delay") { goalDelay }
                 independence
                 if similarRecords.isEmpty {
@@ -221,11 +224,7 @@
                     Text.shell("Amounts are hidden")
                 } else {
                     if let time = NativeLifeTimeValue.shown(value) {
-                        VStack(alignment: .trailing) {
-                            Text(verbatim: Localizer(locale: locale).lifeOfYours(time))
-                            NativeLifeShareText(hours: value)
-                                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                        }
+                        Text(verbatim: Localizer(locale: locale).lifeOfYours(time))
                     }
                 }
             case .unavailable(let reason): gap(reason)
