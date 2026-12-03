@@ -13,11 +13,7 @@ extension NativeImportCommand {
         guard !events.isEmpty, events.count == batch.events.count else {
             throw DomainValidationError.invalidState("imported records")
         }
-        let removed = events + events.flatMap { book.linkedRecords(of: $0.id) }
-        var operations: [LedgerCommandOperation] = [.trashEvents(Set(removed.map(\.id)))]
-        var expected: [ExpectedLedgerRevision] = removed.map {
-            .init(target: .event(.init(spaceID: book.spaceID, id: $0.id)), revision: $0.metadata.revision)
-        }
+        var (operations, expected) = trashing(events, book: book)
         let archive = try batch.archiving(book: book, at: instant)
         operations += archive.operations
         expected += archive.expected
@@ -32,6 +28,36 @@ extension NativeImportCommand {
             operations: operations, authorDeviceID: deviceID, reason: undoReason)
         _ = try book.applying(command, at: instant)
         return command
+    }
+
+    public static func remove(
+        importID id: UUID, book: LedgerBook, deviceID: UUID, operationID: UUID, at instant: Date
+    ) throws -> LedgerCommand? {
+        let events = book.events.filter { $0.origin?.imported?.id == id && $0.metadata.state.hasFinancialEffect }
+        guard !events.isEmpty else { return nil }
+        let (operations, expected) = trashing(events, book: book)
+        let values =
+            [
+                "remove-import", book.spaceID.rawValue.uuidString, id.uuidString, operationID.uuidString,
+                String(instant.timeIntervalSinceReferenceDate),
+            ] + expected.map { String(reflecting: $0) }
+        let digest = SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        let command = try LedgerCommand(
+            identity: .init(operationID: operationID, payloadDigest: digest, expectedRevisions: expected),
+            operations: operations, authorDeviceID: deviceID, reason: undoReason)
+        _ = try book.applying(command, at: instant)
+        return command
+    }
+
+    private static func trashing(_ events: [LedgerEvent], book: LedgerBook) -> (
+        operations: [LedgerCommandOperation], expected: [ExpectedLedgerRevision]
+    ) {
+        var seen = Set<EntityID<LedgerEvent>>()
+        let removed = (events + events.flatMap { book.linkedRecords(of: $0.id) }).filter { seen.insert($0.id).inserted }
+        let expected: [ExpectedLedgerRevision] = removed.map {
+            .init(target: .event(.init(spaceID: book.spaceID, id: $0.id)), revision: $0.metadata.revision)
+        }
+        return ([.trashEvents(Set(removed.map(\.id)))], expected)
     }
 }
 

@@ -53,7 +53,7 @@ final class MacHistoryReviewTests: XCTestCase {
         category.menuItems["Travel"].click()
         XCTAssertTrue(window.staticTexts["Inferred"].waitForNonExistence(timeout: 10))
         approve.click()
-        XCTAssertTrue(window.staticTexts["Approved"].waitForExistence(timeout: 10))
+        XCTAssertTrue(window.staticTexts["Added"].waitForExistence(timeout: 10))
         XCTAssertFalse(approve.exists)
         try confirmHistory("APPROVED", book: book)
         window.staticTexts["Journal"].click()
@@ -89,6 +89,39 @@ final class MacHistoryReviewTests: XCTestCase {
         try confirmHistory("REJECTED", book: book)
         let english = relaunch(app, language: "en")
         revokeGrant(in: english)
+    }
+
+    func testAnAdditionStoppedByARelaunchContinuesAndTheImportIsRemoved() throws {
+        continueAfterFailure = false
+        let book = UUID().uuidString
+        let app = XCUIApplication()
+        app.launchEnvironment["VEYRANDI_MAC_TEST_PART_LIMIT"] = "1"
+        let window = openBook(app, book: book)
+        let token = makeEditGrant(in: window, app: app, edit: false)
+        window.buttons["Done"].click()
+        window.staticTexts["Review"].click()
+        let close = try handOff(token, book: book, marker: "PARTS")
+        defer { close() }
+        let approve = window.buttons["historyApprove"]
+        XCTAssertTrue(approve.waitForExistence(timeout: 120))
+        XCTAssertTrue(window.staticTexts["600 of 600"].waitForExistence(timeout: 30))
+        approve.click()
+        XCTAssertTrue(window.staticTexts["Partly added"].waitForExistence(timeout: 60))
+        app.launchEnvironment.removeValue(forKey: "VEYRANDI_MAC_TEST_PART_LIMIT")
+        let relaunched = relaunch(app, language: "en")
+        relaunched.staticTexts["Review"].click()
+        XCTAssertTrue(relaunched.staticTexts["Partly added"].waitForExistence(timeout: 10))
+        shoot(relaunched, name: "partly-added")
+        relaunched.buttons["historyContinue"].click()
+        XCTAssertTrue(relaunched.staticTexts["Added"].waitForExistence(timeout: 60))
+        try confirmHistory("ADDED", book: book)
+        relaunched.buttons["historyRemove"].click()
+        let confirm = relaunched.sheets.buttons["Remove"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        confirm.click()
+        XCTAssertTrue(relaunched.staticTexts["Removed"].waitForExistence(timeout: 60))
+        try confirmHistory("REMOVED", book: book)
+        revokeGrant(in: relaunched)
     }
 
     private func shoot(_ window: XCUIElement, name: String) {
