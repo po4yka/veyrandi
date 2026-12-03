@@ -84,6 +84,7 @@ final class NativeLongevityTests: XCTestCase {
 
         toggleCount(in: app)
         XCTAssertTrue(count.waitForNonExistence(timeout: shellTimeout), "The switch must hide the count.")
+        for _ in 0..<4 { guard !median.exists else { break }; app.swipeDown() }
         XCTAssertTrue(median.exists, "The group estimate stays with a hidden count.")
 
         app.terminate(); app.launchArguments = launch + ["-native-test-no-animation"]; app.launch()

@@ -19,6 +19,7 @@ struct SystemSurfaceHostInput {
     let palette: NativePalette
     let localBooks: NativeLocalBooksSession?
     let otherSpaces: SystemSurfaceOtherSpaces?
+    let lifeTime: SystemSurfaceLifeTimeSource?
 }
 
 @MainActor
@@ -36,6 +37,7 @@ struct SystemSurfaceHost: ViewModifier {
         let authorization: NativeNotificationAuthorization?
         let example: Bool
         let palette: NativePalette
+        let lifeTime: SystemSurfaceLifeTimeSource?
     }
 
     let input: SystemSurfaceHostInput
@@ -65,7 +67,7 @@ struct SystemSurfaceHost: ViewModifier {
             currency: input.currency?.value, overview: input.overview?.value, hidden: input.shell.amountsHidden,
             lockPreference: input.lock.preference, locked: input.lock.isLocked, preferences: session.preferences,
             locale: input.locale.identifier, authorization: input.notifications?.status?.authorization,
-            example: input.example, palette: input.palette)
+            example: input.example, palette: input.palette, lifeTime: input.lifeTime)
     }
 
     private struct OtherSpacesKey: Hashable {
@@ -200,7 +202,8 @@ struct SystemSurfaceHost: ViewModifier {
                     overview: input.overview?.value, today: today, firstWeekday: input.locale.calendar.firstWeekday,
                     timeZone: timeZone, now: now, localeIdentifier: input.locale.identifier, amountsHidden: hidden,
                     appLocked: appLocked, palette: input.palette,
-                    otherSpaces: others.filter { $0.read.basis.spaceID != read.basis.spaceID }))
+                    otherSpaces: others.filter { $0.read.basis.spaceID != read.basis.spaceID },
+                    lifeTime: input.example ? nil : input.lifeTime))
         } else {
             publication = .unavailable(
                 .noSpace,
@@ -208,7 +211,7 @@ struct SystemSurfaceHost: ViewModifier {
                     appLocked: appLocked, day: today, timeZone: timeZone, now: now,
                     localeIdentifier: input.locale.identifier, amountsHidden: hidden,
                     keepsCatalog: !appLocked && !input.example && (input.ledger != nil || !mountedBook),
-                    palette: input.palette))
+                    palette: input.palette, lifeTime: input.example ? nil : input.lifeTime))
         }
         return publication
     }

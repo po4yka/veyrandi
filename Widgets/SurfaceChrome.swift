@@ -4,7 +4,7 @@ import VeyrandiCore
 import WidgetKit
 
 enum SurfaceBlock: Hashable, Sendable {
-    case cashFlow, budget, accounts, upcoming, netWorth, trip
+    case cashFlow, budget, accounts, upcoming, netWorth, trip, lifeTime
 
     var symbol: String {
         switch self {
@@ -14,6 +14,7 @@ enum SurfaceBlock: Hashable, Sendable {
         case .upcoming: "calendar.badge.clock"
         case .netWorth: "chart.line.uptrend.xyaxis"
         case .trip: "map"
+        case .lifeTime: "calendar"
         }
     }
 
@@ -25,6 +26,7 @@ enum SurfaceBlock: Hashable, Sendable {
         case .upcoming: text("Upcoming")
         case .netWorth: text("Net worth")
         case .trip: text("Trip")
+        case .lifeTime: text("Life time")
         }
     }
 
@@ -42,6 +44,7 @@ enum SurfaceBlock: Hashable, Sendable {
         case .upcoming: return .upcoming(spaceID: space)
         case .netWorth: return .capital(spaceID: space)
         case .trip: return content.trip.map { .trip(spaceID: space, tripID: $0.tripID) } ?? .overview(spaceID: space)
+        case .lifeTime: return .overview(spaceID: space)
         }
     }
 }
@@ -101,9 +104,7 @@ struct SurfaceWidgetView<Ready: View>: View {
         let snapshot = currentSnapshot
         state(snapshot)
             .environment(\.surfacePalette, snapshot?.palette ?? .slate)
-            .containerBackground(for: .widget) {
-                if !isAccessory { Rectangle().fill(.background) }
-            }
+            .surfaceBackground(isAccessory: isAccessory)
     }
 
     private var currentSnapshot: SystemSurfaceSnapshot? {
@@ -151,7 +152,7 @@ struct SurfaceWidgetView<Ready: View>: View {
 
 struct SurfaceNotice: View {
     enum Kind: Hashable {
-        case loading, noSnapshot, locked
+        case loading, noSnapshot, locked, hidden
         case unavailable(SystemSurfaceUnavailableReason)
     }
 
@@ -167,22 +168,34 @@ struct SurfaceNotice: View {
         case .loading: text("Loading")
         case .noSnapshot: text("Open Veyrandi")
         case .locked: text("Locked")
+        case .hidden: text("Amounts are hidden")
         case .unavailable(.noSpace): text("No space yet")
         case .unavailable(.noReportingCurrency): text("No currency chosen")
         case .unavailable(.calculationFailed): text("Not available")
         }
     }
 
-    private var caption: String {
-        kind == .locked ? text("Open to unlock") : text("Open Veyrandi to update")
+    private var caption: String? {
+        switch kind {
+        case .locked: text("Open to unlock")
+        case .hidden: nil
+        default: text("Open Veyrandi to update")
+        }
     }
 
-    private var symbol: String { kind == .locked ? "lock.fill" : block.symbol }
+    private var symbol: String {
+        switch kind {
+        case .locked: "lock.fill"
+        case .hidden: "eye.slash"
+        default: block.symbol
+        }
+    }
 
     private var label: String {
         switch kind {
         case .loading: text("\(name), loading")
         case .locked: text("\(name), locked")
+        case .hidden: text("\(name), amounts hidden")
         default: text("\(name), \(title)")
         }
     }
@@ -237,8 +250,18 @@ struct SurfaceNotice: View {
             }
             .font(.title3.weight(.semibold))
             .lineLimit(2)
-            Text(verbatim: caption).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            if let caption {
+                Text(verbatim: caption).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+extension View {
+    func surfaceBackground(isAccessory: Bool) -> some View {
+        containerBackground(for: .widget) {
+            if !isAccessory { Rectangle().fill(.background) }
+        }
     }
 }

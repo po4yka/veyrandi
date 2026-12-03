@@ -33,6 +33,8 @@ public struct NativeLongevityRecord: Codable, Hashable, Sendable {
     public var showsCount = true
     public var offerAnswered = false
     public var overviewOffered = false
+    public var widget = false
+    public var reminder: SystemSurfaceLifeTimeSource.Schedule?
 
     public init() {}
 }

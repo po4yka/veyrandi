@@ -88,13 +88,15 @@ struct NativeNotificationBudgetTests {
         for center in Budget.lending {
             let others = pending.filter { $0.key != center }
             let total = Budget.allowance(for: center, pending: others) + others.values.reduce(0, +)
-            #expect(total + Budget.Center.dailyLogging.share + Budget.Center.budgetWarning.share <= 64)
+            let fixed = Budget.Center.allCases.filter { !Budget.lending.contains($0) }.reduce(0) { $0 + $1.share }
+            #expect(total + fixed <= 64)
         }
     }
 
     @Test func theSharesThatAddARequestWithoutAReplacementAreNotLent() {
         #expect(Budget.allowance(for: .dailyLogging, pending: [:]) == 1)
-        #expect(Budget.allowance(for: .budgetWarning, pending: [:]) == 7)
+        #expect(Budget.allowance(for: .budgetWarning, pending: [:]) == 3)
+        #expect(Budget.allowance(for: .lifeTime, pending: [:]) == 4)
         #expect(Budget.allowance(for: .upcomingDue, pending: [:]) == 56 - 4 - 2)
     }
 
@@ -162,8 +164,8 @@ struct UserNotificationsBudgetCenterTests {
         let system = RecordingSystem()
         let center = try center(system)
         try await center.send(warnings(10), locale: locale)
-        #expect(system.added.count == 7)
-        try await center.send(warnings(10), locale: locale)
+        #expect(system.added.count == 3)
+        for _ in 0..<3 { try await center.send(warnings(10), locale: locale) }
         #expect(Set(system.added.map(\.identifier)).count == 10)
     }
 }
