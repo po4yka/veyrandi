@@ -1,7 +1,8 @@
 public enum NativeAgentGuidance {
     public static let instructions = """
         Veyrandi is a personal finance book. Use these rules for each call. Before you import a statement, \
-        change many records, or use apply, load the skill veyrandi-bookkeeping when your client has skills.
+        change many records, or use apply, load the skill veyrandi-bookkeeping when your client has skills. \
+        Before you add history from before an opening, load the skill veyrandi-history-import.
 
         Reading
         - Call overview first. It gives the accounts, the unit and currency of each account, and its opening date.
@@ -22,6 +23,12 @@ public enum NativeAgentGuidance {
         - A transfer between two accounts of the person is one row of the kind transfer with both accounts, \
         not an expense and an income. For two currencies, give the amount that the second account received.
         - Never invent an amount, a date, or an account. When the source does not state a value, ask the person.
+
+        History
+        - Stage history with history_stage only for dates before the opening date of the account.
+        - One source line gives one row. Parse statements before messages.
+        - Add each field that you decided instead of read to inferred.
+        - Never stage a message that holds no transaction, such as a code or an offer.
 
         Review
         - The status proposed means that the change waits for the person in the Veyrandi app, and the book did \

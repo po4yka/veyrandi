@@ -5,6 +5,7 @@ import VeyrandiPersistence
 
 struct NativeAgentSkillTests {
     private static let uri = "skill://veyrandi-bookkeeping/SKILL.md"
+    private static let uris = [uri, "skill://veyrandi-history-import/SKILL.md"]
 
     private static func meta(skills: Bool) -> String {
         let capabilities = skills ? #"{"extensions":{"io.modelcontextprotocol/skills":{}}}"# : "{}"
@@ -14,8 +15,8 @@ struct NativeAgentSkillTests {
 
     private static func server() -> NativeAgentServer {
         NativeAgentServer(
-            version: "test", instructions: NativeAgentGuidance.instructions, skills: [NativeAgentGuidance.bookkeeping],
-            tools: []
+            version: "test", instructions: NativeAgentGuidance.instructions,
+            skills: [NativeAgentGuidance.bookkeeping, NativeAgentGuidance.historyImport], tools: []
         ) { () throws(NativeAgentRefusal) in .read }
     }
 
@@ -28,7 +29,7 @@ struct NativeAgentSkillTests {
         return try JSONDecoder().decode(NativeAgentJSON.self, from: reply)
     }
 
-    @Test func aClientWithTheSkillsExtensionGetsTheSkillWithTheSizeAndDigestOfItsFile() async throws {
+    @Test func aClientWithTheSkillsExtensionGetsEachSkillWithTheSizeAndDigestOfItsFile() async throws {
         let server = Self.server()
         let discovered = try #require(try await Self.send(server, "server/discover", skills: true)["result"])
         #expect(discovered["capabilities"]?["resources"] == [:])
@@ -38,29 +39,31 @@ struct NativeAgentSkillTests {
         #expect(listed["resultType"] == "complete")
         #expect(listed["ttlMs"] == .integer(NativeAgentServer.cacheMilliseconds))
         let skills = try #require(listed["skills"]?.items)
-        #expect(skills.count == 1)
-        let skill = try #require(skills.first)
-        #expect(skill["uri"] == .string(Self.uri))
-        #expect(skill["frontmatter"]?["name"] == "veyrandi-bookkeeping")
-        #expect(skill["frontmatter"]?["description"]?.text?.isEmpty == false)
-        let files = try #require(skill["resources"]?.items)
-        #expect(files.count == 1)
-        #expect(files.first?["uri"] == .string(Self.uri))
+        #expect(skills.compactMap { $0["uri"]?.text } == Self.uris)
+        for (skill, name) in zip(skills, ["veyrandi-bookkeeping", "veyrandi-history-import"]) {
+            let uri = try #require(skill["uri"]?.text)
+            #expect(skill["frontmatter"]?["name"] == .string(name))
+            #expect(skill["frontmatter"]?["description"]?.text?.isEmpty == false)
+            let files = try #require(skill["resources"]?.items)
+            #expect(files.count == 1)
+            #expect(files.first?["uri"] == .string(uri))
 
-        let read = try #require(
-            try await Self.send(server, "resources/read", skills: true, uri: Self.uri)["result"])
-        let content = try #require(read["contents"]?.items?.first)
-        #expect(content["uri"] == .string(Self.uri))
-        #expect(content["mimeType"] == "text/markdown")
-        let bytes = Data(try #require(content["text"]?.text).utf8)
-        #expect(files.first?["size"] == .integer(bytes.count))
-        let digest = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
-        #expect(files.first?["digest"] == .string("sha256:" + digest))
+            let read = try #require(try await Self.send(server, "resources/read", skills: true, uri: uri)["result"])
+            let content = try #require(read["contents"]?.items?.first)
+            #expect(content["uri"] == .string(uri))
+            #expect(content["mimeType"] == "text/markdown")
+            let bytes = Data(try #require(content["text"]?.text).utf8)
+            #expect(files.first?["size"] == .integer(bytes.count))
+            let digest = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+            #expect(files.first?["digest"] == .string("sha256:" + digest))
+        }
 
-        let got = try #require(try await Self.send(server, "skills/get", skills: true, uri: Self.uri)["result"])
-        #expect(got["skill"] == skill)
+        for (skill, uri) in zip(skills, Self.uris) {
+            let got = try #require(try await Self.send(server, "skills/get", skills: true, uri: uri)["result"])
+            #expect(got["skill"] == skill)
+        }
         let listing = try #require(try await Self.send(server, "resources/list", skills: true)["result"])
-        #expect(listing["resources"]?.items?.compactMap { $0["uri"]?.text } == [Self.uri])
+        #expect(listing["resources"]?.items?.compactMap { $0["uri"]?.text } == Self.uris)
         for method in ["skills/get", "resources/read"] {
             let unknown = try await Self.send(server, method, skills: true, uri: "skill://absent/SKILL.md")
             #expect(unknown["error"]?["code"] == .integer(-32602), "\(method)")
@@ -99,9 +102,18 @@ struct NativeAgentSkillTests {
         for rule in ["amount", "date", "transfer", "revision", "allowDuplicate", "proposed", "rejected", "data"] {
             #expect(NativeAgentGuidance.instructions.contains(rule), "\(rule)")
         }
+        let rules = [
+            "veyrandi-history-import", "before the opening date", "one row", "statements before messages",
+            "inferred", "holds no transaction",
+        ]
+        for rule in rules {
+            #expect(NativeAgentGuidance.instructions.contains(rule), "\(rule)")
+        }
+        for skill in [NativeAgentGuidance.bookkeeping, NativeAgentGuidance.historyImport] {
+            #expect(skill.text.hasPrefix("---\nname: \(skill.name)\ndescription: \(skill.summary)\n---\n"))
+            #expect(!skill.summary.contains(": ") && skill.summary.count <= 1_024)
+        }
         let skill = NativeAgentGuidance.bookkeeping
-        #expect(skill.text.hasPrefix("---\nname: veyrandi-bookkeeping\ndescription: \(skill.summary)\n---\n"))
-        #expect(!skill.summary.contains(": ") && skill.summary.count <= 1_024)
 
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }
