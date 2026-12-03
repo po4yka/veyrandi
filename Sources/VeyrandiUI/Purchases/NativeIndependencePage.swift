@@ -9,6 +9,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeCurrencySession) private var currencySession
+        @Environment(ShellState.self) private var shell
         @State private var spending = ""
         @State private var saving = ""
         @State private var savings = ""
@@ -28,7 +29,18 @@
         var body: some View {
             LumenForm {
                 if hidden {
-                    Section { Text.shell("Amounts are hidden") }.accessibilityIdentifier("native.independence.hidden")
+                    Section {
+                        Text.shell("Amounts are hidden").accessibilityIdentifier("native.independence.hidden")
+                        Button {
+                            shell.setAmountsHidden(false)
+                        } label: {
+                            Text.shell("Show amounts")
+                        }
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityIdentifier("native.independence.showAmounts")
+                    } footer: {
+                        Text.shell("Shows amounts across the app.")
+                    }
                 } else {
                     inputs
                     if let stored { NativeIndependenceResult(inputs: stored, cost: $cost, yearly: $yearly) }
@@ -192,18 +204,14 @@
         }
 
         static func target(_ target: Double, inputs: NativeIndependenceInputs, locale: Locale) -> String {
-            let rounded = ExactDecimal(integer: Int64(target.rounded(.up)))
-            return Localizer(locale: locale).money(Money(rounded, currency: inputs.currency))
+            ExactDecimal(integer: Int64(target.rounded(.up))).decimalValue.formatted(
+                .currency(code: inputs.currency.code).locale(locale).precision(.fractionLength(0)))
         }
 
         static func assumptions(_ inputs: NativeIndependenceInputs, locale: Locale) -> String {
-            let text = Localizer(locale: locale)
-            let spending = text.money(inputs.spending)
-            let saving = text.money(inputs.saving)
-            let savings = text.money(inputs.savings)
             let rate = percent(inputs.withdrawalPercent, locale: locale)
             let real = percent(inputs.realReturnPercent, locale: locale)
-            return text("independence.assumptions \(spending) \(saving) \(savings) \(rate) \(real)")
+            return Localizer(locale: locale)("independence.rates \(rate) \(real)")
         }
 
         static func line(_ line: NativeCheckLine<NativeIndependenceDelay>, locale: Locale) -> Text {

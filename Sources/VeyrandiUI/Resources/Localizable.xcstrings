@@ -64781,23 +64781,6 @@
         }
       }
     },
-    "independence.assumptions %@ %@ %@ %@ %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scenario: spending %1$@ a year, saving %2$@ a year, savings %3$@, withdrawal rate %4$@%%, real return %5$@%%"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сценарий: расходы %1$@ в год, сбережения %2$@ в год, накоплено %3$@, ставка изъятия %4$@%%, реальная доходность %5$@%%"
-          }
-        }
-      }
-    },
     "No delay" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -65151,6 +65134,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Задать сценарий"
+          }
+        }
+      }
+    },
+    "independence.rates %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdrawal rate %1$@%%, real return %2$@%%"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ставка изъятия %1$@%%, реальная доходность %2$@%%"
           }
         }
       }
