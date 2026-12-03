@@ -103,11 +103,14 @@ import VeyrandiPersistence
         let marked = "е" + String(repeating: "\u{301}", count: 450)
         let full = { (characters: Int) in String(repeating: "е\u{301}", count: characters) }
         #expect(marked.count == 1 && marked.utf8.count == 902)
+        let over = { (bytes: Int) in "a" + String(repeating: "\u{301}", count: bytes / 2) }
         let rows: [NativeAgentJSON] = [
-            NativeAgentFixture.line("quote", account: cash, extra: ["quote": .string(marked)]),
-            NativeAgentFixture.line("payee", account: cash, extra: ["payee": .string(marked)]),
-            NativeAgentFixture.line("note", account: cash, extra: ["note": .string(marked + marked + marked)]),
-            NativeAgentFixture.line("r" + marked, account: cash),
+            NativeAgentFixture.line("quote", account: cash, extra: ["quote": .string(over(800))]),
+            NativeAgentFixture.line("payee", account: cash, extra: ["payee": .string(over(400))]),
+            NativeAgentFixture.line("note", account: cash, extra: ["note": .string(over(2000))]),
+            NativeAgentFixture.line(over(400), account: cash),
+            NativeAgentFixture.line(
+                "transfer", account: cash, extra: ["kind": "transfer", "toAccount": .string(over(240))]),
             NativeAgentFixture.line(
                 full(100), account: cash,
                 extra: ["quote": .string(full(200)), "payee": .string(full(100)), "note": .string(full(500))]),
@@ -117,15 +120,23 @@ import VeyrandiPersistence
                 fixture.historian(), ["sources": [NativeAgentFixture.source(account: cash)], "rows": .array(rows)]
             ).value)
         let states = try #require(reply["rows"]?.items)
-        #expect(states.map { $0["field"]?.text } == ["quote", "payee", "note", "reference", nil])
-        #expect(states.prefix(4).allSatisfy { $0["reason"]?.text?.contains("bytes") == true })
+        #expect(states.map { $0["field"]?.text } == ["quote", "payee", "note", "reference", "toAccount", nil])
+        let limits = ["800 bytes", "400 bytes", "2000 bytes", "400 bytes", "240 bytes"]
+        #expect(zip(states, limits).allSatisfy { $0["reason"]?.text?.contains($1) == true })
         #expect(states.last?["state"] == "staged")
 
         let label = try #require(
             try await NativeAgentFixture.stage(
                 fixture.historian(), ["sources": [NativeAgentFixture.source("B" + marked, account: cash)]]
             ).failure)
-        #expect(label["code"] == "invalid")
+        #expect(label["message"]?.text?.contains("sources[0].label") == true)
+        #expect(label["message"]?.text?.contains("240 bytes") == true)
+        let plan = try #require(
+            try await NativeAgentFixture.stage(
+                fixture.historian(),
+                ["categories": [.object(["key": "food", "name": .string(over(160))])]]
+            ).failure)
+        #expect(plan["message"]?.text?.contains("160 bytes") == true)
     }
 
     @Test func historyEndsAtTheOpening() async throws {

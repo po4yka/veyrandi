@@ -2,6 +2,12 @@ import Foundation
 
 enum NativeHistorySchemas {
     private static let text: NativeAgentJSON = ["type": "string"]
+    private static let key: NativeAgentJSON = [
+        "type": "string", "description": "Key of the plan, 1 to 60 characters and at most 240 bytes.",
+    ]
+    private static let name: NativeAgentJSON = [
+        "type": "string", "description": "Name of the plan, 1 to 40 characters and at most 160 bytes.",
+    ]
     private static let number: NativeAgentJSON = ["type": "integer"]
     private static let objects: NativeAgentJSON = ["type": "array", "items": ["type": "object"]]
     private static let decimal: NativeAgentJSON = ["type": "string", "description": "Decimal string, such as 12.50."]
@@ -35,13 +41,19 @@ enum NativeHistorySchemas {
     private static let row = object(
         [
             "source": ["type": "string", "description": "Label of a declared source."],
-            "reference": ["type": "string", "description": "Stable line identity in the source, such as a line id."],
+            "reference": [
+                "type": "string",
+                "description":
+                    "Stable line identity in the source, such as a line id, 1 to 100 characters and at most 400 bytes.",
+            ],
             "date": ["type": "string", "description": "Financial date, YYYY-MM-DD, before the account opening."],
             "kind": ["type": "string", "enum": ["expense", "income", "transfer"]],
             "amount": ["type": "string", "description": "Positive decimal string, such as 12.50."],
             "currency": text,
             "account": ["type": "string", "description": "Account identifier, or the key of a planned account."],
-            "toAccount": ["type": "string", "description": "Second account of a transfer, or its name."],
+            "toAccount": [
+                "type": "string", "description": "Second account of a transfer, or its name, at most 240 bytes.",
+            ],
             "category": ["type": "string", "description": "Category identifier, or the key of a planned category."],
             "payee": ["type": "string", "description": "Payee of the row, at most 400 bytes."],
             "note": ["type": "string", "description": "Note of the row, at most 2,000 bytes."],
@@ -60,13 +72,13 @@ enum NativeHistorySchemas {
             "accounts": list(
                 object(
                     [
-                        "key": text, "name": text, "currency": text,
+                        "key": key, "name": name, "currency": text,
                         "type": [
                             "type": "string",
                             "enum": ["bank", "cash", "savings", "deposit", "credit", "investment"],
                         ],
                     ], required: ["key", "name", "currency"])),
-            "categories": list(object(["key": text, "name": text], required: ["key", "name"])),
+            "categories": list(object(["key": key, "name": name], required: ["key", "name"])),
             "rows": list(row, limit: NativeHistoryImportStore.callLimit),
             "capital": list(
                 object(

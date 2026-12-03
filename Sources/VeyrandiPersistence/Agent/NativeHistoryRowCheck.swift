@@ -86,6 +86,9 @@ struct NativeHistoryRowCheck {
         guard let second = input.toAccount, !second.isEmpty, second != account else {
             throw .init(field: "toAccount", reason: "A transfer names its second account.")
         }
+        guard second.utf8.count <= 240 else {
+            throw .init(field: "toAccount", reason: "The second account holds at most 240 bytes.")
+        }
         if UUID(uuidString: second) != nil, sheet.accountName(second) == nil {
             throw .init(field: "toAccount", reason: "The book holds no active account with this identifier.")
         }
