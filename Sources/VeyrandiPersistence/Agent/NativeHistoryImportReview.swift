@@ -78,7 +78,8 @@ public struct NativeHistoryImportReview: Sendable {
                 toAccount: row.toAccount.map { sheet.accountName($0) ?? $0 }, category: Self.category(row.category),
                 categoryInferred: row.inferred.contains(LedgerEventImport.Field.category.rawValue), payee: row.payee,
                 note: row.note, quote: row.quote, state: evaluation.reviewState(row), match: evaluation.match(row),
-                kept: decision.includedRows.contains(row.key), includedByAgent: row.allowDuplicate)
+                kept: decision.includedRows.contains(row.key) && evaluation.reviewState(row) == .included,
+                includedByAgent: row.allowDuplicate)
         }
         self.rows = rows.filter(\.attention) + rows.filter { !$0.attention }
         sources = try content.header.sources.map { source in

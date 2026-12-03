@@ -29,11 +29,11 @@ final class MacHistoryReviewTests: XCTestCase {
         }
         XCTAssertTrue(window.staticTexts["Card ****1111 Grocer"].exists)
         let digits = NSPredicate(format: "label CONTAINS '41111111'")
-        XCTAssertFalse(window.staticTexts.containing(digits).firstMatch.exists)
+        XCTAssertFalse(window.staticTexts.matching(digits).firstMatch.exists)
         let duplicate = window.staticTexts["Possible duplicate of Bank 2025"]
         XCTAssertTrue(duplicate.exists)
         XCTAssertLessThan(duplicate.frame.minY, window.staticTexts["Rail"].frame.minY)
-        let amount = window.staticTexts.containing(NSPredicate(format: "label CONTAINS '12.50'")).firstMatch
+        let amount = window.staticTexts.matching(NSPredicate(format: "label CONTAINS '12.50'")).firstMatch
         XCTAssertTrue(amount.exists)
         shoot(window, name: "review")
         window.buttons["Hide book"].click()

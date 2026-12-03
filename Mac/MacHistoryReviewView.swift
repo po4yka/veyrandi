@@ -9,7 +9,7 @@ struct MacHistoryReviewSection: View {
     let read: FinancialEngineRead
     @State private var decision: NativeHistoryDecision
     @State private var review: NativeHistoryImportReview?
-    @State private var reviewed: NativeHistoryDecision?
+    @State private var reviewed: MacHistoryInput?
     @State private var unavailable = false
     @State private var acting = false
     @State private var failed = false
@@ -47,13 +47,13 @@ struct MacHistoryReviewSection: View {
                 }
             }
         }
-        .task(id: MacHistoryInput(id: content.header.id, state: content.state, decision: decision, basis: read.basis)) {
+        .task(id: input) {
             guard content.state == .submitted else { return }
             if review != nil {
                 do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
             }
-            let input = decision
-            let result = await calculateHistoryReview(content, decision: input, book: read.ledger)
+            let input = input
+            let result = await calculateHistoryReview(content, decision: input.decision, book: read.ledger)
             guard !Task.isCancelled else { return }
             review = result
             reviewed = input
@@ -98,26 +98,30 @@ struct MacHistoryReviewSection: View {
         HStack {
             Button("Approve") { act { try await ledger.approve(content, decision: approval(review)) } }
                 .accessibilityIdentifier("historyApprove")
-                .disabled(reviewed != decision || (review.included == 0 && review.capital == 0))
+                .disabled(reviewed != input || (review.included == 0 && review.capital == 0))
             Button("Reject", role: .destructive) { act { try await ledger.reject(content) } }
                 .accessibilityIdentifier("historyReject")
-            if reviewed != decision { ProgressView().controlSize(.small) }
+            if reviewed != input { ProgressView().controlSize(.small) }
         }
         .disabled(acting || ledger.changingBook)
     }
 
     private func source(_ source: NativeHistoryImportReview.Source) -> some View {
-        Toggle(
-            isOn: Binding(
-                get: { !decision.excludedSources.contains(source.label) },
-                set: { included in
-                    if included {
-                        decision.excludedSources.remove(source.label)
-                    } else {
-                        decision.excludedSources.insert(source.label)
-                    }
-                })
-        ) {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Toggle(
+                isOn: Binding(
+                    get: { !decision.excludedSources.contains(source.label) },
+                    set: { included in
+                        if included {
+                            decision.excludedSources.remove(source.label)
+                        } else {
+                            decision.excludedSources.insert(source.label)
+                        }
+                    })
+            ) { Text(verbatim: source.label) }
+            .labelsHidden()
+            .accessibilityLabel(Text("Add \(source.label)"))
+            .accessibilityIdentifier("historySource")
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: source.label)
                 HStack(spacing: 8) {
@@ -135,7 +139,10 @@ struct MacHistoryReviewSection: View {
                 .font(.footnote).foregroundStyle(.secondary)
             }
         }
-        .accessibilityIdentifier("historySource")
+    }
+
+    private var input: MacHistoryInput {
+        MacHistoryInput(id: content.header.id, state: content.state, decision: decision, basis: read.basis)
     }
 
     private func approval(_ review: NativeHistoryImportReview) -> NativeHistoryDecision {
@@ -221,7 +228,10 @@ private struct MacHistoryRow: View {
     private var include: Binding<Bool> {
         Binding(
             get: {
-                if decision.excludedRows.contains(row.id) { return false }
+                if decision.excludedRows.contains(row.id) || decision.excludedSources.contains(row.source) {
+                    return false
+                }
+                if row.state == .notAddable { return false }
                 if decision.includedRows.contains(row.id) { return true }
                 return row.state == .included
             },
