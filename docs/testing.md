@@ -57,7 +57,7 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 
 | Lane | Target | Current boundary |
 | --- | --- | --- |
-| `unit` | Core, Typography, Card, Shell, Motion, Application, Integrations, and Persistence test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, and the shell model and catalog through Swift Testing |
+| `unit` | Core, Typography, Card, Shell, Motion, Application, Integrations, Persistence, App, and Widget test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, the shell model and catalog, the system surface publisher in the app (`VeyrandiAppTests`, hosted by the app), and the rendered widget views (`VeyrandiWidgetTests`, which compiles the widget sources) through Swift Testing |
 | `ui` | `VeyrandiUITests` without the `large-text` cases | Installed native setup and journey fixtures, accepted shell destinations, toolbar and menus, Manual chooser and Settings, Search and analysis context, Hide amounts, Russian strings and semantic accessibility audits; the processing indicator gallery behind `-show-thinking-orbs` |
 | `large-text` | Selected `VeyrandiUITests` cases | Each UI test whose own body launches the largest text size (`ShellLaunch.largestText`, `largestText: true`, or `largest: true`). The owner decision of 2026-11-28 gives these tests a lower priority: run this lane on the owner's request or for release validation, and run a single test of it by name when a change affects it |
 | `ipad` | Selected `VeyrandiUITests` cases | Sixteen installed-app cases on a dedicated iPad: three adaptive scenarios, four workspace scenarios (record panes, Trash in the pane, readable columns, Overview block columns), four native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
@@ -384,10 +384,10 @@ notifications, on-device models, device authentication). Exclude only such an
 adapter, by its exact path under `Sources/`; the check fails when a listed file does
 not exist. Do not exclude a file to make a change pass, and keep financial logic
 out of these adapters so that the floor still measures it.
-No floor measures the code under `App`, `Widgets` and `Share`. The hosted unit
-and snapshot test bundles do not launch the app, so their coverage of that code is
-zero, and the XCUITest lanes that run the app are local only (owner decision,
-2026-12-03). Put financial and other testable logic in `Sources/`, where the package
+No floor measures the code under `App`, `Widgets` and `Share`. Only
+`VeyrandiAppTests` launches the app as its test host; the app then shows an empty
+window and starts no book. The XCUITest lanes that run the app are local only
+(owner decision, 2026-12-03). Put financial and other testable logic in `Sources/`, where the package
 floor measures it.
 
 `./tools/check.sh` runs the Python tool tests with `tools/run-python-tests.py`.

@@ -28,7 +28,7 @@ if [ "$full" = 0 ] && [ "${#filters[@]}" -eq 0 ]; then
     exit 2
 fi
 case "$lane" in
-    unit) targets=" VeyrandiCoreTests VeyrandiMotionTests VeyrandiTypographyTests VeyrandiCardTests VeyrandiShellTests VeyrandiApplicationTests VeyrandiIntegrationsTests VeyrandiPersistenceTests " ;;
+    unit) targets=" VeyrandiCoreTests VeyrandiMotionTests VeyrandiTypographyTests VeyrandiCardTests VeyrandiShellTests VeyrandiApplicationTests VeyrandiIntegrationsTests VeyrandiPersistenceTests VeyrandiAppTests VeyrandiWidgetTests " ;;
     ui|large-text) targets=" VeyrandiUITests " ;;
     e2e) targets=" VeyrandiE2ETests " ;;
     snapshot) targets=" VeyrandiSnapshotTests " ;;
@@ -76,7 +76,7 @@ if [ ! -w "$output_root" ]; then
 fi
 selection=(-parallel-testing-enabled NO)
 case "$lane" in
-    unit) selection+=(-only-testing:VeyrandiCoreTests -only-testing:VeyrandiMotionTests -only-testing:VeyrandiTypographyTests -only-testing:VeyrandiCardTests -only-testing:VeyrandiShellTests -only-testing:VeyrandiApplicationTests -only-testing:VeyrandiIntegrationsTests -only-testing:VeyrandiPersistenceTests) ;;
+    unit) selection+=(-only-testing:VeyrandiCoreTests -only-testing:VeyrandiMotionTests -only-testing:VeyrandiTypographyTests -only-testing:VeyrandiCardTests -only-testing:VeyrandiShellTests -only-testing:VeyrandiApplicationTests -only-testing:VeyrandiIntegrationsTests -only-testing:VeyrandiPersistenceTests -only-testing:VeyrandiAppTests -only-testing:VeyrandiWidgetTests) ;;
     ui|large-text)
         # The large-text lane owns the UI tests at the largest text size; the ui lane runs all other UI tests.
         large_text_cases="$(python3 tools/verify-test-results.py large-text-cases)"
