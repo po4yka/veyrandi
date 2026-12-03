@@ -29,6 +29,11 @@ extension Localizer {
         return self("life.groupRange \(day)")
     }
 
+    func day(_ date: FinancialDate) -> String {
+        Calendar(identifier: .gregorian).date(from: DateComponents(year: date.year, month: date.month, day: date.day))?
+            .formatted(.dateTime.day().month().year().locale(locale)) ?? ""
+    }
+
     func country(_ code: String) -> String { locale.localizedString(forRegionCode: code) ?? code }
 
     func tableChoice(_ choice: LifeTableChoice) -> String {
@@ -36,6 +41,22 @@ extension Localizer {
         case .female: self("life.table.female")
         case .male: self("life.table.male")
         case .combined: self("life.table.combined")
+        }
+    }
+
+    func tableSource(_ source: LifeTableSource) -> String {
+        switch source {
+        case .unitedNations: self("life.source.un")
+        case .eurostat: "Eurostat"
+        case .ons: "ONS"
+        case .nchs: "CDC NCHS"
+        }
+    }
+
+    func tableBasis(_ basis: LifeTableBasis) -> String {
+        switch basis {
+        case .period: self("life.basis.period")
+        case .cohort: self("life.basis.cohort")
         }
     }
 

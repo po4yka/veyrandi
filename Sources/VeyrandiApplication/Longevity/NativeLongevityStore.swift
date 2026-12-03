@@ -6,12 +6,19 @@ public struct NativeLongevityRecord: Codable, Hashable, Sendable {
         public var country: String
         public var birthYear: Int
         public var choice: String
+        public var source: String
+        public var basis: String
         public var levels: [String: String]
 
-        public init(country: String, birthYear: Int, choice: LifeTableChoice, levels: [String: String] = [:]) {
+        public init(
+            country: String, birthYear: Int, choice: LifeTableChoice, source: LifeTableSource = .unitedNations,
+            basis: LifeTableBasis = .period, levels: [String: String] = [:]
+        ) {
             self.country = country
             self.birthYear = birthYear
             self.choice = choice.rawValue
+            self.source = source.rawValue
+            self.basis = basis.rawValue
             self.levels = levels
         }
     }
@@ -39,6 +46,16 @@ public struct NativeLongevityRecord: Codable, Hashable, Sendable {
     public init() {}
 }
 
+public struct NativeLifeTableSnapshot: Codable, Hashable, Sendable {
+    public var retrieved: FinancialDate
+    public var response: Data
+
+    public init(retrieved: FinancialDate, response: Data) {
+        self.retrieved = retrieved
+        self.response = response
+    }
+}
+
 public struct NativeLongevityStore: Sendable {
     public let url: URL
     public init(url: URL) { self.url = url }
@@ -49,12 +66,27 @@ public struct NativeLongevityStore: Sendable {
     }
 
     public func save(_ record: NativeLongevityRecord) throws {
-        var folder = url.deletingLastPathComponent()
+        try write(JSONEncoder().encode(record), to: url)
+    }
+
+    public var snapshotURL: URL { url.deletingLastPathComponent().appending(path: "eurostat.json") }
+
+    public func loadSnapshot() throws -> NativeLifeTableSnapshot? {
+        guard FileManager.default.fileExists(atPath: snapshotURL.path) else { return nil }
+        return try JSONDecoder().decode(NativeLifeTableSnapshot.self, from: Data(contentsOf: snapshotURL))
+    }
+
+    public func saveSnapshot(_ snapshot: NativeLifeTableSnapshot) throws {
+        try write(JSONEncoder().encode(snapshot), to: snapshotURL)
+    }
+
+    private func write(_ data: Data, to file: URL) throws {
+        var folder = file.deletingLastPathComponent()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try folder.setResourceValues(values)
-        try JSONEncoder().encode(record).write(to: url, options: [.atomic, .completeFileProtection])
+        try data.write(to: file, options: [.atomic, .completeFileProtection])
     }
 
     public static func standard(namespace: UUID? = nil) -> NativeLongevityStore? {

@@ -27,7 +27,7 @@
                     NativeLongevityEstimateSection(session: session, today: today, now: now)
                 }
                 Section {
-                    NativeLongevityFields(draft: fields, session: session, invalid: invalid)
+                    NativeLongevityFields(draft: fields, session: session, invalid: invalid, showsSources: true)
                     Button {
                         invalid = fields.wrappedValue.save(in: session, now: now)
                         if invalid == nil { draft = nil }

@@ -32,7 +32,6 @@ enum NativeLongevityFixture {
 
     static func tables(version: String = "TEST-2023") throws -> NativeLifeTables {
         NativeLifeTables(
-            version: version, referenceYear: 2023, terms: try terms(),
             tables: [
                 try table("AA", .combined, version: version, probabilities: fortyYears()),
                 try table("BB", .combined, version: version, probabilities: twentyYears()),

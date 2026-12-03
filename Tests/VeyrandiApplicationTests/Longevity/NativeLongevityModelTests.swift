@@ -24,7 +24,10 @@ struct NativeLongevityModelTests {
 
     private func saved() throws -> NativeLongevityModel {
         var model = try model()
-        #expect(model.save(country: "AA", birthYear: 1990, choice: .combined, now: firstOfJuly(), zone: utc) == nil)
+        #expect(
+            model.save(
+                LongevityProfile(country: "AA", birthYear: 1990, choice: .combined), now: firstOfJuly(), zone: utc)
+                == nil)
         return model
     }
 
@@ -40,6 +43,8 @@ struct NativeLongevityModelTests {
         _ = try saved()
         let relaunched = try model()
         #expect(relaunched.profile == LongevityProfile(country: "AA", birthYear: 1990, choice: .combined))
+        #expect(relaunched.profile?.source == .unitedNations && relaunched.profile?.basis == .period)
+        #expect(relaunched.record.profile?.source == "un" && relaunched.record.profile?.basis == "period")
         let estimate = try relaunched.estimate(on: FinancialDate(year: 2026, month: 7, day: 1)).get()
         #expect(estimate.lowYears == 30 && estimate.medianYears == 40 && estimate.highYears == 50)
         #expect(estimate.models.isEmpty)
@@ -50,7 +55,10 @@ struct NativeLongevityModelTests {
 
     @Test func changedProfileReplacesTheSavedOne() throws {
         var model = try saved()
-        #expect(model.save(country: "BB", birthYear: 1985, choice: .combined, now: firstOfJuly(), zone: utc) == nil)
+        #expect(
+            model.save(
+                LongevityProfile(country: "BB", birthYear: 1985, choice: .combined), now: firstOfJuly(), zone: utc)
+                == nil)
         #expect(try self.model().profile == LongevityProfile(country: "BB", birthYear: 1985, choice: .combined))
     }
 
@@ -69,7 +77,8 @@ struct NativeLongevityModelTests {
     @Test(arguments: [2027, 1915, 2031])
     func invalidBirthYearIsNotSaved(year: Int) throws {
         var model = try model()
-        let result = model.save(country: "AA", birthYear: year, choice: .combined, now: firstOfJuly(), zone: utc)
+        let result = model.save(
+            LongevityProfile(country: "AA", birthYear: year, choice: .combined), now: firstOfJuly(), zone: utc)
         #expect(result == .birthYear)
         #expect(model.profile == nil)
         #expect(try self.model().profile == nil)
@@ -77,13 +86,20 @@ struct NativeLongevityModelTests {
 
     @Test func oldestAndYoungestEntryAgesAreSaved() throws {
         var model = try model()
-        #expect(model.save(country: "AA", birthYear: 1916, choice: .combined, now: firstOfJuly(), zone: utc) == nil)
-        #expect(model.save(country: "AA", birthYear: 2026, choice: .combined, now: firstOfJuly(), zone: utc) == nil)
+        #expect(
+            model.save(
+                LongevityProfile(country: "AA", birthYear: 1916, choice: .combined), now: firstOfJuly(), zone: utc)
+                == nil)
+        #expect(
+            model.save(
+                LongevityProfile(country: "AA", birthYear: 2026, choice: .combined), now: firstOfJuly(), zone: utc)
+                == nil)
     }
 
     @Test func invalidBirthYearKeepsTheEarlierProfile() throws {
         var model = try saved()
-        let result = model.save(country: "AA", birthYear: 2090, choice: .combined, now: firstOfJuly(), zone: utc)
+        let result = model.save(
+            LongevityProfile(country: "AA", birthYear: 2090, choice: .combined), now: firstOfJuly(), zone: utc)
         #expect(result == .birthYear)
         #expect(model.profile?.birthYear == 1990)
         #expect(model.count?.days == 14_610)
@@ -92,14 +108,24 @@ struct NativeLongevityModelTests {
     @Test func countryWithoutACombinedTableOffersFemaleAndMale() throws {
         var model = try model()
         #expect(model.choices(for: "CC") == [.female, .male])
-        #expect(model.save(country: "CC", birthYear: 1990, choice: .combined, now: firstOfJuly(), zone: utc) == .choice)
-        #expect(model.save(country: "CC", birthYear: 1990, choice: .female, now: firstOfJuly(), zone: utc) == nil)
-        #expect(model.save(country: "", birthYear: 1990, choice: .female, now: firstOfJuly(), zone: utc) == .country)
+        #expect(
+            model.save(
+                LongevityProfile(country: "CC", birthYear: 1990, choice: .combined), now: firstOfJuly(), zone: utc)
+                == .choice)
+        #expect(
+            model.save(LongevityProfile(country: "CC", birthYear: 1990, choice: .female), now: firstOfJuly(), zone: utc)
+                == nil)
+        #expect(
+            model.save(LongevityProfile(country: "", birthYear: 1990, choice: .female), now: firstOfJuly(), zone: utc)
+                == .country)
     }
 
     @Test func unsupportedCountryIsSavedWithAnUnavailableEstimate() throws {
         var model = try model()
-        #expect(model.save(country: "ZZ", birthYear: 1990, choice: .combined, now: firstOfJuly(), zone: utc) == nil)
+        #expect(
+            model.save(
+                LongevityProfile(country: "ZZ", birthYear: 1990, choice: .combined), now: firstOfJuly(), zone: utc)
+                == nil)
         #expect(try gap(model) == .unsupportedCountry)
         #expect(model.count == nil)
         #expect(model.remainingDays(now: firstOfJuly()) == nil)
@@ -128,7 +154,9 @@ struct NativeLongevityModelTests {
     @Test func profileRevisionRestartsTheCount() throws {
         var model = try saved()
         let edit = NativeLongevityFixture.instant(2026, 9, 3, zone: utc)
-        #expect(model.save(country: "BB", birthYear: 1990, choice: .combined, now: edit, zone: utc) == nil)
+        #expect(
+            model.save(LongevityProfile(country: "BB", birthYear: 1990, choice: .combined), now: edit, zone: utc) == nil
+        )
         let count = try #require(model.count)
         #expect(count.days == 7_305)
         #expect(count.medianYears == 20)
@@ -139,7 +167,9 @@ struct NativeLongevityModelTests {
     @Test func sameInputsSavedAgainKeepTheCount() throws {
         var model = try saved()
         let later = NativeLongevityFixture.instant(2026, 9, 3, zone: utc)
-        #expect(model.save(country: "AA", birthYear: 1990, choice: .combined, now: later, zone: utc) == nil)
+        #expect(
+            model.save(LongevityProfile(country: "AA", birthYear: 1990, choice: .combined), now: later, zone: utc)
+                == nil)
         #expect(model.count?.calculated == (try FinancialDate(year: 2026, month: 7, day: 1)))
     }
 
@@ -157,7 +187,9 @@ struct NativeLongevityModelTests {
     @Test func daylightSavingTransitionCountsOneCalendarDay() throws {
         var model = try model()
         let before = NativeLongevityFixture.instant(2026, 3, 28, hour: 23, minute: 30, zone: berlin)
-        #expect(model.save(country: "AA", birthYear: 1990, choice: .combined, now: before, zone: berlin) == nil)
+        #expect(
+            model.save(LongevityProfile(country: "AA", birthYear: 1990, choice: .combined), now: before, zone: berlin)
+                == nil)
         let start = try #require(model.remainingDays(now: before))
         let shortDay = NativeLongevityFixture.instant(2026, 3, 29, hour: 23, minute: 30, zone: berlin)
         #expect(shortDay.timeIntervalSince(before) == 23 * 3600)
@@ -177,7 +209,10 @@ struct NativeLongevityModelTests {
 
     @Test func exhaustedCountStaysAtZeroAndTheEstimateStays() throws {
         var model = try model()
-        #expect(model.save(country: "AA", birthYear: 1920, choice: .combined, now: firstOfJuly(), zone: utc) == nil)
+        #expect(
+            model.save(
+                LongevityProfile(country: "AA", birthYear: 1920, choice: .combined), now: firstOfJuly(), zone: utc)
+                == nil)
         let start = try #require(model.count?.days)
         let far = NativeLongevityFixture.instant(2029, 7, 1, zone: utc)
         #expect(start == 1_096)
@@ -225,7 +260,10 @@ struct NativeLongevityModelTests {
         var model = NativeLongevityModel(
             store: NativeLongevityStore(url: blocked.appending(path: "profile.json")),
             tables: try NativeLongevityFixture.tables())
-        #expect(model.save(country: "AA", birthYear: 1990, choice: .combined, now: firstOfJuly(), zone: utc) == nil)
+        #expect(
+            model.save(
+                LongevityProfile(country: "AA", birthYear: 1990, choice: .combined), now: firstOfJuly(), zone: utc)
+                == nil)
         #expect(model.saveFailed)
         #expect(model.profile == nil)
     }

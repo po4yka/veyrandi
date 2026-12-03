@@ -5,9 +5,18 @@
 
     struct NativeLongevityDetailPage: View {
         let session: NativeLongevitySession
-        let estimate: LongevityEstimate
+        let shown: LongevityEstimate
         @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+
+        init(session: NativeLongevitySession, estimate: LongevityEstimate) {
+            self.session = session
+            shown = estimate
+        }
+
+        private var estimate: LongevityEstimate {
+            session.estimate(on: NativeFinancialDay.current(referenceDate)) ?? shown
+        }
 
         var body: some View {
             let text = Localizer(locale: locale)
@@ -18,10 +27,12 @@
                         row("Birth year", String(profile.birthYear))
                     }
                     row("Life table", text.tableChoice(estimate.table.choice))
+                    row("Source", text.tableSource(estimate.table.source))
+                    row("Mortality", text.tableBasis(estimate.table.basis))
                 } header: {
                     Text.shell("Profile").foregroundStyle(Color.primary)
                 }
-                NativeLongevityAttribution(terms: estimate.table.terms, year: estimate.table.referenceYear)
+                NativeLongevityAttribution(table: estimate.table, session: session)
                 tableNotes
                 riskFactors
                 method
@@ -49,7 +60,12 @@
                     Text(verbatim: text("life.extension \(age)"))
                         .accessibilityIdentifier("native.longevity.extension")
                 }
-                Text(verbatim: text("life.periodTable \(String(estimate.table.referenceYear))"))
+                if let years = estimate.table.projection?.years, let first = years.first, let last = years.last {
+                    Text(verbatim: text("life.cohortTable \(String(first)) \(String(last))"))
+                        .accessibilityIdentifier("native.longevity.cohort")
+                } else {
+                    Text(verbatim: text("life.periodTable \(String(estimate.table.referenceYear))"))
+                }
             }
         }
 
@@ -93,17 +109,29 @@
     }
 
     struct NativeLongevityAttribution: View {
-        let terms: LifeTableTerms
-        let year: Int
+        let table: LifeTable
+        var session: NativeLongevitySession?
+        @Environment(\.locale) private var locale
+
+        private var terms: LifeTableTerms { table.terms }
 
         var body: some View {
+            let text = Localizer(locale: locale)
             Section {
                 Text(verbatim: terms.source).accessibilityIdentifier("native.longevity.attribution")
                 LabeledContent {
-                    Text(verbatim: String(year)).monospacedDigit()
+                    Text(verbatim: String(table.referenceYear)).monospacedDigit()
                 } label: {
                     Text.shell("Reference year")
                 }
+                Group {
+                    if let retrieved = table.retrieved {
+                        Text(verbatim: text("life.retrieved \(text.day(retrieved))"))
+                    } else {
+                        Text.shell("Bundled with the app")
+                    }
+                }
+                .accessibilityIdentifier("native.longevity.freshness")
                 if let url = URL(string: terms.termsURL) {
                     Link(destination: url) {
                         LabeledContent {
@@ -115,8 +143,29 @@
                     .accessibilityIdentifier("native.longevity.terms")
                 }
                 Text.shell("life.adapted")
+                if let session, session.canCheck(table) {
+                    Button {
+                        Task { await session.checkForNewerTables() }
+                    } label: {
+                        Text.shell("Check for a newer table")
+                    }
+                    .disabled(session.check == .checking)
+                    .accessibilityIdentifier("native.longevity.check")
+                    if let check = session.check {
+                        status(check).accessibilityIdentifier("native.longevity.checkResult")
+                    }
+                }
             } header: {
                 Text.shell("Life table source").foregroundStyle(Color.primary)
+            }
+        }
+
+        private func status(_ check: NativeLifeTableCheck) -> Text {
+            switch check {
+            case .checking: Text.shell("Checking…")
+            case .updated: Text.shell("A newer table is now in use.")
+            case .current: Text.shell("No newer table is available.")
+            case .failed: Text.shell("The check failed. The current table stays in use.")
             }
         }
     }

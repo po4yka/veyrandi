@@ -57,7 +57,9 @@ public enum HealthyYearsEngine: Sendable {
         on date: FinancialDate
     ) -> Result<HealthyYears, HealthyYearsGap> {
         guard let profile else { return .failure(.estimate(.noProfile)) }
-        guard let life = lifeTables.first(where: { $0.country == profile.country && $0.choice == profile.choice })
+        let period = LongevityProfile(
+            country: profile.country, birthYear: profile.birthYear, choice: profile.choice, source: profile.source)
+        guard let life = LongevityEngine.table(for: period, in: lifeTables)
         else { return .failure(.estimate(.unsupportedCountry)) }
         let age = profile.age(on: date)
         guard (0...LifeTable.maximumEntryAge).contains(age) else { return .failure(.estimate(.ageOutsideTable)) }

@@ -1,6 +1,7 @@
 import Foundation
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiIntegrations
 import VeyrandiUI
 
 enum NativeLongevityComposition {
@@ -10,7 +11,8 @@ enum NativeLongevityComposition {
             let session = NativeLongevitySession(
                 model: NativeLongevityModel(
                     store: NativeLongevityStore.standard(namespace: namespace), tables: try NativeLifeTables.bundled(),
-                    healthy: healthyYears()))
+                    healthy: healthyYears()),
+                retrieve: retrieval(namespace: namespace))
             #if DEBUG
                 seed(session, namespace: namespace)
             #endif
@@ -18,6 +20,19 @@ enum NativeLongevityComposition {
             return session
         } catch {
             NativeFailureLog.record("life tables load", error)
+            return nil
+        }
+    }
+
+    private static func retrieval(namespace: UUID?) -> (@Sendable () async throws -> Data)? {
+        #if DEBUG
+            if namespace != nil { return testRetrieval() }
+        #endif
+        do {
+            let client = try NativeEurostatMortality.live()
+            return { try await client.latest() }
+        } catch {
+            NativeFailureLog.record("life table retrieval", error)
             return nil
         }
     }
@@ -41,6 +56,21 @@ enum NativeLongevityComposition {
     }
 
     #if DEBUG
+        private static func testRetrieval() -> (@Sendable () async throws -> Data)? {
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let index = arguments.firstIndex(of: "-native-test-life-retrieval"),
+                arguments.indices.contains(index + 1)
+            else { return nil }
+            let outcome = arguments[index + 1]
+            return {
+                guard outcome == "newer", let url = NativeLifeTables.resourceURL("LifeTablesEurostat"),
+                    let text = try? String(contentsOf: url, encoding: .utf8)
+                else { throw URLError(.notConnectedToInternet) }
+                let release = "\"updated\":\"2026-"
+                return Data(text.replacingOccurrences(of: release + "11-26", with: release + "12-02").utf8)
+            }
+        }
+
         @MainActor
         private static func seed(_ session: NativeLongevitySession, namespace: UUID?) {
             let arguments = ProcessInfo.processInfo.arguments
@@ -48,7 +78,8 @@ enum NativeLongevityComposition {
                 let index = arguments.firstIndex(of: "-native-test-life-profile"),
                 arguments.indices.contains(index + 2), let year = Int(arguments[index + 2])
             else { return }
-            let invalid = session.save(country: arguments[index + 1], birthYear: year, choice: .combined, now: Date())
+            let invalid = session.save(
+                LongevityProfile(country: arguments[index + 1], birthYear: year, choice: .combined), now: Date())
             assert(invalid == nil, "-native-test-life-profile needs a country code and a birth year")
         }
     #endif
