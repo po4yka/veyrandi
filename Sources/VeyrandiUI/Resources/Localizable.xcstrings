@@ -25053,6 +25053,23 @@
         }
       }
     },
+    "Imported" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imported"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировано"
+          }
+        }
+      }
+    },
     "Imported %lld records." : {
       "extractionState" : "manual",
       "localizations" : {
