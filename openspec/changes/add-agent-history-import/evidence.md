@@ -183,3 +183,19 @@ The first test run found a summary with `: `, which breaks the YAML frontmatter;
 | Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `skill-lint.log` |
 | Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `skill-openspec.log` |
 | Review | `reviewer` agent on the patch | n/a | fixed: a staged possible duplicate cannot be staged again with allowDuplicate (the skill now sets it in the first call), a submit does not free a waiting slot, the Mac host had the skill without the tools, the states excluded and includedByAgent, the errors for a used operationId and the import limit, `skills/get` for the history skill | n/a |
+
+## Task 2.3: the history import through the CLI process (2026-12-03)
+
+Base: `main` at `bffc82c0b`, branch `test/history-cli-process`. Logs are in `.local-output/add-agent-history-import/` of the main checkout (`cli-*`).
+
+`VeyrandiCLIAgentTests.anAgentProcessStagesAStatementOf600RowsInTwoCallsAndSubmitsIt` starts the built `veyrandi mcp` process with a grant of the propose level on a synthetic book that opens on 2026-01-01. It sends one JSON-RPC line at a time and reads one reply line for each, because the second call needs the `importId` of the first reply. It stages a synthetic statement of 600 rows from 2025 in two calls (500 rows, then 100 rows), calls `history_check` and `history_submit`, and reads `proposals`. The test checks the reply id of each call, that each row is `staged`, the total of 600, a check with no row left out, the state `submitted` of the import with 600 rows, exit status 0 after the input closes, and a `LedgerBook` equal to the book before the process started.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| CLI tests | `swift build -Xswiftc -warnings-as-errors --product veyrandi`, the same build of `VeyrandiCLITests`, and the Swift Testing helper on that bundle | 0 | 12 tests passed | `cli-build-*.log`, `cli-test-VeyrandiCLITests.log` |
+| Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | passed | `cli-unittest.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `cli-lint.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `cli-openspec.log` |
+| Review | `reviewer` agent on the patch | n/a | fixed: the reply id of each call, the total of 600, the empty `notIncluded` list of the check, and the id of the listed import are now checked. Not changed: the line reader has no deadline, and a server that stops without a reply holds the test until the CI job time limit | n/a |
+
+The test changes no product source, so the package tests of other targets, the UI module, and the Mac app were not run again.
