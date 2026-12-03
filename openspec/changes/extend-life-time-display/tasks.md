@@ -4,17 +4,17 @@ The owner answered the open questions on 2026-12-03 (proposal.md). Each stage me
 
 ## 1. Stage 1: the seam, with no visible change
 
-- [ ] 1.1 Add the typed figure to `Sources/VeyrandiApplication/Life` (a `Money`; valuation: dated, summed hours, or planned at a supplied date; meaning: cost, income, level, change; an optional cycle), and verify it with a Swift Testing suite for each valuation and a figure with no equivalent.
-- [ ] 1.2 Add the renderer next to `Localizer+LifeTime.swift` (`Localizer.figure` with shown and spoken forms, a `FigureText` view, a time case of `HeroFigure.Value`, and `Localizer.figures` for the block fallback), and verify it with a parameterized EN and RU suite: each meaning, a cycle, signs, zero, the 48-hour limit, minutes, the money fallback, the block fallback, and the hidden mask in each unit.
-- [ ] 1.3 Move `NativeTransactionRow`, `NativeTransactionDayLineRow`, `NativeTransactionSummary`, `NativeRecordLifeTimeSection`, `LumenAccountRow`, `NativeOverviewCashFlow`, and `NativeAnalyticsCategoriesPage` to the renderer and delete their unit branches; verify that the existing life-time unit and UI tests pass unchanged with `./tools/test-ios.sh ui` filtered to their classes.
-- [ ] 1.4 Add a fitness test with an allowlist of the files that read `\.lifeTimeUnit` or `\.nativeLifeTime` (today's readers minus the moved views), and verify that it fails on a planted read and passes on the tree.
-- [ ] 1.5 Update `.agents/skills/ios-amount-display/SKILL.md` with the rule "a figure that follows the unit uses the renderer" and the table of values that keep money, and verify that the skill names the renderer file.
+- [x] 1.1 Add the typed figure `NativeFigure` to `Sources/VeyrandiApplication/Life` (valuation: dated, summed hours, or refund; meaning: cost, income, level, change; the block rule), and verify it with `NativeFigureTests` for each valuation, a figure with no equivalent, and a block.
+- [x] 1.2 Add the renderer `FigureRenderer` with the `@Figures` property wrapper next to `Localizer+LifeTime.swift`, and `Localizer.figure(_:as:)` in place of `lifeTimeRow`; verify it with the parameterized EN and RU suite `FigureRendererTests`: each meaning, signs, zero, the 48-hour limit, minutes, and the money result in the money unit, with no basis, with Hide amounts, with no equivalent, and for a block.
+- [x] 1.3 Move `NativeTransactionRow`, `NativeTransactionDayLineRow`, `NativeTransactionSummary`, `NativeRecordLifeTimeSection`, `LumenAccountRow`, `NativeOverviewCashFlow`, and `NativeAnalyticsCategoriesPage` to the renderer and delete their unit branches; verify that the existing life-time unit and UI tests pass unchanged with `./tools/test-ios.sh ui` filtered to their classes.
+- [x] 1.4 Add a fitness test with an allowlist of the files that read `\.lifeTimeUnit` or `\.nativeLifeTime` (today's readers minus the moved views), and verify that it fails on a planted read and passes on the tree.
+- [x] 1.5 Update `.agents/skills/ios-amount-display/SKILL.md` with the rule "a figure that follows the unit uses the renderer" and the table of values that keep money, and verify that the skill names the renderer file.
 
 ## 2. Stage 2: budgets, subscriptions, and charges
 
 - [ ] 2.1 Make the budget loaders compute, off the main actor, the spent hours at the record dates and the limit hours at the block's basis date, with left and over from the time values, and verify the scenarios "Budget in the life-time unit", "Pay change inside a budget period", and "Figure with no equivalent in a block" in unit tests.
-- [ ] 2.2 Move the budget lead, envelope figures, over sentence, daily allowance, and cash budget detail to the renderer; keep forms, percents, and covers in money; verify with the budget UI test classes in both units and with Hide amounts.
-- [ ] 2.3 Move subscription and charge amounts to the renderer as per-cycle figures at the calculation date, and verify "Monthly subscription" in a unit test and one UI test.
+- [ ] 2.2 Add a time case of `HeroFigure.Value` for a lead, and move the budget lead, envelope figures, over sentence, daily allowance, and cash budget detail to the renderer; keep forms, percents, and covers in money; verify with the budget UI test classes in both units and with Hide amounts.
+- [ ] 2.3 Add the per-cycle form ("3 h each month", EN and RU) to the renderer, move subscription and charge amounts to it as figures dated at the calculation date, and verify "Monthly subscription" in a renderer test and one UI test.
 
 ## 3. Stage 3: goals and debts
 

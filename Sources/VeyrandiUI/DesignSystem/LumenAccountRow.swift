@@ -75,8 +75,7 @@
 
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
-        @Environment(\.nativeLifeTime) private var lifeTime
+        @Figures private var figures
 
         var body: some View {
             if hidden {
@@ -96,11 +95,11 @@
 
         @ViewBuilder private func shown(_ balance: Money, on date: FinancialDate) -> some View {
             let text = Localizer(locale: locale)
-            if lifeTimeUnit, let value = lifeTime?.value(of: balance, on: date) {
-                Text(verbatim: text("\(text.lifeTime(value)) stored"))
+            if let time = figures.text(NativeFigure(.dated(balance, date), as: .level)) {
+                Text(verbatim: text("\(time.shown) stored"))
                     .font(lumen ? Lumen.figureFont(17, weight: .semibold, relativeTo: .body) : .body)
                     .monospacedDigit()
-                    .accessibilityLabel(Text(verbatim: text("\(text.lifeTimeLong(value)) stored")))
+                    .accessibilityLabel(Text(verbatim: text("\(time.spoken) stored")))
             } else if lumen {
                 LumenMoneyText(money: balance, size: .row)
                     .accessibilityLabel(Text(verbatim: text.money(balance)))

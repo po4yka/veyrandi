@@ -8,7 +8,7 @@
         let totals: NativeTransactionTotals
         var days: [NativeTransactionDay] = []
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
+        @Figures private var figures
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
 
@@ -19,7 +19,7 @@
         }
 
         private var life: LifeLine? {
-            guard lifeTimeUnit, !days.isEmpty else { return nil }
+            guard figures.basis != nil, !days.isEmpty else { return nil }
             var income: ExactRational? = .zero
             var expense: ExactRational? = .zero
             for day in days {
@@ -27,10 +27,12 @@
                 income = NativeLifeTime.sum(income, flow.income)
                 expense = NativeLifeTime.sum(expense, flow.expense)
             }
-            guard let earned = NativeLifeTimeValue.shown(income), let spent = NativeLifeTimeValue.shown(expense),
-                let net = NativeLifeTimeValue.shown(NativeLifeTime.difference(income, expense))
-            else { return nil }
-            return LifeLine(income: earned, expense: spent, difference: net)
+            let block = [
+                NativeFigure(.hours(income), as: .income), NativeFigure(.hours(expense), as: .cost),
+                NativeFigure(.hours(NativeLifeTime.difference(income, expense)), as: .change),
+            ]
+            guard let values = figures.times(block) else { return nil }
+            return LifeLine(income: values[0], expense: values[1], difference: values[2])
         }
 
         var body: some View {
@@ -185,16 +187,18 @@
         let day: NativeTransactionDay
         let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
+        @Figures private var figures
         @Environment(\.locale) private var locale
 
-        private var life: (income: NativeLifeTimeValue?, expense: NativeLifeTimeValue?)? {
-            guard lifeTimeUnit, let flow = day.totals.life, let income = flow.income, let expense = flow.expense else {
-                return nil
-            }
+        private var life: (income: (shown: String, spoken: String)?, expense: (shown: String, spoken: String)?)? {
+            guard figures.basis != nil, let flow = day.totals.life, let income = flow.income,
+                let expense = flow.expense
+            else { return nil }
+            let spent = NativeLifeTime.difference(.zero, expense)
             return (
-                income.isZero ? nil : NativeLifeTimeValue.shown(income),
-                expense.isZero ? nil : NativeLifeTimeValue.shown(NativeLifeTime.difference(.zero, expense))
+                income.isZero ? nil : figures.text(NativeFigure(.hours(income), as: .income)),
+                expense.isZero
+                    ? nil : figures.text(NativeFigure(.hours(spent), as: spent?.isNegative == true ? .cost : .change))
             )
         }
 
@@ -223,13 +227,11 @@
                 if let life {
                     HStack(spacing: 8) {
                         if let income = life.income {
-                            let text = localizer.lifeTimeRow(income, cost: false, equivalent: true)
-                            Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
+                            Text(verbatim: income.shown).accessibilityLabel(Text(verbatim: income.spoken))
                                 .foregroundStyle(Color("OverviewPositive", bundle: .module))
                         }
                         if let expense = life.expense {
-                            let text = localizer.lifeTimeRow(expense, cost: expense.hours.isNegative, equivalent: false)
-                            Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
+                            Text(verbatim: expense.shown).accessibilityLabel(Text(verbatim: expense.spoken))
                         }
                     }
                     .monospacedDigit()

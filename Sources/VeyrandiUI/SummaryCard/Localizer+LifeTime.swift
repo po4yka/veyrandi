@@ -32,14 +32,23 @@ extension Localizer {
         }
     }
 
-    func lifeTimeRow(_ value: NativeLifeTimeValue, cost: Bool, equivalent: Bool) -> (shown: String, spoken: String) {
-        let short = lifeTime(value, signed: !cost)
-        let long = lifeTimeLong(value, signed: !cost)
-        if cost {
+    func figure(_ value: NativeLifeTimeValue, as meaning: NativeFigure.Meaning) -> (shown: String, spoken: String) {
+        switch meaning {
+        case .cost:
             let minus = "\u{2212}"
-            return (short.replacingOccurrences(of: minus, with: ""), long.replacingOccurrences(of: minus, with: ""))
+            return (
+                lifeTime(value).replacingOccurrences(of: minus, with: ""),
+                lifeTimeLong(value).replacingOccurrences(of: minus, with: "")
+            )
+        case .income:
+            let short = lifeTime(value, signed: true)
+            let long = lifeTimeLong(value, signed: true)
+            return (self("equivalent of \(short)"), self("equivalent of \(long)"))
+        case .change:
+            return (lifeTime(value, signed: true), lifeTimeLong(value, signed: true))
+        case .level:
+            return (lifeTime(value), lifeTimeLong(value))
         }
-        return equivalent ? (self("equivalent of \(short)"), self("equivalent of \(long)")) : (short, long)
     }
 
     func lifeOfYours(_ value: NativeLifeTimeValue) -> String {

@@ -35,27 +35,27 @@ Three shapes were compared.
 
 **B. A branch in each view (the stage-1 pattern).** Each view reads `lifeTimeUnit` and `nativeLifeTime` and formats time itself. Explicit, but each site repeats about ten lines of gap handling, fallback, wording, and hidden state; for 300 sites this is about 3,000 lines that can drift, and each new screen is one more place to forget Hide amounts. Rejected for scale; stage 1 used it for seven views.
 
-**C. A typed figure and one renderer (selected).** The Application layer gets one value type, for example `NativeFigure`:
+**C. A typed figure and one renderer (selected).** The Application layer gets one value type, `NativeFigure` (`Sources/VeyrandiApplication/Life/NativeFigure.swift`):
 
-- `amount`: a `Money` (capital quantities are out of scope, because Capital stays in money);
-- `time`: how to value it, one of: `on(FinancialDate)` for one dated amount, `parts(ExactRational?)` for hours that the loader already summed off the main actor from dated parts (nil when a part has no equivalent), or `planned(FinancialDate)` for an amount valued at a calculation date that the loader supplies (the renderer never reads the clock);
-- `meaning`: `cost`, `income` (shown as an equivalent), `level` (a balance, value, or target: sign as the money form; an account row keeps the stage-1 word "stored"), or `change` (a signed gain, loss, or difference, shown as an equivalent);
-- `cycle`: an optional period for a recurring amount ("each month"), independent of the meaning, so that recurring income and a monthly payment both have a form.
+- `valuation`: how to value it, one of: `dated(Money, FinancialDate)` for one dated amount, `hours(ExactRational?)` for hours that the loader already summed off the main actor from dated parts (nil when a part has no equivalent), or `refund(EventComponent, FinancialDate, NativeLifeTimeRefunds)` for a refund valued at the dates of the expenses that it returns. A planned or future amount is `dated` at the calculation date that the loader supplies; the renderer never reads the clock. Capital quantities are out of scope, because Capital stays in money;
+- `meaning`: `cost` (no sign), `income` (shown as an equivalent, signed), `level` (a balance, value, or target: sign as the money form; an account row keeps the stage-1 word "stored"), or `change` (a signed gain, loss, refund, or difference);
+- `NativeFigure.block(_:in:)` values the figures of one comparison block, all in time or none (the block fallback).
 
-`VeyrandiUI` gets one renderer next to `Localizer+LifeTime.swift`, with four outputs:
+`VeyrandiUI` gets one renderer, `FigureRenderer` (`Sources/VeyrandiUI/SummaryCard/FigureRenderer.swift`). A view declares `@Figures private var figures`; the property wrapper is the only view code that reads the unit, the basis, Hide amounts, and the locale. Its outputs:
 
-- `Localizer.figure(_:signed:)` returns a shown and a spoken string, as `lifeTimeRow` and `money`/`spokenMoney` do today; a `FigureText` view wraps it for rows;
-- `HeroFigure.Value` gets a time case, so that a lead keeps its attributed runs and its hidden variant;
-- `Localizer.figures(_:)` takes the figures of one comparison block and returns all of them in time or all in money (the block fallback);
-- `NativeChartValue` gets the axis rule: one unit for the axis from the largest absolute plotted hours, and plotted values in that unit.
+- `text(_:)` returns the shown and the spoken form of a figure through `Localizer.figure(_:as:)`, or nil when the figure shows money;
+- `times(_:)` returns the values of a comparison block, or nil (the block fallback);
+- `basis`, `available`, and `selected` serve the stage-1 loaders that already compute hours off the main actor and the record detail, which shows the other unit.
 
-The renderer is the only place that combines the unit, the basis, and Hide amounts for a figure. It returns money when the unit is money, when no basis exists, or when the figure has no equivalent; the time forms otherwise; and the existing currency mask when amounts are hidden. Today `AppShell` already sets `lifeTimeUnit` to false while amounts are hidden; the renderer does not depend on that.
+Later stages add what their first user needs, in the same files: a per-cycle form ("3 h each month") with stage 2, a time case of `HeroFigure.Value` for a lead with stage 2, and the axis rule in `NativeChartValue` with stage 4.
 
-A call site that must follow the unit changes from `text.money(amount)` to `text.figure(.cost(amount, on: date))`. A call site that must stay money does not change. So the migration is opt-in, family by family, and each diff is small and mechanical. The seven stage-1 views move to the renderer in the first stage and delete their branches; their tests must pass unchanged.
+The renderer is the only place that combines the unit, the basis, and Hide amounts for a figure. It returns nil (money) when the unit is money, when no basis exists, when amounts are hidden, or when the figure has no equivalent, and the time forms otherwise. The view keeps its money path, which already shows the currency mask when amounts are hidden.
+
+A call site that must follow the unit asks `figures.text(NativeFigure(.dated(amount, date), as: .cost))` and shows money when the answer is nil. A call site that must stay money does not change. So the migration is opt-in, family by family, and each diff is small and mechanical. The seven stage-1 views move to the renderer in the first stage and delete their branches; their tests must pass unchanged.
 
 **D. Time as one more currency inside `Money`** (a pseudo-currency code). Considered because stage 1 says time "behaves as one more display currency". Rejected: it puts a non-ISO unit into the Core money type, lets arithmetic mix time and money, and breaks `docs/numerical-contracts.md`.
 
-Why C: it is the smallest seam that knows the three facts the unit needs (amount, date, meaning). The date and the meaning come from the view model, which has them already; the view only names them. The renderer is one file to test in EN and RU, and one file to change if the day of life changes (owner answer 7). A fitness check keeps the rule: a test lists each file that reads `\.lifeTimeUnit` or `\.nativeLifeTime` and fails on a file that is not in its allowlist. The allowlist starts as today's readers minus the views that stage 1 moves (it keeps the renderer, `AppShell`, `RootChrome`, `TransactionsRoot`, `NativeUnitSwitch`, `LumenUnitRing`, `NativeConverterSheet`, `NativeMonthStoryBody`, and the purchase check), and it can only shrink.
+Why C: it is the smallest seam that knows the three facts the unit needs (amount, date, meaning). The date and the meaning come from the view model, which has them already; the view only names them. The renderer is one file to test in EN and RU, and one file to change if the day of life changes (owner answer 7). A fitness check keeps the rule: a test lists each file that reads `\.lifeTimeUnit` or `\.nativeLifeTime` and fails on a file that is not in its allowlist. The allowlist starts as today's readers minus the views that stage 1 moves (it keeps the renderer, `AppShell`, `RootChrome`, `TransactionsRoot`, `NativeUnitSwitch`, `LumenUnitRing`, `NativeConverterSheet`, `NativeMonthStoryBody`, and `NativeLifeTimeRatePage`), and it can only shrink: the test also fails on a listed file that no longer reads them.
 
 Cost: the loaders of comparison blocks and charts must compute hours off the main actor, as stage 1 does for day totals, because a figure over many records must not convert in `body`.
 
