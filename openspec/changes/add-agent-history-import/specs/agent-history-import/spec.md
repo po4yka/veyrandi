@@ -42,8 +42,13 @@ An import SHALL declare each source with a kind (statement, message, receipt, or
 
 #### Scenario: Text over the byte limit
 
-- **WHEN** a row holds a quote, payee, note, or reference of few characters with many combining marks, and the text has more UTF-8 bytes than the limit of its field (quote 800, payee 400, note 2,000, reference 400)
+- **WHEN** a row holds a quote, payee, note, reference, or second account of a transfer of few characters with many combining marks, and the text has more UTF-8 bytes than the limit of its field (quote 800, payee 400, note 2,000, reference 400, second account 240)
 - **THEN** the row is not staged and its state names the field and the limit in bytes
+
+#### Scenario: Declaration over the byte limit
+
+- **WHEN** a call declares a source label of more than 240 bytes, or a planned key of more than 240 bytes or a planned name of more than 160 bytes
+- **THEN** the call fails, and the failure names the field and the limit in bytes
 
 ### Requirement: Rows are valid one by one
 
