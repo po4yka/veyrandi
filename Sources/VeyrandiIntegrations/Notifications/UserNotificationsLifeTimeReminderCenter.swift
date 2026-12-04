@@ -14,9 +14,11 @@ public actor UserNotificationsLifeTimeReminderCenter: NativeLifeTimeReminderCent
     static let base = "dev.po4yka.veyrandi.life-time."
     static let weeks = 4
     private let prefix: String
+    private let list: any NativeNotificationList
 
-    public init(isolatedTestNamespace: UUID? = nil) {
+    public init(isolatedTestNamespace: UUID? = nil, list: any NativeNotificationList = UserNotificationsList()) {
         prefix = Self.prefix(namespace: isolatedTestNamespace)
+        self.list = list
     }
 
     static func prefix(namespace: UUID?) -> String {
@@ -44,12 +46,10 @@ public actor UserNotificationsLifeTimeReminderCenter: NativeLifeTimeReminderCent
 
     public func revoke() async {
         let prefix = self.prefix
+        let list = self.list
         await NativeNotificationGate.shared.run {
-            let center = UNUserNotificationCenter.current()
-            let pending = await center.pendingNotificationRequests().map(\.identifier)
-            center.removePendingNotificationRequests(withIdentifiers: pending.filter { $0.hasPrefix(prefix) })
-            let delivered = await center.deliveredNotifications().map(\.request.identifier)
-            center.removeDeliveredNotifications(withIdentifiers: delivered.filter { $0.hasPrefix(prefix) })
+            list.removePending(await list.pendingIdentifiers().filter { $0.hasPrefix(prefix) })
+            list.removeDelivered(await list.deliveredIdentifiers().filter { $0.hasPrefix(prefix) })
         }
     }
 
