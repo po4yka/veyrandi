@@ -59,6 +59,9 @@ extension NativeOverviewReportProjection {
                 return nil
             })
         let zero = ExactQuantity(value: .zero, unit: report.totals.expenses.unit)
+        let imported: Set<EntityID<LedgerEvent>> =
+            report.holdsImported
+            ? Set(report.read.source.ledger.events.filter { $0.origin?.imported != nil }.map(\.id)) : []
         return try (0...period.start.days(to: period.end)).map { offset in
             let day = try period.start.adding(days: offset)
             let group = byDate[day]
@@ -70,7 +73,8 @@ extension NativeOverviewReportProjection {
                 isEstimated: NativeOverviewQualification.usesConversion(
                     relevant, currency: report.read.source.context.reportingCurrency)
                     || [group?.income, group?.expenses, group?.netSpending].compactMap { $0 }
-                        .contains(where: NativeOverviewQualification.wasRounded)
+                        .contains(where: NativeOverviewQualification.wasRounded),
+                holdsImported: relevant.contains { ($0.expense || $0.refund) && imported.contains($0.event.id) }
             )
         }
     }

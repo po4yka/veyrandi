@@ -20,6 +20,7 @@
                     Section {
                         Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                        if report.holdsImported { NativeImportedHistoryLine() }
                         if lifeTimeUnit { lifeTotal(life, estimated: report.estimate.expense) }
                         NativeOverviewCategoryBreakdown(
                             categories: report.categories, fullList: true,
@@ -28,27 +29,7 @@
                             .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: true))
                         }
                     }
-                    if !hidden, !report.accounts.isEmpty {
-                        Section {
-                            ForEach(report.accounts, id: \.accountID) { row in
-                                Button {
-                                    session.filter.account = row.accountID
-                                } label: {
-                                    LabeledContent {
-                                        OverviewAmount(
-                                            money: OverviewPresentation.money(row.expense),
-                                            estimated: row.isEstimated)
-                                    } label: {
-                                        Text(verbatim: row.name)
-                                    }
-                                }
-                                .accessibilityIdentifier(
-                                    "native.analytics.account.\(row.accountID.rawValue.uuidString)")
-                            }
-                        } header: {
-                            Text.shell("By account").foregroundStyle(Lumen.secondaryInk)
-                        }
-                    }
+                    if !hidden, !report.accounts.isEmpty { accounts(report) }
                 } else if session.failed {
                     Text.shell("The report could not be calculated. Check its source and period.").lumenOpenRows()
                 } else {
@@ -58,6 +39,28 @@
             .accessibilityIdentifier("native.analytics.categories")
             .navigationTitle(Text.shell("Categories")).toolbarTitleDisplayMode(.inline)
             .sheet(isPresented: $filtering) { NativeAnalyticsFilterSheet(session: session) }
+        }
+
+        private func accounts(_ report: NativeAnalyticsReport) -> some View {
+            Section {
+                ForEach(report.accounts, id: \.accountID) { row in
+                    Button {
+                        session.filter.account = row.accountID
+                    } label: {
+                        LabeledContent {
+                            OverviewAmount(
+                                money: OverviewPresentation.money(row.expense),
+                                estimated: row.isEstimated)
+                        } label: {
+                            Text(verbatim: row.name)
+                        }
+                    }
+                    .accessibilityIdentifier(
+                        "native.analytics.account.\(row.accountID.rawValue.uuidString)")
+                }
+            } header: {
+                Text.shell("By account").foregroundStyle(Lumen.secondaryInk)
+            }
         }
 
         private var filterBar: some View {

@@ -15,7 +15,10 @@
         private let incomeTitle: String
         private let dateTitle: String
 
-        init(days: [NativeOverviewDay], currency: Currency, locale: Locale, hidden: Bool) {
+        init(
+            days: [NativeOverviewDay], currency: Currency, locale: Locale, hidden: Bool,
+            imported: Set<FinancialDate>
+        ) {
             let localizer = Localizer(locale: locale)
             title = localizer("Daily expense")
             expenseTitle = localizer("Expense")
@@ -32,10 +35,11 @@
             formatter.timeZone = .gmt
             formatter.setLocalizedDateFormatFromTemplate("yMMMMd")
             dates = days.map { Self.date($0.date, formatter: formatter) }
+            let note = ", " + localizer("imported history")
             rows = zip(days, dates).compactMap { day, date in
                 guard day.canSelect else { return nil }
                 return Row(
-                    date: date,
+                    date: date, note: imported.contains(day.date) ? note : "",
                     expense: Self.reading(day.netSpending, day: day, currency: currency, locale: locale),
                     income: Self.reading(day.income, day: day, currency: currency, locale: locale))
             }
@@ -78,6 +82,7 @@
 
         private struct Row {
             let date: String
+            let note: String
             let expense: Reading
             let income: Reading
         }
@@ -87,7 +92,8 @@
                 name: name, isContinuous: false,
                 dataPoints: rows.map { row in
                     let value = row[keyPath: reading]
-                    return AXDataPoint(x: row.date, y: value.value, label: row.date + ", " + name + ", " + value.spoken)
+                    return AXDataPoint(
+                        x: row.date, y: value.value, label: row.date + ", " + name + ", " + value.spoken + row.note)
                 })
         }
 
