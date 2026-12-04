@@ -487,7 +487,7 @@ Base: `main` at `e0328a9f1` (with PR 55 and 57), branch `chore/history-import-ru
 | iPhone UI tests, run 2 | the same command | 0 | 5 of 5 passed (`tests-ui-20261204T121625Z-96629.xcresult`) | `ios-ui-2.log` |
 | Text | `git diff --check` | 0 | passed | — |
 
-The Mac runner has no run with all 17 tests passed. Each test passed in one of the two runs, and both failures are bounded waits of the UI on a Mac with a load average of 76 and 165 from other sessions. The same Command-W failure stopped the Mac runs of tasks 3.1 and 3.2. A Mac run on a quiet machine is still due before the archive.
+The Mac runner has no run with all 17 tests passed. Each test passed in one of the two runs, and both failures are bounded waits of the UI on a Mac with a load average of 76 and 165 from other sessions. The same Command-W failure stopped the Mac runs of tasks 3.1 and 3.2. Run 3, on `main` at `3bfa9deff` (with PR 61) and with a load average of 9, passed all 17 tests: `build-gate -- python3 tools/test-mac.py .local-output/mac-local/Build/Products/VeyrandiMac_*.xctestrun --results .local-output/add-agent-history-import/archive/mac-tests` exited 0 with 3 logic, 3 window, and 11 private tests passed (`archive/mac-tests.log`, after `archive/mac-build.log`, exit 0).
 
 Scenario map. Test files: `Stage`, `Approval`, `Check`, `Review`, `Parts`, and `Skill` are `Tests/VeyrandiPersistenceTests/Agent/NativeHistory*Tests.swift` and `NativeAgentSkillTests.swift`; `MacReview` and `MacSetup` are `MacUITests/MacHistoryReviewTests.swift` and `MacHistorySetupTests.swift`; `runner` is `tools/test-mac.py`, which asserts through the grant; `UI` is `UITests/NativeImportedHistoryTests.swift`.
 
