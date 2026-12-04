@@ -86,7 +86,8 @@ enum NativeSyncComposition {
         open: @escaping @MainActor (NativeLocalRegistryRead) async -> Void
     ) async -> NativeSharingError? {
         do {
-            try await service.join(link, at: Date())
+            let held = try await registry.read().books.contains { $0.spaceID == link.spaceID }
+            try await service.join(link, localBook: held, at: Date())
         } catch {
             return error as? NativeSharingError ?? .transport
         }
