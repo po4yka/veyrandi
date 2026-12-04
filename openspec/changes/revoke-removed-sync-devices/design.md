@@ -1,4 +1,4 @@
-# Design (version 8)
+# Design (version 9)
 
 Versions 1 to 3.1 kept one iCloud copy and added rules to it: a removal record, then a signed,
 hash-chained rotation chain. Each of the five reviews of 2026-11-15 found holes, and the last one
@@ -12,9 +12,11 @@ each copy keeps its key record in its own zone, a device can take the proof at a
 record in the default zone is only a signal. Its review accepted the anchor and the limits and
 found local defects: a record under a known name counted as written, paths that deleted a live
 copy, and a deleted zone key record that no device repaired. Version 8 answers them and adds one
-value, the copy that a removal replaces, to order two removals of the same copy. Versions 3.1 to
-7 are in the Git history of this file (commits `ec117b9ed`, `530fae945`, `9f44b7176`,
-`54a133f37`, `fa9c2435f`).
+value, the copy that a removal replaces. Its review found that the order of two removals of one
+copy was decided by the first signal, which the removed device controls. Version 9 has no such
+order: a device never enters a copy that replaces a copy that it left, and two removals of one
+copy are joined only by a new removal. Versions 3.1 to 8 are in the Git history of this file
+(commits `ec117b9ed`, `530fae945`, `9f44b7176`, `54a133f37`, `fa9c2435f`, `fec3ca254`).
 
 Two names are used below. The **account key record** is the record `book-<book ID>` in the
 default zone, which today is the only key record. The **zone key record** is new: a record with
@@ -72,11 +74,16 @@ Facts of the code on `main` (2026-12-04):
 - A device that read the signal of a removal, that finds the zone of its copy missing, or that
   finds a grant of a later removal, does not sync again without an action of the person on that
   device. No device writes a key record without such an action.
-- After a device entered the new copy, it accepts no content that B made: each record that it
-  accepts was sealed by a holder of the key of the new copy. B can still delete a record and put
-  an earlier record of the same copy back (Limits).
+- After a device entered the new copy, each record that it accepts from iCloud was sealed by a
+  holder of the key of the new copy. B can still delete a record and put an earlier record of the
+  same copy back, and a device that stayed in the old copy can bring commands that B made there
+  (Limits).
+- A device never enters a copy that replaces a copy that it left. So no record and no answer
+  moves a device from the copy of a removal into a copy that was made from an earlier copy, in
+  which a removed device can hold the kit.
 - A new device that joins with the new kit gets each command that the new copy holds. A command
-  that a device of the copy holds and the zone lacks is uploaded again and not lost in silence.
+  that a device of the copy holds, and that B replaced or deleted in the zone, is uploaded again
+  when that device syncs.
   Limits name the commands that the copy can lack.
 - The work of the person on each remaining device is one kit code of 10 characters, and an
   answer to one question when that device stopped. On A the person selects the devices and
@@ -146,8 +153,13 @@ person, that B is not.
    - the person enters the whole kit, and it opens that zone key record; or
    - that zone holds a grant for this device, the person enters a kit code, the code equals the
      kit code of the kit in the grant (decisions 3 and 5), and that kit opens that zone key record.
-   In both cases the kit must be one that this device never held for the book (decision 15). The
-   only exception is the device's own last copy: for it the device accepts the kit of that copy.
+   Two rules apply in both cases, with and without a stop:
+   - **Never-held kit.** The kit must be one that this device never held for the book (decision
+     15). The only exception is the device's own last copy: for it the device accepts the kit of
+     that copy, and only when the zone key record equals the stored one byte for byte.
+   - **Guard.** The device does not enter a copy whose zone key record says that it replaces a
+     copy that this device left. Such a copy was made from an earlier copy. A device that was
+     removed since then can hold its kit.
    The proof does not depend on a key commitment of AES-GCM: the kit that opens the record is a
    kit that B does not hold. The account key record has no function in the proof. The device
    finds the copy itself: it lists the zones of the book in the private database and reads the
@@ -155,12 +167,12 @@ person, that B is not.
    zone of its own copy; in a Join after sync was off it reads each zone. When more than one zone
    passes, the device enters none and says so. With a kit code it then asks for the whole kit.
    With the whole kit it says that two copies exist under this kit and that a new removal on a
-   device of the right copy, or the deletion of each copy, is the way out. The entry "Enter a new
-   kit or kit code" is in the sync settings of each device of the book at any time, and Join uses
-   the same check (decision 11). One guard applies when no stop is stored: the device does not
-   enter a copy whose zone key record says that it replaces a copy that this device left. Such a
-   copy is a second removal of an earlier copy (decision 9). No other record and no other event
-   changes the copy of a device.
+   device of the right copy, or the deletion of each copy, is the way out. When a zone of the
+   book holds no zone key record, the device does not give the wrong-kit message; it says that a
+   copy in iCloud is not open and that a device of that copy must write its key records. The
+   entry "Enter a new kit or kit code" is in the sync settings of each device of the book at any
+   time, and Join uses the same check (decision 11). No other record and no other event changes
+   the copy of a device.
 3. **Kit code.** The kit code is 10 characters (50 bits, Crockford base32, shown as
    `XXXXX-XXXXX`), derived from the kit with PBKDF2-HMAC-SHA256 (600,000 rounds, CommonCrypto)
    and a salt that holds a label of its own and the book ID. The search for a second kit with the
@@ -205,7 +217,9 @@ person, that B is not.
    showed and that the person did not select.
 6. **Removal on device A.** A is a device of the owner; a member gets no Remove device.
    1. A syncs. When a stop is stored on A, the removal starts without a sync, from the ledger as
-      it is, and says so. A shows the number of records of the copy that it cannot open, and
+      it is, and says so. A removal is the one exception to the stop: its steps make a zone and
+      write key records while the stop is stored, and step 7 ends the stop. In the case of
+      decision 9 the removal can start with no device selected. A shows the number of records of the copy that it cannot open, and
       counts with them each record that waits for an epoch key. These records will not be in the
       new copy, and the person can continue. From here A uploads nothing to the old zone and
       downloads nothing from it. A command that the person makes on A after this step stays on A
@@ -239,8 +253,9 @@ person, that B is not.
       need the account key record.
    7. A writes its Keychain item (decision 1) with the old copy in its list of left copies, keeps
       its grant key, starts a new sync state that holds what step 5 uploaded, ends the pending
-      removal, and deletes the old zone with its personal records in the default zone (the
-      deletion part of `deleteCloudCopy`). Sync continues in the new copy.
+      removal, ends a stored stop, and deletes the old zone with its personal records in the
+      default zone. It does not use the part of `deleteCloudCopy` that sets the account key record
+      to `retired`. Sync continues in the new copy.
    8. The signal. A reads the account key record and replaces it with the key record of the new
       copy in the active phase, in one conditional save (decision 9). Each device that reads it
       stops (decision 8). When the signal cannot be written, the removal is still complete. A
@@ -251,39 +266,44 @@ person, that B is not.
    9. A shows the kit code and the remaining devices that have not confirmed: those whose device
       record in the new copy has no date of entry. A device that moves writes its own record under
       the same sync ID and so replaces the copy that A wrote.
-7. **Resume and cancel.** The value "step 6 started" divides a pending removal in two.
-   - Before it, the removal is not complete, and no device entered the new copy. Cancel, sync
-     off, and a start at which the device finds the pending removal and no sync state (the app
-     was installed again) end it: the device deletes the unfinished zone, keeps a kit mark for
-     the pending kit, and says that the removal was not done and that the shown kit is not valid.
-     In each other case the device reads the account key record at each start and before each
-     sync. When decision 8 gives no stop, or the person answers "No", it continues at step 5 with
-     the same pending values. When the person moves the device to another copy, the pending
-     removal ends as not done in the same way.
-   - After it, no path deletes the new zone, and Cancel is not offered. At each start and before
-     each sync the device reads the new zone, writes the zone key record of the pending removal
-     when the zone does not hold it (a conditional save over what it read), and does steps 7 and
-     8. Sync off waits until this is done and says so. With no sync state (the app was installed
-     again) the device does the same without the sync state of step 7: it writes its Keychain
-     item with the new copy as its last copy, deletes the old zone, and writes the signal. Sync
-     is then off, and a join with the new kit enters that copy. When the new zone does not exist
-     (B deleted it), the device makes it again and continues at step 5.
+7. **Resume and cancel.** A pending removal continues at each start and before each sync, with
+   or without a stored stop, and needs no answer. The value "step 6 started" divides it in two.
+   - Before it, the removal is not complete, and no device entered the new copy. The device
+     continues at step 5 with the same pending values. Four events end the removal as not done:
+     Cancel, sync off, a start at which the device finds the pending removal and no sync state
+     (the app was installed again), and a move of this device to another copy with a kit proof.
+     The device then deletes the unfinished zone, keeps a kit mark for the pending kit, and says
+     that the removal was not done and that the shown kit is not valid.
+   - After it, no path deletes the new zone, and Cancel is not offered. The device reads the new
+     zone, writes the zone key record of the pending removal when the zone does not hold it (a
+     conditional save over what it read), and does steps 7 and 8. When the new zone does not
+     exist (B deleted it), the device makes it again and continues at step 5. With no sync state
+     (the app was installed again) the device does the same without the sync state of step 7: it
+     writes its Keychain item with the new copy as its last copy, deletes the old zone, and
+     writes the signal. Sync is then off, and a join with the new kit enters that copy. Sync off
+     tries this 3 times. When the removal is still not complete, sync off continues: the device
+     keeps the new zone, writes its Keychain item with the new copy as its last copy, ends the
+     pending removal, and says that the removal is not complete in iCloud and that a join with
+     the new kit completes it. "Delete each copy of this book in iCloud" ends a pending removal
+     in each state and keeps a kit mark for its kit.
    A read that gives an older state after a write that succeeded leads to a repeated step, which
    writes the same values. A kit belongs to one pending removal; it is never used for another
    removed set or remaining set.
 8. **Stop and notice.** Before each sync a device reads the account key record, the zone of its
    own copy with its zone key record, and the list of the zones of the book with, for each other
-   zone, the zone key record and its own grant. The device knows two kinds of account key record
-   byte for byte (salt and sealed key, in the active phase): that of its own copy, and those of
-   the copies that it left (decision 15). A **later grant** is a grant in another zone that this
+   zone, the zone key record and its own grant. One sync reads at most 400 other zones and takes
+   the next ones at the next sync; with more than 400 the device says that iCloud holds many
+   copies of the book and names the Apple Account. The device knows three kinds of account key record
+   byte for byte: that of its own copy (in the active phase), those of the copies that it left,
+   and those for which the person answered "No" (decision 15). A **later grant** is a grant in another zone that this
    device opens, with a kit that it never held, that opens the zone key record of that zone,
    where that record does not say that it replaces a copy that this device left, and where the
    person did not answer "No" for that zone before.
    - No stop and no notice: the account key record is that of its own copy, its zone holds its
      zone key record, and it finds no later grant.
    - A notice, and the device syncs in its own copy: the account key record is that of a copy
-     that it left; or its zone does not hold its zone key record; or another zone is a second
-     removal of a copy that it left. The notice says what the device found, that a device without
+     that it left or one that the person refused; or its zone does not hold its zone key record;
+     or another zone that holds a grant for this device replaces a copy that it left (decision 9). The notice says what the device found, that a device without
      the kit code can still use an earlier copy, and that another device changed the records. It
      offers "Write the key records of this copy" (the zone key record when it is missing, then
      the account key record in a conditional save) and names the Apple Account. So B gets no stop
@@ -296,48 +316,58 @@ person, that B is not.
      decision 14.
    While the stop is stored, the device uploads no command, downloads no command, makes no zone,
    and writes no key record, also when the account key record of its own copy comes back. It can
-   list zones, read zone key records and grants, and start Remove device (decision 6.1). Only the
+   list zones, read zone key records and grants, and start or continue Remove device (decisions
+   6.1 and 7). Only the
    person ends the stop, on this device, with an answer to one question: "After <the date at
    which this device entered its copy>, did you remove a device or replace the iCloud copy on
    another device?" The screen says what the device read and how many times this device stopped
    since that date. With a later grant the screen puts first: "A device was probably removed on
    another device. Enter the kit code that it shows."
-   - "Yes". The device asks for the proof of decision 2, without its guard: the kit code when a
-     zone holds a grant for this device, and always the whole kit. A correct proof moves the
-     device (decision 1); it keeps the old copy as a left copy, downloads the new copy, and
-     uploads its local commands under the rule of decision 17. A kit that this device held is
-     refused, with the text that the newest kit is necessary.
+   - "Yes". The device asks for the proof of decision 2, with both of its rules: the kit code
+     when a zone holds a grant for this device, and always the whole kit. A correct proof moves
+     the device (decision 1); it keeps the old copy as a left copy, deletes the zone of the old
+     copy when it made that zone by a removal of its own, downloads the new copy, and uploads its
+     local commands under the rule of decision 17. A kit that this device held is refused, with
+     the text that the newest kit is necessary. A copy that the guard refuses gives the screen of
+     decision 9.
    - "No". The device reads the account key record and its own zone again. When its zone does
      not exist, it writes nothing and shows the removed-copy state of today: the person turns
      sync off, or deletes the iCloud copy and turns sync on again, which makes a new copy and a
      new kit. This check does not count personal records in the default zone, which
      `holdsCloudCopy` counts today. When its zone exists, the device writes its zone key record
      when the zone does not hold it, writes the account key record of its own copy in one
-     conditional save over what it just read, keeps each zone with a later grant in its list of
-     refused zones, ends the stop, and starts a new sync state under the rule of decision 17.
-     When the save fails, the stop stays, and the screen says that the record changed again. The
-     screen names Remove device and the Apple Account, because another device changed the records.
+     conditional save over what it just read, keeps the account key record that it read in its
+     list of refused records and each zone with a later grant in its list of refused zones, ends
+     the stop, and starts a new sync state under the rule of decision 17. When the save fails,
+     the stop ends in the same way, and the device shows the notice. So B cannot hold a stop with
+     saves that fail; a new record of B stops the device again (Limits). The screen names Remove
+     device and the Apple Account, because another device changed the records.
    The question has a true answer on each device: on A after its removal it is "No", on a device
    that did not confirm that removal it is "Yes". A device never deletes its keys because of a
    record in iCloud, and no device writes to iCloud because of a record in iCloud.
-9. **Order of honest devices.** The account key record is written in four cases only, each after
-   an action of the person on that device: the signal of a removal (6.8), the answer "No", "Write
-   the key records of this copy", and turn on. Each one is a conditional save
-   (`ifServerRecordUnchanged`) over the record that the device just read. The design has no save
-   with `allKeys` or `changedKeys` for a key record. After a failed save the device reads the
-   record again. When decision 8 gives no stop for it, the device saves again, at most 3 times in
-   all, and then says that another device changes the key record. When decision 8 gives a stop,
-   the device stops. When two honest devices A and C remove from the same copy at the same time,
-   both removals complete in their own zones, and both zone key records name the same replaced
-   copy. The first signal stays. C, whose signal failed, stops; the person answers "Yes" there
-   and enters the kit code of A's removal. C then deletes its own new zone, keeps a kit mark for
-   its own new kit, and says that its removal is not in effect and that its kit must be destroyed.
-   A and each device in A's copy get a notice and no stop from C's zone, and the guard of decision
-   2 keeps them from an entry into it with C's kit code. A device that entered C's copy before
-   stops at the signal, or when C's zone is gone, and moves in the same way. When B takes both
-   signals away, the two copies stay until the person selects "Write the key records of this
-   copy" on one of the two devices (Limits). This order is not access control: B can make each
-   conditional save fail.
+9. **Writes of the account key record, and two removals of one copy.** The account key record
+   is written in five cases only, each after an action of the person on that device: the signal
+   of a removal (6.8), the answer "No", "Write the key records of this copy", turn on, and
+   "Delete iCloud copy" (which sets the phase `retired`, as today). Each one is a conditional
+   save (`ifServerRecordUnchanged`) over the record that the device just read; the deletion of
+   today uses `CKDatabase.save`, and this change gives it the explicit policy. The design has no
+   save with `allKeys` or `changedKeys` for a key record. After a failed save the device reads
+   the record again. When decision 8 gives no stop for it, the device saves again, at most 3
+   times in all, and then says that another device changes the key record. When decision 8 gives
+   a stop, the device stops.
+   No signal and no time orders two removals. When two copies replace the same copy (two devices
+   removed at the same time, or a device that did not read a removal made a removal of its own
+   later), no device of one enters the other: each of them left the replaced copy, and the guard
+   of decision 2 applies with and without a stop. A removed device of one removal can hold the
+   kit of the other, so neither copy is the result. A device of one copy finds the other copy by
+   its grant in it, or by the account key record of that copy, and shows: "Another device
+   replaced the iCloud copy from an earlier copy. A device that you removed can be in that copy.
+   Do not move this device. Select Remove device here, and select each device that you removed on
+   the other device." That removal makes a third copy, which replaces the copy of this device.
+   The devices of the other copy did not leave that copy, so they enter the third copy with its
+   kit code. When each removed device is already out of this copy, the removal starts with no
+   device selected. When the person does this on both devices, the same screen appears again on
+   one of them. This is not access control: B can make each conditional save fail (Limits).
 10. **The removed device.** B reads the signal, stops (decision 8), and has no grant, so after
     "Yes" it asks for the recovery kit. It keeps its records and its waiting commands. It syncs
     again only when the person enters the current kit on it. B is not told that it was removed.
@@ -355,10 +385,10 @@ person, that B is not.
     secret. A member cannot remove a device. A member who lost a device asks the owner to remove
     the member and to invite the member again, which is the member removal of today.
 13. **Key separation and formats.** From the kit, HKDF-SHA256 derives with one info label each:
-    the seal of a key record and of an epoch in the share directory (one derivation, as today,
-    with the epoch in the authenticated data; for a zone key record the authenticated data also
-    holds the salt of the copy that it replaces), the kit mark (decision 15), and the owner part
-    of an invitation. PBKDF2 derives the kit code with its own salt label. From the link secret
+    the seal of an account key record and of an epoch in the share directory (one derivation, as
+    today, with the epoch in the authenticated data), the seal of a zone key record (a label of
+    its own; the authenticated data holds the record type and the salt of the copy that it
+    replaces), the kit mark (decision 15), and the owner part of an invitation. PBKDF2 derives the kit code with its own salt label. From the link secret
     of an invitation, HKDF-SHA256 derives with one label each: the seal of the epoch keys for the
     member (as today) and the terms of the invitation. Today the owner part uses the raw kit
     bytes, and the terms use the raw link secret, as an AES key
@@ -374,14 +404,15 @@ person, that B is not.
     completes the turn on at its next start. Turn on is refused when a zone of the book is open,
     whatever the account key record holds. The message names Join and the deletion. If no zone is
     open, turn on writes over the account key record in a conditional save, in each of its states.
-    "Delete iCloud copy" deletes the zone of the device's copy, as today, and each unfinished zone
-    of a removal of this device. It also offers "Delete each copy of this book in iCloud", which
+    "Delete iCloud copy" deletes the zone of the device's copy and sets the account key record of
+    that copy to `retired`, as today, and deletes each unfinished zone of a removal of this device. It also offers "Delete each copy of this book in iCloud", which
     shows the number of zones and deletes each zone of the book.
 15. **State that stays.** The Keychain item of decision 1 holds, also while sync is off: a kit
     mark (HKDF-SHA256 of the kit with its own label) for each kit that the device held or made,
-    the salt, sealed key, and date of entry of its last copy, the salt and the SHA-256 of the
-    sealed key of each copy that it left, the list of refused zones, the stored stop, the count
-    of stops, and the count of wrong kit codes. Sync off writes the item again without the keys
+    the zone key record of its last copy as it was written (salt, sealed key, and the salt of the
+    copy that it replaces) with the date of entry, the salt and the SHA-256 of the sealed key of
+    each copy that it left, the list of refused zones, the SHA-256 of each refused account key
+    record, the stored stop, the count of stops, and the count of wrong kit codes. Sync off writes the item again without the keys
     and the kit, in one call, and deletes the grant key. So sync off does not end a stop: a join
     on that device asks the question of decision 8 first. The design does not depend on the
     Keychain after the app was deleted: when the item is still there, it applies; when it is not,
@@ -390,16 +421,23 @@ person, that B is not.
     records, a revoked set, kit generations, epochs sealed again under a new kit, an automatic
     write of a key record, a save without a condition, a record that tells the other devices that
     a kit is not valid, and a version or a zone in the authenticated data of an envelope.
-17. **A record counts as written only when it is correct.** A command, a held command, a device
+17. **A record counts as written only when it is there.** A command, a held command, a device
     record, and a side store record count as written (in step 5, in a new sync state, and in each
-    later upload) only in two cases: the save of the new record succeeded; or the zone holds a
-    record under that name that opens under the key of the copy and whose content equals the
-    local value. When the zone holds anything else under the name, the device replaces it in a
-    conditional save over what it read, at most 3 times; then the record stays in the waiting
-    set, and the device says that another device changes the records of the copy. A device that
-    downloads a record that it cannot open under the name of a command that it holds uploads that
-    command again in the same way. So a record of no value under a known name is not a loss in
-    silence.
+    later upload) only in two cases: the save of the record succeeded; or the zone holds a record
+    under that name that opens under a key of the copy. The authenticated data of an envelope
+    holds the object ID, which is the record name of a command, so a command record that opens
+    is that command. A device record or a side store record that opens and differs from the
+    local value is the valid record of another device or an earlier state: it follows the
+    conflict rule of today and is not replaced by this rule. When the zone holds under the name
+    a record that does not open, the device replaces it in a conditional save over what it read,
+    at most 3 times; then the record stays in the waiting set, and the device says that another
+    device changes the records of the copy. A record of an epoch for which the device holds no
+    key waits three syncs, as today, and then counts as a record that does not open when the
+    device holds the command of that name. A device that downloads, under the name of a command
+    that it holds, a record that does not open, or the deletion of that record, uploads the
+    command again in the same way; the engine deletes no command record, so each such deletion
+    comes from another source. So a record of no value under a known name, and a deleted command
+    record, are not a loss in silence while a device that holds the command syncs.
 
 ## Limits
 
@@ -419,19 +457,19 @@ person, that B is not.
   is gone: a device that was erased or restored, and a device on which the app was deleted when
   the Keychain did not keep the item (Apple does not state that it does). The removal tells the
   person to destroy each old kit and names the date of the new one.
-- **The kit of a removal that is not in effect.** The devices of its remaining set hold that kit
-  from their grants, and B can be one of them: when two devices remove at the same time, B is in
-  the remaining set of the second. B can make a copy under that kit, and the person saw its code.
-  The device that made the kit and each device that held it refuse it. Each other device accepts
-  it at a stop. The screen that says that the removal is not in effect tells the person to
-  destroy the kit.
-- **Two removals and no signal.** When two devices remove from the same copy at the same time
-  and B takes both signals away, two copies stay, each with its devices, until the person selects
-  "Write the key records of this copy" on one device, or signs B out.
+- **Two removals of one copy.** The devices of the remaining set of a removal hold its kit from
+  their grants, and a device that the other removal removed can be one of them. This also happens
+  with one removal after the other: a device from which B took the signal and the grant still
+  lists B, and a removal on that device gives B its kit. Until the person makes the new removal
+  of decision 9, the devices of that copy sync in a copy that B reads, and a device of the
+  replaced copy (one that left no copy) can enter either copy. B can make a copy under such a kit
+  later, and the person saw its code; the device that made the kit and each device that held it
+  refuse it, and each device that left the replaced copy refuses that copy. The screen of
+  decision 9 tells the person to destroy the kit of the other removal.
 - **Availability.** B can delete or replace the account key record, a zone key record, a grant, a
   zone, or a record in a zone. An account key record that a device does not know, and a grant
   with a kit that B made, stop a device until the person answers, and B can repeat both without
-  limit. B can make each conditional save fail, so B can keep the signal away. B can delete the
+  limit with new records. B can make more than 400 zones, so a device finds a grant late. B can make each conditional save fail, so B can keep the signal away. B can delete the
   new zone during step 5 or replace its records each time, so B can keep a removal from its end;
   the person then signs B out first. B can keep an open zone of its own, so turn on is refused
   until the person deletes each copy, and B can make it again. B can delete a grant (the device
@@ -446,16 +484,18 @@ person, that B is not.
   under its name, because an envelope does not hold a version: an earlier state of a side store,
   or the copy of a device record without a date of entry (the device then shows as not confirmed
   until its next sync). A command has one state, so a rollback does not change it. A command
-  record that B deletes or replaces before a device downloaded it is found when a device that
-  holds the command downloads the replaced record or starts a new sync state (decision 17); a
-  record that B only deletes is found at a new sync state.
+  record that B deletes or replaces is found when a device that holds the command downloads the
+  replaced record or the deletion, or starts a new sync state (decision 17). When no device that
+  holds the command syncs again, the copy lacks it.
 - **Records that A cannot open.** They are not in the new copy. B can write such records at any
   time, also records of an epoch that no device holds. The removal counts them and continues.
 - **Commands of B before a device stops.** B can list the zones, so it sees the new zone at step
   5. Until a remaining device stops or moves, it downloads what B writes to the old zone, and it
   uploads those commands when it moves. A does not: it downloads nothing after step 1. So the new
-  copy can hold commands that B wrote after the person started the removal. This is a limit and
-  not required behavior, so it has no scenario.
+  copy can hold commands that B wrote after the person started the removal, and a device that
+  stayed in the old copy for weeks brings each command that B made there in that time. B holds
+  the key of the old copy, so such a command can name any author. This is a limit and not
+  required behavior, so it has no scenario.
 - **A device that is hostile before its removal.** It holds the book key, so it can write device
   records with keys of its own and any name, and delete the records of other devices. Each record
   is a separate device in the list, and a deleted record stays listed on a device that read it.
@@ -468,8 +508,7 @@ person, that B is not.
   real removal sends C back to the old copy, when B put that key record and zone back. B can
   cause the question many times with records of no value, for which "No" is the true answer, so
   that "No" becomes a habit. The screen shows the count of stops and puts the kit code first when
-  it finds a later grant, and both are only hints. A person who answers "No" on a device with a
-  pending removal continues that removal. A person who enters, on an honest device, a kit or a
+  it finds a later grant, and both are only hints. A person who enters, on an honest device, a kit or a
   kit code that B gave them moves that device to B's copy.
 - **The kit code.** 50 bits, the slow derivation, and 10 attempts protect against a guess. A
   person or a device that sees the code can search a second kit with the same code for about 2^69
@@ -515,11 +554,37 @@ where it depends on such a claim.
 | One fetch operation reads records by ID from more than one zone | Not checked in this version | | Decisions 2 and 8 read a zone key record and a grant from each zone, at each sync. If it is not possible, the device makes one fetch for each zone. Task 2.4 observes the cost. |
 | CommonCrypto has PBKDF2 with HMAC-SHA256 (`CCKeyDerivationPBKDF`) | Not checked against the documentation in this version; task 1.2 checks it before use | | Decision 3 |
 | A save into a zone that does not exist fails | Verified as the meaning of `zoneNotFound` ("the specified record zone doesn't exist"); `CloudKitSyncTransport.acknowledged` maps it to the removed-copy state | `cloudkit/ckerror/code/zonenotfound` | A device that uploads to the old zone after step 7 fails and keeps its commands. Task 2.4 observes it. |
-| A zone change fetch returns the deleted record IDs since the token | Verified | `cloudkit/ckdatabase/recordzonechanges(inzonewith:since:desiredkeys:resultslimit:)` | Not used: a deletion before the first download of a device leaves no state on it (Limits, Availability). |
+| A zone change fetch returns the deleted record IDs since the token | Verified | `cloudkit/ckdatabase/recordzonechanges(inzonewith:since:desiredkeys:resultslimit:)` | Decision 17: a device that holds a command uploads it again when it downloads the deletion of its record. A deletion before the first download of a device leaves no state on that device. |
 | A conditional save of a new record fails when a record with that ID exists | Not found | | Decisions 6.6, 8, and 17, the write of a record when none exists. If the save overwrites, it replaces a record that another device wrote in the same moment; that device stops at its next read, or writes its record again. No goal depends on it. Task 2.4 observes it. |
 | Erase or Lost Mode in Find My ends the iCloud access of the device | Not found | | Not used. |
 | An account can save a record under any name in any zone of its private database | Not found as a statement; no page forbids it | | Decision 17 and the Limits assume that B can. |
+| `CKDatabase.save(_:)` saves only when the record on the server is unchanged | Not checked in this version | | None: decision 9 gives each write of the account key record the explicit policy `ifServerRecordUnchanged` (task 2.1). |
 | CryptoKit HPKE has no predefined suite of X25519 with AES-GCM; `Curve25519_SHA256_ChachaPoly` is predefined; the base mode sender is `HPKE.Sender(recipientKey:ciphersuite:info:)` | Verified | `cryptokit/hpke/ciphersuite`, `cryptokit/hpke/sender` | Decision 5 uses the predefined suite. |
+
+## Answers to the fresh review of version 8 (2026-12-04, "not ready")
+
+Version 9 changed decisions 2, 6, 7, 8, 9, 13, 14, 15, and 17. Where an answer to an earlier
+review below names one of them, the text of the decision in this version applies. In particular
+the order "the first signal stays" of version 8 is withdrawn.
+
+| Finding | Answer in version 9 |
+| --- | --- |
+| B1 Two removals of one copy | Decision 2: the guard applies with and without a stop. Decision 9: no signal orders two removals; no device of one copy enters the other; the person makes a new removal on one device, which the devices of the other copy can enter because they did not leave the copy that it replaces. In the sequence of the finding, A does not enter W; A makes a third copy from Y, and C enters it. Goals name the rule. Limits, "Two removals of one copy", say what B reads until then. Scenarios "Two removals at once", "Removal on a device that did not read an earlier removal", and "Guard after the answer Yes". |
+| M1 Valid records of other devices are replaced | Decision 17: only a record that does not open is replaced. A record that opens follows the conflict rule of today. |
+| M2 A command record that B only deletes | Decision 17: a device that downloads the deletion of the record of a command that it holds uploads it again. The engine deletes no command record (checked in `CloudKitSyncTransport`). |
+| M3 A removal during a stop | Decision 6.1: the removal is the one exception to the stop. Decision 7: a pending removal continues with no answer. Decision 6.7 ends the stop. |
+| M4 Goal 5 and the commands of B | Goal 5 is reworded and names the limit. The limit says that such a command can name any author. A hold of commands by the date of the removal is not in this design: the ledger keeps no date of receipt for a command. |
+| m1 The replaced salt | Decision 15 keeps the zone key record as it was written. |
+| m2 Writes of the account key record | Decision 9 lists five and gives each the explicit policy; step 7 does not set `retired`. The facts table has a row for `CKDatabase.save`. |
+| m3 Two scenarios that contradict | "Removed device restores the key record before a device syncs" now says that B also deleted the grant. |
+| m4 The name of the action | The scenario uses "Write the key records of this copy". |
+| m5 The own last copy | Decision 2: the zone key record must equal the stored one. |
+| m6 No type in the seals | Decision 13: the zone key record has a label of its own and its type in the authenticated data. |
+| m7 A stop that B holds | Decisions 8 and 15: "No" ends the stop also when the save fails, and the device keeps the refused record. |
+| m8 Sync off that waits | Decision 7: 3 tries, then sync off continues and keeps the new zone. "Delete each copy" ends a pending removal. |
+| m9 The wrong-kit message | Decision 2: a message of its own for a copy that is not open. |
+| m10 The cost of each sync | Decision 8: at most 400 other zones for each sync, and a message above that. |
+| m11 Scenarios and tasks | Added: "Guard after the answer Yes", "Delete each copy", "New zone deleted after step 6 started", "Deleted command record". Decision 17 treats a record of an unknown epoch. Task 2.4 gates tasks 1.5, 2.2, 3.1, and 3.2. |
 
 ## Answers to the fresh review of version 7 (2026-12-04, "not ready")
 
@@ -655,34 +720,38 @@ each device follow what it read in iCloud. Version 4 lets a device follow only t
 
 ## Status
 
-Version 8 is **not ready**. A fresh independent review on 2026-12-04 (a security reviewer that
-got the documents and the code, not the author's conclusion) gave the verdict "not ready": 1
-blocker, 4 major and 11 minor findings. The blocker is in the part that version 8 added and no
-earlier review saw: the order of two removals of one copy. The review finds that the answers to
-the version 7 findings F3, F5, and F7 to F22 hold, that F1, F4, and F6 hold in part (M1, M2, M3,
-m1), and that the statements about the code of today are correct. It says that the fixes B1, M1
-to M4, and m1 to m3 are necessary before task 1, and that m4 to m11 can wait for the
-implementation. Task 1 does not start. The next version must answer these findings and pass a
-new review.
+Version 9 is **not ready**. A fresh independent review on 2026-12-04 (a security reviewer that
+got the documents and the code, not the author's conclusion) gave the verdict "not ready": 2
+blockers, 3 major and 16 minor findings. Both blockers are in the rule that version 9 added, the
+guard for two removals of one copy, and one fix answers both. The review finds that the answers
+to the version 8 findings M1 to M4 and m1 to m11 hold in the text, and that the answer to B1 does
+not hold. It judges the limits and non-goals honest for one removal; the limit "Two removals of
+one copy" promises more than the design gives. It says that B1, B2, M1, M2, and M3 are necessary
+before task 1 and that m1 to m16 can wait for the implementation. Task 1 does not start. The next
+version must answer these findings and pass a new review.
 
 | Finding | Content |
 | --- | --- |
-| B1 (blocker) | Two removals of one copy. Decision 9 lets the first signal win, and B decides which signal is first. The proof after "Yes" does not use the guard of decision 2, and B can cause a stop on each device. Sequence: A removes B (copy Y); B takes the signal and C's grant away; days later the person removes device D on C, whose list still shows B, so C makes copy W with a grant for B; C's signal stops A; "Yes" is the true answer on A; A moves into W and deletes Y; B reads W. Also with no attacker, the device that the second removal removed holds a grant of the first. Proposed direction (a design choice): the guard applies always, so a device never enters a copy that replaces a copy that it left; two removals of one copy are resolved only by a new removal from one of them that starts with both removed sets selected. |
-| M1 | Decision 17 replaces a record that opens under the key and differs from the local value. For a side store, which two honest devices change, this overwrites the newer valid record of the other device. Fix: replace only a record that does not open; a record that opens follows the conflict rule of today. |
-| M2 | A command record that B only deletes is still lost with no notice: a new sync state is rare. Fix: a device that downloads the deletion of the name of a command that it holds uploads it again. |
-| M3 | A removal that starts during a stop contradicts the stop, which forbids a zone and a key record write; decision 7 continues it only after "No"; step 7 does not end the stop. Fix: name the removal as the exception, continue it with no answer, end the stop in step 7. |
-| M4 | The goal "no content that B made" contradicts the limit "Commands of B before a device stops": a device that stayed in the old copy uploads the commands that B made there. Fix: reword the goal, or keep the date of the removal in the zone key record and hold back the commands that the device downloaded after that date. |
-| m1 | The stored identity of a copy lacks the salt of the copy that it replaces, so a device cannot write its zone key record again. |
-| m2 | Decision 9 names four writes of the account key record. Step 7 and the deletions use `deleteCloudCopy`, which also sets the record to `retired` with a save whose policy the design does not state. |
-| m3 | The scenario "Removed device restores the key record before a device syncs" contradicts "Grant of a later removal": C's grant stops C unless B deleted it. |
-| m4 | The scenario "Old key record restored" names the action "Write the key record of this copy"; the design says "key records". |
-| m5 | The exception for the own last copy does not compare the zone key record with the stored identity, so B can put that copy back with a key of its own. No new loss, but the goal text is broken. |
-| m6 | The seals of the account key record, the zone key record, and the directory epochs have no type in the authenticated data. |
-| m7 | "No" ends the stop only when its conditional save succeeds, and B can make it fail each time. Fix: keep the refused account key record as the refused zones are kept. |
-| m8 | After step 6, sync off waits with no end when B deletes the new zone each time. "Delete each copy" during a pending removal is not specified. |
-| m9 | After B deleted a zone key record, each join gives the wrong-kit message. A message of its own is necessary. |
-| m10 | Each sync reads each zone of the book, and B can make thousands. A limit for each sync is necessary. |
-| m11 | No scenario for the guard, for "Delete each copy", for a new zone that B deleted after step 6, and for a downloaded record that does not open. Decision 17 does not treat a record that waits for an epoch key. Task 2.4 does not gate tasks 1.5 and 2.2. |
+| B1 (blocker) | The guard trusts the value "the copy that this copy replaces", which is sealed under the kit of that copy. In the case of two removals B can hold that kit (the design says so), so B seals the zone key record again with another value. Sequence: A removes B (copy Y); B hides this from C; the person removes D on C, whose list shows B, so copy W has a grant for B; B writes W's zone key record again with a random replaced copy; A finds its grant in W as a later grant and stops with "enter the kit code"; the person enters the code that C shows; A enters W, which B reads. Proposed direction (a design choice): a proof of the parent. A removal from copy P writes into the new zone key record a MAC, under a key that is derived from the kit of P, over the new salt and the salt of P. A device that left a copy enters only a copy with a valid proof for its present copy. B can make such a proof only for a copy whose kit it holds. |
+| B2 (blocker) | The guard looks back one copy only. With the sequence of B1 and no change of a record: B hides W from A; the person later makes one more removal on C (copy U replaces W) and does not select B; A finds its grant in U, which replaces a copy that A never left, and enters U; B holds its kit. The same fix as B1. |
+| M1 | When the person makes the new removal of decision 9 on both devices, neither gets the screen of decision 9: each sees a later grant of the other. The person enters each code on the other device; the devices change places, and each deletes the zone that it made, so both zones can be gone. |
+| M2 | The "Yes" path deletes the zone of the old copy when the device made it by a removal of its own. Another device can be in that copy. This is the defect F3 of the version 7 review on a new path. Fix: a move deletes no zone. |
+| M3 | B, with the kit of the second copy, writes commands of its own into that copy; a device of that copy accepts them and uploads them into the third copy. The limit "Two removals of one copy" says only that B reads. |
+| m1 | B can cause the screen of decision 9 at any time with a kit of its own and a replaced copy that A left; the screen tells the person to remove again. Not in Limits. |
+| m2 | "Each removed device is already out of this copy" cannot be checked by the device. |
+| m3 | Decision 6.2 says "at least one" device; decision 9 allows none. |
+| m4 | The requirement "Upload only under the key of the iCloud copy" does not agree with decision 8 for a refused record, a later grant, and a stored stop. |
+| m5 | The goal "one kit code and one answer" is not true for two removals. |
+| m6 | Without the kit, a device cannot check the replaced copy in a zone key record, so the choice between the screen of decision 9 and the stop text depends on a value that B controls. |
+| m7 | Step 9 does not say that a device record that B deleted counts as not confirmed. |
+| m8 | The "conflict rule of today" for a side store is a save with `allKeys`; decision 17 needs a policy for each record type. |
+| m9 | The Context statement on `keyRing` is not exact: a stored key of epoch 1 of the old copy wins over the new key. |
+| m10 | No order for a kit proof on a device whose own removal is after step 6. |
+| m11 | The Keychain item and the sync state are two stores; a stop between the two writes leaves new keys with the old sync state. |
+| m12 | No scenario for the sequences of B1, B2, M1, and M2, and for a device that is two removals behind. |
+| m13 | The limit "A device that is hostile before its removal" does not name commands that it wrote before step 1. |
+| m14 | When B deletes the zone of a complete copy, a device of that copy cannot make its zone again; the way out is a deletion of each copy. |
+| m15 | Today `acknowledged` drops a `serverRecordChanged` result with no error, so a command under a name that is taken is tried again without end. Decision 17 must handle this result. |
+| m16 | The two placeholders for the review result (now filled). |
 
-The review did not read proposal.md, did not check the default save policy of
-`CKDatabase.save(_:)`, and observed nothing on live services (task 2.4).
+The review did not read proposal.md in detail and ran no check on live services (task 2.4).

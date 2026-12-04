@@ -18,7 +18,8 @@ proof of the new kit. Version 5 answers the review of version 4. Version 6 limit
 kit that the device never held, because the removed device holds each earlier kit. Version 7 checks
 the proof against a key record in the zone of the copy, because the removed device can replace
 the key record in the default zone at any time. Version 8 answers the local defects that the
-review of version 7 found.
+review of version 7 found. Version 9 removes the order of two removals of one copy: a device never
+enters a copy that replaces a copy that it left.
 
 ## What Changes
 
