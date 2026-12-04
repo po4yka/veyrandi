@@ -38,7 +38,11 @@ public struct NativePersonalAPIIssued: Hashable, Sendable {
 
 public struct NativePersonalAPIStore: Sendable {
     let url: URL
-    public init(url: URL) { self.url = url }
+    public let seal: NativeAutomationSeal?
+    public init(url: URL, seal: NativeAutomationSeal? = nil) {
+        self.url = url
+        self.seal = seal
+    }
 
     public func grants() -> [NativePersonalAPIGrant] {
         do {
@@ -56,7 +60,9 @@ public struct NativePersonalAPIStore: Sendable {
 
     private func stored() throws -> [NativePersonalAPIGrant] {
         guard FileManager.default.fileExists(atPath: url.path) else { return [] }
-        return try JSONDecoder().decode([NativePersonalAPIGrant].self, from: Data(contentsOf: url))
+        let file = try Data(contentsOf: url)
+        return try JSONDecoder().decode(
+            [NativePersonalAPIGrant].self, from: seal?.open(file, as: Self.purpose) ?? file)
     }
 
     public func issue(
@@ -151,7 +157,13 @@ public struct NativePersonalAPIStore: Sendable {
         var coordinationError: NSError?
         var outcome: Result<Void, any Error>?
         NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &coordinationError) { _ in
-            outcome = Result { try write(edit(stored())) }
+            outcome = Result {
+                do {
+                    try write(edit(stored()))
+                } catch NativeAutomationSealError.invalid {
+                    try write(edit([]))
+                }
+            }
         }
         if let coordinationError { throw coordinationError }
         guard let outcome else { throw CocoaError(.fileWriteUnknown) }
@@ -160,9 +172,13 @@ public struct NativePersonalAPIStore: Sendable {
 
     private func write(_ grants: [NativePersonalAPIGrant]) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(grants).write(to: url, options: [.atomic, .completeFileProtection])
+        let payload = try JSONEncoder().encode(grants)
+        try (seal?.seal(payload, as: Self.purpose) ?? payload).write(
+            to: url, options: [.atomic, .completeFileProtection])
         try exclude(url)
     }
+
+    private static let purpose = "grants"
 }
 
 public struct NativePersonalAPIRecord: Hashable, Sendable, Codable {
