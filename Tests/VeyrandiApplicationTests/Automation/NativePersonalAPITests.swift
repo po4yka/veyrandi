@@ -46,6 +46,30 @@ struct NativePersonalAPITests {
         #expect(store.grants().map(\.id) == [next.grant.id])
         counter.withLock { $0 -= 1 }
         #expect(store.grants().map(\.id) == [next.grant.id])
+        #expect(counter.withLock { $0 } == 3)
+        counter.withLock { $0 -= 1 }
+        let lagged = try Data(contentsOf: url)
+        try store.revoke(next.grant.id, at: now)
+        try lagged.write(to: url)
+        #expect(store.grants().isEmpty)
+    }
+
+    @Test("A grant file gives no access and takes no change when the generation number cannot be read")
+    func unreadableGeneration() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "api-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let key: @Sendable () -> Data = { Data(repeating: 7, count: 32) }
+        let issued = try NativePersonalAPIStore(url: url, seal: NativeAutomationSeal(key: key))
+            .issue(name: "Synthetic script", scope: .read, lifetime: .days(30), at: now)
+        let saved = try Data(contentsOf: url)
+        let store = NativePersonalAPIStore(
+            url: url,
+            seal: NativeAutomationSeal(
+                key: key, generation: .init(read: { throw NativeAutomationSealError.unavailable }, write: { _ in })))
+        #expect(store.grants().isEmpty)
+        #expect(throws: NativePersonalAPIError.unknown) { try store.authorize(issued.token, for: .read, at: now) }
+        #expect(throws: NativeAutomationSealError.unavailable) { try store.revoke(issued.grant.id, at: now) }
+        #expect(try Data(contentsOf: url) == saved)
     }
 
     @Test("A grant name has a limit in bytes, because the name goes into each imported record")

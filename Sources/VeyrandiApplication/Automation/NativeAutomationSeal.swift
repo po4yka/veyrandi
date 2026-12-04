@@ -41,12 +41,14 @@ public struct NativeAutomationSeal: Sendable {
         try generation?.write(next)
     }
 
-    public func openLatest(_ file: Data, as purpose: String) throws -> Data {
-        let body = try open(file, as: purpose)
+    public func openLatest(as purpose: String, read: () throws -> Data) throws -> Data {
+        let last = try generation?.read() ?? 0
+        let body = try open(read(), as: purpose)
         let width = MemoryLayout<UInt64>.size
         guard body.count >= width else { throw NativeAutomationSealError.invalid }
         let found = body.prefix(width).reduce(UInt64(0)) { $0 << 8 | UInt64($1) }
-        guard try found >= (generation?.read() ?? 0) else { throw NativeAutomationSealError.invalid }
+        guard found >= last else { throw NativeAutomationSealError.invalid }
+        if found > last { try generation?.write(found) }
         return Data(body.dropFirst(width))
     }
 

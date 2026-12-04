@@ -60,9 +60,9 @@ public struct NativePersonalAPIStore: Sendable {
 
     private func stored() throws -> [NativePersonalAPIGrant] {
         guard FileManager.default.fileExists(atPath: url.path) else { return [] }
-        let file = try Data(contentsOf: url)
+        let file = { try Data(contentsOf: url) }
         return try JSONDecoder().decode(
-            [NativePersonalAPIGrant].self, from: seal?.openLatest(file, as: Self.purpose) ?? file)
+            [NativePersonalAPIGrant].self, from: seal?.openLatest(as: Self.purpose, read: file) ?? file())
     }
 
     public func issue(

@@ -23,14 +23,19 @@ Checks of 2026-12-04 on branch `fix/mac-security-hardening`, base `2ec528d86`. L
 | Check | Command | Exit | Result |
 | --- | --- | --- | --- |
 | Package tests | `build-gate -- swift test --jobs 4 --filter 'NativeAgent\|NativePersonalAPI\|VeyrandiCLIAgentTests'` (`rollback-tests.log`) | 0 | 133 tests passed. "Earlier grant file": `NativePersonalAPITests` "An earlier signed grant file is refused after a newer one, and the next token replaces it". |
-| Lint | `mise exec -- ./tools/lint.sh` (`lint-2.log`) | 0 | passed |
+| Package tests after the review | the same command (`rollback-tests-2.log`) | 0 | 134 tests passed, with the new test "A grant file gives no access and takes no change when the generation number cannot be read". |
+| Lint | `mise exec -- ./tools/lint.sh` (`lint-3.log`) | 0 | passed |
 | Signed Mac build | `build-gate -- xcodebuild -scheme VeyrandiMac -allowProvisioningUpdates build` with the local team (`mac-signed-build.log`) | 65 | failed before compilation: this Mac is not registered in the developer account, so no provisioning profile exists. Tasks 2.3 and 3.3 stay open. |
 
 ## Review
 
 An independent reviewer read the patch. Applied: the 20-entity rule counts each affected entity; the owner check passes without a prompt only when the Mac has no password; one owner check runs at a time; a grant file with a wrong tag is replaced at the next token or revocation; a log file that SQLite removes during the protection check does not fail the open.
 
+A second reviewer read the generation number patch. Applied: a read stores a larger number that it finds, so a write after an interrupted write gets a new number; a read takes the Keychain number before the file; a Keychain answer with no data is an error. Not applied: a signed grant file in the format before the generation number is not replaced, because no signed build wrote one.
+
 ## Gaps
+
+- When the Keychain write fails after the file write, the person sees an error although the file holds the change. The next read stores the number.
 
 - No test shows the system prompt of the owner check: the desktop UI tests run a debug build with the test book variable, which skips the check. The scenarios "Show a hidden book" and "Show the recovery kit" have no automated test.
 - The Keychain key (`NativeAutomationKeychain`) has no test. An ad-hoc local build has no data-protection Keychain, and no signed Mac build was made. The entitlements of the agent-mode process for that Keychain item are not verified.

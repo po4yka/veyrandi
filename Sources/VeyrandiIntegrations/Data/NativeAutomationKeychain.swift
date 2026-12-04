@@ -24,7 +24,9 @@ public enum NativeAutomationKeychain {
         query[kSecMatchLimit] = kSecMatchLimitOne
         var result: CFTypeRef?
         switch SecItemCopyMatching(query as CFDictionary, &result) {
-        case errSecSuccess: return result as? Data
+        case errSecSuccess:
+            guard let data = result as? Data else { throw NativeAutomationSealError.unavailable }
+            return data
         case errSecItemNotFound: return nil
         default: throw NativeAutomationSealError.unavailable
         }
