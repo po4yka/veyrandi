@@ -71,6 +71,7 @@
     struct NativeAnalyticsCashFlowPage: View {
         let session: NativeAnalyticsSession
         @Environment(\.locale) private var locale
+        @Figures private var figures
         @State private var motion = NativeOverviewChartMotion()
 
         var body: some View {
@@ -79,9 +80,12 @@
                     Section {
                         Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                        figure("Income", report.income, estimated: report.estimate.income)
-                        figure("Expense", report.expense, estimated: report.estimate.expense)
-                        figure("Difference", report.difference, estimated: report.estimate.difference, signed: true)
+                        let block = NativeAnalyticsHours.of(report, figures.basis)?.texts(figures)
+                        figure("Income", report.income, estimated: report.estimate.income, time: block?[0])
+                        figure("Expense", report.expense, estimated: report.estimate.expense, time: block?[1])
+                        figure(
+                            "Difference", report.difference, estimated: report.estimate.difference, signed: true,
+                            time: block?[2])
                     }
                     if let snapshot = session.snapshots.snapshot {
                         Section {
@@ -109,7 +113,9 @@
                     NavigationLink(
                         value: ShellRoute.analytics(.periodRecords(start: row.period.start, end: row.period.end))
                     ) {
-                        periodRow(row)
+                        periodRow(
+                            row,
+                            time: NativeAnalyticsHours.of(report, period: row.period, figures.basis)?.texts(figures))
                     }
                 }
             } header: {
@@ -121,26 +127,40 @@
         }
 
         private func figure(
-            _ title: LocalizedStringKey, _ value: ExactQuantity?, estimated: Bool, signed: Bool = false
+            _ title: LocalizedStringKey, _ value: ExactQuantity?, estimated: Bool, signed: Bool = false,
+            time: (shown: String, spoken: String)?
         ) -> some View {
             LabeledContent {
-                OverviewAmount(money: OverviewPresentation.money(value), signed: signed, estimated: estimated)
+                OverviewAmount(
+                    money: OverviewPresentation.money(value), signed: signed, estimated: estimated,
+                    time: time.map { NativeAnalyticsText.approximate($0, estimated: estimated, locale: locale) })
             } label: {
                 Text.shell(title)
             }
         }
 
-        private func periodRow(_ row: NativeAnalyticsPeriodRow) -> some View {
+        private func periodRow(_ row: NativeAnalyticsPeriodRow, time: [(shown: String, spoken: String)]?) -> some View {
             LabeledContent {
                 OverviewAmount(
-                    money: OverviewPresentation.money(row.difference), signed: true, estimated: row.estimate.difference)
+                    money: OverviewPresentation.money(row.difference), signed: true, estimated: row.estimate.difference,
+                    time: time.map {
+                        NativeAnalyticsText.approximate($0[2], estimated: row.estimate.difference, locale: locale)
+                    })
             } label: {
                 Text(verbatim: OverviewPresentation.period(row.period, locale: locale))
                 HStack(spacing: 12) {
                     Text.shell("Expense")
-                    OverviewAmount(money: OverviewPresentation.money(row.expense), estimated: row.estimate.expense)
+                    OverviewAmount(
+                        money: OverviewPresentation.money(row.expense), estimated: row.estimate.expense,
+                        time: time.map {
+                            NativeAnalyticsText.approximate($0[1], estimated: row.estimate.expense, locale: locale)
+                        })
                     Text.shell("Income")
-                    OverviewAmount(money: OverviewPresentation.money(row.income), estimated: row.estimate.income)
+                    OverviewAmount(
+                        money: OverviewPresentation.money(row.income), estimated: row.estimate.income,
+                        time: time.map {
+                            NativeAnalyticsText.approximate($0[0], estimated: row.estimate.income, locale: locale)
+                        })
                 }
                 .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
             }

@@ -6,10 +6,29 @@
     struct NativePurchaseText {
         let locale: Locale
         let hidden: Bool
+        var figures: FigureRenderer?
+        var today: FinancialDate?
 
         func money(_ value: Money?) -> String {
             guard let value, !hidden else { return "" }
             return Localizer(locale: locale).money(value)
+        }
+
+        func amount(_ value: Money, on day: FinancialDate? = nil, as meaning: NativeFigure.Meaning = .cost) -> (
+            shown: String, spoken: String
+        ) {
+            if !hidden, let time = figures?.text(value, on: day ?? today, as: meaning) { return time }
+            let text = money(value)
+            return (text, text)
+        }
+
+        func shown(_ value: Money, as meaning: NativeFigure.Meaning = .cost) -> String {
+            amount(value, as: meaning).shown
+        }
+
+        func total(_ prices: [Money]) -> (shown: String, spoken: String)? {
+            guard !hidden, let today, let basis = figures?.basis else { return nil }
+            return basis.total(prices.map { ($0, today) }).map { Localizer(locale: locale).figure($0, as: .cost) }
         }
 
         func signed(_ value: Money) -> String {
@@ -34,6 +53,20 @@
 
         func instant(_ value: Date) -> String {
             value.formatted(.dateTime.locale(locale).day().month().hour().minute())
+        }
+    }
+
+    @propertyWrapper
+    struct PurchaseText: DynamicProperty {
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
+
+        var wrappedValue: NativePurchaseText {
+            .init(
+                locale: locale, hidden: hidden, figures: figures,
+                today: NativeFinancialDay.current(referenceDate))
         }
     }
 

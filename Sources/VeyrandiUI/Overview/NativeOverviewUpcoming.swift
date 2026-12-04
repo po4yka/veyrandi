@@ -92,6 +92,7 @@
         @Environment(\.amountsHidden) var hidden
         @Environment(\.locale) var locale
         @Environment(\.dynamicTypeSize) private var textSize
+        @Figures private var figures
         var title: String {
             guard let eventID = item.eventID,
                 let event = ledger.book?.events.first(where: { $0.id == eventID })
@@ -138,13 +139,19 @@
                 rowLayout {
                     descriptiveText
                     if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
-                    LumenMoneyText(money: item.amount, size: .row, estimated: item.isEstimated).layoutPriority(1)
+                    LumenMoneyText(money: item.amount, size: .row, estimated: item.isEstimated, time: lifeTime)
+                        .layoutPriority(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, 8)
             .frame(minHeight: 58)
             .contentShape(.rect)
+        }
+
+        private var lifeTime: (shown: String, spoken: String)? {
+            guard let amount = item.amount, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            return figures.text(amount, on: min(item.date, today), as: item.recordPurpose == .income ? .income : .cost)
         }
 
         private var rowLayout: AnyLayout {

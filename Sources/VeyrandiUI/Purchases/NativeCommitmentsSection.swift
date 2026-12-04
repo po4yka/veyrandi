@@ -7,7 +7,6 @@
         let session: NativePurchaseSession
         let present: (NativePurchaseSheet) -> Void
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currency
@@ -31,7 +30,7 @@
             }
         }
 
-        private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
+        @PurchaseText private var text
 
         private var visible: [NativeSpendingCommitment] {
             session.book.commitments.filter { !$0.isDeleted(at: Date()) }
@@ -47,7 +46,8 @@
                 Button {
                     present(.commitment(commitment))
                 } label: {
-                    describe(commitment.effectiveRule(at: Date()) ?? commitment.rule)
+                    let rule = commitment.effectiveRule(at: Date()) ?? commitment.rule
+                    describe(rule).accessibilityLabel(describe(rule, spoken: true))
                 }
                 if commitment.effectiveRule(at: Date()) == nil { Text.shell("Paused").font(.footnote) }
                 capStatus(commitment)
@@ -66,20 +66,22 @@
             }
         }
 
-        func describe(_ rule: NativeCommitmentRule) -> Text {
+        func describe(_ rule: NativeCommitmentRule, spoken: Bool = false) -> Text {
             switch rule {
             case .waitAtOrAbove(let amount, let days):
-                return Text.shell("Wait \(days) days at or above \(shown(amount))")
+                return Text.shell("Wait \(days) days at or above \(shown(amount, spoken: spoken))")
             case .cap(let category, let period, let limit):
                 let name = NativePurchaseCatalog.categoryName(category, in: ledger.book) ?? ""
                 return period == .weekly
-                    ? Text.shell("\(name): at most \(shown(limit)) a week")
-                    : Text.shell("\(name): at most \(shown(limit)) a month")
+                    ? Text.shell("\(name): at most \(shown(limit, spoken: spoken)) a week")
+                    : Text.shell("\(name): at most \(shown(limit, spoken: spoken)) a month")
             }
         }
 
-        private func shown(_ amount: Money) -> String {
-            hidden ? NativeBudgetWarningText.hiddenAmount : text.money(amount)
+        private func shown(_ amount: Money, spoken: Bool = false) -> String {
+            guard !hidden else { return NativeBudgetWarningText.hiddenAmount }
+            let value = text.amount(amount)
+            return spoken ? value.spoken : value.shown
         }
 
         private func capProgress(_ commitment: NativeSpendingCommitment) -> NativeCapStatus? {

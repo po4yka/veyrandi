@@ -4,9 +4,32 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    struct NativeMonthStoryHours: Hashable, Sendable {
+        let income: ExactRational?
+        let spending: ExactRational?
+        let categories: [EntityID<VeyrandiCore.Category>?: ExactRational]
+        let weeks: [Int: ExactRational]
+
+        init(story: NativeMonthStory, parts: NativeLifeTimeReportParts, lifeTime: NativeLifeTime) {
+            let flow = lifeTime.flow(parts.parts)
+            income = parts.incomeComplete ? flow.income : nil
+            spending = parts.expenseComplete ? flow.expense : nil
+            categories = parts.expenseComplete ? flow.categories : [:]
+            var weeks: [Int: ExactRational] = [:]
+            for week in story.weeks where week.covered && parts.expenseComplete {
+                let inWeek = parts.parts.filter {
+                    $0.kind != .income && (week.firstDay...week.lastDay).contains($0.date.day)
+                }
+                weeks[week.firstDay] = lifeTime.flow(inWeek).expense
+            }
+            self.weeks = weeks
+        }
+    }
+
     struct NativeMonthStoryLife: Hashable {
         let parts: NativeLifeTimeReportParts
         let estimated: Bool
+        var hours: NativeMonthStoryHours?
     }
 
     struct NativeStoryBody: View {
@@ -15,11 +38,34 @@
         @Environment(\.locale) private var locale
         @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.nativeAnalytics) private var analytics
+        @Figures private var figures
         @Environment(ShellState.self) private var shell: ShellState?
 
         private var localizer: Localizer { Localizer(locale: locale) }
 
-        private func span(_ quantity: ExactQuantity) -> Text {
+        private var flowTimes: [(shown: String, spoken: String)]? {
+            life?.hours.flatMap {
+                figures.texts([
+                    NativeFigure(.hours($0.income), as: .income), NativeFigure(.hours($0.spending), as: .cost),
+                ])
+            }
+        }
+
+        private func categoryTime(_ top: NativeOverviewCategory) -> (shown: String, spoken: String)? {
+            life?.hours.flatMap { hours in
+                hours.categories[top.categoryID].flatMap { figures.text(NativeFigure(.hours($0), as: .cost)) }
+            }
+        }
+
+        private var weekTimes: [Int: (shown: String, spoken: String)]? {
+            guard let weeks = life?.hours?.weeks, weeks.count == story.weeks.filter(\.covered).count else { return nil }
+            let keys = weeks.keys.sorted()
+            return figures.texts(keys.map { NativeFigure(.hours(weeks[$0]), as: .cost) })
+                .map { Dictionary(uniqueKeysWithValues: zip(keys, $0)) }
+        }
+
+        private func span(_ quantity: ExactQuantity, time: (shown: String, spoken: String)? = nil) -> Text {
+            if let time { return Text(verbatim: time.shown).foregroundStyle(Color.primary).monospacedDigit() }
             guard let money = OverviewPresentation.money(quantity) else { return Text.shell("Unavailable") }
             return Text(verbatim: localizer.money(money)).foregroundStyle(Color.primary).monospacedDigit()
         }
@@ -59,7 +105,7 @@
                         NativeOverviewSourceRecords(eventIDs: week.records, title: "Operations")
                     } label: {
                         LabeledContent {
-                            span(week.spending)
+                            span(week.spending, time: weekTimes?[week.firstDay])
                         } label: {
                             Text.shell("Week with the most expense")
                         }
@@ -99,16 +145,20 @@
         }
 
         private var flow: some View {
-            VStack(alignment: .leading, spacing: 12) {
+            let spent = span(story.spending, time: flowTimes?.last)
+            return VStack(alignment: .leading, spacing: 12) {
                 Text(
-                    "You earned \(span(story.income)) and spent \(span(story.spending)).",
+                    "You earned \(span(story.income, time: flowTimes?.first)) and spent \(spent).",
                     bundle: VeyrandiTypography.localizationBundle
                 )
                 .modifier(NativeStoryParagraph())
                 NativeStoryFlowTracks(story: story)
-                NativeStorySourceRow(title: Text.shell("Income"), count: story.incomeRecords, amount: story.income)
                 NativeStorySourceRow(
-                    title: Text.shell("Spending"), count: story.spendingRecords, amount: story.spending)
+                    title: Text.shell("Income"), count: story.incomeRecords, amount: story.income,
+                    time: flowTimes?.first)
+                NativeStorySourceRow(
+                    title: Text.shell("Spending"), count: story.spendingRecords, amount: story.spending,
+                    time: flowTimes?.last)
             }
         }
 
@@ -121,25 +171,29 @@
                 SummarySentence(chip: chip, trailing: ":", size: .lead) { chipText in
                     let share = Text(verbatim: "\(percent)%").foregroundStyle(Color.primary)
                     return Text(
-                        "\(share) of the spending went to \(chipText): \(span(top.amount)).",
+                        "\(share) of the spending went to \(chipText): \(span(top.amount, time: categoryTime(top))).",
                         bundle: VeyrandiTypography.localizationBundle)
                 }
                 NativeStoryShareStrip(categories: Array(story.categories.prefix(5)), locale: locale)
                 NativeStorySourceRow(
                     title: Text(verbatim: top.name ?? localizer("Uncategorized")),
-                    count: top.eventIDs.count, amount: top.amount)
+                    count: top.eventIDs.count, amount: top.amount, time: categoryTime(top))
             }
+        }
+
+        private func weekSpan(_ week: NativeMonthStory.Week) -> Text {
+            span(week.spending, time: weekTimes?[week.firstDay])
         }
 
         private func busiest(_ week: NativeMonthStory.Week) -> some View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(
-                    "The busiest week was days \(week.firstDay) to \(week.lastDay), with \(span(week.spending)).",
+                    "The busiest week was days \(week.firstDay) to \(week.lastDay), with \(weekSpan(week)).",
                     bundle: VeyrandiTypography.localizationBundle
                 )
                 .modifier(NativeStoryParagraph())
                 NativeStoryWeekColumns(weeks: story.weeks, locale: locale)
-                NativeStoryWeekSources(weeks: story.weeks)
+                NativeStoryWeekSources(weeks: story.weeks, times: weekTimes)
             }
         }
     }
@@ -158,6 +212,7 @@
         let title: Text
         let count: Int
         let amount: ExactQuantity
+        var time: (shown: String, spoken: String)?
 
         var body: some View {
             HStack {
@@ -166,7 +221,7 @@
                     Text.shell("\(count) records").font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
                 Spacer()
-                OverviewAmount(money: OverviewPresentation.money(amount))
+                OverviewAmount(money: OverviewPresentation.money(amount), time: time)
             }
             .accessibilityElement(children: .combine)
         }
@@ -174,12 +229,13 @@
 
     private struct NativeStoryWeekSources: View {
         let weeks: [NativeMonthStory.Week]
+        let times: [Int: (shown: String, spoken: String)]?
         var body: some View {
             ForEach(weeks.filter(\.covered), id: \.firstDay) { week in
                 HStack {
                     Text.shell("Days \(week.firstDay) to \(week.lastDay)")
                     Spacer()
-                    OverviewAmount(money: OverviewPresentation.money(week.spending))
+                    OverviewAmount(money: OverviewPresentation.money(week.spending), time: times?[week.firstDay])
                 }
                 .accessibilityElement(children: .combine)
             }

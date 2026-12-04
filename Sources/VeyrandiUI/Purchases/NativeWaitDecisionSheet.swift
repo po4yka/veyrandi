@@ -8,7 +8,6 @@
         let wait: NativePurchaseWait
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
-        @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -67,7 +66,7 @@
             }
         }
 
-        private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
+        @PurchaseText private var text
 
         private var current: NativePurchaseWait { session.book.waits.first { $0.id == wait.id } ?? wait }
 
@@ -92,11 +91,15 @@
             return NativeWaitDecisions.varianceIfAvailable(current, actual: actual)
         }
 
+        private func amountText(_ value: (shown: String, spoken: String)) -> some View {
+            Text(verbatim: value.shown).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                .accessibilityLabel(Text(verbatim: value.spoken))
+        }
+
         private var summary: some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: text.money(current.price)).monospacedDigit()
-                        .foregroundStyle(Lumen.secondaryInk)
+                    amountText(text.amount(current.price))
                 } label: {
                     Text(verbatim: current.name)
                 }
@@ -145,8 +148,7 @@
                         decide(.bought(event: candidate.event))
                     } label: {
                         LabeledContent {
-                            Text(verbatim: text.money(candidate.amount)).monospacedDigit().foregroundStyle(
-                                Lumen.secondaryInk)
+                            amountText(text.amount(candidate.amount, on: candidate.day))
                         } label: {
                             Text(verbatim: candidate.payee ?? text.day(candidate.day))
                             Text(verbatim: text.day(candidate.day))

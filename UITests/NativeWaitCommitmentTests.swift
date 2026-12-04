@@ -52,6 +52,30 @@ final class NativeWaitCommitmentTests: XCTestCase {
         retain("Check with the rule", in: app)
     }
 
+    func testCommitmentShowsItsThresholdInLifeTime() async throws {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Commitment backing", opening: "500"),
+            ShellLaunch.english + ["-native-test-pay-rate", "20", "EUR"])
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
+        let add = app.buttons["native.purchases.commitment.add"]
+        lifeReveal(add, in: app)
+        tapCapsule(add)
+        lifeChoose(
+            app.shellElement("native.purchases.commitment.kind"),
+            option: NSPredicate(format: "label == %@", "Wait before buying"), in: app)
+        lifeType("200", into: app.textFields["native.purchases.commitment.amount"], in: app)
+        app.buttons["native.purchases.commitment.save"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Wait 14 days at")).firstMatch
+        lifeReveal(row, in: app)
+        let inTime = NSPredicate(format: "label CONTAINS %@", "10 hours")
+        await fulfillment(of: [expectation(for: inTime, evaluatedWith: row)], timeout: shellTimeout)
+        XCTAssertFalse(row.label.contains("€"), row.label)
+    }
+
     private func tapCapsule(_ element: XCUIElement) {
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
     }
