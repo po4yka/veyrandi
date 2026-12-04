@@ -51,6 +51,20 @@
             }
         }
 
+        private var flowTime: NativeStoryFlowTime? {
+            guard let hours = life?.hours, let income = hours.income, let spending = hours.spending,
+                let texts = flowTimes, texts.count == 2
+            else { return nil }
+            return NativeStoryFlowTime(income: income, spending: spending, spoken: (texts[0].spoken, texts[1].spoken))
+        }
+
+        private var weekHours: [Int: (hours: ExactRational, spoken: String)]? {
+            guard let hours = life?.hours?.weeks, let times = weekTimes else { return nil }
+            return times.reduce(into: [:]) { result, entry in
+                if let value = hours[entry.key] { result[entry.key] = (value, entry.value.spoken) }
+            }
+        }
+
         private func categoryTime(_ top: NativeOverviewCategory) -> (shown: String, spoken: String)? {
             life?.hours.flatMap { hours in
                 hours.categories[top.categoryID].flatMap { figures.text(NativeFigure(.hours($0), as: .cost)) }
@@ -152,7 +166,7 @@
                     bundle: VeyrandiTypography.localizationBundle
                 )
                 .modifier(NativeStoryParagraph())
-                NativeStoryFlowTracks(story: story)
+                NativeStoryFlowTracks(story: story, time: flowTime)
                 NativeStorySourceRow(
                     title: Text.shell("Income"), count: story.incomeRecords, amount: story.income,
                     time: flowTimes?.first)
@@ -192,7 +206,7 @@
                     bundle: VeyrandiTypography.localizationBundle
                 )
                 .modifier(NativeStoryParagraph())
-                NativeStoryWeekColumns(weeks: story.weeks, locale: locale)
+                NativeStoryWeekColumns(weeks: story.weeks, locale: locale, times: weekHours)
                 NativeStoryWeekSources(weeks: story.weeks, times: weekTimes)
             }
         }

@@ -118,3 +118,20 @@ final class NativeLifeTimeReportsTests: XCTestCase {
         XCTAssertTrue(left.isEmpty, left.joined(separator: " | "))
     }
 }
+
+extension NativeLifeTimeReportsTests {
+    func testTheMonthStoryChartsSpeakTheirValuesInTime() {
+        let app = launch(time: true)
+        open("native.analytics.story.current", in: app)
+        XCTAssertTrue(app.shellElement("native.story.page").waitForExistence(timeout: shellTimeout))
+        for chart in ["Income and spending", "Spending by week"] {
+            let element = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", chart)).firstMatch
+            lifeReveal(element, in: app)
+            XCTAssertTrue(element.waitForExistence(timeout: shellTimeout), chart)
+            let value = element.value as? String ?? ""
+            XCTAssertFalse(value.contains("€"), "\(chart): \(value)")
+            XCTAssertNotNil(value.range(of: "[0-9] (minutes?|hours?|days?)", options: .regularExpression), value)
+        }
+        attach("Month story charts, life time", app)
+    }
+}
