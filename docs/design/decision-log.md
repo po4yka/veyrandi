@@ -390,3 +390,7 @@ The life-time outputs of OpenSpec change `add-life-time-outputs` (stage 4 of the
 ## 2026-12-03
 
 The owner answered the open design questions of the stage 5 review (OpenSpec changes `add-life-time-scenarios` and `refine-life-time-scenarios`). The financial independence line of the purchase check shows the delay with the withdrawal rate and the real return only; the amounts of the scenario are on the Financial independence page. The target shows no fraction digits, because the engine rounds it up to a whole unit. The hidden Financial independence page offers Show amounts, which shows amounts across the app. In the purchase check the shares of remaining life time and of remaining healthy years are rows of their own under Time. The owner kept the `calendar` symbol of the Life time widget and the wording "of your life" of the widget and the reminder (`add-life-time-outputs`).
+
+## 2026-12-04
+
+The owner chose the form of the imported-history mark of analytics (OpenSpec change `add-agent-history-import`, task 4.1) from three native variants: hollow columns with one bracketed "Imported" label (section 5). A status word and a symbol on each value were rejected.

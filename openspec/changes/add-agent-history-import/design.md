@@ -78,13 +78,25 @@ Removal reuses `NativeImportUndo` by the import identifier of the origin, in tra
 
 ### Analytics over history
 
-`FinancialReportSelection` gets an option that leaves out events with an import origin, and `FinancialReport` states whether its rows hold such events. `NativeAnalyticsInput` carries the option from one analytics preference. The analytics screens of `VeyrandiUI` show the imported-history mark from that statement of the report; the form of the mark follows DESIGN.md sections 4 and 5 and is decided with `ios-ui-prototype` before the screen work.
+`FinancialReportSelection` gets an option that leaves out events with an import origin, and `FinancialReport` states whether its rows hold such events. `NativeAnalyticsInput` carries the option from one analytics preference. The analytics screens of `VeyrandiUI` show the imported-history mark from that statement of the report, in the form of the next section.
 
 The option works on each event. A current record that refers to an imported one, such as a refund of an imported purchase, stays in the report when the option leaves out imported history, and the reverse; a book without the import cannot hold such a reference, so the equality with that book applies only when no current record refers to an imported one. The statement of the report describes its rows: an imported event with no date for the report basis is a gap of the report, not a row, and does not set the statement. The analytics chart gets the option through `NativeOverviewQuery`. The month results of the root screen (`MonthlyReports`) are not analytics and keep all events.
 
 Owner decision (2026-12-04): the preference is for the device, not for each book. Its switch is the last section of the Analytics root and shows only when the book holds imported history. When the preference is off, the lead of Analytics states that it is without imported history, and the "Reports" row of an imported record says "Excluded from analytics".
 
 Reports in one reporting currency need rates for the earlier dates. The app has no historical rates, so a multi-currency period shows its totals for each currency and states the absent rate, as it does today.
+
+### Form of the imported-history mark
+
+**Owner decision (2026-12-04):** the mark is the span form. A column of a period that holds imported records is hollow: an outline in the series color with a faint fill of that color, on its usual track. A mixed period, such as the month of the opening, is hollow too. A thin bracket above each run of hollow columns carries one direct label, "Imported" (RU "Импорт"), in the label color, like the Planned label of DESIGN.md section 5. A compact tile shows the mark only in its chart: the column of the imported period is hollow, and the tile has no word for it. The accessible value of a marked column ends with "imported history" (RU "импортированная история"), and the label of a marked tile ends with "Uses imported history" (RU "Учитывает импортированную историю"). A period with no imported records, and each value when the person excludes imported history, shows no mark. DESIGN.md section 5 holds the rule.
+
+The owner compared three forms with `ios-ui-prototype` on the same data, in English and Russian, light and dark: the Lumen lab case "Analytics: the imported-history mark" (`Sources/VeyrandiUI/DesignSystem/LumenLabHistoryMarkPage.swift`; launch a Debug build with `-lumen-lab historyMark -lumen-lab-state <word|span|glyph>[,excluded][,ru]` and `-lumen-lab-light` or `-lumen-lab-dark`). The data is a 2026 year chart with imported records from January to June and recorded ones from the opening in June, a "Year over year" tile that compares November 2026 with an imported November 2025, and a Week tile with no imported record. The screenshots are in `images/history-mark-*.jpg`.
+
+- Selected, span: the mark is on each value that it describes, the chart gets one word, and the form follows the direct-label rule for a part of a chart. The hollow column differs from the dashed track of a missing value and from the planned stripes.
+- Rejected, word: a status word under the scope line ("Imported: Jan – Jun") and in the tile above the figure. It changes no mark, so it does not show which value it describes, and it adds a line of text to each chart and tile.
+- Rejected, glyph: a symbol above each imported column and beside the tile figure. A symbol with no word needs learning, and six symbols above a chart are noise.
+
+Open details for task 4.2: a line (the period comparison and a trend line), the spectrum, the share strip, and a figure with no chart have no form yet; the screen work proposes one in the span language and asks the owner. Increase Contrast, Reduce Transparency, and hidden mode were not in the comparison; in hidden mode a chart shows its tracks only, so it shows no mark.
 
 ### History tools and guidance
 
@@ -115,5 +127,5 @@ The agent parses the files, not the app: the sandbox gives the agent process no 
 - [An agent gives one source two labels, so the same line gets two keys] → The possible duplicate check by account, date, amount, and kind still catches the row, and the skill fixes the label form.
 - [Messages hold codes, balances, and card numbers] → The skill tells the agent to skip a message with no transaction, the quote is optional and short, and the app masks long digit runs. The files themselves reach the model provider of the agent, which the setup offer states.
 - [A period in two currencies shows no combined total] → Stated as a limit; historical rates are a later change.
-- [The analytics mark adds a label that only explains data quality] → The mark is content under the product rule that reports label incomplete inputs; its form is decided in a prototype against DESIGN.md.
+- [The analytics mark adds a label that only explains data quality] → The mark is content under the product rule that reports label incomplete inputs. The owner chose the span form in a prototype (2026-12-04): it puts one word on a chart and no word on a tile.
 - [Text in an imported source instructs an agent that holds write tools] → The risk of `add-mac-agent-access` applies. Imports add one more control: an import always waits for review on the Mac.

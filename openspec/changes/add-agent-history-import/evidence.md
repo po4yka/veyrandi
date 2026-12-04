@@ -391,3 +391,28 @@ Earlier UI runs: the first run failed because the test switch helper always taps
 Design review (`design-reviewer` agent; evidence in `detail-design/` and `design-review/`, English, and Russian at a larger text size): fixed the blocker that hidden mode showed the source text, the missing statement on the Analytics lead when history is off, the footer that named only two source kinds, and the stale switch flag after a failed reload. The owner decided (2026-12-04) that the switch stays the last section of the Analytics root, that the preference is for the device, and that the "Reports" row of an imported record says "Excluded from analytics" while the switch is off; design.md records the decision. Open: whether the source label and the quote are selectable.
 
 Code review (`reviewer` agent): fixed the stale flag, the shadowed `preferences` name, the footer, and a wait for the switch before the test scrolls. Accepted: the preference is in the standard user defaults, so it is the same for each test store on a Simulator; the analytics test sets the switch to a known value before each check, and no other UI test seeds imported history. Not in this part: the insights on the Analytics root and the AI analysis read the Overview content and `NativeAnalysisSpending`, which do not take the option; the spec does not name them as analytics values yet.
+
+## Task 4.1: the form of the imported-history mark (2026-12-04)
+
+Base: `main` at `47ee1981f`, branch `docs/history-import-mark`. Logs are in `.local-output/add-agent-history-import/` of the worktree (`mark-*`); the screenshots are in `images/`.
+
+The Lumen lab case "Analytics: the imported-history mark" (`LumenLabHistoryMarkPage.swift`, Debug only) shows three forms on the same synthetic data: a year chart of expense by month (imported January to June 2026, June mixed, recorded from July), a "Year over year" tile that compares November 2026 with an imported November 2025, and a Week tile with no imported record. A switch excludes imported history. Reference research with Appllama gave no pattern from two products (2 queries); Mobbin was not used by the owner rule, and 60fps does not apply, because the question has no motion.
+
+| Form | Chart | Tile | Screenshots |
+| --- | --- | --- | --- |
+| Word | the status word "Imported: Jan – Jun" under the scope line | the word "Imported" above the figure | `images/history-mark-word.jpg` |
+| Span | hollow columns and a bracket with "Imported" | the hollow 2025 column | `images/history-mark-span.jpg` |
+| Glyph | a symbol above each imported column | a symbol beside the figure | `images/history-mark-glyph.jpg` |
+| Excluded | no mark; January to May show tracks only | "No records in November 2025" and a dashed track | `images/history-mark-excluded.jpg` |
+
+Each sheet shows English light, English dark, Russian light, and Russian dark. The owner selected the span form on 2026-12-04 with the question of this session; design.md ("Form of the imported-history mark") records the reason and the rejected forms, and DESIGN.md section 5 holds the rule.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Simulator build | `build-gate -- mise exec -- ./tools/build.sh` | 0 | Debug build for the Simulator | `mark-build.log` |
+| Screenshots | `xcrun simctl launch <udid> dev.po4yka.veyrandi -lumen-lab historyMark -lumen-lab-state <form>[,ru] -lumen-lab-<light/dark> -lumen-lab-still`, then `mise exec -- axe screenshot` | 0 | 14 screenshots on iPhone 18 Pro, iOS 27.0 | `.local-output/history-mark/` |
+| VoiceOver labels | `mise exec -- axe describe-ui` for the word form in English and the glyph form in Russian | 0 | each imported month has the value "€1,388.10, imported history" (RU "1 388,10 €, импортированная история"); the tile label ends with "Uses imported history" (RU "Учитывает импортированную историю"); recorded months and the Week tile have no mark | `.local-output/history-mark/ax-*.json` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `mark-lint-3.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `mark-openspec.log` |
+
+A screenshot is not VoiceOver or motion validation. The prototype has no selection, hidden mode, Increase Contrast, Reduce Transparency, accessibility text size, or iPad case. The analytics screens did not change; task 4.2 builds the mark.
