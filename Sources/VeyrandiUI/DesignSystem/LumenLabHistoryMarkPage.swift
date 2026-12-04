@@ -3,24 +3,6 @@
         import SwiftUI
         import VeyrandiCore
 
-        enum LumenLabHistoryMark: String, CaseIterable, Identifiable, Sendable {
-            case word
-            case span
-            case glyph
-
-            var id: String { rawValue }
-
-            var title: String {
-                switch self {
-                case .word: "Word"
-                case .span: "Span"
-                case .glyph: "Glyph"
-                }
-            }
-
-            static let symbol = "clock.arrow.circlepath"
-        }
-
         struct LumenLabHistoryText: Sendable {
             let russian: Bool
 
@@ -72,23 +54,21 @@
         }
 
         struct LumenLabHistoryMarkPage: View {
-            @State private var mark = LumenLabHistoryMarkPage.launched.mark
             @State private var including = LumenLabHistoryMarkPage.launched.including
             @State private var russian = LumenLabHistoryMarkPage.launched.russian
 
-            static var launched: (mark: LumenLabHistoryMark, including: Bool, russian: Bool) {
+            static var launched: (including: Bool, russian: Bool) {
                 let parts = Set(LumenLabLaunch.state.split(separator: ",").map(String.init))
-                let mark = LumenLabHistoryMark.allCases.first { parts.contains($0.rawValue) } ?? .word
-                return (mark, !parts.contains("excluded"), parts.contains("ru"))
+                return (!parts.contains("excluded"), parts.contains("ru"))
             }
 
             var body: some View {
                 let text = LumenLabHistoryText(russian: russian)
                 VStack(alignment: .leading, spacing: Lumen.cardGap) {
-                    LumenLabHistoryChart(mark: mark, including: including, text: text)
+                    LumenLabHistoryChart(including: including, text: text)
                     Grid(horizontalSpacing: Lumen.cardGap, verticalSpacing: Lumen.cardGap) {
                         GridRow {
-                            LumenLabHistoryYearTile(mark: mark, including: including, text: text)
+                            LumenLabHistoryYearTile(including: including, text: text)
                             LumenLabHistoryWeekTile(text: text)
                         }
                     }
@@ -99,13 +79,6 @@
 
             private var controls: some View {
                 VStack(alignment: .leading, spacing: 12) {
-                    Picker(selection: $mark) {
-                        ForEach(LumenLabHistoryMark.allCases) { Text(verbatim: $0.title).tag($0) }
-                    } label: {
-                        Text(verbatim: "Mark")
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("lumenLab.historyMark.variant")
                     Toggle(isOn: $including) { Text(verbatim: "Include imported history") }
                         .accessibilityIdentifier("lumenLab.historyMark.including")
                     Toggle(isOn: $russian) { Text(verbatim: "Russian") }
@@ -166,7 +139,6 @@
         }
 
         struct LumenLabHistoryChart: View {
-            let mark: LumenLabHistoryMark
             let including: Bool
             let text: LumenLabHistoryText
             @ScaledMetric(relativeTo: .caption) private var plotHeight: CGFloat = 170
@@ -175,27 +147,14 @@
             private var marked: [LumenLabHistoryMonth] { months.filter { $0.marked(including: including) } }
             private var largest: Decimal { months.map { $0.total(including: true) }.max() ?? 1 }
 
-            private var span: String? {
-                guard let first = marked.first, let last = marked.last else { return nil }
-                let name = { (month: LumenLabHistoryMonth) in
-                    text.month(month.index) { $0.shortStandaloneMonthSymbols }
-                }
-                return "\(name(first)) \u{2013} \(name(last))"
-            }
-
             var body: some View {
                 VStack(alignment: .leading, spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
                         LumenLabHistoryHeader(title: text("Expense by month", "Расходы по месяцам"))
                         Text(verbatim: text("2026, in progress", "2026, идёт"))
                             .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
-                        if mark == .word, let span {
-                            Text(verbatim: "\(text("Imported", "Импорт")): \(span)")
-                                .font(.subheadline).foregroundStyle(.primary)
-                        }
                     }
-                    if mark == .span, let span { bracket(span) }
-                    if mark == .glyph, !marked.isEmpty { glyphs }
+                    if !marked.isEmpty { bracket }
                     plot
                     labels
                 }
@@ -211,7 +170,7 @@
                 HStack(spacing: 0) {
                     ForEach(months) { month in
                         LumenLabHistoryColumn(
-                            fraction: fraction(month), hollow: mark == .span && month.marked(including: including)
+                            fraction: fraction(month), hollow: month.marked(including: including)
                         )
                         .frame(maxWidth: .infinity)
                         .accessibilityElement()
@@ -241,19 +200,7 @@
                 .accessibilityHidden(true)
             }
 
-            private var glyphs: some View {
-                HStack(spacing: 0) {
-                    ForEach(months) { month in
-                        Image(systemName: LumenLabHistoryMark.symbol)
-                            .font(.caption2.weight(.semibold)).foregroundStyle(Lumen.secondaryInk)
-                            .opacity(month.marked(including: including) ? 1 : 0)
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-                .accessibilityHidden(true)
-            }
-
-            private func bracket(_ span: String) -> some View {
+            private var bracket: some View {
                 let count = CGFloat(months.count)
                 let first = CGFloat(marked.first?.index ?? 0)
                 let last = CGFloat(marked.last?.index ?? 0)
@@ -281,7 +228,6 @@
         }
 
         struct LumenLabHistoryYearTile: View {
-            let mark: LumenLabHistoryMark
             let including: Bool
             let text: LumenLabHistoryText
 
@@ -309,17 +255,8 @@
                     LumenLabHistoryHeader(title: text("Year over year", "Год к году"))
                     Text(verbatim: caption).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                         .fixedSize(horizontal: false, vertical: true)
-                    if mark == .word, including {
-                        Text(verbatim: text("Imported", "Импорт")).font(.footnote.weight(.medium))
-                    }
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(verbatim: figure).font(VeyrandiTypography.font(.summaryCard)).monospacedDigit()
-                            .lineLimit(1).minimumScaleFactor(0.8)
-                        if mark == .glyph, including {
-                            Image(systemName: LumenLabHistoryMark.symbol)
-                                .font(.footnote.weight(.semibold)).foregroundStyle(Lumen.secondaryInk)
-                        }
-                    }
+                    Text(verbatim: figure).font(VeyrandiTypography.font(.summaryCard)).monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
                     columns
                 }
@@ -334,7 +271,7 @@
             private var columns: some View {
                 HStack(alignment: .bottom, spacing: 12) {
                     column(
-                        "2025", fraction: including ? 1 : 0, hollow: mark == .span && including, missing: !including)
+                        "2025", fraction: including ? 1 : 0, hollow: including, missing: !including)
                     column("2026", fraction: (later / earlier).doubleApproximation, hollow: false)
                 }
                 .frame(height: 64)
