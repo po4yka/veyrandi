@@ -1,17 +1,16 @@
 public import Foundation
 
 extension NativeSharingService {
-    public func join(_ link: NativeSharingInvitationLink, at instant: Date) async throws {
+    public func join(_ link: NativeSharingInvitationLink, localBook: Bool, at instant: Date) async throws {
         let previous = try readAccess(link.spaceID)
         let hasKey = try await services.keys.key(spaceID: link.spaceID) != nil
-        if let previous {
-            guard previous.standing != .active || !hasKey else { throw NativeSharingError.alreadyJoined }
-        } else if hasKey {
-            throw NativeSharingError.alreadyJoined
-        }
+        try Self.requireJoinable(previous, hasKey: hasKey, localBook: localBook)
         let preview = try await preview(link, at: instant)
         let sharedZone = try await mapped { try await services.authority.accept(shareURL: link.shareURL) }
         do {
+            if let joined = previous?.sharedZone, joined.owner != sharedZone.owner {
+                throw NativeSharingError.mismatch
+            }
             let directory = try await services.authority.directory(spaceID: link.spaceID, sharedZone: sharedZone)
             guard let grant = directory?.grants[link.invitationID] else { throw NativeSharingError.revoked }
             let terms = try openTerms(
@@ -33,6 +32,19 @@ extension NativeSharingService {
         } catch {
             if !preview.accepted { await leaveAfterFailedJoin(link, sharedZone: sharedZone) }
             throw map(error)
+        }
+    }
+
+    private static func requireJoinable(
+        _ previous: NativeSpaceAccessRecord?, hasKey: Bool, localBook: Bool
+    ) throws {
+        if let previous {
+            guard previous.standing != .active || !hasKey else { throw NativeSharingError.alreadyJoined }
+            guard previous.isMember else { throw NativeSharingError.mismatch }
+        } else if hasKey {
+            throw NativeSharingError.alreadyJoined
+        } else if localBook {
+            throw NativeSharingError.mismatch
         }
     }
 

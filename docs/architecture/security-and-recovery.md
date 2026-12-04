@@ -267,7 +267,11 @@ observation is still necessary before this design can be accepted.
   key of the device, the iCloud copy was deleted and made again with a new key. The
   device uploads nothing and the person joins again with the new kit.
 - **Private books.** A shared book is a new local book with its own space and
-  store. A join does not read or change a private book.
+  store. A join does not read or change a private book. The link names the space,
+  so a join refuses a link for a space that this device holds as a private book
+  or owns. For a shared book that this device left or lost, it refuses a link
+  from another owner zone. Without these checks, a person who knows the space
+  identity could point a local book at a zone and a key of that person.
 
 ## Credentials and external disclosure
 
@@ -293,9 +297,12 @@ automatically expose private records to a participant.
 Personal data API (2026-11-11): a token is 32 random bytes, shown once. The
 device keeps only its SHA-256 digest with a name, the rights (read, or read and
 add), the expiry, and the revocation time, in a protected file that no backup or
-sync holds. The Shortcuts actions check the token before they read the open book
-or open an expense for review. There is no network endpoint; a shortcut that
-sends the result elsewhere is the person's choice.
+sync holds. A token holds the book that was open when the person made it, and
+an action refuses a token for another book. The Shortcuts actions check the
+token before they read the open book or open an expense for review. The read
+action returns the same rows as an export, so it also needs the export right of
+the book. There is no network endpoint; a shortcut that sends the result
+elsewhere is the person's choice.
 
 Agent access (2026-11-27, in work): a grant that the Mac page makes also holds
 one book and one level: read, propose, or edit. A local agent starts the Mac app
@@ -325,6 +332,23 @@ a process that can read that Keychain item. The Shortcuts grant file on iOS and
 the development command-line tool have no tag. Each store file of a book gets
 the complete-until-first-authentication class on a Mac volume that supports
 file protection; another volume keeps FileVault as its only protection at rest.
+
+## Local stores and the device backup
+
+Owner decision (2026-12-04): the local stores stay in the device backup. They
+are SQLite files with no application encryption, in Application Support, with
+the `completeUntilFirstUserAuthentication` protection class. Background sync,
+the Shortcuts capture actions and the widgets read or write them while the
+device is locked, so a stricter class would stop that work. Accepted limits:
+
+- A device backup holds the financial records. An iCloud backup without
+  Advanced Data Protection is not end-to-end encrypted, so the claim that sync
+  does not depend on Advanced Data Protection does not cover the device backup.
+- After the first unlock, the files stay readable to a tool that can read a
+  locked device. The app lock and the hidden amounts change what a screen shows
+  and what the widget snapshot holds. They do not encrypt a store.
+- A person who loses the device and has no sync and no app backup restores the
+  book from the device backup. This is the reason to keep it there.
 
 ## Required implementation evidence
 

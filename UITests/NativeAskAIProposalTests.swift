@@ -69,7 +69,8 @@ extension NativeEntryTests {
     }
 
     func testACloudRequestReviewListsTheTagAndAccountNamesItSends() async {
-        let app = await launchWithRecordAndTag(["-native-test-ai", "ready"])
+        let app = await launchWithRecordAndTag(
+            ["-native-test-ai", "ready"], book: .entrySource.capturedExample.tag("Trip").category("Food"))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("aiAnalysis", in: app)
         app.buttons["native.ai.route.openai"].tap()
@@ -102,6 +103,9 @@ extension NativeEntryTests {
         let accounts = app.shellElement("native.analysis.review.accounts")
         XCTAssertTrue(accounts.exists)
         XCTAssertTrue(accounts.label.contains("Entry source"), accounts.label)
+        let categories = app.shellElement("native.analysis.review.categories")
+        XCTAssertTrue(categories.exists)
+        XCTAssertTrue(categories.label.contains("Food"), categories.label)
         XCTAssertFalse(app.staticTexts["Notes, attachments, locations, tags and other spaces"].exists)
         attachScreen("Cloud review with tag and account names", app: app)
         app.buttons["native.analysis.review.cancel"].tap()

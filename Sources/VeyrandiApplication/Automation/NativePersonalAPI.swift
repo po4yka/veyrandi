@@ -3,7 +3,7 @@ public import Foundation
 import Security
 public import VeyrandiCore
 
-public enum NativePersonalAPIError: Error, Hashable, Sendable { case unknown, expired, revoked, scope }
+public enum NativePersonalAPIError: Error, Hashable, Sendable { case unknown, expired, revoked, scope, book }
 
 public enum NativePersonalAPIScope: String, Codable, Hashable, Sendable, CaseIterable {
     case read, readAndAdd, readAndPropose, readAndEdit
