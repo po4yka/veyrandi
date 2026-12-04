@@ -1,6 +1,40 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Bank message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank message"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщение банка"
+          }
+        }
+      }
+    },
+    "Bank statement" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank statement"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выписка банка"
+          }
+        }
+      }
+    },
     "Check the amounts assigned to the purchases and the refund date." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14,6 +48,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверьте суммы по покупкам и дату возврата."
+          }
+        }
+      }
+    },
+    "Include imported history" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include imported history"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учитывать импортированную историю"
+          }
+        }
+      }
+    },
+    "Inferred by agent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inferred by agent"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Определил агент"
+          }
+        }
+      }
+    },
+    "Other source" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other source"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другой источник"
+          }
+        }
+      }
+    },
+    "Records that an agent added from earlier sources. Overview always counts them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records that an agent added from earlier sources. Overview always counts them."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи, которые агент добавил из прошлых источников. Обзор учитывает их всегда."
           }
         }
       }
@@ -48,6 +150,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подтвердить перевод"
+          }
+        }
+      }
+    },
+    "Source text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source text"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст источника"
           }
         }
       }
@@ -235,6 +354,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Управлять лимитами в ChatGPT"
+          }
+        }
+      }
+    },
+    "Without imported history" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without imported history"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без импортированной истории"
           }
         }
       }

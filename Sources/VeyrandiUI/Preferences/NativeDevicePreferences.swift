@@ -25,6 +25,11 @@ public final class NativeDevicePreferences {
         get { value(Bool.self, forKey: "native.tiltAndTouchEffects") ?? true }
         set { set(newValue, forKey: "native.tiltAndTouchEffects") }
     }
+
+    var includesImportedHistory: Bool {
+        get { value(Bool.self, forKey: "native.analytics.includesImportedHistory") ?? true }
+        set { set(newValue, forKey: "native.analytics.includesImportedHistory") }
+    }
 }
 
 extension EnvironmentValues {
