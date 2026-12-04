@@ -90,12 +90,6 @@ public struct NativeHistoryImportStore: Sendable {
         return try Data(contentsOf: url)
     }
 
-    func partCount(in id: UUID) throws -> Int {
-        let folder = directory(id).appending(path: "parts")
-        guard FileManager.default.fileExists(atPath: folder.path) else { return 0 }
-        return try FileManager.default.contentsOfDirectory(atPath: folder.path).count { $0.hasSuffix(".json") }
-    }
-
     private func partURL(_ index: Int, in id: UUID) -> URL {
         directory(id).appending(path: "parts").appending(path: "\(index).json")
     }
