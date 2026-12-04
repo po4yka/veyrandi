@@ -242,7 +242,7 @@ records and indicate missing or stale valuation/rate inputs.
   Cash flow page has the hollow columns, and the label "Imported" is shown once,
   over the longest run; the same chart on Overview has no mark, because Overview
   always counts imported history. The
-  [history import design](../../../openspec/changes/add-agent-history-import/design.md)
+  [history import design](../../../openspec/changes/archive/2026-12-04-add-agent-history-import/design.md)
   has the compared forms.
 - A period comparison shows cumulative expense lines on one day-of-month axis.
   The complete earlier period is a thin, solid, neutral line. The current period is
