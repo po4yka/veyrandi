@@ -120,6 +120,23 @@
         }
       }
     },
+    "Excluded from analytics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluded from analytics"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исключено из аналитики"
+          }
+        }
+      }
+    },
     "Include imported history" : {
       "extractionState" : "manual",
       "localizations" : {

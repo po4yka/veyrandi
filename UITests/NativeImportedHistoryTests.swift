@@ -80,6 +80,20 @@ final class NativeImportedHistoryTests: XCTestCase {
         XCTAssertFalse(expense.label.contains("65"), expense.label)
         XCTAssertTrue(without.waitForExistence(timeout: shellTimeout), "Analytics state that history is left out.")
         keepScreenshot("Analytics without imported history", of: app)
+
+        app.shellRootControl(.transactions).tap()
+        let imported = app.buttons.matching(
+            NSPredicate(
+                format: "identifier MATCHES %@ AND label CONTAINS %@", "native\\.transaction\\.[0-9A-F-]+", "40.00")
+        )
+        .firstMatch
+        XCTAssertTrue(imported.waitForExistence(timeout: shellTimeout))
+        imported.tap()
+        let reports = app.shellElement("native.transaction.reportInclusion")
+        for _ in 0..<6 where !reports.waitForExistence(timeout: 2) { app.swipeUp() }
+        XCTAssertTrue(reports.label.contains("Excluded from analytics"), reports.label)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        selectShellRoot(.analytics, in: app)
         setHistory("1", in: app)
         XCTAssertTrue(waitForExpense(containing: "65.00", in: app), expense.label)
     }
