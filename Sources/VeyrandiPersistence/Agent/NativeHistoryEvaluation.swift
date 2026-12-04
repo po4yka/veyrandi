@@ -6,12 +6,15 @@ struct NativeHistoryEvaluation {
     let book: LedgerBook
     let file: NativeImportFile?
     let preview: NativeImportPreview?
+    let rows: [NativeHistoryRow]
     private let states: [String: NativeImportRow]
 
     init(header: NativeHistoryImport, rows: [NativeHistoryRow], decision: NativeHistoryDecision?, book: LedgerBook)
         throws(NativeAgentToolError)
     {
         self.book = book
+        let rows = decision.map { decision in rows.map(decision.corrected) } ?? rows
+        self.rows = rows
         guard !rows.isEmpty else {
             (file, preview, states) = (nil, nil, [:])
             return
@@ -43,6 +46,22 @@ struct NativeHistoryEvaluation {
     }
 
     func isIncluded(_ row: NativeHistoryRow) -> Bool { states[row.key]?.state == .ready }
+
+    func reviewState(_ row: NativeHistoryRow) -> NativeHistoryImportReview.RowState {
+        switch states[row.key]?.state {
+        case .ready?: .included
+        case .excluded?: .excluded
+        case .possibleDuplicate?: .possibleDuplicate
+        default: .notAddable
+        }
+    }
+
+    func match(_ row: NativeHistoryRow) -> String? {
+        guard case .possibleDuplicate(let match)? = states[row.key]?.state else { return nil }
+        let parts = match.name.split(separator: "\u{1F}", omittingEmptySubsequences: false)
+        let name = parts.count == 2 ? String(parts[0]) : match.name
+        return name.isEmpty ? nil : name
+    }
 
     func json(_ row: NativeHistoryRow) -> NativeAgentJSON {
         var fields: [String: NativeAgentJSON] = ["source": .string(row.source), "reference": .string(row.reference)]

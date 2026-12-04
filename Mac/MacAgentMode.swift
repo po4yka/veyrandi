@@ -24,6 +24,10 @@ enum MacAgentFiles {
         NativePersonalAPIStore(url: root.appending(path: "Automation").appending(path: "api-grants.json"))
     }
 
+    static func imports(root: URL) -> NativeHistoryImportStore {
+        NativeHistoryImportStore(folder: root.appending(path: "Automation").appending(path: "Imports"))
+    }
+
     static func proposals(root: URL) -> NativeAgentProposalStore {
         NativeAgentProposalStore(
             folder: root.appending(path: "Automation").appending(path: "Proposals"), grants: grants(root: root)
