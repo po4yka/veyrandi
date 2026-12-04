@@ -43,7 +43,7 @@ struct LedgerEventOriginTests {
                 inferred: inferred))
     }
 
-    @Test("The source label holds at most 60 characters and the quote at most 200")
+    @Test("The source label holds at most 60 characters and 240 bytes, and the quote 200 characters and 800 bytes")
     func importLimits() throws {
         func make(label: String, quote: String?) throws -> LedgerEventImport {
             try LedgerEventImport(id: UUID(), sourceKind: .message, sourceLabel: label, quote: quote, inferred: [])
@@ -57,6 +57,10 @@ struct LedgerEventOriginTests {
         #expect(throws: DomainValidationError.self) { try make(label: "Bank", quote: quote) }
         #expect(throws: DomainValidationError.self) { try make(label: " ", quote: nil) }
         #expect(throws: DomainValidationError.self) { try make(label: "Bank", quote: "line\u{0}") }
+        let marks = { (bytes: Int) in "a" + String(repeating: "\u{301}", count: bytes / 2) }
+        #expect(try make(label: marks(239), quote: marks(799)).quote?.utf8.count == 799)
+        #expect(throws: DomainValidationError.self) { try make(label: marks(240), quote: nil) }
+        #expect(throws: DomainValidationError.self) { try make(label: "Bank", quote: marks(800)) }
         let message = try make(label: "Bank SMS", quote: "Card *1234\n\tPaid 12.50  EUR\r\n")
         #expect(message.quote == "Card *1234 Paid 12.50 EUR")
         #expect(try make(label: "Bank SMS", quote: " \n ").quote == nil)
@@ -108,12 +112,15 @@ struct LedgerEventOriginTests {
         #expect(byAgent.events.first?.origin == source)
     }
 
-    @Test("The agent name is a label of at most 60 characters")
+    @Test("The agent name is a label of at most 60 characters and 240 bytes")
     func agentNameLimits() throws {
         #expect(try LedgerEventOrigin(agent: "  Laptop agent ").agent == "Laptop agent")
         #expect(try LedgerEventOrigin(agent: String(repeating: "a", count: 60)).agent.count == 60)
         #expect(throws: DomainValidationError.self) { try LedgerEventOrigin(agent: " ") }
         #expect(throws: DomainValidationError.self) { try LedgerEventOrigin(agent: String(repeating: "a", count: 61)) }
+        let marks = { (count: Int) in "a" + String(repeating: "\u{301}", count: count) }
+        #expect(try LedgerEventOrigin(agent: marks(119)).agent.utf8.count == 239)
+        #expect(throws: DomainValidationError.self) { try LedgerEventOrigin(agent: marks(120)) }
     }
 
     @Test("An edit keeps the origin of a record and gives none to a record of the person")

@@ -105,11 +105,13 @@ public struct LedgerEventContent: Hashable, Sendable {
 
 public struct LedgerEventOrigin: Hashable, Sendable {
     public static let agentLimit = 60
+    public static let agentBytes = 240
     public let agent: String
     public let imported: LedgerEventImport?
 
     public init(agent: String, imported: LedgerEventImport? = nil) throws {
-        guard let label = DomainText.label(agent, maximumLength: Self.agentLimit) else {
+        guard let label = DomainText.label(agent, maximumLength: Self.agentLimit), label.utf8.count <= Self.agentBytes
+        else {
             throw DomainValidationError.invalidValue("event origin agent")
         }
         self.agent = label
@@ -144,7 +146,9 @@ public struct LedgerEventImport: Hashable, Sendable {
     }
 
     public static let labelLimit = 60
+    public static let labelBytes = 240
     public static let quoteLimit = 200
+    public static let quoteBytes = 800
     public let id: UUID
     public let sourceKind: SourceKind
     public let sourceLabel: String
@@ -152,13 +156,17 @@ public struct LedgerEventImport: Hashable, Sendable {
     public let inferred: Set<Field>
 
     public init(id: UUID, sourceKind: SourceKind, sourceLabel: String, quote: String?, inferred: Set<Field>) throws {
-        guard let label = DomainText.label(sourceLabel, maximumLength: Self.labelLimit) else {
+        guard let label = DomainText.label(sourceLabel, maximumLength: Self.labelLimit),
+            label.utf8.count <= Self.labelBytes
+        else {
             throw DomainValidationError.invalidValue("import source label")
         }
         var text: String?
         let line = quote?.split(whereSeparator: \.isWhitespace).joined(separator: " ") ?? ""
         if !line.isEmpty {
-            guard let checked = DomainText.label(line, maximumLength: Self.quoteLimit) else {
+            guard let checked = DomainText.label(line, maximumLength: Self.quoteLimit),
+                checked.utf8.count <= Self.quoteBytes
+            else {
                 throw DomainValidationError.invalidValue("import quote")
             }
             text = checked

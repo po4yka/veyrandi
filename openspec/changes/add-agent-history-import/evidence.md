@@ -216,3 +216,147 @@ Manual read: the design statements match the sections "History is the period bef
 | Review | `reviewer` agent on the patch against design.md and the code | n/a | fixed: the approval was called implemented although only the store operation exists; "agent process" now reads "server process"; the section now states the two approval commands, capital values, transfer rows, the account with no opening, the duplicate targets and the reason for the statement order, the unique source labels, the open or submitted limit, the optional quote, and the provider and instruction risk. The document names no file protection, because its effect on the Mac container was not checked. | n/a |
 
 The change is documentation only, so no Swift build or test ran.
+
+## Task 3.1: the import review on the Mac (2026-12-03)
+
+Base: `origin/main` at `839f8c81b`, branch `feat/history-mac-review`. Logs are in `.local-output/add-agent-history-import/` of the main checkout (`review-*`).
+
+The Review page of the Mac app shows each history import of the open book above the proposals. A submitted import shows its agent and time, the period, the rows to add of all rows, the count of capital values, each source with its account, kind, row count, and balance check, the totals for each category and kind, and the rows. Rows that need attention (possible duplicates with the source of their match, rows the agent or the person kept as separate, rows that cannot be added) come first. Each row has an include switch and, if it is not a transfer, a category menu with the categories that permit its kind; "Inferred" marks a category that the agent inferred. A source switch excludes all rows of a source. Approve is unavailable while the review of the current choices is calculated, and it stores every possible duplicate that the person did not include as excluded. Approve calls `NativeHistoryImportStore.approve` and Reject calls `reject`; an approved or rejected import shows its state. The privacy cover of the window hides the page. English and Russian strings are in the String Catalog.
+
+`NativeHistoryImportReview` (Persistence) builds this model from the stored rows, the decision, and the current book. `NativeHistoryDecision.categories` holds the category corrections; the evaluation applies them before the check and the approval, and a corrected row loses its inferred category mark. `NativeHistoryImportStore.summaries(book:)` reads the rows of submitted imports only, so the page does not read the rows of resolved imports again. The helpers of the Mac agent UI tests moved to `MacAgentTestSupport.swift`. `tools/test-mac.py` stages a synthetic import for each of the two new tests, checks the conflict of a stage call after the submit, and after each decision reads the import state and the records through the grant.
+
+| Scenario | Test |
+| --- | --- |
+| Person approves a part of an import | `NativeHistoryReviewTests.reviewShowsAttentionRowsFirstAndApprovesTheSourcesThePersonKeeps`; `MacHistoryReviewTests.testThePersonApprovesAPartOfAnImportWithACorrectedCategory` (excludes the message source, approves, reads the Journal; the runner reads two records through the grant) |
+| Category corrected in the review | `NativeHistoryReviewTests.categoryCorrectedInTheReviewLeavesNoInferredMark`; the same UI test changes an inferred category and the runner checks the category of each record |
+| Person rejects an import | `MacHistoryReviewTests.testAPersonRejectsAnImportInRussianAndTheAgentReadsIt` (the runner reads the `rejected` state and no record); `NativeHistoryApprovalTests.rejectedImportLeavesTheBook` |
+| Agent stages after the submit | `tools/test-mac.py` checks the `conflict` of a stage call after the submit; existing stage tests |
+| Screen privacy | the approve UI test hides the book and checks that no name, source, quote, count, or amount stays |
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `review-lint-3.log` |
+| Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 578 tests passed | `review-unittest-2.log` |
+| Xcode project | `mise exec -- python3 tools/verify-project.py` | 0 | current | `review-verify-2.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `review-openspec-2.log` |
+| Screen text | `python3 tools/screen_text_lint.py Mac/Localizable.xcstrings` | 0 | passed | `review-screen-text-2.log` |
+| Persistence tests | `swift build -Xswiftc -warnings-as-errors --target VeyrandiPersistenceTests` and the Swift Testing helper on that bundle | 0 | 596 tests passed | `review-build-VeyrandiPersistenceTests-3.log`, `review-test-VeyrandiPersistenceTests-3.log` |
+| Mac build | `xcodebuild -scheme VeyrandiMac ... build-for-testing` (local entitlements, no team) | 0 | succeeded | `review-build-mac-5.log` |
+| Mac UI tests | `python3 tools/test-mac.py .local-output/mac-local/Build/Products/VeyrandiMac_*.xctestrun --results .local-output/mac-tests-review-5` | 65 | both `MacHistoryReviewTests` passed, and 9 of 11 other tests passed. `testExpenseAcrossWindowsAndRelaunch` failed with "Neither element nor any descendant has keyboard focus", and `testReopenedWindowReadsAnExpenseCommittedWithAllWindowsClosed` failed because Command-W did not close the window. The load average of the shared Mac was above 200, and other sessions ran UI tests at the same time. In runs 3 and 4 the first test passed; the second test failed in each run at a different step (setup, level menu, Command-W). This patch does not change the window, the expense entry, or the Agent access panel. | `review-mac-tests-5.log` |
+| Screens | the `review`, `review-ru`, and `source-excluded` screenshots of the UI tests, read against DESIGN.md section 1 and the `ios-accessibility` and `ios-localization` checklists of task 9.2 | n/a | attention rows first, each switch has the label "Add" and the row name, each row is one accessibility container, Russian strings are complete, and the screen keeps one action pair | `review-shots/` |
+| Review | `reviewer` agent on the patch, two passes | n/a | fixed: the review now waits for the calculation of the current choices before Approve, possible duplicates that the person did not include are stored as excluded, expense totals show as negative, the summaries do not read the rows of resolved imports, the category menu lists only the categories that permit the row kind, the duplicate shows the source of its match, the approve re-read records a failure, and the Russian word for an inferred category. Not changed: the possible duplicates go into `excludedRows`, which is the intended record of the choice | n/a |
+
+## Task 3.2: the addition in parts, its continuation, and the removal (2026-12-03)
+
+Base: `feat/history-mac-review` at `e17f40a27`, branch `feat/history-mac-parts`. Logs are in `.local-output/add-agent-history-import/` of the main checkout (`parts-*`).
+
+`NativeImportCommand.parts` splits the prepared command of the rows into commands of at most 500 events. The first part also holds the accounts and categories that the import plans. The events are in date order, and each part gets an operation id and a digest from the operation id of the whole command and the part number, so a part that is sent again replays and adds no record. The approval stores the parts and the capital command in the folder of the import and sets the state `approved`. `NativeHistoryImportStore.add` commits the parts in order and sets `partlyAdded` after each part and `added` after the last part. The first part also carries the expected revisions of the prepared command. A continue reads the parts in order and skips each part whose operation id the journal holds or a trash purge closed, so it commits only the parts that are missing. An approval writes the parts folder again and removes the parts of an earlier attempt. `NativeImportCommand.remove` moves each active record of the import to the trash in one command, which is one trash group, and the import gets the state `removed`. When no record of the import is active, for example after the person moved them to the trash, the removal commits no command and sets the state `removed`. The removal uses the reason of the bank import undo, so the evaluation does not count the trashed rows as imported, and an agent can stage them again.
+
+The Review page shows "Partly added" with Continue, "Added" with Remove and a confirmation, and "Removed". The Review badge counts an approved or partly added import. A Debug build reads `VEYRANDI_MAC_TEST_PART_LIMIT` to stop after that number of parts, which the UI test uses to stop an addition before it relaunches the app. After an approval, a continue, or a removal, also one that fails, the Mac window reads the book and the imports again.
+
+Deviations from the design: the removal is one command and not commands of at most 500 events, because a trash group is the result of one removal command, and the restore of one group must bring back all the records. The removal keeps the capital values of the import: the ledger has no command that deletes or trashes a capital snapshot, and a snapshot with the same identifier cannot be written again. So the capital history of a removed import stays in the book; a later change can add a capital snapshot removal. A restore brings back the records, and the import keeps the state `removed`.
+
+| Scenario | Test |
+| --- | --- |
+| App quits during the addition | `NativeImportPartsTests.theContinueActionAfterAStopAddsEachRowOneTime` (4,000 rows in 8 parts in date order, a stop after 1,500, then a replay of all parts gives 4,000 records); `NativeHistoryPartsTests.anAdditionThatStopsIsPartlyAddedThenContinuesAndIsRemoved` (600 rows stop after one part as `partlyAdded`, a part committed with no state saved, then the continue gives 600 records with one row key each); `MacHistoryReviewTests.testAnAdditionStoppedByARelaunchContinuesAndTheImportIsRemoved` (the app stops after one part, relaunches, shows "Partly added", continues, and the runner reads 600 records) |
+| Remove and restore | `NativeImportPartsTests.removalTrashesTheRecordsOfTheImportAsOneGroupThatRestores` (2,000 records in one trash group, accounts and categories stay, a second removal makes no command, the restore gives 2,000 records with their origin); the Persistence and UI tests above remove the import and read no active record |
+| Removed import in analytics | the removal trashes the records, and analytics read only records with a financial effect; the Persistence test checks that no record of the import has a financial effect. The capital values stay (deviation above) |
+| Statement of a removed import | `NativeHistoryPartsTests.anAdditionThatStopsIsPartlyAddedThenContinuesAndIsRemoved` stages three rows of the removed import again and reads `staged` |
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `parts-lint-2.log` |
+| Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 578 tests passed | `parts-unittest-2.log` |
+| Xcode project | `mise exec -- python3 tools/verify-project.py` | 0 | current | `parts-verify-2.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `parts-openspec-2.log` |
+| Screen text | `python3 tools/screen_text_lint.py Mac/Localizable.xcstrings` | 0 | passed | `parts-screen-text.log` |
+| Application tests | `swift build -Xswiftc -warnings-as-errors --target VeyrandiApplicationTests` and the Swift Testing helper on that bundle | 0 | 1,812 tests passed | `parts-build-VeyrandiApplicationTests-2.log`, `parts-test-VeyrandiApplicationTests-2.log` |
+| Persistence tests | `swift build -Xswiftc -warnings-as-errors --target VeyrandiPersistenceTests` and the Swift Testing helper on that bundle | 0 | 597 tests passed | `parts-build-VeyrandiPersistenceTests-2.log`, `parts-test-VeyrandiPersistenceTests-2.log` |
+| Mac build | `xcodebuild -scheme VeyrandiMac ... build-for-testing` (local entitlements, no team) | 0 | succeeded | `parts-build-mac-2.log` |
+| Mac UI tests | `python3 tools/test-mac.py .local-output/mac-local/Build/Products/VeyrandiMac_*.xctestrun --results .local-output/mac-results-parts-2` | 65 | the three `MacHistoryReviewTests` passed; the runner read 600 records with one row key each after the continue, and no active record after the removal. 8 of 9 other tests passed. `testReopenedWindowReadsAnExpenseCommittedWithAllWindowsClosed` failed again because Command-W did not close the window, the same step as in the Task 3.1 runs; this patch does not change the window or the Agent access panel | `parts-mac-tests-2.log` |
+| Screens | the `partly-added` screenshot of the UI test | n/a | the import row shows "Partly added" with Continue, and the Review badge counts it | `review-shots/parts-partly-added.png` |
+| Review | `reviewer` agent on the patch | n/a | fixed: the approval clears the parts of an earlier attempt, the removal works when no record of the import is active, the continue skips committed and purged parts, the first part carries the expected revisions, and the Mac window reads the book and the imports again after a failed action. Not changed: the capital values stay after a removal (deviation above), and the store takes its lock for each part, which keeps a long addition from blocking the review | n/a |
+
+## Task 3.4: the size of a 500-event command in sync (2026-12-03)
+
+Base: `main` at `839f8c81b`, branch `claude/history-sync-size-aeeefe`. Logs are in `.local-output/add-agent-history-import/` of the main checkout (`sync-*`).
+
+The sync unit is one encrypted ledger command. `CloudKitSyncTransport.setCiphertext` keeps a sealed command of at most 700,000 bytes (`NativeSyncEnvelope.inlineLimit`) in the record and sends a larger one as a CloudKit asset. `NativeSyncEnvelope` refuses more than 64 MiB (`NativeSyncEnvelope.assetLimit`, 67,108,864 bytes), so the asset limit is the limit of the transport. The upload sends a command over 1,000,000 bytes (`NativeSyncEngine.batchBytes`) alone in one request.
+
+`HistoryImportSyncTests.anApprovedPartOfFiveHundredEventsFitsTheSyncTransportAndReachesASecondStore` stages 500 rows (`NativeHistoryImportStore.callLimit`) through `history_stage` in one call, submits them, and approves them with `NativeHistoryImportStore.approve` into the SwiftData ledger of a synthetic Mac device. A third of the rows are expenses of a book account, a third are transfers between two book accounts, and a third are expenses of a planned account; the import also plans one category. Each row has the largest number of characters that each limit permits, in Cyrillic (2 bytes in each character): a 60-character agent name and source label, a 100-character reference, a 200-character quote, an 80-character payee, a 500-character note, and all four inferred fields. The device syncs through the test double `NativeSyncTestCloud` with `CryptoKitSyncCrypto`. A second synthetic device joins with the recovery kit, syncs, and holds 500 imported events equal to the events of the first device, with their import origins, and the planned account.
+
+| Value | Bytes |
+| --- | --- |
+| Plain payload of the command | 1,719,263 |
+| Sealed command | 1,719,307 |
+| Inline limit | 700,000 |
+| Asset limit | 67,108,864 |
+
+The sealed command goes as an asset and uses 2.6% of the asset limit, so the part size stays at 500 events and no constant changes. Task 3.2 can keep commands of at most 500 events. At this size, about 200 events fit in the inline limit. The test records the sizes as the attachment `sync-attachments/history-500-sync-size.txt` and checks that the sealed command is larger than the inline limit and smaller than 5% of the asset limit.
+
+The text limits count characters, not bytes, and one character can hold many combining marks. design.md records this as a risk, and a byte limit on each text at `history_stage` is a follow-up.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Integrations tests | `swift build -Xswiftc -warnings-as-errors --target VeyrandiIntegrationsTests` and the Swift Testing helper on that bundle with `--filter "HistoryImportSyncTests\|PersonalBookRoundTripTests\|NativeSyncEngineTests"` | 0, 0 | 21 tests in 5 suites passed | `sync-build-VeyrandiIntegrationsTests.log`, `sync-test-VeyrandiIntegrationsTests.log` |
+| Xcode project | `mise exec -- python3 tools/verify-project.py --write`, then without `--write` | 0, 0 | the new test file joined the project; current | `sync-verify-write.log`, `sync-verify.log` |
+| Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 578 tests passed | `sync-unittest.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `sync-lint.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `sync-openspec.log` |
+| Review | `reviewer` agent on the patch | n/a | fixed: the task box was checked before the sizes were in this file; the rows now hold transfers with two movements and a planned account; the test checks the asset path and the headroom instead of the limit that the envelope already enforces; the second device is compared on whole events; the two status checks are separate. Recorded, not fixed: the character limits do not bound bytes (risk in design.md, follow-up). | n/a |
+
+The change adds one test and changes no product source, so the package tests of other targets, the UI module, and the Mac app were not run again.
+
+## Byte limits on history text (2026-12-03)
+
+Base: branch `test/history-sync-size` at `fea726cec` (task 3.4), branch `fix/history-text-bytes`. Logs are in `.local-output/` of the worktree `trusting-heisenberg-1b8f1f` (`bytes-*`).
+
+The character limits did not limit bytes, because one character can hold many combining marks. Each text that `history_stage` accepts now also has a limit in UTF-8 bytes: 4 bytes for each character of its character limit, and 400 bytes for the payee and 2,000 bytes for the note, which have no character limit. The source label and the agent name hold at most 240 bytes, the quote 800, the reference 400, the key of a planned account or category 240, and its name 160. The stage refuses a row over a limit with a row error that names the field and the limit in bytes, and it refuses a source declaration or a plan over a limit for the whole call. A grant name becomes the agent name of each record, so `NativePersonalAPIStore.issue` refuses a name over 240 bytes. `LedgerEventImport` and `LedgerEventOrigin` refuse text over their limits too. The reference does not reach the command (it goes into a hash), and a second account of a transfer that is not an account of the book or the plan stays out of the command. Both have a byte limit (400 and 240) because the stage keeps them. The payee and the note reach the command as one note: the payee, "; ", and the note, cut at 500 characters.
+
+`NativeHistoryStageTests.combiningMarksCountAsBytes` stages rows that each hold one character with combining marks, 1 byte over the limit, in the quote, the payee, the note, the reference, and the second account of a transfer. The stage refuses each row, names the field, and states the limit in bytes. A row with each text exactly at its byte limit is staged. A source label of one character with 450 marks fails the call and names `sources[0].label` and 240 bytes; a planned category name 1 byte over its limit fails the call and names 160 bytes. `LedgerEventOriginTests` checks the byte limits of the source label, the quote, and the agent name at the limit and 1 byte over it. `NativePersonalAPITests.nameBytes` issues a grant with a 60-character name of 240 bytes and refuses a 1-character name of 241 bytes.
+
+`HistoryImportSyncTests` now fills each text to its byte limit, or 1 byte under it, with combining marks, with the character count at each character limit: source label, reference, quote, agent name, and the names of the planned account and category. The payee and the note get 400 and 2,000 bytes in a few characters, so the note of each event holds about 2,400 bytes. This is a large case at the new limits, not the upper bound: The command is JSON, which writes a quotation mark or a backslash in 2 bytes and a control character in 6 bytes. The source label, the quote, and the agent name hold no control character, but the payee and the note can. So the text of one event is at most about 17,000 bytes in the command, and a 500-event command is at most about 9.4 MB with its other data: 14% of the asset limit.
+
+| Value | Bytes |
+| --- | --- |
+| Plain payload of the command | 2,747,363 |
+| Sealed command | 2,747,407 |
+| Inline limit | 700,000 |
+| Asset limit | 67,108,864 |
+
+The sealed command uses 4.1% of the asset limit, so the test check (less than 5% of the asset limit) holds, and the part size stays at 500 events. The attachment `bytes-attachments/history-500-sync-size.txt` records the sizes.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Test targets | `mise exec -- swift build --jobs 4 -Xswiftc -warnings-as-errors --target <bundle>` for `VeyrandiCoreTests`, `VeyrandiApplicationTests`, `VeyrandiPersistenceTests`, `VeyrandiIntegrationsTests`, `VeyrandiCLITests` | 0, 0, 0, 0, 0 | built with no warning | `bytes2-build-*.log` |
+| Package tests | the Swift Testing helper on those bundles with `--filter` `LedgerEventOriginTests\|LedgerHistoryBoundaryTests\|FinancialReportImportedHistoryTests`; `NativePersonalAPI\|NativeImportHistoryRowTests\|NativeRecordEditTests\|NativePlacesReportTests\|NativeAnalyticsReportTests`; `NativeHistory\|NativeAgent\|LedgerWireEventOriginTests`; `HistoryImportSyncTests`; `VeyrandiCLIAgentTests` | 0, 0, 0, 0, 0 | 9, 74, 125, 1, and 6 tests passed | `bytes2-test-*.log`, `bytes-run2.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `bytes-lint.log` |
+| Xcode project | `mise exec -- python3 tools/verify-project.py` | 0 | current | `bytes-verify.log` |
+| Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 578 tests passed | `bytes-unittest.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `bytes-openspec.log` |
+| Review | `reviewer` agent on the patch | n/a | fixed: the second account of a transfer had no limit; the schema did not state the limits of the reference, the planned key and name, and the second account; the stage test now checks each field 1 byte over its limit and the limit in each reason, the field of the label failure, and a planned name; Core tests check the new guards; the measurement is now called a large case, and the JSON escape bound is stated; the spec has a scenario for a declaration. Recorded, not fixed: some byte limits are literals in the row check, the declaration, and the sync test, as the character limits were before. | n/a |
+
+`swift test --skip-build` cannot run a subset of bundles on this host, because it requires each test bundle of the package, so the helper runs each bundle with `DYLD_FRAMEWORK_PATH` set to the XCTest framework of Xcode. The complete bundles did not run; the filters select the classes that build an import origin, stage history, or issue a grant. The Mac app and the UI module were not built.
+
+## Task 3.3: the history import offer on the Mac (2026-12-03)
+
+Base: `main` at `542e626dd` (after the merge of tasks 3.1 and 3.2), branch `feat/history-mac-setup`. Logs are in `.local-output/add-agent-history-import/` of the main checkout (`setup-*`).
+
+When the book holds accounts and no record with a financial effect, the overview of the Mac window shows the button "Import history…" below the balance. On the Review page the window toolbar has the same entry; like "Agent access", it is not shown while the book is hidden, a panel is open, or an expense is entered. The entry opens a panel that states what the agent does and that the agent sends the files the person gives it and the book data it reads to its model provider. "Make token" makes a grant with the propose level for the open book, named "History import", for 30 days. The panel then shows the token one time, the connect commands for Claude Code and Codex, and a request for the agent with a Copy button. The token and the connect commands come from `MacAgentConnect`, which the Agent access panel now also uses. The panel shows in the window like the Agent access panel, so the privacy cover hides it. English and Russian strings are in the String Catalog. The Copy button of the request has the voice input labels "Copy" and "Copy the request". Each "Make token" makes a new grant; the person revokes the grants they do not use in Agent access.
+
+| Scenario | Test |
+| --- | --- |
+| New book | `MacHistorySetupTests.testANewBookOffersHistoryImportWithItsDisclosureAndAProposeGrant`: after the first account the overview shows the offer; the test makes the token, reads the connect command and the request, finds the grant "History import" with the level Propose in the same grant row of Agent access, and revokes it; a teardown revokes the grant when the test fails |
+| Book with records | `MacHistorySetupTests.testABookWithRecordsKeepsTheEntryOnTheReviewPageOnly`: after one expense the overview shows no offer, and the Review page entry opens the panel |
+| Disclosure | the first test reads the disclosure text before it makes the token |
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `setup-lint-8.log` |
+| Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 578 tests passed. The first run had 4 failures in `PackageCheckCommandTests` with "Use Node 26.13.1"; the class alone and the full suite passed again with the same Node 26.13.1 | `setup-unittest-4.log`, `setup-unittest-lanes.log`, `setup-unittest-5.log` |
+| Xcode project | `mise exec -- python3 tools/verify-project.py` | 0 | current | `setup-verify-4.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `setup-openspec-4.log` |
+| Screen text | `python3 tools/screen_text_lint.py Mac/Localizable.xcstrings` | 0 | passed | `setup-screen-text-4.log` |
+| Mac build | `xcodebuild -scheme VeyrandiMac ... build-for-testing` (local entitlements, no team) | 0 | succeeded on the previous base (`b0ed26a05`) with the same diff; the build on `main` runs after the push | `setup-build-mac-5.log` |
+| Mac UI tests | `python3 tools/test-mac.py .local-output/mac-local/Build/Products/VeyrandiMac_*.xctestrun --results .local-output/mac-results-setup` | 65 | on the previous base: `testABookWithRecordsKeepsTheEntryOnTheReviewPageOnly` and the other tests passed. The grant row check of the first test failed because the row identifier goes to each text of the row; `68cab4c2d` matches the identifier and the text on the same element. `testReopenedWindowReadsAnExpenseCommittedWithAllWindowsClosed` failed at Command-W, the focus failure of tasks 3.1 and 3.2 on the loaded Mac. The owner asked for the push before the UI run on `main`; that run is not complete | `setup-mac-tests-5.log` |
+| Review | `reviewer` agent on the patch | n/a | fixed: a teardown revokes the grant when the test fails, the toolbar entry has the same conditions as "Agent access", the test reads the level in the grant row, the Copy button has voice input labels, the Russian request, and no caption under the offer. Accepted: each "Make token" makes a new grant | n/a |

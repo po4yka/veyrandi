@@ -18,32 +18,20 @@ struct MacLedgerWindow: View {
     @State private var entryInput = MacEntryInput()
     @State private var showingSync = false
     @State private var showingAgents = false
+    @State private var showingHistory = false
     @State private var selectedUnit: EntityID<AccountUnit>?
 
     var body: some View {
         ZStack {
-            if !showingSync && !showingAgents {
+            if !showingPanel {
                 content
                     .opacity(covered ? 0 : 1)
                     .accessibilityHidden(covered)
                     .disabled(covered)
             }
-            if showingSync {
-                MacBookSyncView(ledger: ledger) { showingSync = false }
-                    .id(ledger.read?.ledger.spaceID)
-                    .background(.background)
-                    .opacity(covered ? 0 : 1)
-                    .accessibilityHidden(covered)
-                    .disabled(covered)
-            }
-            if showingAgents {
-                MacAgentAccessView(ledger: ledger) { showingAgents = false }
-                    .id(ledger.read?.ledger.spaceID)
-                    .background(.background)
-                    .opacity(covered ? 0 : 1)
-                    .accessibilityHidden(covered)
-                    .disabled(covered)
-            }
+            if showingSync { panel(MacBookSyncView(ledger: ledger) { showingSync = false }) }
+            if showingAgents { panel(MacAgentAccessView(ledger: ledger) { showingAgents = false }) }
+            if showingHistory { panel(MacHistoryImportView(ledger: ledger) { showingHistory = false }) }
             if covered {
                 VStack(spacing: 16) {
                     Label("Veyrandi", systemImage: "eye.slash")
@@ -62,9 +50,13 @@ struct MacLedgerWindow: View {
                     Button("New expense", systemImage: "plus") { beginExpense() }
                         .disabled(!canEnterExpense)
                 }
-                if ledger.read != nil && !showingSync && !showingAgents && !enteringExpense {
+                if ledger.read != nil && !showingPanel && !enteringExpense {
                     Button("iCloud sync", systemImage: "icloud") { showingSync = true }
                     Button("Agent access", systemImage: "terminal") { showingAgents = true }
+                    if page == .review {
+                        Button("Import history…", systemImage: "clock.arrow.circlepath") { showingHistory = true }
+                            .accessibilityIdentifier("historyEntry")
+                    }
                 }
                 Button("Hide book", systemImage: "eye.slash") { hidden = true }
             }
@@ -119,7 +111,17 @@ struct MacLedgerWindow: View {
     }
 
     private var canEnterExpense: Bool {
-        !covered && !showingSync && !showingAgents && !enteringExpense && !ledger.busy && !entryUnits.isEmpty
+        !covered && !showingPanel && !enteringExpense && !ledger.busy && !entryUnits.isEmpty
+    }
+
+    private var showingPanel: Bool { showingSync || showingAgents || showingHistory }
+
+    private func panel(_ view: some View) -> some View {
+        view.id(ledger.read?.ledger.spaceID)
+            .background(.background)
+            .opacity(covered ? 0 : 1)
+            .accessibilityHidden(covered)
+            .disabled(covered)
     }
 
     private var entryUnits: [AccountUnit] {
@@ -234,6 +236,11 @@ extension MacLedgerWindow {
                         .accessibilityIdentifier("accountBalance")
                 } else {
                     Text("Balance unavailable")
+                }
+                if !book.events.contains(where: { $0.metadata.state.hasFinancialEffect }) {
+                    Button("Import history…") { showingHistory = true }
+                        .padding(.top, 16)
+                        .accessibilityIdentifier("historyOffer")
                 }
             }
             .padding(32)
