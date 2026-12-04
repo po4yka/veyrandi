@@ -22,7 +22,9 @@ struct VeyrandiApp: App {
         WindowGroup {
             Group {
                 #if DEBUG
-                    if ProcessInfo.processInfo.arguments.contains("-show-thinking-orbs") {
+                    if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+                        Color.clear
+                    } else if ProcessInfo.processInfo.arguments.contains("-show-thinking-orbs") {
                         ThinkingOrbGallery()
                     } else if ProcessInfo.processInfo.arguments.contains("-lumen-lab") {
                         LumenLabGallery(motion: NativeLightOpticsMotion.shared)

@@ -288,7 +288,8 @@ done
         self.environment["VEYRANDI_TEST_OUTPUT_ROOT"] = str(self.root / "external artifacts")
         selections = {
             "unit": ["VeyrandiCoreTests", "VeyrandiMotionTests", "VeyrandiTypographyTests", "VeyrandiCardTests",
-                     "VeyrandiShellTests", "VeyrandiApplicationTests", "VeyrandiIntegrationsTests", "VeyrandiPersistenceTests"],
+                     "VeyrandiShellTests", "VeyrandiApplicationTests", "VeyrandiIntegrationsTests", "VeyrandiPersistenceTests",
+                     "VeyrandiAppTests", "VeyrandiWidgetTests"],
             "ui": ["VeyrandiUITests"], "e2e": ["VeyrandiE2ETests"], "snapshot": ["VeyrandiSnapshotTests"],
         }
         for lane, bundles in selections.items():

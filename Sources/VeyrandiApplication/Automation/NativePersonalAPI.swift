@@ -63,7 +63,9 @@ public struct NativePersonalAPIStore: Sendable {
         name: String, scope: NativePersonalAPIScope, lifetime: NativePersonalAPILifetime, book: UUID? = nil,
         at instant: Date
     ) throws -> NativePersonalAPIIssued {
-        guard let label = DomainText.label(name, maximumLength: 60) else {
+        guard let label = DomainText.label(name, maximumLength: LedgerEventOrigin.agentLimit),
+            label.utf8.count <= LedgerEventOrigin.agentBytes
+        else {
             throw DomainValidationError.invalidValue("grant name")
         }
         var bytes = [UInt8](repeating: 0, count: 32)

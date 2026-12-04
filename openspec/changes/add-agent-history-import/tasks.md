@@ -22,7 +22,7 @@ Host note: whole-package `swift test` fails on this host. Build one test target,
 - [x] 3.1 Add the import review to the Review page: sources, period, counts, totals, balance checks, attention rows first, exclude, include, category change, approve, and reject, with the cover that hides the book, in English and Russian. Apply the design, accessibility, and localization checks of task 9.2 of `add-mac-agent-access`. Verify with a Mac UI test for each scenario of "The person reviews an import on the Mac".
 - [x] 3.2 Add the addition in parts, the partly added state, the continue action, and the removal of an import. Verify with `VeyrandiApplicationTests` cases for the continue and removal scenarios and a Mac UI test that relaunches during an addition.
 - [ ] 3.3 Add the history import offer to the window of a book with accounts and no record, and the entry on the Review page. Verify with a Mac UI test for the three scenarios of "The Mac offers history import during setup".
-- [ ] 3.4 Measure the encrypted size of a 500-event command against the sync transport limit and lower the part size when needed; verify with a sync test double that the records and their origin reach a second store. Record the sizes in `evidence.md`.
+- [x] 3.4 Measure the encrypted size of a 500-event command against the sync transport limit and lower the part size when needed; verify with a sync test double that the records and their origin reach a second store. Record the sizes in `evidence.md`.
 
 ## 4. History in analytics
 

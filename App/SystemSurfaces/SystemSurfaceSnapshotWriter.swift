@@ -48,6 +48,11 @@ actor SystemSurfaceSnapshotWriter {
                 amountsHidden: input.amountsHidden))
     }
     private var controlPalette: NativePalette?
+    private let reload: @Sendable () -> Void
+
+    init(reload: @escaping @Sendable () -> Void) {
+        self.reload = reload
+    }
 
     private static let publications = OSAllocatedUnfairLock<UInt64>(initialState: 0)
 
@@ -92,18 +97,18 @@ actor SystemSurfaceSnapshotWriter {
             Self.publications.withLock { count in
                 if count == generation { Self.removeSnapshot() }
             }
-            WidgetCenter.shared.reloadAllTimelines()
+            reload()
         }
         return published
     }
 
-    nonisolated static func invalidate() {
+    nonisolated static func invalidate(reload: () -> Void) {
         publications.withLock { count in
             count &+= 1
             NativeAutomationCatalogStore.write(nil)
             removeSnapshot()
         }
-        WidgetCenter.shared.reloadAllTimelines()
+        reload()
     }
 
     private static func lockedContent(_ input: SystemSurfaceSnapshotBuilder.Input) -> SystemSurfaceContent? {
@@ -139,7 +144,7 @@ actor SystemSurfaceSnapshotWriter {
             guard count == generation else { throw CancellationError() }
             try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         }
-        WidgetCenter.shared.reloadAllTimelines()
+        reload()
         if controlPalette != snapshot.palette {
             controlPalette = snapshot.palette
             ControlCenter.shared.reloadControls(ofKind: "dev.po4yka.veyrandi.add")

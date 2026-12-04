@@ -23,6 +23,19 @@ struct NativePersonalAPITests {
         #expect(store.grants().first?.expiresAt == now.addingTimeInterval(30 * 86_400))
     }
 
+    @Test("A grant name has a limit in bytes, because the name goes into each imported record")
+    func nameBytes() throws {
+        let (store, url) = store()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let full = String(repeating: "е\u{301}", count: LedgerEventOrigin.agentLimit)
+        #expect(full.utf8.count == LedgerEventOrigin.agentBytes)
+        _ = try store.issue(name: full, scope: .read, lifetime: .days(1), at: now)
+        #expect(throws: DomainValidationError.invalidValue("grant name")) {
+            try store.issue(
+                name: "A" + String(repeating: "\u{301}", count: 120), scope: .read, lifetime: .days(1), at: now)
+        }
+    }
+
     @Test("A token works only for its scope, before expiry, and until it is revoked")
     func authorization() throws {
         let (store, url) = store()
