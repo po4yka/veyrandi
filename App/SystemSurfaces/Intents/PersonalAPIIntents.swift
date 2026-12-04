@@ -13,6 +13,7 @@ enum NativePersonalAPILocation {
         case .expired: IntentDialog(LocalizedStringResource("This token has expired.", table: "AppIntents"))
         case .revoked: IntentDialog(LocalizedStringResource("This token was revoked.", table: "AppIntents"))
         case .scope: IntentDialog(LocalizedStringResource("This token cannot add records.", table: "AppIntents"))
+        case .book: IntentDialog(LocalizedStringResource("This token is for another book.", table: "AppIntents"))
         default: IntentDialog(LocalizedStringResource("This token is not valid.", table: "AppIntents"))
         }
     }
@@ -43,9 +44,10 @@ struct ReadRecordsAPIIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        let grant: NativePersonalAPIGrant
         do {
             guard let store = NativePersonalAPILocation.store else { throw NativePersonalAPIError.unknown }
-            _ = try store.authorize(token, for: .read, at: Date())
+            grant = try store.authorize(token, for: .read, at: Date())
         } catch {
             return .result(value: "", dialog: NativePersonalAPILocation.dialog(error))
         }
@@ -56,14 +58,25 @@ struct ReadRecordsAPIIntent: AppIntent {
         guard let start = SystemSurfaceDisplay.financialDay(from, timeZone: .current),
             let end = SystemSurfaceDisplay.financialDay(through, timeZone: .current)
         else { return .result(value: "", dialog: unavailable) }
-        let book: LedgerBook
+        let rows: [NativePersonalAPIRecord]
         do {
-            book = try await Self.openBook().ledger
+            let book = try await Self.openBook()
+            guard grant.book == book.ledger.spaceID.rawValue else {
+                return .result(value: "", dialog: NativePersonalAPILocation.dialog(NativePersonalAPIError.book))
+            }
+            do {
+                rows = try NativeSpreadsheetDelivery.exportRows(
+                    in: book.ledger, from: start, through: end, access: book.access)
+            } catch is NativeSpaceAccessError {
+                return .result(
+                    value: "",
+                    dialog: IntentDialog(
+                        LocalizedStringResource("Export is unavailable for this book.", table: "AppIntents")))
+            }
         } catch {
             NativeFailureLog.record("personal API open book", error)
             return .result(value: "", dialog: unavailable)
         }
-        let rows = NativePersonalAPIRecords.rows(in: book, from: start, through: end)
         let json: String
         do {
             let data: Data = try NativePersonalAPIRecords.json(rows)
@@ -118,7 +131,9 @@ struct AddExpenseAPIIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         do {
             guard let store = NativePersonalAPILocation.store else { throw NativePersonalAPIError.unknown }
-            _ = try store.authorize(token, for: .add, at: Date())
+            guard try store.authorize(token, for: .add, at: Date()).book == book.id else {
+                throw NativePersonalAPIError.book
+            }
         } catch {
             return .result(dialog: NativePersonalAPILocation.dialog(error))
         }

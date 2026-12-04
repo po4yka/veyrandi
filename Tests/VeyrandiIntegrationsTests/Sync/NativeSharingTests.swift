@@ -578,7 +578,7 @@ extension NativeSharingTests {
         try await device.service.leave(spaceID: records.space, at: now)
         let again = try await owner.service.invite(
             try .init(Self.person), role: .editor, bookName: "Synthetic book", spaceID: records.space, at: now)
-        try await device.service.join(again, at: now)
+        try await device.service.join(again, localBook: true, at: now)
         #expect(try await device.state.read(spaceID: records.space)?.token == progress.token)
         owner.remove(); device.remove()
     }

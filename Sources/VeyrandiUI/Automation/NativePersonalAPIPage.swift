@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
 
     struct NativePersonalAPIPage: View {
         let store: NativePersonalAPIStore
@@ -83,6 +84,7 @@
     private struct NativePersonalAPINewToken: View {
         let store: NativePersonalAPIStore
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.nativeLocalBooksSession) private var localBooks
         @State private var name = ""
         @State private var scope = NativePersonalAPIScope.read
         @State private var days = 30
@@ -107,13 +109,7 @@
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         if issued == nil {
-                            Button {
-                                do {
-                                    issued = try store.issue(
-                                        name: name, scope: scope, lifetime: .days(days), at: Date())
-                                    failed = false
-                                } catch { failed = true }
-                            } label: {
+                            Button(action: create) {
                                 Text.shell("Create")
                             }
                             .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -130,6 +126,18 @@
                 .interactiveDismissDisabled(issued != nil)
             }
         }
+        private func create() {
+            do {
+                guard let book = localBooks?.value?.selectedSpaceID else {
+                    failed = true
+                    return
+                }
+                issued = try store.issue(
+                    name: name, scope: scope, lifetime: .days(days), book: book.rawValue, at: Date())
+                failed = false
+            } catch { failed = true }
+        }
+
         @ViewBuilder private var tokenForm: some View {
             if let issued {
                 Section {
