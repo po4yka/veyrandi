@@ -33,6 +33,11 @@ The Mac app SHALL write the grant file and each proposal file with an authentica
 - **WHEN** the person makes a token while the grant file has a wrong tag
 - **THEN** the new signed grant file holds only the new grant
 
+#### Scenario: Earlier grant file
+
+- **WHEN** another process puts back the signed grant file from before a revocation
+- **THEN** the revoked token is refused
+
 #### Scenario: Changed proposal
 
 - **WHEN** another process changes a waiting proposal file

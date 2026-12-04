@@ -62,7 +62,7 @@ public struct NativePersonalAPIStore: Sendable {
         guard FileManager.default.fileExists(atPath: url.path) else { return [] }
         let file = try Data(contentsOf: url)
         return try JSONDecoder().decode(
-            [NativePersonalAPIGrant].self, from: seal?.open(file, as: Self.purpose) ?? file)
+            [NativePersonalAPIGrant].self, from: seal?.openLatest(file, as: Self.purpose) ?? file)
     }
 
     public func issue(
@@ -173,8 +173,8 @@ public struct NativePersonalAPIStore: Sendable {
     private func write(_ grants: [NativePersonalAPIGrant]) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         let payload = try JSONEncoder().encode(grants)
-        try (seal?.seal(payload, as: Self.purpose) ?? payload).write(
-            to: url, options: [.atomic, .completeFileProtection])
+        let save = { (bytes: Data) in try bytes.write(to: url, options: [.atomic, .completeFileProtection]) }
+        if let seal { try seal.replace(payload, as: Self.purpose, write: save) } else { try save(payload) }
         try exclude(url)
     }
 

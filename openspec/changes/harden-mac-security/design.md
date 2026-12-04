@@ -11,7 +11,8 @@ Owner decisions of 2026-12-04, after the Mac security audit: 100 entities in one
 
 ## Limits
 
-- The tag does not stop a rollback to an earlier signed file (for example the grant file from before a revocation). It does not stop a process that can read the Keychain item of the app.
+- Owner decision of 2026-12-04 (second batch): the grant file holds an 8-byte generation number under the tag, and the Keychain holds the number of the last written file. A read refuses a file with a smaller number, so the grant file from before a revocation is refused. The file is written before the Keychain number, so a stop between the two steps leaves a file that is still accepted. A proposal file has no generation number: an earlier signed proposal can return to the queue, where it still needs the person.
+- The tag does not stop a process that can read the Keychain items of the app.
 - One proposal file with a wrong tag makes the queue unavailable and stops each agent write until the file is removed. This is the earlier behavior for an unreadable file, and a test holds it. A grant file with a wrong tag gives no access, and the next token or revocation replaces it with a new signed file, so its earlier grants end. After a lost Keychain key the person makes a new token and removes the old proposal files.
 - A second owner check does not start while one is open.
 - The usage time file of a grant and the staged import files have no tag.

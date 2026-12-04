@@ -4,9 +4,23 @@ public import Foundation
 public enum NativeAutomationSealError: Error, Hashable, Sendable { case invalid, unavailable }
 
 public struct NativeAutomationSeal: Sendable {
-    private let key: @Sendable () throws -> Data
+    public struct Generation: Sendable {
+        let read: @Sendable () throws -> UInt64
+        let write: @Sendable (UInt64) throws -> Void
 
-    public init(key: @escaping @Sendable () throws -> Data) { self.key = key }
+        public init(read: @escaping @Sendable () throws -> UInt64, write: @escaping @Sendable (UInt64) throws -> Void) {
+            self.read = read
+            self.write = write
+        }
+    }
+
+    private let key: @Sendable () throws -> Data
+    private let generation: Generation?
+
+    public init(key: @escaping @Sendable () throws -> Data, generation: Generation? = nil) {
+        self.key = key
+        self.generation = generation
+    }
 
     public func seal(_ payload: Data, as purpose: String) throws -> Data {
         Data(HMAC<SHA256>.authenticationCode(for: Data(purpose.utf8) + payload, using: try secret())) + payload
@@ -19,6 +33,21 @@ public struct NativeAutomationSeal: Sendable {
                 file.prefix(SHA256.byteCount), authenticating: Data(purpose.utf8) + payload, using: try secret())
         else { throw NativeAutomationSealError.invalid }
         return payload
+    }
+
+    public func replace(_ payload: Data, as purpose: String, write: (Data) throws -> Void) throws {
+        let next = try (generation?.read() ?? 0) + 1
+        try write(seal(withUnsafeBytes(of: next.bigEndian) { Data($0) } + payload, as: purpose))
+        try generation?.write(next)
+    }
+
+    public func openLatest(_ file: Data, as purpose: String) throws -> Data {
+        let body = try open(file, as: purpose)
+        let width = MemoryLayout<UInt64>.size
+        guard body.count >= width else { throw NativeAutomationSealError.invalid }
+        let found = body.prefix(width).reduce(UInt64(0)) { $0 << 8 | UInt64($1) }
+        guard try found >= (generation?.read() ?? 0) else { throw NativeAutomationSealError.invalid }
+        return Data(body.dropFirst(width))
     }
 
     private func secret() throws -> SymmetricKey {

@@ -1,4 +1,5 @@
 import Foundation
+import os
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -21,6 +22,30 @@ struct NativePersonalAPITests {
         #expect(!saved.contains(issued.token))
         #expect(store.grants().map(\.name) == ["Synthetic script"])
         #expect(store.grants().first?.expiresAt == now.addingTimeInterval(30 * 86_400))
+    }
+
+    @Test("An earlier signed grant file is refused after a newer one, and the next token replaces it")
+    func rollback() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "api-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let counter = OSAllocatedUnfairLock(initialState: UInt64(0))
+        let seal = NativeAutomationSeal(
+            key: { Data(repeating: 7, count: 32) },
+            generation: .init(
+                read: { counter.withLock { $0 } }, write: { value in counter.withLock { $0 = value } }))
+        let store = NativePersonalAPIStore(url: url, seal: seal)
+        let issued = try store.issue(name: "Synthetic script", scope: .read, lifetime: .days(30), at: now)
+        let earlier = try Data(contentsOf: url)
+        try store.revoke(issued.grant.id, at: now)
+        #expect(try store.grant(id: issued.grant.id).revokedAt == now)
+        try earlier.write(to: url)
+        #expect(store.grants().isEmpty)
+        #expect(throws: NativePersonalAPIError.unknown) { try store.authorize(issued.token, for: .read, at: now) }
+        #expect(throws: NativeAutomationSealError.invalid) { try store.grant(id: issued.grant.id) }
+        let next = try store.issue(name: "Next script", scope: .read, lifetime: .days(30), at: now)
+        #expect(store.grants().map(\.id) == [next.grant.id])
+        counter.withLock { $0 -= 1 }
+        #expect(store.grants().map(\.id) == [next.grant.id])
     }
 
     @Test("A grant name has a limit in bytes, because the name goes into each imported record")

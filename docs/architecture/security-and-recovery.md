@@ -327,7 +327,9 @@ of the Mac app start with an HMAC-SHA256 tag over the file purpose and the file
 bytes. The key is 32 random bytes in the data-protection Keychain of the device
 (after first unlock, this device only, not synchronized). A file with a wrong or
 missing tag is refused, so a build with no Keychain access has no agent access.
-The tag does not stop a rollback to an earlier signed file, and it does not stop
+The grant file also holds a generation number under the tag, and the Keychain
+holds the number of the last written file, so an earlier signed grant file is
+refused. A proposal file has no such number. The tag does not stop
 a process that can read that Keychain item. The Shortcuts grant file on iOS and
 the development command-line tool have no tag. Each store file of a book gets
 the complete-until-first-authentication class on a Mac volume that supports

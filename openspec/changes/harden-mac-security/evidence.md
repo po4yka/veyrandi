@@ -18,6 +18,14 @@ Checks of 2026-12-04 on branch `fix/mac-security-hardening`, base `2ec528d86`. L
 | Store file with no class | `NativeLocalBookCreationRecoveryTests.aMacVolumeWithFileProtectionRepairsAnUnprotectedStoreFile` | passed |
 | Make a token (check passed) | the Mac UI tests that make a grant, with the debug bypass of the check | passed |
 
+## Generation number of the grant file (second batch, 2026-12-04)
+
+| Check | Command | Exit | Result |
+| --- | --- | --- | --- |
+| Package tests | `build-gate -- swift test --jobs 4 --filter 'NativeAgent\|NativePersonalAPI\|VeyrandiCLIAgentTests'` (`rollback-tests.log`) | 0 | 133 tests passed. "Earlier grant file": `NativePersonalAPITests` "An earlier signed grant file is refused after a newer one, and the next token replaces it". |
+| Lint | `mise exec -- ./tools/lint.sh` (`lint-2.log`) | 0 | passed |
+| Signed Mac build | `build-gate -- xcodebuild -scheme VeyrandiMac -allowProvisioningUpdates build` with the local team (`mac-signed-build.log`) | 65 | failed before compilation: this Mac is not registered in the developer account, so no provisioning profile exists. Tasks 2.3 and 3.3 stay open. |
+
 ## Review
 
 An independent reviewer read the patch. Applied: the 20-entity rule counts each affected entity; the owner check passes without a prompt only when the Mac has no password; one owner check runs at a time; a grant file with a wrong tag is replaced at the next token or revocation; a log file that SQLite removes during the protection check does not fail the open.
