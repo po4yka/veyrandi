@@ -23,7 +23,10 @@
         }
 
         func spoken(_ money: Money, estimated: Bool = false) -> String {
-            time(money)?.spoken ?? OverviewPresentation.spoken(money, estimated: estimated, locale: locale)
+            guard let time = time(money) else {
+                return OverviewPresentation.spoken(money, estimated: estimated, locale: locale)
+            }
+            return estimated ? localized("About \(time.spoken)") : time.spoken
         }
 
         func quantized(_ quantity: ExactQuantity) -> String? {

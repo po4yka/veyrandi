@@ -11,7 +11,6 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @Figures private var figures
         @State private var editing = false
 
         var body: some View {
@@ -56,10 +55,8 @@
         private func text(spent: Money?, planned: Money) -> String {
             guard !hidden else { return String(localized: "Amounts are hidden", locale: locale) }
             let format = Localizer(locale: locale)
-            let day = NativeFinancialDay.current(referenceDate)
-            let shownPlanned = figures.text(planned, on: day, as: .cost)?.shown ?? format.money(planned)
-            guard let spent else { return shownPlanned }
-            let shownSpent = format.money(spent)
+            guard let spent else { return format.money(planned) }
+            let shownSpent = format.money(spent), shownPlanned = format.money(planned)
             return String(localized: "\(shownSpent) spent of \(shownPlanned) planned", locale: locale)
         }
     }

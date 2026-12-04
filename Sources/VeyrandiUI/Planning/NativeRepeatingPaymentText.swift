@@ -24,13 +24,8 @@
             return figures?.text(value, on: day, as: .cost)?.shown ?? localizer.money(value)
         }
 
-        func due(_ occurrence: NativeOccurrence) -> FinancialDate? {
-            today.map { min(occurrence.dueDate, $0) }
-        }
-
         func amount(_ occurrence: NativeOccurrence) -> String {
-            let day = due(occurrence)
-            return occurrence.isEstimate ? estimate(occurrence.amount, on: day) : money(occurrence.amount, on: day)
+            occurrence.isEstimate ? estimate(occurrence.amount, on: today) : money(occurrence.amount, on: today)
         }
         func estimate(_ value: Money, on day: FinancialDate? = nil) -> String {
             hidden ? money(value) : "≈\u{00A0}\(money(value, on: day))"

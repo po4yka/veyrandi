@@ -58,7 +58,6 @@
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @Figures private var figures
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.dynamicTypeSize) private var textSize
 
@@ -120,13 +119,9 @@
         ) -> some View {
             let approximate = estimated || spent.quantization.wasRounded
             let localizer = Localizer(locale: locale)
-            let plannedTime = figures.text(
-                trip.definition.budget, on: NativeFinancialDay.current(referenceDate), as: .cost)
-            let planned = plannedTime?.shown ?? localizer.money(trip.definition.budget)
+            let planned = localizer.money(trip.definition.budget)
             let spokenSpent = OverviewPresentation.spoken(spent.money, estimated: approximate, locale: locale)
-            let spokenPlanned =
-                plannedTime?.spoken
-                ?? OverviewPresentation.spoken(trip.definition.budget, estimated: false, locale: locale)
+            let spokenPlanned = OverviewPresentation.spoken(trip.definition.budget, estimated: false, locale: locale)
             return VStack(alignment: .leading, spacing: 2) {
                 if textSize.isAccessibilitySize {
                     let shown = (approximate ? "≈\u{00A0}" : "") + localizer.money(spent.money)

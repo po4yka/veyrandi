@@ -15,7 +15,7 @@
                                 value(record.statement, on: record.cutoff, as: .level, label: "Statement balance")
                                 value(record.ledger, on: record.cutoff, as: .level, label: "Book balance")
                                 if let difference = record.differenceIfAvailable {
-                                    value(difference, on: record.cutoff, as: .change, label: "Difference")
+                                    value(difference, on: record.cutoff, as: .level, label: "Difference")
                                 }
                             } label: {
                                 Text(date, format: .dateTime.year().month().day())

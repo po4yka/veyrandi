@@ -336,10 +336,8 @@
                     Text.shell("Amounts are hidden").font(.caption)
                 } else {
                     let left = remaining(allocation) ?? allocation.assignment.money
-                    let money = Localizer(locale: locale).money(left)
-                    let time = figures.text(left, on: NativeFinancialDay.current(referenceDate), as: .level)
-                    Text(verbatim: time?.shown ?? money).font(.caption).monospacedDigit()
-                        .accessibilityLabel(Text(verbatim: time?.spoken ?? money))
+                    Text(verbatim: Localizer(locale: locale).money(left))
+                        .font(.caption).monospacedDigit()
                 }
                 NativeFundingSourceLabel(source: allocation.assignment.source, book: ledger.book).font(.caption)
             }

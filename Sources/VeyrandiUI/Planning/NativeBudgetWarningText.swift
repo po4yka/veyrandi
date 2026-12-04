@@ -15,11 +15,9 @@ enum NativeBudgetWarningText {
         return warnings.isEmpty ? [.noWarnings] : warnings.map(Row.warning)
     }
 
-    static func text(
-        _ warning: NativeBudgetWarning, locale: Locale, hidden: Bool, time: (Money) -> String? = { _ in nil }
-    ) -> String {
+    static func text(_ warning: NativeBudgetWarning, locale: Locale, hidden: Bool) -> String {
         let localizer = Localizer(locale: locale)
-        func money(_ value: Money) -> String { hidden ? hiddenAmount : time(value) ?? localizer.money(value) }
+        func money(_ value: Money) -> String { hidden ? hiddenAmount : localizer.money(value) }
         switch warning.kind {
         case .noIncome(let limits):
             return localizer("Limits add up to \(money(limits)). No income is recorded this month.")
