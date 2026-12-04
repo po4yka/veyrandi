@@ -32,10 +32,12 @@ struct HistoryImportSyncTests {
         #expect(staged["rows"]?.items?.allSatisfy { $0["state"] == "staged" } == true)
         _ = try await Self.call(server.agent, "history_submit", .object(["importId": .string(id)]))
         let importID = try #require(UUID(uuidString: id)), utc = try #require(TimeZone(identifier: "UTC"))
-        let command = try #require(
+        let approved = try #require(
             try await server.imports.approve(
                 importID, decision: .init(state: .approved, resolvedAt: records.start), repository: mac.ledger,
                 device: mac.deviceID, timeZone: utc))
+        try await server.imports.add(importID, repository: mac.ledger)
+        let command = try #require(try NativeImportCommand.parts(approved).first)
 
         let waiting = try await mac.ledger.syncCommands(spaceID: records.space)
         let payload = try #require(waiting.first { $0.command.operationID == command.identity.operationID })
