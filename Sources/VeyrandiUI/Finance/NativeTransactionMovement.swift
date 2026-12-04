@@ -6,6 +6,7 @@
 
     struct NativeTransactionMovement: View {
         let movement: AccountMovement
+        let day: FinancialDate?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -25,7 +26,7 @@
                         .foregroundStyle(Lumen.secondaryInk)
                         .accessibilityLabel(Text.shell("Amounts are hidden"))
                 } else {
-                    Text(verbatim: Localizer(locale: locale).money(movement.amount, signed: true)).monospacedDigit()
+                    NativeFigureAmount(money: movement.amount, day: day, meaning: .change, signed: true)
                         .foregroundStyle(Lumen.secondaryInk)
                 }
             } label: {

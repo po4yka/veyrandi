@@ -21,8 +21,11 @@
             var id: Self { self }
         }
 
+        @Figures private var figures
         private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
-        private var text: NativeRepeatingPaymentText { .init(locale: locale, hidden: hidden) }
+        private var text: NativeRepeatingPaymentText {
+            .init(locale: locale, hidden: hidden, figures: figures, today: today)
+        }
         private var row: NativeRepeatingPaymentRow? {
             guard let book = ledger.book, let today else { return nil }
             return NativeOccurrenceAgenda.rulesIfAvailable(in: book, asOf: today).first { $0.id == id }
@@ -88,9 +91,9 @@
                 if !row.isOnce {
                     Text(verbatim: text.state(row.state)).accessibilityIdentifier("native.repeating.state")
                 }
-                cell(
-                    "Amount",
-                    row.current.isEstimate ? text.estimate(row.current.amount) : text.money(row.current.amount))
+                let amount = row.current.amount
+                let shown = row.current.isEstimate ? text.estimate(amount, on: today) : text.money(amount, on: today)
+                cell("Amount", shown)
                 if !row.isOnce { cell("Repeats", text.schedule(row.current.recurrence.terms.settings.schedule)) }
                 if let next = row.next { cell("Next payment", text.date(next.dueDate)) }
                 if let book = ledger.book,

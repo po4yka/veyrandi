@@ -14,6 +14,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeCurrencySession) private var currency
+        @Figures private var figures
         @State private var read: (input: RootMonthResults.Input, captions: [NativeStoryMonth: String])?
 
         private func input(for months: [NativeStoryMonth]) -> RootMonthResults.Input? {
@@ -22,7 +23,7 @@
             else { return nil }
             return .init(
                 read: read, reportingCurrency: reporting, rates: preferences.activeRates, today: today,
-                months: months, locale: locale)
+                months: months, locale: locale, basis: figures.basis)
         }
 
         private var months: [NativeStoryMonth] {

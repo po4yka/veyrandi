@@ -107,7 +107,7 @@
         private func movementsSection(_ event: LedgerEvent) -> some View {
             Section {
                 ForEach(event.movements, id: \.id) { movement in
-                    NativeTransactionMovement(movement: movement)
+                    NativeTransactionMovement(movement: movement, day: event.dates.financialDate)
                 }
             } header: {
                 Text.shell("Account movements").foregroundStyle(Lumen.secondaryInk)

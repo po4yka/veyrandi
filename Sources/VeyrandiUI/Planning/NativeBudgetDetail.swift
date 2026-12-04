@@ -13,6 +13,7 @@
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
         @State private var editor: BudgetEditorRoute?
         @State private var cover: NativeBudgetCoverRoute?
 
@@ -75,7 +76,7 @@
                     Text.shell("Currency")
                 }
                 .accessibilityElement(children: .combine)
-                amount("Limit", plan.schedule.limit)
+                amount("Limit", plan.schedule.limit, valuedToday: true)
                 LabeledContent {
                     NativeBudgetCycleLabel(cycle: plan.schedule.cycle).foregroundStyle(Color.primary)
                 } label: {
@@ -168,10 +169,15 @@
             }
         }
 
-        private func amount(_ title: LocalizedStringKey, _ money: Money?) -> some View {
+        private func amount(_ title: LocalizedStringKey, _ money: Money?, valuedToday: Bool = false) -> some View {
             LabeledContent {
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
+                } else if let money, valuedToday,
+                    let time = figures.text(money, on: NativeFinancialDay.current(referenceDate), as: .cost)
+                {
+                    Text(verbatim: time.shown).monospacedDigit().foregroundStyle(Color.primary)
+                        .accessibilityLabel(Text(verbatim: time.spoken))
                 } else if let money {
                     Text(verbatim: Localizer(locale: locale).money(money)).monospacedDigit().foregroundStyle(
                         Color.primary)

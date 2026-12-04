@@ -12,6 +12,8 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var displayLocale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
 
         var body: some View {
             LumenForm {
@@ -43,6 +45,15 @@
                 ?? recorded
         }
 
+        @ViewBuilder
+        private func limitText(_ limit: Money) -> some View {
+            if let time = figures.text(limit, on: NativeFinancialDay.current(referenceDate), as: .cost) {
+                Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
+            } else {
+                Text(verbatim: Localizer(locale: inputLocale).money(limit)).monospacedDigit()
+            }
+        }
+
         private func summary(_ plan: BudgetPlan) -> some View {
             Group {
                 LabeledContent {
@@ -65,7 +76,7 @@
                         if hidden {
                             Text.shell("Amounts are hidden")
                         } else {
-                            Text(verbatim: Localizer(locale: inputLocale).money(limit)).monospacedDigit()
+                            limitText(limit)
                         }
                     } label: {
                         Text.shell("Limit")

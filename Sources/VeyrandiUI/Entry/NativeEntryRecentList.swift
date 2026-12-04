@@ -74,7 +74,9 @@
 
         @ViewBuilder private func amount(_ operation: NativeEntryRecentOperation) -> some View {
             if !hidden {
-                Text(verbatim: Localizer(locale: locale).money(operation.amount)).monospacedDigit()
+                NativeFigureAmount(
+                    money: operation.amount, day: operation.event.dates.financialDate,
+                    meaning: operation.kind == .income ? .income : .cost)
             }
         }
 

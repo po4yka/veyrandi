@@ -31,11 +31,15 @@
             }
         }
 
+        private var partMeaning: NativeFigure.Meaning {
+            event.components.contains { $0.purpose == .income } ? .income : .cost
+        }
+
         private func parts(_ book: LedgerBook) -> some View {
             Section {
                 ForEach(event.content.classifications, id: \.id) { part in
                     LabeledContent {
-                        Text(verbatim: Localizer(locale: locale).money(part.amount)).monospacedDigit()
+                        NativeFigureAmount(money: part.amount, day: event.dates.financialDate, meaning: partMeaning)
                             .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         if let name = book.catalog.categories.first(where: { $0.id == part.category?.id })?.name {
@@ -49,7 +53,7 @@
                 }
                 ForEach(NativeRecordSplit.transferParts(of: event), id: \.id) { part in
                     LabeledContent {
-                        Text(verbatim: Localizer(locale: locale).money(part.amount)).monospacedDigit()
+                        NativeFigureAmount(money: part.amount, day: event.dates.financialDate, meaning: .level)
                             .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Transfer to \(destination(of: part, in: book))")

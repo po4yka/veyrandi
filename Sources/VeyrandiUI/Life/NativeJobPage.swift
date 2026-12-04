@@ -11,6 +11,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
         @State private var sheet: NativeJobSheet?
         @State private var retry: NativeLifeRetry?
         @State private var price = ""
@@ -150,7 +151,7 @@
         private func receiptsSection(_ job: NativeJob) -> some View {
             Section {
                 ForEach(job.receipts) { link in
-                    Text(verbatim: NativeWorkText.source(link, book: ledger.book, hidden: hidden, locale: locale))
+                    Text(verbatim: receiptText(link))
                         .swipeActions {
                             Button(role: .destructive) {
                                 Task {
@@ -210,6 +211,12 @@
                 .disabled(saving)
                 .accessibilityIdentifier("native.life.job.archive").nativeWriteControl()
             }
+        }
+    }
+
+    extension NativeJobPage {
+        func receiptText(_ link: NativeLifeRecordLink) -> String {
+            NativeWorkText.source(link, book: ledger.book, hidden: hidden, locale: locale, figures: figures)
         }
     }
 
@@ -282,14 +289,19 @@
         }
 
         static func source(
-            _ link: NativeLifeRecordLink, book: LedgerBook?, hidden: Bool, locale: Locale
+            _ link: NativeLifeRecordLink, book: LedgerBook?, hidden: Bool, locale: Locale,
+            figures: FigureRenderer? = nil
         ) -> String {
             guard let book, let event = book.events.first(where: { $0.id == link.event }),
                 let component = event.components.first(where: { $0.id == link.component })
             else { return Localizer(locale: locale)("This record is no longer available.") }
+            let day = event.dates.financialDate
+            let meaning: NativeFigure.Meaning = component.purpose == .income ? .income : .cost
+            let amount =
+                figures?.text(component.amount, on: day, as: meaning)?.shown
+                ?? Localizer(locale: locale).money(component.amount)
             let parts = [
-                NativeLifeFormat.day(event.dates.financialDate), NativeSourceRecords.title(of: event, in: book),
-                hidden ? "" : Localizer(locale: locale).money(component.amount),
+                NativeLifeFormat.day(day), NativeSourceRecords.title(of: event, in: book), hidden ? "" : amount,
             ]
             return parts.filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
         }

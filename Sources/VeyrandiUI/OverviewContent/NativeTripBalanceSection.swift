@@ -111,6 +111,8 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
         @State private var failed = false
 
         private var transfers: [NativeTripTransfer] { balances.flatMap(\.transfers) }
@@ -157,6 +159,10 @@
                 Spacer()
                 if hidden {
                     Text.shell("Hidden")
+                } else if let time = figures.text(
+                    transfer.amount, on: NativeFinancialDay.current(referenceDate), as: .cost)
+                {
+                    Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
                 } else {
                     Text(verbatim: Localizer(locale: locale).money(transfer.amount)).monospacedDigit()
                 }

@@ -433,3 +433,55 @@ extension NativeChartTests {
         if hierarchy { add(text: app.debugDescription, named: name + " hierarchy") }
     }
 }
+
+extension NativeChartTests {
+    func testBudgetDetailShowsItsLimitInLifeTime() async {
+        let app = await openStoreInLifeTime()
+        await createBudget(in: app)
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row.")).firstMatch
+        XCTAssertTrue(revealLazyRow(row, in: app), "The saved budget must be a Planning row.")
+        row.tap()
+        XCTAssertTrue(app.shellElement("native.budget.detail").waitForExistence(timeout: shellTimeout))
+        let limit = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Limit"))
+            .firstMatch
+        for _ in 0..<6 { guard !limit.exists || !limit.isHittable else { break }; app.swipeUp() }
+        XCTAssertTrue(limit.waitForExistence(timeout: shellTimeout))
+        attach(app, "Budget detail limit, life time", hierarchy: true)
+        XCTAssertFalse(limit.label.contains("€"), limit.label)
+        XCTAssertTrue(limit.label.contains("hour"), limit.label)
+    }
+
+    func testSubscriptionWhatIfStatesTheSavingInLifeTime() async {
+        let app = await openStoreInLifeTime()
+        await createSubscription("Time probe", amount: "10", in: app)
+        openCostsPage(in: app)
+        let whatIf = app.shellElement("native.chart.whatIf")
+        reveal(whatIf, in: app)
+        let toggle = app.switches.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.chart.whatIf.toggle.")
+        ).firstMatch
+        reveal(toggle, in: app)
+        setShellSwitch(toggle, to: "0")
+        reveal(whatIf, in: app, upward: true)
+        let saved = becomes { (whatIf.value as? String ?? "").hasPrefix("Save ") }
+        let headline = whatIf.value as? String ?? ""
+        XCTAssertTrue(saved, "Switching a subscription off headlines the saving. Value: \(headline)")
+        XCTAssertNotNil(
+            headline.range(
+                of: "^Save [0-9.]+ hours in 12 months, about [0-9]+ minutes a month$", options: .regularExpression),
+            headline)
+        XCTAssertFalse(headline.contains("€"), headline)
+        attach(app, "Subscription what-if, life time", hierarchy: true)
+    }
+
+    private func openStoreInLifeTime() async -> XCUIApplication {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Chart source", opening: "500"),
+            ShellLaunch.english + ["-native-test-pay-rate", "20", "EUR"])
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        return app
+    }
+}
