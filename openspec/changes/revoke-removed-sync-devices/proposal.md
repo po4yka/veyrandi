@@ -14,7 +14,7 @@ recovery kit, and a key grant for each remaining device.
 Versions 1 to 3.1 of the design failed their reviews, because a removed device on the same Apple
 Account can still write to iCloud and CloudKit gives no trusted order. Version 4 selects an
 anchor that needs no order: a device changes its iCloud copy only when the person gives it a
-proof of the new kit.
+proof of the new kit. Version 5 answers the review of version 4.
 
 ## What Changes
 
@@ -26,7 +26,11 @@ proof of the new kit.
 - A remaining device moves to the new copy when the person enters the 8-character kit code that
   the removing device shows, or the whole new kit. Without that proof no device changes its copy,
   so a key record that a removed device writes moves no device.
-- A device that already moved writes its key record back when an older one appears.
+- A key record in iCloud that is not that of the device's copy stops the device. The stop ends
+  only with an answer of the person on that device, and no device writes a key record without an
+  action of the person.
+- Each entry into a copy replaces the whole key set of the device. This also corrects the join of
+  today, which keeps the epoch keys of the old copy.
 - In a shared book a removal ends sharing; the owner invites the members again. A member gets no
   Remove device.
 - **BREAKING** for the goal of version 3.1: the other devices need one input (the kit code)
@@ -42,8 +46,8 @@ None.
 
 ### Modified Capabilities
 
-- `local-data-services`: "Device removal" and "Upload only under the key of the iCloud copy"
-  change; new requirements for the replaced copy and for the grants.
+- `local-data-services`: "Device removal", "Upload only under the key of the iCloud copy", and
+  "Missing cloud recovery key" change; new requirements for the replaced copy and for the grants.
 
 ## Impact
 
