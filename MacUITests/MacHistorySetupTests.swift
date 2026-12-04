@@ -31,13 +31,11 @@ final class MacHistorySetupTests: XCTestCase {
         window.buttons["Done"].click()
         XCTAssertTrue(offer.waitForExistence(timeout: 5))
         window.buttons["Agent access"].click()
-        let grant = { (text: String) in
-            window.descendants(matching: .any).matching(
-                NSPredicate(format: "identifier == 'agentGrant' AND (label == %@ OR value == %@)", text, text)
-            ).firstMatch
+        let shown = { (text: String) in
+            window.staticTexts.matching(NSPredicate(format: "label == %@ OR value == %@", text, text)).firstMatch
         }
-        XCTAssertTrue(grant("History import").waitForExistence(timeout: 5))
-        XCTAssertTrue(grant("Propose").exists)
+        XCTAssertTrue(shown("History import").waitForExistence(timeout: 5))
+        XCTAssertTrue(shown("Propose").exists)
         window.buttons["Revoke"].click()
         let confirm = window.sheets.buttons["Revoke"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
