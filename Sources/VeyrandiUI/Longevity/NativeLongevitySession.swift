@@ -6,15 +6,30 @@ public import VeyrandiCore
 @Observable
 public final class NativeLongevitySession {
     public private(set) var model: NativeLongevityModel
+    public private(set) var check: NativeLifeTableCheck?
+    private let retrieve: (@Sendable () async throws -> Data)?
 
-    public init(model: NativeLongevityModel) {
+    public init(model: NativeLongevityModel, retrieve: (@Sendable () async throws -> Data)? = nil) {
         self.model = model
+        self.retrieve = retrieve
     }
 
-    public func save(
-        country: String, birthYear: Int, choice: LifeTableChoice, now: Date, zone: TimeZone = .current
-    ) -> NativeLongevityInvalid? {
-        model.save(country: country, birthYear: birthYear, choice: choice, now: now, zone: zone)
+    public func save(_ profile: LongevityProfile, now: Date, zone: TimeZone = .current) -> NativeLongevityInvalid? {
+        model.save(profile, now: now, zone: zone)
+    }
+
+    public func canCheck(_ table: LifeTable) -> Bool { retrieve != nil && table.source == .eurostat }
+
+    public func checkForNewerTables(now: @Sendable () -> Date = Date.init, zone: TimeZone = .current) async {
+        guard let retrieve, check != .checking else { return }
+        check = .checking
+        do {
+            let response = try await retrieve()
+            check = model.retrieve(response, now: now(), zone: zone)
+        } catch {
+            NativeFailureLog.record("life table retrieval", error)
+            check = .failed
+        }
     }
 
     public func refresh(now: Date, zone: TimeZone = .current) { model.refresh(now: now, zone: zone) }
