@@ -7,7 +7,7 @@ struct NativeHistoryFailure: Error, Hashable {
 }
 
 struct NativeHistoryRowCheck {
-    private static let kinds = ["expense", "income", "transfer"]
+    private static let kinds = ["expense", "income", "refund", "transfer"]
     private static let payeeBytes = 400
     private static let noteBytes = 2000
 
@@ -54,7 +54,7 @@ struct NativeHistoryRowCheck {
             throw .init(field: "date", reason: "The date has the form YYYY-MM-DD.")
         }
         guard let kind = input.kind, Self.kinds.contains(kind) else {
-            throw .init(field: "kind", reason: "The kind is expense, income, or transfer.")
+            throw .init(field: "kind", reason: "The kind is expense, income, refund, or transfer.")
         }
         return (date, kind)
     }

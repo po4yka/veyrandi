@@ -105,7 +105,7 @@ struct NativeHistoryCheck {
         for row in content.rows where row.source == source.label && row.currency == code {
             let money = try Money(row.amount, currency: currency)
             if row.account == source.account {
-                net = try row.kind == "income" ? net.adding(money) : net.subtracting(money)
+                net = try row.isIncoming ? net.adding(money) : net.subtracting(money)
             } else if row.toAccount == source.account {
                 net = try net.adding(money)
             }

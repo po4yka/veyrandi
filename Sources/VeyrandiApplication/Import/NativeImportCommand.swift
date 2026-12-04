@@ -112,7 +112,7 @@ public struct NativeImportCommand {
         guard let amount = row.amount, let date = row.date else { throw DomainValidationError.invalidValue("row") }
         let unit = try unit(of: row.account, units: units)
         let signed = row.isIncome ? amount : amount.negated()
-        var purpose: ComponentPurpose = row.isIncome ? .income : .expense
+        var purpose = row.purpose
         var other: AccountUnit?
         if case .account(let ref)? = row.transfer {
             purpose = .transferPrincipal

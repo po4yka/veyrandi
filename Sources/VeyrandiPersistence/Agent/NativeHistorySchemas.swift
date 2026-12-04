@@ -47,7 +47,7 @@ enum NativeHistorySchemas {
                     "Stable line identity in the source, such as a line id, 1 to 100 characters and at most 400 bytes.",
             ],
             "date": ["type": "string", "description": "Financial date, YYYY-MM-DD, before the account opening."],
-            "kind": ["type": "string", "enum": ["expense", "income", "transfer"]],
+            "kind": ["type": "string", "enum": ["expense", "income", "refund", "transfer"]],
             "amount": ["type": "string", "description": "Positive decimal string, such as 12.50."],
             "currency": text,
             "account": ["type": "string", "description": "Account identifier, or the key of a planned account."],

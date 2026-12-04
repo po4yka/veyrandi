@@ -40,6 +40,8 @@ extension NativeAgentGuidance {
             - A message that holds no transaction, such as a code, an offer, or a balance notice, gives no row.
             - A payment between two accounts of the person is one row of the kind transfer with both accounts. \
             The statements of the two accounts show it two times; stage it one time.
+            - Money that a seller returns for a purchase, such as a refund or a return, is one row of the kind \
+            refund, not income. Give it the expense category of the purchase when one fits.
             - Use a category of the book when one fits, and add category to inferred. Leave the category out \
             when no category fits.
             - Add each field that you decided instead of read to inferred: category, counterparty, kind, or \

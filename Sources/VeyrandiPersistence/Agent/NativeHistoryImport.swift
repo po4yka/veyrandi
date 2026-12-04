@@ -58,6 +58,8 @@ public struct NativeHistoryRow: Codable, Hashable, Sendable {
 
     public var key: String { Self.key(source, reference) }
 
+    var isIncoming: Bool { kind == "income" || kind == "refund" }
+
     static func key(_ source: String, _ reference: String) -> String { "\(source)\u{1F}\(reference)" }
 }
 

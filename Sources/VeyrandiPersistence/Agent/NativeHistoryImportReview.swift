@@ -98,15 +98,17 @@ public struct NativeHistoryImportReview: Sendable {
             .map { category in
                 let kinds: Set<String> =
                     switch category.applicability {
-                    case .expense: ["expense"]
+                    case .expense: ["expense", "refund"]
                     case .income: ["income"]
-                    case .both: ["expense", "income"]
+                    case .both: ["expense", "income", "refund"]
                     }
                 return Category(
                     id: category.id.rawValue.uuidString, name: category.name,
                     kinds: category.metadata.state.isActive ? kinds : [])
             }
-            + content.header.categories.map { Category(id: $0.key, name: $0.name, kinds: ["expense", "income"]) }
+            + content.header.categories.map {
+                Category(id: $0.key, name: $0.name, kinds: ["expense", "income", "refund"])
+            }
         let dates = rows.compactMap(\.date)
         first = dates.min()
         last = dates.max()

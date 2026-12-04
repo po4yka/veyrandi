@@ -34,14 +34,16 @@ public struct NativeImportSourceLine: Hashable, Sendable {
     public let origin: LedgerEventOrigin
     public let source: LedgerEventImport
     public let reference: String
+    public let isRefund: Bool
 
-    public init(origin: LedgerEventOrigin, reference: String) throws {
+    public init(origin: LedgerEventOrigin, reference: String, isRefund: Bool = false) throws {
         guard let source = origin.imported, !reference.isEmpty else {
             throw DomainValidationError.invalidValue("import source line")
         }
         self.origin = origin
         self.source = source
         self.reference = reference
+        self.isRefund = isRefund
     }
 
     public var bankImportRow: UUID { NativeImportIdentity.uuid([source.sourceLabel, "bank-row", reference]) }
@@ -138,6 +140,7 @@ public struct NativeImportRow: Hashable, Sendable, Identifiable {
     public let date: FinancialDate?
     public let amount: Money?
     public let isIncome: Bool
+    public let purpose: ComponentPurpose
     public let account: NativeImportAccountRef?
     public let transfer: NativeImportTransfer?
     public let category: NativeImportCategoryRef?

@@ -24,7 +24,8 @@ struct NativeHistorySheet {
                 id: header.id, sourceKind: kind, sourceLabel: row.source, quote: row.quote,
                 inferred: Set(row.inferred.compactMap(LedgerEventImport.Field.init(rawValue:))))
             lines[row.key] = try NativeImportSourceLine(
-                origin: LedgerEventOrigin(agent: header.agent, imported: imported), reference: row.reference)
+                origin: LedgerEventOrigin(agent: header.agent, imported: imported), reference: row.reference,
+                isRefund: row.kind == "refund")
         }
         let sheet = try NativeBankFileSheet(
             name: "History", headers: Self.headers, rows: rows.map(cells), rowIDs: rows.map(\.key))
@@ -61,7 +62,7 @@ struct NativeHistorySheet {
     }
 
     private func cells(_ row: NativeHistoryRow) -> [String] {
-        let sign = row.kind == "income" ? "" : "-"
+        let sign = row.isIncoming ? "" : "-"
         let plan = header.accounts.first { $0.key == row.account }
         return [
             row.date, sign + row.amount, row.currency, accountName(row.account) ?? "", plan?.type ?? "",
