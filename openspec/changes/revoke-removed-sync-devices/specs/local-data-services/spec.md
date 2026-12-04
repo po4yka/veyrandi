@@ -9,7 +9,7 @@ Remove device SHALL replace the iCloud copy of the book with a new copy under a 
 
 #### Scenario: Removal from another account
 - **WHEN** an editor signed in to another iCloud account writes a device record and a grant record in the zone of a shared book
-- **THEN** every device of the owner keeps sync on and keeps its keys
+- **THEN** every device of the owner keeps sync on and keeps its keys, lists no device for that record, and a removal writes no grant for it
 
 #### Scenario: Removed device with a waiting command
 - **WHEN** device B has one waiting command, device A removes B, and B then syncs
@@ -25,7 +25,7 @@ Remove device SHALL replace the iCloud copy of the book with a new copy under a 
 - **AND** in a shared book it says that sharing stops and that the person invites the members again
 
 ### Requirement: Upload only under the key of the iCloud copy
-Before each sync, a device of the owner SHALL read the key record in iCloud. When the read gives anything other than the key record of the device's own copy in the active phase, the device SHALL store a stop: it SHALL upload nothing, SHALL download nothing, SHALL make no zone, SHALL write no key record, and SHALL keep its waiting commands, also when the key record of its own copy comes back. Only the person SHALL end the stop, on that device, with the recovery kit of the copy in iCloud, with the kit code of the kit that this device's grant holds, or with the answer that no device was removed and the copy was not replaced. A record of a key epoch without a key on the device SHALL hold the change token for three syncs of that epoch only; when the key arrives later, the device SHALL fetch the zone again from the start.
+Before each sync, a device of the owner SHALL read the key record in iCloud. When the read gives anything other than the key record of the device's own copy in the active phase, the device SHALL store a stop: it SHALL upload nothing, SHALL download nothing, SHALL make no zone, SHALL write no key record, and SHALL keep its waiting commands, also when the key record of its own copy comes back. The stop SHALL stay while sync is off. Only the person SHALL end the stop, on that device, with an answer to the question whether a device was removed or the iCloud copy was replaced on another device after this device entered its copy: "Yes" together with a recovery kit that this device never held, or with the kit code of such a kit in this device's grant; or "No", after which the device writes the key record of its own copy back. A device SHALL accept no kit that it held before for a key record other than that of its own copy. A record of a key epoch without a key on the device SHALL hold the change token for three syncs of that epoch only; when the key arrives later, the device SHALL fetch the zone again from the start.
 
 #### Scenario: Copy deleted and turned on again
 - **WHEN** device B deletes the iCloud copy and turns sync on again, and device C with one waiting command then syncs
@@ -54,24 +54,48 @@ Before each sync, a device of the owner SHALL read the key record in iCloud. Whe
 #### Scenario: Copy replaced by a removed device
 - **WHEN** removed device B replaces the key record with a key record of its own and writes a grant for device C with a kit that B chose
 - **THEN** C uploads nothing and moves to no copy, because the person holds no kit code that matches
-- **AND** when the person answers that no device was removed, C writes its own key record back with a conditional save and syncs with its own copy
+- **AND** when the person answers "No", C writes its own key record back with a conditional save and syncs with its own copy
 
 #### Scenario: Key record that comes back
 - **WHEN** device C read the key record of a removal and stopped, and removed device B then writes the old key record back
 - **THEN** C's next sync uploads nothing, downloads nothing, and still shows the question
 
 #### Scenario: Key record in the preparing phase
-- **WHEN** a device reads a key record in the preparing phase that it did not write, and iCloud holds no zone for it
+- **WHEN** a device that holds no turn on mark for it reads a key record in the preparing phase, and iCloud holds no zone for it
 - **THEN** the device makes no zone and stops
 
 #### Scenario: Old key record restored
 - **WHEN** removed device B restores the key record from before its removal, and device A, which made the removal, then syncs
-- **THEN** A uploads nothing, writes no key record, and shows that an old key record is back
-- **AND** when the person answers that no device was removed, A writes the key record of the new copy back and syncs
+- **THEN** A uploads nothing, writes no key record, and asks whether a device was removed or the copy was replaced after the date of A's removal
+- **AND** when the person answers "No", A writes the key record of the new copy back and syncs
 
 #### Scenario: Device without a grant
 - **WHEN** the key record holds another key and the zone of that copy holds no grant for this device
 - **THEN** the device asks for the recovery kit and accepts no kit code
+
+#### Scenario: Old kit in a key record of a removed device
+- **WHEN** removed device B writes a key record of its own under the kit from before its removal, and the person answers "Yes" on device C and enters that kit
+- **THEN** C refuses the kit, says that the newest kit is necessary, and moves to no copy
+
+#### Scenario: Old kit in a grant
+- **WHEN** removed device B writes a key record of its own under the kit from before its removal and a grant for device C with that kit, and the person enters the kit code of that kit on C
+- **THEN** C changes no key and uploads nothing
+
+#### Scenario: Grant that a removed device overwrites
+- **WHEN** removed device B replaces the grant that a removal wrote for device C with a grant that holds a kit that B made, and the person enters the kit code that device A shows
+- **THEN** C changes no key, asks again, and accepts the recovery kit that A shows
+
+#### Scenario: Sync off during a stop
+- **WHEN** device C stored a stop, the person turns sync off on C, and then starts a join on C
+- **THEN** C shows the question first, and refuses each kit that C held before for a key record that is not that of C's last copy
+
+#### Scenario: Damaged key record
+- **WHEN** the read of the key record succeeds and gives a record that the device cannot decode
+- **THEN** the device stores the stop and writes nothing
+
+#### Scenario: Turn on that was interrupted
+- **WHEN** a device wrote a key record in the preparing phase at turn on and stopped before the phase was active, and it starts again
+- **THEN** it stores no stop and completes the turn on with the same key and the same kit
 
 #### Scenario: Book that had a member removal
 - **WHEN** a device that holds epoch keys 1 to 3 of a copy moves to a new copy and then saves a record
@@ -83,7 +107,7 @@ When an enrolled owner loses access to the cloud recovery key, sync SHALL retain
 #### Scenario: Cloud key returns
 - **WHEN** the cloud key disappears while the data zone remains and the owner has a pending edit
 - **THEN** the app reports the missing recovery key and sends no writes, also after the key returns
-- **AND** when the person answers that the copy was not deleted, the device writes its key record back and sends the edit
+- **AND** when the person answers "No" to the question, the device writes its key record back and sends the edit
 
 ## ADDED Requirements
 
@@ -128,11 +152,11 @@ Remove device SHALL remove the devices that the person selects and SHALL create 
 
 #### Scenario: Two removals at once
 - **WHEN** device A removes B while device C removes D, and A's key record write is first
-- **THEN** C's removal does not complete, C asks for the kit code of A's removal, and C then shows that the removal of D must be done again
+- **THEN** C's removal does not complete and C stops; after the person enters the kit code of A's removal, C shows that the removal of D was not done
 
 #### Scenario: Devices that did not confirm
 - **WHEN** device A removed device B and device C has not entered the kit code
-- **THEN** A shows the kit code and lists C as not confirmed, until C writes its device record in the new copy
+- **THEN** A shows the kit code and lists C as not confirmed, until C writes its device record with its date of entry in the new copy
 
 #### Scenario: Removal in a shared book
 - **WHEN** the owner removes a device of a shared book
@@ -148,6 +172,10 @@ Each device SHALL publish a public key in its device record and SHALL keep the p
 #### Scenario: Device record with another key
 - **WHEN** a device record shows the name of device C with another public key than the record that device A read before
 - **THEN** A lists it as another device with its own date of first read, and the list marks the two equal names
+
+#### Scenario: Device that moves keeps its sync ID
+- **WHEN** device C moves to the new copy with the kit code
+- **THEN** C's device record in the new copy has the sync ID and the public key that C had in the old copy
 
 #### Scenario: Deleted device record
 - **WHEN** the device record of device C disappears from the zone after device A read it

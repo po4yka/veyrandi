@@ -14,7 +14,8 @@ recovery kit, and a key grant for each remaining device.
 Versions 1 to 3.1 of the design failed their reviews, because a removed device on the same Apple
 Account can still write to iCloud and CloudKit gives no trusted order. Version 4 selects an
 anchor that needs no order: a device changes its iCloud copy only when the person gives it a
-proof of the new kit. Version 5 answers the review of version 4.
+proof of the new kit. Version 5 answers the review of version 4. Version 6 limits the proof to a
+kit that the device never held, because the removed device holds each earlier kit.
 
 ## What Changes
 
@@ -25,10 +26,11 @@ proof of the new kit. Version 5 answers the review of version 4.
   with the new kit for each remaining device.
 - A remaining device moves to the new copy when the person enters the 8-character kit code that
   the removing device shows, or the whole new kit. Without that proof no device changes its copy,
-  so a key record that a removed device writes moves no device.
+  and a device accepts no kit that it held before, so a key record that a removed device writes
+  moves no device that held a kit of the book.
 - A key record in iCloud that is not that of the device's copy stops the device. The stop ends
-  only with an answer of the person on that device, and no device writes a key record without an
-  action of the person.
+  only with an answer of the person on that device, also after sync was off, and no device writes
+  a key record without an action of the person.
 - Each entry into a copy replaces the whole key set of the device. This also corrects the join of
   today, which keeps the epoch keys of the old copy.
 - In a shared book a removal ends sharing; the owner invites the members again. A member gets no
@@ -36,7 +38,8 @@ proof of the new kit. Version 5 answers the review of version 4.
 - **BREAKING** for the goal of version 3.1: the other devices need one input (the kit code)
   after a removal.
 - The limits stay stated (design.md, Limits): earlier records, loss of availability while the
-  removed device is on the Apple Account, and a device that was hostile before its removal.
+  removed device is on the Apple Account, a new device on which the person enters an old kit, and
+  a device that was hostile before its removal.
 
 ## Capabilities
 
@@ -54,7 +57,7 @@ None.
 - `Sources/VeyrandiApplication/Sync/`: the engine (removal, the device records, the state of a
   device that reads another key record), the crypto, key store, and transport protocols.
 - `Sources/VeyrandiIntegrations/Sync/`: `CryptoKitSyncCrypto` (HPKE, kit code),
-  `NativeSyncKeychain` (grant key, pending removal), `CloudKitSyncTransport` (key record
+  `NativeSyncKeychain` (grant key, pending removal, kit marks, the stored stop), `CloudKitSyncTransport` (key record
   replacement, grants).
 - `Sources/VeyrandiUI/Sync/`: the removal list and confirmation, the kit code, the question on
   the other devices, on iOS and macOS.

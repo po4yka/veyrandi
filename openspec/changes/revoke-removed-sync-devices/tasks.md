@@ -2,7 +2,7 @@
 
 Resumed on 2026-12-04 by owner decision. Design version 4 selected the anchor that the parked
 version 3.1 did not have (design.md, "The anchor") and built the removal on the replacement of
-the iCloud copy; version 5 answers the review of version 4. The "Device removal" delta is
+the iCloud copy; version 5 answers the review of version 4, and version 6 that of version 5. The "Device removal" delta is
 rebased on the archived change `state-device-removal-limits`: it replaces the requirement text
 that that change put in the main spec.
 
@@ -21,6 +21,11 @@ that that change put in the main spec.
   6 minor findings (design.md, Status). The blocker: a kit proof with the old kit, which the
   removed device holds, moves a device to a copy that the removed device made. The next version
   must answer these findings and pass a new review. Task 1 does not start.
+  2026-12-04: a fresh independent review of version 6 says "not ready": 1 blocker, 6 major and
+  14 minor findings (design.md, Status). The blocker: a device takes the kit proof only for the
+  key record in the default zone, which the removed device can write, so the removed device can
+  keep each device that did not read the removal in the old copy and out of the new one. The
+  next version must answer these findings and pass a new review. Task 1 does not start.
 
 The earlier task 0.5 (a backlog row for signed envelopes against a removed device) is withdrawn:
 in version 4 a removed device holds no key of the new copy, so it cannot write a record that the
@@ -29,8 +34,8 @@ new copy accepts (design.md, decision 1).
 ## 1. Keys and crypto
 
 - [ ] 1.1 Add the X25519 grant key to `NativeSyncCrypto`, `CryptoKitSyncCrypto`,
-  `NativeSyncKeyStore`, and `NativeSyncKeychain` (device-only, removed with the book key), and
-  the HPKE grant (decisions 4 and 5). Tests: a grant round trip; another recipient key, another
+  `NativeSyncKeyStore`, and `NativeSyncKeychain` (device-only, kept when the device moves to
+  another copy, removed at sync off), and the HPKE grant (decisions 4 and 5). Tests: a grant round trip; another recipient key, another
   salt, or another sync ID in the info fails.
 - [ ] 1.2 Derive the kit code, and move the owner part of an invitation to its own HKDF label
   (decisions 3 and 13). Tests: a fixed kit gives a fixed code; two kits give two codes; the raw
@@ -39,14 +44,20 @@ new copy accepts (design.md, decision 1).
   the date of the first read of each device record (decision 4). Tests: a record with another
   key is another device in the list; a record whose sync ID does not match its key is counted as
   unreadable; "Deleted device record".
-- [ ] 1.4 Replace the whole key set at each entry into a copy, the join of today included
-  (decision 1). Test: "Book that had a member removal".
+- [ ] 1.4 Replace the whole key set at each entry into a copy, the join of today included, and
+  keep the grant key (decision 1). Tests: "Book that had a member removal", "Device that moves
+  keeps its sync ID".
+- [ ] 1.5 Keep the kit marks, the last copy with its date of entry, the stop, and the count of
+  wrong kit codes in the Keychain, also through sync off (decision 15), and refuse a kit that the
+  device held (decisions 2 and 11). Tests: "Old kit in a key record of a removed device", "Old
+  kit in a grant", "Sync off during a stop".
 
 ## 2. Removal
 
 - [ ] 2.1 Add the pending removal to the key store, outside the keys that sync uses, and the
   transport calls: write the new zone, replace the key record with a conditional save only,
-  read a grant; the read of a key record makes no zone (decisions 6, 9, and 14).
+  read a grant; the read of a key record makes no zone; the turn on mark, and a join that refuses
+  a `preparing` record (decisions 6, 9, and 14). Test: "Turn on that was interrupted".
 - [ ] 2.2 Remove device on the owner's device (decision 6); retire the removal record format and
   its code; a member gets no Remove device. Tests: "Removed device keeps its keys", "Old kit
   after a removal", "Join with the new kit", "Removed device writes into the new copy", "Removal
@@ -62,12 +73,13 @@ new copy accepts (design.md, decision 1).
 
 ## 3. The other devices
 
-- [ ] 3.1 The stored stop and its three ends: the kit code with a grant and its 10 attempts, the
-  recovery kit, and the answer "No device was removed" with a conditional write of the own key
-  record (decisions 2, 3, and 8). Tests: "Remaining device confirms with the kit code", "Wrong
+- [ ] 3.1 The stored stop, its question, and its ends: "Yes" with the kit code of a grant (10
+  attempts) or with the recovery kit, and "No" with a conditional write of the own key record and
+  a new sync state (decisions 2, 3, and 8). Tests: "Remaining device confirms with the kit code", "Wrong
   kit code", "Ten wrong kit codes", "Copy replaced by a removed device", "Key record that comes
   back", "Key record in the preparing phase", "Old key record restored", "Device without a
-  grant", "Grant for another device", "Copy deleted and turned on again", "Cloud key returns".
+  grant", "Grant for another device", "Grant that a removed device overwrites", "Damaged key
+  record", "Copy deleted and turned on again", "Cloud key returns".
 - [ ] 3.2 Shared books (decision 12). Tests: "Removal in a shared book", "Removal from another
   account"; a member who was a member of the old copy joins the new copy with a new invitation.
 
