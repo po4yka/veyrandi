@@ -94,6 +94,7 @@ extension NativeImportEvaluation {
     ) -> NativeImportRow {
         var issues = draft.issues
         let income = isIncome(draft)
+        let purpose: ComponentPurpose = file.lines[draft.id]?.isRefund == true ? .refund : income ? .income : .expense
         let resolved = account(draft, plans: plans)
         if let issue = resolved.issue { issues.append(issue) }
         let transfer = transfer(draft, from: resolved, plans: plans)
@@ -105,7 +106,8 @@ extension NativeImportEvaluation {
             let money = Money(signed.isNegative ? signed.negated() : signed, currency: currency)
             if money.hasEntryPrecision { amount = money } else { issues.append(.precision) }
         }
-        let category = other == nil ? catalog.resolve(draft.index, income: income) : (ref: nil, failed: false)
+        let category =
+            other == nil ? catalog.resolve(draft.index, purpose: purpose, income: income) : (ref: nil, failed: false)
         if category.failed { issues.append(.category) }
         let payee = NativeImportValues.plain(cell(.payee, draft.index))
         let counterparty = payee.isEmpty ? nil : counterparties[NativeImportValues.key(payee)]
@@ -113,7 +115,7 @@ extension NativeImportEvaluation {
             .filter { !$0.isEmpty }.joined(separator: "; ")
         let source = file.lines[draft.id]?.source.sourceLabel
         let lineKeys = [resolved.ref, other].compactMap {
-            key(draft.date, amount, account: $0, transfer: other != nil, income: income)
+            key(draft.date, amount, account: $0, purpose: other == nil ? purpose : .transferPrincipal)
         }
         let match: NativeRecordMatch? =
             if let source { lineKeys.compactMap { lines?.match($0, source: source) }.first } else {
@@ -125,7 +127,7 @@ extension NativeImportEvaluation {
         }
         return NativeImportRow(
             id: draft.id, state: state, date: draft.date,
-            amount: amount, isIncome: income, account: resolved.ref, transfer: transfer.value,
+            amount: amount, isIncome: income, purpose: purpose, account: resolved.ref, transfer: transfer.value,
             category: category.ref,
             counterparty: counterparty.map { .init(spaceID: book.spaceID, id: $0.id) }, note: note,
             repeatNotRecognized: repeatNotRecognized(draft.index))
@@ -141,10 +143,9 @@ extension NativeImportEvaluation {
     }
 
     private func key(
-        _ date: FinancialDate?, _ amount: Money?, account: NativeImportAccountRef?, transfer: Bool, income: Bool
+        _ date: FinancialDate?, _ amount: Money?, account: NativeImportAccountRef?, purpose: ComponentPurpose
     ) -> NativeImportLineMatches.Key? {
         guard let date, let amount, let account else { return nil }
-        let purpose: ComponentPurpose = transfer ? .transferPrincipal : income ? .income : .expense
         return .init(account: account, date: date, amount: amount, purpose: purpose)
     }
 

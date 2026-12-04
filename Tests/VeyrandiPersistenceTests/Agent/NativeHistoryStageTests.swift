@@ -96,6 +96,35 @@ import VeyrandiPersistence
         #expect(reply["total"] == 99)
     }
 
+    @Test func refundRowIsMoneyInAndNoDuplicateOfItsPurchase() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let setUp = try await fixture.setUp()
+        let cash = setUp.unit.account.id.rawValue.uuidString
+        let groceries = NativeAgentJSON.string(setUp.category.id.rawValue.uuidString)
+        let statement = NativeAgentFixture.source(
+            account: cash, extra: ["currency": "EUR", "openingBalance": "100.00", "closingBalance": "100.00"])
+        let reply = try #require(
+            try await NativeAgentFixture.stage(
+                fixture.historian(),
+                [
+                    "sources": [statement],
+                    "rows": [
+                        NativeAgentFixture.line("st-1", amount: "21.00", account: cash, extra: ["category": groceries]),
+                        NativeAgentFixture.line(
+                            "st-2", amount: "21.00", account: cash,
+                            extra: ["kind": "refund", "category": groceries, "inferred": ["kind"]]),
+                    ],
+                ]
+            ).value)
+        #expect(reply["rows"]?.items?.map { $0["state"] } == ["staged", "staged"])
+        let check = try await NativeAgentFixture.check(fixture.historian(), try #require(reply["importId"]?.text))
+        let bank = try #require(check["balances"]?.items?.first { $0["source"] == "Bank 2024" })
+        #expect(bank["explained"] == true)
+        let schemas = try await NativeAgentFixture.schemas(fixture.historian())
+        #expect(NativeAgentFixture.conforms(reply, to: try #require(schemas["history_stage"])))
+    }
+
     @Test func combiningMarksCountAsBytes() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }
