@@ -54,7 +54,7 @@ public enum NativeHistoryTools {
                     }
                     header.submittedAt = instant
                     try store.save(header)
-                case .approved, .rejected:
+                case .approved, .partlyAdded, .added, .rejected, .removed:
                     throw NativeAgentToolError(
                         .conflict, "The import is \(content.state.rawValue).", items: ["importId"])
                 }

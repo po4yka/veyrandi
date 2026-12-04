@@ -133,6 +133,16 @@
         }
       }
     },
+    "Added": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавлено"
+          }
+        }
+      }
+    },
     "After": {
       "localizations": {
         "ru": {
@@ -369,6 +379,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выберите счёт"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить"
           }
         }
       }
@@ -653,6 +673,16 @@
         }
       }
     },
+    "Its records move to the trash. You can restore them for 30 days.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Его записи переходят в корзину. Их можно восстановить в течение 30 дней."
+          }
+        }
+      }
+    },
     "Join book": {
       "localizations": {
         "ru": {
@@ -883,6 +913,16 @@
         }
       }
     },
+    "Partly added": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавлено частично"
+          }
+        }
+      }
+    },
     "Period": {
       "localizations": {
         "ru": {
@@ -1019,6 +1059,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отклонено"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить"
+          }
+        }
+      }
+    },
+    "Remove this import?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить этот импорт?"
           }
         }
       }

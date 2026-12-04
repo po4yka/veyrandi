@@ -1,4 +1,5 @@
 public import Foundation
+import VeyrandiCore
 
 public struct NativeHistoryImportStore: Sendable {
     public static let callLimit = 500
@@ -75,6 +76,30 @@ public struct NativeHistoryImportStore: Sendable {
         try write(decision, to: directory(id).appending(path: "decision.json"))
     }
 
+    func save(parts: [LedgerCommand], in id: UUID) throws {
+        let folder = directory(id).appending(path: "parts")
+        if FileManager.default.fileExists(atPath: folder.path) { try FileManager.default.removeItem(at: folder) }
+        for (index, part) in parts.enumerated() {
+            try write(data: try NativeLedgerJSON.encode(part), to: partURL(index, in: id))
+        }
+    }
+
+    func part(_ index: Int, in id: UUID) throws -> Data? {
+        let url = partURL(index, in: id)
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return try Data(contentsOf: url)
+    }
+
+    func partCount(in id: UUID) throws -> Int {
+        let folder = directory(id).appending(path: "parts")
+        guard FileManager.default.fileExists(atPath: folder.path) else { return 0 }
+        return try FileManager.default.contentsOfDirectory(atPath: folder.path).count { $0.hasSuffix(".json") }
+    }
+
+    private func partURL(_ index: Int, in id: UUID) -> URL {
+        directory(id).appending(path: "parts").appending(path: "\(index).json")
+    }
+
     private func stageFiles(_ id: UUID) throws -> [NativeHistoryStageFile] {
         let rows = directory(id).appending(path: "rows")
         guard FileManager.default.fileExists(atPath: rows.path) else { return [] }
@@ -87,8 +112,12 @@ public struct NativeHistoryImportStore: Sendable {
     private func directory(_ id: UUID) -> URL { folder.appending(path: id.uuidString, directoryHint: .isDirectory) }
 
     private func write(_ value: some Encodable, to url: URL) throws {
+        try write(data: try JSONEncoder().encode(value), to: url)
+    }
+
+    private func write(data: Data, to url: URL) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(value).write(to: url, options: [.atomic, .completeFileProtection])
+        try data.write(to: url, options: [.atomic, .completeFileProtection])
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         var target = url
