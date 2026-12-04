@@ -2,7 +2,7 @@
 
 Resumed on 2026-12-04 by owner decision. Design version 4 selected the anchor that the parked
 version 3.1 did not have (design.md, "The anchor") and built the removal on the replacement of
-the iCloud copy; versions 5 to 8 each answer the review of the version before. The "Device removal" delta is
+the iCloud copy; versions 5 to 9 each answer the review of the version before. The "Device removal" delta is
 rebased on the archived change `state-device-removal-limits`: it replaces the requirement text
 that that change put in the main spec.
 
@@ -36,6 +36,11 @@ that that change put in the main spec.
   device decides which one wins, and a device that one of them removed holds a grant of the
   other. The next version must answer these findings and pass a new review. Task 1 does not
   start.
+  2026-12-04: a fresh independent review of version 9 says "not ready": 2 blockers, 3 major and
+  16 minor findings (design.md, Status). The blockers: the guard for two removals of one copy
+  trusts a value that the removed device can write again when it holds the kit of one copy, and
+  it looks back one copy only. The next version must answer these findings and pass a new
+  review. Task 1 does not start.
 
 The earlier task 0.5 (a backlog row for signed envelopes against a removed device) is withdrawn:
 in version 4 a removed device holds no key of the new copy, so it cannot write a record that the
@@ -65,8 +70,9 @@ new copy accepts (design.md, decision 1).
   member removal", "Interrupted move", "Device that moves keeps its sync ID", "Sync off during a
   stop"; a device whose item is gone acts as a new device.
 - [ ] 1.5 A record counts as written only when it is correct (decision 17), in each upload path
-  of the engine. Tests: "Record of no value under the name of a command"; a record that B
-  replaces after the upload is uploaded again at the next download of it.
+  of the engine. Tests: "Record of no value under the name of a command", "Deleted command
+  record", "Side store record of another device"; a record that B replaces after the upload is
+  uploaded again at the next download of it. Task 2.4 passes first.
 
 ## 2. Copies, turn on, and removal
 
@@ -84,14 +90,16 @@ new copy accepts (design.md, decision 1).
   that the removing device cannot open", "Devices that did not confirm", "Signal that cannot be
   written", "Command made during a removal", "Removal that starts during a stop".
 - [ ] 2.3 Resume and cancel (decision 7). Tests: "Interrupted removal", "Lost reply", "Cancelled
-  removal", "No deletion after step 6 started", "No during a pending removal", "Pending removal after a reinstall", "Two removals at
+  removal", "No deletion after step 6 started", "New zone deleted after step 6 started", "Removal
+  that continues during a stop", "Delete each copy", "Removal on a device that did not read an
+  earlier removal", "Removal with no device selected", "Pending removal after a reinstall", "Two removals at
   once".
 - [ ] 2.4 Observe on real iCloud accounts, and record in `evidence.md`: a member account cannot
   write the key record of the owner; what a device gets after another device deleted its zone
   and after that zone was made again; a save into a deleted zone; a conditional save of a new record over a record that exists; a
   read after a write of the same device; the cost of the zone list and of the reads from each
   zone at each sync (design.md, facts that Apple does not document). This task passes
-  before tasks 3.1 and 3.2 start.
+  before tasks 1.5, 2.2, 3.1, and 3.2 start.
 
 ## 3. The other devices
 
@@ -100,10 +108,12 @@ new copy accepts (design.md, decision 1).
   before a device syncs", "Join while the key record in the default zone is that of another
   copy", "Wrong kit code", "Ten wrong kit codes", "Old kit in a copy of a removed device", "Old
   kit in a grant", "Grant that a removed device overwrites", "Two zones that pass", "More
-  than 20 grants", "Device without a grant"; the guard for a second removal of an earlier copy.
+  than 20 grants", "Device without a grant", "Copy that is not open", "Own last copy that a
+  removed device made again", "Guard after the answer Yes".
 - [ ] 3.2 The stored stop, the notice, the later grant, the question, and its answers (decision
   8). Tests: "Zone key record deleted", "Grant of a later removal", "Grant that the person
-  refused", "Count of stops", "Key record in the retired phase", "Copy replaced by a removed device", "Key record that comes back", "Old key record
+  refused", "Save that fails after the answer No", "Count of stops", "Key record in the retired
+  phase", "Copy replaced by a removed device", "Key record that comes back", "Old key record
   restored", "Zone of the own copy is missing", "No with a missing zone", "Damaged key record",
   "Copy deleted and turned on again", "Cloud key returns".
 - [ ] 3.3 Shared books (decision 12). Tests: "Removal in a shared book"; a member who was a
