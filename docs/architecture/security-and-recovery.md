@@ -309,8 +309,22 @@ the model provider of that agent. This is an authorized disclosure outside the
 sync encryption boundary, and the grant form states it before it makes a grant.
 A change under a propose grant, and each change of more than 20 entities, waits
 for review in the Mac app. An edit grant commits a smaller change without that
-review. A record that an agent created holds a mark. The reason of each agent
+review, up to 100 entities in one hour; a change above that hourly total also
+waits for review. A record that an agent created holds a mark. The reason of each agent
 command, with the grant name, is book data and syncs with the encrypted journal.
+
+Mac hardening (2026-12-04): the Mac app asks for Touch ID or the Mac password
+before it shows a hidden book, shows the recovery kit, or makes an agent token.
+A Mac with no password has no such check. The grant file and each proposal file
+of the Mac app start with an HMAC-SHA256 tag over the file purpose and the file
+bytes. The key is 32 random bytes in the data-protection Keychain of the device
+(after first unlock, this device only, not synchronized). A file with a wrong or
+missing tag is refused, so a build with no Keychain access has no agent access.
+The tag does not stop a rollback to an earlier signed file, and it does not stop
+a process that can read that Keychain item. The Shortcuts grant file on iOS and
+the development command-line tool have no tag. Each store file of a book gets
+the complete-until-first-authentication class on a Mac volume that supports
+file protection; another volume keeps FileVault as its only protection at rest.
 
 ## Required implementation evidence
 
