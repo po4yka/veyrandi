@@ -415,4 +415,6 @@ Each sheet shows English light, English dark, Russian light, and Russian dark. T
 | Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `mark-lint-3.log` |
 | Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `mark-openspec.log` |
 
+After the selection the owner had the word and glyph forms removed from the lab case; it keeps the span form, the excluded state, and the Russian switch. The screenshots above come from the comparison build.
+
 A screenshot is not VoiceOver or motion validation. The prototype has no selection, hidden mode, Increase Contrast, Reduce Transparency, accessibility text size, or iPad case. The analytics screens did not change; task 4.2 builds the mark.
