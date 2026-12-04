@@ -1771,6 +1771,23 @@
         }
       }
     },
+    "This token is for another book." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This token is for another book."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот токен выдан для другой книги."
+          }
+        }
+      }
+    },
     "This token was revoked." : {
       "extractionState" : "manual",
       "localizations" : {
