@@ -36,6 +36,7 @@ import VeyrandiPersistence
         #expect(part.totals.map(\.money) == [try Money("30.00", currency: .eur), try Money("12.50", currency: .eur)])
         try await fixture.book.imports.approve(
             content.header.id, decision: decision, repository: fixture.repository, device: NativeAgentFixture.device)
+        try await fixture.book.imports.add(content.header.id, repository: fixture.repository)
         let events = try await fixture.ledger().events
         #expect(events.count == 2)
         #expect(events.allSatisfy { $0.origin?.imported?.sourceLabel == "Bank 2024" })
@@ -60,6 +61,7 @@ import VeyrandiPersistence
         #expect(!corrected.categoryInferred)
         try await fixture.book.imports.approve(
             content.header.id, decision: decision, repository: fixture.repository, device: NativeAgentFixture.device)
+        try await fixture.book.imports.add(content.header.id, repository: fixture.repository)
         let ledger = try await fixture.ledger()
         let record = try #require(ledger.events.first { $0.origin?.imported?.inferred.isEmpty == false })
         #expect(record.origin?.imported?.inferred == [.counterparty])

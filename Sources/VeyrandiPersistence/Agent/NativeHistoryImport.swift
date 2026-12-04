@@ -3,7 +3,7 @@ import VeyrandiCore
 
 public struct NativeHistoryImport: Codable, Hashable, Sendable, Identifiable {
     public enum State: String, Codable, Hashable, Sendable {
-        case open, submitted, approved, rejected
+        case open, submitted, approved, partlyAdded, added, rejected, removed
     }
 
     public struct Source: Codable, Hashable, Sendable {

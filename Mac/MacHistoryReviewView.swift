@@ -13,6 +13,7 @@ struct MacHistoryReviewSection: View {
     @State private var unavailable = false
     @State private var acting = false
     @State private var failed = false
+    @State private var removing = false
 
     init(ledger: MacLedger, content: NativeHistoryContent, read: FinancialEngineRead) {
         self.ledger = ledger
@@ -34,9 +35,21 @@ struct MacHistoryReviewSection: View {
                 .font(.subheadline).foregroundStyle(.secondary)
             }
             switch content.state {
-            case .approved: Label("Approved", systemImage: "checkmark.circle")
+            case .approved, .partlyAdded:
+                Label("Partly added", systemImage: "circle.lefthalf.filled")
+                if failed { Text("The change could not be saved.") }
+                Button("Continue") { act { try await ledger.add(content) } }
+                    .accessibilityIdentifier("historyContinue")
+                    .disabled(acting || ledger.changingBook)
+            case .added:
+                Label("Added", systemImage: "checkmark.circle")
+                if failed { Text("The change could not be saved.") }
+                Button("Remove", role: .destructive) { removing = true }
+                    .accessibilityIdentifier("historyRemove")
+                    .disabled(acting || ledger.changingBook)
+            case .removed: Label("Removed", systemImage: "trash")
             case .rejected: Label("Rejected", systemImage: "xmark.circle")
-            default:
+            case .open, .submitted:
                 if let review {
                     summary(review)
                     ForEach(review.rows) { MacHistoryRow(row: $0, categories: review.categories, decision: $decision) }
@@ -46,6 +59,11 @@ struct MacHistoryReviewSection: View {
                     ProgressView()
                 }
             }
+        }
+        .confirmationDialog("Remove this import?", isPresented: $removing) {
+            Button("Remove", role: .destructive) { act { try await ledger.remove(content) } }
+        } message: {
+            Text("Its records move to the trash. You can restore them for 30 days.")
         }
         .task(id: input) {
             guard content.state == .submitted else { return }

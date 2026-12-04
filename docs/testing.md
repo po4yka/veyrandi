@@ -197,11 +197,14 @@ book identifier and the FIFO path. To read the token in a shell client, use
 `IFS= read -r VEYRANDI_AGENT_TOKEN < "$fifo"` and export the variable.
 
 [MacHistoryReviewTests](../MacUITests/MacHistoryReviewTests.swift) run in the same
-private group. For each of their two grants the runner stages a synthetic history import
+private group. For the grants of two tests the runner stages a synthetic history import
 of two sources and four rows, submits it, and checks that one more stage call returns a
 conflict. One test checks the import review and the privacy cover, excludes the message
 source, changes an inferred category, approves, and reads the Journal. The other test
-reads the review in Russian and rejects the import. After each decision the runner reads
+reads the review in Russian and rejects the import. For the third test the runner stages
+600 rows in two calls. The app adds one part of 500 rows because
+`VEYRANDI_MAC_TEST_PART_LIMIT=1`, the test relaunches the app without the limit,
+continues the addition, and removes the import. After each decision the runner reads
 the state of the import and the records through the grant, and confirms through the
 handoff FIFO.
 

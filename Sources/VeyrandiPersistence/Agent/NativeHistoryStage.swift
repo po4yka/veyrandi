@@ -47,7 +47,7 @@ struct NativeHistoryStage {
         guard rowCount <= NativeHistoryImportStore.rowLimit else {
             throw NativeHistoryDeclaration.invalid("rows", "An import holds at most 50,000 rows.")
         }
-        let others = all.filter { $0.header.id != id && $0.state != .rejected }
+        let others = all.filter { $0.header.id != id && ![.rejected, .removed].contains($0.state) }
         try NativeHistoryDeclaration(book: context.ledger, others: others).apply(request.input, to: &header)
         let check = NativeHistoryRowCheck(
             sheet: NativeHistorySheet(header: header, book: context.ledger), today: context.today)

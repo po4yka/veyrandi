@@ -180,17 +180,50 @@ def stage_history(executable, book, fifo):
     return env
 
 
-def confirm_history(executable, state, book, handoffs):
+def stage_history_parts(executable, book, fifo):
+    env = handoff_env(book, fifo)
+    overview = request(executable, env, "overview", {})["result"]["structuredContent"]
+    account, currency = overview["accounts"][0]["id"], overview["balances"][0]["currency"]
+    rows = [history_row(f"part-{index}", "Bank 2025", f"2025-{index // 28 % 12 + 1:02d}-{index % 28 + 1:02d}",
+                        f"{index % 90 + 1}.00", f"Shop {index}", account, currency) for index in range(600)]
+    import_id = None
+    for chunk in (rows[:500], rows[500:]):
+        arguments = {"operationId": str(uuid.uuid4()), "rows": chunk}
+        arguments.update({"importId": import_id} if import_id else {
+            "sources": [{"label": "Bank 2025", "kind": "statement", "account": account}]})
+        import_id = request(executable, env, "history_stage", arguments)["result"]["structuredContent"]["importId"]
+    submitted = request(executable, env, "history_submit", {"importId": import_id})["result"]
+    if submitted["structuredContent"]["state"] != "submitted":
+        raise RuntimeError("The import was not submitted")
+    return env
+
+
+def all_records(executable, env):
+    records, cursor = [], None
+    while True:
+        page = request(executable, env, "search_records", {"limit": 200, **({"cursor": cursor} if cursor else {})})
+        records += page["result"]["structuredContent"]["records"]
+        cursor = page["result"]["structuredContent"].get("cursor")
+        if not cursor:
+            return records
+
+
+def confirm_history(executable, marker, book, handoffs):
     env, fifo = handoffs[uuid.UUID(book)]
+    state = {"APPROVED": "added", "REJECTED": "rejected", "ADDED": "added", "REMOVED": "removed"}[marker]
     imports = request(executable, env, "proposals", {})["result"]["structuredContent"]["imports"]
-    if [entry["state"] for entry in imports] != [state.lower()]:
+    if [entry["state"] for entry in imports] != [state]:
         raise RuntimeError("The agent did not read the state of the import")
-    records = request(executable, env, "search_records", {})["result"]["structuredContent"]["records"]
-    found = sorted((record.get("note"), [split["categoryName"] for part in record["parts"]
-                                          for split in part["categories"]]) for record in records)
-    expected = [("Grocer", ["Travel"]), ("Rail", ["Travel"])] if state == "APPROVED" else []
-    if found != expected:
-        raise RuntimeError("The book does not hold the rows and categories of the review")
+    records = all_records(executable, env)
+    if marker == "ADDED":
+        if len({record["id"] for record in records}) != 600:
+            raise RuntimeError("The book does not hold each row of the import one time")
+    else:
+        found = sorted((record.get("note"), [split["categoryName"] for part in record["parts"]
+                                              for split in part["categories"]]) for record in records)
+        expected = [("Grocer", ["Travel"]), ("Rail", ["Travel"])] if marker == "APPROVED" else []
+        if found != expected:
+            raise RuntimeError("The book does not hold the rows and categories of the review")
     with os.fdopen(os.open(fifo, os.O_WRONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "wb") as ack:
         ack.write(bytes([1]))
 
@@ -271,7 +304,7 @@ def grant_tests(plan, results, command, selection, expected):
         fault_id = str(uuid.uuid4()).upper() + ".json"
         agents = {"HANDOFF": add_expense, "PROPOSAL": propose_records, "ACCOUNT": propose_first_account,
                   "OTHERBOOK": read_other_book, "CLOSED": write_with_windows_closed, "HISTORY": stage_history,
-                  "REJECT": stage_history}
+                  "REJECT": stage_history, "PARTS": stage_history_parts}
         with subprocess.Popen(command + arguments, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as build:
             for line in build.stdout:
                 print(re.sub(r"vyr_[a-zA-Z0-9_-]{43}", "[redacted]", line), end="", flush=True)
@@ -285,7 +318,7 @@ def grant_tests(plan, results, command, selection, expected):
                 fault = re.search(r"VEYRANDI_REVIEW_QUEUE_(INSTALL|REMOVE) book=([a-fA-F0-9-]+)", line)
                 if fault:
                     queue_fault(fault[1], fault[2], account_test, fault_id, cleanup)
-                history = re.search(r"VEYRANDI_HISTORY_(APPROVED|REJECTED) book=([a-fA-F0-9-]+)", line)
+                history = re.search(r"VEYRANDI_HISTORY_(APPROVED|REJECTED|ADDED|REMOVED) book=([a-fA-F0-9-]+)", line)
                 if history:
                     confirm_history(executable, history[1], history[2], handoffs)
             status = build.wait()
