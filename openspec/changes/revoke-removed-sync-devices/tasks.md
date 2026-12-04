@@ -2,7 +2,7 @@
 
 Resumed on 2026-12-04 by owner decision. Design version 4 selected the anchor that the parked
 version 3.1 did not have (design.md, "The anchor") and built the removal on the replacement of
-the iCloud copy; versions 5, 6, and 7 each answer the review of the version before. The "Device removal" delta is
+the iCloud copy; versions 5 to 8 each answer the review of the version before. The "Device removal" delta is
 rebased on the archived change `state-device-removal-limits`: it replaces the requirement text
 that that change put in the main spec.
 
@@ -31,6 +31,11 @@ that that change put in the main spec.
   record of no value under the name of a command counts as written, so commands are lost with no
   notice; and the removed device can put an earlier ciphertext of the new copy back. The next
   version must answer these findings and pass a new review. Task 1 does not start.
+  2026-12-04: a fresh independent review of version 8 says "not ready": 1 blocker, 4 major and
+  11 minor findings (design.md, Status). The blocker: with two removals of one copy, the removed
+  device decides which one wins, and a device that one of them removed holds a grant of the
+  other. The next version must answer these findings and pass a new review. Task 1 does not
+  start.
 
 The earlier task 0.5 (a backlog row for signed envelopes against a removed device) is withdrawn:
 in version 4 a removed device holds no key of the new copy, so it cannot write a record that the
@@ -51,36 +56,41 @@ new copy accepts (design.md, decision 1).
 - [ ] 1.3 Device record format `veyrandi-sync-device-2` with the public key, the sync ID, and the
   date of entry; list only records that this account created and wrote last; keep the date of
   the first read of each device record (decision 4). Tests: "Device record with another key",
-  "Deleted device record", "Removal from another account"; a record whose sync ID does not match
-  its key is counted as unreadable.
-- [ ] 1.4 One Keychain item for the book key, the kit, the epoch keys, and the identity of the
-  copy, written in one call at each entry into a copy; keep the grant key (decision 1). Tests:
-  "Book that had a member removal", "Interrupted move", "Device that moves keeps its sync ID".
-- [ ] 1.5 The state item that stays through sync off: kit marks, the last copy, the left copies,
-  the stop and its count, and the count of wrong kit codes (decision 15). Tests: "Sync off during
-  a stop"; a device whose item is gone acts as a new device.
+  "Deleted device record", "Removal from another account",
+  "Device record with a sync ID of another key", "Grant key after a reinstall".
+- [ ] 1.4 One Keychain item for the book key, the kit, the epoch keys, the identity of the copy,
+  and the state that stays through sync off (kit marks, left copies, refused zones, the stop and
+  its count, the count of wrong kit codes), written in one call at each entry into a copy and at
+  sync off; keep the grant key in its own item (decisions 1 and 15). Tests: "Book that had a
+  member removal", "Interrupted move", "Device that moves keeps its sync ID", "Sync off during a
+  stop"; a device whose item is gone acts as a new device.
+- [ ] 1.5 A record counts as written only when it is correct (decision 17), in each upload path
+  of the engine. Tests: "Record of no value under the name of a command"; a record that B
+  replaces after the upload is uploaded again at the next download of it.
 
 ## 2. Copies, turn on, and removal
 
 - [ ] 2.1 The zone key record and the transport calls: write and read it, list the zones of the
   book, read a grant, replace the account key record with a conditional save only; the read of a
-  key record makes no zone; turn on with its mark and its cases (decisions 2, 9, and 14). Tests:
-  "Turn on that was interrupted", "Turn on over a key record without an open copy", "Key record
-  in the preparing phase".
+  key record makes no zone; turn on with its mark and its cases; the deletion of the unfinished
+  zones and of each copy (decisions 2, 9, and 14). Tests: "Turn on that was interrupted", "Turn
+  on over a key record without an open copy", "Turn on while a copy is open", "Key record in the
+  preparing phase".
 - [ ] 2.2 Remove device on the owner's device (decision 6); retire the removal record format and
   its code; a member gets no Remove device. Tests: "Removed device keeps its keys", "Old kit
   after a removal", "Join with the new kit", "Join after a removal", "Removed device writes into
   the new copy", "Removal during a sync of the removed device", "Removed device with a waiting
   command", "Removal with no grants", "Device that joined after the list was shown", "Records
   that the removing device cannot open", "Devices that did not confirm", "Signal that cannot be
-  written".
+  written", "Command made during a removal", "Removal that starts during a stop".
 - [ ] 2.3 Resume and cancel (decision 7). Tests: "Interrupted removal", "Lost reply", "Cancelled
-  removal", "No during a pending removal", "Pending removal after a reinstall", "Two removals at
+  removal", "No deletion after step 6 started", "No during a pending removal", "Pending removal after a reinstall", "Two removals at
   once".
 - [ ] 2.4 Observe on real iCloud accounts, and record in `evidence.md`: a member account cannot
   write the key record of the owner; what a device gets after another device deleted its zone
-  and after that zone was made again; a save into a deleted zone; the cost of the zone list and
-  of the reads from each zone (design.md, facts that Apple does not document). This task passes
+  and after that zone was made again; a save into a deleted zone; a conditional save of a new record over a record that exists; a
+  read after a write of the same device; the cost of the zone list and of the reads from each
+  zone at each sync (design.md, facts that Apple does not document). This task passes
   before tasks 3.1 and 3.2 start.
 
 ## 3. The other devices
@@ -89,10 +99,11 @@ new copy accepts (design.md, decision 1).
   Tests: "Remaining device confirms with the kit code", "Removed device restores the key record
   before a device syncs", "Join while the key record in the default zone is that of another
   copy", "Wrong kit code", "Ten wrong kit codes", "Old kit in a copy of a removed device", "Old
-  kit in a grant", "Grant that a removed device overwrites", "Two zones that pass", "Device
-  without a grant".
-- [ ] 3.2 The stored stop, the notice for a left copy, the question, and its answers (decision
-  8). Tests: "Copy replaced by a removed device", "Key record that comes back", "Old key record
+  kit in a grant", "Grant that a removed device overwrites", "Two zones that pass", "More
+  than 20 grants", "Device without a grant"; the guard for a second removal of an earlier copy.
+- [ ] 3.2 The stored stop, the notice, the later grant, the question, and its answers (decision
+  8). Tests: "Zone key record deleted", "Grant of a later removal", "Grant that the person
+  refused", "Count of stops", "Key record in the retired phase", "Copy replaced by a removed device", "Key record that comes back", "Old key record
   restored", "Zone of the own copy is missing", "No with a missing zone", "Damaged key record",
   "Copy deleted and turned on again", "Cloud key returns".
 - [ ] 3.3 Shared books (decision 12). Tests: "Removal in a shared book"; a member who was a

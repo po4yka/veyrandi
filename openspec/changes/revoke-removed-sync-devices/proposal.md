@@ -17,7 +17,8 @@ anchor that needs no order: a device changes its iCloud copy only when the perso
 proof of the new kit. Version 5 answers the review of version 4. Version 6 limits the proof to a
 kit that the device never held, because the removed device holds each earlier kit. Version 7 checks
 the proof against a key record in the zone of the copy, because the removed device can replace
-the key record in the default zone at any time.
+the key record in the default zone at any time. Version 8 answers the local defects that the
+review of version 7 found.
 
 ## What Changes
 
@@ -26,7 +27,7 @@ the key record in the default zone at any time.
   nothing in it. The removal record format is retired.
 - Each device publishes an X25519 public key in its device record. The removal writes a grant
   with the new kit for each remaining device.
-- A remaining device moves to the new copy when the person enters the 8-character kit code that
+- A remaining device moves to the new copy when the person enters the 10-character kit code that
   the removing device shows, or the whole new kit, at any time. Without that proof no device
   changes its copy,
   and a device accepts no kit that it held before, so a key record that a removed device writes
@@ -55,7 +56,8 @@ None.
 ### Modified Capabilities
 
 - `local-data-services`: "Device removal", "Upload only under the key of the iCloud copy", and
-  "Missing cloud recovery key" change; new requirements for the replaced copy and for the grants.
+  "Missing cloud recovery key" change; new requirements for the replaced copy, the stop, the kit
+  proof, and the grants.
 
 ## Impact
 
