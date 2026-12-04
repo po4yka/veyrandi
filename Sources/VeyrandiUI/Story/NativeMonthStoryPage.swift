@@ -11,6 +11,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
         @State private var story: NativeMonthStory?
         @State private var life: NativeMonthStoryLife?
         @State private var failed = false
@@ -72,11 +73,15 @@
             let report = await input.report()
             guard !Task.isCancelled else { return }
             if let report, let built = NativeMonthStoryCalculation.makeIfAvailable(report: report, today: input.today) {
-                let parts = await offMainActor { NativeLifeTimeReportParts(report: report) }
+                let lifeTime = figures.lifeTime
+                let (parts, hours) = await offMainActor {
+                    let parts = NativeLifeTimeReportParts(report: report)
+                    return (parts, lifeTime.map { NativeMonthStoryHours(story: built, parts: parts, lifeTime: $0) })
+                }
                 guard !Task.isCancelled else { return }
                 story = built
                 let converted = parts.parts.contains { $0.kind != .income && $0.currency != input.currency }
-                life = .init(parts: parts, estimated: converted)
+                life = .init(parts: parts, estimated: converted, hours: hours)
             } else {
                 failed = true
             }

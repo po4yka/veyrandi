@@ -8,23 +8,22 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
-        @Environment(\.nativeLifeTime) private var lifeTime
+        @Figures private var figures
         @State private var filtering = false
 
         var body: some View {
             LumenList {
                 if !hidden { Section { filterBar } }
                 if let report = session.categoriesReport {
-                    let life = lifeTimeUnit ? lifeTime?.expense(report.life) : nil
+                    let life = figures.basis?.expense(report.life)
                     Section {
                         Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                         if report.holdsImported { NativeImportedHistoryLine() }
-                        if lifeTimeUnit { lifeTotal(life, estimated: report.estimate.expense) }
+                        if figures.basis != nil { lifeTotal(life, estimated: report.estimate.expense) }
                         NativeOverviewCategoryBreakdown(
                             categories: report.categories, fullList: true,
-                            life: lifeTimeUnit ? life?.categories ?? [:] : nil
+                            life: figures.basis == nil ? nil : life?.categories ?? [:]
                         ) {
                             .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: true))
                         }

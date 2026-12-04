@@ -13,7 +13,7 @@
             let positive = values.filter { $0 > 0 }.sorted(by: >)
             guard let first = positive.first else { return 1 }
             if positive.count > 1, first > positive[1] * 2 {
-                let mean = average.map(OverviewPresentation.geometry) ?? 0
+                let mean = averagePlotted ?? 0
                 return max(max(positive[1], mean), 1)
             }
             return max(first, 1)
@@ -36,7 +36,7 @@
 
         @ChartContentBuilder func column(_ day: NativeOverviewDay, date: Date, marked: Bool) -> some ChartContent {
             let factor = revealed == nil || revealed?.contains(day.date) == true ? 1.0 : 0.0
-            let value = OverviewPresentation.geometry(day.netSpending)
+            let value = plotted(day)
             let selected = displayedDay == day.date
             if !hidden, day.canSelect, showAnnotations, selected || day.date == snapshot.query.today {
                 RectangleMark(
@@ -51,7 +51,8 @@
                     .cornerRadius(100).foregroundStyle(colors.ink.opacity(0.10)).accessibilityHidden(true)
             } else {
                 if shouldSplit(day) {
-                    splitColumn(day, date: date, fit: min(1, upper / value) * factor)
+                    let money = OverviewPresentation.geometry(day.netSpending)
+                    splitColumn(day, date: date, fit: min(1, upper / value) * factor * value / money)
                 } else {
                     BarMark(
                         x: .value("Day", date, unit: .day), y: .value("Expense", min(value, upper) * factor),
@@ -65,7 +66,7 @@
                     )
                     .opacity(displayedDay == nil || displayedDay == day.date ? 1 : 0.28)
                     .accessibilityLabel(Text(date, format: .dateTime.day().month()))
-                    .accessibilityValue(Text(verbatim: day.spokenAmount(locale: locale)))
+                    .accessibilityValue(Text(verbatim: day.spokenAmount(locale: locale, figures: chartFigures)))
                 }
                 if value > upper, showAnnotations { outlierMarks(day, date: date, selected: selected) }
                 if day.income.value.isPositive, showAnnotations {
@@ -81,7 +82,7 @@
         func outlierBreaks(_ proxy: ChartProxy) -> some View {
             let limit = upper
             let outliers = snapshot.days.filter {
-                $0.canSelect && $0.complete && OverviewPresentation.geometry($0.netSpending) > limit
+                $0.canSelect && $0.complete && plotted($0) > limit
             }
             return GeometryReader { geometry in
                 if let anchor = proxy.plotFrame, showAnnotations, !hidden {
@@ -127,8 +128,10 @@
                 position: .top, spacing: 2, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
             ) {
                 if !textSize.isAccessibilitySize {
-                    LumenChartCallout(color: tint) { Text(verbatim: day.peakText(locale: locale)) }.accessibilityHidden(
-                        true)
+                    LumenChartCallout(color: tint) {
+                        Text(verbatim: day.peakText(locale: locale, figures: chartFigures))
+                    }
+                    .accessibilityHidden(true)
                 }
             }
         }
@@ -150,13 +153,13 @@
         }
 
         func outlierLabel(_ day: NativeOverviewDay) -> some View {
-            Text(verbatim: day.peakText(locale: locale))
+            Text(verbatim: day.peakText(locale: locale, figures: chartFigures))
                 .font(
                     textSize.isAccessibilitySize
                         ? .system(size: accessibleCalloutSize, weight: .semibold) : .caption.weight(.semibold)
                 )
                 .monospacedDigit()
-                .accessibilityLabel(Text(verbatim: day.spokenAmount(locale: locale)))
+                .accessibilityLabel(Text(verbatim: day.spokenAmount(locale: locale, figures: chartFigures)))
         }
 
         func incomeDot(_ day: NativeOverviewDay) -> some View {

@@ -27,6 +27,7 @@
         @Environment(\.amountsHidden) private var hidden
         @State private var route: Route?
         @State private var timeline: NativeDebtPaymentTimeline?
+        @Figures private var figures
         private var source: DebtPlan? { ledger.book?.capital.debts.first { $0.debt.id == debtID } }
         private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
         private var position: DebtPosition? {
@@ -126,8 +127,7 @@
                             if hidden {
                                 Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                             } else {
-                                Text(verbatim: Localizer(locale: locale).money(step.amount)).monospacedDigit()
-                                    .foregroundStyle(Color.primary)
+                                amount(step.amount, on: today)
                             }
                         } label: {
                             if let day = NativeFinancialDay.display(step.date) {
@@ -159,10 +159,11 @@
         private func summary(_ source: DebtPlan) -> some View {
             Section {
                 Text(verbatim: hidden ? Localizer(locale: locale)("Debt") : source.debt.definition.name)
-                NativeDebtAmountRow("Remaining principal", exact: position?.principal, id: "native.debt.remaining")
-                optional("Accrued interest", position?.interest, id: "native.debt.interest")
-                optional("Debt fees", position?.fees, id: "native.debt.fees")
-                optional("Overpayment credit", position?.overpayment, id: "native.debt.credit")
+                NativeDebtAmountRow(
+                    "Remaining principal", exact: position?.principal, id: "native.debt.remaining", on: today)
+                optional("Accrued interest", position?.interest, id: "native.debt.interest", as: .cost)
+                optional("Debt fees", position?.fees, id: "native.debt.fees", as: .cost)
+                optional("Overpayment credit", position?.overpayment, id: "native.debt.credit", as: .level)
                 basis(source)
                 Button {
                     route = .repay
@@ -175,12 +176,19 @@
             }
         }
 
-        @ViewBuilder private func optional(_ title: LocalizedStringKey, _ value: ExactQuantity?, id: String)
-            -> some View
-        {
+        @ViewBuilder private func optional(
+            _ title: LocalizedStringKey, _ value: ExactQuantity?, id: String, as meaning: NativeFigure.Meaning
+        ) -> some View {
             if hidden || value?.value.isZero != true {
-                NativeDebtAmountRow(title, exact: value, id: id)
+                NativeDebtAmountRow(title, exact: value, id: id, on: today, as: meaning)
             }
+        }
+
+        fileprivate func amount(_ money: Money, on day: FinancialDate?) -> some View {
+            let time = figures.text(money, on: day, as: .cost)
+            return Text(verbatim: time?.shown ?? Localizer(locale: locale).money(money)).monospacedDigit()
+                .foregroundStyle(Color.primary)
+                .accessibilityLabel(Text(verbatim: time?.spoken ?? Localizer(locale: locale).money(money)))
         }
 
     }
@@ -195,7 +203,7 @@
                 NativeDebtRateRow(rate: term.annualRate)
             }
             if let minimum = source.repayment.minimum, minimum.isPositive {
-                NativeDebtAmountRow("Minimum payment", minimum, id: "native.debt.minimumRow")
+                NativeDebtAmountRow("Minimum payment", minimum, id: "native.debt.minimumRow", on: today, as: .cost)
             }
             if let pause = source.repayment.pause, let first = NativeFinancialDay.display(pause.start),
                 let last = NativeFinancialDay.display(pause.end)
@@ -249,8 +257,7 @@
                     if hidden {
                         Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                     } else if let total {
-                        Text(verbatim: Localizer(locale: locale).money(total)).monospacedDigit()
-                            .foregroundStyle(Color.primary)
+                        amount(total, on: value.date)
                     }
                 } label: {
                     if let day = NativeFinancialDay.display(value.date) {

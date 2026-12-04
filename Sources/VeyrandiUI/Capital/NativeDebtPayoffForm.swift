@@ -107,14 +107,19 @@
     struct NativeDebtPayoffSchedule: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
         let payoff: RetainedDebtPayoff
 
         var body: some View {
             Section {
                 ForEach(Array(payoff.rows.enumerated()), id: \.offset) { _, row in
+                    let time = figures.text(row.total, on: NativeFinancialDay.current(referenceDate), as: .cost)
                     LabeledContent {
-                        Text(verbatim: Localizer(locale: locale).money(row.total)).monospacedDigit()
+                        Text(verbatim: time?.shown ?? Localizer(locale: locale).money(row.total)).monospacedDigit()
                             .foregroundStyle(Color.primary)
+                            .accessibilityLabel(
+                                Text(verbatim: time?.spoken ?? Localizer(locale: locale).money(row.total)))
                     } label: {
                         Text(verbatim: name(row)).foregroundStyle(Color.primary)
                         if let day = NativeFinancialDay.display(row.date) {

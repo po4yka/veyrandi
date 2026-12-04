@@ -55,25 +55,43 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @ScaledMetric(relativeTo: .caption) private var plotHeight: CGFloat = 150
+        @Figures private var figures
+        @State private var timePlot: NativeBalanceHistoryPlot?
 
-        private var axisLabels: NativeAmountAxisLabels? {
-            plot.currency.map {
-                NativeAmountAxisLabels(ticks: plot.axisTicks, currency: $0, locale: locale, notation: .wholeUnits)
+        private var shown: NativeBalanceHistoryPlot { timePlot ?? plot }
+
+        private var axisText: ((Double) -> String)? {
+            if let axis = shown.timeAxis { return { [locale] in axis.label($0, locale: locale) } }
+            return plot.currency.map {
+                let labels = NativeAmountAxisLabels(
+                    ticks: plot.axisTicks, currency: $0, locale: locale, notation: .wholeUnits)
+                return { labels($0) }
             }
         }
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: NativeBalanceHistoryText.caption(history, hidden: hidden, locale: locale))
-                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                Text(
+                    verbatim: NativeBalanceHistoryText.caption(
+                        history, hidden: hidden || timePlot != nil, locale: locale)
+                )
+                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 NativeTrendLineChart(
-                    points: plot.points, title: Localizer(locale: locale)("Balance history"),
+                    points: shown.points, title: Localizer(locale: locale)("Balance history"),
                     axisDays: [history.points.first?.day, history.points.last?.day].compactMap { $0 },
-                    axisText: axisLabels.map { labels in { labels($0) } }, includeZero: plot.includeZero
+                    axisText: axisText, includeZero: shown.includeZero
                 )
                 .frame(height: max(100, plotHeight))
                 .accessibilityIdentifier("native.chart.balanceHistory.plot")
             }
+            .task(id: TimeInput(history: history, basis: figures.basis)) {
+                timePlot = NativeBalanceHistoryPlot.time(history, figures: figures)
+            }
+        }
+
+        private struct TimeInput: Hashable {
+            let history: NativeBalanceHistory
+            let basis: NativeLifeTime?
         }
     }
 
@@ -83,6 +101,7 @@
         let identifier: String
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
+        @Figures private var figures
 
         private var layout: AnyLayout {
             textSize.isAccessibilitySize
@@ -98,7 +117,7 @@
                         .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 }
                 if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
-                OverviewAmount(money: row.balance)
+                OverviewAmount(money: row.balance, time: figures.text(row.balance, on: row.day, as: .level))
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(identifier)

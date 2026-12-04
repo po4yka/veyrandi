@@ -27,11 +27,28 @@
     }
 
     struct NativeCalendarCostCard: View {
-        let cost: NativeSubscriptionMonthCost
-        let plan: NativeSubscriptionPlan
+        let data: NativePlannedCalendarData
         let open: (EntityID<Subscription>) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
+
+        private var cost: NativeSubscriptionMonthCost { data.cost }
+        private var plan: NativeSubscriptionPlan { data.plan }
+        private var times: [(shown: String, spoken: String)]? {
+            guard cost.isComplete else { return nil }
+            let total = NativeFigure(.hours(data.hours.costTotal), as: .cost)
+            return figures.texts([total] + cost.rows.map(figure))
+        }
+
+        private func figure(_ row: NativeSubscriptionMonthCostRow) -> NativeFigure {
+            NativeFigure(.dated(row.amount, min(row.date, data.today)), as: .cost)
+        }
+
+        private func time(_ row: NativeSubscriptionMonthCostRow) -> (shown: String, spoken: String)? {
+            if let index = cost.rows.firstIndex(where: { $0.id == row.id }) { return times.map { $0[index + 1] } }
+            return figures.text(figure(row))
+        }
 
         private var text: NativePlannedText { .init(locale: locale, hidden: hidden) }
         private var rows: [NativeSubscriptionMonthCostRow] {
@@ -48,7 +65,7 @@
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: Localizer(locale: locale)("Subscriptions in \(monthName)"))
                             .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
-                        OverviewAmount(money: cost.isComplete ? cost.total : nil, prominent: true)
+                        OverviewAmount(money: cost.isComplete ? cost.total : nil, prominent: true, time: times?.first)
                             .accessibilityIdentifier("native.calendar.cost.total")
                     }
                     .accessibilityElement(children: .combine)
@@ -72,7 +89,7 @@
                         }
                         .accessibilityElement(children: .combine)
                     }
-                    if plan.hasPlottedCharges { NativeCalendarForecast(plan: plan) }
+                    if plan.hasPlottedCharges { NativeCalendarForecast(plan: plan, hours: data.hours.forecast) }
                 }
             }
         }
@@ -84,7 +101,7 @@
                     Text(verbatim: rowDetail(row)).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
             } amount: {
-                OverviewAmount(money: row.amount)
+                OverviewAmount(money: row.amount, time: time(row))
             }
             .contentShape(.rect)
             .accessibilityElement(children: .combine)
@@ -99,9 +116,15 @@
 
     private struct NativeCalendarForecast: View {
         let plan: NativeSubscriptionPlan
+        let hours: ExactRational?
         @State private var month: String?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
+
+        private var forecast: (shown: String, spoken: String)? {
+            plan.isComplete ? figures.text(NativeFigure(.hours(hours), as: .cost)) : nil
+        }
 
         private var text: NativeSubscriptionPlanText { .init(locale: locale) }
 
@@ -109,7 +132,7 @@
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("Next 12 months").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
-                    OverviewAmount(money: plan.isComplete ? plan.total : nil)
+                    OverviewAmount(money: plan.isComplete ? plan.total : nil, time: forecast)
                         .accessibilityIdentifier("native.calendar.forecast.total")
                     Text(verbatim: text.caption(plan)).font(.caption).foregroundStyle(Lumen.secondaryInk)
                 }

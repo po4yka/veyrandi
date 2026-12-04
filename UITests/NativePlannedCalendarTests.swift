@@ -179,3 +179,34 @@ final class NativePlannedCalendarTests: XCTestCase {
     }
 
 }
+
+extension NativePlannedCalendarTests {
+    func testPlannedCalendarShowsAmountsInLifeTime() {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Source", opening: "1000"),
+            ShellLaunch.english + ["-native-test-pay-rate", "20", "EUR"])
+        let args = app.launchArguments
+        shellTabButton(.planning, in: app).tap()
+        createRule(in: app)
+
+        app.terminate(); app.launchArguments = args; app.launch()
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        shellTabButton(.planning, in: app).tap()
+        let expand = app.buttons["native.planning.agenda.expand"]
+        XCTAssertTrue(expand.waitForExistence(timeout: shellTimeout))
+        expand.tap()
+        XCTAssertTrue(app.shellElement("native.calendar.planned.grid").waitForExistence(timeout: shellTimeout))
+        let total = app.shellElement("native.calendar.planned.total")
+        XCTAssertTrue(total.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(total.label.contains("€"), total.label)
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.planned.row.payment/"))
+            .firstMatch
+        for _ in 0..<6 { guard !row.exists || !row.isHittable else { break }; app.swipeUp() }
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(row.label.contains("€"), row.label)
+        XCTAssertTrue(row.label.contains("5 hours"), row.label)
+    }
+}

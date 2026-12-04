@@ -2,6 +2,44 @@ import XCTest
 
 @MainActor
 final class NativeGoalTests: XCTestCase {
+    func testGoalShowsItsTargetInLifeTime() async throws {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Goal backing", opening: "500"),
+            ShellLaunch.english + ["-native-test-pay-rate", "20", "EUR"])
+        let args = app.launchArguments
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        shellTabButton(.planning, in: app).tap()
+        let newGoal = revealRootMoreItem("native.goal.new", in: app)
+        XCTAssertTrue(newGoal.waitForExistence(timeout: shellTimeout))
+        guard newGoal.exists else { return }
+        newGoal.tap()
+        let name = app.textFields["native.goal.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        guard NativeGoalInputArrangement.prepareName(aligningName: false, in: app, test: self) else { return }
+        name.tap(); name.typeText("Trip")
+        guard await NativeGoalInputReflow.selectEuros(name: "Trip", in: app, test: self) else { return }
+        let amount = app.textFields["native.goal.amount"]
+        amount.tap(); amount.typeText("300")
+        let save = app.buttons["native.goal.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); guard ready else { return }; save.tap()
+        XCTAssertTrue(app.shellElement("native.goal.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.goal.done"].tap()
+        app.terminate(); app.launchArguments = args; app.launch()
+        shellTabButton(.planning, in: app).tap()
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.goal.row.")).firstMatch
+        lifeReveal(row, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        let target = app.shellElement("native.goal.target")
+        lifeReveal(target, in: app)
+        let inTime = NSPredicate(format: "label CONTAINS %@", "15 hours")
+        await fulfillment(of: [expectation(for: inTime, evaluatedWith: target)], timeout: shellTimeout)
+        XCTAssertFalse(target.label.contains("€"), target.label)
+    }
+
     func testGoalTargetCanBeCreatedCorrectedAndReopenedWithoutChangingCash() async throws {
         let app = launchPreparedShell(
             NativeTestBook(currency: "EUR").account("Goal backing", opening: "500"), ShellLaunch.english)

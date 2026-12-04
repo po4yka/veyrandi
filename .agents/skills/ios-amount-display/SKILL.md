@@ -103,6 +103,23 @@ A row keeps the whole amount on one line: give the amount `.fixedSize()` and let
 the title wrap. At an accessibility text size, stack the title above the amount
 ([ios-accessibility patterns](../ios-accessibility/references/swiftui-patterns.md#focus-larger-text-and-input)).
 
+## Life-time unit
+
+A figure that follows the display unit uses the renderer in
+`Sources/VeyrandiUI/SummaryCard/FigureRenderer.swift`: declare
+`@Figures private var figures`, then ask `figures.text(NativeFigure(.dated(money, date),
+as: .cost))`, or `figures.times(_:)` for a comparison block. A nil result means:
+show money as before. Give the meaning of the money form (`cost`, `income`, `level`,
+`change`); the renderer keeps its sign and wording. Do not read `\.lifeTimeUnit` or
+`\.nativeLifeTime` in a view; `LifeTimeUnitReadersTests` keeps the list of the files
+that may (openspec change `extend-life-time-display`).
+
+These values keep money in each unit: unit prices and quotes, exchange and interest
+rates, percents and shares, quantities, durations, amount entry fields, the review
+of entered values before a save, an original-currency amount next to a converted
+one, capital (investments, net worth), AI answers, notifications, exports, widgets,
+and the Mac app.
+
 ## States
 
 - **Zero** is a value: `€0.00` with no sign. **Unavailable** is not a value: a

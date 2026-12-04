@@ -14,6 +14,7 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.accessibilityReduceMotion) var reduceMotion
         @Environment(\.layoutDirection) var layoutDirection
+        @Figures private var figures
         @State var pressed = false
         private var goal: NativeOverviewGoal? {
             snapshot.firstGoal
@@ -53,10 +54,12 @@
                 } else {
                     LumenMoneyText(
                         money: amount, currency: snapshot.query.reportingCurrency, size: .card,
-                        signed: kind == .netWorth, estimated: estimated
+                        signed: kind == .netWorth, estimated: estimated,
+                        time: weekTime
                     )
                     .frostOnShow(hidden: hidden)
                     .animation(reduceMotion ? nil : Motion.settle(), value: amount)
+                    .accessibilityIdentifier("native.overview.tile." + kind.overviewID + ".amount")
                 }
                 if kind == .goals, let goalTarget {
                     targetReadout(goalTarget)
@@ -212,6 +215,16 @@
     }
 
     extension NativeOverviewTile {
+        var weekTime: (shown: String, spoken: String)? {
+            guard kind == .week, snapshot.week.total != nil, let basis = figures.basis else { return nil }
+            let days = snapshot.week.days.filter(\.canSelect)
+            let parts = days.compactMap { day in
+                OverviewPresentation.money(day.netSpending).map { (amount: $0, date: day.date) }
+            }
+            guard days.allSatisfy(\.complete), parts.count == days.count else { return nil }
+            return basis.total(parts).map { Localizer(locale: locale).figure($0, as: .cost) }
+        }
+
         private var emptySentence: LocalizedStringKey? {
             switch kind {
             case .week where snapshot.week.days.allSatisfy(\.eventIDs.isEmpty): "No records this week"

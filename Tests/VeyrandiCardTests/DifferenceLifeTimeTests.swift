@@ -169,13 +169,13 @@ struct DifferenceLifeTimeTests {
     @Test("Income, expenses and credits have the correct unit and sign on screen and in VoiceOver")
     func rowUnits() throws {
         let local = Localizer(locale: Fixture.english)
-        let income = try local.lifeTimeRow(time("0.75"), cost: false, equivalent: true)
+        let income = try local.figure(time("0.75"), as: .income)
         #expect(income.shown == "equivalent of +45 min")
         #expect(income.spoken == "equivalent of +45 minutes")
-        let cost = try local.lifeTimeRow(time("-30.5"), cost: true, equivalent: false)
+        let cost = try local.figure(time("-30.5"), as: .cost)
         #expect(cost.shown == "30.5 h")
         #expect(cost.spoken == "30.5 hours")
-        let credit = try local.lifeTimeRow(time("60"), cost: false, equivalent: false)
+        let credit = try local.figure(time("60"), as: .change)
         #expect(credit.shown == "+2.5 d")
         #expect(credit.spoken == "+2.5 days")
     }

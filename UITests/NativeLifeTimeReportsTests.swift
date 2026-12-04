@@ -102,4 +102,19 @@ final class NativeLifeTimeReportsTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.story.daysCovered").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.story.lifeTime").exists)
     }
+
+    func testTheLeadAndTheCashFlowReportShowTimeAndNoMoney() {
+        let app = launch(time: true)
+        let expense = app.shellElement("native.analytics.expense")
+        XCTAssertTrue(expense.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(lifeTime.evaluate(with: expense), expense.label)
+        XCTAssertFalse(expense.label.contains("euro"), expense.label)
+        open("native.analytics.report.cashFlow", in: app)
+        XCTAssertTrue(app.shellElement("native.analytics.cashFlow").waitForExistence(timeout: shellTimeout))
+        let times = app.staticTexts.matching(lifeTime)
+        XCTAssertTrue(times.firstMatch.waitForExistence(timeout: shellTimeout))
+        let money = NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "€", "euro")
+        let left = app.staticTexts.matching(money).allElementsBoundByIndex.map(\.label)
+        XCTAssertTrue(left.isEmpty, left.joined(separator: " | "))
+    }
 }

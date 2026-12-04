@@ -85,22 +85,29 @@
         var prominent = false
         var signed = false
         var estimated = false
+        var time: (shown: String, spoken: String)?
         @ScaledMetric(relativeTo: .body) private var bodyPointSize = 17
         @ScaledMetric(relativeTo: .title) private var titlePointSize = 28
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
 
-        init(money: Money?, prominent: Bool = false, signed: Bool = false, estimated: Bool = false) {
+        init(
+            money: Money?, prominent: Bool = false, signed: Bool = false, estimated: Bool = false,
+            time: (shown: String, spoken: String)? = nil
+        ) {
             self.money = money
             self.prominent = prominent
             self.signed = signed
             self.estimated = estimated
+            self.time = time
         }
 
         var body: some View {
             Group {
                 if hidden {
                     Text(verbatim: "••••").accessibilityLabel(Text.shell("Amounts are hidden"))
+                } else if let time {
+                    Text(verbatim: time.shown)
                 } else if let money {
                     Text(
                         verbatim: (estimated ? "≈\u{00A0}" : "")
@@ -121,6 +128,7 @@
     private extension OverviewAmount {
         var spoken: String {
             if hidden { return Localizer(locale: locale)("Amounts are hidden") }
+            if let time { return time.spoken }
             guard let money else { return Localizer(locale: locale)("Unavailable") }
             return OverviewPresentation.spoken(money, estimated: estimated, locale: locale, signed: signed)
         }

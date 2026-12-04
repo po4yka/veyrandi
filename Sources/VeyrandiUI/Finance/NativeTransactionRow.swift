@@ -24,8 +24,7 @@
         var showsAccount = true
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
-        @Environment(\.nativeLifeTime) private var lifeTime
+        @Figures private var figures
         @Environment(\.verticalSizeClass) private var verticalSizeClass
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
 
@@ -114,22 +113,16 @@
         }
 
         private func lifeText(_ component: EventComponent, _ shown: Money) -> (shown: String, spoken: String)? {
-            guard lifeTimeUnit, let lifeTime else { return nil }
+            guard figures.basis != nil else { return nil }
             do {
                 let flow = try ReportFlow.kind(component: component, movements: event.movements)
-                guard flow.income || flow.expense || flow.refund else { return nil }
-                let result: NativeLifeTimeValue?
+                let date = event.dates.financialDate
                 if flow.refund {
-                    guard let refunds = ledger?.lifeTimeRefunds,
-                        case .success(let value) = try lifeTime.refundValue(
-                            component: component, on: event.dates.financialDate, refunds: refunds)
-                    else { return nil }
-                    result = value
-                } else {
-                    result = lifeTime.value(of: shown, on: event.dates.financialDate)
+                    guard let refunds = ledger?.lifeTimeRefunds else { return nil }
+                    return figures.text(NativeFigure(.refund(component, date, refunds), as: .change))
                 }
-                guard let result else { return nil }
-                return Localizer(locale: locale).lifeTimeRow(result, cost: flow.expense, equivalent: flow.income)
+                guard flow.income || flow.expense else { return nil }
+                return figures.text(NativeFigure(.dated(shown, date), as: flow.expense ? .cost : .income))
             } catch {
                 NativeFailureLog.record("transaction row time", error)
                 return nil

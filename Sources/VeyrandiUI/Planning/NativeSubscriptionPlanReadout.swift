@@ -10,15 +10,16 @@
 
     struct NativeSubscriptionPlanText {
         let locale: Locale
+        var converted: ((Money) -> (shown: String, spoken: String)?)?
 
         private var localizer: Localizer { Localizer(locale: locale) }
 
         func localized(_ value: String.LocalizationValue) -> String { localizer(value) }
 
-        func amount(_ money: Money) -> String { localizer.money(money) }
+        func amount(_ money: Money) -> String { converted?(money)?.shown ?? localizer.money(money) }
 
         func spokenAmount(_ money: Money) -> String {
-            OverviewPresentation.spoken(money, estimated: false, locale: locale)
+            converted?(money)?.spoken ?? OverviewPresentation.spoken(money, estimated: false, locale: locale)
         }
 
         func charges(_ count: Int) -> String { localizer("\(count) charges") }
@@ -115,8 +116,14 @@
         let month: String?
         let subscription: String?
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
 
-        private var text: NativeSubscriptionPlanText { .init(locale: locale) }
+        private var text: NativeSubscriptionPlanText { .init(locale: locale, converted: time) }
+
+        private func time(_ money: Money) -> (shown: String, spoken: String)? {
+            NativeFinancialDay.current(referenceDate).flatMap { figures.text(money, on: $0, as: .cost) }
+        }
 
         var body: some View {
             content
@@ -142,6 +149,7 @@
             NativeChartReadout(
                 label: Text.shell("Average a month"), money: OverviewPresentation.money(plan.averageMonth),
                 estimated: OverviewPresentation.wasRounded(plan.averageMonth),
+                time: OverviewPresentation.money(plan.averageMonth).flatMap(time),
                 caption: text.localized("Next 12 months") + " · " + text.localized("planned")
             ) {
                 if let peak = plan.peak { Text(verbatim: text.peak(peak)).font(.subheadline) }
@@ -150,7 +158,7 @@
 
         private func selectedMonth(_ selected: NativeSubscriptionPlanMonth) -> some View {
             NativeChartReadout(
-                label: Text.shell("Planned amount"), money: selected.total,
+                label: Text.shell("Planned amount"), money: selected.total, time: time(selected.total),
                 caption: text.monthTitle(selected.start) + " · " + text.charges(selected.charges.count)
             ) {
                 if let largest = selected.largestCharge {
@@ -164,7 +172,8 @@
         ) -> some View {
             let parts = [row.name] + (planned ? [text.localized("planned")] : []) + [text.charges(row.chargeCount)]
             return NativeChartReadout(
-                label: Text.shell(label), money: row.total, caption: parts.joined(separator: " · ")
+                label: Text.shell(label), money: row.total, time: time(row.total),
+                caption: parts.joined(separator: " · ")
             ) {
                 if let share = text.shareOfTotal(row) { Text(verbatim: share).font(.subheadline) }
             }

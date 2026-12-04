@@ -12,6 +12,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @State private var release: NativeGoalReleaseRoute?
+        @Figures private var figures
 
         var body: some View {
             if let book = ledger.book {
@@ -23,7 +24,7 @@
                             assign(suggestion.amount, suggestion.month)
                         } label: {
                             LabeledContent {
-                                Text(verbatim: shown(suggestion.amount)).monospacedDigit().foregroundStyle(
+                                amount(suggestion.amount, on: today).monospacedDigit().foregroundStyle(
                                     Lumen.secondaryInk)
                             } label: {
                                 Text.shell("Suggested this month")
@@ -87,7 +88,10 @@
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: day(entry.allocation.metadata.createdAt))
                     Spacer()
-                    Text(verbatim: shown(entry.allocation.assignment.money)).monospacedDigit()
+                    amount(
+                        entry.allocation.assignment.money,
+                        on: NativeFinancialDay.from(entry.allocation.metadata.createdAt)
+                    ).monospacedDigit()
                 }
                 Text(verbatim: sourceName(entry.allocation.assignment.source, book: book))
                     .font(.footnote).foregroundStyle(Lumen.secondaryInk)
@@ -100,7 +104,11 @@
                 if entry.isReversed {
                     Text.shell("Reversed").font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 } else if entry.remaining != entry.allocation.assignment.money {
-                    Text(verbatim: String(localized: "\(shown(entry.remaining)) remains", locale: locale))
+                    let left = time(entry.remaining, on: NativeFinancialDay.current(referenceDate))
+                    let shownLeft = left?.shown ?? shown(entry.remaining)
+                    let spokenLeft = left?.spoken ?? shown(entry.remaining)
+                    Text(verbatim: String(localized: "\(shownLeft) remains", locale: locale))
+                        .accessibilityLabel(Text(verbatim: String(localized: "\(spokenLeft) remains", locale: locale)))
                         .font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 }
             }
@@ -115,6 +123,15 @@
                 remaining: entry.remaining, protected: entry.allocation.assignment.protected, reversal: reversal)
         }
 
+        private func time(_ money: Money, on day: FinancialDate?) -> (shown: String, spoken: String)? {
+            figures.text(money, on: day, as: .level)
+        }
+
+        private func amount(_ money: Money, on day: FinancialDate?) -> Text {
+            guard let time = time(money, on: day) else { return Text(verbatim: shown(money)) }
+            return Text(verbatim: time.shown).accessibilityLabel(Text(verbatim: time.spoken))
+        }
+
         private func shown(_ money: Money) -> String {
             hidden ? String(localized: "Amounts are hidden", locale: locale) : Localizer(locale: locale).money(money)
         }
@@ -122,7 +139,8 @@
         private func day(_ date: Date) -> String { date.formatted(.dateTime.locale(locale).year().month().day()) }
 
         private func releaseText(_ use: FundingUse) -> String {
-            let amount = shown(use.money)
+            let amount =
+                time(use.money, on: NativeFinancialDay.from(use.metadata.createdAt))?.shown ?? shown(use.money)
             guard let reason = use.reason else {
                 return String(localized: "Withdrawn \(amount)", locale: locale)
             }

@@ -19,6 +19,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Figures private var figures
         @State private var mode: NativeCalendarMode
         @State private var month: NativeStoryMonth?
         @State private var selected: FinancialDate?
@@ -58,7 +59,7 @@
             guard let read = ledger.financialRead, let today, let shownMonth else { return nil }
             return .init(
                 read: read, today: today, month: shownMonth, currency: currencySession?.value?.reportingCurrency,
-                firstWeekday: firstWeekday)
+                firstWeekday: firstWeekday, lifeTime: figures.lifeTime)
         }
 
         var body: some View {
@@ -127,7 +128,8 @@
     extension NativeCalendarPage {
         @ViewBuilder fileprivate var plannedSections: some View {
             if let planned, planned.month.month == shownMonth {
-                let text = NativePlannedText(locale: locale, hidden: hidden)
+                let text = NativePlannedText(
+                    locale: locale, hidden: hidden, figures: figures, today: planned.today)
                 Section {
                     NativeCalendarHeader(month: planned.month.month, move: move)
                     modeControl
@@ -139,7 +141,7 @@
                             .accessibilityIdentifier("native.calendar.planned.dayEmpty")
                     }
                 }
-                NativeCalendarCostCard(cost: planned.cost, plan: planned.plan) { owner in
+                NativeCalendarCostCard(data: planned) { owner in
                     open(.subscription(owner))
                 }
                 if planned.groups.isEmpty {
@@ -175,8 +177,11 @@
 
         private func plannedLead(_ data: NativePlannedCalendarData, text: NativePlannedText) -> some View {
             VStack(alignment: .leading, spacing: 10) {
-                if let total = text.total(data.wholeMonth) {
+                if let total = text.total(data.wholeMonth, sum: .hours(data.hours.month)) {
                     Text(verbatim: total).font(.title.bold()).monospacedDigit()
+                        .accessibilityLabel(
+                            Text(verbatim: text.spokenTotal(data.wholeMonth, sum: .hours(data.hours.month)) ?? total)
+                        )
                         .accessibilityIdentifier("native.calendar.planned.total")
                 }
                 let figures =
@@ -184,19 +189,19 @@
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                     : AnyLayout(HStackLayout(alignment: .top, spacing: 28))
                 figures {
-                    plannedFigure("Handled", data.handledDay, text: text)
-                    plannedFigure("Still to come", data.stillToComeDay, text: text)
+                    plannedFigure("Handled", data.handledDay, sum: .hours(data.hours.handled), text: text)
+                    plannedFigure("Still to come", data.stillToComeDay, sum: .hours(data.hours.stillToCome), text: text)
                 }
             }
             .accessibilityElement(children: .combine)
         }
 
         private func plannedFigure(
-            _ title: LocalizedStringKey, _ day: NativePlannedDay, text: NativePlannedText
+            _ title: LocalizedStringKey, _ day: NativePlannedDay, sum: NativePlannedSum, text: NativePlannedText
         ) -> some View {
             VStack(alignment: .leading, spacing: 1) {
                 Text.shell(title).font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                Text(verbatim: text.figure(day)).font(.subheadline.weight(.semibold))
+                Text(verbatim: text.figure(day, sum: sum)).font(.subheadline.weight(.semibold))
             }
         }
 

@@ -6,7 +6,6 @@
     struct NativePurchaseDecisionsLink: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativePurchases) private var purchases
-        @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
 
         private var route: ShellRoute {
@@ -30,7 +29,7 @@
                                     status(wait).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                                 }
                                 Spacer()
-                                Text(verbatim: text.money(wait.price)).monospacedDigit()
+                                amount(wait.price)
                             }
                         }
                         .accessibilityIdentifier("native.purchases.waiting.\(wait.id.uuidString)")
@@ -51,15 +50,14 @@
             }
         }
 
-        private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
+        @PurchaseText private var text
 
         @ViewBuilder private func figures(_ purchases: NativePurchaseSession) -> some View {
             if !hidden {
                 let totals = NativeWaitDecisions.notSpentIfAvailable(purchases.book.waits)
                 if !totals.isEmpty {
                     LabeledContent {
-                        Text(verbatim: totals.map(text.money).formatted(.list(type: .and))).monospacedDigit()
-                            .foregroundStyle(Lumen.secondaryInk)
+                        notSpent(totals, purchases)
                     } label: {
                         Text.shell("Not spent (estimate)")
                     }
@@ -78,6 +76,21 @@
                     .accessibilityIdentifier("native.purchases.waiting.moved")
                 }
             }
+        }
+
+        @ViewBuilder private func notSpent(_ totals: [Money], _ purchases: NativePurchaseSession) -> some View {
+            if let time = text.total(purchases.book.waits.filter { $0.outcome == .skipped }.map(\.price)) {
+                Text(verbatim: time.shown).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                    .accessibilityLabel(Text(verbatim: time.spoken))
+            } else {
+                Text(verbatim: totals.map(text.money).formatted(.list(type: .and))).monospacedDigit()
+                    .foregroundStyle(Lumen.secondaryInk)
+            }
+        }
+
+        private func amount(_ price: Money) -> some View {
+            let value = text.amount(price)
+            return Text(verbatim: value.shown).monospacedDigit().accessibilityLabel(Text(verbatim: value.spoken))
         }
 
         private func status(_ wait: NativePurchaseWait) -> Text {

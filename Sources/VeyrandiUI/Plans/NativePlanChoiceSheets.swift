@@ -85,7 +85,7 @@
                 ForEach(result.rows) { row in
                     LabeledContent {
                         if let total = row.total {
-                            NativePlanAmount(value: total)
+                            NativePlanAmount(value: total, meaning: .cost)
                         } else {
                             Text.shell("Price not set")
                         }
@@ -97,7 +97,7 @@
                 }
                 if let difference = result.difference {
                     LabeledContent {
-                        NativePlanAmount(value: difference)
+                        NativePlanAmount(value: difference, meaning: .level)
                     } label: {
                         Text.shell("Difference")
                     }

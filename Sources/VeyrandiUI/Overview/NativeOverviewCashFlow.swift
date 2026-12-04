@@ -23,8 +23,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) var shell
         @Environment(\.amountsHidden) var hidden
-        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
-        @Environment(\.nativeLifeTime) private var lifeTime
+        @Figures private var figures
         @Environment(\.locale) var locale
         @Environment(\.dynamicTypeSize) var textSize
         @Environment(\.nativePalette) var palette
@@ -40,7 +39,7 @@
         private var summary: DifferenceSummary? {
             do {
                 return try snapshot.differenceSummary(
-                    hidden: hidden, locale: locale, lifeTime: lifeTimeUnit ? lifeTime : nil)
+                    hidden: hidden, locale: locale, lifeTime: figures.basis)
             } catch {
                 NativeFailureLog.record("overview difference summary", error)
                 return nil
@@ -181,7 +180,8 @@
                     figure(
                         LumenMoneyText(
                             money: day.complete ? OverviewPresentation.money(day.netSpending) : nil,
-                            currency: snapshot.query.reportingCurrency, size: figureSize, estimated: day.isEstimated)
+                            currency: snapshot.query.reportingCurrency, size: figureSize, estimated: day.isEstimated,
+                            time: day.complete ? readoutTime?.day(day.date, figures)?.first : nil)
                     )
                     .accessibilityIdentifier("native.overview.day.amount")
                 } else {
@@ -222,7 +222,8 @@
                 money: snapshot.report.value?.flowTotalsComplete == true
                     ? OverviewPresentation.money(snapshot.report.value?.totals.averageDailySpending) : nil,
                 currency: snapshot.query.reportingCurrency, size: figureSize,
-                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.averageDailySpending))
+                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.averageDailySpending),
+                time: monthTime?[2])
         }
 
         @ViewBuilder private var monthParts: some View {
@@ -230,12 +231,19 @@
                 label: "Spent",
                 money: snapshot.report.value?.flowTotalsComplete == true
                     ? OverviewPresentation.money(snapshot.report.value?.totals.netSpending) : nil,
-                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.netSpending))
+                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.netSpending), time: monthTime?[0])
             NativeOverviewReadoutPart(
                 label: "Income",
                 money: snapshot.report.value?.flowTotalsComplete == true
                     ? OverviewPresentation.money(snapshot.report.value?.totals.income) : nil,
-                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.income), positive: true)
+                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.income), positive: true,
+                time: monthTime?[1])
+        }
+
+        private var readoutTime: NativeOverviewReadoutTime? { .init(snapshot, basis: figures.basis) }
+
+        private var monthTime: [(shown: String, spoken: String)]? {
+            snapshot.report.value?.flowTotalsComplete == true ? readoutTime?.month(figures) : nil
         }
 
         private var coveredPeriod: FinancialDateRange {
@@ -251,7 +259,8 @@
                             if day.income.value.isPositive {
                                 NativeOverviewReadoutPart(
                                     label: "Income", money: OverviewPresentation.money(day.income),
-                                    estimated: day.isEstimated, positive: true)
+                                    estimated: day.isEstimated, positive: true,
+                                    time: readoutTime?.day(day.date, figures)?.last)
                             }
                         }
                     }

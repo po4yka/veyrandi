@@ -146,7 +146,9 @@
             hidden: Bool = false,
             imported: Set<FinancialDate> = []
         ) -> NativeOverviewChartAccessibility {
-            .init(days: days, currency: currency, locale: locale, hidden: hidden, imported: imported)
+            .init(
+                days: days, currency: currency, locale: locale, hidden: hidden, imported: imported, time: nil,
+                figures: FigureRenderer(selected: false, lifeTime: nil, hidden: hidden, locale: locale))
         }
 
         private func day(
