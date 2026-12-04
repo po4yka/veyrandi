@@ -13,6 +13,7 @@
         @ScaledMetric(relativeTo: .title2) private var scale: CGFloat = 1
         let debtID: EntityID<Debt>
         @State private var scenario = false
+        @Figures private var figures
         private var source: DebtPlan? { ledger.book?.capital.debts.first { $0.debt.id == debtID } }
 
         var body: some View {
@@ -76,14 +77,13 @@
         }
 
         @ViewBuilder private func paragraphs(_ payoff: RetainedDebtPayoff) -> some View {
-            let money = Localizer(locale: locale)
             let total = payoff.totalPaid
             Section {
                 if let total, let first = payoff.rows.first, let last = payoff.rows.last {
                     paragraph(
                         Text(
                             """
-                            The plan pays \(money.money(total)) in \(payoff.spanMonths) months, \
+                            The plan pays \(amount(total, as: .cost)) in \(payoff.spanMonths) months, \
                             from \(month(first.date)) to \(month(last.date)).
                             """,
                             bundle: VeyrandiTypography.localizationBundle))
@@ -91,7 +91,7 @@
                 if payoff.interest.isPositive {
                     paragraph(
                         Text(
-                            "Interest adds ≈ \(money.money(payoff.interest)) to it.",
+                            "Interest adds ≈ \(amount(payoff.interest, as: .cost)) to it.",
                             bundle: VeyrandiTypography.localizationBundle))
                 } else {
                     paragraph(Text.shell("The plan adds no interest."))
@@ -102,7 +102,7 @@
                 } else {
                     paragraph(
                         Text(
-                            "\(money.money(payoff.remaining)) remains after the plan ends.",
+                            "\(amount(payoff.remaining, as: .level)) remains after the plan ends.",
                             bundle: VeyrandiTypography.localizationBundle))
                 }
                 if let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
@@ -114,6 +114,11 @@
                     .accessibilityIdentifier("native.debt.story.stale")
                 }
             }
+        }
+
+        private func amount(_ money: Money, as meaning: NativeFigure.Meaning) -> String {
+            figures.text(money, on: NativeFinancialDay.current(referenceDate), as: meaning)?.spoken
+                ?? Localizer(locale: locale).money(money)
         }
 
         private func scenarioButton(_ source: DebtPlan) -> some View {

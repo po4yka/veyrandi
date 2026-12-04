@@ -17,6 +17,7 @@
         @State private var assignment: GoalAssignmentRoute?
         @State private var before: ExactDecimal?
         @State private var pending = false
+        @Figures private var figures
         private var source: NativeGoalSource? {
             guard let goal = ledger.book?.planning.goals.first(where: { $0.id == goalID }),
                 let target = ledger.book?.planning.targets.first(where: { $0.id == goal.target.id })
@@ -28,9 +29,10 @@
             ScrollViewReader { proxy in
                 LumenList {
                     if let source {
+                        let times = lifeTimes(source)
                         lead(source)
-                        terms(source)
-                        progress
+                        terms(source, times: times)
+                        progress(times)
                         if source.goal.metadata.state.isActive {
                             NativeOwnerImageSection(owner: .goal(source.goal.id), image: source.goal.image)
                         }
@@ -90,14 +92,14 @@
             assignment = .init(input: input, amount: amount.map { NativeGoalForm.text($0, locale: locale) })
         }
 
-        private func terms(_ source: NativeGoalSource) -> some View {
+        private func terms(_ source: NativeGoalSource, times: [String: FigureText]) -> some View {
             Section {
                 LabeledContent {
                     Text(verbatim: source.target.definition.target?.currency.code ?? "").foregroundStyle(Color.primary)
                 } label: {
                     Text.shell("Currency")
                 }
-                money("Target amount", source.target.definition.target, identifier: "native.goal.target")
+                money("Target amount", source.target.definition.target, identifier: "native.goal.target", times: times)
                 if let date = deadlineDate(source) {
                     LabeledContent {
                         Text(verbatim: date.formatted(.dateTime.locale(locale).year().month().day())).foregroundStyle(
@@ -117,35 +119,38 @@
                     }
                     .accessibilityIdentifier("native.goal.account")
                 }
-                if case .recurringContribution(let amount, 1) = source.target.definition.policy {
-                    money("Monthly contribution", amount, identifier: "native.goal.monthly")
+                if let amount = Self.monthly(source) {
+                    money("Monthly contribution", amount, identifier: "native.goal.monthly", times: times)
                 }
                 if let reserve = source.target.definition.minimumReserve {
-                    money("Minimum reserve", reserve, identifier: "native.goal.reserve")
+                    money("Minimum reserve", reserve, identifier: "native.goal.reserve", times: times)
                 }
                 Text.shell("Saving a goal does not assign cash.").font(.footnote).foregroundStyle(
                     Color("ShellSecondaryLabel", bundle: .module))
             }
         }
 
-        @ViewBuilder private var progress: some View {
+        @ViewBuilder private func progress(_ times: [String: FigureText]) -> some View {
             if let value = completeProgress?.value {
                 Section {
-                    quantity("Funded", value.funded, identifier: "native.goal.funded")
-                    quantity("Still needed", value.needed, identifier: "native.goal.needed")
-                    quantity("Overfunded", value.overfunded, identifier: "native.goal.overfunded")
+                    quantity("Funded", value.funded, identifier: "native.goal.funded", times: times)
+                    quantity("Still needed", value.needed, identifier: "native.goal.needed", times: times)
+                    quantity("Overfunded", value.overfunded, identifier: "native.goal.overfunded", times: times)
+                    let pool = evaluation?.funding.unassigned
                     money(
-                        "Unassigned pool", evaluation?.funding.unassigned, identifier: "native.goal.unassigned",
-                        rounded: evaluation?.poolIsEstimated == true)
+                        "Unassigned pool", pool, identifier: "native.goal.unassigned",
+                        rounded: evaluation?.poolIsEstimated == true,
+                        time: pool.flatMap { figures.text($0, on: cutoff, as: .level) })
                 }
             } else {
                 Text.shell("Goal source inputs are incomplete.").foregroundStyle(Color.primary)
             }
         }
 
+        private var cutoff: FinancialDate? { NativeFinancialDay.from(referenceDate ?? Date()) }
+
         private var evaluation: NativeGoalEvaluation? {
-            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.from(referenceDate ?? Date())
-            else { return nil }
+            guard let read = ledger.financialRead, let cutoff else { return nil }
             return NativeGoalAnalysis.evaluateIfAvailable(
                 goalID: goalID, read: read, cutoff: cutoff, rates: currency?.value?.activeRates ?? [])
         }
@@ -164,40 +169,54 @@
             NativeBudgetAnalysis.displayAmountIfAvailable(value)
         }
 
-        private func quantity(_ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String) -> some View {
+        private func quantity(
+            _ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String, times: [String: FigureText]
+        ) -> some View {
             let projected = value.flatMap(projection)
             return money(
                 title, projected?.money, identifier: identifier,
-                rounded: projected?.quantization.wasRounded == true || evaluation?.isEstimated == true)
+                rounded: projected?.quantization.wasRounded == true || evaluation?.isEstimated == true,
+                times: times)
+        }
+    }
+
+    extension NativeGoalDetail {
+        private func money(
+            _ title: LocalizedStringKey, _ value: Money?, identifier: String, rounded: Bool = false,
+            times: [String: FigureText]
+        ) -> some View {
+            money(title, value, identifier: identifier, rounded: rounded, time: times[identifier])
         }
 
         private func money(
-            _ title: LocalizedStringKey, _ value: Money?, identifier: String, rounded: Bool = false
+            _ title: LocalizedStringKey, _ value: Money?, identifier: String, rounded: Bool, time: FigureText?
         ) -> some View {
             Group {
                 if textSize.isAccessibilitySize {
-                    stackedMoney(title, value, rounded: rounded)
+                    stackedMoney(title, value, rounded: rounded, time: time)
                 } else {
                     ViewThatFits(in: .horizontal) {
                         LabeledContent {
-                            moneyValue(value, rounded: rounded).fixedSize(horizontal: true, vertical: true)
+                            moneyValue(value, rounded: rounded, time: time).fixedSize(horizontal: true, vertical: true)
                         } label: {
                             Text.shell(title)
                         }
-                        stackedMoney(title, value, rounded: rounded)
+                        stackedMoney(title, value, rounded: rounded, time: time)
                     }
                 }
             }
             .accessibilityElement(children: .combine).accessibilityIdentifier(identifier)
         }
 
-        private func stackedMoney(_ title: LocalizedStringKey, _ value: Money?, rounded: Bool) -> some View {
+        private func stackedMoney(_ title: LocalizedStringKey, _ value: Money?, rounded: Bool, time: FigureText?)
+            -> some View
+        {
             VStack(alignment: .leading, spacing: 8) {
                 Text.shell(title)
                 ViewThatFits(in: .horizontal) {
-                    moneyValue(value, rounded: rounded).fixedSize(horizontal: true, vertical: true)
+                    moneyValue(value, rounded: rounded, time: time).fixedSize(horizontal: true, vertical: true)
                     ScrollView(.horizontal) {
-                        moneyValue(value, rounded: rounded).fixedSize(horizontal: true, vertical: true)
+                        moneyValue(value, rounded: rounded, time: time).fixedSize(horizontal: true, vertical: true)
                     }
                     .scrollIndicators(.hidden)
                 }
@@ -205,9 +224,13 @@
             .frame(maxWidth: .infinity, alignment: .leading)
         }
 
-        @ViewBuilder private func moneyValue(_ value: Money?, rounded: Bool) -> some View {
+        @ViewBuilder private func moneyValue(_ value: Money?, rounded: Bool, time: FigureText?) -> some View {
             if hidden {
                 Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
+            } else if let time {
+                Text(verbatim: (rounded ? "≈\u{00A0}" : "") + time.shown).monospacedDigit()
+                    .foregroundStyle(Color.primary)
+                    .accessibilityLabel(Text(verbatim: (rounded ? "≈ " : "") + time.spoken))
             } else if let value {
                 Text(verbatim: (rounded ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(value)).monospacedDigit()
                     .foregroundStyle(Color.primary)
@@ -221,6 +244,30 @@
 
     extension NativeGoalDetail {
         static let leadRow = "native.goal.lead"
+
+        typealias FigureText = (shown: String, spoken: String)
+
+        fileprivate static func monthly(_ source: NativeGoalSource) -> Money? {
+            guard case .recurringContribution(let amount, 1) = source.target.definition.policy else { return nil }
+            return amount
+        }
+
+        fileprivate func lifeTimes(_ source: NativeGoalSource) -> [String: FigureText] {
+            guard let cutoff else { return [:] }
+            let progress = completeProgress?.value
+            let amounts: [(String, Money?)] = [
+                ("native.goal.target", source.target.definition.target),
+                ("native.goal.monthly", Self.monthly(source)),
+                ("native.goal.reserve", source.target.definition.minimumReserve),
+                ("native.goal.funded", progress.flatMap { projection($0.funded)?.money }),
+                ("native.goal.needed", progress.flatMap { $0.needed.flatMap(projection)?.money }),
+                ("native.goal.overfunded", progress.flatMap { $0.overfunded.flatMap(projection)?.money }),
+            ]
+            let present = amounts.compactMap { id, money in money.map { (id, $0) } }
+            guard let texts = figures.texts(present.map { NativeFigure(.dated($0.1, cutoff), as: .level) })
+            else { return [:] }
+            return Dictionary(uniqueKeysWithValues: zip(present.map(\.0), texts))
+        }
 
         fileprivate var percent: ExactDecimal? {
             evaluation?.compactPercentIfAvailable()

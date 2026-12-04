@@ -19,7 +19,8 @@ struct FigureRendererTests {
         .init(amount: "-480", meaning: .cost, locale: Fixture.english, shown: "24 h", spoken: "24 hours"),
         .init(amount: "-480", meaning: .cost, locale: Fixture.russian, shown: "24 ч", spoken: "24\u{00A0}часа"),
         .init(amount: "-15", meaning: .cost, locale: Fixture.english, shown: "45 min", spoken: "45 minutes"),
-        .init(amount: "-15", meaning: .cost, locale: Fixture.russian, shown: "45\u{00A0}мин", spoken: "45\u{00A0}минут"),
+        .init(amount: "-15", meaning: .cost, locale: Fixture.russian,
+            shown: "45\u{00A0}мин", spoken: "45\u{00A0}минут"),
         .init(
             amount: "160", meaning: .income, locale: Fixture.english, shown: "equivalent of +8 h",
             spoken: "equivalent of +8 hours"),
@@ -29,12 +30,17 @@ struct FigureRendererTests {
         .init(amount: "60", meaning: .cost, locale: Fixture.english, shown: "3 h", spoken: "3 hours"),
         .init(amount: "60", meaning: .cost, locale: Fixture.russian, shown: "3 ч", spoken: "3\u{00A0}часа"),
         .init(amount: "60", meaning: .change, locale: Fixture.english, shown: "+3 h", spoken: "+3 hours"),
-        .init(amount: "-60", meaning: .change, locale: Fixture.russian, shown: "\u{2212}3 ч", spoken: "\u{2212}3\u{00A0}часа"),
-        .init(amount: "-9600", meaning: .level, locale: Fixture.english, shown: "\u{2212}20 d", spoken: "\u{2212}20 days"),
-        .init(amount: "-9600", meaning: .level, locale: Fixture.russian, shown: "\u{2212}20\u{00A0}дн.", spoken: "\u{2212}20 дней"),
+        .init(amount: "-60", meaning: .change, locale: Fixture.russian,
+            shown: "\u{2212}3 ч", spoken: "\u{2212}3\u{00A0}часа"),
+        .init(amount: "-9600", meaning: .level, locale: Fixture.english,
+            shown: "\u{2212}20 d", spoken: "\u{2212}20 days"),
+        .init(amount: "-9600", meaning: .level, locale: Fixture.russian,
+            shown: "\u{2212}20\u{00A0}дн.", spoken: "\u{2212}20 дней"),
         .init(amount: "0", meaning: .level, locale: Fixture.english, shown: "0 h", spoken: "0 hours"),
         .init(amount: "958", meaning: .level, locale: Fixture.english, shown: "47.9 h", spoken: "47.9 hours"),
         .init(amount: "960", meaning: .level, locale: Fixture.english, shown: "2 d", spoken: "2 days"),
+        .init(amount: "9600", meaning: .level, locale: Fixture.english, shown: "20 d", spoken: "20 days"),
+        .init(amount: "1440", meaning: .cost, locale: Fixture.english, shown: "3 d", spoken: "3 days"),
     ]
 
     private let day: FinancialDate
@@ -73,6 +79,15 @@ struct FigureRendererTests {
         #expect(renderer(hidden: true).available == nil)
         #expect(renderer(selected: false).available != nil)
         #expect(renderer(selected: false).basis == nil)
+    }
+
+    @Test("A goal block shows its target and savings in time, and money when one figure has no equivalent")
+    func goalBlock() throws {
+        let goal = try [figure("19200", .level), figure("5760", .level)]
+        #expect(renderer().texts(goal)?.map(\.shown) == ["40 d", "12 d"])
+        #expect(renderer(hidden: true).texts(goal) == nil)
+        #expect(try renderer().texts(goal + [figure("100", .level, currency: .usd)]) == nil)
+        #expect(try renderer().text(Money("480", currency: .eur), on: nil, as: .cost) == nil)
     }
 
     @Test("A figure with no equivalent shows money, and so does its whole block")

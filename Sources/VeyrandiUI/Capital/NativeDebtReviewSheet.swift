@@ -165,24 +165,40 @@
     struct NativeDebtAmountRow: View {
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Figures private var figures
         let title: LocalizedStringKey
         let money: Money?
         var approximate = false
         var id = ""
+        var day: FinancialDate?
+        var meaning: NativeFigure.Meaning = .level
 
-        init(_ title: LocalizedStringKey, _ money: Money?, approximate: Bool = false, id: String = "") {
+        init(
+            _ title: LocalizedStringKey, _ money: Money?, approximate: Bool = false, id: String = "",
+            on day: FinancialDate? = nil, as meaning: NativeFigure.Meaning = .level
+        ) {
             self.title = title; self.money = money; self.approximate = approximate; self.id = id
+            self.day = day; self.meaning = meaning
         }
 
-        init(_ title: LocalizedStringKey, exact value: ExactQuantity?, id: String = "") {
+        init(
+            _ title: LocalizedStringKey, exact value: ExactQuantity?, id: String = "",
+            on day: FinancialDate? = nil, as meaning: NativeFigure.Meaning = .level
+        ) {
             let projected = value?.quantizedMoney
-            self.init(title, projected?.money, approximate: projected?.quantization.wasRounded ?? false, id: id)
+            self.init(
+                title, projected?.money, approximate: projected?.quantization.wasRounded ?? false, id: id, on: day,
+                as: meaning)
         }
 
         var body: some View {
             LabeledContent {
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
+                } else if let money, let time = figures.text(money, on: day, as: meaning) {
+                    Text(verbatim: (approximate ? "≈ " : "") + time.shown)
+                        .monospacedDigit().foregroundStyle(Color.primary)
+                        .accessibilityLabel(Text(verbatim: (approximate ? "≈ " : "") + time.spoken))
                 } else if let money {
                     Text(verbatim: (approximate ? "≈ " : "") + Localizer(locale: locale).money(money))
                         .monospacedDigit().foregroundStyle(Color.primary)

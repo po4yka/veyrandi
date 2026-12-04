@@ -30,7 +30,9 @@ public struct NativeFigure: Sendable {
             return NativeLifeTimeValue.shown(hours)
         case .refund(let component, let date, let refunds):
             do {
-                guard case .success(let value) = try lifeTime.refundValue(component: component, on: date, refunds: refunds)
+                guard
+                    case .success(let value) = try lifeTime.refundValue(
+                        component: component, on: date, refunds: refunds)
                 else { return nil }
                 return value
             } catch {
