@@ -31,5 +31,5 @@ Host note: whole-package `swift test` fails on this host. Build one test target,
 
 ## 5. Integration
 
-- [ ] 5.1 With the go-ahead of the owner, run one history import with Claude Code from a folder of synthetic statements and messages into a synthetic book: stage, check, submit, review on the Mac, approve a part, and remove. Record the client version, the row counts, and the outcome in `evidence.md`.
-- [ ] 5.2 Run `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive`, the selected checks of `docs/testing.md`, the Mac scheme tests of its Mac ledger section, and the iPhone lanes that the analytics change selects. Record each command, exit code, and log path in `evidence.md`, and map each scenario of the spec to its test or manual check.
+- [x] 5.1 With the go-ahead of the owner, run one history import with Claude Code from a folder of synthetic statements and messages into a synthetic book: stage, check, submit, review on the Mac, approve a part, and remove. Record the client version, the row counts, and the outcome in `evidence.md`.
+- [x] 5.2 Run `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive`, the selected checks of `docs/testing.md`, the Mac scheme tests of its Mac ledger section, and the iPhone lanes that the analytics change selects. Record each command, exit code, and log path in `evidence.md`, and map each scenario of the spec to its test or manual check.
