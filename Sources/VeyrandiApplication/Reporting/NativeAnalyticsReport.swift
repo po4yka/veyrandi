@@ -118,6 +118,7 @@ public struct NativeAnalyticsWeekComparison: Hashable, Sendable {
     public let change: ExactQuantity
     public let contributions: [NativeAnalyticsContribution]
     public let isEstimated: Bool
+    public let holdsImported: Bool
 }
 
 public struct NativeAnalyticsReport: Hashable, Sendable {
@@ -133,6 +134,7 @@ public struct NativeAnalyticsReport: Hashable, Sendable {
     public let estimate: NativeAnalyticsEstimate
     public let gaps: [String]
     public let life: NativeLifeTimeReportParts
+    public let holdsImported: Bool
 }
 
 public enum NativeAnalyticsProjection {
@@ -159,7 +161,8 @@ public enum NativeAnalyticsProjection {
                 rows: report.rows, income: report.totals.income, expense: report.totals.netSpending,
                 currency: input.reportingCurrency),
             gaps: result.gaps,
-            life: .init(report: report))
+            life: .init(report: report),
+            holdsImported: report.holdsImported)
     }
 
     private static func report(
@@ -257,7 +260,8 @@ public enum NativeAnalyticsProjection {
             isEstimated: NativeOverviewQualification.usesConversion(
                 old.rows + new.rows, currency: input.reportingCurrency)
                 || [old.totals.netSpending, new.totals.netSpending].contains(
-                    where: NativeOverviewQualification.wasRounded)
+                    where: NativeOverviewQualification.wasRounded),
+            holdsImported: old.holdsImported || new.holdsImported
         )
     }
 

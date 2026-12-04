@@ -79,6 +79,7 @@
                     Section {
                         Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                        if report.holdsImported { NativeImportedHistoryLine() }
                         figure("Income", report.income, estimated: report.estimate.income)
                         figure("Expense", report.expense, estimated: report.estimate.expense)
                         figure("Difference", report.difference, estimated: report.estimate.difference, signed: true)
@@ -86,6 +87,7 @@
                     if let snapshot = session.snapshots.snapshot {
                         Section {
                             NativeOverviewCashFlow(snapshot: snapshot, lead: false, showSummary: false, motion: motion)
+                                .environment(\.marksImportedHistory, true)
                                 .listRowInsets(.init()).listRowBackground(Color.clear)
                         } header: {
                             Text(verbatim: OverviewPresentation.period(snapshot.query.period, locale: locale))
@@ -157,6 +159,7 @@
                 if let comparison, !hidden {
                     Section {
                         Text(verbatim: NativeAnalyticsText.sentence(comparison, locale: locale))
+                        if comparison.holdsImported { NativeImportedHistoryLine() }
                         week(comparison.first, comparison.firstTotal, estimated: comparison.isEstimated)
                         week(comparison.second, comparison.secondTotal, estimated: comparison.isEstimated)
                         Text.shell("Net expense of two complete weeks, by financial date.")

@@ -34,7 +34,7 @@
             .ratio(0.62)
         }
 
-        @ChartContentBuilder func column(_ day: NativeOverviewDay, date: Date) -> some ChartContent {
+        @ChartContentBuilder func column(_ day: NativeOverviewDay, date: Date, marked: Bool) -> some ChartContent {
             let factor = revealed == nil || revealed?.contains(day.date) == true ? 1.0 : 0.0
             let value = OverviewPresentation.geometry(day.netSpending)
             let selected = displayedDay == day.date
@@ -57,7 +57,12 @@
                         x: .value("Day", date, unit: .day), y: .value("Expense", min(value, upper) * factor),
                         width: columnWidth
                     )
-                    .cornerRadius(100).foregroundStyle(Lumen.columnFill(displayedDay == day.date ? tint : colors.ink))
+                    .cornerRadius(100)
+                    .foregroundStyle(
+                        marked
+                            ? AnyShapeStyle((selected ? tint : colors.ink).opacity(0.16))
+                            : AnyShapeStyle(Lumen.columnFill(selected ? tint : colors.ink))
+                    )
                     .opacity(displayedDay == nil || displayedDay == day.date ? 1 : 0.28)
                     .accessibilityLabel(Text(date, format: .dateTime.day().month()))
                     .accessibilityValue(Text(verbatim: day.spokenAmount(locale: locale)))

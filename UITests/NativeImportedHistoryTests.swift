@@ -62,6 +62,47 @@ final class NativeImportedHistoryTests: XCTestCase {
         XCTAssertTrue(source.label.contains("Bank message"), source.label)
     }
 
+    func testFirstMonthMarksTheImportedHistory() {
+        let app = launchPreparedShell(
+            Self.book.expense("25").history("40", category: "Food", source: Self.statement),
+            store: UUID().uuidString, ShellLaunch.russian)
+        selectShellRoot(.analytics, in: app)
+        XCTAssertTrue(app.shellElement("native.analytics.expense").waitForExistence(timeout: shellTimeout))
+        setHistory("1", in: app)
+        XCTAssertTrue(waitForExpense(containing: "65", in: app))
+
+        let with = app.shellElement("native.analytics.withImportedHistory")
+        XCTAssertTrue(with.waitForExistence(timeout: shellTimeout), "Analytics state that they count history.")
+        XCTAssertEqual(with.label, "С импортированной историей")
+        XCTAssertFalse(app.shellElement("native.analytics.withoutImportedHistory").exists)
+        keepScreenshot("Analytics with imported history", of: app)
+
+        openCashFlow(in: app)
+        XCTAssertTrue(
+            app.shellElement("native.analytics.withImportedHistory").waitForExistence(timeout: shellTimeout),
+            "The cash flow page states the history.")
+        XCTAssertTrue(app.shellElement("native.overview.dailyChart").waitForExistence(timeout: shellTimeout))
+        keepScreenshot("Cash flow with imported history", of: app)
+    }
+
+    func testPeriodWithoutImportedRecordsHasNoMark() {
+        let app = launchPreparedShell(
+            Self.book.expense("25").history("40", daysAgo: 40, source: Self.statement), store: UUID().uuidString,
+            ShellLaunch.english)
+        selectShellRoot(.analytics, in: app)
+        XCTAssertTrue(app.shellElement("native.analytics.expense").waitForExistence(timeout: shellTimeout))
+        setHistory("1", in: app)
+        XCTAssertTrue(waitForExpense(containing: "25.00", in: app))
+
+        let with = app.shellElement("native.analytics.withImportedHistory")
+        XCTAssertFalse(with.exists, "A period with no imported records has no mark.")
+        XCTAssertFalse(app.shellElement("native.analytics.withoutImportedHistory").exists)
+        openCashFlow(in: app)
+        XCTAssertTrue(app.shellElement("native.overview.dailyChart").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.analytics.withImportedHistory").exists, "The page has no mark.")
+        keepScreenshot("Cash flow without imported records", of: app)
+    }
+
     func testExcludedHistoryLeavesTheAnalytics() {
         let app = launchPreparedShell(
             Self.book.expense("25").history("40", source: Self.statement), store: UUID().uuidString,
@@ -74,11 +115,14 @@ final class NativeImportedHistoryTests: XCTestCase {
         setHistory("1", in: app)
         XCTAssertTrue(waitForExpense(containing: "65.00", in: app), expense.label)
         XCTAssertFalse(without.exists, "Analytics with imported history state no exclusion.")
+        let with = app.shellElement("native.analytics.withImportedHistory")
+        XCTAssertTrue(with.waitForExistence(timeout: shellTimeout), with.debugDescription)
         setHistory("0", in: app)
         keepScreenshot("Imported history switch off", of: app)
         XCTAssertTrue(waitForExpense(containing: "25.00", in: app), expense.label)
         XCTAssertFalse(expense.label.contains("65"), expense.label)
         XCTAssertTrue(without.waitForExistence(timeout: shellTimeout), "Analytics state that history is left out.")
+        XCTAssertFalse(with.exists, "Excluded history has no mark.")
         keepScreenshot("Analytics without imported history", of: app)
 
         app.shellRootControl(.transactions).tap()
@@ -119,6 +163,16 @@ final class NativeImportedHistoryTests: XCTestCase {
         let found = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "label CONTAINS %@", text), object: expense)
         return XCTWaiter().wait(for: [found], timeout: shellTimeout) == .completed
+    }
+
+    private func openCashFlow(in app: XCUIApplication) {
+        let report = app.shellElement("native.analytics.report.cashFlow")
+        for _ in 0..<8 where !(report.exists && report.isHittable) { app.swipeUp() }
+        report.tap()
+        XCTAssertTrue(app.shellElement("native.analytics.cashFlow").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(
+            app.shellElement("native.analytics.caption").waitForNonExistence(timeout: shellTimeout),
+            "The lead of the Analytics root must leave before the page checks.")
     }
 
     private func openFirstRecord(_ app: XCUIApplication) {

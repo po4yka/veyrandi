@@ -27,7 +27,7 @@ Host note: whole-package `swift test` fails on this host. Build one test target,
 ## 4. History in analytics
 
 - [x] 4.1 Compare forms of the imported-history mark for charts and tiles with the `ios-ui-prototype` skill against DESIGN.md sections 4 and 5, and record the selected form in design.md. Verify with the recorded decision of the owner.
-- [ ] 4.2 Show the mark in the analytics screens of `VeyrandiUI`, add the preference that excludes imported history, and show the import origin in the record detail, in English and Russian. Apply the `ios-charts`, `ios-accessibility`, and `ios-localization` skills. Verify with the iPhone snapshot and UI lanes for the three scenarios of "Analytics show history and mark it" and for the record detail scenario.
+- [x] 4.2 Show the mark in the analytics screens of `VeyrandiUI`, add the preference that excludes imported history, and show the import origin in the record detail, in English and Russian. Apply the `ios-charts`, `ios-accessibility`, and `ios-localization` skills. Verify with the iPhone snapshot and UI lanes for the three scenarios of "Analytics show history and mark it" and for the record detail scenario.
 
 ## 5. Integration
 
