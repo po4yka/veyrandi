@@ -9,6 +9,7 @@
         @Binding var selection: FinancialDate?
         let parts: [NativeOverviewCategory]
         let tint: Color
+        let figures: FigureRenderer
         @Environment(\.locale) private var locale
 
         var body: some View {
@@ -33,28 +34,35 @@
             else { return "" }
             let categoryParts = parts.compactMap { part -> String? in
                 guard part.complete, let money = OverviewPresentation.money(part.amount) else { return nil }
-                return (part.name ?? Localizer(locale: locale)("Uncategorized")) + ", "
-                    + OverviewPresentation.spoken(money, estimated: part.isEstimated, locale: locale)
+                let spoken =
+                    figures.text(money, on: day.date, as: .level)?.spoken
+                    ?? OverviewPresentation.spoken(money, estimated: part.isEstimated, locale: locale)
+                return (part.name ?? Localizer(locale: locale)("Uncategorized")) + ", " + spoken
             }
             return
-                ([date.formatted(.dateTime.locale(locale).day().month()), day.spokenAmount(locale: locale)]
+                ([
+                    date.formatted(.dateTime.locale(locale).day().month()),
+                    day.spokenAmount(locale: locale, figures: figures),
+                ]
                 + categoryParts)
                 .joined(separator: ", ")
         }
     }
 
     extension NativeOverviewDay {
-        func spokenAmount(locale: Locale) -> String {
+        func spokenAmount(locale: Locale, figures: FigureRenderer) -> String {
             guard complete, let amount = OverviewPresentation.money(netSpending) else {
                 return Localizer(locale: locale)("Unavailable")
             }
+            if let time = figures.text(amount, on: date, as: .level) { return time.spoken }
             return OverviewPresentation.spoken(amount, estimated: isEstimated, locale: locale)
         }
 
-        func peakText(locale: Locale) -> String {
+        func peakText(locale: Locale, figures: FigureRenderer) -> String {
             guard complete, let amount = OverviewPresentation.money(netSpending) else {
                 return Localizer(locale: locale)("Unavailable")
             }
+            if let time = figures.text(amount, on: date, as: .level) { return time.shown }
             let text = amount.amount.decimalValue.formatted(
                 .currency(code: amount.currency.code).locale(locale).precision(.fractionLength(0)))
             return (isEstimated ? "≈\u{00A0}" : "") + text.replacingOccurrences(of: "-", with: "\u{2212}")

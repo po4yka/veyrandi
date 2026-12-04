@@ -16,6 +16,8 @@
         @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
         @Environment(\.colorSchemeContrast) private var contrast
         @State var revealed: Set<FinancialDate>?
+        @State var dailyTime: NativeOverviewDailyTime?
+        @Figures var figures
         @State var showAnnotations = true
         @State private var reveal = NativeOverviewChartReveal()
         @GestureState private var lensCenter: CGPoint?
@@ -40,7 +42,7 @@
         }
 
         var values: [Double] {
-            snapshot.days.filter { $0.canSelect && $0.complete }.map { OverviewPresentation.geometry($0.netSpending) }
+            snapshot.days.filter { $0.canSelect && $0.complete }.map(plotted)
         }
 
         var lower: Double {
@@ -74,10 +76,14 @@
                 plot
                 if !hidden {
                     NativeOverviewDayScrubber(
-                        days: snapshot.days.filter(\.canSelect), selection: $selection, parts: parts, tint: tint)
+                        days: snapshot.days.filter(\.canSelect), selection: $selection, parts: parts, tint: tint,
+                        figures: chartFigures)
                 }
             }
             .task(id: displayedDay) { await loadParts() }
+            .task(id: timeInput) {
+                dailyTime = NativeOverviewDailyTime(days: snapshot.days, figures: figures)
+            }
             .task(
                 id: RevealInput(
                     generation: motion.generation(of: .overTime), period: snapshot.query.period, hidden: hidden,
@@ -89,15 +95,16 @@
 
         var plot: some View {
             let accessibility = NativeOverviewChartAccessibility(
-                days: snapshot.days, currency: snapshot.query.reportingCurrency, locale: locale, hidden: hidden)
+                days: snapshot.days, currency: snapshot.query.reportingCurrency, locale: locale, hidden: hidden,
+                time: currentTime, figures: chartFigures)
             return Chart {
                 ForEach(snapshot.days, id: \.date) { day in
                     if let date = NativeFinancialDay.display(day.date) {
                         column(day, date: date)
                     }
                 }
-                if let average, showAnnotations {
-                    RuleMark(y: .value("Average", OverviewPresentation.geometry(average)))
+                if let average = averagePlotted, showAnnotations {
+                    RuleMark(y: .value("Average", average))
                         .lineStyle(.init(lineWidth: 1, lineCap: .round, dash: [2, 4]))
                         .foregroundStyle(colors.neutral.opacity(displayedDay == nil ? 1 : 0.5))
                         .annotation(position: .overlay, alignment: .trailing) {
@@ -152,7 +159,9 @@
                 AxisMarks(position: .trailing, values: yAxisValues) { value in
                     AxisGridLine(stroke: .init(lineWidth: 0.5)).foregroundStyle(colors.ink.opacity(0.12))
                     AxisValueLabel {
-                        if let amount = value.as(Decimal.self) {
+                        if let currentTime, let plotted = value.as(Double.self) {
+                            Text(verbatim: currentTime.axis.label(plotted, locale: locale))
+                        } else if let amount = value.as(Decimal.self) {
                             Text(
                                 verbatim: amount.formatted(
                                     .currency(code: snapshot.query.reportingCurrency.code)
@@ -244,6 +253,30 @@
             if !Task.isCancelled, displayedDay == selection, ledger.financialRead?.basis == read.basis {
                 parts = result
             }
+        }
+
+        var timeInput: NativeOverviewDailyTime.Input {
+            .init(days: snapshot.days, basis: figures.basis)
+        }
+
+        var currentTime: NativeOverviewDailyTime? {
+            dailyTime.flatMap { $0.input == timeInput ? $0 : nil }
+        }
+
+        var chartFigures: FigureRenderer {
+            currentTime == nil
+                ? FigureRenderer(selected: false, lifeTime: nil, hidden: hidden, locale: locale) : figures
+        }
+
+        func plotted(_ day: NativeOverviewDay) -> Double {
+            currentTime?.plotted[day.date] ?? OverviewPresentation.geometry(day.netSpending)
+        }
+
+        var averagePlotted: Double? {
+            guard let average else { return nil }
+            let money = OverviewPresentation.geometry(average)
+            guard let currentTime else { return money }
+            return currentTime.axis.plotted(money * currentTime.hoursPerMoney)
         }
 
         var average: ExactQuantity? {

@@ -4,11 +4,14 @@ import VeyrandiCore
 
 extension Localizer {
     func lifeTime(_ value: NativeLifeTimeValue, signed: Bool = false) -> String {
-        let decimal = value.number.decimalValue
+        lifeTime(value.number.decimalValue, unit: value.unit, signed: signed)
+    }
+
+    func lifeTime(_ decimal: Decimal, unit: NativeLifeTimeUnit, signed: Bool = false) -> String {
         let style = Decimal.FormatStyle.number.locale(locale).precision(.fractionLength(0...1))
         let digits = decimal.formatted(style).replacingOccurrences(of: "-", with: "\u{2212}")
         let number = (signed && decimal > 0 ? "+" : "") + digits
-        switch value.unit {
+        switch unit {
         case .minutes: return self("\(number) min")
         case .hours: return self("\(number) h")
         case .days: return self("\(number) d")
