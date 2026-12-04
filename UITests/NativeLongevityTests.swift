@@ -423,7 +423,7 @@ extension NativeLongevityTests {
         pick("Projected (cohort table)", in: "native.longevity.basis", app: app)
         saveBirthYear("1990", in: app)
         let detail = element("native.longevity.detail", in: app)
-        for _ in 0..<4 { guard !detail.exists else { break }; app.swipeDown() }
+        lifeReveal(detail, in: app, inSheet: true)
         XCTAssertTrue(detail.waitForExistence(timeout: shellTimeout), "A saved profile must open its detail.")
         detail.tap()
         let cohort = element("native.longevity.cohort", in: app)
@@ -442,7 +442,7 @@ extension NativeLongevityTests {
         lifeReveal(save, in: app, inSheet: true)
         save.tap()
         let detail = element("native.longevity.detail", in: app)
-        for _ in 0..<4 { guard !detail.exists else { break }; app.swipeDown() }
+        lifeReveal(detail, in: app, inSheet: true)
         XCTAssertTrue(detail.waitForExistence(timeout: shellTimeout))
         detail.tap()
         XCTAssertTrue(text("demo_mlifetable", in: app).waitForExistence(timeout: shellTimeout))

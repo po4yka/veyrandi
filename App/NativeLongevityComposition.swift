@@ -63,9 +63,10 @@ enum NativeLongevityComposition {
             else { return nil }
             let outcome = arguments[index + 1]
             return {
-                guard outcome == "newer", let url = NativeLifeTables.resourceURL("LifeTablesEurostat"),
-                    let text = try? String(contentsOf: url, encoding: .utf8)
-                else { throw URLError(.notConnectedToInternet) }
+                guard outcome == "newer", let url = NativeLifeTables.resourceURL("LifeTablesEurostat") else {
+                    throw URLError(.notConnectedToInternet)
+                }
+                let text = try String(contentsOf: url, encoding: .utf8)
                 let release = "\"updated\":\"2026-"
                 return Data(text.replacingOccurrences(of: release + "11-26", with: release + "12-02").utf8)
             }

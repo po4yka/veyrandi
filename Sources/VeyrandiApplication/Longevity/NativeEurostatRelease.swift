@@ -54,13 +54,19 @@ public struct NativeEurostatRelease: Sendable {
                 let probabilities = labels.compactMap { value("PROBDEATH", code, $0, geo) }
                 guard probabilities.count == labels.count,
                     let rate = value("DEATHRATE", code, "Y_GE\(Self.openAge)", geo),
-                    let published = value("LIFEXP", code, "Y_LT1", geo),
-                    let table = try? LifeTable(
+                    let published = value("LIFEXP", code, "Y_LT1", geo)
+                else { continue }
+                let table: LifeTable
+                do {
+                    table = try LifeTable(
                         country: geo == "EL" ? "GR" : geo, choice: choice, source: .eurostat, version: version,
                         referenceYear: year, probabilities: probabilities, openRate: rate, isModelEstimate: false,
-                        terms: terms, retrieved: retrieved),
-                    abs(Self.expectation(table) - published) <= Self.expectationTolerance
-                else { continue }
+                        terms: terms, retrieved: retrieved)
+                } catch {
+                    NativeFailureLog.record("Eurostat life table", error)
+                    continue
+                }
+                guard abs(Self.expectation(table) - published) <= Self.expectationTolerance else { continue }
                 tables.append(table)
             }
         }

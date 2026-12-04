@@ -329,7 +329,7 @@ def projection(rows_by_year):
     for age in CHECK_AGES:
         exact = cohort_years(years, age, CHECK_START)
         anchored = cohort_years(years, age, CHECK_START, ANCHORS)
-        if max(abs(a - b) for a, b in zip(exact, anchored)) > PROJECTION_TOLERANCE:
+        if max(abs(a - b) for a, b in zip(exact, anchored, strict=True)) > PROJECTION_TOLERANCE:
             raise SourceError(f'anchor years differ from all years at age {age}: {anchored} against {exact}')
     return {'years': list(ANCHORS), 'q': [[round(value * SCALE) for value in years[year][0]] for year in ANCHORS],
             'rates': [years[year][1] for year in ANCHORS]}
