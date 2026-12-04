@@ -18,13 +18,41 @@ Checks of 2026-12-04 on branch `fix/mac-security-hardening`, base `2ec528d86`. L
 | Store file with no class | `NativeLocalBookCreationRecoveryTests.aMacVolumeWithFileProtectionRepairsAnUnprotectedStoreFile` | passed |
 | Make a token (check passed) | the Mac UI tests that make a grant, with the debug bypass of the check | passed |
 
+## Generation number of the grant file (second batch, 2026-12-04)
+
+| Check | Command | Exit | Result |
+| --- | --- | --- | --- |
+| Package tests | `build-gate -- swift test --jobs 4 --filter 'NativeAgent\|NativePersonalAPI\|VeyrandiCLIAgentTests'` (`rollback-tests.log`) | 0 | 133 tests passed. "Earlier grant file": `NativePersonalAPITests` "An earlier signed grant file is refused after a newer one, and the next token replaces it". |
+| Package tests after the review | the same command (`rollback-tests-2.log`) | 0 | 134 tests passed, with the new test "A grant file gives no access and takes no change when the generation number cannot be read". |
+| Lint | `mise exec -- ./tools/lint.sh` (`lint-3.log`) | 0 | passed |
+| Signed Mac build | `build-gate -- xcodebuild -scheme VeyrandiMac -allowProvisioningUpdates build` with the local team (`mac-signed-build.log`) | 65 | failed before compilation: this Mac is not registered in the developer account, so no provisioning profile exists. Tasks 2.3 and 3.3 stay open. |
+| Signed Mac build, second run | the same command with `-allowProvisioningDeviceRegistration`, after the owner agreed to register this Mac (`mac-signed-build-2.log`) | 0 | BUILD SUCCEEDED; the app has an Apple Development signature, the sandbox, and an application identifier. |
+
+## Signed build, operated on 2026-12-04
+
+The signed debug build ran with no test book variable, on the Personal book of this Mac (no account, sync off). The owner answered each system prompt.
+
+| Step | Observed |
+| --- | --- |
+| "Hide book", then "Show book" | The app lost focus to a system authentication process and the book stayed hidden. After the owner answered, the book was shown. |
+| "Make token" for a Propose grant | The same system process took focus. No grant file existed before the answer; after it, `Personal/Automation/api-grants.json` existed (316 bytes, generation 1) and the app showed the token. |
+| Agent-mode process of the same build with that token (`initialize`, `tools/list`) | Both calls returned results, and the app then showed "Last request" for the grant. A false token got `token-unknown`. The app and the agent-mode process use one Keychain key. |
+| Revoke the grant in the app | Generation 2; the token got `token-revoked`. |
+| Put back the grant file from before the revocation (`rollback-live.log`) | The token got `token-unknown`: the earlier signed file was refused with the Keychain number. The file after the revocation was then restored, and the token got `token-revoked` again. |
+
+Not observed: the text of the system prompt (the screen capture hides system processes), a cancelled prompt, "Show recovery kit" (sync is off, and to turn it on uploads the book), and the release configuration.
+
 ## Review
 
 An independent reviewer read the patch. Applied: the 20-entity rule counts each affected entity; the owner check passes without a prompt only when the Mac has no password; one owner check runs at a time; a grant file with a wrong tag is replaced at the next token or revocation; a log file that SQLite removes during the protection check does not fail the open.
 
+A second reviewer read the generation number patch. Applied: a read stores a larger number that it finds, so a write after an interrupted write gets a new number; a read takes the Keychain number before the file; a Keychain answer with no data is an error. Not applied: a signed grant file in the format before the generation number is not replaced, because no signed build wrote one.
+
 ## Gaps
 
+- When the Keychain write fails after the file write, the person sees an error although the file holds the change. The next read stores the number.
+
 - No test shows the system prompt of the owner check: the desktop UI tests run a debug build with the test book variable, which skips the check. The scenarios "Show a hidden book" and "Show the recovery kit" have no automated test.
-- The Keychain key (`NativeAutomationKeychain`) has no test. An ad-hoc local build has no data-protection Keychain, and no signed Mac build was made. The entitlements of the agent-mode process for that Keychain item are not verified.
+- The Keychain key (`NativeAutomationKeychain`) has no automated test, because an ad-hoc local build has no data-protection Keychain. The signed build above is its only check.
 - "Volume without file protection" has no test; no such volume was mounted.
 - `HistoryImportSyncTests` fails on the base commit in CI run 47305817661 and is outside this change.
