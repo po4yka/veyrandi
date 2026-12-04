@@ -448,3 +448,98 @@ Code review (`reviewer` agent): fixed a joined declaration line that stopped the
 
 A screenshot is not VoiceOver validation: the descriptor notes have unit tests, and no VoiceOver session ran. Not checked: iPad, accessibility text sizes, Increase Contrast, Reduce Transparency, and dark appearance of the new chart marks.
 
+## Task 5.1: one history import with Claude Code (2026-12-04)
+
+Base: `main` at `e0328a9f1`, branch `chore/history-import-run`. The owner gave the go-ahead on 2026-12-04. Logs are in `.local-output/add-agent-history-import/run-5-1/` of the worktree `trusting-heisenberg-1b8f1f`: `claude-stream.jsonl` (the session of the client), `prompt.txt`, `xcodebuild.log`, `xcodebuild-review.log`, `driver.log`, and the folder of the run. The screenshots are in `images/`.
+
+Folder: `statement-2025-q1.csv`, a synthetic card statement with 12 rows from 2025-01-04 to 2025-03-28, an opening balance of 900.00 EUR and a closing balance of 545.70 EUR, with one refund and one rent transfer; and `messages-2025.txt`, 5 synthetic card notifications: 3 for purchases of the statement and 2 that the statement does not show. Book: a new Debug test book (`VEYRANDI_MAC_TEST_BOOK`) with the account "1" and an opening balance of 100 EUR on 2026-12-04. The Mac app is the `VeyrandiMac` Debug build with `config/MacLocal.entitlements` and no team.
+
+Client: Claude Code 2.1.336 with the model `claude-fable-5-2`, started as `claude -p` with `--strict-mcp-config` and one stdio server, the `mcp` mode of the Debug app with the grant and the test book. The settings source was `project` (no user hooks or servers). The allowed tools were the Veyrandi tools, Read, Glob, and the MCP resource tools; Bash, Write, Edit, and the web tools were denied. The prompt was the request text of the app ("Import my history into Veyrandi from the folder that I name and submit it for my review.") with the folder path and the instruction to use the Veyrandi server and its history import skill.
+
+The Mac side: the background computer-use control could not operate the window, because the window shows the privacy cover while the app is not active, and the requests for full-screen control got no answer. A temporary UI test, which is not committed, operated the app with the identifiers of `MacHistorySetupTests` and `MacHistoryReviewTests`. It made the propose grant from the history offer of the new book and gave the token to the driver through the owner-only FIFO of `handOff`. The driver kept the token in an owner-only file for the server and deleted the file after the run; `rg 'vyr_'` finds no token in the logs of the run.
+
+| Step | Outcome |
+| --- | --- |
+| Scope and skill | The client called `overview` and `proposals`, read `skill://veyrandi-history-import/SKILL.md`, and read both files. |
+| Stage | One `history_stage` call: 2 sources (the statement with its two balances; the messages without balances) and 17 rows, 16 expenses and 1 income. 14 rows `staged`, 3 rows `possibleDuplicate`: the messages of 2025-01-04, 2025-02-14, and 2025-03-19 match statement rows. |
+| Check | `history_check`: the statement difference is 0 EUR; the message source has no balance check; no empty months; the 3 duplicates are not included. |
+| Submit | `history_submit`: 17 rows, state `submitted`. The session took 12 turns and 54.8 s. The report of the client named the account mapping as its assumption, the 3 duplicates, and the 2 message rows that the statement does not show. |
+| Review on the Mac | Review shows "14 of 17", the period Jan 4 – Mar 30, 2025, "Balance matches" for the statement and "No balance check" for the messages; the 3 duplicates are not selected and show "Possible duplicate of statement-2025-q1.csv" (`images/history-run-review.jpg`). |
+| Approve a part | The message source is excluded: "12 of 17" (`images/history-run-excluded.jpg`). Approve gives "Added". The Journal shows the 12 statement records of 2025 and no record of a message source, such as BAKERY SOL (`images/history-run-journal.jpg`). |
+| Remove | Remove with its confirmation gives "Removed", and the Journal shows "No expenses" (`images/history-run-journal-after.jpg`). |
+
+Observations: the history row has the kinds expense, income, and transfer. The client staged the statement line "REFUND BOOKSHOP AURORA" as income with the inferred kind and counterparty, and the rent transfer as an expense with no payee, because the book has one account; the history skill has no rule for a refund. The first UI test run failed after the review screenshot: its query for the totals found two "No category" rows. The import stayed submitted, and the second run (`testManualClientReview`, passed) continued the review in the same book.
+
+## Task 5.2: the final checks and the scenario map (2026-12-04)
+
+Base: `main` at `e0328a9f1` (with PR 55 and 57), branch `chore/history-import-run`; the branch changes only this document and its images. Logs are in `.local-output/add-agent-history-import/final/` of the worktree `trusting-heisenberg-1b8f1f`; the iPhone result bundles are in `.local-output/`. The iPhone lanes used the dedicated Simulator "iPhone 17 iOS 27.0 history-import".
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `openspec.log` |
+| Package tests | `build-gate -- swift test --jobs 4 --filter "<the 20 classes of package-filter.txt>"` | 0 | 111 tests passed in 5 runs: 30, 1, 9, 6, and 65 | `package.log` |
+| Mac build | `build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac -destination 'platform=macOS' -jobs 4 -derivedDataPath .local-output/mac-local VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- build-for-testing` | 0 | built | `mac-build.log` |
+| Mac tests, run 1 | `build-gate -- python3 tools/test-mac.py .local-output/mac-local/Build/Products/VeyrandiMac_*.xctestrun --results .local-output/add-agent-history-import/final/mac-tests` | 65 | 3 logic and 3 window tests passed; 10 of 11 private tests passed, with all 5 history tests; `MacAgentAccessTests.testReopenedWindowReadsAnExpenseCommittedWithAllWindowsClosed` failed: the window did not close in 5 s after Command-W (load average 76) | `mac-tests.log` |
+| Mac tests, run 2 | the same with `--results .../mac-tests-2` | 65 | 3 logic and 3 window tests passed; 10 of 11 private tests passed, with the test that failed in run 1; `MacHistoryReviewTests.testAnAdditionStoppedByARelaunchContinuesAndTheImportIsRemoved` failed: "600 of 600" did not show in 30 s (load average 165) | `mac-tests-2.log` |
+| iOS unit tests | `mise exec -- env VEYRANDI_SIMULATOR_ID=<history-import> ./tools/test-ios.sh unit VeyrandiShellTests/NativeOverviewChartAccessibilityTests VeyrandiApplicationTests/NativeAnalyticsReportTests` | 0 | 26 of 26 passed (`tests-unit-20261204T120312Z-50573.xcresult`) | `ios-unit.log` |
+| iPhone snapshot test | the same with `snapshot VeyrandiSnapshotTests/RecordOriginSnapshotTests` | 0 | 5 of 5 passed in comparison mode (`tests-snapshot-20261204T120832Z-62638.xcresult`) | `ios-snapshot.log` |
+| iPhone UI tests, run 1 | the same with `ui VeyrandiUITests/NativeImportedHistoryTests` | 1 | 4 of 5 passed; `testExcludedHistoryLeavesTheAnalytics` failed: the switch read 1 after the tap (load average 76) | `ios-ui.log` |
+| iPhone UI tests, run 2 | the same command | 0 | 5 of 5 passed (`tests-ui-20261204T121625Z-96629.xcresult`) | `ios-ui-2.log` |
+| Text | `git diff --check` | 0 | passed | — |
+
+The Mac runner has no run with all 17 tests passed. Each test passed in one of the two runs, and both failures are bounded waits of the UI on a Mac with a load average of 76 and 165 from other sessions. The same Command-W failure stopped the Mac runs of tasks 3.1 and 3.2. A Mac run on a quiet machine is still due before the archive.
+
+Scenario map. Test files: `Stage`, `Approval`, `Check`, `Review`, `Parts`, and `Skill` are `Tests/VeyrandiPersistenceTests/Agent/NativeHistory*Tests.swift` and `NativeAgentSkillTests.swift`; `MacReview` and `MacSetup` are `MacUITests/MacHistoryReviewTests.swift` and `MacHistorySetupTests.swift`; `runner` is `tools/test-mac.py`, which asserts through the grant; `UI` is `UITests/NativeImportedHistoryTests.swift`.
+
+| Scenario | Test or check | Coverage |
+| --- | --- | --- |
+| Agent stages rows | `Stage.agentStagesRowsWithoutChangingTheBook`; task 5.1 | full |
+| Edit grant stages rows | `Stage.editGrantStagesRowsForReview` | full |
+| Read grant | `Stage.readGrantCannotStage` | full |
+| Row of an undeclared source | `Stage.rowsFailOneByOne` | full |
+| Quote over the limit | `Stage.rowsFailOneByOne`; `LedgerEventOriginTests` | the test asserts the field, not the limit text |
+| Text over the byte limit | `Stage.combiningMarksCountAsBytes` | full |
+| Declaration over the byte limit | `Stage.combiningMarksCountAsBytes` | no case for a planned key |
+| One invalid row among valid rows | `Stage.rowsFailOneByOne` | full |
+| Transfer with one account | `Stage.rowsFailOneByOne` | full |
+| Unknown category | `Stage.rowsFailOneByOne` | full |
+| Row before the opening | `Stage.historyEndsAtTheOpening` | full |
+| Row on the opening date | `Stage.historyEndsAtTheOpening`; `LedgerHistoryBoundaryTests`; `NativeImportHistoryRowTests` | full |
+| Opening moved after the staging | `Stage.historyEndsAtTheOpening` | `history_check` only; the Mac review is not asserted |
+| Balance after an import | `Approval.approvedPlanAddsAnArchivedAccountWithoutBalance`; `LedgerHistoryBoundaryTests` | full |
+| Statement staged two times | `Approval.sameSourceLineIsAddedOneTime` | full |
+| Statement of an approved import | `Approval.sameSourceLineIsAddedOneTime` | full |
+| Statement of a removed import | `Approval.sameSourceLineIsAddedOneTime`; `Parts.anAdditionThatStopsIsPartlyAddedThenContinuesAndIsRemoved` | full |
+| Message and statement of one purchase | `Approval.likelyDuplicatesAreStagedApart`; `NativeImportHistoryRowTests`; task 5.1 | full |
+| Agent includes a duplicate | `Approval.likelyDuplicatesAreStagedApart` | full |
+| Closed card of an earlier year | `Approval.approvedPlanAddsAnArchivedAccountWithoutBalance` | full |
+| Rejected import | `Approval.rejectedImportLeavesTheBook` | full |
+| Net worth of an earlier year | `Approval.approvedCapitalValueIsImported`; `NativeCapitalSnapshotTests` | the "Imported" label of capital history has no test |
+| Date that has a saved value | `Approval.approvedCapitalValueIsImported` | full |
+| Statement with balances | `Check.checkReportsBalancesAndEmptyMonths`; task 5.1 | full |
+| Month without rows | `Check.checkReportsBalancesAndEmptyMonths` | full |
+| Source without balances | `Check.checkReportsBalancesAndEmptyMonths`; task 5.1 | full |
+| Approve a part | `Review.reviewShowsAttentionRowsFirstAndApprovesTheSourcesThePersonKeeps`; `MacReview.testThePersonApprovesAPartOfAnImportWithACorrectedCategory` with the runner; task 5.1 | full |
+| Category corrected in the review | `Review.categoryCorrectedInTheReviewLeavesNoInferredMark`; the same Mac test with the runner | full |
+| Reject | `MacReview.testAPersonRejectsAnImportInRussianAndTheAgentReadsIt` with the runner; `Approval.rejectedImportLeavesTheBook` | full |
+| Agent stages after the submit | `Stage.submittedImportTakesNoRowsAndMasksDigits`; the runner `stage_history` | full |
+| Screen privacy is on | `MacReview.testThePersonApprovesAPartOfAnImportWithACorrectedCategory` (Hide book) | full |
+| Record detail | `UI.testRecordDetailShowsTheImportOrigin`; `RecordOriginSnapshotTests` | full |
+| Person changes an inferred category | `UI.testChangingAnInferredCategoryKeepsTheOrigin`; `NativeRecordEditTests`; `LedgerEventOriginTests` | full |
+| Message with a card number | `Stage.submittedImportTakesNoRowsAndMasksDigits`; `MacReview` (the review shows `****1111`) | the added record is not asserted |
+| First month of use | `UI.testFirstMonthMarksTheImportedHistory`; `FinancialReportImportedHistoryTests`; `NativeAnalyticsReportTests`; `NativeOverviewChartAccessibilityTests` | partial: the test uses the current month, not November 2026 against November 2025, and the category mark is not asserted |
+| Period without imported records | `UI.testPeriodWithoutImportedRecordsHasNoMark` | full |
+| History excluded | `UI.testExcludedHistoryLeavesTheAnalytics`; `FinancialReportImportedHistoryTests`; `NativeAnalyticsReportTests`; `NativePlacesReportTests` | full |
+| Remove and restore | `NativeImportPartsTests.removalTrashesTheRecordsOfTheImportAsOneGroupThatRestores`; `Parts`; `MacReview.testAnAdditionStoppedByARelaunchContinuesAndTheImportIsRemoved` with the runner; task 5.1 | no restore in a UI test, and the 30-day window is not asserted |
+| Removed import in analytics | `NativeImportPartsTests` (no active imported record after the removal); the runner `REMOVED` | indirect: no report after a removal; the capital values of an import stay after a removal (task 3.2) |
+| Call over the row limit | `Stage.callsKeepTheLimits` | full |
+| Fourth open import | `Stage.callsKeepTheLimits` | full |
+| App quits during the addition | `NativeImportPartsTests.theContinueActionAfterAStopAddsEachRowOneTime`; `Parts`; `MacReview.testAnAdditionStoppedByARelaunchContinuesAndTheImportIsRemoved` with the runner | full |
+| iPhone after a Mac import | `HistoryImportSyncTests.anApprovedPartOfFiveHundredEventsFitsTheSyncTransportAndReachesASecondStore` | partial: a second synthetic store, no iPhone screen, no live iCloud |
+| New book | `MacSetup.testANewBookOffersHistoryImportWithItsDisclosureAndAProposeGrant`; task 5.1 | full |
+| Book with records | `MacSetup.testABookWithRecordsKeepsTheEntryOnTheReviewPageOnly` | full |
+| Disclosure | `MacSetup.testANewBookOffersHistoryImportWithItsDisclosureAndAProposeGrant` | full |
+| Skill list | `Skill.aClientWithTheSkillsExtensionGetsEachSkillWithTheSizeAndDigestOfItsFile`; `Skill.theInstructionsStateEachRuleAndTheSkillNamesToolsOfTheServer`; task 5.1 | full |
+
+Not checked: live delivery from the Mac to an iPhone through iCloud, a VoiceOver session, and the items that task 4.2 names (iPad, accessibility text sizes, Increase Contrast, Reduce Transparency, dark appearance of the chart marks).
+
