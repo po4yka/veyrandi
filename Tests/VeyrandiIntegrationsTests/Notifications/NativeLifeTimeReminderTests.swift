@@ -112,4 +112,17 @@ struct NativeLifeTimeReminderTests {
         #expect(NativeNotificationBudget.held([Center.base + "2026-12-07"], dueNamespace: nil)[.lifeTime] == 1)
         #expect(NativeNotificationBudget.Center.lifeTime.share == Center.weeks)
     }
+
+    @Test func revokeRemovesOnlyOwnedPendingAndDeliveredReminders() async {
+        let namespace = UUID()
+        let owned = Center.prefix(namespace: namespace)
+        let other = Center.prefix(namespace: UUID())
+        let due = "dev.po4yka.veyrandi.due.2026-12-07"
+        let list = NativeNotificationListFake(
+            pending: [owned + "2026-12-07", owned + "2026-12-14", other + "2026-12-07", due],
+            delivered: [owned + "2026-11-30", other + "2026-11-30", due])
+        await Center(isolatedTestNamespace: namespace, list: list).revoke()
+        #expect(list.pending == [other + "2026-12-07", due])
+        #expect(list.delivered == [other + "2026-11-30", due])
+    }
 }
