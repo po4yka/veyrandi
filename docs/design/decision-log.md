@@ -394,3 +394,5 @@ The owner answered the open design questions of the stage 5 review (OpenSpec cha
 ## 2026-12-04
 
 The owner chose the form of the imported-history mark of analytics (OpenSpec change `add-agent-history-import`, task 4.1) from three native variants: hollow columns with one bracketed "Imported" label (section 5). A status word and a symbol on each value were rejected.
+
+The owner chose how Analytics show imported history where a value has no column (task 4.2): the line "Includes imported history" under the period of the Analytics lead and of the Cash flow, Categories, and Week-over-week pages, when the period holds imported records. Only the day chart of the Cash flow page has hollow columns and the bracket "Imported". The spectrum and the share strip do not change. [Section 5](spec/05-cash-flow-and-chart-language.md) holds the rule.

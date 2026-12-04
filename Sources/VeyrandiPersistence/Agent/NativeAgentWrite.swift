@@ -32,6 +32,7 @@ struct NativeAgentChange {
 
 struct NativeAgentWrite {
     static let reviewLimit = 20
+    static let hourlyLimit = 100
     static let entityLimit = 500
     static let writesPerMinute = 60
     static let reasonLimit = 200
@@ -99,7 +100,9 @@ struct NativeAgentWrite {
             try await limit(in: read.ledger, at: instant)
             let receipt = try receipt(request, events: change.events, in: next.book)
             let command = try command(change, request, receipt: receipt)
-            if level < .edit || change.entities > Self.reviewLimit {
+            let size = max(change.entities, Self.affected(next.result))
+            let overHour = try await hourUse(in: read.ledger, at: instant) + size > Self.hourlyLimit
+            if level < .edit || size > Self.reviewLimit || overHour {
                 return try await propose(command, request, change, at: instant)
             }
             do {
@@ -219,6 +222,22 @@ extension NativeAgentWrite {
         let wait = max(1, Int((60 - instant.timeIntervalSince(oldest)).rounded(.up)))
         throw NativeAgentToolError(
             .rate, "A grant makes at most \(Self.writesPerMinute) writes in one minute. Wait \(wait) seconds.")
+    }
+
+    private static func affected(_ result: CommandResult) -> Int {
+        guard case .committed(let entities) = result.outcome else { return 0 }
+        return entities.count
+    }
+
+    private func hourUse(in ledger: LedgerBook, at instant: Date) async throws(NativeAgentToolError) -> Int {
+        let reviewed = Set(try await book.proposals.all(at: instant).filter { $0.grant == book.grant }.map(\.id))
+        return ledger.journal.reduce(0) { total, record in
+            guard record.command.agentReceipt?.grantID == book.grant,
+                !reviewed.contains(record.command.identity.operationID),
+                instant.timeIntervalSince(record.result.metadata.createdAt) < 3_600
+            else { return total }
+            return total + Self.affected(record.result)
+        }
     }
 
     private func proposalResponse(_ proposal: NativeAgentProposal, _ request: Request)

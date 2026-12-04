@@ -415,4 +415,36 @@ Each sheet shows English light, English dark, Russian light, and Russian dark. T
 | Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `mark-lint-3.log` |
 | Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `mark-openspec.log` |
 
+After the selection the owner had the word and glyph forms removed from the lab case; it keeps the span form, the excluded state, and the Russian switch. The screenshots above come from the comparison build.
+
 A screenshot is not VoiceOver or motion validation. The prototype has no selection, hidden mode, Increase Contrast, Reduce Transparency, accessibility text size, or iPad case. The analytics screens did not change; task 4.2 builds the mark.
+
+## Task 4.2: the imported-history mark in Analytics (2026-12-04)
+
+Base: `main` at `b3213d01a` (with PR 50, 52 and 54), branch `feat/history-analytics-mark`. Logs are in `.local-output/add-agent-history-import/` of the worktree `trusting-heisenberg-1b8f1f` (`mark42-*`); the screenshots are in `images/`. This part completes task 4.2: the history preference and the record origin came in PR 50, and the form of the mark in task 4.1.
+
+The mark reads only the report statement `FinancialReport.holdsImported` and the device preference `includesImportedHistory`; it adds no flag or preference. `NativeAnalyticsReport` and `NativeAnalyticsWeekComparison` carry the statement of their reports, and `NativeOverviewDay.holdsImported` says that the expense or refund rows of a day hold an imported record. The owner chose (2026-12-04) a line "Includes imported history" (RU "С импортированной историей") under the period of the Analytics lead and of the Cash flow, Categories, and Week-over-week pages, and the span form only in the day chart of the Cash flow page: hollow columns, a bracket over each run, and one label "Imported" (RU "Импорт") over the longest run. The environment value `marksImportedHistory` is set only by the Cash flow page, so the same chart on Overview has no mark. In hidden mode the chart has no mark. The data points of the chart descriptor of a marked day end with "imported history" (RU "импортированная история"). The spectrum and the share strip do not change; Analytics has no compact tile with a chart. The word and glyph forms left the lab in PR 54.
+
+| Scenario | Test | Result |
+| --- | --- | --- |
+| First month of use | `NativeImportedHistoryTests.testFirstMonthMarksTheImportedHistory` (Russian): an expense of 25 and an imported expense of 40 today; the lead shows 65 and "С импортированной историей", and the Cash flow page shows the line and the day chart (`images/history-mark-lead-ru.jpg`, `images/history-mark-cash-flow-ru.jpg`: a hollow column with the bracket "Импорт") | passed |
+| Period without imported records | `NativeImportedHistoryTests.testPeriodWithoutImportedRecordsHasNoMark`: the imported expense is 40 days back; the month shows 25.00 and no line on the lead or the Cash flow page (`images/history-mark-cash-flow-none.jpg`) | passed |
+| History excluded | `NativeImportedHistoryTests.testExcludedHistoryLeavesTheAnalytics`: with the switch on, the lead shows "Includes imported history"; with it off, "Without imported history" and no mark | passed |
+| Record detail | `NativeImportedHistoryTests.testRecordDetailShowsTheImportOrigin` and `testChangingAnInferredCategoryKeepsTheOrigin`; `RecordOriginSnapshotTests` (iPhone width, 5 snapshots) | passed |
+| Mark rules | `NativeOverviewChartAccessibilityTests.importedRuns`: only the analytics chart marks, never in hidden mode, and a run spans days with no records; `importedHistory`: the English and Russian notes of the data points; `NativeAnalyticsReportTests`: the marked days and the report statement with history on and off | passed |
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| iOS unit tests | `mise exec -- env VEYRANDI_SIMULATOR_ID=<iPhone 17 iOS 27.0 history-import> ./tools/test-ios.sh unit VeyrandiShellTests/NativeOverviewChartAccessibilityTests VeyrandiApplicationTests/NativeAnalyticsReportTests` | 0 | 26 of 26 tests passed (`tests-unit-20261204T100024Z-72153.xcresult`) | `mark42-unit.log` |
+| iPhone snapshot test | the same with `snapshot VeyrandiSnapshotTests/RecordOriginSnapshotTests` | 0 | 5 of 5 tests passed in comparison mode (`tests-snapshot-20261204T102442Z-76794.xcresult`) | `mark42-snapshot.log` |
+| iPhone UI tests | the same with `ui VeyrandiUITests/NativeImportedHistoryTests`, on `b3213d01a` plus this branch | 0 | 5 of 5 tests passed (`tests-ui-20261204T103338Z-16159.xcresult`) | `mark42-ui-2.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `mark42-lint-5.log` |
+| Screen text | `python3 tools/screen_text_lint.py --check` | 0 | passed | `mark42-screen-text.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `mark42-openspec-2.log` |
+
+Earlier runs: the first UI run failed two new tests because a query scoped to the page list found no element in it; the screenshots of that run already showed the line and the hollow column. The tests now wait until the lead of the Analytics root leaves and then query the app. Lint first failed on a closure length, a function parameter count, the closure parameter position, and the text style and spacing ratchets of the bracket label; each is fixed.
+
+Code review (`reviewer` agent): fixed a joined declaration line that stopped the build; one label over the longest run instead of overlapping labels at each run, kept inside the chart; a pure `NativeImportedHistoryMarks` with unit tests for the Overview and hidden mode rules; page waits in the UI tests; the outline follows the column reveal, and the bracket waits for the annotations; no outline on a selected day that shows its category parts; only expense and refund rows mark a day; the default argument of the accessibility model and the unreachable value of each column are removed. Accepted: the bracket is drawn above the plot like the outlier labels, so the scrub lens can clip it while it is active; the report statement is also true for an imported transfer, as in task 1.4; the day derivation reads the events of the book once for each report.
+
+A screenshot is not VoiceOver validation: the descriptor notes have unit tests, and no VoiceOver session ran. Not checked: iPad, accessibility text sizes, Increase Contrast, Reduce Transparency, and dark appearance of the new chart marks.
+

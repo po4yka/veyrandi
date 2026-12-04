@@ -24,6 +24,9 @@
         @ScaledMetric(relativeTo: .caption) private var outlierLabelHeight: CGFloat = 20
         @ScaledMetric(relativeTo: .caption2) private var calloutHeight: CGFloat = 28
         @ScaledMetric(relativeTo: .body) var accessibleCalloutSize: CGFloat = 8.5
+        @ScaledMetric(relativeTo: .footnote) var bracketHeight: CGFloat = 30
+        @Environment(\.marksImportedHistory) private var marksImportedHistory
+        @State var bracketLabelWidth: CGFloat = 0
         @Environment(\.amountsHidden) var hidden
         @Environment(\.nativePalette) private var palette
         @Environment(\.locale) var locale
@@ -49,7 +52,7 @@
             hidden ? 0 : min(0, values.min() ?? 0)
         }
 
-        private var annotationInset: CGFloat {
+        var annotationInset: CGFloat {
             guard !hidden else { return 0 }
             if textSize.isAccessibilitySize { return values.contains(where: { $0 > upper }) ? outlierLabelHeight : 0 }
             return calloutHeight
@@ -94,13 +97,14 @@
         }
 
         var plot: some View {
+            let marks = NativeImportedHistoryMarks(days: snapshot.days, marks: marksImportedHistory, hidden: hidden)
             let accessibility = NativeOverviewChartAccessibility(
                 days: snapshot.days, currency: snapshot.query.reportingCurrency, locale: locale, hidden: hidden,
-                time: currentTime, figures: chartFigures)
+                imported: marks.days, time: currentTime, figures: chartFigures)
             return Chart {
                 ForEach(snapshot.days, id: \.date) { day in
                     if let date = NativeFinancialDay.display(day.date) {
-                        column(day, date: date)
+                        column(day, date: date, marked: marks.days.contains(day.date))
                     }
                 }
                 if let average = averagePlotted, showAnnotations {
@@ -118,6 +122,7 @@
                 }
             }
             .chartYScale(domain: lower...upper)
+            .chartOverlay { proxy in importedMarks(proxy, marks: marks) }
             .chartOverlay { proxy in outlierBreaks(proxy) }
             .compositingGroup()
             .scrubLens(at: hidden ? nil : lensCenter)
@@ -174,7 +179,7 @@
             .chartXAxis(textSize.isAccessibilitySize ? .hidden : .automatic)
             .chartYAxis(hidden || textSize.isAccessibilitySize ? .hidden : .automatic)
             .frame(height: hidden && textSize.isAccessibilitySize ? 112 : min(plotHeight, 320))
-            .padding(.top, annotationInset)
+            .padding(.top, annotationInset + (marks.runs.isEmpty ? 0 : bracketHeight))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: accessibility.title))
             .accessibilityValue(Text(verbatim: accessibility.summary))

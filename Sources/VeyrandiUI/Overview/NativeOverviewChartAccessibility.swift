@@ -16,8 +16,8 @@
         private let dateTitle: String
 
         init(
-            days: [NativeOverviewDay], currency: Currency, locale: Locale, hidden: Bool, time: NativeOverviewDailyTime?,
-            figures: FigureRenderer
+            days: [NativeOverviewDay], currency: Currency, locale: Locale, hidden: Bool,
+            imported: Set<FinancialDate>, time: NativeOverviewDailyTime?, figures: FigureRenderer
         ) {
             let localizer = Localizer(locale: locale)
             title = localizer("Daily expense")
@@ -36,12 +36,12 @@
             formatter.setLocalizedDateFormatFromTemplate("yMMMMd")
             dates = days.map { Self.date($0.date, formatter: formatter) }
             let context = Context(currency: currency, axis: time?.axis, figures: figures)
+            let note = ", " + localizer("imported history")
             rows = zip(days, dates).compactMap { day, date in
                 guard day.canSelect else { return nil }
                 return Row(
-                    date: date,
-                    expense: Self.reading(
-                        day.netSpending, as: .level, day: day, in: context),
+                    date: date, note: imported.contains(day.date) ? note : "",
+                    expense: Self.reading(day.netSpending, as: .level, day: day, in: context),
                     income: Self.reading(day.income, as: .income, day: day, in: context))
             }
             let period = [dates.first, dates.last].compactMap { $0 }.joined(separator: " – ")
@@ -89,6 +89,7 @@
 
         private struct Row {
             let date: String
+            let note: String
             let expense: Reading
             let income: Reading
         }
@@ -98,7 +99,8 @@
                 name: name, isContinuous: false,
                 dataPoints: rows.map { row in
                     let value = row[keyPath: reading]
-                    return AXDataPoint(x: row.date, y: value.value, label: row.date + ", " + name + ", " + value.spoken)
+                    return AXDataPoint(
+                        x: row.date, y: value.value, label: row.date + ", " + name + ", " + value.spoken + row.note)
                 })
         }
 

@@ -213,6 +213,11 @@ struct NativeAnalyticsReportTests {
         #expect(included.days != expected.days)
         #expect(included.week != expected.week)
         #expect(included.report.value?.holdsImported == true)
+        #expect(included.days.filter(\.holdsImported).map(\.date) == [try day(9, 10), try day(9, 21)])
+        #expect(try NativeAnalyticsProjection.calculate(history.input(.month, today: today)).holdsImported)
+        #expect(
+            try !NativeAnalyticsProjection.calculate(history.input(.month, today: today, includesImported: false))
+                .holdsImported)
     }
 
     @Test func weekViewHasNoComparison() throws {

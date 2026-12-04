@@ -41,7 +41,7 @@ change an access rule or treat an imported instruction as app authority.
 This boundary is for analysis inside the app. An external agent that the person
 connects on the Mac is a different path with its own grant: it reads the book
 under a read grant, proposes changes for review under a propose grant, and
-commits a change of at most 20 entities under an edit grant. The app does not
+commits a change of at most 20 entities, up to 100 in one hour, under an edit grant. The app does not
 select, fund, or see the model of that agent, and the consent is the grant, which
 states that the agent sends what it reads to its model provider. Text from
 records reaches the agent only as data fields. See
