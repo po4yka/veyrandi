@@ -53,6 +53,11 @@
                     )
                     .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                     .accessibilityIdentifier("native.analytics.caption")
+                    if session.holdsImportedHistory, session.input?.includesImported == false {
+                        Text.shell("Without imported history")
+                            .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                            .accessibilityIdentifier("native.analytics.withoutImportedHistory")
+                    }
                     NativeAnalyticsSpectrum(categories: report.categories).padding(.top, 12)
                 }
             } else if session.failed {
