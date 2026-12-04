@@ -423,13 +423,13 @@ extension NativeLongevityTests {
         pick("Projected (cohort table)", in: "native.longevity.basis", app: app)
         saveBirthYear("1990", in: app)
         let detail = element("native.longevity.detail", in: app)
-        lifeReveal(detail, in: app, inSheet: true)
+        for _ in 0..<4 { guard !detail.exists else { break }; app.swipeDown() }
         XCTAssertTrue(detail.waitForExistence(timeout: shellTimeout), "A saved profile must open its detail.")
         detail.tap()
+        XCTAssertTrue(text("Projected (cohort table)", in: app).waitForExistence(timeout: shellTimeout))
         let cohort = element("native.longevity.cohort", in: app)
         lifeReveal(cohort, in: app, inSheet: true)
         XCTAssertTrue(cohort.label.contains("from 2024 to 2100"), cohort.label)
-        XCTAssertTrue(text("Projected (cohort table)", in: app).exists)
         attach("Sources and method with projected mortality", app: app)
     }
 
@@ -442,11 +442,13 @@ extension NativeLongevityTests {
         lifeReveal(save, in: app, inSheet: true)
         save.tap()
         let detail = element("native.longevity.detail", in: app)
-        lifeReveal(detail, in: app, inSheet: true)
+        for _ in 0..<4 { guard !detail.exists else { break }; app.swipeDown() }
         XCTAssertTrue(detail.waitForExistence(timeout: shellTimeout))
         detail.tap()
         XCTAssertTrue(text("demo_mlifetable", in: app).waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(element("native.longevity.freshness", in: app).label, "Bundled with the app")
+        let bundled = element("native.longevity.freshness", in: app)
+        lifeReveal(bundled, in: app, inSheet: true)
+        XCTAssertEqual(bundled.label, "Bundled with the app")
         let check = element("native.longevity.check", in: app)
         lifeReveal(check, in: app, inSheet: true)
         check.tap()
@@ -454,7 +456,7 @@ extension NativeLongevityTests {
         XCTAssertTrue(result.waitForExistence(timeout: shellTimeout), "The check must state its result.")
         XCTAssertEqual(result.label, "A newer table is now in use.")
         let freshness = element("native.longevity.freshness", in: app)
-        lifeReveal(freshness, in: app, inSheet: true)
+        for _ in 0..<4 { guard !(freshness.exists && freshness.isHittable) else { break }; app.swipeDown() }
         XCTAssertTrue(freshness.label.hasPrefix("Retrieved on"), freshness.label)
         attach("Eurostat table after a newer release", app: app)
     }
