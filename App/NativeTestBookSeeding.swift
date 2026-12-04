@@ -102,7 +102,35 @@
                         for: draft, source: currency, destination: unit.currency, rates: [], locale: locale)
                 let prepared = try NativeEntryPreparation.prepare(
                     draft, amounts: .init(amount: amount, rate: rate), read: read, deviceID: deviceID, instant: instant)
-                try await commit(prepared.command)
+                try await commit(try record.history.map { try imported(prepared.command, $0) } ?? prepared.command)
+            }
+
+            private func imported(_ command: LedgerCommand, _ history: History) throws -> LedgerCommand {
+                guard let kind = LedgerEventImport.SourceKind(rawValue: history.source) else {
+                    throw DomainValidationError.invalidValue("test book history source")
+                }
+                let inferred = try history.inferred.map {
+                    guard let field = LedgerEventImport.Field(rawValue: $0) else {
+                        throw DomainValidationError.invalidValue("test book history field")
+                    }
+                    return field
+                }
+                let origin = try LedgerEventOrigin(
+                    agent: "History agent",
+                    imported: try LedgerEventImport(
+                        id: UUID(), sourceKind: kind, sourceLabel: history.label, quote: history.quote,
+                        inferred: Set(inferred)))
+                let operations = try command.operations.map { operation in
+                    guard case .event(let event) = operation else { return operation }
+                    return LedgerCommandOperation.event(
+                        try LedgerEvent(
+                            id: event.id, metadata: event.metadata, dates: event.dates, content: event.content,
+                            bankImportRow: event.bankImportRow, origin: origin))
+                }
+                return try LedgerCommand(
+                    identity: command.identity, operations: operations, authorDeviceID: command.authorDeviceID,
+                    detailedHistory: command.detailedHistory, reason: command.reason,
+                    agentReceipt: command.agentReceipt)
             }
 
             mutating func add(_ goal: Goal) async throws {

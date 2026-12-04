@@ -41,6 +41,7 @@
                             Text.shell("Reports").foregroundStyle(Lumen.secondaryInk)
                         }
                         NativeAnalyticsPurchaseRows()
+                        if analytics.holdsImportedHistory { NativeImportedHistorySwitch() }
                     }
                 }
                 .lumenListRows()
@@ -50,6 +51,22 @@
                 if analytics == nil { name = "" }
             }
             .rootChrome(for: .analytics)
+        }
+    }
+
+    private struct NativeImportedHistorySwitch: View {
+        @Environment(\.nativeDevicePreferences) private var preferences
+
+        var body: some View {
+            Section {
+                Toggle(isOn: Bindable(preferences).includesImportedHistory) {
+                    Text.shell("Include imported history")
+                }
+                .accessibilityIdentifier("native.analytics.importedHistory")
+            } footer: {
+                Text.shell("Records that an agent added from earlier sources. Overview always counts them.")
+                    .foregroundStyle(Lumen.secondaryInk)
+            }
         }
     }
 #endif

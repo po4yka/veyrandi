@@ -82,6 +82,8 @@ Removal reuses `NativeImportUndo` by the import identifier of the origin, in tra
 
 The option works on each event. A current record that refers to an imported one, such as a refund of an imported purchase, stays in the report when the option leaves out imported history, and the reverse; a book without the import cannot hold such a reference, so the equality with that book applies only when no current record refers to an imported one. The statement of the report describes its rows: an imported event with no date for the report basis is a gap of the report, not a row, and does not set the statement. The analytics chart gets the option through `NativeOverviewQuery`. The month results of the root screen (`MonthlyReports`) are not analytics and keep all events.
 
+Owner decision (2026-12-04): the preference is for the device, not for each book. Its switch is the last section of the Analytics root and shows only when the book holds imported history. When the preference is off, the lead of Analytics states that it is without imported history, and the "Reports" row of an imported record says "Excluded from analytics".
+
 Reports in one reporting currency need rates for the earlier dates. The app has no historical rates, so a multi-currency period shows its totals for each currency and states the absent rate, as it does today.
 
 ### History tools and guidance
