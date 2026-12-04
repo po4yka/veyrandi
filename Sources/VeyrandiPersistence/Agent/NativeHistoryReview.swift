@@ -31,6 +31,7 @@ extension NativeHistoryImportStore {
             try save(parts: parts, in: id)
             var approved = decision
             approved.state = .approved
+            approved.parts = parts.count
             try save(approved, in: id)
             return rows
         }
@@ -43,7 +44,7 @@ extension NativeHistoryImportStore {
         var read = try await repository.read(spaceID: SpaceID(content.header.book))
         let done = Set(read.ledger.journal.map(\.command.identity.operationID))
             .union(read.ledger.execution.purgedOperationIDs)
-        let count = try await access { try partCount(in: id) }
+        let count = decision.parts
         var sent = 0
         for index in 0..<count {
             guard let bytes = try await access({ try part(index, in: id) }) else {

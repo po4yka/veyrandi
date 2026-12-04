@@ -4,6 +4,7 @@
     "VeyrandiIntegrations/Access/StoreKitAccessStore.swift",
     "VeyrandiIntegrations/Analysis/FoundationModelsAnalysisModel.swift",
     "VeyrandiIntegrations/Capture/FoundationModelsCaptureExtractor.swift",
+    "VeyrandiIntegrations/Notifications/NativeNotificationList.swift",
     "VeyrandiIntegrations/Notifications/UserNotificationsBudgetWarningCenter.swift",
     "VeyrandiIntegrations/Notifications/UserNotificationsDailyLoggingCenter.swift",
     "VeyrandiIntegrations/Notifications/UserNotificationsInbox.swift",

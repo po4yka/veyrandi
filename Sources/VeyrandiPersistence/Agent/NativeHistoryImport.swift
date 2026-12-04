@@ -76,6 +76,7 @@ public struct NativeHistoryDecision: Codable, Hashable, Sendable {
     public var excludedSources: Set<String>
     public var includedRows: Set<String>
     public var categories: [String: String]
+    public internal(set) var parts = 0
 
     public init(
         state: NativeHistoryImport.State, resolvedAt: Date, excludedRows: Set<String> = [],

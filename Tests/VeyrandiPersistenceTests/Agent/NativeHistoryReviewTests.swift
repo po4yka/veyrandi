@@ -18,6 +18,7 @@ import VeyrandiPersistence
         let difference = try Money("17.50", currency: .eur)
         #expect(review.sources.map(\.balance) == [.difference(difference), .unavailable])
         #expect(review.sources.map(\.rows) == [2, 2])
+        #expect(review.sources.map(\.id) == ["Bank 2024", "Phone"])
         #expect(review.first.map(NativePersonalAPIRecords.dateText) == "2024-03-10")
         #expect(review.last.map(NativePersonalAPIRecords.dateText) == "2024-05-01")
         let duplicate = try #require(review.rows.first)
