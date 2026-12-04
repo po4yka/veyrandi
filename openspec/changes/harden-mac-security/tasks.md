@@ -7,7 +7,7 @@
 
 - [x] 2.1 Ask for Touch ID or the Mac password before Show book, Show recovery kit, and Make token (two pages).
 - [x] 2.2 Run the desktop UI tests that use these controls.
-- [ ] 2.3 Operate the three controls in a release-configuration build and observe the system prompt, a cancel, and a pass. Done in part on 2026-12-04 in a signed debug build with no test book variable: "Show book" and "Make token" showed the prompt and passed. Open: "Show recovery kit", a cancel, and the release configuration.
+- [ ] 2.3 Operate the three controls in a release-configuration build and observe the system prompt, a cancel, and a pass. Done in part on 2026-12-04 in a signed debug build with no test book variable: "Show book" and "Make token" showed the prompt, passed after an answer, and did nothing after a cancel. Open: "Show recovery kit" and the release configuration.
 
 ## 3. Signed files
 

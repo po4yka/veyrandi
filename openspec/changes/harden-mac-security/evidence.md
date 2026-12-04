@@ -39,8 +39,10 @@ The signed debug build ran with no test book variable, on the Personal book of t
 | Agent-mode process of the same build with that token (`initialize`, `tools/list`) | Both calls returned results, and the app then showed "Last request" for the grant. A false token got `token-unknown`. The app and the agent-mode process use one Keychain key. |
 | Revoke the grant in the app | Generation 2; the token got `token-revoked`. |
 | Put back the grant file from before the revocation (`rollback-live.log`) | The token got `token-unknown`: the earlier signed file was refused with the Keychain number. The file after the revocation was then restored, and the token got `token-revoked` again. |
+| "Hide book", "Show book", and the owner cancelled the prompt | The book stayed hidden with the "Show book" button. After the app was stopped and started again, the book was still hidden. |
+| "Make token" for a Propose grant, and the owner cancelled the prompt | The page kept the typed name, the grant list had no new grant, and the grant file did not change (646 bytes, the same change time before and after). |
 
-Not observed: the text of the system prompt (the screen capture hides system processes), a cancelled prompt, "Show recovery kit" (sync is off, and to turn it on uploads the book), and the release configuration.
+Not observed: the text of the system prompt (the screen capture hides system processes), "Show recovery kit" (sync is off, and to turn it on uploads the book), and the release configuration.
 
 ## Review
 
