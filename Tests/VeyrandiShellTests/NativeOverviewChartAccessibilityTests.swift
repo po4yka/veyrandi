@@ -114,7 +114,9 @@
         private func model(
             _ days: [NativeOverviewDay], currency: Currency = .eur, locale: Locale = englishLocale, hidden: Bool = false
         ) -> NativeOverviewChartAccessibility {
-            .init(days: days, currency: currency, locale: locale, hidden: hidden)
+            .init(
+                days: days, currency: currency, locale: locale, hidden: hidden, time: nil,
+                figures: FigureRenderer(selected: false, lifeTime: nil, hidden: hidden, locale: locale))
         }
 
         private func day(
