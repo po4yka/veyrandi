@@ -67,9 +67,11 @@ struct MacAgentAccessView: View {
         Text("The agent sends what it reads from this book to its model provider.")
             .accessibilityIdentifier("agentDisclosure")
         if failed { Text("Agent access could not be updated.") }
-        Button("Make token") { issue() }
-            .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || book == nil)
-            .accessibilityIdentifier("agentMake")
+        Button("Make token") {
+            Task { if await MacOwnerCheck.passes(String(localized: "make an agent token")) { issue() } }
+        }
+        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || book == nil)
+        .accessibilityIdentifier("agentMake")
     }
 
     @ViewBuilder private func token(_ issued: NativePersonalAPIIssued) -> some View {
@@ -109,7 +111,8 @@ struct MacAgentAccessView: View {
         switch scope {
         case .read, .readAndAdd: "The agent reads this book and cannot change it."
         case .readAndPropose: "Each change waits for your review in Veyrandi."
-        case .readAndEdit: "Changes of up to 20 entries apply at once. Larger changes wait for your review."
+        case .readAndEdit:
+            "Changes of up to 20 entries apply at once, up to 100 entries in an hour. Others wait for your review."
         }
     }
 
