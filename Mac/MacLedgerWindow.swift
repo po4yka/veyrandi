@@ -37,7 +37,11 @@ struct MacLedgerWindow: View {
                     Label("Veyrandi", systemImage: "eye.slash")
                         .font(.title)
                     if active && hidden {
-                        Button("Show book") { hidden = false }
+                        Button("Show book") {
+                            Task {
+                                if await MacOwnerCheck.passes(String(localized: "show the book")) { hidden = false }
+                            }
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

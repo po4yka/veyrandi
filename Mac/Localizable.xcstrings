@@ -353,12 +353,12 @@
         }
       }
     },
-    "Changes of up to 20 entries apply at once. Larger changes wait for your review.": {
+    "Changes of up to 20 entries apply at once, up to 100 entries in an hour. Others wait for your review.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изменения до 20 записей применяются сразу. Более крупные ждут вашей проверки."
+            "value": "Изменения до 20 записей применяются сразу, не больше 100 записей в час. Остальные ждут вашей проверки."
           }
         }
       }
@@ -1309,6 +1309,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показать комплект восстановления"
+          }
+        }
+      }
+    },
+    "make an agent token": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "создать токен агента"
+          }
+        }
+      }
+    },
+    "show the book": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "показать книгу"
+          }
+        }
+      }
+    },
+    "show the recovery kit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "показать комплект восстановления"
           }
         }
       }

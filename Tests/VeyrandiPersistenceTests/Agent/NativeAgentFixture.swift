@@ -18,7 +18,9 @@ struct NativeAgentFixture {
     init() throws {
         folder = FileManager.default.temporaryDirectory.appending(path: "agent-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        grants = NativePersonalAPIStore(url: folder.appending(path: "api-grants.json"))
+        grants = NativePersonalAPIStore(
+            url: folder.appending(path: "api-grants.json"),
+            seal: NativeAutomationSeal { Data(repeating: 7, count: 32) })
         grant = try grants.issue(
             name: "Laptop agent", scope: .readAndEdit, lifetime: .days(30),
             book: space.rawValue, at: Self.instant

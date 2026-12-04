@@ -60,6 +60,68 @@ struct NativeAgentProposalTests {
         #expect(try await Self.proposals(server).first?["entities"] == 21)
     }
 
+    @Test func anEditGrantCommitsOneHundredEntitiesInOneHourAndProposesTheNext() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let (unit, _) = try await fixture.setUp()
+        let server = fixture.writer(level: .edit)
+        func add(_ count: Int, from start: Int, on server: NativeAgentServer) async throws -> NativeAgentJSON {
+            let rows = (0..<count).map { NativeAgentFixture.row("\(start + $0)", day: 1 + $0 % 28, account: unit) }
+            return try #require(
+                try await NativeAgentFixture.call(
+                    server, "add_records", NativeAgentFixture.add(rows.joined(separator: ","))
+                ).value)
+        }
+        for batch in 0..<5 {
+            #expect(try await add(20, from: 1 + batch * 100, on: server)["status"] == "committed")
+        }
+        #expect(try await add(1, from: 900, on: server)["status"] == "proposed")
+        #expect(try await fixture.records(server).count == 100)
+        let book = fixture.book(at: NativeAgentFixture.instant.addingTimeInterval(3_600))
+        let later = fixture.server(tools: NativeAgentReadTools.tools(book) + NativeAgentWriteTools.tools(book))
+        #expect(try await add(1, from: 950, on: later)["status"] == "committed")
+    }
+
+    @Test func aChangedCopiedOrUnsignedGrantOrProposalFileIsRefused() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let (unit, _) = try await fixture.setUp()
+        let server = fixture.writer(level: .propose)
+        let operation = UUID()
+        let call = NativeAgentFixture.add(NativeAgentFixture.row("5", account: unit), operation: operation)
+        #expect(try await NativeAgentFixture.call(server, "add_records", call).value?["status"] == "proposed")
+        let queue = fixture.folder.appending(path: "Proposals")
+        let file = queue.appending(path: "\(operation).json")
+        let sealed = try Data(contentsOf: file)
+        let text = try #require(String(bytes: sealed.dropFirst(32), encoding: .utf8))
+        let changed = text.replacingOccurrences(of: "\"entities\":1", with: "\"entities\":0")
+        #expect(changed != text)
+        try (sealed.prefix(32) + Data(changed.utf8)).write(to: file)
+        #expect(try await NativeAgentFixture.call(server, "proposals").failure?["code"] == "unavailable")
+        try sealed.write(to: file)
+        #expect(try await Self.proposals(server).count == 1)
+        let copy = queue.appending(path: "\(UUID()).json")
+        try sealed.write(to: copy)
+        #expect(try await NativeAgentFixture.call(server, "proposals").failure?["code"] == "unavailable")
+        try FileManager.default.removeItem(at: copy)
+        #expect(try await Self.proposals(server).count == 1)
+
+        let grants = fixture.folder.appending(path: "api-grants.json")
+        let signed = try Data(contentsOf: grants)
+        #expect(fixture.grants.grants().count == 1)
+        try Data(signed.dropFirst(32)).write(to: grants)
+        #expect(fixture.grants.grants().isEmpty)
+        #expect(throws: NativeAutomationSealError.invalid) { try fixture.grants.grant(id: fixture.grant) }
+        let renamed = try #require(String(bytes: signed.dropFirst(32), encoding: .utf8))
+            .replacingOccurrences(of: "readAndEdit", with: "readAndAdd")
+        try (signed.prefix(32) + Data(renamed.utf8)).write(to: grants)
+        #expect(throws: NativeAutomationSealError.invalid) { try fixture.grants.grant(id: fixture.grant) }
+        let next = try fixture.grants.issue(
+            name: "Next agent", scope: .read, lifetime: .days(1), book: fixture.space.rawValue,
+            at: NativeAgentFixture.instant)
+        #expect(fixture.grants.grants().map(\.id) == [next.grant.id])
+    }
+
     @Test func anApprovedProposalIsInTheBookWithItsGrantAndTheAgentReadsItsState() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }

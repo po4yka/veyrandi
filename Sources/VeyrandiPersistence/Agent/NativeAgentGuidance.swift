@@ -100,7 +100,8 @@ public enum NativeAgentGuidance {
             name the cause, tell the person the two values. Keep the rows as the source states them.
 
             One call changes all its rows or none. A grant of the propose level makes proposals only. A grant \
-            of the edit level commits at most 20 entities in one call; a larger call becomes one proposal.
+            of the edit level commits at most 20 entities in one call and at most 100 entities in one hour; \
+            a call over one of these limits becomes one proposal.
 
             ## Errors
 

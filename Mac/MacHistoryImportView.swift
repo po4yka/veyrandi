@@ -21,9 +21,11 @@ struct MacHistoryImportView: View {
                     Text("The agent sends the files you give it and the book data it reads to its model provider.")
                         .accessibilityIdentifier("historyDisclosure")
                     if failed { Text("Agent access could not be updated.") }
-                    Button("Make token") { issue() }
-                        .disabled(ledger.read == nil || ledger.agentRoot == nil)
-                        .accessibilityIdentifier("historyMakeToken")
+                    Button("Make token") {
+                        Task { if await MacOwnerCheck.passes(String(localized: "make an agent token")) { issue() } }
+                    }
+                    .disabled(ledger.read == nil || ledger.agentRoot == nil)
+                    .accessibilityIdentifier("historyMakeToken")
                 }
             } header: {
                 Label("Import history", systemImage: "clock.arrow.circlepath")
