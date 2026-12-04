@@ -2,7 +2,7 @@
 
 ### Requirement: Baseline from an approved life table
 
-The app SHALL calculate the baseline from an approved life table for the country of residence, the selected life-table choice, the selected source, and the selected basis. The approved sources SHALL be the United Nations World Population Prospects for each country, and, where a country has them, Eurostat, the Office for National Statistics (ONS), and the CDC National Center for Health Statistics (NCHS). Each table SHALL record its source, its reference year, and the reuse terms that permit distribution in a commercial app. The app SHALL NOT use a table of another country, a regional average, or another source as a substitute. A table SHALL come from the app bundle or from a retrieved release of the same source that passed validation. When no approved table covers the profile, the estimate SHALL be unavailable and the app SHALL state the reason.
+The app SHALL calculate the baseline from an approved life table for the country of residence and the selected choice, source, and basis. Approved sources SHALL be UN WPP and, where they cover the country, Eurostat, ONS, and NCHS. Each table SHALL record its source, reference year, and reuse terms for commercial distribution. The app SHALL NOT substitute another country, a regional average, or another source. A table SHALL come from the app bundle or a validated retrieved release of its source.
 
 #### Scenario: Supported country
 

@@ -58,7 +58,7 @@ Eurostat is the only source with a bounded public JSON interface without authent
 Flow (F-151):
 
 1. The person selects "Check for a newer table" in the estimate detail of a Eurostat table. There is no background or scheduled request.
-2. `NativeEurostatLifeTables` in `VeyrandiIntegrations` sends one GET request through `SecureHTTP` to the fixed URL of decision 3 (`lastTimePeriod=1`, the approved country list, three sexes, three indicators). The URL holds no profile value, so the request does not disclose the country of the person. Timeout and cancellation come from `SecureHTTP`; there is no automatic retry.
+2. `NativeEurostatMortality` in `VeyrandiIntegrations` sends one GET request through `SecureHTTP` to the fixed URL of decision 3 (`lastTimePeriod=1`, the approved country list, three sexes, three indicators). The URL holds no profile value, so the request does not disclose the country of the person. Timeout and cancellation come from `SecureHTTP`; there is no automatic retry.
 3. The Application reader validates the response: JSON-stat 2.0 with the expected dimensions, one year, each table complete and valid by decision 3 and the life-expectancy check. Each valid table must have a reference year not earlier than the active table of the same country and sex.
 4. Merge per table: a valid retrieved table replaces the active table of the same country and sex; an active table without a valid replacement stays. So a partial response cannot remove a table.
 5. The merged snapshot is the response with its retrieval date, written atomically next to the profile file (`Longevity/eurostat.json`, excluded from backup, complete file protection). Only after the write does the model use the new tables; a failed write leaves the previous tables in use.
