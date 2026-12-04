@@ -60,14 +60,14 @@
     },
     "ios-privacy": {
       "files_sha256": {
-        "SKILL.md": "cd9dac9cda0aed844aa769e87e4ee2cd468f94972fdfd2156a0ad0de9bbeb14e"
+        "SKILL.md": "67db1a96d203c1a817e33653bc7b52a42f3e0cda20611f810b91d5f497773974"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "b3ba355c800fc3f729b622192e33d4019c6141223cd215695d99a4aff4a7a544"
+      "tree_sha256": "a0b82a08cf1923f0db87883bf4918093739a640ae63c2e209f19ce9a1c141e38"
     },
     "ios-ui-prototype": {
       "files_sha256": {

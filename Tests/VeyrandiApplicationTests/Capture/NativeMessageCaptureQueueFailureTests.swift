@@ -55,6 +55,12 @@ struct NativeMessageCaptureQueueFailureTests {
         #expect(try files().count == 2)
     }
 
+    @Test func aQueueFolderThatCannotBeListedGivesNoMessages() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try Data("not a folder".utf8).write(to: directory)
+        #expect(store.pending().isEmpty)
+    }
+
     @Test func anEntryFileUsesTheUnlessOpenProtectionClassAlsoAfterAClaim() throws {
         defer { try? FileManager.default.removeItem(at: directory) }
         let probe = FileManager.default.temporaryDirectory.appending(path: "probe-\(UUID().uuidString)")

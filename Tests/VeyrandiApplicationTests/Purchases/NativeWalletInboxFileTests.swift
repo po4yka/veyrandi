@@ -85,6 +85,18 @@ struct NativeWalletInboxFileTests {
         #expect(try files(root).count == 2)
     }
 
+    @Test func aDamagedEntryFileThatCannotBeRemovedDoesNotBlockTheOthers() throws {
+        let root = folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let inbox = NativeWalletInbox(directory: root)
+        try inbox.append(entry())
+        try Data("not json".utf8).write(to: root.appending(path: "0-damaged.json"))
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: root.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: root.path) }
+        #expect(try inbox.read() == [entry()])
+        #expect(try files(root).count == 2)
+    }
+
     @Test func aPaymentIsAppendedWhileTheStoredOnesCannotBeRead() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
