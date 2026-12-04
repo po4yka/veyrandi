@@ -19,7 +19,8 @@ struct FigureRendererTests {
         .init(amount: "-480", meaning: .cost, locale: Fixture.english, shown: "24 h", spoken: "24 hours"),
         .init(amount: "-480", meaning: .cost, locale: Fixture.russian, shown: "24 ч", spoken: "24\u{00A0}часа"),
         .init(amount: "-15", meaning: .cost, locale: Fixture.english, shown: "45 min", spoken: "45 minutes"),
-        .init(amount: "-15", meaning: .cost, locale: Fixture.russian,
+        .init(
+            amount: "-15", meaning: .cost, locale: Fixture.russian,
             shown: "45\u{00A0}мин", spoken: "45\u{00A0}минут"),
         .init(
             amount: "160", meaning: .income, locale: Fixture.english, shown: "equivalent of +8 h",
@@ -30,11 +31,14 @@ struct FigureRendererTests {
         .init(amount: "60", meaning: .cost, locale: Fixture.english, shown: "3 h", spoken: "3 hours"),
         .init(amount: "60", meaning: .cost, locale: Fixture.russian, shown: "3 ч", spoken: "3\u{00A0}часа"),
         .init(amount: "60", meaning: .change, locale: Fixture.english, shown: "+3 h", spoken: "+3 hours"),
-        .init(amount: "-60", meaning: .change, locale: Fixture.russian,
+        .init(
+            amount: "-60", meaning: .change, locale: Fixture.russian,
             shown: "\u{2212}3 ч", spoken: "\u{2212}3\u{00A0}часа"),
-        .init(amount: "-9600", meaning: .level, locale: Fixture.english,
+        .init(
+            amount: "-9600", meaning: .level, locale: Fixture.english,
             shown: "\u{2212}20 d", spoken: "\u{2212}20 days"),
-        .init(amount: "-9600", meaning: .level, locale: Fixture.russian,
+        .init(
+            amount: "-9600", meaning: .level, locale: Fixture.russian,
             shown: "\u{2212}20\u{00A0}дн.", spoken: "\u{2212}20 дней"),
         .init(amount: "0", meaning: .level, locale: Fixture.english, shown: "0 h", spoken: "0 hours"),
         .init(amount: "958", meaning: .level, locale: Fixture.english, shown: "47.9 h", spoken: "47.9 hours"),

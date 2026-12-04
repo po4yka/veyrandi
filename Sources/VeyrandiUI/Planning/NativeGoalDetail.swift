@@ -230,7 +230,7 @@
             } else if let time {
                 Text(verbatim: (rounded ? "≈\u{00A0}" : "") + time.shown).monospacedDigit()
                     .foregroundStyle(Color.primary)
-                    .accessibilityLabel(Text(verbatim: (rounded ? "≈ " : "") + time.spoken))
+                    .accessibilityLabel(Text(verbatim: (rounded ? "≈\u{00A0}" : "") + time.spoken))
             } else if let value {
                 Text(verbatim: (rounded ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(value)).monospacedDigit()
                     .foregroundStyle(Color.primary)

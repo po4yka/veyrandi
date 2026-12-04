@@ -41,7 +41,12 @@
             let last = min(query.period.end, query.today)
             guard let expense, last >= query.period.start else { return nil }
             let days = ExactRational(ExactDecimal(integer: Int64(query.period.start.days(to: last) + 1)))
-            return try? expense.divided(by: days)
+            do {
+                return try expense.divided(by: days)
+            } catch {
+                NativeFailureLog.record("overview readout average", error)
+                return nil
+            }
         }
     }
 #endif

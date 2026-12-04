@@ -156,10 +156,10 @@
                         verbatim: excessTime.map { localizer("Ahead of even pace by \($0.shown)") }
                             ?? NativeBudgetPaceText.ahead(excess, locale: locale)
                     ).foregroundStyle(Color.primary)
-                    .accessibilityLabel(
-                        Text(
-                            verbatim: excessTime.map { localizer("Ahead of even pace by \($0.spoken)") }
-                                ?? NativeBudgetPaceText.ahead(excess, locale: locale, spoken: true)))
+                        .accessibilityLabel(
+                            Text(
+                                verbatim: excessTime.map { localizer("Ahead of even pace by \($0.spoken)") }
+                                    ?? NativeBudgetPaceText.ahead(excess, locale: locale, spoken: true)))
                 }
             }
         }

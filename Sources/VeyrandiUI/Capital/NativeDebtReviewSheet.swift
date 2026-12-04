@@ -196,11 +196,11 @@
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                 } else if let money, let time = figures.text(money, on: day, as: meaning) {
-                    Text(verbatim: (approximate ? "≈ " : "") + time.shown)
+                    Text(verbatim: (approximate ? "≈\u{00A0}" : "") + time.shown)
                         .monospacedDigit().foregroundStyle(Color.primary)
-                        .accessibilityLabel(Text(verbatim: (approximate ? "≈ " : "") + time.spoken))
+                        .accessibilityLabel(Text(verbatim: (approximate ? "≈\u{00A0}" : "") + time.spoken))
                 } else if let money {
-                    Text(verbatim: (approximate ? "≈ " : "") + Localizer(locale: locale).money(money))
+                    Text(verbatim: (approximate ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(money))
                         .monospacedDigit().foregroundStyle(Color.primary)
                 } else {
                     Text.shell("Unavailable").foregroundStyle(Color.primary)

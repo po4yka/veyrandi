@@ -43,7 +43,7 @@
                 if let hours {
                     timeParts(hours)
                 } else if let overBy = pace.overBy {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         Image(systemName: "exclamationmark.circle")
                             .foregroundStyle(OverviewColors(palette: palette).negative).accessibilityHidden(true)
                         Text(verbatim: NativeBudgetPaceText.over(overBy, locale: locale))
@@ -67,7 +67,7 @@
                 let magnitude = isOver ? NativeLifeTime.difference(.zero, left) : left
                 if let text = figures.text(NativeFigure(.hours(magnitude), as: .level)) {
                     let localizer = Localizer(locale: locale)
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         if isOver {
                             Image(systemName: "exclamationmark.circle")
                                 .foregroundStyle(OverviewColors(palette: palette).negative).accessibilityHidden(true)
