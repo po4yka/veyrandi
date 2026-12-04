@@ -5,18 +5,25 @@
 
     struct NativeSubscriptionCostText {
         let locale: Locale
+        var figures: FigureRenderer?
+        var today: FinancialDate?
 
         private var plan: NativeSubscriptionPlanText { .init(locale: locale) }
         private var phrases: NativeSubscriptionCostPhrases { .init(locale: locale) }
 
         func localized(_ value: String.LocalizationValue) -> String { phrases.localized(value) }
 
+        private func time(_ money: Money) -> (shown: String, spoken: String)? {
+            figures?.text(money, on: today, as: .cost)
+        }
+
         func amount(_ money: Money, estimated: Bool = false) -> String {
-            phrases.amount(money, estimated: estimated)
+            guard let time = time(money) else { return phrases.amount(money, estimated: estimated) }
+            return (estimated ? "≈\u{00A0}" : "") + time.shown
         }
 
         func spoken(_ money: Money, estimated: Bool = false) -> String {
-            OverviewPresentation.spoken(money, estimated: estimated, locale: locale)
+            time(money)?.spoken ?? OverviewPresentation.spoken(money, estimated: estimated, locale: locale)
         }
 
         func quantized(_ quantity: ExactQuantity) -> String? {
@@ -28,7 +35,9 @@
         func monthMark(_ tile: NativeSubscriptionCalendarTile) -> String { plan.monthMark(tile.month.start) }
 
         func wholeAmount(_ tile: NativeSubscriptionCalendarTile) -> String {
-            NativeRadialPlanText.ringText(tile.wholeAmount.amount, currency: tile.wholeAmount.currency, locale: locale)
+            time(tile.wholeAmount)?.shown
+                ?? NativeRadialPlanText.ringText(
+                    tile.wholeAmount.amount, currency: tile.wholeAmount.currency, locale: locale)
         }
 
         func tileLabel(_ tile: NativeSubscriptionCalendarTile) -> String { plan.monthLabel(tile.month) }
@@ -63,10 +72,11 @@
             OverviewPresentation.percentage(row.percent, locale: locale, compact: true)
         }
 
-        func whatIfHeadline(_ result: NativeSubscriptionWhatIf) -> String {
+        func whatIfHeadline(_ result: NativeSubscriptionWhatIf, spoken: Bool = false) -> String {
             guard result.isActive else { return phrases.whatIfPrompt }
+            let say = { (money: Money) in spoken ? time(money)?.spoken ?? amount(money) : amount(money) }
             return phrases.whatIfHeadline(
-                saving: result.saving, perMonth: OverviewPresentation.money(result.savingPerMonth))
+                saving: say(result.saving), perMonth: OverviewPresentation.money(result.savingPerMonth).map(say))
         }
 
         func whatIfLabel(_ result: NativeSubscriptionWhatIf) -> String {

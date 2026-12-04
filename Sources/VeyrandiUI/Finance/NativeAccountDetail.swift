@@ -152,8 +152,7 @@
                     Text(HeroFigure.parts(for: .hidden(unit.currency), locale: locale))
                         .accessibilityLabel(Text.shell("Amounts are hidden"))
                 } else {
-                    Text(verbatim: Localizer(locale: locale).money(opening.amount))
-                        .monospacedDigit()
+                    NativeFigureAmount(money: opening.amount, day: opening.date, meaning: .level)
                 }
                 if let date = displayDate(opening.date) {
                     Text(date, format: .dateTime.year().month().day())

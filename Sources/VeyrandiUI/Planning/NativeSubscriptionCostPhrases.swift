@@ -28,9 +28,9 @@ struct NativeSubscriptionCostPhrases {
         localizer("Planned \(part) of \(base)")
     }
 
-    func whatIfHeadline(saving: Money, perMonth: Money?) -> String {
-        let month = perMonth.map { amount($0) } ?? localizer("Unavailable")
-        return localizer("Save \(amount(saving)) in 12 months, about \(month) a month")
+    func whatIfHeadline(saving: String, perMonth: String?) -> String {
+        let month = perMonth ?? localizer("Unavailable")
+        return localizer("Save \(saving) in 12 months, about \(month) a month")
     }
 
     var whatIfPrompt: String { localizer("Turn a subscription off to see the plan without it.") }

@@ -114,7 +114,7 @@
                 } else if let left = status.left {
                     Text.shell("\(text.money(left)) left").font(.footnote)
                     if let over = status.forecastOver {
-                        Text.shell("Forecast over by \(text.money(over))").font(.footnote)
+                        Text.shell("Forecast over by \(text.amount(over).shown)").font(.footnote)
                     } else if case .missingRate(let rate)? = status.forecast {
                         NativeCheckGapText.forecast(rate, text).font(.footnote)
                     }

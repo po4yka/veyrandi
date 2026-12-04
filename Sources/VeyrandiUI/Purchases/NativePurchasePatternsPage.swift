@@ -87,7 +87,7 @@
             }
         }
 
-        private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
+        @PurchaseText private var text
 
         private var groups: [NativePatternGroup] {
             guard let book = ledger.book else { return [] }
@@ -143,8 +143,9 @@
         }
 
         private func smallLabel(_ limit: Money, _ line: NativeSmallPurchases) -> Text {
-            Text.shell(
-                "Purchases below \(text.money(limit)) this month: \(line.count), \(text.money(line.total))"
+            let shownLimit = text.amount(limit).shown
+            return Text.shell(
+                "Purchases below \(shownLimit) this month: \(line.count), \(text.money(line.total))"
             )
         }
 

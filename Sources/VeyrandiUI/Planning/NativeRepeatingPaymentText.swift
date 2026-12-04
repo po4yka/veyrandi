@@ -6,6 +6,8 @@
     struct NativeRepeatingPaymentText {
         let locale: Locale
         let hidden: Bool
+        var figures: FigureRenderer?
+        var today: FinancialDate?
         private var localizer: Localizer { Localizer(locale: locale) }
 
         func name(_ value: String) -> String {
@@ -17,23 +19,27 @@
             return date.formatted(.dateTime.locale(locale).year().month().day())
         }
 
-        func money(_ value: Money) -> String {
-            hidden
-                ? String(HeroFigure.parts(for: .hidden(value.currency), locale: locale).characters)
-                : localizer.money(value)
+        func money(_ value: Money, on day: FinancialDate? = nil) -> String {
+            if hidden { return String(HeroFigure.parts(for: .hidden(value.currency), locale: locale).characters) }
+            return figures?.text(value, on: day, as: .cost)?.shown ?? localizer.money(value)
+        }
+
+        func due(_ occurrence: NativeOccurrence) -> FinancialDate? {
+            today.map { min(occurrence.dueDate, $0) }
         }
 
         func amount(_ occurrence: NativeOccurrence) -> String {
-            occurrence.isEstimate ? estimate(occurrence.amount) : money(occurrence.amount)
+            let day = due(occurrence)
+            return occurrence.isEstimate ? estimate(occurrence.amount, on: day) : money(occurrence.amount, on: day)
         }
-        func estimate(_ value: Money) -> String {
-            hidden ? money(value) : "≈\u{00A0}\(money(value))"
+        func estimate(_ value: Money, on day: FinancialDate? = nil) -> String {
+            hidden ? money(value) : "≈\u{00A0}\(money(value, on: day))"
         }
 
         func status(_ status: NativeOccurrenceStatus) -> String {
             switch status {
             case .planned: localizer("Planned, not paid")
-            case .remaining(let value): localizer("Remaining \(money(value))")
+            case .remaining(let value): localizer("Remaining \(money(value, on: today))")
             case .approved: localizer("Approved")
             case .paid: localizer("Paid")
             case .skipped: localizer("Skipped")

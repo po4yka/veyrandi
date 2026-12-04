@@ -56,7 +56,7 @@
                 Section {
                     if let lines { cumulative(lines) }
                     LabeledContent {
-                        money(comparison.next)
+                        planned(comparison.next)
                     } label: {
                         Text.shell("Next 12 months, planned")
                     }

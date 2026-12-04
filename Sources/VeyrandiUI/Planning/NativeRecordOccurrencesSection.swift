@@ -9,10 +9,13 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
         @State private var submission: NativeOccurrenceSubmission?
         @State private var notPrepared = false
 
-        private var text: NativeRepeatingPaymentText { .init(locale: locale, hidden: hidden) }
+        private var text: NativeRepeatingPaymentText {
+            .init(locale: locale, hidden: hidden, figures: figures)
+        }
         private var links: [NativeRecordOccurrenceLink] {
             guard let book = ledger.book else { return [] }
             return NativeOccurrenceAgenda.paymentsIfAvailable(of: event, in: book)
@@ -24,7 +27,8 @@
                     ForEach(links) { link in
                         VStack(alignment: .leading, spacing: 2) {
                             LabeledContent {
-                                Text(verbatim: text.money(link.payment.amount)).foregroundStyle(Lumen.secondaryInk)
+                                Text(verbatim: text.money(link.payment.amount, on: link.payment.date))
+                                    .foregroundStyle(Lumen.secondaryInk)
                             } label: {
                                 Text(verbatim: text.name(link.occurrence.name))
                             }

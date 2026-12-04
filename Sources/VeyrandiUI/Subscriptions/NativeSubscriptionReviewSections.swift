@@ -6,6 +6,12 @@
     struct NativeSubscriptionReviewText {
         let locale: Locale
         let hidden: Bool
+        var figures: FigureRenderer?
+
+        func cost(_ value: Money?, on day: FinancialDate?) -> String {
+            guard let value, !hidden else { return "" }
+            return figures?.text(value, on: day, as: .cost)?.shown ?? money(value)
+        }
 
         func money(_ value: Money?) -> String {
             guard let value, !hidden else { return "" }
@@ -22,6 +28,8 @@
         let accounts: [Account]
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
 
         var body: some View {
             Section {
@@ -40,7 +48,7 @@
             }
         }
 
-        private var text: NativeSubscriptionReviewText { .init(locale: locale, hidden: hidden) }
+        private var text: NativeSubscriptionReviewText { .init(locale: locale, hidden: hidden, figures: figures) }
 
         private func sentence(_ point: SubscriptionDecisionPoint) -> Text {
             switch point.kind {
@@ -60,7 +68,8 @@
                 return Text.shell("The price changes from \(before) to \(after) (\(percent)) on \(day).")
             case .largeRenewal(let charge, let day):
                 if hidden || charge == nil { return Text.shell("The plan renews on \(text.day(day)).") }
-                return Text.shell("The plan renews for \(text.money(charge)) on \(text.day(day)).")
+                let cost = text.cost(charge, on: NativeFinancialDay.current(referenceDate))
+                return Text.shell("The plan renews for \(cost) on \(text.day(day)).")
             }
         }
     }
@@ -69,6 +78,8 @@
         let checks: [SubscriptionChargeCheck]
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
 
         var body: some View {
             if !checks.isEmpty {
@@ -92,7 +103,7 @@
             }
         }
 
-        private var text: NativeSubscriptionReviewText { .init(locale: locale, hidden: hidden) }
+        private var text: NativeSubscriptionReviewText { .init(locale: locale, hidden: hidden, figures: figures) }
 
         private func result(_ value: SubscriptionChargeCheckResult) -> Text {
             switch value {
@@ -100,9 +111,10 @@
             case .amountDiffers(let found, let difference):
                 if hidden { return Text.shell("A record on \(text.day(found.date)) has another amount.") }
                 let size = difference.isNegative ? difference.negated() : difference
+                let (day, cost) = (text.day(found.date), text.cost(size, on: found.date))
                 return difference.isNegative
-                    ? Text.shell("A record on \(text.day(found.date)) is \(text.money(size)) less than planned.")
-                    : Text.shell("A record on \(text.day(found.date)) is \(text.money(size)) more than planned.")
+                    ? Text.shell("A record on \(day) is \(cost) less than planned.")
+                    : Text.shell("A record on \(day) is \(cost) more than planned.")
             case .multiple(let found):
                 let days = found.map { text.day($0.date) }.formatted(.list(type: .and))
                 return Text.shell("\(found.count) records could match: \(days).")

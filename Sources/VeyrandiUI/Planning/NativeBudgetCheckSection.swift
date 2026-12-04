@@ -55,6 +55,8 @@
         var open: (EntityID<BudgetRule>) -> Void = { _ in }
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
 
         var body: some View {
             Section {
@@ -95,7 +97,10 @@
 
         private func label(_ warning: NativeBudgetWarning) -> some View {
             Label {
-                Text(verbatim: NativeBudgetWarningText.text(warning, locale: locale, hidden: hidden))
+                Text(
+                    verbatim: NativeBudgetWarningText.text(
+                        warning, locale: locale, hidden: hidden,
+                        time: { figures.text($0, on: NativeFinancialDay.current(referenceDate), as: .cost)?.shown }))
             } icon: {
                 Image(systemName: NativeBudgetWarningText.symbol(warning))
                     .foregroundStyle(

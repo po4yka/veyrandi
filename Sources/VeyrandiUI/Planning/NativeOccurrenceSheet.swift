@@ -23,8 +23,11 @@
             var id: String { rawValue }
         }
 
+        @Figures private var figures
         private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
-        private var text: NativeRepeatingPaymentText { .init(locale: locale, hidden: hidden) }
+        private var text: NativeRepeatingPaymentText {
+            .init(locale: locale, hidden: hidden, figures: figures, today: today)
+        }
         private var occurrence: NativeOccurrence? {
             guard let book = ledger.book, let today else { return nil }
             return NativeOccurrenceAgenda.occurrenceIfAvailable(plan: plan, slot: slot, in: book, asOf: today)
@@ -73,7 +76,7 @@
                     Text(
                         verbatim: hidden
                             ? text.date(occurrence.dueDate)
-                            : "\(occurrence.name), \(text.money(occurrence.amount)), \(text.date(occurrence.dueDate))")
+                            : "\(occurrence.name), \(text.amount(occurrence)), \(text.date(occurrence.dueDate))")
                 }
             }
         }

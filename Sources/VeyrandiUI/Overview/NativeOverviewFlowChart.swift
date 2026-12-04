@@ -9,6 +9,7 @@
         var motion: NativeOverviewChartMotion?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
         @Environment(\.dynamicTypeSize) private var textSize
@@ -175,7 +176,8 @@
                             money: snapshot.report.value?.flowTotalsComplete == true
                                 ? OverviewPresentation.money(snapshot.report.value?.totals.income) : nil,
                             currency: currency, size: .row,
-                            estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.income))
+                            estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.income),
+                            time: time(flowTime?.income, .income, snapshot.report.value?.totals.income))
                     }
                     .contentShape(.rect)
                 }
@@ -185,7 +187,8 @@
                         label("Shortfall", color: OverviewColors.secondaryLabel)
                         LumenMoneyText(
                             money: OverviewPresentation.money(shortfall), currency: currency, size: .row,
-                            estimated: snapshot.overviewEstimate(shortfall))
+                            estimated: snapshot.overviewEstimate(shortfall),
+                            time: time(flowTime?.difference, .cost, shortfall))
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -252,11 +255,27 @@
                                 money: snapshot.report.value?.flowTotalsComplete == true
                                     ? OverviewPresentation.money(snapshot.report.value?.totals.savings) : nil,
                                 currency: currency, size: .row, signed: true,
-                                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.savings)))
+                                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.savings),
+                                time: time(flowTime?.difference, .change, snapshot.report.value?.totals.savings)))
                     }
                     .buttonStyle(.plain).frame(minHeight: 44)
                 }
             }
+        }
+
+        private var flowTime: NativeLifeTimeFlow? {
+            guard let basis = figures.basis, let report = snapshot.report.value, report.flowTotalsComplete else {
+                return nil
+            }
+            let parts = NativeLifeTimeReportParts(report: report)
+            return parts.incomeComplete && parts.expenseComplete ? basis.flow(parts.parts) : nil
+        }
+
+        private func time(
+            _ hours: ExactRational?, _ meaning: NativeFigure.Meaning, _ total: ExactQuantity?
+        ) -> (shown: String, spoken: String)? {
+            guard let text = figures.text(NativeFigure(.hours(hours), as: meaning)) else { return nil }
+            return snapshot.overviewEstimate(total) ? ("\u{2248}\u{00A0}" + text.shown, text.spoken) : text
         }
 
         private func row(node: some View, name: Text, amount: LumenMoneyText) -> some View {

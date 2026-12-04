@@ -12,6 +12,8 @@
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeTripZoom) private var zoom
         @State private var editing = false
@@ -82,6 +84,16 @@
             .accessibilityIdentifier("native.overview.trip.detail")
         }
 
+        @ViewBuilder
+        private func plannedBudget(_ budget: Money) -> some View {
+            if let time = figures.text(budget, on: NativeFinancialDay.current(referenceDate), as: .cost) {
+                Text(verbatim: time.shown).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                    .accessibilityLabel(Text(verbatim: time.spoken))
+            } else {
+                Text(verbatim: Localizer(locale: locale).money(budget)).foregroundStyle(Lumen.secondaryInk)
+            }
+        }
+
         private func facts(
             _ trip: NativeOverviewTrip, projection: NativeOverviewTripProjection?, loading: Bool
         ) -> some View {
@@ -90,8 +102,7 @@
                 NativeOverviewDateRange(period: trip.definition.dates)
                 if !hidden {
                     LabeledContent {
-                        Text(verbatim: Localizer(locale: locale).money(trip.definition.budget))
-                            .foregroundStyle(Lumen.secondaryInk)
+                        plannedBudget(trip.definition.budget)
                     } label: {
                         Text.shell("Planned budget")
                     }

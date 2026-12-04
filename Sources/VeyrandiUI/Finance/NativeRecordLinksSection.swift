@@ -35,7 +35,7 @@
             Section {
                 ForEach(event.content.classifications, id: \.id) { part in
                     LabeledContent {
-                        Text(verbatim: Localizer(locale: locale).money(part.amount)).monospacedDigit()
+                        NativeFigureAmount(money: part.amount, day: event.dates.financialDate, meaning: .cost)
                             .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         if let name = book.catalog.categories.first(where: { $0.id == part.category?.id })?.name {
@@ -49,7 +49,7 @@
                 }
                 ForEach(NativeRecordSplit.transferParts(of: event), id: \.id) { part in
                     LabeledContent {
-                        Text(verbatim: Localizer(locale: locale).money(part.amount)).monospacedDigit()
+                        NativeFigureAmount(money: part.amount, day: event.dates.financialDate, meaning: .cost)
                             .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Transfer to \(destination(of: part, in: book))")
@@ -89,9 +89,11 @@
                     }
                     if !hidden, let net = NativePurchaseRefund.remainingIfAvailable(of: event, in: book) {
                         LabeledContent {
-                            Text(verbatim: Localizer(locale: locale).money(net.isNegative ? net.negated() : net))
-                                .monospacedDigit()
-                                .foregroundStyle(Lumen.secondaryInk)
+                            NativeFigureAmount(
+                                money: net.isNegative ? net.negated() : net, day: event.dates.financialDate,
+                                meaning: .cost
+                            )
+                            .foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell(net.isNegative ? "Over-refund" : "Net")
                         }
