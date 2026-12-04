@@ -55,8 +55,12 @@ a named finding:
 1. List each value that the change writes to the container. Name its file and the
    type that encodes it.
 2. Name the file protection of each write. The snapshot uses
-   `.completeFileProtectionUntilFirstUserAuthentication`; the message inbox uses
-   `.completeFileProtection`. Use one of these, or write the reason for a weaker level.
+   `.completeFileProtectionUntilFirstUserAuthentication`, because a widget reads it on
+   a locked device. Each entry file of the message queue uses
+   `.completeFileProtectionUnlessOpen`, because an intent adds an entry on a locked
+   device (ADR 0012). A file that only the unlocked app reads and writes uses
+   `.completeFileProtection`. Use the strictest of these that the readers and writers
+   allow, and write the reason for a weaker level.
 3. Show that hidden mode and the app lock apply before the snapshot leaves the app. Name
    the test or the writer code that replaces each amount, or write the finding that
    none exists. The rules are the "Widgets, previews, and snapshots" row of the table in

@@ -256,6 +256,8 @@ the decisions here. Each entry names the file that holds the code.
 
 - The same payment within 30 seconds is a repeated trigger. The merchant compares without letter case. (`Tests/VeyrandiApplicationTests/Purchases/NativeWalletInboxFileTests.swift`)
 - An untagged entry belongs to the open book. A tagged entry waits for its own book. (`Tests/VeyrandiApplicationTests/Purchases/NativeWalletInboxFileTests.swift`)
+- A package test cannot lock a device. Entry files without read permission stand for a locked device: an append must succeed and must read none of them. (`Tests/VeyrandiApplicationTests/Purchases/NativeWalletInboxFileTests.swift`)
+- The protection class test writes a probe file first. A file system that does not keep the class, as on a GitHub-hosted runner, proves nothing, so the test ends there. A physical device must keep the class. (`Tests/VeyrandiApplicationTests/Purchases/NativeWalletInboxFileTests.swift`)
 
 ### Wallet reply
 

@@ -346,6 +346,22 @@ only. No paid account, entitlement, service registration or external action is
 authorized by documentation. Change current pre-release formats directly; do not
 add migrations or compatibility paths for earlier unreleased stores.
 
+## Capture queues
+
+The message capture queue (`Capture/Messages` in the App Group container) and
+the Wallet inbox (`Purchases/WalletInbox` in Application Support of the app)
+hold bank message text and payment data until the person reviews them. A
+Shortcuts automation, an App Intent, or the share extension adds an entry, also
+while the device is locked. Each entry is its own file with the
+`completeUnlessOpen` protection class. A locked device can create the file, and
+a stored entry cannot be read until the device is unlocked. An add reads no
+other entry. The app reads and removes the entries after unlock. An entry stays
+in the device backup until then.
+
+A package test asserts the class of a written entry file on a file system that
+keeps protection classes. The Simulator does not enforce data protection. The
+add on a locked physical iPhone is not observed yet (2026-12-04).
+
 ## Checks
 
 [Rules and their checks](../rules.md) maps the rules of this document to these checks:

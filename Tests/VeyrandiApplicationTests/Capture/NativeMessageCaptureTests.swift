@@ -33,20 +33,20 @@ struct NativeMessageCaptureTests {
     }
 
     @Test func theInboxKeepsAMessageUntilItsDraftsAreSaved() throws {
-        let url = FileManager.default.temporaryDirectory.appending(path: "messages-\(UUID().uuidString).json")
+        let url = FileManager.default.temporaryDirectory.appending(path: "messages-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: url) }
-        let store = NativeMessageCaptureStore(url: url)
+        let store = NativeMessageCaptureStore(directory: url)
         let request = NativeMessageCaptureRequest(spaceID: UUID(), text: "Paid 5 EUR", receivedAt: Date())
         #expect(try store.add(request))
-        #expect(NativeMessageCaptureStore(url: url).pending() == [request])
+        #expect(NativeMessageCaptureStore(directory: url).pending() == [request])
         try store.remove([request])
         #expect(store.pending().isEmpty)
     }
 
     @Test func aBankNoticeWithoutAPaymentLeavesTheQueueUnchanged() throws {
-        let url = FileManager.default.temporaryDirectory.appending(path: "messages-\(UUID().uuidString).json")
+        let url = FileManager.default.temporaryDirectory.appending(path: "messages-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: url) }
-        let store = NativeMessageCaptureStore(url: url)
+        let store = NativeMessageCaptureStore(directory: url)
         let payment = NativeMessageCaptureRequest(spaceID: UUID(), text: "Paid 5 EUR", receivedAt: .now)
         #expect(try store.add(payment))
         for message in ["Your card is ready", "  "] {
@@ -57,14 +57,14 @@ struct NativeMessageCaptureTests {
     }
 
     @Test func anUnscopedShareStaysWithItsFirstBook() throws {
-        let url = FileManager.default.temporaryDirectory.appending(path: "messages-\(UUID().uuidString).json")
+        let url = FileManager.default.temporaryDirectory.appending(path: "messages-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: url) }
-        let store = NativeMessageCaptureStore(url: url)
+        let store = NativeMessageCaptureStore(directory: url)
         let request = NativeMessageCaptureRequest(spaceID: nil, text: "Paid 5 EUR", receivedAt: .now)
         #expect(try store.add(request))
         let space = UUID()
         #expect(try store.claim(request.id, for: space)?.spaceID == space)
-        let reopened = NativeMessageCaptureStore(url: url)
+        let reopened = NativeMessageCaptureStore(directory: url)
         #expect(try reopened.claim(request.id, for: UUID()) == nil)
         #expect(try reopened.claim(request.id, for: space)?.id == request.id)
     }

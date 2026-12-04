@@ -10,8 +10,8 @@ enum NativeWalletInboxLocation {
         guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
             return nil
         }
-        let name = namespace.map { "wallet-inbox-\($0.uuidString).json" } ?? "wallet-inbox.json"
-        return NativeWalletInbox(url: base.appending(path: "Purchases").appending(path: name))
+        let name = namespace.map { "WalletInbox-\($0.uuidString)" } ?? "WalletInbox"
+        return NativeWalletInbox(directory: base.appending(path: "Purchases").appending(path: name))
     }
 
     static func setActiveSpace(_ spaceID: UUID, namespace: UUID?) {

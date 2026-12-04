@@ -78,7 +78,7 @@ private struct PurchaseProbe: View {
 
 private struct TemporaryInbox {
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-    var inbox: NativeWalletInbox { .init(url: folder.appendingPathComponent("wallet-inbox.json")) }
+    var inbox: NativeWalletInbox { .init(directory: folder.appendingPathComponent("wallet-inbox")) }
     func dispose() { try? FileManager.default.removeItem(at: folder) }
 }
 

@@ -20,18 +20,29 @@ struct NativeWalletInboxFileTests {
             capturedAt: noon.addingTimeInterval(seconds), timeZoneIdentifier: "Europe/Berlin", spaceID: spaceID)
     }
 
-    @Test func missingFileReadsAsEmptyAndClearsWithoutError() throws {
-        let inbox = NativeWalletInbox(url: folder().appending(path: "inbox.json"))
-        #expect(try inbox.read().isEmpty)
-        try inbox.clear()
-        try inbox.keep([])
-        #expect(!FileManager.default.fileExists(atPath: inbox.url.path))
+    private func files(_ root: URL) throws -> [URL] {
+        try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
     }
 
-    @Test func appendCreatesTheFolderAndDropsARepeatedTrigger() throws {
+    private func setReadable(_ readable: Bool, _ files: [URL]) throws {
+        for file in files {
+            try FileManager.default.setAttributes(
+                [.posixPermissions: readable ? 0o600 : 0o000], ofItemAtPath: file.path)
+        }
+    }
+
+    @Test func aMissingFolderReadsAsEmptyAndRemovesWithoutError() throws {
+        let root = folder()
+        let inbox = NativeWalletInbox(directory: root)
+        #expect(try inbox.read().isEmpty)
+        try inbox.remove([entry()])
+        #expect(!FileManager.default.fileExists(atPath: root.path))
+    }
+
+    @Test func appendCreatesTheFolderAndARepeatedTriggerReadsAsOnePayment() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        let inbox = NativeWalletInbox(url: root.appending(path: "nested/inbox.json"))
+        let inbox = NativeWalletInbox(directory: root.appending(path: "nested/inbox"))
         try inbox.append(entry())
         try inbox.append(entry(merchant: "CAFE LUMEN", after: 30))
         try inbox.append(entry(merchant: "Bakery Sol", after: 30))
@@ -40,12 +51,13 @@ struct NativeWalletInboxFileTests {
         #expect(stored.map(\.merchant) == ["Cafe Lumen", "Bakery Sol", "Cafe Lumen"])
         #expect(stored.map(\.amount) == ["42.80", "42.80", "42.80"])
         #expect(stored.map(\.capturedAt) == [noon, noon.addingTimeInterval(30), noon.addingTimeInterval(61)])
+        #expect(try files(root.appending(path: "nested/inbox")).count == 4)
     }
 
     @Test func identicalWalletPaymentsAreDeduplicatedWithinEachBook() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        let inbox = NativeWalletInbox(url: root.appending(path: "inbox.json"))
+        let inbox = NativeWalletInbox(directory: root)
         let first = entry(spaceID: UUID())
         let second = entry(after: 20, spaceID: UUID())
         let unscoped = entry(after: 30)
@@ -53,34 +65,46 @@ struct NativeWalletInboxFileTests {
         #expect(try inbox.read() == [first, second, unscoped])
     }
 
-    @Test func unreadableFileIsReplacedByTheNewEntry() throws {
+    @Test func entriesReadInTheOrderTheyCame() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        let inbox = NativeWalletInbox(url: root.appending(path: "inbox.json"))
-        try Data("not json".utf8).write(to: inbox.url)
-        #expect(throws: DecodingError.self) { try inbox.read() }
-        try inbox.append(entry("7.10", merchant: "Kiosk"))
-        let stored = try inbox.read()
-        #expect(stored.map(\.merchant) == ["Kiosk"])
-        #expect(stored.map(\.amount) == ["7.10"])
+        let inbox = NativeWalletInbox(directory: root)
+        let payments = (1...12).map { entry("\($0).00", after: TimeInterval(-$0)) }
+        for payment in payments { try inbox.append(payment) }
+        #expect(try inbox.read() == payments)
     }
 
-    @Test func aFileThatCannotBeReadNowKeepsItsPayments() throws {
+    @Test func aDamagedEntryFileIsRemovedAndDoesNotBlockTheOthers() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        let inbox = NativeWalletInbox(url: root.appending(path: "inbox.json"))
+        let inbox = NativeWalletInbox(directory: root)
         try inbox.append(entry())
-        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: inbox.url.path)
-        #expect(throws: (any Error).self) { try inbox.append(entry("7.10", merchant: "Kiosk")) }
-        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: inbox.url.path)
-        #expect(try inbox.read().map(\.merchant) == ["Cafe Lumen"])
+        try Data("not json".utf8).write(to: root.appending(path: "0-damaged.json"))
+        try inbox.append(entry("7.10", merchant: "Kiosk"))
+        #expect(try inbox.read().map(\.merchant) == ["Cafe Lumen", "Kiosk"])
+        #expect(try files(root).count == 2)
+    }
+
+    @Test func aPaymentIsAppendedWhileTheStoredOnesCannotBeRead() throws {
+        let root = folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let inbox = NativeWalletInbox(directory: root)
+        try inbox.append(entry())
+        let locked = try files(root)
+        try setReadable(false, locked)
+        try inbox.append(entry("7.10", merchant: "Kiosk"))
+        try inbox.append(entry(after: 30))
+        #expect(try inbox.read().map(\.merchant) == ["Kiosk", "Cafe Lumen"])
+        try inbox.remove([entry("7.10", merchant: "Kiosk")])
+        try setReadable(true, locked)
+        #expect(try inbox.read() == [entry()])
+        #expect(try files(root).count == 2)
     }
 
     @Test func entryThatIsNotAPaymentIsStoredButNeverMerged() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        let inbox = NativeWalletInbox(url: root.appending(path: "inbox.json"))
+        let inbox = NativeWalletInbox(directory: root)
         let declined = entry("0.00")
         try inbox.append(declined)
         try inbox.append(entry("0.00", after: 10))
@@ -93,31 +117,40 @@ struct NativeWalletInboxFileTests {
         #expect(throws: DomainValidationError.self) { try declined.capture() }
     }
 
-    @Test func keepWritesOnlyTheGivenEntriesAndAnEmptyListRemovesTheFile() throws {
+    @Test func removeTakesTheGivenEntriesWithTheirRepeatsAndLeavesTheOthers() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        let inbox = NativeWalletInbox(url: root.appending(path: "inbox.json"))
+        let inbox = NativeWalletInbox(directory: root)
         let otherBook = UUID()
         try inbox.append(entry(spaceID: otherBook))
         try inbox.append(entry(merchant: "Bakery Sol"))
+        try inbox.append(entry(merchant: "Bakery Sol", after: 20))
         let openBook = UUID()
-        let waiting = try inbox.read().filter { !NativeWalletInbox.belongs($0, to: openBook) }
-        try inbox.keep(waiting)
-        #expect(try inbox.read().map(\.merchant) == ["Cafe Lumen"])
+        let mine = try inbox.read().filter { NativeWalletInbox.belongs($0, to: openBook) }
+        #expect(mine.map(\.merchant) == ["Bakery Sol"])
+        try inbox.remove(mine)
         #expect(try inbox.read().map(\.spaceID) == [otherBook])
-        try inbox.keep([])
-        #expect(!FileManager.default.fileExists(atPath: inbox.url.path))
+        #expect(try files(root).count == 1)
+        try inbox.remove(try inbox.read())
         #expect(try inbox.read().isEmpty)
+        #expect(try files(root).isEmpty)
     }
 
-    @Test func clearRemovesTheStoredEntries() throws {
+    @Test func anEntryFileUsesTheUnlessOpenProtectionClass() throws {
         let root = folder()
         defer { try? FileManager.default.removeItem(at: root) }
-        let inbox = NativeWalletInbox(url: root.appending(path: "inbox.json"))
+        let probe = root.appending(path: "probe")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try Data([1]).write(to: probe, options: .completeFileProtectionUnlessOpen)
+        let keepsClasses = try probe.resourceValues(forKeys: [.fileProtectionKey]).fileProtection == .completeUnlessOpen
+        #if os(iOS) && !targetEnvironment(simulator)
+            #expect(keepsClasses)
+        #endif
+        guard keepsClasses else { return }
+        let inbox = NativeWalletInbox(directory: root.appending(path: "inbox"))
         try inbox.append(entry())
-        #expect(try inbox.read().count == 1)
-        try inbox.clear()
-        #expect(try inbox.read().isEmpty)
+        let file = try #require(try files(root.appending(path: "inbox")).first)
+        #expect(try file.resourceValues(forKeys: [.fileProtectionKey]).fileProtection == .completeUnlessOpen)
     }
 
     @Test(
