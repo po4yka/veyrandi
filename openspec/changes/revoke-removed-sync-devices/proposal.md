@@ -5,25 +5,34 @@
 Remove device is cooperative today: it writes a removal record, and the removed device
 deletes its keys when it next downloads (`docs/architecture/security-and-recovery.md`,
 "It is not a key rotation"). A device that ignores the record keeps the book key and the
-recovery kit, so it can read every record written after its removal. Every device holds
-the kit, and the kit unwraps every book key in iCloud, so a key rotation alone does not
-help. The backlog row SE-12 (`openspec/changes/implement-open-native-gaps/`) requires that
-a removed device "can no longer open the synced data". The owner chose a full revocation on
-2026-11-15: a new book key, a new recovery kit, and a key grant for each remaining device.
+recovery kit, so it can read every record written after its removal. The backlog row SE-12
+(`openspec/changes/implement-open-native-gaps/`) requires that a removed device "can no longer
+open the synced data". The Mac security audit of 2026-12-04 found the same limit again. The owner
+chose a full revocation on 2026-11-15 and resumed it on 2026-12-04: a new book key, a new
+recovery kit, and a key grant for each remaining device.
+
+Versions 1 to 3.1 of the design failed their reviews, because a removed device on the same Apple
+Account can still write to iCloud and CloudKit gives no trusted order. Version 4 selects an
+anchor that needs no order: a device changes its iCloud copy only when the person gives it a
+proof of the new kit.
 
 ## What Changes
 
-- Each turn-on or join gets its own sync device ID with an X25519 key pair (grants) and an Ed25519
-  key pair (signatures), kept in the device-only Keychain.
-- A signed, hash-chained rotation chain in the share directory records each key epoch, the
-  authorized devices, and the revoked devices. It replaces the removal record and only grows.
-- Remove device writes a new manifest: a new epoch key and a new recovery kit, sealed for each
-  remaining device in an authenticated HPKE grant. The person saves the new kit once. The key
-  record and every epoch record are sealed under the new kit, so the old kit opens nothing.
-- A device uses an epoch key only when it matches the commitment of an accepted manifest, and it
-  uploads nothing while the chain names an epoch whose key it does not hold.
-- Version 1 of this design failed a security review on 2026-11-15; design.md maps each finding to
-  its answer. The stated limits (design.md, Limits) stay.
+- Remove device creates a new book key, a new recovery kit, and a new iCloud copy (a new key
+  record and zone) that holds the book under the new key. The old key and the old kit open
+  nothing in it. The removal record format is retired.
+- Each device publishes an X25519 public key in its device record. The removal writes a grant
+  with the new kit for each remaining device.
+- A remaining device moves to the new copy when the person enters the 8-character kit code that
+  the removing device shows, or the whole new kit. Without that proof no device changes its copy,
+  so a key record that a removed device writes moves no device.
+- A device that already moved writes its key record back when an older one appears.
+- In a shared book a removal ends sharing; the owner invites the members again. A member gets no
+  Remove device.
+- **BREAKING** for the goal of version 3.1: the other devices need one input (the kit code)
+  after a removal.
+- The limits stay stated (design.md, Limits): earlier records, loss of availability while the
+  removed device is on the Apple Account, and a device that was hostile before its removal.
 
 ## Capabilities
 
@@ -33,16 +42,18 @@ None.
 
 ### Modified Capabilities
 
-- `local-data-services`: "Device removal" uses the signed chain and a new sync device ID at a
-  rejoin; new requirements for the key and kit rotation, the signed chain, and the grants.
+- `local-data-services`: "Device removal" and "Upload only under the key of the iCloud copy"
+  change; new requirements for the replaced copy and for the grants.
 
 ## Impact
 
-- `Sources/VeyrandiApplication/Sync/`: the engine device records, the sharing service (the
-  directory, rotation, key refresh), the crypto and key store protocols.
-- `Sources/VeyrandiIntegrations/Sync/`: `CryptoKitSyncCrypto` (HPKE), `NativeSyncKeychain`
-  (device private key, kit replacement).
-- `Sources/VeyrandiUI/Sync/`: the removal confirmation and the new kit display.
+- `Sources/VeyrandiApplication/Sync/`: the engine (removal, the device records, the state of a
+  device that reads another key record), the crypto, key store, and transport protocols.
+- `Sources/VeyrandiIntegrations/Sync/`: `CryptoKitSyncCrypto` (HPKE, kit code),
+  `NativeSyncKeychain` (grant key, pending removal), `CloudKitSyncTransport` (key record
+  replacement, grants).
+- `Sources/VeyrandiUI/Sync/`: the removal list and confirmation, the kit code, the question on
+  the other devices, on iOS and macOS.
 - `docs/architecture/security-and-recovery.md`: the construction and its limits.
-- The device record, key record, directory, and removal formats change directly (pre-release
-  policy: no migration). The removal record format is retired.
+- The device record and the sync state formats change directly (pre-release policy: no
+  migration).
