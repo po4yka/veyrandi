@@ -379,8 +379,8 @@ The report option and its statement (`FinancialReportSelection.includesImported`
 | Package builds | `swift build --target <target> -Xswiftc -warnings-as-errors` for `VeyrandiCoreTests`, `VeyrandiApplicationTests`, `VeyrandiShellTests` | 0, 0, 0 | built | `detail-build-*.log` |
 | Package tests | `swiftpm-testing-helper --testing-library swift-testing` on the built bundles with the filters above, and `ShellCatalogTests` | 0, 0, 0 | 3, 36, and 10 tests passed | `detail-test-*.log` |
 | iPhone UI tests | `VEYRANDI_SIMULATOR_ID=<iPhone 17 iOS 27.0 history-import> ./tools/test-ios.sh ui VeyrandiUITests/NativeImportedHistoryTests` | 0 | 3 of 3 tests passed (`tests-ui-20261204T084447Z-56647.xcresult`; screenshots in `detail-design-2/`) | `detail-ui-4.log` |
-| iPhone UI tests after the owner decision | the same command | n/a | not finished at the push; the owner asked for the push before the run ended | `detail-ui-5.log` |
-| Lint after the owner decision | `mise exec -- ./tools/lint.sh` | n/a | not finished at the push | `detail-lint-3.log` |
+| iPhone UI tests after the owner decision | the same command | 0 | 3 of 3 tests passed on `221043f96`, after the push (`tests-ui-20261204T090035Z-40131.xcresult`) | `detail-ui-5.log` |
+| Lint after the owner decision | `mise exec -- ./tools/lint.sh`, then `python3 tools/screen_text_lint.py --check` | 0, 0 | passed on `221043f96`, after the push | `detail-lint-3.log`, `detail-screen-text-2.log` |
 | Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `detail-lint-2.log` |
 | Screen text | `python3 tools/screen_text_lint.py --check` | 0 | passed | `detail-screen-text.log` |
 | Xcode project | `mise exec -- python3 tools/verify-project.py --write` | 0 | written | `detail-verify-project-write.log` |
