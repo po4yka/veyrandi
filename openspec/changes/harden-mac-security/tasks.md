@@ -7,13 +7,13 @@
 
 - [x] 2.1 Ask for Touch ID or the Mac password before Show book, Show recovery kit, and Make token (two pages).
 - [x] 2.2 Run the desktop UI tests that use these controls.
-- [ ] 2.3 Operate the three controls in a release-configuration build and observe the system prompt, a cancel, and a pass.
+- [ ] 2.3 Operate the three controls in a release-configuration build and observe the system prompt, a cancel, and a pass. Done in part on 2026-12-04 in a signed debug build with no test book variable: "Show book" and "Make token" showed the prompt and passed. Open: "Show recovery kit", a cancel, and the release configuration.
 
 ## 3. Signed files
 
 - [x] 3.1 Sign and verify the grant file and the proposal files with a key from a closure. Test: a changed, copied, or unsigned file is refused.
 - [x] 3.2 Supply the key from the data-protection Keychain in the Mac app.
-- [ ] 3.3 In a build with a signing team, make a token in the app and read the book from the agent-mode process, so that both processes use one Keychain key.
+- [x] 3.3 In a build with a signing team, make a token in the app and read the book from the agent-mode process, so that both processes use one Keychain key.
 
 ## 4. File protection
 
