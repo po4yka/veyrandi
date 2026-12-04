@@ -88,8 +88,7 @@ public final class NativePurchaseSession {
                 merged = true
             }
             guard saved || (merged && added == 0) else { return }
-            let current = try inbox.read()
-            try inbox.keep(current.filter { !mine.contains($0) })
+            try inbox.remove(mine)
         } catch {
             failed = true
         }

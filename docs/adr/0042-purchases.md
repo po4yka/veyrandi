@@ -147,7 +147,7 @@ the decisions here. Each entry names the file that holds the code.
 - A repeated trigger for the same payment has the same identity. (`Sources/VeyrandiApplication/Purchases/NativeWalletCapture.swift`)
 - The same amount, merchant, and card within one minute is one payment. (`Sources/VeyrandiApplication/Purchases/NativeWalletCapture.swift`)
 - The same amount, merchant, and card less than a minute apart is one payment, also across a minute boundary such as 12:00:59 and 12:01:01. (`Sources/VeyrandiApplication/Purchases/NativeWalletCapture.swift`)
-- The inbox file is read and written atomically. A file whose content is not an inbox is replaced by the new entry. A file that cannot be read now still holds payments, so the append fails and the file stays. (`Sources/VeyrandiApplication/Purchases/NativeWalletCapture.swift`)
+- Each inbox entry is its own file with the complete-unless-open class, so the Wallet intent saves a payment on a locked device and reads no stored payment. A repeated trigger is dropped when the inbox is read, not when it is appended, because an append on a locked device cannot read the stored entries. A file that cannot be read now still holds a payment, so it stays. (`Sources/VeyrandiApplication/Purchases/NativeWalletCapture.swift`)
 - A repeated trigger is the same payment even with another capture time. (`Sources/VeyrandiApplication/Purchases/NativeWalletCapture.swift`)
 - The budget line of a Wallet tap reply needs an exact remaining amount in the currency of the payment. Otherwise the reply names no budget. (`Sources/VeyrandiApplication/Purchases/NativeWalletCapture.swift`)
 - The allowance preview divides what the budget has left after the payment over the days left, today included, and rounds once. A payment over the budget gives zero a day. (`Sources/VeyrandiApplication/Purchases/NativeWalletCapture.swift`)
@@ -242,4 +242,4 @@ the decisions here. Each entry names the file that holds the code.
 
 - Wallet payments leave the inbox only after the book saves them. (`Sources/VeyrandiUI/Purchases/NativePurchaseSession.swift`)
 - Payments of another book wait in the inbox until that book is open. (`Sources/VeyrandiUI/Purchases/NativePurchaseSession.swift`)
-- An update that did not run keeps the payments in the inbox. The code reads the inbox again before it writes back, so a payment that arrived meanwhile stays. (`Sources/VeyrandiUI/Purchases/NativePurchaseSession.swift`)
+- An update that did not run keeps the payments in the inbox. After a save, the code removes only the files of the payments that it merged and of their repeats, so a payment that arrived meanwhile stays. (`Sources/VeyrandiUI/Purchases/NativePurchaseSession.swift`)
