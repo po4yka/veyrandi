@@ -359,8 +359,17 @@ other entry. The app reads and removes the entries after unlock. An entry stays
 in the device backup until then.
 
 A package test asserts the class of a written entry file on a file system that
-keeps protection classes. The Simulator does not enforce data protection. The
-add on a locked physical iPhone is not observed yet (2026-12-04).
+keeps protection classes. The Simulator does not enforce data protection.
+
+Observed on an iPhone 17 Pro Max with a passcode (2026-12-04), with a temporary
+probe in a Debug build that called the two stores in probe folders of the same
+containers. Nine seconds after the lock, protected data was not available. An
+add to each queue passed, each stored entry file failed to open (Cocoa error
+257), and each queue listed no entry. After the unlock each queue listed its
+entries in the order of the adds. The probe ran in the app process, which was
+open at the lock. An add from an intent that the system starts on a locked
+device uses the same file calls and is not observed. On a device with no
+passcode the entries stay readable.
 
 ## Checks
 
