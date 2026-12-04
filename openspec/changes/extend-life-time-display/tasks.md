@@ -28,7 +28,7 @@ The owner answered the open questions on 2026-12-03 (proposal.md). Each stage me
 
 ## 5. Stage 5: plans
 
-- [ ] 5.1 Move option costs, estimates, and scenario totals of `Plans` to the renderer at the calculation date, and verify with the plan unit tests and one plan UI test in both units.
+- [x] 5.1 Move option costs, estimates, and scenario totals of `Plans` to the renderer at the calculation date, and verify with the plan unit tests and one plan UI test in both units. `NativePlanAmount` takes a meaning and renders time at the calculation date: cost lines, estimate, quote range, cost and funding figures, payment stages, the plans summary and row cash, and option comparison totals are `cost`; the comparison difference and the scenario balances are `level`. Forms, entry and estimate sheets, templates, and linked records stay in money. UI test `NativePlansTests/testPlanCostShowsInMoneyAndInLifeTime`.
 
 ## 6. Stage 6: the other surfaces
 

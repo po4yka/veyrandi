@@ -11,7 +11,7 @@
 
         var body: some View {
             LabeledContent {
-                NativePlanAmount(value: value)
+                NativePlanAmount(value: value, meaning: .cost)
             } label: {
                 Text.shell(title)
             }
@@ -30,9 +30,9 @@
             if let low = quote.low, let high = quote.high {
                 LabeledContent {
                     HStack(spacing: 4) {
-                        NativePlanAmount(value: low)
+                        NativePlanAmount(value: low, meaning: .cost)
                         Text(verbatim: "–")
-                        NativePlanAmount(value: high)
+                        NativePlanAmount(value: high, meaning: .cost)
                     }
                 } label: {
                     Text.shell("Range")
@@ -117,7 +117,7 @@
             } label: {
                 LabeledContent {
                     if let estimate = plan.estimate {
-                        NativePlanAmount(value: estimate)
+                        NativePlanAmount(value: estimate, meaning: .cost)
                     } else {
                         Text.shell("Price not set")
                     }
@@ -157,9 +157,9 @@
                     if cost.includedInPrice {
                         Text.shell("Included in price")
                     } else if let line = figures?.cost.lines[cost.id] {
-                        NativePlanAmount(value: line)
+                        NativePlanAmount(value: line, meaning: .cost)
                     } else if let price = cost.price {
-                        NativePlanAmount(value: price)
+                        NativePlanAmount(value: price, meaning: .cost)
                     } else {
                         Text.shell("Price not set")
                     }

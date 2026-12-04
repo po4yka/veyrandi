@@ -18,7 +18,7 @@
                 }
                 ForEach(result.points) { point in
                     LabeledContent {
-                        NativePlanAmount(value: point.balance)
+                        NativePlanAmount(value: point.balance, meaning: .level)
                     } label: {
                         Text(verbatim: NativePlanText.day(point.date, locale: locale))
                     }
@@ -38,7 +38,7 @@
 
         private func figure(_ title: LocalizedStringKey, _ value: Money, id: String) -> some View {
             LabeledContent {
-                NativePlanAmount(value: value)
+                NativePlanAmount(value: value, meaning: .level)
             } label: {
                 Text.shell(title)
             }

@@ -104,7 +104,7 @@
                 sheet = .stage(stage, deposit: stage.refundable)
             } label: {
                 LabeledContent {
-                    NativePlanAmount(value: stage.amount)
+                    NativePlanAmount(value: stage.amount, meaning: .cost)
                 } label: {
                     Text(verbatim: stage.name)
                     Text(verbatim: stageDetails(stage, figures: figures))

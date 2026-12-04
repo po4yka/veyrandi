@@ -428,3 +428,27 @@ final class NativePlansTests: XCTestCase {
         XCTAssertTrue(lifeRow("native.plans.row.", containing: name, in: app).waitForExistence(timeout: shellTimeout))
     }
 }
+
+extension NativePlansTests {
+    func testPlanCostShowsInMoneyAndInLifeTime() {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Plan cash", opening: "500"),
+            ShellLaunch.english + ["-native-test-pay-rate", "20", "EUR"])
+        let args = app.launchArguments
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        createPlan("Move", estimate: "", button: "native.plans.new.expense", in: app)
+        lifeTap(lifeRow("native.plans.row.", containing: "Move", in: app), in: app)
+        addCost("Van", price: "400", in: app)
+        figure("estimated", "€400.00", in: app)
+
+        app.terminate(); app.launchArguments = args; app.launch()
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        lifeTap(lifeRow("native.plans.row.", containing: "Move", in: app), in: app)
+        figure("estimated", "20 hours", in: app)
+        XCTAssertFalse(app.shellElement("native.plan.figure.estimated").label.contains("€"))
+    }
+}
