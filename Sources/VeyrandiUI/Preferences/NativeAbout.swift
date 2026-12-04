@@ -37,6 +37,7 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
 
     struct NativeAboutSettings: View {
         @Environment(\.nativeLongevity) private var longevity
@@ -68,7 +69,7 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
                 if let tables = longevity?.model.tables {
                     NavigationLink {
                         LumenForm {
-                            NativeLongevityAttribution(terms: tables.terms, year: tables.referenceYear)
+                            ForEach(tables.releases, id: \.source) { NativeLongevityAttribution(table: $0) }
                         }
                         .navigationTitle(Text.shell("Life table data")).toolbarTitleDisplayMode(.inline)
                         .settingsSheetClose()

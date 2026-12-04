@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A newer table is now in use." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A newer table is now in use."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Теперь используется новая таблица."
+          }
+        }
+      }
+    },
     "Bank message" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -35,6 +52,40 @@
         }
       }
     },
+    "Bundled with the app" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundled with the app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Входит в приложение"
+          }
+        }
+      }
+    },
+    "Check for a newer table" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for a newer table"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить новую таблицу"
+          }
+        }
+      }
+    },
     "Check the amounts assigned to the purchases and the refund date." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -48,6 +99,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверьте суммы по покупкам и дату возврата."
+          }
+        }
+      }
+    },
+    "Checking…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка…"
           }
         }
       }
@@ -120,6 +188,159 @@
         }
       }
     },
+    "Source text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source text"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст источника"
+          }
+        }
+      }
+    },
+    "Without imported history" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without imported history"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без импортированной истории"
+          }
+        }
+      }
+    },
+    "life.basis.cohort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projected (cohort table)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогнозная (таблица поколения)"
+          }
+        }
+      }
+    },
+    "life.basis.period" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current (period table)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущая (таблица периода)"
+          }
+        }
+      }
+    },
+    "life.cohortTable %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cohort table uses the projected mortality of each later year from %1$@ to %2$@; later years keep the rates of %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таблица поколения использует прогноз смертности каждого следующего года с %1$@ по %2$@; для более поздних лет сохраняются показатели %2$@ года."
+          }
+        }
+      }
+    },
+    "life.retrieved %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retrieved on %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загружено %@"
+          }
+        }
+      }
+    },
+    "life.source.un" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "United Nations"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ООН"
+          }
+        }
+      }
+    },
+    "Mortality" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mortality"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смертность"
+          }
+        }
+      }
+    },
+    "No newer table is available." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No newer table is available."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новой таблицы нет."
+          }
+        }
+      }
+    },
     "Review transfer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -154,19 +375,19 @@
         }
       }
     },
-    "Source text" : {
+    "The check failed. The current table stays in use." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Source text"
+            "value" : "The check failed. The current table stays in use."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Текст источника"
+            "value" : "Проверка не удалась. Используется текущая таблица."
           }
         }
       }
@@ -354,23 +575,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Управлять лимитами в ChatGPT"
-          }
-        }
-      }
-    },
-    "Without imported history" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Without imported history"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Без импортированной истории"
           }
         }
       }
