@@ -216,3 +216,64 @@ Manual read: the design statements match the sections "History is the period bef
 | Review | `reviewer` agent on the patch against design.md and the code | n/a | fixed: the approval was called implemented although only the store operation exists; "agent process" now reads "server process"; the section now states the two approval commands, capital values, transfer rows, the account with no opening, the duplicate targets and the reason for the statement order, the unique source labels, the open or submitted limit, the optional quote, and the provider and instruction risk. The document names no file protection, because its effect on the Mac container was not checked. | n/a |
 
 The change is documentation only, so no Swift build or test ran.
+
+## Task 3.4: the size of a 500-event command in sync (2026-12-03)
+
+Base: `main` at `839f8c81b`, branch `claude/history-sync-size-aeeefe`. Logs are in `.local-output/add-agent-history-import/` of the main checkout (`sync-*`).
+
+The sync unit is one encrypted ledger command. `CloudKitSyncTransport.setCiphertext` keeps a sealed command of at most 700,000 bytes (`NativeSyncEnvelope.inlineLimit`) in the record and sends a larger one as a CloudKit asset. `NativeSyncEnvelope` refuses more than 64 MiB (`NativeSyncEnvelope.assetLimit`, 67,108,864 bytes), so the asset limit is the limit of the transport. The upload sends a command over 1,000,000 bytes (`NativeSyncEngine.batchBytes`) alone in one request.
+
+`HistoryImportSyncTests.anApprovedPartOfFiveHundredEventsFitsTheSyncTransportAndReachesASecondStore` stages 500 rows (`NativeHistoryImportStore.callLimit`) through `history_stage` in one call, submits them, and approves them with `NativeHistoryImportStore.approve` into the SwiftData ledger of a synthetic Mac device. A third of the rows are expenses of a book account, a third are transfers between two book accounts, and a third are expenses of a planned account; the import also plans one category. Each row has the largest number of characters that each limit permits, in Cyrillic (2 bytes in each character): a 60-character agent name and source label, a 100-character reference, a 200-character quote, an 80-character payee, a 500-character note, and all four inferred fields. The device syncs through the test double `NativeSyncTestCloud` with `CryptoKitSyncCrypto`. A second synthetic device joins with the recovery kit, syncs, and holds 500 imported events equal to the events of the first device, with their import origins, and the planned account.
+
+| Value | Bytes |
+| --- | --- |
+| Plain payload of the command | 1,719,263 |
+| Sealed command | 1,719,307 |
+| Inline limit | 700,000 |
+| Asset limit | 67,108,864 |
+
+The sealed command goes as an asset and uses 2.6% of the asset limit, so the part size stays at 500 events and no constant changes. Task 3.2 can keep commands of at most 500 events. At this size, about 200 events fit in the inline limit. The test records the sizes as the attachment `sync-attachments/history-500-sync-size.txt` and checks that the sealed command is larger than the inline limit and smaller than 5% of the asset limit.
+
+The text limits count characters, not bytes, and one character can hold many combining marks. design.md records this as a risk, and a byte limit on each text at `history_stage` is a follow-up.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Integrations tests | `swift build -Xswiftc -warnings-as-errors --target VeyrandiIntegrationsTests` and the Swift Testing helper on that bundle with `--filter "HistoryImportSyncTests\|PersonalBookRoundTripTests\|NativeSyncEngineTests"` | 0, 0 | 21 tests in 5 suites passed | `sync-build-VeyrandiIntegrationsTests.log`, `sync-test-VeyrandiIntegrationsTests.log` |
+| Xcode project | `mise exec -- python3 tools/verify-project.py --write`, then without `--write` | 0, 0 | the new test file joined the project; current | `sync-verify-write.log`, `sync-verify.log` |
+| Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 578 tests passed | `sync-unittest.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `sync-lint.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `sync-openspec.log` |
+| Review | `reviewer` agent on the patch | n/a | fixed: the task box was checked before the sizes were in this file; the rows now hold transfers with two movements and a planned account; the test checks the asset path and the headroom instead of the limit that the envelope already enforces; the second device is compared on whole events; the two status checks are separate. Recorded, not fixed: the character limits do not bound bytes (risk in design.md, follow-up). | n/a |
+
+The change adds one test and changes no product source, so the package tests of other targets, the UI module, and the Mac app were not run again.
+
+## Byte limits on history text (2026-12-03)
+
+Base: branch `test/history-sync-size` at `fea726cec` (task 3.4), branch `fix/history-text-bytes`. Logs are in `.local-output/` of the worktree `trusting-heisenberg-1b8f1f` (`bytes-*`).
+
+The character limits did not limit bytes, because one character can hold many combining marks. Each text that `history_stage` accepts now also has a limit in UTF-8 bytes: 4 bytes for each character of its character limit, and 400 bytes for the payee and 2,000 bytes for the note, which have no character limit. The source label and the agent name hold at most 240 bytes, the quote 800, the reference 400, the key of a planned account or category 240, and its name 160. The stage refuses a row over a limit with a row error that names the field and the limit in bytes, and it refuses a source declaration or a plan over a limit for the whole call. A grant name becomes the agent name of each record, so `NativePersonalAPIStore.issue` refuses a name over 240 bytes. `LedgerEventImport` and `LedgerEventOrigin` refuse text over their limits too. The reference does not reach the command (it goes into a hash), and a second account of a transfer that is not an account of the book or the plan stays out of the command. Both have a byte limit (400 and 240) because the stage keeps them. The payee and the note reach the command as one note: the payee, "; ", and the note, cut at 500 characters.
+
+`NativeHistoryStageTests.combiningMarksCountAsBytes` stages rows that each hold one character with combining marks, 1 byte over the limit, in the quote, the payee, the note, the reference, and the second account of a transfer. The stage refuses each row, names the field, and states the limit in bytes. A row with each text exactly at its byte limit is staged. A source label of one character with 450 marks fails the call and names `sources[0].label` and 240 bytes; a planned category name 1 byte over its limit fails the call and names 160 bytes. `LedgerEventOriginTests` checks the byte limits of the source label, the quote, and the agent name at the limit and 1 byte over it. `NativePersonalAPITests.nameBytes` issues a grant with a 60-character name of 240 bytes and refuses a 1-character name of 241 bytes.
+
+`HistoryImportSyncTests` now fills each text to its byte limit, or 1 byte under it, with combining marks, with the character count at each character limit: source label, reference, quote, agent name, and the names of the planned account and category. The payee and the note get 400 and 2,000 bytes in a few characters, so the note of each event holds about 2,400 bytes. This is a large case at the new limits, not the upper bound: The command is JSON, which writes a quotation mark or a backslash in 2 bytes and a control character in 6 bytes. The source label, the quote, and the agent name hold no control character, but the payee and the note can. So the text of one event is at most about 17,000 bytes in the command, and a 500-event command is at most about 9.4 MB with its other data: 14% of the asset limit.
+
+| Value | Bytes |
+| --- | --- |
+| Plain payload of the command | 2,747,363 |
+| Sealed command | 2,747,407 |
+| Inline limit | 700,000 |
+| Asset limit | 67,108,864 |
+
+The sealed command uses 4.1% of the asset limit, so the test check (less than 5% of the asset limit) holds, and the part size stays at 500 events. The attachment `bytes-attachments/history-500-sync-size.txt` records the sizes.
+
+| Check | Command | Exit | Result | Log |
+| --- | --- | --- | --- | --- |
+| Test targets | `mise exec -- swift build --jobs 4 -Xswiftc -warnings-as-errors --target <bundle>` for `VeyrandiCoreTests`, `VeyrandiApplicationTests`, `VeyrandiPersistenceTests`, `VeyrandiIntegrationsTests`, `VeyrandiCLITests` | 0, 0, 0, 0, 0 | built with no warning | `bytes2-build-*.log` |
+| Package tests | the Swift Testing helper on those bundles with `--filter` `LedgerEventOriginTests\|LedgerHistoryBoundaryTests\|FinancialReportImportedHistoryTests`; `NativePersonalAPI\|NativeImportHistoryRowTests\|NativeRecordEditTests\|NativePlacesReportTests\|NativeAnalyticsReportTests`; `NativeHistory\|NativeAgent\|LedgerWireEventOriginTests`; `HistoryImportSyncTests`; `VeyrandiCLIAgentTests` | 0, 0, 0, 0, 0 | 9, 74, 125, 1, and 6 tests passed | `bytes2-test-*.log`, `bytes-run2.log` |
+| Lint | `mise exec -- ./tools/lint.sh` | 0 | passed | `bytes-lint.log` |
+| Xcode project | `mise exec -- python3 tools/verify-project.py` | 0 | current | `bytes-verify.log` |
+| Tool tests | `mise exec -- python3 -m unittest discover -s tools/tests` | 0 | 578 tests passed | `bytes-unittest.log` |
+| Specification | `./tools/openspec.sh validate add-agent-history-import --strict --no-interactive` | 0 | valid | `bytes-openspec.log` |
+| Review | `reviewer` agent on the patch | n/a | fixed: the second account of a transfer had no limit; the schema did not state the limits of the reference, the planned key and name, and the second account; the stage test now checks each field 1 byte over its limit and the limit in each reason, the field of the label failure, and a planned name; Core tests check the new guards; the measurement is now called a large case, and the JSON escape bound is stated; the spec has a scenario for a declaration. Recorded, not fixed: some byte limits are literals in the row check, the declaration, and the sync test, as the character limits were before. | n/a |
+
+`swift test --skip-build` cannot run a subset of bundles on this host, because it requires each test bundle of the package, so the helper runs each bundle with `DYLD_FRAMEWORK_PATH` set to the XCTest framework of Xcode. The complete bundles did not run; the filters select the classes that build an import origin, stage history, or issue a grant. The Mac app and the UI module were not built.

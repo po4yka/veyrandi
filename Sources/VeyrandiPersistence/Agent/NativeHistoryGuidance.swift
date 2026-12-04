@@ -47,7 +47,8 @@ extension NativeAgentGuidance {
             - A row that is a separate payment and looks equal to a record or to a row of another source \
             gets allowDuplicate, for example a second equal payment on the same day. Set it in the first call \
             that stages the row: a staged row takes no change.
-            - Copy the text of the line into quote, at most 200 characters. The app masks long digit runs.
+            - Copy the text of the line into quote, at most 200 characters and 800 bytes. The app masks long digit \
+            runs.
             - parse_text gives the reading of the app for one message. Compare it with your reading when a \
             message is not clear.
 

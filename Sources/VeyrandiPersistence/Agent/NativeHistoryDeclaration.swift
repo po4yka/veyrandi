@@ -61,11 +61,12 @@ struct NativeHistoryDeclaration {
     private func planned(_ input: NativeHistoryStageInput.Account, field: String) throws(NativeAgentToolError)
         -> NativeHistoryImport.PlannedAccount
     {
-        guard let key = Self.label(input.key, 60), UUID(uuidString: key) == nil else {
-            throw Self.invalid("\(field).key", "The key holds 1 to 60 characters and is not an identifier.")
+        guard let key = Self.label(input.key, 60, bytes: 240), UUID(uuidString: key) == nil else {
+            throw Self.invalid(
+                "\(field).key", "The key holds 1 to 60 characters, at most 240 bytes, and is not an identifier.")
         }
-        guard let name = Self.label(input.name, 40) else {
-            throw Self.invalid("\(field).name", "The name holds 1 to 40 characters.")
+        guard let name = Self.label(input.name, 40, bytes: 160) else {
+            throw Self.invalid("\(field).name", "The name holds 1 to 40 characters and at most 160 bytes.")
         }
         let taken = book.accounts.contains { $0.metadata.state.hasFinancialEffect && Self.same($0.name, name) }
         guard !taken else { throw Self.invalid("\(field).name", "An account of the book has this name.") }
@@ -82,11 +83,12 @@ struct NativeHistoryDeclaration {
     private func planned(_ input: NativeHistoryStageInput.Category, field: String) throws(NativeAgentToolError)
         -> NativeHistoryImport.PlannedCategory
     {
-        guard let key = Self.label(input.key, 60), UUID(uuidString: key) == nil else {
-            throw Self.invalid("\(field).key", "The key holds 1 to 60 characters and is not an identifier.")
+        guard let key = Self.label(input.key, 60, bytes: 240), UUID(uuidString: key) == nil else {
+            throw Self.invalid(
+                "\(field).key", "The key holds 1 to 60 characters, at most 240 bytes, and is not an identifier.")
         }
-        guard let name = Self.label(input.name, 40) else {
-            throw Self.invalid("\(field).name", "The name holds 1 to 40 characters.")
+        guard let name = Self.label(input.name, 40, bytes: 160) else {
+            throw Self.invalid("\(field).name", "The name holds 1 to 40 characters and at most 160 bytes.")
         }
         let taken = book.catalog.categories.contains {
             $0.metadata.state.hasFinancialEffect && Self.same($0.name, name)
@@ -98,8 +100,9 @@ struct NativeHistoryDeclaration {
     private func declared(_ input: NativeHistoryStageInput.Source, header: NativeHistoryImport, field: String)
         throws(NativeAgentToolError) -> NativeHistoryImport.Source
     {
-        guard let label = Self.label(input.label, LedgerEventImport.labelLimit) else {
-            throw Self.invalid("\(field).label", "The label holds 1 to 60 characters.")
+        guard let label = Self.label(input.label, LedgerEventImport.labelLimit, bytes: LedgerEventImport.labelBytes)
+        else {
+            throw Self.invalid("\(field).label", "The label holds 1 to 60 characters and at most 240 bytes.")
         }
         guard let kind = input.kind, LedgerEventImport.SourceKind(rawValue: kind) != nil else {
             throw Self.invalid("\(field).kind", "The kind is statement, message, receipt, or other.")
@@ -157,8 +160,8 @@ struct NativeHistoryDeclaration {
         return header.accounts.contains { $0.key == account }
     }
 
-    static func label(_ text: String?, _ limit: Int) -> String? {
-        text.flatMap { DomainText.label($0, maximumLength: limit) }
+    static func label(_ text: String?, _ limit: Int, bytes: Int) -> String? {
+        text.flatMap { DomainText.label($0, maximumLength: limit) }.flatMap { $0.utf8.count <= bytes ? $0 : nil }
     }
 
     static func same(_ first: String, _ second: String) -> Bool {
