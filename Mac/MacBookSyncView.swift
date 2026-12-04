@@ -77,7 +77,12 @@ struct MacBookSyncView: View {
         if ledger.status.damaged > 0 { Text("Some iCloud records cannot be read.") }
         if !ledger.status.conflicts.isEmpty { Text("Review conflicting changes on your iPhone.") }
         Button("Sync now") { Task { await ledger.sync() } }
-        Button("Show recovery kit") { Task { revealed = await ledger.kit() } }
+        Button("Show recovery kit") {
+            Task {
+                guard await MacOwnerCheck.passes(String(localized: "show the recovery kit")) else { return }
+                revealed = await ledger.kit()
+            }
+        }
         Button("Turn off on this Mac", role: .destructive) { confirmingOff = true }
     }
 
