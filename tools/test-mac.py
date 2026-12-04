@@ -371,7 +371,8 @@ def main():
         subprocess.run(logic + ["-xctestrun", str(args.path), "-resultBundlePath", str(bundle)], check=True)
         verify_results(bundle, expected, result_data(bundle, "summary"))
         return 0
-    selection = ("VeyrandiMacUITests/MacAgentAccessTests", "VeyrandiMacUITests/MacHistoryReviewTests")
+    selection = ("VeyrandiMacUITests/MacAgentAccessTests", "VeyrandiMacUITests/MacHistoryReviewTests",
+                 "VeyrandiMacUITests/MacHistorySetupTests")
     leaves = discover_tests(command, args.path)
     private, standard = [], []
     for leaf in leaves:

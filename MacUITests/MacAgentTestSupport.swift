@@ -43,24 +43,7 @@ extension XCTestCase {
         let name = window.textFields["agentName"]
         name.click()
         name.typeText("2026")
-        addTeardownBlock { @MainActor [weak self] in
-            guard let self, let run = testRun, run.failureCount + run.unexpectedExceptionCount > 0 else { return }
-            app.terminate()
-            app.launch()
-            app.activate()
-            let restored = app.windows.firstMatch
-            let panel = restored.buttons["Agent access"]
-            XCTAssertTrue(panel.waitForExistence(timeout: 10))
-            panel.click()
-            let revoke = restored.buttons["Revoke"]
-            if revoke.exists {
-                revoke.click()
-                let confirm = restored.sheets.buttons["Revoke"]
-                XCTAssertTrue(confirm.waitForExistence(timeout: 5))
-                confirm.click()
-                XCTAssertTrue(restored.staticTexts["Revoked"].waitForExistence(timeout: 5))
-            }
-        }
+        revokeGrantAfterFailure(app)
         window.buttons["agentMake"].click()
         let shown = window.staticTexts["agentToken"]
         XCTAssertTrue(shown.waitForExistence(timeout: 5))
@@ -137,6 +120,27 @@ extension XCTestCase {
             }
         }
         return close
+    }
+
+    func revokeGrantAfterFailure(_ app: XCUIApplication) {
+        addTeardownBlock { @MainActor [weak self] in
+            guard let self, let run = testRun, run.failureCount + run.unexpectedExceptionCount > 0 else { return }
+            app.terminate()
+            app.launch()
+            app.activate()
+            let restored = app.windows.firstMatch
+            let panel = restored.buttons["Agent access"]
+            XCTAssertTrue(panel.waitForExistence(timeout: 10))
+            panel.click()
+            let revoke = restored.buttons["Revoke"]
+            if revoke.exists {
+                revoke.click()
+                let confirm = restored.sheets.buttons["Revoke"]
+                XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+                confirm.click()
+                XCTAssertTrue(restored.staticTexts["Revoked"].waitForExistence(timeout: 5))
+            }
+        }
     }
 
     func revokeGrant(in window: XCUIElement) {

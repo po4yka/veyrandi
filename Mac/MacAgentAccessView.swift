@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
@@ -74,36 +73,12 @@ struct MacAgentAccessView: View {
     }
 
     @ViewBuilder private func token(_ issued: NativePersonalAPIIssued) -> some View {
-        Text("This token shows only now.")
-        Text(verbatim: issued.token).font(.body.monospaced()).textSelection(.enabled)
-            .accessibilityIdentifier("agentToken")
-        if let script = Bundle.main.url(forResource: "connect-agent", withExtension: "sh") {
-            Text("Paste the token when Terminal asks for it.")
-            let path = script.path.replacingOccurrences(of: "'", with: "'\\''")
-            command("Claude Code", text: "/bin/bash '\(path)' claude", identifier: "agentCommandClaude")
-            command("Codex", text: "/bin/bash '\(path)' codex", identifier: "agentCommandCodex")
-        }
+        MacAgentConnect(issued: issued)
         Button("Done") {
             self.issued = nil
             load()
         }
         .keyboardShortcut(.defaultAction)
-    }
-
-    private func command(_ client: String, text: String, identifier: String) -> some View {
-        LabeledContent {
-            Button("Copy") {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(text, forType: .string)
-                NSPasteboard.general.setString("", forType: .init("org.nspasteboard.ConcealedType"))
-            }
-            .accessibilityLabel(Text("Copy the command for \(client)"))
-            .accessibilityInputLabels([Text("Copy"), Text("Copy the command for \(client)")])
-        } label: {
-            Text(verbatim: client)
-            Text(verbatim: text).font(.footnote.monospaced()).textSelection(.enabled)
-                .accessibilityIdentifier(identifier)
-        }
     }
 
     private func row(_ grant: NativePersonalAPIGrant) -> some View {
