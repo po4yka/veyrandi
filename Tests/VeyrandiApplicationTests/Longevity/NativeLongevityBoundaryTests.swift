@@ -12,7 +12,8 @@ struct NativeLongevityBoundaryTests {
         var model = NativeLongevityModel(store: store, tables: try NativeLongevityFixture.tables())
         let utc = try #require(DomainTimeZone.zone(for: "UTC"))
         let now = NativeLongevityFixture.instant(2026, 7, 1, zone: utc)
-        #expect(model.save(country: "AA", birthYear: 1990, choice: .combined, now: now, zone: utc) == nil)
+        #expect(
+            model.save(LongevityProfile(country: "AA", birthYear: 1990, choice: .combined), now: now, zone: utc) == nil)
         let stored = try String(contentsOf: store.url, encoding: .utf8)
         for marker in Self.markers { #expect(stored.contains(marker)) }
         return stored
@@ -35,7 +36,7 @@ struct NativeLongevityBoundaryTests {
             tables: try NativeLongevityFixture.tables())
         let utc = try #require(DomainTimeZone.zone(for: "UTC"))
         _ = failing.save(
-            country: "AA", birthYear: 1990, choice: .combined,
+            LongevityProfile(country: "AA", birthYear: 1990, choice: .combined),
             now: NativeLongevityFixture.instant(2026, 7, 1, zone: utc), zone: utc)
         #expect(failing.saveFailed)
         let lines = captured.withLock { $0 }

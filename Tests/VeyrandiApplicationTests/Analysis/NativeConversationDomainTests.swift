@@ -49,7 +49,9 @@ struct NativeConversationDomainTests {
         var profile = NativeLongevityModel(store: store, tables: try NativeLongevityFixture.tables())
         let utc = try #require(DomainTimeZone.zone(for: "UTC"))
         let now = NativeLongevityFixture.instant(2026, 7, 1, zone: utc)
-        #expect(profile.save(country: "AA", birthYear: 1990, choice: .combined, now: now, zone: utc) == nil)
+        #expect(
+            profile.save(LongevityProfile(country: "AA", birthYear: 1990, choice: .combined), now: now, zone: utc)
+                == nil)
         #expect(profile.count?.days == 14_610)
         let fixture = try SpendingFixture()
         let scope = try NativeAccountAnalysisRequest.scope(

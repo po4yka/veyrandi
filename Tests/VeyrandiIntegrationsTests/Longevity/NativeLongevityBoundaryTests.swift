@@ -12,7 +12,8 @@ struct NativeLongevityBoundaryTests {
         var model = NativeLongevityModel(store: store, tables: try NativeLifeTables.bundled())
         let utc = try #require(DomainTimeZone.zone(for: "UTC"))
         let now = Date(timeIntervalSince1970: 1_790_208_000)
-        #expect(model.save(country: "IS", birthYear: 1990, choice: .combined, now: now, zone: utc) == nil)
+        #expect(
+            model.save(LongevityProfile(country: "IS", birthYear: 1990, choice: .combined), now: now, zone: utc) == nil)
         #expect(model.count != nil)
         let stored = try Data(contentsOf: store.url)
         for marker in Self.markers { #expect(stored.range(of: Data(marker.utf8)) != nil) }

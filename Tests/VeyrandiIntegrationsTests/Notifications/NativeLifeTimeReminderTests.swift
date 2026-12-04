@@ -81,7 +81,8 @@ struct NativeLifeTimeReminderTests {
 
     @Test func theReminderCarriesNoProfileInputWithAProfilePresent() throws {
         var model = NativeLongevityModel(store: nil, tables: try NativeLifeTables.bundled())
-        let saved = model.save(country: "DE", birthYear: 1985, choice: .female, now: instant(2026, 12, 2), zone: zone)
+        let saved = model.save(
+            LongevityProfile(country: "DE", birthYear: 1985, choice: .female), now: instant(2026, 12, 2), zone: zone)
         #expect(saved == nil)
         #expect(model.outputs(time: nil) == nil)
         model.setReminder(monday)

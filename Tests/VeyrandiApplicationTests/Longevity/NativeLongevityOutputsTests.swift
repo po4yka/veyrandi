@@ -15,7 +15,8 @@ struct NativeLongevityOutputsTests {
     private func saved(_ store: NativeLongevityStore = NativeLongevityFixture.store()) throws -> NativeLongevityModel {
         var model = NativeLongevityModel(store: store, tables: try NativeLongevityFixture.tables())
         let now = NativeLongevityFixture.instant(2026, 9, 24, zone: utc)
-        #expect(model.save(country: "AA", birthYear: 1990, choice: .combined, now: now, zone: utc) == nil)
+        #expect(
+            model.save(LongevityProfile(country: "AA", birthYear: 1990, choice: .combined), now: now, zone: utc) == nil)
         return model
     }
 
@@ -131,7 +132,8 @@ struct NativeLongevityOutputsTests {
         #expect(model.record.reminder == nil)
         #expect(model.outputs(time: nil) == nil)
         let now = NativeLongevityFixture.instant(2026, 9, 25, zone: utc)
-        #expect(model.save(country: "BB", birthYear: 1980, choice: .combined, now: now, zone: utc) == nil)
+        #expect(
+            model.save(LongevityProfile(country: "BB", birthYear: 1980, choice: .combined), now: now, zone: utc) == nil)
         #expect(model.outputs(time: nil) == nil)
         let relaunched = NativeLongevityModel(store: store, tables: try NativeLongevityFixture.tables())
         #expect(!relaunched.record.widget && relaunched.record.reminder == nil)
