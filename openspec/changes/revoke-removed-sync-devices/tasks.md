@@ -52,10 +52,13 @@ that that change put in the main spec.
   in the documents. A second independent review of that corrected text (commit `43b7ad7e3`) on
   the same day also says "ready": no blocker, no major finding, 9 minor findings (design.md,
   Status, second table). Task 1.1 can start.
-- [ ] 0.6 Correct `design.md`, the spec delta, and these tasks for the 9 minor findings of the
+- [x] 0.6 Correct `design.md`, the spec delta, and these tasks for the 9 minor findings of the
   second review, and validate. The findings m1 (refused zones), m2 (the other copy after a
   removal that did not complete), and m4 (Remove device in the lost-copy state) are corrected
   before tasks 2.5 and 3.2 start.
+  2026-12-05: each of the 9 findings is corrected with the fix that the reviewer names
+  (design.md, Status). The strict validation passed. These corrections did not get a review of
+  their own.
 
 The earlier task 0.5 (a backlog row for signed envelopes against a removed device) is withdrawn:
 in version 4 a removed device holds no key of the new copy, so it cannot write a record that the
@@ -91,7 +94,8 @@ new copy accepts (design.md, decision 1).
   member removal", "Interrupted move", "Device that moves keeps its sync ID", "Sync off during a
   stop", "Sync state of another copy", "Start again on this device"; a device whose item is gone
   acts as a new device; a write of the item that is interrupted leaves the old or the new item; each list
-  of the item keeps at most 200 entries; the items are not synchronizable.
+  of the item keeps at most 200 entries; the items are not synchronizable; of two items the one with the higher counter stays; the
+  list of sync IDs drops no listed device.
 - [ ] 1.5 A record counts as written only when it is correct (decision 17), in each upload path
   of the engine. Tests: "Record of no value under the name of a command", "Deleted command
   record", "Side store record of another device", "Command save that reports a changed record"; keep the
@@ -121,7 +125,8 @@ new copy accepts (design.md, decision 1).
   "Removal on a device that did not read an earlier removal", "Joining removals on two devices at
   once", "Devices that the other copy does not list", "Joining removal with no device selected",
   "Device that only the other copy lists", "Kit of the other copy without a grant", "Other copy
-  that the person does not know", "Devices that are new in the present copy". Tasks 2.2 and 3.1 pass first.
+  that the person does not know", "Devices that are new in the present copy", "Joining removal that
+  is cancelled", "Earlier copies and a carried entry", "Removal after a stop for a missing zone". Tasks 2.2 and 3.1 pass first.
 - [ ] 2.4 Observe on real iCloud accounts, and record in `evidence.md`: a member account cannot
   write the key record of the owner; what a device gets after another device deleted its zone
   and after that zone was made again; a save into a deleted zone; a conditional save of a new record over a record that exists; a
@@ -147,7 +152,7 @@ new copy accepts (design.md, decision 1).
   refused", "Save that fails after the answer No", "Count of stops", "Key record in the retired
   phase", "Copy replaced by a removed device", "Key record that comes back", "Old key record
   restored", "Zone of the own copy is missing", "No with a missing zone", "Turn on after a stop for a
-  missing zone", "Damaged key record",
+  missing zone", "Refused zone that changes", "Notice for a safe change", "Damaged key record",
   "Copy deleted and turned on again", "Cloud key returns".
 - [ ] 3.3 Shared books (decision 12). Tests: "Removal in a shared book"; a member who was a
   member of the old copy joins the new copy with a new invitation.

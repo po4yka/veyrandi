@@ -83,7 +83,8 @@ Facts of the code on `main` (2026-12-04):
 
 - After a removal of device B (and each device selected with it) is complete on device A
   (decision 6, step 6), B cannot open a record that A seals. After another device C entered the
-  new copy, B cannot open a record that C seals afterwards. This holds when B keeps its keys and
+  new copy, B cannot open a record that C seals afterwards, while C is not restored from a backup
+  of the time before it entered (Limits, "Restored backup"). This holds when B keeps its keys and
   each kit that it held, runs changed software, and writes any record that the Apple Account lets
   it write.
 - The person can move each remaining device to the new copy with the kit code, at any time and
@@ -201,7 +202,7 @@ person, that B is not.
      joining removal, one for each other copy (decision 9); one for its last copy; one for each
      copy that it left; one for each carried key of its last copy and, in a joining removal, of
      each other copy. Two entries with one salt are one entry: the first in this order stays, and a parent key
-     that the device derived or kept itself wins over a carried key. A list holds at most 48 entries.
+     whose key the device derived from a kit that it held wins over a carried entry. A list holds at most 48 entries.
      The entries of the other copies and of the last copy are always in it, and the last
      entries in this order are left out when the list is full. So a copy continues its parents
      and the copies that they continue, and a device that did not move through several removals
@@ -283,7 +284,7 @@ person, that B is not.
    the person enters the kit code. A removal writes grants only to the devices that its list
    showed and that the person did not select.
 6. **Removal on device A.** A is a device of the owner; a member gets no Remove device.
-   1. A syncs. When a stop is stored on A, the removal starts without a sync, from the ledger as
+   1. A syncs. When a stop or the lost-copy state (decision 8) is stored on A, the removal starts without a sync, from the ledger as
       it is, and says so. A removal is the one exception to the stop: its steps make a zone and
       write key records while the stop is stored, and step 7 ends the stop. In the case of
       decision 9 the removal can start with no device selected. A shows the number of records of the copy that it cannot open, and
@@ -323,8 +324,8 @@ person, that B is not.
       need the account key record.
    7. A writes its Keychain item (decision 1) with the old copy in its list of left copies, keeps
       its grant key, starts a new sync state that holds what step 5 uploaded, ends the pending
-      removal, ends a stored stop, and deletes the old zone with its personal records in the
-      default zone. It deletes no other zone. It does not use the part of `deleteCloudCopy` that sets the account key record
+      removal, ends a stored stop, and deletes the old zone with its personal records in the default zone; an old zone that
+      is already gone counts as deleted, and the lost-copy state ends. It deletes no other zone. It does not use the part of `deleteCloudCopy` that sets the account key record
       to `retired`. Sync continues in the new copy.
    8. The signal. A reads the account key record and replaces it with the key record of the new
       copy in the active phase, in one conditional save (decision 9). Each device that reads it
@@ -368,10 +369,13 @@ person, that B is not.
    and those for which the person answered "No" (decision 15). A **later grant** is a grant in another zone that this
    device opens, with a kit that it never held, that opens the zone key record of that zone,
    where the parent list of that record holds a valid proof for the copy of this device
-   (decision 2), and where the zone is not in the list of refused zones. An **other copy** is a
-   zone whose zone key record this device opens with the kit from its grant there, a kit that
-   it never held, that does
-   not continue the copy of this device, and that is not in the list of refused zones.
+   (decision 2), and where the zone is not refused. A zone is refused as it was when the person answered:
+   the list of refused zones keeps the zone name with the SHA-256 of its zone key record and
+   of the grant for this device, and a zone in which one of them changed is not refused. An
+   **other copy** is a
+   zone whose zone key record this device opens with the kit from its grant there, that does not
+   continue the copy of this device, whose salt is not in the parent list of the copy of this
+   device and not in its list of left copies, and that is not refused.
    - No stop and no notice: the account key record is that of its own copy, its zone holds its
      zone key record, and it finds no later grant.
    - A notice, and the device syncs in its own copy: the account key record is that of a copy
@@ -403,13 +407,15 @@ person, that B is not.
      zone, downloads the new copy, and uploads its
      local commands under the rule of decision 17. A kit that this device held is refused, with
      the text that the newest kit is necessary. A copy that does not continue the copy of this device
-     gives the screen of decision 9, and the stop stays.
+     gives the screen of decision 9, and the stop stays. A move with a kit proof from the
+     sync settings ends a stored stop in the same way, and so does "Start again on this
+     device" (decision 18).
    - "No". The device reads the account key record and its own zone again. When its zone does
      not exist, it writes nothing, ends the stop, keeps the account key record that it read in
      its list of refused records and each zone with a later grant in its list of refused
      zones, and stores the **lost-copy state**. In this state the device
      does not sync, stores no stop for the missing zone, and shows the removed-copy state of
-     today with three actions of the person: sync off; "Delete iCloud copy" and then turn on,
+     today with four actions of the person: Remove device (decisions 6.1 and 9); sync off; "Delete iCloud copy" and then turn on,
      which makes a new copy and a new kit that continue the lost copy (decision 14); and "Enter
      a new kit or kit code". The state ends with one of these actions, or when the zone exists
      again and holds the stored zone key record byte for byte. A zone that exists again with
@@ -453,9 +459,11 @@ person, that B is not.
    A joining removal is the removal of decision 6 with these differences:
    - For each other copy that the person confirmed (at most 8), A takes the kit of that copy
      from its grant there, or from the person, who enters that kit. A checks that the kit opens
-     the zone key record of that zone, keeps a kit mark for it, and keeps the salt, the
+     the zone key record of that zone, and keeps the salt, the
      parent key, and the carried keys of that copy in the pending removal. A does not enter
-     that copy.
+     that copy. It keeps a kit mark for that kit when it saves the value "step 6 started", and
+     not before, so that a removal that is not done leaves the other copy as it was for this
+     device.
    - A reads the device list of each such copy with the key that its kit opens. In its own list
      it selects in advance, with the mark "not in the other copy", each device that the other
      list lacks, and, with the mark "new in this copy", each device whose sync ID this device
@@ -521,7 +529,9 @@ person, that B is not.
     the devices of another copy. When a zone of the book is open, the lost-copy screen says
     before the deletion that turn on will be refused. Two more actions exist, each after a confirmation of the person.
     "Delete the earlier copies" deletes each zone whose salt is in this device's list of left
-    copies or in the parent list of its copy, and no other zone; the screen shows the number
+    copies or is that of another copy that a joining removal of this device named, and no other
+    zone. It does not follow the parent list of a copy, because a carried entry can come from a
+    removed device; the screen shows the number
     and says that a device that is still in such a copy stops and then needs the kit code or
     the kit. "Delete each copy of this book in iCloud" shows the number of zones and deletes
     each zone of the book. No other path deletes a zone, except step 7 of a removal and the
@@ -530,13 +540,17 @@ person, that B is not.
     mark (HKDF-SHA256 of the kit with its own label) for each kit that the device held, made,
     or took for a joining removal; the zone key record of its last copy as it was written
     (salt, sealed key, parent list) with the date of entry; the parent key of its last copy;
-    for each copy that it left, the salt, the SHA-256 of the sealed key, and the parent key;
+    for each copy that it left, the salt, the SHA-256 of the sealed key, and the parent key
+    (the salt and the hash stay when the parent key leaves the limit of 48); the salt of each
+    other copy that a joining removal of this device named;
     the carried keys of its last copy; at most 48 parent keys in all, in the order of decision
     2; the date of the first read of each sync ID; the lost-copy state; the list of refused
     zones; the SHA-256 of each refused account key record; the stored stop; the count of stops;
     and the count of wrong kit codes. The list of refused zones, the list of refused account
-    key records, and the list of sync IDs hold at most 200 entries each, and the oldest entry
-    leaves first. A parent key opens no record. Sync off writes the item
+    key records, and the list of sync IDs hold at most 200 entries each. In the two refused lists the oldest entry leaves first,
+    which can only bring a stop back. In the list of sync IDs no entry of a device that the
+    copy lists, or that has the mark "record deleted", leaves; when the list is full, the
+    device adds no entry and says that the copy holds too many device records. A parent key opens no record. Sync off writes the item
     again without the keys and the kit, in one call, and deletes the grant key. So sync off
     does not end a stop, and it does not end the descent rule: a join on that device asks the
     question of decision 8 first and enters only a copy that continues its last copy. Only
@@ -708,7 +722,9 @@ person, that B is not.
   completed or ended as decision 7 says.
 - **Restored backup.** A restore of an earlier backup onto the same device puts an earlier
   Keychain item back. The device then accepts a kit that it held after that backup, as a
-  device whose item is gone does.
+  device whose item is gone does. It is also back in its earlier copy: when B put that copy
+  back and deleted the grant for this device in the new copy, the device syncs there with no
+  notice, until it finds a later grant or the person enters the kit.
 - **Metadata.** iCloud sees the key records, the zones, record counts, sizes, timing, the grant
   record names (sync IDs), and the cleartext headers.
 
@@ -748,7 +764,7 @@ where it depends on such a claim.
 | CryptoKit HPKE has no predefined suite of X25519 with AES-GCM; `Curve25519_SHA256_ChachaPoly` is predefined; the base mode sender is `HPKE.Sender(recipientKey:ciphersuite:info:)` | Verified | `cryptokit/hpke/ciphersuite`, `cryptokit/hpke/sender` | Decision 5 uses the predefined suite. |
 | CryptoKit has `HMAC<SHA256>` with a comparison in constant time (`isValidAuthenticationCode`) | Not checked against the documentation in this version; task 1.2 checks it before use | | Decision 2, the parent proof |
 | The Keychain items of sync are not synchronizable and are `AfterFirstUnlockThisDeviceOnly`, so they do not reach another device of the Apple Account | Verified in the code on `main` (`NativeSyncKeychain.swift`); the new items keep both attributes | `security/ksecattraccessibleafterfirstunlockthisdeviceonly` (not read again in this version) | Decisions 1, 4, and 15: B gets no kit through iCloud Keychain. Task 1.4 tests the attributes. |
-| One update of a Keychain item (`SecItemUpdate`) leaves the old or the new item after a crash | Not found. Apple does not state it. | | Decision 1 assumes it. Task 1.4 tests an interrupted write; if it does not hold, the item is written as a new item and the old one is deleted after it. |
+| One update of a Keychain item (`SecItemUpdate`) leaves the old or the new item after a crash | Not found. Apple does not state it. | | Decision 1 assumes it. Task 1.4 tests an interrupted write; if it does not hold, the item is written as a new item and the old one is deleted after it; each item holds a counter that only goes up, and a device that finds two items keeps the one with the higher counter. |
 
 ## Answers to the fresh review of version 10 (2026-12-05, "not ready")
 
@@ -972,10 +988,9 @@ availability, in a limit that this document names, or in a text that needed a co
 
 The corrections of the reviewer for the minor findings were made after the review, in the same
 commit (`43b7ad7e3`). A second independent review of that corrected text, on the same day, also
-says **ready**: no blocker, no major finding, 9 minor findings (the second table below). They
-are not corrected in this text, so that the text here is the text that was reviewed. Task 0.6
-corrects them; the findings m1, m2, and m4 of the second review change behavior and are
-corrected before tasks 2.5 and 3.2 start. Task 1.1 can start.
+says **ready**: no blocker, no major finding, 9 minor findings (the second table below). They were corrected on 2026-12-05 with the fix that the reviewer names for each (task
+0.6); the last column of that table is now the text of the decisions. These last corrections
+did not get a review of their own. Task 1.1 can start.
 
 | Finding | Correction |
 | --- | --- |
@@ -996,7 +1011,7 @@ says, each case of a full parent list, and the screen text test of `DESIGN.md`. 
 recommends no further design work before task 1; a formal model of the descent relation stays
 an option.
 
-Second review (of commit `43b7ad7e3`), open findings:
+Second review (of commit `43b7ad7e3`), findings, each corrected in task 0.6:
 
 | Finding | Defect | Fix that the reviewer names |
 | --- | --- | --- |

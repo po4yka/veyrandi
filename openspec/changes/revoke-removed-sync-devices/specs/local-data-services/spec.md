@@ -62,7 +62,7 @@ When an enrolled owner loses access to the cloud recovery key, sync SHALL retain
 ## ADDED Requirements
 
 ### Requirement: A device stops until the person answers
-A device SHALL store a stop when the key record in the default zone is not one that it knows, when the zone of its copy is missing and the person did not answer "No" for it, or when another zone holds a grant of a later removal for it. While stopped it SHALL not sync and SHALL write no key record, also while sync is off. Only an answer of the person on that device, or a removal that completes on it, SHALL end the stop. A change that leaves its copy safe SHALL give a notice and no stop.
+A device SHALL store a stop when the key record in the default zone is not one that it knows, when the zone of its copy is missing and the person did not answer "No" for it, or when another zone holds a grant of a later removal for it. While stopped it SHALL not sync and SHALL write no key record, also while sync is off. Only an action of the person on that device SHALL end the stop: an answer, a kit proof, a removal that completes, or "Start again on this device".
 
 #### Scenario: Copy replaced by a removed device
 - **WHEN** device C entered the new copy, and removed device B then replaces the key record in the default zone with a key record of its own and writes a grant for C with a kit that B chose
@@ -112,6 +112,14 @@ A device SHALL store a stop when the key record in the default zone is not one t
 - **WHEN** device C is still in the copy from before the removal of device B, B made the zone of that copy again with its stored key record and makes a zone whose key record holds a valid parent proof for that copy, with a grant for C that holds a kit that B made, C stops, and the person answers "No"
 - **THEN** C syncs with its own copy, and the same zone does not stop C again
 
+#### Scenario: Refused zone that changes
+- **WHEN** the person answered "No" for a zone, and the key record or the grant for this device in that zone then changes
+- **THEN** the device does not treat that zone as refused, and stops when it holds a grant of a later removal
+
+#### Scenario: Notice for a safe change
+- **WHEN** the key record in the default zone is that of a copy that the device left
+- **THEN** the device syncs in its own copy and shows a notice, and stores no stop
+
 #### Scenario: Count of stops
 - **WHEN** a device stops for the third time since it entered its copy
 - **THEN** the question screen says what the device read and shows the count 3
@@ -128,6 +136,10 @@ A device SHALL store a stop when the key record in the default zone is not one t
 #### Scenario: Turn on after a stop for a missing zone
 - **WHEN** a device stopped because the zone of its copy is gone, the person answered "No", and the person then selects "Delete iCloud copy" and turns sync on again on that device
 - **THEN** the device makes a new copy whose key record holds a parent proof for the lost copy, and another device of the lost copy enters it with the new recovery kit
+
+#### Scenario: Removal after a stop for a missing zone
+- **WHEN** a device stopped because the zone of its copy is gone, the person answered "No", and the person then starts Remove device on it
+- **THEN** the removal starts without a sync, counts the missing zone as deleted, and the device syncs in the new copy when the removal is complete
 
 #### Scenario: Damaged key record
 - **WHEN** the read of the key record succeeds and gives a record that the device cannot decode
@@ -424,3 +436,12 @@ When two copies continue the same copy, no device of one SHALL enter the other. 
 #### Scenario: Kit of the other copy without a grant
 - **WHEN** the other copy holds no grant for device A, and the person confirms that copy on A
 - **THEN** A asks for the recovery kit of that copy, does not enter it, and uses it only for the parent proof
+
+#### Scenario: Joining removal that is cancelled
+- **WHEN** the person cancels a joining removal before the write of the key record into the new zone started
+- **THEN** the device still shows the copy check of the other copy, and a new joining removal can start
+
+#### Scenario: Earlier copies and a carried entry
+- **WHEN** the key record of a device's copy names a parent that this device did not leave and that no joining removal of this device named, and the person selects "Delete the earlier copies"
+- **THEN** the device does not delete the zone of that parent
+
