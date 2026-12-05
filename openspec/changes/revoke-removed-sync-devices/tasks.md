@@ -12,7 +12,7 @@ that that change put in the main spec.
   findings (version 2.1; verdict "implement after the listed fixes").
 - [x] 0.2 Follow-up checks of versions 2.1 and 2.2 led to version 3 (join manifests).
 - [x] 0.3 A fresh review of version 3 gave "ready after the listed fixes"; version 3.1 applies them.
-- [ ] 0.4 Confirm with an independent review that the design is ready, before task 1 starts.
+- [x] 0.4 Confirm with an independent review that the design is ready, before task 1 starts.
   2026-11-15: the fresh review of version 3.1 says "not ready".
   2026-12-04: a fresh independent review of version 4 says "not ready": 2 blockers, 5 major and
   2 minor findings. It accepts the anchor for a move of a device, and finds that decisions 8 and
@@ -47,6 +47,9 @@ that that change put in the main spec.
   use the way out that decision 14 names, and a removal by a device that joined after an earlier
   removal gives a device that did not move yet no entry with the kit code. The next version must
   answer these findings and pass a new review. Task 1 does not start.
+  2026-12-05: a fresh independent review of version 11 says "ready": no blocker, no major
+  finding, 10 minor findings (design.md, Status). The corrections for the minor findings are
+  in the documents and did not get a second review. Task 1.1 can start.
 
 The earlier task 0.5 (a backlog row for signed envelopes against a removed device) is withdrawn:
 in version 4 a removed device holds no key of the new copy, so it cannot write a record that the
@@ -63,7 +66,10 @@ new copy accepts (design.md, decision 1).
   documentation first), and move the owner part and the terms of an invitation to their own HKDF
   labels (decisions 3 and 13). Add the parent key and the parent proof (check `HMAC<SHA256>`
   against the Apple documentation first; decision 2): a proof with another salt of the copy,
-  another parent salt, another kit mark, or another parent kit is not valid. Tests: a fixed kit
+  another parent salt, another kit mark, or another parent kit is not valid. Add the carried
+  keys and the copy check: a list of 48 entries keeps the other copies and the last copy, and
+  leaves out the last entries of the order; the carried keys do not open under another kit;
+  "Copy check is no input". Tests: a fixed kit
   gives a fixed code; two kits give two codes;
   the raw kit bytes do not open an owner part; the raw link secret does not open the terms; "Kit
   code with the kit".
@@ -78,10 +84,12 @@ new copy accepts (design.md, decision 1).
   sync off; keep the grant key in its own item (decisions 1 and 15). Tests: "Book that had a
   member removal", "Interrupted move", "Device that moves keeps its sync ID", "Sync off during a
   stop", "Sync state of another copy", "Start again on this device"; a device whose item is gone
-  acts as a new device.
+  acts as a new device; a write of the item that is interrupted leaves the old or the new item; each list
+  of the item keeps at most 200 entries; the items are not synchronizable.
 - [ ] 1.5 A record counts as written only when it is correct (decision 17), in each upload path
   of the engine. Tests: "Record of no value under the name of a command", "Deleted command
-  record", "Side store record of another device", "Command save that reports a changed record"; a record that B replaces after the upload is
+  record", "Side store record of another device", "Command save that reports a changed record"; keep the
+  tests of today for "Key that never arrives" and "Key that arrives later"; a record that B replaces after the upload is
   uploaded again at the next download of it. Task 2.4 passes first.
 
 ## 2. Copies, turn on, and removal
@@ -107,7 +115,7 @@ new copy accepts (design.md, decision 1).
   "Removal on a device that did not read an earlier removal", "Joining removals on two devices at
   once", "Devices that the other copy does not list", "Joining removal with no device selected",
   "Device that only the other copy lists", "Kit of the other copy without a grant", "Other copy
-  that the person does not know". Tasks 2.2 and 3.1 pass first.
+  that the person does not know", "Devices that are new in the present copy". Tasks 2.2 and 3.1 pass first.
 - [ ] 2.4 Observe on real iCloud accounts, and record in `evidence.md`: a member account cannot
   write the key record of the owner; what a device gets after another device deleted its zone
   and after that zone was made again; a save into a deleted zone; a conditional save of a new record over a record that exists; a
@@ -126,12 +134,14 @@ new copy accepts (design.md, decision 1).
   removed device made again", "Copy that does not continue the copy of the device", "Entry
   without a stop", "Two removals behind", "Parent list that a removed device writes again", "Copy
   made from the copy of another removal", "Move deletes no zone", "Join into a copy that does not
-  continue the last copy".
+  continue the last copy", "Removal by a device that joined after an earlier removal", "Kit of
+  another copy in the sync settings".
 - [ ] 3.2 The stored stop, the notice, the later grant, the question, and its answers (decision
   8). Tests: "Zone key record deleted", "Grant of a later removal", "Grant that the person
   refused", "Save that fails after the answer No", "Count of stops", "Key record in the retired
   phase", "Copy replaced by a removed device", "Key record that comes back", "Old key record
-  restored", "Zone of the own copy is missing", "No with a missing zone", "Damaged key record",
+  restored", "Zone of the own copy is missing", "No with a missing zone", "Turn on after a stop for a
+  missing zone", "Damaged key record",
   "Copy deleted and turned on again", "Cloud key returns".
 - [ ] 3.3 Shared books (decision 12). Tests: "Removal in a shared book"; a member who was a
   member of the old copy joins the new copy with a new invitation.
