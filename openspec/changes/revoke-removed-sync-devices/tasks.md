@@ -104,7 +104,7 @@ new copy accepts (design.md, decision 1).
 
 ## 2. Copies, turn on, and removal
 
-- [ ] 2.1 The zone key record with its parent list and the transport calls: write and read it, list the zones of the
+- [x] 2.1 The zone key record with its parent list and the transport calls: write and read it, list the zones of the
   book, read a grant, replace the account key record with a conditional save only; the read of a
   key record makes no zone; turn on with its mark and its cases; the deletion of the unfinished
   zones, of the earlier copies, and of each copy (decisions 2, 9, and 14). Tests: "Delete the
