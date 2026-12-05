@@ -171,7 +171,13 @@ struct NativeSyncTurnOnTests {
         let (named, namedZone, _) = try copy()
         await cloud.setZone(named.salt, key: namedZone)
         let parent = try NativeSyncParentProof(salt: named.salt, proof: Data(repeating: 9, count: 32))
-        let (moved, movedZone, kit) = try copy(parents: [parent])
+        let kit = try crypto.newRecoveryKit(spaceID: records.space)
+        let key = try crypto.newKey()
+        let moved = try crypto.seal(key, epoch: 1, with: kit)
+        let own = try crypto.parentProof(
+            crypto.parentKey(of: firstKit, salt: left.salt), copySalt: moved.salt, kitMark: crypto.kitMark(of: kit),
+            spaceID: records.space)
+        let movedZone = try crypto.sealZone(key, salt: moved.salt, parents: [parent, own], carried: Data(), with: kit)
         await cloud.restore(moved, zone: movedZone)
         try await first.engine.join(kit)
         #expect(try await first.engine.earlierCopies() == 1)

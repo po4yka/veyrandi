@@ -9,6 +9,7 @@ extension NativeSyncEngine {
         let kit = try NativeSyncRecoveryKit(spaceID: spaceID, code: made.kit)
         if try await services.keys.vault(spaceID: spaceID)?.lastCopy?.salt != made.zone.salt {
             pending = try await writtenRemovalCopy(pending, made: made, key: key, kit: kit)
+            try await markJoined(pending)
             try await enter(made.zone, key: key, kit: kit)
         }
         try await carryState(pending, made: made)
@@ -96,7 +97,7 @@ extension NativeSyncEngine {
             state.awaiting = made.remaining
             try await services.state.save(state, spaceID: spaceID)
             if let account = try await services.transport.accountIdentity() {
-                try await remember(made.account, account: account)
+                try await remember(generation: made.account.generation, account: account)
             }
         }
     }

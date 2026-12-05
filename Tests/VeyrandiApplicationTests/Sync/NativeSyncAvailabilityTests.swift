@@ -72,6 +72,10 @@ struct UnusedCrypto: NativeSyncCrypto {
         throw UnavailableSyncPart()
     }
 
+    func seal(_ key: NativeSyncKey, epoch: Int, salt: Data, with kit: NativeSyncRecoveryKit) throws
+        -> NativeSyncKeyRecord
+    { throw UnavailableSyncPart() }
+
     func open(_ record: NativeSyncKeyRecord, epoch: Int, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKey {
         throw UnavailableSyncPart()
     }

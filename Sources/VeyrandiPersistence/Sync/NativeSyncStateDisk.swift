@@ -148,9 +148,11 @@ struct NativeSyncStateWire: Codable {
     let contested: [UUID]
     let keyWaits: [Int: Int]
     let salt: Data?
+    let notices: [NativeSyncNotice]
+    let zoneOffset: Int
 
     init(_ value: NativeSyncState) {
-        format = "veyrandi-sync-state-9"
+        format = "veyrandi-sync-state-10"
         uploaded = value.uploaded.sorted { $0.uuidString < $1.uuidString }
         received = value.received.sorted { $0.uuidString < $1.uuidString }
         unreadable = value.unreadable.sorted { $0.uuidString < $1.uuidString }
@@ -169,10 +171,12 @@ struct NativeSyncStateWire: Codable {
         contested = value.contested.sorted { $0.uuidString < $1.uuidString }
         keyWaits = value.keyWaits
         salt = value.salt
+        notices = value.notices.sorted { $0.rawValue < $1.rawValue }
+        zoneOffset = value.zoneOffset
     }
 
     func value() throws -> NativeSyncState {
-        guard format == "veyrandi-sync-state-9" else { throw LedgerPersistenceError.invalidArchive }
+        guard format == "veyrandi-sync-state-10" else { throw LedgerPersistenceError.invalidArchive }
         return .init(
             uploaded: Set(uploaded), received: Set(received), unreadable: Set(unreadable), token: token,
             held: held.map {
@@ -185,6 +189,7 @@ struct NativeSyncStateWire: Codable {
                 return .init(operationID: conflict.operation, origin: origin, committedAt: conflict.committed)
             },
             dismissed: Set(dismissed), lastSync: lastSync, deviceID: deviceID, devices: devices,
-            awaiting: awaiting, contested: Set(contested), keyWaits: keyWaits, salt: salt)
+            awaiting: awaiting, contested: Set(contested), keyWaits: keyWaits, salt: salt,
+            notices: Set(notices), zoneOffset: zoneOffset)
     }
 }

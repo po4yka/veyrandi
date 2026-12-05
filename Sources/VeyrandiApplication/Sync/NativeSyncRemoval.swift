@@ -1,7 +1,7 @@
 public import Foundation
 
 public struct NativeSyncPendingRemoval: Hashable, Sendable, Codable {
-    public static let format = "veyrandi-sync-pending-removal-1"
+    public static let format = "veyrandi-sync-pending-removal-2"
 
     public struct Made: Hashable, Sendable, Codable {
         let key: Data
@@ -13,21 +13,41 @@ public struct NativeSyncPendingRemoval: Hashable, Sendable, Codable {
         public let remaining: [NativeSyncDevice]
     }
 
+    public struct Joined: Hashable, Sendable, Codable {
+        public let salt: Data
+        let parentKey: NativeSyncParentKey
+        let carried: [NativeSyncParentKey]
+        let kitMark: Data
+    }
+
     public private(set) var format = Self.format
     public let oldSalt: Data
     public let listed: [NativeSyncDevice]
     public let unopened: Int
     public let fromStop: Bool
+    public let joined: [Joined]
+    public let notInOther: Set<UUID>
+    public let newHere: Set<UUID>
     public var made: Made?
     public var confirmed = false
     public var stepSixStarted = false
     public var uploaded: Set<UUID> = []
 
-    public init(oldSalt: Data, listed: [NativeSyncDevice], unopened: Int, fromStop: Bool) {
+    public init(
+        oldSalt: Data, listed: [NativeSyncDevice], unopened: Int, fromStop: Bool, joined: [Joined] = [],
+        notInOther: Set<UUID> = [], newHere: Set<UUID> = []
+    ) {
         self.oldSalt = oldSalt
         self.listed = listed
         self.unopened = unopened
         self.fromStop = fromStop
+        self.joined = joined
+        self.notInOther = notInOther
+        self.newHere = newHere
+    }
+
+    var list: NativeSyncRemovalList {
+        .init(devices: listed, unopened: unopened, fromStop: fromStop, notInOther: notInOther, newHere: newHere)
     }
 
     public var newSalt: Data? { made?.account.salt }
@@ -43,6 +63,10 @@ public struct NativeSyncRemovalList: Hashable, Sendable {
     public let devices: [NativeSyncDevice]
     public let unopened: Int
     public let fromStop: Bool
+    public let notInOther: Set<UUID>
+    public let newHere: Set<UUID>
+
+    public var selected: Set<UUID> { notInOther.union(newHere) }
 }
 
 public struct NativeSyncRemovalKit: Sendable {

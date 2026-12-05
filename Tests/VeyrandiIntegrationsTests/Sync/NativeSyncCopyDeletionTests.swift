@@ -305,6 +305,8 @@ struct NativeSyncCopyDeletionTests {
         let before = try await first.book()
         try await cloud.removeCurrentCopy(spaceID: records.space)
         try await first.commit([.event(try records.expense("9"))], at: records.start.addingTimeInterval(1))
+        await #expect(throws: NativeSyncError.stopStored) { _ = try await first.engine.sync() }
+        try await first.engine.answerNo()
         await #expect(throws: NativeSyncError.cloudCopyRemoved) { _ = try await first.engine.sync() }
         #expect(try await first.book().accounts == before.accounts)
         #expect(try await first.engine.status().waitingCommands == 1)

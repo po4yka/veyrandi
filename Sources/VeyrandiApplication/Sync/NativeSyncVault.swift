@@ -82,7 +82,7 @@ public struct NativeSyncStop: Hashable, Sendable, Codable {
 }
 
 public struct NativeSyncVault: Hashable, Sendable, Codable {
-    public static let format = "veyrandi-sync-item-1"
+    public static let format = "veyrandi-sync-item-2"
     public static let listLimit = 200
 
     public private(set) var format = Self.format
@@ -99,6 +99,7 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
     public var lostCopy = false
     public private(set) var refusedZones: [NativeSyncRefusedZone] = []
     public private(set) var refusedRecords: [Data] = []
+    public var refusedDamaged = false
     public var stop: NativeSyncStop?
     public var stops = 0
     public var wrongCodes = 0
@@ -192,6 +193,12 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
         refusedZones.removeAll { $0.zone == zone.zone }
         refusedZones = Array((refusedZones + [zone]).suffix(Self.listLimit))
     }
+
+    public func isRefused(_ zone: NativeSyncZoneKeyRecord, grant: NativeSyncGrant?) -> Bool {
+        refusedZones.contains { $0 == .init(zone: zone.generation, recordHash: zone.digest, grantHash: grant?.digest) }
+    }
+
+    public func isRefused(_ record: NativeSyncKeyRecord) -> Bool { refusedRecords.contains(record.digest) }
 
     public mutating func refuse(recordHash: Data) {
         guard !refusedRecords.contains(recordHash) else { return }

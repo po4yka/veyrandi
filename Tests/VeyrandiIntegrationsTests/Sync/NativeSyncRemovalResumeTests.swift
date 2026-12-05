@@ -33,7 +33,7 @@ struct NativeSyncRemovalResumeTests {
         defer { all.forEach { $0.remove() } }
         let newSalt = try #require(pending.newSalt)
         #expect(await cloud.zoneKeyRecord(salt: newSalt, spaceID: space) == .noRecord)
-        await #expect(throws: NativeSyncError.wrongRecoveryKit) { try await all[2].engine.join(kit.kit) }
+        await #expect(throws: NativeSyncError.copyNotOpen) { try await all[2].engine.join(kit.kit) }
         _ = try await all[0].engine.sync(at: base.at(300))
         #expect(try await all[0].engine.pendingRemoval() == nil)
         #expect(await cloud.zoneKeyRecord(salt: newSalt, spaceID: space).record == pending.made?.zone)

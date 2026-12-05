@@ -25,11 +25,13 @@ extension NativeSyncEngine {
     }
 
     func newZoneRecord(
-        key: NativeSyncKey, kit: NativeSyncRecoveryKit, salt: Data, vault: NativeSyncVault?
+        key: NativeSyncKey, kit: NativeSyncRecoveryKit, salt: Data, vault: NativeSyncVault?,
+        joined: [NativeSyncPendingRemoval.Joined] = []
     ) throws -> NativeSyncZoneKeyRecord {
         let parents = NativeSyncParentKey.parentList(
-            others: [], last: vault?.lastCopy?.parentKey, left: vault?.leftCopies.compactMap(\.parentKey) ?? [],
-            carriedOfLast: vault?.lastCopy?.carried ?? [], carriedOfOthers: [])
+            others: joined.map(\.parentKey), last: vault?.lastCopy?.parentKey,
+            left: vault?.leftCopies.compactMap(\.parentKey) ?? [],
+            carriedOfLast: vault?.lastCopy?.carried ?? [], carriedOfOthers: joined.flatMap(\.carried))
         let mark = services.crypto.kitMark(of: kit)
         let proofs = try parents.map {
             try services.crypto.parentProof($0, copySalt: salt, kitMark: mark, spaceID: spaceID)
@@ -68,7 +70,7 @@ extension NativeSyncEngine {
             return nil
         }
         try await finishTurnOn(record, zone: copy.zoneRecord)
-        try await remember(record, account: account)
+        try await remember(generation: record.generation, account: account)
         if try await services.state.read(spaceID: spaceID) == nil {
             try await services.state.save(freshState(salt: record.salt), spaceID: spaceID)
         }
@@ -89,10 +91,10 @@ extension NativeSyncEngine {
         return open
     }
 
-    func remember(_ record: NativeSyncKeyRecord, account: String) async throws {
+    func remember(generation: String, account: String) async throws {
         guard try await services.transport.accountIdentity() == account else {
             throw NativeSyncError.accountUnavailable
         }
-        try await services.state.setCopyTarget(.init(account: account, generation: record.generation), spaceID: spaceID)
+        try await services.state.setCopyTarget(.init(account: account, generation: generation), spaceID: spaceID)
     }
 }

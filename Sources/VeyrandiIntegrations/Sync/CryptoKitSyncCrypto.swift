@@ -35,7 +35,13 @@ public struct CryptoKitSyncCrypto: NativeSyncCrypto {
     }
 
     public func seal(_ key: NativeSyncKey, epoch: Int, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKeyRecord {
-        let salt = SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
+        try seal(key, epoch: epoch, salt: SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }, with: kit)
+    }
+
+    public func seal(
+        _ key: NativeSyncKey, epoch: Int, salt: Data, with kit: NativeSyncRecoveryKit
+    ) throws -> NativeSyncKeyRecord {
+        guard salt.count == 32 else { throw NativeSyncError.damaged }
         let sealed = try AES.GCM.seal(
             key.bytes, using: wrapping(kit, salt: salt), authenticating: Self.authenticated(kit.spaceID, epoch: epoch))
         guard let combined = sealed.combined else { throw NativeSyncError.damaged }

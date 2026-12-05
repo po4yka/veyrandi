@@ -24,24 +24,23 @@ struct NativeSyncKeyAndRemovalTests {
         return (first, second, kit)
     }
 
-    @Test func missingCloudRecoveryKeyPreservesTheQueueUntilTheKeyReturns() async throws {
+    @Test func cloudKeyReturns() async throws {
         let (owner, second, _) = try await pair()
         defer { owner.remove(); second.remove() }
         try await owner.commit([.event(try records.expense("12.50"))], at: records.start.addingTimeInterval(150))
         let key = try #require(await cloud.key)
-        let saved = try await owner.state.read(spaceID: records.space)
         let change = await cloud.change
         await cloud.setRecoveryRecord(nil)
-        await #expect(throws: NativeSyncError.cloudRecoveryKeyUnavailable) { _ = try await owner.engine.sync() }
-        await #expect(throws: NativeSyncError.cloudRecoveryKeyUnavailable) {
-            _ = try await owner.engine.startRemoval()
-        }
+        await #expect(throws: NativeSyncError.stopStored) { _ = try await owner.engine.sync() }
+        #expect(try await owner.engine.question()?.reason == .noKeyRecord)
         let status = try await owner.engine.status()
-        #expect(NativeSyncBanner(status: status, failure: .cloudRecoveryKeyUnavailable) == .cloudKeyUnavailable)
+        #expect(NativeSyncBanner(status: status, failure: .stopStored) == .stopped)
         #expect(status.waitingCommands == 1)
-        #expect(try await owner.state.read(spaceID: records.space) == saved)
         #expect(await cloud.change == change)
         await cloud.setRecoveryRecord(key)
+        await #expect(throws: NativeSyncError.stopStored) { _ = try await owner.engine.sync() }
+        #expect(await cloud.change == change)
+        try await owner.engine.answerNo()
         #expect(try await owner.engine.sync().waitingCommands == 0)
         _ = try await second.engine.sync()
         #expect(try await second.book().events == owner.book().events)
@@ -53,7 +52,8 @@ struct NativeSyncKeyAndRemovalTests {
         await cloud.removeDataZone()
         let target = try #require(try await owner.state.copyTarget(spaceID: records.space))
         #expect(try await cloud.holdsCloudCopy(spaceID: records.space, target: target, includingRecoveryKey: true))
-        await #expect(throws: NativeSyncError.cloudCopyRemoved) { _ = try await owner.engine.sync() }
+        await #expect(throws: NativeSyncError.stopStored) { _ = try await owner.engine.sync() }
+        #expect(try await owner.engine.question()?.reason == .zoneMissing)
     }
 
     @Test func aDeviceWithTheKeyOfADeletedCopyUploadsNothingIntoTheNewCopy() async throws {

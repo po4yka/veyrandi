@@ -65,6 +65,12 @@ actor NativeSyncTestCloud: NativeSyncTransport {
     func setGrant(_ grant: NativeSyncGrant, for syncID: NativeSyncID, salt: Data) {
         zones[salt]?.grants[syncID.grantName] = grant
     }
+    func removeGrant(for syncID: NativeSyncID, salt: Data) { zones[salt]?.grants[syncID.grantName] = nil }
+    func removeZoneKey(salt: Data) { zones[salt]?.key = nil }
+    private var damagedKeyRecord = false
+    func damageKeyRecord(_ value: Bool) { damagedKeyRecord = value }
+    private(set) var damagedZones: Set<Data> = []
+    func damageZone(salt: Data) { damagedZones.insert(salt) }
     private(set) var deleteRequests = 0
     private var deleteFailures: [NativeSyncCopyFailure] = []
     var deleteLandsBeforeFailure = false
@@ -114,8 +120,9 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         createLandsBeforeFailure = landing
     }
     func accountAvailable() -> Bool { available }
-    func accountKeyRecord(spaceID: SpaceID) -> NativeSyncAccountRecord? {
-        phase.map { .init(key: key, phase: $0, version: Data(String(version).utf8)) }
+    func accountKeyRecord(spaceID: SpaceID) throws -> NativeSyncAccountRecord? {
+        if damagedKeyRecord { throw NativeSyncError.damaged }
+        return phase.map { .init(key: key, phase: $0, version: Data(String(version).utf8)) }
     }
     func saveAccountKeyRecord(
         _ record: NativeSyncKeyRecord, phase next: NativeSyncPhase, over read: NativeSyncAccountRecord?,
@@ -128,7 +135,7 @@ actor NativeSyncTestCloud: NativeSyncTransport {
             throw NativeSyncError.keyRecordChanged
         }
         guard !preparing || !failCreate || createLandsBeforeFailure else { throw NativeSyncError.transport }
-        guard read?.version == accountKeyRecord(spaceID: spaceID)?.version else {
+        guard read?.version == phase.map({ _ in Data(String(version).utf8) }) else {
             throw NativeSyncError.keyRecordChanged
         }
         key = record
@@ -261,7 +268,7 @@ protocol NativeSyncCloudForwarding: NativeSyncTransport {
 
 extension NativeSyncCloudForwarding {
     func accountKeyRecord(spaceID: SpaceID) async throws -> NativeSyncAccountRecord? {
-        await forwarded.accountKeyRecord(spaceID: spaceID)
+        try await forwarded.accountKeyRecord(spaceID: spaceID)
     }
     func saveAccountKeyRecord(
         _ key: NativeSyncKeyRecord, phase: NativeSyncPhase, over read: NativeSyncAccountRecord?, spaceID: SpaceID
@@ -271,13 +278,15 @@ extension NativeSyncCloudForwarding {
         try await forwarded.makeZone(salt: salt, spaceID: spaceID)
     }
     func zoneKeyRecord(salt: Data, spaceID: SpaceID) async throws -> NativeSyncZoneRead {
-        await forwarded.zoneKeyRecord(salt: salt, spaceID: spaceID)
+        if await forwarded.damagedZones.contains(salt) { throw NativeSyncError.damaged }
+        return await forwarded.zoneKeyRecord(salt: salt, spaceID: spaceID)
     }
     func writeZoneKeyRecord(_ record: NativeSyncZoneKeyRecord, spaceID: SpaceID) async throws {
         try await forwarded.writeZoneKeyRecord(record, spaceID: spaceID)
     }
     func grant(for syncID: NativeSyncID, salt: Data, spaceID: SpaceID) async throws -> NativeSyncGrant? {
-        await forwarded.grant(for: syncID, salt: salt, spaceID: spaceID)
+        if await forwarded.damagedZones.contains(salt) { throw NativeSyncError.damaged }
+        return await forwarded.grant(for: syncID, salt: salt, spaceID: spaceID)
     }
     func deleteZones(salts: [Data], spaceID: SpaceID) async throws {
         try await forwarded.deleteZones(salts: salts, spaceID: spaceID)

@@ -1,3 +1,4 @@
+import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -24,6 +25,11 @@ public enum NativeSyncError: Error, Equatable, Sendable {
     case removalNotComplete
     case stopStored
     case heldKit
+    case wrongKitCode
+    case wholeKitNeeded
+    case twoCopies
+    case copyNotOpen
+    case notContinued
 }
 
 public enum NativeSyncSnapshotError: Error, Equatable, Sendable { case incomplete }
@@ -74,6 +80,7 @@ extension NativeSyncRecoveryKit: CustomStringConvertible, CustomDebugStringConve
 public struct NativeSyncKeyRecord: Hashable, Sendable, Codable {
     public static let zoneFormat = "veyrandi-sync-zone-key-1"
     public var generation: String { salt.map { String(format: "%02x", $0) }.joined() }
+    public var digest: Data { Data(SHA256.hash(data: salt + sealed)) }
     public let salt: Data
     public let sealed: Data
     public init(salt: Data, sealed: Data) {
@@ -112,6 +119,10 @@ public struct NativeSyncZoneKeyRecord: Hashable, Sendable, Codable {
     }
 
     public var generation: String { salt.map { String(format: "%02x", $0) }.joined() }
+
+    public var digest: Data {
+        Data(SHA256.hash(data: salt + sealed + parents.reduce(Data()) { $0 + $1.salt + $1.proof } + carried))
+    }
 }
 
 public enum NativeSyncZoneRead: Hashable, Sendable {
