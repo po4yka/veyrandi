@@ -100,7 +100,7 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         let time = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "of your life")).firstMatch
         XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
         let share = element("native.lifeShare", in: app)
-        let healthy = app.staticTexts["Share of remaining healthy years"]
+        let healthy = element("native.lifeShare.healthy", in: app)
         XCTAssertTrue(share.waitForExistence(timeout: shellTimeout))
         let keyboard = app.keyboards.firstMatch
         let window = app.windows.firstMatch

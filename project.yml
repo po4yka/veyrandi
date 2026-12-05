@@ -140,6 +140,7 @@ targets:
         INFOPLIST_KEY_NSFaceIDUsageDescription: Unlock your protected Veyrandi data.
         INFOPLIST_KEY_NSMicrophoneUsageDescription: Voice entry listens while you record. Audio stays on this device and is not stored.
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Voice entry turns your speech into text on this device.
+        INFOPLIST_KEY_NSHealthShareUsageDescription: Veyrandi reads your sleep to count the share of a cost in your waking hours. It keeps only an average in memory and stores or sends no Health data.
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Veyrandi saves the place and its map position with the record. Apple Maps receives your position to name the current place.
         INFOPLIST_KEY_NSCameraUsageDescription: Receipt entry takes a photo of a receipt or a bill. The photo is read on this device. You can choose to keep it with the record. Sync setup reads the QR code of a recovery kit.
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.finance

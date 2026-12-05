@@ -32,8 +32,13 @@
                 LabeledContent {
                     Text(verbatim: text).monospacedDigit()
                 } label: {
-                    Text.shell("Share of remaining life time")
+                    switch longevity?.shareBase(on: NativeFinancialDay.current(referenceDate)).base ?? .allHours {
+                    case .allHours: Text.shell("Share of remaining life time")
+                    case .wakingHours: Text.shell("Share of remaining waking time")
+                    case .freeHours: Text.shell("Share of remaining free time")
+                    }
                 }
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.lifeShare")
             }
             if !hidden,
@@ -45,6 +50,7 @@
                 } label: {
                     Text.shell("Share of remaining healthy years")
                 }
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.lifeShare.healthy")
             }
         }

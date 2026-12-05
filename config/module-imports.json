@@ -7,8 +7,8 @@
       "VeyrandiApplication", "VeyrandiCore"
     ],
     "VeyrandiIntegrations": [
-      "AVFAudio", "CloudKit", "CryptoKit", "Dispatch", "Foundation", "FoundationModels", "ImageIO",
-      "LocalAuthentication", "Network", "PDFKit", "Security", "Speech", "StoreKit", "Synchronization", "UIKit",
+      "AVFAudio", "CloudKit", "CryptoKit", "Dispatch", "Foundation", "FoundationModels", "HealthKit",
+      "ImageIO", "LocalAuthentication", "Network", "PDFKit", "Security", "Speech", "StoreKit", "Synchronization", "UIKit",
       "UniformTypeIdentifiers", "UserNotifications", "VeyrandiApplication", "VeyrandiCore", "Vision"
     ],
     "VeyrandiUI": [

@@ -68,12 +68,16 @@ Alternative: shift the survey sleep curve by the difference between the person's
 
 ### 8. The US from ATUS
 
-The US entry comes from US BLS ATUS (public domain): sleep by sex for all ages (the public tables give no sleep by age), and leisure for each age band of table 11. The entry stores the source `ATUS` and the year. When table 11 gives leisure by age only for both sexes together, both sexes use it, and the detail says so. A person with Apple Health sleep gets that sleep instead under decision 7.
+The US entry comes from US BLS ATUS 2025 (public domain): sleep by sex from table 1 for all ages (the public tables give no sleep by age), and leisure and sports by sex and age band from table 3. Table 11 is not a leisure table (task 1.1). The entry stores the source `ATUS` and the year. ATUS leisure includes related travel; the detail names the source. A person with Apple Health sleep gets that sleep instead under decision 7.
+
+### 9. Combined choice and excluded countries
+
+The life-table choice `combined` uses the Eurostat sex `T` and the ATUS total, so each choice has an entry. The tool drops the United Kingdom: the Eurostat copyright notice does not allow commercial reuse of data of a country outside the EU, EFTA, and the candidate countries (task 1.1).
 
 ## Risks / Trade-offs
 
 - [The 2010 wave is about 16 years old] → The detail shows the wave year; the tool prefers 2020.
-- [The 2020 wave was collected in 2019 to 2021 and can include pandemic effects; the notes were not read] → Record this under Not verified; read the ESMS country notes before shipping the data.
+- [The 2020 wave was collected in 2019 to 2021 and can include pandemic effects] → Task 1.1 read the ESMS notes: they say that the pandemic can affect the results and give no country detail. The detail names the survey and the wave.
 - [Population averages, not the person] → The text says "average for"; only the sleep of the waking base can be personal (decision 7).
 - [Apple Health access] → A new HealthKit read entitlement, a `NSHealthShareUsageDescription`, and a privacy manifest review; the app reads only sleep analysis, stores no Health value, and asks only when the person selects the waking base.
 - [A cross-country estimate describes no real population] → The detail says "Estimate" and names the countries count and the wave.
@@ -98,4 +102,4 @@ The US entry comes from US BLS ATUS (public domain): sleep by sex for all ages (
 - https://developer.apple.com/documentation/healthkit/hkcategoryvaluesleepanalysis
 - https://www.oecd.org/en/about/terms-conditions.html
 
-Not verified: ATUS table 11 age bands and whether it splits leisure by sex and age; the text of Decision 2011/833/EU and any dataset-level notice for `tus_20age` and `tus_00age`; the ESMS notes on diary days, reference periods, and pandemic effects; Eurostat microdata rules; BLS sleep by age; ONS age tables.
+Read in task 1.1 (`evidence.md`): the ESMS notes, the dataset-level notices, ATUS tables 1, 3, and 11, and the BLS copyright page. Not verified: the text of Decision 2011/833/EU; Eurostat microdata rules; BLS sleep by age; ONS age tables.

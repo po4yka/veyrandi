@@ -12,6 +12,7 @@
     "VeyrandiIntegrations/Notifications/UserNotificationsUpcomingDueCenter.swift",
     "VeyrandiIntegrations/Notifications/UserNotificationsWarrantyReminderCenter.swift",
     "VeyrandiIntegrations/Privacy/LocalDeviceAuthenticator.swift",
+    "VeyrandiIntegrations/Statistics/NativeHealthSleep.swift",
     "VeyrandiIntegrations/Sync/CloudKitSharingAuthority.swift",
     "VeyrandiIntegrations/Sync/CloudKitSyncTransport.swift"
   ]
