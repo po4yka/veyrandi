@@ -38,6 +38,7 @@
                     case .freeHours: Text.shell("Share of remaining free time")
                     }
                 }
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.lifeShare")
             }
             if !hidden,
@@ -49,6 +50,7 @@
                 } label: {
                     Text.shell("Share of remaining healthy years")
                 }
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.lifeShare.healthy")
             }
         }

@@ -69,7 +69,7 @@ final class NativeLifeTimeBaseTests: XCTestCase {
         checkPurchase("87660", in: app)
         let share = element("native.lifeShare", in: app)
         XCTAssertTrue(share.waitForExistence(timeout: shellTimeout), "A large cost must show its life-time share.")
-        XCTAssertTrue(text("Share of remaining waking time", in: app).exists, "The share must name its base.")
+        XCTAssertTrue(share.label.contains("Share of remaining waking time"), share.label)
         attach("Purchase check with the waking share", app: app)
         app.terminate()
         let page = launchShell(

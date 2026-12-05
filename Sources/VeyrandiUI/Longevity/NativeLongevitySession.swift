@@ -8,6 +8,7 @@ public final class NativeLongevitySession {
     public private(set) var model: NativeLongevityModel
     public private(set) var check: NativeLifeTableCheck?
     public private(set) var personalSleepMinutes: Int?
+    public private(set) var sleepRequested = false
     private let retrieve: (@Sendable () async throws -> Data)?
     private let sleep: (any NativeSleepSource)?
 
@@ -36,6 +37,7 @@ public final class NativeLongevitySession {
 
     public func loadSleep(now: @Sendable () -> Date = Date.init) async {
         guard let sleep, model.base == .wakingHours else { return }
+        sleepRequested = await sleep.accessRequested()
         personalSleepMinutes = await NativePersonalSleep.meanMinutes(from: sleep, now: now())
     }
 

@@ -19,8 +19,11 @@
             Section {
                 Picker(selection: base) {
                     Text.shell("All hours").tag(LifeTimeBase.allHours)
-                    Text.shell("Waking hours").tag(LifeTimeBase.wakingHours)
-                    Text.shell("Free hours").tag(LifeTimeBase.freeHours)
+                    Group {
+                        Text.shell("Waking hours").tag(LifeTimeBase.wakingHours)
+                        Text.shell("Free hours").tag(LifeTimeBase.freeHours)
+                    }
+                    .disabled(result == .failure(.ageBelowSurvey))
                 } label: {
                     Text.shell("Count the share in")
                 }
@@ -47,6 +50,7 @@
                         Text.shell("Not available: No survey covers this country. The share uses all hours.")
                     }
                 }
+                .foregroundStyle(Lumen.secondaryInk)
                 .accessibilityIdentifier("native.longevity.base.unavailable")
             case .success(let denominator) where denominator.base != .allHours:
                 if !hidden {
@@ -57,9 +61,7 @@
                     }
                     .accessibilityIdentifier("native.longevity.base.hours")
                 }
-                if denominator.base == .wakingHours, session.canReadSleep,
-                    denominator.personalSleepMinutes == nil
-                {
+                if denominator.base == .wakingHours, session.canReadSleep, !session.sleepRequested {
                     Button {
                         Task { await session.requestSleep() }
                     } label: {
