@@ -46,6 +46,7 @@ PYTHON_TOOLS = [
     "tools/swift_comments.py",
     "tools/swift_rules.py",
     "tools/test-mac.py",
+    "tools/time_use.py",
     "tools/verify-analysis.py",
     "tools/verify-coverage.py",
     "tools/verify-lfs.py",
