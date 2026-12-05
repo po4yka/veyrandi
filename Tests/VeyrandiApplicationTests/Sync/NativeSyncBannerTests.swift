@@ -47,8 +47,9 @@ struct NativeSyncBannerTests {
         #expect(NativeSyncBanner(status: .off, failure: .missingKey) == nil)
     }
 
-    @Test("A removed device states it once sync is off")
-    func removed() {
-        #expect(NativeSyncBanner(status: .off, failure: .deviceRemoved) == .removed)
+    @Test("A device with a stored stop shows that sync stopped")
+    func storedStop() {
+        #expect(NativeSyncBanner(status: status(), failure: .stopStored) == .stopped)
+        #expect(NativeSyncBanner(status: .off, failure: .stopStored) == nil)
     }
 }

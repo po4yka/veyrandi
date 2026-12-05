@@ -12,13 +12,28 @@ private actor CopiesCloud: NativeSyncTransport {
     func fail(_ values: [NativeSyncCopyFailure]) { failures = values }
     func accountAvailable() -> Bool { true }
     func accountIdentity() -> String? { "synthetic" }
-    func keyRecord(spaceID: SpaceID) -> NativeSyncKeyRecord? {
-        .init(salt: Data(repeating: 1, count: 32), sealed: Data([1]))
+    func accountKeyRecord(spaceID: SpaceID) -> NativeSyncAccountRecord? {
+        .init(key: .init(salt: Data(repeating: 1, count: 32), sealed: Data([1])), phase: .active, version: Data())
     }
-    func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) {}
-    func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) -> Set<UUID> { [] }
+    func saveAccountKeyRecord(
+        _ key: NativeSyncKeyRecord, phase: NativeSyncPhase, over read: NativeSyncAccountRecord?, spaceID: SpaceID
+    ) {}
+    func zoneSalts(spaceID: SpaceID) -> [Data] { [] }
+    func makeZone(salt: Data, spaceID: SpaceID) {}
+    func zoneKeyRecord(salt: Data, spaceID: SpaceID) -> NativeSyncZoneRead { .noZone }
+    func writeZoneKeyRecord(_ record: NativeSyncZoneKeyRecord, spaceID: SpaceID) {}
+    func grant(for syncID: NativeSyncID, salt: Data, spaceID: SpaceID) -> NativeSyncGrant? { nil }
+    func deleteZones(salts: [Data], spaceID: SpaceID) {}
+    func writeGrant(_ grant: NativeSyncGrant, for syncID: NativeSyncID, salt: Data, spaceID: SpaceID) {}
+    func upload(_ envelopes: [NativeSyncEnvelope], salt: Data?, spaceID: SpaceID) -> NativeSyncUpload {
+        .init(written: [])
+    }
+    func stored(_ objectID: UUID, salt: Data?, spaceID: SpaceID) -> NativeSyncStored? { nil }
+    func replace(_ envelope: NativeSyncEnvelope, over stored: NativeSyncStored?, salt: Data?, spaceID: SpaceID)
+        -> Bool
+    { false }
     func fetch(
-        spaceID: SpaceID, after token: Data?
+        salt: Data?, spaceID: SpaceID, after token: Data?
     ) -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?) {
         ([], [], nil)
     }
@@ -43,6 +58,9 @@ private actor CopiesKeys: NativeSyncKeyStore {
     func grantKey(spaceID: SpaceID) -> NativeSyncGrantKey? { nil }
     func saveGrantKey(_ key: NativeSyncGrantKey, spaceID: SpaceID) {}
     func removeGrantKey(spaceID: SpaceID) {}
+    func pendingRemoval(spaceID: SpaceID) -> NativeSyncPendingRemoval? { nil }
+    func savePendingRemoval(_ removal: NativeSyncPendingRemoval, spaceID: SpaceID) {}
+    func removePendingRemoval(spaceID: SpaceID) {}
 }
 
 private actor CopiesState: NativeSyncStateStore {

@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiApplication
+import VeyrandiCore
 import VeyrandiUI
 
 @MainActor
@@ -17,7 +18,7 @@ struct NativeSyncSessionStateTests {
         return device
     }
 
-    @Test func removedDeviceShowsSyncOffAndKeepsTheReason() async throws {
+    @Test func removedDeviceShowsThatSyncStoppedAndKeepsItsRecords() async throws {
         let phone = try await device()
         defer { phone.remove() }
         let owner = NativeSyncSession(engine: phone.device.engine, ledger: phone.books) { _ in nil }
@@ -30,17 +31,17 @@ struct NativeSyncSessionStateTests {
         #expect(session.status.enabled)
         await owner.sync()
         let tabletID = try await tablet.device.recordID()
-        let enrolled = try #require(owner.status.devices.first { $0.id == tabletID })
-        await owner.removeDevice(enrolled)
+        let held = try await tablet.device.book().events.count
+        _ = try await phone.device.engine.startRemoval()
+        _ = try await phone.device.engine.makeRemoval(removing: [tabletID], grants: true)
+        _ = try await phone.device.engine.completeRemoval()
+        await owner.sync()
         #expect(owner.failure == nil && !owner.busy)
-        #expect(!owner.status.devices.contains { $0.id == enrolled.id })
+        #expect(!owner.status.devices.contains { $0.id == tabletID })
         await session.sync()
-        #expect(session.failure == .deviceRemoved)
-        #expect(session.status == .off)
-        #expect(tablet.books.waitingToSync.isEmpty)
-        await session.sync()
-        #expect(session.failure == .deviceRemoved)
-        #expect(session.status == .off)
+        #expect(session.failure == .stopStored)
+        #expect(NativeSyncBanner(status: session.status, failure: session.failure) == .stopped)
+        #expect(try await tablet.device.book().events.count == held)
     }
 
     @Test func unreadableConflictPreservesTheLedgerAndReportsTheFailure() async throws {

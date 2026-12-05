@@ -46,8 +46,9 @@ file sync to a folder in Files. Connections holds Apple Pay, bank messages throu
 automation, the share sheet for text, Shortcuts and Siri, the Personal data API with named
 tokens, and spreadsheet delivery to a folder. Read connections to banks stay out of the first
 release. Diagnostics is off by default; a report stays on the device until the person sends it.
-About holds the version, the privacy policy in the app, and the licenses. The app icon row
-names the one icon of the first release.
+About holds the version, the privacy policy in the app, and the licenses. The App icon group of
+Appearance lets the person select the coin with the dollar sign or the coin with no sign
+([section 3](03-information-architecture.md#system-surfaces)).
 
 Space membership follows [shared-book authority](../../features/experience/f-070-shared-books.md).
 Show members and permitted actions. Invite previews identify the exact space and

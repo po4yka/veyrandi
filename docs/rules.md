@@ -160,7 +160,7 @@ sample.
 | `openspec-wrapper` | Scripts run OpenSpec only through `tools/openspec.sh` | [AGENTS](../AGENTS.md#specifications-and-tests) |
 | `cloudkit-container` | The entitlements name the CloudKit container of `CloudKitSyncTransport` | [storage-and-sync](architecture/storage-and-sync.md) |
 | `bundled-fonts` | The font folder holds the four Geist faces and their license | [02-native-foundation-and-identity](design/spec/02-native-foundation-and-identity.md) |
-| `one-app-icon` | The app has one icon | [02-native-foundation-and-identity](design/spec/02-native-foundation-and-identity.md) |
+| `app-icon-set` | The iOS target names the alternate app icons of `NativeAppIcon.swift`, each with its document in `App`; no other target names one | [03-information-architecture](design/spec/03-information-architecture.md#system-surfaces) |
 | `widget-families` | Each widget supports the families of the widget table | [16-widgets](design/spec/16-widgets.md) |
 | `catalog-count` | The feature and journey registries state their row counts, and each row has a file | [product-decisions](product-decisions.md) |
 | `doc-links` | Each relative link in a guide or document has a target | [rules](rules.md) |

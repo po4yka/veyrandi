@@ -232,7 +232,7 @@
         private func symbol(_ banner: NativeSyncBanner) -> String {
             switch banner {
             case .needsReview: "exclamationmark.icloud"
-            case .offline, .signedOut, .removed, .keyReplaced, .keyMissing, .cloudKeyUnavailable, .copyRemoved,
+            case .offline, .signedOut, .stopped, .keyReplaced, .keyMissing, .cloudKeyUnavailable, .copyRemoved,
                 .cannotSync:
                 "icloud.slash"
             case .storageFull: "externaldrive.badge.exclamationmark"
@@ -245,7 +245,7 @@
             case .offline(let waiting): Text.shell("Offline. \(waiting) changes wait on this device")
             case .storageFull(let waiting): Text.shell("iCloud storage is full. \(waiting) changes wait")
             case .signedOut: Text.shell("Sign in to iCloud to sync")
-            case .removed: Text.shell("This device was removed from sync")
+            case .stopped: Text.shell("Sync stopped on this device")
             case .keyReplaced, .keyMissing: Text.shell("Sync stopped. Join this book again")
             case .cloudKeyUnavailable: Text.shell("The iCloud recovery key is unavailable")
             case .copyRemoved: Text.shell("iCloud has no copy of this book")

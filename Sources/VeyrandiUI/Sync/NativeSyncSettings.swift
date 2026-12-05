@@ -190,7 +190,7 @@
         static func message(_ failure: NativeSyncError) -> LocalizedStringKey {
             switch failure {
             case .accountUnavailable, .cloudRecoveryKeyUnavailable, .cloudCopyRemoved, .transport, .storageFull,
-                .deviceRemoved, .keyReplaced, .operationConflict, .relatedConflict:
+                .keyReplaced, .keyRecordChanged, .operationConflict, .relatedConflict:
                 iCloudMessage(failure)
             case .alreadyEnabled, .notEnabled, .wrongRecoveryKit, .otherBook, .missingKey, .bookOnThisDevice, .heldKit:
                 joinMessage(failure)
@@ -199,6 +199,8 @@
             case .notRebuildable:
                 "This book has records without their full history, so it cannot sync."
             case .stopStored: "Sync is stopped on this device. Your records stay here."
+            case .removalNotDone: "The device was not removed. The recovery kit that was shown is not valid."
+            case .removalNotComplete: "The removal is not complete. Connect to the internet and try again."
             }
         }
 
@@ -233,10 +235,9 @@
             case .cloudCopyRemoved:
                 "This iCloud account has no copy of this book. Your records stay here. Turn sync off and on to resync."
             case .storageFull: "Your iCloud storage is full. Changes wait on this device until there is space."
-            case .deviceRemoved:
-                "This device was removed from sync. Its records stay here. To sync again, join with the recovery kit."
             case .keyReplaced:
                 "This book has a new key in iCloud. Turn sync off, then join with its new recovery kit."
+            case .keyRecordChanged: "Another device changes the iCloud key of this book. Try again later."
             default: "iCloud is not available now. Your records are saved on this device."
             }
         }

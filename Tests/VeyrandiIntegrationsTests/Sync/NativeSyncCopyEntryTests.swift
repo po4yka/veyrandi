@@ -30,8 +30,10 @@ struct NativeSyncCopyEntryTests {
     }
 
     private func restore(_ kit: NativeSyncRecoveryKit) async throws {
-        let record = try crypto.seal(try crypto.newKey(), epoch: 1, with: kit)
-        try await cloud.createKeyRecord(record, spaceID: records.space)
+        let key = try crypto.newKey()
+        let record = try crypto.seal(key, epoch: 1, with: kit)
+        await cloud.restore(
+            record, zone: try crypto.sealZone(key, salt: record.salt, parents: [], carried: Data(), with: kit))
     }
 
     private func cloudKey(_ kit: NativeSyncRecoveryKit) async throws -> NativeSyncKey {
@@ -93,7 +95,7 @@ struct NativeSyncCopyEntryTests {
         #expect(vault == oldVault)
         #expect(try vault.kit() == oldKit)
         #expect(!vault.held(kitMark: crypto.kitMark(of: kit)))
-        await #expect(throws: NativeSyncError.keyReplaced) {
+        await #expect(throws: NativeSyncError.stopStored) {
             _ = try await device.engine.sync(at: records.start.addingTimeInterval(60))
         }
         #expect(try await openCommands(with: cloudKey(kit)).other == 0)
@@ -144,7 +146,8 @@ struct NativeSyncCopyEntryTests {
         defer { device.remove() }
         let before = try #require(await device.keys.vault(spaceID: records.space))
         let grant = try #require(await device.keys.grantKey(spaceID: records.space))
-        await cloud.removeDataZone()
+        let (maker, _) = try await newCopy()
+        defer { maker.remove() }
         await #expect(throws: NativeSyncError.alreadyEnabled) { _ = try await device.engine.enable() }
         let after = try #require(await device.keys.vault(spaceID: records.space))
         #expect(try after.key() == before.key() && after.kit() == before.kit())

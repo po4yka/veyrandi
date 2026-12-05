@@ -59,7 +59,7 @@
             }
         }
 
-        @Test func onlyTheSavedRecordIsAcknowledgedBeforeExistingCommandsAreCompared() throws {
+        @Test func aRecordThatChangedOnTheServerIsReportedAndNotAcknowledged() throws {
             let saved = record()
             let known = record()
             let refused = record()
@@ -68,7 +68,8 @@
                 known.recordID: .failure(CKError(.serverRecordChanged)),
                 refused.recordID: .failure(CKError(.networkFailure)),
             ])
-            #expect(acknowledged == [try #require(UUID(uuidString: saved.recordID.recordName))])
+            #expect(acknowledged.written == [try #require(UUID(uuidString: saved.recordID.recordName))])
+            #expect(acknowledged.changed == [try #require(UUID(uuidString: known.recordID.recordName))])
         }
 
         @Test func aRecordThatFailedStaysOutSoTheEngineSendsItAgain() throws {
@@ -78,7 +79,7 @@
                 first.recordID: .failure(CKError(.zoneBusy)),
                 second.recordID: .failure(CKError(.requestRateLimited)),
             ])
-            #expect(acknowledged.isEmpty)
+            #expect(acknowledged.written.isEmpty && acknowledged.changed.isEmpty)
         }
 
         @Test func oneRecordOverTheQuotaMakesTheWholeUploadStorageFull() {
@@ -93,7 +94,7 @@
 
         @Test func aSavedRecordWithANameThatIsNoCommandIsNotAcknowledged() throws {
             let key = record("book-key", type: "SyncKey")
-            #expect(try Transport.acknowledged([key.recordID: .success(key)]).isEmpty)
+            #expect(try Transport.acknowledged([key.recordID: .success(key)]).written.isEmpty)
         }
 
         @Test(arguments: [CKError.Code.zoneNotFound, .userDeletedZone])
@@ -118,12 +119,12 @@
             #expect(Transport.uploadError(URLError(.timedOut)) == .transport)
         }
 
-        @Test func aKeyThatAnotherDeviceMadeFirstMeansSyncIsAlreadyOn() {
-            #expect(throws: NativeSyncError.alreadyEnabled) {
-                try Transport.keyCreation(.failure(CKError(.serverRecordChanged)))
+        @Test func aKeyRecordThatChangedAfterTheReadIsNotSaved() {
+            #expect(throws: NativeSyncError.keyRecordChanged) {
+                try Transport.keySave(.failure(CKError(.serverRecordChanged)))
             }
-            #expect(throws: NativeSyncError.transport) { try Transport.keyCreation(.failure(CKError(.networkFailure))) }
-            #expect(throws: Never.self) { try Transport.keyCreation(.success(record("book-key", type: "SyncKey"))) }
+            #expect(throws: NativeSyncError.transport) { try Transport.keySave(.failure(CKError(.networkFailure))) }
+            #expect(throws: Never.self) { try Transport.keySave(.success(record("book-key", type: "SyncKey"))) }
         }
 
         @Test func deletingAnOldGenerationKeepsTheReplacementZoneAndKey() throws {
@@ -146,7 +147,7 @@
         }
 
         @Test func aKeySaveWithNoResultIsNotConfirmed() {
-            #expect(throws: NativeSyncError.transport) { try Transport.keyCreation(nil) }
+            #expect(throws: NativeSyncError.transport) { try Transport.keySave(nil) }
         }
 
         @Test func pagesAreReadUntilNoMoreComeAndTheLastTokenIsKept() async throws {

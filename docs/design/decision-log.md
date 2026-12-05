@@ -402,3 +402,5 @@ The owner made the subject of the app icon artwork free (OpenSpec change `open-a
 ## 2026-12-05
 
 The owner selected a new app icon (OpenSpec change `install-glass-coin-app-icon`): a translucent glass coin with a raised dollar sign on a field of thin threads. It replaces the Norn 04 portrait in the iPhone, iPad, and Mac apps. The coin is the main element and the sign is quieter than the coin ([section 3](spec/03-information-architecture.md#system-surfaces)).
+
+The owner added a second app icon that the person selects (OpenSpec change `add-app-icon-choice`): the same glass coin with no sign. The coin with the dollar sign stays the primary icon. The person selects the icon in the App icon group of Appearance settings on iPhone and iPad; the Mac app keeps the primary icon. This reverses the decision of 2026-10-05 that the first release has one app icon ([section 3](spec/03-information-architecture.md#system-surfaces)).

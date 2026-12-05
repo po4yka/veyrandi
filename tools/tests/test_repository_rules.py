@@ -334,13 +334,23 @@ def bundled_fonts(root: Path) -> Finding:
         "(docs/design/spec/02-native-foundation-and-identity.md)."]
 
 
-@rule("one-app-icon")
-def one_app_icon(root: Path) -> Finding:
+@rule("app-icon-set")
+def app_icon_set(root: Path) -> Finding:
     project = text(root, "project.yml")
     plists = "".join(p.read_text(encoding="utf-8") for p in sorted((root / "App").glob("*.plist")))
-    if re.search(r"ALTERNATE_APPICON|INCLUDE_ALL_APPICON_ASSETS:\s*\"?YES", project) or "CFBundleAlternateIcons" in plists:
-        return ["project.yml: the first release has one app icon; remove the alternate icons "
-                "(docs/design/spec/02-native-foundation-and-identity.md)."]
+    target, declared = "", []
+    for line in project.splitlines():
+        if header := re.match(r"  (\w+):$", line):
+            target = header[1]
+        if names := re.search(r"ALTERNATE_APPICON_NAMES:\s*(.+)", line):
+            declared += [(target, name) for name in names[1].strip('"').split()]
+    offered = re.findall(r'case \.\w+: "(\w+)"', text(root, "Sources/VeyrandiUI/Preferences/NativeAppIcon.swift"))
+    documents = all((root / "App" / f"{name}.icon" / "icon.json").is_file() for name in offered)
+    if (sorted(declared) != sorted(("Veyrandi", name) for name in offered) or not documents
+            or re.search(r"INCLUDE_ALL_APPICON_ASSETS:\s*\"?YES", project) or "CFBundleAlternateIcons" in plists):
+        return ["project.yml: the iOS target names the alternate app icons of NativeAppIcon.swift, each with its "
+                "document in App, and no other target names one "
+                "(docs/design/spec/03-information-architecture.md)."]
     return []
 
 
@@ -657,7 +667,7 @@ BAD: dict[str, dict[str, str]] = {
     "openspec-wrapper": {"tools/check-specs.sh": "npx openspec validate --all\n"},
     "cloudkit-container": {"Mac/VeyrandiMac.entitlements": "<string>iCloud.dev.b</string>"},
     "bundled-fonts": {"Sources/VeyrandiUI/Resources/Fonts/Inter.ttf": ""},
-    "one-app-icon": {"project.yml": GOOD_PROJECT + "    ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: B\n"},
+    "app-icon-set": {"project.yml": GOOD_PROJECT + "    ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: B\n"},
     "widget-families": {"Widgets/NetWorthWidget.swift": ".supportedFamilies([.systemSmall])\n"},
     "catalog-count": {"docs/product-decisions.md": "All 2 features and 1 journeys remain Planned.\n"},
     "doc-links": {"DESIGN.md": "[spec](docs/design/spec/99-missing.md)\n"},

@@ -5,7 +5,6 @@
 
     struct NativeSyncDevicesSection: View {
         let session: NativeSyncSession
-        @State private var removing: NativeSyncDevice?
 
         var body: some View {
             Section {
@@ -20,48 +19,11 @@
                     } label: {
                         Text(verbatim: device.name)
                     }
-                    .swipeActions {
-                        if !current {
-                            Button(role: .destructive) {
-                                removing = device
-                            } label: {
-                                Text.shell("Remove")
-                            }
-                        }
-                    }
-                    .contextMenu {
-                        if !current {
-                            Button(role: .destructive) {
-                                removing = device
-                            } label: {
-                                Text.shell("Remove \(device.name)")
-                            }
-                        }
-                    }
                     .accessibilityIdentifier("native.sync.device")
                 }
             } header: {
                 Text.shell("Devices")
             }
-            .confirmationDialog(
-                Text.shell("Remove this device?"), isPresented: removingShown, titleVisibility: .visible,
-                presenting: removing
-            ) { device in
-                Button(role: .destructive) {
-                    Task { await session.removeDevice(device) }
-                } label: {
-                    Text.shell("Remove \(device.name)")
-                }
-            } message: { _ in
-                let effect = Text.shell("It stops sync and deletes its keys when it next connects.")
-                let limit = Text.shell(
-                    "Someone who has it can ignore this and keep reading and changing this space.")
-                Text.shell("\(effect) \(limit)")
-            }
-        }
-
-        private var removingShown: Binding<Bool> {
-            Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })
         }
     }
 

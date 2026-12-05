@@ -124,6 +124,7 @@ struct NativeAppView: View {
         .nativeOverviewContent(overview)
         .environment(\.nativeNotificationInbox, UserNotificationsInbox())
         .environment(\.nativeDevicePreferences, NativeDevicePreferenceComposition.shared)
+        .environment(\.nativeAppIconSession, NativeAppIconComposition.shared)
         .environment(\.lumenOpticsMotion, NativeLightOpticsMotion.shared)
         .nativePurchases(purchases)
         .nativeLife(life)

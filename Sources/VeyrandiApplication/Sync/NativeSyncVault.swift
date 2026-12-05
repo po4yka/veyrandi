@@ -9,10 +9,11 @@ public struct NativeSyncLastCopy: Hashable, Sendable, Codable {
     public let entered: Date
     public let parentKey: NativeSyncParentKey
     public internal(set) var carried: [NativeSyncParentKey]
+    public let sealedCarried: Data
 
     public init(
         salt: Data, sealed: Data, parents: [NativeSyncParentProof] = [], entered: Date,
-        parentKey: NativeSyncParentKey, carried: [NativeSyncParentKey] = []
+        parentKey: NativeSyncParentKey, carried: [NativeSyncParentKey] = [], sealedCarried: Data = Data()
     ) {
         self.salt = salt
         self.sealed = sealed
@@ -20,6 +21,26 @@ public struct NativeSyncLastCopy: Hashable, Sendable, Codable {
         self.entered = entered
         self.parentKey = parentKey
         self.carried = carried
+        self.sealedCarried = sealedCarried
+    }
+
+    public var zoneRecord: NativeSyncZoneKeyRecord {
+        .init(salt: salt, sealed: sealed, parents: parents, carried: sealedCarried)
+    }
+}
+
+public struct NativeSyncTurnOnMark: Hashable, Sendable, Codable {
+    public let salt: Data
+    public let sealedHash: Data
+
+    public init(_ record: NativeSyncKeyRecord) {
+        salt = record.salt
+        sealedHash = Data(SHA256.hash(data: record.sealed))
+    }
+
+    public func marks(_ record: NativeSyncKeyRecord?) -> Bool {
+        guard let record else { return false }
+        return record.salt == salt && Data(SHA256.hash(data: record.sealed)) == sealedHash
     }
 }
 
@@ -81,6 +102,7 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
     public var stop: NativeSyncStop?
     public var stops = 0
     public var wrongCodes = 0
+    public var turnOn: NativeSyncTurnOnMark?
 
     public init(spaceID: SpaceID) { space = spaceID.rawValue }
 
@@ -99,6 +121,13 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
     }
 
     public func held(kitMark: Data) -> Bool { kitMarks.contains(kitMark) }
+
+    public mutating func markKit(_ kitMark: Data) -> Bool {
+        if kitMarks.contains(kitMark) { return true }
+        guard kitMarks.count < Self.listLimit else { return false }
+        kitMarks.append(kitMark)
+        return true
+    }
 
     @discardableResult
     public mutating func enter(

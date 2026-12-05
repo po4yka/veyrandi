@@ -137,6 +137,23 @@
         }
       }
     },
+    "Dollar sign" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dollar sign"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Со знаком доллара"
+          }
+        }
+      }
+    },
     "Excluded from analytics" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -184,6 +201,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Определил агент"
+          }
+        }
+      }
+    },
+    "No sign" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sign"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без знака"
           }
         }
       }
@@ -303,6 +337,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Синхронизация на этом устройстве остановлена. Ваши операции остаются здесь."
+          }
+        }
+      }
+    },
+    "The app icon did not change. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app icon did not change. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значок приложения не изменился. Повторите попытку."
           }
         }
       }
@@ -18529,22 +18580,6 @@
         }
       }
     },
-    "Default" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Default"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "По умолчанию"
-          }
-        }
-      }
-    },
     "Default account" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -26686,22 +26721,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Приглашение от: %@"
-          }
-        }
-      }
-    },
-    "It stops sync and deletes its keys when it next connects." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It stops sync and deletes its keys when it next connects."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "При следующем подключении оно прекратит синхронизацию и удалит свои ключи."
           }
         }
       }
@@ -35455,22 +35474,6 @@
         }
       }
     },
-    "One icon in the first release, for the default, dark, clear, and tinted looks." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One icon in the first release, for the default, dark, clear, and tinted looks."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В первой версии один значок для обычного, тёмного, прозрачного и тонированного вида."
-          }
-        }
-      }
-    },
     "One income" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -43475,22 +43478,6 @@
         }
       }
     },
-    "Remove this device?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove this device?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удалить это устройство?"
-          }
-        }
-      }
-    },
     "Remove this envelope?" : {
       "comment" : "Title of the confirmation before an envelope is removed.",
       "extractionState" : "manual",
@@ -49833,22 +49820,6 @@
         }
       }
     },
-    "Someone who has it can ignore this and keep reading and changing this space." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Someone who has it can ignore this and keep reading and changing this space."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тот, у кого оно, может это проигнорировать и дальше читать и менять это пространство."
-          }
-        }
-      }
-    },
     "Source" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -56002,38 +55973,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Только это устройство"
-          }
-        }
-      }
-    },
-    "This device was removed from sync" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This device was removed from sync"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это устройство удалено из синхронизации"
-          }
-        }
-      }
-    },
-    "This device was removed from sync. Its records stay here. To sync again, join with the recovery kit." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This device was removed from sync. Its records stay here. To sync again, join with the recovery kit."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это устройство удалено из синхронизации. Его операции остаются здесь. Чтобы снова синхронизировать, подключитесь с ключом восстановления."
           }
         }
       }
@@ -66052,6 +65991,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В часах бодрствования доля жизни может использовать ваш сон из Apple Health."
+          }
+        }
+      }
+    },
+    "Another device changes the iCloud key of this book. Try again later." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device changes the iCloud key of this book. Try again later."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое устройство меняет ключ этой книги в iCloud. Повторите позже."
+          }
+        }
+      }
+    },
+    "Sync stopped on this device" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync stopped on this device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация на этом устройстве остановлена"
+          }
+        }
+      }
+    },
+    "The device was not removed. The recovery kit that was shown is not valid." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device was not removed. The recovery kit that was shown is not valid."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройство не удалено. Показанный ключ восстановления недействителен."
+          }
+        }
+      }
+    },
+    "The removal is not complete. Connect to the internet and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The removal is not complete. Connect to the internet and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удаление не завершено. Подключитесь к интернету и повторите попытку."
           }
         }
       }
