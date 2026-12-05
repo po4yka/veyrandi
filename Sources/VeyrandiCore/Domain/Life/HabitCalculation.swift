@@ -19,6 +19,11 @@ public struct HabitCalculationRead: Hashable, Sendable {
         self.source = source; self.rule = rule; self.schedule = schedule; self.history = history
     }
 }
+public struct HabitAvoidedAmount: Hashable, Sendable {
+    public let slot: FinancialDate
+    public let amount: Money
+}
+
 public struct HabitSummary: Hashable, Sendable {
     public let read: HabitCalculationRead
     public let estimatedAvoidedCost: ExactQuantity
@@ -29,4 +34,5 @@ public struct HabitSummary: Hashable, Sendable {
     public let longestAvoidedStreak: Int
     public let currentAvoidedStreak: Int
     public let slots: [FinancialDate]
+    public let avoidedAmounts: [HabitAvoidedAmount]
 }
