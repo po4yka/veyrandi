@@ -16,10 +16,12 @@ public enum NativeSyncError: Error, Equatable, Sendable {
     case cloudRecoveryKeyUnavailable
     case cloudCopyRemoved
     case accessEnded
-    case deviceRemoved
     case storageFull
     case transport
     case keyReplaced
+    case keyRecordChanged
+    case removalNotDone
+    case removalNotComplete
     case stopStored
     case heldKit
 }
@@ -80,10 +82,71 @@ public struct NativeSyncKeyRecord: Hashable, Sendable, Codable {
     }
 }
 
+public enum NativeSyncPhase: String, Hashable, Sendable, Codable { case preparing, active, retired }
+
+public struct NativeSyncAccountRecord: Hashable, Sendable {
+    public let key: NativeSyncKeyRecord?
+    public let phase: NativeSyncPhase
+    public let version: Data
+
+    public init(key: NativeSyncKeyRecord?, phase: NativeSyncPhase, version: Data) {
+        self.key = key
+        self.phase = phase
+        self.version = version
+    }
+
+    public var activeKey: NativeSyncKeyRecord? { phase == .active ? key : nil }
+}
+
+public struct NativeSyncZoneKeyRecord: Hashable, Sendable, Codable {
+    public let salt: Data
+    public let sealed: Data
+    public let parents: [NativeSyncParentProof]
+    public let carried: Data
+
+    public init(salt: Data, sealed: Data, parents: [NativeSyncParentProof], carried: Data) {
+        self.salt = salt
+        self.sealed = sealed
+        self.parents = parents
+        self.carried = carried
+    }
+
+    public var generation: String { salt.map { String(format: "%02x", $0) }.joined() }
+}
+
+public enum NativeSyncZoneRead: Hashable, Sendable {
+    case noZone
+    case noRecord
+    case record(NativeSyncZoneKeyRecord)
+
+    public var record: NativeSyncZoneKeyRecord? {
+        if case .record(let value) = self { value } else { nil }
+    }
+}
+
+public struct NativeSyncUpload: Hashable, Sendable {
+    public let written: Set<UUID>
+    public let changed: Set<UUID>
+
+    public init(written: Set<UUID>, changed: Set<UUID> = []) {
+        self.written = written
+        self.changed = changed
+    }
+}
+
+public struct NativeSyncStored: Hashable, Sendable {
+    public let envelope: NativeSyncEnvelope?
+    public let version: Data
+
+    public init(envelope: NativeSyncEnvelope?, version: Data) {
+        self.envelope = envelope
+        self.version = version
+    }
+}
+
 public struct NativeSyncHeader: Hashable, Sendable {
     public static let format = "veyrandi-sync-command-2"
     public static let deviceFormat = "veyrandi-sync-device-2"
-    public static let removalFormat = "veyrandi-sync-removal-1"
     public let spaceID: SpaceID
     public let objectID: UUID
     public let epoch: Int

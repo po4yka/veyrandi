@@ -29,7 +29,7 @@ private struct CopyDeletionHarness {
             acceptedAt: Date(timeIntervalSince1970: 1_790_208_000))
         let crypto = CryptoKitSyncCrypto()
         let key = try crypto.seal(crypto.newKey(), epoch: 1, with: crypto.newRecoveryKit(spaceID: space))
-        try await cloud.createKeyRecord(key, spaceID: space)
+        await cloud.restore(key)
         try await state.setCopyTarget(.init(account: "account-a", generation: key.generation), spaceID: space)
     }
 
@@ -249,7 +249,7 @@ struct NativeSyncCopyDeletionTests {
             let crypto = CryptoKitSyncCrypto()
             let replacement = try crypto.seal(
                 crypto.newKey(), epoch: 1, with: crypto.newRecoveryKit(spaceID: harness.space))
-            try await harness.cloud.createKeyRecord(replacement, spaceID: harness.space)
+            await harness.cloud.restore(replacement)
             let result =
                 lostReply
                 ? try await harness.service.checkCloudCopy(harness.receipt)

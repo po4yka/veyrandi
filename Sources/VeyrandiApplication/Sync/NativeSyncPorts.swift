@@ -20,6 +20,11 @@ public protocol NativeSyncCrypto: Sendable {
     func open(_ record: NativeSyncKeyRecord, epoch: Int, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKey
     func seal(_ plaintext: Data, header: NativeSyncHeader, key: NativeSyncKey) throws -> NativeSyncEnvelope
     func open(_ envelope: NativeSyncEnvelope, key: NativeSyncKey) throws -> Data
+    func sealZone(
+        _ key: NativeSyncKey, salt: Data, parents: [NativeSyncParentProof], carried: Data,
+        with kit: NativeSyncRecoveryKit
+    ) throws -> NativeSyncZoneKeyRecord
+    func openZone(_ record: NativeSyncZoneKeyRecord, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKey
     func newGrantKey() throws -> NativeSyncGrantKey
     func sealGrant(_ kit: NativeSyncRecoveryKit, to recipient: Data, salt: Data) throws -> NativeSyncGrant
     func openGrant(_ grant: NativeSyncGrant, with key: NativeSyncGrantKey, salt: Data, spaceID: SpaceID) throws
@@ -47,6 +52,9 @@ public protocol NativeSyncKeyStore: Sendable {
     func grantKey(spaceID: SpaceID) async throws -> NativeSyncGrantKey?
     func saveGrantKey(_ key: NativeSyncGrantKey, spaceID: SpaceID) async throws
     func removeGrantKey(spaceID: SpaceID) async throws
+    func pendingRemoval(spaceID: SpaceID) async throws -> NativeSyncPendingRemoval?
+    func savePendingRemoval(_ removal: NativeSyncPendingRemoval, spaceID: SpaceID) async throws
+    func removePendingRemoval(spaceID: SpaceID) async throws
 }
 
 extension NativeSyncKeyStore {
@@ -86,10 +94,22 @@ public protocol NativeSyncStateStore: Sendable {
 public protocol NativeSyncTransport: Sendable {
     func accountAvailable() async throws -> Bool
     func accountIdentity() async throws -> String?
-    func keyRecord(spaceID: SpaceID) async throws -> NativeSyncKeyRecord?
-    func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) async throws
-    func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) async throws -> Set<UUID>
-    func fetch(spaceID: SpaceID, after token: Data?) async throws
+    func accountKeyRecord(spaceID: SpaceID) async throws -> NativeSyncAccountRecord?
+    func saveAccountKeyRecord(
+        _ key: NativeSyncKeyRecord, phase: NativeSyncPhase, over read: NativeSyncAccountRecord?, spaceID: SpaceID
+    ) async throws
+    func zoneSalts(spaceID: SpaceID) async throws -> [Data]
+    func makeZone(salt: Data, spaceID: SpaceID) async throws
+    func zoneKeyRecord(salt: Data, spaceID: SpaceID) async throws -> NativeSyncZoneRead
+    func writeZoneKeyRecord(_ record: NativeSyncZoneKeyRecord, spaceID: SpaceID) async throws
+    func grant(for syncID: NativeSyncID, salt: Data, spaceID: SpaceID) async throws -> NativeSyncGrant?
+    func writeGrant(_ grant: NativeSyncGrant, for syncID: NativeSyncID, salt: Data, spaceID: SpaceID) async throws
+    func deleteZones(salts: [Data], spaceID: SpaceID) async throws
+    func upload(_ envelopes: [NativeSyncEnvelope], salt: Data?, spaceID: SpaceID) async throws -> NativeSyncUpload
+    func stored(_ objectID: UUID, salt: Data?, spaceID: SpaceID) async throws -> NativeSyncStored?
+    func replace(_ envelope: NativeSyncEnvelope, over stored: NativeSyncStored?, salt: Data?, spaceID: SpaceID)
+        async throws -> Bool
+    func fetch(salt: Data?, spaceID: SpaceID, after token: Data?) async throws
         -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?)
     func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws
     func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget, includingRecoveryKey: Bool) async throws

@@ -10,6 +10,7 @@ public struct CryptoKitSyncCrypto: NativeSyncCrypto {
 
     private enum Label: String {
         case grant = "veyrandi-sync-grant-1"
+        case zoneKey = "veyrandi-sync-zone-key-seal-1"
         case kitCode = "veyrandi-sync-kit-code-1"
         case copyCheck = "veyrandi-sync-copy-check-1"
         case kitMark = "veyrandi-sync-kit-mark-1"
@@ -67,6 +68,29 @@ public struct CryptoKitSyncCrypto: NativeSyncCrypto {
             return try AES.GCM.open(
                 box, using: SymmetricKey(data: key.bytes), authenticating: envelope.header.authenticatedData)
         } catch { throw NativeSyncError.damaged }
+    }
+
+    public func sealZone(
+        _ key: NativeSyncKey, salt: Data, parents: [NativeSyncParentProof], carried: Data,
+        with kit: NativeSyncRecoveryKit
+    ) throws -> NativeSyncZoneKeyRecord {
+        guard salt.count == 32, parents.count <= NativeSyncParentKey.limit else { throw NativeSyncError.damaged }
+        let sealed = try AES.GCM.seal(
+            key.bytes, using: zoneWrapping(kit, salt: salt), authenticating: Self.zoneData(salt, parents: parents))
+        guard let combined = sealed.combined else { throw NativeSyncError.damaged }
+        return .init(salt: salt, sealed: combined, parents: parents, carried: carried)
+    }
+
+    public func openZone(_ record: NativeSyncZoneKeyRecord, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKey {
+        guard record.salt.count == 32, record.sealed.count == 12 + 32 + 16,
+            record.parents.count <= NativeSyncParentKey.limit
+        else { throw NativeSyncError.damaged }
+        do {
+            let bytes = try AES.GCM.open(
+                AES.GCM.SealedBox(combined: record.sealed), using: zoneWrapping(kit, salt: record.salt),
+                authenticating: Self.zoneData(record.salt, parents: record.parents))
+            return try NativeSyncKey(bytes: bytes)
+        } catch { throw NativeSyncError.wrongRecoveryKit }
     }
 
     public func newGrantKey() throws -> NativeSyncGrantKey {
@@ -187,6 +211,18 @@ public struct CryptoKitSyncCrypto: NativeSyncCrypto {
         HKDF<SHA256>.deriveKey(
             inputKeyMaterial: SymmetricKey(data: kit.code), salt: salt,
             info: Self.keyRecordFormat + Data(kit.spaceID.rawValue.uuidString.utf8), outputByteCount: 32)
+    }
+
+    private func zoneWrapping(_ kit: NativeSyncRecoveryKit, salt: Data) -> SymmetricKey {
+        HKDF<SHA256>.deriveKey(
+            inputKeyMaterial: SymmetricKey(data: kit.code), salt: salt, info: Label.zoneKey.info(kit.spaceID),
+            outputByteCount: 32)
+    }
+
+    private static func zoneData(_ salt: Data, parents: [NativeSyncParentProof]) -> Data {
+        parents.reduce(Data((NativeSyncKeyRecord.zoneFormat + "|").utf8) + salt + [UInt8(parents.count)]) {
+            $0 + $1.salt + $1.proof
+        }
     }
 
     private static func authenticated(_ spaceID: SpaceID, epoch: Int) -> Data {

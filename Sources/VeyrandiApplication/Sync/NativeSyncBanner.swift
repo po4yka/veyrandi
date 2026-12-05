@@ -3,7 +3,7 @@ public enum NativeSyncBanner: Hashable, Sendable {
     case offline(waiting: Int)
     case storageFull(waiting: Int)
     case signedOut
-    case removed
+    case stopped
     case keyReplaced
     case keyMissing
     case cloudKeyUnavailable
@@ -11,8 +11,8 @@ public enum NativeSyncBanner: Hashable, Sendable {
     case cannotSync
 
     public init?(status: NativeSyncStatus, failure: NativeSyncError?) {
-        if failure == .deviceRemoved, !status.enabled { self = .removed; return }
         guard status.enabled else { return nil }
+        if failure == .stopStored { self = .stopped; return }
         if !status.conflicts.isEmpty { self = .needsReview(status.conflicts.count); return }
         guard let banner = Self.banner(for: failure, waiting: status.waitingCommands) else { return nil }
         self = banner

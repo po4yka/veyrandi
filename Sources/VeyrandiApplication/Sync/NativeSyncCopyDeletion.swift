@@ -104,7 +104,7 @@ public actor NativeSyncCopyDeletionService {
     private func reviewedTarget(_ spaceID: SpaceID) async throws -> NativeCloudCopyTarget {
         if let enrolled = try await services.state.copyTarget(spaceID: spaceID) { return enrolled }
         guard let account = try await services.transport.accountIdentity(),
-            let record = try await services.transport.keyRecord(spaceID: spaceID),
+            let record = try await services.transport.accountKeyRecord(spaceID: spaceID)?.activeKey,
             try await services.transport.accountIdentity() == account
         else { throw NativeSyncCopyFailure.denied }
         return .init(account: account, generation: record.generation)
@@ -186,6 +186,12 @@ public actor NativeSyncCopyDeletionService {
         guard !current.localSyncRemoved else { return current }
         var deletion = current
         do {
+            if let pending = try await services.keys.pendingRemoval(spaceID: current.spaceID) {
+                if !pending.stepSixStarted, let salt = pending.newSalt {
+                    try await services.transport.deleteZones(salts: [salt], spaceID: current.spaceID)
+                }
+                try await services.keys.removePendingRemoval(spaceID: current.spaceID)
+            }
             try await services.keys.remove(spaceID: current.spaceID)
             try await services.state.remove(spaceID: current.spaceID, deletingBook: true)
             try await services.state.setCopyTarget(nil, spaceID: current.spaceID)

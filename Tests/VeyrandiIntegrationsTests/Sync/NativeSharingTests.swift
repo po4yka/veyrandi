@@ -593,7 +593,7 @@ extension NativeSharingTests {
         let object = UUID()
         let envelope = try CryptoKitSyncCrypto().seal(
             Data(repeating: 1, count: 16), header: .init(spaceID: records.space, objectID: object, epoch: 9), key: key)
-        _ = await zone.upload([envelope], spaceID: records.space)
+        _ = try await zone.upload([envelope], salt: nil, spaceID: records.space)
         let before = try #require(try await member.state.read(spaceID: records.space)?.token)
         let status = try await member.engine.sync(at: now)
         #expect(status.damaged == 1)

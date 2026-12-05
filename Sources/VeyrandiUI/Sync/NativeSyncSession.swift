@@ -106,13 +106,6 @@ public final class NativeSyncSession {
         }
     }
 
-    public func removeDevice(_ device: NativeSyncDevice) async {
-        await run {
-            try await engine.removeDevice(device.id)
-            publish(try await engine.status())
-        }
-    }
-
     public func versions(of conflict: NativeSyncConflict) async -> NativeSyncConflictVersions? {
         do {
             let versions = try await engine.versions(of: conflict)

@@ -13,11 +13,6 @@ extension NativeSyncEngine {
         let participant: String?
     }
 
-    private struct RemovalRecord: Codable {
-        let device: UUID
-        let removed: Bool
-    }
-
     func announceNow() async {
         do {
             guard let state = try await services.state.read(spaceID: spaceID) else { return }
@@ -34,39 +29,40 @@ extension NativeSyncEngine {
     {
         var state = current
         let (key, epoch) = try newest(ring)
-        guard let grant = try await services.keys.grantKey(spaceID: spaceID) else { throw NativeSyncError.missingKey }
-        let identity = try await services.transport.accountIdentity() ?? ""
-        let account = SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined()
-        let record = DeviceRecord(
-            publicKey: grant.publicKey, syncID: grant.syncID.bytes,
-            entered: try await services.keys.vault(spaceID: spaceID)?.lastCopy?.entered, author: state.deviceID,
-            name: services.device.name, lastSync: instant, account: account,
-            participant: try await services.device.participant())
-        let header = NativeSyncHeader(
-            spaceID: spaceID, objectID: grant.syncID.recordID, epoch: epoch, format: NativeSyncHeader.deviceFormat)
-        let envelope = try services.crypto.seal(try JSONEncoder().encode(record), header: header, key: key)
-        let acknowledged = try await services.transport.upload([envelope], spaceID: spaceID)
-        if acknowledged.contains(header.objectID) {
-            let listed = state.devices.first { $0.id == header.objectID }
-            state.devices =
-                state.devices.filter { $0.id != header.objectID } + [
-                    device(
-                        record, removed: listed?.removed ?? false, owner: identity, listed: true,
-                        firstRead: listed?.firstRead ?? instant)
-                ]
+        let own = try await ownDevice(
+            deviceID: state.deviceID, at: instant,
+            entered: try await services.keys.vault(spaceID: spaceID)?.lastCopy?.entered)
+        let envelope = try deviceEnvelope(own.device, key: key, epoch: epoch)
+        let written = try await services.transport.upload([envelope], salt: state.salt, spaceID: spaceID).written
+        if written.contains(own.device.id) {
+            let listed = state.devices.first { $0.id == own.device.id }
+            var device = own.device
+            device.owner = own.identity
+            device.firstRead = listed?.firstRead ?? instant
+            state.devices = state.devices.filter { $0.id != device.id } + [device]
         }
         return state
     }
 
-    func writeRemoval(of device: UUID, removed: Bool) async throws {
-        let (key, epoch) = try newest(try await keyRing())
+    func ownDevice(deviceID: UUID, at instant: Date, entered: Date?) async throws
+        -> (device: NativeSyncDevice, identity: String)
+    {
+        guard let grant = try await services.keys.grantKey(spaceID: spaceID) else { throw NativeSyncError.missingKey }
+        let identity = try await services.transport.accountIdentity() ?? ""
+        let account = SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined()
+        let device = NativeSyncDevice(
+            publicKey: grant.publicKey, author: deviceID, name: services.device.name, lastSync: instant,
+            entered: entered, account: account, participant: try await services.device.participant())
+        return (device, identity)
+    }
+
+    func deviceEnvelope(_ device: NativeSyncDevice, key: NativeSyncKey, epoch: Int) throws -> NativeSyncEnvelope {
+        let record = DeviceRecord(
+            publicKey: device.publicKey, syncID: device.syncID.bytes, entered: device.entered, author: device.author,
+            name: device.name, lastSync: device.lastSync, account: device.account, participant: device.participant)
         let header = NativeSyncHeader(
-            spaceID: spaceID, objectID: Self.removalID(of: device), epoch: epoch, format: NativeSyncHeader.removalFormat
-        )
-        let body = try JSONEncoder().encode(RemovalRecord(device: device, removed: removed))
-        let acknowledged = try await services.transport.upload(
-            [try services.crypto.seal(body, header: header, key: key)], spaceID: spaceID)
-        guard acknowledged.contains(header.objectID) else { throw NativeSyncError.transport }
+            spaceID: spaceID, objectID: device.id, epoch: epoch, format: NativeSyncHeader.deviceFormat)
+        return try services.crypto.seal(try JSONEncoder().encode(record), header: header, key: key)
     }
 
     func applyDeviceRecords(
@@ -94,38 +90,12 @@ extension NativeSyncEngine {
             state.devices =
                 state.devices.filter { $0.id != id } + [
                     device(
-                        record, removed: previous?.removed ?? false, owner: envelope.creator ?? previous?.owner,
+                        record, owner: envelope.creator ?? previous?.owner,
                         listed: listed, firstRead: previous?.firstRead ?? instant)
                 ]
         }
         for index in state.devices.indices where deleted.contains(state.devices[index].id) {
             state.devices[index].recordDeleted = true
-        }
-        return applyRemovals(envelopes, to: state, ring: ring)
-    }
-
-    private func applyRemovals(
-        _ envelopes: [NativeSyncEnvelope], to current: NativeSyncState, ring: [Int: NativeSyncKey]
-    ) -> NativeSyncState {
-        var state = current
-        for envelope in envelopes where envelope.header.format == NativeSyncHeader.removalFormat {
-            guard let removal = open(RemovalRecord.self, envelope, ring: ring),
-                Self.removalID(of: removal.device) == envelope.header.objectID
-            else {
-                state.unreadable.insert(envelope.header.objectID)
-                continue
-            }
-            let holder = state.holder(of: removal.device)
-            let targets = state.devices.indices.filter {
-                state.devices[$0].author == removal.device && state.devices[$0].owner == holder
-            }
-            guard state.devices.contains(where: { $0.author == removal.device }) else { continue }
-            guard let writer = envelope.writer, let holder, writer == holder, !targets.isEmpty else {
-                state.unreadable.insert(envelope.header.objectID)
-                continue
-            }
-            state.unreadable.remove(envelope.header.objectID)
-            for index in targets { state.devices[index].removed = removal.removed }
         }
         return state
     }
@@ -146,19 +116,12 @@ extension NativeSyncEngine {
         return state
     }
 
-    static func removalID(of device: UUID) -> UUID {
-        var bytes = Array(SHA256.hash(data: Data("veyrandi-sync-removal|\(device.uuidString)".utf8)).prefix(16))
-        bytes[6] = (bytes[6] & 0x0F) | 0x50
-        bytes[8] = (bytes[8] & 0x3F) | 0x80
-        return bytes.withUnsafeBufferPointer { NSUUID(uuidBytes: $0.baseAddress) as UUID }
-    }
-
     private func device(
-        _ record: DeviceRecord, removed: Bool, owner: String?, listed: Bool, firstRead: Date
+        _ record: DeviceRecord, owner: String?, listed: Bool, firstRead: Date
     ) -> NativeSyncDevice {
         .init(
             publicKey: record.publicKey, author: record.author, name: record.name, lastSync: record.lastSync,
-            entered: record.entered, removed: removed, account: record.account, participant: record.participant,
+            entered: record.entered, account: record.account, participant: record.participant,
             owner: owner, listed: listed, firstRead: firstRead)
     }
 

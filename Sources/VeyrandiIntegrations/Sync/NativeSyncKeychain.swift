@@ -47,6 +47,19 @@ public actor NativeSyncKeychain: NativeSyncKeyStore {
 
     public func removeGrantKey(spaceID: SpaceID) throws { try delete(account(spaceID, "grant")) }
 
+    public func pendingRemoval(spaceID: SpaceID) throws -> NativeSyncPendingRemoval? {
+        guard let data = try read(account(spaceID, "removal")) else { return nil }
+        let removal = try JSONDecoder().decode(NativeSyncPendingRemoval.self, from: data)
+        guard removal.format == NativeSyncPendingRemoval.format else { throw NativeSyncError.damaged }
+        return removal
+    }
+
+    public func savePendingRemoval(_ removal: NativeSyncPendingRemoval, spaceID: SpaceID) throws {
+        try write(try JSONEncoder().encode(removal), account: account(spaceID, "removal"))
+    }
+
+    public func removePendingRemoval(spaceID: SpaceID) throws { try delete(account(spaceID, "removal")) }
+
     func slots(_ spaceID: SpaceID) throws -> [(slot: Int, vault: NativeSyncVault)] {
         try (0...1).compactMap { slot in
             guard let data = try read(account(spaceID, "item.\(slot)")) else { return nil }

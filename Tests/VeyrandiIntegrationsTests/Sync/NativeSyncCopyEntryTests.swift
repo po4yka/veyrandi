@@ -30,8 +30,10 @@ struct NativeSyncCopyEntryTests {
     }
 
     private func restore(_ kit: NativeSyncRecoveryKit) async throws {
-        let record = try crypto.seal(try crypto.newKey(), epoch: 1, with: kit)
-        try await cloud.createKeyRecord(record, spaceID: records.space)
+        let key = try crypto.newKey()
+        let record = try crypto.seal(key, epoch: 1, with: kit)
+        await cloud.restore(
+            record, zone: try crypto.sealZone(key, salt: record.salt, parents: [], carried: Data(), with: kit))
     }
 
     private func cloudKey(_ kit: NativeSyncRecoveryKit) async throws -> NativeSyncKey {

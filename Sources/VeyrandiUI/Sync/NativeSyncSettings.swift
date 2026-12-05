@@ -190,10 +190,11 @@
         static func message(_ failure: NativeSyncError) -> LocalizedStringKey {
             switch failure {
             case .accountUnavailable, .cloudRecoveryKeyUnavailable, .cloudCopyRemoved, .transport, .storageFull,
-                .deviceRemoved, .keyReplaced, .operationConflict, .relatedConflict:
+                .keyReplaced, .keyRecordChanged, .operationConflict, .relatedConflict:
                 iCloudMessage(failure)
             case .accessEnded: "You no longer have access to this space. This copy stays on this device."
-            case .alreadyEnabled: "This book is already in iCloud. Join it with its recovery kit."
+            case .alreadyEnabled:
+                "This book is already in iCloud. Join it with its recovery kit, or first delete each copy of it in iCloud."
             case .notEnabled: "iCloud has no copy of this book yet. Turn on sync on the device that has it."
             case .wrongRecoveryKit: "This recovery kit does not open the book. Check the text and try again."
             case .otherBook: "This recovery kit is for another book."
@@ -202,6 +203,10 @@
             case .bookOnThisDevice: "This book is already on this device. Open it in On this device, then join there."
             case .notRebuildable:
                 "This book has records without their full history, so it cannot sync."
+            case .stopStored: "Sync stopped on this device. Your records stay here."
+            case .heldKit: "This recovery kit is not the current kit of this book. Use the current kit."
+            case .removalNotDone: "The device was not removed. The recovery kit that was shown is not valid."
+            case .removalNotComplete: "The removal is not complete. Connect to the internet and try again."
             }
         }
 
@@ -224,10 +229,9 @@
             case .cloudCopyRemoved:
                 "This iCloud account has no copy of this book. Your records stay here. Turn sync off and on to resync."
             case .storageFull: "Your iCloud storage is full. Changes wait on this device until there is space."
-            case .deviceRemoved:
-                "This device was removed from sync. Its records stay here. To sync again, join with the recovery kit."
             case .keyReplaced:
                 "This book has a new key in iCloud. Turn sync off, then join with its new recovery kit."
+            case .keyRecordChanged: "Another device changes the iCloud key of this book. Try again later."
             default: "iCloud is not available now. Your records are saved on this device."
             }
         }

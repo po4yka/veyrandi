@@ -6,26 +6,23 @@ import VeyrandiPersistence
 
 @testable import VeyrandiIntegrations
 
-private actor DeviceRecordFailingCloud: NativeSyncTransport {
+private actor DeviceRecordFailingCloud: NativeSyncCloudForwarding {
     private let cloud: NativeSyncTestCloud
     private var failing = true
     init(_ cloud: NativeSyncTestCloud) { self.cloud = cloud }
     func accountAvailable() async -> Bool { await cloud.accountAvailable() }
     func accountIdentity() async -> String? { await cloud.accountIdentity() }
-    func keyRecord(spaceID: SpaceID) async -> NativeSyncKeyRecord? { await cloud.keyRecord(spaceID: spaceID) }
-    func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) async throws {
-        try await cloud.createKeyRecord(record, spaceID: spaceID)
-    }
-    func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) async throws -> Set<UUID> {
+    nonisolated var forwarded: NativeSyncTestCloud { cloud }
+    func upload(_ envelopes: [NativeSyncEnvelope], salt: Data?, spaceID: SpaceID) async throws -> NativeSyncUpload {
         if failing, envelopes.contains(where: { $0.header.format == NativeSyncHeader.deviceFormat }) {
             throw NativeSyncError.transport
         }
-        return await cloud.upload(envelopes, spaceID: spaceID)
+        return try await cloud.upload(envelopes, salt: salt, spaceID: spaceID)
     }
-    func fetch(spaceID: SpaceID, after token: Data?) async throws
+    func fetch(salt: Data?, spaceID: SpaceID, after token: Data?) async throws
         -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?)
     {
-        try await cloud.fetch(spaceID: spaceID, after: token)
+        try await cloud.fetch(salt: salt, spaceID: spaceID, after: token)
     }
     func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws {
         try await cloud.deleteCloudCopy(spaceID: spaceID, target: target)

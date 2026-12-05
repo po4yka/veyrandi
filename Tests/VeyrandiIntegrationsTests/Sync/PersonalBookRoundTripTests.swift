@@ -44,7 +44,7 @@ struct PersonalBookRoundTripTests {
             #expect(envelope.sealed.range(of: Data("synthetic lunch".utf8)) == nil)
             #expect(envelope.sealed.range(of: Data("synthetic ride".utf8)) == nil)
         }
-        _ = await cloud.upload(envelopes, spaceID: records.space)
+        _ = try await cloud.upload(envelopes, salt: nil, spaceID: records.space)
         for device in [origin, joining] {
             let read = try await device.ledger.read(spaceID: device.space)
             let store = try SwiftDataLedgerRepository(

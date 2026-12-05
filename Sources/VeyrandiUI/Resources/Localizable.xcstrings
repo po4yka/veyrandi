@@ -18,6 +18,23 @@
         }
       }
     },
+    "Another device changes the iCloud key of this book. Try again later." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device changes the iCloud key of this book. Try again later."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое устройство меняет ключ этой книги в iCloud. Повторите позже."
+          }
+        }
+      }
+    },
     "Bank message" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -286,6 +303,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Текст источника"
+          }
+        }
+      }
+    },
+    "Sync stopped on this device" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync stopped on this device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация на этом устройстве остановлена"
+          }
+        }
+      }
+    },
+    "Sync stopped on this device. Your records stay here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync stopped on this device. Your records stay here."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация на этом устройстве остановлена. Ваши записи остаются здесь."
+          }
+        }
+      }
+    },
+    "The device was not removed. The recovery kit that was shown is not valid." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device was not removed. The recovery kit that was shown is not valid."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройство не удалено. Показанный ключ восстановления недействителен."
+          }
+        }
+      }
+    },
+    "The removal is not complete. Connect to the internet and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The removal is not complete. Connect to the internet and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удаление не завершено. Подключитесь к интернету и повторите попытку."
+          }
+        }
+      }
+    },
+    "This book is already in iCloud. Join it with its recovery kit, or first delete each copy of it in iCloud." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This book is already in iCloud. Join it with its recovery kit, or first delete each copy of it in iCloud."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта книга уже есть в iCloud. Подключите её по ключу восстановления или сначала удалите каждую её копию в iCloud."
+          }
+        }
+      }
+    },
+    "This recovery kit is not the current kit of this book. Use the current kit." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This recovery kit is not the current kit of this book. Use the current kit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот ключ восстановления не текущий для этой книги. Используйте текущий ключ."
           }
         }
       }
@@ -26656,22 +26775,6 @@
         }
       }
     },
-    "It stops sync and deletes its keys when it next connects." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It stops sync and deletes its keys when it next connects."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "При следующем подключении оно прекратит синхронизацию и удалит свои ключи."
-          }
-        }
-      }
-    },
     "Item" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -43441,22 +43544,6 @@
         }
       }
     },
-    "Remove this device?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove this device?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удалить это устройство?"
-          }
-        }
-      }
-    },
     "Remove this envelope?" : {
       "comment" : "Title of the confirmation before an envelope is removed.",
       "extractionState" : "manual",
@@ -49799,22 +49886,6 @@
         }
       }
     },
-    "Someone who has it can ignore this and keep reading and changing this space." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Someone who has it can ignore this and keep reading and changing this space."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тот, у кого оно, может это проигнорировать и дальше читать и менять это пространство."
-          }
-        }
-      }
-    },
     "Source" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -55755,23 +55826,6 @@
         }
       }
     },
-    "This book is already in iCloud. Join it with its recovery kit." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This book is already in iCloud. Join it with its recovery kit."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Эта книга уже есть в iCloud. Подключите её по ключу восстановления."
-          }
-        }
-      }
-    },
     "This book is already on this device. Open it in On this device, then join there." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -55968,38 +56022,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Только это устройство"
-          }
-        }
-      }
-    },
-    "This device was removed from sync" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This device was removed from sync"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это устройство удалено из синхронизации"
-          }
-        }
-      }
-    },
-    "This device was removed from sync. Its records stay here. To sync again, join with the recovery kit." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This device was removed from sync. Its records stay here. To sync again, join with the recovery kit."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это устройство удалено из синхронизации. Его операции остаются здесь. Чтобы снова синхронизировать, подключитесь с ключом восстановления."
           }
         }
       }

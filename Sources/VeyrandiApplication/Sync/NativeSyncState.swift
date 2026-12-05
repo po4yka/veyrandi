@@ -7,7 +7,6 @@ public struct NativeSyncDevice: Hashable, Sendable, Identifiable, Codable {
     public let name: String
     public let lastSync: Date
     public let entered: Date?
-    public var removed: Bool
     public let account: String
     public let participant: String?
     public var owner: String?
@@ -18,7 +17,7 @@ public struct NativeSyncDevice: Hashable, Sendable, Identifiable, Codable {
     public var id: UUID { syncID.recordID }
 
     public init(
-        publicKey: Data, author: UUID, name: String, lastSync: Date, entered: Date? = nil, removed: Bool = false,
+        publicKey: Data, author: UUID, name: String, lastSync: Date, entered: Date? = nil,
         account: String, participant: String? = nil, owner: String? = nil, listed: Bool = true,
         firstRead: Date? = nil, recordDeleted: Bool = false
     ) {
@@ -28,7 +27,6 @@ public struct NativeSyncDevice: Hashable, Sendable, Identifiable, Codable {
         self.name = name
         self.lastSync = lastSync
         self.entered = entered
-        self.removed = removed
         self.account = account
         self.participant = participant
         self.owner = owner
@@ -70,19 +68,21 @@ public struct NativeSyncState: Hashable, Sendable {
     public var lastSync: Date?
     public var deviceID: UUID
     public var devices: [NativeSyncDevice]
-    public var clearedRemoval: Bool
+    public var awaiting: [NativeSyncDevice]
+    public var contested: Set<UUID>
     public var keyWaits: [Int: Int]
     public var salt: Data?
 
     public init(
         uploaded: Set<UUID> = [], received: Set<UUID> = [], unreadable: Set<UUID> = [], token: Data? = nil,
         held: [NativeSyncCommand] = [], conflicts: [NativeSyncConflict] = [], dismissed: Set<UUID> = [],
-        lastSync: Date? = nil, deviceID: UUID = UUID(), devices: [NativeSyncDevice] = [], clearedRemoval: Bool = false,
-        keyWaits: [Int: Int] = [:], salt: Data? = nil
+        lastSync: Date? = nil, deviceID: UUID = UUID(), devices: [NativeSyncDevice] = [], awaiting: [NativeSyncDevice] = [],
+        contested: Set<UUID> = [], keyWaits: [Int: Int] = [:], salt: Data? = nil
     ) {
         self.salt = salt
         self.keyWaits = keyWaits
-        self.clearedRemoval = clearedRemoval
+        self.awaiting = awaiting
+        self.contested = contested
         self.deviceID = deviceID
         self.devices = devices
         self.uploaded = uploaded
@@ -109,6 +109,7 @@ public struct NativeSyncStatus: Hashable, Sendable {
     public let conflicts: [NativeSyncConflict]
     public let lastSync: Date?
     public let damaged: Int
+    public let contested: Int
     public let devices: [NativeSyncDevice]
     public let deviceID: UUID?
     public let authors: [UUID: String]
@@ -118,7 +119,7 @@ public struct NativeSyncStatus: Hashable, Sendable {
 
     public init(
         enabled: Bool, waitingEvents: Set<UUID>, waitingCommands: Int, conflicts: [NativeSyncConflict],
-        lastSync: Date?, damaged: Int, devices: [NativeSyncDevice] = [], deviceID: UUID? = nil,
+        lastSync: Date?, damaged: Int, contested: Int = 0, devices: [NativeSyncDevice] = [], deviceID: UUID? = nil,
         authors: [UUID: String] = [:]
     ) {
         self.devices = devices
@@ -130,6 +131,7 @@ public struct NativeSyncStatus: Hashable, Sendable {
         self.conflicts = conflicts
         self.lastSync = lastSync
         self.damaged = damaged
+        self.contested = contested
     }
 
     public var ownParticipant: String? {
