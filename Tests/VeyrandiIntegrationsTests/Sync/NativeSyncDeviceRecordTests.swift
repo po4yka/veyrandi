@@ -59,11 +59,10 @@ struct NativeSyncDeviceRecordTests {
         #expect(await first.keys.vault(spaceID: records.space)?.firstRead(of: added.syncID) == added.firstRead)
     }
 
-    @Test func anAuthorOfAnotherAccountStaysWithItsFirstAccount() async throws {
+    @Test func anAuthorThatTwoAccountsClaimNamesNoParticipant() async throws {
         let (first, second, kit) = try await pair()
         let other = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Synthetic editor")
         defer { first.remove(); second.remove(); other.remove() }
-        let before = try await first.engine.status()
         await cloud.signIn("account-b")
         let impostor = NativeSyncEngine(
             spaceID: records.space,
@@ -75,13 +74,13 @@ struct NativeSyncDeviceRecordTests {
         _ = try await impostor.sync(at: records.start.addingTimeInterval(300))
         await cloud.signIn("account-a")
         let status = try await first.engine.sync(at: records.start.addingTimeInterval(360))
-        let forged = try #require(await other.keys.grantKey(spaceID: records.space)).syncID.recordID
         let state = try #require(try await first.state.read(spaceID: records.space))
-        #expect(state.unreadable.contains(forged))
-        #expect(!state.devices.contains { $0.id == forged })
-        #expect(status.damaged > before.damaged)
-        #expect(status.authors[second.deviceID] == before.authors[second.deviceID])
+        #expect(state.contestedAuthors == [second.deviceID])
+        #expect(status.authors[second.deviceID] == nil)
+        #expect(!status.authors.values.contains("spoofed-participant"))
         #expect(!status.devices.contains { $0.name == "Synthetic editor" })
+        try await first.engine.removeDevice(try await second.recordID())
+        #expect(try await second.engine.sync(at: records.start.addingTimeInterval(420)).enabled)
     }
 
     @Test func deletedDeviceRecord() async throws {

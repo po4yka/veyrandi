@@ -52,6 +52,13 @@ public struct NativeSyncDeviceIdentity: Sendable {
 }
 
 public struct NativeSyncState: Hashable, Sendable {
+    public var contestedAuthors: Set<UUID> {
+        Set(
+            Dictionary(grouping: devices, by: \.author).filter { _, group in
+                group.count > 1 && (group.contains { $0.owner == nil } || Set(group.compactMap(\.owner)).count > 1)
+            }.keys)
+    }
+
     public var uploaded: Set<UUID>
     public var received: Set<UUID>
     public var unreadable: Set<UUID>

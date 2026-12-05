@@ -125,6 +125,7 @@ public actor NativeSyncEngine {
         let local = try await ledger().journalEvents(spaceID: spaceID)
         let waiting = local.filter { !state.uploaded.contains($0.operationID) }
         let ownID = try await services.keys.grantKey(spaceID: spaceID)?.syncID.recordID
+        let contested = state.contestedAuthors
         let own = state.devices.first { $0.id == ownID }?.account
         return .init(
             enabled: true, waitingEvents: waiting.reduce(into: []) { $0.formUnion($1.events) },
@@ -135,7 +136,9 @@ public actor NativeSyncEngine {
                 .sorted { ($0.id == ownID ? 0 : 1, $0.name) < ($1.id == ownID ? 0 : 1, $1.name) },
             deviceID: ownID,
             authors: state.devices.reduce(into: [:]) { authors, device in
-                if let participant = device.participant { authors[device.author] = participant }
+                if let participant = device.participant, !contested.contains(device.author) {
+                    authors[device.author] = participant
+                }
             })
     }
 
