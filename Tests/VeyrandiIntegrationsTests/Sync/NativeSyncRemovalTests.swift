@@ -21,7 +21,8 @@ struct NativeSyncRemovalTests {
         _ = try await first.engine.sync(at: at(1))
         var all = [first]
         for index in 1..<count {
-            let next = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Synthetic device \(index + 1)")
+            let next = try NativeSyncTestDevice(
+                space: records.space, cloud: cloud, name: "Synthetic device \(index + 1)")
             try await next.engine.join(kit)
             _ = try await next.engine.sync(at: at(Double(index) * 10))
             all.append(next)
@@ -41,12 +42,40 @@ struct NativeSyncRemovalTests {
         return (kit, try await owner.engine.completeRemoval())
     }
 
+    private struct EnteredRecord: Encodable {
+        let publicKey: Data
+        let syncID: Data
+        let entered: Date?
+        let author: UUID
+        let name: String
+        let lastSync: Date
+        let account: String
+        let participant: String?
+    }
+
+    func confirm(_ device: NativeSyncTestDevice, in copy: NativeSyncTestDevice, at instant: Date) async throws {
+        let crypto = CryptoKitSyncCrypto()
+        let grant = try #require(await device.keys.grantKey(spaceID: records.space))
+        let body = try JSONEncoder().encode(
+            EnteredRecord(
+                publicKey: grant.publicKey, syncID: grant.syncID.bytes, entered: instant, author: UUID(),
+                name: "Synthetic iPad", lastSync: instant, account: "digest", participant: nil))
+        let key = try #require(try await copy.keys.key(spaceID: records.space))
+        let envelope = try crypto.seal(
+            body,
+            header: .init(
+                spaceID: records.space, objectID: grant.syncID.recordID, epoch: 1,
+                format: NativeSyncHeader.deviceFormat),
+            key: key)
+        try await cloud.write(envelope, salt: try await salt(of: copy))
+    }
+
     func salt(of device: NativeSyncTestDevice) async throws -> Data {
         try #require(try await device.state.read(spaceID: records.space)?.salt)
     }
 
     func syncID(of device: NativeSyncTestDevice) async throws -> NativeSyncID {
-        try #require(try await device.keys.grantKey(spaceID: records.space)).syncID
+        try #require(await device.keys.grantKey(spaceID: records.space)).syncID
     }
 
     func expense(on device: NativeSyncTestDevice, at seconds: Double) async throws -> UUID {
@@ -202,14 +231,12 @@ struct NativeSyncRemovalTests {
     @Test func devicesThatDidNotConfirm() async throws {
         let (all, _) = try await devices(3)
         defer { all.forEach { $0.remove() } }
-        let (kit, result) = try await remove([all[1]], on: all[0])
+        let (_, result) = try await remove([all[1]], on: all[0])
         let staying = try await all[2].recordID()
         #expect(result.unconfirmed.map(\.id) == [staying])
         _ = try await all[0].engine.sync(at: at(300))
         #expect(try await all[0].engine.unconfirmedDevices().map(\.id) == [staying])
-        try await all[2].engine.disable()
-        try await all[2].engine.join(kit.kit)
-        _ = try await all[2].engine.sync(at: at(310))
+        try await confirm(all[2], in: all[0], at: at(310))
         _ = try await all[0].engine.sync(at: at(320))
         #expect(try await all[0].engine.unconfirmedDevices().isEmpty)
         await cloud.deleteRecord(staying)
@@ -249,7 +276,7 @@ struct NativeSyncRemovalTests {
     @Test func removalThatStartsDuringAStop() async throws {
         let (all, _) = try await devices(2)
         defer { all.forEach { $0.remove() } }
-        var vault = try #require(try await all[0].keys.vault(spaceID: records.space))
+        var vault = try #require(await all[0].keys.vault(spaceID: records.space))
         vault.stop = .init(reason: .otherKeyRecord, storedAt: at(150))
         try await all[0].keys.write(vault)
         let change = await cloud.change

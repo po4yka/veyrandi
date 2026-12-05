@@ -48,7 +48,7 @@ struct NativeSyncBannerTests {
     }
 
     @Test("A device with a stored stop shows that sync stopped")
-    func stopped() {
+    func storedStop() {
         #expect(NativeSyncBanner(status: status(), failure: .stopStored) == .stopped)
         #expect(NativeSyncBanner(status: .off, failure: .stopStored) == nil)
     }

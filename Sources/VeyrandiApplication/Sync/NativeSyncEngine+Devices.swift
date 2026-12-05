@@ -32,7 +32,7 @@ extension NativeSyncEngine {
         let own = try await ownDevice(
             deviceID: state.deviceID, at: instant,
             entered: try await services.keys.vault(spaceID: spaceID)?.lastCopy?.entered)
-        let envelope = try deviceEnvelope(own.device, key: key, epoch: epoch)
+        let envelope = try deviceEnvelope(own.device, entered: own.device.entered, key: key, epoch: epoch)
         let written = try await services.transport.upload([envelope], salt: state.salt, spaceID: spaceID).written
         if written.contains(own.device.id) {
             let listed = state.devices.first { $0.id == own.device.id }
@@ -56,9 +56,11 @@ extension NativeSyncEngine {
         return (device, identity)
     }
 
-    func deviceEnvelope(_ device: NativeSyncDevice, key: NativeSyncKey, epoch: Int) throws -> NativeSyncEnvelope {
+    func deviceEnvelope(
+        _ device: NativeSyncDevice, entered: Date?, key: NativeSyncKey, epoch: Int
+    ) throws -> NativeSyncEnvelope {
         let record = DeviceRecord(
-            publicKey: device.publicKey, syncID: device.syncID.bytes, entered: device.entered, author: device.author,
+            publicKey: device.publicKey, syncID: device.syncID.bytes, entered: entered, author: device.author,
             name: device.name, lastSync: device.lastSync, account: device.account, participant: device.participant)
         let header = NativeSyncHeader(
             spaceID: spaceID, objectID: device.id, epoch: epoch, format: NativeSyncHeader.deviceFormat)

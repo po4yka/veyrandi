@@ -170,7 +170,8 @@ struct NativeSyncTurnOnTests {
         let left = try await zoneRecord(of: firstKit)
         let (named, namedZone, _) = try copy()
         await cloud.setZone(named.salt, key: namedZone)
-        let (moved, movedZone, kit) = try copy(parents: [try .init(salt: named.salt, proof: Data(repeating: 9, count: 32))])
+        let parent = try NativeSyncParentProof(salt: named.salt, proof: Data(repeating: 9, count: 32))
+        let (moved, movedZone, kit) = try copy(parents: [parent])
         await cloud.restore(moved, zone: movedZone)
         try await first.engine.join(kit)
         #expect(try await first.engine.earlierCopies() == 1)
@@ -194,7 +195,8 @@ struct NativeSyncTurnOnTests {
     }
 
     @Test func aZoneKeyRecordOpensOnlyWithItsKitAndItsParentList() throws {
-        let (_, zone, kit) = try copy(parents: [try .init(salt: Data(repeating: 4, count: 32), proof: Data(repeating: 5, count: 32))])
+        let parent = try NativeSyncParentProof(salt: Data(repeating: 4, count: 32), proof: Data(repeating: 5, count: 32))
+        let (_, zone, kit) = try copy(parents: [parent])
         #expect(throws: Never.self) { try crypto.openZone(zone, with: kit) }
         #expect(throws: NativeSyncError.wrongRecoveryKit) {
             try crypto.openZone(zone, with: try crypto.newRecoveryKit(spaceID: records.space))

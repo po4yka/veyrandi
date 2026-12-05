@@ -63,7 +63,7 @@ struct NativeSyncRemovalResumeTests {
         #expect(await cloud.key == account)
         #expect(!(await cloud.zoneSalts(spaceID: space)).contains(newSalt))
         #expect(try await all[0].engine.pendingRemoval() == nil)
-        let vault = try #require(try await all[0].keys.vault(spaceID: space))
+        let vault = try #require(await all[0].keys.vault(spaceID: space))
         #expect(vault.held(kitMark: CryptoKitSyncCrypto().kitMark(of: kit.kit)))
         #expect(try await all[0].engine.sync(at: base.at(300)).enabled)
     }
@@ -114,12 +114,12 @@ struct NativeSyncRemovalResumeTests {
     @Test func removalThatContinuesDuringAStop() async throws {
         let (all, _, pending) = try await interrupted()
         defer { all.forEach { $0.remove() } }
-        var vault = try #require(try await all[0].keys.vault(spaceID: space))
+        var vault = try #require(await all[0].keys.vault(spaceID: space))
         vault.stop = .init(reason: .otherKeyRecord, storedAt: base.at(250))
         try await all[0].keys.write(vault)
         _ = try await all[0].engine.sync(at: base.at(300))
         #expect(try await all[0].engine.pendingRemoval() == nil)
-        #expect(try await all[0].keys.vault(spaceID: space)?.stop == nil)
+        #expect(await all[0].keys.vault(spaceID: space)?.stop == nil)
         #expect(await cloud.key == pending.made?.account)
     }
 

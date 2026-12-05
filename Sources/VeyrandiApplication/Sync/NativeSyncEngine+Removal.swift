@@ -176,7 +176,9 @@ extension NativeSyncEngine {
         let own = try await ownDevice(
             deviceID: try await services.state.read(spaceID: spaceID)?.deviceID ?? services.device.id ?? UUID(),
             at: Date(), entered: Date())
-        let records = try ([own.device] + made.remaining).map { try deviceEnvelope($0, key: key, epoch: 1) }
+        let records =
+            try [deviceEnvelope(own.device, entered: own.device.entered, key: key, epoch: 1)]
+            + made.remaining.map { try deviceEnvelope($0, entered: nil, key: key, epoch: 1) }
         let written = try await services.transport.upload(records, salt: salt, spaceID: spaceID).written
         guard written.contains(own.device.id) else { throw NativeSyncError.transport }
         for device in made.granted {

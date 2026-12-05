@@ -135,7 +135,7 @@ struct NativeSyncDeviceRecordTests {
         #expect(status.enabled)
         #expect(status.devices.map(\.name) == ["Synthetic iPhone"])
         let editorID = try await editor.recordID()
-        let editorSyncID = try #require(try await editor.keys.grantKey(spaceID: records.space)).syncID
+        let editorSyncID = try #require(await editor.keys.grantKey(spaceID: records.space)).syncID
         #expect(try await first.engine.startRemoval().devices.isEmpty)
         _ = try await first.engine.makeRemoval(removing: [editorID], grants: true)
         _ = try await first.engine.completeRemoval()
@@ -162,7 +162,8 @@ struct NativeSyncDeviceRecordTests {
                 spaceID: records.space, objectID: target.syncID.recordID, epoch: 1,
                 format: NativeSyncHeader.deviceFormat),
             key: key)
-        _ = await cloud.upload([envelope], spaceID: records.space)
+        let salt = await first.keys.vault(spaceID: records.space)?.lastCopy?.salt
+        try await cloud.write(envelope, salt: salt)
         let status = try await first.engine.sync(at: records.start.addingTimeInterval(240))
         #expect(status.damaged == 1)
         #expect(!status.devices.contains { $0.name == "Forged" || $0.publicKey == forgedKey.publicKey })

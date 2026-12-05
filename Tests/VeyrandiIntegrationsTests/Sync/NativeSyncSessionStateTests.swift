@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiApplication
+import VeyrandiCore
 import VeyrandiUI
 
 @MainActor
@@ -31,9 +32,9 @@ struct NativeSyncSessionStateTests {
         await owner.sync()
         let tabletID = try await tablet.device.recordID()
         let held = try await tablet.device.book().events.count
-        _ = try await phone.engine.startRemoval()
-        _ = try await phone.engine.makeRemoval(removing: [tabletID], grants: true)
-        _ = try await phone.engine.completeRemoval()
+        _ = try await phone.device.engine.startRemoval()
+        _ = try await phone.device.engine.makeRemoval(removing: [tabletID], grants: true)
+        _ = try await phone.device.engine.completeRemoval()
         await owner.sync()
         #expect(owner.failure == nil && !owner.busy)
         #expect(!owner.status.devices.contains { $0.id == tabletID })

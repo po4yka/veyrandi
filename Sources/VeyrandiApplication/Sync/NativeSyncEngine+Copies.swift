@@ -23,7 +23,8 @@ extension NativeSyncEngine {
 
     private func earlierZones() async throws -> [Data] {
         guard let vault = try await services.keys.vault(spaceID: spaceID) else { return [] }
-        let earlier = Set(vault.leftCopies.map(\.salt) + vault.otherCopies).subtracting([vault.lastCopy?.salt].compactMap(\.self))
+        let earlier = Set(vault.leftCopies.map(\.salt) + vault.otherCopies)
+            .subtracting([vault.lastCopy?.salt].compactMap(\.self))
         return try await services.transport.zoneSalts(spaceID: spaceID).filter(earlier.contains)
     }
 }

@@ -98,7 +98,8 @@ actor NativeSyncTestCloud: NativeSyncTransport {
     }
     func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget, includingRecoveryKey: Bool) throws -> Bool {
         if let holdsFailure { throw holdsFailure }
-        return (hasZone && dataSalt.map { NativeSyncKeyRecord(salt: $0, sealed: Data()).generation } == target.generation)
+        let generation = dataSalt.map { NativeSyncKeyRecord(salt: $0, sealed: Data()).generation }
+        return (hasZone && generation == target.generation)
             || (includingRecoveryKey && key?.generation == target.generation)
     }
     private(set) var account = "account-a"
@@ -260,7 +261,9 @@ extension NativeSyncCloudForwarding {
         _ key: NativeSyncKeyRecord, phase: NativeSyncPhase, over read: NativeSyncAccountRecord?, spaceID: SpaceID
     ) async throws { try await forwarded.saveAccountKeyRecord(key, phase: phase, over: read, spaceID: spaceID) }
     func zoneSalts(spaceID: SpaceID) async throws -> [Data] { await forwarded.zoneSalts(spaceID: spaceID) }
-    func makeZone(salt: Data, spaceID: SpaceID) async throws { try await forwarded.makeZone(salt: salt, spaceID: spaceID) }
+    func makeZone(salt: Data, spaceID: SpaceID) async throws {
+        try await forwarded.makeZone(salt: salt, spaceID: spaceID)
+    }
     func zoneKeyRecord(salt: Data, spaceID: SpaceID) async throws -> NativeSyncZoneRead {
         await forwarded.zoneKeyRecord(salt: salt, spaceID: spaceID)
     }

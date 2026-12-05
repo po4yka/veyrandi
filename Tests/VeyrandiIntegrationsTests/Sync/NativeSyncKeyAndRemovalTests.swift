@@ -130,7 +130,8 @@ struct NativeSyncKeyAndRemovalTests {
         try await second.commit([.event(try records.expense("12.50"))], at: records.start.addingTimeInterval(150))
         let uploaded = try #require(try await second.state.read(spaceID: records.space)).uploaded
         let operation = try #require(
-            try await second.ledger.syncCommands(spaceID: records.space, excluding: uploaded).first?.command.operationID)
+            try await second.ledger.syncCommands(spaceID: records.space, excluding: uploaded)
+                .first?.command.operationID)
         _ = try await first.engine.startRemoval(at: records.start.addingTimeInterval(170))
         _ = try await first.engine.makeRemoval(removing: [try await second.recordID()], grants: true)
         _ = try await first.engine.completeRemoval()

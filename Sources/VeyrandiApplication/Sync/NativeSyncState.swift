@@ -76,7 +76,8 @@ public struct NativeSyncState: Hashable, Sendable {
     public init(
         uploaded: Set<UUID> = [], received: Set<UUID> = [], unreadable: Set<UUID> = [], token: Data? = nil,
         held: [NativeSyncCommand] = [], conflicts: [NativeSyncConflict] = [], dismissed: Set<UUID> = [],
-        lastSync: Date? = nil, deviceID: UUID = UUID(), devices: [NativeSyncDevice] = [], awaiting: [NativeSyncDevice] = [],
+        lastSync: Date? = nil, deviceID: UUID = UUID(), devices: [NativeSyncDevice] = [],
+        awaiting: [NativeSyncDevice] = [],
         contested: Set<UUID> = [], keyWaits: [Int: Int] = [:], salt: Data? = nil
     ) {
         self.salt = salt

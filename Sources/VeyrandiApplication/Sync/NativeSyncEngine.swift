@@ -120,15 +120,13 @@ public actor NativeSyncEngine {
     }
 
     public func disable() async throws {
-        try await queue.run {
-            do {
-                try await self.settleRemoval()
-            } catch NativeSyncError.removalNotDone {
-                try await self.stopped()
-                throw NativeSyncError.removalNotDone
-            }
-            try await self.stopped()
+        do {
+            try await settleRemoval()
+        } catch NativeSyncError.removalNotDone {
+            try await stopped()
+            throw NativeSyncError.removalNotDone
         }
+        try await stopped()
     }
 
     func stopped() async throws {
@@ -444,7 +442,8 @@ extension NativeSyncEngine {
                 if let current = stored?.envelope, current.header.objectID == id, open(current, ring: ring) != nil {
                     replaced = true
                 } else {
-                    replaced = try await services.transport.replace(envelope, over: stored, salt: salt, spaceID: spaceID)
+                    replaced = try await services.transport.replace(
+                        envelope, over: stored, salt: salt, spaceID: spaceID)
                 }
             }
             if replaced { written.insert(id) } else { contested.insert(id) }
