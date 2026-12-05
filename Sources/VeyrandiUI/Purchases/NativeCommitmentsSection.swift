@@ -31,6 +31,7 @@
         }
 
         @PurchaseText private var text
+        @Figures private var figures
 
         private var visible: [NativeSpendingCommitment] {
             session.book.commitments.filter { !$0.isDeleted(at: Date()) }
@@ -91,6 +92,18 @@
                 commitment, at: Date(), read: read, rates: currency?.value?.activeRates, today: today)
         }
 
+        private func capAmount(_ money: Money, hours: ExactRational?, as meaning: NativeFigure.Meaning) -> (
+            shown: String, spoken: String
+        ) {
+            if let hours, let time = figures.text(NativeFigure(.hours(hours), as: meaning)) { return time }
+            return (text.money(money), text.money(money))
+        }
+
+        private func capTime(_ status: NativeCapStatus) -> NativeCapTime? {
+            guard let basis = figures.basis, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            return status.time(in: basis, today: today)
+        }
+
         @ViewBuilder private func overRecords(_ commitment: NativeSpendingCommitment) -> some View {
             if let status = capProgress(commitment), let over = status.over,
                 case .cap(let category, _, let limit)? = commitment.effectiveRule(at: Date()), let book = ledger.book
@@ -101,7 +114,9 @@
                         eventIDs: Set(NativePurchaseChecks.records(input, ledger: book, in: status.period)),
                         title: "Source records")
                 } label: {
-                    Text.shell("Over by \(text.money(over)) (actual)").font(.footnote)
+                    let amount = capAmount(over, hours: capTime(status)?.over, as: .cost)
+                    Text.shell("Over by \(amount.shown) (actual)").font(.footnote)
+                        .accessibilityLabel(Text.shell("Over by \(amount.spoken) (actual)"))
                 }
                 .accessibilityIdentifier("native.purchases.commitment.records")
             }
@@ -112,9 +127,14 @@
                 if status.over != nil {
                     EmptyView()
                 } else if let left = status.left {
-                    Text.shell("\(text.money(left)) left").font(.footnote)
+                    let time = capTime(status)
+                    let shown = capAmount(left, hours: time?.left, as: .level)
+                    Text.shell("\(shown.shown) left").font(.footnote)
+                        .accessibilityLabel(Text.shell("\(shown.spoken) left"))
                     if let over = status.forecastOver {
-                        Text.shell("Forecast over by \(text.money(over))").font(.footnote)
+                        let amount = capAmount(over, hours: time?.forecastOver, as: .cost)
+                        Text.shell("Forecast over by \(amount.shown)").font(.footnote)
+                            .accessibilityLabel(Text.shell("Forecast over by \(amount.spoken)"))
                     } else if case .missingRate(let rate)? = status.forecast {
                         NativeCheckGapText.forecast(rate, text).font(.footnote)
                     }

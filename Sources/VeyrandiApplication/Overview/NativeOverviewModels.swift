@@ -61,6 +61,8 @@ public struct NativeOverviewWeek: Hashable, Sendable {
     public let days: [NativeOverviewDay]
     public let categories: [NativeOverviewCategory]
     public let isEstimated: Bool
+    public let life: NativeLifeTimeReportParts
+    public let previousLife: NativeLifeTimeReportParts
 }
 
 public struct NativeOverviewUpcoming: Hashable, Sendable {

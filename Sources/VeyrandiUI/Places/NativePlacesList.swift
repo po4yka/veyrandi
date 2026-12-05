@@ -8,6 +8,7 @@
         let access: NativeLocationAccess
         let session: NativePlacesSession
         @Environment(\.locale) private var locale
+        @Figures private var figures
 
         var body: some View {
             List {
@@ -35,7 +36,9 @@
 
         private func row(_ place: NativePlaceRow) -> some View {
             LabeledContent {
-                OverviewAmount(money: OverviewPresentation.money(place.total), estimated: place.isEstimated)
+                OverviewAmount(
+                    money: OverviewPresentation.money(place.total), estimated: place.isEstimated,
+                    time: figures.spending(place.life, estimated: place.isEstimated))
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: place.name)
@@ -54,6 +57,7 @@
 
     struct NativePlacesNotOnMapPage: View {
         let report: NativePlacesReport
+        @Figures private var figures
 
         var body: some View {
             LumenList {
@@ -80,7 +84,9 @@
             Section {
                 NavigationLink(value: ShellRoute.analytics(.placesRecords(source))) {
                     LabeledContent {
-                        OverviewAmount(money: OverviewPresentation.money(value.total), estimated: value.isEstimated)
+                        OverviewAmount(
+                            money: OverviewPresentation.money(value.total), estimated: value.isEstimated,
+                            time: figures.spending(value.life, estimated: value.isEstimated))
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             title
@@ -184,6 +190,7 @@
         let session: NativeAnalyticsSession
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
 
         var body: some View {
             NavigationLink(value: ShellRoute.analytics(.places)) {
@@ -202,7 +209,9 @@
             guard !hidden, let money = OverviewPresentation.money(report.total) else {
                 return Text.shell("\(period) · \(report.places.count) places")
             }
-            let amount = NativeAnalyticsText.amount(money, estimated: report.isEstimated, locale: locale)
+            let amount =
+                figures.spending(report.life, estimated: report.isEstimated)?.shown
+                ?? NativeAnalyticsText.amount(money, estimated: report.isEstimated, locale: locale)
             return Text.shell("\(period) · \(amount) spent at \(report.places.count) places")
         }
     }

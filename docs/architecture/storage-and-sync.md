@@ -197,7 +197,10 @@ commands under the new key. A member of a shared book is not checked this way: a
 link secret does not open the key record, and iCloud ends the access of a member
 when the zone goes. The download comes before the upload, so a removed device reads
 its removal before it sends a command. A fetch that fails stops the sync before
-the upload, and the commands wait.
+the upload, and the commands wait. The accepted device removal design replaces
+the key check with a stop and a notice, and the removal record with a new copy;
+its implementation is in progress
+([Device removal](security-and-recovery.md#device-removal)).
 
 A record of a key epoch that the device has no key for stays counted as
 unreadable. It holds the change token for three syncs of that epoch

@@ -166,7 +166,7 @@ new copy accepts (design.md, decision 1).
   the question and the notice on the other devices, the 16 characters of the sync ID, and the kit
   code in "Show recovery kit", on iPhone, iPad, and Mac. English and Russian strings. Apply the
   screen text test of `DESIGN.md` section 1.
-- [ ] 4.2 Update `docs/architecture/security-and-recovery.md`: the construction, the anchor, and
+- [x] 4.2 Update `docs/architecture/security-and-recovery.md`: the construction, the anchor, and
   the limits; remove "It is not a key rotation".
 
 ## 5. Checks

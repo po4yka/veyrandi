@@ -33,6 +33,14 @@ struct FigureRenderer {
     )? {
         day.flatMap { text(NativeFigure(.dated(money, $0), as: meaning)) }
     }
+
+    func spending(_ reports: NativeLifeTimeReportParts..., estimated: Bool) -> (shown: String, spoken: String)? {
+        guard let basis else { return nil }
+        let hours = reports.reduce(ExactRational?.some(.zero)) { NativeLifeTime.sum($0, basis.expense($1)?.expense) }
+        guard let time = hours.flatMap({ text(NativeFigure(.hours($0), as: .level)) }) else { return nil }
+        guard estimated else { return time }
+        return ("\u{2248}\u{00A0}" + time.shown, Localizer(locale: locale)("About \(time.spoken)"))
+    }
 }
 
 @propertyWrapper

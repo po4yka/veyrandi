@@ -8,8 +8,8 @@
         let wait: NativePurchaseWait
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
-        @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @PurchaseText private var text
         @State private var goal: EntityID<SavingsGoal>?
         @State private var route: NativeMoveToGoalRoute?
         @State private var opened: NativeMoveToGoalRoute?
@@ -17,9 +17,10 @@
         var body: some View {
             Section {
                 if let moved = wait.movedToGoal {
+                    let amount = text.amount(moved.amount, as: .level)
                     LabeledContent {
-                        Text(verbatim: NativePurchaseText(locale: locale, hidden: hidden).money(moved.amount))
-                            .monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                        Text(verbatim: amount.shown).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                            .accessibilityLabel(Text(verbatim: amount.spoken))
                     } label: {
                         Text.shell("Moved to goal")
                     }

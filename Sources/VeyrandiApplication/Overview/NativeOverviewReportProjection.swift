@@ -102,6 +102,7 @@ extension NativeOverviewReportProjection {
             categories: categories(report: current, book: read.ledger),
             isEstimated: NativeOverviewQualification.usesConversion(
                 current.rows + last.rows, currency: query.reportingCurrency)
-                || [total, prior].compactMap { $0 }.contains(where: NativeOverviewQualification.wasRounded))
+                || [total, prior].compactMap { $0 }.contains(where: NativeOverviewQualification.wasRounded),
+            life: .init(report: current), previousLife: .init(report: last))
     }
 }

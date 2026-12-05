@@ -19,6 +19,7 @@ public struct NativePlaceRow: Hashable, Sendable, Identifiable {
     public let category: LeadingCategory?
     public let hasOtherCategories: Bool
     public let events: [EntityID<LedgerEvent>]
+    public let life: NativeLifeTimeReportParts
 }
 
 public struct NativePlacesUnmapped: Hashable, Sendable {
@@ -27,6 +28,7 @@ public struct NativePlacesUnmapped: Hashable, Sendable {
     public let events: [EntityID<LedgerEvent>]
     public let total: ExactQuantity?
     public let isEstimated: Bool
+    public let life: NativeLifeTimeReportParts
     public var count: Int { events.count }
 }
 
@@ -48,6 +50,7 @@ public struct NativePlacesReport: Hashable, Sendable {
     public let filterAccounts: [NativePlacesFilterOption<Account>]
     public let filterCategories: [NativePlacesFilterOption<VeyrandiCore.Category>]
     public let gaps: [String]
+    public let life: NativeLifeTimeReportParts
 
     public var notOnMapCount: Int { noPlace.count + noMapPosition.count }
     public var notOnMapEvents: [EntityID<LedgerEvent>] { noPlace.events + noMapPosition.events }
@@ -59,7 +62,7 @@ extension NativePlacesReport {
             NativePlaceRow(
                 id: $0.id, name: name, address: nil, location: $0.location, total: $0.total,
                 isEstimated: $0.isEstimated, recordCount: $0.recordCount, latestRecord: $0.latestRecord,
-                category: nil, hasOtherCategories: false, events: $0.events)
+                category: nil, hasOtherCategories: false, events: $0.events, life: $0.life)
         }
         return .init(
             covered: covered,
@@ -67,7 +70,8 @@ extension NativePlacesReport {
                 ($0.latestRecord, $0.id.rawValue.uuidString) > ($1.latestRecord, $1.id.rawValue.uuidString)
             },
             total: total, isEstimated: isEstimated, noPlace: noPlace, noMapPosition: noMapPosition, expense: expense,
-            usesConversion: usesConversion, status: status, filterAccounts: [], filterCategories: [], gaps: gaps)
+            usesConversion: usesConversion, status: status, filterAccounts: [], filterCategories: [], gaps: gaps,
+            life: life)
     }
 }
 
@@ -85,6 +89,7 @@ public enum NativePlacesProjection {
         let known = Dictionary(uniqueKeysWithValues: places.map { ($0.id, $0) })
         let names = Dictionary(uniqueKeysWithValues: book.catalog.categories.map { ($0.id, $0.name) })
         let stored = Dictionary(uniqueKeysWithValues: book.catalog.categories.map { ($0.id, $0) })
+        let refunds = NativeLifeTimeRefunds(events: report.read.source.ledger.events)
         var rows: [NativePlaceRow] = []
         var withoutPosition: [FinancialReportRow] = []
         var withoutPlace: [FinancialReportRow] = []
@@ -95,12 +100,14 @@ public enum NativePlacesProjection {
                 withoutPlace = spending
                 continue
             }
-            guard let place = known[reference.id], let location = place.location else {
+            guard let place = known[reference.id], place.location != nil else {
                 withoutPosition += spending
                 continue
             }
             rows.append(
-                try row(group, place: place, location: location, categories: stored, currency: input.reportingCurrency))
+                try row(
+                    group, place: place, categories: stored, currency: input.reportingCurrency,
+                    refunds: refunds))
         }
         let sorted = try rows.sorted(by: order)
         let spending = report.rows.filter(isSpending)
@@ -110,14 +117,14 @@ public enum NativePlacesProjection {
             covered: covered, places: sorted,
             total: netSpending(onMap, unit: unit),
             isEstimated: isEstimated(onMap, unit: unit, currency: input.reportingCurrency),
-            noPlace: unmapped(withoutPlace, unit: unit, currency: input.reportingCurrency),
-            noMapPosition: unmapped(withoutPosition, unit: unit, currency: input.reportingCurrency),
+            noPlace: unmapped(withoutPlace, unit: unit, currency: input.reportingCurrency, refunds: refunds),
+            noMapPosition: unmapped(withoutPosition, unit: unit, currency: input.reportingCurrency, refunds: refunds),
             expense: netSpending(spending, unit: unit),
             usesConversion: NativeOverviewQualification.usesConversion(spending, currency: input.reportingCurrency),
             status: input.scope.status(today: input.today),
             filterAccounts: accountOptions(scope, selected: input.filter.account, book: book),
             filterCategories: categoryOptions(scope, selected: input.filter.category, names: names),
-            gaps: scoped.gaps)
+            gaps: scoped.gaps, life: .init(rows: onMap, refunds: refunds))
     }
 
     private static func report(
@@ -131,11 +138,14 @@ public enum NativePlacesProjection {
     private static func isSpending(_ row: FinancialReportRow) -> Bool { row.expense || row.refund }
 
     private static func row(
-        _ group: FinancialReportGroup, place: Place, location: GeoLocation,
-        categories stored: [EntityID<VeyrandiCore.Category>: VeyrandiCore.Category], currency: Currency
+        _ group: FinancialReportGroup, place: Place,
+        categories stored: [EntityID<VeyrandiCore.Category>: VeyrandiCore.Category], currency: Currency,
+        refunds: NativeLifeTimeRefunds
     ) throws -> NativePlaceRow {
         let spending = group.rows.filter(isSpending)
-        guard let latest = spending.map(\.date).max() else { throw DomainValidationError.invalidState("place row") }
+        guard let location = place.location, let latest = spending.map(\.date).max() else {
+            throw DomainValidationError.invalidState("place row")
+        }
         let events = NativeOverviewReportProjection.sources(spending)
         let total = spending.allSatisfy { $0.value != nil } ? group.netSpending : nil
         let categories = try categories(spending, unit: group.netSpending.unit)
@@ -148,7 +158,8 @@ public enum NativePlacesProjection {
                 || NativeOverviewQualification.wasRounded(group.netSpending),
             recordCount: events.count,
             latestRecord: latest,
-            category: leading, hasOtherCategories: Set(spending.map(\.category?.id)).count > 1, events: events)
+            category: leading, hasOtherCategories: Set(spending.map(\.category?.id)).count > 1, events: events,
+            life: .init(rows: spending, refunds: refunds))
     }
 
     private static func categories(
@@ -198,11 +209,11 @@ public enum NativePlacesProjection {
     }
 
     private static func unmapped(
-        _ rows: [FinancialReportRow], unit: NumericUnit, currency: Currency
+        _ rows: [FinancialReportRow], unit: NumericUnit, currency: Currency, refunds: NativeLifeTimeRefunds
     ) throws -> NativePlacesUnmapped {
         try .init(
             events: NativeOverviewReportProjection.sources(rows), total: netSpending(rows, unit: unit),
-            isEstimated: isEstimated(rows, unit: unit, currency: currency))
+            isEstimated: isEstimated(rows, unit: unit, currency: currency), life: .init(rows: rows, refunds: refunds))
     }
 
     private static func accountOptions(
