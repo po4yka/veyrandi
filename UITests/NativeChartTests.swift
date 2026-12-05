@@ -458,6 +458,39 @@ extension NativeChartTests {
         XCTAssertTrue(spending.label.contains("minute") || spending.label.contains("hour"), spending.label)
     }
 
+    func testBudgetKeepsMoneyWithoutAnEarningBasis() async {
+        let store = UUID().uuidString
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Chart source", opening: "500"), store: store,
+            ShellLaunch.english + ["-dev.po4yka.veyrandi.display.lifeTimeUnit.\(store)", "YES"])
+        let money = app.buttons["shell.unitSwitch.money"]
+        XCTAssertTrue(money.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(money.isSelected, "With no earning basis the chosen time unit falls back to money.")
+        await createBudget(in: app)
+        selectShellRoot(.planning, in: app)
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row.")).firstMatch
+        XCTAssertTrue(revealLazyRow(row, in: app), "The saved budget must be a Planning row.")
+        row.tap()
+        XCTAssertTrue(app.shellElement("native.budget.detail").waitForExistence(timeout: shellTimeout))
+        let limit = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Limit"))
+            .firstMatch
+        for _ in 0..<6 { guard !limit.exists || !limit.isHittable else { break }; app.swipeUp() }
+        XCTAssertTrue(limit.waitForExistence(timeout: shellTimeout))
+        attach(app, "Budget detail limit, no earning basis", hierarchy: false)
+        XCTAssertTrue(limit.label.contains("€"), limit.label)
+        XCTAssertFalse(limit.label.contains("hour") || limit.label.contains("day"), limit.label)
+        app.terminate()
+        app.launchArguments =
+            ShellLaunch.english + [
+                "-dev.po4yka.veyrandi.display.lifeTimeUnit.\(store)", "YES", "-native-test-store", store,
+                "-native-test-pay-rate", "20", "EUR",
+            ]
+        app.launch()
+        let time = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(time.isSelected, "The stored time unit applies once a basis exists.")
+    }
+
     func testSubscriptionWhatIfStatesTheSavingInLifeTime() async {
         let app = await openStoreInLifeTime()
         await createSubscription("Time probe", amount: "10", in: app)
