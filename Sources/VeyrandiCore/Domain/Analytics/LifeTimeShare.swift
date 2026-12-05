@@ -6,20 +6,21 @@ public enum LifeTimeShareGap: Error, Hashable, Sendable {
 }
 
 public struct LifeTimeShare: Hashable, Sendable {
-    public static let hoursPerYear: Int64 = 8766
-
     public let hours: ExactRational
     public let percent: ClosedRange<ExactDecimal>?
 
-    public init(hours: ExactRational, estimate: LongevityEstimate) throws {
+    public init(
+        hours: ExactRational, estimate: LongevityEstimate, denominator: LifeTimeDenominator = .allHours
+    ) throws {
         try self.init(
-            hours: hours, longest: Self.lifeHours(ExactDecimal(integer: Int64(estimate.highYears))),
-            shortest: Self.lifeHours(ExactDecimal(integer: Int64(estimate.lowYears))))
+            hours: hours,
+            longest: denominator.hours(from: estimate.age, years: ExactDecimal(integer: Int64(estimate.highYears))),
+            shortest: denominator.hours(from: estimate.age, years: ExactDecimal(integer: Int64(estimate.lowYears))))
     }
 
     public init(hours: ExactRational, healthy: HealthyYears) throws {
         let years = try ExactDecimal(String(format: "%.1f", healthy.years))
-        let life = try Self.lifeHours(years)
+        let life = try LifeTimeDenominator.allHours.hours(from: healthy.age, years: years)
         try self.init(hours: hours, longest: life, shortest: life)
     }
 
@@ -46,9 +47,5 @@ public struct LifeTimeShare: Hashable, Sendable {
         case (_, .failure(let gap)): .failure(.estimate(gap))
         case (.success(let time), .success(let years)): .success(try LifeTimeShare(hours: time.hours, estimate: years))
         }
-    }
-
-    private static func lifeHours(_ years: ExactDecimal) throws -> ExactRational {
-        try ExactRational(years).multiplied(by: ExactRational(ExactDecimal(integer: hoursPerYear)))
     }
 }

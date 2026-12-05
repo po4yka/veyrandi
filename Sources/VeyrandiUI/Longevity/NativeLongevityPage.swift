@@ -117,6 +117,7 @@
                         .accessibilityIdentifier("native.longevity.group")
                 }
                 NativeHealthyYearsSection(session: session, today: today)
+                NativeLifeTimeBaseSection(session: session, today: today, age: estimate.age)
                 Section {
                     Toggle(
                         isOn: Binding(

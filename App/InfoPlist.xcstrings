@@ -120,6 +120,23 @@
           }
         }
       }
+    },
+    "NSHealthShareUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi reads your sleep to count the share of a cost in your waking hours. It keeps only an average in memory and stores or sends no Health data."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi читает ваш сон, чтобы считать долю расхода в часах бодрствования. Приложение держит в памяти только среднее и не сохраняет и не отправляет данные «Здоровья»."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

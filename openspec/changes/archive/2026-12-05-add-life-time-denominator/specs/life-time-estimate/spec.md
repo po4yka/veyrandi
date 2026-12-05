@@ -81,6 +81,15 @@ The bundled time-use table SHALL come from Eurostat HETUS (`tus_20age` or `tus_0
 - **WHEN** a country has an empty 2020 band and complete 2010 bands for a sex
 - **THEN** the entry for that sex uses the 2010 wave and names `tus_00age`
 
+### Requirement: Countries of the time-use table
+
+The bundled time-use table SHALL contain no European country outside the EU, EFTA, and the EU candidate countries.
+
+#### Scenario: United Kingdom
+
+- **WHEN** `tus_00age` has complete 2010 bands for the United Kingdom
+- **THEN** the table has no entry for GB and a GB profile uses the estimate entry
+
 ### Requirement: US time-use entry
 
 The US entry SHALL use the ATUS sleep of the sex for every age band and the ATUS leisure of each age band.

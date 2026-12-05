@@ -37,6 +37,7 @@ public struct NativeLongevityRecord: Codable, Hashable, Sendable {
 
     public var profile: Profile?
     public var count: Count?
+    public var base = LifeTimeBase.allHours.rawValue
     public var showsCount = true
     public var offerAnswered = false
     public var overviewOffered = false

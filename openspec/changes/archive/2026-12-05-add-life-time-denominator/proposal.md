@@ -5,7 +5,7 @@ The life-time share of a cost divides its work time by all remaining calendar ho
 ## What Changes
 
 - The life-time profile gets a choice of base for the share: all hours (the current behavior and the default), waking hours, or free hours.
-- The waking and free bases use the average hours per day for the person's country, sex, and each later age band from a bundled time-use table: Eurostat HETUS (wave 2020 where the country has it, else wave 2010) and, for the US, BLS ATUS (sleep by sex, leisure by age).
+- The waking and free bases use the average hours per day for the person's country, sex, and each later age band from a bundled time-use table: Eurostat HETUS (wave 2020 where the country has it, else wave 2010) and, for the US, BLS ATUS (sleep by sex from table 1, leisure by sex and age from table 3).
 - The denominator sums the hours of each remaining year at the age band of that year, so the rise in free time after retirement counts.
 - Where the country has no time-use data, the bases use a cross-country estimate (the median of the 2020 European entries), labelled "Estimate". Under age 15 the bases are unavailable and the share keeps all hours, with a note.
 - When the person allows it, the waking base uses their own sleep from Apple Health (the mean of the last 30 nights, at least 14 nights with data); else the survey sleep.
