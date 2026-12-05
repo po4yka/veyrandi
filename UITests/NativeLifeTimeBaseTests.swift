@@ -112,7 +112,8 @@ final class NativeLifeTimeBaseTests: XCTestCase {
         toggle.tap()
         openLongevity(in: app)
         let source = reveal("native.longevity.base.source", in: app)
-        XCTAssertTrue(source.label.contains("Your sleep from Apple Health"), source.label)
+        let detail = "Your sleep from Apple Health, average of the last 30 nights"
+        XCTAssertTrue(source.label.contains(detail), source.label)
         XCTAssertTrue(reveal("native.longevity.base", in: app).exists, "The base name stays visible.")
         XCTAssertFalse(element("native.longevity.base.hours", in: app).exists, "Hidden amounts hide the hours.")
         XCTAssertFalse(text("17 hr", in: app).exists, "Hidden amounts must not reveal the sleep.")
