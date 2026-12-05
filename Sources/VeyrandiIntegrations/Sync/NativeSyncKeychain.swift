@@ -19,54 +19,67 @@ public actor NativeSyncKeychain: NativeSyncKeyStore {
         }
     #endif
 
-    public func key(spaceID: SpaceID) throws -> NativeSyncKey? {
-        try read(account(spaceID, "key")).map(NativeSyncKey.init(bytes:))
+    public func vault(spaceID: SpaceID) throws -> NativeSyncVault? {
+        try slots(spaceID).max { $0.vault.counter < $1.vault.counter }?.vault
     }
 
-    public func kit(spaceID: SpaceID) throws -> NativeSyncRecoveryKit? {
-        try read(account(spaceID, "kit")).map { try NativeSyncRecoveryKit(spaceID: spaceID, code: $0) }
+    public func write(_ vault: NativeSyncVault) throws {
+        let current = try slots(vault.spaceID).max { $0.vault.counter < $1.vault.counter }
+        guard vault.counter == current?.vault.counter ?? 0 else { throw NativeSyncError.operationConflict }
+        var next = vault
+        next.counter = (current?.vault.counter ?? 0) + 1
+        let target = current?.slot == 0 ? 1 : 0
+        try write(try JSONEncoder().encode(next), account: account(vault.spaceID, "item.\(target)"))
+        try delete(account(vault.spaceID, "item.\(1 - target)"))
     }
 
-    public func save(_ key: NativeSyncKey, kit: NativeSyncRecoveryKit) throws {
-        let kitAccount = account(kit.spaceID, "kit")
-        let previous = try read(kitAccount)
-        try write(kit.code, account: kitAccount)
-        do { try write(key.bytes, account: account(kit.spaceID, "key")) } catch {
-            if let previous {
-                do {
-                    try write(previous, account: kitAccount)
-                } catch let restoreError {
-                    NativeFailureLog.record("sync kit rollback", restoreError)
-                }
-            } else {
-                _ = SecItemDelete(identity(kitAccount) as CFDictionary)
+    public func removeVault(spaceID: SpaceID) throws {
+        for slot in 0...1 { try delete(account(spaceID, "item.\(slot)")) }
+    }
+
+    public func grantKey(spaceID: SpaceID) throws -> NativeSyncGrantKey? {
+        try read(account(spaceID, "grant")).map(NativeSyncGrantKey.init(privateKey:))
+    }
+
+    public func saveGrantKey(_ key: NativeSyncGrantKey, spaceID: SpaceID) throws {
+        try write(key.privateKey, account: account(spaceID, "grant"))
+    }
+
+    public func removeGrantKey(spaceID: SpaceID) throws { try delete(account(spaceID, "grant")) }
+
+    func slots(_ spaceID: SpaceID) throws -> [(slot: Int, vault: NativeSyncVault)] {
+        try (0...1).compactMap { slot in
+            guard let data = try read(account(spaceID, "item.\(slot)")) else { return nil }
+            let vault: NativeSyncVault
+            do { vault = try JSONDecoder().decode(NativeSyncVault.self, from: data) } catch {
+                throw NativeSyncError.missingKey
             }
-            throw error
+            guard vault.format == NativeSyncVault.format, vault.spaceID == spaceID else {
+                throw NativeSyncError.missingKey
+            }
+            return (slot, vault)
         }
     }
 
-    public func epochKeys(spaceID: SpaceID) throws -> [Int: NativeSyncKey] {
-        guard let data = try read(account(spaceID, "epochs")) else { return [:] }
-        let stored: [Int: Data]
-        do {
-            stored = try JSONDecoder().decode([Int: Data].self, from: data)
-        } catch {
-            throw NativeSyncError.missingKey
-        }
-        return try stored.mapValues(NativeSyncKey.init(bytes:))
+    func writeSlot(_ vault: NativeSyncVault, slot: Int) throws {
+        try write(try JSONEncoder().encode(vault), account: account(vault.spaceID, "item.\(slot)"))
     }
 
-    public func saveEpochKey(_ key: NativeSyncKey, epoch: Int, spaceID: SpaceID) throws {
-        var stored = try epochKeys(spaceID: spaceID).mapValues(\.bytes)
-        stored[epoch] = key.bytes
-        try write(try JSONEncoder().encode(stored), account: account(spaceID, "epochs"))
+    func isSynchronizable(_ spaceID: SpaceID) -> Bool {
+        var query = identity(account(spaceID, "item.0"))
+        query[kSecAttrSynchronizable] = kSecAttrSynchronizableAny
+        query[kSecReturnAttributes] = true
+        query[kSecMatchLimit] = kSecMatchLimitAll
+        var result: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
+            let items = result as? [[CFString: Any]]
+        else { return false }
+        return items.contains { ($0[kSecAttrSynchronizable] as? Bool) == true }
     }
 
-    public func remove(spaceID: SpaceID) throws {
-        for part in ["key", "kit", "epochs"] {
-            let status = SecItemDelete(identity(account(spaceID, part)) as CFDictionary)
-            guard status == errSecSuccess || status == errSecItemNotFound else { throw NativeSyncError.missingKey }
-        }
+    private func delete(_ account: String) throws {
+        let status = SecItemDelete(identity(account) as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else { throw NativeSyncError.missingKey }
     }
 
     private func account(_ spaceID: SpaceID, _ part: String) -> String { spaceID.rawValue.uuidString + "." + part }

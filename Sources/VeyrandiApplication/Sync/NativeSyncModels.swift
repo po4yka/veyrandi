@@ -20,6 +20,8 @@ public enum NativeSyncError: Error, Equatable, Sendable {
     case storageFull
     case transport
     case keyReplaced
+    case stopStored
+    case heldKit
 }
 
 public enum NativeSyncSnapshotError: Error, Equatable, Sendable { case incomplete }
@@ -68,6 +70,7 @@ extension NativeSyncRecoveryKit: CustomStringConvertible, CustomDebugStringConve
 }
 
 public struct NativeSyncKeyRecord: Hashable, Sendable, Codable {
+    public static let zoneFormat = "veyrandi-sync-zone-key-1"
     public var generation: String { salt.map { String(format: "%02x", $0) }.joined() }
     public let salt: Data
     public let sealed: Data
@@ -79,7 +82,7 @@ public struct NativeSyncKeyRecord: Hashable, Sendable, Codable {
 
 public struct NativeSyncHeader: Hashable, Sendable {
     public static let format = "veyrandi-sync-command-2"
-    public static let deviceFormat = "veyrandi-sync-device-1"
+    public static let deviceFormat = "veyrandi-sync-device-2"
     public static let removalFormat = "veyrandi-sync-removal-1"
     public let spaceID: SpaceID
     public let objectID: UUID

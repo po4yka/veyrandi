@@ -85,12 +85,13 @@ extension NativeSharingService {
         }
         let terms = try JSONEncoder().encode(Terms(role: role, expiresAt: expiresAt.timeIntervalSince1970))
         let sealedTerms = try services.crypto.seal(
-            terms, header: termsHeader(spaceID: spaceID, invitationID: id), key: try .init(bytes: secret.code))
+            terms, header: termsHeader(spaceID: spaceID, invitationID: id),
+            key: try services.crypto.termsKey(of: secret))
         let owner = OwnerPart(
             participantID: participantID, secret: secret.code, expiresAt: expiresAt.timeIntervalSince1970)
         let sealedOwner = try services.crypto.seal(
             try JSONEncoder().encode(owner), header: ownerHeader(spaceID: spaceID, invitationID: id),
-            key: try .init(bytes: kit.code))
+            key: try services.crypto.ownerPartKey(of: kit))
         return .init(sealedOwner: sealedOwner.sealed, sealedTerms: sealedTerms.sealed, keys: keys)
     }
 
@@ -117,7 +118,7 @@ extension NativeSharingService {
         _ grant: NativeShareGrant, id: UUID, kit: NativeSyncRecoveryKit
     ) -> (participantID: String, secret: NativeSyncRecoveryKit, expiresAt: Date)? {
         do {
-            let key = try NativeSyncKey(bytes: kit.code)
+            let key = try services.crypto.ownerPartKey(of: kit)
             let envelope = try NativeSyncEnvelope(
                 header: ownerHeader(spaceID: kit.spaceID, invitationID: id), sealed: grant.sealedOwner)
             let plain = try services.crypto.open(envelope, key: key)

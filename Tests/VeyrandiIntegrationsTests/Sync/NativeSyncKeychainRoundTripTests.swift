@@ -11,34 +11,51 @@ import VeyrandiPersistence
         private let service = "dev.po4yka.veyrandi.tests.sync.\(UUID().uuidString.lowercased())"
         private let crypto = CryptoKitSyncCrypto()
 
-        @Test func keyAndKitAreSavedReplacedAndRemovedForEachBook() async throws {
+        private func entered(
+            _ book: SpaceID, key: NativeSyncKey, kit: NativeSyncRecoveryKit, vault: NativeSyncVault? = nil
+        ) throws -> NativeSyncVault {
+            var next = vault ?? NativeSyncVault(spaceID: book)
+            let salt = Data((0..<32).map { _ in UInt8.random(in: 0...255) })
+            next.enter(
+                .init(
+                    salt: salt, sealed: Data(repeating: 1, count: 60), entered: Date(),
+                    parentKey: try crypto.parentKey(of: kit, salt: salt)),
+                key: key, kit: kit, kitMark: crypto.kitMark(of: kit))
+            return next
+        }
+
+        @Test func theItemIsWrittenReplacedAndTurnedOffForEachBook() async throws {
             let keychain = try TemporaryKeychain()
             defer { keychain.remove() }
             let store = NativeSyncKeychain(service: service, fileKeychain: try keychain.open())
             let book = SpaceID()
             let otherBook = SpaceID()
-            #expect(try await store.key(spaceID: book) == nil)
-            #expect(try await store.kit(spaceID: book) == nil)
+            #expect(try await store.vault(spaceID: book) == nil)
             let firstKey = try crypto.newKey()
             let firstKit = try crypto.newRecoveryKit(spaceID: book)
-            try await store.save(firstKey, kit: firstKit)
+            try await store.write(try entered(book, key: firstKey, kit: firstKit))
             #expect(try await store.key(spaceID: book) == firstKey)
             #expect(try await store.kit(spaceID: book) == firstKit)
             #expect(try await store.key(spaceID: otherBook) == nil)
             let secondKey = try crypto.newKey()
             let secondKit = try crypto.newRecoveryKit(spaceID: book)
-            try await store.save(secondKey, kit: secondKit)
+            try await store.write(
+                try entered(book, key: secondKey, kit: secondKit, vault: try await store.vault(spaceID: book)))
             #expect(try await store.key(spaceID: book) == secondKey)
             #expect(try await store.kit(spaceID: book) == secondKit)
+            #expect(try await store.vault(spaceID: book)?.kitMarks.count == 2)
             let otherKey = try crypto.newKey()
             let otherKit = try crypto.newRecoveryKit(spaceID: otherBook)
-            try await store.save(otherKey, kit: otherKit)
+            try await store.write(try entered(otherBook, key: otherKey, kit: otherKit))
+            try await store.saveGrantKey(try crypto.newGrantKey(), spaceID: book)
             try await store.remove(spaceID: book)
             #expect(try await store.key(spaceID: book) == nil)
             #expect(try await store.kit(spaceID: book) == nil)
+            #expect(try await store.grantKey(spaceID: book) == nil)
+            #expect(try await store.vault(spaceID: book)?.kitMarks.count == 2)
             #expect(try await store.key(spaceID: otherBook) == otherKey)
-            #expect(try await store.kit(spaceID: otherBook) == otherKit)
-            try await store.remove(spaceID: book)
+            try await store.removeVault(spaceID: book)
+            #expect(try await store.vault(spaceID: book) == nil)
         }
 
         @Test func anotherServiceSeesNoItems() async throws {
@@ -47,11 +64,67 @@ import VeyrandiPersistence
             let store = NativeSyncKeychain(service: service, fileKeychain: try keychain.open())
             let stranger = NativeSyncKeychain(service: service + ".other", fileKeychain: try keychain.open())
             let book = SpaceID()
-            try await store.save(try crypto.newKey(), kit: try crypto.newRecoveryKit(spaceID: book))
-            #expect(try await stranger.key(spaceID: book) == nil)
-            #expect(try await stranger.kit(spaceID: book) == nil)
-            try await stranger.remove(spaceID: book)
+            try await store.write(
+                try entered(book, key: try crypto.newKey(), kit: try crypto.newRecoveryKit(spaceID: book)))
+            #expect(try await stranger.vault(spaceID: book) == nil)
+            try await stranger.removeVault(spaceID: book)
             #expect(try await store.kit(spaceID: book) != nil)
+        }
+
+        @Test func anInterruptedWriteLeavesTheOldOrTheNewItem() async throws {
+            let keychain = try TemporaryKeychain()
+            defer { keychain.remove() }
+            let store = NativeSyncKeychain(service: service, fileKeychain: try keychain.open())
+            let book = SpaceID()
+            let oldKey = try crypto.newKey()
+            try await store.write(try entered(book, key: oldKey, kit: try crypto.newRecoveryKit(spaceID: book)))
+            let old = try #require(try await store.vault(spaceID: book))
+            #expect(try await store.slots(book).map(\.slot) == [0])
+            let newKey = try crypto.newKey()
+            var new = try entered(book, key: newKey, kit: try crypto.newRecoveryKit(spaceID: book), vault: old)
+            new.counter = old.counter + 1
+            try await store.writeSlot(new, slot: 1)
+            #expect(try await store.slots(book).count == 2)
+            #expect(try await store.key(spaceID: book) == newKey)
+            #expect(try await store.vault(spaceID: book)?.leftCopies.count == 1)
+            var stale = old
+            stale.counter = new.counter + 1
+            try await store.writeSlot(stale, slot: 0)
+            #expect(try await store.key(spaceID: book) == oldKey)
+            await #expect(throws: NativeSyncError.operationConflict) { try await store.write(new) }
+            new.counter = stale.counter
+            try await store.write(new)
+            #expect(try await store.slots(book).count == 1)
+            #expect(try await store.key(spaceID: book) == newKey)
+        }
+
+        @Test func theItemsAreNotSynchronizable() async throws {
+            let keychain = try TemporaryKeychain()
+            defer { keychain.remove() }
+            let store = NativeSyncKeychain(service: service, fileKeychain: try keychain.open())
+            let book = SpaceID()
+            try await store.write(
+                try entered(book, key: try crypto.newKey(), kit: try crypto.newRecoveryKit(spaceID: book)))
+            #expect(try await store.vault(spaceID: book) != nil)
+            #expect(await !store.isSynchronizable(book))
+        }
+
+        @Test func theGrantKeyStaysThroughAMoveAndLeavesAtSyncOff() async throws {
+            let keychain = try TemporaryKeychain()
+            defer { keychain.remove() }
+            let store = NativeSyncKeychain(service: service, fileKeychain: try keychain.open())
+            let book = SpaceID()
+            let grant = try crypto.newGrantKey()
+            try await store.saveGrantKey(grant, spaceID: book)
+            try await store.write(
+                try entered(book, key: try crypto.newKey(), kit: try crypto.newRecoveryKit(spaceID: book)))
+            try await store.write(
+                try entered(
+                    book, key: try crypto.newKey(), kit: try crypto.newRecoveryKit(spaceID: book),
+                    vault: try await store.vault(spaceID: book)))
+            #expect(try await store.grantKey(spaceID: book) == grant)
+            try await store.remove(spaceID: book)
+            #expect(try await store.grantKey(spaceID: book) == nil)
         }
     }
 #endif
@@ -84,6 +157,6 @@ struct CloudKitSyncTransportBoundaryTests {
         try await engine.dismiss(.init(operationID: UUID(), origin: .otherDevice, committedAt: .distantPast))
         try await engine.disable()
         #expect(try await engine.status() == .off)
-        #expect(await keys.key(spaceID: space) == nil)
+        #expect(try await keys.key(spaceID: space) == nil)
     }
 }

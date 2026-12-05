@@ -35,7 +35,9 @@ private struct CopyDeletionHarness {
 
     func syncOn() async throws {
         let crypto = CryptoKitSyncCrypto()
-        try await keys.save(crypto.newKey(), kit: crypto.newRecoveryKit(spaceID: space))
+        var vault = NativeSyncVault(spaceID: space)
+        vault.enterShared(key: try crypto.newKey(), secret: try crypto.newRecoveryKit(spaceID: space), epochs: [:])
+        try await keys.write(vault)
         try await state.save(.init(token: Data([1])), spaceID: space)
     }
 
@@ -58,8 +60,8 @@ struct NativeSyncCopyDeletionTests {
         #expect(result.iCloud == .confirmed && result.localSyncRemoved)
         #expect(await harness.cloud.hasZone == false)
         #expect(await harness.cloud.deleteRequests == 1)
-        #expect(await harness.keys.key(spaceID: harness.space) == nil)
-        #expect(await harness.keys.kit(spaceID: harness.space) == nil)
+        #expect(try await harness.keys.key(spaceID: harness.space) == nil)
+        #expect(try await harness.keys.kit(spaceID: harness.space) == nil)
         #expect(try await harness.state.read(spaceID: harness.space) == nil)
         #expect(try await harness.service.pending().isEmpty)
     }
@@ -73,7 +75,7 @@ struct NativeSyncCopyDeletionTests {
         #expect(result.iCloud == .kept && result.localSyncRemoved)
         #expect(await harness.cloud.deleteRequests == 0)
         #expect(await harness.cloud.hasZone)
-        #expect(await harness.keys.key(spaceID: harness.space) == nil)
+        #expect(try await harness.keys.key(spaceID: harness.space) == nil)
         #expect(try await harness.service.pending().isEmpty)
     }
 
@@ -278,7 +280,7 @@ struct NativeSyncCopyDeletionTests {
             _ = try await harness.service.deleteCloudCopy(harness.receipt)
         }
         #expect(await harness.cloud.deleteRequests == 0)
-        #expect(await harness.keys.key(spaceID: harness.space) != nil)
+        #expect(try await harness.keys.key(spaceID: harness.space) != nil)
     }
 
     @Test func localCleanupRetiresSecretsWithoutReachingICloud() async throws {

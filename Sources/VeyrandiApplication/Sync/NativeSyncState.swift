@@ -1,24 +1,40 @@
 public import Foundation
 
 public struct NativeSyncDevice: Hashable, Sendable, Identifiable, Codable {
-    public let id: UUID
+    public let syncID: NativeSyncID
+    public let publicKey: Data
+    public let author: UUID
     public let name: String
     public let lastSync: Date
+    public let entered: Date?
     public var removed: Bool
     public let account: String
     public let participant: String?
     public var owner: String?
+    public var listed: Bool
+    public var firstRead: Date
+    public var recordDeleted: Bool
+
+    public var id: UUID { syncID.recordID }
+
     public init(
-        id: UUID, name: String, lastSync: Date, removed: Bool = false, account: String, participant: String? = nil,
-        owner: String? = nil
+        publicKey: Data, author: UUID, name: String, lastSync: Date, entered: Date? = nil, removed: Bool = false,
+        account: String, participant: String? = nil, owner: String? = nil, listed: Bool = true,
+        firstRead: Date? = nil, recordDeleted: Bool = false
     ) {
-        self.id = id
+        syncID = NativeSyncID(publicKey: publicKey)
+        self.publicKey = publicKey
+        self.author = author
         self.name = name
         self.lastSync = lastSync
+        self.entered = entered
         self.removed = removed
         self.account = account
         self.participant = participant
         self.owner = owner
+        self.listed = listed
+        self.firstRead = firstRead ?? lastSync
+        self.recordDeleted = recordDeleted
     }
 }
 
@@ -48,13 +64,15 @@ public struct NativeSyncState: Hashable, Sendable {
     public var devices: [NativeSyncDevice]
     public var clearedRemoval: Bool
     public var keyWaits: [Int: Int]
+    public var salt: Data?
 
     public init(
         uploaded: Set<UUID> = [], received: Set<UUID> = [], unreadable: Set<UUID> = [], token: Data? = nil,
         held: [NativeSyncCommand] = [], conflicts: [NativeSyncConflict] = [], dismissed: Set<UUID> = [],
         lastSync: Date? = nil, deviceID: UUID = UUID(), devices: [NativeSyncDevice] = [], clearedRemoval: Bool = false,
-        keyWaits: [Int: Int] = [:]
+        keyWaits: [Int: Int] = [:], salt: Data? = nil
     ) {
+        self.salt = salt
         self.keyWaits = keyWaits
         self.clearedRemoval = clearedRemoval
         self.deviceID = deviceID
@@ -104,5 +122,9 @@ public struct NativeSyncStatus: Hashable, Sendable {
         self.conflicts = conflicts
         self.lastSync = lastSync
         self.damaged = damaged
+    }
+
+    public var ownParticipant: String? {
+        devices.first { $0.id == deviceID }.flatMap { authors[$0.author] }
     }
 }

@@ -5,6 +5,23 @@ public import VeyrandiCore
 
 public struct CryptoKitSyncCrypto: NativeSyncCrypto {
     private static let keyRecordFormat = Data("veyrandi-sync-key-1".utf8)
+    static let kitCodeRounds = 600_000
+    private static let grantSuite = HPKE.Ciphersuite.Curve25519_SHA256_ChachaPoly
+
+    private enum Label: String {
+        case grant = "veyrandi-sync-grant-1"
+        case kitCode = "veyrandi-sync-kit-code-1"
+        case copyCheck = "veyrandi-sync-copy-check-1"
+        case kitMark = "veyrandi-sync-kit-mark-1"
+        case parentKey = "veyrandi-sync-parent-key-1"
+        case parentProof = "veyrandi-sync-parent-proof-1"
+        case carried = "veyrandi-sync-carried-keys-1"
+        case ownerPart = "veyrandi-share-owner-part-1"
+        case terms = "veyrandi-share-terms-1"
+
+        func info(_ spaceID: SpaceID) -> Data { Data((rawValue + "|" + spaceID.rawValue.uuidString).utf8) }
+    }
+
     public init() {}
 
     public func newKey() throws -> NativeSyncKey {
@@ -52,6 +69,120 @@ public struct CryptoKitSyncCrypto: NativeSyncCrypto {
         } catch { throw NativeSyncError.damaged }
     }
 
+    public func newGrantKey() throws -> NativeSyncGrantKey {
+        try .init(privateKey: Curve25519.KeyAgreement.PrivateKey().rawRepresentation)
+    }
+
+    public func sealGrant(_ kit: NativeSyncRecoveryKit, to recipient: Data, salt: Data) throws -> NativeSyncGrant {
+        try sealGrant(kit, to: recipient, salt: salt, syncID: NativeSyncID(publicKey: recipient))
+    }
+
+    func sealGrant(
+        _ kit: NativeSyncRecoveryKit, to recipient: Data, salt: Data, syncID: NativeSyncID
+    ) throws -> NativeSyncGrant {
+        guard salt.count == 32 else { throw NativeSyncError.damaged }
+        let publicKey: Curve25519.KeyAgreement.PublicKey
+        do { publicKey = try .init(rawRepresentation: recipient) } catch { throw NativeSyncError.damaged }
+        let info = Self.grantInfo(kit.spaceID, salt: salt, recipient: syncID)
+        var sender = try HPKE.Sender(recipientKey: publicKey, ciphersuite: Self.grantSuite, info: info)
+        return .init(encapsulatedKey: sender.encapsulatedKey, sealed: try sender.seal(kit.code))
+    }
+
+    public func openGrant(
+        _ grant: NativeSyncGrant, with key: NativeSyncGrantKey, salt: Data, spaceID: SpaceID
+    ) throws -> NativeSyncRecoveryKit {
+        guard salt.count == 32 else { throw NativeSyncError.wrongRecoveryKit }
+        do {
+            var recipient = try HPKE.Recipient(
+                privateKey: Curve25519.KeyAgreement.PrivateKey(rawRepresentation: key.privateKey),
+                ciphersuite: Self.grantSuite, info: Self.grantInfo(spaceID, salt: salt, recipient: key.syncID),
+                encapsulatedKey: grant.encapsulatedKey)
+            return try NativeSyncRecoveryKit(spaceID: spaceID, code: try recipient.open(grant.sealed))
+        } catch { throw NativeSyncError.wrongRecoveryKit }
+    }
+
+    public func kitCode(of kit: NativeSyncRecoveryKit) throws -> NativeSyncKitCode {
+        let keyed = HMAC<SHA256>(key: SymmetricKey(data: kit.code))
+        var round = keyed
+        round.update(data: Label.kitCode.info(kit.spaceID) + [0, 0, 0, 1])
+        var previous = Array(round.finalize())
+        var block = previous
+        for _ in 1..<Self.kitCodeRounds {
+            round = keyed
+            round.update(data: previous)
+            previous = Array(round.finalize())
+            for index in block.indices { block[index] ^= previous[index] }
+        }
+        return try .init(bits: Data(block.prefix(7)))
+    }
+
+    public func copyCheck(of kit: NativeSyncRecoveryKit) throws -> NativeSyncCopyCheck {
+        try .init(bits: derived(kit, .copyCheck, count: 5))
+    }
+
+    public func kitMark(of kit: NativeSyncRecoveryKit) -> Data { derived(kit, .kitMark, count: 32) }
+
+    public func parentKey(of kit: NativeSyncRecoveryKit, salt: Data) throws -> NativeSyncParentKey {
+        try .init(salt: salt, key: derived(kit, .parentKey, count: 32))
+    }
+
+    public func parentProof(
+        _ parent: NativeSyncParentKey, copySalt: Data, kitMark: Data, spaceID: SpaceID
+    ) throws -> NativeSyncParentProof {
+        guard copySalt.count == 32, kitMark.count == 32 else { throw NativeSyncError.damaged }
+        let code = HMAC<SHA256>.authenticationCode(
+            for: Self.proofMessage(parent, copySalt: copySalt, kitMark: kitMark, spaceID: spaceID),
+            using: SymmetricKey(data: parent.key))
+        return try .init(salt: parent.salt, proof: Data(code))
+    }
+
+    public func isValid(
+        _ proof: NativeSyncParentProof, parent: NativeSyncParentKey, copySalt: Data, kitMark: Data, spaceID: SpaceID
+    ) -> Bool {
+        guard proof.salt == parent.salt, copySalt.count == 32, kitMark.count == 32 else { return false }
+        return HMAC<SHA256>.isValidAuthenticationCode(
+            proof.proof,
+            authenticating: Self.proofMessage(parent, copySalt: copySalt, kitMark: kitMark, spaceID: spaceID),
+            using: SymmetricKey(data: parent.key))
+    }
+
+    public func sealCarried(_ keys: [NativeSyncParentKey], salt: Data, with kit: NativeSyncRecoveryKit) throws -> Data {
+        guard salt.count == 32, keys.count <= NativeSyncParentKey.limit else { throw NativeSyncError.damaged }
+        let sealed = try AES.GCM.seal(
+            try JSONEncoder().encode(keys), using: SymmetricKey(data: derived(kit, .carried, count: 32)),
+            authenticating: Self.carriedData(salt))
+        guard let combined = sealed.combined else { throw NativeSyncError.damaged }
+        return combined
+    }
+
+    public func openCarried(
+        _ sealed: Data, salt: Data, with kit: NativeSyncRecoveryKit
+    ) throws -> [NativeSyncParentKey] {
+        let keys: [NativeSyncParentKey]
+        do {
+            let plain = try AES.GCM.open(
+                AES.GCM.SealedBox(combined: sealed), using: SymmetricKey(data: derived(kit, .carried, count: 32)),
+                authenticating: Self.carriedData(salt))
+            keys = try JSONDecoder().decode([NativeSyncParentKey].self, from: plain)
+        } catch { throw NativeSyncError.wrongRecoveryKit }
+        guard keys.count <= NativeSyncParentKey.limit else { throw NativeSyncError.damaged }
+        return keys
+    }
+
+    public func ownerPartKey(of kit: NativeSyncRecoveryKit) throws -> NativeSyncKey {
+        try .init(bytes: derived(kit, .ownerPart, count: 32))
+    }
+
+    public func termsKey(of secret: NativeSyncRecoveryKit) throws -> NativeSyncKey {
+        try .init(bytes: derived(secret, .terms, count: 32))
+    }
+
+    private func derived(_ kit: NativeSyncRecoveryKit, _ label: Label, count: Int) -> Data {
+        HKDF<SHA256>.deriveKey(
+            inputKeyMaterial: SymmetricKey(data: kit.code), info: label.info(kit.spaceID), outputByteCount: count
+        ).withUnsafeBytes { Data($0) }
+    }
+
     private func wrapping(_ kit: NativeSyncRecoveryKit, salt: Data) -> SymmetricKey {
         HKDF<SHA256>.deriveKey(
             inputKeyMaterial: SymmetricKey(data: kit.code), salt: salt,
@@ -60,5 +191,19 @@ public struct CryptoKitSyncCrypto: NativeSyncCrypto {
 
     private static func authenticated(_ spaceID: SpaceID, epoch: Int) -> Data {
         keyRecordFormat + Data("|\(spaceID.rawValue.uuidString)|\(epoch)".utf8)
+    }
+
+    private static func grantInfo(_ spaceID: SpaceID, salt: Data, recipient: NativeSyncID) -> Data {
+        Label.grant.info(spaceID) + salt + recipient.bytes
+    }
+
+    private static func proofMessage(
+        _ parent: NativeSyncParentKey, copySalt: Data, kitMark: Data, spaceID: SpaceID
+    ) -> Data {
+        Label.parentProof.info(spaceID) + copySalt + parent.salt + kitMark
+    }
+
+    private static func carriedData(_ salt: Data) -> Data {
+        Data((NativeSyncKeyRecord.zoneFormat + "|" + Label.carried.rawValue + "|").utf8) + salt
     }
 }

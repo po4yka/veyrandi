@@ -3,7 +3,10 @@ import Foundation
 
 extension NativeSyncEngine {
     private struct DeviceRecord: Codable {
-        let id: UUID
+        let publicKey: Data
+        let syncID: Data
+        let entered: Date?
+        let author: UUID
         let name: String
         let lastSync: Date
         let account: String
@@ -31,20 +34,25 @@ extension NativeSyncEngine {
     {
         var state = current
         let (key, epoch) = try newest(ring)
+        guard let grant = try await services.keys.grantKey(spaceID: spaceID) else { throw NativeSyncError.missingKey }
         let identity = try await services.transport.accountIdentity() ?? ""
         let account = SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined()
         let record = DeviceRecord(
-            id: state.deviceID, name: services.device.name, lastSync: instant, account: account,
+            publicKey: grant.publicKey, syncID: grant.syncID.bytes,
+            entered: try await services.keys.vault(spaceID: spaceID)?.lastCopy?.entered, author: state.deviceID,
+            name: services.device.name, lastSync: instant, account: account,
             participant: try await services.device.participant())
         let header = NativeSyncHeader(
-            spaceID: spaceID, objectID: record.id, epoch: epoch, format: NativeSyncHeader.deviceFormat)
+            spaceID: spaceID, objectID: grant.syncID.recordID, epoch: epoch, format: NativeSyncHeader.deviceFormat)
         let envelope = try services.crypto.seal(try JSONEncoder().encode(record), header: header, key: key)
         let acknowledged = try await services.transport.upload([envelope], spaceID: spaceID)
-        if acknowledged.contains(record.id) {
-            let listed = state.devices.first { $0.id == record.id }
+        if acknowledged.contains(header.objectID) {
+            let listed = state.devices.first { $0.id == header.objectID }
             state.devices =
-                state.devices.filter { $0.id != record.id } + [
-                    device(record, removed: listed?.removed ?? false, owner: listed?.owner)
+                state.devices.filter { $0.id != header.objectID } + [
+                    device(
+                        record, removed: listed?.removed ?? false, owner: identity, listed: true,
+                        firstRead: listed?.firstRead ?? instant)
                 ]
         }
         return state
@@ -62,22 +70,36 @@ extension NativeSyncEngine {
     }
 
     func applyDeviceRecords(
-        _ envelopes: [NativeSyncEnvelope], to current: NativeSyncState, ring: [Int: NativeSyncKey]
+        _ envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, to current: NativeSyncState,
+        ring: [Int: NativeSyncKey], identity: String?
     ) -> NativeSyncState {
         var state = current
+        let instant = Date()
         for envelope in envelopes where envelope.header.format == NativeSyncHeader.deviceFormat {
-            guard let record = open(DeviceRecord.self, envelope, ring: ring), record.id == envelope.header.objectID
+            let id = envelope.header.objectID
+            guard let record = open(DeviceRecord.self, envelope, ring: ring),
+                case let syncID = NativeSyncID(publicKey: record.publicKey),
+                syncID.bytes == record.syncID, syncID.recordID == id
             else {
-                state.unreadable.insert(envelope.header.objectID)
+                state.unreadable.insert(id)
                 continue
             }
-            state.unreadable.remove(envelope.header.objectID)
-            if let creator = envelope.creator, let writer = envelope.writer, creator != writer { continue }
-            let listed = state.devices.first { $0.id == record.id }
+            state.unreadable.remove(id)
+            let previous = state.devices.first { $0.id == id }
+            if let creator = envelope.creator, let writer = envelope.writer, creator != writer {
+                if let index = state.devices.firstIndex(where: { $0.id == id }) { state.devices[index].listed = false }
+                continue
+            }
+            let listed = identity != nil && envelope.creator == identity && envelope.writer == identity
             state.devices =
-                state.devices.filter { $0.id != record.id } + [
-                    device(record, removed: listed?.removed ?? false, owner: envelope.creator ?? listed?.owner)
+                state.devices.filter { $0.id != id } + [
+                    device(
+                        record, removed: previous?.removed ?? false, owner: envelope.creator ?? previous?.owner,
+                        listed: listed, firstRead: previous?.firstRead ?? instant)
                 ]
+        }
+        for index in state.devices.indices where deleted.contains(state.devices[index].id) {
+            state.devices[index].recordDeleted = true
         }
         for envelope in envelopes where envelope.header.format == NativeSyncHeader.removalFormat {
             guard let removal = open(RemovalRecord.self, envelope, ring: ring),
@@ -86,14 +108,31 @@ extension NativeSyncEngine {
                 state.unreadable.insert(envelope.header.objectID)
                 continue
             }
-            guard let index = state.devices.firstIndex(where: { $0.id == removal.device }) else { continue }
-            guard let writer = envelope.writer, writer == state.devices[index].owner else {
+            let targets = state.devices.indices.filter { state.devices[$0].author == removal.device }
+            guard !targets.isEmpty else { continue }
+            guard let writer = envelope.writer, targets.allSatisfy({ writer == state.devices[$0].owner }) else {
                 state.unreadable.insert(envelope.header.objectID)
                 continue
             }
             state.unreadable.remove(envelope.header.objectID)
-            state.devices[index].removed = removal.removed
+            for index in targets { state.devices[index].removed = removal.removed }
         }
+        return state
+    }
+
+    func rememberFirstReads(_ current: NativeSyncState) async throws -> NativeSyncState {
+        var state = current
+        guard var vault = try await services.keys.vault(spaceID: spaceID) else { return state }
+        let kept = Set(state.devices.filter { $0.listed || $0.recordDeleted }.map(\.syncID))
+        let before = vault
+        for index in state.devices.indices {
+            let syncID = state.devices[index].syncID
+            if !vault.noteFirstRead(of: syncID, at: state.devices[index].firstRead, keeping: kept) {
+                NativeFailureLog.record("Device list", NativeSyncError.storageFull)
+            }
+            if let date = vault.firstRead(of: syncID) { state.devices[index].firstRead = date }
+        }
+        if vault != before { try await services.keys.write(vault) }
         return state
     }
 
@@ -104,10 +143,13 @@ extension NativeSyncEngine {
         return bytes.withUnsafeBufferPointer { NSUUID(uuidBytes: $0.baseAddress) as UUID }
     }
 
-    private func device(_ record: DeviceRecord, removed: Bool, owner: String?) -> NativeSyncDevice {
+    private func device(
+        _ record: DeviceRecord, removed: Bool, owner: String?, listed: Bool, firstRead: Date
+    ) -> NativeSyncDevice {
         .init(
-            id: record.id, name: record.name, lastSync: record.lastSync, removed: removed, account: record.account,
-            participant: record.participant, owner: owner)
+            publicKey: record.publicKey, author: record.author, name: record.name, lastSync: record.lastSync,
+            entered: record.entered, removed: removed, account: record.account, participant: record.participant,
+            owner: owner, listed: listed, firstRead: firstRead)
     }
 
     private func newest(_ ring: [Int: NativeSyncKey]) throws -> (NativeSyncKey, Int) {

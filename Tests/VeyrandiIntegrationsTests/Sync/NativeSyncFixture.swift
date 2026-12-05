@@ -82,14 +82,21 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         }
         return Set(values.map(\.header.objectID))
     }
+    private var deletions: [UUID: Int] = [:]
+    func deleteRecord(_ object: UUID) {
+        guard envelopes.removeValue(forKey: object) != nil else { return }
+        change += 1
+        deletions[object] = change
+    }
     func fetch(
         spaceID: SpaceID, after token: Data?
-    ) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+    ) async throws -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?) {
         await onFetch?()
         guard hasZone else { throw NativeSyncError.cloudCopyRemoved }
         let since = token.flatMap { String(bytes: $0, encoding: .utf8) }.flatMap { Int($0) } ?? 0
         let changed = envelopes.values.filter { $0.change > since }.sorted { $0.change < $1.change }.map(\.envelope)
-        return (changed, Data(String(change).utf8))
+        let deleted = Set(deletions.filter { $0.value > since && envelopes[$0.key] == nil }.keys)
+        return (changed, deleted, Data(String(change).utf8))
     }
     var count: Int { envelopes.values.count { $0.envelope.header.format == NativeSyncHeader.format } }
     func tamper(_ object: UUID) throws {
@@ -105,25 +112,25 @@ actor NativeSyncTestCloud: NativeSyncTransport {
 }
 
 actor NativeSyncTestKeys: NativeSyncKeyStore {
-    private var keys: [SpaceID: (NativeSyncKey, NativeSyncRecoveryKit)] = [:]
-    func key(spaceID: SpaceID) -> NativeSyncKey? { keys[spaceID]?.0 }
-    func kit(spaceID: SpaceID) -> NativeSyncRecoveryKit? { keys[spaceID]?.1 }
-    func save(_ key: NativeSyncKey, kit: NativeSyncRecoveryKit) { keys[kit.spaceID] = (key, kit) }
-    private var epochs: [SpaceID: [Int: NativeSyncKey]] = [:]
-    func epochKeys(spaceID: SpaceID) -> [Int: NativeSyncKey] { epochs[spaceID] ?? [:] }
-    func saveEpochKey(_ key: NativeSyncKey, epoch: Int, spaceID: SpaceID) throws {
-        if failsNextEpochSave {
-            failsNextEpochSave = false
+    private var vaults: [SpaceID: NativeSyncVault] = [:]
+    private var grants: [SpaceID: NativeSyncGrantKey] = [:]
+    private var failsNextWrite = false
+    func vault(spaceID: SpaceID) -> NativeSyncVault? { vaults[spaceID] }
+    func write(_ vault: NativeSyncVault) throws {
+        if failsNextWrite {
+            failsNextWrite = false
             throw NativeSyncError.transport
         }
-        epochs[spaceID, default: [:]][epoch] = key
+        guard vault.counter == vaults[vault.spaceID]?.counter ?? 0 else { throw NativeSyncError.operationConflict }
+        var next = vault
+        next.counter = (vaults[vault.spaceID]?.counter ?? 0) + 1
+        vaults[vault.spaceID] = next
     }
-    private var failsNextEpochSave = false
-    func failNextEpochSave() { failsNextEpochSave = true }
-    func remove(spaceID: SpaceID) {
-        keys[spaceID] = nil
-        epochs[spaceID] = nil
-    }
+    func removeVault(spaceID: SpaceID) { vaults[spaceID] = nil }
+    func grantKey(spaceID: SpaceID) -> NativeSyncGrantKey? { grants[spaceID] }
+    func saveGrantKey(_ key: NativeSyncGrantKey, spaceID: SpaceID) { grants[spaceID] = key }
+    func removeGrantKey(spaceID: SpaceID) { grants[spaceID] = nil }
+    func failNextEpochSave() { failsNextWrite = true }
 }
 
 struct NativeSyncTestDevice {
@@ -164,6 +171,11 @@ struct NativeSyncTestDevice {
     }
 
     func book() async throws -> LedgerBook { try await ledger.read(spaceID: space).ledger }
+
+    func recordID() async throws -> UUID {
+        guard let key = await keys.grantKey(spaceID: space) else { throw NativeSyncError.missingKey }
+        return key.syncID.recordID
+    }
 
     @discardableResult
     func commit(

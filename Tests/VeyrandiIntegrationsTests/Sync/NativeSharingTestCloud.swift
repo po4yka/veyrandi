@@ -151,7 +151,9 @@ struct NativeSharedZoneTransport: NativeSyncTransport {
         guard await cloud.canWrite(contact: contact) else { return [] }
         return await cloud.zone.upload(envelopes, spaceID: spaceID)
     }
-    func fetch(spaceID: SpaceID, after token: Data?) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+    func fetch(spaceID: SpaceID, after token: Data?) async throws
+        -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?)
+    {
         guard await cloud.hasAccess(contact: contact) else { throw NativeSyncError.cloudCopyRemoved }
         return try await cloud.zone.fetch(spaceID: spaceID, after: token)
     }
