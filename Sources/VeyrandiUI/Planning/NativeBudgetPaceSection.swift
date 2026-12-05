@@ -149,6 +149,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dynamicTypeSize) private var textSize
+        @Figures private var figures
 
         private var spendingDays: [NativeBudgetPace.Day] {
             pace.days.filter { !$0.spending.value.isZero }
@@ -175,8 +176,24 @@
             .accessibilityIdentifier("native.chart.budgetPace.days")
         }
 
+        private func times(
+            _ day: NativeBudgetPace.Day, in time: NativeBudgetTime?
+        ) -> (spent: (shown: String, spoken: String), total: (shown: String, spoken: String))? {
+            guard let time, let index = pace.days.firstIndex(of: day), time.cumulative.indices.contains(index) else {
+                return nil
+            }
+            let previous = index > 0 ? time.cumulative[index - 1] : ExactRational.zero
+            guard
+                let spent = figures.text(
+                    NativeFigure(.hours(NativeLifeTime.difference(time.cumulative[index], previous)), as: .level)),
+                let total = figures.text(NativeFigure(.hours(time.cumulative[index]), as: .level))
+            else { return nil }
+            return (spent, total)
+        }
+
         private func row(_ day: NativeBudgetPace.Day) -> some View {
             let spending = NativeBudgetFigure(day.spending)
+            let time = times(day, in: figures.basis.flatMap { pace.time(in: $0, today: pace.today ?? pace.period.end) })
             let wide = textSize.isAccessibilitySize
             let layout =
                 wide
@@ -187,27 +204,35 @@
                     Text(date, format: .dateTime.weekday().day().month().locale(locale))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                let total = time?.total.shown ?? NativeBudgetPaceText.shown(day.cumulativeFigure, locale: locale)
                 VStack(alignment: wide ? .leading : .trailing, spacing: 2) {
-                    Text(verbatim: spending.map { NativeBudgetPaceText.shown($0, locale: locale) } ?? "")
-                        .monospacedDigit()
+                    Text(
+                        verbatim: time?.spent.shown
+                            ?? spending.map { NativeBudgetPaceText.shown($0, locale: locale) } ?? ""
+                    )
+                    .monospacedDigit()
                     Text(
                         verbatim: Localizer(locale: locale)(
-                            "Total \(NativeBudgetPaceText.shown(day.cumulativeFigure, locale: locale))")
+                            "Total \(total)")
                     )
                     .font(.caption).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: spoken(day, spending: spending)))
+            .accessibilityLabel(Text(verbatim: spoken(day, spending: spending, time: time)))
         }
 
-        private func spoken(_ day: NativeBudgetPace.Day, spending: NativeBudgetFigure?) -> String {
+        private func spoken(
+            _ day: NativeBudgetPace.Day, spending: NativeBudgetFigure?,
+            time: (spent: (shown: String, spoken: String), total: (shown: String, spoken: String))?
+        ) -> String {
             let localizer = Localizer(locale: locale)
             let date =
                 NativeFinancialDay.display(day.day)?
                 .formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale)) ?? ""
-            let amount = spending.map { NativeBudgetPaceText.spoken($0, locale: locale) } ?? ""
-            let total = localizer("Total \(NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale))")
+            let amount = time?.spent.spoken ?? spending.map { NativeBudgetPaceText.spoken($0, locale: locale) } ?? ""
+            let total = localizer(
+                "Total \(time?.total.spoken ?? NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale))")
             return [date, amount, total].joined(separator: ", ")
         }
     }

@@ -11,6 +11,7 @@
         @Environment(\.nativeLifeSession) var life
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.locale) private var locale
+        @Figures private var figures
         @State private var sheet: NativeOwnedSheet?
         @State private var retry: NativeLifeRetry?
 
@@ -64,13 +65,15 @@
         }
 
         private func purchaseSection(_ item: NativeOwnedItem, today: FinancialDate) -> some View {
-            let amount = ledger.book.flatMap { NativeOwnedItems.purchaseAmount(item, ledger: $0) }
+            let purchase = ledger.book.flatMap { NativeOwnedItems.purchase(item, ledger: $0) }
+            let amount = purchase?.amount
             let job = item.hoursJob.flatMap { id in life?.book?.jobs.first { $0.id == id } }
             return Section {
                 if let link = item.purchase {
                     NativeLifeMoneyRow(
                         title: "Purchase", value: amount, missing: "The linked record is no longer active.",
-                        identifier: "native.life.item.purchase")
+                        identifier: "native.life.item.purchase",
+                        time: purchase.flatMap { figures.text($0.amount, on: $0.day, as: .cost) })
                     if amount != nil {
                         NavigationLink(
                             value: ShellRoute.transactionEvent(

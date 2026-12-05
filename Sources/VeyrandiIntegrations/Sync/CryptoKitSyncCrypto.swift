@@ -1,3 +1,4 @@
+import CommonCrypto
 import CryptoKit
 public import Foundation
 public import VeyrandiApplication
@@ -5,7 +6,7 @@ public import VeyrandiCore
 
 public struct CryptoKitSyncCrypto: NativeSyncCrypto {
     private static let keyRecordFormat = Data("veyrandi-sync-key-1".utf8)
-    static let kitCodeRounds = 600_000
+    static let kitCodeRounds: UInt32 = 600_000
     private static let grantSuite = HPKE.Ciphersuite.Curve25519_SHA256_ChachaPoly
 
     private enum Label: String {
@@ -126,18 +127,23 @@ public struct CryptoKitSyncCrypto: NativeSyncCrypto {
     }
 
     public func kitCode(of kit: NativeSyncRecoveryKit) throws -> NativeSyncKitCode {
-        let keyed = HMAC<SHA256>(key: SymmetricKey(data: kit.code))
-        var round = keyed
-        round.update(data: Label.kitCode.info(kit.spaceID) + [0, 0, 0, 1])
-        var previous = Array(round.finalize())
-        var block = previous
-        for _ in 1..<Self.kitCodeRounds {
-            round = keyed
-            round.update(data: previous)
-            previous = Array(round.finalize())
-            for index in block.indices { block[index] ^= previous[index] }
+        try .init(
+            bits: Self.pbkdf2(
+                kit.code, salt: Label.kitCode.info(kit.spaceID), rounds: Self.kitCodeRounds, count: 7))
+    }
+
+    static func pbkdf2(_ password: Data, salt: Data, rounds: UInt32, count: Int) throws -> Data {
+        var derived = [UInt8](repeating: 0, count: count)
+        let status = password.withUnsafeBytes { password in
+            salt.withUnsafeBytes { salt in
+                CCKeyDerivationPBKDF(
+                    CCPBKDFAlgorithm(kCCPBKDF2), password.baseAddress?.assumingMemoryBound(to: CChar.self),
+                    password.count, salt.baseAddress?.assumingMemoryBound(to: UInt8.self), salt.count,
+                    CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256), rounds, &derived, count)
+            }
         }
-        return try .init(bits: Data(block.prefix(7)))
+        guard status == kCCSuccess else { throw NativeSyncError.damaged }
+        return Data(derived)
     }
 
     public func copyCheck(of kit: NativeSyncRecoveryKit) throws -> NativeSyncCopyCheck {

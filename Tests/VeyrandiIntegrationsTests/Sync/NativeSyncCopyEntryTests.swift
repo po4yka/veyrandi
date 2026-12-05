@@ -215,11 +215,12 @@ struct NativeSyncVaultTests {
 
     private func random() -> Data { Data((0..<32).map { _ in UInt8.random(in: 0...255) }) }
 
-    private func entered(_ vault: inout NativeSyncVault) throws {
+    @discardableResult
+    private func entered(_ vault: inout NativeSyncVault) throws -> Bool {
         let kit = try crypto.newRecoveryKit(spaceID: space)
         let salt = random()
         let carried = try (0..<10).map { _ in try NativeSyncParentKey(salt: random(), key: random()) }
-        vault.enter(
+        return vault.enter(
             .init(
                 salt: salt, sealed: random(), entered: Date(), parentKey: try crypto.parentKey(of: kit, salt: salt),
                 carried: carried),
@@ -235,6 +236,41 @@ struct NativeSyncVaultTests {
         #expect(vault.leftCopies.dropFirst(47).allSatisfy { $0.parentKey == nil })
         #expect(vault.lastCopy?.carried.isEmpty == true)
         #expect(vault.kitMarks.count == 60)
+    }
+
+    @Test func fullListsOfKitMarksAndLeftCopiesAddNoEntry() throws {
+        var vault = NativeSyncVault(spaceID: space)
+        for _ in 0..<NativeSyncVault.listLimit {
+            let complete = try entered(&vault)
+            #expect(complete)
+        }
+        #expect(vault.kitMarks.count == NativeSyncVault.listLimit)
+        #expect(vault.leftCopies.count == NativeSyncVault.listLimit - 1)
+        let firstMark = try #require(vault.kitMarks.first)
+        let lastCopyBefore = try #require(vault.lastCopy)
+        let markFull = try entered(&vault)
+        #expect(!markFull)
+        #expect(vault.kitMarks.count == NativeSyncVault.listLimit && vault.held(kitMark: firstMark))
+        #expect(vault.leftCopies.count == NativeSyncVault.listLimit)
+        #expect(vault.leftCopies.first?.salt == lastCopyBefore.salt)
+        let oldestLeft = try #require(vault.leftCopies.last)
+        let bothFull = try entered(&vault)
+        #expect(!bothFull)
+        #expect(vault.leftCopies.count == NativeSyncVault.listLimit)
+        #expect(vault.leftCopies.last == oldestLeft)
+        #expect(vault.kitMarks.count == NativeSyncVault.listLimit)
+    }
+
+    @Test func aFullListOfOtherCopiesAddsNoEntry() {
+        var vault = NativeSyncVault(spaceID: space)
+        let salts = (0..<NativeSyncVault.listLimit).map { _ in random() }
+        var results: [Bool] = []
+        for salt in salts { results.append(vault.addOtherCopy(salt)) }
+        results.append(vault.addOtherCopy(salts[0]))
+        #expect(results.allSatisfy { $0 })
+        let added = vault.addOtherCopy(random())
+        #expect(!added)
+        #expect(vault.otherCopies == salts)
     }
 
     @Test func refusedListsKeepTheNewest200() throws {

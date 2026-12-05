@@ -12,14 +12,18 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @State private var editing = false
+        @Figures private var figures
 
         var body: some View {
             Section {
                 if let spending {
                     ForEach(spending.rows) { row in
                         LabeledContent {
-                            Text(verbatim: text(spent: row.spent, planned: row.planned)).monospacedDigit()
-                                .foregroundStyle(Lumen.secondaryInk)
+                            let time = time(spent: row.spent == nil ? nil : row.life, planned: row.planned)
+                            Text(verbatim: time?.shown ?? text(spent: row.spent, planned: row.planned))
+                                .monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                                .accessibilityLabel(
+                                    Text(verbatim: time?.spoken ?? text(spent: row.spent, planned: row.planned)))
                         } label: {
                             Text(verbatim: NativePurchaseCatalog.categoryName(row.category, in: ledger.book) ?? "")
                         }
@@ -29,7 +33,8 @@
                     if !spending.rows.isEmpty, spending.other?.isZero != true {
                         NativeLifeMoneyRow(
                             title: "Other categories", value: spending.other, missing: "Incomplete",
-                            identifier: "native.overview.trip.category.other")
+                            identifier: "native.overview.trip.category.other",
+                            time: spending.other == nil ? nil : figures.spending(spending.otherLife, estimated: false))
                     }
                 }
                 Button {
@@ -50,6 +55,22 @@
             }
             return NativeTripCategorySpending.readIfAvailable(
                 trip: trip, read: read, today: today, rates: currency?.value?.activeRates ?? [])
+        }
+
+        private func time(
+            spent life: NativeLifeTimeReportParts?, planned: Money
+        ) -> (shown: String, spoken: String)? {
+            guard let life, life.expenseComplete,
+                let block = figures.limit(
+                    planned, on: NativeFinancialDay.current(referenceDate).map { min($0, trip.definition.dates.end) },
+                    spent: life.parts),
+                let spent = figures.text(NativeFigure(.hours(block.spent), as: .level)),
+                let limit = figures.text(NativeFigure(.hours(block.limit), as: .cost))
+            else { return nil }
+            return (
+                String(localized: "\(spent.shown) spent of \(limit.shown) planned", locale: locale),
+                String(localized: "\(spent.spoken) spent of \(limit.spoken) planned", locale: locale)
+            )
         }
 
         private func text(spent: Money?, planned: Money) -> String {

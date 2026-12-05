@@ -60,15 +60,26 @@
                     } label: {
                         Text.shell("Next 12 months, planned")
                     }
+                    let times = times(comparison)
                     LabeledContent {
-                        money(comparison.last)
+                        if let last = times?.last {
+                            Text(verbatim: last.shown).monospacedDigit().accessibilityLabel(Text(verbatim: last.spoken))
+                        } else {
+                            money(comparison.last)
+                        }
                     } label: {
                         Text.shell("Last 12 months, recorded")
                     }
                     if let change = comparison.change {
                         LabeledContent {
-                            Text(verbatim: Localizer(locale: locale).money(change, signed: true)).monospacedDigit()
+                            Text(
+                                verbatim: times?.change.shown ?? Localizer(locale: locale).money(change, signed: true)
+                            ).monospacedDigit()
                                 .foregroundStyle(Lumen.secondaryInk)
+                                .accessibilityLabel(
+                                    Text(
+                                        verbatim: times?.change.spoken
+                                            ?? Localizer(locale: locale).money(change, signed: true)))
                         } label: {
                             Text.shell("Difference")
                         }
@@ -139,6 +150,20 @@
             } else {
                 money(value)
             }
+        }
+
+        private func times(
+            _ comparison: NativeSubscriptionYearComparison
+        ) -> (last: (shown: String, spoken: String), change: (shown: String, spoken: String))? {
+            guard
+                let block = figures.limit(
+                    comparison.next, on: NativeFinancialDay.current(referenceDate), spent: comparison.lastParts),
+                let money = comparison.change, let hours = NativeLifeTime.difference(block.limit, block.spent),
+                hours.isNegative == money.isNegative, hours.isZero == money.isZero,
+                let last = figures.text(NativeFigure(.hours(block.spent), as: .level)),
+                let change = figures.text(NativeFigure(.hours(hours), as: .change))
+            else { return nil }
+            return (last, change)
         }
 
         private func refresh() {

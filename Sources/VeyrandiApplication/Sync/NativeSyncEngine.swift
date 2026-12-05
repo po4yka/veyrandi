@@ -266,7 +266,7 @@ extension NativeSyncEngine {
         let carried =
             try zone.carried.isEmpty ? [] : services.crypto.openCarried(zone.carried, salt: zone.salt, with: kit)
         var vault = try await services.keys.vault(spaceID: spaceID) ?? NativeSyncVault(spaceID: spaceID)
-        vault.enter(
+        let complete = vault.enter(
             .init(
                 salt: zone.salt, sealed: zone.sealed, parents: zone.parents, entered: Date(),
                 parentKey: try services.crypto.parentKey(of: kit, salt: zone.salt),
@@ -274,6 +274,7 @@ extension NativeSyncEngine {
                 sealedCarried: zone.carried),
             key: key, kit: kit, kitMark: services.crypto.kitMark(of: kit))
         vault.turnOn = turnOn.map(NativeSyncTurnOnMark.init)
+        if !complete { NativeFailureLog.record("Sync item", NativeSyncError.storageFull) }
         try await services.keys.write(vault)
     }
 

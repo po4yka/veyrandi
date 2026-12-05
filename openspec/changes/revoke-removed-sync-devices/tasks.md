@@ -132,7 +132,8 @@ new copy accepts (design.md, decision 1).
   and after that zone was made again; a save into a deleted zone; a conditional save of a new record over a record that exists; a
   read after a write of the same device; the cost of the zone list and of the reads from each
   zone at each sync (design.md, facts that Apple does not document). This task passes
-  before tasks 1.5, 2.2, 3.1, and 3.2 start.
+  before tasks 1.5, 2.2, 3.1, and 3.2 start. Owner decision (2026-12-05): task 2.4, and the part of
+  task 1.5 that depends on it, wait until the release, with no date.
 
 ## 3. The other devices
 

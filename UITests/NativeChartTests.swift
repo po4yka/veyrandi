@@ -449,6 +449,13 @@ extension NativeChartTests {
         attach(app, "Budget detail limit, life time", hierarchy: true)
         XCTAssertFalse(limit.label.contains("€"), limit.label)
         XCTAssertTrue(limit.label.contains("hour"), limit.label)
+        let spending = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Spending"))
+            .firstMatch
+        for _ in 0..<8 { guard !spending.exists || !spending.isHittable else { break }; app.swipeUp() }
+        XCTAssertTrue(spending.waitForExistence(timeout: shellTimeout))
+        attach(app, "Budget detail period rows, life time", hierarchy: true)
+        XCTAssertFalse(spending.label.contains("€"), spending.label)
+        XCTAssertTrue(spending.label.contains("minute") || spending.label.contains("hour"), spending.label)
     }
 
     func testSubscriptionWhatIfStatesTheSavingInLifeTime() async {

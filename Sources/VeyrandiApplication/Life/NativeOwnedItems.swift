@@ -80,10 +80,14 @@ public enum NativeOwnedItems {
         ).value
     }
 
-    public static func purchaseAmount(_ item: NativeOwnedItem, ledger: LedgerBook) -> Money? {
-        guard let link = item.purchase else { return nil }
-        return ledger.events.first { $0.id == link.event && $0.metadata.state.isActive }?
-            .components.first { $0.id == link.component && $0.metadata.state.isActive }?.amount
+    public static func purchase(
+        _ item: NativeOwnedItem, ledger: LedgerBook
+    ) -> (amount: Money, day: FinancialDate)? {
+        guard let link = item.purchase,
+            let event = ledger.events.first(where: { $0.id == link.event && $0.metadata.state.isActive }),
+            let component = event.components.first(where: { $0.id == link.component && $0.metadata.state.isActive })
+        else { return nil }
+        return (component.amount, event.dates.financialDate)
     }
 
     public static func purchaseSources(

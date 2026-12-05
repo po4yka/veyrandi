@@ -4,6 +4,7 @@ public struct NativeWeekendSpending: Hashable, Sendable {
     public let recorded: Money
     public let budget: Money?
     public let remaining: Money?
+    public let life: NativeLifeTimeReportParts?
 
     public static func read(
         _ window: NativeWeekendWindow, read: FinancialEngineRead, today: FinancialDate, currency: Currency,
@@ -11,6 +12,7 @@ public struct NativeWeekendSpending: Hashable, Sendable {
     ) throws -> Self? {
         let unit = window.budget?.currency ?? currency
         var recorded = Money(.zero, currency: unit)
+        var life: NativeLifeTimeReportParts?
         if window.dates.start <= today {
             var selection = FinancialReportSelection()
             if let category = window.category {
@@ -21,12 +23,13 @@ public struct NativeWeekendSpending: Hashable, Sendable {
                 read: read, query: .init(period: period, selection: selection), cutoff: today,
                 reportingCurrency: unit, rates: rates)
             guard let report = calculated.value, report.flowTotalsComplete else { return nil }
+            life = NativeLifeTimeReportParts(report: report)
             let net = report.totals.netSpending
             recorded = try NativeBudgetAnalysis.displayAmount(
                 net.value.isNegative ? ExactQuantity(value: .zero, unit: net.unit) : net
             ).money
         }
         let remaining = try window.budget.map { try $0.subtracting(recorded) }
-        return Self(recorded: recorded, budget: window.budget, remaining: remaining)
+        return Self(recorded: recorded, budget: window.budget, remaining: remaining, life: life)
     }
 }

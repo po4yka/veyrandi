@@ -35,6 +35,7 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
+        @Figures private var figures
 
         private var reserve: LumenReserve { LumenReserve(pace: pace) }
         private var day: NativeBudgetPace.Day? {
@@ -75,6 +76,19 @@
             guard let day else { return NativeBudgetPaceText.summary(pace, locale: locale) }
             let date =
                 NativeFinancialDay.display(day.day)?.formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
+            if let time = figures.basis.flatMap({ pace.time(in: $0, today: pace.today ?? pace.period.end) }),
+                let index = pace.days.firstIndex(of: day), time.cumulative.indices.contains(index),
+                let total = figures.text(NativeFigure(.hours(time.cumulative[index]), as: .level)),
+                let left = time.left(after: index), left.isNegative == day.isOver,
+                let margin = figures.text(
+                    NativeFigure(.hours(left.isNegative ? NativeLifeTime.difference(.zero, left) : left), as: .level))
+            {
+                let localizer = Localizer(locale: locale)
+                return [
+                    date, total.spoken,
+                    left.isNegative ? localizer("Over \(margin.spoken)") : localizer("\(margin.spoken) left"),
+                ].joined(separator: ", ")
+            }
             var parts = [date, NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale)]
             if let margin = pace.margin(after: day) {
                 parts.append(
@@ -174,6 +188,7 @@
         let day: NativeBudgetPace.Day
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
 
         var body: some View {
             if !hidden, let spending = NativeBudgetFigure(day.spending) {
@@ -183,7 +198,9 @@
                     }
                     Spacer(minLength: 8)
                     Text.shell("Spent").foregroundStyle(Lumen.secondaryInk)
-                    LumenMoneyText(money: spending.money, size: .row, estimated: spending.isEstimated)
+                    LumenMoneyText(
+                        money: spending.money, size: .row, estimated: spending.isEstimated,
+                        time: figures.text(NativeFigure(.dated(spending.money, day.day), as: .level)))
                 }
                 .font(.subheadline)
                 .accessibilityHidden(true)
