@@ -23,3 +23,9 @@ and draft, and checked the balance and journal in two windows and after relaunch
 
 Live acceptance is open. A physical test iPhone and provisioning profiles
 for the shared container were unavailable.
+
+Attempt on 2026-12-05: a signed release Mac build turned on sync for a book
+with one synthetic account and showed "Last sync". A signed debug build on a
+connected iPhone took the recovery kit, and "Join" stopped twice with "Sign in
+to iCloud in Settings to sync.": CloudKit reported no available account on that
+iPhone. The owner stopped the check there, so no record crossed devices.
