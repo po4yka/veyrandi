@@ -202,6 +202,8 @@
             case .bookOnThisDevice: "This book is already on this device. Open it in On this device, then join there."
             case .notRebuildable:
                 "This book has records without their full history, so it cannot sync."
+            case .stopStored: "Sync is stopped on this device. Your records stay here."
+            case .heldKit: "This device already used this recovery kit. Join with the new recovery kit."
             }
         }
 

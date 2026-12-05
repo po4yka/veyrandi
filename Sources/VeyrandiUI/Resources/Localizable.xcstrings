@@ -290,6 +290,40 @@
         }
       }
     },
+    "Sync is stopped on this device. Your records stay here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync is stopped on this device. Your records stay here."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация на этом устройстве остановлена. Ваши операции остаются здесь."
+          }
+        }
+      }
+    },
+    "This device already used this recovery kit. Join with the new recovery kit." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device already used this recovery kit. Join with the new recovery kit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство уже использовало этот ключ восстановления. Подключитесь с новым ключом восстановления."
+          }
+        }
+      }
+    },
     "Without imported history" : {
       "extractionState" : "manual",
       "localizations" : {
