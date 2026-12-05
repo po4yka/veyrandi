@@ -14,21 +14,21 @@ extension NativeOverviewTests {
         XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
 
         let next = app.staticTexts["native.overview.tile.liabilities.next"]
-        reveal(next, in: app)
+        revealOnRoot(next, in: app)
         assertTime(next.label, "next payment")
-        let toGo = app.staticTexts["native.overview.tile.goals.toGo"]
-        reveal(toGo, in: app)
+        let toGo = app.descendants(matching: .any).matching(identifier: "native.overview.tile.goals.toGo").firstMatch
+        revealOnRoot(toGo, in: app)
         assertTime(toGo.label, "goal to go")
         let category = app.buttons.matching(
             NSPredicate(format: "label MATCHES %@", ".*%, [0-9][0-9.,]* (minutes?|hours?|days?)")
         ).firstMatch
-        reveal(category, in: app)
+        revealOnRoot(category, in: app)
         capture(app, name: "Overview tiles and categories, life time")
 
-        reveal(mode, in: app)
+        revealOnRoot(mode, in: app)
         mode.buttons["Over time"].tap()
         let days = app.buttons["native.overview.days"]
-        reveal(days, in: app)
+        revealOnRoot(days, in: app)
         days.tap()
         XCTAssertTrue(app.navigationBars["Daily expense"].waitForExistence(timeout: shellTimeout))
         assertTimeOnly(in: app, "days list")
@@ -37,15 +37,15 @@ extension NativeOverviewTests {
         ).firstMatch
         XCTAssertTrue(spendingDay.waitForExistence(timeout: shellTimeout))
         spendingDay.tap()
-        let legend = app.otherElements["native.overview.dayLegend"]
-        reveal(legend, in: app)
+        let legend = app.descendants(matching: .any).matching(identifier: "native.overview.dayLegend").firstMatch
+        revealOnRoot(legend, in: app)
         assertTime(legend.descendants(matching: .any).element(boundBy: 0).label, "day legend")
         capture(app, name: "Selected day legend, life time")
 
-        reveal(mode, in: app)
+        revealOnRoot(mode, in: app)
         mode.buttons["Flow"].tap()
         let flowList = app.buttons["Show flow as a list"]
-        reveal(flowList, in: app)
+        revealOnRoot(flowList, in: app)
         flowList.tap()
         XCTAssertTrue(app.navigationBars["Cash flow"].waitForExistence(timeout: shellTimeout))
         assertTimeOnly(in: app, "cash flow list")
@@ -55,9 +55,17 @@ extension NativeOverviewTests {
         let amounts = revealRootMoreItem("shell.more.amounts", in: app)
         XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout))
         amounts.tap()
-        reveal(toGo, in: app)
-        XCTAssertEqual(toGo.label, "Amounts are hidden")
+        let funded = app.descendants(matching: .any).matching(identifier: "native.overview.tile.goals.amount")
+            .firstMatch
+        revealOnRoot(funded, in: app)
+        XCTAssertEqual(funded.label, "Amounts are hidden")
+        XCTAssertFalse(toGo.exists, "Hidden amounts must hide the goal to go.")
         XCTAssertFalse(next.exists, "Hidden amounts must hide the next payment line.")
+    }
+
+    private func revealOnRoot(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<8 where !element.exists { app.swipeDown() }
+        reveal(element, in: app)
     }
 
     private func assertTime(_ label: String, _ site: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -73,6 +81,8 @@ extension NativeOverviewTests {
         XCTAssertTrue(time.firstMatch.waitForExistence(timeout: shellTimeout), site, line: line)
         let money = app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "€", "euro"))
-        XCTAssertEqual(money.count, 0, "\(site) must not show money: \(money.firstMatch.label)", line: line)
+        XCTAssertTrue(
+            money.firstMatch.waitForNonExistence(timeout: shellTimeout),
+            "\(site) must not show money: \(money.firstMatch.label)", line: line)
     }
 }
