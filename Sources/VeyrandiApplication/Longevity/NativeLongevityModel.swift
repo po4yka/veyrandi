@@ -28,16 +28,18 @@ public struct NativeLongevityModel: Sendable {
     public private(set) var tables: NativeLifeTables
     public let models: [LongevityModel]
     public let healthy: NativeHealthyYears?
+    public let timeUse: NativeTimeUse?
     private let store: NativeLongevityStore?
 
     public init(
         store: NativeLongevityStore?, tables: NativeLifeTables, models: [LongevityModel] = [],
-        healthy: NativeHealthyYears? = nil
+        healthy: NativeHealthyYears? = nil, timeUse: NativeTimeUse? = nil
     ) {
         self.store = store
         self.tables = Self.withSnapshot(tables, store: store)
         self.models = models
         self.healthy = healthy
+        self.timeUse = timeUse
         do {
             record = try store?.load() ?? NativeLongevityRecord()
         } catch {
@@ -68,6 +70,23 @@ public struct NativeLongevityModel: Sendable {
     public func healthyYears(on date: FinancialDate) -> Result<HealthyYears, HealthyYearsGap> {
         HealthyYearsEngine.remaining(
             profile: profile, lifeTables: tables.tables, healthyTables: healthy?.tables ?? [], on: date)
+    }
+
+    public var base: LifeTimeBase { LifeTimeBase(rawValue: record.base) ?? .allHours }
+
+    public func denominator(
+        on date: FinancialDate, personalSleepMinutes: Int?
+    ) -> Result<LifeTimeDenominator, TimeUseGap> {
+        guard let profile else { return .success(.allHours) }
+        return LifeTimeDenominator.resolve(
+            base: base, profile: profile, age: profile.age(on: date),
+            tables: timeUse?.tables ?? [], personalSleepMinutes: personalSleepMinutes)
+    }
+
+    public mutating func setBase(_ base: LifeTimeBase) {
+        var next = record
+        next.base = base.rawValue
+        write(next)
     }
 
     public func sources(for country: String) -> [LifeTableSource] {
@@ -118,6 +137,7 @@ public struct NativeLongevityModel: Sendable {
         var next = record
         next.profile = nil
         next.count = nil
+        next.base = LifeTimeBase.allHours.rawValue
         next.showsCount = true
         next.widget = false
         next.reminder = nil

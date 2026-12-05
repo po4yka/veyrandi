@@ -18,23 +18,6 @@
         }
       }
     },
-    "Another device changes the iCloud key of this book. Try again later." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Another device changes the iCloud key of this book. Try again later."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Другое устройство меняет ключ этой книги в iCloud. Повторите позже."
-          }
-        }
-      }
-    },
     "Bank message" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -307,104 +290,36 @@
         }
       }
     },
-    "Sync stopped on this device" : {
+    "Sync is stopped on this device. Your records stay here." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync stopped on this device"
+            "value" : "Sync is stopped on this device. Your records stay here."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Синхронизация на этом устройстве остановлена"
+            "value" : "Синхронизация на этом устройстве остановлена. Ваши операции остаются здесь."
           }
         }
       }
     },
-    "Sync stopped on this device. Your records stay here." : {
+    "This device already used this recovery kit. Join with the new recovery kit." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync stopped on this device. Your records stay here."
+            "value" : "This device already used this recovery kit. Join with the new recovery kit."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Синхронизация на этом устройстве остановлена. Ваши записи остаются здесь."
-          }
-        }
-      }
-    },
-    "The device was not removed. The recovery kit that was shown is not valid." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The device was not removed. The recovery kit that was shown is not valid."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Устройство не удалено. Показанный ключ восстановления недействителен."
-          }
-        }
-      }
-    },
-    "The removal is not complete. Connect to the internet and try again." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The removal is not complete. Connect to the internet and try again."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удаление не завершено. Подключитесь к интернету и повторите попытку."
-          }
-        }
-      }
-    },
-    "This book is already in iCloud. Join it with its recovery kit, or first delete each copy of it in iCloud." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This book is already in iCloud. Join it with its recovery kit, or first delete each copy of it in iCloud."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Эта книга уже есть в iCloud. Подключите её по ключу восстановления или сначала удалите каждую её копию в iCloud."
-          }
-        }
-      }
-    },
-    "This recovery kit is not the current kit of this book. Use the current kit." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This recovery kit is not the current kit of this book. Use the current kit."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот ключ восстановления не текущий для этой книги. Используйте текущий ключ."
+            "value" : "Это устройство уже использовало этот ключ восстановления. Подключитесь с новым ключом восстановления."
           }
         }
       }
@@ -55826,6 +55741,23 @@
         }
       }
     },
+    "This book is already in iCloud. Join it with its recovery kit." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This book is already in iCloud. Join it with its recovery kit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта книга уже есть в iCloud. Подключите её по ключу восстановления."
+          }
+        }
+      }
+    },
     "This book is already on this device. Open it in On this device, then join there." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -65632,6 +65564,482 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ставка изъятия %1$@%%, реальная доходность %2$@%%"
+          }
+        }
+      }
+    },
+    "Share of remaining waking time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share of remaining waking time"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доля оставшегося времени бодрствования"
+          }
+        }
+      }
+    },
+    "Share of remaining free time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share of remaining free time"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доля оставшегося свободного времени"
+          }
+        }
+      }
+    },
+    "Count the share in" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count the share in"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "База доли"
+          }
+        }
+      }
+    },
+    "All hours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All hours"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все часы"
+          }
+        }
+      }
+    },
+    "Waking hours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waking hours"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы бодрствования"
+          }
+        }
+      }
+    },
+    "Free hours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free hours"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свободные часы"
+          }
+        }
+      }
+    },
+    "Not available: The survey starts at age 15. The share uses all hours." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available: The survey starts at age 15. The share uses all hours."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно: опрос начинается с 15 лет. Доля считается по всем часам."
+          }
+        }
+      }
+    },
+    "Not available: No survey covers this country. The share uses all hours." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available: No survey covers this country. The share uses all hours."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно: для этой страны нет опроса. Доля считается по всем часам."
+          }
+        }
+      }
+    },
+    "Hours a day at your age" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hours a day at your age"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часов в день в вашем возрасте"
+          }
+        }
+      }
+    },
+    "Use my sleep from Apple Health" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use my sleep from Apple Health"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Взять мой сон из Apple Health"
+          }
+        }
+      }
+    },
+    "life.timeUse.health" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your sleep from Apple Health, average of the last 30 nights."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш сон из Apple Health, среднее за последние 30 ночей."
+          }
+        }
+      }
+    },
+    "life.timeUse.estimate %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate: median of %1$lld European countries, Eurostat time-use survey %2$lld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка: медиана по европейским странам (%1$lld), обследование использования времени Eurostat %2$lld."
+          }
+        }
+      }
+    },
+    "life.timeUse.eurostat.female %lld %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eurostat time-use survey %1$lld, average for women in %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обследование использования времени Eurostat %1$lld, среднее для женщин в стране «%2$@»."
+          }
+        }
+      }
+    },
+    "life.timeUse.eurostat.male %lld %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eurostat time-use survey %1$lld, average for men in %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обследование использования времени Eurostat %1$lld, среднее для мужчин в стране «%2$@»."
+          }
+        }
+      }
+    },
+    "life.timeUse.eurostat.combined %lld %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eurostat time-use survey %1$lld, average for all residents of %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обследование использования времени Eurostat %1$lld, среднее для всех жителей в стране «%2$@»."
+          }
+        }
+      }
+    },
+    "life.timeUse.atus.female %lld %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American Time Use Survey %1$lld (BLS), average for women in %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Американское обследование использования времени %1$lld (BLS), среднее для женщин в стране «%2$@»."
+          }
+        }
+      }
+    },
+    "life.timeUse.atus.male %lld %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American Time Use Survey %1$lld (BLS), average for men in %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Американское обследование использования времени %1$lld (BLS), среднее для мужчин в стране «%2$@»."
+          }
+        }
+      }
+    },
+    "life.timeUse.atus.combined %lld %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American Time Use Survey %1$lld (BLS), average for all residents of %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Американское обследование использования времени %1$lld (BLS), среднее для всех жителей в стране «%2$@»."
+          }
+        }
+      }
+    },
+    "life.timeUse.leisure" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free time is the leisure category of the survey."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свободное время — категория досуга в опросе."
+          }
+        }
+      }
+    },
+    "Time-use data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time-use data"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные об использовании времени"
+          }
+        }
+      }
+    },
+    "life.timeUse.attribution" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source: Eurostat (online data codes tus_20age and tus_00age) and US Bureau of Labor Statistics, American Time Use Survey 2025, tables 1 and 3. Veyrandi derived the values. Eurostat is not responsible for them."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Источник: Eurostat (коды наборов данных tus_20age и tus_00age) и Бюро статистики труда США, Американское обследование использования времени 2025, таблицы 1 и 3. Значения рассчитаны Veyrandi. Eurostat не несёт за них ответственности."
+          }
+        }
+      }
+    },
+    "Apple Health" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health"
+          }
+        }
+      }
+    },
+    "It reads only sleep, keeps only an average in memory, and stores, writes, and sends nothing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It reads only sleep, keeps only an average in memory, and stores, writes, and sends nothing."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение читает только сон, держит в памяти только среднее и ничего не сохраняет, не записывает и не отправляет."
+          }
+        }
+      }
+    },
+    "In waking hours, the life-time share can use your sleep from Apple Health." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In waking hours, the life-time share can use your sleep from Apple Health."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В часах бодрствования доля жизни может использовать ваш сон из Apple Health."
+          }
+        }
+      }
+    },
+    "Another device changes the iCloud key of this book. Try again later." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device changes the iCloud key of this book. Try again later."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое устройство меняет ключ этой книги в iCloud. Повторите позже."
+          }
+        }
+      }
+    },
+    "Sync stopped on this device" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync stopped on this device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация на этом устройстве остановлена"
+          }
+        }
+      }
+    },
+    "The device was not removed. The recovery kit that was shown is not valid." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device was not removed. The recovery kit that was shown is not valid."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройство не удалено. Показанный ключ восстановления недействителен."
+          }
+        }
+      }
+    },
+    "The removal is not complete. Connect to the internet and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The removal is not complete. Connect to the internet and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удаление не завершено. Подключитесь к интернету и повторите попытку."
           }
         }
       }

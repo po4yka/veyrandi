@@ -600,8 +600,7 @@ RULES: dict[str, Rule] = {
     ),
     "norn-mark": Rule(
         re.compile(r"\"[^\"\n]*\bNorn"),
-        "The Norn companion stays out of the app surfaces; the app icon is the only Norn image "
-        "(docs/design/spec/09-visual-system.md).",
+        "The Norn companion stays out of the app surfaces (docs/design/spec/09-visual-system.md).",
         UI,
         strings=True,
     ),

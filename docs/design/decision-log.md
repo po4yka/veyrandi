@@ -398,3 +398,7 @@ The owner chose the form of the imported-history mark of analytics (OpenSpec cha
 The owner chose how Analytics show imported history where a value has no column (task 4.2): the line "Includes imported history" under the period of the Analytics lead and of the Cash flow, Categories, and Week-over-week pages, when the period holds imported records. Only the day chart of the Cash flow page has hollow columns and the bracket "Imported". The spectrum and the share strip do not change. [Section 5](spec/05-cash-flow-and-chart-language.md) holds the rule.
 
 The owner made the subject of the app icon artwork free (OpenSpec change `open-app-icon-artwork`): the icon can be an abstract mark, an object, a character, or a combination of elements, and the Norn 04 portrait is no longer required. Norn 04 stays installed until the owner selects a new artwork ([section 3](spec/03-information-architecture.md#system-surfaces)).
+
+## 2026-12-05
+
+The owner selected a new app icon (OpenSpec change `install-glass-coin-app-icon`): a translucent glass coin with a raised dollar sign on a field of thin threads. It replaces the Norn 04 portrait in the iPhone, iPad, and Mac apps. The coin is the main element and the sign is quieter than the coin ([section 3](spec/03-information-architecture.md#system-surfaces)).

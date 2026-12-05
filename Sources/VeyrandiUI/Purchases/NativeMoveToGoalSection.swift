@@ -21,6 +21,7 @@
                     LabeledContent {
                         Text(verbatim: amount.shown).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                             .accessibilityLabel(Text(verbatim: amount.spoken))
+                            .accessibilityIdentifier("native.purchases.wait.moved")
                     } label: {
                         Text.shell("Moved to goal")
                     }

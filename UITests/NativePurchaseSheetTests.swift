@@ -31,8 +31,32 @@ final class NativePurchaseSheetTests: XCTestCase {
     }
 
     func testFundingFromASkippedWaitCountsAsMoved() async {
+        let app = await moveSkippedWaitToGoal(time: false)
+        let moved = app.staticTexts["native.purchases.wait.moved"]
+        XCTAssertTrue(moved.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(moved.label.contains("30"), moved.label)
+        retain("Decide sheet after the funding", in: app)
+    }
+
+    func testMovedToGoalIsInLifeTime() async {
+        let app = await moveSkippedWaitToGoal(time: true)
+        let moved = app.staticTexts["native.purchases.wait.moved"]
+        XCTAssertTrue(moved.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(moved.label, "1.5 hours", "30 euros at 20 an hour is 1.5 hours.")
+        XCTAssertFalse(moved.label.contains("€") || moved.label.contains("euro"), moved.label)
+        retain("Moved to goal, life time", in: app)
+    }
+
+    private func moveSkippedWaitToGoal(time: Bool) async -> XCUIApplication {
         let book = NativeTestBook(currency: "EUR").account("Goal backing", opening: "500").goal("Trip", target: "300")
-        let app = launchPreparedShell(book, ShellLaunch.english)
+        let app = launchPreparedShell(
+            book, ShellLaunch.english + (time ? ["-native-test-pay-rate", "20", "EUR"] : []))
+        if time {
+            let unit = app.buttons["shell.unitSwitch.time"]
+            XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+            unit.tap()
+            XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        }
         selectShellRoot(.planning, in: app)
         tap(app.buttons["native.purchases.open"], in: app)
         await skipWait(in: app)
@@ -56,7 +80,7 @@ final class NativePurchaseSheetTests: XCTestCase {
         app.buttons["native.goal.assignment.done"].tap()
         XCTAssertTrue(app.staticTexts["Moved to goal"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.buttons["native.purchases.wait.moveToGoal"].exists)
-        retain("Decide sheet after the funding", in: app)
+        return app
     }
 
     private func skipWait(in app: XCUIApplication) async {

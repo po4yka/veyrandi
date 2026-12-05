@@ -105,6 +105,21 @@ struct NativePlacesReportTests {
         #expect(report.expense?.value == (try amount("110")))
     }
 
+    @Test func placesGiveTheirNetSpendingInLifeTime() throws {
+        var ledger = try Ledger()
+        let market = try ledger.place("Central Market")
+        try ledger.record(.expense, "50", at: market)
+        try ledger.record(.refund, "10", at: market)
+        try ledger.record(.expense, "6", at: nil)
+        let report = try ledger.report()
+        let time = try #require(
+            NativeLifeTime(settings: .init(payPerHour: Money("20", currency: .eur)), jobs: [], rates: nil))
+        let place = try #require(report.places.first)
+        #expect(try time.expense(place.life)?.expense?.compared(to: amount("2")) == .orderedSame)
+        #expect(try time.expense(report.life)?.expense?.compared(to: amount("2")) == .orderedSame)
+        #expect(try time.expense(report.noPlace.life)?.expense?.compared(to: amount("0.3")) == .orderedSame)
+    }
+
     @Test func hiddenReportNamesNoPlaceAndDoesNotRankBySpending() throws {
         var ledger = try Ledger()
         let market = try ledger.place("Central Market", latitude: 41.7, address: "Rustaveli 1")

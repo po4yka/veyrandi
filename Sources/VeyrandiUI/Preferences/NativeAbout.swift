@@ -77,6 +77,19 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
                         Text.shell("Life table data")
                     }
                     .accessibilityIdentifier("native.settings.about.lifeTables")
+                    NavigationLink {
+                        LumenForm {
+                            Section {
+                                Text.shell("life.timeUse.attribution")
+                                    .accessibilityIdentifier("native.settings.about.timeUse.text")
+                            }
+                        }
+                        .navigationTitle(Text.shell("Time-use data")).toolbarTitleDisplayMode(.inline)
+                        .settingsSheetClose()
+                    } label: {
+                        Text.shell("Time-use data")
+                    }
+                    .accessibilityIdentifier("native.settings.about.timeUse")
                 }
             } header: {
                 Text.shell("Licenses").foregroundStyle(Color.primary)
@@ -116,6 +129,13 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
                 ["A source that you turn on downloads public data.", "The request contains no records."]
             ),
             ("Places", ["When you add a place, Apple Maps receives your position to name it."]),
+            (
+                "Apple Health",
+                [
+                    "In waking hours, the life-time share can use your sleep from Apple Health.",
+                    "It reads only sleep, keeps only an average in memory, and stores, writes, and sends nothing.",
+                ]
+            ),
             (
                 "Diagnostics",
                 [
