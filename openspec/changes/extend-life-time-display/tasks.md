@@ -44,7 +44,7 @@ The owner answered the open questions on 2026-12-03 (proposal.md). Each stage me
 
 ## 7. Integration
 
-- [ ] 7.1 Run `./tools/openspec.sh validate extend-life-time-display --strict --no-interactive`, map each scenario to its test, and record the map and the device check of one root in each unit in `evidence.md`.
+- [x] 7.1 Run `./tools/openspec.sh validate extend-life-time-display --strict --no-interactive`, map each scenario to its test, and record the map and the device check of one root in each unit in `evidence.md`.
 
 ## Workflow follow-up
 
