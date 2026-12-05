@@ -76,12 +76,6 @@ final class NativeLifeTimeReportsTests: XCTestCase {
     func testTheWeekComparisonAndTheAccountsFollowTheDisplayUnit() {
         var app = launch(time: true)
         app.segmentedControls["native.analytics.range"].buttons["Year"].tap()
-        let rows = categoryRows(app)
-        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
-        for row in rows.allElementsBoundByIndex {
-            XCTAssertTrue(lifeTime.evaluate(with: row), row.label)
-            XCTAssertFalse(row.label.contains("euro"), row.label)
-        }
         let card = app.shellElement("native.analytics.weekOverWeek")
         XCTAssertTrue(card.waitForExistence(timeout: shellTimeout), "The Year view has a week comparison.")
         XCTAssertTrue(lifeTime.evaluate(with: card), card.label)
@@ -93,6 +87,16 @@ final class NativeLifeTimeReportsTests: XCTestCase {
         XCTAssertFalse(labels(euro, app).firstMatch.exists, labels(euro, app).firstMatch.label)
         attach("Week over week, life time", app)
         back(app)
+        let rows = categoryRows(app)
+        for _ in 0..<15 where !(rows.firstMatch.exists && rows.firstMatch.isHittable) {
+            app.swipeUp()
+            _ = rows.firstMatch.waitForExistence(timeout: 1)
+        }
+        XCTAssertTrue(rows.firstMatch.exists, "The Analytics root must list its categories.")
+        for row in rows.allElementsBoundByIndex {
+            XCTAssertTrue(lifeTime.evaluate(with: row), row.label)
+            XCTAssertFalse(row.label.contains("euro"), row.label)
+        }
         open("native.analytics.report.categories", in: app)
         let account = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analytics.account.")
