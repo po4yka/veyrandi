@@ -56,7 +56,7 @@ enum NativeLongevityComposition {
         }
     }
 
-    private static func sleep(namespace: UUID?) -> NativeSleepSource? {
+    private static func sleep(namespace: UUID?) -> (any NativeSleepSource)? {
         #if DEBUG
             if namespace != nil { return testSleep() }
         #endif
@@ -105,7 +105,7 @@ enum NativeLongevityComposition {
             }
         }
 
-        private static func testSleep() -> NativeSleepSource? {
+        private static func testSleep() -> (any NativeSleepSource)? {
             let arguments = ProcessInfo.processInfo.arguments
             guard let index = arguments.firstIndex(of: "-native-test-life-sleep"),
                 arguments.indices.contains(index + 1), let hours = Double(arguments[index + 1])

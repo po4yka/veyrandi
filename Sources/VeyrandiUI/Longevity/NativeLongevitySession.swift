@@ -9,11 +9,11 @@ public final class NativeLongevitySession {
     public private(set) var check: NativeLifeTableCheck?
     public private(set) var personalSleepMinutes: Int?
     private let retrieve: (@Sendable () async throws -> Data)?
-    private let sleep: NativeSleepSource?
+    private let sleep: (any NativeSleepSource)?
 
     public init(
         model: NativeLongevityModel, retrieve: (@Sendable () async throws -> Data)? = nil,
-        sleep: NativeSleepSource? = nil
+        sleep: (any NativeSleepSource)? = nil
     ) {
         self.model = model
         self.retrieve = retrieve

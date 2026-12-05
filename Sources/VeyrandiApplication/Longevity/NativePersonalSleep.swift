@@ -1,5 +1,5 @@
 public import Foundation
-public import VeyrandiCore
+import VeyrandiCore
 
 public protocol NativeSleepSource: Sendable {
     var isAvailable: Bool { get }
@@ -10,7 +10,7 @@ public protocol NativeSleepSource: Sendable {
 
 public enum NativePersonalSleep {
     public static func meanMinutes(
-        from source: NativeSleepSource, now: Date, calendar: Calendar = .current
+        from source: any NativeSleepSource, now: Date, calendar: Calendar = .current
     ) async -> Int? {
         guard source.isAvailable, await source.accessRequested(),
             let start = calendar.date(byAdding: .day, value: -(PersonalSleep.nights + 1), to: now)
