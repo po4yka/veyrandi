@@ -192,18 +192,25 @@
             case .accountUnavailable, .cloudRecoveryKeyUnavailable, .cloudCopyRemoved, .transport, .storageFull,
                 .deviceRemoved, .keyReplaced, .operationConflict, .relatedConflict:
                 iCloudMessage(failure)
+            case .alreadyEnabled, .notEnabled, .wrongRecoveryKit, .otherBook, .missingKey, .bookOnThisDevice, .heldKit:
+                joinMessage(failure)
             case .accessEnded: "You no longer have access to this space. This copy stays on this device."
-            case .alreadyEnabled: "This book is already in iCloud. Join it with its recovery kit."
-            case .notEnabled: "iCloud has no copy of this book yet. Turn on sync on the device that has it."
-            case .wrongRecoveryKit: "This recovery kit does not open the book. Check the text and try again."
-            case .otherBook: "This recovery kit is for another book."
             case .damaged: "Some iCloud records cannot be read. Your records on this device did not change."
-            case .missingKey: "This device has no key for the book. Join again with the recovery kit."
-            case .bookOnThisDevice: "This book is already on this device. Open it in On this device, then join there."
             case .notRebuildable:
                 "This book has records without their full history, so it cannot sync."
             case .stopStored: "Sync is stopped on this device. Your records stay here."
+            }
+        }
+
+        private static func joinMessage(_ failure: NativeSyncError) -> LocalizedStringKey {
+            switch failure {
+            case .alreadyEnabled: "This book is already in iCloud. Join it with its recovery kit."
+            case .notEnabled: "iCloud has no copy of this book yet. Turn on sync on the device that has it."
+            case .otherBook: "This recovery kit is for another book."
+            case .missingKey: "This device has no key for the book. Join again with the recovery kit."
+            case .bookOnThisDevice: "This book is already on this device. Open it in On this device, then join there."
             case .heldKit: "This device already used this recovery kit. Join with the new recovery kit."
+            default: "This recovery kit does not open the book. Check the text and try again."
             }
         }
 
