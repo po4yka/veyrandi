@@ -13,6 +13,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
         @Binding var selected: NativeRepeatingPaymentRoute?
 
         private var rows: [NativeRepeatingPaymentRow] {
@@ -28,7 +29,11 @@
                         Button {
                             selected = .init(id: row.id)
                         } label: {
-                            NativeRepeatingPaymentRowLabel(row: row, text: .init(locale: locale, hidden: hidden))
+                            NativeRepeatingPaymentRowLabel(
+                                row: row,
+                                text: .init(
+                                    locale: locale, hidden: hidden, figures: figures,
+                                    today: NativeFinancialDay.current(referenceDate)))
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("native.repeating.row.\(row.id.rawValue.uuidString)")
@@ -54,6 +59,7 @@
                 if let next = row.next {
                     Text(verbatim: "\(text.date(next.dueDate)) · \(text.amount(next))")
                         .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .accessibilityLabel(Text(verbatim: "\(text.date(next.dueDate)), \(text.spoken(next))"))
                 }
                 if let word = stateWord {
                     Text(verbatim: word).font(.footnote).foregroundStyle(Lumen.secondaryInk)

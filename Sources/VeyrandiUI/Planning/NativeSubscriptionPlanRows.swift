@@ -34,6 +34,20 @@
         }
     }
 
+    struct NativeSubscriptionCostAmount: View {
+        let money: Money?
+        var prominent = false
+        var estimated = false
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
+
+        var body: some View {
+            OverviewAmount(
+                money: money, prominent: prominent, estimated: estimated,
+                time: money.flatMap { figures.text($0, on: NativeFinancialDay.current(referenceDate), as: .cost) })
+        }
+    }
+
     private func nativePlanRowLayout(_ textSize: DynamicTypeSize) -> AnyLayout {
         textSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
@@ -92,10 +106,10 @@
         @ViewBuilder private var amount: some View {
             switch period {
             case .year:
-                OverviewAmount(money: row.total)
+                NativeSubscriptionCostAmount(money: row.total)
             case .month:
                 let average = row.averageMonth
-                OverviewAmount(
+                NativeSubscriptionCostAmount(
                     money: OverviewPresentation.money(average), estimated: OverviewPresentation.wasRounded(average))
             }
         }
@@ -123,7 +137,7 @@
                                 .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                         }
                         if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
-                        if !hidden { OverviewAmount(money: row.total) }
+                        if !hidden { NativeSubscriptionCostAmount(money: row.total) }
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -150,7 +164,7 @@
                                 .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                         }
                         if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
-                        OverviewAmount(money: charge.amount)
+                        NativeSubscriptionCostAmount(money: charge.amount)
                     }
                     .accessibilityElement(children: .combine)
                 }

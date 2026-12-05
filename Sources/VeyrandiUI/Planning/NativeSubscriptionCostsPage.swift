@@ -228,7 +228,7 @@
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("Next 12 months").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                    OverviewAmount(money: plan.isComplete ? plan.total : nil, prominent: true)
+                    NativeSubscriptionCostAmount(money: plan.isComplete ? plan.total : nil, prominent: true)
                         .accessibilityIdentifier("native.chart.subscriptionPlan.total")
                     Text(verbatim: text.caption(plan)).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     if let end = plan.endsOn {
