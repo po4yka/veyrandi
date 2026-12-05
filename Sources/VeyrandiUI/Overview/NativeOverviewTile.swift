@@ -55,7 +55,7 @@
                     LumenMoneyText(
                         money: amount, currency: snapshot.query.reportingCurrency, size: .card,
                         signed: kind == .netWorth, estimated: estimated,
-                        time: weekTime
+                        time: kind == .week ? weekTime : topSpendingTime
                     )
                     .frostOnShow(hidden: hidden)
                     .animation(reduceMotion ? nil : Motion.settle(), value: amount)
@@ -127,7 +127,7 @@
             case .week:
                 delta(
                     "vs. same days last week", money: OverviewPresentation.money(snapshot.week.change),
-                    estimated: snapshot.week.isEstimated, upIsGood: false)
+                    estimated: snapshot.week.isEstimated, upIsGood: false, time: weekChangeTime)
             case .netWorth:
                 VStack(alignment: .leading, spacing: 4) {
                     delta("Cash flow", money: snapshot.capital.cashFlow, estimated: snapshot.capital.isEstimated)
@@ -215,14 +215,31 @@
     }
 
     extension NativeOverviewTile {
+        private var weekHours: (current: ExactRational, change: ExactRational?)? {
+            guard kind == .week, snapshot.week.total != nil, let basis = figures.basis,
+                let current = basis.expense(snapshot.week.life)?.expense
+            else { return nil }
+            guard snapshot.week.change != nil else { return (current, nil) }
+            guard let change = NativeLifeTime.difference(current, basis.expense(snapshot.week.previousLife)?.expense)
+            else { return nil }
+            return (current, change)
+        }
+
         var weekTime: (shown: String, spoken: String)? {
-            guard kind == .week, snapshot.week.total != nil, let basis = figures.basis else { return nil }
-            let days = snapshot.week.days.filter(\.canSelect)
-            let parts = days.compactMap { day in
-                OverviewPresentation.money(day.netSpending).map { (amount: $0, date: day.date) }
-            }
-            guard days.allSatisfy(\.complete), parts.count == days.count else { return nil }
-            return basis.total(parts).map { Localizer(locale: locale).figure($0, as: .cost) }
+            weekHours.flatMap { figures.text(NativeFigure(.hours($0.current), as: .cost)) }
+        }
+
+        var weekChangeTime: (hours: ExactRational, shown: String, spoken: String)? {
+            guard let change = weekHours?.change, let text = figures.text(NativeFigure(.hours(change), as: .change))
+            else { return nil }
+            return (change, text.shown, text.spoken)
+        }
+
+        var topSpendingTime: (shown: String, spoken: String)? {
+            guard kind == .topSpending, let top = snapshot.week.categories.first, top.complete, !top.isOther,
+                let flow = figures.basis?.expense(snapshot.week.life)
+            else { return nil }
+            return figures.text(NativeFigure(.hours(flow.categories[top.categoryID]), as: .cost))
         }
 
         private var emptySentence: LocalizedStringKey? {
@@ -293,10 +310,16 @@
 
     extension NativeOverviewTile {
         @ViewBuilder func delta(
-            _ label: LocalizedStringKey, money: Money?, estimated: Bool = false, upIsGood: Bool = true
+            _ label: LocalizedStringKey, money: Money?, estimated: Bool = false, upIsGood: Bool = true,
+            time: (hours: ExactRational, shown: String, spoken: String)? = nil
         ) -> some View {
             VStack(alignment: .leading, spacing: 2) {
-                if let money {
+                if let time {
+                    LumenTileDelta(
+                        value: (estimated ? "≈\u{00A0}" : "") + time.shown,
+                        spoken: estimated ? Localizer(locale: locale)("About \(time.spoken)") : time.spoken,
+                        change: .init(negative: time.hours.isNegative, zero: time.hours.isZero, upIsGood: upIsGood))
+                } else if let money {
                     LumenTileDelta(
                         value: (estimated ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(money, signed: true),
                         spoken: OverviewPresentation.spoken(money, estimated: estimated, locale: locale, signed: true),

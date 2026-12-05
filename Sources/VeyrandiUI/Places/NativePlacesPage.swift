@@ -179,6 +179,7 @@
         let selected: Bool
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Figures private var figures
 
         var body: some View {
             VStack(spacing: 2) {
@@ -200,26 +201,34 @@
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(.rect)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: NativePlacesText.spoken(place, hidden: hidden, locale: locale)))
+            .accessibilityLabel(
+                Text(verbatim: NativePlacesText.spoken(place, hidden: hidden, time: time?.spoken, locale: locale))
+            )
             .accessibilityIdentifier("native.places.pin.\(place.id.rawValue.uuidString)")
         }
 
+        private var time: (shown: String, spoken: String)? {
+            figures.spending(place.life, estimated: place.isEstimated)
+        }
+
         private var amount: String? {
-            OverviewPresentation.money(place.total).map {
-                NativeAnalyticsText.amount($0, estimated: place.isEstimated, locale: locale)
-            }
+            time?.shown
+                ?? OverviewPresentation.money(place.total).map {
+                    NativeAnalyticsText.amount($0, estimated: place.isEstimated, locale: locale)
+                }
         }
     }
 
     enum NativePlacesText {
-        static func spoken(_ place: NativePlaceRow, hidden: Bool, locale: Locale) -> String {
+        static func spoken(_ place: NativePlaceRow, hidden: Bool, time: String?, locale: Locale) -> String {
             let localizer = Localizer(locale: locale)
             let total: String? =
                 hidden
                 ? nil
-                : OverviewPresentation.money(place.total).map {
-                    NativeAnalyticsText.amount($0, estimated: place.isEstimated, locale: locale)
-                }
+                : time
+                    ?? OverviewPresentation.money(place.total).map {
+                        NativeAnalyticsText.amount($0, estimated: place.isEstimated, locale: locale)
+                    }
             return [
                 place.name, place.address, place.category?.name, total,
                 localizer("\(place.recordCount) records"),

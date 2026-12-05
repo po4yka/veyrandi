@@ -6,11 +6,14 @@ public struct NativeLifeTimeReportParts: Hashable, Sendable {
     public let expenseComplete: Bool
 
     public init(report: FinancialReport) {
-        let refunds = NativeLifeTimeRefunds(events: report.read.source.ledger.events)
+        self.init(rows: report.rows, refunds: NativeLifeTimeRefunds(events: report.read.source.ledger.events))
+    }
+
+    init(rows: [FinancialReportRow], refunds: NativeLifeTimeRefunds) {
         var parts: [NativeLifeTimePart] = []
         var incomeComplete = true
         var expenseComplete = true
-        for row in report.rows where row.income || row.expense || row.refund {
+        for row in rows where row.income || row.expense || row.refund {
             if row.refund {
                 do {
                     parts.append(contentsOf: try refunds.parts(for: row))

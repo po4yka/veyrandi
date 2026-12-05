@@ -95,6 +95,8 @@ public struct NativeCapStatus: Hashable, Sendable {
     public let spent: NativeNetTotal
     public let limit: Money
     public let forecast: NativeNetTotal?
+    public let parts: [NativeLifeTimePart]?
+    public let planned: [NativeLifeTimePart]
     public var forecastOver: Money? {
         guard over == nil, case .value(let total)? = forecast else { return nil }
         return Self.excess(total, over: limit)
@@ -112,6 +114,28 @@ public struct NativeCapStatus: Hashable, Sendable {
             return nil
         }
     }
+    public func time(in lifeTime: NativeLifeTime, today: FinancialDate) -> NativeCapTime? {
+        guard case .value = spent, let parts, let spentHours = lifeTime.flow(parts).expense,
+            let limitHours = lifeTime.hours(
+                ExactRational(limit.amount), in: limit.currency, on: min(today, period.end))
+        else { return nil }
+        let counted = spentHours.isNegative ? ExactRational.zero : spentHours
+        guard let difference = NativeLifeTime.difference(counted, limitHours),
+            difference.isPositive == (over != nil)
+        else { return nil }
+        var forecastOver: ExactRational?
+        if self.forecastOver != nil {
+            guard let total = NativeLifeTime.sum(counted, lifeTime.flow(planned).expense),
+                let excess = NativeLifeTime.difference(total, limitHours), excess.isPositive
+            else { return nil }
+            forecastOver = excess
+        }
+        return .init(
+            over: difference.isPositive ? difference : nil,
+            left: difference.isPositive ? nil : NativeLifeTime.difference(limitHours, counted),
+            forecastOver: forecastOver)
+    }
+
     private static func excess(_ amount: Money, over limit: Money) -> Money? {
         do {
             let difference = try amount.subtracting(limit)
@@ -121,6 +145,12 @@ public struct NativeCapStatus: Hashable, Sendable {
             return nil
         }
     }
+}
+
+public struct NativeCapTime: Hashable, Sendable {
+    public let over: ExactRational?
+    public let left: ExactRational?
+    public let forecastOver: ExactRational?
 }
 
 public struct NativeRequiredWait: Hashable, Sendable {
@@ -177,6 +207,9 @@ public enum NativeCommitments {
         let range = try self.period(period, containing: today)
         let counted = try FinancialDateRange(start: range.start, end: today)
         let records = Dictionary(uniqueKeysWithValues: read.ledger.catalog.categories.map { ($0.id, $0) })
+        let refunds = NativeLifeTimeRefunds(events: read.ledger.events)
+        var parts: [NativeLifeTimePart]? = []
+        var planned: [NativeLifeTimePart] = []
         var net = NativeNetSpending(
             rates: try NativeRatesToday(read: read, rates: rates, today: today, reportingCurrency: limit.currency))
         for event in read.ledger.events
@@ -189,11 +222,12 @@ public enum NativeCommitments {
                         BudgetEngine.lineage(of: reference, records: records).contains(where: { $0.id == category })
                     else { continue }
                     try net.add(split.amount, refund: part.purpose == .refund)
+                    parts = lifeParts(parts, adding: split, of: part, on: event.dates.financialDate, refunds: refunds)
                 }
             }
         }
         var forecast = net
-        var planned = false
+        var hasPlan = false
         let occurrences = try NativeOccurrenceAgenda.forecastOccurrences(in: read.ledger, window: range, asOf: today)
         for occurrence in occurrences where occurrence.isOpen {
             guard let reference = occurrence.category,
@@ -201,15 +235,41 @@ public enum NativeCommitments {
             else { continue }
             if range.contains(occurrence.dueDate), occurrence.unlinked.isPositive {
                 try forecast.add(occurrence.unlinked, refund: false)
-                planned = true
+                planned.append(lifePart(occurrence.unlinked, .expense, on: today))
+                hasPlan = true
             }
             for payment in occurrence.payments where payment.date > today && range.contains(payment.date) {
                 try forecast.add(payment.amount, refund: false)
-                planned = true
+                planned.append(lifePart(payment.amount, .expense, on: today))
+                hasPlan = true
             }
         }
         return .init(
-            period: range, spent: try net.total(), limit: limit, forecast: planned ? try forecast.total() : nil)
+            period: range, spent: try net.total(), limit: limit, forecast: hasPlan ? try forecast.total() : nil,
+            parts: parts, planned: planned)
+    }
+
+    private static func lifeParts(
+        _ parts: [NativeLifeTimePart]?, adding split: ClassificationSplit, of part: EventComponent,
+        on date: FinancialDate, refunds: NativeLifeTimeRefunds
+    ) -> [NativeLifeTimePart]? {
+        guard let parts else { return nil }
+        guard part.purpose == .refund else { return parts + [lifePart(split.amount, .expense, on: date)] }
+        do {
+            return parts
+                + (try refunds.parts(
+                    component: part.id, original: split.amount, date: date, category: split.category?.id))
+        } catch {
+            return nil
+        }
+    }
+
+    private static func lifePart(
+        _ money: Money, _ kind: NativeLifeTimePart.Kind, on date: FinancialDate
+    ) -> NativeLifeTimePart {
+        .init(
+            kind: kind, amount: ExactRational(money.isNegative ? money.negated().amount : money.amount),
+            currency: money.currency, date: date)
     }
 
     static func period(_ period: NativeCapPeriod, containing day: FinancialDate) throws -> FinancialDateRange {

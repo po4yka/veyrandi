@@ -9,6 +9,7 @@
         let place: NativePlaceRow?
         let session: NativePlacesSession
         @Environment(\.locale) private var locale
+        @Figures private var renderer
         @AccessibilityFocusState private var nameFocused: Bool
 
         var body: some View {
@@ -64,8 +65,11 @@
             figure {
                 Text.shell("Total spent")
             } value: {
-                OverviewAmount(money: OverviewPresentation.money(place.total), estimated: place.isEstimated)
-                    .accessibilityIdentifier("native.places.card.total")
+                OverviewAmount(
+                    money: OverviewPresentation.money(place.total), estimated: place.isEstimated,
+                    time: renderer.spending(place.life, estimated: place.isEstimated)
+                )
+                .accessibilityIdentifier("native.places.card.total")
             }
             figure {
                 Text.shell("Records")
@@ -95,6 +99,7 @@
         let access: NativeLocationAccess
         let session: NativePlacesSession
         @Environment(\.locale) private var locale
+        @Figures private var figures
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
@@ -105,7 +110,8 @@
                         .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                 } else {
                     OverviewAmount(
-                        money: OverviewPresentation.money(report.total), prominent: true, estimated: report.isEstimated
+                        money: OverviewPresentation.money(report.total), prominent: true, estimated: report.isEstimated,
+                        time: figures.spending(report.life, estimated: report.isEstimated)
                     )
                     .accessibilityIdentifier("native.places.total")
                     Text.shell("spent at \(report.places.count) places")
@@ -184,6 +190,7 @@
 
     struct NativePlacesNotOnMapRow: View {
         let report: NativePlacesReport
+        @Figures private var figures
 
         private var total: ExactQuantity? {
             guard let noPlace = report.noPlace.total, let noPosition = report.noMapPosition.total else { return nil }
@@ -199,7 +206,10 @@
                 LabeledContent {
                     OverviewAmount(
                         money: OverviewPresentation.money(total),
-                        estimated: report.noPlace.isEstimated || report.noMapPosition.isEstimated)
+                        estimated: report.noPlace.isEstimated || report.noMapPosition.isEstimated,
+                        time: figures.spending(
+                            report.noPlace.life, report.noMapPosition.life,
+                            estimated: report.noPlace.isEstimated || report.noMapPosition.isEstimated))
                 } label: {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {

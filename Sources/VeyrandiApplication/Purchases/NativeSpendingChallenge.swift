@@ -170,3 +170,51 @@ public enum NativeChallenges {
         }
     }
 }
+
+extension NativeChallenges {
+    public static func time(
+        _ challenge: NativeSpendingChallenge, ledger: LedgerBook, today: FinancialDate, over: Bool,
+        in lifeTime: NativeLifeTime
+    ) -> (spent: ExactRational, left: ExactRational)? {
+        do {
+            let allowance = challenge.allowance
+            guard let spent = lifeTime.flow(try lifeParts(challenge, ledger: ledger, through: today)).expense,
+                let limit = lifeTime.hours(
+                    ExactRational(allowance.amount), in: allowance.currency, on: min(today, challenge.period.end)),
+                let excess = NativeLifeTime.difference(spent, limit), excess.isPositive == over,
+                let left = NativeLifeTime.difference(limit, spent.isNegative ? .zero : spent)
+            else { return nil }
+            return (spent, left)
+        } catch {
+            NativeFailureLog.record("challenge life time", error)
+            return nil
+        }
+    }
+
+    private static func lifeParts(
+        _ challenge: NativeSpendingChallenge, ledger: LedgerBook, through cutoff: FinancialDate
+    ) throws -> [NativeLifeTimePart] {
+        let records = Dictionary(uniqueKeysWithValues: ledger.catalog.categories.map { ($0.id, $0) })
+        let refunds = NativeLifeTimeRefunds(events: ledger.events)
+        var parts: [NativeLifeTimePart] = []
+        for event in ledger.events
+        where event.metadata.state.hasFinancialEffect && event.dates.financialDate <= cutoff
+            && challenge.period.contains(event.dates.financialDate)
+        {
+            let date = event.dates.financialDate
+            for component in event.components where [.expense, .refund].contains(component.purpose) {
+                let scoped = try scopedAmount(component, event: event, challenge: challenge, records: records)
+                guard !scoped.isZero else { continue }
+                if component.purpose == .refund {
+                    parts += try refunds.parts(component: component.id, original: scoped, date: date)
+                } else {
+                    parts.append(
+                        .init(
+                            kind: .expense, amount: ExactRational(scoped.amount), currency: scoped.currency, date: date)
+                    )
+                }
+            }
+        }
+        return parts
+    }
+}

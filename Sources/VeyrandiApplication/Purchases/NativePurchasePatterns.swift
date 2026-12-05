@@ -27,6 +27,7 @@ public struct NativeSmallPurchases: Hashable, Sendable {
     public let count: Int
     public let total: Money
     public let records: [EntityID<LedgerEvent>]
+    public let parts: [NativeLifeTimePart]
 }
 
 public enum NativePurchasePatterns {
@@ -94,6 +95,7 @@ public enum NativePurchasePatterns {
         let period = try NativeCommitments.period(.monthly, containing: today)
         var total = Money(.zero, currency: threshold.currency)
         var records: [EntityID<LedgerEvent>] = []
+        var parts: [NativeLifeTimePart] = []
         for event in ledger.events where event.metadata.state.isActive && period.contains(event.dates.financialDate) {
             var spent = Money(.zero, currency: threshold.currency)
             for part in event.components where part.purpose == .expense && part.amount.currency == threshold.currency {
@@ -102,7 +104,11 @@ public enum NativePurchasePatterns {
             guard spent.isPositive, spent.amount < threshold.amount else { continue }
             total = try total.adding(spent)
             records.append(event.id)
+            parts.append(
+                .init(
+                    kind: .expense, amount: ExactRational(spent.amount), currency: spent.currency,
+                    date: event.dates.financialDate))
         }
-        return .init(period: period, count: records.count, total: total, records: records)
+        return .init(period: period, count: records.count, total: total, records: records, parts: parts)
     }
 }
