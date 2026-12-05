@@ -23,6 +23,26 @@ final class NativeGoalMarkTests: XCTestCase {
         XCTAssertTrue(speaks("Reached", mark), "Funding that reaches the target must speak the reached state.")
     }
 
+    func testGoalMarkKeepsThePercentInTheLifeTimeUnit() async {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Goal backing", opening: "500").goal("Trip", target: "100"),
+            ShellLaunch.english + ["-native-test-pay-rate", "20", "EUR"])
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        shellTabButton(.planning, in: app).tap()
+        let row = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "native.goal.row.", "Trip")
+        ).firstMatch
+        lifeReveal(row, in: app)
+        lifeTap(row, in: app)
+        let mark = app.descendants(matching: .any)["native.goal.mark"]
+        XCTAssertTrue(mark.waitForExistence(timeout: shellTimeout))
+        guard mark.exists, await assign("30", in: app) else { return }
+        XCTAssertTrue(speaks("30%", mark), "The percent stays a percent in the life-time unit.")
+    }
+
     private func speaks(_ value: String, _ mark: XCUIElement) -> Bool {
         let spoken = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: mark)
         return XCTWaiter().wait(for: [spoken], timeout: shellTimeout) == .completed

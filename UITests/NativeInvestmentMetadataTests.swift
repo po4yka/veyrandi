@@ -121,6 +121,29 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         XCTAssertTrue(stale.waitForExistence(timeout: shellTimeout), "The limit survives relaunch.")
     }
 
+    func testHoldingKeepsMoneyAndItsUnitPriceInTheLifeTimeUnit() async {
+        let app = launchPreparedShell(
+            .investmentCash.holding("Timed asset"), ShellLaunch.english + ["-native-test-pay-rate", "20", "EUR"])
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        openHolding(in: app)
+        await addPrice(in: app)
+        let value = app.shellElement("native.investment.currentValue")
+        for _ in 0..<4 { guard !value.exists else { break }; app.swipeDown() }
+        let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|days?|h|d)\\b.*")
+        for (id, money) in [
+            ("native.investment.currentValue", "€100.00"), ("native.investment.currentCost", "€100.00"),
+            ("native.investment.selectedPrice", "€20.00"),
+        ] {
+            assertValue(id, includes: money, in: app)
+            let element = app.shellElement(id)
+            XCTAssertFalse(lifeTime.evaluate(with: element), element.label)
+        }
+        attach(app, named: "Holding in the life-time unit")
+    }
+
     private func openHolding(in app: XCUIApplication) {
         shellTabButton(.capital, in: app).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))

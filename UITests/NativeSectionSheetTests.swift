@@ -8,6 +8,18 @@ final class NativeSectionSheetTests: XCTestCase {
         stays(app.shellElement("native.converter"))
     }
 
+    func testConverterStatesTheLifeTimeInTheMoneyUnit() async {
+        let app = await trip(unit: "money")
+        tap(app.buttons["native.overview.trip.converter"], in: app)
+        let amount = app.textFields["native.converter.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap()
+        amount.typeText("120")
+        let time = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "6 hours")).firstMatch
+        XCTAssertTrue(time.waitForExistence(timeout: shellTimeout), "120 euros at 20 an hour is 6 hours.")
+        retain("Converter, money unit", in: app)
+    }
+
     func testSettleUpStaysOpen() async {
         let app = await trip()
         addMembers(in: app)
