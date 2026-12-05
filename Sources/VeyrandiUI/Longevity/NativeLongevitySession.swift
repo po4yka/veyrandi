@@ -7,11 +7,41 @@ public import VeyrandiCore
 public final class NativeLongevitySession {
     public private(set) var model: NativeLongevityModel
     public private(set) var check: NativeLifeTableCheck?
+    public private(set) var personalSleepMinutes: Int?
     private let retrieve: (@Sendable () async throws -> Data)?
+    private let sleep: NativeSleepSource?
 
-    public init(model: NativeLongevityModel, retrieve: (@Sendable () async throws -> Data)? = nil) {
+    public init(
+        model: NativeLongevityModel, retrieve: (@Sendable () async throws -> Data)? = nil,
+        sleep: NativeSleepSource? = nil
+    ) {
         self.model = model
         self.retrieve = retrieve
+        self.sleep = sleep
+    }
+
+    public var canReadSleep: Bool { sleep?.isAvailable == true }
+
+    public func setBase(_ base: LifeTimeBase) { model.setBase(base) }
+
+    public func requestSleep(now: @Sendable () -> Date = Date.init) async {
+        guard let sleep, model.base == .wakingHours else { return }
+        do {
+            try await sleep.requestAccess()
+        } catch {
+            NativeFailureLog.record("sleep access", error)
+        }
+        await loadSleep(now: now)
+    }
+
+    public func loadSleep(now: @Sendable () -> Date = Date.init) async {
+        guard let sleep, model.base == .wakingHours else { return }
+        personalSleepMinutes = await NativePersonalSleep.meanMinutes(from: sleep, now: now())
+    }
+
+    public func denominator(on day: FinancialDate?) -> Result<LifeTimeDenominator, TimeUseGap>? {
+        guard let day, model.profile != nil else { return nil }
+        return model.denominator(on: day, personalSleepMinutes: personalSleepMinutes)
     }
 
     public func save(_ profile: LongevityProfile, now: Date, zone: TimeZone = .current) -> NativeLongevityInvalid? {
@@ -34,7 +64,10 @@ public final class NativeLongevitySession {
 
     public func refresh(now: Date, zone: TimeZone = .current) { model.refresh(now: now, zone: zone) }
 
-    public func delete() { model.delete() }
+    public func delete() {
+        model.delete()
+        personalSleepMinutes = nil
+    }
 
     public func setShowsCount(_ shows: Bool) { model.setShowsCount(shows) }
 
@@ -66,10 +99,15 @@ public final class NativeLongevitySession {
         }
     }
 
+    public func shareBase(on day: FinancialDate?) -> LifeTimeDenominator {
+        guard case .success(let denominator) = denominator(on: day) else { return .allHours }
+        return denominator
+    }
+
     public func share(ofHours hours: ExactRational, on day: FinancialDate?) -> LifeTimeShare? {
         guard let estimate = estimate(on: day) else { return nil }
         do {
-            return try LifeTimeShare(hours: hours, estimate: estimate)
+            return try LifeTimeShare(hours: hours, estimate: estimate, denominator: shareBase(on: day))
         } catch {
             NativeFailureLog.record("life-time share", error)
             return nil

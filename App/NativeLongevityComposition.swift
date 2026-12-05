@@ -11,12 +11,13 @@ enum NativeLongevityComposition {
             let session = NativeLongevitySession(
                 model: NativeLongevityModel(
                     store: NativeLongevityStore.standard(namespace: namespace), tables: try NativeLifeTables.bundled(),
-                    healthy: healthyYears()),
-                retrieve: retrieval(namespace: namespace))
+                    healthy: healthyYears(), timeUse: timeUse()),
+                retrieve: retrieval(namespace: namespace), sleep: sleep(namespace: namespace))
             #if DEBUG
                 seed(session, namespace: namespace)
             #endif
             session.refresh(now: Date())
+            Task { await session.loadSleep() }
             return session
         } catch {
             NativeFailureLog.record("life tables load", error)
@@ -46,6 +47,26 @@ enum NativeLongevityComposition {
         }
     }
 
+    private static func timeUse() -> NativeTimeUse? {
+        do {
+            return try NativeTimeUse.bundled()
+        } catch {
+            NativeFailureLog.record("time use load", error)
+            return nil
+        }
+    }
+
+    private static func sleep(namespace: UUID?) -> NativeSleepSource? {
+        #if DEBUG
+            if namespace != nil { return testSleep() }
+        #endif
+        #if os(iOS)
+            return NativeHealthSleep()
+        #else
+            return nil
+        #endif
+    }
+
     @MainActor
     static func offers(_ session: NativeLongevitySession?, namespace: UUID?) -> Bool {
         guard let session, !session.model.record.offerAnswered else { return false }
@@ -72,6 +93,26 @@ enum NativeLongevityComposition {
             }
         }
 
+        private struct TestSleep: NativeSleepSource {
+            let hours: Double
+            var isAvailable: Bool { true }
+            func accessRequested() async -> Bool { true }
+            func requestAccess() async throws {}
+            func asleep(since start: Date) async throws -> [DateInterval] {
+                (1...20).map {
+                    DateInterval(start: start.addingTimeInterval(Double($0) * 86400), duration: hours * 3600)
+                }
+            }
+        }
+
+        private static func testSleep() -> NativeSleepSource? {
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let index = arguments.firstIndex(of: "-native-test-life-sleep"),
+                arguments.indices.contains(index + 1), let hours = Double(arguments[index + 1])
+            else { return nil }
+            return TestSleep(hours: hours)
+        }
+
         @MainActor
         private static func seed(_ session: NativeLongevitySession, namespace: UUID?) {
             let arguments = ProcessInfo.processInfo.arguments
@@ -82,6 +123,11 @@ enum NativeLongevityComposition {
             let invalid = session.save(
                 LongevityProfile(country: arguments[index + 1], birthYear: year, choice: .combined), now: Date())
             assert(invalid == nil, "-native-test-life-profile needs a country code and a birth year")
+            if let base = arguments.firstIndex(of: "-native-test-life-base").flatMap({
+                arguments.indices.contains($0 + 1) ? LifeTimeBase(rawValue: arguments[$0 + 1]) : nil
+            }) {
+                session.setBase(base)
+            }
         }
     #endif
 }

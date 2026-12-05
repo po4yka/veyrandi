@@ -65613,6 +65613,414 @@
           }
         }
       }
+    },
+    "Share of remaining waking time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share of remaining waking time"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доля оставшегося времени бодрствования"
+          }
+        }
+      }
+    },
+    "Share of remaining free time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share of remaining free time"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доля оставшегося свободного времени"
+          }
+        }
+      }
+    },
+    "Count the share in" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count the share in"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Считать долю в"
+          }
+        }
+      }
+    },
+    "All hours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All hours"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всех часах"
+          }
+        }
+      }
+    },
+    "Waking hours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waking hours"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часах бодрствования"
+          }
+        }
+      }
+    },
+    "Free hours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free hours"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свободных часах"
+          }
+        }
+      }
+    },
+    "Not available: The survey starts at age 15. The share uses all hours." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available: The survey starts at age 15. The share uses all hours."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно: опрос начинается с 15 лет. Доля считается во всех часах."
+          }
+        }
+      }
+    },
+    "Not available: No survey covers this country. The share uses all hours." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available: No survey covers this country. The share uses all hours."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно: для этой страны нет опроса. Доля считается во всех часах."
+          }
+        }
+      }
+    },
+    "Hours a day at your age" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hours a day at your age"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часов в день в вашем возрасте"
+          }
+        }
+      }
+    },
+    "Use my sleep from Apple Health" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use my sleep from Apple Health"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Взять мой сон из Apple Health"
+          }
+        }
+      }
+    },
+    "life.timeUse.health" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your sleep from Apple Health, average of the last 30 nights."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш сон из Apple Health, среднее за последние 30 ночей."
+          }
+        }
+      }
+    },
+    "life.timeUse.estimate %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate: median of %1$lld European countries, Eurostat time-use survey %2$lld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка: медиана по европейским странам (%1$lld), обследование использования времени Eurostat %2$lld."
+          }
+        }
+      }
+    },
+    "life.timeUse.eurostat.female %lld %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eurostat time-use survey %1$lld, average for women in %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обследование использования времени Eurostat %1$lld, среднее для женщин. Страна: %2$@."
+          }
+        }
+      }
+    },
+    "life.timeUse.eurostat.male %lld %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eurostat time-use survey %1$lld, average for men in %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обследование использования времени Eurostat %1$lld, среднее для мужчин. Страна: %2$@."
+          }
+        }
+      }
+    },
+    "life.timeUse.eurostat.combined %lld %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eurostat time-use survey %1$lld, average for all residents of %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обследование использования времени Eurostat %1$lld, среднее для всех жителей. Страна: %2$@."
+          }
+        }
+      }
+    },
+    "life.timeUse.atus.female %lld %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American Time Use Survey %1$lld (BLS), average for women in %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Американское обследование использования времени %1$lld (BLS), среднее для женщин. Страна: %2$@."
+          }
+        }
+      }
+    },
+    "life.timeUse.atus.male %lld %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American Time Use Survey %1$lld (BLS), average for men in %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Американское обследование использования времени %1$lld (BLS), среднее для мужчин. Страна: %2$@."
+          }
+        }
+      }
+    },
+    "life.timeUse.atus.combined %lld %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "American Time Use Survey %1$lld (BLS), average for all residents of %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Американское обследование использования времени %1$lld (BLS), среднее для всех жителей. Страна: %2$@."
+          }
+        }
+      }
+    },
+    "life.timeUse.leisure" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free time is the leisure category of the survey."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свободное время — категория досуга в опросе."
+          }
+        }
+      }
+    },
+    "Time-use data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time-use data"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные об использовании времени"
+          }
+        }
+      }
+    },
+    "life.timeUse.attribution" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source: Eurostat (online data codes tus_20age and tus_00age) and US Bureau of Labor Statistics, American Time Use Survey 2025, tables 1 and 3. Veyrandi derived the values. Eurostat is not responsible for them."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Источник: Eurostat (коды наборов данных tus_20age и tus_00age) и Бюро статистики труда США, Американское обследование использования времени 2025, таблицы 1 и 3. Значения рассчитаны Veyrandi. Eurostat не несёт за них ответственности."
+          }
+        }
+      }
+    },
+    "Apple Health" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health"
+          }
+        }
+      }
+    },
+    "It reads only sleep, keeps only an average in memory, and stores, writes, and sends nothing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It reads only sleep, keeps only an average in memory, and stores, writes, and sends nothing."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение читает только сон, держит в памяти только среднее и ничего не сохраняет, не записывает и не отправляет."
+          }
+        }
+      }
+    },
+    "In waking hours, the life-time share can use your sleep from Apple Health." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In waking hours, the life-time share can use your sleep from Apple Health."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В часах бодрствования доля жизни может использовать ваш сон из Apple Health."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
