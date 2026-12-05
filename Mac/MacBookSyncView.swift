@@ -170,7 +170,7 @@ struct MacBookSyncView: View {
         case .notEnabled, .cloudCopyRemoved: "The book could not be found in iCloud."
         case .missingKey, .keyReplaced, .alreadyEnabled: "Reconnect with the current recovery kit."
         case .notRebuildable: "This book cannot be rebuilt from its command history."
-        case .deviceRemoved, .accessEnded: "This device no longer has access."
+        case .accessEnded: "This device no longer has access."
         case .storageFull: "Free some storage and try again."
         default: "Could not sync. Check the connection and try again."
         }

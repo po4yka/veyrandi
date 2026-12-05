@@ -23,14 +23,35 @@ struct FailableStateStore: NativeSyncStateStore {
 struct UnusedTransport: NativeSyncTransport {
     func accountAvailable() async throws -> Bool { throw UnavailableSyncPart() }
     func accountIdentity() async throws -> String? { throw UnavailableSyncPart() }
-    func keyRecord(spaceID: SpaceID) async throws -> NativeSyncKeyRecord? { throw UnavailableSyncPart() }
-    func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) async throws { throw UnavailableSyncPart() }
+    func accountKeyRecord(spaceID: SpaceID) async throws -> NativeSyncAccountRecord? { throw UnavailableSyncPart() }
+    func saveAccountKeyRecord(
+        _ key: NativeSyncKeyRecord, phase: NativeSyncPhase, over read: NativeSyncAccountRecord?, spaceID: SpaceID
+    ) async throws { throw UnavailableSyncPart() }
+    func zoneSalts(spaceID: SpaceID) async throws -> [Data] { throw UnavailableSyncPart() }
+    func makeZone(salt: Data, spaceID: SpaceID) async throws { throw UnavailableSyncPart() }
+    func zoneKeyRecord(salt: Data, spaceID: SpaceID) async throws -> NativeSyncZoneRead { throw UnavailableSyncPart() }
+    func writeZoneKeyRecord(_ record: NativeSyncZoneKeyRecord, spaceID: SpaceID) async throws {
+        throw UnavailableSyncPart()
+    }
+    func grant(for syncID: NativeSyncID, salt: Data, spaceID: SpaceID) async throws -> NativeSyncGrant? {
+        throw UnavailableSyncPart()
+    }
+    func deleteZones(salts: [Data], spaceID: SpaceID) async throws { throw UnavailableSyncPart() }
+    func writeGrant(_ grant: NativeSyncGrant, for syncID: NativeSyncID, salt: Data, spaceID: SpaceID) async throws {
+        throw UnavailableSyncPart()
+    }
+    func stored(_ objectID: UUID, salt: Data?, spaceID: SpaceID) async throws -> NativeSyncStored? {
+        throw UnavailableSyncPart()
+    }
+    func replace(_ envelope: NativeSyncEnvelope, over stored: NativeSyncStored?, salt: Data?, spaceID: SpaceID)
+        async throws -> Bool
+    { throw UnavailableSyncPart() }
 
-    func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) async throws -> Set<UUID> {
+    func upload(_ envelopes: [NativeSyncEnvelope], salt: Data?, spaceID: SpaceID) async throws -> NativeSyncUpload {
         throw UnavailableSyncPart()
     }
 
-    func fetch(spaceID: SpaceID, after token: Data?) async throws
+    func fetch(salt: Data?, spaceID: SpaceID, after token: Data?) async throws
         -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?)
     {
         throw UnavailableSyncPart()
@@ -60,6 +81,13 @@ struct UnusedCrypto: NativeSyncCrypto {
     }
 
     func open(_ envelope: NativeSyncEnvelope, key: NativeSyncKey) throws -> Data { throw UnavailableSyncPart() }
+    func sealZone(
+        _ key: NativeSyncKey, salt: Data, parents: [NativeSyncParentProof], carried: Data,
+        with kit: NativeSyncRecoveryKit
+    ) throws -> NativeSyncZoneKeyRecord { throw UnavailableSyncPart() }
+    func openZone(_ record: NativeSyncZoneKeyRecord, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKey {
+        throw UnavailableSyncPart()
+    }
     func newGrantKey() throws -> NativeSyncGrantKey { throw UnavailableSyncPart() }
 
     func sealGrant(_ kit: NativeSyncRecoveryKit, to recipient: Data, salt: Data) throws -> NativeSyncGrant {
@@ -105,6 +133,11 @@ struct UnusedKeyStore: NativeSyncKeyStore {
     func grantKey(spaceID: SpaceID) async throws -> NativeSyncGrantKey? { throw UnavailableSyncPart() }
     func saveGrantKey(_ key: NativeSyncGrantKey, spaceID: SpaceID) async throws { throw UnavailableSyncPart() }
     func removeGrantKey(spaceID: SpaceID) async throws { throw UnavailableSyncPart() }
+    func pendingRemoval(spaceID: SpaceID) async throws -> NativeSyncPendingRemoval? { throw UnavailableSyncPart() }
+    func savePendingRemoval(_ removal: NativeSyncPendingRemoval, spaceID: SpaceID) async throws {
+        throw UnavailableSyncPart()
+    }
+    func removePendingRemoval(spaceID: SpaceID) async throws { throw UnavailableSyncPart() }
 }
 
 struct NativeSyncAvailabilityTests {

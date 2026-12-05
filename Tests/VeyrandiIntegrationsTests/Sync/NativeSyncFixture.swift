@@ -6,16 +6,65 @@ import VeyrandiCore
 @testable import VeyrandiIntegrations
 
 actor NativeSyncTestCloud: NativeSyncTransport {
+    struct Zone {
+        var key: NativeSyncZoneKeyRecord?
+        var grants: [String: NativeSyncGrant] = [:]
+    }
+
     private(set) var key: NativeSyncKeyRecord?
-    private var envelopes: [UUID: (envelope: NativeSyncEnvelope, change: Int)] = [:]
+    private(set) var phase: NativeSyncPhase?
+    private var version = 0
+    private(set) var zones: [Data: Zone] = [:]
+    private var dataSalt: Data?
+    private var buckets: [Data: [UUID: (envelope: NativeSyncEnvelope, change: Int)]] = [:]
+    private var envelopes: [UUID: (envelope: NativeSyncEnvelope, change: Int)] {
+        get { buckets[bucket(nil)] ?? [:] }
+        set { buckets[bucket(nil)] = newValue }
+    }
+    private func bucket(_ salt: Data?) -> Data { salt ?? dataSalt ?? Data() }
+    private func holds(_ salt: Data?) -> Bool { salt.map { zones[$0] != nil } ?? hasZone }
+    private var replaceInterference = 0
+    private(set) var replaceCalls = 0
+    func interfereWithReplace(_ times: Int) { replaceInterference = times }
     private(set) var change = 0
-    private var zoneGeneration: String?
-    func setRecoveryRecord(_ record: NativeSyncKeyRecord?) { key = record }
+    func setRecoveryRecord(_ record: NativeSyncKeyRecord?, phase: NativeSyncPhase = .active) {
+        key = record
+        self.phase = record == nil ? nil : phase
+        version += 1
+    }
     var available = true
     var failCreate = false
+    var failMakeZone = false
+    private var zoneKeyFailures = 0
+    private var zoneKeyLands = false
+    func failZoneKeyWrites(_ times: Int, landing: Bool = false) {
+        zoneKeyFailures = times
+        zoneKeyLands = landing
+    }
+    private var zoneDeleteFailures = 0
+    func failZoneDeletes(_ times: Int) { zoneDeleteFailures = times }
+    private var keyChanges = 0
+    func changeKeyRecordBeforeSaves(_ times: Int) { keyChanges = times }
+    func count(salt: Data) -> Int {
+        (buckets[salt] ?? [:]).values.count { $0.envelope.header.format == NativeSyncHeader.format }
+    }
+    func setFailMakeZone(_ value: Bool) { failMakeZone = value }
 
-    func removeDataZone() { hasZone = false; envelopes.removeAll() }
-    private(set) var hasZone = true
+    private var unzoned = false
+    func removeDataZone() {
+        if let dataSalt { zones[dataSalt] = nil } else { unzoned = true }
+        envelopes.removeAll()
+    }
+    var hasZone: Bool { dataSalt.map { zones[$0] != nil } ?? !unzoned }
+    func setZone(_ salt: Data, key: NativeSyncZoneKeyRecord?) { zones[salt] = Zone(key: key) }
+    func restore(_ record: NativeSyncKeyRecord, zone: NativeSyncZoneKeyRecord? = nil) {
+        setRecoveryRecord(record)
+        zones[record.salt] = Zone(key: zone)
+        dataSalt = record.salt
+    }
+    func setGrant(_ grant: NativeSyncGrant, for syncID: NativeSyncID, salt: Data) {
+        zones[salt]?.grants[syncID.grantName] = grant
+    }
     private(set) var deleteRequests = 0
     private var deleteFailures: [NativeSyncCopyFailure] = []
     var deleteLandsBeforeFailure = false
@@ -35,9 +84,13 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         deleteRequests += 1
         await onDelete?()
         guard account == target.account else { throw NativeSyncCopyFailure.denied }
-        guard key?.generation == target.generation else { return }
+        guard let current = key, current.generation == target.generation else { return }
         if deleteFailures.isEmpty || deleteLandsBeforeFailure {
-            hasZone = false; key = nil; envelopes = [:]
+            zones[current.salt] = nil
+            key = nil
+            phase = .retired
+            version += 1
+            buckets[current.salt] = nil
         }
         if !deleteFailures.isEmpty { throw deleteFailures.removeFirst() }
     }
@@ -47,7 +100,8 @@ actor NativeSyncTestCloud: NativeSyncTransport {
     }
     func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget, includingRecoveryKey: Bool) throws -> Bool {
         if let holdsFailure { throw holdsFailure }
-        return (hasZone && zoneGeneration == target.generation)
+        let generation = dataSalt.map { NativeSyncKeyRecord(salt: $0, sealed: Data()).generation }
+        return (hasZone && generation == target.generation)
             || (includingRecoveryKey && key?.generation == target.generation)
     }
     private(set) var account = "account-a"
@@ -60,43 +114,133 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         createLandsBeforeFailure = landing
     }
     func accountAvailable() -> Bool { available }
-    func keyRecord(spaceID: SpaceID) -> NativeSyncKeyRecord? { hasZone ? key : nil }
-    func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) throws {
-        guard !failCreate || createLandsBeforeFailure else { throw NativeSyncError.transport }
-        guard key == nil else { throw NativeSyncError.alreadyEnabled }
-        key = record
-        zoneGeneration = record.generation
-        hasZone = true
-        if failCreate { throw NativeSyncError.transport }
+    func accountKeyRecord(spaceID: SpaceID) -> NativeSyncAccountRecord? {
+        phase.map { .init(key: key, phase: $0, version: Data(String(version).utf8)) }
     }
-    func upload(_ values: [NativeSyncEnvelope], spaceID: SpaceID) async -> Set<UUID> {
-        await onUpload?()
-        guard hasZone else { return [] }
-        for value in values {
-            change += 1
-            let creator = envelopes[value.header.objectID]?.envelope.creator ?? account
-            let written =
-                (try? NativeSyncEnvelope(header: value.header, sealed: value.sealed, creator: creator, writer: account))
-                ?? value
-            envelopes[value.header.objectID] = (written, change)
+    func saveAccountKeyRecord(
+        _ record: NativeSyncKeyRecord, phase next: NativeSyncPhase, over read: NativeSyncAccountRecord?,
+        spaceID: SpaceID
+    ) throws {
+        let preparing = next == .preparing
+        if keyChanges > 0 {
+            keyChanges -= 1
+            version += 1
+            throw NativeSyncError.keyRecordChanged
         }
-        return Set(values.map(\.header.objectID))
+        guard !preparing || !failCreate || createLandsBeforeFailure else { throw NativeSyncError.transport }
+        guard read?.version == accountKeyRecord(spaceID: spaceID)?.version else {
+            throw NativeSyncError.keyRecordChanged
+        }
+        key = record
+        phase = next
+        version += 1
+        if preparing && failCreate { throw NativeSyncError.transport }
+    }
+    func zoneSalts(spaceID: SpaceID) -> [Data] { Array(zones.keys) }
+    func makeZone(salt: Data, spaceID: SpaceID) throws {
+        if failMakeZone { throw NativeSyncError.transport }
+        if zones[salt] == nil {
+            zones[salt] = Zone()
+            buckets[salt] = [:]
+        }
+        dataSalt = salt
+    }
+    func zoneKeyRecord(salt: Data, spaceID: SpaceID) -> NativeSyncZoneRead {
+        guard let zone = zones[salt] else { return .noZone }
+        return zone.key.map(NativeSyncZoneRead.record) ?? .noRecord
+    }
+    func writeZoneKeyRecord(_ record: NativeSyncZoneKeyRecord, spaceID: SpaceID) throws {
+        guard zones[record.salt] != nil else { throw NativeSyncError.cloudCopyRemoved }
+        guard zones[record.salt]?.key == nil else { throw NativeSyncError.keyRecordChanged }
+        if zoneKeyFailures > 0 {
+            zoneKeyFailures -= 1
+            if zoneKeyLands { zones[record.salt]?.key = record }
+            throw NativeSyncError.transport
+        }
+        zones[record.salt]?.key = record
+    }
+    func grant(for syncID: NativeSyncID, salt: Data, spaceID: SpaceID) -> NativeSyncGrant? {
+        zones[salt]?.grants[syncID.grantName]
+    }
+    func writeGrant(_ grant: NativeSyncGrant, for syncID: NativeSyncID, salt: Data, spaceID: SpaceID) throws {
+        guard zones[salt] != nil else { throw NativeSyncError.cloudCopyRemoved }
+        zones[salt]?.grants[syncID.grantName] = grant
+    }
+    func deleteZones(salts: [Data], spaceID: SpaceID) throws {
+        if zoneDeleteFailures > 0 {
+            zoneDeleteFailures -= 1
+            throw NativeSyncError.transport
+        }
+        for salt in salts {
+            zones[salt] = nil
+            buckets[salt] = nil
+        }
+    }
+    func upload(_ values: [NativeSyncEnvelope], salt: Data?, spaceID: SpaceID) async throws -> NativeSyncUpload {
+        await onUpload?()
+        guard holds(salt) else { throw NativeSyncError.cloudCopyRemoved }
+        var written: Set<UUID> = []
+        var changed: Set<UUID> = []
+        for value in values {
+            let id = value.header.objectID
+            if value.header.format == NativeSyncHeader.format, buckets[bucket(salt)]?[id] != nil {
+                changed.insert(id)
+                continue
+            }
+            try write(value, salt: salt)
+            written.insert(id)
+        }
+        return .init(written: written, changed: changed)
+    }
+    func write(_ value: NativeSyncEnvelope, salt: Data?) throws {
+        change += 1
+        let creator = buckets[bucket(salt)]?[value.header.objectID]?.envelope.creator ?? account
+        let written = try NativeSyncEnvelope(
+            header: value.header, sealed: value.sealed, creator: creator, writer: account)
+        buckets[bucket(salt), default: [:]][value.header.objectID] = (written, change)
+    }
+    func stored(_ objectID: UUID, salt: Data?, spaceID: SpaceID) -> NativeSyncStored? {
+        buckets[bucket(salt)]?[objectID].map { .init(envelope: $0.envelope, version: Data(String($0.change).utf8)) }
+    }
+    func replace(_ value: NativeSyncEnvelope, over stored: NativeSyncStored?, salt: Data?, spaceID: SpaceID) throws
+        -> Bool
+    {
+        replaceCalls += 1
+        if replaceInterference > 0 {
+            replaceInterference -= 1
+            change += 1
+            if let current = buckets[bucket(salt)]?[value.header.objectID] {
+                buckets[bucket(salt)]?[value.header.objectID] = (current.envelope, change)
+            }
+            return false
+        }
+        guard self.stored(value.header.objectID, salt: salt, spaceID: spaceID)?.version == stored?.version else {
+            return false
+        }
+        try write(value, salt: salt)
+        return true
     }
     private var deletions: [UUID: Int] = [:]
-    func deleteRecord(_ object: UUID) {
-        guard envelopes.removeValue(forKey: object) != nil else { return }
+    func deleteRecord(_ object: UUID, salt: Data? = nil) {
+        guard buckets[bucket(salt)]?.removeValue(forKey: object) != nil else { return }
         change += 1
         deletions[object] = change
     }
     func fetch(
-        spaceID: SpaceID, after token: Data?
+        salt: Data?, spaceID: SpaceID, after token: Data?
     ) async throws -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?) {
         await onFetch?()
-        guard hasZone else { throw NativeSyncError.cloudCopyRemoved }
+        guard holds(salt) else { throw NativeSyncError.cloudCopyRemoved }
+        let stored = buckets[bucket(salt)] ?? [:]
         let since = token.flatMap { String(bytes: $0, encoding: .utf8) }.flatMap { Int($0) } ?? 0
-        let changed = envelopes.values.filter { $0.change > since }.sorted { $0.change < $1.change }.map(\.envelope)
-        let deleted = Set(deletions.filter { $0.value > since && envelopes[$0.key] == nil }.keys)
+        let changed = stored.values.filter { $0.change > since }.sorted { $0.change < $1.change }.map(\.envelope)
+        let deleted = Set(deletions.filter { $0.value > since && stored[$0.key] == nil }.keys)
         return (changed, deleted, Data(String(change).utf8))
+    }
+    func fetch(spaceID: SpaceID, after token: Data?) async throws
+        -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?)
+    {
+        try await fetch(salt: nil, spaceID: spaceID, after: token)
     }
     var count: Int { envelopes.values.count { $0.envelope.header.format == NativeSyncHeader.format } }
     func tamper(_ object: UUID) throws {
@@ -109,6 +253,44 @@ actor NativeSyncTestCloud: NativeSyncTransport {
             change
         )
     }
+}
+
+protocol NativeSyncCloudForwarding: NativeSyncTransport {
+    var forwarded: NativeSyncTestCloud { get }
+}
+
+extension NativeSyncCloudForwarding {
+    func accountKeyRecord(spaceID: SpaceID) async throws -> NativeSyncAccountRecord? {
+        await forwarded.accountKeyRecord(spaceID: spaceID)
+    }
+    func saveAccountKeyRecord(
+        _ key: NativeSyncKeyRecord, phase: NativeSyncPhase, over read: NativeSyncAccountRecord?, spaceID: SpaceID
+    ) async throws { try await forwarded.saveAccountKeyRecord(key, phase: phase, over: read, spaceID: spaceID) }
+    func zoneSalts(spaceID: SpaceID) async throws -> [Data] { await forwarded.zoneSalts(spaceID: spaceID) }
+    func makeZone(salt: Data, spaceID: SpaceID) async throws {
+        try await forwarded.makeZone(salt: salt, spaceID: spaceID)
+    }
+    func zoneKeyRecord(salt: Data, spaceID: SpaceID) async throws -> NativeSyncZoneRead {
+        await forwarded.zoneKeyRecord(salt: salt, spaceID: spaceID)
+    }
+    func writeZoneKeyRecord(_ record: NativeSyncZoneKeyRecord, spaceID: SpaceID) async throws {
+        try await forwarded.writeZoneKeyRecord(record, spaceID: spaceID)
+    }
+    func grant(for syncID: NativeSyncID, salt: Data, spaceID: SpaceID) async throws -> NativeSyncGrant? {
+        await forwarded.grant(for: syncID, salt: salt, spaceID: spaceID)
+    }
+    func deleteZones(salts: [Data], spaceID: SpaceID) async throws {
+        try await forwarded.deleteZones(salts: salts, spaceID: spaceID)
+    }
+    func writeGrant(_ grant: NativeSyncGrant, for syncID: NativeSyncID, salt: Data, spaceID: SpaceID) async throws {
+        try await forwarded.writeGrant(grant, for: syncID, salt: salt, spaceID: spaceID)
+    }
+    func stored(_ objectID: UUID, salt: Data?, spaceID: SpaceID) async throws -> NativeSyncStored? {
+        await forwarded.stored(objectID, salt: salt, spaceID: spaceID)
+    }
+    func replace(_ envelope: NativeSyncEnvelope, over stored: NativeSyncStored?, salt: Data?, spaceID: SpaceID)
+        async throws -> Bool
+    { try await forwarded.replace(envelope, over: stored, salt: salt, spaceID: spaceID) }
 }
 
 actor NativeSyncTestKeys: NativeSyncKeyStore {
@@ -130,6 +312,10 @@ actor NativeSyncTestKeys: NativeSyncKeyStore {
     func grantKey(spaceID: SpaceID) -> NativeSyncGrantKey? { grants[spaceID] }
     func saveGrantKey(_ key: NativeSyncGrantKey, spaceID: SpaceID) { grants[spaceID] = key }
     func removeGrantKey(spaceID: SpaceID) { grants[spaceID] = nil }
+    private var removals: [SpaceID: NativeSyncPendingRemoval] = [:]
+    func pendingRemoval(spaceID: SpaceID) -> NativeSyncPendingRemoval? { removals[spaceID] }
+    func savePendingRemoval(_ removal: NativeSyncPendingRemoval, spaceID: SpaceID) { removals[spaceID] = removal }
+    func removePendingRemoval(spaceID: SpaceID) { removals[spaceID] = nil }
     func failNextEpochSave() { failsNextWrite = true }
 }
 

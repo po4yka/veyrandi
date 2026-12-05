@@ -12,19 +12,23 @@
             var deleted: [CKRecord.ID] = []
         }
 
-        static func acknowledged(_ results: [CKRecord.ID: Result<CKRecord, any Error>]) throws -> Set<UUID> {
+        static func acknowledged(_ results: [CKRecord.ID: Result<CKRecord, any Error>]) throws -> NativeSyncUpload {
             let codes = results.values.compactMap(\.failureCode)
             if let failure = uploadFailure(codes: codes) { throw failure }
             if codes.contains(where: { $0 == .zoneNotFound || $0 == .userDeletedZone }) {
                 throw NativeSyncError.cloudCopyRemoved
             }
-            var acknowledged: Set<UUID> = []
+            var written: Set<UUID> = []
+            var changed: Set<UUID> = []
             for (id, outcome) in results {
-                if case .success = outcome, let operation = UUID(uuidString: id.recordName) {
-                    acknowledged.insert(operation)
+                guard let operation = UUID(uuidString: id.recordName) else { continue }
+                switch outcome {
+                case .success: written.insert(operation)
+                case .failure where outcome.failureCode == .serverRecordChanged: changed.insert(operation)
+                case .failure: continue
                 }
             }
-            return acknowledged
+            return .init(written: written, changed: changed)
         }
 
         static func uploadError(_ error: any Error) -> NativeSyncError {
@@ -35,12 +39,12 @@
         }
 
         @discardableResult
-        static func keyCreation(_ result: Result<CKRecord, any Error>?) throws -> CKRecord {
+        static func keySave(_ result: Result<CKRecord, any Error>?) throws -> CKRecord {
             guard let result else { throw NativeSyncError.transport }
             switch result {
             case .success(let record): return record
             case .failure(let error):
-                if (error as? CKError)?.code == .serverRecordChanged { throw NativeSyncError.alreadyEnabled }
+                if (error as? CKError)?.code == .serverRecordChanged { throw NativeSyncError.keyRecordChanged }
                 throw NativeSyncError.transport
             }
         }

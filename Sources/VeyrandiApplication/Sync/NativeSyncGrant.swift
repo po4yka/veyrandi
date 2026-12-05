@@ -40,6 +40,8 @@ public struct NativeSyncID: Hashable, Sendable, Codable {
         bytes.withUnsafeBytes { UUID(uuid: $0.load(as: uuid_t.self)) }
     }
 
+    public var grantName: String { "grant-" + bytes.map { String(format: "%02x", $0) }.joined() }
+
     public var text: String {
         let characters = Array(NativeSyncBase32.encode(bytes.prefix(10), count: 16))
         return stride(from: 0, to: 16, by: 4).map { String(characters[$0..<$0 + 4]) }.joined(separator: "-")

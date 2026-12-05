@@ -239,7 +239,7 @@ Remove device SHALL remove the devices that the person selects and SHALL create 
 
 #### Scenario: Delete the earlier copies
 - **WHEN** the person selects "Delete the earlier copies" on a device
-- **THEN** the screen shows the number of zones, and the device deletes each zone of a copy that it left or that the key record of its copy names as a parent, and no other zone
+- **THEN** the screen shows the number of zones, and the device deletes each zone of a copy that it left or of another copy that a joining removal of this device named, and no other zone; a zone that only a parent list names stays
 
 #### Scenario: Cancelled removal
 - **WHEN** the person cancels a removal after the new kit was shown and before the write of the key record into the new zone started

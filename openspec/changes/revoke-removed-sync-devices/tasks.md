@@ -100,11 +100,11 @@ new copy accepts (design.md, decision 1).
   of the engine. Tests: "Record of no value under the name of a command", "Deleted command
   record", "Side store record of another device", "Command save that reports a changed record"; keep the
   tests of today for "Key that never arrives" and "Key that arrives later"; a record that B replaces after the upload is
-  uploaded again at the next download of it. Task 2.4 passes first.
+  uploaded again at the next download of it. Task 2.4 passes first. The code and its named tests are in place; the task waits for the observations of task 2.4.
 
 ## 2. Copies, turn on, and removal
 
-- [ ] 2.1 The zone key record with its parent list and the transport calls: write and read it, list the zones of the
+- [x] 2.1 The zone key record with its parent list and the transport calls: write and read it, list the zones of the
   book, read a grant, replace the account key record with a conditional save only; the read of a
   key record makes no zone; turn on with its mark and its cases; the deletion of the unfinished
   zones, of the earlier copies, and of each copy (decisions 2, 9, and 14). Tests: "Delete the
@@ -117,10 +117,10 @@ new copy accepts (design.md, decision 1).
   the new copy", "Removal during a sync of the removed device", "Removed device with a waiting
   command", "Removal with no grants", "Device that joined after the list was shown", "Records
   that the removing device cannot open", "Devices that did not confirm", "Signal that cannot be
-  written", "Command made during a removal", "Removal that starts during a stop".
+  written", "Command made during a removal", "Removal that starts during a stop". The code and its named tests are in place; the task waits for the observations of task 2.4.
 - [ ] 2.3 Resume and cancel (decision 7). Tests: "Interrupted removal", "Lost reply", "Cancelled
   removal", "No deletion after step 6 started", "New zone deleted after step 6 started", "Removal
-  that continues during a stop", "Delete each copy", "Pending removal after a reinstall".
+  that continues during a stop", "Delete each copy", "Pending removal after a reinstall". The code and its named tests are in place; the task waits for the observations of task 2.4.
 - [ ] 2.5 The joining removal and its screen (decision 9). Tests: "Two removals at once",
   "Removal on a device that did not read an earlier removal", "Joining removals on two devices at
   once", "Devices that the other copy does not list", "Joining removal with no device selected",

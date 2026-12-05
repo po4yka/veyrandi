@@ -34,7 +34,7 @@ struct NativeSyncKeyAndRemovalTests {
         await cloud.setRecoveryRecord(nil)
         await #expect(throws: NativeSyncError.cloudRecoveryKeyUnavailable) { _ = try await owner.engine.sync() }
         await #expect(throws: NativeSyncError.cloudRecoveryKeyUnavailable) {
-            try await owner.engine.removeDevice(try await second.recordID())
+            _ = try await owner.engine.startRemoval()
         }
         let status = try await owner.engine.status()
         #expect(NativeSyncBanner(status: status, failure: .cloudRecoveryKeyUnavailable) == .cloudKeyUnavailable)
@@ -70,7 +70,7 @@ struct NativeSyncKeyAndRemovalTests {
         _ = try await second.engine.sync(at: records.start.addingTimeInterval(240))
         let held = await cloud.count
 
-        await #expect(throws: NativeSyncError.keyReplaced) {
+        await #expect(throws: NativeSyncError.stopStored) {
             _ = try await third.engine.sync(at: records.start.addingTimeInterval(300))
         }
         #expect(await cloud.count == held, "No record under the old key enters the new zone")
@@ -118,54 +118,57 @@ struct NativeSyncKeyAndRemovalTests {
         try await first.state.save(state, spaceID: records.space)
         let before = try await cloud.fetch(spaceID: records.space, after: nil).envelopes.count
 
-        await #expect(throws: DomainValidationError.invalidValue("sync device")) {
-            try await first.engine.removeDevice(foreign.id, at: records.start.addingTimeInterval(180))
-        }
+        let list = try await first.engine.startRemoval(at: records.start.addingTimeInterval(180))
+        #expect(!list.devices.contains { $0.id == foreign.id })
+        try await first.engine.cancelRemoval()
         #expect(try await cloud.fetch(spaceID: records.space, after: nil).envelopes.count == before)
-        let listed = try #require(try await first.state.read(spaceID: records.space)).devices
-        #expect(listed.first { $0.id == foreign.id }?.removed == false)
     }
 
-    @Test func aRemovedDeviceUploadsNoWaitingCommand() async throws {
+    @Test func removedDeviceWithAWaitingCommand() async throws {
         let (first, second, _) = try await pair()
         defer { first.remove(); second.remove() }
         try await second.commit([.event(try records.expense("12.50"))], at: records.start.addingTimeInterval(150))
-        try await first.engine.removeDevice(try await second.recordID(), at: records.start.addingTimeInterval(180))
+        let uploaded = try #require(try await second.state.read(spaceID: records.space)).uploaded
+        let operation = try #require(
+            try await second.ledger.syncCommands(spaceID: records.space, excluding: uploaded)
+                .first?.command.operationID)
+        _ = try await first.engine.startRemoval(at: records.start.addingTimeInterval(170))
+        _ = try await first.engine.makeRemoval(removing: [try await second.recordID()], grants: true)
+        _ = try await first.engine.completeRemoval()
         let held = await cloud.count
 
-        await #expect(throws: NativeSyncError.deviceRemoved) {
+        await #expect(throws: NativeSyncError.stopStored) {
             _ = try await second.engine.sync(at: records.start.addingTimeInterval(240))
         }
-        #expect(await cloud.count == held, "The removed device reads its removal before it uploads")
+        #expect(await cloud.count == held, "The removed device uploads nothing")
+        let salt = try #require(try await first.state.read(spaceID: records.space)?.salt)
+        #expect(await cloud.stored(operation, salt: salt, spaceID: records.space) == nil)
         #expect(try await second.book().events.count == 1, "Its records stay on the device")
     }
 }
 
-private actor CancelAfterFirstBatch: NativeSyncTransport {
+private actor CancelAfterFirstBatch: NativeSyncCloudForwarding {
     private let cloud: NativeSyncTestCloud
     private var batches = 0
     init(_ cloud: NativeSyncTestCloud) { self.cloud = cloud }
 
     func accountAvailable() async throws -> Bool { await cloud.accountAvailable() }
     func accountIdentity() async throws -> String? { await cloud.accountIdentity() }
-    func keyRecord(spaceID: SpaceID) async throws -> NativeSyncKeyRecord? { await cloud.keyRecord(spaceID: spaceID) }
-    func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) async throws {
-        try await cloud.createKeyRecord(record, spaceID: spaceID)
-    }
-    func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) async throws -> Set<UUID> {
+    nonisolated var forwarded: NativeSyncTestCloud { cloud }
+    func upload(_ envelopes: [NativeSyncEnvelope], salt: Data?, spaceID: SpaceID) async throws -> NativeSyncUpload {
         try Task.checkCancellation()
-        let acknowledged = await cloud.upload(envelopes, spaceID: spaceID)
+        let acknowledged = try await cloud.upload(envelopes, salt: salt, spaceID: spaceID)
         if envelopes.contains(where: { $0.header.format == NativeSyncHeader.format }) {
             batches += 1
             if batches == 1 { withUnsafeCurrentTask { $0?.cancel() } }
         }
         return acknowledged
     }
-    func fetch(spaceID: SpaceID, after token: Data?) async throws
+    func fetch(salt: Data?, spaceID: SpaceID, after token: Data?) async throws
         -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?)
     {
         try Task.checkCancellation()
-        return try await cloud.fetch(spaceID: spaceID, after: token)
+        return try await cloud.fetch(salt: salt, spaceID: spaceID, after: token)
     }
     func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws {
         try await cloud.deleteCloudCopy(spaceID: spaceID, target: target)

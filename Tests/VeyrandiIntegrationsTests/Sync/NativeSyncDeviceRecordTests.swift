@@ -88,8 +88,10 @@ struct NativeSyncDeviceRecordTests {
         #expect(state.holder(of: second.deviceID) == "account-a")
         #expect(status.authors[second.deviceID] == "tablet-participant")
         #expect(!status.authors.values.contains("spoofed-participant"))
-        try await first.engine.removeDevice(try await second.recordID())
-        await #expect(throws: NativeSyncError.deviceRemoved) {
+        _ = try await first.engine.startRemoval()
+        _ = try await first.engine.makeRemoval(removing: [try await second.recordID()], grants: true)
+        _ = try await first.engine.completeRemoval()
+        await #expect(throws: NativeSyncError.stopStored) {
             _ = try await second.engine.sync(at: records.start.addingTimeInterval(420))
         }
     }
@@ -133,9 +135,13 @@ struct NativeSyncDeviceRecordTests {
         #expect(status.enabled)
         #expect(status.devices.map(\.name) == ["Synthetic iPhone"])
         let editorID = try await editor.recordID()
-        await #expect(throws: DomainValidationError.invalidValue("sync device")) {
-            try await first.engine.removeDevice(editorID)
-        }
+        let editorSyncID = try #require(await editor.keys.grantKey(spaceID: records.space)).syncID
+        #expect(try await first.engine.startRemoval().devices.isEmpty)
+        _ = try await first.engine.makeRemoval(removing: [editorID], grants: true)
+        _ = try await first.engine.completeRemoval()
+        let salt = try #require(try await first.state.read(spaceID: records.space)?.salt)
+        #expect(await cloud.grant(for: editorSyncID, salt: salt, spaceID: records.space) == nil)
+        #expect(try await first.engine.sync(at: records.start.addingTimeInterval(180)).enabled)
         #expect(try await first.keys.key(spaceID: records.space) != nil)
     }
 
@@ -156,7 +162,8 @@ struct NativeSyncDeviceRecordTests {
                 spaceID: records.space, objectID: target.syncID.recordID, epoch: 1,
                 format: NativeSyncHeader.deviceFormat),
             key: key)
-        _ = await cloud.upload([envelope], spaceID: records.space)
+        let salt = await first.keys.vault(spaceID: records.space)?.lastCopy?.salt
+        try await cloud.write(envelope, salt: salt)
         let status = try await first.engine.sync(at: records.start.addingTimeInterval(240))
         #expect(status.damaged == 1)
         #expect(!status.devices.contains { $0.name == "Forged" || $0.publicKey == forgedKey.publicKey })

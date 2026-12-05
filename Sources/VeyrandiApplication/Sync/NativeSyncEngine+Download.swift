@@ -18,7 +18,7 @@ extension NativeSyncEngine {
         let arrived = state.keyWaits.filter { ring[$0.key] != nil }
         for epoch in arrived.keys { state.keyWaits[epoch] = nil }
         if arrived.values.contains(where: { $0 >= Self.keyWaitLimit }) { state.token = nil }
-        let fetched = try await services.transport.fetch(spaceID: spaceID, after: state.token)
+        let fetched = try await services.transport.fetch(salt: state.salt, spaceID: spaceID, after: state.token)
         var incoming: [NativeSyncCommand] = []
         var deviceRecords: [NativeSyncEnvelope] = []
         var missing: Set<Int> = []
@@ -28,19 +28,19 @@ extension NativeSyncEngine {
                 state.unreadable.insert(envelope.header.objectID)
                 continue
             }
-            if envelope.header.format == NativeSyncHeader.deviceFormat
-                || envelope.header.format == NativeSyncHeader.removalFormat
-            {
+            if envelope.header.format == NativeSyncHeader.deviceFormat {
                 deviceRecords.append(envelope)
                 continue
             }
             guard let command = open(envelope, ring: ring) else {
                 state.unreadable.insert(envelope.header.objectID)
+                state.uploaded.remove(envelope.header.objectID)
                 continue
             }
             state.unreadable.remove(envelope.header.objectID)
             incoming.append(command)
         }
+        state.uploaded.subtract(fetched.deleted)
         state = applyDeviceRecords(
             deviceRecords, deleted: fetched.deleted, to: state, ring: ring,
             identity: try await services.transport.accountIdentity())

@@ -333,6 +333,29 @@ struct NativeSyncRelatedTests {
 }
 
 extension NativeSyncRelatedTests {
+    @Test func sideStoreRecordOfAnotherDevice() async throws {
+        let first = try device("owner"), second = try device("owner")
+        defer { first.remove(); second.remove() }
+        let event = try records.expense("9")
+        try await first.commit(records.setup + [.event(event)], at: records.start)
+        _ = try await populate(first, event: event)
+        let kit = try await first.engine.enable()
+        _ = try await first.engine.sync()
+        try await second.engine.join(kit)
+        _ = try await second.engine.sync()
+        let firstDocs = try await documents(first), secondDocs = try await documents(second)
+        for (docs, name) in [(firstDocs, "Device A"), (secondDocs, "Device B")] {
+            var book = try await docs.life.read()
+            book.shoppingLists[0].name = name
+            _ = try await docs.life.save(book, expectedRevision: book.revision)
+        }
+        _ = try await first.engine.sync()
+        await #expect(throws: NativeSyncError.self) { _ = try await second.engine.sync() }
+        #expect(await cloud.replaceCalls == 0)
+        #expect(try await firstDocs.life.read().shoppingLists.first?.name == "Device A")
+        #expect(try await secondDocs.life.read().shoppingLists.first?.name == "Device B")
+    }
+
     @Test(arguments: [true, false]) @MainActor
     func staleChoicePreservesBothVersionsUntilTheUserChoosesAgain(keepThisDevice: Bool) async throws {
         let first = try device("owner"), second = try device("owner")

@@ -142,20 +142,40 @@ struct NativeSharedZoneTransport: NativeSyncTransport {
 
     func accountAvailable() async throws -> Bool { true }
     func accountIdentity() async throws -> String? { contact }
-    func keyRecord(spaceID: SpaceID) async throws -> NativeSyncKeyRecord? { nil }
-    func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) async throws {
+    func accountKeyRecord(spaceID: SpaceID) async throws -> NativeSyncAccountRecord? { nil }
+    func saveAccountKeyRecord(
+        _ key: NativeSyncKeyRecord, phase: NativeSyncPhase, over read: NativeSyncAccountRecord?, spaceID: SpaceID
+    ) async throws { throw NativeSyncError.transport }
+    func zoneSalts(spaceID: SpaceID) async throws -> [Data] { [] }
+    func makeZone(salt: Data, spaceID: SpaceID) async throws { throw NativeSyncError.transport }
+    func zoneKeyRecord(salt: Data, spaceID: SpaceID) async throws -> NativeSyncZoneRead { .noZone }
+    func writeZoneKeyRecord(_ record: NativeSyncZoneKeyRecord, spaceID: SpaceID) async throws {
         throw NativeSyncError.transport
     }
-    func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) async throws -> Set<UUID> {
-        guard await cloud.hasAccess(contact: contact) else { throw NativeSyncError.cloudCopyRemoved }
-        guard await cloud.canWrite(contact: contact) else { return [] }
-        return await cloud.zone.upload(envelopes, spaceID: spaceID)
+    func grant(for syncID: NativeSyncID, salt: Data, spaceID: SpaceID) async throws -> NativeSyncGrant? { nil }
+    func deleteZones(salts: [Data], spaceID: SpaceID) async throws { throw NativeSyncError.transport }
+    func writeGrant(_ grant: NativeSyncGrant, for syncID: NativeSyncID, salt: Data, spaceID: SpaceID) async throws {
+        throw NativeSyncError.transport
     }
-    func fetch(spaceID: SpaceID, after token: Data?) async throws
+    func stored(_ objectID: UUID, salt: Data?, spaceID: SpaceID) async throws -> NativeSyncStored? {
+        await cloud.zone.stored(objectID, salt: nil, spaceID: spaceID)
+    }
+    func replace(_ envelope: NativeSyncEnvelope, over stored: NativeSyncStored?, salt: Data?, spaceID: SpaceID)
+        async throws -> Bool
+    {
+        guard await cloud.canWrite(contact: contact) else { return false }
+        return try await cloud.zone.replace(envelope, over: stored, salt: nil, spaceID: spaceID)
+    }
+    func upload(_ envelopes: [NativeSyncEnvelope], salt: Data?, spaceID: SpaceID) async throws -> NativeSyncUpload {
+        guard await cloud.hasAccess(contact: contact) else { throw NativeSyncError.cloudCopyRemoved }
+        guard await cloud.canWrite(contact: contact) else { return .init(written: []) }
+        return try await cloud.zone.upload(envelopes, salt: nil, spaceID: spaceID)
+    }
+    func fetch(salt: Data?, spaceID: SpaceID, after token: Data?) async throws
         -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?)
     {
         guard await cloud.hasAccess(contact: contact) else { throw NativeSyncError.cloudCopyRemoved }
-        return try await cloud.zone.fetch(spaceID: spaceID, after: token)
+        return try await cloud.zone.fetch(salt: nil, spaceID: spaceID, after: token)
     }
     func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws {
         throw NativeSyncCopyFailure.denied

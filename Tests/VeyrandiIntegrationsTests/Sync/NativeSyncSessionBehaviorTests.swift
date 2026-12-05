@@ -309,7 +309,7 @@ final class NativeSyncBookOpener {
     }
 }
 
-actor NativeSyncSessionCloud: NativeSyncTransport {
+actor NativeSyncSessionCloud: NativeSyncCloudForwarding {
     func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) {}
     func accountIdentity() -> String? { "synthetic" }
     func holdsCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget, includingRecoveryKey: Bool) -> Bool { false }
@@ -326,17 +326,14 @@ actor NativeSyncSessionCloud: NativeSyncTransport {
         if let failure { throw failure }
         return await cloud.accountAvailable()
     }
-    func keyRecord(spaceID: SpaceID) async throws -> NativeSyncKeyRecord? { await cloud.keyRecord(spaceID: spaceID) }
-    func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) async throws {
-        try await cloud.createKeyRecord(record, spaceID: spaceID)
+    nonisolated var forwarded: NativeSyncTestCloud { cloud }
+    func upload(_ envelopes: [NativeSyncEnvelope], salt: Data?, spaceID: SpaceID) async throws -> NativeSyncUpload {
+        try await cloud.upload(envelopes, salt: salt, spaceID: spaceID)
     }
-    func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) async throws -> Set<UUID> {
-        await cloud.upload(envelopes, spaceID: spaceID)
-    }
-    func fetch(spaceID: SpaceID, after token: Data?) async throws
+    func fetch(salt: Data?, spaceID: SpaceID, after token: Data?) async throws
         -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?)
     {
-        try await cloud.fetch(spaceID: spaceID, after: token)
+        try await cloud.fetch(salt: salt, spaceID: spaceID, after: token)
     }
 }
 

@@ -102,3 +102,57 @@ Logs are in `.local-output/revoke-decisions/` of the worktree `life-tables-sourc
 | `mise exec -- ./tools/lint.sh` | 0 | `lint-2.log` | Pass. |
 | `build-gate -- swift test --jobs 4 --filter 'Sync\|Sharing\|CryptoKit\|CloudKit\|NativeDataDeletionCopiesTests\|NativeLongevityBoundaryTests\|HistoryImport\|PersonalBook'` | 0 | `test-1.log` | 233 tests in 34 suites, 22, 28, and 29 tests: all pass. No compiler warnings. |
 | `./tools/openspec.sh validate revoke-removed-sync-devices --strict --no-interactive` | 0 | `openspec-1.log` | The change is valid. |
+
+## Section 2: copies, turn on, and removal
+
+Branch `claude/brave-curie-301022`. Logs are in `.local-output/revoke-devices/` of the worktree `brave-curie-301022`. These logs are local and are not in Git.
+
+Task 2.1 is done. Tasks 1.5, 2.2, and 2.3 have their code and named tests, and stay open until task 2.4 records its observations (owner decision 2026-12-05). Task 2.4 has no date; no observation on real iCloud accounts was made. Task 2.5 belongs to the session of section 3.
+
+### iCloud assumptions that task 2.4 must observe
+
+The fake transport of the tests (`Tests/VeyrandiIntegrationsTests/Sync/NativeSyncFixture.swift`) follows each assumption below. If an observation does not agree, the code to change is in the place named, and the fake must change with it.
+
+| Assumption | Code that depends on it |
+| --- | --- |
+| A save with `ifServerRecordUnchanged` of a new record under a name that the zone already holds fails with `serverRecordChanged`, per record, and saves nothing. | `CloudKitSyncDecisions.acknowledged` (the `changed` set) and `keySave`; `CloudKitSyncTransport.upload`, `replace`, `writeZoneKeyRecord`, `saveAccountKeyRecord` |
+| A save with `ifServerRecordUnchanged` over the system fields of a read record (`encodeSystemFields`, then `CKRecord(coder:)`) succeeds only when no write came between. | `CloudKitSyncTransport.restored`, `replace`, `saveAccountKeyRecord` |
+| A member account cannot write or replace the key record in the default zone of the owner. | `NativeSyncEngine.requireCurrentKey` (a key record of another copy stores a stop) |
+| A read right after a successful write returns that write (the key record, the zone key record, a grant, a command). | `NativeSyncEngine+RemovalSteps.continuedRemoval` (a lost reply is found by a read); `NativeSyncEngine+Entry.finishTurnOn` |
+| A save into a deleted zone fails with `zoneNotFound` or `userDeletedZone`; a deleted zone is absent from `allRecordZones`. | `CloudKitSyncTransport.writeZoneKeyRecord`, `upload`, `zoneSalts`; `NativeSyncEngine+RemovalSteps.continuedRemoval` (`.noZone` makes the zone again) |
+| `recordZoneChanges` reports a deleted record of the zone as a deletion, and a replaced record as a change. | `NativeSyncEngine+Download.download` (a deleted or unreadable command is sent again) |
+| A zone deletion also ends the change token of that zone; the next fetch of a new zone starts from no token. | `NativeSyncEngine+RemovalSteps.carryState` (fresh state with no token) |
+| A removed device of the same account can delete the new zone, and the removing device then reads no zone under that name. | `NativeSyncEngine+RemovalSteps.continuedRemoval` (`.noZone` after step 6 started makes the zone and its records again) |
+
+Each assumption is in the transport or in one function of the engine, so a failed observation changes one place.
+
+### Checks
+
+The checks ran on the branch after the merge of main at `e1030ba07`, with the review fixes below. Each test command builds with `-Xswiftc -warnings-as-errors`.
+
+| Command | Exit | Log | Result |
+| --- | --- | --- | --- |
+| `BUILD_GATE_TIMEOUT=0 build-gate -- swift test --jobs 4 -Xswiftc -warnings-as-errors --filter 'Sync\|Sharing\|CryptoKit\|CloudKit\|NativeDataDeletionCopiesTests\|PersonalBook\|HistoryImport\|NativeLongevityBoundaryTests'` | 0 | `test-10.log` | 350 tests in 55 suites (22, 271, 28, and 29 per test bundle): all pass. |
+| `BUILD_GATE_TIMEOUT=0 build-gate -- swift test --jobs 4 -Xswiftc -warnings-as-errors --filter 'NativeSyncRemoval\|NativeSyncChangedRecord\|NativeSyncCopyDeletion\|NativeSyncTurnOn'` | 0 | `test-9.log` | 67 tests in 7 suites: all pass. |
+| `mise exec -- ./tools/lint.sh` | 0 | `lint-5.log` | Pass. |
+| `python3 tools/screen_text_lint.py --check` | 0 | `screen-text-3.log` | Pass. |
+| `./tools/openspec.sh validate revoke-removed-sync-devices --strict --no-interactive` | 0 | `openspec-3.log` | The change is valid. |
+
+No UI test ran. The screens of the removal are task 4.1; this change only removed the old Remove device action and its texts.
+
+### Independent review
+
+A reviewer read the removal, entry, and vault code against decisions 6, 7, 8, 9, 14, 15, and 17. It did not read the upload, download, device, copy deletion, keychain, and test files. Fixed findings:
+
+- Step 7 ran only while the vault held the old copy. An interruption after the entry left the old zone. The deletion of the old zone and the move of the sync state now run at each resume until the signal. Test: `oldZoneThatWasNotDeletedIsDeletedAtTheNextSync`.
+- Sync off stopped when a removal after step 6 could not complete. It now tries 3 times, then enters the new copy, ends the pending removal, turns sync off, and reports `removalNotComplete`. Sync off with a pending removal runs on the engine queue. Test: `syncOffWhenTheRemovalCannotComplete`.
+- A resume after step 6 with the new zone still there filled the zone again and wrote each remaining device record without its date of entry. It now writes only the zone key record. Test: `aDeviceThatEnteredStaysConfirmedWhenTheRemovalResumes`.
+- The own device record could get a random device ID. It now refuses with `notEnabled`.
+- A transport failure of the signal made a complete removal fail. The signal now counts as not written.
+
+Open findings:
+
+- A zone key record in the new zone that is not the one of this removal stops each resume with `keyRecordChanged`, and cancel is refused after step 6. Sync off now ends this state. A conditional save over the read zone key record needs a transport call, and its behavior is an assumption of task 2.4.
+- A full list (kit marks, left copies, other copies, first reads) goes to the failure log only. The message to the person belongs to the screens of task 4.1.
+- Fill seals commands made during the removal into the new zone, not after step 7 (design 6.1). They reach the new copy only, so nothing leaks to the old copy.
+

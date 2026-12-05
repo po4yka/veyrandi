@@ -36,20 +36,6 @@ struct NativeSyncDevicesTests {
         for envelope in fetched { #expect(envelope.sealed.range(of: Data("Synthetic iPad".utf8)) == nil) }
     }
 
-    @Test func aRemovedDeviceStopsSyncAndLeavesTheList() async throws {
-        let (first, second) = try await pair()
-        defer { first.remove(); second.remove() }
-        let tablet = try #require(try await first.engine.status().devices.first { $0.name == "Synthetic iPad" })
-        #expect(try await tablet.id == second.recordID())
-        try await first.engine.removeDevice(tablet.id, at: records.start.addingTimeInterval(180))
-        #expect(try await first.engine.status().devices.map(\.name) == ["Synthetic iPhone"])
-        await #expect(throws: NativeSyncError.deviceRemoved) {
-            _ = try await second.engine.sync(at: records.start.addingTimeInterval(240))
-        }
-        #expect(try await second.engine.status() == .off)
-        #expect(try await second.book().accounts.count == 1)
-    }
-
     @Test func aDeviceRecordNamesItsLedgerDeviceAndItsSharePerson() async throws {
         let first = try NativeSyncTestDevice(
             space: records.space, cloud: cloud, name: "Synthetic iPhone", participant: "owner-participant")
@@ -61,87 +47,6 @@ struct NativeSyncDevicesTests {
         #expect(try await status.deviceID == first.recordID())
         #expect(status.authors[first.deviceID] == "owner-participant")
         #expect(status.ownParticipant == "owner-participant")
-    }
-
-    @Test func aRemovedDeviceCanJoinAgainWithTheKit() async throws {
-        let first = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Synthetic iPhone")
-        try await first.commit(records.setup, at: records.start)
-        let kit = try await first.engine.enable()
-        _ = try await first.engine.sync(at: records.start)
-        let second = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Synthetic iPad")
-        defer { first.remove(); second.remove() }
-        try await second.engine.join(kit)
-        _ = try await second.engine.sync(at: records.start.addingTimeInterval(60))
-        _ = try await first.engine.sync(at: records.start.addingTimeInterval(61))
-        try await first.engine.removeDevice(try await second.recordID(), at: records.start.addingTimeInterval(120))
-        await #expect(throws: NativeSyncError.deviceRemoved) {
-            _ = try await second.engine.sync(at: records.start.addingTimeInterval(180))
-        }
-        try await second.engine.join(kit)
-        _ = try await second.engine.sync(at: records.start.addingTimeInterval(240))
-        #expect(try await second.engine.status().enabled)
-        _ = try await first.engine.sync(at: records.start.addingTimeInterval(300))
-        #expect(try await first.engine.status().devices.map(\.name).contains("Synthetic iPad"))
-    }
-
-    @Test func aRemovalDuringASyncOfTheRemovedDeviceStillStopsIt() async throws {
-        let (first, second) = try await pair()
-        defer { first.remove(); second.remove() }
-        let once = NativeSyncOnce()
-        await cloud.observeUpload {
-            guard await once.first() else { return }
-            try? await first.engine.removeDevice(try await second.recordID(), at: records.start.addingTimeInterval(170))
-        }
-        _ = try await second.engine.sync(at: records.start.addingTimeInterval(180))
-        #expect(await once.used)
-        await #expect(throws: NativeSyncError.deviceRemoved) {
-            _ = try await second.engine.sync(at: records.start.addingTimeInterval(240))
-        }
-        #expect(try await second.engine.status() == .off)
-        #expect(try await second.book().accounts.count == 1)
-    }
-
-    @Test func aRemovalFromAnotherAccountChangesNothing() async throws {
-        let first = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Synthetic iPhone")
-        try await first.commit(records.setup, at: records.start)
-        let kit = try await first.engine.enable()
-        _ = try await first.engine.sync(at: records.start)
-        let second = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Synthetic iPad")
-        defer { first.remove(); second.remove() }
-        await cloud.signIn("account-b")
-        try await second.engine.join(kit)
-        _ = try await second.engine.sync(at: records.start.addingTimeInterval(60))
-        await cloud.signIn("account-a")
-        _ = try await first.engine.sync(at: records.start.addingTimeInterval(120))
-        await #expect(throws: DomainValidationError.invalidValue("sync device")) {
-            try await first.engine.removeDevice(try await second.recordID(), at: records.start.addingTimeInterval(150))
-        }
-        try await first.engine.writeRemoval(of: second.deviceID, removed: true)
-        await cloud.signIn("account-b")
-        let status = try await second.engine.sync(at: records.start.addingTimeInterval(180))
-        #expect(status.enabled)
-        #expect(status.damaged == 1)
-    }
-
-    @Test func writingOverADeviceRecordDoesNotLetAnotherAccountRemoveIt() async throws {
-        let (first, second) = try await pair()
-        let third = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Other person")
-        defer { first.remove(); second.remove(); third.remove() }
-        let kit = try #require(try await first.engine.recoveryKit())
-        await cloud.signIn("account-b")
-        try await third.engine.join(kit)
-        _ = try await third.engine.sync(at: records.start.addingTimeInterval(150))
-        let secondID = try await second.recordID()
-        let victim = try #require(
-            try await cloud.fetch(spaceID: records.space, after: nil).envelopes.first {
-                $0.header.objectID == secondID
-            })
-        _ = await cloud.upload([victim], spaceID: records.space)
-        try await third.engine.writeRemoval(of: second.deviceID, removed: true)
-        await cloud.signIn("account-a")
-        let status = try await second.engine.sync(at: records.start.addingTimeInterval(180))
-        #expect(status.enabled)
-        #expect(status.damaged == 1)
     }
 
     @Test func aDeviceRecordThatAnotherAccountWroteOverDoesNotReplaceTheDevice() async throws {
@@ -162,25 +67,11 @@ struct NativeSyncDevicesTests {
         #expect(status.devices.map(\.name) == ["Synthetic iPhone", "Synthetic iPad"])
     }
 
-    @Test func aFreshStateClearsTheRemovalOnItsFirstSync() async throws {
+    @Test func theRemovalListDoesNotNameThisDevice() async throws {
         let (first, second) = try await pair()
         defer { first.remove(); second.remove() }
-        try await first.engine.removeDevice(try await second.recordID(), at: records.start.addingTimeInterval(150))
-        await #expect(throws: NativeSyncError.deviceRemoved) {
-            _ = try await second.engine.sync(at: records.start.addingTimeInterval(180))
-        }
-        let kit = try #require(try await first.engine.recoveryKit())
-        try await second.engine.join(kit)
-        #expect(try await second.engine.sync(at: records.start.addingTimeInterval(240)).enabled)
-        _ = try await first.engine.sync(at: records.start.addingTimeInterval(300))
-        #expect(try await first.engine.status().devices.map(\.name).contains("Synthetic iPad"))
-    }
-
-    @Test func thisDeviceCannotRemoveItself() async throws {
-        let (first, second) = try await pair()
-        defer { first.remove(); second.remove() }
-        let own = try #require(try await first.engine.status().deviceID)
-        await #expect(throws: DomainValidationError.self) { try await first.engine.removeDevice(own) }
+        let list = try await first.engine.startRemoval()
+        #expect(try await list.devices.map(\.id) == [second.recordID()])
     }
 }
 
