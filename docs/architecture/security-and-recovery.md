@@ -4,8 +4,9 @@ Status: accepted product requirements. Personal iCloud sync of one book is
 implemented with the construction below and tested with synthetic devices; it is
 not observed on real devices or iCloud accounts yet. Shared books use the design
 in "Selected shared-book design" below; fakes test it, and real CloudKit sharing
-is not observed yet. Device authorization and shared-key recovery remain proposed
-and unverified. Native
+is not observed yet. Device removal uses the accepted design in "Device removal"
+below; its implementation is in progress. Device authorization and shared-key
+recovery remain proposed and unverified. Native
 local delivery uses authenticated encrypted storage and device-only Keychain
 keys. Portable encrypted backups use a separate user-held recovery code. While a
 backup delivery job is pending, the device keeps that backup's recovery key in the
@@ -66,27 +67,19 @@ does not open it. Losing the kit and every enrolled device loses the cloud copy.
 CloudKit sees: one zone per copy generation, record counts, sizes and timing, record names
 (command identities), the key record, and the header fields. It does not see
 amounts, dates, names, notes, or any other record content. Not in this
-construction: key rotation, device revocation, shared books, attachments, and
-the per-person side stores (Overview, purchase decisions, preferences).
+construction: shared books, attachments, and the per-person side stores
+(Overview, purchase decisions, preferences). Device removal replaces the copy
+with a new key and kit; "Device removal" below gives that design.
 
 Device records, conflict choice, and background sync (2026-11-11): each device
 that syncs writes one device record in the zone, sealed under the book key like
 a command (format `veyrandi-sync-device-1`). It holds the model name, the last
 sync time, the SHA-256 digest of the iCloud account identity, and, in a shared
 book, the share participant. The list shows only the devices whose account
-digest matches this device. A removal is its own sealed record for each device
-(format `veyrandi-sync-removal-1`); only Remove device and the first sync after
-a turn-on or join write it, so the device record of a sync never undoes a
-removal. A device follows a removal only when iCloud reports that the account
-that wrote the removal created the device record; a removal from another
-account counts as unreadable, and writing over a device record does not change
-its creator. Remove device is cooperative: the removed device stops sync,
-deletes its book key and kit, and keeps its records when it next downloads; it
-rejoins only with the kit or a share link, and its first sync clears its
-removal. It is not a key
-rotation, so a device that ignores the flag can still read records sealed under
-the current key. A conflict choice applies the rejected operations again as a
-new command against the current revisions; the book refuses them when they no
+digest matches this device. The device record format and Remove device change
+with the design in "Device removal" below: the removal record and its format
+are retired, and a removal replaces the copy. A conflict choice applies the
+rejected operations again as a new command against the current revisions; the book refuses them when they no
 longer apply. Background sync uses a refresh task and silent pushes from separate
 `CKDatabaseSubscription` registrations in the private and shared databases.
 Low Power Mode skips both.
@@ -108,6 +101,190 @@ the file when its key is still available. After an interruption it completes the
 pending deletion when it next opens the backup list.
 For Files, the app checks the backup format and verifies that the selected file
 still has the same contents before it deletes it.
+
+## Device removal
+
+Status: accepted design, version 11 of the OpenSpec change
+`revoke-removed-sync-devices` (owner decision: rotate the recovery kit and the
+key when a sync device is removed; design gate passed 2026-12-05). The
+implementation is in progress, so the code does not do this yet. The
+[design](../../openspec/changes/revoke-removed-sync-devices/design.md) owns
+each rule, and the spec delta owns the scenarios.
+
+Threat model. All devices of a person use one Apple Account. CloudKit has no
+identity for one device, so a removed device B keeps read and write access to
+the private database. B keeps each key and each kit that it held, can run
+changed software, and can write, delete, or put back any record and zone that
+the account can. CloudKit gives no trusted order of records.
+
+### The anchor
+
+The question is which removal a device that did not see it must accept: before
+the removal, A and B are equal devices, and each can write a removal of the
+other.
+
+| Candidate | Why it is not sufficient alone |
+| --- | --- |
+| Server order (`ifServerRecordUnchanged` as compare-and-swap) | The save policy is a choice of the client; B saves with `allKeys` or deletes and writes again, and the server keeps no history |
+| Server time (`creationDate`) | B deletes A's record and writes its own, or acts first |
+| Pinned head on each device | B decides what a device that did not see the removal accepts first |
+| Quorum of device signatures | No majority for two devices; with three, the first signer decides |
+| Apple Account removes B | Stops each write of B, but the app cannot do it or check it |
+
+Selected: the person carries a proof of the new kit to each remaining device,
+and each device keeps its own copy as its memory (the pinned head). B does not
+hold the new kit, a device does not accept a kit that it held, and the person
+does not enter a proof of a kit that B made, so order has no function. The
+proof is checked against a record that only a holder of the kit can make. The
+cost is that each remaining device needs an action of the person, and that B
+can take availability away. Only the Apple Account ends the writes of B: sign
+out on B, or change the password and remove B from the device list. The
+removal screen says this.
+
+### Construction
+
+- **A removal replaces the copy.** Remove device makes a new book key, a new
+  kit, a new salt, and a new zone that holds the book sealed under the new key,
+  from epoch 1. Nothing is sealed again under an old key, and the old kit and
+  keys open nothing in the new copy. The removal record format
+  (`veyrandi-sync-removal-1`) is retired. A device keeps all state of a book in
+  one device-only Keychain item and writes it in one call at each entry into a
+  copy, so no key of another copy stays in use.
+- **Two key records.** The account key record (`book-<book ID>` in the default
+  zone) is only a signal, which B can replace at any time. The zone key record
+  (record name `key` in the zone of the copy) holds the same salt and book key
+  under an HKDF label of its own, the parent list, and the carried keys. A copy
+  is open when its zone holds its zone key record.
+- **Kit proof.** A device enters a copy only when that zone key record opens
+  under the whole kit, or under the kit of a grant for this device whose kit
+  code equals the code that the person enters. The kit must be one that the
+  device never held for the book (it keeps a kit mark for each kit); the only
+  exception is its own last copy, when the zone key record equals the stored
+  one byte for byte. The device finds the copy itself from the zone list; when
+  more than one zone passes, it enters none.
+- **Parent list and descent.** For each parent copy the zone key record holds
+  its salt and an HMAC-SHA256 proof under the parent key (HKDF-SHA256 of the
+  parent kit, with its own label and the book ID) over a label, the book ID,
+  both salts, and the kit mark of the new kit. The list is in the authenticated
+  data of the seal. The record also carries the parent keys of its list, sealed
+  under a key from its own kit, so descent has no depth for an honest device.
+  A list holds at most 48 entries. A device that has a last copy enters only a
+  copy whose list holds a valid proof for that copy, checked in constant time.
+- **Kit code and copy check.** The kit code is 10 characters (50 bits, Crockford
+  base32), derived from the kit with PBKDF2-HMAC-SHA256, 600,000 rounds. A
+  search for a second kit with the same code costs about 2^69 hash operations.
+  One attempt tries at most 20 grants, and after 10 wrong codes the device
+  accepts only the whole kit. The copy check (8 characters, HKDF of the kit)
+  only names a kit when the person compares two devices; no device takes it as
+  input.
+- **Grant key, device list, and grants.** Each device has an X25519 key pair in
+  a device-only Keychain item, kept when it moves to another copy. The device
+  record (`veyrandi-sync-device-2`) holds the public key, the sync ID (the
+  first 16 bytes of SHA-256 of that key), and the date of entry into the copy.
+  A record is listed only when this iCloud account created it and wrote it
+  last, and its account digest matches. Settings and the removal list show 16
+  characters of the sync ID (80 bits). A grant, `grant-<sync ID>` in the new
+  zone, holds the new kit sealed with HPKE base mode
+  (`Curve25519_SHA256_ChachaPoly`) to that public key; the info holds a label,
+  the book, the salt, and the sync ID. A grant gives an honest device nothing
+  until the person enters the kit code.
+- **Removal on device A.** Only an owner device removes. The person selects the
+  devices and compares the sync ID of each device that stays with Settings on
+  that device, or selects "Each other device needs the recovery kit", which
+  writes no grant. A makes the new key and kit, saves a pending removal, and
+  shows the new kit with its code; the person confirms its last 6 characters.
+  A writes the new zone (each command, the device records, the grants), saves
+  the value "step 6 started", and writes the zone key record. That write is
+  the removal. A then enters the new copy and deletes the old zone. Last, A
+  replaces the account key record in one conditional save as the signal, and
+  lists the devices that did not confirm. Before step 6, Cancel deletes the
+  unfinished zone; after it, no path deletes the new zone, and the removal
+  continues at each start.
+- **Stop and notice.** Before each sync a device reads the account key record,
+  its own zone, and the zone list (at most 400 other zones in one sync). An
+  account key record that it does not know, a missing zone of its own copy, or
+  a grant of a later removal stores a stop. While the stop is stored, the device
+  does not upload, download, make a zone, or write a key record. Only the
+  person ends it on that device with one answer. "Yes" asks for the kit proof.
+  "No" writes the key records of its own copy in a conditional save; when the
+  zone of its copy is gone, it writes nothing and stores the lost-copy state,
+  which offers Remove device, sync off, a new copy, and the kit entry. A notice
+  without a stop shows when B only puts an old record back or deletes a zone
+  key record. A device never deletes its keys and never writes to iCloud
+  because of a record in iCloud.
+- **Key record writes.** The account key record is written in five cases only,
+  each after an action of the person on that device, and always with
+  `ifServerRecordUnchanged`. No key record is saved with `allKeys` or
+  `changedKeys`. A device makes a zone only at turn on and in its own removal,
+  and the read of a key record never makes a zone.
+- **Two removals of one copy.** Neither copy continues the other, so no device
+  of one enters the other. A device that finds such a copy shows its copy
+  check and asks whether a device of the person shows it. On "Yes" a joining
+  removal on one device makes a copy that continues both (at most 8 other
+  copies).
+- **Records.** A record counts as written only when its save succeeded, or when
+  the zone holds a record under that name that opens under a key of the copy.
+  A device that finds, under the name of a command that it holds, a record that
+  does not open or a deletion uploads the command again.
+- **Start again on this device.** With sync off, this deletes the Keychain item
+  and the grant key. The device then has no last copy and no kit mark, and it
+  accepts each kit, also an old kit that a removed device holds.
+- **Shared books.** The share is in the zone of the copy, so a removal ends
+  sharing. The owner invites each member again with a new link secret. A member
+  cannot remove a device.
+- **Key separation.** HKDF-SHA256 of the kit derives, each with its own label,
+  the seal of the account key record and of the epochs in the share directory,
+  the seal of the zone key record, the parent key, the seal of the carried
+  keys, the copy check, the kit mark, and the owner part of an invitation. The
+  terms of an invitation move to their own label of the link secret.
+
+### Limits
+
+- B keeps each record that it held before the removal. A removal protects
+  later records only.
+- A remaining device stops when it reads the signal, finds its zone gone, or
+  finds its grant. B can take each of these away; such a device then syncs in
+  the old copy, which B reads, with no notice, until the person enters the kit
+  code or the kit on it. A lists the devices that did not confirm.
+- B holds each earlier kit and can make a copy under it at any time. A new
+  device, a device whose Keychain item is gone (erased, restored, or the item
+  did not stay after the app was deleted, which Apple does not state), and a
+  device after "Start again on this device" join that copy when the person
+  enters that old kit. The removal tells the person to destroy each old kit.
+- Two removals of one copy: until the person makes the joining removal, the
+  devices of each copy can sync in a copy that a removed device reads. Two
+  removed devices that work together can hold the kit of each copy.
+- Availability: B can delete or replace the account key record, a zone key
+  record, a grant, a zone, or a record; make many zones or grants; make each
+  conditional save fail; and keep a removal from its end. Each stop needs an
+  answer of the person, and B can cause stops without limit. Only the Apple
+  Account ends this.
+- In the new copy, B can delete a record and put back an earlier record of the
+  same copy, because an envelope holds no version. A command record that B
+  deletes is uploaded again only when a device that holds the command syncs.
+- Records that A cannot open, and records of an epoch that no device holds,
+  are not in the new copy.
+- A remaining device that did not move yet downloads the commands that B
+  writes to the old copy, with any author, and uploads them when it moves.
+- A device that is hostile before its removal can write device records with
+  keys of its own. The 16 characters of the sync ID protect only when the
+  person compares them; the option with no grants removes this limit for the
+  kit.
+- A person who answers "No" after a real removal, or who enters a kit or a kit
+  code that B gave them, sends that device to a copy that B reads. The count of
+  stops and the kit code first on the screen are hints only.
+- Commands that another device uploads to the old zone after the removal
+  started, and the commands of a member of a shared book, reach the new copy
+  only when that device moves or the member joins again.
+- A restore of an earlier device backup puts an earlier Keychain item back; the
+  device can then accept a kit that it held after that backup.
+- iCloud sees the key records, the zones, record counts, sizes, timing, the
+  grant record names (sync IDs), and the cleartext headers.
+- Apple does not document several facts that the design depends on: what a
+  device gets after a zone is deleted and made again, read after write, a
+  conditional save of a new record over one that exists, and that a member of
+  a zone share cannot write the default zone of the owner. Task 2.4 of the
+  change observes them on real iCloud accounts.
 
 ## Space deletion and copies
 
@@ -225,9 +402,8 @@ observation is still necessary before this design can be accepted.
   Authentication detects an overwrite by a person who does not hold the book key.
   It does not detect an overwrite by an editor, because an editor holds the key
   and can seal a valid record, and it does not detect a deletion. The app limits
-  two effects of such an overwrite: a device record counts only when the account
-  that wrote it last also created it, and a device removal counts only from the
-  account that created the device record. Remove device accepts only a device of
+  one effect of such an overwrite: a device record counts only when the account
+  that wrote it last also created it. Remove device accepts only a device of
   the account of the person, the devices that the device list shows.
 - **Key delivery.** Each invitation has a new 256-bit secret, in the fragment of
   a `veyrandi://join` link. The share URL alone gives no key. The link goes through a
@@ -265,7 +441,8 @@ observation is still necessary before this design can be accepted.
 - **Replaced key.** The private key record of the book holds the book key under the recovery
   kit. A device of the owner opens it before each sync. When it does not hold the
   key of the device, the iCloud copy was deleted and made again with a new key. The
-  device uploads nothing and the person joins again with the new kit.
+  device uploads nothing and the person joins again with the new kit. The design
+  in "Device removal" replaces this check with the stop and the notice.
 - **Private books.** A shared book is a new local book with its own space and
   store. A join does not read or change a private book. The link names the space,
   so a join refuses a link for a space that this device holds as a private book
