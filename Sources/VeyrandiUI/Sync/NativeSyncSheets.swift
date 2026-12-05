@@ -1,33 +1,21 @@
 #if os(iOS)
+    import CoreGraphics
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import Vision
+    import VisionKit
 
     struct NativeSyncKitSheet: View {
         let kit: NativeSyncRecoveryKit
         let done: () -> Void
         @State private var check = ""
+        @State private var code: CGImage?
 
         var body: some View {
             NavigationStack {
                 LumenForm {
-                    Section {
-                        Text(verbatim: kit.text)
-                            .font(.body.monospaced())
-                            .accessibilityIdentifier("native.sync.kit")
-                        Button {
-                            UIPasteboard.general.setItems(
-                                [[UIPasteboard.typeAutomatic: kit.text]],
-                                options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
-                        } label: {
-                            Text.shell("Copy")
-                        }
-                    } footer: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text.shell("Keep this kit in a safe place, such as a password manager.")
-                            Text.shell("You need it to open this book on another device.")
-                        }
-                    }
+                    kitSection
                     Section {
                         TextField(text: $check) { Text.shell("Last 6 characters").foregroundStyle(Lumen.secondaryInk) }
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -36,6 +24,7 @@
                         Text.shell("Confirm that you saved it")
                     }
                 }
+                .task { code = kit.qrCode }
                 .navigationTitle(Text.shell("Recovery kit"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
@@ -52,29 +41,47 @@
                 .interactiveDismissDisabled()
             }
         }
+
+        private var kitSection: some View {
+            Section {
+                if let code {
+                    Image(code, scale: 1, label: Text.shell("QR code of the recovery kit"))
+                        .interpolation(.none).resizable().scaledToFit()
+                        .padding(12).background(.white)
+                        .frame(maxWidth: 220).frame(maxWidth: .infinity)
+                        .accessibilityIdentifier("native.sync.kitCode")
+                }
+                Text(verbatim: kit.text)
+                    .font(.body.monospaced())
+                    .accessibilityIdentifier("native.sync.kit")
+                Button {
+                    UIPasteboard.general.setItems(
+                        [[UIPasteboard.typeAutomatic: kit.text]],
+                        options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
+                } label: {
+                    Text.shell("Copy")
+                }
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text.shell("Keep this kit in a safe place, such as a password manager.")
+                    Text.shell("You need it to open this book on another device.")
+                }
+            }
+        }
     }
 
     struct NativeSyncJoinSheet: View {
         let session: NativeSyncSession
         @Environment(\.dismiss) private var dismiss
         @State private var text = ""
+        @State private var scanning = false
+        @State private var scanFailed = false
 
         var body: some View {
             NavigationStack {
                 LumenForm {
-                    Section {
-                        TextField(text: $text, axis: .vertical) {
-                            Text.shell("Recovery kit").foregroundStyle(Lumen.secondaryInk)
-                        }
-                        .font(.body.monospaced())
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .accessibilityIdentifier("native.sync.joinText")
-                    } footer: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text.shell("Paste the kit from the device that turned on sync.")
-                            Text.shell("A kit for another book opens that book here as a new book.")
-                        }
-                    }
+                    kitSection
+                    if scanFailed { Text.shell("Could not use the camera. Check camera access in Settings.") }
                     if let failure = session.failure { Text.shell(NativeSyncSettings.message(failure)) }
                 }
                 .navigationTitle(Text.shell("Join with a recovery kit"))
@@ -97,6 +104,120 @@
                         .accessibilityIdentifier("native.sync.joinConfirm")
                     }
                 }
+                .sheet(isPresented: $scanning) { scanner }
+            }
+        }
+
+        private var scanner: some View {
+            NavigationStack {
+                NativeSyncKitScanner { found in
+                    text = found
+                    scanning = false
+                } fail: {
+                    scanFailed = true
+                    scanning = false
+                }
+                .ignoresSafeArea()
+                .navigationTitle(Text.shell("Scan the QR code"))
+                .toolbarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button {
+                            scanning = false
+                        } label: {
+                            Text.shell("Cancel")
+                        }
+                    }
+                }
+            }
+        }
+
+        private var kitSection: some View {
+            Section {
+                TextField(text: $text, axis: .vertical) {
+                    Text.shell("Recovery kit").foregroundStyle(Lumen.secondaryInk)
+                }
+                .font(.body.monospaced())
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                .accessibilityIdentifier("native.sync.joinText")
+                if DataScannerViewController.isSupported {
+                    Button {
+                        scanFailed = false
+                        scanning = true
+                    } label: {
+                        Text.shell("Scan the QR code")
+                    }
+                    .accessibilityIdentifier("native.sync.joinScan")
+                }
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text.shell("Scan or paste the kit from the device that turned on sync.")
+                    Text.shell("A kit for another book opens that book here as a new book.")
+                }
+            }
+        }
+    }
+
+    struct NativeSyncKitScanner: UIViewControllerRepresentable {
+        let found: @MainActor (String) -> Void
+        let fail: @MainActor () -> Void
+
+        func makeUIViewController(context: UIViewControllerRepresentableContext<Self>) -> DataScannerViewController {
+            let scanner = DataScannerViewController(
+                recognizedDataTypes: [.barcode(symbologies: [.qr])], isHighlightingEnabled: true)
+            scanner.delegate = context.coordinator
+            let delegate = context.coordinator
+            Task { @MainActor in
+                guard !delegate.stopped else { return }
+                do { try scanner.startScanning() } catch { fail() }
+            }
+            return scanner
+        }
+
+        func updateUIViewController(
+            _ scanner: DataScannerViewController, context: UIViewControllerRepresentableContext<Self>
+        ) {}
+
+        static func dismantleUIViewController(_ scanner: DataScannerViewController, coordinator: ScanDelegate) {
+            coordinator.stopped = true
+            scanner.stopScanning()
+        }
+
+        func makeCoordinator() -> ScanDelegate { ScanDelegate(parent: self) }
+
+        @MainActor
+        final class ScanDelegate: NSObject, @MainActor DataScannerViewControllerDelegate {
+            let parent: NativeSyncKitScanner
+            var stopped = false
+            init(parent: NativeSyncKitScanner) { self.parent = parent }
+
+            func dataScanner(
+                _ scanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]
+            ) {
+                for case .barcode(let code) in addedItems {
+                    guard let text = code.payloadStringValue, Self.isKit(text) else {
+                        continue
+                    }
+                    scanner.stopScanning()
+                    parent.found(text)
+                    return
+                }
+            }
+
+            private static func isKit(_ text: String) -> Bool {
+                do {
+                    _ = try NativeSyncRecoveryKit(text: text)
+                    return true
+                } catch {
+                    return false
+                }
+            }
+
+            func dataScanner(
+                _ scanner: DataScannerViewController,
+                becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable
+            ) {
+                parent.fail()
             }
         }
     }

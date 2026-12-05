@@ -44,6 +44,20 @@ The signed debug build ran with no test book variable, on the Personal book of t
 
 Not observed: the text of the system prompt (the screen capture hides system processes), "Show recovery kit" (sync is off, and to turn it on uploads the book), and the release configuration.
 
+## Release build, operated on 2026-12-05
+
+Build: `build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac -configuration Release -destination 'platform=macOS' -allowProvisioningUpdates build` on `origin/main` `06e96e4c1`, exit 0 (`.local-output/mac-release/build.log`). The app has an Apple Development signature, the sandbox, and the container `iCloud.dev.po4yka.veyrandi`. In this configuration the test book variable and the debug bypass of the owner check do not exist, so the app opened the Personal book of this Mac. With the owner's agreement, the book got a synthetic account (Test, 100.00 EUR) and sync was turned on. The owner answered each system prompt.
+
+| Control | Cancel | Pass |
+| --- | --- | --- |
+| "Show book" after "Hide book" | The app lost focus to the system prompt. After the cancel, the book stayed hidden with the "Show book" button. | The book was shown. |
+| "Make token" for a Propose grant | The typed name stayed, no grant was added, and `api-grants.json` did not change (646 bytes, same change time). | The app showed the token; the file became 920 bytes with a new change time. The grant was then revoked in the app. |
+| "Show recovery kit" with sync on | The kit was not shown. | The kit was shown with its confirmation field. |
+
+Not observed: the text of the system prompt. The screen capture hides the system process, and the owner gave no text.
+
+Seen in passing, outside this change: after each owner check the sync panel showed "Could not sync. Check the connection and try again." for some seconds, then a new "Last sync" time. The recovery kit text can be selected but not copied, so a person must type 97 characters on the other device.
+
 ## Review
 
 An independent reviewer read the patch. Applied: the 20-entity rule counts each affected entity; the owner check passes without a prompt only when the Mac has no password; one owner check runs at a time; a grant file with a wrong tag is replaced at the next token or revocation; a log file that SQLite removes during the protection check does not fail the open.

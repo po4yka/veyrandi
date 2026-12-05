@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
@@ -7,6 +8,7 @@ struct MacBookSyncView: View {
     let close: () -> Void
     @State private var input = ""
     @State private var revealed: NativeSyncRecoveryKit?
+    @State private var code: CGImage?
     @State private var confirmation = ""
     @State private var confirmingOff = false
 
@@ -43,6 +45,7 @@ struct MacBookSyncView: View {
             }
         }
         .formStyle(.grouped)
+        .task(id: revealed) { code = revealed?.qrCode }
         .confirmationDialog("Turn off iCloud sync on this Mac?", isPresented: $confirmingOff) {
             Button("Turn off", role: .destructive) { Task { await ledger.disable() } }
         } message: {
@@ -88,12 +91,47 @@ struct MacBookSyncView: View {
 
     @ViewBuilder private func recovery(_ kit: NativeSyncRecoveryKit) -> some View {
         Text("Save this recovery kit in a safe place. You need it to open the book on another device.")
-        Text(verbatim: kit.text).font(.body.monospaced()).textSelection(.enabled)
+        if let code {
+            Image(code, scale: 2, label: Text("QR code of the recovery kit"))
+                .padding(16).background(.white).frame(maxWidth: .infinity)
+        }
+        Text("Scan this code in Veyrandi on your iPhone, in Join with a recovery kit.")
+        Text(verbatim: kit.text).font(.body.monospaced())
+        Button("Copy") { Self.copy(kit.text) }
+            .accessibilityLabel(Text("Copy the recovery kit"))
+            .accessibilityInputLabels([Text("Copy"), Text("Copy the recovery kit")])
         SecureField("Last 6 characters", text: $confirmation)
         Button("Done") {
             revealed = nil; confirmation = ""
+            Self.clearCopy()
         }
         .disabled(confirmation != String(kit.text.suffix(6)))
+    }
+
+    private static var copied: Int?
+    private static var quitting: (any NSObjectProtocol)?
+
+    private static func copy(_ text: String) {
+        let board = NSPasteboard.general
+        board.prepareForNewContents(with: .currentHostOnly)
+        board.setString(text, forType: .string)
+        board.setString("", forType: .init("org.nspasteboard.ConcealedType"))
+        copied = board.changeCount
+        if quitting == nil {
+            quitting = NotificationCenter.default.addObserver(
+                forName: NSApplication.willTerminateNotification, object: nil, queue: .main
+            ) { _ in MainActor.assumeIsolated { clearCopy() } }
+        }
+        Task {
+            try? await Task.sleep(for: .seconds(120))
+            clearCopy()
+        }
+    }
+
+    private static func clearCopy() {
+        guard let copied, NSPasteboard.general.changeCount == copied else { return }
+        NSPasteboard.general.clearContents()
+        Self.copied = nil
     }
 
     private func relatedTitle(_ object: NativeRelatedObject) -> LocalizedStringKey {

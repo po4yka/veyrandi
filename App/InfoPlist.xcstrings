@@ -42,13 +42,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Receipt entry takes a photo of a receipt or a bill. The photo is read on this device. You can choose to keep it with the record."
+            "value" : "Receipt entry takes a photo of a receipt or a bill. The photo is read on this device. You can choose to keep it with the record. Sync setup reads the QR code of a recovery kit."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ввод чека делает фото чека или счёта. Фото распознаётся на этом устройстве. Вы можете сохранить его вместе с записью."
+            "value" : "Ввод чека делает фото чека или счёта. Фото распознаётся на этом устройстве. Вы можете сохранить его вместе с записью. Настройка синхронизации считывает QR-код ключа восстановления."
           }
         }
       }

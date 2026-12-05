@@ -423,6 +423,16 @@
         }
       }
     },
+    "Copy the recovery kit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать комплект восстановления"
+          }
+        }
+      }
+    },
     "Copy the request": {
       "localizations": {
         "ru": {
@@ -1033,6 +1043,16 @@
         }
       }
     },
+    "QR code of the recovery kit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-код комплекта восстановления"
+          }
+        }
+      }
+    },
     "Read": {
       "localizations": {
         "ru": {
@@ -1269,6 +1289,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сохраните комплект восстановления в безопасном месте. Он понадобится, чтобы открыть книгу на другом устройстве."
+          }
+        }
+      }
+    },
+    "Scan this code in Veyrandi on your iPhone, in Join with a recovery kit.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отсканируйте этот код в Veyrandi на iPhone, в разделе «Подключить по ключу восстановления»."
           }
         }
       }

@@ -120,6 +120,23 @@
         }
       }
     },
+    "Could not use the camera. Check camera access in Settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not use the camera. Check camera access in Settings."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось включить камеру. Проверьте доступ к камере в Настройках."
+          }
+        }
+      }
+    },
     "Excluded from analytics" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -188,6 +205,23 @@
         }
       }
     },
+    "QR code of the recovery kit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR code of the recovery kit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-код ключа восстановления"
+          }
+        }
+      }
+    },
     "Records that an agent added from earlier sources. Overview always counts them." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -201,6 +235,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записи, которые агент добавил из прошлых источников. Обзор учитывает их всегда."
+          }
+        }
+      }
+    },
+    "Scan or paste the kit from the device that turned on sync." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan or paste the kit from the device that turned on sync."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отсканируйте или вставьте ключ с устройства, на котором включили синхронизацию."
+          }
+        }
+      }
+    },
+    "Scan the QR code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan the QR code"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сканировать QR-код"
           }
         }
       }
@@ -37283,23 +37351,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "прошедший день"
-          }
-        }
-      }
-    },
-    "Paste the kit from the device that turned on sync." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paste the kit from the device that turned on sync."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вставьте ключ с устройства, на котором включили синхронизацию."
           }
         }
       }
