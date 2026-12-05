@@ -1,0 +1,71 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    extension NativeOverviewTile {
+        var goal: NativeOverviewGoal? {
+            snapshot.firstGoal
+        }
+
+        var completeGoal: GoalProgress.Result? {
+            guard let result = goal?.progress, result.coverage == .complete else { return nil }
+            return result
+        }
+
+        var goalTarget: Money? {
+            guard let goal, let owner = ledger.book?.planning.goals.first(where: { $0.id == goal.goalID }) else {
+                return nil
+            }
+            return ledger.book?.planning.targets.first { $0.id == owner.target.id }?.definition.target
+        }
+
+        @ViewBuilder var goalCaption: some View {
+            if goalReached {
+                Label {
+                    Text.shell("Reached")
+                } icon: {
+                    Image(systemName: "checkmark").foregroundStyle(Lumen.income)
+                }
+                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text.shell("To go").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                        .fixedSize(horizontal: false, vertical: true)
+                    OverviewAmount(
+                        money: OverviewPresentation.money(completeGoal?.value?.needed),
+                        estimated: goal?.isEstimated == true, time: goalTimes?[2]
+                    )
+                    .accessibilityIdentifier("native.overview.tile.goals.toGo")
+                }
+            }
+        }
+
+        var goalTimes: [(shown: String, spoken: String)]? {
+            guard kind == .goals, let funded = amount, let target = goalTarget,
+                let needed = OverviewPresentation.money(completeGoal?.value?.needed)
+            else { return nil }
+            return figures.texts(
+                [funded, target, needed].map { NativeFigure(.dated($0, snapshot.query.today), as: .level) })
+        }
+
+        var goalReached: Bool {
+            guard let needed = completeGoal?.value?.needed else { return false }
+            return needed.value == .zero
+        }
+
+        func targetReadout(_ money: Money, time: (shown: String, spoken: String)?) -> some View {
+            let value = hidden ? "••••" : time?.shown ?? Localizer(locale: locale).money(money)
+            let sentence = Text.shell("of \(value)")
+            let spoken =
+                hidden
+                ? Localizer(locale: locale)("Amounts are hidden")
+                : Localizer(locale: locale)(
+                    "of \(time?.spoken ?? OverviewPresentation.spoken(money, estimated: false, locale: locale))")
+            return sentence.fixedSize(horizontal: false, vertical: true)
+                .font(.body).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
+                .accessibilityLabel(Text(verbatim: spoken))
+        }
+    }
+#endif

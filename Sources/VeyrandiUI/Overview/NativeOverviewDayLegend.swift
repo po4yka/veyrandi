@@ -1,9 +1,12 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
 
     struct NativeOverviewDayLegend: View {
         let categories: [NativeOverviewCategory]
+        var life: [EntityID<VeyrandiCore.Category>?: ExactRational]?
+        @Figures private var figures
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
         var body: some View {
@@ -26,6 +29,8 @@
                 }
             }
             .font(.subheadline)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("native.overview.dayLegend")
         }
 
         private func name(_ category: NativeOverviewCategory) -> some View {
@@ -40,7 +45,10 @@
         private func amount(_ category: NativeOverviewCategory) -> some View {
             OverviewAmount(
                 money: category.complete ? OverviewPresentation.money(category.amount) : nil,
-                estimated: category.isEstimated
+                estimated: category.isEstimated,
+                time: life.flatMap {
+                    figures.text(NativeFigure(.hours(category.hours(in: $0, among: categories)), as: .level))
+                }
             )
         }
     }

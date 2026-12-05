@@ -61,8 +61,10 @@
         @Environment(\.nativeOverviewSnapshotSession) private var snapshots
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) var locale
+        @Figures private var figures
         var body: some View {
-            LumenList {
+            let time = NativeOverviewReadoutTime(snapshot, basis: figures.basis)
+            return LumenList {
                 Text(
                     verbatim: OverviewPresentation.period(
                         weekly ? snapshot.week.period : snapshot.query.period, locale: locale
@@ -74,14 +76,14 @@
                 ) { day in
                     if weekly {
                         NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .dayRecords(day.date))) {
-                            dayLabel(day)
+                            dayLabel(day, time: time)
                         }
                     } else {
                         Button {
                             snapshots?.selectedDay = day.date
                             dismiss()
                         } label: {
-                            dayLabel(day)
+                            dayLabel(day, time: time)
                         }
                     }
                 }
@@ -89,14 +91,15 @@
             .navigationTitle(Text.shell(weekly ? "Week" : "Daily expense")).toolbarTitleDisplayMode(.inline)
         }
 
-        private func dayLabel(_ day: NativeOverviewDay) -> some View {
+        private func dayLabel(_ day: NativeOverviewDay, time: NativeOverviewReadoutTime?) -> some View {
             HStack {
                 if let date = NativeFinancialDay.display(day.date) {
                     Text(date, format: .dateTime.weekday().day().month())
                 }
                 Spacer()
                 OverviewAmount(
-                    money: day.complete ? OverviewPresentation.money(day.netSpending) : nil, estimated: day.isEstimated)
+                    money: day.complete ? OverviewPresentation.money(day.netSpending) : nil, estimated: day.isEstimated,
+                    time: day.complete ? time?.day(day.date, figures)?.first : nil)
             }
         }
     }

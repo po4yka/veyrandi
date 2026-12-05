@@ -255,7 +255,10 @@
                 if let displayedDay, let day = snapshot.days.first(where: { $0.date == displayedDay }) {
                     if !parts.isEmpty || day.income.value.isPositive {
                         VStack(alignment: .leading, spacing: 6) {
-                            if !parts.isEmpty { NativeOverviewDayLegend(categories: parts) }
+                            if !parts.isEmpty {
+                                NativeOverviewDayLegend(
+                                    categories: parts, life: readoutTime?.categories(on: day.date))
+                            }
                             if day.income.value.isPositive {
                                 NativeOverviewReadoutPart(
                                     label: "Income", money: OverviewPresentation.money(day.income),

@@ -10,8 +10,15 @@
         let weekly: Bool
         var fullList = false
         @Environment(NativeLedgerSession.self) private var ledger
+        @Figures private var figures
         private var categories: [NativeOverviewCategory] {
             weekly ? snapshot.week.categories : snapshot.categories
+        }
+
+        private var life: [EntityID<VeyrandiCore.Category>?: ExactRational]? {
+            guard let basis = figures.basis else { return nil }
+            guard weekly else { return NativeOverviewReadoutTime(snapshot, basis: basis)?.categories() ?? [:] }
+            return basis.expense(snapshot.week.life)?.categories ?? [:]
         }
 
         private var scope: OverviewRoute.Scope { weekly ? .week : .month }
@@ -23,7 +30,7 @@
                         OverviewSectionTitle(key: "Categories")
                     }
                 }
-                NativeOverviewCategoryBreakdown(categories: categories, fullList: fullList) { category in
+                NativeOverviewCategoryBreakdown(categories: categories, fullList: fullList, life: life) { category in
                     ledger.spaceID.overviewRoute(
                         in: routeRoot, .categoryRecords(OverviewRouteResolution.selector(for: category, scope: scope)))
                 }
@@ -49,6 +56,16 @@
 
         var fraction: Double {
             percent.map(NativeChartValue.fraction(percent:)) ?? 0
+        }
+
+        func hours(
+            in life: [EntityID<VeyrandiCore.Category>?: ExactRational], among grouped: [NativeOverviewCategory]
+        ) -> ExactRational? {
+            guard isOther else { return life[categoryID] }
+            let named = Set(grouped.filter { !$0.isOther }.map(\.categoryID))
+            let rest = life.filter { !named.contains($0.key) }.values
+            guard !rest.isEmpty else { return nil }
+            return rest.reduce(ExactRational?.some(.zero)) { NativeLifeTime.sum($0, $1) }
         }
     }
 
@@ -288,12 +305,7 @@
         }
 
         private func time(_ category: NativeOverviewCategory) -> NativeLifeTimeValue? {
-            guard let life else { return nil }
-            guard category.isOther else { return NativeLifeTimeValue.shown(life[category.categoryID]) }
-            let named = Set(grouped.filter { !$0.isOther }.map(\.categoryID))
-            let rest = life.filter { !named.contains($0.key) }.values
-            guard !rest.isEmpty else { return nil }
-            return NativeLifeTimeValue.shown(rest.reduce(ExactRational?.some(.zero)) { NativeLifeTime.sum($0, $1) })
+            life.flatMap { NativeLifeTimeValue.shown(category.hours(in: $0, among: grouped)) }
         }
     }
 
