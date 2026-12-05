@@ -52,7 +52,7 @@ bad sample, a good sample and an exempt path.
 | `network-outside-integrations` | Only `Sources/VeyrandiIntegrations` uses `URLSession` or Network connections | [execution-and-privacy](architecture/execution-and-privacy.md) |
 | `keychain-scope` | A file that writes a Keychain item sets `kSecAttrSynchronizable` and a `ThisDeviceOnly` accessibility | [storage-and-sync](architecture/storage-and-sync.md) |
 | `swiftdata-cloud-sync` | Each `ModelConfiguration` passes `cloudKitDatabase: .none`; the default syncs | [storage-and-sync](architecture/storage-and-sync.md) |
-| `insecure-crypto` | No CommonCrypto, `Insecure` digests or `arc4random`; use CryptoKit and `SecRandomCopyBytes` | [security-and-recovery](architecture/security-and-recovery.md) |
+| `insecure-crypto` | No CommonCrypto, `Insecure` digests or `arc4random`; use CryptoKit and `SecRandomCopyBytes`. One exception: `CryptoKitSyncCrypto.swift` imports CommonCrypto for `CCKeyDerivationPBKDF` only (the kit code, PBKDF2-HMAC-SHA256); each other CommonCrypto call stays refused there | [security-and-recovery](architecture/security-and-recovery.md) |
 | `console-log` | No `print`, `debugPrint`, `NSLog` or `dump` outside the CLI | [AGENTS](../AGENTS.md#apple-and-data-boundaries) |
 | `log-public-value` | No log value with `privacy: .public` | [AGENTS](../AGENTS.md#apple-and-data-boundaries) |
 | `test-api-in-production` | No `@testable import` or `…ForTesting` API in production sources | [testing](testing.md) |

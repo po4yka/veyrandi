@@ -547,7 +547,10 @@ person, that B is not.
     2; the date of the first read of each sync ID; the lost-copy state; the list of refused
     zones; the SHA-256 of each refused account key record; the stored stop; the count of stops;
     and the count of wrong kit codes. The list of refused zones, the list of refused account
-    key records, and the list of sync IDs hold at most 200 entries each. In the two refused lists the oldest entry leaves first,
+    key records, and the list of sync IDs hold at most 200 entries each. The kit marks, the left
+    copies, and the other copies also hold at most 200 entries each; when one of these lists is
+    full, the device adds no entry, leaves the old entries, and says that the list is full (the
+    rule of finding m6). In the two refused lists the oldest entry leaves first,
     which can only bring a stop back. In the list of sync IDs no entry of a device that the
     copy lists, or that has the mark "record deleted", leaves; when the list is full, the
     device adds no entry and says that the copy holds too many device records. A parent key opens no record. Sync off writes the item
@@ -754,7 +757,7 @@ where it depends on such a claim.
 | A password change offers to remove the other devices; it does not sign them out by default | Verified | `support.apple.com/en-us/HT201355` | Decision 6.2 names the password change together with the removal from the list. |
 | Keychain items of an app stay after the app is deleted | Not found. Apple does not state it. | | None as a guarantee (decision 15). When the item is gone, the device is a new device (Limits). |
 | One fetch operation reads records by ID from more than one zone | Not checked in this version | | Decisions 2 and 8 read a zone key record and a grant from each zone, at each sync. If it is not possible, the device makes one fetch for each zone. Task 2.4 observes the cost. |
-| CommonCrypto has PBKDF2 with HMAC-SHA256 (`CCKeyDerivationPBKDF`) | Not checked against the documentation in this version; task 1.2 checks it before use | | Decision 3 |
+| CommonCrypto has PBKDF2 with HMAC-SHA256 (`CCKeyDerivationPBKDF`) | Verified on 2026-12-05 in the SDK header: `CCKeyDerivationPBKDF(algorithm, password, passwordLen, salt, saltLen, prf, rounds, derivedKey, derivedKeyLen)` with `kCCPBKDF2` and `kCCPRFHmacAlgSHA256`, `API_AVAILABLE(macos(10.7), ios(5.0))`, not deprecated, in iPhoneOS27.2 and MacOSX27.2. The Apple documentation search has no page for it. The RFC 7914 test vectors give the published values. | `CommonCrypto/CommonKeyDerivation.h` | Decision 3. The source rule `insecure-crypto` permits this one call in `CryptoKitSyncCrypto.swift` only. |
 | A save into a zone that does not exist fails | Verified as the meaning of `zoneNotFound` ("the specified record zone doesn't exist"); `CloudKitSyncTransport.acknowledged` maps it to the removed-copy state | `cloudkit/ckerror/code/zonenotfound` | A device that uploads to the old zone after step 7 fails and keeps its commands. Task 2.4 observes it. |
 | A zone change fetch returns the deleted record IDs since the token | Verified | `cloudkit/ckdatabase/recordzonechanges(inzonewith:since:desiredkeys:resultslimit:)` | Decision 17: a device that holds a command uploads it again when it downloads the deletion of its record. A deletion before the first download of a device leaves no state on that device. |
 | A conditional save of a new record fails when a record with that ID exists | Not found | | Decisions 6.6, 8, and 17, the write of a record when none exists. If the save overwrites, it replaces a record that another device wrote in the same moment; that device stops at its next read, or writes its record again. No goal depends on it. Task 2.4 observes it. |
@@ -762,7 +765,7 @@ where it depends on such a claim.
 | An account can save a record under any name in any zone of its private database | Not found as a statement; no page forbids it | | Decision 17 and the Limits assume that B can. |
 | `CKDatabase.save(_:)` saves only when the record on the server is unchanged | Not checked in this version | | None: decision 9 gives each write of the account key record the explicit policy `ifServerRecordUnchanged` (task 2.1). |
 | CryptoKit HPKE has no predefined suite of X25519 with AES-GCM; `Curve25519_SHA256_ChachaPoly` is predefined; the base mode sender is `HPKE.Sender(recipientKey:ciphersuite:info:)` | Verified | `cryptokit/hpke/ciphersuite`, `cryptokit/hpke/sender` | Decision 5 uses the predefined suite. |
-| CryptoKit has `HMAC<SHA256>` with a comparison in constant time (`isValidAuthenticationCode`) | Not checked against the documentation in this version; task 1.2 checks it before use | | Decision 2, the parent proof |
+| CryptoKit has `HMAC<SHA256>` with a comparison in constant time (`isValidAuthenticationCode`) | Verified in task 1.2 (evidence.md, section 1) | `cryptokit/hmac` | Decision 2, the parent proof |
 | The Keychain items of sync are not synchronizable and are `AfterFirstUnlockThisDeviceOnly`, so they do not reach another device of the Apple Account | Verified in the code on `main` (`NativeSyncKeychain.swift`); the new items keep both attributes | `security/ksecattraccessibleafterfirstunlockthisdeviceonly` (not read again in this version) | Decisions 1, 4, and 15: B gets no kit through iCloud Keychain. Task 1.4 tests the attributes. |
 | One update of a Keychain item (`SecItemUpdate`) leaves the old or the new item after a crash | Not found. Apple does not state it. | | Decision 1 assumes it. Task 1.4 tests an interrupted write; if it does not hold, the item is written as a new item and the old one is deleted after it; each item holds a counter that only goes up, and a device that finds two items keeps the one with the higher counter. |
 
