@@ -3,6 +3,7 @@
 - [x] 1.1 Connect the native Mac target to the existing private CloudKit transport, encrypted command journal, and device Keychain.
 - [x] 1.2 Enable or join a book with its recovery kit. Keep other books accessible and expose sync status and retry.
 - [x] 1.3 Refresh the selected book after sync, after a local save, and while the Mac app is active.
+- [x] 1.4 Show the recovery kit as a QR code on Mac and iPhone, scan it in the iPhone join screen, and copy it on Mac to this device only, marked as concealed.
 
 ## 2. Acceptance
 
@@ -29,3 +30,14 @@ with one synthetic account and showed "Last sync". A signed debug build on a
 connected iPhone took the recovery kit, and "Join" stopped twice with "Sign in
 to iCloud in Settings to sync.": CloudKit reported no available account on that
 iPhone. The owner stopped the check there, so no record crossed devices.
+
+Recovery kit transfer, 2026-12-05: the kit sheet on iPhone and the kit view on
+Mac show the kit as a QR code. The iPhone join sheet scans it with VisionKit and
+accepts only a code that reads as a kit. The Mac Copy button puts the kit on
+this Mac only, marks it as concealed, and removes it after two minutes, when
+the kit closes, or when the app quits. The Mac kit text is no longer
+selectable. `swift test --filter NativeSyncRecoveryKitCodeTests
+-Xswiftc -warnings-as-errors` passed: Vision reads the QR code back as the exact
+kit text. The VeyrandiMac build-for-testing with warnings as errors, the iPhone
+Simulator build (`./tools/build.sh`), and `./tools/lint.sh` passed. A scan of
+the Mac code with a phone camera was not run.
