@@ -18,8 +18,12 @@
         let row: NativeSubscriptionMonthShare.Row
         let month: FinancialDate
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
 
-        private var text: NativeSubscriptionCostText { .init(locale: locale) }
+        private var text: NativeSubscriptionCostText {
+            .init(locale: locale, figures: figures, today: NativeFinancialDay.current(referenceDate))
+        }
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {

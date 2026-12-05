@@ -226,12 +226,7 @@
                 } label: {
                     Text.shell("Records: date, amount, category, tags, account and counterparty")
                 }
-                LabeledContent {
-                    Text(verbatim: String(prepared.conversation.categories.count)).monospacedDigit().foregroundStyle(
-                        Lumen.secondaryInk)
-                } label: {
-                    Text.shell("Category names")
-                }
+                names("Category names", prepared.conversation.categories.map(\.name), id: "categories")
                 names("Account names", prepared.conversation.accounts.map(\.name), id: "accounts")
                 names("Tag names", prepared.conversation.tags.map(\.name), id: "tags")
                 names(

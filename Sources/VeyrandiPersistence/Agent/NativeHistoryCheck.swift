@@ -2,6 +2,12 @@ import Foundation
 import VeyrandiCore
 
 struct NativeHistoryCheck {
+    struct Total {
+        let category: String?
+        let kind: String
+        let money: Money
+    }
+
     let content: NativeHistoryContent
     let evaluation: NativeHistoryEvaluation
 
@@ -15,8 +21,8 @@ struct NativeHistoryCheck {
         do {
             return [
                 "importId": NativeAgentValue.id(content.header.id), "state": .string(content.state.rawValue),
-                "months": months, "totals": try totals(), "notIncluded": notIncluded, "emptyMonths": emptyMonths,
-                "balances": .array(try content.header.sources.map(balance)),
+                "months": months, "totals": .array(try totals().map(Self.json)), "notIncluded": notIncluded,
+                "emptyMonths": emptyMonths, "balances": .array(try content.header.sources.map(balance)),
                 "capital": .array(content.capital.map { ["date": .string($0.date)] }),
             ]
         } catch let error as NativeAgentToolError {
@@ -28,7 +34,7 @@ struct NativeHistoryCheck {
 
     private var months: NativeAgentJSON {
         var counts: [String: [String: Int]] = [:]
-        for row in content.rows {
+        for row in evaluation.rows {
             counts[row.source, default: [:]][String(row.date.prefix(7)), default: 0] += 1
         }
         return .array(
@@ -39,27 +45,29 @@ struct NativeHistoryCheck {
             })
     }
 
-    private func totals() throws -> NativeAgentJSON {
+    func totals() throws -> [Total] {
         let sheet = NativeHistorySheet(header: content.header, book: evaluation.book)
         var sums: [[String]: Money] = [:]
-        for row in content.rows where evaluation.isIncluded(row) {
+        for row in evaluation.rows where evaluation.isIncluded(row) {
             let category = row.category.flatMap(sheet.categoryName) ?? ""
             let money = try Money(row.amount, currency: Currency(code: row.currency))
             let key = [category, row.currency, row.kind]
             sums[key] = try sums[key].map { try $0.adding(money) } ?? money
         }
-        return .array(
-            sums.keys.sorted { $0.lexicographicallyPrecedes($1) }.compactMap { key -> NativeAgentJSON? in
-                guard let money = sums[key] else { return nil }
-                return [
-                    "category": key[0].isEmpty ? .null : .string(key[0]), "kind": .string(key[2]),
-                    "total": NativeAgentValue.money(money),
-                ]
-            })
+        return sums.keys.sorted { $0.lexicographicallyPrecedes($1) }.compactMap { key in
+            sums[key].map { Total(category: key[0].isEmpty ? nil : key[0], kind: key[2], money: $0) }
+        }
+    }
+
+    private static func json(_ total: Total) -> NativeAgentJSON {
+        [
+            "category": total.category.map(NativeAgentJSON.string) ?? .null, "kind": .string(total.kind),
+            "total": NativeAgentValue.money(total.money),
+        ]
     }
 
     private var notIncluded: NativeAgentJSON {
-        .array(content.rows.filter { !evaluation.isIncluded($0) }.map(evaluation.json))
+        .array(evaluation.rows.filter { !evaluation.isIncluded($0) }.map(evaluation.json))
     }
 
     private var emptyMonths: NativeAgentJSON {
@@ -80,25 +88,30 @@ struct NativeHistoryCheck {
     }
 
     private func balance(_ source: NativeHistoryImport.Source) throws -> NativeAgentJSON {
-        guard let code = source.currency, let opening = source.openingBalance, let closing = source.closingBalance
-        else {
+        guard let difference = try difference(source) else {
             return ["source": .string(source.label), "available": false]
         }
+        return [
+            "source": .string(source.label), "available": true, "explained": .bool(difference.amount.isZero),
+            "difference": NativeAgentValue.money(difference),
+        ]
+    }
+
+    func difference(_ source: NativeHistoryImport.Source) throws -> Money? {
+        guard let code = source.currency, let opening = source.openingBalance, let closing = source.closingBalance
+        else { return nil }
         let currency = try Currency(code: code)
         var net = Money(ExactDecimal.zero, currency: currency)
         for row in content.rows where row.source == source.label && row.currency == code {
             let money = try Money(row.amount, currency: currency)
             if row.account == source.account {
-                net = try row.kind == "income" ? net.adding(money) : net.subtracting(money)
+                net = try row.isIncoming ? net.adding(money) : net.subtracting(money)
             } else if row.toAccount == source.account {
                 net = try net.adding(money)
             }
         }
         let change = try Money(closing, currency: currency).subtracting(Money(opening, currency: currency))
         let difference = try change.subtracting(net)
-        return [
-            "source": .string(source.label), "available": true, "explained": .bool(difference.amount.isZero),
-            "difference": NativeAgentValue.money(difference.amount.isNegative ? difference.negated() : difference),
-        ]
+        return difference.amount.isNegative ? difference.negated() : difference
     }
 }

@@ -5,7 +5,6 @@
 
     struct NativeReconciliationHistory: View {
         let records: [Reconciliation]
-        @Environment(\.locale) private var locale
 
         var body: some View {
             if !records.isEmpty {
@@ -13,10 +12,10 @@
                     ForEach(records.reversed(), id: \.id) { record in
                         if let date = NativeFinancialDay.display(record.cutoff) {
                             DisclosureGroup {
-                                value(record.statement, label: "Statement balance")
-                                value(record.ledger, label: "Book balance")
+                                value(record.statement, on: record.cutoff, as: .level, label: "Statement balance")
+                                value(record.ledger, on: record.cutoff, as: .level, label: "Book balance")
                                 if let difference = record.differenceIfAvailable {
-                                    value(difference, label: "Difference")
+                                    value(difference, on: record.cutoff, as: .level, label: "Difference")
                                 }
                             } label: {
                                 Text(date, format: .dateTime.year().month().day())
@@ -30,9 +29,11 @@
             }
         }
 
-        private func value(_ money: Money, label: LocalizedStringKey) -> some View {
+        private func value(
+            _ money: Money, on day: FinancialDate, as meaning: NativeFigure.Meaning, label: LocalizedStringKey
+        ) -> some View {
             LabeledContent {
-                Text(verbatim: Localizer(locale: locale).money(money)).monospacedDigit()
+                NativeFigureAmount(money: money, day: day, meaning: meaning)
             } label: {
                 Text.shell(label)
             }

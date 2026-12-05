@@ -27,14 +27,19 @@
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Figures private var figures
         @ScaledMetric(relativeTo: .caption2) private var height: CGFloat = 100
         @ScaledMetric(relativeTo: .caption2) private var labelRoom: CGFloat = 32
 
         private var colors: OverviewColors { .init(palette: palette) }
         private var localizer: Localizer { Localizer(locale: locale) }
 
+        private var time: NativeSubscriptionPriceTime? {
+            NativeSubscriptionPriceTime(steps: steps, figures: figures)
+        }
+
         var body: some View {
-            if let shape = NativeSubscriptionPriceShape(steps: steps) {
+            if let shape = NativeSubscriptionPriceShape(steps: steps, time: time) {
                 VStack(alignment: .leading, spacing: 8) {
                     chart(shape)
                         .frame(height: height)
@@ -82,7 +87,7 @@
                 }
             }
             .animation(reduceMotion ? nil : Motion.settle(), value: steps)
-            .accessibilityChartDescriptor(NativeSubscriptionPriceDescriptor(steps: steps, locale: locale))
+            .accessibilityChartDescriptor(NativeSubscriptionPriceDescriptor(steps: steps, time: time, locale: locale))
         }
 
         @ChartContentBuilder private func line(
@@ -103,7 +108,7 @@
         }
 
         @ViewBuilder private func annotation(_ mark: NativeSubscriptionPriceShape.Mark) -> some View {
-            let amount = localizer.money(mark.step.amount)
+            let amount = time?.label(mark.step, locale: locale) ?? localizer.money(mark.step.amount)
             let shown = mark.step.isPlanned ? localizer("Planned \(amount)") : amount
             let day =
                 NativeFinancialDay.display(mark.step.start)?.formatted(.dateTime.day().month().locale(locale)) ?? ""
@@ -118,7 +123,8 @@
         }
 
         private func spoken(_ step: NativeSubscriptionPriceStep) -> String {
-            let amount = OverviewPresentation.spoken(step.amount, estimated: false, locale: locale)
+            let amount =
+                time?.spoken(step) ?? OverviewPresentation.spoken(step.amount, estimated: false, locale: locale)
             return step.isPlanned ? localizer("Planned \(amount)") : amount
         }
 
@@ -151,10 +157,13 @@
         let low: Double
         let high: Double
 
-        init?(steps: NativeSubscriptionPriceSteps) {
+        init?(steps: NativeSubscriptionPriceSteps, time: NativeSubscriptionPriceTime?) {
             let dates = steps.steps.compactMap { NativeFinancialDay.display($0.start) }
-            let recorded = steps.recorded.map { $0.compactMap(Self.point) }
-            let planned = steps.planned.map { $0.compactMap(Self.point) }
+            let value: (NativeSubscriptionPriceStep) -> Double = {
+                time?.plotted($0) ?? OverviewPresentation.geometry($0.amount)
+            }
+            let recorded = steps.recorded.map { $0.compactMap { Self.point($0, steps: steps, value: value) } }
+            let planned = steps.planned.map { $0.compactMap { Self.point($0, steps: steps, value: value) } }
             guard dates.count == steps.steps.count,
                 zip(recorded, steps.recorded).allSatisfy({ $0.count == $1.count }),
                 zip(planned, steps.planned).allSatisfy({ $0.count == $1.count }), let first = dates.first,
@@ -166,7 +175,7 @@
                 let step = steps.steps[index]
                 let room = dates.indices.contains(index + 1) ? dates[index + 1].timeIntervalSince(dates[index]) : span
                 return Mark(
-                    step: step, date: dates[index], value: OverviewPresentation.geometry(step.amount),
+                    step: step, date: dates[index], value: value(step),
                     fitsOneLine: room >= span * Self.dayLabelShare)
             }
             self.marks = marks
@@ -181,22 +190,72 @@
             self.high = max(top, bottom + 1)
         }
 
-        private static func point(_ point: NativeSubscriptionPricePoint) -> Point? {
-            NativeFinancialDay.display(point.day).map {
-                Point(date: $0, value: OverviewPresentation.geometry(point.amount))
-            }
+        private static func point(
+            _ point: NativeSubscriptionPricePoint, steps: NativeSubscriptionPriceSteps,
+            value: (NativeSubscriptionPriceStep) -> Double
+        ) -> Point? {
+            guard let date = NativeFinancialDay.display(point.day), let step = steps.step(onOrBefore: point.day)
+            else { return nil }
+            return Point(date: date, value: value(step))
         }
+    }
+
+    struct NativeSubscriptionPriceTime {
+        private struct Entry {
+            let hours: Double
+            let spoken: String
+        }
+
+        private let axis: NativeChartTimeAxis
+        private let entries: [FinancialDate: Entry]
+
+        init?(steps: NativeSubscriptionPriceSteps, figures: FigureRenderer) {
+            guard figures.basis != nil else { return nil }
+            var entries: [FinancialDate: Entry] = [:]
+            for step in steps.steps {
+                let day = min(step.start, steps.today)
+                guard let hours = figures.hours(step.amount, on: day),
+                    let text = figures.text(step.amount, on: day, as: .cost)
+                else { return nil }
+                entries[step.start] = Entry(hours: hours, spoken: text.spoken)
+            }
+            self.entries = entries
+            axis = NativeChartTimeAxis(largest: entries.values.map(\.hours))
+        }
+
+        func plotted(_ step: NativeSubscriptionPriceStep) -> Double? {
+            entries[step.start].map { axis.plotted($0.hours) }
+        }
+
+        func label(_ step: NativeSubscriptionPriceStep, locale: Locale) -> String? {
+            plotted(step).map { axis.label($0, locale: locale) }
+        }
+
+        func spoken(_ step: NativeSubscriptionPriceStep) -> String? { entries[step.start]?.spoken }
     }
 
     private struct NativeSubscriptionPriceDescriptor: AXChartDescriptorRepresentable {
         let steps: NativeSubscriptionPriceSteps
+        let time: NativeSubscriptionPriceTime?
         let locale: Locale
+
+        private func plotted(_ step: NativeSubscriptionPriceStep) -> Double {
+            time?.plotted(step) ?? OverviewPresentation.geometry(step.amount)
+        }
+
+        private func shown(_ step: NativeSubscriptionPriceStep, _ localizer: Localizer) -> String {
+            time?.label(step, locale: locale) ?? localizer.money(step.amount)
+        }
+
+        private func spoken(_ step: NativeSubscriptionPriceStep) -> String {
+            time?.spoken(step) ?? OverviewPresentation.spoken(step.amount, estimated: false, locale: locale)
+        }
 
         func makeChartDescriptor() -> AXChartDescriptor {
             let localizer = Localizer(locale: locale)
             let first = steps.steps.first?.start
             let offsets = steps.steps.map { Double(first?.days(to: $0.start) ?? 0) }
-            let values = steps.steps.map { OverviewPresentation.geometry($0.amount) }
+            let values = steps.steps.map(plotted)
             let xAxis = AXNumericDataAxisDescriptor(
                 title: localizer("Date"), range: 0...(offsets.max() ?? 0), gridlinePositions: []
             ) { offset in
@@ -207,18 +266,16 @@
             let yAxis = AXNumericDataAxisDescriptor(
                 title: localizer("Value"), range: (values.min() ?? 0)...(values.max() ?? 0), gridlinePositions: []
             ) { number in
-                steps.steps.min {
-                    abs(OverviewPresentation.geometry($0.amount) - number)
-                        < abs(OverviewPresentation.geometry($1.amount) - number)
-                }.map { localizer.money($0.amount) } ?? ""
+                steps.steps.min { abs(plotted($0) - number) < abs(plotted($1) - number) }
+                    .map { shown($0, localizer) } ?? ""
             }
             let series = AXDataSeriesDescriptor(
                 name: localizer("Price history"), isContinuous: false,
                 dataPoints: zip(steps.steps, offsets).map { step, offset in
                     AXDataPoint(
-                        x: offset, y: OverviewPresentation.geometry(step.amount), additionalValues: [],
+                        x: offset, y: plotted(step), additionalValues: [],
                         label: step.isPlanned
-                            ? localizer("Planned \(localizer.money(step.amount))") : localizer.money(step.amount))
+                            ? localizer("Planned \(shown(step, localizer))") : shown(step, localizer))
                 })
             return AXChartDescriptor(
                 title: localizer("Price history"), summary: summary(localizer), xAxis: xAxis, yAxis: yAxis,
@@ -227,7 +284,7 @@
 
         private func summary(_ localizer: Localizer) -> String {
             steps.steps.map { step in
-                let amount = OverviewPresentation.spoken(step.amount, estimated: false, locale: locale)
+                let amount = spoken(step)
                 let day =
                     NativeFinancialDay.display(step.start)?
                     .formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""

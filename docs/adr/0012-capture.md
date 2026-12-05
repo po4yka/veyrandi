@@ -93,12 +93,14 @@ the decisions here. Each entry names the file that holds the code.
 - A message with no amount gives no draft. A draft keeps the day the message came, and the date uses the Gregorian calendar, because a financial day is a Gregorian day. (`Sources/VeyrandiApplication/Capture/NativeMessageCapture.swift`)
 - A device clock that was ahead when the message came never dates a draft after today. (`Sources/VeyrandiApplication/Capture/NativeMessageCapture.swift`)
 - A receipt and its drafts are accepted in the same transaction. (`Sources/VeyrandiApplication/Capture/NativeMessageCapture.swift`)
-- A message stays in the protected file until its drafts are saved. (`Sources/VeyrandiApplication/Capture/NativeMessageCapture.swift`)
-- An unreadable file gives no messages, because a message that cannot be read cannot be reviewed. (`Sources/VeyrandiApplication/Capture/NativeMessageCapture.swift`)
+- A message stays in its protected file until its drafts are saved. (`Sources/VeyrandiApplication/Capture/NativeMessageCapture.swift`)
+- A message that cannot be read now, as on a locked device, is not listed and stays in the queue, because a message that cannot be read cannot be reviewed. (`Sources/VeyrandiApplication/Capture/NativeCaptureEntryFiles.swift`)
 - An unscoped share belongs to the first book that claims it, also after a restart. (`Sources/VeyrandiApplication/Capture/NativeMessageCapture.swift`)
-- The app and the share extension both change the file. Each read and write is one coordinated step, so a message that one adds meanwhile is not lost. (`Sources/VeyrandiApplication/Capture/NativeMessageCapture.swift`)
-- A file that exists but cannot be read, as before the first unlock, is not replaced. (`Sources/VeyrandiApplication/Capture/NativeMessageCapture.swift`)
-- The file uses protection until first unlock, so the capture intent runs on a locked device, as the Wallet inbox does. (`Sources/VeyrandiApplication/Capture/NativeMessageCapture.swift`)
+- The app and the share extension both add messages. Each message is its own file with a new name, so an add reads and replaces no other message and needs no coordinated step. (`Sources/VeyrandiApplication/Capture/NativeCaptureEntryFiles.swift`)
+- An entry file whose content is not an entry is removed at the next read. Each write is atomic, so such a file can never become an entry. (`Sources/VeyrandiApplication/Capture/NativeCaptureEntryFiles.swift`)
+- Each entry file uses the complete-unless-open class. A capture intent or the share extension creates an entry on a locked device, and a stored entry cannot be read until the device is unlocked. One file for the whole queue needs a read for each add, so it cannot use this class. The Wallet inbox uses the same files. (`Sources/VeyrandiApplication/Capture/NativeCaptureEntryFiles.swift`)
+- The name of an entry file starts with the time of the add in microseconds, so the names sort in the order the entries came while the device clock does not go back. The code reads no file timestamp. (`Sources/VeyrandiApplication/Capture/NativeCaptureEntryFiles.swift`)
+- Only the app claims and removes entries, in one capture run at a time, so a claim and a removal need no coordinated step. A second claimer needs one. (`Sources/VeyrandiApplication/Capture/NativeMessageCapture.swift`)
 
 ### VeyrandiIntegrations: Capture privacy
 

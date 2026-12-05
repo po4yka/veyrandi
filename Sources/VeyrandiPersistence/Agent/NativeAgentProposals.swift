@@ -101,7 +101,9 @@ public struct NativeAgentProposalStore: Sendable {
     private func entry(_ id: UUID, at instant: Date) async throws -> NativeAgentProposal? {
         let url = file(id)
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        let stored = try JSONDecoder().decode(NativeAgentProposal.self, from: Data(contentsOf: url))
+        let bytes = try Data(contentsOf: url)
+        let stored = try JSONDecoder().decode(
+            NativeAgentProposal.self, from: grants.seal?.open(bytes, as: id.uuidString) ?? bytes)
         var proposal = stored
         if proposal.approvalStarted {
             guard let book = try await readBook(SpaceID(proposal.book)), !book.execution.purgedOperationIDs.contains(id)
@@ -198,7 +200,9 @@ public struct NativeAgentProposalStore: Sendable {
 
     private func save(_ proposal: NativeAgentProposal) throws {
         let url = file(proposal.id)
-        try JSONEncoder().encode(proposal).write(to: url, options: [.atomic, .completeFileProtection])
+        let payload = try JSONEncoder().encode(proposal)
+        try (grants.seal?.seal(payload, as: proposal.id.uuidString) ?? payload).write(
+            to: url, options: [.atomic, .completeFileProtection])
         try exclude(url)
     }
 

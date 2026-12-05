@@ -19,23 +19,25 @@ struct NativeSubscriptionCostPhrasesTests {
     }
 
     @Test func theWhatIfHeadlineHedgesTheMonthOnceWithTheWordAbout() throws {
-        let headline = english.whatIfHeadline(saving: try eur("100.00"), perMonth: try eur("8.33"))
+        let headline = english.whatIfHeadline(
+            saving: english.amount(try eur("100.00")), perMonth: english.amount(try eur("8.33")))
         #expect(headline == "Save €100.00 in 12 months, about €8.33 a month")
         #expect(!headline.contains("≈"))
-        let russianHeadline = russian.whatIfHeadline(saving: try eur("100.00"), perMonth: try eur("8.33"))
+        let russianHeadline = russian.whatIfHeadline(
+            saving: russian.amount(try eur("100.00")), perMonth: russian.amount(try eur("8.33")))
         #expect(russianHeadline == "Экономия 100,00\u{00A0}€ за 12 месяцев, около 8,33\u{00A0}€ в месяц")
         #expect(!russianHeadline.contains("≈"))
     }
 
     @Test func anExactMonthReadsTheSameWay() throws {
         #expect(
-            english.whatIfHeadline(saving: try eur("119.88"), perMonth: try eur("9.99"))
+            english.whatIfHeadline(saving: english.amount(try eur("119.88")), perMonth: english.amount(try eur("9.99")))
                 == "Save €119.88 in 12 months, about €9.99 a month")
     }
 
     @Test func aMonthThatCannotBeShownSaysUnavailable() throws {
         #expect(
-            english.whatIfHeadline(saving: try eur("119.88"), perMonth: nil)
+            english.whatIfHeadline(saving: english.amount(try eur("119.88")), perMonth: nil)
                 == "Save €119.88 in 12 months, about Unavailable a month")
     }
 

@@ -16,6 +16,7 @@
         private(set) var failed = false
         private(set) var input: NativeAnalyticsInput?
         private(set) var placesSummary: NativePlacesReport?
+        private(set) var holdsImportedHistory = false
         @ObservationIgnored let places = NativePlacesSession()
         @ObservationIgnored let snapshots = NativeOverviewSnapshotSession()
 
@@ -26,14 +27,17 @@
         func reload(_ input: NativeAnalyticsInput?, keeping: Bool) async {
             failed = false
             self.input = input
-            if !keeping { report = nil; filtered = nil; placesSummary = nil; snapshots.publish(nil) }
+            if !keeping {
+                report = nil; filtered = nil; placesSummary = nil; holdsImportedHistory = false
+                snapshots.publish(nil)
+            }
             guard let input else { return }
             let filter = filter
             let filteredInput = NativeAnalyticsInput(
                 read: input.read, scope: input.scope, today: input.today, reportingCurrency: input.reportingCurrency,
                 rates: input.rates, filter: filter, includesImported: input.includesImported)
             do {
-                let (lead, narrowed, snapshot, places) = try await offMainActor {
+                let (lead, narrowed, snapshot, places, history) = try await offMainActor {
                     try Task.checkCancellation()
                     let lead = try NativeAnalyticsProjection.calculate(input)
                     let narrowed = filter.isEmpty ? nil : try NativeAnalyticsProjection.calculate(filteredInput)
@@ -44,14 +48,18 @@
                         includesImported: input.includesImported)
                     let snapshot = try NativeOverviewProjection.calculate(read: input.read, query: query)
                     let places = try NativePlacesProjection.calculate(input, places: input.read.ledger.catalog.places)
-                    return (lead, narrowed, snapshot, places)
+                    let history = input.read.ledger.events.contains {
+                        $0.metadata.state.isActive && $0.origin?.imported != nil
+                    }
+                    return (lead, narrowed, snapshot, places, history)
                 }
                 try Task.checkCancellation()
                 report = lead; filtered = narrowed; filteredBy = filter; snapshots.publish(snapshot)
-                placesSummary = places
+                placesSummary = places; holdsImportedHistory = history
             } catch {
                 if !Task.isCancelled {
-                    failed = true; report = nil; filtered = nil; placesSummary = nil; snapshots.publish(nil)
+                    failed = true; report = nil; filtered = nil; placesSummary = nil; holdsImportedHistory = false
+                    snapshots.publish(nil)
                 }
             }
         }
@@ -68,6 +76,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @Environment(ShellState.self) private var shell: ShellState?
+        @Environment(\.nativeDevicePreferences) private var devicePreferences
         @State private var session = NativeAnalyticsSession()
         @State private var loaded: NativeAnalyticsInput?
 
@@ -83,7 +92,8 @@
                     range: session.range, containing: session.anchor ?? today, firstWeekday: firstWeekday)
             else { return nil }
             return .init(
-                read: read, scope: scope, today: today, reportingCurrency: reporting, rates: preferences.activeRates)
+                read: read, scope: scope, today: today, reportingCurrency: reporting, rates: preferences.activeRates,
+                includesImported: devicePreferences.includesImportedHistory)
         }
 
         private struct Key: Hashable {

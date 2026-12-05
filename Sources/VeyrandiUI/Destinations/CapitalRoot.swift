@@ -6,6 +6,7 @@
 
     struct CapitalRoot: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
         @Environment(\.nativeOverviewValuationInstant) private var valuationInstant
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(NativeLedgerSession.self) private var ledger
@@ -188,9 +189,12 @@
             let date = day.formatted(.dateTime.day().month(.abbreviated).locale(locale))
             let text = Localizer(locale: locale)
             let count = timeline.steps.count
+            let amount =
+                figures.text(step.amount, on: NativeFinancialDay.current(referenceDate), as: .cost)?.shown
+                ?? text.money(step.amount)
             switch (hidden, timeline.clears) {
-            case (false, true): return text("Next \(text.money(step.amount)) on \(date) · \(count) payments left")
-            case (false, false): return text("Next \(text.money(step.amount)) on \(date)")
+            case (false, true): return text("Next \(amount) on \(date) · \(count) payments left")
+            case (false, false): return text("Next \(amount) on \(date)")
             case (true, true): return text("Next payment on \(date) · \(count) payments left")
             case (true, false): return text("Next payment on \(date)")
             }

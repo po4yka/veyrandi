@@ -27,15 +27,63 @@ extension NativeHistoryImportStore {
             if let rows { book = try book.applying(rows, at: instant).book }
             let capital = try Self.capital(content, book: book, device: device, at: instant)
             if let capital { _ = try book.applying(capital, at: instant) }
-            if let rows { try await Self.commit(rows, basis: read.basis, repository: repository, at: instant) }
-            if let capital {
-                let current = try await repository.read(spaceID: SpaceID(content.header.book))
-                try await Self.commit(capital, basis: current.basis, repository: repository, at: instant)
-            }
+            let parts = try (rows.map { try NativeImportCommand.parts($0) } ?? []) + [capital].compactMap(\.self)
+            try save(parts: parts, in: id)
             var approved = decision
             approved.state = .approved
+            approved.parts = parts.count
             try save(approved, in: id)
             return rows
+        }
+    }
+
+    public func add(_ id: UUID, repository: any LedgerRepository, limit: Int? = nil) async throws {
+        guard let content = try await access({ try content(id, resolvedRows: false) }),
+            var decision = content.decision, [.approved, .partlyAdded].contains(decision.state)
+        else { throw NativeAgentToolError(.conflict, "The import is not approved.") }
+        var read = try await repository.read(spaceID: SpaceID(content.header.book))
+        let done = Set(read.ledger.journal.map(\.command.identity.operationID))
+            .union(read.ledger.execution.purgedOperationIDs)
+        let count = decision.parts
+        var sent = 0
+        for index in 0..<count {
+            guard let bytes = try await access({ try part(index, in: id) }) else {
+                throw NativeAgentToolError(.unavailable, "A part of the import is missing.")
+            }
+            let command = try NativeLedgerJSON.decodeCommand(bytes, units: read.ledger.units)
+            if !done.contains(command.identity.operationID) {
+                if let limit, sent >= limit { return }
+                let accepted = try await repository.commit(command, expectedBasis: read.basis, at: decision.resolvedAt)
+                guard case .committed = accepted.application.result.outcome else {
+                    throw DomainValidationError.conflict
+                }
+                read = accepted.read
+                sent += 1
+            }
+            decision.state = index + 1 == count ? .added : .partlyAdded
+            let state = decision
+            try await access { try save(state, in: id) }
+        }
+        if count == 0 {
+            decision.state = .added
+            let state = decision
+            try await access { try save(state, in: id) }
+        }
+    }
+
+    public func remove(_ id: UUID, repository: any LedgerRepository, device: UUID, at instant: Date) async throws {
+        try await access {
+            guard let content = try content(id, resolvedRows: false), var decision = content.decision,
+                [.partlyAdded, .added].contains(decision.state)
+            else { throw NativeAgentToolError(.conflict, "The import is not added.") }
+            let read = try await repository.read(spaceID: SpaceID(content.header.book))
+            if let command = try NativeImportCommand.remove(
+                importID: id, book: read.ledger, deviceID: device, operationID: UUID(), at: instant)
+            {
+                try await Self.commit(command, basis: read.basis, repository: repository, at: instant)
+            }
+            decision.state = .removed
+            try save(decision, in: id)
         }
     }
 

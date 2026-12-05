@@ -27,7 +27,7 @@
             let attempt = LAContext()
             var error: NSError?
             guard attempt.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
-                return .unavailable
+                return error?.code == LAError.Code.passcodeNotSet.rawValue ? .unavailable : .failed
             }
             context = attempt
             let result = await withCheckedContinuation { continuation in

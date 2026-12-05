@@ -10,6 +10,12 @@ The native Mac app SHALL support the same opt-in encrypted personal book as the 
 - **THEN** the app opens the matching book and retains its other local books
 - **AND** an invalid kit leaves the selected book intact
 
+#### Scenario: Move the recovery kit without typing it
+
+- **WHEN** a device shows the recovery kit
+- **THEN** it shows the kit as a QR code that the join screen on iPhone can scan, and a Copy button
+- **AND** the copied kit stays on that device and expires after two minutes; on Mac it is also marked as concealed, and it is removed when the person closes the kit or quits the app
+
 #### Scenario: Add expenses on both devices
 
 - **WHEN** each device records a different expense and both devices sync

@@ -141,7 +141,7 @@ targets:
         INFOPLIST_KEY_NSMicrophoneUsageDescription: Voice entry listens while you record. Audio stays on this device and is not stored.
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Voice entry turns your speech into text on this device.
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Veyrandi saves the place and its map position with the record. Apple Maps receives your position to name the current place.
-        INFOPLIST_KEY_NSCameraUsageDescription: Receipt entry takes a photo of a receipt or a bill. The photo is read on this device. You can choose to keep it with the record.
+        INFOPLIST_KEY_NSCameraUsageDescription: Receipt entry takes a photo of a receipt or a bill. The photo is read on this device. You can choose to keep it with the record. Sync setup reads the QR code of a recovery kit.
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.finance
         # The scene manifest comes from App/Info.plist: the generated manifest always allows several scenes, and
         # INFOPLIST_KEY_UIApplicationSupportsMultipleScenes is not read, so one window needs the file.
@@ -294,6 +294,40 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.integrationstests
         GENERATE_INFOPLIST_FILE: "YES"
+  # Hosted by the app: the system surface publisher uses UIApplication, the app group, and the notification center.
+  VeyrandiAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/VeyrandiAppTests
+      - path: Tests/VeyrandiIntegrationsTests/Notifications/NativeNotificationListFake.swift
+    # The host app links the package products. A second link here makes Xcode build them as dynamic frameworks,
+    # and then the resource bundles of the other test bundles are not found.
+    dependencies:
+      - target: Veyrandi
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.apptests
+        GENERATE_INFOPLIST_FILE: "YES"
+  # Compiles the widget extension sources: an extension cannot host a test bundle.
+  VeyrandiWidgetTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/VeyrandiWidgetTests
+      - path: Widgets
+        excludes: [Info.plist, VeyrandiWidgetBundle.swift, VeyrandiWidgets.entitlements, PrivacyInfo.xcprivacy, InfoPlist.xcstrings]
+    dependencies:
+      - package: Veyrandi
+        product: VeyrandiUI
+      - package: Veyrandi
+        product: VeyrandiApplication
+      - package: Veyrandi
+        product: VeyrandiCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.widgettests
+        GENERATE_INFOPLIST_FILE: "YES"
   # Hosted by the app because StoreKitTest refuses the plain xctest process. It has its own scheme, not a lane of the
   # Veyrandi scheme, and tools/test-storekit.sh runs it.
   VeyrandiStoreKitTests:
@@ -419,6 +453,8 @@ schemes:
         - VeyrandiApplicationTests
         - VeyrandiIntegrationsTests
         - VeyrandiPersistenceTests
+        - VeyrandiAppTests
+        - VeyrandiWidgetTests
         - VeyrandiUITests
         - VeyrandiE2ETests
         - VeyrandiSnapshotTests

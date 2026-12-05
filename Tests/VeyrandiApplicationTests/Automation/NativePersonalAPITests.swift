@@ -1,4 +1,5 @@
 import Foundation
+import os
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -21,6 +22,67 @@ struct NativePersonalAPITests {
         #expect(!saved.contains(issued.token))
         #expect(store.grants().map(\.name) == ["Synthetic script"])
         #expect(store.grants().first?.expiresAt == now.addingTimeInterval(30 * 86_400))
+    }
+
+    @Test("An earlier signed grant file is refused after a newer one, and the next token replaces it")
+    func rollback() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "api-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let counter = OSAllocatedUnfairLock(initialState: UInt64(0))
+        let seal = NativeAutomationSeal(
+            key: { Data(repeating: 7, count: 32) },
+            generation: .init(
+                read: { counter.withLock { $0 } }, write: { value in counter.withLock { $0 = value } }))
+        let store = NativePersonalAPIStore(url: url, seal: seal)
+        let issued = try store.issue(name: "Synthetic script", scope: .read, lifetime: .days(30), at: now)
+        let earlier = try Data(contentsOf: url)
+        try store.revoke(issued.grant.id, at: now)
+        #expect(try store.grant(id: issued.grant.id).revokedAt == now)
+        try earlier.write(to: url)
+        #expect(store.grants().isEmpty)
+        #expect(throws: NativePersonalAPIError.unknown) { try store.authorize(issued.token, for: .read, at: now) }
+        #expect(throws: NativeAutomationSealError.invalid) { try store.grant(id: issued.grant.id) }
+        let next = try store.issue(name: "Next script", scope: .read, lifetime: .days(30), at: now)
+        #expect(store.grants().map(\.id) == [next.grant.id])
+        counter.withLock { $0 -= 1 }
+        #expect(store.grants().map(\.id) == [next.grant.id])
+        #expect(counter.withLock { $0 } == 3)
+        counter.withLock { $0 -= 1 }
+        let lagged = try Data(contentsOf: url)
+        try store.revoke(next.grant.id, at: now)
+        try lagged.write(to: url)
+        #expect(store.grants().isEmpty)
+    }
+
+    @Test("A grant file gives no access and takes no change when the generation number cannot be read")
+    func unreadableGeneration() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "api-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let key: @Sendable () -> Data = { Data(repeating: 7, count: 32) }
+        let issued = try NativePersonalAPIStore(url: url, seal: NativeAutomationSeal(key: key))
+            .issue(name: "Synthetic script", scope: .read, lifetime: .days(30), at: now)
+        let saved = try Data(contentsOf: url)
+        let store = NativePersonalAPIStore(
+            url: url,
+            seal: NativeAutomationSeal(
+                key: key, generation: .init(read: { throw NativeAutomationSealError.unavailable }, write: { _ in })))
+        #expect(store.grants().isEmpty)
+        #expect(throws: NativePersonalAPIError.unknown) { try store.authorize(issued.token, for: .read, at: now) }
+        #expect(throws: NativeAutomationSealError.unavailable) { try store.revoke(issued.grant.id, at: now) }
+        #expect(try Data(contentsOf: url) == saved)
+    }
+
+    @Test("A grant name has a limit in bytes, because the name goes into each imported record")
+    func nameBytes() throws {
+        let (store, url) = store()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let full = String(repeating: "е\u{301}", count: LedgerEventOrigin.agentLimit)
+        #expect(full.utf8.count == LedgerEventOrigin.agentBytes)
+        _ = try store.issue(name: full, scope: .read, lifetime: .days(1), at: now)
+        #expect(throws: DomainValidationError.invalidValue("grant name")) {
+            try store.issue(
+                name: "A" + String(repeating: "\u{301}", count: 120), scope: .read, lifetime: .days(1), at: now)
+        }
     }
 
     @Test("A token works only for its scope, before expiry, and until it is revoked")

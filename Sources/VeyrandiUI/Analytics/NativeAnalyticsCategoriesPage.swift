@@ -8,47 +8,27 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
-        @Environment(\.nativeLifeTime) private var lifeTime
+        @Figures private var figures
         @State private var filtering = false
 
         var body: some View {
             LumenList {
                 if !hidden { Section { filterBar } }
                 if let report = session.categoriesReport {
-                    let life = lifeTimeUnit ? lifeTime?.expense(report.life) : nil
+                    let life = figures.basis?.expense(report.life)
                     Section {
                         Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                        if lifeTimeUnit { lifeTotal(life, estimated: report.estimate.expense) }
+                        if report.holdsImported { NativeImportedHistoryLine() }
+                        if figures.basis != nil { lifeTotal(life, estimated: report.estimate.expense) }
                         NativeOverviewCategoryBreakdown(
                             categories: report.categories, fullList: true,
-                            life: lifeTimeUnit ? life?.categories ?? [:] : nil
+                            life: figures.basis == nil ? nil : life?.categories ?? [:]
                         ) {
                             .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: true))
                         }
                     }
-                    if !hidden, !report.accounts.isEmpty {
-                        Section {
-                            ForEach(report.accounts, id: \.accountID) { row in
-                                Button {
-                                    session.filter.account = row.accountID
-                                } label: {
-                                    LabeledContent {
-                                        OverviewAmount(
-                                            money: OverviewPresentation.money(row.expense),
-                                            estimated: row.isEstimated)
-                                    } label: {
-                                        Text(verbatim: row.name)
-                                    }
-                                }
-                                .accessibilityIdentifier(
-                                    "native.analytics.account.\(row.accountID.rawValue.uuidString)")
-                            }
-                        } header: {
-                            Text.shell("By account").foregroundStyle(Lumen.secondaryInk)
-                        }
-                    }
+                    if !hidden, !report.accounts.isEmpty { accounts(report) }
                 } else if session.failed {
                     Text.shell("The report could not be calculated. Check its source and period.").lumenOpenRows()
                 } else {
@@ -58,6 +38,28 @@
             .accessibilityIdentifier("native.analytics.categories")
             .navigationTitle(Text.shell("Categories")).toolbarTitleDisplayMode(.inline)
             .sheet(isPresented: $filtering) { NativeAnalyticsFilterSheet(session: session) }
+        }
+
+        private func accounts(_ report: NativeAnalyticsReport) -> some View {
+            Section {
+                ForEach(report.accounts, id: \.accountID) { row in
+                    Button {
+                        session.filter.account = row.accountID
+                    } label: {
+                        LabeledContent {
+                            OverviewAmount(
+                                money: OverviewPresentation.money(row.expense),
+                                estimated: row.isEstimated)
+                        } label: {
+                            Text(verbatim: row.name)
+                        }
+                    }
+                    .accessibilityIdentifier(
+                        "native.analytics.account.\(row.accountID.rawValue.uuidString)")
+                }
+            } header: {
+                Text.shell("By account").foregroundStyle(Lumen.secondaryInk)
+            }
         }
 
         private var filterBar: some View {

@@ -267,7 +267,11 @@ observation is still necessary before this design can be accepted.
   key of the device, the iCloud copy was deleted and made again with a new key. The
   device uploads nothing and the person joins again with the new kit.
 - **Private books.** A shared book is a new local book with its own space and
-  store. A join does not read or change a private book.
+  store. A join does not read or change a private book. The link names the space,
+  so a join refuses a link for a space that this device holds as a private book
+  or owns. For a shared book that this device left or lost, it refuses a link
+  from another owner zone. Without these checks, a person who knows the space
+  identity could point a local book at a zone and a key of that person.
 
 ## Credentials and external disclosure
 
@@ -293,9 +297,12 @@ automatically expose private records to a participant.
 Personal data API (2026-11-11): a token is 32 random bytes, shown once. The
 device keeps only its SHA-256 digest with a name, the rights (read, or read and
 add), the expiry, and the revocation time, in a protected file that no backup or
-sync holds. The Shortcuts actions check the token before they read the open book
-or open an expense for review. There is no network endpoint; a shortcut that
-sends the result elsewhere is the person's choice.
+sync holds. A token holds the book that was open when the person made it, and
+an action refuses a token for another book. The Shortcuts actions check the
+token before they read the open book or open an expense for review. The read
+action returns the same rows as an export, so it also needs the export right of
+the book. There is no network endpoint; a shortcut that sends the result
+elsewhere is the person's choice.
 
 Agent access (2026-11-27, in work): a grant that the Mac page makes also holds
 one book and one level: read, propose, or edit. A local agent starts the Mac app
@@ -309,8 +316,41 @@ the model provider of that agent. This is an authorized disclosure outside the
 sync encryption boundary, and the grant form states it before it makes a grant.
 A change under a propose grant, and each change of more than 20 entities, waits
 for review in the Mac app. An edit grant commits a smaller change without that
-review. A record that an agent created holds a mark. The reason of each agent
+review, up to 100 entities in one hour; a change above that hourly total also
+waits for review. A record that an agent created holds a mark. The reason of each agent
 command, with the grant name, is book data and syncs with the encrypted journal.
+
+Mac hardening (2026-12-04): the Mac app asks for Touch ID or the Mac password
+before it shows a hidden book, shows the recovery kit, or makes an agent token.
+A Mac with no password has no such check. The grant file and each proposal file
+of the Mac app start with an HMAC-SHA256 tag over the file purpose and the file
+bytes. The key is 32 random bytes in the data-protection Keychain of the device
+(after first unlock, this device only, not synchronized). A file with a wrong or
+missing tag is refused, so a build with no Keychain access has no agent access.
+The grant file also holds a generation number under the tag, and the Keychain
+holds the number of the last written file, so an earlier signed grant file is
+refused. A proposal file has no such number. The tag does not stop
+a process that can read that Keychain item. The Shortcuts grant file on iOS and
+the development command-line tool have no tag. Each store file of a book gets
+the complete-until-first-authentication class on a Mac volume that supports
+file protection; another volume keeps FileVault as its only protection at rest.
+
+## Local stores and the device backup
+
+Owner decision (2026-12-04): the local stores stay in the device backup. They
+are SQLite files with no application encryption, in Application Support, with
+the `completeUntilFirstUserAuthentication` protection class. Background sync,
+the Shortcuts capture actions and the widgets read or write them while the
+device is locked, so a stricter class would stop that work. Accepted limits:
+
+- A device backup holds the financial records. An iCloud backup without
+  Advanced Data Protection is not end-to-end encrypted, so the claim that sync
+  does not depend on Advanced Data Protection does not cover the device backup.
+- After the first unlock, the files stay readable to a tool that can read a
+  locked device. The app lock and the hidden amounts change what a screen shows
+  and what the widget snapshot holds. They do not encrypt a store.
+- A person who loses the device and has no sync and no app backup restores the
+  book from the device backup. This is the reason to keep it there.
 
 ## Required implementation evidence
 
@@ -331,6 +371,31 @@ and cloud access for acceptance. A source review and this document prove plannin
 only. No paid account, entitlement, service registration or external action is
 authorized by documentation. Change current pre-release formats directly; do not
 add migrations or compatibility paths for earlier unreleased stores.
+
+## Capture queues
+
+The message capture queue (`Capture/Messages` in the App Group container) and
+the Wallet inbox (`Purchases/WalletInbox` in Application Support of the app)
+hold bank message text and payment data until the person reviews them. A
+Shortcuts automation, an App Intent, or the share extension adds an entry, also
+while the device is locked. Each entry is its own file with the
+`completeUnlessOpen` protection class. A locked device can create the file, and
+a stored entry cannot be read until the device is unlocked. An add reads no
+other entry. The app reads and removes the entries after unlock. An entry stays
+in the device backup until then.
+
+A package test asserts the class of a written entry file on a file system that
+keeps protection classes. The Simulator does not enforce data protection.
+
+Observed on an iPhone 17 Pro Max with a passcode (2026-12-04), with a temporary
+probe in a Debug build that called the two stores in probe folders of the same
+containers. Nine seconds after the lock, protected data was not available. An
+add to each queue passed, each stored entry file failed to open (Cocoa error
+257), and each queue listed no entry. After the unlock each queue listed its
+entries in the order of the adds. The probe ran in the app process, which was
+open at the lock. An add from an intent that the system starts on a locked
+device uses the same file calls and is not observed. On a device with no
+passcode the entries stay readable.
 
 ## Checks
 

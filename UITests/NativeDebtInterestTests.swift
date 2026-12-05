@@ -197,3 +197,22 @@ final class NativeDebtInterestTests: XCTestCase {
         shot.name = name; shot.lifetime = .keepAlways; add(shot)
     }
 }
+
+extension NativeDebtInterestTests {
+    func testDebtRowStatesTheNextPaymentInLifeTime() async {
+        let book = NativeTestBook(currency: "EUR").account("Debt source", opening: "500")
+        let app = launchPreparedShell(book, ShellLaunch.english + ["-native-test-pay-rate", "20", "EUR"])
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        guard await createDebt(in: app) else { return }
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.row.")).firstMatch
+        lifeReveal(row, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        lifeWaitLabel(row, contains: "payments left", "The row names the next payment.")
+        attach("Debt row with the next payment in life time", app)
+        XCTAssertFalse(row.label.contains("€250.00"), row.label)
+        XCTAssertNotNil(row.label.range(of: "Next 12.5 (h|hours) on ", options: .regularExpression), row.label)
+    }
+}

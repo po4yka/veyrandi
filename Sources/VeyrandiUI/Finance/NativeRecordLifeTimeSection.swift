@@ -7,12 +7,10 @@
         let event: LedgerEvent
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativeLifeTime) private var lifeTime
-        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
+        @Figures private var figures
 
         var body: some View {
-            if !hidden, let lifeTime,
+            if let lifeTime = figures.available,
                 let record = record(using: lifeTime),
                 !record.lines.isEmpty
             {
@@ -20,11 +18,11 @@
                     ForEach(record.lines) { line in
                         switch line.time {
                         case .success(let value):
-                            if lifeTimeUnit {
+                            if figures.selected {
                                 amountRow(line.amount, signed: true)
                             } else if !line.expense {
-                                let text = Localizer(locale: locale).lifeTimeRow(
-                                    value, cost: false, equivalent: line.income)
+                                let text = Localizer(locale: locale).figure(
+                                    value, as: line.income ? .income : .change)
                                 LabeledContent {
                                     Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
                                 } label: {
@@ -37,7 +35,7 @@
                     }
                     switch record.cost {
                     case .success(let value)?:
-                        if !lifeTimeUnit {
+                        if !figures.selected {
                             LabeledContent {
                                 Text(verbatim: Localizer(locale: locale).lifeOfYours(value)).monospacedDigit()
                             } label: {

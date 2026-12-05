@@ -73,13 +73,13 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
 }
 
 public struct NativeMessageCaptureStore: Sendable {
-    let url: URL
-    public init(url: URL) { self.url = url }
+    private let files: NativeCaptureEntryFiles<NativeMessageCaptureRequest>
+
+    public init(directory: URL) { files = .init(directory: directory, stage: "message capture queue read") }
+
     public func pending() -> [NativeMessageCaptureRequest] {
         do {
-            return try JSONDecoder().decode([NativeMessageCaptureRequest].self, from: Data(contentsOf: url))
-        } catch let error as CocoaError where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile {
-            return []
+            return try files.stored().map(\.entry)
         } catch {
             NativeFailureLog.record("message capture queue read", error)
             return []
@@ -88,61 +88,32 @@ public struct NativeMessageCaptureStore: Sendable {
 
     public func add(_ request: NativeMessageCaptureRequest) throws -> Bool {
         guard request.holdsAmount else { return false }
-        try change { $0 + [request] }
+        try files.append(request)
         return true
     }
 
     public func claim(_ id: UUID, for spaceID: UUID) throws -> NativeMessageCaptureRequest? {
-        var claimed: NativeMessageCaptureRequest?
-        try change { pending in
-            pending.map { request in
-                guard request.id == id, request.spaceID == nil || request.spaceID == spaceID else { return request }
-                let scoped = NativeMessageCaptureRequest(
-                    spaceID: spaceID, text: request.text, receivedAt: request.receivedAt, id: request.id)
-                claimed = scoped
-                return scoped
-            }
-        }
-        return claimed
+        guard let held = try files.stored().first(where: { $0.entry.id == id }),
+            held.entry.spaceID == nil || held.entry.spaceID == spaceID
+        else { return nil }
+        let scoped = NativeMessageCaptureRequest(
+            spaceID: spaceID, text: held.entry.text, receivedAt: held.entry.receivedAt, id: id)
+        if held.entry.spaceID == nil { try files.write(scoped, to: held.url) }
+        return scoped
     }
 
     public func remove(_ done: [NativeMessageCaptureRequest]) throws {
         let removed = Set(done.map(\.id))
-        try change { $0.filter { !removed.contains($0.id) } }
-    }
-
-    private func change(_ edit: ([NativeMessageCaptureRequest]) -> [NativeMessageCaptureRequest]) throws {
-        var failure: NSError?
-        var written: (any Error)?
-        NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &failure) { _ in
-            do {
-                var current: [NativeMessageCaptureRequest] = []
-                if FileManager.default.fileExists(atPath: url.path) {
-                    let data = try Data(contentsOf: url)
-                    current = try JSONDecoder().decode([NativeMessageCaptureRequest].self, from: data)
-                }
-                try write(edit(current))
-            } catch { written = error }
+        for held in try files.stored() where removed.contains(held.entry.id) {
+            try FileManager.default.removeItem(at: held.url)
         }
-        if let error = failure ?? written { throw error }
-    }
-
-    private func write(_ requests: [NativeMessageCaptureRequest]) throws {
-        let files = FileManager.default
-        guard !requests.isEmpty else {
-            if files.fileExists(atPath: url.path) { try files.removeItem(at: url) }
-            return
-        }
-        try files.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(requests).write(
-            to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 }
 
 extension NativeMessageCaptureStore {
     public static var shared: NativeMessageCaptureStore? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.dev.po4yka.veyrandi").map {
-            NativeMessageCaptureStore(url: $0.appending(path: "Capture").appending(path: "messages.json"))
+            NativeMessageCaptureStore(directory: $0.appending(path: "Capture").appending(path: "Messages"))
         }
     }
 }

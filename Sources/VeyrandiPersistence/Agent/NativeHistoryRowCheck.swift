@@ -7,7 +7,9 @@ struct NativeHistoryFailure: Error, Hashable {
 }
 
 struct NativeHistoryRowCheck {
-    private static let kinds = ["expense", "income", "transfer"]
+    private static let kinds = ["expense", "income", "refund", "transfer"]
+    private static let payeeBytes = 400
+    private static let noteBytes = 2000
 
     let sheet: NativeHistorySheet
     let today: FinancialDate
@@ -31,13 +33,15 @@ struct NativeHistoryRowCheck {
     private func identity(_ input: NativeHistoryStageInput.Row, staged: Set<String>) throws(NativeHistoryFailure)
         -> (String, String)
     {
-        guard let source = NativeHistoryDeclaration.label(input.source, LedgerEventImport.labelLimit),
+        guard
+            let source = NativeHistoryDeclaration.label(
+                input.source, LedgerEventImport.labelLimit, bytes: LedgerEventImport.labelBytes),
             sheet.header.sources.contains(where: { $0.label == source })
         else {
             throw .init(field: "source", reason: "The import declares no source with this label.")
         }
-        guard let reference = NativeHistoryDeclaration.label(input.reference, 100) else {
-            throw .init(field: "reference", reason: "The reference holds 1 to 100 characters.")
+        guard let reference = NativeHistoryDeclaration.label(input.reference, 100, bytes: 400) else {
+            throw .init(field: "reference", reason: "The reference holds 1 to 100 characters and at most 400 bytes.")
         }
         guard !staged.contains(NativeHistoryRow.key(source, reference)) else {
             throw .init(field: "reference", reason: "The import holds the row \(source) \(reference).")
@@ -50,7 +54,7 @@ struct NativeHistoryRowCheck {
             throw .init(field: "date", reason: "The date has the form YYYY-MM-DD.")
         }
         guard let kind = input.kind, Self.kinds.contains(kind) else {
-            throw .init(field: "kind", reason: "The kind is expense, income, or transfer.")
+            throw .init(field: "kind", reason: "The kind is expense, income, refund, or transfer.")
         }
         return (date, kind)
     }
@@ -82,6 +86,9 @@ struct NativeHistoryRowCheck {
         guard let second = input.toAccount, !second.isEmpty, second != account else {
             throw .init(field: "toAccount", reason: "A transfer names its second account.")
         }
+        guard second.utf8.count <= 240 else {
+            throw .init(field: "toAccount", reason: "The second account holds at most 240 bytes.")
+        }
         if UUID(uuidString: second) != nil, sheet.accountName(second) == nil {
             throw .init(field: "toAccount", reason: "The book holds no active account with this identifier.")
         }
@@ -92,8 +99,19 @@ struct NativeHistoryRowCheck {
         if kind != "transfer", let category = input.category, sheet.categoryName(category) == nil {
             throw .init(field: "category", reason: "The book and the import plan hold no such category.")
         }
-        if let quote = input.quote, quote.count > LedgerEventImport.quoteLimit {
-            throw .init(field: "quote", reason: "The quote holds at most \(LedgerEventImport.quoteLimit) characters.")
+        if let quote = input.quote,
+            quote.count > LedgerEventImport.quoteLimit || quote.utf8.count > LedgerEventImport.quoteBytes
+        {
+            throw .init(
+                field: "quote",
+                reason: "The quote holds at most \(LedgerEventImport.quoteLimit) characters and "
+                    + "\(LedgerEventImport.quoteBytes) bytes.")
+        }
+        if let payee = input.payee, payee.utf8.count > Self.payeeBytes {
+            throw .init(field: "payee", reason: "The payee holds at most \(Self.payeeBytes) bytes.")
+        }
+        if let note = input.note, note.utf8.count > Self.noteBytes {
+            throw .init(field: "note", reason: "The note holds at most \(Self.noteBytes) bytes.")
         }
         let fields = input.inferred ?? []
         guard fields.allSatisfy({ LedgerEventImport.Field(rawValue: $0) != nil }) else {

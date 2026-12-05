@@ -88,49 +88,34 @@ public struct NativeWalletInboxEntry: Codable, Hashable, Sendable {
 }
 
 public struct NativeWalletInbox: Sendable {
-    public let url: URL
+    private let files: NativeCaptureEntryFiles<NativeWalletInboxEntry>
 
-    public init(url: URL) { self.url = url }
+    public init(directory: URL) { files = .init(directory: directory, stage: "wallet inbox read") }
 
-    public func append(_ entry: NativeWalletInboxEntry) throws {
-        var entries: [NativeWalletInboxEntry]
-        do { entries = try read() } catch is DecodingError { entries = [] }
-        var capture: NativeWalletCapture?
-        do {
-            capture = try entry.capture()
-        } catch {
-            NativeFailureLog.record("wallet inbox new entry", error)
-        }
-        let repeated = entries.contains { known in
-            guard known.spaceID == entry.spaceID, let capture else { return false }
-            do {
-                return try capture.isRepeat(of: known.capture())
-            } catch {
-                return false
-            }
-        }
-        guard !repeated else { return }
-        entries.append(entry)
-        try FileManager.default.createDirectory(
-            at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let options: Data.WritingOptions = [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
-        try JSONEncoder().encode(entries).write(to: url, options: options)
-    }
+    public func append(_ entry: NativeWalletInboxEntry) throws { try files.append(entry) }
 
     public func read() throws -> [NativeWalletInboxEntry] {
-        guard FileManager.default.fileExists(atPath: url.path) else { return [] }
-        return try JSONDecoder().decode([NativeWalletInboxEntry].self, from: Data(contentsOf: url))
+        var kept: [NativeWalletInboxEntry] = []
+        for held in try files.stored() where !kept.contains(where: { Self.isRepeat(held.entry, of: $0) }) {
+            kept.append(held.entry)
+        }
+        return kept
     }
 
-    public func clear() throws {
-        guard FileManager.default.fileExists(atPath: url.path) else { return }
-        try FileManager.default.removeItem(at: url)
+    public func remove(_ entries: [NativeWalletInboxEntry]) throws {
+        for held in try files.stored()
+        where entries.contains(where: { $0 == held.entry || Self.isRepeat(held.entry, of: $0) }) {
+            try FileManager.default.removeItem(at: held.url)
+        }
     }
 
-    public func keep(_ entries: [NativeWalletInboxEntry]) throws {
-        guard !entries.isEmpty else { return try clear() }
-        try JSONEncoder().encode(entries).write(
-            to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    private static func isRepeat(_ entry: NativeWalletInboxEntry, of known: NativeWalletInboxEntry) -> Bool {
+        guard entry.spaceID == known.spaceID else { return false }
+        do {
+            return try entry.capture().isRepeat(of: known.capture())
+        } catch {
+            return false
+        }
     }
 
     public static func belongs(_ entry: NativeWalletInboxEntry, to spaceID: UUID) -> Bool {

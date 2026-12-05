@@ -10,6 +10,7 @@
             case loops
             case aurora
             case dayCount
+            case historyMark
 
             var id: String { rawValue }
 
@@ -21,6 +22,7 @@
                 case .loops: "Four loops on one page"
                 case .aurora: "The light only"
                 case .dayCount: "Overview: the day-count block"
+                case .historyMark: "Analytics: the imported-history mark"
                 }
             }
         }
@@ -232,6 +234,7 @@
                 case .loops: loops
                 case .aurora: Color.clear.frame(height: 320)
                 case .dayCount: LumenLabDayCountPage()
+                case .historyMark: LumenLabHistoryMarkPage()
                 }
             }
 

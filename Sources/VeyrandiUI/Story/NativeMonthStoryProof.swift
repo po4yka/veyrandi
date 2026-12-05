@@ -29,19 +29,30 @@
         }
     }
 
+    struct NativeStoryFlowTime {
+        let income: ExactRational
+        let spending: ExactRational
+        let spoken: (income: String, spending: String)
+    }
+
     struct NativeStoryFlowTracks: View {
         let story: NativeMonthStory
+        var time: NativeStoryFlowTime?
         @Environment(\.locale) private var locale
 
+        private var values: (income: ExactRational, spending: ExactRational) {
+            time.map { ($0.income, $0.spending) } ?? (story.income.value, story.spending.value)
+        }
+
         private var whole: ExactRational {
-            let order = story.income.value.comparedIfAvailable(to: story.spending.value)
-            return order == .orderedAscending ? story.spending.value : story.income.value
+            values.income.comparedIfAvailable(to: values.spending) == .orderedAscending
+                ? values.spending : values.income
         }
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                track("Income", drawingRatio(story.income.value, of: whole))
-                track("Spending", drawingRatio(story.spending.value, of: whole))
+                track("Income", drawingRatio(values.income, of: whole))
+                track("Spending", drawingRatio(values.spending, of: whole))
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text.shell("Income and spending"))
@@ -50,8 +61,10 @@
 
         private var value: String {
             let localizer = Localizer(locale: locale)
-            let income = OverviewPresentation.money(story.income).map { localizer.money($0) } ?? ""
-            let spending = OverviewPresentation.money(story.spending).map { localizer.money($0) } ?? ""
+            let income =
+                time?.spoken.income ?? OverviewPresentation.money(story.income).map { localizer.money($0) } ?? ""
+            let spending =
+                time?.spoken.spending ?? OverviewPresentation.money(story.spending).map { localizer.money($0) } ?? ""
             let bundle = VeyrandiTypography.localizationBundle
             let incomeTitle = String(localized: "Income", bundle: bundle, locale: locale)
             let spendingTitle = String(localized: "Spending", bundle: bundle, locale: locale)
@@ -105,10 +118,16 @@
     struct NativeStoryWeekColumns: View {
         let weeks: [NativeMonthStory.Week]
         let locale: Locale
+        var times: [Int: (hours: ExactRational, spoken: String)]?
+
+        private func spending(_ week: NativeMonthStory.Week) -> ExactRational {
+            guard let times else { return week.spending.value }
+            return times[week.firstDay]?.hours ?? .zero
+        }
 
         private var largest: ExactRational {
             weeks.reduce(ExactRational.zero) { best, week in
-                week.spending.value.comparedIfAvailable(to: best) == .orderedDescending ? week.spending.value : best
+                spending(week).comparedIfAvailable(to: best) == .orderedDescending ? spending(week) : best
             }
         }
 
@@ -119,7 +138,7 @@
                         ZStack(alignment: .bottom) {
                             RoundedRectangle(cornerRadius: 6).fill(Color(uiColor: .tertiarySystemFill))
                             RoundedRectangle(cornerRadius: 6).fill(Color.primary)
-                                .frame(height: 56 * drawingRatio(week.spending.value, of: largest))
+                                .frame(height: 56 * drawingRatio(spending(week), of: largest))
                         }
                         .frame(width: 16, height: 56)
                         Text(verbatim: String(week.firstDay)).font(.caption2).foregroundStyle(Lumen.secondaryInk)
@@ -134,7 +153,9 @@
         private var value: String {
             let localizer = Localizer(locale: locale)
             return weeks.filter(\.covered).map { week in
-                let amount = OverviewPresentation.money(week.spending).map { localizer.money($0) } ?? ""
+                let amount =
+                    times?[week.firstDay]?.spoken
+                    ?? OverviewPresentation.money(week.spending).map { localizer.money($0) } ?? ""
                 return "\(week.firstDay)–\(week.lastDay): \(amount)"
             }
             .joined(separator: ", ")

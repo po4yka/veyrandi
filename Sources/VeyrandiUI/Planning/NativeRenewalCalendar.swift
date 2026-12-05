@@ -32,6 +32,8 @@
         let isSelected: Bool
         let action: () -> Void
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var scheme
 
@@ -39,7 +41,9 @@
         private static let selectedOutline: CGFloat = 2
 
         private var colors: OverviewColors { .init(palette: palette) }
-        private var text: NativeSubscriptionCostText { .init(locale: locale) }
+        private var text: NativeSubscriptionCostText {
+            .init(locale: locale, figures: figures, today: NativeFinancialDay.current(referenceDate))
+        }
 
         var body: some View {
             Button(action: action) {

@@ -1,4 +1,5 @@
 public import Foundation
+import VeyrandiCore
 
 public struct NativeHistoryImportStore: Sendable {
     public static let callLimit = 500
@@ -11,6 +12,10 @@ public struct NativeHistoryImportStore: Sendable {
 
     public func all(book: UUID) async throws(NativeAgentToolError) -> [NativeHistoryContent] {
         try await access { try entries(book: book) }
+    }
+
+    public func summaries(book: UUID) async throws(NativeAgentToolError) -> [NativeHistoryContent] {
+        try await access { try entries(book: book, resolvedRows: false) }
     }
 
     public func find(_ id: UUID) async throws(NativeAgentToolError) -> NativeHistoryContent? {
@@ -31,22 +36,22 @@ public struct NativeHistoryImportStore: Sendable {
         }
     }
 
-    func entries(book: UUID) throws -> [NativeHistoryContent] {
+    func entries(book: UUID, resolvedRows: Bool = true) throws -> [NativeHistoryContent] {
         guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
-        return try names.compactMap(UUID.init(uuidString:)).compactMap(content)
+        return try names.compactMap(UUID.init(uuidString:)).compactMap { try content($0, resolvedRows: resolvedRows) }
             .filter { $0.header.book == book }
             .sorted { ($0.header.createdAt, $0.header.id.uuidString) < ($1.header.createdAt, $1.header.id.uuidString) }
     }
 
-    func content(_ id: UUID) throws -> NativeHistoryContent? {
+    func content(_ id: UUID, resolvedRows: Bool = true) throws -> NativeHistoryContent? {
         let header = directory(id).appending(path: "import.json")
         guard FileManager.default.fileExists(atPath: header.path) else { return nil }
-        let stages = try stageFiles(id)
         let decisionURL = directory(id).appending(path: "decision.json")
         let decision =
             FileManager.default.fileExists(atPath: decisionURL.path)
             ? try JSONDecoder().decode(NativeHistoryDecision.self, from: Data(contentsOf: decisionURL)) : nil
+        let stages = decision == nil || resolvedRows ? try stageFiles(id) : []
         return NativeHistoryContent(
             header: try JSONDecoder().decode(NativeHistoryImport.self, from: Data(contentsOf: header)),
             rows: stages.flatMap(\.rows), capital: stages.flatMap(\.capital), decision: decision)
@@ -71,6 +76,24 @@ public struct NativeHistoryImportStore: Sendable {
         try write(decision, to: directory(id).appending(path: "decision.json"))
     }
 
+    func save(parts: [LedgerCommand], in id: UUID) throws {
+        let folder = directory(id).appending(path: "parts")
+        if FileManager.default.fileExists(atPath: folder.path) { try FileManager.default.removeItem(at: folder) }
+        for (index, part) in parts.enumerated() {
+            try write(data: try NativeLedgerJSON.encode(part), to: partURL(index, in: id))
+        }
+    }
+
+    func part(_ index: Int, in id: UUID) throws -> Data? {
+        let url = partURL(index, in: id)
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return try Data(contentsOf: url)
+    }
+
+    private func partURL(_ index: Int, in id: UUID) -> URL {
+        directory(id).appending(path: "parts").appending(path: "\(index).json")
+    }
+
     private func stageFiles(_ id: UUID) throws -> [NativeHistoryStageFile] {
         let rows = directory(id).appending(path: "rows")
         guard FileManager.default.fileExists(atPath: rows.path) else { return [] }
@@ -83,8 +106,12 @@ public struct NativeHistoryImportStore: Sendable {
     private func directory(_ id: UUID) -> URL { folder.appending(path: id.uuidString, directoryHint: .isDirectory) }
 
     private func write(_ value: some Encodable, to url: URL) throws {
+        try write(data: try JSONEncoder().encode(value), to: url)
+    }
+
+    private func write(data: Data, to url: URL) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(value).write(to: url, options: [.atomic, .completeFileProtection])
+        try data.write(to: url, options: [.atomic, .completeFileProtection])
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         var target = url

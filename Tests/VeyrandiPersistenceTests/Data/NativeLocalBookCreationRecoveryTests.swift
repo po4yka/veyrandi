@@ -65,6 +65,23 @@ struct NativeLocalBookCreationRecoveryTests {
         }
     #endif
 
+    #if os(macOS)
+        @Test func aMacVolumeWithFileProtectionRepairsAnUnprotectedStoreFile() throws {
+            let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            try NativeBookDirectory.create(directory, withParents: true)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            guard try NativeBookDirectory.supportsFileProtection(at: directory) else { return }
+            var database = directory.appending(path: "ledger.sqlite")
+            try Data([1]).write(to: database)
+            try (database as NSURL).setResourceValue(URLFileProtection.none.rawValue, forKey: .fileProtectionKey)
+            try NativeBookDirectory.protectSQLite(at: database)
+            database.removeCachedResourceValue(forKey: .fileProtectionKey)
+            let level = try database.resourceValues(forKeys: [.fileProtectionKey]).fileProtection
+            #expect(level == .completeUntilFirstUserAuthentication)
+            #expect(try Data(contentsOf: database) == Data([1]))
+        }
+    #endif
+
     @Test("A deleted created book answers its receipt as retired and refuses the original retry")
     func deletedCreationIsRetired() async throws {
         let fixture = try await RegistryRecoveryFixture.make()

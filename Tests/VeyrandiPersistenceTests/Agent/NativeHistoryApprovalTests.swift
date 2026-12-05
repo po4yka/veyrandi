@@ -128,6 +128,46 @@ import VeyrandiPersistence
         #expect(ledger.catalog.categories.contains { $0.name == "Food" })
     }
 
+    @Test func approvedRefundIsAnUnlinkedRefundInAnExpenseCategory() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let cash = try await fixture.setUp().unit.account.id.rawValue.uuidString
+        let server = fixture.historian()
+        let books: [String: NativeAgentJSON] = ["category": "books"]
+        let reply = try #require(
+            try await NativeAgentFixture.stage(
+                server,
+                [
+                    "categories": [["key": "books", "name": "Books"]],
+                    "sources": [NativeAgentFixture.source(account: cash)],
+                    "rows": [
+                        NativeAgentFixture.line("st-1", amount: "21.00", account: cash, extra: books),
+                        NativeAgentFixture.line(
+                            "st-2", date: "2024-03-20", amount: "21.00", account: cash,
+                            extra: books.merging(["kind": "refund"]) { $1 }),
+                    ],
+                ]
+            ).value)
+        let id = try #require(reply["importId"]?.text)
+        _ = try await NativeAgentFixture.submit(server, id)
+        try await fixture.approve(id)
+        let ledger = try await fixture.ledger()
+        let category = try #require(ledger.catalog.categories.first { $0.name == "Books" })
+        #expect(category.applicability == .expense)
+        let refund = try #require(ledger.events.first { $0.components.first?.purpose == .refund })
+        #expect(refund.components.count == 1)
+        #expect(refund.movements.map(\.amount) == [try Money("21", currency: .eur)])
+        #expect(refund.content.classifications.map { $0.category?.id } == [category.id])
+        #expect(refund.content.annotations.refundLinks.isEmpty)
+        #expect(ledger.events.filter { $0.components.first?.purpose == .expense }.count == 1)
+        let start = try FinancialDate(year: 2024, month: 3, day: 1)
+        let march = try ledger.grossActivity(in: .init(start: start, end: try start.adding(days: 30)))
+        let total = try #require(march.totals.first)
+        #expect(total.refunds == (try Money("21", currency: .eur)))
+        #expect(total.income.amount.isZero)
+        #expect(total.netSpending.amount.isZero)
+    }
+
     @Test func rejectedImportLeavesTheBook() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }

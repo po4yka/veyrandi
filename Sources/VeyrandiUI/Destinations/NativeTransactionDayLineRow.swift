@@ -9,11 +9,11 @@
         let book: LedgerBook
         let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
+        @Figures private var figures
         @Environment(\.locale) private var locale
 
         private var selection: Int? { data.slot(of: query.day) }
-        private var quiet: Bool { hidden || lifeTimeUnit }
+        private var quiet: Bool { hidden || figures.selected }
 
         var body: some View {
             LumenDayLineMark(

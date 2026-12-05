@@ -2,6 +2,7 @@ import Foundation
 import notify
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiIntegrations
 import VeyrandiPersistence
 
 enum MacAgentSignal {
@@ -21,7 +22,21 @@ enum MacAgentSignal {
 
 enum MacAgentFiles {
     static func grants(root: URL) -> NativePersonalAPIStore {
-        NativePersonalAPIStore(url: root.appending(path: "Automation").appending(path: "api-grants.json"))
+        NativePersonalAPIStore(
+            url: root.appending(path: "Automation").appending(path: "api-grants.json"), seal: seal)
+    }
+
+    private static var seal: NativeAutomationSeal {
+        #if DEBUG
+            if ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] != nil {
+                return NativeAutomationSeal { Data(repeating: 7, count: 32) }
+            }
+        #endif
+        return NativeAutomationKeychain.seal
+    }
+
+    static func imports(root: URL) -> NativeHistoryImportStore {
+        NativeHistoryImportStore(folder: root.appending(path: "Automation").appending(path: "Imports"))
     }
 
     static func proposals(root: URL) -> NativeAgentProposalStore {

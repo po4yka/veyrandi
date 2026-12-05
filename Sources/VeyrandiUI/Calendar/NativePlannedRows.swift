@@ -52,8 +52,9 @@
         let open: (NativePlannedItem) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
 
-        private var text: NativePlannedText { .init(locale: locale, hidden: hidden) }
+        private var text: NativePlannedText { .init(locale: locale, hidden: hidden, figures: figures, today: today) }
 
         var body: some View {
             ForEach(groups) { group in
@@ -72,7 +73,10 @@
                     NativePlannedAmountRow {
                         Text(verbatim: text.date(group.date))
                     } amount: {
-                        if let total = text.total(group) { Text(verbatim: total).monospacedDigit() }
+                        if let total = text.total(group) {
+                            Text(verbatim: total).monospacedDigit()
+                                .accessibilityLabel(Text(verbatim: text.spokenTotal(group) ?? total))
+                        }
                     }
                     .foregroundStyle(Lumen.secondaryInk)
                     .accessibilityElement(children: .combine)
@@ -152,6 +156,7 @@
         let select: () -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
 
         private var isToday: Bool { day.date == today }
         private var isDisabled: Bool { day.date < today && day.items.isEmpty }
@@ -188,7 +193,9 @@
             .buttonStyle(.plain)
             .disabled(isDisabled)
             .accessibilityLabel(
-                Text(verbatim: NativePlannedText(locale: locale, hidden: hidden).tileLabel(day, today: today))
+                Text(
+                    verbatim: NativePlannedText(locale: locale, hidden: hidden, figures: figures, today: today)
+                        .tileLabel(day, today: today))
             )
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityIdentifier("native.calendar.tile.\(NativeSubscriptionPlan.dayKey(day.date))")

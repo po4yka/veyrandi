@@ -12,6 +12,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeCurrencySession) private var currency
         @Binding var cover: NativeBudgetCoverRoute?
+        @Figures private var lifeFigures
 
         private var figures: (period: BudgetPeriod, rows: [NativeBudgetEnvelopeFigures], today: FinancialDate)? {
             guard plan.hasEnvelopes, plan.budget.metadata.state.isActive, let read = ledger.financialRead,
@@ -28,7 +29,8 @@
                 Section {
                     if let sentence = mostOver(figures.rows).flatMap(sentence) {
                         SummarySentence(chip: sentence.chip, trailing: ".", size: .card) { chip in
-                            let amount = Text(verbatim: Localizer(locale: locale).money(sentence.over))
+                            let over = lifeFigures.text(NativeFigure(.dated(sentence.over, figures.today), as: .level))
+                            let amount = Text(verbatim: over?.spoken ?? Localizer(locale: locale).money(sentence.over))
                                 .foregroundStyle(Color.primary)
                             return Text("Over by \(amount) in \(chip).", bundle: VeyrandiTypography.localizationBundle)
                         }
@@ -51,7 +53,7 @@
                     ForEach(figures.rows, id: \.ruleID) { row in
                         HStack(spacing: 12) {
                             NativeEntityMark(identity: identity(row))
-                            status(row).frame(maxWidth: .infinity, alignment: .leading)
+                            status(row, today: figures.today).frame(maxWidth: .infinity, alignment: .leading)
                             if !hidden, row.isOver {
                                 Button {
                                     open(row, figures)
@@ -85,7 +87,7 @@
                 color: OverviewColors.category(stored(row.categoryID)?.color), hidden: hidden)
         }
 
-        private func status(_ row: NativeBudgetEnvelopeFigures) -> some View {
+        private func status(_ row: NativeBudgetEnvelopeFigures, today: FinancialDate) -> some View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: row.name).foregroundStyle(Color.primary)
                 Group {
@@ -94,7 +96,13 @@
                     } else if let remaining = row.remaining {
                         let localizer = Localizer(locale: locale)
                         if row.isOver, let over = row.overAmount {
-                            Text.shell("Over \(localizer.money(over))")
+                            if let time = lifeFigures.text(NativeFigure(.dated(over, today), as: .level)) {
+                                Text.shell("Over \(time.shown)").accessibilityLabel(Text.shell("Over \(time.spoken)"))
+                            } else {
+                                Text.shell("Over \(localizer.money(over))")
+                            }
+                        } else if let time = lifeFigures.text(NativeFigure(.dated(remaining, today), as: .level)) {
+                            Text.shell("\(time.shown) left").accessibilityLabel(Text.shell("\(time.spoken) left"))
                         } else {
                             Text.shell("\(localizer.money(remaining)) left")
                         }

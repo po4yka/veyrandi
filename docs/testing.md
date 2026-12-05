@@ -57,7 +57,7 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 
 | Lane | Target | Current boundary |
 | --- | --- | --- |
-| `unit` | Core, Typography, Card, Shell, Motion, Application, Integrations, and Persistence test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, and the shell model and catalog through Swift Testing |
+| `unit` | Core, Typography, Card, Shell, Motion, Application, Integrations, Persistence, App, and Widget test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, the shell model and catalog, the system surface publisher in the app (`VeyrandiAppTests`, hosted by the app), and the rendered widget views (`VeyrandiWidgetTests`, which compiles the widget sources) through Swift Testing |
 | `ui` | `VeyrandiUITests` without the `large-text` cases | Installed native setup and journey fixtures, accepted shell destinations, toolbar and menus, Manual chooser and Settings, Search and analysis context, Hide amounts, Russian strings and semantic accessibility audits; the processing indicator gallery behind `-show-thinking-orbs` |
 | `large-text` | Selected `VeyrandiUITests` cases | Each UI test whose own body launches the largest text size (`ShellLaunch.largestText`, `largestText: true`, or `largest: true`). The owner decision of 2026-11-28 gives these tests a lower priority: run this lane on the owner's request or for release validation, and run a single test of it by name when a change affects it |
 | `ipad` | Selected `VeyrandiUITests` cases | Sixteen installed-app cases on a dedicated iPad: three adaptive scenarios, four workspace scenarios (record panes, Trash in the pane, readable columns, Overview block columns), four native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
@@ -195,6 +195,24 @@ view hierarchy on failure. The runner saves only the test status and counts
 in `grants.json` and deletes the temporary bundle. The handoff line holds the
 book identifier and the FIFO path. To read the token in a shell client, use
 `IFS= read -r VEYRANDI_AGENT_TOKEN < "$fifo"` and export the variable.
+
+[MacHistoryReviewTests](../MacUITests/MacHistoryReviewTests.swift) run in the same
+private group. For the grants of two tests the runner stages a synthetic history import
+of two sources and four rows, submits it, and checks that one more stage call returns a
+conflict. One test checks the import review and the privacy cover, excludes the message
+source, changes an inferred category, approves, and reads the Journal. The other test
+reads the review in Russian and rejects the import. For the third test the runner stages
+600 rows in two calls. The app adds one part of 500 rows because
+`VEYRANDI_MAC_TEST_PART_LIMIT=1`, the test relaunches the app without the limit,
+continues the addition, and removes the import. After each decision the runner reads
+the state of the import and the records through the grant, and confirms through the
+handoff FIFO.
+
+[MacHistorySetupTests](../MacUITests/MacHistorySetupTests.swift) also run in the private
+group, because one test shows a token. One test opens the history import offer of a new
+book, checks the disclosure, makes the propose grant, checks the connect command and the
+request for the agent, and revokes the grant. The other test adds an expense and checks
+that the window shows no offer and that the Review page keeps the entry.
 
 Live Mac–iPhone delivery through iCloud remains unverified.
 For a live check, sign both apps for
@@ -384,10 +402,10 @@ notifications, on-device models, device authentication). Exclude only such an
 adapter, by its exact path under `Sources/`; the check fails when a listed file does
 not exist. Do not exclude a file to make a change pass, and keep financial logic
 out of these adapters so that the floor still measures it.
-No floor measures the code under `App`, `Widgets` and `Share`. The hosted unit
-and snapshot test bundles do not launch the app, so their coverage of that code is
-zero, and the XCUITest lanes that run the app are local only (owner decision,
-2026-12-03). Put financial and other testable logic in `Sources/`, where the package
+No floor measures the code under `App`, `Widgets` and `Share`. Only
+`VeyrandiAppTests` launches the app as its test host; the app then shows an empty
+window instead of the first-launch flow; its app delegate still runs. The XCUITest lanes that run the app are local only
+(owner decision, 2026-12-03). Put financial and other testable logic in `Sources/`, where the package
 floor measures it.
 
 `./tools/check.sh` runs the Python tool tests with `tools/run-python-tests.py`.

@@ -218,3 +218,9 @@ struct SharingDevice {
     func book() async throws -> LedgerBook { try await ledger.read(spaceID: space).ledger }
     func remove() { try? FileManager.default.removeItem(at: directory) }
 }
+
+extension NativeSharingService {
+    func join(_ link: NativeSharingInvitationLink, at instant: Date) async throws {
+        try await join(link, localBook: false, at: instant)
+    }
+}

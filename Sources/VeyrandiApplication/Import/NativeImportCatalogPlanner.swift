@@ -28,11 +28,12 @@ struct NativeImportCatalogPlanner {
         categories = lookup
     }
 
-    func resolve(_ index: Int, income: Bool) -> (ref: NativeImportCategoryRef?, failed: Bool) {
+    func resolve(_ index: Int, purpose: ComponentPurpose, income: Bool)
+        -> (ref: NativeImportCategoryRef?, failed: Bool)
+    {
         guard entries.indices.contains(index), let entry = entries[index] else { return (nil, false) }
         let key = NativeImportValues.key(entry.name)
         if let existing = categories[key] {
-            let purpose: ComponentPurpose = income ? .income : .expense
             guard existing.metadata.state.isActive,
                 existing.applicability.permits(purpose, direction: income ? .incoming : .outgoing)
             else { return (nil, true) }
@@ -53,7 +54,7 @@ struct NativeImportCatalogPlanner {
             guard case .planned(let key) = rows[index].category, let entry = entries[index] else { continue }
             if first[key] == nil { order.append(key); first[key] = entry }
             guard rows[index].state == .ready else { continue }
-            directions[key, default: []].insert(rows[index].isIncome)
+            directions[key, default: []].insert(rows[index].purpose == .income)
             if let group = entry.group, !groups[key, default: []].contains(where: { Self.same($0, group) }) {
                 groups[key, default: []].append(group)
             }

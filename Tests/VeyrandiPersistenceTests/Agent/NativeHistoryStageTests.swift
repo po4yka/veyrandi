@@ -96,6 +96,78 @@ import VeyrandiPersistence
         #expect(reply["total"] == 99)
     }
 
+    @Test func refundRowIsMoneyInAndNoDuplicateOfItsPurchase() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let setUp = try await fixture.setUp()
+        let cash = setUp.unit.account.id.rawValue.uuidString
+        let groceries = NativeAgentJSON.string(setUp.category.id.rawValue.uuidString)
+        let statement = NativeAgentFixture.source(
+            account: cash, extra: ["currency": "EUR", "openingBalance": "100.00", "closingBalance": "100.00"])
+        let reply = try #require(
+            try await NativeAgentFixture.stage(
+                fixture.historian(),
+                [
+                    "sources": [statement],
+                    "rows": [
+                        NativeAgentFixture.line("st-1", amount: "21.00", account: cash, extra: ["category": groceries]),
+                        NativeAgentFixture.line(
+                            "st-2", amount: "21.00", account: cash,
+                            extra: ["kind": "refund", "category": groceries, "inferred": ["kind"]]),
+                    ],
+                ]
+            ).value)
+        #expect(reply["rows"]?.items?.map { $0["state"] } == ["staged", "staged"])
+        let check = try await NativeAgentFixture.check(fixture.historian(), try #require(reply["importId"]?.text))
+        let bank = try #require(check["balances"]?.items?.first { $0["source"] == "Bank 2024" })
+        #expect(bank["explained"] == true)
+        let schemas = try await NativeAgentFixture.schemas(fixture.historian())
+        #expect(NativeAgentFixture.conforms(reply, to: try #require(schemas["history_stage"])))
+    }
+
+    @Test func combiningMarksCountAsBytes() async throws {
+        let fixture = try NativeAgentFixture()
+        defer { fixture.remove() }
+        let cash = try await fixture.setUp().unit.account.id.rawValue.uuidString
+        let marked = "е" + String(repeating: "\u{301}", count: 450)
+        let full = { (characters: Int) in String(repeating: "е\u{301}", count: characters) }
+        #expect(marked.count == 1 && marked.utf8.count == 902)
+        let over = { (bytes: Int) in "a" + String(repeating: "\u{301}", count: bytes / 2) }
+        let rows: [NativeAgentJSON] = [
+            NativeAgentFixture.line("quote", account: cash, extra: ["quote": .string(over(800))]),
+            NativeAgentFixture.line("payee", account: cash, extra: ["payee": .string(over(400))]),
+            NativeAgentFixture.line("note", account: cash, extra: ["note": .string(over(2000))]),
+            NativeAgentFixture.line(over(400), account: cash),
+            NativeAgentFixture.line(
+                "transfer", account: cash, extra: ["kind": "transfer", "toAccount": .string(over(240))]),
+            NativeAgentFixture.line(
+                full(100), account: cash,
+                extra: ["quote": .string(full(200)), "payee": .string(full(100)), "note": .string(full(500))]),
+        ]
+        let reply = try #require(
+            try await NativeAgentFixture.stage(
+                fixture.historian(), ["sources": [NativeAgentFixture.source(account: cash)], "rows": .array(rows)]
+            ).value)
+        let states = try #require(reply["rows"]?.items)
+        #expect(states.map { $0["field"]?.text } == ["quote", "payee", "note", "reference", "toAccount", nil])
+        let limits = ["800 bytes", "400 bytes", "2000 bytes", "400 bytes", "240 bytes"]
+        #expect(zip(states, limits).allSatisfy { $0["reason"]?.text?.contains($1) == true })
+        #expect(states.last?["state"] == "staged")
+
+        let label = try #require(
+            try await NativeAgentFixture.stage(
+                fixture.historian(), ["sources": [NativeAgentFixture.source("B" + marked, account: cash)]]
+            ).failure)
+        #expect(label["message"]?.text?.contains("sources[0].label") == true)
+        #expect(label["message"]?.text?.contains("240 bytes") == true)
+        let plan = try #require(
+            try await NativeAgentFixture.stage(
+                fixture.historian(),
+                ["categories": [.object(["key": "food", "name": .string(over(160))])]]
+            ).failure)
+        #expect(plan["message"]?.text?.contains("160 bytes") == true)
+    }
+
     @Test func historyEndsAtTheOpening() async throws {
         let fixture = try NativeAgentFixture()
         defer { fixture.remove() }

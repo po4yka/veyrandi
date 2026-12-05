@@ -9,6 +9,7 @@
         let money: Money?
         let estimated: Bool
         var positive = false
+        var time: (shown: String, spoken: String)?
         @Environment(\.locale) var locale
         @Environment(\.nativePalette) var palette
         @Environment(\.dynamicTypeSize) var textSize
@@ -55,7 +56,9 @@
 
         var value: some View {
             Group {
-                if let money {
+                if let time {
+                    Text(verbatim: time.shown)
+                } else if let money {
                     Text(verbatim: (estimated ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(money))
                 } else {
                     Text.shell("Unavailable")
@@ -66,6 +69,7 @@
         }
 
         private var spoken: String {
+            if let time { return time.spoken }
             guard let money else { return Localizer(locale: locale)("Unavailable") }
             return OverviewPresentation.spoken(money, estimated: estimated, locale: locale)
         }

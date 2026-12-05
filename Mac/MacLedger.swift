@@ -21,13 +21,10 @@ final class MacLedger {
     private(set) var syncing = false { didSet { resumePendingReload() } }
     private var agentRefresh = MacLedgerRefresh()
     private(set) var proposals: [NativeAgentProposal] = []
+    private(set) var imports: [NativeHistoryContent] = []
     @ObservationIgnored private var proposalRead = UUID()
     private var proposalReadFailed = false
     private var syncAfterSave = false
-
-    var cloudAvailable: Bool { engine != nil }
-    var changingBook: Bool { busy || syncing }
-    var reviewUnavailable: Bool { bookReadFailed || proposalReadFailed }
 
     func open() async {
         guard read == nil, !busy else { return }
@@ -47,6 +44,7 @@ final class MacLedger {
         read = nil
         proposalRead = UUID()
         proposals = []
+        imports = []
         proposalReadFailed = false
         repository = nil
         engine = nil
@@ -226,23 +224,43 @@ final class MacLedger {
 }
 
 extension MacLedger {
-    var waitingProposals: Int { reviewUnavailable ? 0 : proposals.count { $0.state == .waiting } }
+    var cloudAvailable: Bool { engine != nil }
+    var changingBook: Bool { busy || syncing }
+    var reviewUnavailable: Bool { bookReadFailed || proposalReadFailed }
+
+    var waitingProposals: Int {
+        guard !reviewUnavailable else { return 0 }
+        let open: Set<NativeHistoryImport.State> = [.submitted, .approved, .partlyAdded]
+        return proposals.count { $0.state == .waiting } + imports.count { open.contains($0.state) }
+    }
+
+    private static var partLimit: Int? {
+        #if DEBUG
+            ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_PART_LIMIT"].flatMap { Int($0) }
+        #else
+            nil
+        #endif
+    }
 
     func refreshProposals() async {
         guard let root = store?.root, let space = read?.ledger.spaceID else {
             proposals = []
+            imports = []
             return
         }
         let request = UUID()
         proposalRead = request
         do {
             let all = try await MacAgentFiles.proposals(root: root).all(at: Date())
+            let history = try await MacAgentFiles.imports(root: root).summaries(book: space.rawValue)
             guard request == proposalRead, read?.ledger.spaceID == space else { return }
             proposals = all.filter { $0.book == space.rawValue }
+            imports = history.filter { $0.state != .open }
             proposalReadFailed = false
         } catch {
             guard request == proposalRead, read?.ledger.spaceID == space else { return }
             proposals = []
+            imports = []
             proposalReadFailed = true
         }
     }
@@ -271,6 +289,76 @@ extension MacLedger {
         busy = true
         defer { busy = false }
         try await MacAgentFiles.proposals(root: root).reject(proposal, at: Date())
+        await refreshProposals()
+    }
+
+    func approve(_ content: NativeHistoryContent, decision: NativeHistoryDecision) async throws {
+        guard !changingBook, !reviewUnavailable, let repository, let store, let space = read?.ledger.spaceID,
+            content.header.book == space.rawValue
+        else { throw DomainValidationError.conflict }
+        var approved = decision
+        approved.resolvedAt = Date()
+        let imports = MacAgentFiles.imports(root: store.root)
+        try await changingImport {
+            try await imports.approve(
+                content.header.id, decision: approved, repository: repository, device: store.deviceID)
+            try await imports.add(content.header.id, repository: repository, limit: Self.partLimit)
+        }
+    }
+
+    func add(_ content: NativeHistoryContent) async throws {
+        guard !changingBook, !reviewUnavailable, let repository, let root = store?.root,
+            content.header.book == read?.ledger.spaceID.rawValue
+        else { throw DomainValidationError.conflict }
+        try await changingImport {
+            try await MacAgentFiles.imports(root: root).add(content.header.id, repository: repository)
+        }
+    }
+
+    func remove(_ content: NativeHistoryContent) async throws {
+        guard !changingBook, !reviewUnavailable, let repository, let store,
+            content.header.book == read?.ledger.spaceID.rawValue
+        else { throw DomainValidationError.conflict }
+        try await changingImport {
+            try await MacAgentFiles.imports(root: store.root).remove(
+                content.header.id, repository: repository, device: store.deviceID, at: Date())
+        }
+    }
+
+    private func changingImport(_ work: () async throws -> Void) async throws {
+        busy = true
+        defer { busy = false }
+        do {
+            try await work()
+        } catch {
+            await importChanged()
+            throw error
+        }
+        await importChanged()
+    }
+
+    private func importChanged() async {
+        guard let repository, let space = read?.ledger.spaceID else { return }
+        do {
+            read = try await repository.read(spaceID: space)
+        } catch {
+            bookReadFailed = true
+            record(error)
+        }
+        await refreshProposals()
+        if status.enabled {
+            syncAfterSave = true
+            Task { await sync() }
+        }
+    }
+
+    func reject(_ content: NativeHistoryContent) async throws {
+        guard !changingBook, !reviewUnavailable, let root = store?.root,
+            content.header.book == read?.ledger.spaceID.rawValue
+        else { throw DomainValidationError.conflict }
+        busy = true
+        defer { busy = false }
+        try await MacAgentFiles.imports(root: root).reject(content.header.id, at: Date())
         await refreshProposals()
     }
 }

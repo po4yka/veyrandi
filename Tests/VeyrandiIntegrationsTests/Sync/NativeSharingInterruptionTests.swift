@@ -37,6 +37,40 @@ struct NativeSharingInterruptionTests {
         return (link, try SharingDevice(space: records.space, cloud: cloud, contact: contact))
     }
 
+    @Test("A link for a book that this device already holds is refused, and nothing joins")
+    func heldBookRefusesJoin() async throws {
+        _ = try await ownerBook()
+        let (link, device) = try await invited(.editor)
+        await #expect(throws: NativeSharingError.mismatch) {
+            try await device.service.join(link, localBook: true, at: now)
+        }
+        #expect(await device.keys.key(spaceID: records.space) == nil)
+        #expect(try device.access.read(spaceID: records.space) == nil)
+        #expect(await cloud.hasAccess(contact: Self.person) == false)
+        owner.remove(); device.remove()
+    }
+
+    @Test("A link from another owner cannot replace the shared book of a member")
+    func otherOwnerRefusesJoin() async throws {
+        _ = try await ownerBook()
+        let device = try await joined(.editor)
+        try await device.service.leave(spaceID: records.space, at: now)
+        let key = try #require(await device.keys.key(spaceID: records.space))
+        var held = NativeSpaceAccessRecord(
+            spaceID: records.space, role: .editor, issuedAt: now, sharedZone: .init(owner: "other", name: "zone"))
+        held.standing = .left
+        try device.access.save(held)
+        let link = try await owner.service.invite(
+            try .init(Self.person), role: .editor, bookName: "Synthetic book", spaceID: records.space, at: now)
+        await #expect(throws: NativeSharingError.mismatch) {
+            try await device.service.join(link, localBook: true, at: now)
+        }
+        #expect(await device.keys.key(spaceID: records.space) == key)
+        #expect(try device.access.read(spaceID: records.space) == held)
+        #expect(await cloud.hasAccess(contact: Self.person) == false)
+        owner.remove(); device.remove()
+    }
+
     private func joined(_ role: NativeSpaceRole, contact: String = Self.person) async throws -> SharingDevice {
         let (link, device) = try await invited(role, contact: contact)
         try await device.service.join(link, at: now)

@@ -3,9 +3,16 @@
     import VeyrandiApplication
     import VeyrandiCore
 
+    enum NativePlannedSum {
+        case dated
+        case hours(ExactRational?)
+    }
+
     struct NativePlannedText {
         let locale: Locale
         let hidden: Bool
+        var figures: FigureRenderer?
+        var today: FinancialDate?
 
         private var localizer: Localizer { Localizer(locale: locale) }
         private var payment: NativeRepeatingPaymentText { .init(locale: locale, hidden: hidden) }
@@ -17,10 +24,21 @@
             }
         }
 
-        func amount(_ item: NativePlannedItem) -> String {
-            guard let amount = item.amount else { return localizer("No price") }
-            return item.isEstimate ? payment.estimate(amount) : payment.money(amount)
+        private func time(_ amount: Money, on date: FinancialDate) -> (shown: String, spoken: String)? {
+            today.flatMap { figures?.text(amount, on: min(date, $0), as: .cost) }
         }
+
+        private func amountPair(_ item: NativePlannedItem) -> (shown: String, spoken: String) {
+            guard let amount = item.amount else { return (localizer("No price"), localizer("No price")) }
+            if let time = time(amount, on: item.date) {
+                let mark = item.isEstimate ? "≈\u{00A0}" : ""
+                return (mark + time.shown, mark + time.spoken)
+            }
+            let money = item.isEstimate ? payment.estimate(amount) : payment.money(amount)
+            return (money, money)
+        }
+
+        func amount(_ item: NativePlannedItem) -> String { amountPair(item).shown }
 
         func detail(_ item: NativePlannedItem, today: FinancialDate) -> String? {
             guard let status = item.status else {
@@ -40,14 +58,43 @@
             } else {
                 parts.append(localizer("Planned, not paid"))
             }
-            if !hidden || item.amount == nil { parts.append(amount(item)) }
+            if !hidden || item.amount == nil { parts.append(amountPair(item).spoken) }
             return parts.joined(separator: ", ")
         }
 
-        func total(_ day: NativePlannedDay) -> String? {
+        func total(_ day: NativePlannedDay, sum: NativePlannedSum = .dated) -> String? {
+            totalPair(day, sum: sum)?.shown
+        }
+
+        func spokenTotal(_ day: NativePlannedDay, sum: NativePlannedSum = .dated) -> String? {
+            totalPair(day, sum: sum)?.spoken
+        }
+
+        private func totalPair(_ day: NativePlannedDay, sum: NativePlannedSum) -> (shown: String, spoken: String)? {
             guard !hidden else { return nil }
-            let amounts = day.totals.map { payment.money($0) } + (day.hasGap ? [localizer("No price")] : [])
-            return amounts.isEmpty ? nil : amounts.joined(separator: " · ")
+            let gap = day.hasGap ? [localizer("No price")] : []
+            var shown = day.totals.map { payment.money($0) }
+            var spoken = shown
+            if !day.totals.isEmpty {
+                let times = timeTotals(day, sum: sum)
+                shown = times?.map(\.shown) ?? shown
+                spoken = times?.map(\.spoken) ?? spoken
+            }
+            let amounts = (shown + gap, spoken + gap)
+            return amounts.0.isEmpty ? nil : (amounts.0.joined(separator: " · "), amounts.1.joined(separator: " · "))
+        }
+
+        private func timeTotals(
+            _ day: NativePlannedDay, sum: NativePlannedSum
+        ) -> [(shown: String, spoken: String)]? {
+            switch sum {
+            case .hours(let hours):
+                return figures?.text(NativeFigure(.hours(hours), as: .cost)).map { [$0] }
+            case .dated:
+                guard let today else { return nil }
+                let list = day.totals.map { NativeFigure(.dated($0, min(day.date, today)), as: .cost) }
+                return figures?.texts(list)
+            }
         }
 
         func date(_ day: FinancialDate) -> String {
@@ -74,14 +121,14 @@
                 parts.append(localizer(day.date < today ? "past day" : "nothing planned"))
             } else {
                 parts.append(localizer("\(day.items.count) planned items"))
-                if let total = total(day) { parts.append(total) }
+                if let total = totalPair(day, sum: .dated)?.spoken { parts.append(total) }
             }
             return parts.joined(separator: ", ")
         }
 
-        func figure(_ day: NativePlannedDay) -> String {
+        func figure(_ day: NativePlannedDay, sum: NativePlannedSum = .dated) -> String {
             let count = localizer("\(day.items.count) planned items")
-            guard let total = total(day) else { return count }
+            guard let total = total(day, sum: sum) else { return count }
             return "\(total) · \(count)"
         }
     }

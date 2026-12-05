@@ -10,18 +10,21 @@
         let summary: String
         private let dates: [String]
         private let rows: [Row]
-        private let currency: Currency
+        private let unit: String
         private let expenseTitle: String
         private let incomeTitle: String
         private let dateTitle: String
 
-        init(days: [NativeOverviewDay], currency: Currency, locale: Locale, hidden: Bool) {
+        init(
+            days: [NativeOverviewDay], currency: Currency, locale: Locale, hidden: Bool,
+            imported: Set<FinancialDate>, time: NativeOverviewDailyTime?, figures: FigureRenderer
+        ) {
             let localizer = Localizer(locale: locale)
             title = localizer("Daily expense")
             expenseTitle = localizer("Expense")
             incomeTitle = localizer("Income")
             dateTitle = localizer("Date")
-            self.currency = currency
+            unit = time == nil ? currency.code : ""
             guard !hidden else {
                 dates = []; rows = []; summary = localizer("Amounts are hidden")
                 return
@@ -32,17 +35,19 @@
             formatter.timeZone = .gmt
             formatter.setLocalizedDateFormatFromTemplate("yMMMMd")
             dates = days.map { Self.date($0.date, formatter: formatter) }
+            let context = Context(currency: currency, axis: time?.axis, figures: figures)
+            let note = ", " + localizer("imported history")
             rows = zip(days, dates).compactMap { day, date in
                 guard day.canSelect else { return nil }
                 return Row(
-                    date: date,
-                    expense: Self.reading(day.netSpending, day: day, currency: currency, locale: locale),
-                    income: Self.reading(day.income, day: day, currency: currency, locale: locale))
+                    date: date, note: imported.contains(day.date) ? note : "",
+                    expense: Self.reading(day.netSpending, as: .level, day: day, in: context),
+                    income: Self.reading(day.income, as: .income, day: day, in: context))
             }
             let period = [dates.first, dates.last].compactMap { $0 }.joined(separator: " – ")
             let unavailable = rows.filter { $0.expense.value == nil || $0.income.value == nil }.map(\.date)
             summary =
-                ([period, currency.code]
+                ([period, unit]
                 + (unavailable.isEmpty
                     ? [] : [localizer("Unavailable values") + ": " + unavailable.joined(separator: "; ")]))
                 .filter { !$0.isEmpty }.joined(separator: ". ")
@@ -71,6 +76,12 @@
             descriptor.series = updated.series
         }
 
+        private struct Context {
+            let currency: Currency
+            let axis: NativeChartTimeAxis?
+            let figures: FigureRenderer
+        }
+
         private struct Reading {
             let value: Double?
             let spoken: String
@@ -78,6 +89,7 @@
 
         private struct Row {
             let date: String
+            let note: String
             let expense: Reading
             let income: Reading
         }
@@ -87,7 +99,8 @@
                 name: name, isContinuous: false,
                 dataPoints: rows.map { row in
                     let value = row[keyPath: reading]
-                    return AXDataPoint(x: row.date, y: value.value, label: row.date + ", " + name + ", " + value.spoken)
+                    return AXDataPoint(
+                        x: row.date, y: value.value, label: row.date + ", " + name + ", " + value.spoken + row.note)
                 })
         }
 
@@ -96,9 +109,8 @@
             let values = readings.compactMap(\.value)
             let lower = min(0, values.min() ?? 0)
             let upper = max(0, values.max() ?? 0)
-            let unit = currency.code
             return AXNumericDataAxisDescriptor(
-                title: expenseTitle + " / " + incomeTitle + " · " + unit,
+                title: expenseTitle + " / " + incomeTitle + (unit.isEmpty ? "" : " · " + unit),
                 range: lower...(upper > lower ? upper : 1), gridlinePositions: []
             ) { value in
                 let matches = readings.filter { $0.value == value }.map(\.spoken)
@@ -107,11 +119,20 @@
         }
 
         private static func reading(
-            _ quantity: ExactQuantity, day: NativeOverviewDay, currency: Currency, locale: Locale
+            _ quantity: ExactQuantity, as meaning: NativeFigure.Meaning, day: NativeOverviewDay,
+            in context: Context
         ) -> Reading {
-            guard day.complete, let money = OverviewPresentation.money(quantity), money.currency == currency,
+            let figures = context.figures
+            let locale = figures.locale
+            guard day.complete, let money = OverviewPresentation.money(quantity), money.currency == context.currency,
                 let value = OverviewChartGeometry.value(quantity)
             else { return .init(value: nil, spoken: Localizer(locale: locale)("Unavailable")) }
+            if let axis = context.axis {
+                guard let hours = figures.hours(money, on: day.date).map(axis.plotted),
+                    let time = figures.text(money, on: day.date, as: meaning)
+                else { return .init(value: nil, spoken: Localizer(locale: locale)("Unavailable")) }
+                return .init(value: hours, spoken: time.spoken)
+            }
             return .init(
                 value: value, spoken: OverviewPresentation.spoken(money, estimated: day.isEstimated, locale: locale))
         }

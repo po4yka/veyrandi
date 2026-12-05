@@ -102,4 +102,36 @@ final class NativeLifeTimeReportsTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.story.daysCovered").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.story.lifeTime").exists)
     }
+
+    func testTheLeadAndTheCashFlowReportShowTimeAndNoMoney() {
+        let app = launch(time: true)
+        let expense = app.shellElement("native.analytics.expense")
+        XCTAssertTrue(expense.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(lifeTime.evaluate(with: expense), expense.label)
+        XCTAssertFalse(expense.label.contains("euro"), expense.label)
+        open("native.analytics.report.cashFlow", in: app)
+        XCTAssertTrue(app.shellElement("native.analytics.cashFlow").waitForExistence(timeout: shellTimeout))
+        let times = app.staticTexts.matching(lifeTime)
+        XCTAssertTrue(times.firstMatch.waitForExistence(timeout: shellTimeout))
+        let money = NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "€", "euro")
+        let left = app.staticTexts.matching(money).allElementsBoundByIndex.map(\.label)
+        XCTAssertTrue(left.isEmpty, left.joined(separator: " | "))
+    }
+}
+
+extension NativeLifeTimeReportsTests {
+    func testTheMonthStoryChartsSpeakTheirValuesInTime() {
+        let app = launch(time: true)
+        open("native.analytics.story.current", in: app)
+        XCTAssertTrue(app.shellElement("native.story.page").waitForExistence(timeout: shellTimeout))
+        for chart in ["Income and spending", "Spending by week"] {
+            let element = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", chart)).firstMatch
+            lifeReveal(element, in: app)
+            XCTAssertTrue(element.waitForExistence(timeout: shellTimeout), chart)
+            let value = element.value as? String ?? ""
+            XCTAssertFalse(value.contains("€"), "\(chart): \(value)")
+            XCTAssertNotNil(value.range(of: "[0-9] (minutes?|hours?|days?)", options: .regularExpression), value)
+        }
+        attach("Month story charts, life time", app)
+    }
 }

@@ -12,17 +12,22 @@
         @Environment(\.colorScheme) private var scheme
         @Environment(\.displayScale) private var displayScale
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
 
         private var colors: OverviewColors { .init(palette: palette) }
 
         var body: some View {
+            let time = NativeFinancialDay.current(referenceDate).flatMap {
+                NativeChargeStreamTime(stream: stream, today: $0, figures: figures)
+            }
             let shape = NativeChargeStreamShape(stream: stream)
             let stripes = NativePlannedStripes.paint(
                 color: colors.ink.opacity(NativeChartStyle.plannedStripeOpacity), colorScheme: scheme,
                 displayScale: displayScale)
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(stream.rows) { row in
-                    NativeChargeStreamRow(row: row, shape: shape, stripes: stripes)
+                    NativeChargeStreamRow(row: row, shape: shape, stripes: stripes, time: time)
                 }
                 if !textSize.isAccessibilitySize { NativeChargeStreamAxis(stream: stream, shape: shape) }
             }
@@ -62,10 +67,58 @@
         }
     }
 
+    struct NativeChargeStreamTime {
+        struct Entry {
+            let hours: Double
+            let spoken: String
+        }
+
+        private let axis: NativeChartTimeAxis
+        private let charges: [String: Entry]
+        private let changes: [EntityID<Subscription>: [FinancialDate: Entry]]
+
+        init?(stream: NativeSubscriptionStream, today: FinancialDate, figures: FigureRenderer) {
+            guard figures.basis != nil else { return nil }
+            func entry(_ money: Money, _ date: FinancialDate) -> Entry? {
+                let day = min(date, today)
+                guard let hours = figures.hours(money, on: day),
+                    let text = figures.text(money, on: day, as: .cost)
+                else { return nil }
+                return Entry(hours: hours, spoken: text.spoken)
+            }
+            var charges: [String: Entry] = [:]
+            var changes: [EntityID<Subscription>: [FinancialDate: Entry]] = [:]
+            for row in stream.rows {
+                for charge in row.charges {
+                    guard let value = entry(charge.amount, charge.date) else { return nil }
+                    charges[charge.id] = value
+                }
+                for mark in row.priceChanges {
+                    guard let value = entry(mark.price, mark.day) else { return nil }
+                    changes[row.subscriptionID, default: [:]][mark.day] = value
+                }
+            }
+            self.charges = charges
+            self.changes = changes
+            axis = NativeChartTimeAxis(largest: (charges.values + changes.values.flatMap(\.values)).map(\.hours))
+        }
+
+        func charge(_ charge: NativeSubscriptionCharge) -> Entry? { charges[charge.id] }
+
+        func change(_ mark: NativeSubscriptionStreamMark, in row: NativeSubscriptionStreamRow) -> Entry? {
+            changes[row.subscriptionID]?[mark.day]
+        }
+
+        func plotted(_ entry: Entry) -> Double { axis.plotted(entry.hours) }
+
+        func label(_ entry: Entry, locale: Locale) -> String { axis.label(plotted(entry), locale: locale) }
+    }
+
     private struct NativeChargeStreamRow: View {
         let row: NativeSubscriptionStreamRow
         let shape: NativeChargeStreamShape
         let stripes: ImagePaint?
+        let time: NativeChargeStreamTime?
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -74,14 +127,27 @@
         private var colors: OverviewColors { .init(palette: palette) }
         private var text: NativeSubscriptionCostText { .init(locale: locale) }
 
+        private var label: String {
+            guard let time else { return text.streamLabel(row) }
+            let plan = NativeSubscriptionPlanText(locale: locale)
+            return NativeSubscriptionCostPhrases(locale: locale).streamLabel(
+                name: row.name, charges: plan.charges(row.charges.count), first: plan.day(row.first),
+                last: plan.day(row.last),
+                changes: row.priceChanges.map {
+                    .init(price: time.change($0, in: row)?.spoken ?? "", day: plan.day($0.day))
+                })
+        }
+
         var body: some View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: row.name).font(.subheadline)
                 chart.frame(height: height)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: text.streamLabel(row)))
-            .accessibilityChartDescriptor(NativeChargeStreamDescriptor(row: row, locale: locale))
+            .accessibilityLabel(Text(verbatim: label))
+            .accessibilityChartDescriptor(
+                NativeChargeStreamDescriptor(row: row, time: time, summary: label, locale: locale)
+            )
             .accessibilityIdentifier("native.chart.chargeStream.row.\(row.subscriptionID.rawValue.uuidString)")
         }
 
@@ -130,6 +196,11 @@
             }
         }
 
+        private func priceText(_ mark: NativeSubscriptionStreamMark) -> String {
+            guard let time, let entry = time.change(mark, in: row) else { return text.amount(mark.price) }
+            return time.label(entry, locale: locale)
+        }
+
         private var spanDates: (Date, Date)? {
             guard let first = NativeFinancialDay.display(row.first),
                 let last = row.last.addingDaysIfInRange(1).flatMap(NativeFinancialDay.display)
@@ -149,8 +220,7 @@
                     position: late ? .leading : .trailing, alignment: .center, spacing: 2,
                     overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
                 ) {
-                    Text(verbatim: text.amount(mark.price)).font(.caption2).monospacedDigit().foregroundStyle(
-                        colors.ink)
+                    Text(verbatim: priceText(mark)).font(.caption2).monospacedDigit().foregroundStyle(colors.ink)
                 }
         }
     }
@@ -186,13 +256,27 @@
 
     private struct NativeChargeStreamDescriptor: AXChartDescriptorRepresentable {
         let row: NativeSubscriptionStreamRow
+        let time: NativeChargeStreamTime?
+        let summary: String
         let locale: Locale
+
+        private func plotted(_ charge: NativeSubscriptionCharge) -> Double {
+            guard let time, let entry = time.charge(charge) else {
+                return OverviewPresentation.geometry(charge.amount)
+            }
+            return time.plotted(entry)
+        }
+
+        private func shown(_ charge: NativeSubscriptionCharge, _ text: NativeSubscriptionCostText) -> String {
+            guard let time, let entry = time.charge(charge) else { return text.amount(charge.amount) }
+            return time.label(entry, locale: locale)
+        }
 
         func makeChartDescriptor() -> AXChartDescriptor {
             let text = NativeSubscriptionCostText(locale: locale)
             let charges = row.charges
             let offsets = charges.map { Double(row.first.days(to: $0.date)) }
-            let values = charges.map { OverviewPresentation.geometry($0.amount) }
+            let values = charges.map(plotted)
             let xAxis = AXNumericDataAxisDescriptor(
                 title: text.localized("Date"), range: 0...(offsets.max() ?? 0), gridlinePositions: []
             ) { offset in
@@ -203,20 +287,17 @@
             let yAxis = AXNumericDataAxisDescriptor(
                 title: text.localized("Value"), range: (values.min() ?? 0)...(values.max() ?? 0), gridlinePositions: []
             ) { number in
-                charges.min {
-                    abs(OverviewPresentation.geometry($0.amount) - number)
-                        < abs(OverviewPresentation.geometry($1.amount) - number)
-                }.map { text.amount($0.amount) } ?? ""
+                charges.min { abs(plotted($0) - number) < abs(plotted($1) - number) }
+                    .map { shown($0, text) } ?? ""
             }
             let series = AXDataSeriesDescriptor(
                 name: row.name, isContinuous: false,
                 dataPoints: zip(charges, offsets).map { charge, offset in
                     AXDataPoint(
-                        x: offset, y: OverviewPresentation.geometry(charge.amount), additionalValues: [],
-                        label: text.amount(charge.amount))
+                        x: offset, y: plotted(charge), additionalValues: [], label: shown(charge, text))
                 })
             return AXChartDescriptor(
-                title: row.name, summary: text.streamLabel(row), xAxis: xAxis, yAxis: yAxis, additionalAxes: [],
+                title: row.name, summary: summary, xAxis: xAxis, yAxis: yAxis, additionalAxes: [],
                 series: [series])
         }
     }

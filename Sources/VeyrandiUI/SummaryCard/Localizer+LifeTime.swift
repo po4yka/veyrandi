@@ -4,11 +4,14 @@ import VeyrandiCore
 
 extension Localizer {
     func lifeTime(_ value: NativeLifeTimeValue, signed: Bool = false) -> String {
-        let decimal = value.number.decimalValue
+        lifeTime(value.number.decimalValue, unit: value.unit, signed: signed)
+    }
+
+    func lifeTime(_ decimal: Decimal, unit: NativeLifeTimeUnit, signed: Bool = false) -> String {
         let style = Decimal.FormatStyle.number.locale(locale).precision(.fractionLength(0...1))
         let digits = decimal.formatted(style).replacingOccurrences(of: "-", with: "\u{2212}")
         let number = (signed && decimal > 0 ? "+" : "") + digits
-        switch value.unit {
+        switch unit {
         case .minutes: return self("\(number) min")
         case .hours: return self("\(number) h")
         case .days: return self("\(number) d")
@@ -32,14 +35,23 @@ extension Localizer {
         }
     }
 
-    func lifeTimeRow(_ value: NativeLifeTimeValue, cost: Bool, equivalent: Bool) -> (shown: String, spoken: String) {
-        let short = lifeTime(value, signed: !cost)
-        let long = lifeTimeLong(value, signed: !cost)
-        if cost {
+    func figure(_ value: NativeLifeTimeValue, as meaning: NativeFigure.Meaning) -> (shown: String, spoken: String) {
+        switch meaning {
+        case .cost:
             let minus = "\u{2212}"
-            return (short.replacingOccurrences(of: minus, with: ""), long.replacingOccurrences(of: minus, with: ""))
+            return (
+                lifeTime(value).replacingOccurrences(of: minus, with: ""),
+                lifeTimeLong(value).replacingOccurrences(of: minus, with: "")
+            )
+        case .income:
+            let short = lifeTime(value, signed: true)
+            let long = lifeTimeLong(value, signed: true)
+            return (self("equivalent of \(short)"), self("equivalent of \(long)"))
+        case .change:
+            return (lifeTime(value, signed: true), lifeTimeLong(value, signed: true))
+        case .level:
+            return (lifeTime(value), lifeTimeLong(value))
         }
-        return equivalent ? (self("equivalent of \(short)"), self("equivalent of \(long)")) : (short, long)
     }
 
     func lifeOfYours(_ value: NativeLifeTimeValue) -> String {

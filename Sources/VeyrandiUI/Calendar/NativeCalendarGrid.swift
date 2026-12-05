@@ -30,6 +30,11 @@
         let select: () -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
+
+        private var time: (shown: String, spoken: String)? {
+            money.flatMap { figures.text($0, on: day.date, as: .level) }
+        }
 
         private var money: Money? {
             guard let spending = day.spending, !spending.value.isZero else { return nil }
@@ -59,14 +64,14 @@
 
         private var amountText: String {
             guard !hidden, let money else { return " " }
-            return Localizer(locale: locale).money(money)
+            return time?.shown ?? Localizer(locale: locale).money(money)
         }
 
         private var label: Text {
             let date = NativeFinancialDay.display(day.date) ?? Date()
             let name = Text(date, format: .dateTime.weekday(.wide).day().month(.wide))
             guard !hidden, let money else { return name }
-            return Text("\(name), \(Text(verbatim: Localizer(locale: locale).money(money)))")
+            return Text("\(name), \(Text(verbatim: time?.spoken ?? Localizer(locale: locale).money(money)))")
         }
     }
 
@@ -76,6 +81,7 @@
         var leave: (@escaping () -> Void) -> Void = { $0() }
         @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale
+        @Figures private var figures
 
         private var events: [LedgerEvent] {
             let ids = Set(day.eventIDs)
@@ -89,7 +95,9 @@
                     HStack {
                         Text.shell("Day total")
                         Spacer()
-                        OverviewAmount(money: OverviewPresentation.money(day.spending))
+                        let money = OverviewPresentation.money(day.spending)
+                        OverviewAmount(
+                            money: money, time: money.flatMap { figures.text($0, on: day.date, as: .level) })
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.calendar.total")

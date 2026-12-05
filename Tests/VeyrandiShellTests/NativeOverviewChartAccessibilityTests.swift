@@ -111,21 +111,56 @@
             #expect(original.yAxis?.valueDescriptionProvider(12) == "12.00 euros")
         }
 
+        @Test("Values of imported days end with the imported-history note in English and Russian")
+        func importedHistory() throws {
+            let days = try [day(1, spending: "40"), day(2, spending: "12")]
+            let imported: Set = [days[0].date]
+            let english = model(days, imported: imported).makeChartDescriptor()
+            #expect(
+                english.series[0].dataPoints[0].label == "September 1, 2026, Expense, 40.00 euros, imported history")
+            #expect(english.series[0].dataPoints[1].label == "September 2, 2026, Expense, 12.00 euros")
+            let russian = model(days, locale: russianLocale, imported: imported).makeChartDescriptor()
+            #expect(russian.series[0].dataPoints[0].label?.hasSuffix(", импортированная история") == true)
+            #expect(model(days, hidden: true, imported: imported).makeChartDescriptor().series.isEmpty)
+        }
+
+        @Test("Only the analytics chart marks imported days, never in hidden mode; a run spans empty days")
+        func importedRuns() throws {
+            let days = try [
+                day(1, spending: "40", imported: true), day(2, spending: "0"), day(3, spending: "12", imported: true),
+                day(4, spending: "9", imported: false), day(5, spending: "30", imported: true),
+                day(6, spending: "0", canSelect: false, imported: true),
+            ]
+            let analytics = NativeImportedHistoryMarks(days: days, marks: true, hidden: false)
+            #expect(analytics.days == Set([days[0], days[2], days[4]].map(\.date)))
+            #expect(analytics.runs == [[days[0].date, days[2].date], [days[4].date]])
+            #expect(analytics.labelled == [days[0].date, days[2].date])
+            let overview = NativeImportedHistoryMarks(days: days, marks: false, hidden: false)
+            #expect(overview.days.isEmpty && overview.runs.isEmpty)
+            let hidden = NativeImportedHistoryMarks(days: days, marks: true, hidden: true)
+            #expect(hidden.days.isEmpty && hidden.runs.isEmpty)
+        }
+
         private func model(
-            _ days: [NativeOverviewDay], currency: Currency = .eur, locale: Locale = englishLocale, hidden: Bool = false
+            _ days: [NativeOverviewDay], currency: Currency = .eur, locale: Locale = englishLocale,
+            hidden: Bool = false,
+            imported: Set<FinancialDate> = []
         ) -> NativeOverviewChartAccessibility {
-            .init(days: days, currency: currency, locale: locale, hidden: hidden)
+            .init(
+                days: days, currency: currency, locale: locale, hidden: hidden, imported: imported, time: nil,
+                figures: FigureRenderer(selected: false, lifeTime: nil, hidden: hidden, locale: locale))
         }
 
         private func day(
             _ number: Int, spending: String, income: String = "0", currency: Currency = .eur,
-            complete: Bool = true, canSelect: Bool = true, estimated: Bool = false
+            complete: Bool = true, canSelect: Bool = true, estimated: Bool = false, imported: Bool? = nil
         ) throws -> NativeOverviewDay {
             let expense = try ExactQuantity(value: ExactRational(ExactDecimal(spending)), unit: .money(currency))
             let received = try ExactQuantity(value: ExactRational(ExactDecimal(income)), unit: .money(currency))
             return try .init(
                 date: FinancialDate(year: 2026, month: 9, day: number), income: received, expense: expense,
-                netSpending: expense, eventIDs: [], canSelect: canSelect, complete: complete, isEstimated: estimated)
+                netSpending: expense, eventIDs: imported == nil ? [] : [.init()], canSelect: canSelect,
+                complete: complete, isEstimated: estimated, holdsImported: imported == true)
         }
     }
 #endif

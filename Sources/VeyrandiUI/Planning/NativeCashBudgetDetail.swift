@@ -11,6 +11,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeCurrencySession) private var rateSession
+        @Figures private var figures
         @State private var editor: CashBudgetEditorRoute?
         @State private var assignment: CashBudgetAssignmentRoute?
         @State private var use: CashBudgetUseRoute?
@@ -224,7 +225,7 @@
                         if hidden {
                             Text.shell("Amounts are hidden")
                         } else if let balance = account.balance {
-                            Text(verbatim: Localizer(locale: locale).money(balance)).monospacedDigit()
+                            figureText(balance)
                         }
                     } label: {
                         Text(verbatim: account.name)
@@ -283,7 +284,7 @@
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else if let value {
-                    Text(verbatim: (rounded ? "≈ " : "") + Localizer(locale: locale).money(value)).monospacedDigit()
+                    figureText(value, rounded: rounded)
                 } else {
                     Text.shell("Unavailable")
                 }
@@ -291,6 +292,14 @@
                 Text.shell(title)
             }
             .accessibilityElement(children: .combine).accessibilityIdentifier(identifier)
+        }
+        @ViewBuilder private func figureText(_ value: Money, rounded: Bool = false) -> some View {
+            let today = NativeFinancialDay.current(referenceDate)
+            if let today, let time = figures.text(NativeFigure(.dated(value, today), as: .level)) {
+                Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
+            } else {
+                Text(verbatim: (rounded ? "≈ " : "") + Localizer(locale: locale).money(value)).monospacedDigit()
+            }
         }
     }
     extension NativeCashBudgetDetail {

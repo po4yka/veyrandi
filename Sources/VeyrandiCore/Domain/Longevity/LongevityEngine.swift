@@ -19,8 +19,31 @@ public struct LongevityEstimate: Hashable, Sendable {
 }
 
 public enum LongevityEngine: Sendable {
-    public static func choices(for country: String, tables: [LifeTable]) -> [LifeTableChoice] {
-        LifeTableChoice.allCases.filter { choice in tables.contains { $0.country == country && $0.choice == choice } }
+    public static func sources(for country: String, tables: [LifeTable]) -> [LifeTableSource] {
+        LifeTableSource.allCases.filter { source in tables.contains { $0.country == country && $0.source == source } }
+    }
+
+    public static func choices(
+        for country: String, source: LifeTableSource = .unitedNations, tables: [LifeTable]
+    ) -> [LifeTableChoice] {
+        LifeTableChoice.allCases.filter { choice in
+            tables.contains { $0.country == country && $0.source == source && $0.choice == choice }
+        }
+    }
+
+    public static func bases(
+        for country: String, source: LifeTableSource, choice: LifeTableChoice, tables: [LifeTable]
+    ) -> [LifeTableBasis] {
+        LifeTableBasis.allCases.filter { basis in
+            tables.contains { $0.country == country && $0.source == source && $0.choice == choice && $0.basis == basis }
+        }
+    }
+
+    public static func table(for profile: LongevityProfile, in tables: [LifeTable]) -> LifeTable? {
+        tables.first {
+            $0.country == profile.country && $0.choice == profile.choice && $0.source == profile.source
+                && $0.basis == profile.basis
+        }
     }
 
     public static func offeredLevels(
@@ -41,13 +64,13 @@ public enum LongevityEngine: Sendable {
         profile: LongevityProfile?, tables: [LifeTable], models: [LongevityModel], on date: FinancialDate
     ) -> Result<LongevityEstimate, LongevityGap> {
         guard let profile else { return .failure(.noProfile) }
-        guard let table = tables.first(where: { $0.country == profile.country && $0.choice == profile.choice }) else {
-            return .failure(.unsupportedCountry)
-        }
+        guard let table = table(for: profile, in: tables) else { return .failure(.unsupportedCountry) }
         let age = profile.age(on: date)
         guard (0...LifeTable.maximumEntryAge).contains(age) else { return .failure(.ageOutsideTable) }
         let matching = models.filter { $0.isEnabled(for: table) && $0.levels == profile.levels }
-        return .success(Survival(table: table, models: matching, stated: !profile.levels.isEmpty).estimate(from: age))
+        return .success(
+            Survival(table: table, models: matching, stated: !profile.levels.isEmpty, year: date.year).estimate(
+                from: age))
     }
 }
 
@@ -57,6 +80,7 @@ private struct Survival {
     let table: LifeTable
     let models: [LongevityModel]
     let stated: Bool
+    let year: Int
 
     func estimate(from age: Int) -> LongevityEstimate {
         var alive = 1.0
@@ -66,14 +90,15 @@ private struct Survival {
         var limited = false
         var current = age
         let lastModelAge = models.map(\.ages.upperBound).max() ?? age - 1
-        while current < table.openAge || current <= lastModelAge {
+        let lastProjectedAge = table.projection?.years.last.map { age + $0 - year } ?? age - 1
+        while current < table.openAge || current <= lastModelAge || current < lastProjectedAge {
+            let population = table.probability(at: current, year: year + current - age)
             if let model = models.first(where: { $0.ages.contains(current) }) {
-                let population = table.probability(at: current)
                 alive *= 1 - LongevityEngine.adjusted(population, multiplier: model.limitedMultiplier)
                 limited = limited || model.limitedMultiplier != model.multiplier
                 if !used.contains(model) { used.append(model) }
             } else {
-                alive *= 1 - table.probability(at: current)
+                alive *= 1 - population
                 if stated { unadjusted.append(current) }
             }
             current += 1
@@ -82,8 +107,9 @@ private struct Survival {
             }
             if !years.contains(nil) { break }
         }
+        let rate = table.openRate(year: year + current - age)
         let reached = years.enumerated().map { index, value in
-            value ?? current - age + Int((Foundation.log(alive / Self.thresholds[index]) / table.openRate).rounded(.up))
+            value ?? current - age + Int((Foundation.log(alive / Self.thresholds[index]) / rate).rounded(.up))
         }
         let last = age + reached[2] - 1
         if stated, years.contains(nil), last >= current { unadjusted.append(contentsOf: current...last) }

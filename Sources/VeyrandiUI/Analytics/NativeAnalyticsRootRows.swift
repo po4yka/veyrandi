@@ -48,10 +48,12 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
+
+        private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? shell.now) }
 
         private var yearly: NativeSubscriptionPlan? {
-            guard let read = ledger.financialRead, let reporting = currency?.value?.reportingCurrency,
-                let today = NativeFinancialDay.from(referenceDate ?? shell.now)
+            guard let read = ledger.financialRead, let reporting = currency?.value?.reportingCurrency, let today
             else { return nil }
             return NativeSubscriptionPlan.ifAvailable(
                 plans: read.ledger.planning.subscriptions, today: today, reportingCurrency: reporting)
@@ -64,7 +66,10 @@
                     value: ShellRoute.subscriptionCosts(root: .analytics, spaceID: ledger.spaceID.rawValue)
                 ) {
                     LabeledContent {
-                        OverviewAmount(money: yearly.flatMap { $0.isComplete ? $0.total : nil })
+                        let total = yearly.flatMap { $0.isComplete ? $0.total : nil }
+                        OverviewAmount(
+                            money: total,
+                            time: total.flatMap { figures.text($0, on: today, as: .cost) })
                     } label: {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text.shell("Subscriptions a year")
@@ -92,13 +97,19 @@
         let report: NativeAnalyticsReport?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Figures private var figures
 
         private var caption: String? {
             report.map { OverviewPresentation.period($0.covered, locale: locale) }
         }
 
         private var difference: String? {
-            guard !hidden, let report, let money = OverviewPresentation.money(report.difference) else { return nil }
+            guard !hidden, let report else { return nil }
+            if let time = NativeAnalyticsHours.of(report, figures.basis)?.texts(figures)?[2] {
+                let estimated = report.estimate.difference
+                return NativeAnalyticsText.approximate(time, estimated: estimated, locale: locale).shown
+            }
+            guard let money = OverviewPresentation.money(report.difference) else { return nil }
             return NativeAnalyticsText.amount(
                 money, estimated: report.estimate.difference, signed: true, locale: locale)
         }
@@ -108,6 +119,13 @@
                 let money = OverviewPresentation.money(first.amount)
             else { return nil }
             let name = first.name ?? Localizer(locale: locale)("Uncategorized")
+            if let report, let hours = NativeAnalyticsHours.of(report, figures.basis),
+                let time = figures.text(
+                    NativeFigure(.hours(first.isOther ? nil : hours.categories[first.categoryID]), as: .cost))
+            {
+                let amount = NativeAnalyticsText.approximate(time, estimated: first.isEstimated, locale: locale)
+                return "\(name) \(amount.shown)"
+            }
             return "\(name) \(NativeAnalyticsText.amount(money, estimated: first.isEstimated, locale: locale))"
         }
 

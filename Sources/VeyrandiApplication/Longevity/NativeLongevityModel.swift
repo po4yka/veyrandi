@@ -7,6 +7,13 @@ public enum NativeLongevityInvalid: Hashable, Sendable {
     case choice
 }
 
+public enum NativeLifeTableCheck: Hashable, Sendable {
+    case checking
+    case updated(Int)
+    case current
+    case failed
+}
+
 public struct NativeLongevityCount: Hashable, Sendable {
     public let days: Int
     public let calculated: FinancialDate
@@ -18,7 +25,7 @@ public struct NativeLongevityCount: Hashable, Sendable {
 public struct NativeLongevityModel: Sendable {
     public private(set) var record: NativeLongevityRecord
     public private(set) var saveFailed = false
-    public let tables: NativeLifeTables
+    public private(set) var tables: NativeLifeTables
     public let models: [LongevityModel]
     public let healthy: NativeHealthyYears?
     private let store: NativeLongevityStore?
@@ -28,7 +35,7 @@ public struct NativeLongevityModel: Sendable {
         healthy: NativeHealthyYears? = nil
     ) {
         self.store = store
-        self.tables = tables
+        self.tables = Self.withSnapshot(tables, store: store)
         self.models = models
         self.healthy = healthy
         do {
@@ -42,12 +49,16 @@ public struct NativeLongevityModel: Sendable {
     public var profile: LongevityProfile? { Self.profile(of: record) }
 
     private static func profile(of record: NativeLongevityRecord) -> LongevityProfile? {
-        guard let stored = record.profile, let choice = LifeTableChoice(rawValue: stored.choice) else { return nil }
+        guard let stored = record.profile, let choice = LifeTableChoice(rawValue: stored.choice),
+            let source = LifeTableSource(rawValue: stored.source), let basis = LifeTableBasis(rawValue: stored.basis)
+        else { return nil }
         var levels: [LongevityFactor: String] = [:]
         for (name, level) in stored.levels {
             if let factor = LongevityFactor(rawValue: name) { levels[factor] = level }
         }
-        return LongevityProfile(country: stored.country, birthYear: stored.birthYear, choice: choice, levels: levels)
+        return LongevityProfile(
+            country: stored.country, birthYear: stored.birthYear, choice: choice, source: source, basis: basis,
+            levels: levels)
     }
 
     public func estimate(on date: FinancialDate) -> Result<LongevityEstimate, LongevityGap> {
@@ -59,30 +70,39 @@ public struct NativeLongevityModel: Sendable {
             profile: profile, lifeTables: tables.tables, healthyTables: healthy?.tables ?? [], on: date)
     }
 
-    public func choices(for country: String) -> [LifeTableChoice] {
-        LongevityEngine.choices(for: country, tables: tables.tables)
+    public func sources(for country: String) -> [LifeTableSource] {
+        LongevityEngine.sources(for: country, tables: tables.tables)
     }
 
-    public func invalid(
-        country: String, birthYear: Int, choice: LifeTableChoice, on date: FinancialDate
-    ) -> NativeLongevityInvalid? {
-        guard !country.isEmpty else { return .country }
-        let offered = choices(for: country)
-        guard offered.isEmpty || offered.contains(choice) else { return .choice }
-        let age = LongevityProfile(country: country, birthYear: birthYear, choice: choice).age(on: date)
-        guard (0...LifeTable.maximumEntryAge).contains(age) else { return .birthYear }
+    public func choices(for country: String, source: LifeTableSource = .unitedNations) -> [LifeTableChoice] {
+        LongevityEngine.choices(for: country, source: source, tables: tables.tables)
+    }
+
+    public func bases(for country: String, source: LifeTableSource, choice: LifeTableChoice) -> [LifeTableBasis] {
+        LongevityEngine.bases(for: country, source: source, choice: choice, tables: tables.tables)
+    }
+
+    private func invalid(_ profile: LongevityProfile, on date: FinancialDate) -> NativeLongevityInvalid? {
+        guard !profile.country.isEmpty else { return .country }
+        let offeredSources = sources(for: profile.country)
+        guard offeredSources.isEmpty || offeredSources.contains(profile.source) else { return .choice }
+        let offered = choices(for: profile.country, source: profile.source)
+        guard offered.isEmpty || offered.contains(profile.choice) else { return .choice }
+        let offeredBases = bases(for: profile.country, source: profile.source, choice: profile.choice)
+        guard offeredBases.isEmpty || offeredBases.contains(profile.basis) else { return .choice }
+        guard (0...LifeTable.maximumEntryAge).contains(profile.age(on: date)) else { return .birthYear }
         return nil
     }
 
-    public mutating func save(
-        country: String, birthYear: Int, choice: LifeTableChoice, now: Date, zone: TimeZone
-    ) -> NativeLongevityInvalid? {
+    public mutating func save(_ profile: LongevityProfile, now: Date, zone: TimeZone) -> NativeLongevityInvalid? {
         guard let today = Self.day(now, in: zone) else { return .birthYear }
-        if let invalid = invalid(country: country, birthYear: birthYear, choice: choice, on: today) { return invalid }
-        let profile = NativeLongevityRecord.Profile(country: country, birthYear: birthYear, choice: choice)
+        if let invalid = invalid(profile, on: today) { return invalid }
+        let stored = NativeLongevityRecord.Profile(
+            country: profile.country, birthYear: profile.birthYear, choice: profile.choice, source: profile.source,
+            basis: profile.basis)
         var next = record
-        if next.profile != profile { next.count = nil }
-        next.profile = profile
+        if next.profile != stored { next.count = nil }
+        next.profile = stored
         next.offerAnswered = true
         write(Self.counted(next, estimate: estimate(of: next, on: today), today: today, zone: zone))
         return nil
@@ -195,6 +215,43 @@ public struct NativeLongevityModel: Sendable {
         } catch {
             NativeFailureLog.record("life-time profile save", error)
             saveFailed = true
+        }
+    }
+}
+
+extension NativeLongevityModel {
+    public mutating func retrieve(_ response: Data, now: Date, zone: TimeZone) -> NativeLifeTableCheck {
+        guard let today = Self.day(now, in: zone) else { return .failed }
+        let release: NativeEurostatRelease
+        do {
+            release = try NativeEurostatRelease(data: response, retrieved: today)
+        } catch {
+            NativeFailureLog.record("life table retrieval", error)
+            return .failed
+        }
+        let merged = tables.merging(release.tables)
+        guard merged.changed > 0 else { return .current }
+        do {
+            try store?.saveSnapshot(.init(retrieved: today, response: response))
+        } catch {
+            NativeFailureLog.record("life table snapshot save", error)
+            return .failed
+        }
+        tables = merged.tables
+        refresh(now: now, zone: zone)
+        return .updated(merged.changed)
+    }
+
+    private static func withSnapshot(_ tables: NativeLifeTables, store: NativeLongevityStore?) -> NativeLifeTables {
+        do {
+            guard let snapshot = try store?.loadSnapshot() else { return tables }
+            return tables.merging(
+                try NativeEurostatRelease(data: snapshot.response, retrieved: snapshot.retrieved).tables
+            )
+            .tables
+        } catch {
+            NativeFailureLog.record("life table snapshot load", error)
+            return tables
         }
     }
 }

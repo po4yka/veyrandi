@@ -3,7 +3,7 @@ public import Foundation
 import Security
 public import VeyrandiCore
 
-public enum NativePersonalAPIError: Error, Hashable, Sendable { case unknown, expired, revoked, scope }
+public enum NativePersonalAPIError: Error, Hashable, Sendable { case unknown, expired, revoked, scope, book }
 
 public enum NativePersonalAPIScope: String, Codable, Hashable, Sendable, CaseIterable {
     case read, readAndAdd, readAndPropose, readAndEdit
@@ -38,7 +38,11 @@ public struct NativePersonalAPIIssued: Hashable, Sendable {
 
 public struct NativePersonalAPIStore: Sendable {
     let url: URL
-    public init(url: URL) { self.url = url }
+    public let seal: NativeAutomationSeal?
+    public init(url: URL, seal: NativeAutomationSeal? = nil) {
+        self.url = url
+        self.seal = seal
+    }
 
     public func grants() -> [NativePersonalAPIGrant] {
         do {
@@ -56,14 +60,18 @@ public struct NativePersonalAPIStore: Sendable {
 
     private func stored() throws -> [NativePersonalAPIGrant] {
         guard FileManager.default.fileExists(atPath: url.path) else { return [] }
-        return try JSONDecoder().decode([NativePersonalAPIGrant].self, from: Data(contentsOf: url))
+        let file = { try Data(contentsOf: url) }
+        return try JSONDecoder().decode(
+            [NativePersonalAPIGrant].self, from: seal?.openLatest(as: Self.purpose, read: file) ?? file())
     }
 
     public func issue(
         name: String, scope: NativePersonalAPIScope, lifetime: NativePersonalAPILifetime, book: UUID? = nil,
         at instant: Date
     ) throws -> NativePersonalAPIIssued {
-        guard let label = DomainText.label(name, maximumLength: 60) else {
+        guard let label = DomainText.label(name, maximumLength: LedgerEventOrigin.agentLimit),
+            label.utf8.count <= LedgerEventOrigin.agentBytes
+        else {
             throw DomainValidationError.invalidValue("grant name")
         }
         var bytes = [UInt8](repeating: 0, count: 32)
@@ -149,7 +157,13 @@ public struct NativePersonalAPIStore: Sendable {
         var coordinationError: NSError?
         var outcome: Result<Void, any Error>?
         NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: &coordinationError) { _ in
-            outcome = Result { try write(edit(stored())) }
+            outcome = Result {
+                do {
+                    try write(edit(stored()))
+                } catch NativeAutomationSealError.invalid {
+                    try write(edit([]))
+                }
+            }
         }
         if let coordinationError { throw coordinationError }
         guard let outcome else { throw CocoaError(.fileWriteUnknown) }
@@ -158,9 +172,13 @@ public struct NativePersonalAPIStore: Sendable {
 
     private func write(_ grants: [NativePersonalAPIGrant]) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(grants).write(to: url, options: [.atomic, .completeFileProtection])
+        let payload = try JSONEncoder().encode(grants)
+        let save = { (bytes: Data) in try bytes.write(to: url, options: [.atomic, .completeFileProtection]) }
+        if let seal { try seal.replace(payload, as: Self.purpose, write: save) } else { try save(payload) }
         try exclude(url)
     }
+
+    private static let purpose = "grants"
 }
 
 public struct NativePersonalAPIRecord: Hashable, Sendable, Codable {

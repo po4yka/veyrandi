@@ -72,7 +72,10 @@ struct NativeAgentScenarioTests {
         let issued = try fixture.grants.issue(
             name: "Second agent", scope: .readAndEdit, lifetime: .days(1), book: fixture.space.rawValue,
             at: NativeAgentFixture.instant)
-        let stored = try String(contentsOf: fixture.folder.appending(path: "api-grants.json"), encoding: .utf8)
+        let stored = try #require(
+            String(
+                bytes: try Data(contentsOf: fixture.folder.appending(path: "api-grants.json")).dropFirst(32),
+                encoding: .utf8))
         let digests = stored.matches(of: try Regex("[0-9a-f]{64}")).map { String(stored[$0.range]) }
         #expect(!digests.isEmpty)
         let secrets = [issued.token, fixture.grant.uuidString, issued.grant.id.uuidString] + digests

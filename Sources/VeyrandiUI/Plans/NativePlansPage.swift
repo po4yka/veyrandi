@@ -232,7 +232,7 @@
                     Text.shell("You have \(summary.count) plans.")
                 } else {
                     LabeledContent {
-                        NativePlanAmount(value: summary.estimated)
+                        NativePlanAmount(value: summary.estimated, meaning: .cost)
                     } label: {
                         Text.shell("Estimated total")
                     }
@@ -263,7 +263,7 @@
 
         private func summaryFigure(_ title: LocalizedStringKey, _ value: Money) -> some View {
             LabeledContent {
-                NativePlanAmount(value: value)
+                NativePlanAmount(value: value, meaning: .cost)
             } label: {
                 Text.shell(title)
             }
@@ -275,7 +275,7 @@
                     HStack(alignment: .firstTextBaseline) {
                         Text(verbatim: plan.name)
                         Spacer()
-                        if let cash { NativePlanAmount(value: cash) }
+                        if let cash { NativePlanAmount(value: cash, meaning: .cost) }
                     }
                     Group {
                         if view == .waiting, let wait = waits[plan.id] {

@@ -1,10 +1,10 @@
-# Spec Delta
+# agent-history-import Specification
 
 ## Purpose
 
 Let a local agent bring the earlier financial history of a person, from statements and messages, into the personal book as marked AI-handled history that the person reviews, so that analytics has past periods and the account balances stay exact.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: History enters through a staged import
 
@@ -40,9 +40,19 @@ An import SHALL declare each source with a kind (statement, message, receipt, or
 - **WHEN** a row holds a quote of 201 characters
 - **THEN** the row is not staged and its state names the quote field and the limit
 
+#### Scenario: Text over the byte limit
+
+- **WHEN** a row holds a quote, payee, note, reference, or second account of a transfer of few characters with many combining marks, and the text has more UTF-8 bytes than the limit of its field (quote 800, payee 400, note 2,000, reference 400, second account 240)
+- **THEN** the row is not staged and its state names the field and the limit in bytes
+
+#### Scenario: Declaration over the byte limit
+
+- **WHEN** a call declares a source label of more than 240 bytes, or a planned key of more than 240 bytes or a planned name of more than 160 bytes
+- **THEN** the call fails, and the failure names the field and the limit in bytes
+
 ### Requirement: Rows are valid one by one
 
-A stage call SHALL stage each valid row and SHALL return the state of each row: staged, possible duplicate, or not staged with the field and the reason. An invalid row SHALL NOT stop the valid rows of the call. A row SHALL hold a date, a kind (expense, income, or transfer), an amount as a decimal string, a currency, and an account.
+A stage call SHALL stage each valid row and SHALL return the state of each row: staged, possible duplicate, or not staged with the field and the reason. An invalid row SHALL NOT stop the valid rows of the call. A row SHALL hold a date, a kind (expense, income, refund, or transfer), an amount as a decimal string, a currency, and an account.
 
 #### Scenario: One invalid row among valid rows
 
@@ -59,6 +69,12 @@ A stage call SHALL stage each valid row and SHALL return the state of each row: 
 
 - **WHEN** a row names a category that the book and the import plan do not hold
 - **THEN** the row is not staged and its state names the category field
+
+#### Scenario: Refund row
+
+- **WHEN** a row has the kind refund
+- **THEN** the row is staged
+- **AND** the balance check counts its amount as money into its account
 
 ### Requirement: History ends where the account balance starts
 
@@ -317,3 +333,19 @@ On revision 2026-07-28 the server SHALL offer a history import skill to a client
 
 - **WHEN** a client that declares the Skills extension lists the skills
 - **THEN** the reply holds the history import skill with its size and digest
+
+### Requirement: A refund row becomes an unlinked refund
+
+Approval SHALL add a refund row as a record with one refund component and a positive movement into its account. A category of a refund row SHALL be an expense category; a planned category that only refund and expense rows use SHALL be an expense category. The record SHALL have no link to a purchase. A refund row SHALL NOT be a possible duplicate of an expense or an income with the same account, date, and amount.
+
+#### Scenario: Refund of a purchase
+
+- **WHEN** the person approves an import that holds an expense of 21.00 and a refund of 21.00 in the planned category Books
+- **THEN** the book holds an expense record and a refund record with the category Books
+- **AND** Books is an expense category
+- **AND** the refund record has no link to a purchase
+
+#### Scenario: Refund and expense on the same day
+
+- **WHEN** a refund row and an expense row have the same account, date, and amount
+- **THEN** both rows are staged, and neither is a possible duplicate

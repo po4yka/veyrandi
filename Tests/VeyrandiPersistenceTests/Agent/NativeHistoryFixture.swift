@@ -18,9 +18,12 @@ extension NativeAgentFixture {
     ) async throws -> LedgerCommand? {
         let decision = NativeHistoryDecision(
             state: .approved, resolvedAt: Self.instant, excludedRows: excludedRows, includedRows: includedRows)
-        return try await book.imports.approve(
-            try #require(UUID(uuidString: id)), decision: decision, repository: repository, device: Self.device,
+        let uuid = try #require(UUID(uuidString: id))
+        let rows = try await book.imports.approve(
+            uuid, decision: decision, repository: repository, device: Self.device,
             timeZone: try #require(TimeZone(identifier: "UTC")))
+        try await book.imports.add(uuid, repository: repository)
+        return rows
     }
 
     func ledger() async throws -> LedgerBook { try await repository.read(spaceID: space).ledger }

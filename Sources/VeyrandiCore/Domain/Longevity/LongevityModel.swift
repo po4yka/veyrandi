@@ -9,12 +9,19 @@ public struct LongevityProfile: Hashable, Sendable {
     public let country: String
     public let birthYear: Int
     public let choice: LifeTableChoice
+    public let source: LifeTableSource
+    public let basis: LifeTableBasis
     public let levels: [LongevityFactor: String]
 
-    public init(country: String, birthYear: Int, choice: LifeTableChoice, levels: [LongevityFactor: String] = [:]) {
+    public init(
+        country: String, birthYear: Int, choice: LifeTableChoice, source: LifeTableSource = .unitedNations,
+        basis: LifeTableBasis = .period, levels: [LongevityFactor: String] = [:]
+    ) {
         self.country = country
         self.birthYear = birthYear
         self.choice = choice
+        self.source = source
+        self.basis = basis
         self.levels = levels
     }
 

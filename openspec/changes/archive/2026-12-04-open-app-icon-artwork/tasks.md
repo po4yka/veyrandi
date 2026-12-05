@@ -1,0 +1,2 @@
+- [x] 1.1 Change the `application-icon` requirements in the delta spec; `./tools/openspec.sh validate open-app-icon-artwork --strict --no-interactive` passes.
+- [x] 1.2 Record the owner decision of 2026-12-04 in `docs/design/spec/03-information-architecture.md` and in `docs/design/decision-log.md`; the text and the links are reviewed and `git diff --check` reports nothing.

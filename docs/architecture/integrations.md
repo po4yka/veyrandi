@@ -142,11 +142,12 @@ in a file can carry instructions to an agent that holds write tools. The review
 of each import on the Mac is the control. The app masks long digit runs in a
 quote.
 
-The tools, the staging, and the approval operation of the store are
-implemented. The Mac review page that calls the approval, the addition in parts
-of at most 500 events with a continue action, the removal of an import, and the
-imported-history mark of analytics are planned in the OpenSpec change
-`add-agent-history-import`.
+The tools, the staging, the approval operation of the store, the Mac review
+page that calls the approval, the addition in parts of at most 500 events with a
+continue action, the removal of an import, and the imported-history mark of
+analytics are implemented. The
+[agent history import specification](../../openspec/specs/agent-history-import/spec.md)
+owns this behavior.
 
 ## Durable pages and complete change batches
 

@@ -7,7 +7,7 @@
   "ai-sparkle-symbol": {},
   "approx-space": {
     "App": 1,
-    "Sources/VeyrandiUI": 7
+    "Sources/VeyrandiUI": 6
   },
   "audio-file-write": {},
   "color-picker": {},
@@ -94,7 +94,7 @@
   "spacing-scale": {
     "App": 1,
     "Mac": 7,
-    "Sources/VeyrandiUI": 161,
+    "Sources/VeyrandiUI": 160,
     "Widgets": 17
   },
   "static-shared": {

@@ -127,12 +127,18 @@ public enum LumenFigureParts {
         var size: Size = .card
         var signed = false
         var estimated = false
+        var time: (shown: String, spoken: String)?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
-            if let currency = money?.currency ?? currency, money != nil || hidden {
+            if let time, !hidden {
+                Text(verbatim: time.shown)
+                    .font(wholeFont).tracking(size == .hero ? -1.6 : 0).foregroundStyle(Color.primary)
+                    .fittedLumenFigure()
+                    .accessibilityLabel(Text(verbatim: time.spoken))
+            } else if let currency = money?.currency ?? currency, money != nil || hidden {
                 let figure = LumenFigureParts.parts(
                     money, currency: currency, hidden: hidden, signed: signed, locale: locale)
                 let parts = estimated && !hidden ? LumenFigureParts.estimate(figure) : figure

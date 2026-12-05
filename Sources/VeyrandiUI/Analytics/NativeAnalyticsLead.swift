@@ -11,6 +11,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(ShellState.self) private var shell
+        @Figures private var figures
 
         private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? shell.now) }
         private var scope: NativeAnalyticsScope? {
@@ -40,11 +41,16 @@
 
         @ViewBuilder private func figures(_ scope: NativeAnalyticsScope, today: FinancialDate) -> some View {
             if let report = session.report {
+                let block = NativeAnalyticsHours.of(report, figures.basis)?.spectrum(report.categories, figures)
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("Expense").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                     LumenMoneyText(
                         money: OverviewPresentation.money(report.expense), currency: currency?.value?.reportingCurrency,
-                        size: .hero, estimated: report.estimate.expense
+                        size: .hero, estimated: report.estimate.expense,
+                        time: block.map {
+                            NativeAnalyticsText.approximate(
+                                $0.total, estimated: report.estimate.expense, locale: locale)
+                        }
                     )
                     .accessibilityIdentifier("native.analytics.expense")
                     Text(
@@ -53,7 +59,13 @@
                     )
                     .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                     .accessibilityIdentifier("native.analytics.caption")
-                    NativeAnalyticsSpectrum(categories: report.categories).padding(.top, 12)
+                    if session.holdsImportedHistory, session.input?.includesImported == false {
+                        Text.shell("Without imported history")
+                            .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                            .accessibilityIdentifier("native.analytics.withoutImportedHistory")
+                    }
+                    if report.holdsImported { NativeImportedHistoryLine() }
+                    NativeAnalyticsSpectrum(categories: report.categories, block: block).padding(.top, 12)
                 }
             } else if session.failed {
                 Text.shell("The report could not be calculated. Check its source and period.")
@@ -74,15 +86,20 @@
 
     struct NativeAnalyticsSpectrum: View {
         let categories: [NativeOverviewCategory]
+        var block: NativeAnalyticsTimeBlock?
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+
+        static func groups(_ categories: [NativeOverviewCategory]) -> [NativeOverviewCategory] {
+            NativeOverviewProjection.chartCategoriesIfAvailable(categories) ?? Array(categories.prefix(5))
+        }
 
         private var grouped: [NativeOverviewCategory]? {
             NativeOverviewProjection.chartCategoriesIfAvailable(categories)
         }
 
-        private var groups: [NativeOverviewCategory] { grouped ?? Array(categories.prefix(5)) }
+        private var groups: [NativeOverviewCategory] { Self.groups(categories) }
 
         private var state: LumenSpectrumState {
             let groups = groups
@@ -116,8 +133,12 @@
             _ category: NativeOverviewCategory, state: LumenSpectrumState
         ) -> LumenSpectrumPart<NativeOverviewCategoryKey> {
             let money = category.complete ? OverviewPresentation.money(category.amount) : nil
+            let time = block?.parts[category.selectionKey].map {
+                NativeAnalyticsText.approximate($0, estimated: category.isEstimated, locale: locale).shown
+            }
             let amount =
-                money.map {
+                time
+                ?? money.map {
                     NativeAnalyticsText.amount(
                         $0, estimated: category.isEstimated, signed: state == .negative, locale: locale)
                 } ?? Localizer(locale: locale)("Unavailable")
@@ -136,6 +157,65 @@
             case .uncategorized: shell.open(.analytics(.categoryRecords(categoryID: nil, filtered: false)))
             case .other: shell.open(.analytics(.categories))
             }
+        }
+    }
+
+    struct NativeAnalyticsTimeBlock {
+        let total: (shown: String, spoken: String)
+        let parts: [NativeOverviewCategoryKey: (shown: String, spoken: String)]
+    }
+
+    struct NativeAnalyticsHours {
+        let income: ExactRational?
+        let expense: ExactRational?
+        let categories: [EntityID<VeyrandiCore.Category>?: ExactRational]
+
+        var difference: ExactRational? { NativeLifeTime.difference(income, expense) }
+
+        init(_ parts: [NativeLifeTimePart], incomeComplete: Bool, expenseComplete: Bool, basis: NativeLifeTime) {
+            let flow = basis.flow(parts)
+            income = incomeComplete ? flow.income : nil
+            expense = expenseComplete ? flow.expense : nil
+            categories = expenseComplete ? flow.categories : [:]
+        }
+
+        static func of(_ report: NativeAnalyticsReport, _ basis: NativeLifeTime?) -> Self? {
+            basis.map {
+                .init(
+                    report.life.parts, incomeComplete: report.life.incomeComplete,
+                    expenseComplete: report.life.expenseComplete, basis: $0)
+            }
+        }
+
+        static func of(
+            _ report: NativeAnalyticsReport, period: FinancialDateRange, _ basis: NativeLifeTime?
+        ) -> Self? {
+            basis.map {
+                .init(
+                    report.life.parts.filter { period.start <= $0.date && $0.date <= period.end },
+                    incomeComplete: report.life.incomeComplete, expenseComplete: report.life.expenseComplete,
+                    basis: $0)
+            }
+        }
+
+        func texts(_ figures: FigureRenderer) -> [(shown: String, spoken: String)]? {
+            figures.texts([
+                NativeFigure(.hours(income), as: .income), NativeFigure(.hours(expense), as: .cost),
+                NativeFigure(.hours(difference), as: .change),
+            ])
+        }
+
+        func spectrum(_ categories: [NativeOverviewCategory], _ figures: FigureRenderer) -> NativeAnalyticsTimeBlock? {
+            let groups = NativeAnalyticsSpectrum.groups(categories)
+            let named = Set(groups.filter { !$0.isOther }.map(\.categoryID))
+            let shown = groups.filter(\.complete)
+            let rest = self.categories.filter { !named.contains($0.key) }.values
+            let other = rest.isEmpty ? nil : rest.reduce(ExactRational?.some(.zero)) { NativeLifeTime.sum($0, $1) }
+            let parts = shown.map { $0.isOther ? other : self.categories[$0.categoryID] }
+            let all = [expense] + parts
+            guard let texts = figures.texts(all.map { NativeFigure(.hours($0), as: .cost) }) else { return nil }
+            let keyed = zip(shown.map(\.selectionKey), texts.dropFirst())
+            return NativeAnalyticsTimeBlock(total: texts[0], parts: Dictionary(keyed) { first, _ in first })
         }
     }
 
@@ -165,6 +245,13 @@
 
         static func amount(_ money: Money, estimated: Bool, signed: Bool = false, locale: Locale) -> String {
             (estimated ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(money, signed: signed)
+        }
+
+        static func approximate(
+            _ time: (shown: String, spoken: String), estimated: Bool, locale: Locale
+        ) -> (shown: String, spoken: String) {
+            guard estimated else { return time }
+            return ("≈\u{00A0}" + time.shown, Localizer(locale: locale)("About \(time.spoken)"))
         }
 
         static func sentence(_ comparison: NativeAnalyticsWeekComparison, locale: Locale) -> String {

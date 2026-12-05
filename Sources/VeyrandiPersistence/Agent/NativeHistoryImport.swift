@@ -1,8 +1,9 @@
 public import Foundation
+import VeyrandiCore
 
 public struct NativeHistoryImport: Codable, Hashable, Sendable, Identifiable {
     public enum State: String, Codable, Hashable, Sendable {
-        case open, submitted, approved, rejected
+        case open, submitted, approved, partlyAdded, added, rejected, removed
     }
 
     public struct Source: Codable, Hashable, Sendable {
@@ -57,6 +58,8 @@ public struct NativeHistoryRow: Codable, Hashable, Sendable {
 
     public var key: String { Self.key(source, reference) }
 
+    var isIncoming: Bool { kind == "income" || kind == "refund" }
+
     static func key(_ source: String, _ reference: String) -> String { "\(source)\u{1F}\(reference)" }
 }
 
@@ -74,16 +77,29 @@ public struct NativeHistoryDecision: Codable, Hashable, Sendable {
     public var excludedRows: Set<String>
     public var excludedSources: Set<String>
     public var includedRows: Set<String>
+    public var categories: [String: String]
+    public internal(set) var parts = 0
 
     public init(
         state: NativeHistoryImport.State, resolvedAt: Date, excludedRows: Set<String> = [],
-        excludedSources: Set<String> = [], includedRows: Set<String> = []
+        excludedSources: Set<String> = [], includedRows: Set<String> = [], categories: [String: String] = [:]
     ) {
         self.state = state
         self.resolvedAt = resolvedAt
         self.excludedRows = excludedRows
         self.excludedSources = excludedSources
         self.includedRows = includedRows
+        self.categories = categories
+    }
+
+    func corrected(_ row: NativeHistoryRow) -> NativeHistoryRow {
+        guard let category = categories[row.key] else { return row }
+        return NativeHistoryRow(
+            source: row.source, reference: row.reference, date: row.date, kind: row.kind, amount: row.amount,
+            currency: row.currency, account: row.account, toAccount: row.toAccount,
+            category: category.isEmpty ? nil : category, payee: row.payee, note: row.note, quote: row.quote,
+            inferred: row.inferred.filter { $0 != LedgerEventImport.Field.category.rawValue },
+            allowDuplicate: row.allowDuplicate)
     }
 }
 

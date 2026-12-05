@@ -7,9 +7,13 @@
     struct NativeSubscriptionWhatIfResult: View {
         let result: NativeSubscriptionWhatIf
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-        private var text: NativeSubscriptionCostText { .init(locale: locale) }
+        private var text: NativeSubscriptionCostText {
+            .init(locale: locale, figures: figures, today: NativeFinancialDay.current(referenceDate))
+        }
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
@@ -31,7 +35,7 @@
             .animation(reduceMotion ? nil : Motion.settle(), value: result)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: text.whatIfLabel(result)))
-            .accessibilityValue(Text(verbatim: text.whatIfHeadline(result)))
+            .accessibilityValue(Text(verbatim: text.whatIfHeadline(result, spoken: true)))
             .accessibilityIdentifier("native.chart.whatIf")
         }
 
@@ -47,6 +51,8 @@
         let outlined: Bool
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var scheme
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
 
         private static let height: CGFloat = 12
         private static let outline: CGFloat = 2
@@ -58,7 +64,9 @@
                 HStack(alignment: .firstTextBaseline) {
                     title.font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                     Spacer(minLength: 8)
-                    OverviewAmount(money: money)
+                    OverviewAmount(
+                        money: money,
+                        time: figures.text(money, on: NativeFinancialDay.current(referenceDate), as: .cost))
                 }
                 track
             }
@@ -89,8 +97,12 @@
         let rows: [NativeSubscriptionPlanRow]
         @Binding var excluded: Set<EntityID<Subscription>>
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
 
-        private var text: NativeSubscriptionCostText { .init(locale: locale) }
+        private var text: NativeSubscriptionCostText {
+            .init(locale: locale, figures: figures, today: NativeFinancialDay.current(referenceDate))
+        }
 
         var body: some View {
             ForEach(rows) { row in

@@ -226,6 +226,24 @@ records and indicate missing or stale valuation/rate inputs.
   12 months, planned: €787.44". The chart has no key sentence (Simplicity standard,
   section 1). A planned value keeps the word Planned in
   its text. An estimated value carries "≈" (Number display, section 2).
+- **Owner decision (2026-12-04):** a column of a period that holds records of a
+  history import is hollow: an outline in the series color with a faint fill of
+  that color, on its usual track. A thin bracket above each run of hollow columns
+  carries the direct label "Imported" (RU "Импорт") in the label color. A compact
+  tile marks only its chart and has no word for it. The accessible value of a
+  marked value says "imported history". A period with no imported records, and
+  each value when the person excludes imported history, has no mark. A page
+  whose values have no column states the history in words: when its period holds
+  imported records, the line "Includes imported history" (RU "С импортированной
+  историей") in the secondary label color is under the period, on the Analytics
+  lead and on the Cash flow, Categories, and Week-over-week pages. It pairs with
+  the line "Without imported history". The spectrum, the share strip, and the
+  period comparison line do not change. In Analytics, only the day chart of the
+  Cash flow page has the hollow columns, and the label "Imported" is shown once,
+  over the longest run; the same chart on Overview has no mark, because Overview
+  always counts imported history. The
+  [history import design](../../../openspec/changes/archive/2026-12-04-add-agent-history-import/design.md)
+  has the compared forms.
 - A period comparison shows cumulative expense lines on one day-of-month axis.
   The complete earlier period is a thin, solid, neutral line. The current period is
   a heavier solid line in the palette tint up to today, with an end dot at today. A

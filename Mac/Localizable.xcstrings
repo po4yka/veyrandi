@@ -1,6 +1,68 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%lld of %lld": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld из %lld"
+          }
+        }
+      }
+    },
+    "%lld rows": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld row"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld rows"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld строки"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld строк"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld строка"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld строки"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "1 year": {
       "localizations": {
         "ru": {
@@ -61,6 +123,26 @@
         }
       }
     },
+    "Add %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить %@"
+          }
+        }
+      }
+    },
+    "Added": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавлено"
+          }
+        }
+      }
+    },
     "After": {
       "localizations": {
         "ru": {
@@ -87,6 +169,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сумма"
+          }
+        }
+      }
+    },
+    "An agent prepares your earlier records from statements and messages. You review them before they are added.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Агент готовит ваши прошлые записи из выписок и сообщений. Вы проверяете их до того, как они будут добавлены."
           }
         }
       }
@@ -127,6 +219,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Позиция актива"
+          }
+        }
+      }
+    },
+    "Balance differs by": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Баланс расходится на"
+          }
+        }
+      }
+    },
+    "Balance matches": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Баланс сходится"
           }
         }
       }
@@ -181,12 +293,32 @@
         }
       }
     },
+    "Cannot be added": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нельзя добавить"
+          }
+        }
+      }
+    },
     "Capital snapshot": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Снимок капитала"
+          }
+        }
+      }
+    },
+    "Capital values": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Значения капитала"
           }
         }
       }
@@ -221,12 +353,12 @@
         }
       }
     },
-    "Changes of up to 20 entries apply at once. Larger changes wait for your review.": {
+    "Changes of up to 20 entries apply at once, up to 100 entries in an hour. Others wait for your review.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изменения до 20 записей применяются сразу. Более крупные ждут вашей проверки."
+            "value": "Изменения до 20 записей применяются сразу, не больше 100 записей в час. Остальные ждут вашей проверки."
           }
         }
       }
@@ -261,6 +393,16 @@
         }
       }
     },
+    "Continue": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить"
+          }
+        }
+      }
+    },
     "Copy": {
       "localizations": {
         "ru": {
@@ -277,6 +419,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скопировать команду для %@"
+          }
+        }
+      }
+    },
+    "Copy the recovery kit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать комплект восстановления"
+          }
+        }
+      }
+    },
+    "Copy the request": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать запрос"
           }
         }
       }
@@ -501,12 +663,82 @@
         }
       }
     },
+    "History import": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импорт истории"
+          }
+        }
+      }
+    },
+    "Import history": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импорт истории"
+          }
+        }
+      }
+    },
+    "Import history…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импортировать историю…"
+          }
+        }
+      }
+    },
+    "Import my history into Veyrandi from the folder that I name and submit it for my review.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импортируй мою историю в Veyrandi из папки, которую я назову, и отправь её на мою проверку."
+          }
+        }
+      }
+    },
+    "Included by the agent": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включено агентом"
+          }
+        }
+      }
+    },
+    "Inferred": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предположено"
+          }
+        }
+      }
+    },
     "Item": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Элемент"
+          }
+        }
+      }
+    },
+    "Its records move to the trash. You can restore them for 30 days.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Его записи переходят в корзину. Их можно восстановить в течение 30 дней."
           }
         }
       }
@@ -581,6 +813,16 @@
         }
       }
     },
+    "Message": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сообщение"
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "ru": {
@@ -617,6 +859,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нет доступных счетов"
+          }
+        }
+      }
+    },
+    "No balance check": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет проверки баланса"
+          }
+        }
+      }
+    },
+    "No category": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без категории"
           }
         }
       }
@@ -681,6 +943,16 @@
         }
       }
     },
+    "Other": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другое"
+          }
+        }
+      }
+    },
     "Outdated": {
       "localizations": {
         "ru": {
@@ -701,12 +973,52 @@
         }
       }
     },
+    "Partly added": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавлено частично"
+          }
+        }
+      }
+    },
+    "Period": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Период"
+          }
+        }
+      }
+    },
     "Place": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Место"
+          }
+        }
+      }
+    },
+    "Possible duplicate": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возможный дубликат"
+          }
+        }
+      }
+    },
+    "Possible duplicate of %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возможный дубликат: %@"
           }
         }
       }
@@ -731,12 +1043,32 @@
         }
       }
     },
+    "QR code of the recovery kit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-код комплекта восстановления"
+          }
+        }
+      }
+    },
     "Read": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Чтение"
+          }
+        }
+      }
+    },
+    "Receipt": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чек"
           }
         }
       }
@@ -801,6 +1133,26 @@
         }
       }
     },
+    "Remove": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить"
+          }
+        }
+      }
+    },
+    "Remove this import?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить этот импорт?"
+          }
+        }
+      }
+    },
     "Removed": {
       "localizations": {
         "ru": {
@@ -817,6 +1169,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Повторяющийся платёж"
+          }
+        }
+      }
+    },
+    "Request for the agent": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запрос для агента"
           }
         }
       }
@@ -891,6 +1253,16 @@
         }
       }
     },
+    "Rows to add": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Строки к добавлению"
+          }
+        }
+      }
+    },
     "Rule": {
       "localizations": {
         "ru": {
@@ -917,6 +1289,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сохраните комплект восстановления в безопасном месте. Он понадобится, чтобы открыть книгу на другом устройстве."
+          }
+        }
+      }
+    },
+    "Scan this code in Veyrandi on your iPhone, in Join with a recovery kit.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отсканируйте этот код в Veyrandi на iPhone, в разделе «Подключить по ключу восстановления»."
           }
         }
       }
@@ -961,6 +1343,36 @@
         }
       }
     },
+    "make an agent token": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "создать токен агента"
+          }
+        }
+      }
+    },
+    "show the book": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "показать книгу"
+          }
+        }
+      }
+    },
+    "show the recovery kit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "показать комплект восстановления"
+          }
+        }
+      }
+    },
     "Sign in to iCloud and try again.": {
       "localizations": {
         "ru": {
@@ -977,6 +1389,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось прочитать некоторые записи в iCloud."
+          }
+        }
+      }
+    },
+    "Statement": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выписка"
           }
         }
       }
@@ -1027,6 +1449,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Агент читает эту книгу и не может её менять."
+          }
+        }
+      }
+    },
+    "The agent sends the files you give it and the book data it reads to its model provider.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Агент отправляет провайдеру своей модели файлы, которые вы ему даёте, и данные книги, которые он читает."
           }
         }
       }
@@ -1091,6 +1523,16 @@
         }
       }
     },
+    "The import could not be read.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать импорт."
+          }
+        }
+      }
+    },
     "This book cannot be rebuilt from its command history.": {
       "localizations": {
         "ru": {
@@ -1127,6 +1569,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Токен показывается только сейчас."
+          }
+        }
+      }
+    },
+    "Transfers": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переводы"
           }
         }
       }

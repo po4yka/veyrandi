@@ -4,27 +4,35 @@ import UIKit
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiIntegrations
+import WidgetKit
 
 @MainActor
 final class SystemSurfacePublisher {
-    private let writer = SystemSurfaceSnapshotWriter()
+    private let writer: SystemSurfaceSnapshotWriter
+    private let reload: @Sendable () -> Void
     private let reminders: any NativeUpcomingDueCenter
     private let warnings: any NativeBudgetWarningCenter
     private let lifeTime: any NativeLifeTimeReminderCenter
-    private var task: Task<Void, Never>?
+    private(set) var task: Task<Void, Never>?
     private let namespace: UUID?
     private var revokedNotificationDetails = false
 
-    init(namespace: UUID?) {
+    init(
+        namespace: UUID?, lifeTimeNotifications: any NativeNotificationList = UserNotificationsList(),
+        reload: @escaping @Sendable () -> Void = { WidgetCenter.shared.reloadAllTimelines() }
+    ) {
         self.namespace = namespace
+        self.reload = reload
+        writer = SystemSurfaceSnapshotWriter(reload: reload)
         reminders = UserNotificationsUpcomingDueCenter(isolatedTestNamespace: namespace)
         warnings = UserNotificationsBudgetWarningCenter(isolatedTestNamespace: namespace)
-        lifeTime = UserNotificationsLifeTimeReminderCenter(isolatedTestNamespace: namespace)
+        lifeTime = UserNotificationsLifeTimeReminderCenter(
+            isolatedTestNamespace: namespace, list: lifeTimeNotifications)
     }
 
     func invalidate() {
         task?.cancel()
-        SystemSurfaceSnapshotWriter.invalidate()
+        SystemSurfaceSnapshotWriter.invalidate(reload: reload)
         let lifeTime = self.lifeTime
         let background = UIApplication.shared.beginBackgroundTask(withName: "life-time revoke")
         task = Task {

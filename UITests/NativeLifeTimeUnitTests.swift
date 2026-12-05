@@ -11,6 +11,23 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         return app
     }
 
+    func testTheDailyChartPlotsTimeInTheLifeTimeUnit() async {
+        let app = launch(payRate: true)
+        let mode = app.segmentedControls["native.overview.mode"]
+        XCTAssertTrue(mode.waitForExistence(timeout: shellTimeout))
+        mode.buttons["Over time"].tap()
+        let chart = app.shellElement("native.overview.dailyChart")
+        XCTAssertTrue(chart.waitForExistence(timeout: shellTimeout))
+        let money = NSPredicate(format: "value CONTAINS %@", "EUR")
+        await fulfillment(of: [expectation(for: money, evaluatedWith: chart)], timeout: shellTimeout)
+        let unit = app.buttons["shell.unitSwitch.time"]
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        let time = NSPredicate(format: "NOT (value CONTAINS %@)", "EUR")
+        await fulfillment(of: [expectation(for: time, evaluatedWith: chart)], timeout: shellTimeout)
+        attach("Daily chart, life time", app)
+    }
+
     private var isPhone: Bool { UIDevice.current.userInterfaceIdiom == .phone }
 
     private func leavePushedDetail(_ app: XCUIApplication) {

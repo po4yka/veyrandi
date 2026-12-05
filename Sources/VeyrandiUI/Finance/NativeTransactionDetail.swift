@@ -26,6 +26,7 @@
         @Environment(\.locale) var locale
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeBookWritable) private var writable
+        @Environment(\.nativeDevicePreferences) private var devicePreferences
 
         var event: LedgerEvent? {
             guard ledger.spaceID.rawValue == spaceID else { return nil }
@@ -106,7 +107,7 @@
         private func movementsSection(_ event: LedgerEvent) -> some View {
             Section {
                 ForEach(event.movements, id: \.id) { movement in
-                    NativeTransactionMovement(movement: movement)
+                    NativeTransactionMovement(movement: movement, day: event.dates.financialDate)
                 }
             } header: {
                 Text.shell("Account movements").foregroundStyle(Lumen.secondaryInk)
@@ -172,6 +173,14 @@
             tagsRow(tags, catalogHasTags: catalog?.tags.isEmpty == false)
         }
 
+        private func reportInclusion(_ event: LedgerEvent) -> Text {
+            if event.content.annotations.excludedFromReports { return Text.shell("Excluded from reports") }
+            if event.origin?.imported != nil, !devicePreferences.includesImportedHistory {
+                return Text.shell("Excluded from analytics")
+            }
+            return Text.shell("Included in reports")
+        }
+
         private func recordContext(_ event: LedgerEvent) -> some View {
             Section {
                 if !hidden {
@@ -189,11 +198,7 @@
                     }
                     NativeRecordLocationRow(event: event)
                     LabeledContent {
-                        Text.shell(
-                            event.content.annotations.excludedFromReports
-                                ? "Excluded from reports" : "Included in reports"
-                        )
-                        .foregroundStyle(Lumen.secondaryInk)
+                        reportInclusion(event).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Reports")
                     }

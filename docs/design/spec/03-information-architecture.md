@@ -158,3 +158,9 @@ section 9, and a palette change does not change the icon.
 iPad app icon. Use the retained layered Icon Composer document with exact source
 parts and native appearance variants. Other retained concepts stay in the artwork
 comparison and are not application alternates.
+
+**Owner decision (2026-12-04):** the subject of the app icon artwork is free. The
+icon can be an abstract mark, an object, a character, or a combination of
+elements, as the other retained concepts are. Norn 04 stays installed until the
+owner selects a new artwork. The decision of 2026-10-05 stays in force: one icon,
+designed monochrome-first, with its own artwork palette.

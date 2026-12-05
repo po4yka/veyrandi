@@ -18,13 +18,25 @@ extension XCTestCase {
     }
 
     func lifeReveal(_ element: XCUIElement, in app: XCUIApplication, inSheet: Bool = false) {
+        var barDrag = inSheet
         for step in 0..<16 {
+            let window = app.windows.firstMatch
+            if barDrag, let hidden = lifeBarOverlap(element, in: app) {
+                let before = element.frame.minY
+                let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
+                    CGVector(dx: window.frame.midX, dy: window.frame.midY))
+                start.press(
+                    forDuration: 0.05,
+                    thenDragTo: start.withOffset(CGVector(dx: 0, dy: min(hidden + 24, window.frame.height / 3))),
+                    withVelocity: .slow, thenHoldForDuration: 0.1)
+                barDrag = element.frame.minY > before
+                continue
+            }
             if element.exists, element.isHittable {
                 guard inSheet else { return }
                 let keyboard = app.keyboards.firstMatch
                 let limit = keyboard.exists ? keyboard.frame.minY - 88 : .infinity
                 if element.frame.maxY <= limit { return }
-                let window = app.windows.firstMatch
                 let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
                     CGVector(dx: window.frame.midX, dy: max(limit - 140, window.frame.minY + 200)))
                 let travel = min(element.frame.maxY - limit + 16, max(limit - 140 - window.frame.minY - 120, 0))
@@ -37,6 +49,15 @@ extension XCTestCase {
             if inSheet && step >= 8 { return }
             if step < 8 { app.swipeUp() } else { app.swipeDown() }
         }
+    }
+
+    private func lifeBarOverlap(_ element: XCUIElement, in app: XCUIApplication) -> CGFloat? {
+        guard element.exists else { return nil }
+        let bars = app.navigationBars.allElementsBoundByIndex.filter(\.isHittable)
+        guard let bottom = bars.map(\.frame.maxY).max(), element.frame.minY < bottom else { return nil }
+        let name = element.identifier.isEmpty ? element.label : element.identifier
+        guard !name.isEmpty, !app.navigationBars.descendants(matching: .any)[name].exists else { return nil }
+        return bottom - element.frame.minY
     }
 
     func lifeType(_ text: String, into element: XCUIElement, in app: XCUIApplication, inSheet: Bool = true) {

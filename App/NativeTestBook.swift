@@ -19,6 +19,14 @@
             var daysAgo: Int
             var currency: String?
             var rate: String?
+            var history: History?
+        }
+
+        struct History: Codable, Hashable, Sendable {
+            var source: String
+            var label: String
+            var quote: String?
+            var inferred: [String]
         }
 
         struct Goal: Codable, Hashable, Sendable {
@@ -126,6 +134,13 @@
                 .init(
                     kind: "income", account: account ?? accounts.first?.name ?? "", amount: amount,
                     category: category, note: note, daysAgo: daysAgo, currency: nil, rate: nil))
+        }
+
+        func history(_ amount: String, category: String? = nil, daysAgo: Int = 0, source: History) -> Self {
+            record(
+                .init(
+                    kind: "expense", account: accounts.first?.name ?? "", amount: amount, category: category,
+                    note: "", daysAgo: daysAgo, currency: nil, rate: nil, history: source))
         }
 
         func goal(_ name: String, target: String, currency: String? = nil) -> Self {

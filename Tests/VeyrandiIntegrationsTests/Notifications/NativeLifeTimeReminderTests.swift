@@ -81,7 +81,8 @@ struct NativeLifeTimeReminderTests {
 
     @Test func theReminderCarriesNoProfileInputWithAProfilePresent() throws {
         var model = NativeLongevityModel(store: nil, tables: try NativeLifeTables.bundled())
-        let saved = model.save(country: "DE", birthYear: 1985, choice: .female, now: instant(2026, 12, 2), zone: zone)
+        let saved = model.save(
+            LongevityProfile(country: "DE", birthYear: 1985, choice: .female), now: instant(2026, 12, 2), zone: zone)
         #expect(saved == nil)
         #expect(model.outputs(time: nil) == nil)
         model.setReminder(monday)
@@ -111,5 +112,18 @@ struct NativeLifeTimeReminderTests {
         #expect(Center.prefix(namespace: nil) == Center.base)
         #expect(NativeNotificationBudget.held([Center.base + "2026-12-07"], dueNamespace: nil)[.lifeTime] == 1)
         #expect(NativeNotificationBudget.Center.lifeTime.share == Center.weeks)
+    }
+
+    @Test func revokeRemovesOnlyOwnedPendingAndDeliveredReminders() async {
+        let namespace = UUID()
+        let owned = Center.prefix(namespace: namespace)
+        let other = Center.prefix(namespace: UUID())
+        let due = "dev.po4yka.veyrandi.due.2026-12-07"
+        let list = NativeNotificationListFake(
+            pending: [owned + "2026-12-07", owned + "2026-12-14", other + "2026-12-07", due],
+            delivered: [owned + "2026-11-30", other + "2026-11-30", due])
+        await Center(isolatedTestNamespace: namespace, list: list).revoke()
+        #expect(list.pending == [other + "2026-12-07", due])
+        #expect(list.delivered == [other + "2026-11-30", due])
     }
 }

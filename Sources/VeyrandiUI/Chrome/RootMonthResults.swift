@@ -11,11 +11,13 @@
             let today: FinancialDate
             let months: [NativeStoryMonth]
             let locale: Locale
+            var basis: NativeLifeTime?
 
             static func == (lhs: Self, rhs: Self) -> Bool {
                 lhs.read.basis == rhs.read.basis && lhs.reportingCurrency == rhs.reportingCurrency
                     && lhs.rates == rhs.rates && lhs.today == rhs.today && lhs.months == rhs.months
                     && lhs.locale == rhs.locale
+                    && lhs.basis == rhs.basis
             }
 
             func hash(into hasher: inout Hasher) {
@@ -23,6 +25,7 @@
                 hasher.combine(reportingCurrency)
                 hasher.combine(today)
                 hasher.combine(months)
+                hasher.combine(basis)
             }
 
             func captions() -> [NativeStoryMonth: String] {
@@ -46,6 +49,14 @@
                 } catch {
                     return [:]
                 }
+            }
+
+            private func time(report: FinancialCalculationResult<FinancialReport>, localizer: Localizer) -> String? {
+                guard let basis, let value = report.value else { return nil }
+                let parts = NativeLifeTimeReportParts(report: value)
+                guard parts.incomeComplete, parts.expenseComplete else { return nil }
+                let figure = NativeFigure(.hours(basis.flow(parts.parts).difference), as: .change)
+                return figure.time(in: basis).map { localizer.figure($0, as: .change).shown }
             }
 
             private func caption(
@@ -72,8 +83,9 @@
                             || OverviewPresentation.wasRounded(report.value?.totals.netSpending)
                     } ?? false
                 let estimated = incomeEstimated || expenseEstimated
-                let result =
-                    (estimated ? "\u{2248}\u{00A0}" : "") + localizer.money(totals.difference, signed: true)
+                let shown =
+                    time(report: report, localizer: localizer) ?? localizer.money(totals.difference, signed: true)
+                let result = (estimated ? "\u{2248}\u{00A0}" : "") + shown
                 return month == NativeStoryMonth(containing: today)
                     ? result + " · " + localizer("in progress") : result
             }

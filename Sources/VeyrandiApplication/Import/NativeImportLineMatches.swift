@@ -30,7 +30,7 @@ struct NativeImportLineMatches {
             for movement in event.content.movements {
                 guard let unit = units[movement.accountUnit.id],
                     let component = event.components.first(where: { $0.id == movement.component.id }),
-                    [.expense, .income, .transferPrincipal].contains(component.purpose)
+                    [.expense, .income, .refund, .transferPrincipal].contains(component.purpose)
                 else { continue }
                 let key = Key(
                     account: .existing(unit), date: event.dates.financialDate, amount: component.amount,
