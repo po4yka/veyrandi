@@ -115,11 +115,12 @@ extension NativeSyncEngine {
                 state.unreadable.insert(envelope.header.objectID)
                 continue
             }
-            let targets = state.devices.indices.filter { state.devices[$0].author == removal.device }
-            guard !targets.isEmpty else { continue }
-            guard let writer = envelope.writer, !state.contestedAuthors.contains(removal.device),
-                targets.allSatisfy({ writer == state.devices[$0].owner })
-            else {
+            let holder = state.holder(of: removal.device)
+            let targets = state.devices.indices.filter {
+                state.devices[$0].author == removal.device && state.devices[$0].owner == holder
+            }
+            guard state.devices.contains(where: { $0.author == removal.device }) else { continue }
+            guard let writer = envelope.writer, let holder, writer == holder, !targets.isEmpty else {
                 state.unreadable.insert(envelope.header.objectID)
                 continue
             }

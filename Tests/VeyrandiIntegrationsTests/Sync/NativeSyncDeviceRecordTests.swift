@@ -12,12 +12,15 @@ struct NativeSyncDeviceRecordTests {
 
     init() throws { records = try NativeSyncRecords() }
 
-    private func pair() async throws -> (NativeSyncTestDevice, NativeSyncTestDevice, NativeSyncRecoveryKit) {
+    private func pair(participant: String? = nil) async throws -> (
+        NativeSyncTestDevice, NativeSyncTestDevice, NativeSyncRecoveryKit
+    ) {
         let first = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Synthetic iPhone")
         try await first.commit(records.setup, at: records.start)
         let kit = try await first.engine.enable()
         _ = try await first.engine.sync(at: records.start)
-        let second = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Synthetic iPad")
+        let second = try NativeSyncTestDevice(
+            space: records.space, cloud: cloud, name: "Synthetic iPad", participant: participant)
         try await second.engine.join(kit)
         _ = try await second.engine.sync(at: records.start.addingTimeInterval(60))
         _ = try await first.engine.sync(at: records.start.addingTimeInterval(120))
@@ -59,28 +62,49 @@ struct NativeSyncDeviceRecordTests {
         #expect(await first.keys.vault(spaceID: records.space)?.firstRead(of: added.syncID) == added.firstRead)
     }
 
-    @Test func anAuthorThatTwoAccountsClaimNamesNoParticipant() async throws {
-        let (first, second, kit) = try await pair()
+    private func claimAuthor(of device: NativeSyncTestDevice, kit: NativeSyncRecoveryKit) async throws
+        -> NativeSyncTestDevice
+    {
         let other = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Synthetic editor")
-        defer { first.remove(); second.remove(); other.remove() }
         await cloud.signIn("account-b")
         let impostor = NativeSyncEngine(
             spaceID: records.space,
             services: .init(
                 ledger: other.ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: other.keys,
                 state: other.state,
-                device: .init(id: second.deviceID, name: "Synthetic editor", participant: { "spoofed-participant" })))
+                device: .init(id: device.deviceID, name: "Synthetic editor", participant: { "spoofed-participant" })))
         try await impostor.join(kit)
         _ = try await impostor.sync(at: records.start.addingTimeInterval(300))
         await cloud.signIn("account-a")
+        return other
+    }
+
+    @Test func anAuthorStaysWithTheAccountThatThisDeviceReadFirst() async throws {
+        let (first, second, kit) = try await pair(participant: "tablet-participant")
+        let other = try await claimAuthor(of: second, kit: kit)
+        defer { first.remove(); second.remove(); other.remove() }
         let status = try await first.engine.sync(at: records.start.addingTimeInterval(360))
         let state = try #require(try await first.state.read(spaceID: records.space))
-        #expect(state.contestedAuthors == [second.deviceID])
+        #expect(state.holder(of: second.deviceID) == "account-a")
+        #expect(status.authors[second.deviceID] == "tablet-participant")
+        #expect(!status.authors.values.contains("spoofed-participant"))
+        try await first.engine.removeDevice(try await second.recordID())
+        await #expect(throws: NativeSyncError.deviceRemoved) {
+            _ = try await second.engine.sync(at: records.start.addingTimeInterval(420))
+        }
+    }
+
+    @Test func aDeviceThatReadsTwoClaimsAtOnceNamesNoParticipant() async throws {
+        let (first, second, kit) = try await pair(participant: "tablet-participant")
+        let other = try await claimAuthor(of: second, kit: kit)
+        let fresh = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Synthetic Mac")
+        defer { first.remove(); second.remove(); other.remove(); fresh.remove() }
+        try await fresh.engine.join(kit)
+        let status = try await fresh.engine.sync(at: records.start.addingTimeInterval(360))
+        let state = try #require(try await fresh.state.read(spaceID: records.space))
+        #expect(state.holder(of: second.deviceID) == nil)
         #expect(status.authors[second.deviceID] == nil)
         #expect(!status.authors.values.contains("spoofed-participant"))
-        #expect(!status.devices.contains { $0.name == "Synthetic editor" })
-        try await first.engine.removeDevice(try await second.recordID())
-        #expect(try await second.engine.sync(at: records.start.addingTimeInterval(420)).enabled)
     }
 
     @Test func deletedDeviceRecord() async throws {

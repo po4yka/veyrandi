@@ -54,7 +54,10 @@ Each command ran in the worktree root.
 | `build-gate -- swift test --jobs 4 --filter NativeSyncDeviceRecordTests` | 0 | `test-10.log` | 6 tests pass, no warnings. |
 | `mise exec -- ./tools/lint.sh`, after the contested-author rule | 0 | `lint-10.log` | Pass. |
 | `build-gate -- swift test --jobs 4 --filter NativeSyncDeviceRecordTests` | 0 | `test-11.log` | 6 tests pass, no warnings. |
-| `build-gate -- swift test …` (same filter), contested-author rule | 0 | `test-12.log` | 229 tests in 34 suites, 22, 28, and 29 tests: all pass. No compiler warnings. |
+| `build-gate -- swift test …` (same filter), contested-author rule (replaced) | 0 | `test-12.log` | 229 tests in 34 suites, 22, 28, and 29 tests: all pass. No compiler warnings. |
+| `mise exec -- ./tools/lint.sh`, holder rule | 0 | `lint-11.log` | Pass. |
+| `build-gate -- swift test --jobs 4 --filter NativeSyncDeviceRecordTests` | 0 | `test-13.log` | 7 tests pass, no warnings. |
+| `build-gate -- swift test …` (same filter), holder rule | 0 | `test-14.log` | 230 tests in 34 suites, 22, 28, and 29 tests: all pass. No compiler warnings. |
 | `./tools/openspec.sh validate revoke-removed-sync-devices --strict --no-interactive` | 0 | `openspec-2.log` | The change is valid. |
 
 ### Independent review
@@ -70,7 +73,7 @@ A separate reviewer agent read the patch (`review.patch`), the acceptance criter
 - The list of first reads kept the sync IDs of devices that the copy does not list. It keeps only listed devices and devices with a deleted record now.
 - The kit code had `==`, which is not constant time. `NativeSyncKitCode` has only `matches(_:)` now.
 - `openGrant` did not check the length of the salt.
-- An automated security review found that a device record of another account could claim the author of a device. Then the removal record and the participant names could act on the wrong device. A second review found that a rule of "the first claim wins" depends on the order of the fetch. Now an author with device records of more than one account, or with a record of no known account, is contested: `NativeSyncState.contestedAuthors`. A contested author gives no participant name and no removal target. Test: `anAuthorThatTwoAccountsClaimNamesNoParticipant`. Devices of the same account stay trusted until their removal (design, Limits).
+- Three automated security reviews looked at the author of a device record. Because each device record now has its own record ID, a record of another account can name the author of a device. "The first claim wins" depends on the order of the fetch. "Two accounts make an author contested" lets a later record hide the participant name and block a removal. The rule now: the holder of an author is the account of the record that this device read first (the stored date of the first read). A later claim of another account changes nothing. When the earliest records tie (a new device reads both at once) or have no known account, the author has no holder and gives no participant name and no removal target. A removal acts only on the records of the holder and needs the holder as writer. Tests: `anAuthorStaysWithTheAccountThatThisDeviceReadFirst`, `aDeviceThatReadsTwoClaimsAtOnceNamesNoParticipant`. Devices of the same account stay trusted until their removal (design, Limits).
 
 These findings are open:
 

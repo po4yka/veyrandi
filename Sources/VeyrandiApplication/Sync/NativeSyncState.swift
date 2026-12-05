@@ -52,11 +52,12 @@ public struct NativeSyncDeviceIdentity: Sendable {
 }
 
 public struct NativeSyncState: Hashable, Sendable {
-    public var contestedAuthors: Set<UUID> {
-        Set(
-            Dictionary(grouping: devices, by: \.author).filter { _, group in
-                group.count > 1 && (group.contains { $0.owner == nil } || Set(group.compactMap(\.owner)).count > 1)
-            }.keys)
+    public func holder(of author: UUID) -> String? {
+        let claims = devices.filter { $0.author == author }
+        guard let earliest = claims.map(\.firstRead).min() else { return nil }
+        let owners = Set(claims.filter { $0.firstRead == earliest }.map(\.owner))
+        guard owners.count == 1, let owner = owners.first else { return nil }
+        return owner
     }
 
     public var uploaded: Set<UUID>
