@@ -5,11 +5,12 @@ The life-time share of a cost divides its work time by all remaining calendar ho
 ## What Changes
 
 - The life-time profile gets a choice of base for the share: all hours (the current behavior and the default), waking hours, or free hours.
-- The waking and free bases use the average hours per day for the person's country, sex, and each later age band from a bundled Eurostat HETUS table (wave 2020 where the country has it, else wave 2010).
+- The waking and free bases use the average hours per day for the person's country, sex, and each later age band from a bundled time-use table: Eurostat HETUS (wave 2020 where the country has it, else wave 2010) and, for the US, BLS ATUS (sleep by sex, leisure by age).
 - The denominator sums the hours of each remaining year at the age band of that year, so the rise in free time after retirement counts.
-- Where the country or sex has no time-use data, the waking and free bases are unavailable and the share keeps all hours, with a note.
+- Where the country has no time-use data, the bases use a cross-country estimate (the median of the 2020 European entries), labelled "Estimate". Under age 15 the bases are unavailable and the share keeps all hours, with a note.
+- When the person allows it, the waking base uses their own sleep from Apple Health (the mean of the last 30 nights, at least 14 nights with data); else the survey sleep.
 - The share text names its base ("of your remaining waking time").
-- A tool `tools/time_use.py` converts the Eurostat JSON-stat files to the bundled `TimeUse.json`, as `tools/healthy_years.py` does for healthy years.
+- A tool `tools/time_use.py` converts the Eurostat JSON-stat files and the ATUS tables to the bundled `TimeUse.json` with the estimate entry, as `tools/healthy_years.py` does for healthy years.
 
 ## Capabilities
 
@@ -23,8 +24,8 @@ None.
 
 ## Impact
 
-- **Code:** `Sources/VeyrandiCore/Domain/Longevity/` (a time-use table type and the denominator in the engine), `Sources/VeyrandiApplication/Longevity/` (`NativeLongevityStore.swift` record field, a `NativeTimeUse.swift` loader, `Resources/TimeUse.json`), `Sources/VeyrandiUI/Longevity/` (the base picker and the share text), the String Catalog.
+- **Code:** `Sources/VeyrandiCore/Domain/Longevity/` (a time-use table type and the denominator in the engine), `Sources/VeyrandiApplication/Longevity/` (`NativeLongevityStore.swift` record field, a `NativeTimeUse.swift` loader, `Resources/TimeUse.json`), `Sources/VeyrandiIntegrations/` (a HealthKit sleep reader behind a protocol), `Sources/VeyrandiUI/Longevity/` (the base picker, the Health line, and the share text), the String Catalog, `project.yml` (HealthKit capability).
 - **Data:** a new bundled file with country × sex × age band hours; source and wave stored with each value; attribution in About (`Sources/VeyrandiUI/Preferences/NativeAbout.swift`).
 - **Stored format:** the profile record gets a `base` field. No migration (unreleased app).
-- **Privacy:** no new input, no network; the choice stays in the device-only profile.
+- **Privacy:** a new read of Apple Health sleep analysis, asked only when the person selects the waking base; a HealthKit entitlement, `NSHealthShareUsageDescription`, and a privacy manifest review. No Health value is stored or sent; no network; the choice stays in the device-only profile.
 - **Dependencies:** none added.

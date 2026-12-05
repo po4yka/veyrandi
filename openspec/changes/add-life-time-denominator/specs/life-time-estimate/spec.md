@@ -29,7 +29,7 @@ When the earning-time equivalent and the estimate are available, the app SHALL s
 
 ### Requirement: Life-time share base
 
-The life-time profile SHALL offer three bases for the life-time share: all hours, waking hours, and free hours. All hours SHALL be the default. The choice SHALL stay in the device-only profile. When the time-use table has no entry for the profile country and sex, or the person is younger than 15, the waking and free bases SHALL be unavailable, the share SHALL use all hours, and the app SHALL say why.
+The life-time profile SHALL offer three bases for the life-time share: all hours, waking hours, and free hours. All hours SHALL be the default. The choice SHALL stay in the device-only profile. When the time-use table has no entry for the profile country, the waking and free bases SHALL use the estimate entry and the detail SHALL say "Estimate". When the person is younger than 15, the waking and free bases SHALL be unavailable, the share SHALL use all hours, and the app SHALL say why.
 
 #### Scenario: Default base
 
@@ -39,6 +39,12 @@ The life-time profile SHALL offer three bases for the life-time share: all hours
 #### Scenario: Country without time-use data
 
 - **WHEN** the profile country has no entry in the time-use table and the person selects waking hours
+- **THEN** the share uses the sleep of the estimate entry for the person's sex
+- **AND** the detail says that the value is an estimate and names the count of countries
+
+#### Scenario: Younger than 15
+
+- **WHEN** the person is 14 and selects waking hours
 - **THEN** the waking and free bases are shown as unavailable with the reason
 - **AND** the share uses all hours
 
@@ -49,7 +55,7 @@ The life-time profile SHALL offer three bases for the life-time share: all hours
 
 ### Requirement: Hours of a life-time base
 
-The app SHALL compute the hours of the waking or free base over a span of remaining years as the sum, for each year of the span, of the hours per day of the age band of that year multiplied by 365.25, with the last part year in proportion. Waking hours per day SHALL be 24 hours minus the sleep time of the band. Free hours per day SHALL be the leisure time of the band. The top band SHALL apply to each later age.
+The app SHALL compute the hours of the waking or free base over a span of remaining years as the sum, for each year of the span, of the hours per day of the age band of that year multiplied by 365.25, with the last part year in proportion. Waking hours per day SHALL be 24 hours minus the sleep time ("Sleep from Apple Health" when it applies, else the band). Free hours per day SHALL be the leisure time of the band. The top band SHALL apply to each later age.
 
 #### Scenario: Free hours across two bands
 
@@ -63,7 +69,7 @@ The app SHALL compute the hours of the waking or free base over a span of remain
 
 ### Requirement: Approved time-use table
 
-The bundled time-use table SHALL come from Eurostat HETUS (`tus_20age` or `tus_00age`, unit time spent, mean over all persons). For each country and sex it SHALL use one wave: 2020 when every non-overlapping age band from 15 has sleep and leisure values, else 2010 under the same rule. Each entry SHALL store its wave and dataset code. The app SHALL show the source and the wave in the share detail and the Eurostat attribution in About.
+The bundled time-use table SHALL come from Eurostat HETUS (`tus_20age` or `tus_00age`, time spent, mean over all persons) and, for the US, from US BLS ATUS. For each European country and sex it SHALL use one wave: 2020 when every non-overlapping age band from 15 has sleep and leisure values, else 2010 under the same rule. Each entry SHALL store its source, wave or year, and dataset code. The share detail SHALL name the source and wave; About SHALL credit Eurostat and BLS.
 
 #### Scenario: Wave choice
 
@@ -74,3 +80,50 @@ The bundled time-use table SHALL come from Eurostat HETUS (`tus_20age` or `tus_0
 
 - **WHEN** a country has an empty 2020 band and complete 2010 bands for a sex
 - **THEN** the entry for that sex uses the 2010 wave and names `tus_00age`
+
+### Requirement: US time-use entry
+
+The US entry SHALL use the ATUS sleep of the sex for every age band and the ATUS leisure of each age band.
+
+#### Scenario: US sleep for every band
+
+- **WHEN** ATUS gives 9:00 of sleep for women and the profile is a US woman of 30
+- **THEN** every remaining year uses 9:00 of sleep
+
+### Requirement: Time-use estimate entry
+
+The estimate entry SHALL hold, for each sex and 2020 band, the median of the sleep and the leisure of the 2020 entries of that sex, and the count of those entries.
+
+#### Scenario: Estimate entry
+
+- **WHEN** the 2020 entries for women give leisure of 4:00, 5:00, and 6:00 for ages 25 to 34
+- **THEN** the estimate entry for women gives 5:00 of leisure for ages 25 to 34 and a count of 3
+
+### Requirement: Sleep from Apple Health
+
+When Apple Health sleep access is allowed and at least 14 of the last 30 nights have asleep samples, the waking base SHALL use as sleep time the mean asleep minutes per night with samples, for every remaining year, and the detail SHALL name Apple Health and the 30 nights. Otherwise the sleep time SHALL come from the time-use table.
+
+#### Scenario: Sleep from Apple Health
+
+- **WHEN** the person allows sleep access and 20 of the last 30 nights have a mean of 7 hours asleep
+- **THEN** the waking hours per day are 17 for each remaining year
+- **AND** the detail says "Your sleep from Apple Health, average of the last 30 nights"
+
+#### Scenario: Too few nights
+
+- **WHEN** the person allows sleep access and 10 of the last 30 nights have asleep samples
+- **THEN** the sleep time comes from the time-use table and the detail names the survey
+
+### Requirement: Apple Health access
+
+The app SHALL ask for read access to sleep analysis only when the person selects the waking base. It SHALL read no other Health type, SHALL write nothing to Health, and SHALL not store or send a Health value.
+
+#### Scenario: Access not allowed
+
+- **WHEN** the person declines sleep access
+- **THEN** the waking base uses the sleep of the time-use table and the page shows no error
+
+#### Scenario: Hide the personal sleep
+
+- **WHEN** the person turns on Hide amounts and the sleep comes from Apple Health
+- **THEN** neither the display nor VoiceOver reveals the sleep hours
