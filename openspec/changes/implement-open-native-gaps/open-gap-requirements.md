@@ -514,9 +514,10 @@ Each line is one feature of the Shortcuts and Siri hub.
 
 - A "Feedback" group with a "Haptics" switch. Footer: "Native control feedback
   follows the iPhone setting."
-- An "App icon" group: "Default", with "One icon in the first release, for the
-  default, dark, clear, and tinted Home Screen looks." Footer: "Text size, bold
-  text, contrast, and motion follow the iPhone settings."
+- An "App icon" group: a choice between the primary icon "Dollar sign" and the
+  alternate icon "No sign", each with a preview; the current icon has a mark
+  (owner decision 2026-12-05, OpenSpec change `add-app-icon-choice`). Footer:
+  "Text size, bold text, contrast, and motion follow the iPhone settings."
 - Source: html 8244-8249; source stays: `DESIGN.md` section 12 (haptics),
   spec/03 (alternate icons).
 

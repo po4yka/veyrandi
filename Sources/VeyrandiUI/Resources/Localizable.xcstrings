@@ -137,6 +137,23 @@
         }
       }
     },
+    "Dollar sign" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dollar sign"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Со знаком доллара"
+          }
+        }
+      }
+    },
     "Excluded from analytics" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -184,6 +201,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Определил агент"
+          }
+        }
+      }
+    },
+    "No sign" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sign"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без знака"
           }
         }
       }
@@ -303,6 +337,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Синхронизация на этом устройстве остановлена. Ваши операции остаются здесь."
+          }
+        }
+      }
+    },
+    "The app icon did not change. Try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app icon did not change. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значок приложения не изменился. Повторите попытку."
           }
         }
       }
@@ -18529,22 +18580,6 @@
         }
       }
     },
-    "Default" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Default"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "По умолчанию"
-          }
-        }
-      }
-    },
     "Default account" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -35451,22 +35486,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Один расход"
-          }
-        }
-      }
-    },
-    "One icon in the first release, for the default, dark, clear, and tinted looks." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One icon in the first release, for the default, dark, clear, and tinted looks."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В первой версии один значок для обычного, тёмного, прозрачного и тонированного вида."
           }
         }
       }

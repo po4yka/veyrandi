@@ -149,18 +149,32 @@ The [widgets](../../features/experience/f-084-home-lock-widgets.md),
 [private display](../../features/experience/f-077-private-display-lock.md) features
 own the scope. Each surface needs its own specification before implementation.
 
-**Owner decision (2026-10-05):** the first release has one app icon. It is designed
-monochrome-first for the default, dark, clear, and tinted appearances. Alternate
-icons follow in a later release. The icon artwork does not use the color tokens of
-section 9, and a palette change does not change the icon.
+**Owner decision (2026-10-05):** the app icon is designed monochrome-first for the
+default, dark, clear, and tinted appearances. The icon artwork does not use the
+color tokens of section 9, and a palette change does not change the icon. The
+decision of 2026-12-05 below replaces the rule of this date that the first release
+has one app icon.
 
 **Owner decision (2026-12-04):** the subject of the app icon artwork is free. The
 icon can be an abstract mark, an object, a character, or a combination of
-elements. The decision of 2026-10-05 stays in force: one icon, designed
-monochrome-first, with its own artwork palette.
+elements. The monochrome-first design of the decision of 2026-10-05 stays in
+force, with its own artwork palette.
 
 **Owner decision (2026-12-05):** the primary app icon of the iPhone, iPad, and Mac
 apps is a translucent glass coin with a raised dollar sign on a field of thin
 threads. It replaces Norn 04, the selection of 2026-10-17. The coin is the main
 element and the sign is quieter than the coin. The layered Icon Composer
 document `App/VeyrandiCoin.icon` is the source of the artwork.
+
+**Owner decision (2026-12-05):** the iPhone and iPad app offers one alternate app
+icon that the person selects: the same glass coin with no sign
+(`App/VeyrandiCoinPlain.icon`). The coin with the dollar sign stays the primary
+icon and the icon of a new installation. The App icon group of Appearance
+settings lists both icons, each with a preview and a name, and marks the icon
+that the system shows. The system holds the selection and shows its own alert
+after a change. The previews are exports of the two icon documents in
+`Sources/VeyrandiUI/Resources/AppIcons.xcassets`; export them again when an
+artwork changes. The Mac app has the primary icon only, because macOS has no
+alternate icon of an installed app. The check
+[`app-icon-set`](../../rules.md#repository-rules) keeps the build setting and the
+list of icons in the code equal.

@@ -5,6 +5,8 @@
     public struct NativeAppearanceSettings: View {
         @Environment(\.nativeAppearanceSession) private var session
         @Environment(\.nativeDevicePreferences) private var preferences
+        @Environment(\.nativeAppIconSession) private var icons
+        @Environment(\.locale) private var locale
 
         public init() {}
 
@@ -16,17 +18,40 @@
                     Text.shell("Appearance").foregroundStyle(Color.primary)
                         .accessibilityIdentifier("native.settings.appearance.header")
                 }
+            }
+            if let icons {
                 Section {
-                    LabeledContent {
-                        Text.shell("Default").foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("App icon")
+                    ForEach(NativeAppIcon.allCases, id: \.self) { icon in iconRow(icon, icons) }
+                    if icons.failed {
+                        Text.shell("The app icon did not change. Try again.")
+                            .accessibilityIdentifier("native.settings.appIconFailure")
                     }
-                    .accessibilityIdentifier("native.settings.appIcon")
-                } footer: {
-                    Text.shell("One icon in the first release, for the default, dark, clear, and tinted looks.")
+                } header: {
+                    Text.shell("App icon").foregroundStyle(Color.primary)
                 }
             }
+        }
+
+        private func iconRow(_ icon: NativeAppIcon, _ icons: NativeAppIconSession) -> some View {
+            let selected = icons.icon == icon
+            return Button {
+                Task {
+                    await icons.select(icon)
+                    guard icons.failed else { return }
+                    let text = Localizer(locale: locale)("The app icon did not change. Try again.")
+                    AccessibilityNotification.Announcement(text).post()
+                }
+            } label: {
+                HStack(spacing: 12) {
+                    Image(icon.preview, bundle: VeyrandiTypography.localizationBundle).accessibilityHidden(true)
+                    Text.shell(icon.name).foregroundStyle(Color.primary)
+                    Spacer()
+                    if selected { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }
+                }
+            }
+            .disabled(icons.isChanging)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+            .accessibilityIdentifier("native.settings.appIcon.\(icon.rawValue)")
         }
 
         @ViewBuilder private func sectionContent(_ session: NativeAppearanceSession) -> some View {
@@ -103,6 +128,22 @@
             Binding(
                 get: { session.value.palette },
                 set: { value in Task { await session.apply(mode: session.value.mode, palette: value) } })
+        }
+    }
+
+    private extension NativeAppIcon {
+        var name: LocalizedStringKey {
+            switch self {
+            case .dollarSign: "Dollar sign"
+            case .noSign: "No sign"
+            }
+        }
+
+        var preview: String {
+            switch self {
+            case .dollarSign: "AppIconDollarSign"
+            case .noSign: "AppIconNoSign"
+            }
         }
     }
 #endif
