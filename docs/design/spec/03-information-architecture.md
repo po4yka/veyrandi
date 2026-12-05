@@ -154,13 +154,13 @@ monochrome-first for the default, dark, clear, and tinted appearances. Alternate
 icons follow in a later release. The icon artwork does not use the color tokens of
 section 9, and a palette change does not change the icon.
 
-**Owner decision (2026-10-17):** Norn 04, expression A, is the primary iPhone and
-iPad app icon. Use the retained layered Icon Composer document with exact source
-parts and native appearance variants. Other retained concepts stay in the artwork
-comparison and are not application alternates.
-
 **Owner decision (2026-12-04):** the subject of the app icon artwork is free. The
 icon can be an abstract mark, an object, a character, or a combination of
-elements, as the other retained concepts are. Norn 04 stays installed until the
-owner selects a new artwork. The decision of 2026-10-05 stays in force: one icon,
-designed monochrome-first, with its own artwork palette.
+elements. The decision of 2026-10-05 stays in force: one icon, designed
+monochrome-first, with its own artwork palette.
+
+**Owner decision (2026-12-05):** the primary app icon of the iPhone, iPad, and Mac
+apps is a translucent glass coin with a raised dollar sign on a field of thin
+threads. It replaces Norn 04, the selection of 2026-10-17. The coin is the main
+element and the sign is quieter than the coin. The layered Icon Composer
+document `App/VeyrandiCoin.icon` is the source of the artwork.
