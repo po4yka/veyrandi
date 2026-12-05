@@ -257,11 +257,12 @@ extension NativeSyncEngine {
             try await services.keys.saveGrantKey(try services.crypto.newGrantKey(), spaceID: spaceID)
         }
         var vault = try await services.keys.vault(spaceID: spaceID) ?? NativeSyncVault(spaceID: spaceID)
-        vault.enter(
+        let complete = vault.enter(
             .init(
                 salt: record.salt, sealed: record.sealed, entered: Date(),
                 parentKey: try services.crypto.parentKey(of: kit, salt: record.salt)),
             key: key, kit: kit, kitMark: services.crypto.kitMark(of: kit))
+        if !complete { NativeFailureLog.record("Sync item", NativeSyncError.storageFull) }
         try await services.keys.write(vault)
     }
 

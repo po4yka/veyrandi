@@ -86,3 +86,19 @@ These findings are open:
 ### Task 1.5
 
 Task 1.5 is not done. Its text says that task 2.4 passes first: task 2.4 records what iCloud returns for a changed record, a deleted record, and a conflict. Without these observations the rule "a record counts as written only when it is correct" has no tested base.
+
+## Section 1: owner decisions (2026-12-05)
+
+Logs are in `.local-output/revoke-decisions/` of the worktree `life-tables-sources-b4b503` (branch `claude/revoke-devices-keys-decisions`).
+
+- PBKDF2: `CryptoKitSyncCrypto.kitCode(of:)` uses `CCKeyDerivationPBKDF` (PBKDF2-HMAC-SHA256, 600,000 rounds), as decision 3 says; the loop with CryptoKit HMAC is removed. The SDK headers of iPhoneOS27.2 and MacOSX27.2 declare it with `API_AVAILABLE(macos(10.7), ios(5.0))` and no deprecation; the Apple documentation search has no page for it (design.md, the table of facts). The rule `insecure-crypto` permits `import CommonCrypto`, `CCKeyDerivationPBKDF(`, and its two argument types in `CryptoKitSyncCrypto.swift` only; it now also refuses each other CommonCrypto call (`CC` followed by a capital letter), in that file too. `config/module-imports.json` permits CommonCrypto in that one file. Tests: `pbkdf2GivesThePublishedValues` (RFC 7914, section 11, both PBKDF2-HMAC-SHA256 vectors, checked again with Python `hashlib`) and `aFixedKitGivesAFixedCodeAndCopyCheck` (the code `KSWRZ-401S7` of the earlier implementation does not change); `test_insecure_crypto_permits_only_pbkdf2_in_the_sync_crypto_file`.
+- List limit: the kit marks, the left copies, and the other copies hold at most 200 entries each. When a list is full, `NativeSyncVault.enter(...)` and `addOtherCopy(_:)` add no entry, keep the old entries, and return `false`; the engine records `storageFull`. Decision 15 states it. Tests: `fullListsOfKitMarksAndLeftCopiesAddNoEntry`, `aFullListOfOtherCopiesAddsNoEntry`.
+- Task 2.4, and the part of task 1.5 that depends on it, wait until the release (tasks.md).
+
+| Command | Exit | Log | Result |
+| --- | --- | --- | --- |
+| `python3 -m unittest tools.tests.test_swift_rules` | 0 | `rules-2.log` | 34 tests pass. |
+| `mise exec -- ./tools/lint.sh` | 1 | `lint-1.log` | The broader pattern also found the two argument types of the permitted call. They are now permitted in that file only. |
+| `mise exec -- ./tools/lint.sh` | 0 | `lint-2.log` | Pass. |
+| `build-gate -- swift test --jobs 4 --filter 'Sync\|Sharing\|CryptoKit\|CloudKit\|NativeDataDeletionCopiesTests\|NativeLongevityBoundaryTests\|HistoryImport\|PersonalBook'` | 0 | `test-1.log` | 233 tests in 34 suites, 22, 28, and 29 tests: all pass. No compiler warnings. |
+| `./tools/openspec.sh validate revoke-removed-sync-devices --strict --no-interactive` | 0 | `openspec-1.log` | The change is valid. |

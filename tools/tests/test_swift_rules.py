@@ -145,6 +145,18 @@ class CodeTests(unittest.TestCase):
         self.assertEqual(found["nonisolated-unsafe"], {"Sources/VeyrandiUI": 1})
         self.assertEqual(found["try-optional"], {"App": 1, "Sources/VeyrandiUI": 1})
 
+    def test_insecure_crypto_permits_only_pbkdf2_in_the_sync_crypto_file(self):
+        permitted = "Sources/VeyrandiIntegrations/Sync/CryptoKitSyncCrypto.swift"
+        text = ("import CommonCrypto\nlet s = CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2), b)\n"
+                "let c = CCCrypt(a)\nlet h = CC_SHA1(d)\nlet d = Insecure.MD5.hash(data: e)\n")
+        self.assertEqual(
+            rules.occurrences(masked({permitted: text}), "insecure-crypto"),
+            [(permitted, 3), (permitted, 4), (permitted, 5)])
+        other = "Sources/VeyrandiIntegrations/Sync/Other.swift"
+        self.assertEqual(
+            rules.occurrences(masked({other: text}), "insecure-crypto"),
+            [(other, 1), (other, 2), (other, 2), (other, 3), (other, 4), (other, 5)])
+
     def test_ui_storage_counts_only_in_the_ui_module(self):
         found = rules.counts(masked({
             "Sources/VeyrandiUI/A.swift": (

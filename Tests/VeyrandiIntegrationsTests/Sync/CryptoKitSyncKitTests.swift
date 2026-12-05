@@ -59,6 +59,20 @@ struct CryptoKitSyncKitTests {
         #expect(try crypto.copyCheck(of: fixedKit).text == "ENV8GC2P")
     }
 
+    @Test func pbkdf2GivesThePublishedValues() throws {
+        let short = try CryptoKitSyncCrypto.pbkdf2(Data("passwd".utf8), salt: Data("salt".utf8), rounds: 1, count: 64)
+        #expect(
+            short.map { String(format: "%02x", $0) }.joined()
+                == "55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc"
+                + "49ca9cccf179b645991664b39d77ef317c71b845b1e30bd509112041d3a19783")
+        let long = try CryptoKitSyncCrypto.pbkdf2(
+            Data("Password".utf8), salt: Data("NaCl".utf8), rounds: 80_000, count: 64)
+        #expect(
+            long.map { String(format: "%02x", $0) }.joined()
+                == "4ddcd8f60b98be21830cee5ef22701f9641a4418d04c0414aeff08876b34ab56"
+                + "a1d425a1225833549adb841b51c9b3176a272bdebba1d078478f62b397f33c8d")
+    }
+
     @Test func kitCodeWithTheKit() throws {
         let first = try crypto.newRecoveryKit(spaceID: space)
         let second = try crypto.newRecoveryKit(spaceID: space)
