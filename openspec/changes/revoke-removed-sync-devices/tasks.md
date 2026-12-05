@@ -66,12 +66,12 @@ new copy accepts (design.md, decision 1).
 
 ## 1. Keys and crypto
 
-- [ ] 1.1 Add the X25519 grant key to `NativeSyncCrypto`, `CryptoKitSyncCrypto`,
+- [x] 1.1 Add the X25519 grant key to `NativeSyncCrypto`, `CryptoKitSyncCrypto`,
   `NativeSyncKeyStore`, and `NativeSyncKeychain` (device-only, kept when the device moves to
   another copy, removed at sync off), and the HPKE grant (decisions 4 and 5). Tests: a grant
   round trip; another recipient key, another salt, or another sync ID in the info fails; "Grant
   for another device".
-- [ ] 1.2 Derive the kit code with PBKDF2 (check `CCKeyDerivationPBKDF` against the Apple
+- [x] 1.2 Derive the kit code with PBKDF2 (check `CCKeyDerivationPBKDF` against the Apple
   documentation first), and move the owner part and the terms of an invitation to their own HKDF
   labels (decisions 3 and 13). Add the parent key and the parent proof (check `HMAC<SHA256>`
   against the Apple documentation first; decision 2): a proof with another salt of the copy,
@@ -82,12 +82,12 @@ new copy accepts (design.md, decision 1).
   gives a fixed code; two kits give two codes;
   the raw kit bytes do not open an owner part; the raw link secret does not open the terms; "Kit
   code with the kit".
-- [ ] 1.3 Device record format `veyrandi-sync-device-2` with the public key, the sync ID, and the
+- [x] 1.3 Device record format `veyrandi-sync-device-2` with the public key, the sync ID, and the
   date of entry; list only records that this account created and wrote last; keep the date of
   the first read of each device record (decision 4). Tests: "Device record with another key",
   "Deleted device record", "Removal from another account",
   "Device record with a sync ID of another key", "Grant key after a reinstall".
-- [ ] 1.4 One Keychain item for the book key, the kit, the epoch keys, the identity of the copy,
+- [x] 1.4 One Keychain item for the book key, the kit, the epoch keys, the identity of the copy,
   and the state that stays through sync off (kit marks, the parent keys, left copies, refused
   zones, the stop and its count, the count of wrong kit codes), written in one call at each entry into a copy and at
   sync off; keep the grant key in its own item (decisions 1 and 15). Tests: "Book that had a
