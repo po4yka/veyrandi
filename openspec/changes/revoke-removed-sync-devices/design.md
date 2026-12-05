@@ -971,7 +971,11 @@ person enters a kit that this device holds. Each attack that it built ends in a 
 availability, in a limit that this document names, or in a text that needed a correction.
 
 The corrections of the reviewer for the minor findings were made after the review, in the same
-commit. This corrected text did not get a second review. Task 1.1 can start.
+commit (`43b7ad7e3`). A second independent review of that corrected text, on the same day, also
+says **ready**: no blocker, no major finding, 9 minor findings (the second table below). They
+are not corrected in this text, so that the text here is the text that was reviewed. Task 0.6
+corrects them; the findings m1, m2, and m4 of the second review change behavior and are
+corrected before tasks 2.5 and 3.2 start. Task 1.1 can start.
 
 | Finding | Correction |
 | --- | --- |
@@ -991,3 +995,22 @@ against the Apple documentation, whether `holdsCloudCopy` counts personal record
 says, each case of a full parent list, and the screen text test of `DESIGN.md`. The reviewer
 recommends no further design work before task 1; a formal model of the descent relation stays
 an option.
+
+Second review (of commit `43b7ad7e3`), open findings:
+
+| Finding | Defect | Fix that the reviewer names |
+| --- | --- | --- |
+| m1 A refused zone is known by its name only | B replaces the zone key record and the grant in the zone of a real removal with its own, so that "Yes" cannot succeed. After the answer "No" the zone is refused; B then puts the real records back, and the device never counts that zone as a later grant. The kit entry in the settings still works. | Keep a refused zone as the zone name with the SHA-256 of its zone key record and of the grant. |
+| m2 A joining removal that does not complete hides the other copy on that device | The device keeps a kit mark for the kit of the other copy when it takes it. After Cancel, that copy is no "other copy" for this device, and its kit is refused as a held kit. | Leave out of "other copy" the zones in the parent list of the own copy, not the kits that the device held; or write the kit mark at step 6. |
+| m3 "Delete the earlier copies" can delete a live copy | B, which holds the kit of the other copy, adds the salt of a live copy to its carried keys. The joining removal copies it into its parent list, and the deletion follows that list. | Delete only the copies that the device left and the parents whose key it derived itself. |
+| m4 Remove device in the lost-copy state | Step 6.1 needs a sync, which this state forbids, and step 7 deletes a zone that is gone. So a joining removal is not possible there. | Start the removal with no sync in this state, count a missing old zone as deleted, and add Remove device to the screen. |
+| m5 A restored backup sends a device back to its earlier copy | The Keychain item and the sync state of the backup name the old copy. When B put that copy back and deleted the grant, the device syncs there with no notice. | Name it in Limits and in goal 1. |
+| m6 The limit of 200 entries | B writes more than 200 device records, so the first read of the real devices leaves the list; the marks "new in this copy" and "record deleted" then fail. | Do not drop the entries of listed devices; when the list is full, add none and say so. |
+| m7 The requirement for the stop | "Start again on this device" and a kit entry in the settings also end a stop; the requirement does not name them. | Name them, and say in decision 8 that a move ends a stored stop. |
+| m8 The fallback for a Keychain write in two steps | After a crash both items exist, and no rule selects one. | A counter in the item; the higher one stays. |
+| m9 Decision 2, "kept itself" | The clause never decides, and it can be read to include carried keys. | Say "derived from a kit that it held". Keep the hashes of the left copies apart from the limit of 48. |
+
+Checked and found correct in the second review: the answer "No" with a missing zone after a real
+removal; that a copy of another removal is found in each completed case; the carried keys and
+the order of the 48 entries; `retired` only over the own record; the limits of 200 entries
+(a dropped entry never makes a device accept a kit or a copy); the scenarios; `holdsCloudCopy`.

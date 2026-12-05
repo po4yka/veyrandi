@@ -49,7 +49,13 @@ that that change put in the main spec.
   answer these findings and pass a new review. Task 1 does not start.
   2026-12-05: a fresh independent review of version 11 says "ready": no blocker, no major
   finding, 10 minor findings (design.md, Status). The corrections for the minor findings are
-  in the documents and did not get a second review. Task 1.1 can start.
+  in the documents. A second independent review of that corrected text (commit `43b7ad7e3`) on
+  the same day also says "ready": no blocker, no major finding, 9 minor findings (design.md,
+  Status, second table). Task 1.1 can start.
+- [ ] 0.6 Correct `design.md`, the spec delta, and these tasks for the 9 minor findings of the
+  second review, and validate. The findings m1 (refused zones), m2 (the other copy after a
+  removal that did not complete), and m4 (Remove device in the lost-copy state) are corrected
+  before tasks 2.5 and 3.2 start.
 
 The earlier task 0.5 (a backlog row for signed envelopes against a removed device) is withdrawn:
 in version 4 a removed device holds no key of the new copy, so it cannot write a record that the
