@@ -19,7 +19,13 @@ kit that the device never held, because the removed device holds each earlier ki
 the proof against a key record in the zone of the copy, because the removed device can replace
 the key record in the default zone at any time. Version 8 answers the local defects that the
 review of version 7 found. Version 9 removes the order of two removals of one copy: a device never
-enters a copy that replaces a copy that it left.
+enters a copy that replaces a copy that it left. Version 10 turns that rule round, because a
+removed device could write the replaced value again: each copy holds a parent proof, made with
+the kit of each copy that it continues, a device enters only a copy that continues its own, and
+the copies of two removals are joined by a removal whose copy continues both (owner decision of
+2026-12-05). Version 11 gives a device whose copy was lost a way to make a new copy that
+continues it, and lets each copy carry the parent keys of the copies that it continues, so that
+a device that did not move through several removals still enters the newest copy.
 
 ## What Changes
 
@@ -39,6 +45,11 @@ enters a copy that replaces a copy that it left.
   a key record without an action of the person.
 - Each entry into a copy replaces the whole key set of the device. This also corrects the join of
   today, which keeps the epoch keys of the old copy.
+- Each copy holds a parent proof for each copy that it continues, and a device that has a copy
+  enters only a copy that continues it. When two devices each made a removal of the same copy,
+  the person confirms the copy check of the other copy on one device and makes a joining removal
+  there; its copy continues both. A device with sync off that cannot join the current copy has
+  "Start again on this device".
 - In a shared book a removal ends sharing; the owner invites the members again. A member gets no
   Remove device.
 - **BREAKING** for the goal of version 3.1: the other devices need one input (the kit code)
@@ -58,7 +69,7 @@ None.
 
 - `local-data-services`: "Device removal", "Upload only under the key of the iCloud copy", and
   "Missing cloud recovery key" change; new requirements for the replaced copy, the stop, the kit
-  proof, and the grants.
+  proof, the grants, and the joining removal.
 
 ## Impact
 
