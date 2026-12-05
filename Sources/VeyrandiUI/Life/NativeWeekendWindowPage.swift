@@ -12,6 +12,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var editing = false
         @State private var retry: NativeLifeRetry?
+        @Figures private var figures
 
         private func details(_ window: NativeWeekendWindow) -> some View {
             Section {
@@ -74,23 +75,48 @@
 
         private func spendingSection(_ window: NativeWeekendWindow) -> some View {
             let spending = read(window)
+            let times = times(window, spending)
             return Section {
                 if window.budget != nil {
-                    NativeLifeMoneyRow(title: "Budget", value: window.budget, identifier: "native.life.window.budget")
+                    NativeLifeMoneyRow(
+                        title: "Budget", value: window.budget, identifier: "native.life.window.budget",
+                        time: times?.budget)
                 }
                 NativeLifeMoneyRow(
                     title: "Recorded spending", value: spending?.recorded, missing: "Incomplete",
-                    identifier: "native.life.window.spent")
+                    identifier: "native.life.window.spent", time: times?.recorded)
                 if window.budget != nil {
                     NativeLifeMoneyRow(
                         title: "Remaining", value: spending?.remaining, missing: "Incomplete",
-                        identifier: "native.life.window.remaining")
+                        identifier: "native.life.window.remaining", time: times?.remaining)
                 }
             } header: {
                 Text.shell("Weekend window")
             } footer: {
                 Text.shell("Recorded expenses between these dates, through today.")
             }
+        }
+
+        private func times(
+            _ window: NativeWeekendWindow, _ spending: NativeWeekendSpending?
+        ) -> (
+            budget: (shown: String, spoken: String)?, recorded: (shown: String, spoken: String)?,
+            remaining: (shown: String, spoken: String)?
+        )? {
+            guard let life = spending?.life, life.expenseComplete,
+                let spent = figures.spent(life.parts).map({ $0.isNegative ? ExactRational.zero : $0 })
+            else { return nil }
+            let recorded = figures.text(NativeFigure(.hours(spent), as: .cost))
+            guard let budget = window.budget else { return (nil, recorded, nil) }
+            let day = NativeFinancialDay.current(referenceDate).map { min($0, window.dates.end) }
+            guard let block = figures.limit(budget, on: day, spent: life.parts),
+                let left = NativeLifeTime.difference(block.limit, spent), let money = spending?.remaining,
+                left.isNegative == money.isNegative, left.isZero == money.isZero
+            else { return nil }
+            return (
+                figures.text(NativeFigure(.hours(block.limit), as: .cost)), recorded,
+                figures.text(NativeFigure(.hours(left), as: .level))
+            )
         }
 
         private func read(_ window: NativeWeekendWindow) -> NativeWeekendSpending? {

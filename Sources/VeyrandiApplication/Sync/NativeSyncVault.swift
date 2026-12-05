@@ -1,0 +1,202 @@
+import CryptoKit
+public import Foundation
+public import VeyrandiCore
+
+public struct NativeSyncLastCopy: Hashable, Sendable, Codable {
+    public let salt: Data
+    public let sealed: Data
+    public let parents: [NativeSyncParentProof]
+    public let entered: Date
+    public let parentKey: NativeSyncParentKey
+    public internal(set) var carried: [NativeSyncParentKey]
+
+    public init(
+        salt: Data, sealed: Data, parents: [NativeSyncParentProof] = [], entered: Date,
+        parentKey: NativeSyncParentKey, carried: [NativeSyncParentKey] = []
+    ) {
+        self.salt = salt
+        self.sealed = sealed
+        self.parents = parents
+        self.entered = entered
+        self.parentKey = parentKey
+        self.carried = carried
+    }
+}
+
+public struct NativeSyncLeftCopy: Hashable, Sendable, Codable {
+    public let salt: Data
+    public let sealedHash: Data
+    public var parentKey: NativeSyncParentKey?
+}
+
+public struct NativeSyncFirstRead: Hashable, Sendable, Codable {
+    public let syncID: NativeSyncID
+    public let date: Date
+}
+
+public struct NativeSyncRefusedZone: Hashable, Sendable, Codable {
+    public let zone: String
+    public let recordHash: Data
+    public let grantHash: Data?
+
+    public init(zone: String, recordHash: Data, grantHash: Data?) {
+        self.zone = zone
+        self.recordHash = recordHash
+        self.grantHash = grantHash
+    }
+}
+
+public struct NativeSyncStop: Hashable, Sendable, Codable {
+    public enum Reason: String, Hashable, Sendable, Codable {
+        case otherKeyRecord, preparing, retired, undecodable, noKeyRecord, zoneMissing, laterGrant
+    }
+
+    public let reason: Reason
+    public let storedAt: Date
+
+    public init(reason: Reason, storedAt: Date) {
+        self.reason = reason
+        self.storedAt = storedAt
+    }
+}
+
+public struct NativeSyncVault: Hashable, Sendable, Codable {
+    public static let format = "veyrandi-sync-item-1"
+    public static let listLimit = 200
+
+    public private(set) var format = Self.format
+    public var counter: UInt64 = 0
+    private let space: UUID
+    private var bookKey: Data?
+    private var kitCode: Data?
+    private var epochs: [Int: Data] = [:]
+    public private(set) var lastCopy: NativeSyncLastCopy?
+    public private(set) var leftCopies: [NativeSyncLeftCopy] = []
+    public private(set) var otherCopies: [Data] = []
+    public private(set) var kitMarks: [Data] = []
+    public private(set) var firstReads: [NativeSyncFirstRead] = []
+    public var lostCopy = false
+    public private(set) var refusedZones: [NativeSyncRefusedZone] = []
+    public private(set) var refusedRecords: [Data] = []
+    public var stop: NativeSyncStop?
+    public var stops = 0
+    public var wrongCodes = 0
+
+    public init(spaceID: SpaceID) { space = spaceID.rawValue }
+
+    public var spaceID: SpaceID { SpaceID(space) }
+
+    public func key() throws -> NativeSyncKey? { try bookKey.map(NativeSyncKey.init(bytes:)) }
+
+    public func kit() throws -> NativeSyncRecoveryKit? {
+        try kitCode.map { try NativeSyncRecoveryKit(spaceID: spaceID, code: $0) }
+    }
+
+    public func epochKeys() throws -> [Int: NativeSyncKey] { try epochs.mapValues(NativeSyncKey.init(bytes:)) }
+
+    public var parentKeys: [NativeSyncParentKey] {
+        (lastCopy.map { [$0.parentKey] } ?? []) + leftCopies.compactMap(\.parentKey) + (lastCopy?.carried ?? [])
+    }
+
+    public func held(kitMark: Data) -> Bool { kitMarks.contains(kitMark) }
+
+    @discardableResult
+    public mutating func enter(
+        _ copy: NativeSyncLastCopy, key: NativeSyncKey, kit: NativeSyncRecoveryKit, kitMark: Data
+    ) -> Bool {
+        var complete = true
+        if lastCopy?.salt != copy.salt {
+            leftCopies.removeAll { $0.salt == copy.salt }
+            if let last = lastCopy {
+                leftCopies.removeAll { $0.salt == last.salt }
+                if leftCopies.count < Self.listLimit {
+                    leftCopies.insert(
+                        .init(
+                            salt: last.salt, sealedHash: Data(SHA256.hash(data: last.sealed)),
+                            parentKey: last.parentKey),
+                        at: 0)
+                } else {
+                    complete = false
+                }
+            }
+            lastCopy = copy
+            stops = 0
+        }
+        bookKey = key.bytes
+        kitCode = kit.code
+        epochs = [:]
+        if !kitMarks.contains(kitMark) {
+            if kitMarks.count < Self.listLimit { kitMarks.append(kitMark) } else { complete = false }
+        }
+        stop = nil
+        lostCopy = false
+        wrongCodes = 0
+        boundParentKeys()
+        return complete
+    }
+
+    public mutating func addOtherCopy(_ salt: Data) -> Bool {
+        guard !otherCopies.contains(salt) else { return true }
+        guard otherCopies.count < Self.listLimit else { return false }
+        otherCopies.append(salt)
+        return true
+    }
+
+    public mutating func enterShared(key: NativeSyncKey, secret: NativeSyncRecoveryKit, epochs: [Int: NativeSyncKey]) {
+        bookKey = key.bytes
+        kitCode = secret.code
+        self.epochs = epochs.mapValues(\.bytes)
+    }
+
+    public mutating func setEpochKey(_ key: NativeSyncKey, epoch: Int) throws {
+        guard bookKey != nil else { throw NativeSyncError.missingKey }
+        epochs[epoch] = key.bytes
+    }
+
+    public mutating func turnSyncOff() {
+        bookKey = nil
+        kitCode = nil
+        epochs = [:]
+    }
+
+    public mutating func refuse(zone: NativeSyncRefusedZone) {
+        refusedZones.removeAll { $0.zone == zone.zone }
+        refusedZones = Array((refusedZones + [zone]).suffix(Self.listLimit))
+    }
+
+    public mutating func refuse(recordHash: Data) {
+        guard !refusedRecords.contains(recordHash) else { return }
+        refusedRecords = Array((refusedRecords + [recordHash]).suffix(Self.listLimit))
+    }
+
+    public func firstRead(of syncID: NativeSyncID) -> Date? { firstReads.first { $0.syncID == syncID }?.date }
+
+    public mutating func noteFirstRead(of syncID: NativeSyncID, at date: Date, keeping kept: Set<NativeSyncID>)
+        -> Bool
+    {
+        guard firstRead(of: syncID) == nil else { return true }
+        if firstReads.count >= Self.listLimit {
+            guard let index = firstReads.firstIndex(where: { !kept.contains($0.syncID) }) else { return false }
+            firstReads.remove(at: index)
+        }
+        firstReads.append(.init(syncID: syncID, date: date))
+        return true
+    }
+
+    private mutating func boundParentKeys() {
+        var room = NativeSyncParentKey.limit - (lastCopy == nil ? 0 : 1)
+        for index in leftCopies.indices where leftCopies[index].parentKey != nil {
+            if room > 0 { room -= 1 } else { leftCopies[index].parentKey = nil }
+        }
+        if var copy = lastCopy {
+            copy.carried = Array(copy.carried.prefix(room))
+            lastCopy = copy
+        }
+    }
+}
+
+extension NativeSyncVault: CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+    public var description: String { "<redacted sync item>" }
+    public var debugDescription: String { description }
+    public var customMirror: Mirror { Mirror(self, children: ["space": spaceID, "counter": counter]) }
+}

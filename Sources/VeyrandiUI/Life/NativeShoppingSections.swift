@@ -6,16 +6,21 @@
 
     struct NativeShoppingEstimateSection: View {
         let list: NativeShoppingList
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
 
         var body: some View {
             let estimate = NativeShoppingEstimate.ifAvailable(list)
+            let today = NativeFinancialDay.current(referenceDate)
             Section {
                 NativeLifeMoneyRow(
                     title: "Basket estimate", value: estimate?.total, missing: "Estimate incomplete",
-                    identifier: "native.life.list.estimate")
+                    identifier: "native.life.list.estimate",
+                    time: estimate?.total.flatMap { figures.text($0, on: today, as: .cost) })
                 if let estimate, estimate.total == nil {
                     NativeLifeMoneyRow(
-                        title: "Known subtotal", value: estimate.knownSubtotal, identifier: "native.life.list.known")
+                        title: "Known subtotal", value: estimate.knownSubtotal, identifier: "native.life.list.known",
+                        time: figures.text(estimate.knownSubtotal, on: today, as: .cost))
                     ForEach(list.items.filter { estimate.unknownPrices.contains($0.id) }) { item in
                         LabeledContent {
                             Text.shell("Price unknown").foregroundStyle(Lumen.secondaryInk)
@@ -94,6 +99,7 @@
         let root: RootDestination
         let reverse: (NativeShoppingCheckout) -> Void
         @Environment(NativeLedgerSession.self) private var ledger
+        @Figures private var figures
 
         var body: some View {
             Section {
@@ -103,9 +109,12 @@
                         state(checkout.state).font(.footnote).foregroundStyle(Lumen.secondaryInk)
                     }
                     .accessibilityElement(children: .combine)
-                    NativeLifeMoneyRow(title: "Actual checkout", value: checkout.amount)
                     NativeLifeMoneyRow(
-                        title: "Retained estimate", value: checkout.estimate, missing: "Estimate incomplete")
+                        title: "Actual checkout", value: checkout.amount,
+                        time: figures.text(checkout.amount, on: checkout.date, as: .cost))
+                    NativeLifeMoneyRow(
+                        title: "Retained estimate", value: checkout.estimate, missing: "Estimate incomplete",
+                        time: checkout.estimate.flatMap { figures.text($0, on: checkout.date, as: .cost) })
                     NavigationLink(
                         value: ShellRoute.transactionEvent(
                             root: root, spaceID: ledger.spaceID.rawValue, eventID: checkout.eventID.rawValue)

@@ -9,6 +9,7 @@
             var records: [CKRecord.ID: Result<CKRecord, any Error>]
             var token: Token?
             var moreComing: Bool
+            var deleted: [CKRecord.ID] = []
         }
 
         static func acknowledged(_ results: [CKRecord.ID: Result<CKRecord, any Error>]) throws -> Set<UUID> {
@@ -62,8 +63,9 @@
             after token: Token?,
             page: (Token?) async throws -> ZonePage<Token>,
             envelope: (CKRecord, UUID) async throws -> NativeSyncEnvelope
-        ) async throws -> (envelopes: [NativeSyncEnvelope], token: Token?) {
+        ) async throws -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Token?) {
             var envelopes: [NativeSyncEnvelope] = []
+            var deleted: Set<UUID> = []
             var current = token
             do {
                 while true {
@@ -72,7 +74,13 @@
                         guard let object = UUID(uuidString: id.recordName) else { continue }
                         let record = try outcome.get()
                         guard record.recordType == envelopeType else { continue }
+                        deleted.remove(object)
                         envelopes.append(try await envelope(record, object))
+                    }
+                    for id in changes.deleted {
+                        guard let object = UUID(uuidString: id.recordName) else { continue }
+                        deleted.insert(object)
+                        envelopes.removeAll { $0.header.objectID == object }
                     }
                     current = changes.token
                     guard changes.moreComing else { break }
@@ -82,7 +90,7 @@
             } catch  where isAbsent(error) {
                 throw NativeSyncError.cloudCopyRemoved
             } catch { throw NativeSyncError.transport }
-            return (envelopes, current)
+            return (envelopes, deleted, current)
         }
 
         static func accounts(creator: String?, writer: String?, own: String?) -> (creator: String?, writer: String?) {

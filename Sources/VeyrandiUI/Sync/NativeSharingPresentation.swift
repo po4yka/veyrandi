@@ -175,8 +175,7 @@
         func body(content: Content) -> some View {
             let participant = NativeRecordAuthor.participant(of: event, sync: sync, ledger: ledger)
             content.task(id: participant) {
-                guard let participant, let sharing, let status = sync?.status,
-                    participant != status.deviceID.flatMap({ status.authors[$0] }),
+                guard let participant, let sharing, let status = sync?.status, participant != status.ownParticipant,
                     !sharing.overview.members.contains(where: { $0.id == participant })
                 else { return }
                 await sharing.load()

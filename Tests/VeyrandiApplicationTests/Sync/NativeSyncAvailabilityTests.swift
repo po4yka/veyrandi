@@ -30,7 +30,9 @@ struct UnusedTransport: NativeSyncTransport {
         throw UnavailableSyncPart()
     }
 
-    func fetch(spaceID: SpaceID, after token: Data?) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+    func fetch(spaceID: SpaceID, after token: Data?) async throws
+        -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?)
+    {
         throw UnavailableSyncPart()
     }
 
@@ -58,19 +60,51 @@ struct UnusedCrypto: NativeSyncCrypto {
     }
 
     func open(_ envelope: NativeSyncEnvelope, key: NativeSyncKey) throws -> Data { throw UnavailableSyncPart() }
-}
+    func newGrantKey() throws -> NativeSyncGrantKey { throw UnavailableSyncPart() }
 
-struct UnusedKeyStore: NativeSyncKeyStore {
-    func key(spaceID: SpaceID) async throws -> NativeSyncKey? { throw UnavailableSyncPart() }
-    func kit(spaceID: SpaceID) async throws -> NativeSyncRecoveryKit? { throw UnavailableSyncPart() }
-    func save(_ key: NativeSyncKey, kit: NativeSyncRecoveryKit) async throws { throw UnavailableSyncPart() }
-    func epochKeys(spaceID: SpaceID) async throws -> [Int: NativeSyncKey] { throw UnavailableSyncPart() }
-
-    func saveEpochKey(_ key: NativeSyncKey, epoch: Int, spaceID: SpaceID) async throws {
+    func sealGrant(_ kit: NativeSyncRecoveryKit, to recipient: Data, salt: Data) throws -> NativeSyncGrant {
         throw UnavailableSyncPart()
     }
 
-    func remove(spaceID: SpaceID) async throws { throw UnavailableSyncPart() }
+    func openGrant(_ grant: NativeSyncGrant, with key: NativeSyncGrantKey, salt: Data, spaceID: SpaceID) throws
+        -> NativeSyncRecoveryKit
+    { throw UnavailableSyncPart() }
+
+    func kitCode(of kit: NativeSyncRecoveryKit) throws -> NativeSyncKitCode { throw UnavailableSyncPart() }
+    func copyCheck(of kit: NativeSyncRecoveryKit) throws -> NativeSyncCopyCheck { throw UnavailableSyncPart() }
+    func kitMark(of kit: NativeSyncRecoveryKit) -> Data { Data() }
+
+    func parentKey(of kit: NativeSyncRecoveryKit, salt: Data) throws -> NativeSyncParentKey {
+        throw UnavailableSyncPart()
+    }
+
+    func parentProof(
+        _ parent: NativeSyncParentKey, copySalt: Data, kitMark: Data, spaceID: SpaceID
+    ) throws -> NativeSyncParentProof { throw UnavailableSyncPart() }
+
+    func isValid(
+        _ proof: NativeSyncParentProof, parent: NativeSyncParentKey, copySalt: Data, kitMark: Data, spaceID: SpaceID
+    ) -> Bool { false }
+
+    func sealCarried(_ keys: [NativeSyncParentKey], salt: Data, with kit: NativeSyncRecoveryKit) throws -> Data {
+        throw UnavailableSyncPart()
+    }
+
+    func openCarried(_ sealed: Data, salt: Data, with kit: NativeSyncRecoveryKit) throws -> [NativeSyncParentKey] {
+        throw UnavailableSyncPart()
+    }
+
+    func ownerPartKey(of kit: NativeSyncRecoveryKit) throws -> NativeSyncKey { throw UnavailableSyncPart() }
+    func termsKey(of secret: NativeSyncRecoveryKit) throws -> NativeSyncKey { throw UnavailableSyncPart() }
+}
+
+struct UnusedKeyStore: NativeSyncKeyStore {
+    func vault(spaceID: SpaceID) async throws -> NativeSyncVault? { throw UnavailableSyncPart() }
+    func write(_ vault: NativeSyncVault) async throws { throw UnavailableSyncPart() }
+    func removeVault(spaceID: SpaceID) async throws { throw UnavailableSyncPart() }
+    func grantKey(spaceID: SpaceID) async throws -> NativeSyncGrantKey? { throw UnavailableSyncPart() }
+    func saveGrantKey(_ key: NativeSyncGrantKey, spaceID: SpaceID) async throws { throw UnavailableSyncPart() }
+    func removeGrantKey(spaceID: SpaceID) async throws { throw UnavailableSyncPart() }
 }
 
 struct NativeSyncAvailabilityTests {

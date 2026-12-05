@@ -40,7 +40,7 @@ struct NativeSyncDevicesTests {
         let (first, second) = try await pair()
         defer { first.remove(); second.remove() }
         let tablet = try #require(try await first.engine.status().devices.first { $0.name == "Synthetic iPad" })
-        #expect(tablet.id == second.deviceID)
+        #expect(try await tablet.id == second.recordID())
         try await first.engine.removeDevice(tablet.id, at: records.start.addingTimeInterval(180))
         #expect(try await first.engine.status().devices.map(\.name) == ["Synthetic iPhone"])
         await #expect(throws: NativeSyncError.deviceRemoved) {
@@ -58,8 +58,9 @@ struct NativeSyncDevicesTests {
         _ = try await first.engine.enable()
         _ = try await first.engine.sync(at: records.start)
         let status = try await first.engine.status()
-        #expect(status.deviceID == first.deviceID)
+        #expect(try await status.deviceID == first.recordID())
         #expect(status.authors[first.deviceID] == "owner-participant")
+        #expect(status.ownParticipant == "owner-participant")
     }
 
     @Test func aRemovedDeviceCanJoinAgainWithTheKit() async throws {
@@ -72,7 +73,7 @@ struct NativeSyncDevicesTests {
         try await second.engine.join(kit)
         _ = try await second.engine.sync(at: records.start.addingTimeInterval(60))
         _ = try await first.engine.sync(at: records.start.addingTimeInterval(61))
-        try await first.engine.removeDevice(second.deviceID, at: records.start.addingTimeInterval(120))
+        try await first.engine.removeDevice(try await second.recordID(), at: records.start.addingTimeInterval(120))
         await #expect(throws: NativeSyncError.deviceRemoved) {
             _ = try await second.engine.sync(at: records.start.addingTimeInterval(180))
         }
@@ -89,7 +90,7 @@ struct NativeSyncDevicesTests {
         let once = NativeSyncOnce()
         await cloud.observeUpload {
             guard await once.first() else { return }
-            try? await first.engine.removeDevice(second.deviceID, at: records.start.addingTimeInterval(170))
+            try? await first.engine.removeDevice(try await second.recordID(), at: records.start.addingTimeInterval(170))
         }
         _ = try await second.engine.sync(at: records.start.addingTimeInterval(180))
         #expect(await once.used)
@@ -113,7 +114,7 @@ struct NativeSyncDevicesTests {
         await cloud.signIn("account-a")
         _ = try await first.engine.sync(at: records.start.addingTimeInterval(120))
         await #expect(throws: DomainValidationError.invalidValue("sync device")) {
-            try await first.engine.removeDevice(second.deviceID, at: records.start.addingTimeInterval(150))
+            try await first.engine.removeDevice(try await second.recordID(), at: records.start.addingTimeInterval(150))
         }
         try await first.engine.writeRemoval(of: second.deviceID, removed: true)
         await cloud.signIn("account-b")
@@ -130,9 +131,10 @@ struct NativeSyncDevicesTests {
         await cloud.signIn("account-b")
         try await third.engine.join(kit)
         _ = try await third.engine.sync(at: records.start.addingTimeInterval(150))
+        let secondID = try await second.recordID()
         let victim = try #require(
             try await cloud.fetch(spaceID: records.space, after: nil).envelopes.first {
-                $0.header.objectID == second.deviceID
+                $0.header.objectID == secondID
             })
         _ = await cloud.upload([victim], spaceID: records.space)
         try await third.engine.writeRemoval(of: second.deviceID, removed: true)
@@ -163,14 +165,12 @@ struct NativeSyncDevicesTests {
     @Test func aFreshStateClearsTheRemovalOnItsFirstSync() async throws {
         let (first, second) = try await pair()
         defer { first.remove(); second.remove() }
-        try await first.engine.removeDevice(second.deviceID, at: records.start.addingTimeInterval(150))
+        try await first.engine.removeDevice(try await second.recordID(), at: records.start.addingTimeInterval(150))
         await #expect(throws: NativeSyncError.deviceRemoved) {
             _ = try await second.engine.sync(at: records.start.addingTimeInterval(180))
         }
         let kit = try #require(try await first.engine.recoveryKit())
-        let key = try CryptoKitSyncCrypto().open(try #require(await cloud.key), epoch: 1, with: kit)
-        await second.keys.save(key, kit: kit)
-        try await second.state.save(.init(deviceID: second.deviceID), spaceID: records.space)
+        try await second.engine.join(kit)
         #expect(try await second.engine.sync(at: records.start.addingTimeInterval(240)).enabled)
         _ = try await first.engine.sync(at: records.start.addingTimeInterval(300))
         #expect(try await first.engine.status().devices.map(\.name).contains("Synthetic iPad"))

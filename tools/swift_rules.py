@@ -218,6 +218,7 @@ class Rule:
     names: tuple[str, ...] = ()
     strings: bool = False
     hard: bool = False
+    permitted: tuple[tuple[str, re.Pattern[str]], ...] = ()
 
     def applies(self, path: str) -> bool:
         def under(prefixes: tuple[str, ...]) -> bool:
@@ -227,6 +228,9 @@ class Rule:
 
     def matches(self, text: str) -> Iterator[re.Match[str]]:
         return self.find(text) if self.find else self.pattern.finditer(text)
+
+    def permits(self, path: str, match: re.Match[str]) -> bool:
+        return any(path == file and allowed.fullmatch(match.group(0)) for file, allowed in self.permitted)
 
 
 RULES: dict[str, Rule] = {
@@ -305,8 +309,15 @@ RULES: dict[str, Rule] = {
         find=configuration_without_local_store,
     ),
     "insecure-crypto": Rule(
-        re.compile(r"\bimport\s+CommonCrypto\b|\bInsecure\s*\.|\bCC_[A-Z0-9]+\s*\(|\barc4random\w*\s*\("),
+        re.compile(r"\bimport\s+CommonCrypto\b|\bInsecure\s*\.|\bCC(?:_[A-Z0-9]+|[A-Z]\w*)\s*\(|\barc4random\w*\s*\("),
         "Use CryptoKit and SecRandomCopyBytes (docs/architecture/security-and-recovery.md).",
+        permitted=(
+            ("Sources/VeyrandiIntegrations/Sync/CryptoKitSyncCrypto.swift", re.compile(r"import\s+CommonCrypto")),
+            (
+                "Sources/VeyrandiIntegrations/Sync/CryptoKitSyncCrypto.swift",
+                re.compile(r"(?:CCKeyDerivationPBKDF|CCPBKDFAlgorithm|CCPseudoRandomAlgorithm)\s*\("),
+            ),
+        ),
     ),
     "console-log": Rule(
         re.compile(r"(?:\bSwift\s*\.\s*|(?<![.\w]))(?:print|debugPrint|NSLog|dump)\s*\("),
@@ -716,6 +727,7 @@ def occurrences(code_by_path: dict[str, str], rule: str,
         for path, text in selected_text.items()
         if selected.applies(path)
         for match in selected.matches(text)
+        if not selected.permits(path, match)
     ]
 
 

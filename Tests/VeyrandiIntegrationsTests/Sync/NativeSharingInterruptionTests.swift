@@ -44,7 +44,7 @@ struct NativeSharingInterruptionTests {
         await #expect(throws: NativeSharingError.mismatch) {
             try await device.service.join(link, localBook: true, at: now)
         }
-        #expect(await device.keys.key(spaceID: records.space) == nil)
+        #expect(try await device.keys.key(spaceID: records.space) == nil)
         #expect(try device.access.read(spaceID: records.space) == nil)
         #expect(await cloud.hasAccess(contact: Self.person) == false)
         owner.remove(); device.remove()
@@ -55,7 +55,7 @@ struct NativeSharingInterruptionTests {
         _ = try await ownerBook()
         let device = try await joined(.editor)
         try await device.service.leave(spaceID: records.space, at: now)
-        let key = try #require(await device.keys.key(spaceID: records.space))
+        let key = try #require(try await device.keys.key(spaceID: records.space))
         var held = NativeSpaceAccessRecord(
             spaceID: records.space, role: .editor, issuedAt: now, sharedZone: .init(owner: "other", name: "zone"))
         held.standing = .left
@@ -65,7 +65,7 @@ struct NativeSharingInterruptionTests {
         await #expect(throws: NativeSharingError.mismatch) {
             try await device.service.join(link, localBook: true, at: now)
         }
-        #expect(await device.keys.key(spaceID: records.space) == key)
+        #expect(try await device.keys.key(spaceID: records.space) == key)
         #expect(try device.access.read(spaceID: records.space) == held)
         #expect(await cloud.hasAccess(contact: Self.person) == false)
         owner.remove(); device.remove()
@@ -108,10 +108,10 @@ struct NativeSharingInterruptionTests {
             try await service.remove(participantID: person, spaceID: space, at: moment)
         }
         #expect(await cloud.people.isEmpty, "iCloud access of the person ended")
-        #expect(await owner.keys.epochKeys(spaceID: records.space)[2] == nil)
+        #expect(try await owner.keys.epochKeys(spaceID: records.space)[2] == nil)
 
         _ = try await owner.engine.sync(at: now)
-        #expect(await owner.keys.epochKeys(spaceID: records.space)[2] != nil)
+        #expect(try await owner.keys.epochKeys(spaceID: records.space)[2] != nil)
         #expect(try owner.access.read(spaceID: records.space)?.rotationPending == false)
         #expect(await cloud.storedDirectory()?.grants.isEmpty == true)
     }
@@ -132,7 +132,7 @@ struct NativeSharingInterruptionTests {
         _ = try await owner.engine.sync(at: now)
         #expect(try owner.access.read(spaceID: records.space)?.rotationPending == false)
         let directory = try #require(await cloud.storedDirectory())
-        let held = await owner.keys.epochKeys(spaceID: records.space)
+        let held = try await owner.keys.epochKeys(spaceID: records.space)
         #expect(!directory.epochs.isEmpty)
         #expect(Set(held.keys) == Set(directory.epochs.keys))
     }
@@ -155,7 +155,7 @@ struct NativeSharingInterruptionTests {
         let grant = try #require(directory.grants[link.invitationID])
         #expect(Set(grant.keys.keys) == Set(directory.epochs.keys).union([1]))
         let granted = try CryptoKitSyncCrypto().open(try #require(grant.keys[2]), epoch: 2, with: link.secret)
-        #expect(await other.keys.epochKeys(spaceID: records.space)[2] == granted)
+        #expect(try await other.keys.epochKeys(spaceID: records.space)[2] == granted)
     }
 
     @Test("A failed join on a second device keeps the access that the person already has")
@@ -178,7 +178,7 @@ struct NativeSharingInterruptionTests {
         let second = try await joined(.editor)
         let firstID = try #require(await cloud.people.first { $0.value.contact == "first@example.com" }?.key)
         try await owner.service.remove(participantID: firstID, spaceID: records.space, at: now)
-        let known = try #require(await owner.keys.epochKeys(spaceID: records.space)[2])
+        let known = try #require(try await owner.keys.epochKeys(spaceID: records.space)[2])
         var directory = try #require(await cloud.storedDirectory())
         let original: NativeSyncKeyRecord = try #require(directory.epochs[2])
         let foreign: NativeSyncKeyRecord = try #require(directory.grants.values.first?.keys[2])
@@ -188,10 +188,10 @@ struct NativeSharingInterruptionTests {
         let secondID = try #require(await cloud.people.first { $0.value.contact == Self.person }?.key)
         try await owner.service.remove(participantID: secondID, spaceID: records.space, at: now)
         let after = try #require(await cloud.storedDirectory())
-        let kit = try #require(await owner.keys.kit(spaceID: records.space))
+        let kit = try #require(try await owner.keys.kit(spaceID: records.space))
         #expect(after.epochs.keys.sorted() == [2, 3])
         #expect(try CryptoKitSyncCrypto().open(try #require(after.epochs[2]), epoch: 2, with: kit) == known)
-        #expect(await owner.keys.epochKeys(spaceID: records.space)[2] == known)
+        #expect(try await owner.keys.epochKeys(spaceID: records.space)[2] == known)
         owner.remove(); first.remove(); second.remove()
     }
 }

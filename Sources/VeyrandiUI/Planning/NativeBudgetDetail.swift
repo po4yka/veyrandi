@@ -93,6 +93,7 @@
 
         @ViewBuilder private func periodRows(_ plan: BudgetPlan) -> some View {
             if let results = results(for: plan) {
+                let times = periodTimes(plan, results)
                 ForEach(plan.periods, id: \.id) { period in
                     Section {
                         dateRange(period.definition.dates)
@@ -104,15 +105,19 @@
                             if hidden {
                                 Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                             } else if result.isComplete {
+                                let time = periodTime(times[period.id], result)
                                 quantity(
                                     "Spending", result.spending,
-                                    identifier: "native.budget.period." + period.id.rawValue.uuidString + ".spending")
+                                    identifier: "native.budget.period." + period.id.rawValue.uuidString + ".spending",
+                                    time: time?.spent)
                                 quantity(
                                     "Outgoing carry", result.carry,
-                                    identifier: "native.budget.period." + period.id.rawValue.uuidString + ".carry")
+                                    identifier: "native.budget.period." + period.id.rawValue.uuidString + ".carry",
+                                    time: time?.carry)
                                 quantity(
                                     "Remaining", result.remaining,
-                                    identifier: "native.budget.period." + period.id.rawValue.uuidString + ".remaining")
+                                    identifier: "native.budget.period." + period.id.rawValue.uuidString + ".remaining",
+                                    time: time?.remaining)
                             } else {
                                 Text.shell("Budget source inputs are incomplete.").foregroundStyle(Color.primary)
                             }
@@ -127,12 +132,17 @@
         }
 
         private func quantity(
-            _ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String
+            _ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String,
+            time: (shown: String, spoken: String)? = nil
         ) -> some View {
             let projection = value.flatMap(NativeBudgetAnalysis.displayAmountIfAvailable)
             return LabeledContent {
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
+                } else if let time {
+                    Text(verbatim: time.shown).monospacedDigit().foregroundStyle(Color.primary)
+                        .accessibilityLabel(Text(verbatim: time.spoken))
+                        .accessibilityIdentifier(identifier + ".value")
                 } else if let projection {
                     Text(
                         verbatim: (projection.quantization.wasRounded ? "≈ " : "")
@@ -146,15 +156,6 @@
                 Text.shell(title).accessibilityIdentifier(identifier + ".label")
             }
             .accessibilityElement(children: .combine)
-        }
-
-        private func results(for plan: BudgetPlan) -> [BudgetPeriodCalculation]? {
-            guard let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate) else {
-                return nil
-            }
-            return NativeBudgetAnalysis.evaluateIfAvailable(
-                plan, read: read, cutoff: day, rates: currency?.value?.activeRates ?? [])?
-                .calculation.value
         }
 
         @ViewBuilder private func dateRange(_ range: FinancialDateRange) -> some View {
@@ -207,6 +208,42 @@
             case .positiveOnly: "Positive rollover"
             case .signed: "Signed rollover"
             }
+        }
+    }
+
+    extension NativeBudgetDetail {
+        private func results(for plan: BudgetPlan) -> [BudgetPeriodCalculation]? {
+            guard let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate) else {
+                return nil
+            }
+            return NativeBudgetAnalysis.evaluateIfAvailable(
+                plan, read: read, cutoff: day, rates: currency?.value?.activeRates ?? [])?
+                .calculation.value
+        }
+
+        private func periodTime(_ time: NativeBudgetTime?, _ result: BudgetPeriodCalculation) -> (
+            spent: (shown: String, spoken: String), carry: (shown: String, spoken: String)?,
+            remaining: (shown: String, spoken: String)
+        )? {
+            guard let time, let left = time.left, let remaining = result.remaining,
+                left.isNegative == remaining.value.isNegative, left.isZero == remaining.value.isZero,
+                let spent = figures.text(NativeFigure(.hours(time.spent), as: .level)),
+                let rest = figures.text(NativeFigure(.hours(left), as: .level))
+            else { return nil }
+            guard let carry = result.carry else { return (spent, nil, rest) }
+            if carry.value.isZero { return (spent, figures.text(NativeFigure(.hours(.zero), as: .level)), rest) }
+            guard carry.value == remaining.value else { return nil }
+            return (spent, rest, rest)
+        }
+
+        private func periodTimes(
+            _ plan: BudgetPlan, _ results: [BudgetPeriodCalculation]
+        ) -> [EntityID<BudgetPeriod>: NativeBudgetTime] {
+            guard let basis = figures.basis, let read = ledger.financialRead,
+                let day = NativeFinancialDay.current(referenceDate)
+            else { return [:] }
+            return basis.budgetPeriods(
+                plan: plan, calculations: results, read: read, today: day, rates: currency?.value?.activeRates ?? [])
         }
     }
 

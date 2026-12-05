@@ -41,7 +41,10 @@ extension NativeSyncEngine {
             state.unreadable.remove(envelope.header.objectID)
             incoming.append(command)
         }
-        state = applyDeviceRecords(deviceRecords, to: state, ring: ring)
+        state = applyDeviceRecords(
+            deviceRecords, deleted: fetched.deleted, to: state, ring: ring,
+            identity: try await services.transport.accountIdentity())
+        state = try await rememberFirstReads(state)
         try await requireEnabled()
         let known = try await incoming.isEmpty ? [] : Set(ledger().journalEvents(spaceID: spaceID).map(\.operationID))
         let fresh = incoming.filter { !known.contains($0.operationID) }
@@ -79,6 +82,6 @@ extension NativeSyncEngine {
         return state
     }
 
-    func freshState() -> NativeSyncState { .init(deviceID: services.device.id ?? UUID()) }
+    func freshState(salt: Data?) -> NativeSyncState { .init(deviceID: services.device.id ?? UUID(), salt: salt) }
 
 }

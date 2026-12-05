@@ -244,6 +244,11 @@ struct NativeLifeRecordsTests {
         #expect(book.habits[0].occurrences.count == 3, "A correction replaces the result of the slot.")
         summary = try NativeHabitRecords.summary(book.habits[0], read: read(ledger), cutoff: cutoff)
         #expect(summary.avoidedCost == (try fixture.money("10.00")))
+        let five = ExactRational(try fixture.money("5.00").amount)
+        #expect(
+            summary.avoidedParts?.map(\.date) == [try fixture.day(9, 1), try fixture.day(9, 3)]
+                && summary.avoidedParts?.allSatisfy { $0.amount == five && $0.kind == .expense } == true,
+            "Each avoided slot keeps its own date for the life-time value.")
         #expect(summary.avoided == 2 && summary.consumed == 1 && summary.unlinkedConsumed == 1)
         #expect(summary.currentStreak == 1 && summary.longestStreak == 1)
 
@@ -266,7 +271,7 @@ struct NativeLifeRecordsTests {
         value.baseline = nil
         value.occurrences = [.init(slot: try fixture.day(9, 1), outcome: .avoided(estimate: nil))]
         summary = try NativeHabitRecords.summary(value, read: read(ledger), cutoff: cutoff)
-        #expect(summary.avoidedCost == nil && summary.slotsWithoutEstimate == 1)
+        #expect(summary.avoidedCost == nil && summary.slotsWithoutEstimate == 1 && summary.avoidedParts == nil)
 
         value.occurrences = [
             .init(slot: try fixture.day(9, 1), outcome: .avoided(estimate: try fixture.money("7.50")))
@@ -356,10 +361,10 @@ struct NativeLifeRecordsTests {
         let event = try #require(ledger.events.first { $0.id == events[0] })
         var item = NativeOwnedItem(
             name: "Kettle", purchase: .init(event: event.id, component: event.components[0].id), createdAt: instant)
-        #expect(NativeOwnedItems.purchaseAmount(item, ledger: ledger) == (try fixture.money("60.00")))
+        #expect(NativeOwnedItems.purchase(item, ledger: ledger)?.amount == (try fixture.money("60.00")))
         let gone = try #require(ledger.events.first { $0.id == events[1] })
         item.purchase = .init(event: gone.id, component: gone.components[0].id)
-        #expect(NativeOwnedItems.purchaseAmount(item, ledger: ledger) == nil)
+        #expect(NativeOwnedItems.purchase(item, ledger: ledger) == nil)
         let sources = NativeOwnedItems.purchaseSources(in: ledger, today: try fixture.day(9, 30))
         #expect(sources.map(\.event.id) == [event.id])
     }

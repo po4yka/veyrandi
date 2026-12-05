@@ -22,7 +22,9 @@ private actor DeviceRecordFailingCloud: NativeSyncTransport {
         }
         return await cloud.upload(envelopes, spaceID: spaceID)
     }
-    func fetch(spaceID: SpaceID, after token: Data?) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+    func fetch(spaceID: SpaceID, after token: Data?) async throws
+        -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?)
+    {
         try await cloud.fetch(spaceID: spaceID, after: token)
     }
     func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) async throws {

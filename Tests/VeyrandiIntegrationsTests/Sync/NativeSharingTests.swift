@@ -179,7 +179,7 @@ struct NativeSharingTests {
         let late = now.addingTimeInterval(NativeSharingService.invitationLifetime + 1)
         await #expect(throws: NativeSharingError.expired) { try await device.service.join(link, at: late) }
         #expect(try device.access.read(spaceID: records.space) == nil)
-        #expect(await device.keys.key(spaceID: records.space) == nil)
+        #expect(try await device.keys.key(spaceID: records.space) == nil)
         #expect(try await device.state.read(spaceID: records.space) == nil)
         #expect(await cloud.hasAccess(contact: Self.person) == false)
         owner.remove(); device.remove()
@@ -206,7 +206,7 @@ struct NativeSharingTests {
         #expect(pending.members.isEmpty)
         try await owner.service.revoke(invitationID: link.invitationID, spaceID: records.space, at: now)
         await #expect(throws: NativeSharingError.revoked) { try await device.service.join(link, at: now) }
-        #expect(await device.keys.key(spaceID: records.space) == nil)
+        #expect(try await device.keys.key(spaceID: records.space) == nil)
         #expect(try device.access.read(spaceID: records.space) == nil)
         owner.remove(); device.remove()
     }
@@ -219,7 +219,7 @@ struct NativeSharingTests {
             invitationID: link.invitationID, shareURL: link.shareURL, secret: link.secret, bookName: link.bookName,
             role: .editor, expiresAt: link.expiresAt)
         await #expect(throws: NativeSharingError.mismatch) { try await device.service.join(forged, at: now) }
-        #expect(await device.keys.key(spaceID: records.space) == nil)
+        #expect(try await device.keys.key(spaceID: records.space) == nil)
         owner.remove(); device.remove()
     }
 
@@ -233,7 +233,7 @@ struct NativeSharingTests {
             sealedOwner: grant.sealedOwner, sealedTerms: Data(grant.sealedTerms.reversed()), keys: grant.keys)
         await cloud.replaceDirectory(directory)
         await #expect(throws: NativeSharingError.mismatch) { try await device.service.join(link, at: now) }
-        #expect(await device.keys.key(spaceID: records.space) == nil)
+        #expect(try await device.keys.key(spaceID: records.space) == nil)
         #expect(await cloud.hasAccess(contact: Self.person) == false)
         owner.remove(); device.remove()
     }
@@ -319,7 +319,7 @@ struct NativeSharingTests {
         let person = try #require(await cloud.people.first?.key)
         try owner.access.remove(spaceID: records.space)
         try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
-        #expect(await owner.keys.epochKeys(spaceID: records.space)[2] != nil)
+        #expect(try await owner.keys.epochKeys(spaceID: records.space)[2] != nil)
         owner.remove(); member.remove()
     }
 
@@ -350,7 +350,7 @@ struct NativeSharingTests {
         let stays = try await joined(.editor, contact: "stays@example.com")
         await cloud.signIn(contact: Self.person)
         let leaves = try await joined(.editor)
-        let removedKey = try #require(await leaves.keys.key(spaceID: records.space))
+        let removedKey = try #require(try await leaves.keys.key(spaceID: records.space))
         let person = try #require(await cloud.people.first { $0.value.contact == Self.person }?.key)
         try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
         #expect(await cloud.storedDirectory()?.grants.count == 1)
@@ -364,7 +364,7 @@ struct NativeSharingTests {
         await cloud.signIn(contact: "stays@example.com")
         _ = try await stays.engine.sync(at: now)
         #expect(try await stays.book().journal.count == 2)
-        #expect(await stays.keys.epochKeys(spaceID: records.space)[2] != nil)
+        #expect(try await stays.keys.epochKeys(spaceID: records.space)[2] != nil)
         owner.remove(); stays.remove(); leaves.remove()
     }
 
@@ -377,7 +377,7 @@ struct NativeSharingTests {
         try owner.access.save(record)
         _ = try await owner.engine.sync(at: now)
         #expect(try owner.access.read(spaceID: records.space)?.rotationPending == false)
-        #expect(await owner.keys.epochKeys(spaceID: records.space)[2] != nil)
+        #expect(try await owner.keys.epochKeys(spaceID: records.space)[2] != nil)
         owner.remove(); member.remove()
     }
 
@@ -413,7 +413,7 @@ struct NativeSharingTests {
         }
         _ = try await owner.engine.sync(at: now)
         #expect(try await owner.book().journal.count == 1)
-        #expect(await owner.keys.epochKeys(spaceID: records.space)[2] != nil)
+        #expect(try await owner.keys.epochKeys(spaceID: records.space)[2] != nil)
         owner.remove(); member.remove()
     }
 
@@ -480,7 +480,7 @@ extension NativeSharingTests {
         try await device.service.join(link, at: now)
         try await owner.service.revoke(invitationID: link.invitationID, spaceID: records.space, at: now)
         #expect(await cloud.people.isEmpty)
-        #expect(await owner.keys.epochKeys(spaceID: records.space)[2] != nil)
+        #expect(try await owner.keys.epochKeys(spaceID: records.space)[2] != nil)
         owner.remove(); device.remove()
     }
 
@@ -513,8 +513,8 @@ extension NativeSharingTests {
         await cloud.beforeNextSave { _ = try? await otherEngine.sync(at: moment) }
         let person = try #require(await cloud.people.first?.key)
         try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
-        let mine = await owner.keys.epochKeys(spaceID: records.space)
-        let theirs = await other.keys.epochKeys(spaceID: records.space)
+        let mine = try await owner.keys.epochKeys(spaceID: records.space)
+        let theirs = try await other.keys.epochKeys(spaceID: records.space)
         let directory = try #require(await cloud.storedDirectory())
         for (epoch, key) in mine {
             let sealed = try #require(directory.epochs[epoch])
@@ -608,7 +608,7 @@ extension NativeSharingTests {
         let privateSpace = SpaceID()
         try await device.service.join(link, at: now)
         #expect(try device.access.read(spaceID: privateSpace) == nil)
-        #expect(await device.keys.key(spaceID: privateSpace) == nil)
+        #expect(try await device.keys.key(spaceID: privateSpace) == nil)
         try device.access.require(.create, spaceID: privateSpace, at: now)
         owner.remove(); device.remove()
     }

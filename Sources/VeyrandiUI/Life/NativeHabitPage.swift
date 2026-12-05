@@ -10,6 +10,7 @@
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
+        @Figures private var figures
         @State private var sheet: NativeHabitSheet?
         @State private var retry: NativeLifeRetry?
         @State private var shownSlots = 14
@@ -55,7 +56,7 @@
                 count("Not recorded", summary?.unknown, id: "native.life.habit.unknown")
                 NativeLifeMoneyRow(
                     title: "Avoided cost", value: summary?.avoidedCost, identifier: "native.life.habit.cost",
-                    estimated: true)
+                    estimated: true, time: avoidedTime(summary))
                 if let missing = summary?.slotsWithoutEstimate, missing > 0 {
                     Text.shell("No baseline cost, so the avoided cost is unknown.")
                         .accessibilityIdentifier("native.life.habit.cost.gap")
@@ -63,6 +64,13 @@
             } footer: {
                 Text.shell("An estimate. No money moves and no goal is funded.")
             }
+        }
+
+        private func avoidedTime(_ summary: NativeHabitRecords.Summary?) -> (shown: String, spoken: String)? {
+            guard let parts = summary?.avoidedParts, let hours = figures.basis?.flow(parts).expense,
+                let time = figures.text(NativeFigure(.hours(hours), as: .cost))
+            else { return nil }
+            return NativeAnalyticsText.approximate(time, estimated: true, locale: locale)
         }
 
         private func count(_ title: LocalizedStringKey, _ value: Int?, id: String) -> some View {

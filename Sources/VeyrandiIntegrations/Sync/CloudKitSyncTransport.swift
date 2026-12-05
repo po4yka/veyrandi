@@ -167,7 +167,7 @@
 
         public func fetch(
             spaceID: SpaceID, after token: Data?
-        ) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+        ) async throws -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?) {
             var decoded: CKServerChangeToken?
             if let token {
                 do {
@@ -235,7 +235,7 @@
 
         private func changes(
             spaceID: SpaceID, after token: CKServerChangeToken?
-        ) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+        ) async throws -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?) {
             var own: String?
             let zoneID = try await activeZone(spaceID)
             let result = try await Self.collect(after: token) { current in
@@ -243,7 +243,8 @@
                     inZoneWith: zoneID, since: current, desiredKeys: ["epoch", "format", "sealed", "sealedAsset"])
                 return ZonePage(
                     records: changes.modificationResultsByID.mapValues { $0.map(\.record) },
-                    token: changes.changeToken, moreComing: changes.moreComing)
+                    token: changes.changeToken, moreComing: changes.moreComing,
+                    deleted: changes.deletions.map(\.recordID))
             } envelope: { record, object in
                 let creator = record.creatorUserRecordID?.recordName
                 let writer = record.lastModifiedUserRecordID?.recordName
@@ -254,7 +255,7 @@
                 return try Self.envelope(
                     record, object: object, spaceID: spaceID, creator: accounts.creator, writer: accounts.writer)
             }
-            return (result.envelopes, try result.token.map(Self.encodeToken))
+            return (result.envelopes, result.deleted, try result.token.map(Self.encodeToken))
         }
 
         static func zone(_ spaceID: SpaceID, generation: String, owner: String = CKCurrentUserDefaultName)
