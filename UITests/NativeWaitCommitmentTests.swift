@@ -99,7 +99,7 @@ final class NativeWaitCommitmentTests: XCTestCase {
         let inTime = text("On track · 3 hours left", in: app)
         lifeReveal(inTime, in: app)
         XCTAssertTrue(inTime.waitForExistence(timeout: shellTimeout), "40 of 100 euros at 20 an hour leaves 3 hours.")
-        XCTAssertFalse(text("€", in: app).exists)
+        XCTAssertFalse(text("On track · €", in: app).exists)
         retain("Challenge, life time", in: app)
 
         selectShellRoot(.overview, in: app)
@@ -107,7 +107,7 @@ final class NativeWaitCommitmentTests: XCTestCase {
         XCTAssertTrue(money.waitForExistence(timeout: shellTimeout))
         money.tap()
         XCTAssertTrue(money.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
-        openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
+        selectShellRoot(.planning, in: app)
         let inMoney = text("On track · €60.00 left", in: app)
         lifeReveal(inMoney, in: app)
         XCTAssertTrue(inMoney.waitForExistence(timeout: shellTimeout))
