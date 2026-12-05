@@ -102,6 +102,33 @@ extension NativeSyncEngine {
         }
     }
 
+    func stoppedDuringRemoval() async throws {
+        for _ in 1...Self.keySaveLimit {
+            guard let pending = try await services.keys.pendingRemoval(spaceID: spaceID) else {
+                return try await stopped()
+            }
+            guard pending.stepSixStarted else {
+                try await endUnfinished(pending)
+                try await stopped()
+                throw NativeSyncError.removalNotDone
+            }
+            do {
+                _ = try await continuedRemoval(pending)
+                return try await stopped()
+            } catch {
+                NativeFailureLog.record("Removal", error)
+            }
+        }
+        if let made = try await services.keys.pendingRemoval(spaceID: spaceID)?.made {
+            try await enter(
+                made.zone, key: try NativeSyncKey(bytes: made.key),
+                kit: try NativeSyncRecoveryKit(spaceID: spaceID, code: made.kit))
+        }
+        try await services.keys.removePendingRemoval(spaceID: spaceID)
+        try await stopped()
+        throw NativeSyncError.removalNotComplete
+    }
+
     func endPendingRemoval() async throws {
         guard let pending = try await services.keys.pendingRemoval(spaceID: spaceID) else { return }
         try await markKit(of: pending)
@@ -120,108 +147,5 @@ extension NativeSyncEngine {
             NativeFailureLog.record("Removal kit mark", NativeSyncError.storageFull)
         }
         try await services.keys.write(vault)
-    }
-
-    private func continuedRemoval(_ start: NativeSyncPendingRemoval) async throws -> NativeSyncRemovalResult {
-        var pending = start
-        guard let made = pending.made else { throw NativeSyncError.removalNotDone }
-        let key = try NativeSyncKey(bytes: made.key)
-        let kit = try NativeSyncRecoveryKit(spaceID: spaceID, code: made.kit)
-        let salt = made.zone.salt
-        if try await services.keys.vault(spaceID: spaceID)?.lastCopy?.salt != salt {
-            switch try await services.transport.zoneKeyRecord(salt: salt, spaceID: spaceID) {
-            case .record(let written):
-                guard written == made.zone else { throw NativeSyncError.keyRecordChanged }
-            case let read:
-                if read == .noZone {
-                    try await services.transport.makeZone(salt: salt, spaceID: spaceID)
-                    pending.uploaded = []
-                }
-                pending = try await fill(pending, made: made, key: key, kit: kit)
-                pending.stepSixStarted = true
-                try await services.keys.savePendingRemoval(pending, spaceID: spaceID)
-                try await services.transport.writeZoneKeyRecord(made.zone, spaceID: spaceID)
-            }
-            try await enterRemovalCopy(pending, made: made, key: key, kit: kit)
-        }
-        let signalWritten = try await signal(made.account)
-        try await services.keys.removePendingRemoval(spaceID: spaceID)
-        return .init(
-            kitCode: try services.crypto.kitCode(of: kit), signalWritten: signalWritten,
-            unconfirmed: try await unconfirmedDevices())
-    }
-
-    private func fill(
-        _ start: NativeSyncPendingRemoval, made: NativeSyncPendingRemoval.Made, key: NativeSyncKey,
-        kit: NativeSyncRecoveryKit
-    ) async throws -> NativeSyncPendingRemoval {
-        var pending = start
-        let salt = made.zone.salt
-        let ring = [1: key]
-        let held = try await services.state.read(spaceID: spaceID)?.held ?? []
-        let local = try await ledger().syncCommands(spaceID: spaceID, excluding: pending.uploaded).map(\.command)
-        let waiting = (local + held).filter { !pending.uploaded.contains($0.operationID) }
-            .sorted(by: NativeSyncCommand.precedes)
-        var batch: [NativeSyncEnvelope] = []
-        for command in waiting {
-            batch.append(try seal(command, key: key, epoch: 1))
-            if batch.count >= Self.batchSize {
-                pending.uploaded.formUnion(try await put(batch, salt: salt, ring: ring).written)
-                try await services.keys.savePendingRemoval(pending, spaceID: spaceID)
-                batch = []
-            }
-        }
-        if !batch.isEmpty { pending.uploaded.formUnion(try await put(batch, salt: salt, ring: ring).written) }
-        try await services.keys.savePendingRemoval(pending, spaceID: spaceID)
-        let own = try await ownDevice(
-            deviceID: try await services.state.read(spaceID: spaceID)?.deviceID ?? services.device.id ?? UUID(),
-            at: Date(), entered: Date())
-        let records =
-            try [deviceEnvelope(own.device, entered: own.device.entered, key: key, epoch: 1)]
-            + made.remaining.map { try deviceEnvelope($0, entered: nil, key: key, epoch: 1) }
-        let written = try await services.transport.upload(records, salt: salt, spaceID: spaceID).written
-        guard written.contains(own.device.id) else { throw NativeSyncError.transport }
-        for device in made.granted {
-            try await services.transport.writeGrant(
-                try services.crypto.sealGrant(kit, to: device.publicKey, salt: salt), for: device.syncID, salt: salt,
-                spaceID: spaceID)
-        }
-        return pending
-    }
-
-    private func enterRemovalCopy(
-        _ pending: NativeSyncPendingRemoval, made: NativeSyncPendingRemoval.Made, key: NativeSyncKey,
-        kit: NativeSyncRecoveryKit
-    ) async throws {
-        try await enter(made.zone, key: key, kit: kit)
-        if let previous = try await services.state.read(spaceID: spaceID) {
-            var state = freshState(salt: made.zone.salt)
-            state.deviceID = previous.deviceID
-            state.held = previous.held
-            state.conflicts = previous.conflicts
-            state.dismissed = previous.dismissed
-            state.received = previous.received
-            state.uploaded = pending.uploaded
-            state.awaiting = made.remaining
-            try await services.state.save(state, spaceID: spaceID)
-            if let account = try await services.transport.accountIdentity() {
-                try await remember(made.account, account: account)
-            }
-        }
-        try await services.transport.deleteZones(salts: [pending.oldSalt], spaceID: spaceID)
-    }
-
-    private func signal(_ record: NativeSyncKeyRecord) async throws -> Bool {
-        for _ in 1...Self.keySaveLimit {
-            let read = try await services.transport.accountKeyRecord(spaceID: spaceID)
-            if read?.activeKey == record { return true }
-            do {
-                try await services.transport.saveAccountKeyRecord(record, phase: .active, over: read, spaceID: spaceID)
-                return true
-            } catch NativeSyncError.keyRecordChanged {
-                continue
-            }
-        }
-        return false
     }
 }

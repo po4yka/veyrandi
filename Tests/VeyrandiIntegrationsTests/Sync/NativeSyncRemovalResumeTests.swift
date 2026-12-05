@@ -103,7 +103,7 @@ struct NativeSyncRemovalResumeTests {
         let (all, kit, pending) = try await interrupted()
         defer { all.forEach { $0.remove() } }
         let newSalt = try #require(pending.newSalt)
-        await cloud.deleteZones(salts: [newSalt], spaceID: space)
+        try await cloud.deleteZones(salts: [newSalt], spaceID: space)
         _ = try await all[0].engine.sync(at: base.at(300))
         #expect(await cloud.zoneKeyRecord(salt: newSalt, spaceID: space).record == pending.made?.zone)
         let held = try await all[0].ledger.syncCommands(spaceID: space).count

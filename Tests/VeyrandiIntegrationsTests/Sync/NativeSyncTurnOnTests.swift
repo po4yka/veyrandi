@@ -195,7 +195,8 @@ struct NativeSyncTurnOnTests {
     }
 
     @Test func aZoneKeyRecordOpensOnlyWithItsKitAndItsParentList() throws {
-        let parent = try NativeSyncParentProof(salt: Data(repeating: 4, count: 32), proof: Data(repeating: 5, count: 32))
+        let parent = try NativeSyncParentProof(
+            salt: Data(repeating: 4, count: 32), proof: Data(repeating: 5, count: 32))
         let (_, zone, kit) = try copy(parents: [parent])
         #expect(throws: Never.self) { try crypto.openZone(zone, with: kit) }
         #expect(throws: NativeSyncError.wrongRecoveryKit) {

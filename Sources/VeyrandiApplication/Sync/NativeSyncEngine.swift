@@ -34,7 +34,7 @@ public actor NativeSyncEngine {
     static let batchSize = 100
     static let keySaveLimit = 3
     static let keyWaitLimit = 3
-    private static let batchBytes = 1_000_000
+    static let batchBytes = 1_000_000
 
     let queue: NativeSyncSpaceQueue
 
@@ -120,13 +120,8 @@ public actor NativeSyncEngine {
     }
 
     public func disable() async throws {
-        do {
-            try await settleRemoval()
-        } catch NativeSyncError.removalNotDone {
-            try await stopped()
-            throw NativeSyncError.removalNotDone
-        }
-        try await stopped()
+        guard try await services.keys.pendingRemoval(spaceID: spaceID) != nil else { return try await stopped() }
+        try await queue.run { try await self.stoppedDuringRemoval() }
     }
 
     func stopped() async throws {
@@ -170,17 +165,7 @@ public actor NativeSyncEngine {
     }
 
     func synced(at instant: Date, choice: NativeRelatedChoice?) async throws -> NativeSyncStatus {
-        if try await services.state.read(spaceID: spaceID) == nil {
-            try await settleRemoval()
-            if try await services.keys.vault(spaceID: spaceID)?.turnOn != nil {
-                _ = try await completedTurnOn(account: try await ownerAccount())
-            }
-        }
-        guard try await services.state.read(spaceID: spaceID) != nil else { return .off }
-        if let pending = try await services.keys.pendingRemoval(spaceID: spaceID) {
-            guard pending.confirmed else { return try await status() }
-            try await resumeRemoval()
-        }
+        if let early = try await settledBeforeSync() { return early }
         guard var state = try await services.state.read(spaceID: spaceID) else { return .off }
         if try await services.keys.vault(spaceID: spaceID)?.stop != nil { throw NativeSyncError.stopStored }
         if let id = services.device.id { state.deviceID = id }
@@ -195,13 +180,7 @@ public actor NativeSyncEngine {
         try await Task { [state] in try await self.saveWhileEnabled(state) }.value
         let ring = try await keyRing()
         if canUpload { state = try await upload(state, ring: ring) }
-        if let related = services.related {
-            guard let account = try await services.transport.accountIdentity() else {
-                throw NativeSyncError.accountUnavailable
-            }
-            try await requireEnabled()
-            try await related.exchange(keys: ring, account: account, canWriteBook: canUpload, choice: choice)
-        }
+        try await exchangeRelated(ring: ring, canWriteBook: canUpload, choice: choice)
         state.lastSync = instant
         if canUpload {
             try await requireEnabled()
@@ -211,6 +190,9 @@ public actor NativeSyncEngine {
         return try await status()
     }
 
+}
+
+extension NativeSyncEngine {
     func ledger() throws -> any NativeSyncLedger {
         guard let ledger = services.ledger else { throw DomainValidationError.invalidState("sync without a book") }
         return ledger
@@ -221,9 +203,32 @@ public actor NativeSyncEngine {
         return try await services.keys.epochKeys(spaceID: spaceID).merging([1: key]) { current, _ in current }
     }
 
-}
+    private func settledBeforeSync() async throws -> NativeSyncStatus? {
+        if try await services.state.read(spaceID: spaceID) == nil {
+            try await settleRemoval()
+            if try await services.keys.vault(spaceID: spaceID)?.turnOn != nil {
+                _ = try await completedTurnOn(account: try await ownerAccount())
+            }
+        }
+        guard try await services.state.read(spaceID: spaceID) != nil else { return .off }
+        if let pending = try await services.keys.pendingRemoval(spaceID: spaceID) {
+            guard pending.confirmed else { return try await status() }
+            try await resumeRemoval()
+        }
+        return nil
+    }
 
-extension NativeSyncEngine {
+    private func exchangeRelated(
+        ring: [Int: NativeSyncKey], canWriteBook: Bool, choice: NativeRelatedChoice?
+    ) async throws {
+        guard let related = services.related else { return }
+        guard let account = try await services.transport.accountIdentity() else {
+            throw NativeSyncError.accountUnavailable
+        }
+        try await requireEnabled()
+        try await related.exchange(keys: ring, account: account, canWriteBook: canWriteBook, choice: choice)
+    }
+
     fileprivate func restore(_ previous: NativeSyncVault?, grantMade: Bool) async {
         do {
             if var previous {
@@ -246,7 +251,7 @@ extension NativeSyncEngine {
         try await services.keys.removeGrantKey(spaceID: spaceID)
     }
 
-    private func ownerAccount() async throws -> String {
+    func ownerAccount() async throws -> String {
         try await requireAccount()
         guard let account = try await services.transport.accountIdentity() else {
             throw NativeSyncError.accountUnavailable
@@ -254,101 +259,7 @@ extension NativeSyncEngine {
         return account
     }
 
-    func enter(
-        _ zone: NativeSyncZoneKeyRecord, key: NativeSyncKey, kit: NativeSyncRecoveryKit,
-        turnOn: NativeSyncKeyRecord? = nil
-    ) async throws {
-        if try await services.keys.grantKey(spaceID: spaceID) == nil {
-            try await services.keys.saveGrantKey(try services.crypto.newGrantKey(), spaceID: spaceID)
-        }
-        let carried =
-            try zone.carried.isEmpty ? [] : services.crypto.openCarried(zone.carried, salt: zone.salt, with: kit)
-        var vault = try await services.keys.vault(spaceID: spaceID) ?? NativeSyncVault(spaceID: spaceID)
-        let complete = vault.enter(
-            .init(
-                salt: zone.salt, sealed: zone.sealed, parents: zone.parents, entered: Date(),
-                parentKey: try services.crypto.parentKey(of: kit, salt: zone.salt),
-                carried: carried,
-                sealedCarried: zone.carried),
-            key: key, kit: kit, kitMark: services.crypto.kitMark(of: kit))
-        vault.turnOn = turnOn.map(NativeSyncTurnOnMark.init)
-        if !complete { NativeFailureLog.record("Sync item", NativeSyncError.storageFull) }
-        try await services.keys.write(vault)
-    }
-
-    func newZoneRecord(
-        key: NativeSyncKey, kit: NativeSyncRecoveryKit, salt: Data, vault: NativeSyncVault?
-    ) throws -> NativeSyncZoneKeyRecord {
-        let parents = NativeSyncParentKey.parentList(
-            others: [], last: vault?.lastCopy?.parentKey, left: vault?.leftCopies.compactMap(\.parentKey) ?? [],
-            carriedOfLast: vault?.lastCopy?.carried ?? [], carriedOfOthers: [])
-        let mark = services.crypto.kitMark(of: kit)
-        let proofs = try parents.map {
-            try services.crypto.parentProof($0, copySalt: salt, kitMark: mark, spaceID: spaceID)
-        }
-        return try services.crypto.sealZone(
-            key, salt: salt, parents: proofs, carried: try services.crypto.sealCarried(parents, salt: salt, with: kit),
-            with: kit)
-    }
-
-    private func finishTurnOn(_ record: NativeSyncKeyRecord, zone: NativeSyncZoneKeyRecord) async throws {
-        switch try await services.transport.zoneKeyRecord(salt: zone.salt, spaceID: spaceID) {
-        case .noZone:
-            try await services.transport.makeZone(salt: zone.salt, spaceID: spaceID)
-            try await services.transport.writeZoneKeyRecord(zone, spaceID: spaceID)
-        case .noRecord: try await services.transport.writeZoneKeyRecord(zone, spaceID: spaceID)
-        case .record(let written): guard written == zone else { throw NativeSyncError.keyRecordChanged }
-        }
-        let read = try await services.transport.accountKeyRecord(spaceID: spaceID)
-        guard let read, NativeSyncTurnOnMark(record).marks(read.key) else { throw NativeSyncError.keyRecordChanged }
-        if read.phase == .preparing {
-            try await services.transport.saveAccountKeyRecord(record, phase: .active, over: read, spaceID: spaceID)
-        }
-        guard var vault = try await services.keys.vault(spaceID: spaceID) else { throw NativeSyncError.missingKey }
-        vault.turnOn = nil
-        try await services.keys.write(vault)
-    }
-
-    private func completedTurnOn(account: String) async throws -> NativeSyncRecoveryKit? {
-        guard var vault = try await services.keys.vault(spaceID: spaceID), let mark = vault.turnOn else { return nil }
-        let read = try await services.transport.accountKeyRecord(spaceID: spaceID)
-        guard let copy = vault.lastCopy, let kit = try vault.kit(), try vault.key() != nil, let read,
-            read.phase != .retired, let record = read.key, mark.marks(record)
-        else {
-            vault.turnOn = nil
-            try await services.keys.write(vault)
-            return nil
-        }
-        try await finishTurnOn(record, zone: copy.zoneRecord)
-        try await remember(record, account: account)
-        if try await services.state.read(spaceID: spaceID) == nil {
-            try await services.state.save(freshState(salt: record.salt), spaceID: spaceID)
-        }
-        await announceNow()
-        return kit
-    }
-
-    private func opens(_ record: NativeSyncKeyRecord, kit: NativeSyncRecoveryKit, to key: NativeSyncKey) -> Bool {
-        do { return try services.crypto.open(record, epoch: 1, with: kit) == key } catch { return false }
-    }
-
-    func openCopies() async throws -> [Data] {
-        var open: [Data] = []
-        for salt in try await services.transport.zoneSalts(spaceID: spaceID)
-        where try await services.transport.zoneKeyRecord(salt: salt, spaceID: spaceID).record != nil {
-            open.append(salt)
-        }
-        return open
-    }
-
-    func remember(_ record: NativeSyncKeyRecord, account: String) async throws {
-        guard try await services.transport.accountIdentity() == account else {
-            throw NativeSyncError.accountUnavailable
-        }
-        try await services.state.setCopyTarget(.init(account: account, generation: record.generation), spaceID: spaceID)
-    }
-
-    private func requireAccount() async throws {
+    func requireAccount() async throws {
         guard try await services.transport.accountAvailable() else { throw NativeSyncError.accountUnavailable }
     }
 
@@ -368,19 +279,7 @@ extension NativeSyncEngine {
         }
         guard let record = read?.activeKey,
             try await services.transport.zoneKeyRecord(salt: record.salt, spaceID: spaceID) != .noZone
-        else {
-            if let target = try await services.state.copyTarget(spaceID: spaceID) {
-                guard try await services.transport.accountIdentity() == target.account else {
-                    throw NativeSyncError.accountUnavailable
-                }
-                if try await services.transport.holdsCloudCopy(
-                    spaceID: spaceID, target: target, includingRecoveryKey: false)
-                {
-                    throw NativeSyncError.cloudRecoveryKeyUnavailable
-                }
-            }
-            throw NativeSyncError.cloudCopyRemoved
-        }
+        else { throw try await missingCopyError() }
         guard let kit = try await services.keys.kit(spaceID: spaceID) else { throw NativeSyncError.keyReplaced }
         let current: NativeSyncKey
         do {
@@ -391,64 +290,12 @@ extension NativeSyncEngine {
         guard current == key else { throw NativeSyncError.keyReplaced }
     }
 
-    private func upload(_ current: NativeSyncState, ring: [Int: NativeSyncKey]) async throws -> NativeSyncState {
-        var state = current
-        guard let epoch = ring.keys.max(), let key = ring[epoch] else { throw NativeSyncError.missingKey }
-        let local = try await ledger().syncCommands(spaceID: spaceID, excluding: state.uploaded).map(\.command)
-        let waiting = (local + state.held).filter { !state.uploaded.contains($0.operationID) }
-            .sorted(by: NativeSyncCommand.precedes)
-        var batch: [NativeSyncEnvelope] = []
-        for command in waiting {
-            let envelope = try seal(command, key: key, epoch: epoch)
-            if isFull(batch, adding: envelope) {
-                state = try await send(batch, in: state)
-                batch = []
-            }
-            batch.append(envelope)
-        }
-        if !batch.isEmpty { state = try await send(batch, in: state) }
-        return state
-    }
-
-    private func isFull(_ batch: [NativeSyncEnvelope], adding next: NativeSyncEnvelope) -> Bool {
-        guard !batch.isEmpty else { return false }
-        let bytes = batch.reduce(next.sealed.count) { $0 + $1.sealed.count }
-        return batch.count >= Self.batchSize || bytes > Self.batchBytes
-    }
-
-    private func send(_ batch: [NativeSyncEnvelope], in current: NativeSyncState) async throws -> NativeSyncState {
-        var state = current
-        try await requireEnabled()
-        let result = try await put(batch, salt: state.salt, ring: try await keyRing())
-        state.uploaded.formUnion(result.written)
-        state.unreadable.subtract(result.written)
-        state.contested.subtract(result.written)
-        state.contested.formUnion(result.contested)
-        try await saveWhileEnabled(state)
-        return state
-    }
-
-    func put(_ batch: [NativeSyncEnvelope], salt: Data?, ring: [Int: NativeSyncKey]) async throws
-        -> (written: Set<UUID>, contested: Set<UUID>)
-    {
-        let result = try await services.transport.upload(batch, salt: salt, spaceID: spaceID)
-        var written = result.written
-        var contested: Set<UUID> = []
-        for envelope in batch where result.changed.contains(envelope.header.objectID) {
-            let id = envelope.header.objectID
-            var replaced = false
-            for _ in 1...Self.keySaveLimit where !replaced {
-                let stored = try await services.transport.stored(id, salt: salt, spaceID: spaceID)
-                if let current = stored?.envelope, current.header.objectID == id, open(current, ring: ring) != nil {
-                    replaced = true
-                } else {
-                    replaced = try await services.transport.replace(
-                        envelope, over: stored, salt: salt, spaceID: spaceID)
-                }
-            }
-            if replaced { written.insert(id) } else { contested.insert(id) }
-        }
-        return (written, contested)
+    private func missingCopyError() async throws -> NativeSyncError {
+        guard let target = try await services.state.copyTarget(spaceID: spaceID) else { return .cloudCopyRemoved }
+        guard try await services.transport.accountIdentity() == target.account else { return .accountUnavailable }
+        let holds = try await services.transport.holdsCloudCopy(
+            spaceID: spaceID, target: target, includingRecoveryKey: false)
+        return holds ? .cloudRecoveryKeyUnavailable : .cloudCopyRemoved
     }
 
     private func storeStop(_ reason: NativeSyncStop.Reason) async throws {

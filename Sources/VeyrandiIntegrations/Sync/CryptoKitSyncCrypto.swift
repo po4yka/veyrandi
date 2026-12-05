@@ -198,7 +198,9 @@ public struct CryptoKitSyncCrypto: NativeSyncCrypto {
         guard keys.count <= NativeSyncParentKey.limit else { throw NativeSyncError.damaged }
         return keys
     }
+}
 
+extension CryptoKitSyncCrypto {
     public func ownerPartKey(of kit: NativeSyncRecoveryKit) throws -> NativeSyncKey {
         try .init(bytes: derived(kit, .ownerPart, count: 32))
     }

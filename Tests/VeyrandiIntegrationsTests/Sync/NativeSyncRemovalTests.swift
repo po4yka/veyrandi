@@ -54,20 +54,24 @@ struct NativeSyncRemovalTests {
     }
 
     func confirm(_ device: NativeSyncTestDevice, in copy: NativeSyncTestDevice, at instant: Date) async throws {
+        let key = try #require(try await copy.keys.key(spaceID: records.space))
+        try await confirm(device, key: key, salt: try await salt(of: copy), at: instant)
+    }
+
+    func confirm(_ device: NativeSyncTestDevice, key: NativeSyncKey, salt: Data, at instant: Date) async throws {
         let crypto = CryptoKitSyncCrypto()
         let grant = try #require(await device.keys.grantKey(spaceID: records.space))
         let body = try JSONEncoder().encode(
             EnteredRecord(
                 publicKey: grant.publicKey, syncID: grant.syncID.bytes, entered: instant, author: UUID(),
                 name: "Synthetic iPad", lastSync: instant, account: "digest", participant: nil))
-        let key = try #require(try await copy.keys.key(spaceID: records.space))
         let envelope = try crypto.seal(
             body,
             header: .init(
                 spaceID: records.space, objectID: grant.syncID.recordID, epoch: 1,
                 format: NativeSyncHeader.deviceFormat),
             key: key)
-        try await cloud.write(envelope, salt: try await salt(of: copy))
+        try await cloud.write(envelope, salt: salt)
     }
 
     func salt(of device: NativeSyncTestDevice) async throws -> Data {

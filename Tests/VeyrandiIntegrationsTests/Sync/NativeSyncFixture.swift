@@ -41,6 +41,8 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         zoneKeyFailures = times
         zoneKeyLands = landing
     }
+    private var zoneDeleteFailures = 0
+    func failZoneDeletes(_ times: Int) { zoneDeleteFailures = times }
     private var keyChanges = 0
     func changeKeyRecordBeforeSaves(_ times: Int) { keyChanges = times }
     func count(salt: Data) -> Int {
@@ -164,7 +166,11 @@ actor NativeSyncTestCloud: NativeSyncTransport {
         guard zones[salt] != nil else { throw NativeSyncError.cloudCopyRemoved }
         zones[salt]?.grants[syncID.grantName] = grant
     }
-    func deleteZones(salts: [Data], spaceID: SpaceID) {
+    func deleteZones(salts: [Data], spaceID: SpaceID) throws {
+        if zoneDeleteFailures > 0 {
+            zoneDeleteFailures -= 1
+            throw NativeSyncError.transport
+        }
         for salt in salts {
             zones[salt] = nil
             buckets[salt] = nil
@@ -274,7 +280,7 @@ extension NativeSyncCloudForwarding {
         await forwarded.grant(for: syncID, salt: salt, spaceID: spaceID)
     }
     func deleteZones(salts: [Data], spaceID: SpaceID) async throws {
-        await forwarded.deleteZones(salts: salts, spaceID: spaceID)
+        try await forwarded.deleteZones(salts: salts, spaceID: spaceID)
     }
     func writeGrant(_ grant: NativeSyncGrant, for syncID: NativeSyncID, salt: Data, spaceID: SpaceID) async throws {
         try await forwarded.writeGrant(grant, for: syncID, salt: salt, spaceID: spaceID)
