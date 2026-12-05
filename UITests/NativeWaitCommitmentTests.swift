@@ -114,6 +114,45 @@ final class NativeWaitCommitmentTests: XCTestCase {
         retain("Challenge, money", in: app)
     }
 
+    func testCapStatesWhatIsLeftInTheDisplayUnit() {
+        var app = launchCap(unit: "time")
+        let inTime = text("3 hours left", in: app)
+        lifeReveal(inTime, in: app)
+        XCTAssertTrue(inTime.waitForExistence(timeout: shellTimeout), "40 of 100 euros at 20 an hour leaves 3 hours.")
+        XCTAssertFalse(text("€60.00 left", in: app).exists)
+        retain("Cap, life time", in: app)
+
+        app = launchCap(unit: "money")
+        let inMoney = text("€60.00 left", in: app)
+        lifeReveal(inMoney, in: app)
+        XCTAssertTrue(inMoney.waitForExistence(timeout: shellTimeout))
+        retain("Cap, money", in: app)
+    }
+
+    private func launchCap(unit: String) -> XCUIApplication {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Cafe card", opening: "500").category("Cafes")
+                .expense("40", category: "Cafes"),
+            ShellLaunch.english + ["-native-test-pay-rate", "20", "EUR"])
+        let control = app.buttons["shell.unitSwitch.\(unit)"]
+        XCTAssertTrue(control.waitForExistence(timeout: shellTimeout))
+        control.tap()
+        XCTAssertTrue(control.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
+        let add = app.buttons["native.purchases.commitment.add"]
+        lifeReveal(add, in: app)
+        tapCapsule(add)
+        lifeType("100", into: app.textFields["native.purchases.commitment.amount"], in: app)
+        lifeChoose(
+            app.shellElement("native.purchases.commitment.category"),
+            option: NSPredicate(format: "label == %@", "Cafes"), in: app)
+        app.buttons["native.purchases.commitment.save"].tap()
+        let rule = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cafes: at most")).firstMatch
+        lifeReveal(rule, in: app)
+        XCTAssertTrue(rule.waitForExistence(timeout: shellTimeout))
+        return app
+    }
+
     private func tapCapsule(_ element: XCUIElement) {
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
     }
