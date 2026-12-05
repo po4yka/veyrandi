@@ -125,7 +125,7 @@ public struct NativeBudgetPace: Hashable, Sendable {
         ).with(even: even)
     }
 
-    private static func dailySpending(
+    static func dailySpending(
         plan: BudgetPlan, period: BudgetPeriod, read: FinancialEngineRead, today: FinancialDate,
         rates: [ExchangeRateBasis]
     ) throws -> FinancialCalculationResult<[FinancialDate: ExactQuantity]> {

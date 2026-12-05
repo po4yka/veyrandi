@@ -11,6 +11,7 @@ public struct NativeSubscriptionYearComparison: Hashable, Sendable {
     public let next: Money
     public let last: Money
     public let lastOtherCurrency: Int
+    public let lastParts: [NativeLifeTimePart]?
     public var change: Money? {
         do {
             return try next.subtracting(last)
@@ -105,17 +106,21 @@ public enum NativeSubscriptionTypeCosts {
         let end = try NativeSubscriptionPlan.firstDay(ofMonthAt: 0, from: today).adding(days: -1)
         var seen: Set<EntityID<EventComponent>> = []
         var last = Money(.zero, currency: currency)
+        var parts: [NativeLifeTimePart]? = []
         var other = 0
         for owner in owners where owner.subscription.metadata.state.hasFinancialEffect {
             for candidate in SubscriptionChargeChecks.candidates(for: owner, ledger: ledger, today: end)
             where candidate.date >= start && seen.insert(candidate.component).inserted {
                 if candidate.amount.currency == currency {
                     last = try last.adding(candidate.amount)
+                    let part = NativeLifeTimePart(
+                        kind: .expense, original: candidate.amount, share: .one, date: candidate.date)
+                    parts = part.flatMap { part in parts.map { $0 + [part] } }
                 } else {
                     other += 1
                 }
             }
         }
-        return .init(next: next, last: last, lastOtherCurrency: other)
+        return .init(next: next, last: last, lastOtherCurrency: other, lastParts: parts)
     }
 }

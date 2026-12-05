@@ -14,6 +14,8 @@
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeTripZoom) private var zoom
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
         @State private var editing = false
         @State private var removing = false
         @State private var removalRevision: Revision?
@@ -82,29 +84,42 @@
             .accessibilityIdentifier("native.overview.trip.detail")
         }
 
+        private func planned(_ budget: Money, time: (shown: String, spoken: String)?) -> some View {
+            let money = Localizer(locale: locale).money(budget)
+            return LabeledContent {
+                Text(verbatim: time?.shown ?? money).foregroundStyle(Lumen.secondaryInk)
+                    .accessibilityLabel(Text(verbatim: time?.spoken ?? money))
+            } label: {
+                Text.shell("Planned budget")
+            }
+        }
+
         private func facts(
             _ trip: NativeOverviewTrip, projection: NativeOverviewTripProjection?, loading: Bool
         ) -> some View {
-            Section {
+            let time = figures.trip(trip, projection, referenceDate: referenceDate)
+            let plannedTime = time.flatMap { figures.text(NativeFigure(.hours($0.limit), as: .cost)) }
+            let spentTime = time.flatMap { figures.text(NativeFigure(.hours($0.spent), as: .level)) }
+            return Section {
                 if !loading { NativeTripSentence(trip: trip, projection: projection) }
                 NativeOverviewDateRange(period: trip.definition.dates)
                 if !hidden {
-                    LabeledContent {
-                        Text(verbatim: Localizer(locale: locale).money(trip.definition.budget))
-                            .foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Planned budget")
-                    }
+                    planned(trip.definition.budget, time: plannedTime)
                     if loading {
                         ProgressView()
                     } else if let spent = projection?.spent {
                         LabeledContent {
-                            Text(
-                                verbatim: ((projection?.isEstimated == true || spent.quantization.wasRounded)
-                                    ? "≈\u{00A0}" : "")
-                                    + Localizer(locale: locale).money(spent.money)
-                            )
-                            .foregroundStyle(Lumen.secondaryInk)
+                            if let spentTime {
+                                Text(verbatim: spentTime.shown).foregroundStyle(Lumen.secondaryInk)
+                                    .accessibilityLabel(Text(verbatim: spentTime.spoken))
+                            } else {
+                                Text(
+                                    verbatim: ((projection?.isEstimated == true || spent.quantization.wasRounded)
+                                        ? "≈\u{00A0}" : "")
+                                        + Localizer(locale: locale).money(spent.money)
+                                )
+                                .foregroundStyle(Lumen.secondaryInk)
+                            }
                         } label: {
                             Text.shell("Recorded expense")
                         }

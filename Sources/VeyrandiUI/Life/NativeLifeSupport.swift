@@ -10,6 +10,7 @@
         var missing: LocalizedStringKey = "Unavailable"
         var identifier = ""
         var estimated = false
+        var time: (shown: String, spoken: String)?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
 
@@ -18,6 +19,8 @@
                 Group {
                     if hidden {
                         Text.shell("Amounts are hidden")
+                    } else if let time {
+                        Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
                     } else if let value {
                         let shown = Localizer(locale: locale).money(value)
                         Text(verbatim: (estimated ? "≈\u{00A0}" : "") + shown).monospacedDigit()

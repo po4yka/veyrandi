@@ -73,3 +73,28 @@ struct NativeBudgetTimeTests {
                 limit: try amount("1200"), currency: .usd, spending: [], basis: try march(2), in: time) == nil)
     }
 }
+
+struct NativeBudgetPeriodTimeTests {
+    @Test("Each budget period gives its spending and left in time, as the pace of that period does")
+    func periods() throws {
+        let fixture = try NativeBudgetPaceFixture()
+        let plan = try fixture.plan(limit: "400")
+        let read = try fixture.read(
+            plan, [try fixture.expense("100.00", 9, 4), try fixture.expense("60.00", 10, 2)])
+        let today = try fixture.day(10, 24)
+        let time = try #require(
+            NativeLifeTime(settings: .init(payPerHour: Money("20", currency: .eur)), jobs: [], rates: nil))
+        let calculations = try #require(
+            try NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today, rates: []).calculation.value)
+        let times = time.budgetPeriods(plan: plan, calculations: calculations, read: read, today: today, rates: [])
+        let october = try fixture.period(plan, 10)
+        let pace = try NativeBudgetPace.make(plan: plan, period: october, read: read, today: today)
+        let paced = try #require(pace.time(in: time, today: today))
+        let octoberTime = try #require(times[october.id])
+        #expect(octoberTime.spent == paced.spent)
+        #expect(octoberTime.left == paced.left)
+        let september = try #require(times[try fixture.period(plan, 9).id])
+        #expect(september.spent == ExactRational(try ExactDecimal("5")))
+        #expect(september.left == ExactRational(try ExactDecimal("15")))
+    }
+}
