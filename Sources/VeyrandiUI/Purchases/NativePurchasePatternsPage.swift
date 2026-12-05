@@ -11,6 +11,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.nativeLifeSession) private var life
+        @Figures private var figures
         @State private var threshold = ""
         @State private var pay = ""
         @State private var invalid = false
@@ -143,8 +144,10 @@
         }
 
         private func smallLabel(_ limit: Money, _ line: NativeSmallPurchases) -> Text {
-            Text.shell(
-                "Purchases below \(text.money(limit)) this month: \(line.count), \(text.money(line.total))"
+            let time = figures.basis.flatMap { $0.flow(line.parts).expense }
+                .flatMap { figures.text(NativeFigure(.hours($0), as: .cost))?.shown }
+            return Text.shell(
+                "Purchases below \(text.money(limit)) this month: \(line.count), \(time ?? text.money(line.total))"
             )
         }
 

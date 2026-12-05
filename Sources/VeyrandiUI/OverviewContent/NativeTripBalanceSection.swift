@@ -12,6 +12,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
         @State private var failed = false
 
         private var sharing: NativeTripSharing { trip.extras.sharing }
@@ -56,8 +57,7 @@
                     ForEach(balances, id: \.currency) { balance in
                         ForEach(Array(sharing.members.enumerated()), id: \.offset) { index, name in
                             LabeledContent {
-                                Text(verbatim: Localizer(locale: locale).money(balance.net[index])).monospacedDigit()
-                                    .foregroundStyle(Lumen.secondaryInk)
+                                net(balance.net[index], inTime: balances.count == 1)
                             } label: {
                                 Text(verbatim: name)
                             }
@@ -65,7 +65,7 @@
                     }
                 }
                 ForEach(balances.filter { $0.settledShare != nil }, id: \.currency) { balance in
-                    NativeTripSettledRow(balance: balance)
+                    NativeTripSettledRow(balance: balance, inTime: balances.count == 1)
                 }
                 if balances.allSatisfy(\.isSettled) {
                     Text.shell("Everyone is settled up").accessibilityIdentifier("native.overview.trip.settled")
@@ -81,6 +81,13 @@
             } else {
                 Text.shell("Linked record costs are incomplete.")
             }
+        }
+
+        private func net(_ money: Money, inTime: Bool) -> some View {
+            let time = inTime ? figures.text(money, on: NativeFinancialDay.current(referenceDate), as: .level) : nil
+            return Text(verbatim: time?.shown ?? Localizer(locale: locale).money(money)).monospacedDigit()
+                .foregroundStyle(Lumen.secondaryInk)
+                .accessibilityLabel(Text(verbatim: time?.spoken ?? Localizer(locale: locale).money(money)))
         }
     }
 
@@ -188,18 +195,31 @@
     }
     struct NativeTripSettledRow: View {
         let balance: NativeTripCurrencyBalance
+        let inTime: Bool
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
+
+        private var amounts: [(shown: String, spoken: String)] {
+            let localizer = Localizer(locale: locale)
+            let money = [balance.settled, balance.owed]
+            guard inTime, let today = NativeFinancialDay.current(referenceDate),
+                let times = figures.texts(money.map { NativeFigure(.dated($0, today), as: .cost) })
+            else { return money.map { (localizer.money($0), localizer.money($0)) } }
+            return times
+        }
 
         var body: some View {
             VStack(alignment: .leading, spacing: 6) {
                 if hidden {
                     Text.shell("Settled")
                 } else {
-                    let localizer = Localizer(locale: locale)
-                    Text.shell("Settled \(localizer.money(balance.settled)) of \(localizer.money(balance.owed))")
+                    let amounts = amounts
+                    Text.shell("Settled \(amounts[0].shown) of \(amounts[1].shown)")
                         .monospacedDigit()
+                        .accessibilityLabel(Text.shell("Settled \(amounts[0].spoken) of \(amounts[1].spoken)"))
                 }
                 GeometryReader { geometry in
                     ZStack(alignment: .leading) {

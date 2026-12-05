@@ -76,8 +76,22 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeCurrencySession) private var currency
+        @Figures private var figures
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
+
+        private func time(over: Bool) -> (spent: ExactRational, left: ExactRational)? {
+            figures.basis.flatMap {
+                NativeChallenges.time(challenge, ledger: read.ledger, today: today, over: over, in: $0)
+            }
+        }
+
+        private func amount(_ money: Money, hours: ExactRational?, as meaning: NativeFigure.Meaning) -> (
+            shown: String, spoken: String
+        ) {
+            if let hours, let time = figures.text(NativeFigure(.hours(hours), as: meaning)) { return time }
+            return (text.money(money), text.money(money))
+        }
 
         var body: some View {
             let status = NativeChallenges.statusIfAvailable(
@@ -86,14 +100,20 @@
             switch status {
             case .over(let spent, let records)?:
                 Text.shell("Over · records: \(records.count)").font(.subheadline)
-                if !hidden { Text.shell("Spent \(text.money(spent))").font(.footnote) }
+                if !hidden {
+                    let spent = amount(spent, hours: time(over: true)?.spent, as: .cost)
+                    Text.shell("Spent \(spent.shown)").font(.footnote)
+                        .accessibilityLabel(Text.shell("Spent \(spent.spoken)"))
+                }
             case .unknown(let drafts, _)?:
                 Text.shell("Unknown · drafts to review: \(drafts)").font(.subheadline)
             case .onTrack(let left)?:
                 if hidden {
                     Text.shell("On track").font(.subheadline)
                 } else {
-                    Text.shell("On track · \(text.money(left)) left").font(.subheadline)
+                    let left = amount(left, hours: time(over: false)?.left, as: .level)
+                    Text.shell("On track · \(left.shown) left").font(.subheadline)
+                        .accessibilityLabel(Text.shell("On track · \(left.spoken) left"))
                 }
             case .unavailable(.missingRate(let rate))?:
                 NativeCheckGapText.spent(rate, text).font(.subheadline)
