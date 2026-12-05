@@ -58,6 +58,7 @@
                         ForEach(Array(sharing.members.enumerated()), id: \.offset) { index, name in
                             LabeledContent {
                                 net(balance.net[index], inTime: balances.count == 1)
+                                    .accessibilityIdentifier("native.overview.trip.net.\(index)")
                             } label: {
                                 Text(verbatim: name)
                             }

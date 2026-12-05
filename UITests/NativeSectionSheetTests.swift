@@ -10,6 +10,40 @@ final class NativeSectionSheetTests: XCTestCase {
 
     func testSettleUpStaysOpen() async {
         let app = await trip()
+        addMembers(in: app)
+        tap(app.buttons["native.overview.trip.settleUp"], in: app)
+        stays(app.buttons["native.overview.trip.settleUp.confirm"])
+    }
+
+    func testTripBalancesFollowTheDisplayUnitAndHide() async {
+        let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|days?).*")
+        var app = await trip(unit: "time")
+        addMembers(in: app)
+        var net = app.staticTexts["native.overview.trip.net.0"]
+        reveal(net, in: app)
+        XCTAssertTrue(net.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(lifeTime.evaluate(with: net), net.label)
+        XCTAssertFalse(net.label.contains("€") || net.label.contains("euro"), net.label)
+        retain("Trip balances, life time", in: app)
+
+        app = await trip(unit: "money")
+        addMembers(in: app)
+        net = app.staticTexts["native.overview.trip.net.0"]
+        reveal(net, in: app)
+        XCTAssertTrue(net.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(net.label.contains("€") || net.label.contains("euro"), net.label)
+        XCTAssertFalse(lifeTime.evaluate(with: net), net.label)
+
+        app = await trip(unit: "time", hidden: true)
+        addMembers(in: app)
+        let hidden = app.staticTexts["Amounts are hidden"]
+        reveal(hidden, in: app)
+        XCTAssertTrue(hidden.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.staticTexts["native.overview.trip.net.0"].exists)
+        retain("Trip balances, hidden", in: app)
+    }
+
+    private func addMembers(in app: XCUIApplication) {
         tap(app.shellElement("native.overview.trip.people"), in: app)
         for name in ["Ana", "Ben"] {
             let field = app.textFields["native.overview.trip.memberName"]
@@ -18,8 +52,6 @@ final class NativeSectionSheetTests: XCTestCase {
             app.buttons["native.overview.trip.addMember"].tap()
         }
         app.navigationBars.buttons["BackButton"].firstMatch.tap()
-        tap(app.buttons["native.overview.trip.settleUp"], in: app)
-        stays(app.buttons["native.overview.trip.settleUp.confirm"])
     }
 
     func testAddDocumentStaysOpen() async {
@@ -55,9 +87,22 @@ final class NativeSectionSheetTests: XCTestCase {
         XCTAssertTrue(row.waitForNonExistence(timeout: shellTimeout), "The answer removes the attachment.")
     }
 
-    private func trip() async -> XCUIApplication {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+    private func trip(unit: String? = nil, hidden: Bool = false) async -> XCUIApplication {
+        let rate = unit == nil ? [] : ["-native-test-pay-rate", "20", "EUR"]
+        let app = launchShell(
+            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"] + rate)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        if let unit {
+            let control = app.buttons["shell.unitSwitch.\(unit)"]
+            XCTAssertTrue(control.waitForExistence(timeout: shellTimeout))
+            control.tap()
+            XCTAssertTrue(control.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        }
+        if hidden {
+            let amounts = revealRootMoreItem("shell.more.amounts", in: app)
+            XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout))
+            amounts.tap()
+        }
         let card = app.buttons["native.overview.trip.card"]
         revealNativeOverview(card, in: app)
         card.tap()

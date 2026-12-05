@@ -201,7 +201,9 @@ enum NativeSyncComposition {
         }
         func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) throws { throw NativeSyncError.transport }
         func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) -> Set<UUID> { [] }
-        func fetch(spaceID: SpaceID, after token: Data?) throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+        func fetch(spaceID: SpaceID, after token: Data?) throws
+            -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?)
+        {
             throw NativeSyncError.transport
         }
         func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) throws {

@@ -73,6 +73,44 @@ final class NativeLifeTimeReportsTests: XCTestCase {
         attach("Categories, money", app)
     }
 
+    func testPlacesFollowTheDisplayUnitAndHideTheirAmounts() {
+        var app = launch(time: true)
+        open("native.analytics.report.places", in: app)
+        let total = app.shellElement("native.places.total")
+        XCTAssertTrue(total.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(lifeTime.evaluate(with: total), total.label)
+        XCTAssertFalse(total.label.contains("euro"), total.label)
+        app.shellElement("native.places.toggle").tap()
+        let market = app.staticTexts["Central Market"]
+        XCTAssertTrue(market.waitForExistence(timeout: shellTimeout))
+        market.tap()
+        let card = app.shellElement("native.places.card.total")
+        XCTAssertTrue(card.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(lifeTime.evaluate(with: card), card.label)
+        attach("Places, life time", app)
+
+        app = launch()
+        selectShellRoot(.overview, in: app)
+        select("money", in: app)
+        selectShellRoot(.analytics, in: app)
+        open("native.analytics.report.places", in: app)
+        let money = app.shellElement("native.places.total")
+        XCTAssertTrue(money.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(money.label.contains("euro"), money.label)
+        XCTAssertFalse(lifeTime.evaluate(with: money), money.label)
+
+        app = launch(time: true)
+        let amounts = revealRootMoreItem("shell.more.amounts", in: app)
+        XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout))
+        amounts.tap()
+        open("native.analytics.report.places", in: app)
+        let hidden = app.shellElement("native.places.total")
+        XCTAssertTrue(hidden.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(hidden.label, "Amounts are hidden")
+        XCTAssertEqual(app.staticTexts.matching(lifeTime).count, 0)
+        attach("Places, hidden", app)
+    }
+
     func testTheMonthStoryStatesTheLifeTimeThenAsksAndHidesBoth() {
         let app = launch()
         open("native.analytics.story.current", in: app)
