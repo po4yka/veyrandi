@@ -51,11 +51,16 @@ extension NativeSharingService {
     func storeJoinedKeys(
         _ key: NativeSyncKey, grant: NativeShareGrant, link: NativeSharingInvitationLink
     ) async throws {
-        try await services.keys.save(key, kit: link.secret)
+        var epochs: [Int: NativeSyncKey] = [:]
         for (epoch, record) in grant.keys where epoch > 1 {
-            try await services.keys.saveEpochKey(
-                try open(record, epoch: epoch, with: link.secret), epoch: epoch, spaceID: link.spaceID)
+            epochs[epoch] = try open(record, epoch: epoch, with: link.secret)
         }
+        var vault = try await services.keys.vault(spaceID: link.spaceID) ?? NativeSyncVault(spaceID: link.spaceID)
+        if try await services.keys.grantKey(spaceID: link.spaceID) == nil {
+            try await services.keys.saveGrantKey(try services.crypto.newGrantKey(), spaceID: link.spaceID)
+        }
+        vault.enterShared(key: key, secret: link.secret, epochs: epochs)
+        try await services.keys.write(vault)
         if try await services.state.read(spaceID: link.spaceID) == nil {
             try await services.state.save(.init(), spaceID: link.spaceID)
         }

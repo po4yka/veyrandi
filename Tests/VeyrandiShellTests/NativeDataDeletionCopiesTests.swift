@@ -17,7 +17,11 @@ private actor CopiesCloud: NativeSyncTransport {
     }
     func createKeyRecord(_ record: NativeSyncKeyRecord, spaceID: SpaceID) {}
     func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) -> Set<UUID> { [] }
-    func fetch(spaceID: SpaceID, after token: Data?) -> (envelopes: [NativeSyncEnvelope], token: Data?) { ([], nil) }
+    func fetch(
+        spaceID: SpaceID, after token: Data?
+    ) -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?) {
+        ([], [], nil)
+    }
     func deleteCloudCopy(spaceID: SpaceID, target: NativeCloudCopyTarget) throws {
         deleteRequests += 1
         if !failures.isEmpty {
@@ -33,12 +37,12 @@ private actor CopiesCloud: NativeSyncTransport {
 }
 
 private actor CopiesKeys: NativeSyncKeyStore {
-    func key(spaceID: SpaceID) -> NativeSyncKey? { nil }
-    func kit(spaceID: SpaceID) -> NativeSyncRecoveryKit? { nil }
-    func save(_ key: NativeSyncKey, kit: NativeSyncRecoveryKit) {}
-    func epochKeys(spaceID: SpaceID) -> [Int: NativeSyncKey] { [:] }
-    func saveEpochKey(_ key: NativeSyncKey, epoch: Int, spaceID: SpaceID) {}
-    func remove(spaceID: SpaceID) {}
+    func vault(spaceID: SpaceID) -> NativeSyncVault? { nil }
+    func write(_ vault: NativeSyncVault) {}
+    func removeVault(spaceID: SpaceID) {}
+    func grantKey(spaceID: SpaceID) -> NativeSyncGrantKey? { nil }
+    func saveGrantKey(_ key: NativeSyncGrantKey, spaceID: SpaceID) {}
+    func removeGrantKey(spaceID: SpaceID) {}
 }
 
 private actor CopiesState: NativeSyncStateStore {

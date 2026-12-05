@@ -14,7 +14,7 @@ extension NativeSharingService {
         do {
             let envelope = try NativeSyncEnvelope(
                 header: termsHeader(spaceID: spaceID, invitationID: invitationID), sealed: grant.sealedTerms)
-            let plain = try services.crypto.open(envelope, key: try .init(bytes: secret.code))
+            let plain = try services.crypto.open(envelope, key: try services.crypto.termsKey(of: secret))
             let terms = try JSONDecoder().decode(Terms.self, from: plain)
             return (terms.role, Date(timeIntervalSince1970: terms.expiresAt))
         } catch { throw NativeSharingError.mismatch }

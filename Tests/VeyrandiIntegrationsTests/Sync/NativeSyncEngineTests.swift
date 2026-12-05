@@ -229,9 +229,9 @@ extension NativeSyncEngineTests {
         try await replica.engine.join(kit)
         _ = try await replica.engine.sync()
         #expect(try await replica.book() == restored.book)
-        #expect(await replica.keys.key(spaceID: source.space) == nil)
-        let destinationKey = try #require(await owner.keys.key(spaceID: owner.space))
-        #expect(await source.keys.key(spaceID: source.space) != destinationKey)
+        #expect(try await replica.keys.key(spaceID: source.space) == nil)
+        let destinationKey = try #require(try await owner.keys.key(spaceID: owner.space))
+        #expect(try await source.keys.key(spaceID: source.space) != destinationKey)
 
         let event = try #require(restored.book.events.first)
         let (edit, _) = try records.edit(event, note: "Only in the restored book")

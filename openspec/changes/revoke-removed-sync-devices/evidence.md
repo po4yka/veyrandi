@@ -11,3 +11,78 @@ Base revision `ac349f5e1` (design version 11). Documents only: `docs/architectur
 | `python3 -m unittest tools.tests.test_repository_rules.RepositoryRuleTests.test_document_links` (`doc-links`) | 0 |
 
 The rule `insecure-crypto`, which the document links, checks Swift sources only; no Swift file changed.
+
+Logs are in `.local-output/revoke-devices/` of the worktree `life-tables-sources-b4b503` (branch `claude/revoke-devices-keys-crypto-50fbda`). These logs are local and are not in Git.
+
+## Section 1: keys and crypto
+
+### Documentation checks
+
+| Item | Source | Result |
+| --- | --- | --- |
+| PBKDF2 (task 1.2) | Apple documentation search for PBKDF2 in CryptoKit; macOS SDK header `CommonCrypto/CommonKeyDerivation.h` | CryptoKit has no PBKDF2. `CCKeyDerivationPBKDF` exists with `kCCPRFHmacAlgSHA256`. The source rule `insecure-crypto` (`tools/swift_rules.py`) and the module rule refuse `import CommonCrypto` in `VeyrandiIntegrations`. Thus `CryptoKitSyncCrypto.kitCode(of:)` makes PBKDF2-HMAC-SHA256 (RFC 8018, one block, 600,000 rounds) with `HMAC<SHA256>` of CryptoKit. The result is the same as `CCKeyDerivationPBKDF`; the fixed value below shows it. Design decision 3 names CommonCrypto; the planning text must change to CryptoKit HMAC. |
+| `HMAC<SHA256>` (task 1.2) | Apple documentation of CryptoKit `HMAC` | `authenticationCode(for:using:)` and `isValidAuthenticationCode(_:authenticating:using:)` exist; the check of a parent proof uses the second, which compares in constant time. |
+| HPKE (task 1.1) | Apple documentation of CryptoKit `HPKE` | `HPKE.Ciphersuite.Curve25519_SHA256_ChachaPoly`, `HPKE.Sender(recipientKey:ciphersuite:info:)`, and `HPKE.Recipient(privateKey:ciphersuite:info:encapsulatedKey:)` exist. |
+
+### Fixed values
+
+Python 3 `hashlib.pbkdf2_hmac`, `hmac`, and `hashlib.sha256`, independent of the Swift code, gave these values for the book `6F9619FF-8B86-D011-B42D-00C04FC964FF` and the kit bytes 1 to 32:
+
+- kit code `KSWRZ-401S7` (PBKDF2-HMAC-SHA256, 600,000 rounds, salt `veyrandi-sync-kit-code-1|<book>`);
+- copy check `ENV8GC2P` (HKDF-SHA256, label `veyrandi-sync-copy-check-1`);
+- sync ID `CC6W-TAB6-RGSP-D48J` for the public key bytes 0 to 31.
+
+`CryptoKitSyncKitTests.aFixedKitGivesAFixedCodeAndCopyCheck` and `aSyncIDIsTheHashOfThePublicKey` compare with these values.
+
+### Commands
+
+Each command ran in the worktree root.
+
+| Command | Exit | Log | Result |
+| --- | --- | --- | --- |
+| `build-gate -- swift build` (Sources) | 0 | `build-src-3.log` | The changed modules build. |
+| `build-gate -- swift test --jobs 4 --filter 'Sync\|Sharing\|CryptoKit\|CloudKit\|NativeDataDeletionCopiesTests\|NativeLongevityBoundaryTests\|HistoryImport\|PersonalBook'` | 1 | `test-3.log` | 1 issue: the test `copyCheckIsNoInput` expected an error for a valid 10-character input. The test was wrong; that expectation is removed. The check that the code does not match stays. |
+| same | 0 | `test-4.log` | 225 tests in 34 suites, 22, 28, and 29 tests: all pass (PBKDF2 of CommonCrypto). |
+| `mise exec -- ./tools/lint.sh` | 1 | `lint-2.log` | `import CommonCrypto` and one `try?`. Fixed: PBKDF2 with CryptoKit HMAC; the sync ID check has no `try?`. |
+| `mise exec -- ./tools/lint.sh` | 0 | `lint-6.log` | Pass before the review fixes. |
+| `mise exec -- ./tools/lint.sh` | 0 | `lint-7.log` | Pass after the review fixes. |
+| `build-gate -- swift test …` (same filter) | 1 | `test-5.log` | The build started while the review fixes were in progress and compiled a test before its source change. Not a result of the final code. |
+| `build-gate -- swift test …` (same filter), final code | 0 | `test-6.log` | 228 tests in 34 suites, 22, 28, and 29 tests: all pass, with the CryptoKit PBKDF2 and the review fixes. `aFixedKitGivesAFixedCodeAndCopyCheck` passes. One warning (an unneeded `try` in `NativeSyncDeviceRecordTests.swift:59`) is fixed after this run; see the final run below. |
+| `build-gate -- swift test …` (same filter), final code with the warning fixed | 0 | `test-7.log` | 228 tests in 34 suites, 22, 28, and 29 tests: all pass. No compiler warnings in the log. |
+| `mise exec -- ./tools/lint.sh`, after the author fix | 0 | `lint-9.log` | Pass. |
+| `build-gate -- swift test …` (same filter), after the author fix | 1 | `test-9.log` | 229 tests: 228 pass. The new test expected one damaged record and found two, because the sync of the other account writes a second record that the first device does not read. The test now checks the refused device record by its ID. |
+| `build-gate -- swift test --jobs 4 --filter NativeSyncDeviceRecordTests` | 0 | `test-10.log` | 6 tests pass, no warnings. |
+| `mise exec -- ./tools/lint.sh`, after the contested-author rule | 0 | `lint-10.log` | Pass. |
+| `build-gate -- swift test --jobs 4 --filter NativeSyncDeviceRecordTests` | 0 | `test-11.log` | 6 tests pass, no warnings. |
+| `build-gate -- swift test …` (same filter), contested-author rule (replaced) | 0 | `test-12.log` | 229 tests in 34 suites, 22, 28, and 29 tests: all pass. No compiler warnings. |
+| `mise exec -- ./tools/lint.sh`, holder rule | 0 | `lint-11.log` | Pass. |
+| `build-gate -- swift test --jobs 4 --filter NativeSyncDeviceRecordTests` | 0 | `test-13.log` | 7 tests pass, no warnings. |
+| `build-gate -- swift test …` (same filter), holder rule | 0 | `test-14.log` | 230 tests in 34 suites, 22, 28, and 29 tests: all pass. No compiler warnings. |
+| `./tools/openspec.sh validate revoke-removed-sync-devices --strict --no-interactive` | 0 | `openspec-2.log` | The change is valid. |
+
+### Independent review
+
+A separate reviewer agent read the patch (`review.patch`), the acceptance criteria of tasks 1.1 to 1.4, and the check results. These findings were fixed:
+
+- The own participant of the status compared a sync record ID with a ledger author ID. `NativeSyncStatus.ownParticipant` gives it now; `NativeSyncDevicesTests` checks it.
+- A turn on that met another key record removed the keys of the earlier item and the grant key. It writes the earlier item back now and removes the grant key only when this turn on made it. Test: `aTurnOnThatMeetsAnotherKeyRecordKeepsTheItem`.
+- Turn on ignored a stored stop. It refuses with `stopStored` now. Test: `syncOffDuringAStop`.
+- An entry into a new copy kept the count of stops. It sets the count to 0 now. An entry into the own last copy again keeps the date of entry, the parent list, and the carried keys. Test: `aDeviceThatEntersItsOwnLastCopyAgainKeepsTheDateOfEntry`.
+- A decoded parent key, parent proof, or sync ID skipped the length checks. Test: `aDecodedValueOfTheWrongLengthIsRefused`.
+- A write of an item from an earlier read replaced a later item. A write now refuses with `operationConflict` when the counter of the item is not the counter of the stored item. Test: `anInterruptedWriteLeavesTheOldOrTheNewItem`.
+- The list of first reads kept the sync IDs of devices that the copy does not list. It keeps only listed devices and devices with a deleted record now.
+- The kit code had `==`, which is not constant time. `NativeSyncKitCode` has only `matches(_:)` now.
+- `openGrant` did not check the length of the salt.
+- Three automated security reviews looked at the author of a device record. Because each device record now has its own record ID, a record of another account can name the author of a device. "The first claim wins" depends on the order of the fetch. "Two accounts make an author contested" lets a later record hide the participant name and block a removal. The rule now: the holder of an author is the account of the record that this device read first (the stored date of the first read). A later claim of another account changes nothing. When the earliest records tie (a new device reads both at once) or have no known account, the author has no holder and gives no participant name and no removal target. A removal acts only on the records of the holder and needs the holder as writer. Tests: `anAuthorStaysWithTheAccountThatThisDeviceReadFirst`, `aDeviceThatReadsTwoClaimsAtOnceNamesNoParticipant`. Devices of the same account stay trusted until their removal (design, Limits).
+
+These findings are open:
+
+- Task 1.4 says that each list of the item keeps at most 200 entries. Design decision 15 limits the refused zones, the refused records, and the list of first reads. The kit marks, the left copies, and the other copies have no limit, because a limit on the kit marks makes a held kit look new. The planning text must select one rule.
+- One slot that does not decode makes the item unreadable, also when the other slot is correct. The code does not use the other slot, because that is a fallback to an earlier state.
+- A removal record that names an author removes each device record of the same account with that author. Task 2.2 retires the removal record.
+- A device record that was read when the account identity was not available stays not listed until the record changes.
+- `parentList` does not limit the other copies to 8. Section 2 makes the lists.
+
+### Task 1.5
+
+Task 1.5 is not done. Its text says that task 2.4 passes first: task 2.4 records what iCloud returns for a changed record, a deleted record, and a conflict. Without these observations the rule "a record counts as written only when it is correct" has no tested base.

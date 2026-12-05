@@ -34,7 +34,7 @@ struct NativeSyncKeyAndRemovalTests {
         await cloud.setRecoveryRecord(nil)
         await #expect(throws: NativeSyncError.cloudRecoveryKeyUnavailable) { _ = try await owner.engine.sync() }
         await #expect(throws: NativeSyncError.cloudRecoveryKeyUnavailable) {
-            try await owner.engine.removeDevice(second.deviceID)
+            try await owner.engine.removeDevice(try await second.recordID())
         }
         let status = try await owner.engine.status()
         #expect(NativeSyncBanner(status: status, failure: .cloudRecoveryKeyUnavailable) == .cloudKeyUnavailable)
@@ -112,8 +112,8 @@ struct NativeSyncKeyAndRemovalTests {
         defer { first.remove(); second.remove() }
         var state = try #require(try await first.state.read(spaceID: records.space))
         let foreign = NativeSyncDevice(
-            id: UUID(), name: "Synthetic member phone", lastSync: records.start, account: "another-account-digest",
-            owner: "account-b")
+            publicKey: Data(repeating: 7, count: 32), author: UUID(), name: "Synthetic member phone",
+            lastSync: records.start, account: "another-account-digest", owner: "account-b")
         state.devices.append(foreign)
         try await first.state.save(state, spaceID: records.space)
         let before = try await cloud.fetch(spaceID: records.space, after: nil).envelopes.count
@@ -130,7 +130,7 @@ struct NativeSyncKeyAndRemovalTests {
         let (first, second, _) = try await pair()
         defer { first.remove(); second.remove() }
         try await second.commit([.event(try records.expense("12.50"))], at: records.start.addingTimeInterval(150))
-        try await first.engine.removeDevice(second.deviceID, at: records.start.addingTimeInterval(180))
+        try await first.engine.removeDevice(try await second.recordID(), at: records.start.addingTimeInterval(180))
         let held = await cloud.count
 
         await #expect(throws: NativeSyncError.deviceRemoved) {
@@ -161,7 +161,9 @@ private actor CancelAfterFirstBatch: NativeSyncTransport {
         }
         return acknowledged
     }
-    func fetch(spaceID: SpaceID, after token: Data?) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+    func fetch(spaceID: SpaceID, after token: Data?) async throws
+        -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?)
+    {
         try Task.checkCancellation()
         return try await cloud.fetch(spaceID: spaceID, after: token)
     }

@@ -333,7 +333,9 @@ actor NativeSyncSessionCloud: NativeSyncTransport {
     func upload(_ envelopes: [NativeSyncEnvelope], spaceID: SpaceID) async throws -> Set<UUID> {
         await cloud.upload(envelopes, spaceID: spaceID)
     }
-    func fetch(spaceID: SpaceID, after token: Data?) async throws -> (envelopes: [NativeSyncEnvelope], token: Data?) {
+    func fetch(spaceID: SpaceID, after token: Data?) async throws
+        -> (envelopes: [NativeSyncEnvelope], deleted: Set<UUID>, token: Data?)
+    {
         try await cloud.fetch(spaceID: spaceID, after: token)
     }
 }
