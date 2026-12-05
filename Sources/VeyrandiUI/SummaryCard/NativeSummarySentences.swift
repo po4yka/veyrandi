@@ -113,6 +113,8 @@
         let projection: NativeOverviewTripProjection?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
 
         var body: some View {
             if let text { NativeSentenceText(text: text, identifier: "native.overview.trip.sentence") }
@@ -124,6 +126,19 @@
             guard let spent = projection?.spent, spent.money.currency == plan.currency,
                 let difference = plan.subtractingIfAvailable(spent.money)
             else { return nil }
+            if let time = figures.trip(trip, projection, referenceDate: referenceDate),
+                let left = NativeLifeTime.difference(time.limit, time.spent)
+            {
+                let magnitude = left.isNegative ? NativeLifeTime.difference(.zero, left) : left
+                guard let shown = figures.text(NativeFigure(.hours(magnitude), as: .level))?.shown else { return nil }
+                if left.isZero { return Text("Spending matches the plan.", bundle: bundle) }
+                if left.isNegative {
+                    return Text("Spending is \(span(shown, estimated: false)) over the plan.", bundle: bundle)
+                }
+                return trip.isClosed
+                    ? Text("Spending stayed \(span(shown, estimated: false)) under the plan.", bundle: bundle)
+                    : Text("\(span(shown, estimated: false)) of the plan is left.", bundle: bundle)
+            }
             let estimated = projection?.isEstimated == true || spent.quantization.wasRounded
             let money = Localizer(locale: locale)
             if difference.isZero { return Text("Spending matches the plan.", bundle: bundle) }

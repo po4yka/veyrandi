@@ -28,6 +28,19 @@ struct FigureRenderer {
         times(figures).map { zip($0, figures).map { Localizer(locale: locale).figure($0, as: $1.meaning) } }
     }
 
+    func spent(_ parts: [NativeLifeTimePart]) -> ExactRational? {
+        basis.flatMap { $0.flow(parts).expense }
+    }
+
+    func limit(_ money: Money, on day: FinancialDate?, spent parts: [NativeLifeTimePart]?) -> (
+        limit: ExactRational, spent: ExactRational
+    )? {
+        guard let basis, let day, let parts, let limit = basis.value(of: money, on: day)?.hours,
+            let spent = spent(parts)
+        else { return nil }
+        return (limit, spent)
+    }
+
     func text(_ money: Money, on day: FinancialDate?, as meaning: NativeFigure.Meaning) -> (
         shown: String, spoken: String
     )? {

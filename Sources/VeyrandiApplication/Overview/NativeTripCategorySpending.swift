@@ -5,6 +5,7 @@ public struct NativeTripCategorySpending: Hashable, Sendable {
         public let category: EntityID<VeyrandiCore.Category>
         public let planned: Money
         public let spent: Money?
+        public let life: NativeLifeTimeReportParts
         public var remaining: Money? {
             guard let spent else { return nil }
             do {
@@ -19,6 +20,7 @@ public struct NativeTripCategorySpending: Hashable, Sendable {
 
     public let rows: [Row]
     public let other: Money?
+    public let otherLife: NativeLifeTimeReportParts
     public let planned: Money
 
     public static func read(
@@ -38,11 +40,17 @@ public struct NativeTripCategorySpending: Hashable, Sendable {
         }
         let planned = Set(trip.extras.categoryPlan.map(\.category))
         var sums: [EntityID<VeyrandiCore.Category>?: ExactRational] = [:]
+        var grouped: [EntityID<VeyrandiCore.Category>?: [FinancialReportRow]] = [:]
         var unknown = !complete
         for row in rows {
             guard let value = row.value else { unknown = true; continue }
             let key = row.category.map(\.id).flatMap { planned.contains($0) ? $0 : nil }
             sums[key] = try (sums[key] ?? .zero).adding(row.refund ? value.value.negated() : value.value)
+            grouped[key, default: []].append(row)
+        }
+        let refunds = NativeLifeTimeRefunds(events: read.ledger.events)
+        func life(_ key: EntityID<VeyrandiCore.Category>?) -> NativeLifeTimeReportParts {
+            NativeLifeTimeReportParts(rows: grouped[key] ?? [], refunds: refunds)
         }
         func money(_ value: ExactRational?) throws -> Money? {
             guard !unknown else { return nil }
@@ -54,8 +62,11 @@ public struct NativeTripCategorySpending: Hashable, Sendable {
         var result: [Row] = []
         for plan in trip.extras.categoryPlan {
             total = try total.adding(plan.planned)
-            result.append(.init(category: plan.category, planned: plan.planned, spent: try money(sums[plan.category])))
+            result.append(
+                .init(
+                    category: plan.category, planned: plan.planned, spent: try money(sums[plan.category]),
+                    life: life(plan.category)))
         }
-        return .init(rows: result, other: try money(sums[nil]), planned: total)
+        return .init(rows: result, other: try money(sums[nil]), otherLife: life(nil), planned: total)
     }
 }

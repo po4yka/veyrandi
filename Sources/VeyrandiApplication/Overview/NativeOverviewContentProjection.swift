@@ -7,6 +7,7 @@ public struct NativeOverviewTripProjection: Hashable, Sendable {
     public let unavailableEventIDs: Set<UUID>
     public let uncountedEventIDs: Set<UUID>
     public let isEstimated: Bool
+    public let life: NativeLifeTimeReportParts
 
     public static func calculate(
         trip: NativeOverviewTrip, read: FinancialEngineRead, today: FinancialDate,
@@ -37,6 +38,8 @@ public struct NativeOverviewTripProjection: Hashable, Sendable {
         return .init(
             spent: spent, sourceEventIDs: Set(rows.map { $0.event.id.rawValue }), unavailableEventIDs: unavailable,
             uncountedEventIDs: Set(events.map { $0.id.rawValue }).subtracting(rows.map { $0.event.id.rawValue }),
-            isEstimated: financial.contains { $0.original.currency != trip.definition.budget.currency })
+            isEstimated: financial.contains { $0.original.currency != trip.definition.budget.currency },
+            life: NativeLifeTimeReportParts(
+                rows: financial, refunds: NativeLifeTimeRefunds(events: read.ledger.events)))
     }
 }

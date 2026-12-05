@@ -356,10 +356,10 @@ struct NativeLifeRecordsTests {
         let event = try #require(ledger.events.first { $0.id == events[0] })
         var item = NativeOwnedItem(
             name: "Kettle", purchase: .init(event: event.id, component: event.components[0].id), createdAt: instant)
-        #expect(NativeOwnedItems.purchaseAmount(item, ledger: ledger) == (try fixture.money("60.00")))
+        #expect(NativeOwnedItems.purchase(item, ledger: ledger)?.amount == (try fixture.money("60.00")))
         let gone = try #require(ledger.events.first { $0.id == events[1] })
         item.purchase = .init(event: gone.id, component: gone.components[0].id)
-        #expect(NativeOwnedItems.purchaseAmount(item, ledger: ledger) == nil)
+        #expect(NativeOwnedItems.purchase(item, ledger: ledger) == nil)
         let sources = NativeOwnedItems.purchaseSources(in: ledger, today: try fixture.day(9, 30))
         #expect(sources.map(\.event.id) == [event.id])
     }

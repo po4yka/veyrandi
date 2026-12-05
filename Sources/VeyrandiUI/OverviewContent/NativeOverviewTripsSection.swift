@@ -58,6 +58,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Figures private var figures
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.dynamicTypeSize) private var textSize
 
@@ -86,7 +87,8 @@
                     let share = share(spent.money, scale: 6)
                     spentReadout(
                         spent, estimated: projection?.isEstimated == true, share: self.share(spent.money, scale: 2),
-                        over: share.map { $0 > 1 } ?? false)
+                        over: share.map { $0 > 1 } ?? false,
+                        time: figures.trip(trip, projection, referenceDate: referenceDate))
                     if let share {
                         LumenTripTrack(fraction: Self.fraction(share), today: today, over: share > 1)
                     }
@@ -115,22 +117,34 @@
         }
 
         private func spentReadout(
-            _ spent: QuantizedMoney, estimated: Bool, share: Decimal?, over: Bool
+            _ spent: QuantizedMoney, estimated: Bool, share: Decimal?, over: Bool,
+            time: (limit: ExactRational, spent: ExactRational)?
         ) -> some View {
             let approximate = estimated || spent.quantization.wasRounded
             let localizer = Localizer(locale: locale)
-            let planned = localizer.money(trip.definition.budget)
-            let spokenSpent = OverviewPresentation.spoken(spent.money, estimated: approximate, locale: locale)
-            let spokenPlanned = OverviewPresentation.spoken(trip.definition.budget, estimated: false, locale: locale)
+            let spentTime = time.flatMap { figures.text(NativeFigure(.hours($0.spent), as: .level)) }
+            let plannedTime = time.flatMap { figures.text(NativeFigure(.hours($0.limit), as: .cost)) }
+            let planned = plannedTime?.shown ?? localizer.money(trip.definition.budget)
+            let spokenSpent =
+                spentTime?.spoken ?? OverviewPresentation.spoken(spent.money, estimated: approximate, locale: locale)
+            let spokenPlanned =
+                plannedTime?.spoken
+                ?? OverviewPresentation.spoken(trip.definition.budget, estimated: false, locale: locale)
             return VStack(alignment: .leading, spacing: 2) {
                 if textSize.isAccessibilitySize {
-                    let shown = (approximate ? "≈\u{00A0}" : "") + localizer.money(spent.money)
+                    let shown = spentTime?.shown ?? (approximate ? "≈\u{00A0}" : "") + localizer.money(spent.money)
                     Text.shell("\(shown) spent of \(planned) planned")
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        LumenTripFigure(
-                            money: spent.money, estimated: approximate, ink: .primary, minorInk: Lumen.secondaryInk)
+                        if let spentTime {
+                            Text(verbatim: spentTime.shown)
+                                .font(Lumen.figureFont(28, weight: .semibold, relativeTo: .title2))
+                                .foregroundStyle(.primary)
+                        } else {
+                            LumenTripFigure(
+                                money: spent.money, estimated: approximate, ink: .primary, minorInk: Lumen.secondaryInk)
+                        }
                         Spacer(minLength: 0)
                         if let share, share >= 0 {
                             Text(verbatim: percent(share, approximate: approximate))
@@ -232,6 +246,21 @@
             }
             .navigationTitle(Text.shell("Trips and events"))
             .sheet(isPresented: $creating) { NativeOverviewTripEditor(original: nil) }
+        }
+    }
+
+    extension FigureRenderer {
+        func trip(
+            _ trip: NativeOverviewTrip, _ projection: NativeOverviewTripProjection?, referenceDate: Date?
+        ) -> (limit: ExactRational, spent: ExactRational)? {
+            guard let life = projection?.life, life.expenseComplete, let spent = projection?.spent?.money,
+                let money = trip.definition.budget.subtractingIfAvailable(spent),
+                let today = NativeFinancialDay.current(referenceDate),
+                let time = limit(trip.definition.budget, on: min(today, trip.definition.dates.end), spent: life.parts),
+                let left = NativeLifeTime.difference(time.limit, time.spent),
+                left.isNegative == money.isNegative, left.isZero == money.isZero
+            else { return nil }
+            return time
         }
     }
 #endif
