@@ -72,7 +72,7 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
     private var epochs: [Int: Data] = [:]
     public private(set) var lastCopy: NativeSyncLastCopy?
     public private(set) var leftCopies: [NativeSyncLeftCopy] = []
-    public var otherCopies: [Data] = []
+    public private(set) var otherCopies: [Data] = []
     public private(set) var kitMarks: [Data] = []
     public private(set) var firstReads: [NativeSyncFirstRead] = []
     public var lostCopy = false
@@ -100,29 +100,46 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
 
     public func held(kitMark: Data) -> Bool { kitMarks.contains(kitMark) }
 
+    @discardableResult
     public mutating func enter(
         _ copy: NativeSyncLastCopy, key: NativeSyncKey, kit: NativeSyncRecoveryKit, kitMark: Data
-    ) {
+    ) -> Bool {
+        var complete = true
         if lastCopy?.salt != copy.salt {
+            leftCopies.removeAll { $0.salt == copy.salt }
             if let last = lastCopy {
                 leftCopies.removeAll { $0.salt == last.salt }
-                leftCopies.insert(
-                    .init(
-                        salt: last.salt, sealedHash: Data(SHA256.hash(data: last.sealed)), parentKey: last.parentKey),
-                    at: 0)
+                if leftCopies.count < Self.listLimit {
+                    leftCopies.insert(
+                        .init(
+                            salt: last.salt, sealedHash: Data(SHA256.hash(data: last.sealed)),
+                            parentKey: last.parentKey),
+                        at: 0)
+                } else {
+                    complete = false
+                }
             }
-            leftCopies.removeAll { $0.salt == copy.salt }
             lastCopy = copy
             stops = 0
         }
         bookKey = key.bytes
         kitCode = kit.code
         epochs = [:]
-        if !kitMarks.contains(kitMark) { kitMarks.append(kitMark) }
+        if !kitMarks.contains(kitMark) {
+            if kitMarks.count < Self.listLimit { kitMarks.append(kitMark) } else { complete = false }
+        }
         stop = nil
         lostCopy = false
         wrongCodes = 0
         boundParentKeys()
+        return complete
+    }
+
+    public mutating func addOtherCopy(_ salt: Data) -> Bool {
+        guard !otherCopies.contains(salt) else { return true }
+        guard otherCopies.count < Self.listLimit else { return false }
+        otherCopies.append(salt)
+        return true
     }
 
     public mutating func enterShared(key: NativeSyncKey, secret: NativeSyncRecoveryKit, epochs: [Int: NativeSyncKey]) {
