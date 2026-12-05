@@ -5,8 +5,8 @@
 ## 1. Data
 
 - [ ] 1.1 Read the ESMS notes of `tus_20_esms` and `tus_00_esms` (diary days, reference periods, pandemic notes), any dataset-level notice, and ATUS tables 3 and 11 (sleep by sex, leisure age bands, whether leisure splits by sex and age). Check: the result is recorded in `evidence.md`; a blocking term stops the change.
-- [ ] 1.2 Add `tools/time_use.py` with a Python test on a JSON-stat fixture and an ATUS fixture. Check: the test passes; the tool keeps one wave per country and sex under decision 3, writes the US entry under decision 8, and writes the estimate entry under decision 4 (spec scenario "Estimate entry").
-- [ ] 1.3 Download `tus_20age` and `tus_00age`, run the tool, and commit `Sources/VeyrandiApplication/Resources/TimeUse.json`. Check: the file lists each covered country and sex with its wave; sample values match the API (DE 2020 male 45-54 sleep 8:16).
+- [x] 1.2 Add `tools/time_use.py` with a Python test on a JSON-stat fixture and an ATUS fixture. Check: the test passes; the tool keeps one wave per country and sex under decision 3, writes the US entry under decision 8, and writes the estimate entry under decision 4 (spec scenario "Estimate entry").
+- [x] 1.3 Download `tus_20age` and `tus_00age`, run the tool, and commit `Sources/VeyrandiApplication/Resources/TimeUse.json`. Check: the file lists each covered country and sex with its wave; sample values match the API (DE 2020 male 45-54 sleep 8:16).
 
 ## 2. Core and application
 
