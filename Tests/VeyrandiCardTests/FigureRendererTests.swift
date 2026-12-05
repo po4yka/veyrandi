@@ -101,4 +101,29 @@ struct FigureRendererTests {
         #expect(try renderer().times([figure("1200", .level), figure("-480")])?.count == 2)
         #expect(try renderer().times([figure("1200", .level), foreign, figure("-480")]) == nil)
     }
+
+    @Test("Spent parts subtract refunds, and a limit pairs with them only when both have a time value")
+    func spentAndLimit() throws {
+        let parts = try [("100", NativeLifeTimePart.Kind.expense), ("30", .refund)].map { amount, kind in
+            NativeLifeTimePart(kind: kind, amount: ExactRational(try ExactDecimal(amount)), currency: .eur, date: day)
+        }
+        let hours = ExactRational(try ExactDecimal("3.5"))
+        #expect(renderer().spent(parts) == hours)
+        #expect(renderer(hidden: true).spent(parts) == nil)
+        let block = try #require(renderer().limit(try Money("200", currency: .eur), on: day, spent: parts))
+        #expect(block.limit == ExactRational(try ExactDecimal("10")))
+        #expect(block.spent == hours)
+        #expect(try renderer().limit(Money("200", currency: .eur), on: nil, spent: parts) == nil)
+        #expect(try renderer().limit(Money("200", currency: .eur), on: day, spent: nil) == nil)
+        #expect(try renderer().limit(Money("200", currency: .usd), on: day, spent: parts) == nil)
+    }
+
+    @Test("Spending of no reports is zero hours, marked when estimated, and money with no basis")
+    func spendingOfNoReports() throws {
+        #expect(renderer().spending(estimated: false)?.shown == "0 h")
+        let estimated = try #require(renderer().spending(estimated: true))
+        #expect(estimated.shown == "\u{2248}\u{00A0}0 h")
+        #expect(estimated.spoken == "About 0 hours")
+        #expect(renderer(selected: false).spending(estimated: true) == nil)
+    }
 }
