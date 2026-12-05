@@ -86,3 +86,26 @@ These findings are open:
 ### Task 1.5
 
 Task 1.5 is not done. Its text says that task 2.4 passes first: task 2.4 records what iCloud returns for a changed record, a deleted record, and a conflict. Without these observations the rule "a record counts as written only when it is correct" has no tested base.
+
+## Section 2: copies, turn on, and removal
+
+Branch `claude/brave-curie-301022`. Logs are in `.local-output/revoke-devices/` of the worktree `brave-curie-301022`. These logs are local and are not in Git.
+
+Task 2.1 is done. Tasks 1.5, 2.2, and 2.3 have their code and named tests, and stay open until task 2.4 records its observations (owner decision 2026-12-05). Task 2.4 has no date; no observation on real iCloud accounts was made. Task 2.5 belongs to the session of section 3.
+
+### iCloud assumptions that task 2.4 must observe
+
+The fake transport of the tests (`Tests/VeyrandiIntegrationsTests/Sync/NativeSyncFixture.swift`) follows each assumption below. If an observation does not agree, the code to change is in the place named, and the fake must change with it.
+
+| Assumption | Code that depends on it |
+| --- | --- |
+| A save with `ifServerRecordUnchanged` of a new record under a name that the zone already holds fails with `serverRecordChanged`, per record, and saves nothing. | `CloudKitSyncDecisions.acknowledged` (the `changed` set) and `keySave`; `CloudKitSyncTransport.upload`, `replace`, `writeZoneKeyRecord`, `saveAccountKeyRecord` |
+| A save with `ifServerRecordUnchanged` over the system fields of a read record (`encodeSystemFields`, then `CKRecord(coder:)`) succeeds only when no write came between. | `CloudKitSyncTransport.restored`, `replace`, `saveAccountKeyRecord` |
+| A member account cannot write or replace the key record in the default zone of the owner. | `NativeSyncEngine.requireCurrentKey` (a key record of another copy stores a stop) |
+| A read right after a successful write returns that write (the key record, the zone key record, a grant, a command). | `NativeSyncEngine+Removal.continuedRemoval` (a lost reply is found by a read); `NativeSyncEngine.finishTurnOn` |
+| A save into a deleted zone fails with `zoneNotFound` or `userDeletedZone`; a deleted zone is absent from `allRecordZones`. | `CloudKitSyncTransport.writeZoneKeyRecord`, `upload`, `zoneSalts`; `NativeSyncEngine+Removal.continuedRemoval` (`.noZone` makes the zone again) |
+| `recordZoneChanges` reports a deleted record of the zone as a deletion, and a replaced record as a change. | `NativeSyncEngine+Download.download` (a deleted or unreadable command is sent again) |
+| A zone deletion also ends the change token of that zone; the next fetch of a new zone starts from no token. | `NativeSyncEngine+Removal.enterRemovalCopy` (fresh state with no token) |
+| A removed device of the same account can delete the new zone, and the removing device then reads no zone under that name. | `NativeSyncEngine+Removal.continuedRemoval` (`.noZone` after step 6 started makes the zone and its records again) |
+
+Each assumption is in the transport or in one function of the engine, so a failed observation changes one place.
