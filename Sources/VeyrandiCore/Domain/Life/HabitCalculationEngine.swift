@@ -31,6 +31,7 @@ struct HabitCalculationState {
     var longest = 0
     var streak = 0
     var savings: ExactRational = .zero
+    var amounts: [HabitAvoidedAmount] = []
     var gaps: [String] = []
     private let outcomes: [FinancialDate: HabitOutcome]
 
@@ -103,6 +104,7 @@ struct HabitCalculationState {
                 gaps.append("habit-rate:\(amount.currency.code)"); return
             }
             savings = try savings.adding(value.value)
+            amounts.append(.init(slot: slot, amount: amount))
         }
     }
 
@@ -127,6 +129,6 @@ struct HabitCalculationState {
                 estimatedAvoidedCost: .init(value: savings, unit: .money(read.source.context.reportingCurrency)),
                 avoided: avoided, consumed: consumed, unknown: unknown, upcoming: upcoming,
                 longestAvoidedStreak: longest,
-                currentAvoidedStreak: streak, slots: slots), gaps: gaps)
+                currentAvoidedStreak: streak, slots: slots, avoidedAmounts: amounts), gaps: gaps)
     }
 }

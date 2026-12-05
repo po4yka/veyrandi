@@ -71,6 +71,7 @@ public enum NativeHabitRecords {
         public let slotsWithoutEstimate: Int
         public let unlinkedConsumed: Int
         public let slots: [FinancialDate]
+        public let avoidedParts: [NativeLifeTimePart]?
     }
 
     public static func summary(
@@ -109,7 +110,14 @@ public enum NativeHabitRecords {
                 ).money,
             slotsWithoutEstimate: missing,
             unlinkedConsumed: result.gaps.filter { $0 == "habit-unlinked-consumption" }.count,
-            slots: value.slots.filter { $0 <= cutoff }.reversed())
+            slots: value.slots.filter { $0 <= cutoff }.reversed(),
+            avoidedParts: missing > 0
+                ? nil
+                : value.avoidedAmounts.map {
+                    .init(
+                        kind: .expense, amount: ExactRational($0.amount.amount), currency: $0.amount.currency,
+                        date: $0.slot)
+                })
     }
 
     public static func actualSources(
