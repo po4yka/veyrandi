@@ -53,7 +53,7 @@ def mac_build_changed(revisions):
     paths = (
         "Mac", "MacUITests", "Tests/VeyrandiMacTests", "project.yml", "Veyrandi.xcodeproj", "Package.swift", "Package.resolved",
         "Sources/VeyrandiCore", "Sources/VeyrandiApplication", "Sources/VeyrandiIntegrations",
-        "Sources/VeyrandiPersistence", "App/NativePersonalSyncComposition.swift", "App/VeyrandiNorn04.icon",
+        "Sources/VeyrandiPersistence", "App/NativePersonalSyncComposition.swift", "App/VeyrandiCoin.icon",
         "Widgets/Shared/NativeFailureLogSink.swift", "config", ".mise.toml", ".gitattributes",
         ".github/workflows/ci.yml", ".github/actions/apple-setup", "tools/ci-source.py", "tools/test-mac.py",
         "tools/verify-test-results.py",
