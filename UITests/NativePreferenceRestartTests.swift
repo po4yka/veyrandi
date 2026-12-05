@@ -88,6 +88,47 @@ final class NativePreferenceRestartTests: XCTestCase {
         setShellSwitch(effects, to: "1")
     }
 
+    func testAppIconChoiceChangesTheIconAndSurvivesRestart() async {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Everyday"),
+            ShellLaunch.english + ["-native-test-auth", "authenticated"])
+        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("appearance", in: app)
+        if !reveal("native.settings.appIcon.dollarSign", in: app).isSelected {
+            chooseIcon("dollarSign", in: app)
+        }
+        XCTAssertFalse(reveal("native.settings.appIcon.noSign", in: app).isSelected)
+
+        chooseIcon("noSign", in: app)
+        XCTAssertFalse(reveal("native.settings.appIcon.dollarSign", in: app).isSelected)
+        let screen = XCTAttachment(screenshot: app.screenshot())
+        screen.name = "Appearance settings with the icon with no sign selected"
+        screen.lifetime = .keepAlways; add(screen)
+
+        app.terminate(); app.launch()
+        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("appearance", in: app)
+        XCTAssertTrue(
+            reveal("native.settings.appIcon.noSign", in: app).isSelected,
+            "Settings must mark the icon that the system shows after a restart.")
+
+        chooseIcon("dollarSign", in: app)
+        XCTAssertFalse(reveal("native.settings.appIcon.noSign", in: app).isSelected)
+    }
+
+    private func chooseIcon(_ icon: String, in app: XCUIApplication) {
+        let row = reveal("native.settings.appIcon.\(icon)", in: app)
+        row.tap()
+        let own = app.alerts.buttons.firstMatch
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.firstMatch
+        XCTAssertEqual(
+            pollUntil { own.exists || system.exists }, .completed, "The system must confirm the change of the icon.")
+        (own.exists ? own : system).tap()
+        XCTAssertEqual(pollUntil { row.isSelected }, .completed, "\(icon) must have the selected mark.")
+    }
+
     private func reveal(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         let element = app.shellElement(identifier)
         for _ in 0..<4 { guard !element.waitForExistence(timeout: 5) else { break }; app.swipeUp() }

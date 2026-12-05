@@ -1,0 +1,8 @@
+- [x] 1.1 Change the `application-icon` requirements in the delta spec; `./tools/openspec.sh validate add-app-icon-choice --strict --no-interactive` passes.
+- [x] 1.2 Add `App/VeyrandiCoinPlain.icon` and name it as the alternate icon of the iOS target in `project.yml`; `mise exec -- python3 tools/verify-project.py` passes, and the built iOS bundle holds both icons in each appearance.
+- [x] 1.3 Add the icon session with its system boundary; the unit tests of the selection, the refused change, and the state at start pass.
+- [x] 1.4 Replace the static row of Appearance settings with the icon choice, with English and Russian text; the targeted UI test of the choice passes.
+- [x] 1.5 Change the rule `one-app-icon` into `app-icon-set` with its test and its row in `docs/rules.md`; the rule tests pass.
+- [x] 1.6 Record the owner decision of 2026-12-05 in `docs/design/spec/03-information-architecture.md` and `docs/design/decision-log.md`, and correct section 12, feature F-080, and item SE-32; `git diff --check` reports nothing.
+- [x] 1.7 Observe on a Simulator that a selection changes the icon on the Home Screen and stays after a new start, in the light and the dark appearance.
+- [ ] 1.8 `./tools/check.sh` passes for the changed inputs.
