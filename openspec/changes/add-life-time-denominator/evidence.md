@@ -119,13 +119,13 @@ Revision `758511a5e` unless named. Logs are in `.local-output/` of the worktree.
 | Lint | `mise exec -- ./tools/lint.sh` | 0 | `.local-output/ltd/lint8.log` |
 | Python tools | `python3 -m unittest tools/tests/test_time_use.py tools/tests/test_health_privacy.py tools/tests/test_harness_consistency.py` | 0 | `.local-output/ltd/py.log` |
 | Package tests (Core, Application) | `build-gate -- swift test --jobs 4 --filter 'TimeUse|Longevity|HealthyYears|LifeTimeShare|NativeLifeTable'` | 0 (Core 69, Application 65 tests) | `.local-output/ltd/pkg4.log` |
-| Package lane with warnings as errors | `mise exec -- ./tools/check.sh` on `c7bcc6055` | 1 | `.local-output/ltd/check2.log` |
+| Package lane with warnings as errors | `mise exec -- ./tools/check.sh` after the merge of main and the session tests | 0, coverage 95.81% (91018 of 94997 lines) | `.local-output/ltd/check4.log` |
 | Project | `mise exec -- python3 tools/verify-project.py --write` | 0 | `.local-output/ltd/verify2.log` |
 | UI, targeted | `./tools/test-ios.sh ui VeyrandiUITests/NativeLifeTimeBaseTests VeyrandiUITests/NativeLongevityTests` on `22d0373e2` plus the type fix | NativeLongevityTests 18 passed; one assertion in NativeLifeTimeBaseTests fixed and rerun alone: passed | `.local-output/tests-ui-20261205T095707Z-92971.log`, `.local-output/tests-ui-20261205T104020Z-74342.log` |
 | UI, after the design fixes | `./tools/test-ios.sh ui VeyrandiUITests/NativeLifeTimeBaseTests VeyrandiUITests/NativeLifeTimeScenarioTests` and three NativeLongevityTests methods (share, audit, Russian largest text) | 19 passed, 1 failed (see below) | `.local-output/tests-ui-*` of 2026-12-05 11:0x |
 | UI, the 30 nights detail | `./tools/test-ios.sh ui VeyrandiUITests/NativeLifeTimeBaseTests/testHiddenAmountsHideThePersonalSleep` | 0, 1 passed | `.local-output/tests-ui-20261205T112426Z-87902.log` |
 
-`check.sh` result: every package test and every tool test passed; the coverage gate failed with 95.70% (90317 of 94378 lines) against the floor 95.75%. The new production files of this change are covered (TimeUse.swift 98 of 99, NativeTimeUse.swift 30 of 32, NativePersonalSleep.swift 12 of 12, LifeTimeShare.swift 32 of 32); without them the total is also about 95.70%, so the gap comes from the base revision, not from this change.
+`check.sh` result: the first run on `c7bcc6055` failed the coverage gate (95.70% against 95.75%) because `NativeLongevitySession.swift` (88 lines) and `NativeHealthSleep.swift` (31 lines) had no package test. Fix: `Tests/VeyrandiShellTests/NativeLongevitySessionTests.swift` (5 tests: the waking share, the base under 15, no day, sleep only for the waking base, a refused request) and `NativeHealthSleep.swift` in the excluded files of `config/coverage-floor.json`, like the other system framework adapters (StoreKit, UserNotifications, CloudKit).
 
 The Simulator was a dedicated "iPhone 17 iOS 27.0 life-time" (3BDF7D35-7F5E-4CFF-9293-436DFE56BFFB), because other sessions use the shared one.
 
