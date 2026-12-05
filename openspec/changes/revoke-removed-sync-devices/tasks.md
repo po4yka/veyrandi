@@ -126,12 +126,13 @@ new copy accepts (design.md, decision 1).
   once", "Devices that the other copy does not list", "Joining removal with no device selected",
   "Device that only the other copy lists", "Kit of the other copy without a grant", "Other copy
   that the person does not know", "Devices that are new in the present copy", "Joining removal that
-  is cancelled", "Earlier copies and a carried entry", "Removal after a stop for a missing zone". Tasks 2.2 and 3.1 pass first.
+  is cancelled", "Earlier copies and a carried entry", "Removal after a stop for a missing zone". Tasks 2.2 and 3.1 pass first. The engine part and its named tests are in place; the screen is task 4.1. Waits for task 2.4.
 - [ ] 2.4 Observe on real iCloud accounts, and record in `evidence.md`: a member account cannot
   write the key record of the owner; what a device gets after another device deleted its zone
   and after that zone was made again; a save into a deleted zone; a conditional save of a new record over a record that exists; a
   read after a write of the same device; the cost of the zone list and of the reads from each
-  zone at each sync (design.md, facts that Apple does not document). This task passes
+  zone at each sync; that a deleted zone ends its share, and that a participant of a zone share
+  reaches no other zone of the owner (design.md, facts that Apple does not document). This task passes
   before tasks 1.5, 2.2, 3.1, and 3.2 start. Owner decision (2026-12-05): task 2.4, and the part of
   task 1.5 that depends on it, wait until the release, with no date.
 
@@ -147,16 +148,18 @@ new copy accepts (design.md, decision 1).
   without a stop", "Two removals behind", "Parent list that a removed device writes again", "Copy
   made from the copy of another removal", "Move deletes no zone", "Join into a copy that does not
   continue the last copy", "Removal by a device that joined after an earlier removal", "Kit of
-  another copy in the sync settings".
+  another copy in the sync settings". The code and its named tests are in place. Waits for task 2.4.
 - [ ] 3.2 The stored stop, the notice, the later grant, the question, and its answers (decision
   8). Tests: "Zone key record deleted", "Grant of a later removal", "Grant that the person
   refused", "Save that fails after the answer No", "Count of stops", "Key record in the retired
   phase", "Copy replaced by a removed device", "Key record that comes back", "Old key record
   restored", "Zone of the own copy is missing", "No with a missing zone", "Turn on after a stop for a
   missing zone", "Refused zone that changes", "Notice for a safe change", "Damaged key record",
-  "Copy deleted and turned on again", "Cloud key returns".
+  "Copy deleted and turned on again", "Cloud key returns". The code and its named tests are in place.
+  Waits for task 2.4.
 - [ ] 3.3 Shared books (decision 12). Tests: "Removal in a shared book"; a member who was a
-  member of the old copy joins the new copy with a new invitation.
+  member of the old copy joins the new copy with a new invitation. The code and its named test are
+  in place. Waits for task 2.4: the end of sharing depends on two iCloud assumptions (`evidence.md`).
 
 ## 4. Interface and documents
 

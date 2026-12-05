@@ -117,7 +117,7 @@ The fake transport of the tests (`Tests/VeyrandiIntegrationsTests/Sync/NativeSyn
 | --- | --- |
 | A save with `ifServerRecordUnchanged` of a new record under a name that the zone already holds fails with `serverRecordChanged`, per record, and saves nothing. | `CloudKitSyncDecisions.acknowledged` (the `changed` set) and `keySave`; `CloudKitSyncTransport.upload`, `replace`, `writeZoneKeyRecord`, `saveAccountKeyRecord` |
 | A save with `ifServerRecordUnchanged` over the system fields of a read record (`encodeSystemFields`, then `CKRecord(coder:)`) succeeds only when no write came between. | `CloudKitSyncTransport.restored`, `replace`, `saveAccountKeyRecord` |
-| A member account cannot write or replace the key record in the default zone of the owner. | `NativeSyncEngine.requireCurrentKey` (a key record of another copy stores a stop) |
+| A member account cannot write or replace the key record in the default zone of the owner. | `NativeSyncEngine+Stop.checkedCopy` (a key record of another copy stores a stop) |
 | A read right after a successful write returns that write (the key record, the zone key record, a grant, a command). | `NativeSyncEngine+RemovalSteps.continuedRemoval` (a lost reply is found by a read); `NativeSyncEngine+Entry.finishTurnOn` |
 | A save into a deleted zone fails with `zoneNotFound` or `userDeletedZone`; a deleted zone is absent from `allRecordZones`. | `CloudKitSyncTransport.writeZoneKeyRecord`, `upload`, `zoneSalts`; `NativeSyncEngine+RemovalSteps.continuedRemoval` (`.noZone` makes the zone again) |
 | `recordZoneChanges` reports a deleted record of the zone as a deletion, and a replaced record as a change. | `NativeSyncEngine+Download.download` (a deleted or unreadable command is sent again) |
@@ -156,3 +156,63 @@ Open findings:
 - A full list (kit marks, left copies, other copies, first reads) goes to the failure log only. The message to the person belongs to the screens of task 4.1.
 - Fill seals commands made during the removal into the new zone, not after step 7 (design 6.1). They reach the new copy only, so nothing leaks to the old copy.
 
+
+## Section 3: the other devices, and task 2.5
+
+Branch `claude/charming-maxwell-a9e829`, on main at `837ae9c53` (main with section 2). Logs are in `.local-output/revoke-s3/` of the worktree `charming-maxwell-a9e829`. These logs are local and are not in Git.
+
+Tasks 2.5, 3.1, 3.2, and 3.3 have their code and named tests, and stay open until task 2.4 records its observations (owner decision 2026-12-05). Task 2.5 has the engine part only; its screen is task 4.1. Task 3.3 depends on two assumptions in the table below, so it stays open too.
+
+### iCloud assumptions that task 2.4 must observe
+
+The fake transport (`NativeSyncFixture.swift`) and the fake share authority (`NativeSharingTestCloud.swift`) follow each assumption below. If an observation does not agree, the code to change is in the place named.
+
+| Assumption | Code that depends on it |
+| --- | --- |
+| `allRecordZones` lists each zone of the book, and a read of a zone key record or a grant in a zone of the same account returns it, so a device finds the copies that it can enter. | `NativeSyncEngine+KitProof.kitCandidate` and `codeCandidate`; `NativeSyncEngine+Stop.scannedZones` |
+| The cost of a read of the zone list and of at most 400 zones at each sync is acceptable. | `NativeSyncEngine+Stop.scannedZones` (`zoneReadLimit`) |
+| A key record in the default zone that CloudKit cannot decode reaches the engine as `damaged`, not as an absent record. | `NativeSyncEngine+Stop.checkedAccount` (stores the stop `undecodable`) |
+| A conditional save of the account key record over the read record fails with `keyRecordChanged` when another write came between. | `NativeSyncEngine+Stop.answeredNo` (notice `keyRecordNotWritten`) and `wroteKeyRecords` |
+| A deleted zone deletes its zone-wide share, and the participants lose access to it. | `NativeSyncEngine+RemovalSteps.continuedRemoval` (the deletion of the old zone ends sharing) |
+| A participant of a zone share reaches no other zone of the owner, so a member has no access to the new copy until a new invitation. | `CloudKitSharingAuthority.zone` (the owner share follows the zone of the key record); `NativeSharingService.storeJoinedKeys` (a new zone restarts the sync state) |
+
+### Checks
+
+The checks ran on the branch with all changes of this section. Each test command builds with `-Xswiftc -warnings-as-errors`.
+
+| Command | Exit | Log | Result |
+| --- | --- | --- | --- |
+| `BUILD_GATE_TIMEOUT=0 build-gate -- swift test --jobs 4 -Xswiftc -warnings-as-errors --filter 'Sync\|Sharing\|CryptoKit\|CloudKit\|NativeDataDeletionCopiesTests\|PersonalBook\|HistoryImport\|NativeLongevityBoundaryTests'` | 0 | `test-7.log` | 404 tests (325, 22, 28, and 29 per test bundle): all pass. |
+| `mise exec -- ./tools/lint.sh` | 0 | `lint-3.log` | Pass. |
+| `python3 tools/screen_text_lint.py --check` | 0 | `screen-text-1.log` | Pass. |
+| `./tools/openspec.sh validate revoke-removed-sync-devices --strict --no-interactive` | 0 | `openspec-2.log` | The change is valid. |
+
+No UI test ran, and no check ran on real iCloud accounts. The new errors (`wrongKitCode`, `wholeKitNeeded`, `twoCopies`, `copyNotOpen`, `notContinued`) show the generic join message until the screens of task 4.1.
+
+Section 1 tests that joined a copy with no parent proof now make the new copy with a device of the old copy (join, sync off, delete the copy, turn on), because decision 2 refuses a copy that does not continue the last copy. A join into a zone with no zone key record now reports `copyNotOpen`. A sync whose zone and key record are both gone stores a stop; after the answer "No" it reports `cloudCopyRemoved`.
+
+### Independent review
+
+A reviewer subagent read the source files of the patch against decisions 2, 3, 8, 9, 11, and 12. It stopped at its turn limit before it read the test files, `NativeSyncStateDisk.swift`, `NativeSyncSettings.swift`, the ADR, and the spec. Fixed findings, with tests:
+
+- An undecodable zone key record or grant in any zone failed each sync, each kit proof, and the answer "No". A record that does not decode now counts as no copy in that zone, and as another zone key record in the own zone. Test: `damagedZoneOfAnotherCopy`.
+- The answer "No" to an undecodable key record in the default zone stored the same stop again at the next sync. The answer now covers an undecodable record until a record decodes; then a notice shows. Test: `noForADamagedKeyRecordEndsTheStop`.
+- A refused key record in the preparing or retired phase stored a stop again. The refusal is now checked before the phase. Test: `refusedRecordInTheRetiredPhase`.
+- A joining removal that sync off ended after step 6 did not mark the kits of the other copies. It now marks them before the entry.
+- The mark "new in this copy" used the vault from before the sync of the removal, so devices that this sync read first were not marked. The vault is read again after the sync.
+- `startRemoval(joining:)` returned an earlier pending removal and dropped the other copies. A different set of other copies now ends a pending removal that has not made its key, and is refused after that.
+- A kit code that does not parse counted as a wrong code. It now does not count. The tests `wrongKitCode` and `tenWrongKitCodes` use a well-formed code of another kit.
+
+### Open items
+
+- Review, low: the kits of the other copies are marked after the zone key record write, not when step 6 starts. A stop between the two leaves the marks to the resume of the removal.
+- Review, low: `enterCopy` completes a pending removal with the deletion of the old zone and the signal, so a failure of either fails the kit proof.
+- Review, question: a member whose access record is gone and whose sync state stays keeps that state at a join of another shared zone. A removal keeps the access record (standing `removed`), so the test of task 3.3 does not reach this case.
+- Review, question: `enterCopy` with sync off makes a sync state without the checks of Join (rebuildable ledger, pending removal).
+- Review, question: the lost-copy state ends when the zone exists again, also with another zone key record; a notice then shows.
+- An undecodable key record in the default zone after the answer "No" gives a notice and no stop, also when it is a new record of a removed device, because two undecodable records cannot be told apart.
+- The scenario "Removed device restores the key record before a device syncs" names the kit code, but the removed device deleted the grant. The test checks that the code needs the whole kit (`wholeKitNeeded`) and that the whole kit enters.
+- The engine no longer throws `cloudRecoveryKeyUnavailable`; a missing or other key record stores a stop.
+- The owner sharing authority finds its zone through the account key record. While a refused or left key record is in the default zone, sharing reads the zone of that record.
+- `writeKeyRecords` stores no stop when a read after a failed save gives a new key record; it fails with `keyRecordChanged` after 3 saves.
+- The answer "No" with sync off ends the stop and writes nothing to iCloud.
