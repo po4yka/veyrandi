@@ -219,6 +219,36 @@
         }
     }
 
+    struct NativeAnalyticsWeekHours {
+        let first: NativeLifeTimeFlow
+        let second: NativeLifeTimeFlow
+
+        static func of(_ comparison: NativeAnalyticsWeekComparison, _ figures: FigureRenderer) -> Self? {
+            guard let first = figures.basis?.expense(comparison.firstLife),
+                let second = figures.basis?.expense(comparison.secondLife)
+            else { return nil }
+            return .init(first: first, second: second)
+        }
+
+        func totals(_ figures: FigureRenderer) -> [NativeLifeTimeValue]? {
+            figures.times([
+                NativeFigure(.hours(first.expense), as: .cost), NativeFigure(.hours(second.expense), as: .cost),
+                NativeFigure(.hours(NativeLifeTime.difference(second.expense, first.expense)), as: .cost),
+            ])
+        }
+
+        func contribution(
+            _ row: NativeAnalyticsContribution, _ figures: FigureRenderer
+        ) -> [(shown: String, spoken: String)]? {
+            let before = first.categories[row.categoryID] ?? .zero
+            let after = second.categories[row.categoryID] ?? .zero
+            return figures.texts([
+                NativeFigure(.hours(before), as: .cost), NativeFigure(.hours(after), as: .cost),
+                NativeFigure(.hours(NativeLifeTime.difference(after, before)), as: .change),
+            ])
+        }
+    }
+
     enum NativeAnalyticsText {
         static func name(of scope: NativeAnalyticsScope, locale: Locale) -> String {
             guard let first = NativeFinancialDay.display(scope.period.start) else { return "" }
@@ -254,21 +284,30 @@
             return ("≈\u{00A0}" + time.shown, Localizer(locale: locale)("About \(time.spoken)"))
         }
 
-        static func sentence(_ comparison: NativeAnalyticsWeekComparison, locale: Locale) -> String {
+        static func sentence(
+            _ comparison: NativeAnalyticsWeekComparison, change time: NativeLifeTimeValue?, locale: Locale
+        ) -> (shown: String, spoken: String) {
             let localizer = Localizer(locale: locale)
             let first = OverviewPresentation.period(comparison.first, locale: locale)
             let second = OverviewPresentation.period(comparison.second, locale: locale)
-            guard !comparison.change.value.isZero else {
-                return localizer("Expense did not change from \(first) to \(second).")
+            let hours = time?.number.decimalValue
+            guard hours.map({ !$0.isZero }) ?? !comparison.change.value.isZero else {
+                let text = localizer("Expense did not change from \(first) to \(second).")
+                return (text, text)
             }
-            let rose = comparison.change.value.isPositive
+            let rose = hours.map { $0 > 0 } ?? comparison.change.value.isPositive
             let magnitude = comparison.change.negatedIfRepresentable
-            let money = OverviewPresentation.money(rose ? comparison.change : magnitude)
-            let amount =
-                (comparison.isEstimated ? "≈\u{00A0}" : "") + (money.map { localizer.money($0, signed: false) } ?? "")
-            return rose
-                ? localizer("Expense rose \(amount) from \(first) to \(second).")
-                : localizer("Expense fell \(amount) from \(first) to \(second).")
+            let money =
+                OverviewPresentation.money(rose ? comparison.change : magnitude)
+                .map { localizer.money($0, signed: false) } ?? ""
+            let value = time.map { localizer.figure($0, as: .cost) } ?? (shown: money, spoken: money)
+            let prefix = comparison.isEstimated ? "≈\u{00A0}" : ""
+            let text = { (amount: String) in
+                rose
+                    ? localizer("Expense rose \(prefix + amount) from \(first) to \(second).")
+                    : localizer("Expense fell \(prefix + amount) from \(first) to \(second).")
+            }
+            return (text(value.shown), text(value.spoken))
         }
     }
 

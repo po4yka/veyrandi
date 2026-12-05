@@ -49,7 +49,8 @@
                         LabeledContent {
                             OverviewAmount(
                                 money: OverviewPresentation.money(row.expense),
-                                estimated: row.isEstimated)
+                                estimated: row.isEstimated,
+                                time: figures.spending(row.life, estimated: row.isEstimated))
                         } label: {
                             Text(verbatim: row.name)
                         }
