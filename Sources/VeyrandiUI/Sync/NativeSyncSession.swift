@@ -15,6 +15,10 @@ public final class NativeSyncSession {
     @ObservationIgnored private var turnOffs = 0
     public var canTurnOff: Bool { !turningOff && (!running || syncing) }
     private let engine: NativeSyncEngine
+    @ObservationIgnored public private(set) lazy var care = NativeSyncCare(engine: engine) { [weak self] in
+        await self?.load()
+        await self?.sync()
+    }
     private let ledger: NativeLedgerSession
     private let joinOtherBook: @MainActor (NativeSyncRecoveryKit) async -> NativeSyncError?
 

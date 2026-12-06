@@ -8,9 +8,11 @@
 
     struct NativeSyncKitSheet: View {
         let kit: NativeSyncRecoveryKit
+        let care: NativeSyncCare
         let done: () -> Void
         @State private var check = ""
         @State private var code: CGImage?
+        @State private var codes: NativeSyncKitCodes?
 
         var body: some View {
             NavigationStack {
@@ -24,7 +26,10 @@
                         Text.shell("Confirm that you saved it")
                     }
                 }
-                .task { code = kit.qrCode }
+                .task {
+                    code = kit.qrCode
+                    codes = await care.codes(of: kit)
+                }
                 .navigationTitle(Text.shell("Recovery kit"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
@@ -54,6 +59,20 @@
                 Text(verbatim: kit.text)
                     .font(.body.monospaced())
                     .accessibilityIdentifier("native.sync.kit")
+                if let codes {
+                    LabeledContent {
+                        Text(verbatim: codes.kitCode.text).font(.body.monospaced())
+                    } label: {
+                        Text.shell("Kit code")
+                    }
+                    .accessibilityIdentifier("native.sync.kitCodeText")
+                    LabeledContent {
+                        Text(verbatim: codes.copyCheck.text).font(.body.monospaced())
+                    } label: {
+                        Text.shell("Copy check")
+                    }
+                    .accessibilityIdentifier("native.sync.copyCheck")
+                }
                 Button {
                     UIPasteboard.general.setItems(
                         [[UIPasteboard.typeAutomatic: kit.text]],
@@ -63,6 +82,14 @@
                 }
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
+                    if care.question != nil {
+                        Text.shell(
+                            """
+                            This is the kit of the copy of this device. It is not the answer to the question on \
+                            this device.
+                            """
+                        )
+                    }
                     Text.shell("Keep this kit in a safe place, such as a password manager.")
                     Text.shell("You need it to open this book on another device.")
                 }

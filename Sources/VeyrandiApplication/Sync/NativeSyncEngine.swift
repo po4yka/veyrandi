@@ -116,6 +116,10 @@ public actor NativeSyncEngine {
         try await services.state.remove(spaceID: spaceID, deletingBook: false)
     }
 
+    @concurrent public nonisolated func codes(of kit: NativeSyncRecoveryKit) async throws -> NativeSyncKitCodes {
+        .init(kitCode: try services.crypto.kitCode(of: kit), copyCheck: try services.crypto.copyCheck(of: kit))
+    }
+
     public func recoveryKit() async throws -> NativeSyncRecoveryKit? {
         guard try await services.state.read(spaceID: spaceID) != nil else { return nil }
         return try await services.keys.kit(spaceID: spaceID)
@@ -127,6 +131,11 @@ public actor NativeSyncEngine {
         let waiting = local.filter { !state.uploaded.contains($0.operationID) }
         let ownID = try await services.keys.grantKey(spaceID: spaceID)?.syncID.recordID
         let own = state.devices.first { $0.id == ownID }?.account
+        var notices = state.notices
+        if try await services.keys.vault(spaceID: spaceID)?.listFull == true { notices.insert(.listFull) }
+        if state.devices.count(where: { $0.listed || $0.recordDeleted }) > NativeSyncVault.listLimit {
+            notices.insert(.manyDevices)
+        }
         return .init(
             enabled: true, waitingEvents: waiting.reduce(into: []) { $0.formUnion($1.events) },
             waitingCommands: waiting.count,
@@ -141,7 +150,7 @@ public actor NativeSyncEngine {
                 {
                     authors[device.author] = participant
                 }
-            }, notices: state.notices)
+            }, notices: notices)
     }
 
     public func sync(at instant: Date = Date(), relatedChoice: NativeRelatedChoice? = nil) async throws

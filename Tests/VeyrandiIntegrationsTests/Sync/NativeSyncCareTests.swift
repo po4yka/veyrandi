@@ -1,0 +1,91 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiPersistence
+
+@testable import VeyrandiIntegrations
+
+@MainActor
+struct NativeSyncCareTests {
+    let scene: NativeSyncCopyScene
+
+    init() throws { scene = try NativeSyncCopyScene() }
+
+    @Test func removalThroughTheCareFlow() async throws {
+        let (all, _) = try await scene.devices(3)
+        defer { all.forEach { $0.remove() } }
+        var changes = 0
+        let care = NativeSyncCare(engine: all[0].engine) { changes += 1 }
+        await care.startRemoval()
+        guard case .list(let list) = care.removal else { Issue.record("no removal list"); return }
+        #expect(list.devices.count == 2)
+        #expect(care.selected.isEmpty)
+        care.selected = [try await all[1].recordID()]
+        await care.makeRemoval()
+        guard case .kit(let made) = care.removal else { Issue.record("no new kit"); return }
+        #expect(try await all[0].engine.codes(of: made.kit).kitCode.text == made.kitCode.text)
+        await care.completeRemoval()
+        guard case .done(let result) = care.removal else { Issue.record("no result"); return }
+        #expect(result.kitCode.text == made.kitCode.text)
+        #expect(result.unconfirmed.map(\.id) == [try await all[2].recordID()])
+        #expect(care.unconfirmed.map(\.id) == [try await all[2].recordID()])
+        #expect(care.pending == nil)
+        #expect(care.failure == nil)
+        #expect(changes == 3)
+
+        let other = NativeSyncCare(engine: all[2].engine) {}
+        await #expect(throws: NativeSyncError.stopStored) { _ = try await all[2].engine.sync(at: scene.at(300)) }
+        await other.load(try await all[2].engine.status())
+        #expect(other.question != nil)
+        #expect(await other.enter("ZZZZZ-ZZZZZ") == false)
+        #expect(other.failure == .wrongKitCode)
+        #expect(await other.enter(NativeSyncRecoveryKit.prefix + "-BROKEN") == false)
+        #expect(other.failure == .wrongRecoveryKit)
+        #expect(await other.enter(" \(result.kitCode.text)\n"))
+        #expect(other.question == nil)
+        _ = try await all[2].engine.sync(at: scene.at(310))
+        _ = try await all[0].engine.sync(at: scene.at(320))
+        await care.load(try await all[0].engine.status())
+        #expect(care.unconfirmed.isEmpty)
+        care.closeRemoval()
+        #expect(care.removal == nil)
+    }
+
+    @Test func cancelledRemovalSaysTheKitIsNotValid() async throws {
+        let (all, _) = try await scene.devices(2)
+        defer { all.forEach { $0.remove() } }
+        let care = NativeSyncCare(engine: all[0].engine) {}
+        await care.startRemoval()
+        care.selected = [try await all[1].recordID()]
+        await care.makeRemoval()
+        await care.cancelRemoval()
+        #expect(care.removal == nil)
+        #expect(care.pending == nil)
+        #expect(care.failure == .removalNotDone)
+    }
+
+    @Test func pendingRemovalContinuesAtTheShownKit() async throws {
+        let (all, _) = try await scene.devices(2)
+        defer { all.forEach { $0.remove() } }
+        let made = try await scene.prepare([all[1]], on: all[0])
+        let care = NativeSyncCare(engine: all[0].engine) {}
+        await care.load(try await all[0].engine.status())
+        #expect(care.pending != nil)
+        await care.continueRemoval()
+        guard case .kit(let shown) = care.removal else { Issue.record("no kit"); return }
+        #expect(shown.kit == made.kit)
+    }
+
+    @Test func startAgainAfterSyncOff() async throws {
+        let (all, _) = try await scene.devices(1)
+        defer { all.forEach { $0.remove() } }
+        try await all[0].engine.disable()
+        let care = NativeSyncCare(engine: all[0].engine) {}
+        #expect(await all[0].keys.vault(spaceID: scene.space) != nil)
+        await care.startAgain()
+        #expect(care.failure == nil)
+        #expect(await all[0].keys.vault(spaceID: scene.space) == nil)
+        #expect(await all[0].keys.grantKey(spaceID: scene.space) == nil)
+    }
+}

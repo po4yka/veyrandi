@@ -17,7 +17,7 @@
                             Text(device.lastSync, format: .relative(presentation: .named))
                         }
                     } label: {
-                        Text(verbatim: device.name)
+                        NativeSyncDeviceLabel(device: device)
                     }
                     .accessibilityIdentifier("native.sync.device")
                 }
