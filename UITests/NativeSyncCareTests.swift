@@ -45,6 +45,14 @@ final class NativeSyncCareTests: XCTestCase {
         await otherCopy(Self.russian)
     }
 
+    func testRefusedCopyNoticeAndEarlierCopiesEnglish() async {
+        await refusedCopy(Self.english)
+    }
+
+    func testRefusedCopyNoticeAndEarlierCopiesRussian() async {
+        await refusedCopy(Self.russian)
+    }
+
     private func removal(_ language: Language) async {
         let app = await openSync("remover", language)
         let remove = app.buttons["native.sync.remove"]
@@ -152,6 +160,27 @@ final class NativeSyncCareTests: XCTestCase {
         capture(app, "\(language.name) joining removal result")
         app.buttons["native.sync.removal.done"].tap()
         XCTAssertFalse(app.shellElement("native.sync.otherCopy").exists)
+    }
+
+    private func refusedCopy(_ language: Language) async {
+        let app = await openSync("twoCopies", language)
+        answerYes(in: app)
+        let field = app.textFields["native.sync.entryText"]
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        paste(into: field, in: app, language)
+        app.buttons["native.sync.entryConfirm"].tap()
+        let refuse = app.buttons["native.sync.otherCopy.no"]
+        showCoreControl(refuse, in: app)
+        XCTAssertTrue(refuse.waitForExistence(timeout: shellTimeout))
+        refuse.tap()
+        let notice = app.shellElement("native.sync.notice")
+        showCoreControl(notice, in: app)
+        XCTAssertTrue(notice.waitForExistence(timeout: shellTimeout))
+        capture(app, "\(language.name) notice after a refused copy")
+        let write = app.buttons["native.sync.writeKeyRecords"]
+        showCoreControl(write, in: app)
+        write.tap()
+        XCTAssertTrue(write.waitForNonExistence(timeout: shellTimeout))
         deleteEarlierCopies(in: app, language)
     }
 
@@ -198,10 +227,13 @@ final class NativeSyncCareTests: XCTestCase {
     }
 
     private func paste(into field: XCUIElement, in app: XCUIApplication, _ language: Language) {
-        field.tap()
-        field.tap()
         let paste = app.menuItems[language.paste].firstMatch
-        XCTAssertTrue(paste.waitForExistence(timeout: shellTimeout))
+        for _ in 0..<3 where !paste.exists {
+            field.tap()
+            field.tap()
+            _ = paste.waitForExistence(timeout: 5)
+        }
+        XCTAssertTrue(paste.exists)
         paste.tap()
         XCTAssertFalse((field.value as? String ?? "").isEmpty)
     }
