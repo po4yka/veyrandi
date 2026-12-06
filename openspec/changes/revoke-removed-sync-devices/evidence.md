@@ -274,6 +274,8 @@ Branch `claude/dazzling-kalam-1e222b`, on main after PR 93 (`b714f9260`). Logs a
 | iPad Air 11-inch (M4), iOS 27.0 | removal, English and Russian; other copy, English | `349bd85b1` | 0 | `sync-care-ipad-2.log` | `tests-ui-20261206T104310Z-96402.xcresult` |
 | iPad Air 11-inch (M4), iOS 27.0 | stopped device and other copy, English and Russian | `15e3fd325` | 0 | `sync-care-ipad-3.log` | `tests-ui-20261206T110727Z-86386.xcresult` |
 | Mac | `MacSyncCareTests` | `a12c76d10` | 65 | `mac-sync-care-1.log` | none |
+| iPhone 17, iOS 27.0 | the whole class `NativeSyncCareTests` (6 tests), after the merge of main | `0f85dbd88` | 0 | `merged/iphone.log` | `tests-ui-20261206T111739Z-14858.xcresult` |
+| iPad Air 11-inch (M4), iOS 27.0 | the whole class `NativeSyncCareTests` (6 tests), after the merge of main | `0f85dbd88` | 0 | `merged/ipad.log` | `tests-ui-20261206T112725Z-22603.xcresult` |
 
 Each iOS command was `VEYRANDI_SIMULATOR_ID=<id> ./tools/test-ios.sh ui VeyrandiUITests/NativeSyncCareTests/<test>`. Earlier runs failed on test timing (a scroll, a paste menu, a wait); the test changes after each failure are in the branch history.
 
@@ -286,7 +288,7 @@ Other checks at `15e3fd325`:
 | `python3 tools/screen_text_lint.py --check` | 0 | `sync-care-screen-text.log` |
 | `./tools/openspec.sh validate revoke-removed-sync-devices --strict --no-interactive` | 0 | `sync-care-openspec.log` |
 
-The package test `swift test --filter NativeSyncCareTests -Xswiftc -warnings-as-errors` ran at `f7bcd6266` (exit 0, 5 tests, `care-pkg2.log`); `care-pkg-red.log` is the failing run of the new test before the fix. The package sources did not change after that revision.
+The package test `swift test --filter NativeSyncCareTests -Xswiftc -warnings-as-errors` ran at `f7bcd6266` (exit 0, 5 tests, `care-pkg2.log`); `care-pkg-red.log` is the failing run of the new test before the fix. After the merge of main at `0f85dbd88`, the same command passes 6 tests (`merged/pkg.log`), and the Mac `build-for-testing` with warnings as errors passes (`merged/mac-build.log`).
 
 #### What was observed
 
