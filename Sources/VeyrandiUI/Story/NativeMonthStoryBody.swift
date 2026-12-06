@@ -43,7 +43,10 @@
 
         private var flowTimes: [(shown: String, spoken: String)]? {
             life?.hours.flatMap {
-                figures.texts([
+                guard NativeAnalyticsHours.agree([$0.income, $0.spending], [story.income, story.spending]) else {
+                    return nil
+                }
+                return figures.texts([
                     NativeFigure(.hours($0.income), as: .income), NativeFigure(.hours($0.spending), as: .level),
                 ])
             }
@@ -65,12 +68,24 @@
 
         private func categoryTime(_ top: NativeOverviewCategory) -> (shown: String, spoken: String)? {
             life?.hours.flatMap { hours in
-                hours.categories[top.categoryID].flatMap { figures.text(NativeFigure(.hours($0), as: .cost)) }
+                NativeLifeTime.follows(hours.categories[top.categoryID], top.amount.value).flatMap {
+                    figures.text(NativeFigure(.hours($0), as: .cost))
+                }
             }
         }
 
+        private var timeCategories: [NativeOverviewCategory]? {
+            guard figures.basis != nil, let hours = life?.hours else { return nil }
+            let shares = NativeOverviewCategory.inTime(
+                story.categories, hours: story.categories.map { hours.categories[$0.categoryID] })
+            return shares.allSatisfy { $0.compactPercent != nil } ? shares : nil
+        }
+
         private var weekTimes: [Int: (shown: String, spoken: String)]? {
-            guard let weeks = life?.hours?.weeks, weeks.count == story.weeks.filter(\.covered).count else { return nil }
+            let covered = story.weeks.filter(\.covered)
+            guard let weeks = life?.hours?.weeks, weeks.count == covered.count,
+                NativeAnalyticsHours.agree(covered.map { weeks[$0.firstDay] }, covered.map(\.spending))
+            else { return nil }
             let keys = weeks.keys.sorted()
             return figures.texts(keys.map { NativeFigure(.hours(weeks[$0]), as: .level) })
                 .map { Dictionary(uniqueKeysWithValues: zip(keys, $0)) }
@@ -85,8 +100,11 @@
         var body: some View {
             flow
             if let cost { lifeSection(cost) }
-            if let top = story.topCategory, let percent = top.compactPercent.flatMap({ Int($0.canonicalString) }) {
-                category(top, percent: percent)
+            let time = timeCategories
+            if let top = (time ?? story.categories).first,
+                let percent = top.compactPercent.flatMap({ Int($0.canonicalString) })
+            {
+                category(top, percent: percent, among: time ?? story.categories, inTime: time != nil)
             }
             if let week = story.busiestWeek { busiest(week) }
             if story.daysLeft > 0 { coverage }
@@ -174,7 +192,9 @@
             }
         }
 
-        private func category(_ top: NativeOverviewCategory, percent: Int) -> some View {
+        private func category(
+            _ top: NativeOverviewCategory, percent: Int, among categories: [NativeOverviewCategory], inTime: Bool
+        ) -> some View {
             let kind: SummaryChip.Kind =
                 top.categoryID.map { .category($0, color: OverviewColors.category(top)) } ?? .uncategorized
             let chip = SummaryChip(
@@ -182,11 +202,12 @@
             return VStack(alignment: .leading, spacing: 12) {
                 SummarySentence(chip: chip, trailing: ":", size: .lead) { chipText in
                     let share = Text(verbatim: "\(percent)%").foregroundStyle(Color.primary)
+                    let amount = span(top.amount, time: inTime ? categoryTime(top) : nil)
                     return Text(
-                        "\(share) of the spending went to \(chipText): \(span(top.amount, time: categoryTime(top))).",
+                        "\(share) of the spending went to \(chipText): \(amount).",
                         bundle: VeyrandiTypography.localizationBundle)
                 }
-                NativeStoryShareStrip(categories: Array(story.categories.prefix(5)), locale: locale)
+                NativeStoryShareStrip(categories: Array(categories.prefix(5)), locale: locale)
                 NativeStorySourceRow(
                     title: Text(verbatim: top.name ?? localizer("Uncategorized")),
                     count: top.eventIDs.count, amount: top.amount, time: categoryTime(top))

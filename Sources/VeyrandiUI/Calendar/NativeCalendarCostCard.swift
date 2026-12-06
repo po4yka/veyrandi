@@ -50,6 +50,11 @@
             return figures.text(figure(row))
         }
 
+        private var percents: [EntityID<Subscription>: Int] {
+            guard figures.basis == nil else { return data.hours.costShares ?? [:] }
+            return cost.rows.reduce(into: [:]) { result, row in result[row.id] = row.percent }
+        }
+
         private var text: NativePlannedText { .init(locale: locale, hidden: hidden) }
         private var rows: [NativeSubscriptionMonthCostRow] {
             let all = cost.rows + cost.otherCurrency
@@ -69,8 +74,8 @@
                             .accessibilityIdentifier("native.calendar.cost.total")
                     }
                     .accessibilityElement(children: .combine)
-                    if !hidden, cost.rows.contains(where: { $0.percent != nil }) {
-                        NativeRankShareStrip(percents: cost.rows.compactMap(\.percent))
+                    if !hidden, !percents.isEmpty {
+                        NativeRankShareStrip(percents: cost.rows.compactMap { percents[$0.id] })
                     }
                     ForEach(rows) { row in
                         Button {
@@ -109,7 +114,7 @@
 
         private func rowDetail(_ row: NativeSubscriptionMonthCostRow) -> String {
             let date = text.shortDate(row.date)
-            guard !hidden, let percent = row.percent else { return date }
+            guard !hidden, let percent = percents[row.id] else { return date }
             return "\(date) · \(percent.formatted(.percent.locale(locale)))"
         }
     }

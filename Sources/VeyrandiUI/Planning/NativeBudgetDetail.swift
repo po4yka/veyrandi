@@ -142,8 +142,10 @@
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                 } else if let time {
-                    Text(verbatim: time.shown).monospacedDigit().foregroundStyle(Color.primary)
-                        .accessibilityLabel(Text(verbatim: time.spoken))
+                    let shown = Localizer(locale: locale).estimate(
+                        time, if: projection?.quantization.wasRounded == true)
+                    Text(verbatim: shown.shown).monospacedDigit().foregroundStyle(Color.primary)
+                        .accessibilityLabel(Text(verbatim: shown.spoken))
                         .accessibilityIdentifier(identifier + ".value")
                 } else if let projection {
                     Text(
@@ -227,8 +229,7 @@
             spent: (shown: String, spoken: String), carry: (shown: String, spoken: String)?,
             remaining: (shown: String, spoken: String)
         )? {
-            guard let time, let left = time.left, let remaining = result.remaining,
-                left.isNegative == remaining.value.isNegative, left.isZero == remaining.value.isZero,
+            guard let time, time.follows(result), let left = time.left, let remaining = result.remaining,
                 let spent = figures.text(NativeFigure(.hours(time.spent), as: .level)),
                 let rest = figures.text(NativeFigure(.hours(left), as: .level))
             else { return nil }

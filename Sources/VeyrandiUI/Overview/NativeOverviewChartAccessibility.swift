@@ -45,7 +45,7 @@
                     income: Self.reading(day.income, as: .income, day: day, in: context))
             }
             let period = [dates.first, dates.last].compactMap { $0 }.joined(separator: " – ")
-            let unavailable = rows.filter { $0.expense.value == nil || $0.income.value == nil }.map(\.date)
+            let unavailable = rows.filter { $0.expense.missing || $0.income.missing }.map(\.date)
             summary =
                 ([period, unit]
                 + (unavailable.isEmpty
@@ -85,6 +85,7 @@
         private struct Reading {
             let value: Double?
             let spoken: String
+            var missing = false
         }
 
         private struct Row {
@@ -126,12 +127,21 @@
             let locale = figures.locale
             guard day.complete, let money = OverviewPresentation.money(quantity), money.currency == context.currency,
                 let value = OverviewChartGeometry.value(quantity)
-            else { return .init(value: nil, spoken: Localizer(locale: locale)("Unavailable")) }
+            else { return .init(value: nil, spoken: Localizer(locale: locale)("Unavailable"), missing: true) }
             if let axis = context.axis {
-                guard let hours = figures.hours(money, on: day.date).map(axis.plotted),
-                    let time = figures.text(money, on: day.date, as: meaning)
-                else { return .init(value: nil, spoken: Localizer(locale: locale)("Unavailable")) }
-                return .init(value: hours, spoken: time.spoken)
+                let exact =
+                    meaning == .income
+                    ? figures.basis?.hours(ExactRational(money.amount), in: money.currency, on: day.date)
+                    : NativeLifeTime.follows(figures.basis?.expense(day.life)?.expense, quantity.value)
+                guard let exact, let hours = OverviewChartGeometry.number(exact).map(axis.plotted),
+                    let time = figures.text(NativeFigure(.hours(exact), as: meaning))
+                else {
+                    return .init(
+                        value: nil,
+                        spoken: OverviewPresentation.spoken(money, estimated: day.isEstimated, locale: locale))
+                }
+                let localizer = Localizer(locale: locale)
+                return .init(value: hours, spoken: localizer.estimate(time, if: day.isEstimated).spoken)
             }
             return .init(
                 value: value, spoken: OverviewPresentation.spoken(money, estimated: day.isEstimated, locale: locale))

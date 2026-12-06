@@ -37,7 +37,9 @@
                 guard part.complete, let money = OverviewPresentation.money(part.amount) else { return nil }
                 let hours = life.flatMap { part.hours(in: $0, among: parts) }
                 let spoken =
-                    hours.flatMap { figures.text(NativeFigure(.hours($0), as: .level))?.spoken }
+                    hours.flatMap { figures.text(NativeFigure(.hours($0), as: .level)) }.map {
+                        Localizer(locale: locale).estimate($0, if: part.isEstimated).spoken
+                    }
                     ?? OverviewPresentation.spoken(money, estimated: part.isEstimated, locale: locale)
                 return (part.name ?? Localizer(locale: locale)("Uncategorized")) + ", " + spoken
             }

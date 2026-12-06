@@ -62,8 +62,9 @@ struct LocalizerLifeTimeTextTests {
     @Test(
         "The English limit is a whole phrase for a count of minutes, hours or days, whole or fractional",
         arguments: [
-            ("0.5", "30-minute"), ("20", "20-hour"), ("1.5", "1.5-hour"), ("72", "3-day"), ("60", "2.5-day"),
-            ("-20", "\u{2212}20-hour"), ("-60", "\u{2212}2.5-day"), ("-0.5", "\u{2212}30-minute"),
+            ("0.5", "30\u{2011}minute"), ("20", "20\u{2011}hour"), ("1.5", "1.5\u{2011}hour"), ("72", "3\u{2011}day"),
+            ("60", "2.5\u{2011}day"), ("-20", "\u{2212}20\u{2011}hour"), ("-60", "\u{2212}2.5\u{2011}day"),
+            ("-0.5", "\u{2212}30\u{2011}minute"),
         ])
     func limitEnglish(hours: String, expected: String) throws {
         #expect(try english.lifeTimeLimit(time(hours)) == expected)

@@ -8,6 +8,11 @@ public struct NativeBudgetTime: Hashable, Sendable {
     public var spent: ExactRational { cumulative.last ?? .zero }
     public var left: ExactRational? { NativeLifeTime.difference(limit, spent) }
 
+    public func follows(_ result: BudgetPeriodCalculation) -> Bool {
+        NativeLifeTime.follows(left, result.remaining?.value) != nil
+            && NativeLifeTime.follows(spent, result.spending.value) != nil
+    }
+
     public func left(after index: Int) -> ExactRational? {
         guard cumulative.indices.contains(index) else { return nil }
         return NativeLifeTime.difference(limit, cumulative[index])

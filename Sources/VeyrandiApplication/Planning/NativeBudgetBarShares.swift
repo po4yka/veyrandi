@@ -32,7 +32,10 @@ public struct NativeBudgetBarShares: Hashable, Sendable {
         do {
             let positive = capacity.value.isPositive
             let over = remaining.value.isNegative
-            let shown = NativeLifeTime.follows(time?.left, remaining.value) == nil ? nil : time
+            let follows =
+                NativeLifeTime.follows(time?.left, remaining.value) != nil
+                && NativeLifeTime.follows(time?.spent, calculation.spending.value) != nil
+            let shown = follows ? time : nil
             let ratio = positive ? try shown.map { try $0.spent.divided(by: $0.limit) } ?? calculation.ratio : nil
             let overBy = try over ? NativeBudgetFigure(remaining.negated()) : nil
             return NativeBudgetBarShares(

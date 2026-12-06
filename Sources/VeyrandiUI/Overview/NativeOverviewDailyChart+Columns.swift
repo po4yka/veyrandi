@@ -108,7 +108,7 @@
         ) -> some ChartContent {
             if !selected || textSize.isAccessibilitySize {
                 PointMark(x: .value("Day", date, unit: .day), y: .value("Expense", upper))
-                    .symbolSize(0).annotation(
+                    .symbolSize(0).accessibilityHidden(true).annotation(
                         position: .top, spacing: 4,
                         overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
                     ) {
@@ -149,6 +149,9 @@
                 )
                 .cornerRadius(100)
                 .foregroundStyle(OverviewColors.category(part))
+                .accessibilityLabel(Text(date, format: .dateTime.day().month()))
+                .accessibilityValue(Text(verbatim: day.spokenAmount(locale: locale, figures: chartFigures)))
+                .accessibilityHidden(index > 0)
             }
         }
 

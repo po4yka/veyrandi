@@ -11,13 +11,16 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
         @ScaledMetric(relativeTo: .caption) private var plotHeight: CGFloat = 150
 
         private var colors: OverviewColors { .init(palette: palette) }
-        private var hours: NativeBudgetPaceHours? { NativeBudgetPaceHours(pace: pace, basis: figures.basis) }
+        private var hours: NativeBudgetPaceHours? {
+            NativeBudgetPaceHours(pace: pace, basis: figures.basis, today: NativeFinancialDay.current(referenceDate))
+        }
         private var domain: ClosedRange<Double> { hidden ? 0...1 : hours?.domain ?? pace.yDomain }
         private var limitValue: Double { hours?.limit ?? pace.limit?.plotted ?? 0 }
         private func plotted(_ index: Int, _ day: NativeBudgetPace.Day) -> Double {
@@ -249,9 +252,9 @@
         private let scale: Double
         private let money: (limit: Double, days: [Double])
 
-        init?(pace: NativeBudgetPace, basis: NativeLifeTime?) {
-            guard let basis, let moneyLimit = pace.limit?.plotted,
-                let time = pace.shownTime(in: basis, today: pace.today ?? pace.period.end),
+        init?(pace: NativeBudgetPace, basis: NativeLifeTime?, today: FinancialDate?) {
+            guard let basis, let today, let moneyLimit = pace.limit?.plotted,
+                let time = pace.shownTime(in: basis, today: today),
                 let limitHours = OverviewChartGeometry.number(time.limit)
             else { return nil }
             let hours = time.cumulative.compactMap(OverviewChartGeometry.number)

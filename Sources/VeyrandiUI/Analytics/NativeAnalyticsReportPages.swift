@@ -81,7 +81,8 @@
                         Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                         if report.holdsImported { NativeImportedHistoryLine() }
-                        let block = NativeAnalyticsHours.of(report, figures.basis)?.texts(figures)
+                        let block = NativeAnalyticsHours.of(report, figures.basis)?.texts(
+                            figures, money: (report.income, report.expense, report.difference))
                         figure("Income", report.income, estimated: report.estimate.income, time: block?[0])
                         figure("Expense", report.expense, estimated: report.estimate.expense, time: block?[1])
                         figure(
@@ -117,7 +118,8 @@
                     ) {
                         periodRow(
                             row,
-                            time: NativeAnalyticsHours.of(report, period: row.period, figures.basis)?.texts(figures))
+                            time: NativeAnalyticsHours.of(report, period: row.period, figures.basis)?.texts(
+                                figures, money: (row.income, row.expense, row.difference)))
                     }
                 }
             } header: {

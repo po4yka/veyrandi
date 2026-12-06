@@ -11,6 +11,7 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+        @Figures private var figures
         var body: some View {
             Group {
                 switch kind {
@@ -58,7 +59,12 @@
         }
 
         private var ranks: [LumenTileRank] {
-            snapshot.week.categories.prefix(4).enumerated().map { index, category in
+            let money = snapshot.week.categories
+            let time = figures.basis?.expense(snapshot.week.life).map {
+                NativeOverviewCategory.inTime(money, life: $0.categories, among: money)
+            }
+            let shown = time.flatMap { $0.allSatisfy { $0.compactPercent != nil } ? $0 : nil } ?? money
+            return shown.prefix(4).enumerated().map { index, category in
                 LumenTileRank(
                     id: index,
                     name: category.name ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized"),

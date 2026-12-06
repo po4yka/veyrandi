@@ -187,10 +187,11 @@
         )
 
         static func weekTimes(
-            _ current: NativeLifeTimeFlow?, _ previous: NativeLifeTimeFlow?, change money: ExactRational?,
-            figures: FigureRenderer
+            _ current: NativeLifeTimeFlow?, _ previous: NativeLifeTimeFlow?, total spent: ExactRational?,
+            change money: ExactRational?, figures: FigureRenderer
         ) -> WeekTimes? {
-            guard let hours = current?.expense, let total = figures.text(NativeFigure(.hours(hours), as: .level))
+            guard let hours = NativeLifeTime.follows(current?.expense, spent),
+                let total = figures.text(NativeFigure(.hours(hours), as: .level))
             else { return nil }
             guard let money else { return (total, nil) }
             guard let change = NativeLifeTime.follows(NativeLifeTime.difference(hours, previous?.expense), money),
@@ -203,7 +204,7 @@
             guard kind == .week, snapshot.week.total != nil, let basis = figures.basis else { return nil }
             return Self.weekTimes(
                 basis.expense(snapshot.week.life), basis.expense(snapshot.week.previousLife),
-                change: snapshot.week.change?.value, figures: figures)
+                total: snapshot.week.total?.value, change: snapshot.week.change?.value, figures: figures)
         }
 
         var weekTime: (shown: String, spoken: String)? { weekTimes?.total }
@@ -215,15 +216,18 @@
             case .week: weekTime
             case .topSpending: topSpendingTime
             case .goals: goalTimes?[0]
+            case .liabilities:
+                snapshot.capital.liabilityTotal.flatMap { figures.text($0, on: snapshot.capital.asOf, as: .level) }
             default: nil
             }
         }
 
         var topSpendingTime: (shown: String, spoken: String)? {
             guard kind == .topSpending, let top = snapshot.week.categories.first, top.complete, !top.isOther,
-                let flow = figures.basis?.expense(snapshot.week.life)
+                let flow = figures.basis?.expense(snapshot.week.life),
+                let hours = NativeLifeTime.follows(flow.categories[top.categoryID], top.amount.value)
             else { return nil }
-            return figures.text(NativeFigure(.hours(flow.categories[top.categoryID]), as: .cost))
+            return figures.text(NativeFigure(.hours(hours), as: .cost))
         }
 
         private var emptySentence: LocalizedStringKey? {
@@ -317,22 +321,31 @@
                 let since = date.formatted(.dateTime.locale(locale).day().month().year())
                 let magnitude =
                     change.amount.isNegative ? change.amount.negated() : change.amount
-                let value = (change.isEstimated ? "≈\u{00A0}" : "") + text.money(magnitude)
-                let sentence =
-                    change.amount.isZero && !change.isEstimated
-                    ? text("Unchanged since \(since)")
-                    : change.amount.isNegative
-                        ? text("Down \(value) since \(since)") : text("Up \(value) since \(since)")
+                let time = figures.text(magnitude, on: snapshot.capital.asOf, as: .cost)
+                    .map { text.estimate($0, if: change.isEstimated, within: true) }
+                let shown = time?.shown ?? (change.isEstimated ? "≈\u{00A0}" : "") + text.money(magnitude)
+                let spoken =
+                    time?.spoken
+                    ?? (change.isEstimated
+                        ? text("life.about \(text.spokenMoney(magnitude))") : text.spokenMoney(magnitude))
+                let sentence = { (value: String) in
+                    change.amount.isZero
+                        ? text("Unchanged since \(since)")
+                        : change.amount.isNegative
+                            ? text("Down \(value) since \(since)") : text("Up \(value) since \(since)")
+                }
                 let percent = change.compactPercent.map {
                     " · " + OverviewPresentation.percentage($0, locale: locale, compact: true)
                 }
+                let tail = change.amount.isZero ? "" : percent ?? ""
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     LumenTileChangeGlyph(
                         change: .init(
                             negative: change.amount.isNegative, zero: change.amount.isZero, upIsGood: false))
-                    Text(verbatim: sentence + (change.amount.isZero ? "" : percent ?? ""))
+                    Text(verbatim: sentence(shown) + tail)
                         .foregroundStyle(OverviewColors.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityLabel(Text(verbatim: sentence(spoken) + tail))
                         .accessibilityIdentifier("native.overview.tile.liabilities.change")
                 }
                 .font(.caption)

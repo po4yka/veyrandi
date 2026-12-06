@@ -59,7 +59,8 @@
         @Figures private var figures
 
         private var time: (shown: String, spoken: String)? {
-            NativeBudgetPaceText.status(shares.time?.left, figures: figures)
+            let estimated = (shares.overBy ?? shares.remaining)?.isEstimated == true
+            return NativeBudgetPaceText.status(shares.time?.left, estimated: estimated, figures: figures)
         }
 
         var body: some View {

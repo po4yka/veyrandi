@@ -18,10 +18,10 @@
             VStack(alignment: .leading, spacing: 12) {
                 NativeBudgetLeadHeader(name: name) { action }
                 NativeBudgetLeadFigure(lead: lead, day: day)
-                NativePlanningLeadSentence(lead: lead)
+                NativePlanningLeadSentence(lead: lead, selected: day)
                 NativeBudgetReserve(pace: lead.pace, selection: $selection)
                 if let day {
-                    NativeBudgetReserveReadout(day: day)
+                    NativeBudgetReserveReadout(pace: lead.pace, day: day, today: lead.through)
                 } else {
                     NativeBudgetEvenPaceLine(pace: lead.pace)
                 }
@@ -55,14 +55,9 @@
         @Figures private var figures
 
         private var timeLeft: ExactRational? {
-            guard let time = figures.basis.flatMap({ lead.pace.shownTime(in: $0, today: lead.through) }) else {
-                return nil
-            }
-            guard let day else { return time.left }
-            guard let left = lead.pace.days.firstIndex(of: day).flatMap({ time.left(after: $0) }),
-                left.isNegative == day.isOver
-            else { return nil }
-            return left
+            guard let basis = figures.basis else { return nil }
+            guard let day else { return lead.pace.shownTime(in: basis, today: lead.through)?.left }
+            return lead.pace.shownTime(in: basis, today: lead.through, after: day)?.left
         }
         private var isOver: Bool { day?.isOver ?? (lead.remaining == nil) }
         private var figure: NativeBudgetFigure? {
@@ -136,16 +131,17 @@
             }
         }
 
-        private func time(_ amount: NativeBudgetFigure) -> (shown: String, spoken: String)? {
-            guard let today = pace.today, figures.basis.flatMap({ pace.shownTime(in: $0, today: today) }) != nil
-            else { return nil }
-            return figures.text(NativeFigure(.dated(amount.money, today), as: .level))
+        private var times: (even: ExactRational, ahead: ExactRational?)? {
+            guard let today = pace.today else { return nil }
+            return figures.basis.flatMap { pace.evenTime(in: $0, today: today) }
         }
 
         private func evenText(_ amount: NativeBudgetFigure) -> some View {
             let localizer = Localizer(locale: locale)
-            let shown = time(amount).map { localizer("Even pace: \($0.shown)") }
-            let spoken = time(amount).map { localizer("Even pace: \($0.spoken)") }
+            let time = times.flatMap { figures.text(NativeFigure(.hours($0.even), as: .level)) }
+                .map { localizer.estimate($0, if: amount.isEstimated, within: true) }
+            let shown = time.map { localizer("Even pace: \($0.shown)") }
+            let spoken = time.map { localizer("Even pace: \($0.spoken)") }
             return Text(verbatim: shown ?? NativeBudgetPaceText.evenPace(amount, locale: locale))
                 .foregroundStyle(Lumen.secondaryInk)
                 .accessibilityLabel(
@@ -158,7 +154,8 @@
                     Image(systemName: "exclamationmark.triangle").foregroundStyle(Lumen.warning)
                         .accessibilityHidden(true)
                     let localizer = Localizer(locale: locale)
-                    let excessTime = time(excess)
+                    let excessTime = times?.ahead.flatMap { figures.text(NativeFigure(.hours($0), as: .level)) }
+                        .map { localizer.estimate($0, if: excess.isEstimated, within: true) }
                     Text(
                         verbatim: excessTime.map { localizer("Ahead of even pace by \($0.shown)") }
                             ?? NativeBudgetPaceText.ahead(excess, locale: locale)

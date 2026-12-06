@@ -19,25 +19,38 @@
         Text(verbatim: (estimated ? "≈\u{00A0}" : "") + value).foregroundStyle(Color.primary)
     }
 
-    private func day(_ date: FinancialDate, locale: Locale) -> String {
-        (NativeFinancialDay.display(date)?.formatted(.dateTime.day().month().locale(locale)) ?? "")
-            .replacingOccurrences(of: " ", with: "\u{00A0}")
+    private func day(_ date: FinancialDate, locale: Locale, ends: Bool = false) -> String {
+        guard let shown = NativeFinancialDay.display(date) else { return "" }
+        let short = shown.formatted(.dateTime.day().month().locale(locale))
+        let text = ends && short.hasSuffix(".") ? shown.formatted(.dateTime.day().month(.wide).locale(locale)) : short
+        return text.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     @MainActor private var bundle: Bundle { VeyrandiTypography.localizationBundle }
 
     struct NativePlanningLeadSentence: View {
         let lead: NativePlanningLead
+        var selected: NativeBudgetPace.Day?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Figures private var figures
 
         var body: some View {
-            NativeSentenceText(text: text, identifier: "native.planning.lead.sentence")
+            NativeSentenceText(text: text(spoken: false), identifier: "native.planning.lead.sentence")
+                .accessibilityLabel(text(spoken: true))
         }
 
-        private var text: Text {
-            let date = span(day(lead.through, locale: locale))
+        static func time(_ lead: NativePlanningLead, day: NativeBudgetPace.Day?, in basis: NativeLifeTime?)
+            -> NativeBudgetTime?
+        {
+            guard let basis, let time = lead.pace.shownTime(in: basis, today: lead.through),
+                day.map({ lead.pace.shownTime(in: basis, today: lead.through, after: $0) != nil }) ?? true
+            else { return nil }
+            return time
+        }
+
+        private func text(spoken: Bool) -> Text {
+            let date = span(day(lead.through, locale: locale, ends: true))
             let days = Text("\(lead.daysLeft) days", bundle: bundle).foregroundStyle(Color.primary)
             if hidden {
                 return lead.daysLeft > 0
@@ -45,14 +58,18 @@
                     : Text("Budget: amounts through \(date) are hidden.", bundle: bundle)
             }
             let money = Localizer(locale: locale)
-            var spent = span(money.money(lead.spent.money), estimated: lead.spent.isEstimated)
-            var limit = span(money.money(lead.limit.money), estimated: lead.limit.isEstimated)
-            if let time = figures.basis.flatMap({ lead.pace.shownTime(in: $0, today: lead.through) }),
+            let figure = { (value: String, estimated: Bool) -> Text in
+                guard spoken, estimated else { return span(value, estimated: estimated) }
+                return span(money("life.about \(value)"))
+            }
+            var spent = figure(money.money(lead.spent.money), lead.spent.isEstimated)
+            var limit = figure(money.money(lead.limit.money), lead.limit.isEstimated)
+            if let time = Self.time(lead, day: selected, in: figures.basis),
                 let spentTime = figures.text(NativeFigure(.hours(time.spent), as: .level)),
                 let limitTime = figures.time(NativeFigure(.hours(time.limit), as: .level))
             {
-                spent = span(spentTime.spoken, estimated: lead.spent.isEstimated)
-                limit = span(money.lifeTimeLimit(limitTime), estimated: lead.limit.isEstimated)
+                spent = figure(spentTime.spoken, lead.spent.isEstimated)
+                limit = figure(money.lifeTimeLimit(limitTime), lead.limit.isEstimated)
             }
             return lead.daysLeft > 0
                 ? Text("You spent \(spent) of your \(limit) limit through \(date), with \(days) left.", bundle: bundle)

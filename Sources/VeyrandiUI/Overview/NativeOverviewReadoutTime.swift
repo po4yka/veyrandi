@@ -8,26 +8,56 @@
         private let week: NativeLifeTimeReportParts
         private let basis: NativeLifeTime
         private let query: NativeOverviewQuery
+        private let totals: (expense: ExactRational, income: ExactRational, difference: ExactRational)
+        private let days: [NativeOverviewDay]
 
         init?(_ snapshot: NativeOverviewSnapshot, basis: NativeLifeTime?) {
             guard let basis, let report = snapshot.report.value else { return nil }
-            life = NativeLifeTimeReportParts(report: report)
-            week = snapshot.week.life
+            self.init(
+                life: NativeLifeTimeReportParts(report: report), week: snapshot.week.life, basis: basis,
+                query: snapshot.query,
+                money: (
+                    (report.totals.netSpending.value, report.totals.income.value, report.totals.savings.value),
+                    snapshot.days
+                ))
+        }
+
+        init(
+            life: NativeLifeTimeReportParts, week: NativeLifeTimeReportParts, basis: NativeLifeTime,
+            query: NativeOverviewQuery,
+            money: (
+                totals: (expense: ExactRational, income: ExactRational, difference: ExactRational),
+                days: [NativeOverviewDay]
+            )
+        ) {
+            self.life = life
+            self.week = week
             self.basis = basis
-            query = snapshot.query
+            self.query = query
+            totals = money.totals
+            days = money.days
         }
 
         func month(_ figures: FigureRenderer) -> [(shown: String, spoken: String)]? {
             let flow = flow(from: query.period.start, to: query.period.end)
+            let difference = NativeLifeTime.difference(flow.income, flow.expense)
+            guard NativeLifeTime.follows(flow.expense, totals.expense) != nil,
+                NativeLifeTime.follows(flow.income, totals.income) != nil,
+                NativeLifeTime.follows(difference, totals.difference) != nil
+            else { return nil }
             return figures.texts([
                 NativeFigure(.hours(flow.expense), as: .level), NativeFigure(.hours(flow.income), as: .income),
                 NativeFigure(.hours(average(flow.expense)), as: .level),
-                NativeFigure(.hours(NativeLifeTime.difference(flow.income, flow.expense)), as: .change),
+                NativeFigure(.hours(difference), as: .change),
             ])
         }
 
         func day(_ date: FinancialDate, _ figures: FigureRenderer) -> [(shown: String, spoken: String)]? {
             let flow = flow(from: date, to: date, in: report(on: date))
+            guard let money = days.first(where: { $0.date == date }),
+                NativeLifeTime.follows(flow.expense, money.netSpending.value) != nil,
+                NativeLifeTime.follows(flow.income, money.income.value) != nil
+            else { return nil }
             return figures.texts([
                 NativeFigure(.hours(flow.expense), as: .level), NativeFigure(.hours(flow.income), as: .income),
             ])
