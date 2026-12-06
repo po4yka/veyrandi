@@ -137,7 +137,6 @@ final class NativeSyncCareTests: XCTestCase {
         paste(into: field, in: app, language)
         app.buttons["native.sync.entryConfirm"].tap()
         let copy = app.shellElement("native.sync.otherCopy")
-        showCoreControl(copy, in: app)
         XCTAssertTrue(copy.waitForExistence(timeout: shellTimeout))
         capture(app, "\(language.name) another copy in iCloud")
         let yes = app.buttons["native.sync.otherCopy.yes"]
