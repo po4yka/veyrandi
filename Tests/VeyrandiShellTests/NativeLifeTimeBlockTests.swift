@@ -1,8 +1,9 @@
 #if os(iOS)
     import Foundation
     import Testing
-    import VeyrandiApplication
     import VeyrandiCore
+
+    @testable import VeyrandiApplication
     @testable import VeyrandiUI
 
     @MainActor struct NativeLifeTimeBlockTests {
@@ -50,16 +51,22 @@
             #expect(week.change?.hours == (try hours("-6")))
         }
 
-        private func raised() throws -> NativeLifeTime {
-            let low = try PayDefinition(basis: .hourly(Money("10", currency: .eur)), adjustments: PayAdjustments())
-            let high = try PayDefinition(basis: .hourly(Money("20", currency: .eur)), adjustments: PayAdjustments())
+        private func pay(_ first: String, then second: String, from change: FinancialDate) throws -> NativeLifeTime {
+            let low = try PayDefinition(basis: .hourly(Money(first, currency: .eur)), adjustments: PayAdjustments())
+            let high = try PayDefinition(basis: .hourly(Money(second, currency: .eur)), adjustments: PayAdjustments())
             let job = NativeJob(
                 name: "Cafe", currency: .eur,
                 terms: [
                     NativeJobTerms(starts: try FinancialDate(year: 2026, month: 1, day: 1), definition: low),
-                    NativeJobTerms(starts: try september(5), definition: high),
+                    NativeJobTerms(starts: change, definition: high),
                 ], createdAt: Date(timeIntervalSince1970: 1_790_208_000))
             return try #require(NativeLifeTime(settings: .init(payJob: job.id), jobs: [job], rates: nil))
+        }
+
+        private func raised() throws -> NativeLifeTime { try pay("10", then: "20", from: september(5)) }
+
+        private func euros(_ value: String) throws -> ExactQuantity {
+            ExactQuantity(value: try hours(value), unit: .money(.eur))
         }
 
         @Test("A week change whose sign differs in time shows money")
@@ -87,11 +94,83 @@
             let parts = [try part(.expense, "990", day: 2), try part(.income, "1000", day: 20)]
             let hours = NativeAnalyticsHours(parts, incomeComplete: true, expenseComplete: true, basis: time)
             #expect(hours.difference == (try self.hours("-49")))
-            let money = { (value: String) in ExactQuantity(value: try self.hours(value), unit: .money(.eur)) }
-            #expect(hours.texts(figures(time), money: (try money("1000"), try money("990"), try money("10"))) == nil)
+            #expect(hours.texts(figures(time), money: (try euros("1000"), try euros("990"), try euros("10"))) == nil)
             let agreeing = try #require(
-                hours.texts(figures(time), money: (try money("1000"), try money("1100"), try money("-100"))))
+                hours.texts(figures(time), money: (try euros("1000"), try euros("1100"), try euros("-100"))))
             #expect(agreeing[2].shown == "\u{2212}2 d")
+        }
+
+        @Test("The Planning lead sentence shows money when the selected day differs in time")
+        func leadSentenceDay() throws {
+            let expenses: [NativeBudgetPreviewFixture.Expense] = [
+                .init(amount: "1300", month: 9, day: 5), .init(amount: "900", month: 9, day: 20),
+            ]
+            let lead = try NativeBudgetPreviewFixture.lead(limit: "1200", expenses: expenses).lead
+            let time = try pay("40", then: "10", from: september(10))
+            #expect(NativePlanningLeadSentence.time(lead, day: nil, in: time)?.left == (try hours("-2.5")))
+            let first = try #require(lead.pace.days.first { $0.day == (try? september(5)) })
+            #expect(NativePlanningLeadSentence.time(lead, day: first, in: time) == nil)
+            let last = try #require(lead.pace.days.first { $0.day == (try? september(20)) })
+            #expect(NativePlanningLeadSentence.time(lead, day: last, in: time)?.left == (try hours("-2.5")))
+        }
+
+        @Test("The pace views value a future period at the pay of the current day")
+        func futurePeriodViews() throws {
+            let october = try NativeBudgetPreviewFixture.pace(
+                limit: "1200", expenses: [], periodMonth: 10, today: (9, 24))
+            #expect(october.today == nil)
+            let time = try pay("20", then: "40", from: FinancialDate(year: 2026, month: 10, day: 15))
+            let plotted = try #require(NativeBudgetPaceHours(pace: october, basis: time, today: try september(24)))
+            #expect(plotted.time.limit == (try hours("60")))
+            #expect(NativeBudgetPaceHours(pace: october, basis: time, today: nil) == nil)
+        }
+
+        private func category(
+            _ id: EntityID<VeyrandiCore.Category>, _ amount: String, percent: String
+        ) throws -> NativeOverviewCategory {
+            NativeOverviewCategory(
+                categoryID: id, isOther: false, name: "Category", amount: try euros(amount), share: nil, percent: nil,
+                compactPercent: try ExactDecimal(percent), eventIDs: [], complete: true, isEstimated: false)
+        }
+
+        @Test("The Analytics spectrum shares and widths come from time values")
+        func spectrumShares() throws {
+            let time = try pay("10", then: "20", from: september(10))
+            let housing = EntityID<VeyrandiCore.Category>()
+            let food = EntityID<VeyrandiCore.Category>()
+            let spend = { (amount: String, day: Int, id: EntityID<VeyrandiCore.Category>) in
+                NativeLifeTimePart(
+                    kind: .expense, amount: try self.hours(amount), currency: .eur, date: try self.september(day),
+                    category: id)
+            }
+            let parts = [try spend("520", 2, housing), try spend("480", 20, food)]
+            let analytics = NativeAnalyticsHours(parts, incomeComplete: true, expenseComplete: true, basis: time)
+            let categories = [try category(housing, "520", percent: "52"), try category(food, "480", percent: "48")]
+            let block = try #require(analytics.spectrum(categories, total: try euros("1000"), figures(time)))
+            let keys = categories.map(\.selectionKey)
+            #expect(keys.map { block.percents[$0] } == [try ExactDecimal("68"), try ExactDecimal("32")])
+            #expect(keys.map { block.hours[$0] } == [try hours("52"), try hours("24")])
+        }
+
+        @Test("The Overview cash flow block shows money when its difference has another sign in time")
+        func readoutBlock() throws {
+            let report = NativeLifeTimeReportParts(
+                parts: [try part(.expense, "990", day: 2), try part(.income, "1000", day: 20)], incomeComplete: true,
+                expenseComplete: true)
+            let query = try NativeOverviewQuery(
+                period: FinancialDateRange(start: september(1), end: september(30)), today: september(24),
+                firstWeekday: 2, reportingCurrency: .eur, rates: [], valuationInstant: Date(timeIntervalSince1970: 0),
+                timeZone: .gmt)
+            let totals = (expense: try hours("990"), income: try hours("1000"), difference: try hours("10"))
+            let readout = { (basis: NativeLifeTime) in
+                NativeOverviewReadoutTime(
+                    life: report, week: report, basis: basis, query: query, money: (totals, []))
+            }
+            let flat = try flat()
+            let shown = try #require(readout(flat).month(figures(flat)))
+            #expect(shown.count == 4)
+            #expect(shown[3].shown == "+30 min")
+            #expect(readout(try raised()).month(figures(try raised())) == nil)
         }
 
         @Test("The budget sentence names a time limit as a whole phrase")

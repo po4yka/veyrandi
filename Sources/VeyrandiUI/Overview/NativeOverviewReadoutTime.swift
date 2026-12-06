@@ -13,12 +13,29 @@
 
         init?(_ snapshot: NativeOverviewSnapshot, basis: NativeLifeTime?) {
             guard let basis, let report = snapshot.report.value else { return nil }
-            life = NativeLifeTimeReportParts(report: report)
-            week = snapshot.week.life
+            self.init(
+                life: NativeLifeTimeReportParts(report: report), week: snapshot.week.life, basis: basis,
+                query: snapshot.query,
+                money: (
+                    (report.totals.netSpending.value, report.totals.income.value, report.totals.savings.value),
+                    snapshot.days
+                ))
+        }
+
+        init(
+            life: NativeLifeTimeReportParts, week: NativeLifeTimeReportParts, basis: NativeLifeTime,
+            query: NativeOverviewQuery,
+            money: (
+                totals: (expense: ExactRational, income: ExactRational, difference: ExactRational),
+                days: [NativeOverviewDay]
+            )
+        ) {
+            self.life = life
+            self.week = week
             self.basis = basis
-            query = snapshot.query
-            totals = (report.totals.netSpending.value, report.totals.income.value, report.totals.savings.value)
-            days = snapshot.days
+            self.query = query
+            totals = money.totals
+            days = money.days
         }
 
         func month(_ figures: FigureRenderer) -> [(shown: String, spoken: String)]? {
