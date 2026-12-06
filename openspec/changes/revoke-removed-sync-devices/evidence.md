@@ -279,7 +279,7 @@ No UI test covers these screens, so no UI test ran. To observe each element, a D
 
 Branch `claude/stoic-lehmann-573b4f`, on main at `b714f9260` (main with pull request 93). Logs are in `.local-output/revoke-final/` of the worktree `charming-maxwell-a9e829`. These logs are local and are not in Git.
 
-Task 5.1 stays open: `./tools/check.sh` did not run, because the disk of the Mac had less than the 15 GB that it needs (see "Checks that did not run").
+Task 5.1 stays open: `./tools/check.sh` fails at the coverage floor (see the last row of "Checks").
 
 ### Checks
 
@@ -293,12 +293,15 @@ Task 5.1 stays open: `./tools/check.sh` did not run, because the disk of the Mac
 | `BUILD_GATE_TIMEOUT=0 build-gate -- swift test --jobs 4 -Xswiftc -warnings-as-errors --filter 'Sync\|Sharing\|CryptoKit\|CloudKit\|NativeDataDeletionCopiesTests\|PersonalBook\|HistoryImport\|NativeLongevityBoundaryTests'` | `ad1065abb` | 1 | `sync-tests-3.log` | 2 issues: the guard for device IDs that are not in the list (see "Open findings"). The guard was reverted in `179237fa2`. |
 | The same sync package test command | `179237fa2` | 0 | `sync-tests-4.log` | 411 tests (28, 22, 332, and 29 per test bundle): all pass. |
 | `build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac -destination 'platform=macOS' -jobs 4 -derivedDataPath .local-output/mac-local VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- SWIFT_TREAT_WARNINGS_AS_ERRORS=YES build-for-testing` | `179237fa2` | 0 | `mac-build.log` | TEST BUILD SUCCEEDED, warnings as errors. |
+| `BUILD_GATE_TIMEOUT=0 mise exec -- ./tools/check.sh` | `4732ee6f3` (same tree as main at `91cdf5c8c`) | 1 | `check-2.log`, `check-logs-2/` | Each source check and each package test passes, with the String Catalog tests (940, 607, 139, 867, 1974, 112, 12, and 1860 tests per test bundle, and 8 Python tests). The coverage gate fails: production line coverage 95.51% (92110 of 96445 lines) is below the floor 95.75%. |
 
 ### Checks that did not run
 
 - The first two runs of the sync package tests gave no result: one was stopped because sources changed during its build, and one (`sync-tests-2.log`, exit 1) stopped in the compiler with `error: other(28)` (no space left on the device).
-- `./tools/check.sh`: not started. The disk had between 0.1 and 16 GB free during this task, and 8 GB when the check was due; this check needs at least 15 GB (`summary-2.txt`).
-- The String Catalog tests (`CatalogTests`, `ShellCatalogTests`) run in `./tools/check.sh`, so they did not run. The one new Mac string has `ru`.
+
+### Coverage floor
+
+The change added `Sources/VeyrandiIntegrations/Sync/CloudKitSyncTransport+Records.swift`, an extension of `CloudKitSyncTransport`. Most of its functions call CloudKit; its static record helpers (`account`, `zoneKey(in:)`, `salt(of:)`, `retire`, `key(in:)`, `systemFields`, `restored`) map `CKRecord` values and can be tested with local records. Package tests do not reach it: 267 of its 285 lines are not covered. `config/coverage-floor.json` already excludes `CloudKitSyncTransport.swift` as a live-service adapter, but not this extension. Without this file the measured coverage is 95.77% (92092 of 96160 lines), above the floor. `docs/testing.md` permits the exclusion of such an adapter and does not permit an exclusion only to make a change pass, so the choice waits for an owner decision: tests for the record helpers, a move of the helpers to a tested file and an exclusion of the remaining adapter, or both. The other files of the change miss 416 lines; the most are in `NativeSyncCare.swift` (50 of 178) and `NativeSyncEngine.swift` (27 of 245). The CI job "Check Apple source and package tests" of pull request 97 also failed; its log was not read (GitHub could not be reached).
 
 ### Independent review
 
