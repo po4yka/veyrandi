@@ -144,12 +144,12 @@ public final class NativeSyncCare {
     private func run(_ work: () async throws -> Void) async {
         guard !working else { return }
         working = true
-        defer { working = false }
         do {
             try await work()
             failure = nil
         } catch is CancellationError {
         } catch { failure = error as? NativeSyncError ?? .transport }
+        working = false
         await read()
         await changed()
     }
