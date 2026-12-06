@@ -107,13 +107,57 @@ struct NativeBudgetShownTimeTests {
         #expect(paced.evenTime(in: raised, today: today) == nil)
         let flat = try lifeTime("20", then: "20", from: fixture.day(9, 10))
         let even = try #require(paced.evenTime(in: flat, today: today))
-        let ahead = try #require(even.ahead)
-        #expect(ahead == NativeLifeTime.difference(try amount("35"), even.even))
-        #expect(ahead.isPositive)
+        #expect(even.even == (try amount("30")))
+        #expect(even.ahead == (try amount("5")))
         let behind = try pace(limit: "1200", [try fixture.expense("100", 9, 5)], today: today)
         let calm = try #require(behind.evenTime(in: flat, today: today))
+        #expect(calm.even == (try amount("30")))
         #expect(calm.ahead == nil)
-        #expect(calm.even == even.even)
+    }
+
+    @Test("A budget on pace in money and ahead in time shows the even pace in money")
+    func onPaceDiffers() throws {
+        let today = try fixture.day(9, 15)
+        let paced = try pace(limit: "1200", [try fixture.expense("500", 9, 5)], today: today)
+        #expect(paced.even?.status == .onPace)
+        let time = try lifeTime("10", then: "20", from: fixture.day(9, 10))
+        let shown = try #require(paced.shownTime(in: time, today: today))
+        #expect([shown.limit, shown.spent] == [try amount("60"), try amount("50")])
+        #expect(paced.evenTime(in: time, today: today) == nil)
+    }
+
+    @Test("A budget period whose net spending has another sign in time shows money")
+    func periodSpent() throws {
+        let plan = try fixture.plan(limit: "1200")
+        let read = try fixture.read(
+            plan, [try fixture.expense("100", 9, 5), try fixture.expense("110", 9, 20, purpose: .refund)])
+        let today = try fixture.day(9, 24)
+        let results = try #require(try NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: today).calculation.value)
+        let time = try lifeTime("10", then: "20", from: fixture.day(9, 10))
+        let periods = time.budgetPeriods(plan: plan, calculations: results, read: read, today: today, rates: [])
+        let september = try fixture.period(plan, 9)
+        let result = try #require(results.first { $0.period == september.id })
+        let shown = try #require(periods[september.id])
+        #expect(shown.spent == (try amount("4.5")))
+        #expect(!result.spending.value.isPositive)
+        #expect(!shown.follows(result))
+        let flat = try lifeTime("20", then: "20", from: fixture.day(9, 10))
+        let agreeing = try #require(
+            flat.budgetPeriods(plan: plan, calculations: results, read: read, today: today, rates: [])[september.id])
+        #expect(agreeing.follows(result))
+    }
+
+    @Test("A selected day with nothing left in money and time left shows money")
+    func zeroLeftDay() throws {
+        let time = try lifeTime("10", then: "40", from: fixture.day(9, 10))
+        let today = try fixture.day(9, 24)
+        let paced = try pace(limit: "1200", [try fixture.expense("1200", 9, 5), try fixture.expense("100", 9, 20)])
+        #expect(paced.shownTime(in: time, today: today)?.left == (try amount("-92.5")))
+        let first = try #require(paced.days.first { $0.day == (try? fixture.day(9, 5)) })
+        #expect(paced.margin(after: first)?.money.isZero == true)
+        let index = try #require(paced.days.firstIndex(of: first))
+        #expect(paced.shownTime(in: time, today: today)?.left(after: index) == (try amount("-90")))
+        #expect(paced.shownTime(in: time, today: today, after: first) == nil)
     }
 
     @Test("A selected day whose state differs in time shows money")

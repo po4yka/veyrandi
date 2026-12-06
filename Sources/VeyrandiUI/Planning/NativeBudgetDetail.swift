@@ -229,8 +229,7 @@
             spent: (shown: String, spoken: String), carry: (shown: String, spoken: String)?,
             remaining: (shown: String, spoken: String)
         )? {
-            guard let time, let left = time.left, let remaining = result.remaining,
-                left.isNegative == remaining.value.isNegative, left.isZero == remaining.value.isZero,
+            guard let time, time.follows(result), let left = time.left, let remaining = result.remaining,
                 let spent = figures.text(NativeFigure(.hours(time.spent), as: .level)),
                 let rest = figures.text(NativeFigure(.hours(left), as: .level))
             else { return nil }

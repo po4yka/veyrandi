@@ -33,10 +33,16 @@ extension NativeBudgetPace {
         }
         do {
             let evenTime = try time.limit.multiplied(by: amount.exact.value.divided(by: limit.exact.value))
-            guard case .ahead(let excess) = even.status else { return (evenTime, nil) }
             let gap = NativeLifeTime.difference(time.spent, evenTime)
-            guard let ahead = NativeLifeTime.follows(gap, excess.exact.value) else { return nil }
-            return (evenTime, ahead)
+            switch even.status {
+            case .ahead(let excess):
+                guard let ahead = NativeLifeTime.follows(gap, excess.exact.value) else { return nil }
+                return (evenTime, ahead)
+            case .onPace:
+                return gap?.isPositive == true && time.left?.isPositive == true ? nil : (evenTime, nil)
+            case .over:
+                return (evenTime, nil)
+            }
         } catch {
             NativeFailureLog.record("budget even pace time", error)
             return nil
