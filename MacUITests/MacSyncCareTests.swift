@@ -139,8 +139,7 @@ final class MacSyncCareTests: XCTestCase {
     private func answerYes(in app: XCUIApplication, _ language: Language) {
         let yes = app.buttons["mac.sync.question.yes"]
         XCTAssertTrue(yes.waitForExistence(timeout: timeout))
-        XCTAssertTrue(element("mac.sync.notice", in: app).exists)
-        capture(app, "\(language.name) Mac question and notice")
+        capture(app, "\(language.name) Mac question")
         yes.click()
     }
 

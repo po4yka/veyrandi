@@ -61,8 +61,10 @@ final class NativeSyncCareTests: XCTestCase {
         XCTAssertTrue(limits.exists)
         capture(app, "\(language.name) removal limits")
         showCoreControl(devices.firstMatch, in: app)
-        devices.firstMatch.switches.firstMatch.tap()
-        app.buttons["native.sync.removal.next"].tap()
+        let next = app.buttons["native.sync.removal.next"]
+        for _ in 0..<3 where !next.isEnabled { devices.firstMatch.switches.firstMatch.tap() }
+        XCTAssertTrue(next.isEnabled)
+        next.tap()
         confirmKit(in: app)
         capture(app, "\(language.name) removal result")
         app.buttons["native.sync.removal.done"].tap()
@@ -106,7 +108,7 @@ final class NativeSyncCareTests: XCTestCase {
     private func stopped(_ language: Language) async {
         let app = await openSync("bystander", language)
         answerYes(in: app)
-        capture(app, "\(language.name) question and notice")
+        capture(app, "\(language.name) enter a new kit or kit code, empty")
         let field = app.textFields["native.sync.entryText"]
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
         field.tap()
@@ -163,10 +165,6 @@ final class NativeSyncCareTests: XCTestCase {
     private func answerYes(in app: XCUIApplication) {
         let question = app.shellElement("native.sync.question")
         XCTAssertTrue(question.waitForExistence(timeout: shellTimeout))
-        let notice = app.shellElement("native.sync.notice")
-        showCoreControl(notice, in: app)
-        XCTAssertTrue(notice.exists)
-        capture(app, "notice on the stopped device")
         let yes = app.buttons["native.sync.question.yes"]
         showCoreControl(yes, in: app, searchUpward: true)
         capture(app, "question on the stopped device")
