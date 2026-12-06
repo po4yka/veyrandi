@@ -63,10 +63,16 @@
             hours(items.compactMap { item in item.amount.map { ($0, item.date) } })
         }
 
-        private func shares(_ rows: [NativeSubscriptionMonthCostRow]) throws -> [EntityID<Subscription>: Int]? {
+        private func shares(_ rows: [NativeSubscriptionMonthCostRow]) -> [EntityID<Subscription>: Int]? {
             let values = rows.compactMap { hours([($0.amount, $0.date)]) }
-            guard values.count == rows.count, let percents = try NativeOverviewShares.allocate(values, scale: 0)
-            else { return nil }
+            let allocated: [ExactDecimal]?
+            do {
+                allocated = values.count == rows.count ? try NativeOverviewShares.allocate(values, scale: 0) : nil
+            } catch {
+                NativeFailureLog.record("calendar cost shares", error)
+                return nil
+            }
+            guard let percents = allocated else { return nil }
             let counts = percents.compactMap { Int($0.canonicalString) }
             guard counts.count == rows.count else { return nil }
             return Dictionary(zip(rows.map(\.id), counts)) { first, _ in first }
@@ -86,7 +92,7 @@
                 month: hours(items), handled: hours(handled), stillToCome: hours(pending),
                 costTotal: hours(cost.rows.map { ($0.amount, $0.date) }),
                 forecast: hours(plan.months.flatMap(\.charges).map { ($0.amount, $0.date) }),
-                costShares: try shares(cost.rows))
+                costShares: shares(cost.rows))
             return .init(
                 today: today, items: items,
                 month: try NativePlannedCalendar.month(month, items: items, firstWeekday: firstWeekday),

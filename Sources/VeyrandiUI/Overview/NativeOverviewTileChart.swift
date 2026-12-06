@@ -60,16 +60,19 @@
 
         private var ranks: [LumenTileRank] {
             let money = snapshot.week.categories
-            let time = figures.basis?.expense(snapshot.week.life).map {
-                NativeOverviewCategory.inTime(money, life: $0.categories, among: money)
+            let life = figures.basis.map { $0.expense(snapshot.week.life)?.categories ?? [:] }
+            let ranked = life.flatMap { life in
+                figures.ranked(money, hours: money.map { $0.hours(in: life, among: money) })?.map(\.category)
             }
-            let shown = time.flatMap { $0.allSatisfy { $0.compactPercent != nil } ? $0 : nil } ?? money
+            let shown = ranked ?? money
+            let percents = life == nil || (ranked != nil && shown.allSatisfy { $0.compactPercent != nil })
             return shown.prefix(4).enumerated().map { index, category in
-                LumenTileRank(
+                let percent = percents ? category.compactPercent : nil
+                return LumenTileRank(
                     id: index,
                     name: category.name ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized"),
-                    percent: OverviewPresentation.percentage(category.compactPercent, locale: locale, compact: true),
-                    share: category.compactPercent.map { max(0, NativeChartValue.plotted($0)) },
+                    percent: OverviewPresentation.percentage(percent, locale: locale, compact: true),
+                    share: percent.map { max(0, NativeChartValue.plotted($0)) },
                     color: OverviewColors.category(category))
             }
         }

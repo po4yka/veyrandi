@@ -38,7 +38,7 @@
             LabeledContent {
                 OverviewAmount(
                     money: OverviewPresentation.money(place.total), estimated: place.isEstimated,
-                    time: figures.spending(place.life))
+                    time: figures.spending(place.life, money: place.total))
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: place.name)
@@ -86,7 +86,7 @@
                     LabeledContent {
                         OverviewAmount(
                             money: OverviewPresentation.money(value.total), estimated: value.isEstimated,
-                            time: figures.spending(value.life))
+                            time: figures.spending(value.life, money: value.total))
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             title
@@ -210,7 +210,7 @@
                 return Text.shell("\(period) · \(report.places.count) places")
             }
             let amount =
-                figures.spending(report.life, estimated: report.isEstimated)?.shown
+                figures.spending(report.life, money: report.total, estimated: report.isEstimated)?.shown
                 ?? NativeAnalyticsText.amount(money, estimated: report.isEstimated, locale: locale)
             return Text.shell("\(period) · \(amount) spent at \(report.places.count) places")
         }

@@ -32,21 +32,19 @@
             guard let day = days.first(where: { $0.date == selection }) ?? days.first,
                 let date = NativeFinancialDay.display(day.date)
             else { return "" }
-            let life = figures.basis.flatMap { $0.expense(day.life)?.categories }
-            let categoryParts = parts.compactMap { part -> String? in
+            let time = day.time(figures, parts: parts)
+            let categoryParts = parts.indices.compactMap { index -> String? in
+                let part = parts[index]
                 guard part.complete, let money = OverviewPresentation.money(part.amount) else { return nil }
-                let hours = life.flatMap { part.hours(in: $0, among: parts) }
                 let spoken =
-                    hours.flatMap { figures.text(NativeFigure(.hours($0), as: .level)) }.map {
-                        Localizer(locale: locale).estimate($0, if: part.isEstimated).spoken
-                    }
+                    time?.parts[index]?.spoken
                     ?? OverviewPresentation.spoken(money, estimated: part.isEstimated, locale: locale)
                 return (part.name ?? Localizer(locale: locale)("Uncategorized")) + ", " + spoken
             }
             return
                 ([
                     date.formatted(.dateTime.locale(locale).day().month()),
-                    day.spokenAmount(locale: locale, figures: figures),
+                    day.spokenAmount(locale: locale, figures: figures, parts: parts),
                 ]
                 + categoryParts)
                 .joined(separator: ", ")
@@ -54,19 +52,19 @@
     }
 
     extension NativeOverviewDay {
-        func spokenAmount(locale: Locale, figures: FigureRenderer) -> String {
+        func spokenAmount(locale: Locale, figures: FigureRenderer, parts: [NativeOverviewCategory]) -> String {
             guard complete, let amount = OverviewPresentation.money(netSpending) else {
                 return Localizer(locale: locale)("Unavailable")
             }
-            if let time = figures.spending(life, estimated: isEstimated) { return time.spoken }
+            if let time = time(figures, parts: parts) { return time.spent.spoken }
             return OverviewPresentation.spoken(amount, estimated: isEstimated, locale: locale)
         }
 
-        func peakText(locale: Locale, figures: FigureRenderer) -> String {
+        func peakText(locale: Locale, figures: FigureRenderer, parts: [NativeOverviewCategory]) -> String {
             guard complete, let amount = OverviewPresentation.money(netSpending) else {
                 return Localizer(locale: locale)("Unavailable")
             }
-            if let time = figures.spending(life, estimated: isEstimated) { return time.shown }
+            if let time = time(figures, parts: parts) { return time.spent.shown }
             let text = amount.amount.decimalValue.formatted(
                 .currency(code: amount.currency.code).locale(locale).precision(.fractionLength(0)))
             return (isEstimated ? "≈\u{00A0}" : "") + text.replacingOccurrences(of: "-", with: "\u{2212}")

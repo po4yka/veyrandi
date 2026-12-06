@@ -50,7 +50,7 @@ public struct NativeBudgetEnvelopeFigures: Hashable, Sendable {
     public let remaining: Money?
     public let available: Money?
     public let isOver: Bool
-    let exactRemaining: ExactQuantity?
+    public let exactRemaining: ExactQuantity?
 }
 
 extension NativeBudgetAnalysis {

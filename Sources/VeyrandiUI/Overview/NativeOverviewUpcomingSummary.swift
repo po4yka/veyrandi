@@ -8,19 +8,22 @@
         var size: LumenMoneyText.Size = .row
         var scope: LocalizedStringKey?
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @Environment(\.locale) private var locale
         @Figures private var figures
         private var totals: [Money]? {
             NativeOverviewProjection.upcomingTotalsIfAvailable(items)
         }
 
         private var lifeTime: (shown: String, spoken: String)? {
-            guard totals != nil, let basis = figures.basis, let today = NativeFinancialDay.current(referenceDate)
+            guard let totals, let basis = figures.basis, let today = NativeFinancialDay.current(referenceDate)
             else { return nil }
             let parts = items.filter { $0.kind != .recorded }.compactMap { item in
                 item.amount.map { (amount: $0, date: min(item.date, today)) }
             }
-            return basis.total(parts).map { Localizer(locale: locale).figure($0, as: .cost) }
+            return figures.text(
+                FigureEntry(
+                    hours: basis.total(parts)?.hours,
+                    money: FigureEntry.sign(of: totals.map { ExactRational($0.amount) }),
+                    as: .cost))
         }
 
         var body: some View {

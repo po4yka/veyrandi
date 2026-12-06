@@ -5,24 +5,23 @@
 
     struct NativeOverviewDayLegend: View {
         let categories: [NativeOverviewCategory]
-        var life: [EntityID<VeyrandiCore.Category>?: ExactRational]?
-        @Figures private var figures
+        var times: [(shown: String, spoken: String)?]?
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
         var body: some View {
             VStack(alignment: .leading, spacing: 6) {
-                ForEach(Array(categories.enumerated()), id: \.offset) { _, category in
+                ForEach(Array(categories.enumerated()), id: \.offset) { index, category in
                     if textSize.isAccessibilitySize {
                         VStack(alignment: .leading, spacing: 2) {
                             name(category)
-                            amount(category)
+                            amount(category, time: times?[index])
                         }
                         .accessibilityElement(children: .combine)
                     } else {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             name(category)
                             Spacer(minLength: 4)
-                            amount(category)
+                            amount(category, time: times?[index])
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -42,14 +41,12 @@
             }
         }
 
-        private func amount(_ category: NativeOverviewCategory) -> some View {
+        private func amount(
+            _ category: NativeOverviewCategory, time: (shown: String, spoken: String)?
+        ) -> some View {
             OverviewAmount(
                 money: category.complete ? OverviewPresentation.money(category.amount) : nil,
-                estimated: category.isEstimated,
-                time: life.flatMap {
-                    figures.text(NativeFigure(.hours(category.hours(in: $0, among: categories)), as: .level))
-                }
-            )
+                estimated: category.isEstimated, time: time)
         }
     }
 #endif

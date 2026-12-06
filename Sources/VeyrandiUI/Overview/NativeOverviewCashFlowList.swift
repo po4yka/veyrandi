@@ -21,14 +21,20 @@
         }
 
         private var categoryRows: some View {
-            let groups = NativeOverviewProjection.chartCategoriesIfAvailable(snapshot.categories) ?? []
             let life = NativeOverviewReadoutTime(snapshot, basis: figures.basis)?.categories()
+            let ranked = life.flatMap { figures.breakdown(snapshot.categories, life: $0)?.groups }
+            let groups =
+                ranked?.map(\.category)
+                ?? NativeOverviewProjection.chartCategoriesIfAvailable(snapshot.categories) ?? []
             return Section {
-                ForEach(Array(groups.enumerated()), id: \.offset) { _, category in
+                ForEach(Array(groups.enumerated()), id: \.offset) { index, category in
                     NativeOverviewFlowSourceRow(
                         category: category,
-                        time: life.flatMap {
-                            figures.text(NativeFigure(.hours(category.hours(in: $0, among: groups)), as: .level))
+                        time: ranked.flatMap {
+                            figures.text(
+                                FigureEntry(
+                                    hours: $0[index].time.hours, money: category.amount.value, as: .level,
+                                    estimated: category.isEstimated))
                         })
                 }
             } header: {

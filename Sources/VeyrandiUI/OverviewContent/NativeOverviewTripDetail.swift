@@ -97,12 +97,7 @@
         private func facts(
             _ trip: NativeOverviewTrip, projection: NativeOverviewTripProjection?, loading: Bool
         ) -> some View {
-            let time = figures.trip(trip, projection, referenceDate: referenceDate)
-            let plannedTime = time.flatMap { figures.text(NativeFigure(.hours($0.limit), as: .cost)) }
-            let approximate = projection.map { $0.isEstimated || $0.spent?.quantization.wasRounded == true } ?? false
-            let spentTime = time.flatMap {
-                figures.text(NativeFigure(.hours($0.spent), as: .level), estimated: approximate)
-            }
+            let (plannedTime, spentTime) = times(trip, projection: projection)
             return Section {
                 if !loading { NativeTripSentence(trip: trip, projection: projection) }
                 NativeOverviewDateRange(period: trip.definition.dates)
@@ -211,6 +206,28 @@
                 let proposed = trip.togglingClosedIfAvailable()
             else { failed = true; return }
             failed = await content?.saveTrip(proposed, read: read, expectedRevision: revision) != true
+        }
+    }
+
+    extension NativeOverviewTripDetail {
+        fileprivate typealias Shown = (shown: String, spoken: String)
+
+        fileprivate func times(
+            _ trip: NativeOverviewTrip, projection: NativeOverviewTripProjection?
+        ) -> (planned: Shown?, spent: Shown?) {
+            let time = figures.trip(trip, projection, referenceDate: referenceDate)
+            let planned = time.flatMap {
+                figures.text(
+                    FigureEntry(hours: $0.limit, money: ExactRational(trip.definition.budget.amount), as: .cost))
+            }
+            let approximate = projection.map { $0.isEstimated || $0.spent?.quantization.wasRounded == true } ?? false
+            let spent = time.flatMap {
+                figures.text(
+                    FigureEntry(
+                        hours: $0.spent, money: projection?.spent.map { ExactRational($0.money.amount) }, as: .level,
+                        estimated: approximate))
+            }
+            return (planned, spent)
         }
     }
 #endif

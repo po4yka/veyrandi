@@ -82,7 +82,8 @@
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                         if report.holdsImported { NativeImportedHistoryLine() }
                         let block = NativeAnalyticsHours.of(report, figures.basis)?.texts(
-                            figures, money: (report.income, report.expense, report.difference))
+                            figures, money: (report.income, report.expense, report.difference),
+                            estimated: report.estimate)
                         figure("Income", report.income, estimated: report.estimate.income, time: block?[0])
                         figure("Expense", report.expense, estimated: report.estimate.expense, time: block?[1])
                         figure(
@@ -119,7 +120,7 @@
                         periodRow(
                             row,
                             time: NativeAnalyticsHours.of(report, period: row.period, figures.basis)?.texts(
-                                figures, money: (row.income, row.expense, row.difference)))
+                                figures, money: (row.income, row.expense, row.difference), estimated: row.estimate))
                     }
                 }
             } header: {
@@ -137,7 +138,7 @@
             LabeledContent {
                 OverviewAmount(
                     money: OverviewPresentation.money(value), signed: signed, estimated: estimated,
-                    time: time.map { NativeAnalyticsText.approximate($0, estimated: estimated, locale: locale) })
+                    time: time)
             } label: {
                 Text.shell(title)
             }
@@ -147,24 +148,18 @@
             LabeledContent {
                 OverviewAmount(
                     money: OverviewPresentation.money(row.difference), signed: true, estimated: row.estimate.difference,
-                    time: time.map {
-                        NativeAnalyticsText.approximate($0[2], estimated: row.estimate.difference, locale: locale)
-                    })
+                    time: time?[2])
             } label: {
                 Text(verbatim: OverviewPresentation.period(row.period, locale: locale))
                 HStack(spacing: 12) {
                     Text.shell("Expense")
                     OverviewAmount(
                         money: OverviewPresentation.money(row.expense), estimated: row.estimate.expense,
-                        time: time.map {
-                            NativeAnalyticsText.approximate($0[1], estimated: row.estimate.expense, locale: locale)
-                        })
+                        time: time?[1])
                     Text.shell("Income")
                     OverviewAmount(
                         money: OverviewPresentation.money(row.income), estimated: row.estimate.income,
-                        time: time.map {
-                            NativeAnalyticsText.approximate($0[0], estimated: row.estimate.income, locale: locale)
-                        })
+                        time: time?[0])
                 }
                 .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
             }
@@ -182,16 +177,17 @@
                 if let comparison, !hidden {
                     let hours = NativeAnalyticsWeekHours.of(comparison, figures)
                     let totals = hours?.totals(figures)
+                    let totalTexts = hours?.totalTexts(figures)
                     Section {
                         let sentence = NativeAnalyticsText.sentence(comparison, change: totals?[2], locale: locale)
                         Text(verbatim: sentence.shown).accessibilityLabel(Text(verbatim: sentence.spoken))
                         if comparison.holdsImported { NativeImportedHistoryLine() }
                         week(
                             comparison.first, comparison.firstTotal, estimated: comparison.isEstimated,
-                            time: totals?[0])
+                            time: totalTexts?[0])
                         week(
                             comparison.second, comparison.secondTotal, estimated: comparison.isEstimated,
-                            time: totals?[1])
+                            time: totalTexts?[1])
                         Text.shell("Net expense of two complete weeks, by financial date.")
                             .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     }
@@ -220,15 +216,11 @@
         }
 
         private func week(
-            _ period: FinancialDateRange, _ total: ExactQuantity, estimated: Bool, time: NativeLifeTimeValue?
+            _ period: FinancialDateRange, _ total: ExactQuantity, estimated: Bool,
+            time: (shown: String, spoken: String)?
         ) -> some View {
             LabeledContent {
-                OverviewAmount(
-                    money: OverviewPresentation.money(total), estimated: estimated,
-                    time: time.map {
-                        NativeAnalyticsText.approximate(
-                            Localizer(locale: locale).figure($0, as: .level), estimated: estimated, locale: locale)
-                    })
+                OverviewAmount(money: OverviewPresentation.money(total), estimated: estimated, time: time)
             } label: {
                 Text(verbatim: OverviewPresentation.period(period, locale: locale))
             }
@@ -238,7 +230,6 @@
             _ row: NativeAnalyticsContribution, time: [(shown: String, spoken: String)]?
         ) -> some View {
             let localizer = Localizer(locale: locale)
-            let time = time?.map { NativeAnalyticsText.approximate($0, estimated: row.isEstimated, locale: locale) }
             let money = [row.first, row.second].compactMap(OverviewPresentation.money).map {
                 NativeAnalyticsText.amount($0, estimated: row.isEstimated, locale: locale)
             }

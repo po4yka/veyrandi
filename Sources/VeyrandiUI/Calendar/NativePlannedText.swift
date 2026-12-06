@@ -89,11 +89,11 @@
         ) -> [(shown: String, spoken: String)]? {
             switch sum {
             case .hours(let hours):
-                return figures?.text(NativeFigure(.hours(hours), as: .cost)).map { [$0] }
+                let money = FigureEntry.sign(of: day.totals.map { ExactRational($0.amount) })
+                return figures?.text(FigureEntry(hours: hours, money: money, as: .cost)).map { [$0] }
             case .dated:
                 guard let today else { return nil }
-                let list = day.totals.map { NativeFigure(.dated($0, min(day.date, today)), as: .cost) }
-                return figures?.texts(list)
+                return figures?.texts(day.totals.map { FigureEntry($0, on: min(day.date, today), as: .cost) })
             }
         }
 

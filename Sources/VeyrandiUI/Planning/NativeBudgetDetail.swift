@@ -142,10 +142,8 @@
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                 } else if let time {
-                    let shown = Localizer(locale: locale).estimate(
-                        time, if: projection?.quantization.wasRounded == true)
-                    Text(verbatim: shown.shown).monospacedDigit().foregroundStyle(Color.primary)
-                        .accessibilityLabel(Text(verbatim: shown.spoken))
+                    Text(verbatim: time.shown).monospacedDigit().foregroundStyle(Color.primary)
+                        .accessibilityLabel(Text(verbatim: time.spoken))
                         .accessibilityIdentifier(identifier + ".value")
                 } else if let projection {
                     Text(
@@ -229,12 +227,23 @@
             spent: (shown: String, spoken: String), carry: (shown: String, spoken: String)?,
             remaining: (shown: String, spoken: String)
         )? {
-            guard let time, time.follows(result), let left = time.left, let remaining = result.remaining,
-                let spent = figures.text(NativeFigure(.hours(time.spent), as: .level)),
-                let rest = figures.text(NativeFigure(.hours(left), as: .level))
+            let rounded = { (value: ExactQuantity) in
+                NativeBudgetAnalysis.displayAmountIfAvailable(value)?.quantization.wasRounded == true
+            }
+            guard let time, let remaining = result.remaining,
+                let texts = figures.texts([
+                    FigureEntry(
+                        hours: time.spent, money: result.spending.value, as: .level,
+                        estimated: rounded(result.spending)),
+                    FigureEntry(
+                        hours: time.left, money: remaining.value, as: .level, estimated: rounded(remaining)),
+                ])
             else { return nil }
+            let (spent, rest) = (texts[0], texts[1])
             guard let carry = result.carry else { return (spent, nil, rest) }
-            if carry.value.isZero { return (spent, figures.text(NativeFigure(.hours(.zero), as: .level)), rest) }
+            if carry.value.isZero {
+                return (spent, figures.text(FigureEntry(hours: .zero, money: carry.value, as: .level)), rest)
+            }
             guard carry.value == remaining.value else { return nil }
             return (spent, rest, rest)
         }

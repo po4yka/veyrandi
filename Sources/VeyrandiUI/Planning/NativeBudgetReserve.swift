@@ -79,11 +79,14 @@
                 NativeFinancialDay.display(day.day)?.formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
             if let today = NativeFinancialDay.current(referenceDate),
                 let time = figures.basis.flatMap({ pace.shownTime(in: $0, today: today, after: day) }),
-                let total = figures.text(NativeFigure(.hours(time.spent), as: .level)),
+                let spent = figures.text(
+                    FigureEntry(
+                        hours: time.spent, money: day.cumulative.value, as: .level,
+                        estimated: day.cumulativeFigure.isEstimated, phrase: true)),
                 let margin = NativeBudgetPaceText.status(
-                    time.left, estimated: pace.margin(after: day)?.isEstimated == true, figures: figures)
+                    time.left, money: NativeBudgetPaceText.signed(pace.margin(after: day), over: day.isOver),
+                    estimated: pace.margin(after: day)?.isEstimated == true, figures: figures)
             {
-                let spent = localizer.estimate(total, if: day.cumulativeFigure.isEstimated, within: true)
                 return [date, spent.spoken, margin.spoken].joined(separator: ", ")
             }
             var parts = [date, NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale)]
@@ -200,7 +203,7 @@
                     LumenMoneyText(
                         money: spending.money, size: .row, estimated: spending.isEstimated,
                         time: figures.basis.flatMap { pace.shownTime(in: $0, today: today, after: day) }.flatMap {
-                            figures.text(NativeFigure(.hours($0.spending), as: .level))
+                            figures.text(FigureEntry(hours: $0.spending, money: day.spending.value, as: .level))
                         })
                 }
                 .font(.subheadline)

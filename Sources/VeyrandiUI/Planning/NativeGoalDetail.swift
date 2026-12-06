@@ -140,7 +140,9 @@
                     money(
                         "Unassigned pool", pool, identifier: "native.goal.unassigned",
                         rounded: evaluation?.poolIsEstimated == true,
-                        time: pool.flatMap { figures.text($0, on: cutoff, as: .level) })
+                        time: pool.flatMap {
+                            figures.text($0, on: cutoff, as: .level, estimated: evaluation?.poolIsEstimated == true)
+                        })
                 }
             } else {
                 Text.shell("Goal source inputs are incomplete.").foregroundStyle(Color.primary)
@@ -227,7 +229,7 @@
         @ViewBuilder private func moneyValue(_ value: Money?, rounded: Bool, time: FigureText?) -> some View {
             if hidden {
                 Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
-            } else if let time = time.map({ Localizer(locale: locale).estimate($0, if: rounded) }) {
+            } else if let time {
                 Text(verbatim: time.shown).monospacedDigit()
                     .foregroundStyle(Color.primary)
                     .accessibilityLabel(Text(verbatim: time.spoken))
@@ -255,16 +257,27 @@
         fileprivate func lifeTimes(_ source: NativeGoalSource) -> [String: FigureText] {
             guard let cutoff else { return [:] }
             let progress = completeProgress?.value
-            let amounts: [(String, Money?)] = [
-                ("native.goal.target", source.target.definition.target),
-                ("native.goal.monthly", Self.monthly(source)),
-                ("native.goal.reserve", source.target.definition.minimumReserve),
-                ("native.goal.funded", progress.flatMap { projection($0.funded)?.money }),
-                ("native.goal.needed", progress.flatMap { $0.needed.flatMap(projection)?.money }),
-                ("native.goal.overfunded", progress.flatMap { $0.overfunded.flatMap(projection)?.money }),
+            let rounded = { (value: ExactQuantity?) in
+                value.flatMap(projection)?.quantization.wasRounded == true || evaluation?.isEstimated == true
+            }
+            let amounts: [(String, Money?, Bool)] = [
+                ("native.goal.target", source.target.definition.target, false),
+                ("native.goal.monthly", Self.monthly(source), false),
+                ("native.goal.reserve", source.target.definition.minimumReserve, false),
+                ("native.goal.funded", progress.flatMap { projection($0.funded)?.money }, rounded(progress?.funded)),
+                (
+                    "native.goal.needed", progress.flatMap { $0.needed.flatMap(projection)?.money },
+                    rounded(progress.flatMap(\.needed))
+                ),
+                (
+                    "native.goal.overfunded", progress.flatMap { $0.overfunded.flatMap(projection)?.money },
+                    rounded(progress.flatMap(\.overfunded))
+                ),
             ]
-            let present = amounts.compactMap { id, money in money.map { (id, $0) } }
-            guard let texts = figures.texts(present.map { NativeFigure(.dated($0.1, cutoff), as: .level) })
+            let present = amounts.compactMap { id, money, rounded in money.map { (id, $0, rounded) } }
+            guard
+                let texts = figures.texts(
+                    present.map { FigureEntry($0.1, on: cutoff, as: .level, estimated: $0.2) })
             else { return [:] }
             return Dictionary(uniqueKeysWithValues: zip(present.map(\.0), texts))
         }

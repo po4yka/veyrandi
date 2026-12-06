@@ -29,11 +29,7 @@
                                 let amount = NativeAnalyticsText.amount(
                                     money, estimated: largest.isEstimated, signed: true, locale: locale)
                                 let time = hours?.contribution(largest, figures)?[2]
-                                let change =
-                                    time.map {
-                                        NativeAnalyticsText.approximate(
-                                            $0, estimated: largest.isEstimated, locale: locale)
-                                    } ?? (shown: amount, spoken: amount)
+                                let change = time ?? (shown: amount, spoken: amount)
                                 Text(verbatim: "\(name) \(change.shown)")
                                     .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                                     .accessibilityLabel(Text(verbatim: "\(name) \(change.spoken)"))
@@ -117,10 +113,9 @@
         private var difference: String? {
             guard !hidden, let report else { return nil }
             if let time = NativeAnalyticsHours.of(report, figures.basis)?.texts(
-                figures, money: (report.income, report.expense, report.difference))?[2]
+                figures, money: (report.income, report.expense, report.difference), estimated: report.estimate)?[2]
             {
-                let estimated = report.estimate.difference
-                return NativeAnalyticsText.approximate(time, estimated: estimated, locale: locale).shown
+                return time.shown
             }
             guard let money = OverviewPresentation.money(report.difference) else { return nil }
             return NativeAnalyticsText.amount(
@@ -128,18 +123,22 @@
         }
 
         private var leader: String? {
-            guard !hidden, let first = report?.categories.first, first.complete,
+            guard !hidden, let report, let first = report.categories.first, first.complete,
                 let money = OverviewPresentation.money(first.amount)
             else { return nil }
-            let name = first.name ?? Localizer(locale: locale)("Uncategorized")
-            if let report, let hours = NativeAnalyticsHours.of(report, figures.basis),
-                let spent = NativeLifeTime.follows(
-                    first.isOther ? nil : hours.categories[first.categoryID], first.amount.value),
-                let time = figures.text(NativeFigure(.hours(spent), as: .level))
+            let text = Localizer(locale: locale)
+            if let hours = NativeAnalyticsHours.of(report, figures.basis),
+                let top = figures.ranked(
+                    report.categories, hours: report.categories.map { $0.hours(in: hours.categories, among: []) }
+                )?.first,
+                let time = figures.text(
+                    FigureEntry(
+                        hours: top.time.hours, money: top.category.amount.value, as: .level,
+                        estimated: top.category.isEstimated))
             {
-                let amount = NativeAnalyticsText.approximate(time, estimated: first.isEstimated, locale: locale)
-                return "\(name) \(amount.shown)"
+                return "\(top.category.name ?? text("Uncategorized")) \(time.shown)"
             }
+            let name = first.name ?? text("Uncategorized")
             return "\(name) \(NativeAnalyticsText.amount(money, estimated: first.isEstimated, locale: locale))"
         }
 

@@ -180,16 +180,18 @@
         private func times(
             _ day: NativeBudgetPace.Day
         ) -> (spent: (shown: String, spoken: String), total: (shown: String, spoken: String))? {
-            let localizer = Localizer(locale: locale)
             guard let today = NativeFinancialDay.current(referenceDate),
                 let time = figures.basis.flatMap({ pace.shownTime(in: $0, today: today, after: day) }),
-                let spent = figures.text(NativeFigure(.hours(time.spending), as: .level)),
-                let total = figures.text(NativeFigure(.hours(time.spent), as: .level))
+                let texts = figures.texts([
+                    FigureEntry(
+                        hours: time.spending, money: day.spending.value, as: .level,
+                        estimated: NativeBudgetFigure(day.spending)?.isEstimated == true),
+                    FigureEntry(
+                        hours: time.spent, money: day.cumulative.value, as: .level,
+                        estimated: day.cumulativeFigure.isEstimated),
+                ])
             else { return nil }
-            return (
-                localizer.estimate(spent, if: NativeBudgetFigure(day.spending)?.isEstimated == true),
-                localizer.estimate(total, if: day.cumulativeFigure.isEstimated)
-            )
+            return (texts[0], texts[1])
         }
 
         private func row(_ day: NativeBudgetPace.Day) -> some View {

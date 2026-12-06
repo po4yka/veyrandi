@@ -43,11 +43,9 @@
 
         private var flowTimes: [(shown: String, spoken: String)]? {
             life?.hours.flatMap {
-                guard NativeAnalyticsHours.agree([$0.income, $0.spending], [story.income, story.spending]) else {
-                    return nil
-                }
-                return figures.texts([
-                    NativeFigure(.hours($0.income), as: .income), NativeFigure(.hours($0.spending), as: .level),
+                figures.texts([
+                    FigureEntry(hours: $0.income, money: story.income.value, as: .income),
+                    FigureEntry(hours: $0.spending, money: story.spending.value, as: .level),
                 ])
             }
         }
@@ -68,27 +66,28 @@
 
         private func categoryTime(_ top: NativeOverviewCategory) -> (shown: String, spoken: String)? {
             life?.hours.flatMap { hours in
-                NativeLifeTime.follows(hours.categories[top.categoryID], top.amount.value).flatMap {
-                    figures.text(NativeFigure(.hours($0), as: .cost))
-                }
+                figures.text(
+                    FigureEntry(
+                        hours: hours.categories[top.categoryID], money: top.amount.value, as: .cost,
+                        estimated: top.isEstimated))
             }
         }
 
         private var timeCategories: [NativeOverviewCategory]? {
-            guard figures.basis != nil, let hours = life?.hours else { return nil }
-            let shares = NativeOverviewCategory.inTime(
-                story.categories, hours: story.categories.map { hours.categories[$0.categoryID] })
+            guard let hours = life?.hours,
+                let ranked = figures.ranked(
+                    story.categories, hours: story.categories.map { hours.categories[$0.categoryID] })
+            else { return nil }
+            let shares = ranked.map(\.category)
             return shares.allSatisfy { $0.compactPercent != nil } ? shares : nil
         }
 
         private var weekTimes: [Int: (shown: String, spoken: String)]? {
             let covered = story.weeks.filter(\.covered)
-            guard let weeks = life?.hours?.weeks, weeks.count == covered.count,
-                NativeAnalyticsHours.agree(covered.map { weeks[$0.firstDay] }, covered.map(\.spending))
-            else { return nil }
-            let keys = weeks.keys.sorted()
-            return figures.texts(keys.map { NativeFigure(.hours(weeks[$0]), as: .level) })
-                .map { Dictionary(uniqueKeysWithValues: zip(keys, $0)) }
+            guard let weeks = life?.hours?.weeks, weeks.count == covered.count else { return nil }
+            return figures.texts(
+                covered.map { FigureEntry(hours: weeks[$0.firstDay], money: $0.spending.value, as: .level) }
+            ).map { Dictionary(uniqueKeysWithValues: zip(covered.map(\.firstDay), $0)) }
         }
 
         private func span(_ quantity: ExactQuantity, time: (shown: String, spoken: String)? = nil) -> Text {
@@ -210,7 +209,7 @@
                 NativeStoryShareStrip(categories: Array(categories.prefix(5)), locale: locale)
                 NativeStorySourceRow(
                     title: Text(verbatim: top.name ?? localizer("Uncategorized")),
-                    count: top.eventIDs.count, amount: top.amount, time: categoryTime(top))
+                    count: top.eventIDs.count, amount: top.amount, time: inTime ? categoryTime(top) : nil)
             }
         }
 

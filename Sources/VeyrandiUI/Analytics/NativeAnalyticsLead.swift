@@ -42,16 +42,14 @@
         @ViewBuilder private func figures(_ scope: NativeAnalyticsScope, today: FinancialDate) -> some View {
             if let report = session.report {
                 let block = NativeAnalyticsHours.of(report, figures.basis)?
-                    .spectrum(report.categories, total: report.expense, figures)
+                    .spectrum(
+                        report.categories, total: report.expense, estimated: report.estimate.expense, figures)
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("Expense").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                     LumenMoneyText(
                         money: OverviewPresentation.money(report.expense), currency: currency?.value?.reportingCurrency,
                         size: .hero, estimated: report.estimate.expense,
-                        time: block.map {
-                            NativeAnalyticsText.approximate(
-                                $0.total, estimated: report.estimate.expense, locale: locale)
-                        }
+                        time: block?.total
                     )
                     .accessibilityIdentifier("native.analytics.expense")
                     Text(
@@ -100,7 +98,11 @@
             NativeOverviewProjection.chartCategoriesIfAvailable(categories)
         }
 
-        private var groups: [NativeOverviewCategory] { Self.groups(categories) }
+        private var groups: [NativeOverviewCategory] {
+            let groups = Self.groups(categories)
+            guard let order = block?.order, order.count == groups.count else { return groups }
+            return order.compactMap { key in groups.first { $0.selectionKey == key } }
+        }
 
         private var state: LumenSpectrumState {
             let groups = groups
@@ -134,9 +136,7 @@
             _ category: NativeOverviewCategory, state: LumenSpectrumState
         ) -> LumenSpectrumPart<NativeOverviewCategoryKey> {
             let money = category.complete ? OverviewPresentation.money(category.amount) : nil
-            let time = block?.parts[category.selectionKey].map {
-                NativeAnalyticsText.approximate($0, estimated: category.isEstimated, locale: locale).shown
-            }
+            let time = block?.parts[category.selectionKey]?.shown
             let amount =
                 time
                 ?? money.map {
@@ -166,23 +166,37 @@
     }
 
     struct NativeAnalyticsWeekHours {
+        let comparison: NativeAnalyticsWeekComparison
         let first: NativeLifeTimeFlow
         let second: NativeLifeTimeFlow
 
         static func of(_ comparison: NativeAnalyticsWeekComparison, _ figures: FigureRenderer) -> Self? {
             guard let first = figures.basis?.expense(comparison.firstLife),
-                let second = figures.basis?.expense(comparison.secondLife),
-                NativeLifeTime.follows(
-                    NativeLifeTime.difference(second.expense, first.expense), comparison.change.value) != nil
+                let second = figures.basis?.expense(comparison.secondLife)
             else { return nil }
-            return .init(first: first, second: second)
+            return .init(comparison: comparison, first: first, second: second)
+        }
+
+        private var totalEntries: [FigureEntry] {
+            [
+                FigureEntry(
+                    hours: first.expense, money: comparison.firstTotal.value, as: .level,
+                    estimated: comparison.isEstimated),
+                FigureEntry(
+                    hours: second.expense, money: comparison.secondTotal.value, as: .level,
+                    estimated: comparison.isEstimated),
+                FigureEntry(
+                    hours: NativeLifeTime.difference(second.expense, first.expense), money: comparison.change.value,
+                    as: .cost, estimated: comparison.isEstimated),
+            ]
         }
 
         func totals(_ figures: FigureRenderer) -> [NativeLifeTimeValue]? {
-            figures.times([
-                NativeFigure(.hours(first.expense), as: .level), NativeFigure(.hours(second.expense), as: .level),
-                NativeFigure(.hours(NativeLifeTime.difference(second.expense, first.expense)), as: .cost),
-            ])
+            figures.values(totalEntries)
+        }
+
+        func totalTexts(_ figures: FigureRenderer) -> [(shown: String, spoken: String)]? {
+            figures.texts(totalEntries)
         }
 
         func contribution(
@@ -190,12 +204,12 @@
         ) -> [(shown: String, spoken: String)]? {
             let before = first.categories[row.categoryID] ?? .zero
             let after = second.categories[row.categoryID] ?? .zero
-            guard NativeLifeTime.follows(NativeLifeTime.difference(after, before), row.change.value) != nil else {
-                return nil
-            }
             return figures.texts([
-                NativeFigure(.hours(before), as: .level), NativeFigure(.hours(after), as: .level),
-                NativeFigure(.hours(NativeLifeTime.difference(after, before)), as: .change),
+                FigureEntry(hours: before, money: row.first.value, as: .level, estimated: row.isEstimated),
+                FigureEntry(hours: after, money: row.second.value, as: .level, estimated: row.isEstimated),
+                FigureEntry(
+                    hours: NativeLifeTime.difference(after, before), money: row.change.value, as: .change,
+                    estimated: row.isEstimated),
             ])
         }
     }
@@ -226,13 +240,6 @@
 
         static func amount(_ money: Money, estimated: Bool, signed: Bool = false, locale: Locale) -> String {
             (estimated ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(money, signed: signed)
-        }
-
-        static func approximate(
-            _ time: (shown: String, spoken: String), estimated: Bool, locale: Locale
-        ) -> (shown: String, spoken: String) {
-            guard estimated else { return time }
-            return ("≈\u{00A0}" + time.shown, Localizer(locale: locale)("About \(time.spoken)"))
         }
 
         static func sentence(

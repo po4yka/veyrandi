@@ -145,7 +145,7 @@
 
         @ViewBuilder private func planned(_ value: Money) -> some View {
             let today = NativeFinancialDay.current(referenceDate)
-            if let today, let time = figures.text(NativeFigure(.dated(value, today), as: .cost)) {
+            if let today, let time = figures.text(value, on: today, as: .cost) {
                 Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
             } else {
                 money(value)
@@ -155,15 +155,17 @@
         private func times(
             _ comparison: NativeSubscriptionYearComparison
         ) -> (last: (shown: String, spoken: String), change: (shown: String, spoken: String))? {
+            let last = figures.hours(spent: comparison.lastParts)
+            let next = figures.hours(comparison.next, on: NativeFinancialDay.current(referenceDate))
             guard
-                let block = figures.limit(
-                    comparison.next, on: NativeFinancialDay.current(referenceDate), spent: comparison.lastParts),
-                let money = comparison.change, let hours = NativeLifeTime.difference(block.limit, block.spent),
-                hours.isNegative == money.isNegative, hours.isZero == money.isZero,
-                let last = figures.text(NativeFigure(.hours(block.spent), as: .level)),
-                let change = figures.text(NativeFigure(.hours(hours), as: .change))
+                let texts = figures.texts([
+                    FigureEntry(hours: last, money: ExactRational(comparison.last.amount), as: .level),
+                    FigureEntry(
+                        hours: NativeLifeTime.difference(next, last),
+                        money: comparison.change.map { ExactRational($0.amount) }, as: .change),
+                ])
             else { return nil }
-            return (last, change)
+            return (texts[0], texts[1])
         }
 
         private func refresh() {

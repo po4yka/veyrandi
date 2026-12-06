@@ -295,7 +295,7 @@
         }
         @ViewBuilder private func figureText(_ value: Money, rounded: Bool = false) -> some View {
             let today = NativeFinancialDay.current(referenceDate)
-            if let today, let time = figures.text(NativeFigure(.dated(value, today), as: .level), estimated: rounded) {
+            if let today, let time = figures.text(value, on: today, as: .level, estimated: rounded) {
                 Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
             } else {
                 Text(verbatim: (rounded ? "≈ " : "") + Localizer(locale: locale).money(value)).monospacedDigit()
