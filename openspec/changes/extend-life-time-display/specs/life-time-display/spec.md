@@ -100,12 +100,17 @@ If the over or under state of a comparison block, or the sign or zero of its amo
 
 ### Requirement: Share in time
 
-In the life-time unit a share shown next to time figures SHALL be calculated from their time values, and SHALL keep its percent form.
+In the life-time unit a share shown next to time figures SHALL be calculated from their time values, and SHALL keep its percent form. Ranked rows and segments SHALL follow the time order in the life-time unit.
 
 #### Scenario: Category share after a pay change
 
 - **WHEN** the life-time unit is selected and a period has 3 days of Housing in a total of 4.3 days, while Housing is 52% of the money spending
 - **THEN** the Housing share shows 70%
+
+#### Scenario: Rank after a pay change
+
+- **WHEN** the life-time unit is selected, Food is 480 of money spending at 10 an hour and Housing is 520 at 20 an hour
+- **THEN** Food is ranked first with 48 hours, and Housing second with 26 hours
 
 ### Requirement: Basis of a future amount
 
