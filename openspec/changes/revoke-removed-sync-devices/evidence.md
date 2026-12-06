@@ -274,3 +274,75 @@ No UI test covers these screens, so no UI test ran. To observe each element, a D
 - The set of copies to join stays after the sheet closes without a removal, until a removal completes.
 - Owner questions: should the kit and the kit code use `privacySensitive()`, and should the removal sheet allow text selection of the kit (it does now, as the turn-on sheet does)?
 - No test covers the views; the logic tests cover `NativeSyncCare` only.
+
+## Task 5.1: final checks and review of the whole change (2026-12-06)
+
+Branch `claude/stoic-lehmann-573b4f`, on main at `b714f9260` (main with pull request 93). Logs are in `.local-output/revoke-final/` of the worktree `charming-maxwell-a9e829`. These logs are local and are not in Git.
+
+Task 5.1 stays open: `./tools/check.sh` did not run, because the disk of the Mac had less than the 15 GB that it needs (see "Checks that did not run").
+
+### Checks
+
+| Command | Revision | Exit | Log | Result |
+| --- | --- | --- | --- | --- |
+| `python3 tools/screen_text_lint.py --check` | `ad1065abb` | 0 | `screen-text-2.log` | Pass. |
+| `./tools/openspec.sh validate revoke-removed-sync-devices --strict --no-interactive` | `ad1065abb` | 0 | `openspec-2.log` | The change is valid. |
+| `mise exec -- ./tools/lint.sh` | `e36c1ca96` | 2 | `lint-2.log` | One line of `Mac/MacSyncCareView.swift` had 121 characters. Fixed in `ad1065abb`. |
+| `mise exec -- ./tools/lint.sh` | `ad1065abb` | 0 | `lint-3.log` | Pass. |
+| `BUILD_GATE_TIMEOUT=0 build-gate -- swift test --jobs 4 -Xswiftc -warnings-as-errors --filter 'NativeSyncCareTests\|NativeSyncRemovalRecoveryTests\|NativeSyncStopTests'` | `e36c1ca96` | 0 | `targeted-2.log` | 29 tests in 3 suites pass, with the 4 new tests. `ad1065abb` changes only a Mac file, which the package does not build. |
+| `BUILD_GATE_TIMEOUT=0 build-gate -- swift test --jobs 4 -Xswiftc -warnings-as-errors --filter 'Sync\|Sharing\|CryptoKit\|CloudKit\|NativeDataDeletionCopiesTests\|PersonalBook\|HistoryImport\|NativeLongevityBoundaryTests'` | `ad1065abb` | 1 | `sync-tests-3.log` | 2 issues: the guard for device IDs that are not in the list (see "Open findings"). The guard was reverted in `179237fa2`. |
+| The same sync package test command | `179237fa2` | 0 | `sync-tests-4.log` | 411 tests (28, 22, 332, and 29 per test bundle): all pass. |
+| `build-gate -- xcodebuild -project Veyrandi.xcodeproj -scheme VeyrandiMac -destination 'platform=macOS' -jobs 4 -derivedDataPath .local-output/mac-local VEYRANDI_MAC_ENTITLEMENTS=config/MacLocal.entitlements DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- SWIFT_TREAT_WARNINGS_AS_ERRORS=YES build-for-testing` | `179237fa2` | 0 | `mac-build.log` | TEST BUILD SUCCEEDED, warnings as errors. |
+
+### Checks that did not run
+
+- The first two runs of the sync package tests gave no result: one was stopped because sources changed during its build, and one (`sync-tests-2.log`, exit 1) stopped in the compiler with `error: other(28)` (no space left on the device).
+- `./tools/check.sh`: not started. The disk had between 0.1 and 16 GB free during this task, and 8 GB when the check was due; this check needs at least 15 GB (`summary-2.txt`).
+- The String Catalog tests (`CatalogTests`, `ShellCatalogTests`) run in `./tools/check.sh`, so they did not run. The one new Mac string has `ru`.
+
+### Independent review
+
+Four reviewer subagents read the code diff of pull requests 76, 78, 85, 88, and 93 in separate scopes: crypto, Keychain, vault, and transport; removal, resume, copies, upload, and download; stop, kit proof, entry, joining removal, and sharing; the screens, `NativeSyncCare`, and the Mac panel. Each stopped at its turn limit and reported from the parts it read; none of them read all test files. A `spec-verifier` mapped 96 of the 101 scenarios to a test of the same name; for the 5 others see "Scenarios".
+
+Fixed findings, with tests:
+
+- Major: a resume after the entry into the new copy deleted the old zone without a check of the new zone. When the removed device had deleted the new zone, no copy stayed in iCloud. The resume now writes the removal copy at each resume (decision 7 makes the new zone again) and enters only once. Test: `newZoneDeletedAfterTheEntryIsMadeAgainBeforeTheOldZoneIsDeleted`.
+- Major: on the Mac, the load task and the removal sheet were on a `Group`, so each row ran the load and presented the sheet. They are now on the form.
+- Major: `NativeSyncCare` skipped a load that came during an action, so the earlier copies and the other copies stayed stale. The skipped load now runs when the action ends. Test: `aLoadDuringAnActionRunsAfterTheAction`.
+- Minor: on the Mac, Cancel the removal, No, Delete the earlier copies, and Start again had no owner check. They now pass `MacOwnerCheck` ("change the sync of this book").
+
+Open findings (not fixed in this task):
+
+- Major, review: while a pending removal is not confirmed (the list or kit step), each sync returns the status and does nothing, with no error. The screens show the pending removal with Continue and Cancel. Decision 7 has no rule for this state.
+- Major, review: in the lost-copy state, `checkedZone` throws `cloudCopyRemoved` before the account key record and the zone scan, so a later grant stores no stop (decision 8). It fails closed: the device does not sync.
+- Major, review, design question: `zoneKeyRecord` maps `userDeletedZone` to `.noZone`, so a resume after step 6 and the end of turn on make a zone again that the person deleted in Settings. Decision 7 makes a missing new zone again; decision 14 says a device does not make a deleted zone again.
+- Minor: the answer "No" writes the vault without the stop before the account key record save; a save error other than `keyRecordChanged` starts no new sync state.
+- Minor: "Write the key records" fails with `damaged` while the key record in the default zone does not decode.
+- Minor: a left key record is matched by its salt only, not byte for byte (decision 8).
+- Minor: a held kit whose zone is gone gives `wrongRecoveryKit`, not `heldKit`.
+- Minor: "No" on another copy refuses the record that it reads at the answer, which can differ from the shown copy (fails toward refusal).
+- Minor: an abandoned turn on keeps a copy that was never written as the last copy; only "Start again" ends it.
+- Minor: "Delete iCloud copy" ends a pending removal without the kit mark of the pending kit.
+- Minor: a plain removal returns an earlier joining removal when it has no other copies.
+- Minor: `makeRemoval` accepts device IDs that are not in the list, so a selection of only such IDs makes a removal that removes nothing. A guard was tried (`e36c1ca96`) and reverted (`179237fa2`): `removalFromAnotherAccountListsNoDevice` and `removalOnADeviceThatDidNotReadAnEarlierRemoval` remove a device that is not listed on purpose (`sync-tests-3.log`, exit 1, 2 issues). A rule for this case needs a design decision.
+- Minor: sync off and Cancel fail with no network after the key is made, because the zone deletion comes first.
+- Minor: `disable()` reads the pending removal outside the engine queue, so it can race with the start of a removal.
+- Minor: `carryState` keeps the old copy target when the account identity is not known.
+- Minor: a failed delete of the old Keychain slot reports a vault write that is already done as failed; one undecodable slot hides the readable slot.
+- Minor: `dataZone` sets the cached active zone to each salt that it gets.
+- Minor: `NativeSyncCare.otherCopies` keeps copies that are gone, and `read()` keeps old values after an error.
+- Minor: after a failed `completeRemoval`, the sheet shows only Close; a swipe of the list step cancels the removal; Cancel at the kit step (Esc on the Mac) has no confirmation.
+- Nits: the device record in the new zone has an earlier date of entry than the vault; refusal digests have no length framing; record types are not checked at read; `NativeSyncOtherCopy` carries the kit bytes to the UI; `wroteKeyRecords` says `stopStored` with sync off; progress indicators have no label.
+
+### Scenarios
+
+- "Key that never arrives" and "Key that arrives later": `aRecordWithoutItsKeyHoldsTheChangeTokenForThreeSyncsOnly` covers both (the tests of today that task 1.5 keeps).
+- "Copy deleted and turned on again": new test `copyDeletedAndTurnedOnAgain`.
+- "Grant for another device": the crypto tests `aGrantOpensOnlyWithTheKeyOfItsDevice` and `aGrantForAnotherSyncIDDoesNotOpen` only.
+- "Removal confirmation states the limit": screen text; it belongs to task 4.1.
+- `parentListThatARemovedDeviceWritesAgain` checks the outcome and the salt only.
+
+### Not tested
+
+- Real iCloud accounts (task 2.4, deferred to the release).
+- Rendered screens: the render of task 4.1 belongs to the session "Render the device removal screens with a synthetic sync".
