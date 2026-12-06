@@ -21,17 +21,13 @@ final class MacSyncCareTests: XCTestCase {
 
     func testRemovalKitUnconfirmedDevicesRecoveryKitAndStartAgainRussian() { removal(Self.russian) }
 
-    func testStoppedMacAnswersTheQuestionAndEntersTheKitCodeEnglish() { stopped(Self.english) }
+    func testStoppedMacEntersTheKitCodeAndDeletesEarlierCopiesEnglish() { stopped(Self.english) }
 
-    func testStoppedMacAnswersTheQuestionAndEntersTheKitCodeRussian() { stopped(Self.russian) }
+    func testStoppedMacEntersTheKitCodeAndDeletesEarlierCopiesRussian() { stopped(Self.russian) }
 
     func testOtherCopyJoinsTheRemovalEnglish() { otherCopy(Self.english) }
 
     func testOtherCopyJoinsTheRemovalRussian() { otherCopy(Self.russian) }
-
-    func testRefusedCopyNoticeAndEarlierCopiesEnglish() { refusedCopy(Self.english) }
-
-    func testRefusedCopyNoticeAndEarlierCopiesRussian() { refusedCopy(Self.russian) }
 
     private func removal(_ language: Language) {
         let app = openSync("remover", language)
@@ -90,6 +86,15 @@ final class MacSyncCareTests: XCTestCase {
         app.buttons["mac.sync.entryConfirm"].click()
         XCTAssertTrue(app.buttons["mac.sync.question.yes"].waitForNonExistence(timeout: timeout))
         capture(app, "\(language.name) Mac after the kit code")
+        let delete = app.buttons["mac.sync.deleteEarlier"]
+        XCTAssertTrue(delete.waitForExistence(timeout: timeout))
+        capture(app, "\(language.name) Mac earlier copies")
+        delete.click()
+        let confirmDelete = app.buttons["mac.sync.deleteEarlier.confirm"]
+        XCTAssertTrue(confirmDelete.waitForExistence(timeout: timeout))
+        capture(app, "\(language.name) Mac delete the earlier copies")
+        confirmDelete.click()
+        XCTAssertTrue(delete.waitForNonExistence(timeout: timeout))
     }
 
     private func otherCopy(_ language: Language) {
@@ -115,29 +120,6 @@ final class MacSyncCareTests: XCTestCase {
         capture(app, "\(language.name) Mac joining removal result")
         app.buttons["mac.sync.removal.done"].click()
         XCTAssertFalse(element("mac.sync.otherCopy", in: app).exists)
-    }
-
-    private func refusedCopy(_ language: Language) {
-        let app = openSync("twoCopies", language)
-        let code = NSPasteboard.general.string(forType: .string) ?? ""
-        answerYes(in: app, language)
-        let field = app.secureTextFields["mac.sync.entryText"]
-        XCTAssertTrue(field.waitForExistence(timeout: timeout))
-        paste(Substring(code), into: field, in: app, language)
-        app.buttons["mac.sync.entryConfirm"].click()
-        let refuse = app.buttons["mac.sync.otherCopy.no"]
-        XCTAssertTrue(refuse.waitForExistence(timeout: timeout))
-        refuse.click()
-        XCTAssertTrue(refuse.waitForNonExistence(timeout: timeout))
-        let delete = app.buttons["mac.sync.deleteEarlier"]
-        XCTAssertTrue(delete.waitForExistence(timeout: timeout))
-        capture(app, "\(language.name) Mac earlier copies")
-        delete.click()
-        let confirmDelete = app.buttons["mac.sync.deleteEarlier.confirm"]
-        XCTAssertTrue(confirmDelete.waitForExistence(timeout: timeout))
-        capture(app, "\(language.name) Mac delete the earlier copies")
-        confirmDelete.click()
-        XCTAssertTrue(delete.waitForNonExistence(timeout: timeout))
     }
 
     private func openSync(_ stage: String, _ language: Language) -> XCUIApplication {

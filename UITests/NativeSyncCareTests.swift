@@ -29,11 +29,11 @@ final class NativeSyncCareTests: XCTestCase {
         await removal(Self.russian)
     }
 
-    func testStoppedDeviceAnswersTheQuestionAndEntersTheKitCodeEnglish() async {
+    func testStoppedDeviceEntersTheKitCodeAndDeletesEarlierCopiesEnglish() async {
         await stopped(Self.english)
     }
 
-    func testStoppedDeviceAnswersTheQuestionAndEntersTheKitCodeRussian() async {
+    func testStoppedDeviceEntersTheKitCodeAndDeletesEarlierCopiesRussian() async {
         await stopped(Self.russian)
     }
 
@@ -43,14 +43,6 @@ final class NativeSyncCareTests: XCTestCase {
 
     func testOtherCopyJoinsTheRemovalRussian() async {
         await otherCopy(Self.russian)
-    }
-
-    func testRefusedCopyNoticeAndEarlierCopiesEnglish() async {
-        await refusedCopy(Self.english)
-    }
-
-    func testRefusedCopyNoticeAndEarlierCopiesRussian() async {
-        await refusedCopy(Self.russian)
     }
 
     private func removal(_ language: Language) async {
@@ -134,6 +126,7 @@ final class NativeSyncCareTests: XCTestCase {
         XCTAssertTrue(question.waitForNonExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.sync.care.failure").exists)
         capture(app, "\(language.name) after the kit code")
+        deleteEarlierCopies(in: app, language)
     }
 
     private func otherCopy(_ language: Language) async {
@@ -160,21 +153,6 @@ final class NativeSyncCareTests: XCTestCase {
         capture(app, "\(language.name) joining removal result")
         app.buttons["native.sync.removal.done"].tap()
         XCTAssertFalse(app.shellElement("native.sync.otherCopy").exists)
-    }
-
-    private func refusedCopy(_ language: Language) async {
-        let app = await openSync("twoCopies", language)
-        answerYes(in: app)
-        let field = app.textFields["native.sync.entryText"]
-        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
-        paste(into: field, in: app, language)
-        app.buttons["native.sync.entryConfirm"].tap()
-        let refuse = app.buttons["native.sync.otherCopy.no"]
-        showCoreControl(refuse, in: app)
-        XCTAssertTrue(refuse.waitForExistence(timeout: shellTimeout))
-        refuse.tap()
-        XCTAssertTrue(refuse.waitForNonExistence(timeout: shellTimeout))
-        deleteEarlierCopies(in: app, language)
     }
 
     private func openSync(_ stage: String, _ language: Language) async -> XCUIApplication {

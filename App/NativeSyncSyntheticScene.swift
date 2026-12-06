@@ -48,10 +48,12 @@
             case .remover:
                 return nil
             case .bystander:
+                let earlier = await cloud.currentZone()
                 _ = try await peers[0].engine.startRemoval()
                 let made = try await peers[0].engine.makeRemoval(
                     removing: [try await peers[1].recordID()], grants: true)
                 _ = try await peers[0].engine.completeRemoval()
+                await cloud.restore(earlier)
                 await stop(engine)
                 return made.kitCode.text
             case .twoCopies:
@@ -138,6 +140,14 @@
         private func bucket(_ salt: Data?) -> Data { salt ?? dataSalt ?? Data() }
         private var hasZone: Bool { dataSalt.map { zones[$0] != nil } ?? true }
         private func holds(_ salt: Data?) -> Bool { salt.map { zones[$0] != nil } ?? hasZone }
+
+        func currentZone() -> (salt: Data, key: NativeSyncZoneKeyRecord?)? {
+            dataSalt.flatMap { salt in zones[salt].map { (salt, $0.key) } }
+        }
+        func restore(_ zone: (salt: Data, key: NativeSyncZoneKeyRecord?)?) {
+            guard let zone, zones[zone.salt] == nil else { return }
+            zones[zone.salt] = Zone(key: zone.key)
+        }
 
         func accountAvailable() -> Bool { true }
         func accountIdentity() -> String? { account }
