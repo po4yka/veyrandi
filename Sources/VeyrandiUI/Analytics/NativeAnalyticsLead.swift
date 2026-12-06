@@ -146,8 +146,12 @@
             return LumenSpectrumPart(
                 key: category.selectionKey, name: category.displayName(locale), amount: amount,
                 percent: state == .shares
-                    ? OverviewPresentation.percentage(category.compactPercent, locale: locale, compact: true) : nil,
-                weight: OverviewChartGeometry.number(category.amount.value) ?? 0,
+                    ? OverviewPresentation.percentage(
+                        block.map { $0.percents[category.selectionKey] } ?? category.compactPercent, locale: locale,
+                        compact: true)
+                    : nil,
+                weight: block?.hours[category.selectionKey].flatMap(OverviewChartGeometry.number)
+                    ?? OverviewChartGeometry.number(category.amount.value) ?? 0,
                 color: OverviewColors.category(category))
         }
 

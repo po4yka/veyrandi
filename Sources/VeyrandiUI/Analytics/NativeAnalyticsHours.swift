@@ -6,6 +6,8 @@
     struct NativeAnalyticsTimeBlock {
         let total: (shown: String, spoken: String)
         let parts: [NativeOverviewCategoryKey: (shown: String, spoken: String)]
+        var hours: [NativeOverviewCategoryKey: ExactRational] = [:]
+        var percents: [NativeOverviewCategoryKey: ExactDecimal] = [:]
     }
 
     struct NativeAnalyticsHours {
@@ -73,8 +75,19 @@
             let all = [expense] + parts
             guard Self.agree(all, [total] + shown.map(\.amount)) else { return nil }
             guard let texts = figures.texts(all.map { NativeFigure(.hours($0), as: .level) }) else { return nil }
-            let keyed = zip(shown.map(\.selectionKey), texts.dropFirst())
-            return NativeAnalyticsTimeBlock(total: texts[0], parts: Dictionary(keyed) { first, _ in first })
+            let keys = shown.map(\.selectionKey)
+            let values = parts.compactMap { $0 }
+            let complete = values.count == parts.count
+            var percents: [ExactDecimal]?
+            do {
+                percents = complete ? try NativeOverviewShares.allocate(values, scale: 0) : nil
+            } catch {
+                NativeFailureLog.record("analytics time shares", error)
+            }
+            return NativeAnalyticsTimeBlock(
+                total: texts[0], parts: Dictionary(zip(keys, texts.dropFirst())) { first, _ in first },
+                hours: complete ? Dictionary(zip(keys, values)) { first, _ in first } : [:],
+                percents: percents.map { Dictionary(zip(keys, $0)) { first, _ in first } } ?? [:])
         }
     }
 #endif

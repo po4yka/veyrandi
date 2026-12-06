@@ -1,8 +1,8 @@
 import Foundation
-import VeyrandiCore
+public import VeyrandiCore
 
-enum NativeOverviewShares {
-    static func allocate(_ weights: [ExactRational], scale: Int) throws -> [ExactDecimal]? {
+public enum NativeOverviewShares {
+    public static func allocate(_ weights: [ExactRational], scale: Int) throws -> [ExactDecimal]? {
         guard !weights.isEmpty, weights.allSatisfy({ !$0.isNegative }) else { return nil }
         let total = try weights.reduce(ExactRational.zero) { try $0.adding($1) }
         guard total.isPositive else { return nil }
