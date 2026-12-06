@@ -175,5 +175,5 @@ new copy accepts (design.md, decision 1).
 
 ## 5. Checks
 
-- [ ] 5.1 Run the sync package tests, the string checks, and `tools/check.sh` once; get an
+- [x] 5.1 Run the sync package tests, the string checks, and `tools/check.sh` once; get an
   independent review of the code diff; record the results in `evidence.md`.
