@@ -52,7 +52,7 @@ In the life-time unit a value that is not an amount of the person's money SHALL 
 
 ### Requirement: Time form of a figure
 
-In the life-time unit a figure SHALL keep the sentence, the label, and the sign of its money form, and only its value SHALL change to time. A figure with no equivalent SHALL show its money form. Hide amounts SHALL show the existing currency mask in each unit, and no time value SHALL be shown or spoken.
+In the life-time unit a figure SHALL keep the sentence, the label, and the sign of its money form, and only its value SHALL change to time. An estimated figure SHALL keep its estimate mark in time: the shown value starts with "≈" and the spoken value starts with "About". A caption of a time figure SHALL not name a currency code. A figure with no equivalent SHALL show its money form. Hide amounts SHALL show the existing currency mask in each unit, and no time value SHALL be shown or spoken.
 
 #### Scenario: Owed debt
 
@@ -83,6 +83,15 @@ A block that combines figures, such as a limit with its spending and the amount 
 
 - **WHEN** the life-time unit is selected and one figure of a goal block has no usable exchange quote
 - **THEN** each figure of the goal block shows money
+
+### Requirement: Block state follows money
+
+If the over or under state of a comparison block, or the sign of its amount left or of its change, in time differs from money, each figure of the block SHALL show money.
+
+#### Scenario: Over state differs in time
+
+- **WHEN** the life-time unit is selected, a monthly budget has a limit of 1,200, spending is 1,100 at 10 for each eligible hour, and the job pays 20 from today
+- **THEN** the budget shows money, because it is not over in money and its spending of 110 hours is over its limit of 60 hours
 
 ### Requirement: Basis of a future amount
 
