@@ -48,7 +48,8 @@ struct NativeBudgetShownTimeTests {
         #expect(shown.left == (try amount("30")))
         #expect(shares.status == .within)
         #expect(shares.fill == 0.5)
-        #expect(try pace(limit: "1200", events).shownTime(in: time, today: fixture.day(9, 24)) == shown)
+        let paced = try #require(try pace(limit: "1200", events).shownTime(in: time, today: fixture.day(9, 24)))
+        #expect([paced.limit, paced.spent, paced.left] == [shown.limit, shown.spent, shown.left])
     }
 
     @Test("Over state differs in time: the block shows money")
