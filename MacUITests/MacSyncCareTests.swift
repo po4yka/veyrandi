@@ -48,15 +48,6 @@ final class MacSyncCareTests: XCTestCase {
         XCTAssertTrue(element("mac.sync.unconfirmed", in: app).waitForExistence(timeout: timeout))
         assertSyncIDs(in: app, atLeast: 1)
         capture(app, "\(language.name) Mac devices that did not confirm")
-        let delete = app.buttons["mac.sync.deleteEarlier"]
-        XCTAssertTrue(delete.waitForExistence(timeout: timeout))
-        capture(app, "\(language.name) Mac earlier copies")
-        delete.click()
-        let confirmDelete = app.buttons["mac.sync.deleteEarlier.confirm"]
-        XCTAssertTrue(confirmDelete.waitForExistence(timeout: timeout))
-        capture(app, "\(language.name) Mac delete the earlier copies")
-        confirmDelete.click()
-        XCTAssertTrue(delete.waitForNonExistence(timeout: timeout))
 
         app.buttons["mac.sync.showKit"].click()
         let kitCode = element("mac.sync.kitCode", in: app)
@@ -120,6 +111,15 @@ final class MacSyncCareTests: XCTestCase {
         capture(app, "\(language.name) Mac joining removal result")
         app.buttons["mac.sync.removal.done"].click()
         XCTAssertFalse(element("mac.sync.otherCopy", in: app).exists)
+        let delete = app.buttons["mac.sync.deleteEarlier"]
+        XCTAssertTrue(delete.waitForExistence(timeout: timeout))
+        capture(app, "\(language.name) Mac earlier copies")
+        delete.click()
+        let confirmDelete = app.buttons["mac.sync.deleteEarlier.confirm"]
+        XCTAssertTrue(confirmDelete.waitForExistence(timeout: timeout))
+        capture(app, "\(language.name) Mac delete the earlier copies")
+        confirmDelete.click()
+        XCTAssertTrue(delete.waitForNonExistence(timeout: timeout))
     }
 
     private func openSync(_ stage: String, _ language: Language) -> XCUIApplication {

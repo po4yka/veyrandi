@@ -71,7 +71,6 @@ final class NativeSyncCareTests: XCTestCase {
         XCTAssertTrue(unconfirmed.waitForExistence(timeout: shellTimeout))
         assertSyncIDs(in: app, atLeast: 1)
         capture(app, "\(language.name) devices that did not confirm")
-        deleteEarlierCopies(in: app, language)
 
         let showKit = app.buttons["native.sync.showKit"]
         showCoreControl(showKit, in: app, searchUpward: true)
@@ -151,6 +150,7 @@ final class NativeSyncCareTests: XCTestCase {
         capture(app, "\(language.name) joining removal result")
         app.buttons["native.sync.removal.done"].tap()
         XCTAssertFalse(app.shellElement("native.sync.otherCopy").exists)
+        deleteEarlierCopies(in: app, language)
     }
 
     private func openSync(_ stage: String, _ language: Language) async -> XCUIApplication {
