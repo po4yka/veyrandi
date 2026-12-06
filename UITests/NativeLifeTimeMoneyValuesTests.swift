@@ -48,6 +48,40 @@ final class NativeLifeTimeMoneyValuesTests: XCTestCase {
         attach("Repayment review in the life-time unit", app)
     }
 
+    func testRepaymentScenarioReviewKeepsMoneyInItsSchedule() async {
+        let book = NativeTestBook(currency: "EUR").account("Debt source", opening: "500")
+            .debt("Car loan", principal: "9600")
+        let app = launchPreparedShell(book, ShellLaunch.english + ["-native-test-pay-rate", "20", "EUR"])
+        selectUnit("time", in: app)
+        shellTabButton(.capital, in: app).tap()
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.row.")).firstMatch
+        lifeReveal(row, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        row.tap()
+        let more = app.buttons["native.debt.more"]
+        XCTAssertTrue(more.waitForExistence(timeout: shellTimeout))
+        more.tap()
+        let scenario = app.buttons["Run a repayment scenario"].firstMatch
+        XCTAssertTrue(scenario.waitForExistence(timeout: shellTimeout))
+        scenario.tap()
+        let budget = app.textFields["native.debt.payoff.budget"]
+        XCTAssertTrue(budget.waitForExistence(timeout: shellTimeout))
+        budget.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+        budget.typeText("500")
+        let review = app.buttons["native.debt.payoff.review"]
+        let ready = await waitForNativeAction(review, in: app)
+        XCTAssertTrue(ready)
+        guard ready else { return }
+        review.tap()
+        let payment = app.descendants(matching: .any).matching(identifier: "native.debt.payoff.row").firstMatch
+        lifeReveal(payment, in: app, inSheet: true)
+        XCTAssertTrue(payment.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(payment.label.contains("€500.00"), payment.label)
+        XCTAssertFalse(lifeTime.evaluate(with: payment), payment.label)
+        attach("Repayment scenario schedule in the life-time unit", app)
+    }
+
     private func selectUnit(_ unit: String, in app: XCUIApplication) {
         let control = app.buttons["shell.unitSwitch.\(unit)"]
         XCTAssertTrue(control.waitForExistence(timeout: shellTimeout))

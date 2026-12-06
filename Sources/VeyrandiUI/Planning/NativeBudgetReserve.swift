@@ -76,7 +76,7 @@
             guard let day else { return NativeBudgetPaceText.summary(pace, locale: locale) }
             let date =
                 NativeFinancialDay.display(day.day)?.formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
-            if let time = figures.basis.flatMap({ pace.time(in: $0, today: pace.today ?? pace.period.end) }),
+            if let time = figures.basis.flatMap({ pace.shownTime(in: $0, today: pace.today ?? pace.period.end) }),
                 let index = pace.days.firstIndex(of: day), time.cumulative.indices.contains(index),
                 let total = figures.text(NativeFigure(.hours(time.cumulative[index]), as: .level)),
                 let left = time.left(after: index), left.isNegative == day.isOver,

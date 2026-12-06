@@ -35,6 +35,24 @@ extension Localizer {
         }
     }
 
+    func lifeTimeLimit(_ value: NativeLifeTimeValue) -> String {
+        let decimal = value.number.decimalValue
+        let magnitude = decimal.magnitude
+        let count = NSDecimalNumber(decimal: magnitude).intValue
+        let sign = decimal < 0 ? "\u{2212}" : ""
+        guard Decimal(count) == magnitude else {
+            let number = magnitude.formatted(.number.locale(locale).precision(.fractionLength(0...1)))
+            let days = value.unit == .days
+            return sign
+                + (days ? self("life.limit.days.fraction \(number)") : self("life.limit.hours.fraction \(number)"))
+        }
+        switch value.unit {
+        case .minutes: return sign + self("life.limit.minutes \(count)")
+        case .hours: return sign + self("life.limit.hours \(count)")
+        case .days: return sign + self("life.limit.days \(count)")
+        }
+    }
+
     func figure(_ value: NativeLifeTimeValue, as meaning: NativeFigure.Meaning) -> (shown: String, spoken: String) {
         switch meaning {
         case .cost:

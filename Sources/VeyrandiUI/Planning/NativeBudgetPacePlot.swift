@@ -251,7 +251,7 @@
 
         init?(pace: NativeBudgetPace, basis: NativeLifeTime?) {
             guard let basis, let moneyLimit = pace.limit?.plotted,
-                let time = pace.time(in: basis, today: pace.today ?? pace.period.end),
+                let time = pace.shownTime(in: basis, today: pace.today ?? pace.period.end),
                 let limitHours = OverviewChartGeometry.number(time.limit)
             else { return nil }
             let hours = time.cumulative.compactMap(OverviewChartGeometry.number)
