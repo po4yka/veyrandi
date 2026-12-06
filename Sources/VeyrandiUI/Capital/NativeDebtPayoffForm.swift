@@ -79,7 +79,7 @@
                 }
             }
             if !hidden {
-                NativeDebtPayoffSchedule(payoff: prepared.payoff)
+                NativeDebtPayoffSchedule(payoff: prepared.payoff, keepsMoney: true)
             }
         }
 
@@ -110,11 +110,14 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
         let payoff: RetainedDebtPayoff
+        var keepsMoney = false
 
         var body: some View {
             Section {
                 ForEach(Array(payoff.rows.enumerated()), id: \.offset) { _, row in
-                    let time = figures.text(row.total, on: NativeFinancialDay.current(referenceDate), as: .cost)
+                    let time =
+                        keepsMoney
+                        ? nil : figures.text(row.total, on: NativeFinancialDay.current(referenceDate), as: .cost)
                     LabeledContent {
                         Text(verbatim: time?.shown ?? Localizer(locale: locale).money(row.total)).monospacedDigit()
                             .foregroundStyle(Color.primary)

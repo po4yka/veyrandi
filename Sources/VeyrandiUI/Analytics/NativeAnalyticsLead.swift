@@ -200,7 +200,7 @@
 
         func texts(_ figures: FigureRenderer) -> [(shown: String, spoken: String)]? {
             figures.texts([
-                NativeFigure(.hours(income), as: .income), NativeFigure(.hours(expense), as: .cost),
+                NativeFigure(.hours(income), as: .income), NativeFigure(.hours(expense), as: .level),
                 NativeFigure(.hours(difference), as: .change),
             ])
         }
@@ -213,7 +213,7 @@
             let other = rest.isEmpty ? nil : rest.reduce(ExactRational?.some(.zero)) { NativeLifeTime.sum($0, $1) }
             let parts = shown.map { $0.isOther ? other : self.categories[$0.categoryID] }
             let all = [expense] + parts
-            guard let texts = figures.texts(all.map { NativeFigure(.hours($0), as: .cost) }) else { return nil }
+            guard let texts = figures.texts(all.map { NativeFigure(.hours($0), as: .level) }) else { return nil }
             let keyed = zip(shown.map(\.selectionKey), texts.dropFirst())
             return NativeAnalyticsTimeBlock(total: texts[0], parts: Dictionary(keyed) { first, _ in first })
         }
@@ -225,14 +225,16 @@
 
         static func of(_ comparison: NativeAnalyticsWeekComparison, _ figures: FigureRenderer) -> Self? {
             guard let first = figures.basis?.expense(comparison.firstLife),
-                let second = figures.basis?.expense(comparison.secondLife)
+                let second = figures.basis?.expense(comparison.secondLife),
+                NativeLifeTime.follows(
+                    NativeLifeTime.difference(second.expense, first.expense), comparison.change.value) != nil
             else { return nil }
             return .init(first: first, second: second)
         }
 
         func totals(_ figures: FigureRenderer) -> [NativeLifeTimeValue]? {
             figures.times([
-                NativeFigure(.hours(first.expense), as: .cost), NativeFigure(.hours(second.expense), as: .cost),
+                NativeFigure(.hours(first.expense), as: .level), NativeFigure(.hours(second.expense), as: .level),
                 NativeFigure(.hours(NativeLifeTime.difference(second.expense, first.expense)), as: .cost),
             ])
         }
@@ -242,8 +244,11 @@
         ) -> [(shown: String, spoken: String)]? {
             let before = first.categories[row.categoryID] ?? .zero
             let after = second.categories[row.categoryID] ?? .zero
+            guard NativeLifeTime.follows(NativeLifeTime.difference(after, before), row.change.value) != nil else {
+                return nil
+            }
             return figures.texts([
-                NativeFigure(.hours(before), as: .cost), NativeFigure(.hours(after), as: .cost),
+                NativeFigure(.hours(before), as: .level), NativeFigure(.hours(after), as: .level),
                 NativeFigure(.hours(NativeLifeTime.difference(after, before)), as: .change),
             ])
         }

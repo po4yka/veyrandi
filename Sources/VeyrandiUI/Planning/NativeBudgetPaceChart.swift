@@ -30,7 +30,8 @@
             NativeChartReadout(
                 label: Text.shell("Spent"), money: pace.spent?.money, estimated: pace.spent?.isEstimated ?? false,
                 time: hours.flatMap { figures.text(NativeFigure(.hours($0.time.spent), as: .level)) },
-                caption: OverviewPresentation.period(pace.period, locale: locale) + " · " + pace.currency.code
+                caption: OverviewPresentation.period(pace.period, locale: locale)
+                    + (hours == nil ? " · " + pace.currency.code : "")
             ) {
                 parts
             }
@@ -62,24 +63,15 @@
         }
 
         @ViewBuilder private func timeParts(_ hours: NativeBudgetPaceHours) -> some View {
-            if let left = hours.time.left {
-                let isOver = left.isNegative
-                let magnitude = isOver ? NativeLifeTime.difference(.zero, left) : left
-                if let text = figures.text(NativeFigure(.hours(magnitude), as: .level)) {
-                    let localizer = Localizer(locale: locale)
-                    HStack(spacing: 8) {
-                        if isOver {
-                            Image(systemName: "exclamationmark.circle")
-                                .foregroundStyle(OverviewColors(palette: palette).negative).accessibilityHidden(true)
-                        }
-                        Text(verbatim: isOver ? localizer("Over \(text.shown)") : localizer("\(text.shown) left"))
-                            .accessibilityLabel(
-                                Text(
-                                    verbatim: isOver
-                                        ? localizer("Over \(text.spoken)") : localizer("\(text.spoken) left")))
+            if let text = NativeBudgetPaceText.status(hours.time.left, figures: figures) {
+                HStack(spacing: 8) {
+                    if hours.time.left?.isNegative == true {
+                        Image(systemName: "exclamationmark.circle")
+                            .foregroundStyle(OverviewColors(palette: palette).negative).accessibilityHidden(true)
                     }
-                    .font(.subheadline).foregroundStyle(Color.primary)
+                    Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
                 }
+                .font(.subheadline).foregroundStyle(Color.primary)
             }
         }
     }

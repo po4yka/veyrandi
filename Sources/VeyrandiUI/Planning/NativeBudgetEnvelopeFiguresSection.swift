@@ -24,18 +24,19 @@
             return (period, rows, today)
         }
 
+        private func rowTimes(
+            _ figures: (period: BudgetPeriod, rows: [NativeBudgetEnvelopeFigures], today: FinancialDate)
+        ) -> [EntityID<BudgetRule>: NativeBudgetTime] {
+            guard let basis = lifeFigures.basis, let read = ledger.financialRead else { return [:] }
+            return NativeBudgetEnvelopeAnalysis.times(
+                plan, rows: figures.rows, at: (read, figures.today, currency?.value?.activeRates ?? []), in: basis)
+        }
+
         var body: some View {
             if let figures {
+                let times = rowTimes(figures)
                 Section {
-                    if let sentence = mostOver(figures.rows).flatMap(sentence) {
-                        SummarySentence(chip: sentence.chip, trailing: ".", size: .card) { chip in
-                            let over = lifeFigures.text(NativeFigure(.dated(sentence.over, figures.today), as: .level))
-                            let amount = Text(verbatim: over?.spoken ?? Localizer(locale: locale).money(sentence.over))
-                                .foregroundStyle(Color.primary)
-                            return Text("Over by \(amount) in \(chip).", bundle: VeyrandiTypography.localizationBundle)
-                        }
-                        .accessibilityIdentifier("native.budget.sentence")
-                    }
+                    overSentence(figures.rows, times: times)
                     if !hidden, let worst = mostOver(figures.rows) {
                         Button {
                             open(worst, figures)
@@ -53,7 +54,7 @@
                     ForEach(figures.rows, id: \.ruleID) { row in
                         HStack(spacing: 12) {
                             NativeEntityMark(identity: identity(row))
-                            status(row, today: figures.today).frame(maxWidth: .infinity, alignment: .leading)
+                            status(row, time: times[row.ruleID]).frame(maxWidth: .infinity, alignment: .leading)
                             if !hidden, row.isOver {
                                 Button {
                                     open(row, figures)
@@ -72,6 +73,21 @@
             }
         }
 
+        @ViewBuilder private func overSentence(
+            _ rows: [NativeBudgetEnvelopeFigures], times: [EntityID<BudgetRule>: NativeBudgetTime]
+        ) -> some View {
+            if let worst = mostOver(rows), let sentence = sentence(worst) {
+                let left = times[worst.ruleID]?.left
+                let over = lifeFigures.text(NativeFigure(.hours(NativeLifeTime.difference(.zero, left)), as: .level))
+                SummarySentence(chip: sentence.chip, trailing: ".", size: .card) { chip in
+                    let amount = Text(verbatim: over?.spoken ?? Localizer(locale: locale).money(sentence.over))
+                        .foregroundStyle(Color.primary)
+                    return Text("Over by \(amount) in \(chip).", bundle: VeyrandiTypography.localizationBundle)
+                }
+                .accessibilityIdentifier("native.budget.sentence")
+            }
+        }
+
         private func stored(_ id: EntityID<VeyrandiCore.Category>) -> VeyrandiCore.Category? {
             ledger.book?.catalog.categories.first { $0.id == id }
         }
@@ -87,7 +103,7 @@
                 color: OverviewColors.category(stored(row.categoryID)?.color), hidden: hidden)
         }
 
-        private func status(_ row: NativeBudgetEnvelopeFigures, today: FinancialDate) -> some View {
+        private func status(_ row: NativeBudgetEnvelopeFigures, time: NativeBudgetTime?) -> some View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: row.name).foregroundStyle(Color.primary)
                 Group {
@@ -95,14 +111,10 @@
                         Text.shell("Amounts are hidden")
                     } else if let remaining = row.remaining {
                         let localizer = Localizer(locale: locale)
-                        if row.isOver, let over = row.overAmount {
-                            if let time = lifeFigures.text(NativeFigure(.dated(over, today), as: .level)) {
-                                Text.shell("Over \(time.shown)").accessibilityLabel(Text.shell("Over \(time.spoken)"))
-                            } else {
-                                Text.shell("Over \(localizer.money(over))")
-                            }
-                        } else if let time = lifeFigures.text(NativeFigure(.dated(remaining, today), as: .level)) {
-                            Text.shell("\(time.shown) left").accessibilityLabel(Text.shell("\(time.spoken) left"))
+                        if let text = NativeBudgetPaceText.status(time?.left, figures: lifeFigures) {
+                            Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
+                        } else if row.isOver, let over = row.overAmount {
+                            Text.shell("Over \(localizer.money(over))")
                         } else {
                             Text.shell("\(localizer.money(remaining)) left")
                         }

@@ -56,6 +56,11 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
+        @Figures private var figures
+
+        private var time: (shown: String, spoken: String)? {
+            NativeBudgetPaceText.status(shares.time?.left, figures: figures)
+        }
 
         var body: some View {
             if !hidden {
@@ -67,19 +72,25 @@
             switch shares.status {
             case .within:
                 if let remaining = shares.remaining {
-                    Text(verbatim: NativeBudgetPaceText.left(remaining, locale: locale)).monospacedDigit()
+                    Text(verbatim: time?.shown ?? NativeBudgetPaceText.left(remaining, locale: locale))
+                        .monospacedDigit()
                         .accessibilityLabel(
-                            Text(verbatim: NativeBudgetPaceText.left(remaining, locale: locale, spoken: true)))
+                            Text(
+                                verbatim: time?.spoken
+                                    ?? NativeBudgetPaceText.left(remaining, locale: locale, spoken: true)))
                 }
             case .over:
                 if let overBy = shares.overBy {
                     HStack(spacing: 4) {
                         Image(systemName: "exclamationmark.circle")
                             .foregroundStyle(OverviewColors(palette: palette).negative).accessibilityHidden(true)
-                        Text(verbatim: NativeBudgetPaceText.over(overBy, locale: locale)).monospacedDigit()
+                        Text(verbatim: time?.shown ?? NativeBudgetPaceText.over(overBy, locale: locale))
+                            .monospacedDigit()
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(verbatim: NativeBudgetPaceText.over(overBy, locale: locale, spoken: true)))
+                    .accessibilityLabel(
+                        Text(
+                            verbatim: time?.spoken ?? NativeBudgetPaceText.over(overBy, locale: locale, spoken: true)))
                 }
             case .incomplete:
                 Text.shell("Budget source inputs are incomplete.")

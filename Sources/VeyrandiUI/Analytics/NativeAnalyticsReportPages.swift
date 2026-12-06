@@ -225,7 +225,7 @@
                     money: OverviewPresentation.money(total), estimated: estimated,
                     time: time.map {
                         NativeAnalyticsText.approximate(
-                            Localizer(locale: locale).figure($0, as: .cost), estimated: estimated, locale: locale)
+                            Localizer(locale: locale).figure($0, as: .level), estimated: estimated, locale: locale)
                     })
             } label: {
                 Text(verbatim: OverviewPresentation.period(period, locale: locale))
