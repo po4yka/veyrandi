@@ -64,7 +64,8 @@ struct MacSyncCareView: View {
         LabeledContent("Stops of this device", value: question.stops.formatted())
         HStack {
             Button("Yes") { answering = true }.accessibilityLabel(Text("Yes, I removed a device or replaced the copy"))
-            Button("No") { changing { await care.answerNo() } }.accessibilityLabel(Text("No, I did not remove a device"))
+            Button("No") { changing { await care.answerNo() } }
+                .accessibilityLabel(Text("No, I did not remove a device"))
         }
         Text(
             """
