@@ -88,8 +88,11 @@ struct NativeOverviewSampleDatasetTests {
             trip: trip, read: seeded.read, today: sample.referenceDate)
         #expect(tripResult.spent?.money == (try Money("48.03", currency: .eur)))
         let work = try #require(seeded.state.workInsight)
+        let resolved = try NativeWorkComparison.resolve(
+            work, jobs: [], plans: [], book: seeded.read.ledger, read: seeded.read
+        ).get()
         #expect(
-            try work.calculate(read: seeded.read, cutoff: sample.referenceDate).value?.workHours
+            try resolved.calculate(read: seeded.read, cutoff: sample.referenceDate)?.workHours
                 == ExactRational(try ExactDecimal("80")))
         let edited = try seeded.state.replacing(blocks: [])
         let accepted = try await store.save(edited, expectedRevision: seeded.state.revision)

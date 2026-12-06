@@ -191,8 +191,8 @@ struct OverviewContentSessionFixture {
         let day = try FinancialDate(year: 2026, month: 10, day: 15)
         let period = try FinancialDateRange(start: day, end: day)
         work = try .init(
-            name: "Synthetic laptop", cost: Money("100", currency: .eur), netPay: Money("1000", currency: .eur),
-            paidHours: ExactDecimal("160"), period: period)
+            cost: .price(name: "Synthetic laptop", amount: Money("100", currency: .eur)),
+            earnings: .entered(netPay: Money("1000", currency: .eur), paidHours: ExactDecimal("160")), period: period)
         trip = try .init(
             definition: .init(name: "Synthetic trip", kind: .trip, dates: period, budget: Money("500", currency: .eur)))
         read = try .init(
