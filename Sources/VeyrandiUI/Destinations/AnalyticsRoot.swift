@@ -7,6 +7,7 @@
         @Environment(\.nativeAnalytics) private var analytics
         @Environment(ShellState.self) private var shell
         @Environment(NativeLedgerSession.self) private var ledger
+        @Figures private var figures
 
         var body: some View {
             List {
@@ -20,7 +21,8 @@
                             }
                             Section {
                                 NativeOverviewCategoryBreakdown(
-                                    categories: report.categories, fullList: true
+                                    categories: report.categories, fullList: true,
+                                    life: figures.basis.map { $0.expense(report.life)?.categories ?? [:] }
                                 ) { .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: false)) }
                             }
                         }

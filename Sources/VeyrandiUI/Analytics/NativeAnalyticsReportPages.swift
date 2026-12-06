@@ -173,15 +173,23 @@
         let comparison: NativeAnalyticsWeekComparison?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Figures private var figures
 
         var body: some View {
             LumenList {
                 if let comparison, !hidden {
+                    let hours = NativeAnalyticsWeekHours.of(comparison, figures)
+                    let totals = hours?.totals(figures)
                     Section {
-                        Text(verbatim: NativeAnalyticsText.sentence(comparison, locale: locale))
+                        let sentence = NativeAnalyticsText.sentence(comparison, change: totals?[2], locale: locale)
+                        Text(verbatim: sentence.shown).accessibilityLabel(Text(verbatim: sentence.spoken))
                         if comparison.holdsImported { NativeImportedHistoryLine() }
-                        week(comparison.first, comparison.firstTotal, estimated: comparison.isEstimated)
-                        week(comparison.second, comparison.secondTotal, estimated: comparison.isEstimated)
+                        week(
+                            comparison.first, comparison.firstTotal, estimated: comparison.isEstimated,
+                            time: totals?[0])
+                        week(
+                            comparison.second, comparison.secondTotal, estimated: comparison.isEstimated,
+                            time: totals?[1])
                         Text.shell("Net expense of two complete weeks, by financial date.")
                             .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     }
@@ -190,7 +198,7 @@
                             NavigationLink(
                                 value: ShellRoute.analytics(.comparisonCategory(categoryID: row.categoryID?.rawValue))
                             ) {
-                                contribution(row)
+                                contribution(row, time: hours?.contribution(row, figures))
                             }
                         }
                     } header: {
@@ -209,25 +217,40 @@
             .navigationTitle(Text.shell("Week over week")).toolbarTitleDisplayMode(.inline)
         }
 
-        private func week(_ period: FinancialDateRange, _ total: ExactQuantity, estimated: Bool) -> some View {
+        private func week(
+            _ period: FinancialDateRange, _ total: ExactQuantity, estimated: Bool, time: NativeLifeTimeValue?
+        ) -> some View {
             LabeledContent {
-                OverviewAmount(money: OverviewPresentation.money(total), estimated: estimated)
+                OverviewAmount(
+                    money: OverviewPresentation.money(total), estimated: estimated,
+                    time: time.map {
+                        NativeAnalyticsText.approximate(
+                            Localizer(locale: locale).figure($0, as: .cost), estimated: estimated, locale: locale)
+                    })
             } label: {
                 Text(verbatim: OverviewPresentation.period(period, locale: locale))
             }
         }
 
-        private func contribution(_ row: NativeAnalyticsContribution) -> some View {
+        private func contribution(
+            _ row: NativeAnalyticsContribution, time: [(shown: String, spoken: String)]?
+        ) -> some View {
             let localizer = Localizer(locale: locale)
-            let figures = [row.first, row.second].compactMap(OverviewPresentation.money).map {
+            let time = time?.map { NativeAnalyticsText.approximate($0, estimated: row.isEstimated, locale: locale) }
+            let money = [row.first, row.second].compactMap(OverviewPresentation.money).map {
                 NativeAnalyticsText.amount($0, estimated: row.isEstimated, locale: locale)
             }
+            let shown = time?.prefix(2).map(\.shown) ?? money
+            let spoken = time?.prefix(2).map(\.spoken) ?? money
             return LabeledContent {
-                OverviewAmount(money: OverviewPresentation.money(row.change), signed: true, estimated: row.isEstimated)
+                OverviewAmount(
+                    money: OverviewPresentation.money(row.change), signed: true, estimated: row.isEstimated,
+                    time: time?[2])
             } label: {
                 Text(verbatim: row.name ?? localizer("Uncategorized"))
-                Text(verbatim: figures.joined(separator: " → "))
+                Text(verbatim: shown.joined(separator: " → "))
                     .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    .accessibilityLabel(Text(verbatim: spoken.joined(separator: " → ")))
             }
         }
     }

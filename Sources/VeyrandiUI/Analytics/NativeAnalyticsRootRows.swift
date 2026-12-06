@@ -8,8 +8,10 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Figures private var figures
 
         var body: some View {
+            let hours = NativeAnalyticsWeekHours.of(comparison, figures)
             Section {
                 NavigationLink(value: ShellRoute.analytics(.weekOverWeek)) {
                     VStack(alignment: .leading, spacing: 6) {
@@ -17,15 +19,24 @@
                         if hidden {
                             Text.shell("Amounts are hidden")
                         } else {
-                            Text(verbatim: NativeAnalyticsText.sentence(comparison, locale: locale))
+                            let sentence = NativeAnalyticsText.sentence(
+                                comparison, change: hours?.totals(figures)?[2], locale: locale)
+                            Text(verbatim: sentence.shown).accessibilityLabel(Text(verbatim: sentence.spoken))
                             if let largest = comparison.contributions.first,
                                 let money = OverviewPresentation.money(largest.change)
                             {
                                 let name = largest.name ?? Localizer(locale: locale)("Uncategorized")
-                                let change = NativeAnalyticsText.amount(
+                                let amount = NativeAnalyticsText.amount(
                                     money, estimated: largest.isEstimated, signed: true, locale: locale)
-                                Text(verbatim: "\(name) \(change)")
+                                let time = hours?.contribution(largest, figures)?[2]
+                                let change =
+                                    time.map {
+                                        NativeAnalyticsText.approximate(
+                                            $0, estimated: largest.isEstimated, locale: locale)
+                                    } ?? (shown: amount, spoken: amount)
+                                Text(verbatim: "\(name) \(change.shown)")
                                     .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                                    .accessibilityLabel(Text(verbatim: "\(name) \(change.spoken)"))
                             }
                         }
                     }

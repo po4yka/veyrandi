@@ -98,6 +98,7 @@ public struct NativeAnalyticsAccountRow: Hashable, Sendable {
     public let expense: ExactQuantity?
     public let isEstimated: Bool
     public let events: [EntityID<LedgerEvent>]
+    public let life: NativeLifeTimeReportParts
 }
 
 public struct NativeAnalyticsContribution: Hashable, Sendable {
@@ -119,6 +120,8 @@ public struct NativeAnalyticsWeekComparison: Hashable, Sendable {
     public let contributions: [NativeAnalyticsContribution]
     public let isEstimated: Bool
     public let holdsImported: Bool
+    public let firstLife: NativeLifeTimeReportParts
+    public let secondLife: NativeLifeTimeReportParts
 }
 
 public struct NativeAnalyticsReport: Hashable, Sendable {
@@ -175,6 +178,7 @@ public enum NativeAnalyticsProjection {
 
     private static func accounts(report: FinancialReport, book: LedgerBook) throws -> [NativeAnalyticsAccountRow] {
         let names = Dictionary(uniqueKeysWithValues: book.accounts.map { ($0.id, $0.name) })
+        let refunds = NativeLifeTimeRefunds(events: report.read.source.ledger.events)
         let rows: [(row: NativeAnalyticsAccountRow, total: ExactQuantity)] = try report.grouped(by: .account)
             .compactMap { group in
                 guard case .account(let account?) = group.key, let name = names[account.id] else { return nil }
@@ -186,7 +190,8 @@ public enum NativeAnalyticsProjection {
                     isEstimated: NativeOverviewQualification.usesConversion(
                         spending, currency: report.read.source.context.reportingCurrency)
                         || NativeOverviewQualification.wasRounded(group.netSpending),
-                    events: NativeOverviewReportProjection.sources(spending))
+                    events: NativeOverviewReportProjection.sources(spending),
+                    life: .init(rows: spending, refunds: refunds))
                 return (row, group.netSpending)
             }
         return try rows.sorted {
@@ -261,7 +266,8 @@ public enum NativeAnalyticsProjection {
                 old.rows + new.rows, currency: input.reportingCurrency)
                 || [old.totals.netSpending, new.totals.netSpending].contains(
                     where: NativeOverviewQualification.wasRounded),
-            holdsImported: old.holdsImported || new.holdsImported
+            holdsImported: old.holdsImported || new.holdsImported,
+            firstLife: .init(report: old), secondLife: .init(report: new)
         )
     }
 
