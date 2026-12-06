@@ -38,6 +38,19 @@ struct LifeTimeUnitReadersTests {
             "Remove the files that no longer read the unit: \(Self.allowed.subtracting(readers).sorted())")
     }
 
+    @Test("Only the renderer checks whether a time figure follows its money")
+    func onlyTheRendererGatesTime() throws {
+        let root = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../..").standardized
+        let directory = root.appending(path: "Sources/VeyrandiUI")
+        let entries = try #require(FileManager.default.enumerator(at: directory, includingPropertiesForKeys: nil))
+        var checks: [String] = []
+        for case let file as URL in entries where file.pathExtension == "swift" {
+            let source = try String(contentsOf: file, encoding: .utf8)
+            if source.contains("NativeLifeTime.follows") { checks.append(file.lastPathComponent) }
+        }
+        #expect(checks == ["FigureRenderer.swift"], "Pass the money of each time figure to FigureRenderer instead")
+    }
+
     @Test("The scan finds a planted read and ignores the declarations")
     func scanFindsAPlantedRead() {
         let sources = [

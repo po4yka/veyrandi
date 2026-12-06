@@ -207,7 +207,7 @@
             let localizer = Localizer(locale: locale)
             let money = [balance.settled, balance.owed]
             guard inTime, let today = NativeFinancialDay.current(referenceDate),
-                let times = figures.texts(money.map { NativeFigure(.dated($0, today), as: .cost) })
+                let times = figures.texts(money.map { FigureEntry($0, on: today, as: .cost) })
             else { return money.map { (localizer.money($0), localizer.money($0)) } }
             return times
         }

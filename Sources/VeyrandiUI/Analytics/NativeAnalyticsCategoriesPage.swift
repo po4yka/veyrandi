@@ -20,10 +20,10 @@
                         Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                         if report.holdsImported { NativeImportedHistoryLine() }
-                        if figures.basis != nil { lifeTotal(life, estimated: report.estimate.expense) }
+                        if figures.basis != nil { lifeTotal(life, report: report) }
                         NativeOverviewCategoryBreakdown(
                             categories: report.categories, fullList: true,
-                            life: figures.basis == nil ? nil : life?.categories ?? [:]
+                            life: figures.basis == nil ? nil : life?.categories ?? [:], figures: figures
                         ) {
                             .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: true))
                         }
@@ -50,7 +50,7 @@
                             OverviewAmount(
                                 money: OverviewPresentation.money(row.expense),
                                 estimated: row.isEstimated,
-                                time: figures.spending(row.life))
+                                time: figures.spending(row.life, money: row.expense))
                         } label: {
                             Text(verbatim: row.name)
                         }
@@ -96,12 +96,15 @@
             }
         }
 
-        private func lifeTotal(_ life: NativeLifeTimeFlow?, estimated: Bool) -> some View {
-            LabeledContent {
-                if let value = NativeLifeTimeValue.shown(life?.expense) {
+        private func lifeTotal(_ life: NativeLifeTimeFlow?, report: NativeAnalyticsReport) -> some View {
+            let estimated = report.estimate.expense
+            let entry = FigureEntry(
+                hours: life?.expense, money: report.expense?.value, as: .level, estimated: estimated)
+            return LabeledContent {
+                if let value = figures.values([entry])?.first {
                     LumenTimeText(value: value, size: .row, estimated: estimated, signed: false)
                 } else {
-                    Text.shell("Unavailable").foregroundStyle(Lumen.secondaryInk)
+                    LumenMoneyText(money: OverviewPresentation.money(report.expense), size: .row, estimated: estimated)
                 }
             } label: {
                 Text.shell("Expense")

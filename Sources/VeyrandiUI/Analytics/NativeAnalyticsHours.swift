@@ -6,6 +6,7 @@
     struct NativeAnalyticsTimeBlock {
         let total: (shown: String, spoken: String)
         let parts: [NativeOverviewCategoryKey: (shown: String, spoken: String)]
+        var order: [NativeOverviewCategoryKey] = []
         var hours: [NativeOverviewCategoryKey: ExactRational] = [:]
         var percents: [NativeOverviewCategoryKey: ExactDecimal] = [:]
     }
@@ -43,51 +44,41 @@
             }
         }
 
-        static func agree(_ time: [ExactRational?], _ money: [ExactQuantity?]) -> Bool {
-            zip(time, money).allSatisfy { time, money in
-                guard let time, let money else { return true }
-                return NativeLifeTime.follows(time, money.value) != nil
-            }
-        }
-
         func texts(
             _ figures: FigureRenderer,
-            money: (income: ExactQuantity?, expense: ExactQuantity?, difference: ExactQuantity?)
+            money: (income: ExactQuantity?, expense: ExactQuantity?, difference: ExactQuantity?),
+            estimated: NativeAnalyticsEstimate
         ) -> [(shown: String, spoken: String)]? {
-            guard Self.agree([income, expense, difference], [money.income, money.expense, money.difference]) else {
-                return nil
-            }
-            return figures.texts([
-                NativeFigure(.hours(income), as: .income), NativeFigure(.hours(expense), as: .level),
-                NativeFigure(.hours(difference), as: .change),
+            figures.texts([
+                FigureEntry(hours: income, money: money.income?.value, as: .income, estimated: estimated.income),
+                FigureEntry(hours: expense, money: money.expense?.value, as: .level, estimated: estimated.expense),
+                FigureEntry(
+                    hours: difference, money: money.difference?.value, as: .change, estimated: estimated.difference),
             ])
         }
 
         func spectrum(
-            _ categories: [NativeOverviewCategory], total: ExactQuantity?, _ figures: FigureRenderer
+            _ categories: [NativeOverviewCategory], total: ExactQuantity?, estimated: Bool, _ figures: FigureRenderer
         ) -> NativeAnalyticsTimeBlock? {
             let groups = NativeAnalyticsSpectrum.groups(categories)
-            let named = Set(groups.filter { !$0.isOther }.map(\.categoryID))
-            let shown = groups.filter(\.complete)
-            let rest = self.categories.filter { !named.contains($0.key) }.values
-            let other = rest.isEmpty ? nil : rest.reduce(ExactRational?.some(.zero)) { NativeLifeTime.sum($0, $1) }
-            let parts = shown.map { $0.isOther ? other : self.categories[$0.categoryID] }
-            let all = [expense] + parts
-            guard Self.agree(all, [total] + shown.map(\.amount)) else { return nil }
-            guard let texts = figures.texts(all.map { NativeFigure(.hours($0), as: .level) }) else { return nil }
-            let keys = shown.map(\.selectionKey)
-            let values = parts.compactMap { $0 }
-            let complete = values.count == parts.count
-            var percents: [ExactDecimal]?
-            do {
-                percents = complete ? try NativeOverviewShares.allocate(values, scale: 0) : nil
-            } catch {
-                NativeFailureLog.record("analytics time shares", error)
+            let parts = groups.map { $0.hours(in: self.categories, among: groups) }
+            let entries =
+                [FigureEntry(hours: expense, money: total?.value, as: .level, estimated: estimated)]
+                + zip(groups, parts).map {
+                    FigureEntry(hours: $1, money: $0.amount.value, as: .level, estimated: $0.isEstimated)
+                }
+            guard let texts = figures.texts(entries), let ranked = figures.ranked(groups, hours: parts) else {
+                return nil
             }
+            let keys = ranked.map(\.category.selectionKey)
             return NativeAnalyticsTimeBlock(
-                total: texts[0], parts: Dictionary(zip(keys, texts.dropFirst())) { first, _ in first },
-                hours: complete ? Dictionary(zip(keys, values)) { first, _ in first } : [:],
-                percents: percents.map { Dictionary(zip(keys, $0)) { first, _ in first } } ?? [:])
+                total: texts[0],
+                parts: Dictionary(zip(groups.map(\.selectionKey), texts.dropFirst())) { first, _ in first },
+                order: keys,
+                hours: Dictionary(zip(keys, ranked.map(\.time.hours))) { first, _ in first },
+                percents: Dictionary(
+                    ranked.compactMap { item in item.category.compactPercent.map { (item.category.selectionKey, $0) } }
+                ) { first, _ in first })
         }
     }
 #endif

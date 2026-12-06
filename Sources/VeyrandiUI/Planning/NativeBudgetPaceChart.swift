@@ -32,7 +32,9 @@
         private var readout: some View {
             NativeChartReadout(
                 label: Text.shell("Spent"), money: pace.spent?.money, estimated: pace.spent?.isEstimated ?? false,
-                time: hours.flatMap { figures.text(NativeFigure(.hours($0.time.spent), as: .level)) },
+                time: hours.flatMap {
+                    figures.text(FigureEntry(hours: $0.time.spent, money: pace.spent?.exact.value, as: .level))
+                },
                 caption: OverviewPresentation.period(pace.period, locale: locale)
                     + (hours == nil ? " · " + pace.currency.code : "")
             ) {
@@ -67,7 +69,9 @@
 
         @ViewBuilder private func timeParts(_ hours: NativeBudgetPaceHours) -> some View {
             if let text = NativeBudgetPaceText.status(
-                hours.time.left, estimated: (pace.overBy ?? pace.remaining)?.isEstimated == true, figures: figures)
+                hours.time.left,
+                money: NativeBudgetPaceText.signed(pace.overBy ?? pace.remaining, over: pace.overBy != nil),
+                estimated: (pace.overBy ?? pace.remaining)?.isEstimated == true, figures: figures)
             {
                 HStack(spacing: 8) {
                     if hours.time.left?.isNegative == true {

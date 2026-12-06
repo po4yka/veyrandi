@@ -19,7 +19,7 @@
                 if let spending {
                     ForEach(spending.rows) { row in
                         LabeledContent {
-                            let time = time(spent: row.spent == nil ? nil : row.life, planned: row.planned)
+                            let time = time(spent: row.life, money: row.spent, planned: row.planned)
                             Text(verbatim: time?.shown ?? text(spent: row.spent, planned: row.planned))
                                 .monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                                 .accessibilityLabel(
@@ -34,7 +34,8 @@
                         NativeLifeMoneyRow(
                             title: "Other categories", value: spending.other, missing: "Incomplete",
                             identifier: "native.overview.trip.category.other",
-                            time: spending.other == nil ? nil : figures.spending(spending.otherLife))
+                            time: figures.spending(
+                                spending.otherLife, money: spending.other.map(MoneyCalculations.quantity)))
                     }
                 }
                 Button {
@@ -58,15 +59,17 @@
         }
 
         private func time(
-            spent life: NativeLifeTimeReportParts?, planned: Money
+            spent life: NativeLifeTimeReportParts?, money: Money?, planned: Money
         ) -> (shown: String, spoken: String)? {
-            guard let life, life.expenseComplete,
-                let block = figures.limit(
-                    planned, on: NativeFinancialDay.current(referenceDate).map { min($0, trip.definition.dates.end) },
-                    spent: life.parts),
-                let spent = figures.text(NativeFigure(.hours(block.spent), as: .level)),
-                let limit = figures.text(NativeFigure(.hours(block.limit), as: .cost))
+            guard let life, life.expenseComplete, let money,
+                let day = NativeFinancialDay.current(referenceDate).map({ min($0, trip.definition.dates.end) }),
+                let texts = figures.texts([
+                    FigureEntry(
+                        hours: figures.hours(spent: life.parts), money: ExactRational(money.amount), as: .level),
+                    FigureEntry(planned, on: day, as: .cost),
+                ])
             else { return nil }
+            let (spent, limit) = (texts[0], texts[1])
             return (
                 String(localized: "\(spent.shown) spent of \(limit.shown) planned", locale: locale),
                 String(localized: "\(spent.spoken) spent of \(limit.spoken) planned", locale: locale)

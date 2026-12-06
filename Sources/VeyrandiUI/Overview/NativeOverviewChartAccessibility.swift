@@ -53,6 +53,13 @@
                 .filter { !$0.isEmpty }.joined(separator: ". ")
         }
 
+        var days: [(id: String, label: String, value: String)] {
+            rows.map { row in
+                let value = [row.expense.spoken, incomeTitle + ", " + row.income.spoken].joined(separator: ", ")
+                return (row.date, row.date + row.note, value)
+            }
+        }
+
         func makeChartDescriptor() -> AXChartDescriptor {
             let xAxis = AXCategoricalDataAxisDescriptor(title: dateTitle, categoryOrder: dates)
             let dataSeries: [AXDataSeriesDescriptor] =
@@ -129,19 +136,15 @@
                 let value = OverviewChartGeometry.value(quantity)
             else { return .init(value: nil, spoken: Localizer(locale: locale)("Unavailable"), missing: true) }
             if let axis = context.axis {
-                let exact =
-                    meaning == .income
-                    ? figures.basis?.hours(ExactRational(money.amount), in: money.currency, on: day.date)
-                    : NativeLifeTime.follows(figures.basis?.expense(day.life)?.expense, quantity.value)
-                guard let exact, let hours = OverviewChartGeometry.number(exact).map(axis.plotted),
-                    let time = figures.text(NativeFigure(.hours(exact), as: meaning))
+                let time = day.time(figures)
+                let income = meaning == .income
+                guard let time, let hours = OverviewChartGeometry.number(income ? time.hours.income : time.hours.spent)
                 else {
                     return .init(
                         value: nil,
                         spoken: OverviewPresentation.spoken(money, estimated: day.isEstimated, locale: locale))
                 }
-                let localizer = Localizer(locale: locale)
-                return .init(value: hours, spoken: localizer.estimate(time, if: day.isEstimated).spoken)
+                return .init(value: axis.plotted(hours), spoken: (income ? time.income : time.spent).spoken)
             }
             return .init(
                 value: value, spoken: OverviewPresentation.spoken(money, estimated: day.isEstimated, locale: locale))

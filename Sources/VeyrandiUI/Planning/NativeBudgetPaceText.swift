@@ -23,16 +23,21 @@
         }
 
         static func status(
-            _ left: ExactRational?, estimated: Bool, figures: FigureRenderer
+            _ left: ExactRational?, money: ExactRational?, estimated: Bool, figures: FigureRenderer
         ) -> (shown: String, spoken: String)? {
-            guard let left else { return nil }
-            let magnitude = left.isNegative ? NativeLifeTime.difference(.zero, left) : left
+            guard let left,
+                let text = figures.text(
+                    FigureEntry(hours: left, money: money, as: .cost, estimated: estimated, phrase: true))
+            else { return nil }
             let localizer = Localizer(locale: figures.locale)
-            guard let figure = figures.text(NativeFigure(.hours(magnitude), as: .level)) else { return nil }
-            let text = localizer.estimate(figure, if: estimated, within: left.isNegative)
             return left.isNegative
                 ? (localizer("Over \(text.shown)"), localizer("Over \(text.spoken)"))
                 : (localizer("\(text.shown) left"), localizer("\(text.spoken) left"))
+        }
+
+        static func signed(_ figure: NativeBudgetFigure?, over: Bool) -> ExactRational? {
+            guard let figure else { return nil }
+            return over ? NativeLifeTime.difference(.zero, figure.exact.value) : figure.exact.value
         }
 
         static func evenPace(_ figure: NativeBudgetFigure, locale: Locale, spoken isSpoken: Bool = false) -> String {

@@ -37,12 +37,13 @@
         private var plan: NativeSubscriptionPlan { data.plan }
         private var times: [(shown: String, spoken: String)]? {
             guard cost.isComplete else { return nil }
-            let total = NativeFigure(.hours(data.hours.costTotal), as: .cost)
+            let total = FigureEntry(
+                hours: data.hours.costTotal, money: cost.total.map { ExactRational($0.amount) }, as: .cost)
             return figures.texts([total] + cost.rows.map(figure))
         }
 
-        private func figure(_ row: NativeSubscriptionMonthCostRow) -> NativeFigure {
-            NativeFigure(.dated(row.amount, min(row.date, data.today)), as: .cost)
+        private func figure(_ row: NativeSubscriptionMonthCostRow) -> FigureEntry {
+            FigureEntry(row.amount, on: min(row.date, data.today), as: .cost)
         }
 
         private func time(_ row: NativeSubscriptionMonthCostRow) -> (shown: String, spoken: String)? {
@@ -51,7 +52,7 @@
         }
 
         private var percents: [EntityID<Subscription>: Int] {
-            guard figures.basis == nil else { return data.hours.costShares ?? [:] }
+            if times != nil { return data.hours.costShares ?? [:] }
             return cost.rows.reduce(into: [:]) { result, row in result[row.id] = row.percent }
         }
 
@@ -128,7 +129,9 @@
         @Figures private var figures
 
         private var forecast: (shown: String, spoken: String)? {
-            plan.isComplete ? figures.text(NativeFigure(.hours(hours), as: .cost)) : nil
+            plan.isComplete
+                ? figures.text(FigureEntry(hours: hours, money: plan.total.map { ExactRational($0.amount) }, as: .cost))
+                : nil
         }
 
         private var text: NativeSubscriptionPlanText { .init(locale: locale) }

@@ -247,7 +247,7 @@
             guard let displayedDay, let day = snapshot.days.first(where: { $0.date == displayedDay }) else {
                 return monthTime?[2]
             }
-            return day.complete ? readoutTime?.day(day.date, figures)?.first : nil
+            return day.time(figures, parts: parts)?.spent
         }
 
         private var monthTime: [(shown: String, spoken: String)]? {
@@ -265,13 +265,13 @@
                         VStack(alignment: .leading, spacing: 6) {
                             if !parts.isEmpty {
                                 NativeOverviewDayLegend(
-                                    categories: parts, life: readoutTime?.categories(on: day.date))
+                                    categories: parts, times: day.time(figures, parts: parts)?.parts)
                             }
                             if day.income.value.isPositive {
                                 NativeOverviewReadoutPart(
                                     label: "Income", money: OverviewPresentation.money(day.income),
                                     estimated: day.isEstimated, positive: true,
-                                    time: readoutTime?.day(day.date, figures)?.last)
+                                    time: day.time(figures, parts: parts)?.income)
                             }
                         }
                     }

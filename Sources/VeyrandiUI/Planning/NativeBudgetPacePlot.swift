@@ -32,7 +32,7 @@
             return pace.days.enumerated().filter { _, day in marked.contains(day) }.map { index, day in
                 NativeBudgetPacePoint(
                     day: day.day, plotted: plotted(index, day),
-                    spoken: hours?.spoken(index, figures: figures)
+                    spoken: hours?.spoken(index, day, figures: figures)
                         ?? NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale))
             }
         }
@@ -123,7 +123,7 @@
                     .accessibilityLabel(Text(date, format: .dateTime.day().month().year().locale(locale)))
                     .accessibilityValue(
                         Text(
-                            verbatim: hours?.spoken(index, figures: figures)
+                            verbatim: hours?.spoken(index, day, figures: figures)
                                 ?? NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale)))
                 }
             }
@@ -285,8 +285,12 @@
             return candidates.min { abs($0.0 - vertex.value) < abs($1.0 - vertex.value) }?.1 ?? limit
         }
 
-        func spoken(_ index: Int, figures: FigureRenderer) -> String? {
-            figures.text(NativeFigure(.hours(time.cumulative[index]), as: .level))?.spoken
+        func spoken(_ index: Int, _ day: NativeBudgetPace.Day, figures: FigureRenderer) -> String? {
+            figures.text(
+                FigureEntry(
+                    hours: time.cumulative[index], money: day.cumulative.value, as: .level,
+                    estimated: day.cumulativeFigure.isEstimated)
+            )?.spoken
         }
     }
 #endif

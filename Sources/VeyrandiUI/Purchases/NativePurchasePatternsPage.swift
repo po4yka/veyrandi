@@ -144,8 +144,9 @@
         }
 
         private func smallLabel(_ limit: Money, _ line: NativeSmallPurchases) -> Text {
-            let time = figures.basis.flatMap { $0.flow(line.parts).expense }
-                .flatMap { figures.text(NativeFigure(.hours($0), as: .cost))?.shown }
+            let time = figures.text(
+                FigureEntry(hours: figures.hours(spent: line.parts), money: ExactRational(line.total.amount), as: .cost)
+            )?.shown
             return Text.shell(
                 "Purchases below \(text.money(limit)) this month: \(line.count), \(time ?? text.money(line.total))"
             )

@@ -124,9 +124,14 @@
             let approximate = estimated || spent.quantization.wasRounded
             let localizer = Localizer(locale: locale)
             let spentTime = time.flatMap {
-                figures.text(NativeFigure(.hours($0.spent), as: .level), estimated: approximate)
+                figures.text(
+                    FigureEntry(
+                        hours: $0.spent, money: ExactRational(spent.money.amount), as: .level, estimated: approximate))
             }
-            let plannedTime = time.flatMap { figures.text(NativeFigure(.hours($0.limit), as: .cost)) }
+            let plannedTime = time.flatMap {
+                figures.text(
+                    FigureEntry(hours: $0.limit, money: ExactRational(trip.definition.budget.amount), as: .cost))
+            }
             let planned = plannedTime?.shown ?? localizer.money(trip.definition.budget)
             let spokenSpent =
                 spentTime?.spoken ?? OverviewPresentation.spoken(spent.money, estimated: approximate, locale: locale)
@@ -268,14 +273,22 @@
         func trip(
             _ trip: NativeOverviewTrip, _ projection: NativeOverviewTripProjection?, referenceDate: Date?
         ) -> (limit: ExactRational, spent: ExactRational)? {
-            guard let life = projection?.life, life.expenseComplete, let spent = projection?.spent?.money,
-                let money = trip.definition.budget.subtractingIfAvailable(spent),
-                let today = NativeFinancialDay.current(referenceDate),
-                let time = limit(trip.definition.budget, on: min(today, trip.definition.dates.end), spent: life.parts),
-                let left = NativeLifeTime.difference(time.limit, time.spent),
-                left.isNegative == money.isNegative, left.isZero == money.isZero
+            let budget = trip.definition.budget
+            guard let basis, let life = projection?.life, life.expenseComplete,
+                let spent = projection?.spent?.money, let money = budget.subtractingIfAvailable(spent),
+                let today = NativeFinancialDay.current(referenceDate)
             else { return nil }
-            return time
+            let day = min(today, trip.definition.dates.end)
+            let hours = basis.flow(life.parts).expense
+            let left = NativeLifeTime.difference(basis.value(of: budget, on: day)?.hours, hours)
+            guard
+                let values = values(
+                    [
+                        FigureEntry(budget, on: day, as: .cost),
+                        FigureEntry(hours: hours, money: ExactRational(spent.amount), as: .level),
+                    ], states: [FigureState(time: left, money: ExactRational(money.amount))])
+            else { return nil }
+            return (values[0].hours, values[1].hours)
         }
     }
 #endif

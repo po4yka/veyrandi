@@ -66,7 +66,7 @@
                     )
                     .opacity(displayedDay == nil || displayedDay == day.date ? 1 : 0.28)
                     .accessibilityLabel(Text(date, format: .dateTime.day().month()))
-                    .accessibilityValue(Text(verbatim: day.spokenAmount(locale: locale, figures: chartFigures)))
+                    .accessibilityValue(Text(verbatim: spokenDay(day)))
                 }
                 if value > upper, showAnnotations { outlierMarks(day, date: date, selected: selected) }
                 if day.income.value.isPositive, showAnnotations {
@@ -129,7 +129,7 @@
             ) {
                 if !textSize.isAccessibilitySize {
                     LumenChartCallout(color: tint) {
-                        Text(verbatim: day.peakText(locale: locale, figures: chartFigures))
+                        Text(verbatim: day.peakText(locale: locale, figures: chartFigures, parts: parts(of: day)))
                     }
                     .accessibilityHidden(true)
                 }
@@ -150,19 +150,27 @@
                 .cornerRadius(100)
                 .foregroundStyle(OverviewColors.category(part))
                 .accessibilityLabel(Text(date, format: .dateTime.day().month()))
-                .accessibilityValue(Text(verbatim: day.spokenAmount(locale: locale, figures: chartFigures)))
+                .accessibilityValue(Text(verbatim: spokenDay(day)))
                 .accessibilityHidden(index > 0)
             }
         }
 
         func outlierLabel(_ day: NativeOverviewDay) -> some View {
-            Text(verbatim: day.peakText(locale: locale, figures: chartFigures))
+            Text(verbatim: day.peakText(locale: locale, figures: chartFigures, parts: parts(of: day)))
                 .font(
                     textSize.isAccessibilitySize
                         ? .system(size: accessibleCalloutSize, weight: .semibold) : .caption.weight(.semibold)
                 )
                 .monospacedDigit()
-                .accessibilityLabel(Text(verbatim: day.spokenAmount(locale: locale, figures: chartFigures)))
+                .accessibilityLabel(Text(verbatim: spokenDay(day)))
+        }
+
+        func spokenDay(_ day: NativeOverviewDay) -> String {
+            day.spokenAmount(locale: locale, figures: chartFigures, parts: parts(of: day))
+        }
+
+        func parts(of day: NativeOverviewDay) -> [NativeOverviewCategory] {
+            displayedDay == day.date ? parts : []
         }
 
         func incomeDot(_ day: NativeOverviewDay) -> some View {

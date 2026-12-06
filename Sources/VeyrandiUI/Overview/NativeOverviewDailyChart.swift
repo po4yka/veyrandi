@@ -180,7 +180,14 @@
             .chartYAxis(hidden || textSize.isAccessibilitySize ? .hidden : .automatic)
             .frame(height: hidden && textSize.isAccessibilitySize ? 112 : min(plotHeight, 320))
             .padding(.top, annotationInset + (marks.runs.isEmpty ? 0 : bracketHeight))
-            .accessibilityElement(children: .ignore)
+            .accessibilityRepresentation {
+                VStack {
+                    ForEach(accessibility.days, id: \.id) { day in
+                        Text(verbatim: day.label).accessibilityValue(Text(verbatim: day.value))
+                    }
+                }
+            }
+            .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(verbatim: accessibility.title))
             .accessibilityValue(Text(verbatim: accessibility.summary))
             .accessibilityAddTraits(.isImage)

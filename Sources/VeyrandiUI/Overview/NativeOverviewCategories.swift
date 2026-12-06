@@ -30,7 +30,9 @@
                         OverviewSectionTitle(key: "Categories")
                     }
                 }
-                NativeOverviewCategoryBreakdown(categories: categories, fullList: fullList, life: life) { category in
+                NativeOverviewCategoryBreakdown(
+                    categories: categories, fullList: fullList, life: life, figures: figures
+                ) { category in
                     ledger.spaceID.overviewRoute(
                         in: routeRoot, .categoryRecords(OverviewRouteResolution.selector(for: category, scope: scope)))
                 }
@@ -67,18 +69,26 @@
             guard !rest.isEmpty else { return nil }
             return rest.reduce(ExactRational?.some(.zero)) { NativeLifeTime.sum($0, $1) }
         }
+    }
 
-        static func inTime(
-            _ categories: [Self], life: [EntityID<VeyrandiCore.Category>?: ExactRational], among grouped: [Self]
-        ) -> [Self] {
-            inTime(categories, hours: categories.map { $0.hours(in: life, among: grouped) })
+    extension FigureRenderer {
+        typealias Ranked = [(category: NativeOverviewCategory, time: NativeLifeTimeValue)]
+
+        func breakdown(
+            _ categories: [NativeOverviewCategory], life: [EntityID<VeyrandiCore.Category>?: ExactRational]
+        ) -> (categories: Ranked, groups: Ranked)? {
+            guard let all = self.ranked(categories, hours: categories.map { $0.hours(in: life, among: []) }),
+                let groups = NativeOverviewProjection.chartCategoriesIfAvailable(all.map(\.category)),
+                let rankedGroups = self.ranked(groups, hours: groups.map { $0.hours(in: life, among: groups) })
+            else { return nil }
+            return (all, rankedGroups)
         }
     }
 
     struct NativeOverviewCategoryBreakdown: View {
         let categories: [NativeOverviewCategory]
         var fullList = false
-        let life: [EntityID<VeyrandiCore.Category>?: ExactRational]?
+        let figures: FigureRenderer
         let route: (NativeOverviewCategory) -> ShellRoute
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
@@ -88,19 +98,27 @@
         @State private var sweep = 0
         @Namespace private var plate
         private let grouped: [NativeOverviewCategory]
+        private let times: [NativeOverviewCategoryKey: NativeLifeTimeValue]?
 
         init(
             categories: [NativeOverviewCategory], fullList: Bool = false,
-            life: [EntityID<VeyrandiCore.Category>?: ExactRational]? = nil,
+            life: [EntityID<VeyrandiCore.Category>?: ExactRational]?, figures: FigureRenderer,
             route: @escaping (NativeOverviewCategory) -> ShellRoute
         ) {
-            let grouped = NativeOverviewProjection.chartCategoriesIfAvailable(categories) ?? []
-            self.categories =
-                life.map { NativeOverviewCategory.inTime(categories, life: $0, among: grouped) } ?? categories
-            self.grouped = life.map { NativeOverviewCategory.inTime(grouped, life: $0, among: grouped) } ?? grouped
             self.fullList = fullList
-            self.life = life
+            self.figures = figures
             self.route = route
+            if let life, let ranked = figures.breakdown(categories, life: life) {
+                self.categories = ranked.categories.map(\.category)
+                grouped = ranked.groups.map(\.category)
+                times = Dictionary(
+                    (ranked.categories + ranked.groups).map { ($0.category.selectionKey, $0.time) },
+                    uniquingKeysWith: { first, _ in first })
+            } else {
+                self.categories = categories
+                grouped = NativeOverviewProjection.chartCategoriesIfAvailable(categories) ?? []
+                times = nil
+            }
         }
 
         private var visible: [NativeOverviewCategory] {
@@ -200,7 +218,9 @@
             .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
             .animation(Motion.fade, value: selection)
         }
+    }
 
+    extension NativeOverviewCategoryBreakdown {
         private func percent(_ category: NativeOverviewCategory) -> some View {
             Text(verbatim: OverviewPresentation.percentage(category.percent, locale: locale))
                 .font(.subheadline).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
@@ -284,9 +304,7 @@
             .accessibilityLabel(
                 Text(verbatim: "\(name), \(percent), \(spoken(category))"))
         }
-    }
 
-    extension NativeOverviewCategoryBreakdown {
         private var widestPercent: String {
             visible.map { OverviewPresentation.percentage($0.percent, locale: locale) }
                 .max { $0.count < $1.count } ?? ""
@@ -294,29 +312,27 @@
 
         private func spoken(_ category: NativeOverviewCategory) -> String {
             let text = Localizer(locale: locale)
-            if life != nil {
-                guard let value = time(category) else { return text("Unavailable") }
-                let long = text.lifeTimeLong(value)
-                return category.isEstimated ? text("About \(long)") : long
+            if let value = time(category),
+                let time = figures.text(
+                    FigureEntry(
+                        hours: value.hours, money: category.amount.value, as: .level, estimated: category.isEstimated))
+            {
+                return time.spoken
             }
             guard let money = amount(category) else { return text("Unavailable") }
             return OverviewPresentation.spoken(money, estimated: category.isEstimated, locale: locale)
         }
 
         @ViewBuilder private func figure(_ category: NativeOverviewCategory) -> some View {
-            if life != nil, let value = time(category) {
+            if let value = time(category) {
                 LumenTimeText(value: value, size: .row, estimated: category.isEstimated, signed: false)
             } else {
-                LumenMoneyText(
-                    money: life == nil ? amount(category) : nil, size: .row, estimated: category.isEstimated)
+                LumenMoneyText(money: amount(category), size: .row, estimated: category.isEstimated)
             }
         }
 
         private func time(_ category: NativeOverviewCategory) -> NativeLifeTimeValue? {
-            life.flatMap {
-                NativeLifeTimeValue.shown(
-                    NativeLifeTime.follows(category.hours(in: $0, among: grouped), category.amount.value))
-            }
+            times?[category.selectionKey]
         }
     }
 

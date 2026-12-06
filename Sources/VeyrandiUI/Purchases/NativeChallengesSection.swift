@@ -89,7 +89,9 @@
         private func amount(_ money: Money, hours: ExactRational?, as meaning: NativeFigure.Meaning) -> (
             shown: String, spoken: String
         ) {
-            if let hours, let time = figures.text(NativeFigure(.hours(hours), as: meaning)) { return time }
+            if let time = figures.text(FigureEntry(hours: hours, money: ExactRational(money.amount), as: meaning)) {
+                return time
+            }
             return (text.money(money), text.money(money))
         }
 

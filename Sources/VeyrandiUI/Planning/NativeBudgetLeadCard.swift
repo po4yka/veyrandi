@@ -64,9 +64,9 @@
             day.flatMap { lead.pace.margin(after: $0) } ?? lead.remaining ?? lead.pace.overBy
         }
         private var time: (shown: String, spoken: String)? {
-            guard let timeLeft else { return nil }
-            let magnitude = timeLeft.isNegative ? NativeLifeTime.difference(.zero, timeLeft) : timeLeft
-            return figures.text(NativeFigure(.hours(magnitude), as: .level))
+            figures.text(
+                FigureEntry(
+                    hours: timeLeft, money: NativeBudgetPaceText.signed(figure, over: isOver), as: .cost))
         }
 
         var body: some View {
@@ -138,8 +138,12 @@
 
         private func evenText(_ amount: NativeBudgetFigure) -> some View {
             let localizer = Localizer(locale: locale)
-            let time = times.flatMap { figures.text(NativeFigure(.hours($0.even), as: .level)) }
-                .map { localizer.estimate($0, if: amount.isEstimated, within: true) }
+            let time = times.flatMap {
+                figures.text(
+                    FigureEntry(
+                        hours: $0.even, money: amount.exact.value, as: .level, estimated: amount.isEstimated,
+                        phrase: true))
+            }
             let shown = time.map { localizer("Even pace: \($0.shown)") }
             let spoken = time.map { localizer("Even pace: \($0.spoken)") }
             return Text(verbatim: shown ?? NativeBudgetPaceText.evenPace(amount, locale: locale))
@@ -154,8 +158,12 @@
                     Image(systemName: "exclamationmark.triangle").foregroundStyle(Lumen.warning)
                         .accessibilityHidden(true)
                     let localizer = Localizer(locale: locale)
-                    let excessTime = times?.ahead.flatMap { figures.text(NativeFigure(.hours($0), as: .level)) }
-                        .map { localizer.estimate($0, if: excess.isEstimated, within: true) }
+                    let excessTime = times?.ahead.flatMap {
+                        figures.text(
+                            FigureEntry(
+                                hours: $0, money: excess.exact.value, as: .level, estimated: excess.isEstimated,
+                                phrase: true))
+                    }
                     Text(
                         verbatim: excessTime.map { localizer("Ahead of even pace by \($0.shown)") }
                             ?? NativeBudgetPaceText.ahead(excess, locale: locale)

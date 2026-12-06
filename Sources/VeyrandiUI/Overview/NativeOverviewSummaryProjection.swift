@@ -52,22 +52,29 @@
             let completeIncome = life.incomeComplete
             let completeExpense = life.expenseComplete
             let flow = time.flow(life.parts)
+            let figures = FigureRenderer(selected: true, lifeTime: time, hidden: false, locale: locale)
+            let values = figures.values([
+                FigureEntry(hours: completeIncome ? flow.income : nil, money: report.totals.income.value, as: .income),
+                FigureEntry(
+                    hours: completeExpense ? flow.expense : nil, money: report.totals.netSpending.value, as: .level),
+                FigureEntry(
+                    hours: completeIncome && completeExpense ? flow.difference : nil,
+                    money: report.totals.savings.value, as: .change),
+            ])
             return .init(
-                income: completeIncome ? value(flow.income) : nil, expense: completeExpense ? value(flow.expense) : nil,
-                difference: completeIncome && completeExpense ? value(flow.difference) : nil,
-                largest: completeExpense ? lifeShares(flow, locale: locale) : [],
-                categoryHours: completeExpense ? flow.categories : [:])
+                income: values?[0], expense: values?[1], difference: values?[2],
+                largest: values == nil ? [] : lifeShares(flow, figures: figures),
+                categoryHours: values == nil ? [:] : flow.categories)
         }
 
-        private func value(_ hours: ExactRational?) -> NativeLifeTimeValue? {
-            NativeLifeTimeValue.shown(hours)
-        }
-
-        private func lifeShares(_ flow: NativeLifeTimeFlow, locale: Locale) -> [DifferenceTotals.LifeShare] {
+        private func lifeShares(_ flow: NativeLifeTimeFlow, figures: FigureRenderer) -> [DifferenceTotals.LifeShare] {
+            let locale = figures.locale
             let top = flow.largest
             let shares = top.compactMap { id -> DifferenceTotals.LifeShare? in
                 guard let category = categories.first(where: { $0.categoryID == id && !$0.isOther }),
-                    let value = value(flow.categories[id])
+                    let value = figures.values([
+                        FigureEntry(hours: flow.categories[id], money: category.amount.value, as: .level)
+                    ])?.first
                 else { return nil }
                 let kind: SummaryChip.Kind =
                     id.map { .category($0, color: OverviewColors.category(category)) } ?? .uncategorized

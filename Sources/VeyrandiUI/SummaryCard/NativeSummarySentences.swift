@@ -64,12 +64,15 @@
             }
             var spent = figure(money.money(lead.spent.money), lead.spent.isEstimated)
             var limit = figure(money.money(lead.limit.money), lead.limit.isEstimated)
-            if let time = Self.time(lead, day: selected, in: figures.basis),
-                let spentTime = figures.text(NativeFigure(.hours(time.spent), as: .level)),
-                let limitTime = figures.time(NativeFigure(.hours(time.limit), as: .level))
-            {
-                spent = figure(spentTime.spoken, lead.spent.isEstimated)
-                limit = figure(money.lifeTimeLimit(limitTime), lead.limit.isEstimated)
+            if let time = Self.time(lead, day: selected, in: figures.basis) {
+                let entries = [
+                    FigureEntry(hours: time.spent, money: lead.spent.exact.value, as: .level),
+                    FigureEntry(hours: time.limit, money: lead.limit.exact.value, as: .level),
+                ]
+                if let values = figures.values(entries), let texts = figures.texts(entries) {
+                    spent = figure(texts[0].spoken, lead.spent.isEstimated)
+                    limit = figure(money.lifeTimeLimit(values[1]), lead.limit.isEstimated)
+                }
             }
             return lead.daysLeft > 0
                 ? Text("You spent \(spent) of your \(limit) limit through \(date), with \(days) left.", bundle: bundle)
@@ -146,8 +149,10 @@
             if let time = figures.trip(trip, projection, referenceDate: referenceDate),
                 let left = NativeLifeTime.difference(time.limit, time.spent)
             {
-                let magnitude = left.isNegative ? NativeLifeTime.difference(.zero, left) : left
-                guard let shown = figures.text(NativeFigure(.hours(magnitude), as: .level))?.shown else { return nil }
+                guard
+                    let shown = figures.text(
+                        FigureEntry(hours: left, money: ExactRational(difference.amount), as: .cost))?.shown
+                else { return nil }
                 if left.isZero { return Text("Spending matches the plan.", bundle: bundle) }
                 if left.isNegative {
                     return Text("Spending is \(span(shown, estimated: false)) over the plan.", bundle: bundle)

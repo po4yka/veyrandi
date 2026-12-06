@@ -55,8 +55,10 @@
                 guard let basis, let value = report.value else { return nil }
                 let parts = NativeLifeTimeReportParts(report: value)
                 guard parts.incomeComplete, parts.expenseComplete else { return nil }
-                let figure = NativeFigure(.hours(basis.flow(parts.parts).difference), as: .change)
-                return figure.time(in: basis).map { localizer.figure($0, as: .change).shown }
+                let figures = FigureRenderer(selected: true, lifeTime: basis, hidden: false, locale: localizer.locale)
+                let entry = FigureEntry(
+                    hours: basis.flow(parts.parts).difference, money: value.totals.savings.value, as: .change)
+                return figures.text(entry)?.shown
             }
 
             private func caption(

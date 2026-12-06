@@ -97,7 +97,7 @@
             switch kind {
             case .week: OverviewPresentation.money(snapshot.week.total)
             case .topSpending:
-                snapshot.week.categories.first.flatMap { $0.complete ? OverviewPresentation.money($0.amount) : nil }
+                topSpending.flatMap { $0.category.complete ? OverviewPresentation.money($0.category.amount) : nil }
             case .netWorth: snapshot.capital.monthChange
             case .liabilities: snapshot.capital.liabilityTotal
             case .assets: snapshot.capital.assetTotal
@@ -190,14 +190,12 @@
             _ current: NativeLifeTimeFlow?, _ previous: NativeLifeTimeFlow?, total spent: ExactRational?,
             change money: ExactRational?, figures: FigureRenderer
         ) -> WeekTimes? {
-            guard let hours = NativeLifeTime.follows(current?.expense, spent),
-                let total = figures.text(NativeFigure(.hours(hours), as: .level))
+            let total = FigureEntry(hours: current?.expense, money: spent, as: .level)
+            guard let money else { return figures.text(total).map { ($0, nil) } }
+            let change = NativeLifeTime.difference(current?.expense, previous?.expense)
+            guard let change, let texts = figures.texts([total, FigureEntry(hours: change, money: money, as: .change)])
             else { return nil }
-            guard let money else { return (total, nil) }
-            guard let change = NativeLifeTime.follows(NativeLifeTime.difference(hours, previous?.expense), money),
-                let text = figures.text(NativeFigure(.hours(change), as: .change))
-            else { return nil }
-            return (total, (change, text.shown, text.spoken))
+            return (texts[0], (change, texts[1].shown, texts[1].spoken))
         }
 
         private var weekTimes: WeekTimes? {
@@ -222,12 +220,24 @@
             }
         }
 
+        var topSpending: (category: NativeOverviewCategory, time: NativeLifeTimeValue?)? {
+            let money = snapshot.week.categories
+            if let flow = figures.basis?.expense(snapshot.week.life),
+                let top = figures.ranked(money, hours: money.map { $0.hours(in: flow.categories, among: money) })?.first
+            {
+                return (top.category, top.time)
+            }
+            return money.first.map { ($0, nil) }
+        }
+
         var topSpendingTime: (shown: String, spoken: String)? {
-            guard kind == .topSpending, let top = snapshot.week.categories.first, top.complete, !top.isOther,
-                let flow = figures.basis?.expense(snapshot.week.life),
-                let hours = NativeLifeTime.follows(flow.categories[top.categoryID], top.amount.value)
-            else { return nil }
-            return figures.text(NativeFigure(.hours(hours), as: .cost))
+            guard kind == .topSpending, let top = topSpending, let time = top.time, !top.category.isOther else {
+                return nil
+            }
+            return figures.text(
+                FigureEntry(
+                    hours: time.hours, money: top.category.amount.value, as: .cost,
+                    estimated: top.category.isEstimated))
         }
 
         private var emptySentence: LocalizedStringKey? {
@@ -240,7 +250,7 @@
 
         var hue: Color {
             switch kind {
-            case .topSpending: snapshot.week.categories.first.map(OverviewColors.category) ?? Lumen.tint(palette)
+            case .topSpending: topSpending.map { OverviewColors.category($0.category) } ?? Lumen.tint(palette)
             case .netWorth: Lumen.income
             case .liabilities: Lumen.warning
             default: Lumen.tint(palette)
@@ -278,7 +288,7 @@
         private var estimated: Bool {
             switch kind {
             case .week: snapshot.week.isEstimated
-            case .topSpending: snapshot.week.categories.first?.isEstimated == true
+            case .topSpending: topSpending?.category.isEstimated == true
             case .netWorth, .assets, .liabilities: snapshot.capital.isEstimated
             case .goals: goal?.isEstimated == true
             default: false
@@ -321,8 +331,8 @@
                 let since = date.formatted(.dateTime.locale(locale).day().month().year())
                 let magnitude =
                     change.amount.isNegative ? change.amount.negated() : change.amount
-                let time = figures.text(magnitude, on: snapshot.capital.asOf, as: .cost)
-                    .map { text.estimate($0, if: change.isEstimated, within: true) }
+                let time = figures.text(
+                    magnitude, on: snapshot.capital.asOf, as: .cost, estimated: change.isEstimated, phrase: true)
                 let shown = time?.shown ?? (change.isEstimated ? "≈\u{00A0}" : "") + text.money(magnitude)
                 let spoken =
                     time?.spoken

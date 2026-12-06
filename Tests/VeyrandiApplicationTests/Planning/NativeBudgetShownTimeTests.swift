@@ -121,9 +121,21 @@ struct NativeBudgetShownTimeTests {
         let paced = try pace(limit: "1200", [try fixture.expense("500", 9, 5)], today: today)
         #expect(paced.even?.status == .onPace)
         let time = try lifeTime("10", then: "20", from: fixture.day(9, 10))
-        let shown = try #require(paced.shownTime(in: time, today: today))
-        #expect([shown.limit, shown.spent] == [try amount("60"), try amount("50")])
+        let raw = try #require(paced.time(in: time, today: today))
+        #expect([raw.limit, raw.spent] == [try amount("60"), try amount("50")])
+        #expect(paced.shownTime(in: time, today: today) == nil)
         #expect(paced.evenTime(in: time, today: today) == nil)
+    }
+
+    @Test("The time ahead of the even pace after a pay change is worked out at the pay of each day")
+    func evenPaceAfterPayChange() throws {
+        let today = try fixture.day(9, 15)
+        let paced = try pace(limit: "1200", [try fixture.expense("700", 9, 5)], today: today)
+        let time = try lifeTime("15", then: "20", from: fixture.day(9, 10))
+        let even = try #require(paced.evenTime(in: time, today: today))
+        #expect(even.even == (try amount("30")))
+        #expect(even.ahead == (try amount("50").divided(by: amount("3"))))
+        #expect(paced.shownTime(in: time, today: today)?.spent == (try amount("140").divided(by: amount("3"))))
     }
 
     @Test("A budget period whose net spending has another sign in time shows money")
@@ -140,11 +152,11 @@ struct NativeBudgetShownTimeTests {
         let shown = try #require(periods[september.id])
         #expect(shown.spent == (try amount("4.5")))
         #expect(!result.spending.value.isPositive)
-        #expect(!shown.follows(result))
+        #expect(NativeLifeTime.follows(shown.spent, result.spending.value) == nil)
         let flat = try lifeTime("20", then: "20", from: fixture.day(9, 10))
         let agreeing = try #require(
             flat.budgetPeriods(plan: plan, calculations: results, read: read, today: today, rates: [])[september.id])
-        #expect(agreeing.follows(result))
+        #expect(NativeLifeTime.follows(agreeing.spent, result.spending.value) != nil)
     }
 
     @Test("A selected day with nothing left in money and time left shows money")

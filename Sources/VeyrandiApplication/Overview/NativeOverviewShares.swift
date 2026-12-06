@@ -29,21 +29,25 @@ public enum NativeOverviewShares {
 }
 
 extension NativeOverviewCategory {
-    public static func inTime(_ categories: [Self], hours: [ExactRational?]) -> [Self] {
-        let values = zip(categories, hours).compactMap { NativeLifeTime.follows($1, $0.amount.value) }
-        let complete =
-            hours.count == categories.count && values.count == categories.count && categories.allSatisfy(\.complete)
+    public static func inTime(
+        _ categories: [Self], hours: [ExactRational]
+    ) -> [(category: Self, hours: ExactRational)] {
         do {
-            let full = complete ? try NativeOverviewShares.allocate(values, scale: 2) : nil
-            let compact = complete ? try NativeOverviewShares.allocate(values, scale: 0) : nil
-            let total = try values.reduce(ExactRational.zero) { try $0.adding($1) }
-            return try categories.indices.map { index in
-                categories[index].sharing(
-                    compact == nil ? nil : try values[index].divided(by: total), full?[index], compact?[index])
+            let full = try NativeOverviewShares.allocate(hours, scale: 2)
+            let compact = try NativeOverviewShares.allocate(hours, scale: 0)
+            let total = try hours.reduce(ExactRational.zero) { try $0.adding($1) }
+            let order = try categories.indices.sorted { left, right in
+                guard categories[left].isOther == categories[right].isOther else { return categories[right].isOther }
+                let order = try hours[left].compared(to: hours[right])
+                return order == .orderedSame ? left < right : order == .orderedDescending
+            }
+            return try order.map { index in
+                let share = compact == nil ? nil : try hours[index].divided(by: total)
+                return (categories[index].sharing(share, full?[index], compact?[index]), hours[index])
             }
         } catch {
             NativeFailureLog.record("time shares", error)
-            return categories.map { $0.sharing(nil, nil, nil) }
+            return zip(categories, hours).map { ($0.sharing(nil, nil, nil), $1) }
         }
     }
 

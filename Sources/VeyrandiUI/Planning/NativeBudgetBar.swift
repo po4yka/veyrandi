@@ -60,7 +60,8 @@
 
         private var time: (shown: String, spoken: String)? {
             let estimated = (shares.overBy ?? shares.remaining)?.isEstimated == true
-            return NativeBudgetPaceText.status(shares.time?.left, estimated: estimated, figures: figures)
+            let money = NativeBudgetPaceText.signed(shares.overBy ?? shares.remaining, over: shares.overBy != nil)
+            return NativeBudgetPaceText.status(shares.time?.left, money: money, estimated: estimated, figures: figures)
         }
 
         var body: some View {

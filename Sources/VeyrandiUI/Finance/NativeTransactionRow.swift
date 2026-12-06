@@ -119,10 +119,13 @@
                 let date = event.dates.financialDate
                 if flow.refund {
                     guard let refunds = ledger?.lifeTimeRefunds else { return nil }
-                    return figures.text(NativeFigure(.refund(component, date, refunds), as: .change))
+                    return figures.text(
+                        FigureEntry(
+                            NativeFigure(.refund(component, date, refunds), as: .change),
+                            money: ExactRational(shown.amount)))
                 }
                 guard flow.income || flow.expense else { return nil }
-                return figures.text(NativeFigure(.dated(shown, date), as: flow.expense ? .cost : .income))
+                return figures.text(FigureEntry(shown, on: date, as: flow.expense ? .cost : .income))
             } catch {
                 NativeFailureLog.record("transaction row time", error)
                 return nil

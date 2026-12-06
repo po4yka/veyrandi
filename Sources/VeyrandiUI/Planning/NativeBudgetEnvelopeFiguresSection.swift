@@ -78,7 +78,10 @@
         ) -> some View {
             if let worst = mostOver(rows), let sentence = sentence(worst) {
                 let left = times[worst.ruleID]?.left
-                let over = lifeFigures.text(NativeFigure(.hours(NativeLifeTime.difference(.zero, left)), as: .level))
+                let over = lifeFigures.text(
+                    FigureEntry(
+                        hours: NativeLifeTime.difference(.zero, left), money: ExactRational(sentence.over.amount),
+                        as: .level))
                 SummarySentence(chip: sentence.chip, trailing: ".", size: .card) { chip in
                     let amount = Text(verbatim: over?.spoken ?? Localizer(locale: locale).money(sentence.over))
                         .foregroundStyle(Color.primary)
@@ -111,7 +114,9 @@
                         Text.shell("Amounts are hidden")
                     } else if let remaining = row.remaining {
                         let localizer = Localizer(locale: locale)
-                        if let text = NativeBudgetPaceText.status(time?.left, estimated: false, figures: lifeFigures) {
+                        if let text = NativeBudgetPaceText.status(
+                            time?.left, money: row.exactRemaining?.value, estimated: false, figures: lifeFigures)
+                        {
                             Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
                         } else if row.isOver, let over = row.overAmount {
                             Text.shell("Over \(localizer.money(over))")
