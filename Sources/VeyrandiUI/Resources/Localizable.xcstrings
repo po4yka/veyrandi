@@ -1,6 +1,57 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ an hour" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ an hour"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ в час"
+          }
+        }
+      }
+    },
+    "%@ of your gross pay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of your gross pay"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ дохода до вычетов"
+          }
+        }
+      }
+    },
+    "%@ work hours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ work hours"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ рабочих часов"
+          }
+        }
+      }
+    },
     "A newer table is now in use." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14,6 +65,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Теперь используется новая таблица."
+          }
+        }
+      }
+    },
+    "About %@ work hours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %@ work hours"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примерно %@ рабочих часов"
+          }
+        }
+      }
+    },
+    "Add a job" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a job"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить работу"
           }
         }
       }
@@ -69,6 +154,40 @@
         }
       }
     },
+    "Buying %@ for %@ takes %@ of your gross pay." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buying %@ for %@ takes %@ of your gross pay."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупка «%1$@» за %2$@ — это %3$@ дохода до вычетов."
+          }
+        }
+      }
+    },
+    "Change the inputs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the inputs"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить данные"
+          }
+        }
+      }
+    },
     "Check for a newer table" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -120,6 +239,40 @@
         }
       }
     },
+    "Choose a cost" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a cost"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите стоимость"
+          }
+        }
+      }
+    },
+    "Choose a job with pay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a job with pay"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите работу с оплатой"
+          }
+        }
+      }
+    },
     "Could not use the camera. Check camera access in Settings." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -154,6 +307,57 @@
         }
       }
     },
+    "Earnings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earnings"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доход"
+          }
+        }
+      }
+    },
+    "Enter a price" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a price"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввести цену"
+          }
+        }
+      }
+    },
+    "Entered earnings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entered earnings"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введённый доход"
+          }
+        }
+      }
+    },
     "Excluded from analytics" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -167,6 +371,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Исключено из аналитики"
+          }
+        }
+      }
+    },
+    "Gross earnings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gross earnings"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доход до вычетов"
+          }
+        }
+      }
+    },
+    "Hours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hours"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы"
           }
         }
       }
@@ -188,6 +426,23 @@
         }
       }
     },
+    "Incomplete. Check the exchange rates." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incomplete. Check the exchange rates."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неполный расчёт. Проверьте курсы валют."
+          }
+        }
+      }
+    },
     "Inferred by agent" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -201,6 +456,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Определил агент"
+          }
+        }
+      }
+    },
+    "No pay above zero" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pay above zero"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет оплаты выше нуля"
+          }
+        }
+      }
+    },
+    "No pay terms on these dates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pay terms on these dates"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет условий оплаты на эти даты"
+          }
+        }
+      }
+    },
+    "No reference hours in the pay terms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No reference hours in the pay terms"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В условиях оплаты нет нормы часов"
+          }
+        }
+      }
+    },
+    "No shifts in these dates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No shifts in these dates"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет смен в эти даты"
           }
         }
       }
@@ -222,6 +545,23 @@
         }
       }
     },
+    "Open the job" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the job"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть работу"
+          }
+        }
+      }
+    },
     "Other source" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -235,6 +575,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Другой источник"
+          }
+        }
+      }
+    },
+    "Pay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплата"
+          }
+        }
+      }
+    },
+    "Purchase record" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase record"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись о покупке"
           }
         }
       }
@@ -256,6 +630,23 @@
         }
       }
     },
+    "Read-only space. Ask the owner for access to edit comparison inputs." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read-only space. Ask the owner for access to edit comparison inputs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пространство только для чтения. Попросите владельца дать доступ к изменению данных сравнения."
+          }
+        }
+      }
+    },
     "Records that an agent added from earlier sources. Overview always counts them." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -269,6 +660,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записи, которые агент добавил из прошлых источников. Обзор учитывает их всегда."
+          }
+        }
+      }
+    },
+    "Reference hours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference hours"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Норма часов"
+          }
+        }
+      }
+    },
+    "Reference hours from pay terms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference hours from pay terms"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Норма часов из условий оплаты"
           }
         }
       }
@@ -303,6 +728,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сканировать QR-код"
+          }
+        }
+      }
+    },
+    "Shifts in these dates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shifts in these dates"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смены в эти даты"
           }
         }
       }
@@ -358,6 +800,40 @@
         }
       }
     },
+    "The purchase was fully refunded." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The purchase was fully refunded."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупка возвращена полностью."
+          }
+        }
+      }
+    },
+    "The selected purchase is unavailable." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected purchase is unavailable."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранная покупка недоступна."
+          }
+        }
+      }
+    },
     "This device already used this recovery kit. Join with the new recovery kit." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -371,6 +847,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Это устройство уже использовало этот ключ восстановления. Подключитесь с новым ключом восстановления."
+          }
+        }
+      }
+    },
+    "this purchase" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "this purchase"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "эта покупка"
+          }
+        }
+      }
+    },
+    "Unavailable purchase" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unavailable purchase"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступная покупка"
           }
         }
       }
@@ -796,6 +1306,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Управлять лимитами в ChatGPT"
+          }
+        }
+      }
+    },
+    "Work equivalents are estimates." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work equivalents are estimates."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочие эквиваленты — это оценка."
+          }
+        }
+      }
+    },
+    "Work equivalents are estimates. Saving these inputs records no income." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work equivalents are estimates. Saving these inputs records no income."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочие эквиваленты — это оценка. Сохранение этих данных не записывает доход."
+          }
+        }
+      }
+    },
+    "Work hours equal purchase price divided by gross earnings, multiplied by paid hours." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work hours equal purchase price divided by gross earnings, multiplied by paid hours."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочие часы — это цена покупки, делённая на доход до вычетов и умноженная на оплаченные часы."
+          }
+        }
+      }
+    },
+    "Work hours equal purchase price divided by the average gross pay an hour of the chosen jobs." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work hours equal purchase price divided by the average gross pay an hour of the chosen jobs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочие часы — это цена покупки, делённая на средний доход до вычетов в час по выбранным работам."
+          }
+        }
+      }
+    },
+    "Work hours equal purchase price divided by the average net pay an hour of the chosen jobs." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work hours equal purchase price divided by the average net pay an hour of the chosen jobs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочие часы равны стоимости покупки, делённой на средний чистый доход в час по выбранным работам."
           }
         }
       }
@@ -10909,23 +11504,6 @@
         }
       }
     },
-    "Based on your supplied net earnings and paid hours." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Based on your supplied net earnings and paid hours."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Расчёт по вашему чистому доходу и оплаченным часам."
-          }
-        }
-      }
-    },
     "Baseline" : {
       "comment" : "Baseline label for the budget pace chart.",
       "isCommentAutoGenerated" : true,
@@ -16402,23 +16980,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Валюта приобретения"
-          }
-        }
-      }
-    },
-    "Cost from a plan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cost from a plan"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Стоимость из плана"
           }
         }
       }
@@ -33222,23 +33783,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет сохранённого курса на эту дату."
-          }
-        }
-      }
-    },
-    "No saved work equivalent" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No saved work equivalent"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сохранённого расчёта рабочих часов нет"
           }
         }
       }
@@ -56236,23 +56780,6 @@
         }
       }
     },
-    "This job has no shifts in these dates. Choose other dates or add a shift." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This job has no shifts in these dates. Choose other dates or add a shift."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У этой работы нет смен в эти даты. Выберите другие даты или добавьте смену."
-          }
-        }
-      }
-    },
     "This key belongs to another provider. Check the selected provider." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -59362,23 +59889,6 @@
         }
       }
     },
-    "Use net earnings and paid hours from the same period. Saving these inputs records no income." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use net earnings and paid hours from the same period. Saving these inputs records no income."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Укажите чистый доход и оплаченные часы за один период. Сохранение этих данных не создаёт запись о доходе."
-          }
-        }
-      }
-    },
     "Use not reported. The charge is unknown; see your provider account." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -59494,23 +60004,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Последний день месяца"
-          }
-        }
-      }
-    },
-    "Use the pay and shifts of these dates" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use the pay and shifts of these dates"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Взять оплату и смены за эти даты"
           }
         }
       }
@@ -59647,7 +60140,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Использует ваши работы и оплату"
+            "value" : "Используются ваши работы и доход"
           }
         }
       }
@@ -62484,6 +62977,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Хранилище iCloud заполнено. Изменения ждут на этом устройстве, пока не появится место."
+          }
+        }
+      }
+    },
+    "Your jobs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your jobs"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши работы"
           }
         }
       }

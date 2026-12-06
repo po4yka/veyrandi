@@ -60,29 +60,45 @@ public struct NativeOverviewTrip: Identifiable, Hashable, Sendable {
     }
 }
 
+public enum NativeWorkCost: Hashable, Sendable {
+    case plan(UUID)
+    case record(EntityID<LedgerEvent>)
+    case price(name: String, amount: Money)
+}
+
+public enum NativeWorkPayBasis: String, CaseIterable, Hashable, Sendable { case net, gross }
+
+public enum NativeWorkHoursSource: String, CaseIterable, Hashable, Sendable { case shifts, terms }
+
+public enum NativeWorkEarnings: Hashable, Sendable {
+    case jobs([EntityID<Job>], pay: NativeWorkPayBasis, hours: NativeWorkHoursSource)
+    case entered(netPay: Money, paidHours: ExactDecimal)
+}
+
 public struct NativeOverviewWorkInsight: Hashable, Sendable {
-    public let name: String
-    public let cost: Money
-    public let netPay: Money
-    public let paidHours: ExactDecimal
+    public let cost: NativeWorkCost?
+    public let earnings: NativeWorkEarnings
     public let period: FinancialDateRange
 
-    public init(name: String, cost: Money, netPay: Money, paidHours: ExactDecimal, period: FinancialDateRange) throws {
-        _ = try ContextDefinition(name: name, kind: .other)
-        guard name.count <= 256, !cost.isNegative, netPay.isPositive, paidHours.isPositive else {
-            throw DomainValidationError.invalidValue("overview work inputs")
+    public init(cost: NativeWorkCost?, earnings: NativeWorkEarnings, period: FinancialDateRange) throws {
+        switch earnings {
+        case .jobs(let jobs, _, _):
+            guard jobs.count <= 32, Set(jobs).count == jobs.count else {
+                throw DomainValidationError.invalidValue("overview work jobs")
+            }
+        case .entered(let pay, let hours):
+            guard pay.isPositive, hours.isPositive else {
+                throw DomainValidationError.invalidValue("overview work pay")
+            }
+            try pay.requireEntryPrecision()
         }
-        try cost.requireEntryPrecision(); try netPay.requireEntryPrecision()
-        self.name = name; self.cost = cost; self.netPay = netPay; self.paidHours = paidHours; self.period = period
-    }
-
-    public func calculate(
-        read: FinancialEngineRead, cutoff: FinancialDate, rates: [ExchangeRateBasis] = []
-    ) throws -> FinancialCalculationResult<FinancialEquivalent> {
-        let context = try FinancialCalculationContext(
-            basis: read.basis, cutoff: cutoff, reportingCurrency: cost.currency, rates: rates)
-        return try FinancialEquivalentEngine.earning(
-            context: context, current: read.basis, cost: cost,
-            earnings: [.init(period: period, netIncome: netPay, matchedHours: ExactRational(paidHours))])
+        if case .price(let name, let amount) = cost {
+            _ = try ContextDefinition(name: name, kind: .other)
+            guard name.count <= 256, !amount.isNegative else {
+                throw DomainValidationError.invalidValue("overview work price")
+            }
+            try amount.requireEntryPrecision()
+        }
+        self.cost = cost; self.earnings = earnings; self.period = period
     }
 }

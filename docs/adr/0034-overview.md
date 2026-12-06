@@ -57,7 +57,8 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiApplication: Work comparison
 
-- The work-time comparison uses the viewing person's own jobs and pay (owner decision 2026-10-16). Inputs come from the shifts of one job in one period, so the paid hours and net pay match. (`Sources/VeyrandiApplication/Overview/NativeWorkComparison.swift`)
+- The work-time comparison uses the viewing person's own jobs and pay (owner decision 2026-10-16). In a shared space the app reads the jobs of the viewer's Personal book, read-only; the shared space never stores or shows them. (`App/NativeLifeComposition.swift`)
+- The saved inputs are references, not copies: a plan, an accepted purchase record, or an entered price, and the chosen jobs with net or gross pay and hours from observed shifts or from the reference hours of the pay terms. The app resolves them at each read, so a correction of a job, a plan, or a refund changes the result. A record cost is the purchase less its linked refunds; a purchase that is fully refunded gives a gap. Observed shifts give the earnings and paid hours of the dates, so work hours are the cost divided by the earnings, multiplied by the hours, and the card shows the share of pay. Pay terms give an exact rate an hour for each job (pay divided by its unit hours, less the deduction for net pay); work hours are the cost divided by the average rate of the chosen jobs, and the card shows no share of pay, because a rate is not pay for the dates. An input that is missing gives a named gap, not a result. Until the person saves inputs, the cost follows the first priced purchase plan of the space. (`Sources/VeyrandiApplication/Overview/NativeWorkComparison.swift`)
 
 ### VeyrandiPersistence: Storage restore
 

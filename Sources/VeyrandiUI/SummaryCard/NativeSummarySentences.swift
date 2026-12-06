@@ -157,6 +157,7 @@
         let name: String
         let cost: Money
         let share: String?
+        var gross = false
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
@@ -168,7 +169,9 @@
             if hidden { return Text("Work equivalent: amounts are hidden.", bundle: bundle) }
             guard let share else { return nil }
             let price = span(Localizer(locale: locale).money(cost))
-            return Text("Buying \(span(name)) for \(price) takes \(span(share)) of your net pay.", bundle: bundle)
+            return gross
+                ? Text("Buying \(span(name)) for \(price) takes \(span(share)) of your gross pay.", bundle: bundle)
+                : Text("Buying \(span(name)) for \(price) takes \(span(share)) of your net pay.", bundle: bundle)
         }
     }
 #endif

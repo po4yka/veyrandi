@@ -66,19 +66,13 @@ public final class NativeLifeSession {
     }
 }
 
-private struct NativeLifeSessionKey: EnvironmentKey {
-    static let defaultValue: NativeLifeSession? = nil
-}
-
 extension EnvironmentValues {
-    public var nativeLifeSession: NativeLifeSession? {
-        get { self[NativeLifeSessionKey.self] }
-        set { self[NativeLifeSessionKey.self] = newValue }
-    }
+    @Entry public var nativeLifeSession: NativeLifeSession?
+    @Entry public var nativeOwnLifeSession: NativeLifeSession?
 }
 
 extension View {
-    public func nativeLife(_ session: NativeLifeSession?) -> some View {
-        environment(\.nativeLifeSession, session)
+    public func nativeLife(_ session: NativeLifeSession?, own: NativeLifeSession?) -> some View {
+        environment(\.nativeLifeSession, session).environment(\.nativeOwnLifeSession, own)
     }
 }

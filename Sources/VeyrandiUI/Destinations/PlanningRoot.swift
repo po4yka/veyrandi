@@ -27,6 +27,12 @@
         @State private var planForm: NativePlanFormRoute?
         @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
 
+        @Environment(ShellState.self) private var shell
+
+        private var isEmptySharedSpace: Bool {
+            !shell.capturedSpace.isPersonal && budgets.isEmpty && ledger.book?.events.isEmpty == true
+        }
+
         private var budgets: [BudgetPlan] {
             (ledger.book?.planning.budgets ?? []).filter { $0.budget.metadata.state.isActive }
         }
@@ -49,8 +55,12 @@
                     budgetsSection
                     subscriptionsSection
                     NativeRepeatingPaymentsSection(selected: $repeatingPayment)
-                    NativePurchaseDecisionsLink()
-                    NativeWorkComparisonLink()
+                    if isEmptySharedSpace {
+                        NativePlanningEmptyDecisions()
+                    } else {
+                        NativePurchaseDecisionsLink()
+                        NativeWorkComparisonLink()
+                    }
                     NativePlansLink()
                     NativeLifeToolsLink(root: .planning)
                     goalsSection

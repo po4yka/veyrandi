@@ -4,20 +4,73 @@
     import VeyrandiCore
 
     struct NativeWorkComparisonLink: View {
+        @Environment(\.nativeOverviewContentSession) private var content
+        @Environment(ShellState.self) private var shell
+
+        var body: some View {
+            if content != nil, !shell.capturedSpace.isPersonal {
+                Section { NativeWorkComparisonRow() }
+            }
+        }
+    }
+
+    struct NativeWorkComparisonRow: View {
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewContentSession) private var content
+        @Environment(\.nativeLifeSession) private var life
+        @Environment(\.nativeOwnLifeSession) private var own
+        @Environment(\.nativeCurrencySession) private var currency
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            NavigationLink(value: ledger.spaceID.overviewRoute(.workInsight)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text.shell("Work-time comparison")
+                    detail.font(.caption).foregroundStyle(Lumen.secondaryInk)
+                        .accessibilityIdentifier("native.planning.workComparison.detail")
+                }
+            }
+            .accessibilityIdentifier("native.planning.workComparison")
+        }
+
+        @ViewBuilder private var detail: some View {
+            let state = NativeWorkComparisonState(
+                content: content, life: life, own: own, ledger: ledger,
+                rates: currency?.value?.activeRates ?? [], referenceDate: referenceDate)
+            if hidden {
+                Text.shell("Amounts are hidden")
+            } else if let hours = state.hours {
+                let value = hours.value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
+                Text.shell(state.isApproximate ? "About \(value) work hours" : "\(value) work hours")
+            } else if let gap = state.gap {
+                Text.shell(NativeWorkComparisonState.text(gap))
+            } else {
+                Text.shell("Incomplete. Check the exchange rates.")
+            }
+        }
+    }
+#endif
+
+#if os(iOS)
+    struct NativePlanningEmptyDecisions: View {
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativePurchases) private var purchases
         @Environment(\.nativeOverviewContentSession) private var content
 
         var body: some View {
-            if content != nil {
-                Section {
-                    NavigationLink(value: ledger.spaceID.overviewRoute(.workInsight)) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text.shell("Work-time comparison")
-                            Text.shell("Uses your own jobs and pay").font(.caption).foregroundStyle(Lumen.secondaryInk)
-                        }
+            Section {
+                NativePlanningNoBudget()
+                if purchases != nil {
+                    NavigationLink(
+                        value: ShellRoute.purchaseDecisions(root: .planning, spaceID: ledger.spaceID.rawValue)
+                    ) {
+                        Text.shell("Purchase decisions")
                     }
-                    .accessibilityIdentifier("native.planning.workComparison")
+                    .accessibilityIdentifier("native.purchases.open")
                 }
+                if content != nil { NativeWorkComparisonRow() }
             }
         }
     }

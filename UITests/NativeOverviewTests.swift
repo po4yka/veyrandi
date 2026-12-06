@@ -314,6 +314,7 @@ extension NativeOverviewTests {
         ] {
             let input = app.textFields["native.overview.insight." + field]
             revealOverviewEditor(input, editor: editor, in: app)
+            revealOverviewEditor(app.shellElement(editor).staticTexts[purpose], editor: editor, in: app)
             XCTAssertEqual(input.value as? String, value, "Accepted work-equivalent inputs must survive relaunch.")
             verifyFilledWorkPurpose(purpose, field: input.identifier, editor: editor, in: app)
         }

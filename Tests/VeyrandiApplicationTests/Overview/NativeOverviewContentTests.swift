@@ -15,14 +15,15 @@ struct NativeOverviewContentTests {
             ])
         #expect(state.cashFlowMode == .overTime)
         let work = try NativeOverviewWorkInsight(
-            name: "Synthetic laptop", cost: Money("100", currency: .eur),
-            netPay: Money("1000", currency: .eur), paidHours: ExactDecimal("160"),
+            cost: .price(name: "Synthetic laptop", amount: Money("100", currency: .eur)),
+            earnings: .entered(netPay: Money("1000", currency: .eur), paidHours: ExactDecimal("160")),
             period: FinancialDateRange(start: fixture.day, end: fixture.day))
         let book = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
-        let result = try work.calculate(read: fixture.read(book), cutoff: fixture.day)
-        #expect(result.value?.workHours == ExactRational(ExactDecimal(integer: 16)))
-        #expect(result.value?.incomePeriods == ExactRational(try ExactDecimal("0.1")))
-        #expect(result.coverage == .complete)
+        let read = try fixture.read(book)
+        let result = try NativeWorkComparison.resolve(work, jobs: [], plans: [], book: book, read: read).get()
+            .calculate(read: read, cutoff: fixture.day)
+        #expect(result?.workHours == ExactRational(ExactDecimal(integer: 16)))
+        #expect(result?.incomePeriods == ExactRational(try ExactDecimal("0.1")))
     }
 
     @Test func tripLinksRejectWrongScopeAndDoNotChangeAcceptedBalances() throws {
@@ -131,8 +132,9 @@ struct NativeOverviewContentTests {
         for (price, pay, hours) in [("-1", "100", "10"), ("1", "0", "10"), ("1", "100", "0")] {
             #expect(throws: DomainValidationError.self) {
                 try NativeOverviewWorkInsight(
-                    name: "Synthetic work", cost: Money(price, currency: .eur), netPay: Money(pay, currency: .eur),
-                    paidHours: ExactDecimal(hours), period: period)
+                    cost: .price(name: "Synthetic work", amount: Money(price, currency: .eur)),
+                    earnings: .entered(netPay: Money(pay, currency: .eur), paidHours: ExactDecimal(hours)),
+                    period: period)
             }
         }
         let scope = NativeOverviewScope(ownerID: fixture.principal, spaceID: fixture.space)

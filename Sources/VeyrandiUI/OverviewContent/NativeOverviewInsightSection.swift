@@ -32,8 +32,8 @@
                     }
                     .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                 }
-                if let work = content?.value?.workInsight {
-                    workCard(work)
+                if content?.value?.workInsight != nil {
+                    workCard(state)
                 } else {
                     LumenInsightSegments(fraction: nil)
                     Text.shell("Compare a purchase price with your net earnings and paid hours.")
@@ -52,20 +52,34 @@
             .sheet(isPresented: $creating) { NativeOverviewWorkInsightEditor(original: nil) }
         }
 
-        @ViewBuilder private func workCard(_ work: NativeOverviewWorkInsight) -> some View {
+        @Environment(\.nativeLifeSession) private var life
+        @Environment(\.nativeOwnLifeSession) private var own
+        @Environment(\.nativeCurrencySession) private var currency
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        private var state: NativeWorkComparisonState {
+            NativeWorkComparisonState(
+                content: content, life: life, own: own, ledger: ledger,
+                rates: currency?.value?.activeRates ?? [], referenceDate: referenceDate)
+        }
+
+        @ViewBuilder private func workCard(_ state: NativeWorkComparisonState) -> some View {
             VStack(alignment: .leading, spacing: 0) {
                 NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .workInsight)) {
                     VStack(alignment: .leading, spacing: 14) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Group {
-                                if hidden { Text.shell("Work equivalent") } else { Text(verbatim: work.name) }
+                                if hidden || state.resolved?.name.isEmpty != false {
+                                    Text.shell("Work equivalent")
+                                } else {
+                                    Text(verbatim: state.resolved?.name ?? "")
+                                }
                             }
                             .fixedSize(horizontal: false, vertical: true)
                             if marksNew { NativeInsightNewMark(.work, spaceID: ledger.spaceID.rawValue) }
                         }
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Lumen.secondaryInk)
-                        NativeOverviewWorkValues(work: work)
+                        NativeOverviewWorkValues(state: state)
                         openRow
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -116,7 +130,7 @@
     }
 
     struct NativeOverviewWorkValues: View {
-        let work: NativeOverviewWorkInsight
+        let state: NativeWorkComparisonState
         var sentence = false
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -124,31 +138,23 @@
         @ScaledMetric(relativeTo: .largeTitle) private var heroPointSize: CGFloat =
             VeyrandiTypography.specification(of: .hero).size ?? 34
         @ScaledMetric(relativeTo: .largeTitle) private var heroScale: CGFloat = 1
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativeOverviewContentSession) private var content
-        @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        private var result: FinancialCalculationResult<FinancialEquivalent>? {
-            guard let content, let read = ledger.financialRead,
-                let today = NativeFinancialDay.from(referenceDate ?? Date()),
-                content.scope.accepts(read)
-            else { return nil }
-            return work.calculateIfAvailable(read: read, cutoff: today, rates: currency?.value?.activeRates ?? [])
-        }
 
-        private var shownHours: QuantizedDecimal? {
-            result?.value?.workHours?.quantizedIfRepresentable(scale: 2)
-        }
-
-        private var progress: Double? { NativeOverviewHoursFraction.value(of: result?.value?.incomePeriods) }
+        private var progress: Double? { NativeOverviewHoursFraction.value(of: state.result?.incomePeriods) }
         private var incomeEquivalent: QuantizedDecimal? {
-            result?.value?.incomePeriods?.percentIfRepresentable(scale: 2)
+            state.result?.incomePeriods?.percentIfRepresentable(scale: 2)
+        }
+        private var gross: Bool { state.resolved?.pay == .gross }
+        private var name: String {
+            let name = state.resolved?.name ?? ""
+            return name.isEmpty ? Localizer(locale: locale)("this purchase") : name
         }
 
         private var paidHours: String {
-            work.paidHours.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...128)))
+            guard let hours = state.resolved?.paidHours?.quantizedIfRepresentable(scale: 2) else { return "" }
+            let text = hours.value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
+            return hours.wasRounded ? "≈\u{00A0}" + text : text
         }
 
         private func formatted(_ shown: QuantizedDecimal, spoken: Bool = false, percent: Bool = false) -> String {
@@ -157,7 +163,7 @@
                 ? (shown.value.decimalValue / 100).formatted(.percent.locale(locale).precision(.fractionLength(0...2)))
                     .replacingOccurrences(of: "\u{00A0}%", with: "\u{202F}%")
                 : shown.value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
-            guard work.cost.currency != work.netPay.currency || shown.wasRounded else { return value }
+            guard state.isApproximate || shown.wasRounded else { return value }
             return spoken ? Localizer(locale: locale)("About \(value)") : "≈\u{00A0}" + value
         }
 
@@ -165,18 +171,18 @@
             VStack(alignment: .leading, spacing: 12) {
                 if hidden {
                     NativeOverviewHoursBar(fraction: nil, paidHours: paidHours)
-                    if sentence {
-                        NativeWorkSentence(name: work.name, cost: work.cost, share: nil)
+                    if sentence, let resolved = state.resolved {
+                        NativeWorkSentence(name: name, cost: resolved.cost, share: nil)
                     } else {
                         Text.shell("Amounts are hidden")
                     }
-                } else if let shown = shownHours {
+                } else if let shown = state.hours, let resolved = state.resolved {
                     if sentence {
                         hoursReadout(shown)
                         NativeOverviewHoursBar(fraction: progress, paidHours: paidHours)
                         NativeWorkSentence(
-                            name: work.name, cost: work.cost,
-                            share: incomeEquivalent.map { formatted($0, percent: true) })
+                            name: name, cost: resolved.cost,
+                            share: incomeEquivalent.map { formatted($0, percent: true) }, gross: gross)
                     } else {
                         VStack(alignment: .leading, spacing: 4) {
                             hoursReadout(shown)
@@ -184,12 +190,18 @@
                         }
                         NativeOverviewHoursBar(fraction: progress, paidHours: paidHours)
                     }
+                } else if let gap = state.gap {
+                    NativeOverviewHoursBar(fraction: nil, paidHours: paidHours)
+                    Text.shell(NativeWorkComparisonState.text(gap))
+                        .accessibilityIdentifier("native.overview.insight.gap")
                 } else {
                     NativeOverviewHoursBar(fraction: nil, paidHours: paidHours)
                     Text.shell("The work equivalent is incomplete. Check the inputs and exchange rates.")
                 }
-                NativeOverviewDateRange(period: work.period).font(sentence ? .subheadline : .caption)
-                    .foregroundStyle(OverviewColors.secondaryLabel)
+                if let period = state.inputs?.period {
+                    NativeOverviewDateRange(period: period).font(sentence ? .subheadline : .caption)
+                        .foregroundStyle(OverviewColors.secondaryLabel)
+                }
             }
         }
 
@@ -198,12 +210,13 @@
             let spoken = formatted(incomeEquivalent, spoken: true, percent: true)
             return Text(
                 LumenPhrase.styled(
-                    "\(shown) of your net pay", value: shown, locale: locale,
+                    gross ? "\(shown) of your gross pay" : "\(shown) of your net pay", value: shown, locale: locale,
                     base: LumenPhrase.attributes(.body, OverviewColors.secondaryLabel),
                     lead: LumenPhrase.attributes(.body.weight(.semibold).monospacedDigit(), .primary))
             )
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityLabel(Text.shell("\(spoken) of your net pay"))
+            .accessibilityLabel(
+                gross ? Text.shell("\(spoken) of your gross pay") : Text.shell("\(spoken) of your net pay"))
         }
     }
 
@@ -242,102 +255,6 @@
                 .animation(reduceMotion ? Motion.fade : Motion.settle(), value: hint)
                 .accessibilityLabel(Text(verbatim: formatted(shown, spoken: true)))
                 .accessibilityIdentifier("native.overview.insight.hours")
-        }
-    }
-
-    struct NativeOverviewWorkInsightDetail: View {
-        @Environment(\.nativeOverviewContentSession) private var content
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.locale) private var locale
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @Environment(\.dismiss) private var dismiss
-        @State private var editing = false
-        @State private var removing = false
-        @State private var removalRevision: Revision?
-        @State private var failed = false
-        var body: some View {
-            LumenList {
-                if let value = content?.value, let work = value.workInsight {
-                    Section { NativeOverviewWorkValues(work: work, sentence: true) }
-                    basis(work)
-                    Button(role: .destructive) {
-                        removalRevision = value.revision
-                        removing = true
-                    } label: {
-                        Text.shell("Remove insight")
-                    }
-                    .accessibilityIdentifier("native.overview.insight.remove").nativeWriteControl()
-                } else {
-                    Text.shell("No saved work equivalent")
-                }
-                if failed { Text.shell("The change could not be saved. Try again.") }
-            }
-            .navigationTitle(Text.shell("Work equivalent"))
-            .toolbarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        editing = true
-                    } label: {
-                        Text.shell(content?.value?.workInsight == nil ? "Add" : "Edit")
-                    }
-                    .disabled(content?.value == nil)
-                    .accessibilityIdentifier("native.overview.insight.edit").nativeWriteControl()
-                }
-            }
-            .sheet(isPresented: $editing) { NativeOverviewWorkInsightEditor(original: content?.value?.workInsight) }
-            .confirmationDialog(Text.shell("Remove this insight?"), isPresented: $removing) {
-                Button(role: .destructive) {
-                    Task {
-                        guard let removalRevision else { failed = true; return }
-                        if await content?.saveWorkInsight(nil, expectedRevision: removalRevision) == true {
-                            dismiss()
-                        } else {
-                            failed = true
-                        }
-                    }
-                } label: {
-                    Text.shell("Remove insight")
-                }
-            }
-            .accessibilityIdentifier("native.overview.insight.detail")
-        }
-        private func basis(_ work: NativeOverviewWorkInsight) -> some View {
-            Section {
-                if hidden {
-                    Text.shell("Amounts are hidden")
-                } else {
-                    LabeledContent {
-                        Text(verbatim: Localizer(locale: locale).money(work.cost)).foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Purchase price")
-                    }
-                    LabeledContent {
-                        Text(verbatim: Localizer(locale: locale).money(work.netPay))
-                            .foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Net earnings")
-                    }
-                    LabeledContent {
-                        Text(
-                            work.paidHours.decimalValue,
-                            format: .number.locale(locale).precision(.fractionLength(0...128))
-                        )
-                        .foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Paid hours")
-                    }
-                }
-                NativeOverviewDateRange(period: work.period)
-                Text.shell("Work hours equal purchase price divided by net earnings, multiplied by paid hours.")
-                    .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
-                Text.shell("Based on your supplied net earnings and paid hours.")
-                    .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
-                Text.shell("These personal inputs do not record income or a purchase.")
-                    .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
-            } header: {
-                Text.shell("Calculation basis").foregroundStyle(Lumen.secondaryInk)
-            }
         }
     }
 #endif
