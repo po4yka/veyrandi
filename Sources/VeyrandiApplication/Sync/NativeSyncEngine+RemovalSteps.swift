@@ -7,8 +7,9 @@ extension NativeSyncEngine {
         guard let made = pending.made else { throw NativeSyncError.removalNotDone }
         let key = try NativeSyncKey(bytes: made.key)
         let kit = try NativeSyncRecoveryKit(spaceID: spaceID, code: made.kit)
-        if try await services.keys.vault(spaceID: spaceID)?.lastCopy?.salt != made.zone.salt {
-            pending = try await writtenRemovalCopy(pending, made: made, key: key, kit: kit)
+        let entered = try await services.keys.vault(spaceID: spaceID)?.lastCopy?.salt == made.zone.salt
+        pending = try await writtenRemovalCopy(pending, made: made, key: key, kit: kit)
+        if !entered {
             try await markJoined(pending)
             try await enter(made.zone, key: key, kit: kit)
         }

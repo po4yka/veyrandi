@@ -121,6 +121,9 @@ extension NativeSyncEngine {
         guard !devices.isEmpty || !pending.joined.isEmpty else {
             throw DomainValidationError.invalidState("removal without a device")
         }
+        guard devices.isSubset(of: pending.listed.map(\.id)) else {
+            throw DomainValidationError.invalidState("removal of a device that is not listed")
+        }
         let key = try services.crypto.newKey()
         let kit = try services.crypto.newRecoveryKit(spaceID: spaceID)
         let account = try services.crypto.seal(key, epoch: 1, with: kit)
