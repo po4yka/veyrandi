@@ -167,6 +167,22 @@ extension NativeEntryTests {
         XCTAssertTrue(app.shellElement("native.analysis.threadRestarted").waitForExistence(timeout: shellTimeout))
     }
 
+    func testAnAnswerKeepsMoneyInTheLifeTimeUnit() async {
+        let arguments = ShellLaunch.english + ["-native-test-analysis", "ready", "-native-test-pay-rate", "20", "EUR"]
+        let app = launchPreparedShell(.entrySource.capturedExample, arguments)
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        unit.tap()
+        XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        openAskAI(app)
+        askNativeQuestion("How much is left?", in: app)
+        let sentence = sentences(app).firstMatch
+        XCTAssertTrue(sentence.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(sentence.label.contains("€") || sentence.label.contains("euro"), sentence.label)
+        let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|days?)\\b.*")
+        XCTAssertFalse(lifeTime.evaluate(with: sentence), sentence.label)
+    }
+
     func testHiddenModeMasksTheAmountOfAnAnswer() async {
         let app = await launchWithRecord()
         openShellSheet(from: "shell.toolbar.avatar", in: app)
