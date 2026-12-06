@@ -25,7 +25,7 @@
         @Environment(\.locale) private var locale
 
         var body: some View {
-            NavigationLink(value: ledger.spaceID.overviewRoute(.workInsight)) {
+            NavigationLink(value: ledger.spaceID.overviewRoute(in: .planning, .workInsight)) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text.shell("Work-time comparison")
                     detail.font(.caption).foregroundStyle(Lumen.secondaryInk)

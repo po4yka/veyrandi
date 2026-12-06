@@ -33,7 +33,7 @@ final class NativeWorkComparisonSpaceTests: XCTestCase {
         setup.tap()
         XCTAssertTrue(app.shellElement("native.overview.insight.editor").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.buttons["native.overview.insight.save"].exists)
-        let own = app.staticTexts["Uses your own jobs and pay"]
+        let own = app.shellElement("native.overview.insight.editor").staticTexts["Uses your own jobs and pay"]
         reveal(own, in: app)
         attach("Inputs sheet of a shared space", app: app)
         app.terminate()
