@@ -27,3 +27,30 @@ public enum NativeOverviewShares {
         }
     }
 }
+
+extension NativeOverviewCategory {
+    public static func inTime(_ categories: [Self], hours: [ExactRational?]) -> [Self] {
+        let values = zip(categories, hours).compactMap { NativeLifeTime.follows($1, $0.amount.value) }
+        let complete =
+            hours.count == categories.count && values.count == categories.count && categories.allSatisfy(\.complete)
+        do {
+            let full = complete ? try NativeOverviewShares.allocate(values, scale: 2) : nil
+            let compact = complete ? try NativeOverviewShares.allocate(values, scale: 0) : nil
+            let total = try values.reduce(ExactRational.zero) { try $0.adding($1) }
+            return try categories.indices.map { index in
+                categories[index].sharing(
+                    compact == nil ? nil : try values[index].divided(by: total), full?[index], compact?[index])
+            }
+        } catch {
+            NativeFailureLog.record("time shares", error)
+            return categories.map { $0.sharing(nil, nil, nil) }
+        }
+    }
+
+    private func sharing(_ share: ExactRational?, _ percent: ExactDecimal?, _ compact: ExactDecimal?) -> Self {
+        .init(
+            categoryID: categoryID, isOther: isOther, name: name, amount: amount, share: share, percent: percent,
+            compactPercent: compact, eventIDs: eventIDs, complete: complete, isEstimated: isEstimated, icon: icon,
+            color: color)
+    }
+}

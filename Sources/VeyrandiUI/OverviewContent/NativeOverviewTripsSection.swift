@@ -84,11 +84,12 @@
                 } else if loading {
                     ProgressView().frame(maxWidth: .infinity, alignment: .leading)
                 } else if let spent = projection?.spent {
-                    let share = share(spent.money, scale: 6)
+                    let time = figures.trip(trip, projection, referenceDate: referenceDate)
+                    let share = share(spent.money, time: time, scale: 6)
                     spentReadout(
-                        spent, estimated: projection?.isEstimated == true, share: self.share(spent.money, scale: 2),
-                        over: share.map { $0 > 1 } ?? false,
-                        time: figures.trip(trip, projection, referenceDate: referenceDate))
+                        spent, estimated: projection?.isEstimated == true,
+                        share: self.share(spent.money, time: time, scale: 2), over: share.map { $0 > 1 } ?? false,
+                        time: time)
                     if let share {
                         LumenTripTrack(fraction: Self.fraction(share), today: today, over: share > 1)
                     }
@@ -172,7 +173,19 @@
             return (Double(day) - 0.5) / Double(count)
         }
 
-        private func share(_ spent: Money, scale: Int) -> Decimal? {
+        private func share(
+            _ spent: Money, time: (limit: ExactRational, spent: ExactRational)?, scale: Int
+        ) -> Decimal? {
+            if let time {
+                guard time.limit.isPositive else { return nil }
+                do {
+                    return try time.spent.divided(by: time.limit).quantized(using: .init(scale: scale)).value
+                        .decimalValue
+                } catch {
+                    NativeFailureLog.record("trip time share", error)
+                    return nil
+                }
+            }
             guard trip.definition.budget.isPositive,
                 let value = spent.amount.shareIfAvailable(of: trip.definition.budget.amount, scale: scale)
             else { return nil }

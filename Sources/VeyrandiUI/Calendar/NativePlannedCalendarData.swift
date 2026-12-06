@@ -22,6 +22,7 @@
         let stillToCome: ExactRational?
         let costTotal: ExactRational?
         let forecast: ExactRational?
+        let costShares: [EntityID<Subscription>: Int]?
     }
 
     struct NativePlannedCalendarRequest: Sendable {
@@ -62,6 +63,15 @@
             hours(items.compactMap { item in item.amount.map { ($0, item.date) } })
         }
 
+        private func shares(_ rows: [NativeSubscriptionMonthCostRow]) throws -> [EntityID<Subscription>: Int]? {
+            let values = rows.compactMap { hours([($0.amount, $0.date)]) }
+            guard values.count == rows.count, let percents = try NativeOverviewShares.allocate(values, scale: 0)
+            else { return nil }
+            let counts = percents.compactMap { Int($0.canonicalString) }
+            guard counts.count == rows.count else { return nil }
+            return Dictionary(zip(rows.map(\.id), counts)) { first, _ in first }
+        }
+
         func calculate() throws -> NativePlannedCalendarData {
             let book = read.ledger
             let window = try FinancialDateRange(start: try month.first, end: try month.last)
@@ -75,7 +85,8 @@
             let summed = NativePlannedHours(
                 month: hours(items), handled: hours(handled), stillToCome: hours(pending),
                 costTotal: hours(cost.rows.map { ($0.amount, $0.date) }),
-                forecast: hours(plan.months.flatMap(\.charges).map { ($0.amount, $0.date) }))
+                forecast: hours(plan.months.flatMap(\.charges).map { ($0.amount, $0.date) }),
+                costShares: try shares(cost.rows))
             return .init(
                 today: today, items: items,
                 month: try NativePlannedCalendar.month(month, items: items, firstWeekday: firstWeekday),

@@ -67,6 +67,12 @@
             guard !rest.isEmpty else { return nil }
             return rest.reduce(ExactRational?.some(.zero)) { NativeLifeTime.sum($0, $1) }
         }
+
+        static func inTime(
+            _ categories: [Self], life: [EntityID<VeyrandiCore.Category>?: ExactRational], among grouped: [Self]
+        ) -> [Self] {
+            inTime(categories, hours: categories.map { $0.hours(in: life, among: grouped) })
+        }
     }
 
     struct NativeOverviewCategoryBreakdown: View {
@@ -88,11 +94,13 @@
             life: [EntityID<VeyrandiCore.Category>?: ExactRational]? = nil,
             route: @escaping (NativeOverviewCategory) -> ShellRoute
         ) {
-            self.categories = categories
+            let grouped = NativeOverviewProjection.chartCategoriesIfAvailable(categories) ?? []
+            self.categories =
+                life.map { NativeOverviewCategory.inTime(categories, life: $0, among: grouped) } ?? categories
+            self.grouped = life.map { NativeOverviewCategory.inTime(grouped, life: $0, among: grouped) } ?? grouped
             self.fullList = fullList
             self.life = life
             self.route = route
-            grouped = NativeOverviewProjection.chartCategoriesIfAvailable(categories) ?? []
         }
 
         private var visible: [NativeOverviewCategory] {
@@ -305,7 +313,10 @@
         }
 
         private func time(_ category: NativeOverviewCategory) -> NativeLifeTimeValue? {
-            life.flatMap { NativeLifeTimeValue.shown(category.hours(in: $0, among: grouped)) }
+            life.flatMap {
+                NativeLifeTimeValue.shown(
+                    NativeLifeTime.follows(category.hours(in: $0, among: grouped), category.amount.value))
+            }
         }
     }
 
