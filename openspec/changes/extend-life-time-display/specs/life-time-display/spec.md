@@ -33,7 +33,7 @@ The selected unit SHALL apply to each amount of the person's money on each scree
 
 ### Requirement: Values that keep money
 
-In the life-time unit a value that is not an amount of the person's money SHALL keep its money or number form: a unit price or quote, an exchange rate, an interest rate, a percent or share, a quantity, a duration, an amount entry field, the review of entered values before a save, and an amount in an original currency next to a converted amount. The purchase check and the converter keep their own rule. Notifications, exports, and the request to an AI provider SHALL use money in each unit.
+In the life-time unit a value that is not an amount of the person's money SHALL keep its money or number form: a unit price or quote, an exchange rate, an interest rate, a percent or share, a quantity, a duration, an amount entry field, the review of entered values before a save, and an amount in an original currency next to a converted amount. The purchase check and the converter keep their own rule. Notifications, exports, and the request to an AI provider SHALL use money in each unit. A share shown next to time figures SHALL be calculated from their time values.
 
 #### Scenario: Investment price
 
