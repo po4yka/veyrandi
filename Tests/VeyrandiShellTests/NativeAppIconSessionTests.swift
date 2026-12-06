@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiUI
 
@@ -8,6 +9,17 @@ struct NativeAppIconSessionTests {
         #expect(NativeAppIconSession(system: AppIconTestSystem(name: "VeyrandiCoinPlain")).icon == .noSign)
         #expect(NativeAppIconSession(system: AppIconTestSystem(name: "VeyrandiSpindle")).icon == .spindle)
         #expect(NativeAppIconSession(system: AppIconTestSystem(name: "Unknown")).icon == nil)
+    }
+
+    @Test func eachIconHasItsPreviewImageSet() {
+        #expect(NativeAppIcon.spindle.previewName == "AppIconSpindle")
+        let catalog = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Sources/VeyrandiUI/Resources/AppIcons.xcassets")
+        for icon in NativeAppIcon.allCases {
+            let contents = catalog.appending(path: "\(icon.previewName).imageset/Contents.json")
+            #expect(FileManager.default.fileExists(atPath: contents.path), "\(icon.previewName)")
+        }
     }
 
     @Test func selectionChangesTheIconOfTheSystem() async {

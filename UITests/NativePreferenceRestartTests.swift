@@ -100,25 +100,21 @@ final class NativePreferenceRestartTests: XCTestCase {
         }
         XCTAssertFalse(reveal("native.settings.appIcon.noSign", in: app).isSelected)
 
-        chooseIcon("noSign", in: app)
-        XCTAssertFalse(reveal("native.settings.appIcon.dollarSign", in: app).isSelected)
-        let screen = XCTAttachment(screenshot: app.screenshot())
-        screen.name = "Appearance settings with the icon with no sign selected"
-        screen.lifetime = .keepAlways; add(screen)
+        for (icon, label) in [("noSign", "the icon with no sign"), ("spindle", "the spindle")] {
+            chooseIcon(icon, in: app)
+            XCTAssertFalse(reveal("native.settings.appIcon.dollarSign", in: app).isSelected)
+            let screen = XCTAttachment(screenshot: app.screenshot())
+            screen.name = "Appearance settings with \(label) selected"
+            screen.lifetime = .keepAlways; add(screen)
 
-        chooseIcon("spindle", in: app)
-        XCTAssertFalse(reveal("native.settings.appIcon.noSign", in: app).isSelected)
-        let spindle = XCTAttachment(screenshot: app.screenshot())
-        spindle.name = "Appearance settings with the spindle selected"
-        spindle.lifetime = .keepAlways; add(spindle)
-
-        app.terminate(); app.launch()
-        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
-        openShellSheet(from: "shell.toolbar.avatar", in: app)
-        openSettingsPage("appearance", in: app)
-        XCTAssertTrue(
-            reveal("native.settings.appIcon.spindle", in: app).isSelected,
-            "Settings must mark the icon that the system shows after a restart.")
+            app.terminate(); app.launch()
+            XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
+            openShellSheet(from: "shell.toolbar.avatar", in: app)
+            openSettingsPage("appearance", in: app)
+            XCTAssertTrue(
+                reveal("native.settings.appIcon.\(icon)", in: app).isSelected,
+                "Settings must mark the icon that the system shows after a restart.")
+        }
 
         chooseIcon("dollarSign", in: app)
         XCTAssertFalse(reveal("native.settings.appIcon.spindle", in: app).isSelected)

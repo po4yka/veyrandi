@@ -13,6 +13,14 @@ public enum NativeAppIcon: String, CaseIterable, Sendable {
         case .spindle: "VeyrandiSpindle"
         }
     }
+
+    public var previewName: String {
+        switch self {
+        case .dollarSign: "AppIconDollarSign"
+        case .noSign: "AppIconNoSign"
+        case .spindle: "AppIconSpindle"
+        }
+    }
 }
 
 @MainActor
