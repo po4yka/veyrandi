@@ -14,11 +14,23 @@
 
 - "Install the application", "Inspect the installed artwork": the `ictool` exports and the asset list of the installed bundle.
 - "Replace the selected artwork": the application target holds one icon document, `App/VeyrandiCoin.icon`; the installed bundle has no entry of the former artwork.
-- "Customize the Home Screen": the six `ictool` exports only. See Gaps.
+- "Customize the Home Screen": the six `ictool` exports, and the Home Screen observation below.
+
+## Home Screen observation
+
+Simulator "iPhone 17 iOS 27.0 life-time-analytics" (iOS 27.0), 2026-12-06, operated by hand through the Simulator controls. The installed application is a Simulator build of 2026-12-06 from a later revision of `main`; its `Info.plist` has `CFBundlePrimaryIcon` with the name `VeyrandiCoin`, and the last change of `App/VeyrandiCoin.icon` is commit `6378a32d7` of this change. The primary icon was selected. The wallpaper is the default wallpaper of the Simulator. The files are in `.local-output/app-icon/`.
+
+- Default icons: the light coin with the dollar sign and the threads (`home-primary-default.png`).
+- Dark icons: the dark coin with the sign and the threads (`home-primary-dark.png`).
+- Clear icons, light: the clear coin; the sign and the threads are visible on the wallpaper (`home-primary-clear-light.png`).
+- Tinted icons, light, with the gray tint: the coin, the sign, and the threads are visible (`home-primary-tinted-light.png`).
+- One sheet of the four states: `home-primary-sheet.png`.
+- After the captures the Home Screen style was set to Default again.
 
 ## Gaps
 
 - `origin/main` at `e8a6a0105` does not compile for iOS: `Sources/VeyrandiUI/Sync/NativeSyncSettings.swift` has a switch that is not exhaustive, and `App/NativeSyncComposition.swift` has a type that does not conform to `NativeSyncTransport`. Pull request 81 holds both fixes. The iOS build of this check ran with those two files taken from the branch of pull request 81, in the working tree only; this change does not commit them.
-- No observation of the icon on a Home Screen (task 1.6). The session had no access to the Simulator screen controls, and the first Home Screen page does not show the app. No physical device check ran.
+- The Home Screen observation has the clear light and the tinted light appearance with one tint. The clear dark and the tinted dark appearance and other tints have the `ictool` exports only. No physical device check ran.
 - In the tinted dark appearance the sign is close to the tone of the coin face at 60 px. The clear and the tinted appearances share one layer set, so a stronger sign there is louder in the clear appearances.
 - No iOS test lane ran. The change has no Swift code.
+- The `ictool` exports, the fallback image, and the build logs of the checks above were in the worktree of the merged branch, which is removed. `.local-output/app-icon/` now holds only the Home Screen captures of 2026-12-06.
