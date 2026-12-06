@@ -87,6 +87,7 @@ Load only the sources relevant to that boundary:
 | Setup and commands | `README.md` |
 | Product screens, interaction, appearance, accessibility | `DESIGN.md`; its section map names the file for each topic |
 | The light, the veil, their shaders, Metal, or device motion | `docs/design/overview-visual-foundation.md` (the "Light optics" section owns the direction); `docs/design/light-optics-research.md` for the audit and the verdict of each technique |
+| The app icon: its drawing, Icon Composer documents, alternate icons, or the icon choice | `docs/design/app-icon/README.md`; it maps the rules, the pipeline, the technique, the method, and the history by task |
 | Explore or compare screen designs | `.agents/skills/ios-ui-prototype/SKILL.md`; SwiftUI is the only design source, so make no HTML mockups |
 | Financial rules, storage, business objects | `docs/product-decisions.md`, `docs/domain-model.md`, `docs/data-model.md` |
 | Amounts, calculations, Core business types | `docs/numerical-contracts.md`, `docs/business-models.md`, then the relevant engine document they link |
