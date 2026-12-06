@@ -203,8 +203,7 @@ final class NativeSyncCareTests: XCTestCase {
             for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: field)],
             timeout: shellTimeout)
         for _ in 0..<3 where !paste.exists {
-            field.tap()
-            field.tap()
+            field.press(forDuration: 1.2)
             _ = paste.waitForExistence(timeout: 5)
         }
         XCTAssertTrue(paste.exists)
