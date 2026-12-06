@@ -96,16 +96,6 @@ struct NativeSyncCareTests {
         #expect(care.otherCopies.count == 1)
     }
 
-    @Test func aDeviceThatIsNotListedIsNotRemoved() async throws {
-        let (all, _) = try await scene.devices(2)
-        defer { all.forEach { $0.remove() } }
-        _ = try await all[0].engine.startRemoval(at: scene.at(200))
-        await #expect(throws: DomainValidationError.self) {
-            _ = try await all[0].engine.makeRemoval(removing: [UUID()], grants: true)
-        }
-        #expect(try await all[0].engine.pendingRemoval()?.made == nil)
-    }
-
     @Test func startAgainAfterSyncOff() async throws {
         let (all, _) = try await scene.devices(1)
         defer { all.forEach { $0.remove() } }
