@@ -216,3 +216,61 @@ A reviewer subagent read the source files of the patch against decisions 2, 3, 8
 - The owner sharing authority finds its zone through the account key record. While a refused or left key record is in the default zone, sharing reads the zone of that record.
 - `writeKeyRecords` stores no stop when a read after a failed save gives a new key record; it fails with `keyRecordChanged` after 3 saves.
 - The answer "No" with sync off ends the stop and writes nothing to iCloud.
+
+## Task 4.1: the screens on iPhone, iPad, and Mac
+
+Branch `claude/elegant-burnell-3badd7`, on main at `cbde450b0`. Logs are in `.local-output/t41/` of the worktree `elegant-burnell-3badd7`. These logs are local and are not in Git.
+
+Task 4.1 stays open. Each element is in the code and the shared flow has a package test, but no element was observed in a running build (see "Rendered evidence").
+
+### What the change adds
+
+- `NativeSyncCare` (VeyrandiApplication) is one `@MainActor @Observable` flow model for iOS and the Mac. The Mac target does not link VeyrandiUI, so the model is in VeyrandiApplication. It holds the question, the pending removal, the removal steps (list, kit, done), the devices that did not confirm, the other copies and the joining removal, the earlier copies, and the last failure.
+- iOS and iPadOS: `NativeSyncCareSections`, `NativeSyncRemovalSheet`, `NativeSyncEntrySheet`, and `NativeSyncStartAgain` in the existing sync settings screen (`LumenForm`, sections, sheets, confirmation dialogs). No new surface style.
+- Mac: `MacSyncCareView` and `MacSyncRemovalSheet` in the existing book sync panel. Each entry to a removal (Remove device, Continue the removal, the joining Remove) passes `MacOwnerCheck` first. "Show recovery kit" keeps its owner check and now shows the kit code and the copy check.
+- The sync ID (16 characters) shows under each device name in the device list, the removal list, and the list of devices that did not confirm.
+- Each new engine error has its own message (`wrongKitCode`, `wholeKitNeeded`, `twoCopies`, `copyNotOpen`, `heldKit`, `removalNotDone`, and the default for `notContinued`).
+- `status()` adds the notices `listFull` (a vault list has 200 entries) and `manyDevices` (more than 200 device records). The notice text tells the user what to do.
+- English and Russian text for each new string in both String Catalogs.
+
+### Checks
+
+| Command | Exit | Log | Result |
+| --- | --- | --- | --- |
+| `build-gate -- ./tools/build.sh` (iOS) | 0 | `ios-build.out`, `.local-output/build.log` | BUILD SUCCEEDED. |
+| `build-gate -- xcodebuild -scheme VeyrandiMac ... SWIFT_TREAT_WARNINGS_AS_ERRORS=YES build-for-testing` (local Mac entitlements, no signing team) | 0 | `mac-build.log` | TEST BUILD SUCCEEDED, warnings as errors. |
+| `BUILD_GATE_TIMEOUT=0 build-gate -- swift test --jobs 4 -Xswiftc -warnings-as-errors --filter 'Sync\|Sharing\|CryptoKit\|CloudKit\|NativeDataDeletionCopiesTests\|PersonalBook'` | 0 | `test.log` | 404 tests (28, 22, 328, and 26 per test bundle): all pass, with the 4 tests of `NativeSyncCareTests`. |
+| `mise exec -- ./tools/lint.sh` | 0 | `lint-2.log` | Pass. The first run (`lint.log`) refused the Observation import of `NativeSyncCare.swift`; `config/module-imports.json` now allows it for that file, as for `NativeAccessSession.swift`, because the Mac target shares the model. |
+| `python3 tools/screen_text_lint.py --check` | 0 | `screen-text.log` | Pass. |
+| `./tools/openspec.sh validate revoke-removed-sync-devices --strict --no-interactive` | 0 | `openspec.log` | The change is valid. |
+
+New test `NativeSyncCareTests` (4 tests): the removal through the flow model (list, kit, done, unconfirmed device, then the kit code entry on that device with a wrong code, a broken kit, and the right code), a cancelled removal that says the kit is not valid, a pending removal that continues at the kit that it showed, and start again after sync off.
+
+### Rendered evidence
+
+None. The sync screens cannot be rendered or operated in a local build:
+
+- The iOS Simulator has no iCloud account, and the UI test composition makes no sync session for an isolated store, so the sync section does not show.
+- The local Mac build uses `config/MacLocal.entitlements`, which has no iCloud entitlement, so the sync panel shows only the unavailable state.
+
+No UI test covers these screens, so no UI test ran. To observe each element, a DEBUG composition needs a synthetic two-device sync over the fake transport (`NativeSyncFixture`), or a signed build on two devices with real iCloud accounts (task 2.4).
+
+### Independent review
+
+- Security review (Mac owner check): the Mac removal entries had no owner check. Fixed: each entry passes `MacOwnerCheck` first.
+- Code review, fixed: the removal sheet showed Cancel after the removal was confirmed (now Close); the joining Remove was active while a removal was pending; `read()` cleared the lists on an error (now it keeps them); `load` ran during an action and replaced its failure; kit or kit code was chosen by length (now by the kit prefix); an entry that found another copy did not close the sheet; the kit code derivation ran on the main actor (now `@concurrent`); `manyDevices` showed at exactly 200; the start-again test had no assertions.
+- Design review (source only, no render), fixed: Close after confirmation; progress indicators during each action; the removal sheet cannot be swiped away after the kit shows; fonts follow the text styles (no Headline, no bold, Footnote for details); the duplicate Remove device is disabled; Yes and No have VoiceOver labels that state the answer; the entry sheet clears an earlier failure.
+- Full lint, fixed: the 2-point stack spacing (now 4), the bold Title 2 header on the Mac sheet, and a `try?` on the kit codes (a failure now shows as a message).
+
+### Open items
+
+- Task 4.1 needs rendered and operated evidence on iPhone, iPad, and Mac before it is checked.
+- "Delete each copy of this book in iCloud" has no control in these screens.
+- The iOS text says "ключ" and the Mac text says "комплект" for the recovery kit in Russian. This difference was there before this change.
+- The iOS and Mac screens have separate text sources (the Mac target does not link VeyrandiUI).
+- The Mac entry field is a `SecureField`; the iOS field shows the text.
+- At 8 other copies, Yes for another copy does nothing and shows no message.
+- The last-6 confirmation of the new kit is case-sensitive, as at turn on.
+- The set of copies to join stays after the sheet closes without a removal, until a removal completes.
+- Owner questions: should the kit and the kit code use `privacySensitive()`, and should the removal sheet allow text selection of the kit (it does now, as the turn-on sheet does)?
+- No test covers the views; the logic tests cover `NativeSyncCare` only.

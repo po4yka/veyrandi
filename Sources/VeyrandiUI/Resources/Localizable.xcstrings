@@ -66062,6 +66062,1300 @@
           }
         }
       }
+    },
+    "Devices that did not confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices that did not confirm"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройства, которые не подтвердили"
+          }
+        }
+      }
+    },
+    "Enter the kit code in the sync settings of each of these devices." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the kit code in the sync settings of each of these devices."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите код ключа в настройках синхронизации на каждом из этих устройств."
+          }
+        }
+      }
+    },
+    "A device was probably removed on another device. Enter the kit code that it shows." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A device was probably removed on another device. Enter the kit code that it shows."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вероятно, на другом устройстве удалили устройство. Введите код ключа, который оно показывает."
+          }
+        }
+      }
+    },
+    "After %@, did you remove a device or replace the iCloud copy on another device?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After %@, did you remove a device or replace the iCloud copy on another device?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После %@ вы удаляли устройство или заменяли копию в iCloud на другом устройстве?"
+          }
+        }
+      }
+    },
+    "Did you remove a device or replace the iCloud copy on another device?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Did you remove a device or replace the iCloud copy on another device?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы удаляли устройство или заменяли копию в iCloud на другом устройстве?"
+          }
+        }
+      }
+    },
+    "Stops of this device" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stops of this device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановки этого устройства"
+          }
+        }
+      }
+    },
+    "Sync is stopped" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync is stopped"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация остановлена"
+          }
+        }
+      }
+    },
+    "If you answer No, another device changed the records. Remove that device, and stop it in your Apple Account." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you answer No, another device changed the records. Remove that device, and stop it in your Apple Account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если вы отвечаете «Нет», записи изменило другое устройство. Удалите его и остановите в своём Apple Account."
+          }
+        }
+      }
+    },
+    "A device removal is not complete." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A device removal is not complete."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удаление устройства не завершено."
+          }
+        }
+      }
+    },
+    "Continue the removal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue the removal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить удаление"
+          }
+        }
+      }
+    },
+    "Cancel the removal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel the removal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить удаление"
+          }
+        }
+      }
+    },
+    "Copy check" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy check"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверочный код копии"
+          }
+        }
+      }
+    },
+    "Selected for the removal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected for the removal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрана для удаления"
+          }
+        }
+      }
+    },
+    "Another copy in iCloud" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another copy in iCloud"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другая копия в iCloud"
+          }
+        }
+      }
+    },
+    "Remove device" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить устройство"
+          }
+        }
+      }
+    },
+    "Write the key records of this copy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write the key records of this copy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать ключевые записи этой копии"
+          }
+        }
+      }
+    },
+    "Earlier copies in iCloud" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earlier copies in iCloud"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прежние копии в iCloud"
+          }
+        }
+      }
+    },
+    "Delete the earlier copies" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the earlier copies"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить прежние копии"
+          }
+        }
+      }
+    },
+    "A device that is still in such a copy stops, and then needs the kit code or the kit." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A device that is still in such a copy stops, and then needs the kit code or the kit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройство, которое ещё в такой копии, остановится, и ему понадобится код ключа или ключ."
+          }
+        }
+      }
+    },
+    "Start again on this device" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start again on this device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать заново на этом устройстве"
+          }
+        }
+      }
+    },
+    "Start again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start again"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать заново"
+          }
+        }
+      }
+    },
+    "Kit or kit code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kit or kit code"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ или код ключа"
+          }
+        }
+      }
+    },
+    "A kit that this device already used does not open a new copy." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kit that this device already used does not open a new copy."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ, который это устройство уже использовало, не открывает новую копию."
+          }
+        }
+      }
+    },
+    "Enter a new kit or kit code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a new kit or kit code"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввести новый ключ или код ключа"
+          }
+        }
+      }
+    },
+    "Enter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввести"
+          }
+        }
+      }
+    },
+    "Only your Apple Account stops a removed device: sign out of iCloud on it, or change the password and remove it from the device list." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only your Apple Account stops a removed device: sign out of iCloud on it, or change the password and remove it from the device list."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалённое устройство останавливает только ваш Apple Account: выйдите из iCloud на нём или смените пароль и удалите его из списка устройств."
+          }
+        }
+      }
+    },
+    "iCloud holds another copy of this book that does not continue the copy of this device. A device that you removed can be in it. This device does not move to it. Does one of your devices show this copy check in Show recovery kit?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud holds another copy of this book that does not continue the copy of this device. A device that you removed can be in it. This device does not move to it. Does one of your devices show this copy check in Show recovery kit?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В iCloud есть другая копия этой книги, которая не продолжает копию этого устройства. В ней может быть удалённое вами устройство. Это устройство в неё не переходит. Показывает ли одно из ваших устройств этот проверочный код копии в разделе «Показать ключ восстановления»?"
+          }
+        }
+      }
+    },
+    "Do this on one device only. Select each device that you removed on any device, also long ago. Then enter the new kit code on each other device, and destroy the kit of the other copy." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do this on one device only. Select each device that you removed on any device, also long ago. Then enter the new kit code on each other device, and destroy the kit of the other copy."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сделайте это только на одном устройстве. Выберите каждое устройство, которое вы удаляли на любом устройстве, даже давно. Затем введите новый код ключа на каждом другом устройстве и уничтожьте ключ другой копии."
+          }
+        }
+      }
+    },
+    "This device forgets each recovery kit of this book that it held. After that it accepts each kit, also an old kit that a removed device holds. Use it only when this device cannot join the current copy, and then join with the newest kit." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device forgets each recovery kit of this book that it held. After that it accepts each kit, also an old kit that a removed device holds. Use it only when this device cannot join the current copy, and then join with the newest kit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство забудет каждый ключ восстановления этой книги, который у него был. После этого оно примет любой ключ, даже старый ключ, который есть у удалённого устройства. Используйте это, только если устройство не может подключиться к текущей копии, а затем подключитесь по самому новому ключу."
+          }
+        }
+      }
+    },
+    "The removed device keeps the records that it already has. Each other device needs the kit code of the new kit. Only your Apple Account stops the writes of a removed device: sign out of iCloud on it, or change the password and remove it from the device list. Do this first when a removal does not complete. In a shared book, sharing stops, and you invite the members again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The removed device keeps the records that it already has. Each other device needs the kit code of the new kit. Only your Apple Account stops the writes of a removed device: sign out of iCloud on it, or change the password and remove it from the device list. Do this first when a removal does not complete. In a shared book, sharing stops, and you invite the members again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалённое устройство сохраняет записи, которые у него уже есть. Каждому другому устройству нужен код нового ключа. Записи удалённого устройства останавливает только ваш Apple Account: выйдите из iCloud на нём или смените пароль и удалите его из списка устройств. Сделайте это сначала, если удаление не завершается. В общей книге доступ закрывается, и вы приглашаете участников снова."
+          }
+        }
+      }
+    },
+    "The other devices got no signal. A device stops when it finds its new kit or finds its copy gone. Until you enter the kit code on it, it can use the old copy, which the removed device reads." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other devices got no signal. A device stops when it finds its new kit or finds its copy gone. Until you enter the kit code on it, it can use the old copy, which the removed device reads."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие устройства не получили сигнал. Устройство остановится, когда найдёт свой новый ключ или увидит, что его копии нет. Пока вы не введёте на нём код ключа, оно может использовать старую копию, которую читает удалённое устройство."
+          }
+        }
+      }
+    },
+    "Select each device that you do not recognize. Compare the 16 characters of each device that stays with the sync settings on that device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select each device that you do not recognize. Compare the 16 characters of each device that stays with the sync settings on that device."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите каждое устройство, которое вы не узнаёте. Сравните 16 символов каждого остающегося устройства с настройками синхронизации на нём."
+          }
+        }
+      }
+    },
+    "The iCloud key record is that of an earlier copy. Another device changed it. A device without the kit code can still use the earlier copy." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iCloud key record is that of an earlier copy. Another device changed it. A device without the kit code can still use the earlier copy."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключевая запись в iCloud — от прежней копии. Её изменило другое устройство. Устройство без кода ключа ещё может использовать прежнюю копию."
+          }
+        }
+      }
+    },
+    "The iCloud key record is one that you refused. Another device changed it. A device without the kit code can still use an earlier copy." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iCloud key record is one that you refused. Another device changed it. A device without the kit code can still use an earlier copy."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключевая запись в iCloud — та, которую вы отклонили. Её изменило другое устройство. Устройство без кода ключа ещё может использовать прежнюю копию."
+          }
+        }
+      }
+    },
+    "The key record of this copy is missing in iCloud. Another device deleted it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key record of this copy is missing in iCloud. Another device deleted it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключевой записи этой копии нет в iCloud. Её удалило другое устройство."
+          }
+        }
+      }
+    },
+    "The key record of this copy in iCloud is different. Another device changed it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key record of this copy in iCloud is different. Another device changed it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключевая запись этой копии в iCloud другая. Её изменило другое устройство."
+          }
+        }
+      }
+    },
+    "This device could not write its key record. Another device changes it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device could not write its key record. Another device changes it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство не смогло записать свою ключевую запись. Её меняет другое устройство."
+          }
+        }
+      }
+    },
+    "iCloud holds many copies of this book. This device reads them over several syncs." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud holds many copies of this book. This device reads them over several syncs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В iCloud много копий этой книги. Это устройство читает их за несколько синхронизаций."
+          }
+        }
+      }
+    },
+    "This device keeps the largest number of earlier kits and copies. It adds no more of them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device keeps the largest number of earlier kits and copies. It adds no more of them."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство хранит наибольшее число прежних ключей и копий. Новые оно не добавляет."
+          }
+        }
+      }
+    },
+    "This copy holds too many device records. This device adds no more of them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy holds too many device records. This device adds no more of them."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой копии слишком много записей устройств. Новые это устройство не добавляет."
+          }
+        }
+      }
+    },
+    "iCloud holds another copy of this book." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud holds another copy of this book."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В iCloud есть другая копия этой книги."
+          }
+        }
+      }
+    },
+    "iCloud holds the key record of another copy of this book." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud holds the key record of another copy of this book."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В iCloud ключевая запись другой копии этой книги."
+          }
+        }
+      }
+    },
+    "iCloud holds the key record of a copy that is not complete." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud holds the key record of a copy that is not complete."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В iCloud ключевая запись незавершённой копии."
+          }
+        }
+      }
+    },
+    "iCloud holds the key record of a deleted copy." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud holds the key record of a deleted copy."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В iCloud ключевая запись удалённой копии."
+          }
+        }
+      }
+    },
+    "iCloud holds a key record that this device cannot read." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud holds a key record that this device cannot read."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В iCloud ключевая запись, которую это устройство не может прочитать."
+          }
+        }
+      }
+    },
+    "iCloud holds no key record of this book." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud holds no key record of this book."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В iCloud нет ключевой записи этой книги."
+          }
+        }
+      }
+    },
+    "The iCloud copy of this device is missing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iCloud copy of this device is missing."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копии этого устройства в iCloud нет."
+          }
+        }
+      }
+    },
+    "Another copy in iCloud holds a new kit for this device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another copy in iCloud holds a new kit for this device."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В другой копии в iCloud есть новый ключ для этого устройства."
+          }
+        }
+      }
+    },
+    "Next" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Далее"
+          }
+        }
+      }
+    },
+    "Sync is stopped. The removal starts from the records on this device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync is stopped. The removal starts from the records on this device."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация остановлена. Удаление начнётся с записей на этом устройстве."
+          }
+        }
+      }
+    },
+    "Records that the new copy will not hold" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records that the new copy will not hold"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи, которых не будет в новой копии"
+          }
+        }
+      }
+    },
+    "Devices to remove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices to remove"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройства для удаления"
+          }
+        }
+      }
+    },
+    "Each other device needs the recovery kit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each other device needs the recovery kit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждому другому устройству нужен ключ восстановления"
+          }
+        }
+      }
+    },
+    "New recovery kit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New recovery kit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый ключ восстановления"
+          }
+        }
+      }
+    },
+    "Valid when the removal is complete. Keep it in a safe place." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valid when the removal is complete. Keep it in a safe place."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действует после завершения удаления. Храните его в надёжном месте."
+          }
+        }
+      }
+    },
+    "Enter this kit code in the sync settings of each other device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter this kit code in the sync settings of each other device."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите этот код ключа в настройках синхронизации на каждом другом устройстве."
+          }
+        }
+      }
+    },
+    "Last sync %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last sync %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последняя синхронизация %@"
+          }
+        }
+      }
+    },
+    "First seen %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First seen %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Впервые замечено %@"
+          }
+        }
+      }
+    },
+    "Same name as another device" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same name as another device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "То же имя, что у другого устройства"
+          }
+        }
+      }
+    },
+    "Record deleted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record deleted"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись удалена"
+          }
+        }
+      }
+    },
+    "Not in the other copy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in the other copy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет в другой копии"
+          }
+        }
+      }
+    },
+    "New in this copy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New in this copy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое в этой копии"
+          }
+        }
+      }
+    },
+    "Kit code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kit code"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код ключа"
+          }
+        }
+      }
+    },
+    "This is the kit of the copy of this device. It is not the answer to the question on this device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is the kit of the copy of this device. It is not the answer to the question on this device."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это ключ копии этого устройства. Это не ответ на вопрос на этом устройстве."
+          }
+        }
+      }
+    },
+    "This kit code does not match. Check it on the device that shows it and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This kit code does not match. Check it on the device that shows it and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код ключа не совпадает. Проверьте его на устройстве, которое его показывает, и повторите."
+          }
+        }
+      }
+    },
+    "Enter the whole recovery kit. A kit code is not enough here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the whole recovery kit. A kit code is not enough here."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите весь ключ восстановления. Кода ключа здесь недостаточно."
+          }
+        }
+      }
+    },
+    "This kit opens more than one copy in iCloud. Enter the whole recovery kit." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This kit opens more than one copy in iCloud. Enter the whole recovery kit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот ключ открывает больше одной копии в iCloud. Введите весь ключ восстановления."
+          }
+        }
+      }
+    },
+    "A copy in iCloud is not open. A device of that copy must write its key records, then try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A copy in iCloud is not open. A device of that copy must write its key records, then try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копия в iCloud не открыта. Устройство этой копии должно записать её ключевые записи, затем повторите."
+          }
+        }
+      }
+    },
+    "This copy does not continue the copy of this device. Use Start again on this device, then join with the newest kit." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy does not continue the copy of this device. Use Start again on this device, then join with the newest kit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта копия не продолжает копию этого устройства. Выберите «Начать заново на этом устройстве», затем подключитесь по самому новому ключу."
+          }
+        }
+      }
+    },
+    "Delete %lld earlier copies in iCloud?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %lld earlier copy in iCloud?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %lld earlier copies in iCloud?"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удалить %lld прежнюю копию в iCloud?"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удалить %lld прежние копии в iCloud?"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удалить %lld прежних копий в iCloud?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удалить %lld прежней копии в iCloud?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Yes, I removed a device or replaced the copy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, I removed a device or replaced the copy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Да, я удалял устройство или заменял копию"
+          }
+        }
+      }
+    },
+    "No, I did not remove a device" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, I did not remove a device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет, я не удалял устройство"
+          }
+        }
+      }
+    },
+    "Yes, a device shows this copy check" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, a device shows this copy check"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Да, устройство показывает этот проверочный код копии"
+          }
+        }
+      }
+    },
+    "No device shows this copy check" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No device shows this copy check"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ни одно устройство не показывает этот проверочный код копии"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

@@ -109,6 +109,10 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
 
     public var spaceID: SpaceID { SpaceID(space) }
 
+    public var listFull: Bool {
+        [leftCopies.count, otherCopies.count, kitMarks.count].contains { $0 >= Self.listLimit }
+    }
+
     public func key() throws -> NativeSyncKey? { try bookKey.map(NativeSyncKey.init(bytes:)) }
 
     public func kit() throws -> NativeSyncRecoveryKit? {
