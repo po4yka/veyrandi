@@ -76,7 +76,17 @@
             if !hidden {
                 NativeFigureAmount(
                     money: operation.amount, day: operation.event.dates.financialDate,
-                    meaning: operation.kind == .income ? .income : .cost)
+                    meaning: operation.kind == .income ? .income : .cost, parts: refundParts(operation))
+            }
+        }
+
+        private func refundParts(_ operation: NativeEntryRecentOperation) -> Result<[NativeLifeTimePart], any Error>? {
+            guard operation.kind == .refund,
+                let principal = operation.event.components.first(where: { $0.purpose == .refund })
+            else { return nil }
+            return Result {
+                try entry.ledger.lifeTimeRefunds.parts(
+                    component: principal.id, original: operation.amount, date: operation.event.dates.financialDate)
             }
         }
 

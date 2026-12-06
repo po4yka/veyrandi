@@ -35,12 +35,22 @@
             event.components.contains { $0.purpose == .income } ? .income : .cost
         }
 
+        private func refundParts(_ part: ClassificationSplit) -> Result<[NativeLifeTimePart], any Error>? {
+            guard event.components.contains(where: { $0.id == part.component.id && $0.purpose == .refund }) else {
+                return nil
+            }
+            return Result { try ledger.lifeTimeRefunds.parts(split: part, date: event.dates.financialDate) }
+        }
+
         private func parts(_ book: LedgerBook) -> some View {
             Section {
                 ForEach(event.content.classifications, id: \.id) { part in
                     LabeledContent {
-                        NativeFigureAmount(money: part.amount, day: event.dates.financialDate, meaning: partMeaning)
-                            .foregroundStyle(Lumen.secondaryInk)
+                        NativeFigureAmount(
+                            money: part.amount, day: event.dates.financialDate, meaning: partMeaning,
+                            parts: refundParts(part)
+                        )
+                        .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         if let name = book.catalog.categories.first(where: { $0.id == part.category?.id })?.name {
                             Text(verbatim: name)
