@@ -5,6 +5,7 @@ public struct NativeMonthStory: Hashable, Sendable {
     public struct Week: Hashable, Sendable {
         public let firstDay: Int
         public let lastDay: Int
+        public let dates: FinancialDateRange
         public let spending: ExactQuantity
         public let covered: Bool
         public let records: Set<EntityID<LedgerEvent>>
@@ -58,7 +59,10 @@ public enum NativeMonthStoryCalculation {
             let records = Set(
                 flowRows.filter { ($0.expense || $0.refund) && $0.date >= start && $0.date <= end }.map(\.event.id))
             weeks.append(
-                .init(firstDay: first, lastDay: last, spending: sum, covered: start <= today, records: records))
+                .init(
+                    firstDay: first, lastDay: last, dates: try FinancialDateRange(start: start, end: end),
+                    spending: sum,
+                    covered: start <= today, records: records))
             first = last + 1
         }
         let monthDays =

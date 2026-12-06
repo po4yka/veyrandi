@@ -128,7 +128,17 @@ public enum NativeChallenges {
         _ component: EventComponent, event: LedgerEvent, challenge: NativeSpendingChallenge,
         records: [EntityID<VeyrandiCore.Category>: VeyrandiCore.Category]
     ) throws -> Money {
-        if let payee = component.counterparty?.id, challenge.payees.contains(payee) { return component.amount }
+        guard let splits = scopedSplits(component, event: event, challenge: challenge, records: records) else {
+            return component.amount
+        }
+        return try splits.reduce(Money(.zero, currency: component.amount.currency)) { try $0.adding($1.amount) }
+    }
+
+    private static func scopedSplits(
+        _ component: EventComponent, event: LedgerEvent, challenge: NativeSpendingChallenge,
+        records: [EntityID<VeyrandiCore.Category>: VeyrandiCore.Category]
+    ) -> [ClassificationSplit]? {
+        if let payee = component.counterparty?.id, challenge.payees.contains(payee) { return nil }
         var whole = false
         var tagged: Set<EntityID<ClassificationSplit>> = []
         for link in event.content.tagLinks where challenge.tags.contains(link.tag.id) {
@@ -138,20 +148,17 @@ public enum NativeChallenges {
             case .split(let reference): tagged.insert(reference.id)
             }
         }
-        if whole { return component.amount }
-        var sum = Money(.zero, currency: component.amount.currency)
-        for split in event.content.classifications
-        where split.component.id == component.id && split.metadata.state.hasFinancialEffect {
+        if whole { return nil }
+        return event.content.classifications.filter { split in
+            guard split.component.id == component.id, split.metadata.state.hasFinancialEffect else { return false }
             let inCategory =
                 split.category.map { category in
                     BudgetEngine.lineage(of: category, records: records).contains {
                         challenge.categories.contains($0.id)
                     }
                 } ?? false
-            guard inCategory || tagged.contains(split.id) else { continue }
-            sum = try sum.adding(split.amount)
+            return inCategory || tagged.contains(split.id)
         }
-        return sum
     }
 
     private static func pendingDraftDays(
@@ -203,18 +210,23 @@ extension NativeChallenges {
         {
             let date = event.dates.financialDate
             for component in event.components where [.expense, .refund].contains(component.purpose) {
-                let scoped = try scopedAmount(component, event: event, challenge: challenge, records: records)
-                guard !scoped.isZero else { continue }
-                if component.purpose == .refund {
-                    parts += try refunds.parts(component: component.id, original: scoped, date: date)
-                } else {
-                    parts.append(
-                        .init(
-                            kind: .expense, amount: ExactRational(scoped.amount), currency: scoped.currency, date: date)
-                    )
+                let refund = component.purpose == .refund
+                guard let splits = scopedSplits(component, event: event, challenge: challenge, records: records) else {
+                    parts +=
+                        refund
+                        ? try refunds.parts(component: component.id, original: component.amount, date: date)
+                        : [expense(component.amount, on: date)]
+                    continue
+                }
+                for split in splits where !split.amount.isZero {
+                    parts += refund ? try refunds.parts(split: split, date: date) : [expense(split.amount, on: date)]
                 }
             }
         }
         return parts
+    }
+
+    private static func expense(_ money: Money, on date: FinancialDate) -> NativeLifeTimePart {
+        .init(kind: .expense, amount: ExactRational(money.amount), currency: money.currency, date: date)
     }
 }

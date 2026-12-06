@@ -21,9 +21,7 @@
             var money = 0.0
             for day in days where day.canSelect && day.complete {
                 guard let amount = OverviewChartGeometry.value(day.netSpending),
-                    let value = OverviewPresentation.money(day.netSpending).flatMap({
-                        figures.hours($0, on: day.date)
-                    })
+                    let value = basis.expense(day.life)?.expense.flatMap(OverviewChartGeometry.number)
                 else { return nil }
                 hours[day.date] = value
                 money += abs(amount)

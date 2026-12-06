@@ -124,6 +124,12 @@ public struct NativeLifeTimeRefunds: Sendable {
             selection: .classified(category: category, split: nil))
     }
 
+    public func parts(split: ClassificationSplit, date: FinancialDate) throws -> [NativeLifeTimePart] {
+        try parts(
+            component: split.component.id, original: split.amount, date: date, share: .one,
+            selection: .classified(category: split.category?.id, split: split.id))
+    }
+
     public func parts(for row: FinancialReportRow) throws -> [NativeLifeTimePart] {
         try parts(
             component: row.component.id, original: row.original, date: row.date, share: row.share,
@@ -149,7 +155,7 @@ public struct NativeLifeTimeRefunds: Sendable {
             .init(
                 kind: .refund,
                 amount: try ExactRational(lot.credit).multiplied(by: lot.factor).multiplied(by: fraction),
-                currency: lot.currency, date: lot.date, category: category)
+                currency: lot.currency, date: date, valuation: lot.date, category: category)
         }
     }
 }
@@ -158,10 +164,13 @@ extension NativeLifeTime {
     public func refundValue(
         component: EventComponent, on date: FinancialDate, refunds: NativeLifeTimeRefunds
     ) throws -> Result<NativeLifeTimeValue, LifeTimeGap> {
-        let parts = try refunds.parts(component: component.id, original: component.amount, date: date)
+        try value(of: refunds.parts(component: component.id, original: component.amount, date: date))
+    }
+
+    public func value(of parts: [NativeLifeTimePart]) throws -> Result<NativeLifeTimeValue, LifeTimeGap> {
         var total = ExactRational.zero
         for part in parts {
-            switch try equivalent(of: Money(.one, currency: part.currency), on: part.date) {
+            switch try equivalent(of: Money(.one, currency: part.currency), on: part.valuation) {
             case .failure(let gap): return .failure(gap)
             case .success(let one):
                 total = try total.adding(one.hours.multiplied(by: part.amount))

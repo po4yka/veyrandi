@@ -200,7 +200,7 @@
 
         func texts(_ figures: FigureRenderer) -> [(shown: String, spoken: String)]? {
             figures.texts([
-                NativeFigure(.hours(income), as: .income), NativeFigure(.hours(expense), as: .cost),
+                NativeFigure(.hours(income), as: .income), NativeFigure(.hours(expense), as: .level),
                 NativeFigure(.hours(difference), as: .change),
             ])
         }
