@@ -116,7 +116,9 @@
 
         private var difference: String? {
             guard !hidden, let report else { return nil }
-            if let time = NativeAnalyticsHours.of(report, figures.basis)?.texts(figures)?[2] {
+            if let time = NativeAnalyticsHours.of(report, figures.basis)?.texts(
+                figures, money: (report.income, report.expense, report.difference))?[2]
+            {
                 let estimated = report.estimate.difference
                 return NativeAnalyticsText.approximate(time, estimated: estimated, locale: locale).shown
             }
@@ -131,8 +133,9 @@
             else { return nil }
             let name = first.name ?? Localizer(locale: locale)("Uncategorized")
             if let report, let hours = NativeAnalyticsHours.of(report, figures.basis),
-                let time = figures.text(
-                    NativeFigure(.hours(first.isOther ? nil : hours.categories[first.categoryID]), as: .cost))
+                let spent = NativeLifeTime.follows(
+                    first.isOther ? nil : hours.categories[first.categoryID], first.amount.value),
+                let time = figures.text(NativeFigure(.hours(spent), as: .level))
             {
                 let amount = NativeAnalyticsText.approximate(time, estimated: first.isEstimated, locale: locale)
                 return "\(name) \(amount.shown)"

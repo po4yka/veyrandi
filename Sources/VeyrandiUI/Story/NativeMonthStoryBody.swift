@@ -43,7 +43,10 @@
 
         private var flowTimes: [(shown: String, spoken: String)]? {
             life?.hours.flatMap {
-                figures.texts([
+                guard NativeAnalyticsHours.agree([$0.income, $0.spending], [story.income, story.spending]) else {
+                    return nil
+                }
+                return figures.texts([
                     NativeFigure(.hours($0.income), as: .income), NativeFigure(.hours($0.spending), as: .level),
                 ])
             }
@@ -70,7 +73,10 @@
         }
 
         private var weekTimes: [Int: (shown: String, spoken: String)]? {
-            guard let weeks = life?.hours?.weeks, weeks.count == story.weeks.filter(\.covered).count else { return nil }
+            let covered = story.weeks.filter(\.covered)
+            guard let weeks = life?.hours?.weeks, weeks.count == covered.count,
+                NativeAnalyticsHours.agree(covered.map { weeks[$0.firstDay] }, covered.map(\.spending))
+            else { return nil }
             let keys = weeks.keys.sorted()
             return figures.texts(keys.map { NativeFigure(.hours(weeks[$0]), as: .level) })
                 .map { Dictionary(uniqueKeysWithValues: zip(keys, $0)) }

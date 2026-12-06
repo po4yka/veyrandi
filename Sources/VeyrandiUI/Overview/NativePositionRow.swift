@@ -10,6 +10,7 @@
         var showsShare = false
         var percent: ExactDecimal?
         var caption: String?
+        var time: (shown: String, spoken: String)?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dynamicTypeSize) private var textSize
@@ -46,7 +47,7 @@
 
         private var values: some View {
             VStack(alignment: textSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
-                OverviewAmount(money: amount, estimated: isEstimated)
+                OverviewAmount(money: amount, estimated: isEstimated, time: time)
                 if showsShare, !hidden, percent != nil {
                     Text(
                         verbatim: Localizer(locale: locale)(

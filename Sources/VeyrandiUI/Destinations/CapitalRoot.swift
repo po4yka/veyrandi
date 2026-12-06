@@ -155,7 +155,10 @@
                         NativePositionRow(
                             name: hidden ? Localizer(locale: locale)("Debt") : plan.debt.definition.name,
                             amount: value?.amount, isEstimated: value?.isEstimated ?? false,
-                            caption: debtTimelines[plan.debt.id].flatMap(nextPayment))
+                            caption: debtTimelines[plan.debt.id].flatMap(nextPayment),
+                            time: value?.amount.flatMap {
+                                figures.text($0, on: snapshot?.capital.asOf, as: .level)
+                            })
                     }
                     .accessibilityIdentifier("native.debt.row.\(plan.debt.id.rawValue.uuidString)")
                 }

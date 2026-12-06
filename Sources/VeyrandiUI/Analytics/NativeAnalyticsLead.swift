@@ -41,7 +41,8 @@
 
         @ViewBuilder private func figures(_ scope: NativeAnalyticsScope, today: FinancialDate) -> some View {
             if let report = session.report {
-                let block = NativeAnalyticsHours.of(report, figures.basis)?.spectrum(report.categories, figures)
+                let block = NativeAnalyticsHours.of(report, figures.basis)?
+                    .spectrum(report.categories, total: report.expense, figures)
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("Expense").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                     LumenMoneyText(
@@ -160,65 +161,6 @@
         }
     }
 
-    struct NativeAnalyticsTimeBlock {
-        let total: (shown: String, spoken: String)
-        let parts: [NativeOverviewCategoryKey: (shown: String, spoken: String)]
-    }
-
-    struct NativeAnalyticsHours {
-        let income: ExactRational?
-        let expense: ExactRational?
-        let categories: [EntityID<VeyrandiCore.Category>?: ExactRational]
-
-        var difference: ExactRational? { NativeLifeTime.difference(income, expense) }
-
-        init(_ parts: [NativeLifeTimePart], incomeComplete: Bool, expenseComplete: Bool, basis: NativeLifeTime) {
-            let flow = basis.flow(parts)
-            income = incomeComplete ? flow.income : nil
-            expense = expenseComplete ? flow.expense : nil
-            categories = expenseComplete ? flow.categories : [:]
-        }
-
-        static func of(_ report: NativeAnalyticsReport, _ basis: NativeLifeTime?) -> Self? {
-            basis.map {
-                .init(
-                    report.life.parts, incomeComplete: report.life.incomeComplete,
-                    expenseComplete: report.life.expenseComplete, basis: $0)
-            }
-        }
-
-        static func of(
-            _ report: NativeAnalyticsReport, period: FinancialDateRange, _ basis: NativeLifeTime?
-        ) -> Self? {
-            basis.map {
-                .init(
-                    report.life.parts.filter { period.start <= $0.date && $0.date <= period.end },
-                    incomeComplete: report.life.incomeComplete, expenseComplete: report.life.expenseComplete,
-                    basis: $0)
-            }
-        }
-
-        func texts(_ figures: FigureRenderer) -> [(shown: String, spoken: String)]? {
-            figures.texts([
-                NativeFigure(.hours(income), as: .income), NativeFigure(.hours(expense), as: .level),
-                NativeFigure(.hours(difference), as: .change),
-            ])
-        }
-
-        func spectrum(_ categories: [NativeOverviewCategory], _ figures: FigureRenderer) -> NativeAnalyticsTimeBlock? {
-            let groups = NativeAnalyticsSpectrum.groups(categories)
-            let named = Set(groups.filter { !$0.isOther }.map(\.categoryID))
-            let shown = groups.filter(\.complete)
-            let rest = self.categories.filter { !named.contains($0.key) }.values
-            let other = rest.isEmpty ? nil : rest.reduce(ExactRational?.some(.zero)) { NativeLifeTime.sum($0, $1) }
-            let parts = shown.map { $0.isOther ? other : self.categories[$0.categoryID] }
-            let all = [expense] + parts
-            guard let texts = figures.texts(all.map { NativeFigure(.hours($0), as: .level) }) else { return nil }
-            let keyed = zip(shown.map(\.selectionKey), texts.dropFirst())
-            return NativeAnalyticsTimeBlock(total: texts[0], parts: Dictionary(keyed) { first, _ in first })
-        }
-    }
-
     struct NativeAnalyticsWeekHours {
         let first: NativeLifeTimeFlow
         let second: NativeLifeTimeFlow
@@ -295,24 +237,23 @@
             let localizer = Localizer(locale: locale)
             let first = OverviewPresentation.period(comparison.first, locale: locale)
             let second = OverviewPresentation.period(comparison.second, locale: locale)
-            let hours = time?.number.decimalValue
-            guard hours.map({ !$0.isZero }) ?? !comparison.change.value.isZero else {
+            guard !comparison.change.value.isZero else {
                 let text = localizer("Expense did not change from \(first) to \(second).")
                 return (text, text)
             }
-            let rose = hours.map { $0 > 0 } ?? comparison.change.value.isPositive
+            let rose = comparison.change.value.isPositive
             let magnitude = comparison.change.negatedIfRepresentable
             let money =
                 OverviewPresentation.money(rose ? comparison.change : magnitude)
                 .map { localizer.money($0, signed: false) } ?? ""
             let value = time.map { localizer.figure($0, as: .cost) } ?? (shown: money, spoken: money)
-            let prefix = comparison.isEstimated ? "≈\u{00A0}" : ""
             let text = { (amount: String) in
                 rose
-                    ? localizer("Expense rose \(prefix + amount) from \(first) to \(second).")
-                    : localizer("Expense fell \(prefix + amount) from \(first) to \(second).")
+                    ? localizer("Expense rose \(amount) from \(first) to \(second).")
+                    : localizer("Expense fell \(amount) from \(first) to \(second).")
             }
-            return (text(value.shown), text(value.spoken))
+            guard comparison.isEstimated else { return (text(value.shown), text(value.spoken)) }
+            return (text("≈\u{00A0}" + value.shown), text(localizer("life.about \(value.spoken)")))
         }
     }
 
