@@ -14,7 +14,6 @@
     "VeyrandiIntegrations/Privacy/LocalDeviceAuthenticator.swift",
     "VeyrandiIntegrations/Statistics/NativeHealthSleep.swift",
     "VeyrandiIntegrations/Sync/CloudKitSharingAuthority.swift",
-    "VeyrandiIntegrations/Sync/CloudKitSyncTransport+Records.swift",
     "VeyrandiIntegrations/Sync/CloudKitSyncTransport.swift"
   ]
 }
