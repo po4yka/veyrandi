@@ -3,4 +3,4 @@
 - [x] 1.3 Export the six appearances from `App/VeyrandiCoin.icon` with `ictool` for iOS and the default appearance for macOS; each export shows the coin, the sign, and the threads.
 - [x] 1.4 Build the iOS application for the Simulator and the Mac application, and install the iOS build on a Simulator; the installed bundle holds the compiled icon and no part of the former artwork.
 - [x] 1.5 Record the owner decision of 2026-12-05 in `docs/design/spec/03-information-architecture.md` and in `docs/design/decision-log.md`, and correct the message of the `norn-mark` rule; the rule tests pass and `git diff --check` reports nothing.
-- [ ] 1.6 Inspect the icon on the Home Screen of a Simulator or a device in the default and the dark appearance, and in one clear and one tinted appearance.
+- [x] 1.6 Inspect the icon on the Home Screen of a Simulator or a device in the default and the dark appearance, and in one clear and one tinted appearance.
