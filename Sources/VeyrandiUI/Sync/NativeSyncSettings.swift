@@ -7,6 +7,7 @@
         let session: NativeSyncSession
         @State private var confirmingOff = false
         @State private var joining = false
+        @State private var entering = false
         @Environment(\.nativeSharingSession) private var sharing
         @Environment(\.nativeAutomaticBackupSession) private var backup
 
@@ -21,6 +22,7 @@
                     }
                     .accessibilityIdentifier("native.sync.failure")
                 }
+                NativeSyncCareSections(care: session.care, notices: session.status.notices, entering: $entering)
                 if session.status.enabled { enabled } else { disabled }
                 if ProcessInfo.processInfo.isLowPowerModeEnabled, session.status.enabled {
                     Section {
@@ -34,9 +36,14 @@
             .navigationTitle(Text.shell("Sync and backup"))
             .accessibilityIdentifier("native.sync")
             .sheet(isPresented: kitShown) {
-                if let kit = session.revealedKit { NativeSyncKitSheet(kit: kit) { session.hideKit() } }
+                if let kit = session.revealedKit {
+                    NativeSyncKitSheet(kit: kit, care: session.care) { session.hideKit() }
+                }
             }
             .sheet(isPresented: $joining) { NativeSyncJoinSheet(session: session) }
+            .sheet(isPresented: $entering) { NativeSyncEntrySheet(care: session.care) }
+            .sheet(isPresented: removalShown) { NativeSyncRemovalSheet(care: session.care) }
+            .task(id: session.status) { await session.care.load(session.status) }
             .confirmationDialog(Text.shell("Turn off iCloud sync on this device?"), isPresented: $confirmingOff) {
                 Button(role: .destructive) {
                     Task { await session.disable() }
@@ -62,6 +69,19 @@
             } label: {
                 Text.shell("Keep the other device's version")
             }
+        }
+
+        private var removalShown: Binding<Bool> {
+            Binding(
+                get: { session.care.removal != nil },
+                set: { shown in
+                    guard !shown else { return }
+                    if session.care.pending?.made == nil, session.care.pending != nil {
+                        Task { await session.care.cancelRemoval() }
+                    } else {
+                        session.care.closeRemoval()
+                    }
+                })
         }
 
         private var kitShown: Binding<Bool> {
@@ -92,6 +112,7 @@
                     )
                 }
             }
+            NativeSyncStartAgain(care: session.care)
         }
 
         @ViewBuilder private var enabled: some View {
@@ -140,6 +161,23 @@
                 }
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.sync.showKit")
+                Button {
+                    Task { await session.care.startRemoval() }
+                } label: {
+                    Text.shell("Remove device")
+                }
+                .disabled(
+                    session.busy || session.care.working || session.care.pending != nil
+                        || !session.care.joining.isEmpty
+                )
+                .accessibilityIdentifier("native.sync.remove")
+                Button {
+                    entering = true
+                } label: {
+                    Text.shell("Enter a new kit or kit code")
+                }
+                .disabled(session.busy || session.care.working)
+                .accessibilityIdentifier("native.sync.enter")
                 Button(role: .destructive) {
                     confirmingOff = true
                 } label: {
@@ -150,6 +188,9 @@
             }
         }
 
+    }
+
+    extension NativeSyncSettings {
         @ViewBuilder private var status: some View {
             VStack(alignment: .trailing, spacing: 4) {
                 if session.status.waitingCommands > 0 {
@@ -184,17 +225,14 @@
             }
         }
 
-    }
-
-    extension NativeSyncSettings {
         static func message(_ failure: NativeSyncError) -> LocalizedStringKey {
             switch failure {
             case .accountUnavailable, .cloudRecoveryKeyUnavailable, .cloudCopyRemoved, .transport, .storageFull,
                 .keyReplaced, .keyRecordChanged, .operationConflict, .relatedConflict:
                 iCloudMessage(failure)
-            case .alreadyEnabled, .notEnabled, .wrongRecoveryKit, .otherBook, .missingKey, .bookOnThisDevice, .heldKit,
-                .wrongKitCode, .wholeKitNeeded, .twoCopies, .copyNotOpen, .notContinued:
+            case .alreadyEnabled, .notEnabled, .wrongRecoveryKit, .otherBook, .missingKey, .bookOnThisDevice:
                 joinMessage(failure)
+            case .heldKit, .wrongKitCode, .wholeKitNeeded, .twoCopies, .copyNotOpen, .notContinued: kitMessage(failure)
             case .accessEnded: "You no longer have access to this space. This copy stays on this device."
             case .damaged: "Some iCloud records cannot be read. Your records on this device did not change."
             case .notRebuildable:
@@ -212,8 +250,23 @@
             case .otherBook: "This recovery kit is for another book."
             case .missingKey: "This device has no key for the book. Join again with the recovery kit."
             case .bookOnThisDevice: "This book is already on this device. Open it in On this device, then join there."
-            case .heldKit: "This device already used this recovery kit. Join with the new recovery kit."
             default: "This recovery kit does not open the book. Check the text and try again."
+            }
+        }
+
+        private static func kitMessage(_ failure: NativeSyncError) -> LocalizedStringKey {
+            switch failure {
+            case .heldKit: "This device already used this recovery kit. Join with the new recovery kit."
+            case .wrongKitCode: "This kit code does not match. Check it on the device that shows it and try again."
+            case .wholeKitNeeded: "Enter the whole recovery kit. A kit code is not enough here."
+            case .twoCopies: "This kit opens more than one copy in iCloud. Enter the whole recovery kit."
+            case .copyNotOpen:
+                "A copy in iCloud is not open. A device of that copy must write its key records, then try again."
+            default:
+                """
+                This copy does not continue the copy of this device. Use Start again on this device, then join \
+                with the newest kit.
+                """
             }
         }
 

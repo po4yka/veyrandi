@@ -414,6 +414,7 @@
 		3DC1D014DA765C6B2A3B128F /* NativeLedgerRestoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B94C418F12B8351CFC3C752 /* NativeLedgerRestoreTests.swift */; };
 		3DC5B900D5941E7CD348D053 /* SystemSurfaceSnapshotReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A38F56D930C345ADBE74AA /* SystemSurfaceSnapshotReader.swift */; };
 		3DFA74E91E0269E83E532BBA /* ShoppingCalculationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35899E5E3278731A264A477A /* ShoppingCalculationTests.swift */; };
+		3E14AE583E293A5C72FAB712 /* MacSyncCareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E580770145D9E031610A15A4 /* MacSyncCareView.swift */; };
 		3E414EFDBE4B2011D73029EE /* FinancialReportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37FE12984F398492461CA092 /* FinancialReportTests.swift */; };
 		3E5191474AB222D4A8CD5D5F /* ShellSpaceContextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 361BE1E7BD04B3584F53DAEF /* ShellSpaceContextTests.swift */; };
 		3E6A9D597BD8F4E8BD8BC35C /* NativeChartTimeAxisTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D6DE291181AD79A3B37E657 /* NativeChartTimeAxisTests.swift */; };
@@ -1581,6 +1582,7 @@
 		FEA9AB918D53FF174A35BBB2 /* DebtCalculationCaptureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC1A1717A781B14338A6B439 /* DebtCalculationCaptureTests.swift */; };
 		FEB1FCEBF5713F157C1575AA /* DecimalQuantizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 785D6C60D43A7F4ECB766832 /* DecimalQuantizationTests.swift */; };
 		FF1F937CA933B262305F09C7 /* VeyrandiApplication in Frameworks */ = {isa = PBXBuildFile; productRef = 2C78C853C76374664D481AAF /* VeyrandiApplication */; };
+		FF24A94E17763012157ADDBE /* NativeSyncCareTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7EDB5A8E1E14FC591D879CC /* NativeSyncCareTests.swift */; };
 		FF26303031A0D3445D938D5A /* LedgerClassificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1C97E82E833C6A2F0E1EB4 /* LedgerClassificationTests.swift */; };
 		FF498D8305657FC7277B2A97 /* VeyrandiWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36E6F78EB4A986C9AAC8998E /* VeyrandiWidgetBundle.swift */; };
 		FF4BFDCC8DFC17C98DE1D08E /* CardFundingScaleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7AD10354E37009EBCA97177 /* CardFundingScaleTests.swift */; };
@@ -2838,6 +2840,7 @@
 		C727D4DBF6BF3033EA62A0E2 /* BudgetScenario.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetScenario.swift; sourceTree = "<group>"; };
 		C728D5926E0D0B81761C462C /* FinancialCalculationContextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinancialCalculationContextTests.swift; sourceTree = "<group>"; };
 		C77D44581B17D7A15585E43B /* NativeNetWorthHistoryStringsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeNetWorthHistoryStringsTests.swift; sourceTree = "<group>"; };
+		C7EDB5A8E1E14FC591D879CC /* NativeSyncCareTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSyncCareTests.swift; sourceTree = "<group>"; };
 		C83A9E0EC7277DEA53606B54 /* TripActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripActivityAttributes.swift; sourceTree = "<group>"; };
 		C854F35852C1C04B5B76FB73 /* ShellNavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellNavigationTests.swift; sourceTree = "<group>"; };
 		C8A15EB137B7AA39D9E73615 /* FXProviderErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FXProviderErrorTests.swift; sourceTree = "<group>"; };
@@ -3006,6 +3009,7 @@
 		E4F9863EEA52A525E5C035BD /* RestoreRestartFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestoreRestartFixture.swift; sourceTree = "<group>"; };
 		E52529AEB9E3BDB566253DBC /* NativeRecordOwnerRuleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeRecordOwnerRuleTests.swift; sourceTree = "<group>"; };
 		E5482D2B6913B167EB39C681 /* LedgerWireStrictDecodeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LedgerWireStrictDecodeTests.swift; sourceTree = "<group>"; };
+		E580770145D9E031610A15A4 /* MacSyncCareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSyncCareView.swift; sourceTree = "<group>"; };
 		E5B49F698E03B87EDC73B2BC /* LifeCalculationFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LifeCalculationFixture.swift; sourceTree = "<group>"; };
 		E5C3164F87A6344239B7F2EF /* CardFundingRequestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardFundingRequestTests.swift; sourceTree = "<group>"; };
 		E61F74001B24D76B30826AF5 /* NativeSubscriptionCostStringsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSubscriptionCostStringsTests.swift; sourceTree = "<group>"; };
@@ -3548,6 +3552,7 @@
 				3270599B9B80CC7251A31BE4 /* NativeSharingRemovalTests.swift */,
 				CBEDE6E12BA0877E43E1BC43 /* NativeSharingTestCloud.swift */,
 				E32EAB00F3DD28CE61D378FA /* NativeSharingTests.swift */,
+				C7EDB5A8E1E14FC591D879CC /* NativeSyncCareTests.swift */,
 				2EF5FAC3D51548BC1DC7E2D7 /* NativeSyncConflictChoiceTests.swift */,
 				A09E75D89E40769BDB3586B6 /* NativeSyncCopyDeletionTests.swift */,
 				AE0D6F8E126B3658A28A109D /* NativeSyncCopyEntryTests.swift */,
@@ -4331,6 +4336,7 @@
 				57BA62C6E7DF5B238BD4E9A2 /* MacLedgerWindow.swift */,
 				A43927B4D85BD04520613583 /* MacOwnerCheck.swift */,
 				4BC4A33EF6EF8E854BB784E4 /* MacRecoveryKitCode.swift */,
+				E580770145D9E031610A15A4 /* MacSyncCareView.swift */,
 				DAF673D78478E2AAD374F1E6 /* PrivacyInfo.xcprivacy */,
 				D8A907F1CBE31B0C4CD24613 /* VeyrandiMac.entitlements */,
 				1E140244B22531BFEC5CB600 /* VeyrandiMacApp.swift */,
@@ -6295,6 +6301,7 @@
 				D4410FD4E68804AD9372E982 /* MacLedgerWindow.swift in Sources */,
 				CB54C2DB95123BFC5408C8FD /* MacOwnerCheck.swift in Sources */,
 				2D3ACE5B276581CEBDA54E59 /* MacRecoveryKitCode.swift in Sources */,
+				3E14AE583E293A5C72FAB712 /* MacSyncCareView.swift in Sources */,
 				BDC6C876FB3A362B68A90710 /* NativeFailureLogSink.swift in Sources */,
 				4F117D36B82D751F5CA743A4 /* NativePersonalSyncComposition.swift in Sources */,
 				2DA28E70410AFBD65A80785E /* VeyrandiMacApp.swift in Sources */,
@@ -6428,6 +6435,7 @@
 				6B7A00EC5AEC5F8E5EC31E99 /* NativeStatisticsCellCountTests.swift in Sources */,
 				8E9CCAED063392EF62902F74 /* NativeStatisticsOfficesTests.swift in Sources */,
 				24049F40BAFBE9CDE5B8866F /* NativeSubscriptionSubmissionTests.swift in Sources */,
+				FF24A94E17763012157ADDBE /* NativeSyncCareTests.swift in Sources */,
 				D06CA1382266924CB0F923F0 /* NativeSyncConflictChoiceTests.swift in Sources */,
 				8875C89D7E26DCEFAE28D8E4 /* NativeSyncCopyDeletionTests.swift in Sources */,
 				5F1AE0C43FA3310BA1CA6E4B /* NativeSyncCopyEntryTests.swift in Sources */,
