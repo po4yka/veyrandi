@@ -55,6 +55,7 @@ targets:
       - path: Mac/Resources/connect-agent.sh
         buildPhase: resources
       - App/NativePersonalSyncComposition.swift
+      - App/NativeSyncSyntheticScene.swift
       - Widgets/Shared/NativeFailureLogSink.swift
       - path: App/VeyrandiCoin.icon
     dependencies:

@@ -1,5 +1,8 @@
 import Foundation
 import Observation
+#if DEBUG
+    import AppKit
+#endif
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
@@ -59,6 +62,11 @@ final class MacLedger {
             self.repository = repository
             engine = try store.engine(for: book.spaceID, repository: repository)
             care = engine.map { NativeSyncCare(engine: $0) { [weak self] in await self?.refresh() } }
+            #if DEBUG
+                if let engine, let stage = store.syntheticSync {
+                    await prepareSynthetic(engine, stage: stage)
+                }
+            #endif
             read = current
             await refreshProposals()
         } catch {
@@ -370,3 +378,18 @@ extension MacLedger {
         await refreshProposals()
     }
 }
+
+#if DEBUG
+    extension MacLedger {
+        fileprivate func prepareSynthetic(_ engine: NativeSyncEngine, stage: NativeSyncSyntheticScene.Stage) async {
+            do {
+                if let code = try await NativeSyncSyntheticScene.prepare(engine, stage: stage) {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(code, forType: .string)
+                }
+            } catch {
+                NativeFailureLog.record("synthetic sync scene", error)
+            }
+        }
+    }
+#endif

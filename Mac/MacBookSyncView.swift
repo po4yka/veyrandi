@@ -56,6 +56,7 @@ struct MacBookSyncView: View {
         }
         .confirmationDialog("Turn off iCloud sync on this Mac?", isPresented: $confirmingOff) {
             Button("Turn off", role: .destructive) { Task { await ledger.disable() } }
+                .accessibilityIdentifier("mac.sync.disable.confirm")
         } message: {
             Text("Your book stays on this Mac and in iCloud. Keep your recovery kit to reconnect.")
         }
@@ -94,7 +95,9 @@ struct MacBookSyncView: View {
                 revealed = await ledger.kit()
             }
         }
+        .accessibilityIdentifier("mac.sync.showKit")
         Button("Turn off on this Mac", role: .destructive) { confirmingOff = true }
+            .accessibilityIdentifier("mac.sync.disable")
     }
 
     @ViewBuilder private func recovery(_ kit: NativeSyncRecoveryKit) -> some View {
@@ -104,9 +107,10 @@ struct MacBookSyncView: View {
                 .padding(16).background(.white).frame(maxWidth: .infinity)
         }
         Text("Scan this code in Veyrandi on your iPhone, in Join with a recovery kit.")
-        Text(verbatim: kit.text).font(.body.monospaced())
+        Text(verbatim: kit.text).font(.body.monospaced()).accessibilityIdentifier("mac.sync.kit")
         if let codes {
             LabeledContent("Kit code") { Text(verbatim: codes.kitCode.text).font(.body.monospaced()) }
+                .accessibilityIdentifier("mac.sync.kitCode")
             LabeledContent("Copy check") { Text(verbatim: codes.copyCheck.text).font(.body.monospaced()) }
         }
         if ledger.care?.question != nil {
@@ -115,12 +119,13 @@ struct MacBookSyncView: View {
         Button("Copy") { Self.copy(kit.text) }
             .accessibilityLabel(Text("Copy the recovery kit"))
             .accessibilityInputLabels([Text("Copy"), Text("Copy the recovery kit")])
-        SecureField("Last 6 characters", text: $confirmation)
+        SecureField("Last 6 characters", text: $confirmation).accessibilityIdentifier("mac.sync.kitCheck")
         Button("Done") {
             revealed = nil; confirmation = ""
             Self.clearCopy()
         }
         .disabled(confirmation != String(kit.text.suffix(6)))
+        .accessibilityIdentifier("mac.sync.kitDone")
     }
 
     private static var copied: Int?

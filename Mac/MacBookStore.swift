@@ -63,8 +63,20 @@ struct MacBookStore: Sendable {
     }
 
     func engine(for space: SpaceID, repository: SwiftDataLedgerRepository?) throws -> NativeSyncEngine? {
+        #if DEBUG
+            if syntheticSync != nil {
+                return NativeSyncSyntheticScene.engine(
+                    spaceID: space, ledger: repository, root: root, deviceID: deviceID, name: "Mac")
+            }
+        #endif
         guard cloudAvailable else { return nil }
         return try NativePersonalSyncComposition.engine(
             spaceID: space, repository: repository, root: root, deviceID: deviceID, name: "Mac")
     }
+
+    #if DEBUG
+        var syntheticSync: NativeSyncSyntheticScene.Stage? {
+            ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] == nil ? nil : NativeSyncSyntheticScene.stage
+        }
+    #endif
 }
