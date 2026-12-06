@@ -238,6 +238,19 @@ struct NativeSharingTests {
         owner.remove(); device.remove()
     }
 
+    @Test("A join that cannot save its keys leaves no key and no access, and a later join works")
+    func joinThatCannotSaveItsKeys() async throws {
+        try await ownerBook()
+        let (link, device) = try await invited(.editor)
+        await device.keys.failNextEpochSave()
+        await #expect(throws: (any Error).self) { try await device.service.join(link, at: now) }
+        #expect(try await device.keys.key(spaceID: records.space) == nil)
+        #expect(await device.keys.grantKey(spaceID: records.space) == nil)
+        #expect(try device.access.read(spaceID: records.space) == nil)
+        #expect(await cloud.hasAccess(contact: Self.person) == false)
+        owner.remove(); device.remove()
+    }
+
     @Test("A joined member appears as a member, and a second join is refused")
     func joinedMember() async throws {
         try await ownerBook()

@@ -96,6 +96,73 @@ struct NativeSyncCareTests {
         #expect(care.otherCopies.count == 1)
     }
 
+    @Test func anotherCopyIsJoinedAndThenRefused() async throws {
+        let (all, _) = try await scene.devices(1)
+        defer { all.forEach { $0.remove() } }
+        let engine = all[0].engine
+        _ = try await scene.makeCopy(grants: [all[0]])
+        let care = NativeSyncCare(engine: engine) {}
+        await care.load(try await engine.sync(at: scene.at(300)))
+        let copy = try #require(care.otherCopies.first)
+        care.join(copy)
+        care.join(copy)
+        #expect(care.joining == [copy])
+        await care.refuse(copy)
+        #expect(care.failure == nil)
+        #expect(care.otherCopies.isEmpty)
+        #expect(care.joining.isEmpty)
+        #expect(try await engine.otherCopies().isEmpty)
+    }
+
+    @Test func syncOffClearsTheCopiesAndCodesComeFromTheEngine() async throws {
+        let (all, kit) = try await scene.devices(1)
+        defer { all.forEach { $0.remove() } }
+        let engine = all[0].engine
+        let care = NativeSyncCare(engine: engine) {}
+        let codes = try #require(await care.codes(of: kit))
+        #expect(codes.kitCode.text == (try await engine.codes(of: kit)).kitCode.text)
+        await care.deleteEarlierCopies()
+        #expect(care.failure == nil)
+        #expect(care.earlierCopies == 0)
+        try await engine.disable()
+        await care.load(try await engine.status())
+        #expect(care.earlierCopies == 0)
+        #expect(care.otherCopies.isEmpty)
+    }
+
+    @Test func aPendingRemovalWithoutAKitContinuesAtTheList() async throws {
+        let (all, _) = try await scene.devices(2)
+        defer { all.forEach { $0.remove() } }
+        let engine = all[0].engine
+        let list = try await engine.startRemoval(at: scene.at(200))
+        let care = NativeSyncCare(engine: engine) {}
+        await care.load(try await engine.status())
+        await care.continueRemoval()
+        guard case .list(let shown) = care.removal else { Issue.record("no list"); return }
+        #expect(shown == list)
+        #expect(care.selected == list.selected)
+        #expect(!care.withoutGrants)
+    }
+
+    @Test func theAnswerNoEndsTheStopAndAFailureCanBeCleared() async throws {
+        let (all, _) = try await scene.devices(1)
+        defer { all.forEach { $0.remove() } }
+        let engine = all[0].engine
+        await scene.cloud.setRecoveryRecord(
+            try scene.crypto.seal(
+                try scene.crypto.newKey(), epoch: 1, with: try scene.crypto.newRecoveryKit(spaceID: scene.space)))
+        await #expect(throws: NativeSyncError.stopStored) { _ = try await engine.sync(at: scene.at(300)) }
+        let care = NativeSyncCare(engine: engine) {}
+        await care.load(try await engine.status())
+        #expect(care.question != nil)
+        await care.answerNo()
+        #expect(care.question == nil)
+        #expect(await care.enter("ZZZZZ-ZZZZZ") == false)
+        #expect(care.failure != nil)
+        care.clearFailure()
+        #expect(care.failure == nil)
+    }
+
     @Test func startAgainAfterSyncOff() async throws {
         let (all, _) = try await scene.devices(1)
         defer { all.forEach { $0.remove() } }

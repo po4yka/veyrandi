@@ -24,6 +24,22 @@ import VeyrandiPersistence
             return next
         }
 
+        @Test func aPendingRemovalIsSavedReadAndRemovedForItsBookOnly() async throws {
+            let keychain = try TemporaryKeychain()
+            defer { keychain.remove() }
+            let store = NativeSyncKeychain(service: service, fileKeychain: try keychain.open())
+            let book = SpaceID()
+            let pending = NativeSyncPendingRemoval(
+                oldSalt: Data(repeating: 3, count: 32), listed: [], unopened: 2, fromStop: true, joined: [],
+                notInOther: [], newHere: [])
+            #expect(try await store.pendingRemoval(spaceID: book) == nil)
+            try await store.savePendingRemoval(pending, spaceID: book)
+            #expect(try await store.pendingRemoval(spaceID: book) == pending)
+            #expect(try await store.pendingRemoval(spaceID: SpaceID()) == nil)
+            try await store.removePendingRemoval(spaceID: book)
+            #expect(try await store.pendingRemoval(spaceID: book) == nil)
+        }
+
         @Test func theItemIsWrittenReplacedAndTurnedOffForEachBook() async throws {
             let keychain = try TemporaryKeychain()
             defer { keychain.remove() }
