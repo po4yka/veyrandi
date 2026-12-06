@@ -170,7 +170,8 @@
             return try .init(
                 date: FinancialDate(year: 2026, month: 9, day: number), income: received, expense: expense,
                 netSpending: expense, eventIDs: imported == nil ? [] : [.init()], canSelect: canSelect,
-                complete: complete, isEstimated: estimated, holdsImported: imported == true)
+                complete: complete, isEstimated: estimated, holdsImported: imported == true,
+                life: NativeLifeTimeReportParts(rows: [], refunds: NativeLifeTimeRefunds(events: [])))
         }
     }
 #endif

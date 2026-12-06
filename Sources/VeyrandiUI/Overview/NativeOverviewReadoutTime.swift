@@ -20,8 +20,8 @@
         func month(_ figures: FigureRenderer) -> [(shown: String, spoken: String)]? {
             let flow = flow(from: query.period.start, to: query.period.end)
             return figures.texts([
-                NativeFigure(.hours(flow.expense), as: .cost), NativeFigure(.hours(flow.income), as: .income),
-                NativeFigure(.hours(average(flow.expense)), as: .cost),
+                NativeFigure(.hours(flow.expense), as: .level), NativeFigure(.hours(flow.income), as: .income),
+                NativeFigure(.hours(average(flow.expense)), as: .level),
                 NativeFigure(.hours(NativeLifeTime.difference(flow.income, flow.expense)), as: .change),
             ])
         }
