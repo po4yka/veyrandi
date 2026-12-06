@@ -111,7 +111,6 @@
         }
 
         func plotted(_ entry: Entry) -> Double { axis.plotted(entry.hours) }
-
     }
 
     private struct NativeChargeStreamRow: View {

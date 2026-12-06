@@ -29,8 +29,9 @@
             money(occurrence.amount, on: today, estimated: occurrence.isEstimate)
         }
         func spoken(_ occurrence: NativeOccurrence) -> String {
-            figures?.text(occurrence.amount, on: today, as: .cost, estimated: occurrence.isEstimate)?.spoken
-                ?? amount(occurrence)
+            if hidden { return amount(occurrence) }
+            return figures?.text(occurrence.amount, on: today, as: .cost, estimated: occurrence.isEstimate)?.spoken
+                ?? OverviewPresentation.spoken(occurrence.amount, estimated: occurrence.isEstimate, locale: locale)
         }
 
         func status(_ status: NativeOccurrenceStatus) -> String {
