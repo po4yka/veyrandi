@@ -8,9 +8,12 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
-        private var hours: NativeBudgetPaceHours? { NativeBudgetPaceHours(pace: pace, basis: figures.basis) }
+        private var hours: NativeBudgetPaceHours? {
+            NativeBudgetPaceHours(pace: pace, basis: figures.basis, today: NativeFinancialDay.current(referenceDate))
+        }
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
@@ -63,7 +66,9 @@
         }
 
         @ViewBuilder private func timeParts(_ hours: NativeBudgetPaceHours) -> some View {
-            if let text = NativeBudgetPaceText.status(hours.time.left, figures: figures) {
+            if let text = NativeBudgetPaceText.status(
+                hours.time.left, estimated: (pace.overBy ?? pace.remaining)?.isEstimated == true, figures: figures)
+            {
                 HStack(spacing: 8) {
                     if hours.time.left?.isNegative == true {
                         Image(systemName: "exclamationmark.circle")

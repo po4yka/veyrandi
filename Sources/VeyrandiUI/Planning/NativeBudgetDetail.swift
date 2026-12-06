@@ -142,8 +142,10 @@
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                 } else if let time {
-                    Text(verbatim: time.shown).monospacedDigit().foregroundStyle(Color.primary)
-                        .accessibilityLabel(Text(verbatim: time.spoken))
+                    let shown = Localizer(locale: locale).estimate(
+                        time, if: projection?.quantization.wasRounded == true)
+                    Text(verbatim: shown.shown).monospacedDigit().foregroundStyle(Color.primary)
+                        .accessibilityLabel(Text(verbatim: shown.spoken))
                         .accessibilityIdentifier(identifier + ".value")
                 } else if let projection {
                     Text(

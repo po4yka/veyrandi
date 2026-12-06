@@ -111,7 +111,7 @@
                         Text.shell("Amounts are hidden")
                     } else if let remaining = row.remaining {
                         let localizer = Localizer(locale: locale)
-                        if let text = NativeBudgetPaceText.status(time?.left, figures: lifeFigures) {
+                        if let text = NativeBudgetPaceText.status(time?.left, estimated: false, figures: lifeFigures) {
                             Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
                         } else if row.isOver, let over = row.overAmount {
                             Text.shell("Over \(localizer.money(over))")

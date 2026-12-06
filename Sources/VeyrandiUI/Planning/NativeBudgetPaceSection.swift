@@ -149,6 +149,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         private var spendingDays: [NativeBudgetPace.Day] {
@@ -177,24 +178,23 @@
         }
 
         private func times(
-            _ day: NativeBudgetPace.Day, in time: NativeBudgetTime?
+            _ day: NativeBudgetPace.Day
         ) -> (spent: (shown: String, spoken: String), total: (shown: String, spoken: String))? {
-            guard let time, let index = pace.days.firstIndex(of: day), time.cumulative.indices.contains(index) else {
-                return nil
-            }
-            let previous = index > 0 ? time.cumulative[index - 1] : ExactRational.zero
-            guard
-                let spent = figures.text(
-                    NativeFigure(.hours(NativeLifeTime.difference(time.cumulative[index], previous)), as: .level)),
-                let total = figures.text(NativeFigure(.hours(time.cumulative[index]), as: .level))
+            let localizer = Localizer(locale: locale)
+            guard let today = NativeFinancialDay.current(referenceDate),
+                let time = figures.basis.flatMap({ pace.shownTime(in: $0, today: today, after: day) }),
+                let spent = figures.text(NativeFigure(.hours(time.spending), as: .level)),
+                let total = figures.text(NativeFigure(.hours(time.spent), as: .level))
             else { return nil }
-            return (spent, total)
+            return (
+                localizer.estimate(spent, if: NativeBudgetFigure(day.spending)?.isEstimated == true),
+                localizer.estimate(total, if: day.cumulativeFigure.isEstimated)
+            )
         }
 
         private func row(_ day: NativeBudgetPace.Day) -> some View {
             let spending = NativeBudgetFigure(day.spending)
-            let shown = figures.basis.flatMap { pace.shownTime(in: $0, today: pace.today ?? pace.period.end) }
-            let time = times(day, in: shown)
+            let time = times(day)
             let wide = textSize.isAccessibilitySize
             let layout =
                 wide

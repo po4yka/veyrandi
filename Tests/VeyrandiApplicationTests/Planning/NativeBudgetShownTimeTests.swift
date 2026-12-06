@@ -31,10 +31,13 @@ struct NativeBudgetShownTimeTests {
             NativeBudgetBarShares.rows(read: read, today: fixture.day(9, 24), lifeTime: lifeTime)[plan.budget.id])
     }
 
-    private func pace(limit: String, _ events: [LedgerEvent]) throws -> NativeBudgetPace {
+    private func pace(
+        limit: String, _ events: [LedgerEvent], month: Int = 9, today: FinancialDate? = nil
+    ) throws -> NativeBudgetPace {
         let plan = try fixture.plan(limit: limit)
         return try NativeBudgetPace.make(
-            plan: plan, period: fixture.period(plan, 9), read: fixture.read(plan, events), today: fixture.day(9, 24))
+            plan: plan, period: fixture.period(plan, month), read: fixture.read(plan, events),
+            today: today ?? fixture.day(9, 24))
     }
 
     @Test("Pay change inside a budget period: the row and its bar are in time")
@@ -89,6 +92,67 @@ struct NativeBudgetShownTimeTests {
             let remaining = ExactRational(try #require(row.remaining).amount)
             #expect(times[row.ruleID]?.left == (try remaining.divided(by: amount("20"))))
         }
+    }
+
+    @Test("Ahead of even pace is the time spent less the time of even pace")
+    func evenPace() throws {
+        let today = try fixture.day(9, 15)
+        let paced = try pace(limit: "1200", [try fixture.expense("700", 9, 5)], today: today)
+        guard case .ahead = paced.even?.status else {
+            Issue.record("The budget is not ahead of even pace in money")
+            return
+        }
+        let raised = try lifeTime("25", then: "20", from: fixture.day(9, 10))
+        #expect(paced.evenTime(in: raised, today: today) == nil)
+        let flat = try lifeTime("20", then: "20", from: fixture.day(9, 10))
+        let even = try #require(paced.evenTime(in: flat, today: today))
+        let ahead = try #require(even.ahead)
+        #expect(ahead == NativeLifeTime.difference(try amount("35"), even.even))
+        #expect(ahead.isPositive)
+    }
+
+    @Test("A selected day whose state differs in time shows money")
+    func selectedDay() throws {
+        let time = try lifeTime("40", then: "10", from: fixture.day(9, 10))
+        let today = try fixture.day(9, 24)
+        let paced = try pace(limit: "1200", [try fixture.expense("1300", 9, 5), try fixture.expense("900", 9, 20)])
+        #expect(paced.shownTime(in: time, today: today)?.left == (try amount("-2.5")))
+        let first = try #require(paced.days.first { $0.day == (try? fixture.day(9, 5)) })
+        #expect(first.isOver)
+        #expect(paced.shownTime(in: time, today: today, after: first) == nil)
+        let last = try #require(paced.days.first { $0.day == (try? fixture.day(9, 20)) })
+        let shown = try #require(paced.shownTime(in: time, today: today, after: last))
+        let expected = [try amount("90"), try amount("122.5"), try amount("-2.5")]
+        #expect([shown.spending, shown.spent, shown.left] == expected)
+    }
+
+    @Test("A future period values its limit at the pay of the current day")
+    func futurePeriod() throws {
+        let time = try lifeTime("20", then: "40", from: fixture.day(10, 15))
+        let today = try fixture.day(9, 24)
+        let october = try pace(limit: "1200", [], month: 10, today: today)
+        #expect(october.today == nil)
+        #expect(october.shownTime(in: time, today: today)?.limit == (try amount("60")))
+    }
+
+    @Test("An envelope values a linked refund at the pay of its purchase date")
+    func envelopeRefund() throws {
+        let envelope = try NativeBudgetEnvelopeFixture()
+        let plan = try envelope.plan()
+        let purchase = try envelope.event("100", envelope.eatingOut, 9, 5)
+        let book = try envelope.book([plan], events: [purchase])
+        let command = try NativePurchaseRefund.prepare(
+            of: purchase, amount: envelope.eur("40"), on: envelope.day(9, 20), read: envelope.read(book),
+            stamp: (envelope.device, envelope.instant))
+        let read = try envelope.read(book.applying(command, at: envelope.instant).book)
+        let rows = try NativeBudgetEnvelopeAnalysis.envelopes(
+            plan, period: envelope.september(plan), read: read, cutoff: envelope.today)
+        let time = try lifeTime("16", then: "20", from: fixture.day(9, 15))
+        let times = NativeBudgetEnvelopeAnalysis.times(plan, rows: rows, at: (read, envelope.today, []), in: time)
+        let eating = try #require(times[try envelope.rule(plan, envelope.eatingOut).id])
+        #expect(eating.limit == (try amount("6")))
+        #expect(eating.spent == (try amount("3.75")))
+        #expect(eating.left == (try amount("2.25")))
     }
 
     @Test("A time that does not follow the state of money is not shown")

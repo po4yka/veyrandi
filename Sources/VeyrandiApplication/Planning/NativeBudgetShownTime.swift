@@ -4,9 +4,43 @@ public import VeyrandiCore
 extension NativeBudgetPace {
     public func shownTime(in lifeTime: NativeLifeTime, today: FinancialDate) -> NativeBudgetTime? {
         guard let time = time(in: lifeTime, today: today), let limit, let spent,
-            NativeLifeTime.follows(time.left, NativeLifeTime.difference(limit.exact.value, spent.exact.value)) != nil
+            NativeLifeTime.follows(time.left, NativeLifeTime.difference(limit.exact.value, spent.exact.value)) != nil,
+            NativeLifeTime.follows(time.spent, spent.exact.value) != nil
         else { return nil }
         return time
+    }
+
+    public func shownTime(
+        in lifeTime: NativeLifeTime, today: FinancialDate, after day: Day
+    ) -> (spending: ExactRational, spent: ExactRational, left: ExactRational)? {
+        guard let time = shownTime(in: lifeTime, today: today), let limit, let index = days.firstIndex(of: day),
+            time.cumulative.indices.contains(index),
+            let spending = NativeLifeTime.follows(
+                NativeLifeTime.difference(time.cumulative[index], index > 0 ? time.cumulative[index - 1] : .zero),
+                day.spending.value),
+            let spent = NativeLifeTime.follows(time.cumulative[index], day.cumulative.value),
+            let left = NativeLifeTime.follows(
+                time.left(after: index), NativeLifeTime.difference(limit.exact.value, day.cumulative.value))
+        else { return nil }
+        return (spending, spent, left)
+    }
+
+    public func evenTime(
+        in lifeTime: NativeLifeTime, today: FinancialDate
+    ) -> (even: ExactRational, ahead: ExactRational?)? {
+        guard let time = shownTime(in: lifeTime, today: today), let limit, let even, let amount = even.amount else {
+            return nil
+        }
+        do {
+            let evenTime = try time.limit.multiplied(by: amount.exact.value.divided(by: limit.exact.value))
+            guard case .ahead(let excess) = even.status else { return (evenTime, nil) }
+            let gap = NativeLifeTime.difference(time.spent, evenTime)
+            guard let ahead = NativeLifeTime.follows(gap, excess.exact.value) else { return nil }
+            return (evenTime, ahead)
+        } catch {
+            NativeFailureLog.record("budget even pace time", error)
+            return nil
+        }
     }
 }
 
