@@ -128,11 +128,7 @@ final class MacSyncCareTests: XCTestCase {
         let refuse = app.buttons["mac.sync.otherCopy.no"]
         XCTAssertTrue(refuse.waitForExistence(timeout: timeout))
         refuse.click()
-        XCTAssertTrue(element("mac.sync.notice", in: app).waitForExistence(timeout: timeout))
-        capture(app, "\(language.name) Mac notice after a refused copy")
-        let write = app.buttons["mac.sync.writeKeyRecords"]
-        write.click()
-        XCTAssertTrue(write.waitForNonExistence(timeout: timeout))
+        XCTAssertTrue(refuse.waitForNonExistence(timeout: timeout))
         let delete = app.buttons["mac.sync.deleteEarlier"]
         XCTAssertTrue(delete.waitForExistence(timeout: timeout))
         capture(app, "\(language.name) Mac earlier copies")

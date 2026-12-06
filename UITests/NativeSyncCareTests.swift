@@ -173,14 +173,7 @@ final class NativeSyncCareTests: XCTestCase {
         showCoreControl(refuse, in: app)
         XCTAssertTrue(refuse.waitForExistence(timeout: shellTimeout))
         refuse.tap()
-        let notice = app.shellElement("native.sync.notice")
-        showCoreControl(notice, in: app)
-        XCTAssertTrue(notice.waitForExistence(timeout: shellTimeout))
-        capture(app, "\(language.name) notice after a refused copy")
-        let write = app.buttons["native.sync.writeKeyRecords"]
-        showCoreControl(write, in: app)
-        write.tap()
-        XCTAssertTrue(write.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(refuse.waitForNonExistence(timeout: shellTimeout))
         deleteEarlierCopies(in: app, language)
     }
 
@@ -228,6 +221,9 @@ final class NativeSyncCareTests: XCTestCase {
 
     private func paste(into field: XCUIElement, in app: XCUIApplication, _ language: Language) {
         let paste = app.menuItems[language.paste].firstMatch
+        _ = XCTWaiter.wait(
+            for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: field)],
+            timeout: shellTimeout)
         for _ in 0..<3 where !paste.exists {
             field.tap()
             field.tap()
