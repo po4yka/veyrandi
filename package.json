@@ -17,8 +17,12 @@
     "lsp-mcp-server": "1.1.27"
   },
   "overrides": {
+    "cross-spawn": "7.1.2",
     "lsp-mcp-server": {
       "zod": "4.6.7"
+    },
+    "skills": {
+      "tar": "8.1.3"
     }
   }
 }
