@@ -59,6 +59,9 @@ final class MacLedger {
             self.repository = repository
             engine = try store.engine(for: book.spaceID, repository: repository)
             care = engine.map { NativeSyncCare(engine: $0) { [weak self] in await self?.refresh() } }
+            #if DEBUG
+                await store.prepareSynthetic(engine)
+            #endif
             read = current
             await refreshProposals()
         } catch {

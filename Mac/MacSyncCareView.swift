@@ -28,6 +28,7 @@ struct MacSyncCareView: View {
                 Text(MacSyncCareText.joining)
                 Button("Remove device") { owned { await care.startRemoval() } }
                     .disabled(care.pending != nil)
+                    .accessibilityIdentifier("mac.sync.joining.remove")
             }
             notices
             if !status.devices.isEmpty {
@@ -39,6 +40,7 @@ struct MacSyncCareView: View {
                 LabeledContent("Devices that did not confirm") {
                     VStack(alignment: .trailing) { ForEach(care.unconfirmed) { MacSyncDeviceLabel(device: $0) } }
                 }
+                .accessibilityIdentifier("mac.sync.unconfirmed")
                 Text("Enter the kit code in the sync settings of each of these devices.")
             }
             if status.enabled { actions } else { startAgain }
@@ -64,6 +66,7 @@ struct MacSyncCareView: View {
         LabeledContent("Stops of this device", value: question.stops.formatted())
         HStack {
             Button("Yes") { answering = true }.accessibilityLabel(Text("Yes, I removed a device or replaced the copy"))
+                .accessibilityIdentifier("mac.sync.question.yes")
             Button("No") { changing { await care.answerNo() } }
                 .accessibilityLabel(Text("No, I did not remove a device"))
         }
@@ -78,25 +81,30 @@ struct MacSyncCareView: View {
     }
 
     @ViewBuilder private var entryField: some View {
-        SecureField("Kit or kit code", text: $entry)
+        SecureField("Kit or kit code", text: $entry).accessibilityIdentifier("mac.sync.entryText")
         Button("Enter") {
             let text = entry
             entry = ""
             Task { if await care.enter(text) { answering = false } }
         }
         .disabled(entry.isEmpty)
+        .accessibilityIdentifier("mac.sync.entryConfirm")
     }
 
     @ViewBuilder private func otherCopy(_ copy: NativeSyncOtherCopy) -> some View {
         Text(MacSyncCareText.otherCopy)
         LabeledContent("Copy check") { Text(verbatim: copy.copyCheck.text).font(.body.monospaced()) }
+            .accessibilityIdentifier("mac.sync.otherCopy")
         if care.joining.contains(copy) {
             Text("Selected for the removal")
         } else {
             HStack {
                 Button("Yes") { care.join(copy) }.accessibilityLabel(Text("Yes, a device shows this copy check"))
+                    .accessibilityIdentifier("mac.sync.otherCopy.yes")
                 Button("No") { Task { await care.refuse(copy) } }.accessibilityLabel(
-                    Text("No device shows this copy check"))
+                    Text("No device shows this copy check")
+                )
+                .accessibilityIdentifier("mac.sync.otherCopy.no")
             }
         }
     }
@@ -107,27 +115,32 @@ struct MacSyncCareView: View {
             ForEach(shown, id: \.self) { Text(MacSyncCareText.notice($0)) }
             if shown.contains(where: MacSyncCareText.writable.contains) {
                 Button("Write the key records of this copy") { Task { await care.writeKeyRecords() } }
+                    .accessibilityIdentifier("mac.sync.writeKeyRecords")
             }
-            Text(MacSyncCareText.appleAccount).foregroundStyle(.secondary)
+            Text(MacSyncCareText.appleAccount).foregroundStyle(.secondary).accessibilityIdentifier("mac.sync.notice")
         }
     }
 
     @ViewBuilder private var actions: some View {
         Button("Remove device") { owned { await care.startRemoval() } }
             .disabled(care.pending != nil || !care.joining.isEmpty)
+            .accessibilityIdentifier("mac.sync.remove")
         if !answering {
             Button("Enter a new kit or kit code") {
                 care.clearFailure()
                 answering = true
             }
+            .accessibilityIdentifier("mac.sync.enter")
         } else if care.question == nil {
             entryField
         }
         if care.earlierCopies > 0 {
             LabeledContent("Earlier copies in iCloud", value: care.earlierCopies.formatted())
             Button("Delete the earlier copies", role: .destructive) { deletingEarlier = true }
+                .accessibilityIdentifier("mac.sync.deleteEarlier")
                 .confirmationDialog(deleteTitle, isPresented: $deletingEarlier) {
                     Button("Delete", role: .destructive) { changing { await care.deleteEarlierCopies() } }
+                        .accessibilityIdentifier("mac.sync.deleteEarlier.confirm")
                 } message: {
                     Text("A device that is still in such a copy stops, and then needs the kit code or the kit.")
                 }
@@ -136,8 +149,10 @@ struct MacSyncCareView: View {
 
     private var startAgain: some View {
         Button("Start again on this Mac", role: .destructive) { startingAgain = true }
+            .accessibilityIdentifier("mac.sync.startAgain")
             .confirmationDialog("Start again on this Mac", isPresented: $startingAgain) {
                 Button("Start again", role: .destructive) { changing { await care.startAgain() } }
+                    .accessibilityIdentifier("mac.sync.startAgain.confirm")
             } message: {
                 Text(MacSyncCareText.startAgain)
             }
@@ -168,114 +183,6 @@ struct MacSyncDeviceLabel: View {
             Text(verbatim: device.name)
             Text(verbatim: device.syncID.text).font(.footnote.monospaced()).foregroundStyle(.secondary)
         }
-    }
-}
-
-struct MacSyncRemovalSheet: View {
-    @Bindable var care: NativeSyncCare
-    let message: (NativeSyncError) -> LocalizedStringKey
-    @State private var check = ""
-
-    var body: some View {
-        Form {
-            Section {
-                switch care.removal {
-                case .list(let list): listContent(list)
-                case .kit(let made): kitContent(made)
-                case .done(let result): doneContent(result)
-                case nil: EmptyView()
-                }
-                if let failure = care.failure { Text(message(failure)) }
-            } header: {
-                Text("Remove device")
-            }
-            buttons
-        }
-        .formStyle(.grouped)
-        .frame(minWidth: 480, minHeight: 420)
-        .disabled(care.working)
-    }
-
-    @ViewBuilder private var buttons: some View {
-        HStack {
-            if care.working { ProgressView().controlSize(.small) }
-            if case .done = care.removal {
-                Spacer()
-                Button("Done") { care.closeRemoval() }.keyboardShortcut(.defaultAction)
-            } else if care.pending?.confirmed == true {
-                Button("Close") { care.closeRemoval() }.keyboardShortcut(.cancelAction)
-            } else {
-                Button("Cancel") { Task { await care.cancelRemoval() } }.keyboardShortcut(.cancelAction)
-                Spacer()
-                switch care.removal {
-                case .list:
-                    Button("Next") { Task { await care.makeRemoval() } }
-                        .disabled(care.selected.isEmpty && (care.pending?.joined.isEmpty ?? true))
-                        .keyboardShortcut(.defaultAction)
-                case .kit(let made):
-                    Button("Remove") { Task { await care.completeRemoval() } }
-                        .disabled(check.trimmingCharacters(in: .whitespaces) != String(made.kit.text.suffix(6)))
-                        .keyboardShortcut(.defaultAction)
-                default: EmptyView()
-                }
-            }
-        }
-    }
-
-    @ViewBuilder private func listContent(_ list: NativeSyncRemovalList) -> some View {
-        if list.fromStop { Text("Sync is stopped. The removal starts from the records on this device.") }
-        if list.unopened > 0 {
-            LabeledContent("Records that the new copy will not hold", value: list.unopened.formatted())
-        }
-        Text(MacSyncCareText.selection).foregroundStyle(.secondary)
-        ForEach(list.devices) { device in
-            Toggle(isOn: selection(device.id)) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: device.name)
-                    Text(verbatim: device.syncID.text).font(.footnote.monospaced())
-                    Group {
-                        Text("Last sync \(device.lastSync, format: .dateTime.day().month().year())")
-                        Text("First seen \(device.firstRead, format: .dateTime.day().month().year())")
-                        if list.devices.count(where: { $0.name == device.name }) > 1 {
-                            Text("Same name as another device")
-                        }
-                        if device.recordDeleted { Text("Record deleted") }
-                        if list.notInOther.contains(device.id) { Text("Not in the other copy") }
-                        if list.newHere.contains(device.id) { Text("New in this copy") }
-                    }
-                    .font(.footnote).foregroundStyle(.secondary)
-                }
-            }
-        }
-        Toggle("Each other device needs the recovery kit", isOn: $care.withoutGrants)
-        Text(MacSyncCareText.limits)
-    }
-
-    @ViewBuilder private func kitContent(_ made: NativeSyncRemovalKit) -> some View {
-        Text("New recovery kit. Valid when the removal is complete. Keep it in a safe place.")
-        Text(verbatim: made.kit.text).font(.body.monospaced()).textSelection(.enabled)
-        LabeledContent("Kit code") { Text(verbatim: made.kitCode.text).font(.body.monospaced()) }
-        SecureField("Last 6 characters", text: $check)
-    }
-
-    @ViewBuilder private func doneContent(_ result: NativeSyncRemovalResult) -> some View {
-        LabeledContent("Kit code") { Text(verbatim: result.kitCode.text).font(.body.monospaced()) }
-        Text("Enter this kit code in the sync settings of each other device.")
-        if !result.signalWritten {
-            Text(MacSyncCareText.noSignal)
-            Text(MacSyncCareText.appleAccount)
-        }
-        if !result.unconfirmed.isEmpty {
-            LabeledContent("Devices that did not confirm") {
-                VStack(alignment: .trailing) { ForEach(result.unconfirmed) { MacSyncDeviceLabel(device: $0) } }
-            }
-        }
-    }
-
-    private func selection(_ id: UUID) -> Binding<Bool> {
-        Binding(
-            get: { care.selected.contains(id) },
-            set: { if $0 { care.selected.insert(id) } else { care.selected.remove(id) } })
     }
 }
 

@@ -56,6 +56,7 @@ struct MacLedgerWindow: View {
                 }
                 if ledger.read != nil && !showingPanel && !enteringExpense {
                     Button("iCloud sync", systemImage: "icloud") { showingSync = true }
+                        .accessibilityIdentifier("mac.sync.open")
                     Button("Agent access", systemImage: "terminal") { showingAgents = true }
                     if page == .review {
                         Button("Import history…", systemImage: "clock.arrow.circlepath") { showingHistory = true }

@@ -15,6 +15,13 @@ enum NativeSyncComposition {
         _ example: (() async throws -> Void)?, open: @escaping @MainActor (NativeLocalRegistryRead) async -> Void
     ) throws -> NativeSyncSession? {
         let selected = configurations.selected
+        #if DEBUG
+            if let ledger = ledgers.session, selected.isolatedNamespace != nil,
+                let stage = NativeSyncSyntheticScene.stage
+            {
+                return synthetic(stage, ledger: ledger, repository: ledgers.services.ledger, configuration: selected)
+            }
+        #endif
         guard let ledger = ledgers.session, example == nil, selected.isolatedNamespace == nil else { return nil }
         return NativeSyncSession(
             engine: try engine(
@@ -35,8 +42,10 @@ enum NativeSyncComposition {
     ) throws -> NativeSyncEngine {
         try NativePersonalSyncComposition.engine(
             spaceID: spaceID, repository: repository, root: configuration.rootURL,
-            deviceID: configuration.deviceID, name: UIDevice.current.model)
+            deviceID: configuration.deviceID, name: deviceName)
     }
+
+    private static var deviceName: String { UIDevice.current.model }
 
     private static func sharing(_ configuration: NativeStoreConfiguration) -> NativeSharingService {
         NativePersonalSyncComposition.sharing(root: configuration.rootURL)
@@ -147,6 +156,29 @@ enum NativeSyncComposition {
 
 #if DEBUG
     extension NativeSyncComposition {
+        fileprivate static func synthetic(
+            _ stage: NativeSyncSyntheticScene.Stage, ledger: NativeLedgerSession,
+            repository: SwiftDataLedgerRepository?, configuration: NativeStoreConfiguration
+        ) -> NativeSyncSession {
+            let engine = NativeSyncSyntheticScene.engine(
+                spaceID: configuration.activeSpaceID, ledger: repository, root: configuration.rootURL,
+                deviceID: configuration.deviceID, name: deviceName)
+            let session = NativeSyncSession(engine: engine, ledger: ledger) { _ in .notContinued }
+            Task {
+                do {
+                    if let code = try await NativeSyncSyntheticScene.prepare(engine, stage: stage) {
+                        UIPasteboard.general.setItems(
+                            [[UIPasteboard.typeAutomatic: code]],
+                            options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(600)])
+                    }
+                } catch {
+                    NativeFailureLog.record("synthetic sync scene", error)
+                }
+                await session.load()
+            }
+            return session
+        }
+
         fileprivate static func syntheticViewer(_ configuration: NativeStoreConfiguration) -> NativeSharingService? {
             let arguments = ProcessInfo.processInfo.arguments
             guard arguments.contains("-native-test-shared-viewer") else { return nil }
