@@ -6,6 +6,7 @@ struct NativeAppIconSessionTests {
     @Test func startShowsTheIconOfTheSystem() {
         #expect(NativeAppIconSession(system: AppIconTestSystem()).icon == .dollarSign)
         #expect(NativeAppIconSession(system: AppIconTestSystem(name: "VeyrandiCoinPlain")).icon == .noSign)
+        #expect(NativeAppIconSession(system: AppIconTestSystem(name: "VeyrandiSpindle")).icon == .spindle)
         #expect(NativeAppIconSession(system: AppIconTestSystem(name: "Unknown")).icon == nil)
     }
 
@@ -15,10 +16,13 @@ struct NativeAppIconSessionTests {
         await session.select(.noSign)
         #expect(system.alternateIconName == "VeyrandiCoinPlain")
         #expect(session.icon == .noSign)
+        await session.select(.spindle)
+        #expect(system.alternateIconName == "VeyrandiSpindle")
+        #expect(session.icon == .spindle)
         await session.select(.dollarSign)
         #expect(system.alternateIconName == nil)
         #expect(session.icon == .dollarSign)
-        #expect(system.requests == ["VeyrandiCoinPlain", nil])
+        #expect(system.requests == ["VeyrandiCoinPlain", "VeyrandiSpindle", nil])
         #expect(!session.failed)
         #expect(!session.isChanging)
     }

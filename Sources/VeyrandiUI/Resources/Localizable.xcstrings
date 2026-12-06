@@ -715,6 +715,23 @@
         }
       }
     },
+    "Spindle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spindle"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Веретено"
+          }
+        }
+      }
+    },
     "Sync is stopped on this device. Your records stay here." : {
       "extractionState" : "manual",
       "localizations" : {

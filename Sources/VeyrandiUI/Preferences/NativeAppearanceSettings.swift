@@ -136,6 +136,7 @@
             switch self {
             case .dollarSign: "Dollar sign"
             case .noSign: "No sign"
+            case .spindle: "Spindle"
             }
         }
 
@@ -143,6 +144,7 @@
             switch self {
             case .dollarSign: "AppIconDollarSign"
             case .noSign: "AppIconNoSign"
+            case .spindle: "AppIconSpindle"
             }
         }
     }

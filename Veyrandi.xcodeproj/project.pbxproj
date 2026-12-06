@@ -998,6 +998,7 @@
 		9AC1456DB8EB92DCC316789B /* NativeRecordUndoNoticeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A78D9278E96C5EF7BD659E0 /* NativeRecordUndoNoticeTests.swift */; };
 		9ADF4BE3E6013388A4292146 /* NativeLifeTimeScenarioTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED006A4D2976AD422EB431AE /* NativeLifeTimeScenarioTests.swift */; };
 		9B1C428D4EFB5D88BC80E326 /* ExactDecimalScalingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCF5F86144C8AC5BE0286975 /* ExactDecimalScalingTests.swift */; };
+		9B1FFD17FCBFA7ED81B8A1F9 /* VeyrandiSpindle.icon in Resources */ = {isa = PBXBuildFile; fileRef = 00F2A43FC949D5283EF44126 /* VeyrandiSpindle.icon */; };
 		9B275972543D96FD3ED4133B /* NativeConnectorDataRestoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99476390B458049C76B801AE /* NativeConnectorDataRestoreTests.swift */; };
 		9B43CE1A5F39C0C227DBA969 /* NativeConnectorDataCaptureBoundaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B93EB51BBF6854081551AB49 /* NativeConnectorDataCaptureBoundaryTests.swift */; };
 		9B519D5C7FD2183DE0AA698D /* NativeRecordPlaceArchiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B2D0E6533816F76DFDAD782 /* NativeRecordPlaceArchiveTests.swift */; };
@@ -1669,6 +1670,7 @@
 /* Begin PBXFileReference section */
 		004BB840A735B151A97AF000 /* CapitalDayCountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapitalDayCountTests.swift; sourceTree = "<group>"; };
 		00AB2D262F7575866639D3A1 /* NativePersonalSyncComposition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePersonalSyncComposition.swift; sourceTree = "<group>"; };
+		00F2A43FC949D5283EF44126 /* VeyrandiSpindle.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = VeyrandiSpindle.icon; sourceTree = "<group>"; };
 		010BD8BB64F65B9665397234 /* CostBasisCalculationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CostBasisCalculationTests.swift; sourceTree = "<group>"; };
 		0135C408D061DC3464AE1A89 /* ShellRootHeaderTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellRootHeaderTestSupport.swift; sourceTree = "<group>"; };
 		0165192DD5502EE1B0591ACA /* CostBasisRequestEvaluationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CostBasisRequestEvaluationTests.swift; sourceTree = "<group>"; };
@@ -3726,6 +3728,7 @@
 				95081B0E1C84B63EEBBD8F03 /* VeyrandiApp.swift */,
 				4C83CAD85AAE3D8FAA3D2027 /* VeyrandiCoin.icon */,
 				9C4562A8CB4E61403124CDFE /* VeyrandiCoinPlain.icon */,
+				00F2A43FC949D5283EF44126 /* VeyrandiSpindle.icon */,
 				068861B083753788482142CB /* Purchases */,
 				7E88B60092FBC1C7D89CD80C /* SystemSurfaces */,
 			);
@@ -6279,6 +6282,7 @@
 				FFFF5261C8DB19A2511A1E88 /* SystemSurfaces.xcstrings in Resources */,
 				30B9F29CDBF389519397C286 /* VeyrandiCoin.icon in Resources */,
 				2986302A9B76BD8F2F5A653A /* VeyrandiCoinPlain.icon in Resources */,
+				9B1FFD17FCBFA7ED81B8A1F9 /* VeyrandiSpindle.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -8277,7 +8281,7 @@
 		4215EF484B9269DC314D13EF /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = VeyrandiCoinPlain;
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "VeyrandiCoinPlain VeyrandiSpindle";
 				ASSETCATALOG_COMPILER_APPICON_NAME = VeyrandiCoin;
 				CODE_SIGN_ENTITLEMENTS = App/Veyrandi.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -8825,7 +8829,7 @@
 		F92527D8EC85361174FCBAEE /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = VeyrandiCoinPlain;
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "VeyrandiCoinPlain VeyrandiSpindle";
 				ASSETCATALOG_COMPILER_APPICON_NAME = VeyrandiCoin;
 				CODE_SIGN_ENTITLEMENTS = App/Veyrandi.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";

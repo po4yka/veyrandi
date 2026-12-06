@@ -106,16 +106,22 @@ final class NativePreferenceRestartTests: XCTestCase {
         screen.name = "Appearance settings with the icon with no sign selected"
         screen.lifetime = .keepAlways; add(screen)
 
+        chooseIcon("spindle", in: app)
+        XCTAssertFalse(reveal("native.settings.appIcon.noSign", in: app).isSelected)
+        let spindle = XCTAttachment(screenshot: app.screenshot())
+        spindle.name = "Appearance settings with the spindle selected"
+        spindle.lifetime = .keepAlways; add(spindle)
+
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("appearance", in: app)
         XCTAssertTrue(
-            reveal("native.settings.appIcon.noSign", in: app).isSelected,
+            reveal("native.settings.appIcon.spindle", in: app).isSelected,
             "Settings must mark the icon that the system shows after a restart.")
 
         chooseIcon("dollarSign", in: app)
-        XCTAssertFalse(reveal("native.settings.appIcon.noSign", in: app).isSelected)
+        XCTAssertFalse(reveal("native.settings.appIcon.spindle", in: app).isSelected)
     }
 
     private func chooseIcon(_ icon: String, in app: XCUIApplication) {
