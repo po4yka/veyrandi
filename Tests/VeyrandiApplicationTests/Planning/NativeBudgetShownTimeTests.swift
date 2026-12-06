@@ -66,6 +66,7 @@ struct NativeBudgetShownTimeTests {
         let budgetPace = try pace(limit: "1200", events)
         #expect(budgetPace.time(in: time, today: try fixture.day(9, 24))?.left == (try amount("-50")))
         #expect(budgetPace.shownTime(in: time, today: try fixture.day(9, 24)) == nil)
+        #expect(budgetPace.evenTime(in: time, today: try fixture.day(9, 24)) == nil)
     }
 
     @Test("An over state that is the same in both units keeps time")
@@ -109,6 +110,10 @@ struct NativeBudgetShownTimeTests {
         let ahead = try #require(even.ahead)
         #expect(ahead == NativeLifeTime.difference(try amount("35"), even.even))
         #expect(ahead.isPositive)
+        let behind = try pace(limit: "1200", [try fixture.expense("100", 9, 5)], today: today)
+        let calm = try #require(behind.evenTime(in: flat, today: today))
+        #expect(calm.ahead == nil)
+        #expect(calm.even == even.even)
     }
 
     @Test("A selected day whose state differs in time shows money")
