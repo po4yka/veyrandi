@@ -7,7 +7,7 @@
 
     enum NativeSyncSyntheticScene {
         enum Stage: String {
-            case remover, bystander, twoCopies
+            case remover, bystander, twoCopies, notice
         }
 
         static let argument = "-native-test-sync-care"
@@ -68,6 +68,16 @@
                 _ = try await peers[1].engine.sync()
                 await stop(engine)
                 return second.kitCode.text
+            case .notice:
+                let earlier = await cloud.accountKey()
+                _ = try await peers[0].engine.startRemoval()
+                let made = try await peers[0].engine.makeRemoval(
+                    removing: [try await peers[1].recordID()], grants: true)
+                _ = try await peers[0].engine.completeRemoval()
+                _ = try await engine.enterCopy(.code(made.kitCode.text))
+                await cloud.setAccountKey(earlier)
+                await stop(engine)
+                return nil
             }
         }
 
@@ -147,6 +157,12 @@
         func restore(_ zone: (salt: Data, key: NativeSyncZoneKeyRecord?)?) {
             guard let zone, zones[zone.salt] == nil else { return }
             zones[zone.salt] = Zone(key: zone.key)
+        }
+
+        func accountKey() -> NativeSyncKeyRecord? { key }
+        func setAccountKey(_ record: NativeSyncKeyRecord?) {
+            key = record
+            version += 1
         }
 
         func accountAvailable() -> Bool { true }

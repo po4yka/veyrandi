@@ -29,6 +29,10 @@ final class MacSyncCareTests: XCTestCase {
 
     func testOtherCopyJoinsTheRemovalRussian() { otherCopy(Self.russian) }
 
+    func testKeyRecordNoticeOnAnotherMacEnglish() { notice(Self.english) }
+
+    func testKeyRecordNoticeOnAnotherMacRussian() { notice(Self.russian) }
+
     private func removal(_ language: Language) {
         let app = openSync("remover", language)
         let remove = app.buttons["mac.sync.remove"]
@@ -120,6 +124,16 @@ final class MacSyncCareTests: XCTestCase {
         capture(app, "\(language.name) Mac joining removal result")
         app.buttons["mac.sync.removal.done"].click()
         XCTAssertFalse(element("mac.sync.otherCopy", in: app).exists)
+    }
+
+    private func notice(_ language: Language) {
+        let app = openSync("notice", language)
+        let notice = element("mac.sync.notice", in: app)
+        XCTAssertTrue(notice.waitForExistence(timeout: timeout))
+        XCTAssertFalse(app.buttons["mac.sync.question.yes"].exists)
+        capture(app, "\(language.name) Mac key record notice")
+        app.buttons["mac.sync.writeKeyRecords"].click()
+        XCTAssertTrue(notice.waitForNonExistence(timeout: timeout))
     }
 
     private func openSync(_ stage: String, _ language: Language) -> XCUIApplication {

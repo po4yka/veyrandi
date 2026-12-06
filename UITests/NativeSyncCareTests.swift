@@ -10,16 +10,21 @@ final class NativeSyncCareTests: XCTestCase {
         let delete: String
         let paste: String
         let wrongCode: String
+        let removalTitle: String
+        let remove: String
+        let entryTitle: String
     }
 
     private static let english = Language(
         arguments: ShellLaunch.english, name: "EN", turnOff: "Turn off", startAgain: "Start again",
         delete: "Delete", paste: "Paste",
-        wrongCode: "This kit code does not match. Check it on the device that shows it and try again.")
+        wrongCode: "This kit code does not match. Check it on the device that shows it and try again.",
+        removalTitle: "Remove device", remove: "Remove", entryTitle: "Kit or kit code")
     private static let russian = Language(
         arguments: ShellLaunch.russian, name: "RU", turnOff: "Выключить", startAgain: "Начать заново",
         delete: "Удалить", paste: "Вставить",
-        wrongCode: "Код ключа не совпадает. Проверьте его на устройстве, которое его показывает, и повторите.")
+        wrongCode: "Код ключа не совпадает. Проверьте его на устройстве, которое его показывает, и повторите.",
+        removalTitle: "Удалить", remove: "Удалить", entryTitle: "Ключ или код")
 
     func testRemovalKitUnconfirmedDevicesRecoveryKitAndStartAgainEnglish() async {
         await removal(Self.english)
@@ -45,6 +50,14 @@ final class NativeSyncCareTests: XCTestCase {
         await otherCopy(Self.russian)
     }
 
+    func testKeyRecordNoticeOnAnotherDeviceEnglish() async {
+        await notice(Self.english)
+    }
+
+    func testKeyRecordNoticeOnAnotherDeviceRussian() async {
+        await notice(Self.russian)
+    }
+
     private func removal(_ language: Language) async {
         let app = await openSync("remover", language)
         let remove = app.buttons["native.sync.remove"]
@@ -54,6 +67,7 @@ final class NativeSyncCareTests: XCTestCase {
         let devices = app.switches.matching(identifier: "native.sync.removal.device")
         XCTAssertTrue(devices.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(devices.count, 3)
+        XCTAssertTrue(app.navigationBars[language.removalTitle].exists)
         assertSyncIDs(in: app, atLeast: 3)
         capture(app, "\(language.name) removal list")
         let limits = app.shellElement("native.sync.removal.limits")
@@ -65,6 +79,8 @@ final class NativeSyncCareTests: XCTestCase {
         for _ in 0..<3 where !next.isEnabled { devices.firstMatch.switches.firstMatch.tap() }
         XCTAssertTrue(next.isEnabled)
         next.tap()
+        XCTAssertTrue(app.buttons["native.sync.removal.confirm"].waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.buttons["native.sync.removal.confirm"].label, language.remove)
         confirmKit(in: app)
         capture(app, "\(language.name) removal result")
         app.buttons["native.sync.removal.done"].tap()
@@ -83,6 +99,7 @@ final class NativeSyncCareTests: XCTestCase {
         capture(app, "\(language.name) kit code in Show recovery kit")
         let kit = app.staticTexts["native.sync.kit"].label
         let check = app.textFields["native.sync.kitCheck"]
+        if app.windows.firstMatch.frame.width > 700 { XCTAssertTrue(check.isHittable) }
         for _ in 0..<4 where !check.isHittable { app.staticTexts["native.sync.kit"].swipeUp() }
         check.tap()
         check.typeText(String(kit.suffix(6)))
@@ -111,6 +128,7 @@ final class NativeSyncCareTests: XCTestCase {
         capture(app, "\(language.name) enter a new kit or kit code, empty")
         let field = app.textFields["native.sync.entryText"]
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.navigationBars[language.entryTitle].exists)
         field.tap()
         field.typeText("ZZZZZ-ZZZZZ")
         app.buttons["native.sync.entryConfirm"].tap()
@@ -157,6 +175,20 @@ final class NativeSyncCareTests: XCTestCase {
         capture(app, "\(language.name) joining removal result")
         app.buttons["native.sync.removal.done"].tap()
         XCTAssertFalse(app.shellElement("native.sync.otherCopy").exists)
+    }
+
+    private func notice(_ language: Language) async {
+        let app = await openSync("notice", language)
+        let notice = app.shellElement("native.sync.notice")
+        XCTAssertTrue(notice.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.sync.question").exists)
+        let write = app.buttons["native.sync.writeKeyRecords"]
+        showCoreControl(write, in: app)
+        capture(app, "\(language.name) key record notice")
+        write.tap()
+        XCTAssertTrue(notice.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.sync.care.failure").exists)
+        capture(app, "\(language.name) after the key records are written")
     }
 
     private func openSync(_ stage: String, _ language: Language) async -> XCUIApplication {

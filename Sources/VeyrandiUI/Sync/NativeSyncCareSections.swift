@@ -255,7 +255,7 @@
                     }
                     if let failure = care.failure { Text.shell(NativeSyncSettings.message(failure)) }
                 }
-                .navigationTitle(Text.shell("Enter a new kit or kit code"))
+                .navigationTitle(Text.shell("sync.entry.title"))
                 .onAppear { care.clearFailure() }
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
