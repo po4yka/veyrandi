@@ -178,3 +178,11 @@ artwork changes. The Mac app has the primary icon only, because macOS has no
 alternate icon of an installed app. The check
 [`app-icon-set`](../../rules.md#repository-rules) keeps the build setting and the
 list of icons in the code equal.
+
+**Owner decision (2026-12-06):** the iPhone and iPad app offers a third app icon,
+the spindle (`App/VeyrandiSpindle.icon`): a short bundle of about ten fine
+threads that spreads in the middle and gathers again, on the system field, with
+violet outer threads, azure inner threads, and three lit threads that end in a
+small teal head. It has no glass body and no other element. The App icon group
+lists it after the coin with no sign. The owner allowed the aurora colours and
+teal on the lit end of a thread for the alternate icons.

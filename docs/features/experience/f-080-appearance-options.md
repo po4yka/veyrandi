@@ -10,7 +10,7 @@ Let the user adjust presentation without losing meaning or accessibility.
 
 - Plan system, light, and dark themes with semantic colors.
 - Consider gauge, balance, or photo Home presentations; budget gauges, bars, pills, rows, grids, or carousels. Gradient presentations are excluded (DESIGN.md §1).
-- Support the selectable palettes (Slate by default, Sage, Stone, and Graphite) and other accent colors, fonts, monochrome display, and alternate icons (the first release has one alternate icon, DESIGN.md §3).
+- Support the selectable palettes (Slate by default, Sage, Stone, and Graphite) and other accent colors, fonts, monochrome display, and alternate icons (the first release has two alternate icons, DESIGN.md §3).
 - Consider account/card colors, tag grids, net-worth sparklines/colors, and portfolio lists/cards with asset photos, within neutral-first color (DESIGN.md §9).
 - Allow approved image backgrounds and keypad shapes without obscuring content.
 
