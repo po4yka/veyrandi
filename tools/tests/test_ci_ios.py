@@ -1197,7 +1197,7 @@ class AdmittedPhaseTests(unittest.TestCase):
                         proofs.append(command)
                         if boundary == "deadline": original_timer(signal.ITIMER_REAL, self.module.PHASE_SECONDS["native"])
                         else: os.kill(os.getpid(), signal.SIGTERM)
-                        time.sleep(0.1)
+                        time.sleep(30)  # The handler ends this wait; a loaded runner delivers the alarm late.
                     return original_run(command, **kwargs)
                 previous = signal.signal(signal.SIGTERM, self.module.cancel)
                 try:
