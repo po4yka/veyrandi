@@ -45,6 +45,7 @@
                 }
                 .interactiveDismissDisabled()
             }
+            .nativeLargeFormSheet()
         }
 
         private var kitSection: some View {

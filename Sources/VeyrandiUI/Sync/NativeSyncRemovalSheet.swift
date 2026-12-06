@@ -18,7 +18,7 @@
                     }
                     if let failure = care.failure { Text.shell(NativeSyncSettings.message(failure)) }
                 }
-                .navigationTitle(Text.shell("Remove device"))
+                .navigationTitle(Text.shell("sync.removal.title"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar { toolbar }
                 .interactiveDismissDisabled(care.working || care.pending?.made != nil && !isDone)
@@ -85,7 +85,7 @@
                 Button {
                     Task { await care.completeRemoval() }
                 } label: {
-                    Text.shell("Remove")
+                    Text.shell("sync.removal.confirm")
                 }
                 .disabled(check.trimmingCharacters(in: .whitespaces) != String(made.kit.text.suffix(6)))
                 .accessibilityIdentifier("native.sync.removal.confirm")

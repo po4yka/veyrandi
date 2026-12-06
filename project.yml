@@ -55,6 +55,7 @@ targets:
       - path: Mac/Resources/connect-agent.sh
         buildPhase: resources
       - App/NativePersonalSyncComposition.swift
+      - App/NativeSyncSyntheticScene.swift
       - Widgets/Shared/NativeFailureLogSink.swift
       - path: App/VeyrandiCoin.icon
     dependencies:
@@ -132,7 +133,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi
         PRODUCT_NAME: Veyrandi
         ASSETCATALOG_COMPILER_APPICON_NAME: VeyrandiCoin
-        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: VeyrandiCoinPlain
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: VeyrandiCoinPlain VeyrandiSpindle
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: "NO"
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"

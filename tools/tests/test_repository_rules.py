@@ -344,7 +344,9 @@ def app_icon_set(root: Path) -> Finding:
             target = header[1]
         if names := re.search(r"ALTERNATE_APPICON_NAMES:\s*(.+)", line):
             declared += [(target, name) for name in names[1].strip('"').split()]
-    offered = re.findall(r'case \.\w+: "(\w+)"', text(root, "Sources/VeyrandiUI/Preferences/NativeAppIcon.swift"))
+    source = text(root, "Sources/VeyrandiUI/Preferences/NativeAppIcon.swift")
+    block = re.search(r"var alternateName[^{]*\{(.*?)\n    \}", source, re.DOTALL)
+    offered = re.findall(r'case \.\w+: "(\w+)"', block[1] if block else "")
     documents = all((root / "App" / f"{name}.icon" / "icon.json").is_file() for name in offered)
     if (sorted(declared) != sorted(("Veyrandi", name) for name in offered) or not documents
             or re.search(r"INCLUDE_ALL_APPICON_ASSETS:\s*\"?YES", project) or "CFBundleAlternateIcons" in plists):
@@ -713,6 +715,18 @@ class RuleSampleTests(unittest.TestCase):
         self.assertEqual(missing, ["docs/rules.md: add a row for the check dev-warning."])
         unsampled = rules_table(tree({**GOOD, "docs/rules.md": listed, "tools/tests/test_code_quality.py": ""}))
         self.assertEqual(unsampled, ["tools/tests/test_code_quality.py: add a sample for native_shadow."])
+
+    def test_another_string_switch_in_the_icon_file_names_no_alternate_icon(self):
+        project = GOOD_PROJECT.replace("targets:\n  M:\n    type: app\n", "targets:\n  Veyrandi:\n    type: app\n"
+                                       "    ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: B\n")
+        icon = ("enum NativeAppIcon {\n    case a\n    case b\n\n    var alternateName: String? {\n        switch self {\n"
+                '        case .a: nil\n        case .b: "B"\n        }\n    }\n\n    var previewName: String {\n'
+                '        switch self {\n        case .a: "PreviewA"\n        case .b: "PreviewB"\n        }\n    }\n}\n')
+        files = {**GOOD, "project.yml": project, "App/B.icon/icon.json": "{}",
+                 "Sources/VeyrandiUI/Preferences/NativeAppIcon.swift": icon}
+        self.assertEqual(app_icon_set(tree(files, GOOD_LINKS)), [])
+        files["Sources/VeyrandiUI/Preferences/NativeAppIcon.swift"] = icon.replace('.b: "B"', '.b: "C"')
+        self.assertTrue(app_icon_set(tree(files, GOOD_LINKS)))
 
     def test_an_unknown_widget_family_is_a_finding(self):
         findings = widget_families(tree({**GOOD, "docs/design/spec/16-widgets.md": "| Net worth | small, huge |\n"}))

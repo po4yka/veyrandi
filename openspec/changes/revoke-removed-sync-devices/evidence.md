@@ -221,7 +221,7 @@ A reviewer subagent read the source files of the patch against decisions 2, 3, 8
 
 Branch `claude/elegant-burnell-3badd7`, on main at `cbde450b0`. Logs are in `.local-output/t41/` of the worktree `elegant-burnell-3badd7`. These logs are local and are not in Git.
 
-Task 4.1 stays open. Each element is in the code and the shared flow has a package test, but no element was observed in a running build (see "Rendered evidence").
+Task 4.1 stays open. Each element was rendered and operated on iPhone and iPad in English and Russian. Only the Mac screens were not observed (see "Rendered evidence").
 
 ### What the change adds
 
@@ -248,12 +248,68 @@ New test `NativeSyncCareTests` (4 tests): the removal through the flow model (li
 
 ### Rendered evidence
 
-None. The sync screens cannot be rendered or operated in a local build:
+Branch `claude/dazzling-kalam-1e222b`. Logs and result bundles are in `.local-output/` of the worktree `brave-curie-301022`; they are local and are not in Git. The images are in [images/](images/) and come from the runs at `814a9b4b7`.
 
-- The iOS Simulator has no iCloud account, and the UI test composition makes no sync session for an isolated store, so the sync section does not show.
-- The local Mac build uses `config/MacLocal.entitlements`, which has no iCloud entitlement, so the sync panel shows only the unavailable state.
+#### The synthetic scene (DEBUG only)
 
-No UI test covers these screens, so no UI test ran. To observe each element, a DEBUG composition needs a synthetic two-device sync over the fake transport (`NativeSyncFixture`), or a signed build on two devices with real iCloud accounts (task 2.4).
+- `App/NativeSyncSyntheticScene.swift` builds a `NativeSyncEngine` over an in-memory iCloud transport and in-memory keys, and joins three synthetic devices ("Synthetic iPhone", "Synthetic iPad", "Synthetic Mac") with their own temporary ledgers. The whole file is in `#if DEBUG`; all data is synthetic.
+- The launch argument `-native-test-sync-care <stage>` (or the environment value `VEYRANDI_TEST_SYNC_CARE`) selects the stage. iOS uses it only for an isolated test store; the Mac uses it only with `VEYRANDI_MAC_TEST_BOOK`.
+  - `remover`: sync is on with three other devices.
+  - `bystander`: another device removed a device, and the earlier copy stays in iCloud. This device is stopped and has the new kit code on the pasteboard (local only, 10 minutes).
+  - `twoCopies`: this device removed one device, and another device made a second removal. This device is stopped and has the kit code of the other copy on the pasteboard.
+  - `notice`: another device removed a device, this device entered the kit code, and then the earlier account key record came back to iCloud. This device shows the `leftKeyRecord` notice and "Write the key records of this copy", with no question.
+- `UITests/NativeSyncCareTests` (8 tests: 4 flows in English and Russian) and `MacUITests/MacSyncCareTests` (the same 4 flows) open and operate each element.
+
+#### Fixes that the render found
+
+- The section identifiers in `NativeSyncCareSections` replaced the identifiers of their buttons, so the Yes and No buttons had no identifier. Each identifier is now on one text of its section.
+- `NativeSyncCare.run` called the change handler while `working` was still true, so `load` skipped the status reload: after a kit code entry, "Earlier copies in iCloud" did not show until the next status change. The package test `enteredKitCodeShowsTheEarlierCopy` failed before the fix and passes after it. Main fixed the same fault in `e36c1ca96` (a load during an action runs after the action); the merge keeps the fix of main and this test.
+- In Russian the removal sheet title "Удалить устройство" was cut on iPhone, and its confirm button said "Убрать" (the shared key "Remove", which other screens use for "Убрать"). The sheet now has its own keys `sync.removal.title` (English "Remove device", Russian "Удалить") and `sync.removal.confirm` (English "Remove", Russian "Удалить"): one verb, and the title fits. The list header "Устройства для удаления" names the object.
+- The entry sheet title "Enter a new kit or kit code" was cut on iPhone in both languages. The sheet title is now `sync.entry.title` (English "Kit or kit code", Russian "Ключ или код"); the Enter button carries the verb. The settings row keeps "Enter a new kit or kit code".
+- On iPad the "Show recovery kit" sheet used the small form sheet size, so the last-6 field was below the fold. The sheet now uses `nativeLargeFormSheet()` (page sizing) of the design system, as entry and review sheets do (DESIGN.md section 11). The UI test asserts that the field is hittable with no scroll in a regular width.
+- The Mac needs no text change: its removal title "Удалить устройство" has room on the Mac sheet, its confirm button already says "Удалить", and "Enter a new kit or kit code" is a button there, not a sheet title.
+
+#### Runs at `814a9b4b7`
+
+| Command | Exit | Log | Result |
+| --- | --- | --- | --- |
+| `VEYRANDI_SIMULATOR_ID=<iPhone 17, iOS 27.0> ./tools/test-ios.sh ui VeyrandiUITests/NativeSyncCareTests` | 0 | `notice/iphone.log`, `tests-ui-20261206T125516Z-57489.log` | 8/8 pass; `tests-ui-20261206T125516Z-57489.xcresult` |
+| `VEYRANDI_SIMULATOR_ID=<iPad Air 11-inch (M4), iOS 27.0> ./tools/test-ios.sh ui VeyrandiUITests/NativeSyncCareTests` | 0 | `notice/ipad.log`, `tests-ui-20261206T130446Z-79499.log` | 8/8 pass; `tests-ui-20261206T130446Z-79499.xcresult` |
+| `build-gate -- swift test --jobs 4 -Xswiftc -warnings-as-errors --filter 'NativeSyncCareTests\|NativeSyncStopTests'` | 0 | `notice/pkg.log` | 25 tests in 2 suites pass. |
+| `build-gate -- xcodebuild -scheme VeyrandiMac ... SWIFT_TREAT_WARNINGS_AS_ERRORS=YES build-for-testing` (local Mac entitlements) | 0 | `notice/mac-build.log` | The Mac app and its UI tests build with warnings as errors. |
+| `mise exec -- ./tools/lint.sh` | 0 | `sync-care-lint-8.log` | Pass. |
+| `python3 tools/screen_text_lint.py --check` | 0 | `sync-care-screen-text-2.log` | Pass. |
+
+Earlier runs of the same class passed at `0f85dbd88` (6/6 on iPhone and iPad, after the merge of main). Runs before that failed on test timing (a scroll, a paste menu, a wait); the test changes after each failure are in the branch history. The package test `enteredKitCodeShowsTheEarlierCopy` failed before the care fix (`care-pkg-red.log`).
+
+| Mac run | Revision | Exit | Log |
+| --- | --- | --- | --- |
+| `xcodebuild test-without-building ... -only-testing:VeyrandiMacUITests/MacSyncCareTests` | `a12c76d10` | 65 | `mac-sync-care-1.log`: "Timed out while enabling automation mode." |
+
+#### What was observed
+
+Each image name is `<device>-<language>-<element>.png`, for `iphone` and `ipad`, in `en` and `ru`.
+
+| Element | Images | Observed |
+| --- | --- | --- |
+| The removal list with the sync ID of each device | `*-removal-list.png` | Three switches; each device shows its 16-character sync ID, last sync, and first seen. The title is "Remove device" in English and "Удалить" in Russian. |
+| The removal limits text | `*-removal-limits.png` | The limits text under "Each other device needs the recovery kit". |
+| The new kit and kit code | `*-new-kit.png`, `*-kit-code.png` | The kit, the kit code, the last-6 check, and after the confirm button ("Remove", "Удалить") the kit code to enter on each other device. |
+| Devices that did not confirm | `*-unconfirmed.png` | The section lists the devices with their sync IDs. |
+| The kit code in "Show recovery kit" | `*-recovery-kit.png` | The kit code and the copy check show with the kit. On iPad the last-6 field shows with no scroll; on iPhone it is below the QR code and the kit. |
+| "Start again on this device" | `*-start-again.png` | After "Turn off on this device", Start again asks for a confirmation and turns sync off with no failure. |
+| The question on a stopped device | `*-question.png` | The question, the count of stops, and Yes and No. Yes opens the kit entry. |
+| "Enter a new kit or kit code" | `*-wrong-code.png` | The sheet title fits ("Kit or kit code", "Ключ или код"). A wrong code shows its message; the right code (pasted) ends the stop. |
+| "Delete the earlier copies" | `*-earlier-copies.png` | "Earlier copies in iCloud: 1" and the red Delete; Delete asks for a confirmation and then the section closes. |
+| The other copy | `*-other-copy.png` | "Another copy in iCloud" with the copy check and Yes and No. |
+| The joining removal | `*-joining-removal.png` | After Yes, "Selected for the removal" and Remove device. Remove opens the removal list; Next, the kit check, and the confirm button complete it. |
+| The notice on another device | `*-notice.png`, `*-notice-written.png` | The key record notice, "Write the key records of this copy", and the Apple Account note, with no question. After the write the notice section closes with no failure. |
+
+#### Not observed
+
+- The Mac. The test build passes, but the UI test runner did not start: macOS asks for user authentication to turn on Automation Mode, and the request timed out. The owner chose to skip the Mac. To run it, turn on Automation Mode (`automationmodetool enable-automationmode-without-authentication`, which asks for a password), then run `xcodebuild test-without-building -xctestrun .local-output/mac-local/Build/Products/VeyrandiMac_*.xctestrun -only-testing:VeyrandiMacUITests/MacSyncCareTests` (8 tests).
+
+Each element of task 4.1 is observed on iPhone and iPad in English and Russian. Only the Mac observation is missing, so task 4.1 stays unchecked.
 
 ### Independent review
 
@@ -264,7 +320,7 @@ No UI test covers these screens, so no UI test ran. To observe each element, a D
 
 ### Open items
 
-- Task 4.1 needs rendered and operated evidence on iPhone, iPad, and Mac before it is checked.
+- Task 4.1 needs the Mac screens operated (Automation Mode needs the owner) before it is checked.
 - "Delete each copy of this book in iCloud" has no control in these screens.
 - The iOS text says "ключ" and the Mac text says "комплект" for the recovery kit in Russian. This difference was there before this change.
 - The iOS and Mac screens have separate text sources (the Mac target does not link VeyrandiUI).
@@ -273,7 +329,7 @@ No UI test covers these screens, so no UI test ran. To observe each element, a D
 - The last-6 confirmation of the new kit is case-sensitive, as at turn on.
 - The set of copies to join stays after the sheet closes without a removal, until a removal completes.
 - Owner questions: should the kit and the kit code use `privacySensitive()`, and should the removal sheet allow text selection of the kit (it does now, as the turn-on sheet does)?
-- No test covers the views; the logic tests cover `NativeSyncCare` only.
+- The UI tests cover the iOS views; the Mac UI tests are written but did not run.
 
 ## Task 5.1: final checks and review of the whole change (2026-12-06)
 

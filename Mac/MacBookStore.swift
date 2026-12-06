@@ -1,3 +1,6 @@
+#if DEBUG
+    import AppKit
+#endif
 import Foundation
 import Security
 import VeyrandiApplication
@@ -63,8 +66,32 @@ struct MacBookStore: Sendable {
     }
 
     func engine(for space: SpaceID, repository: SwiftDataLedgerRepository?) throws -> NativeSyncEngine? {
+        #if DEBUG
+            if syntheticSync != nil {
+                return NativeSyncSyntheticScene.engine(
+                    spaceID: space, ledger: repository, root: root, deviceID: deviceID, name: "Mac")
+            }
+        #endif
         guard cloudAvailable else { return nil }
         return try NativePersonalSyncComposition.engine(
             spaceID: space, repository: repository, root: root, deviceID: deviceID, name: "Mac")
     }
+
+    #if DEBUG
+        var syntheticSync: NativeSyncSyntheticScene.Stage? {
+            ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] == nil ? nil : NativeSyncSyntheticScene.stage
+        }
+
+        func prepareSynthetic(_ engine: NativeSyncEngine?) async {
+            guard let engine, let stage = syntheticSync else { return }
+            do {
+                if let code = try await NativeSyncSyntheticScene.prepare(engine, stage: stage) {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(code, forType: .string)
+                }
+            } catch {
+                NativeFailureLog.record("synthetic sync scene", error)
+            }
+        }
+    #endif
 }

@@ -52,6 +52,26 @@ struct NativeSyncCareTests {
         #expect(care.removal == nil)
     }
 
+    @Test func enteredKitCodeShowsTheEarlierCopy() async throws {
+        let (all, _) = try await scene.devices(3)
+        defer { all.forEach { $0.remove() } }
+        let old = try await scene.lastZone(of: all[2])
+        let (made, _) = try await scene.remove([all[1]], on: all[0])
+        await scene.cloud.setZone(old.salt, key: old)
+        await #expect(throws: NativeSyncError.stopStored) { _ = try await all[2].engine.sync(at: scene.at(300)) }
+        let box = CareBox()
+        let engine = all[2].engine
+        let later = scene.at(310)
+        let shown = NativeSyncCare(engine: engine) {
+            guard let status = try? await engine.sync(at: later) else { return }
+            await box.care?.load(status)
+        }
+        box.care = shown
+        await shown.load(try await all[2].engine.status())
+        #expect(await shown.enter(made.kitCode.text))
+        #expect(shown.earlierCopies == 1)
+    }
+
     @Test func cancelledRemovalSaysTheKitIsNotValid() async throws {
         let (all, _) = try await scene.devices(2)
         defer { all.forEach { $0.remove() } }
@@ -174,4 +194,9 @@ struct NativeSyncCareTests {
         #expect(await all[0].keys.vault(spaceID: scene.space) == nil)
         #expect(await all[0].keys.grantKey(spaceID: scene.space) == nil)
     }
+}
+
+@MainActor
+private final class CareBox {
+    var care: NativeSyncCare?
 }

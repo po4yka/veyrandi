@@ -39,6 +39,7 @@
                     Text.shell("A device was probably removed on another device. Enter the kit code that it shows.")
                 }
                 Text.shell(NativeSyncCareText.reason(question.reason))
+                    .accessibilityIdentifier("native.sync.question")
                 if let entered = question.entered {
                     Text.shell(
                         """
@@ -79,7 +80,6 @@
                 )
             }
             .disabled(care.working)
-            .accessibilityIdentifier("native.sync.question")
         }
 
         private func pendingSection(_ pending: NativeSyncPendingRemoval) -> some View {
@@ -104,7 +104,7 @@
 
         private func otherCopySection(_ copy: NativeSyncOtherCopy) -> some View {
             Section {
-                Text.shell(NativeSyncCareText.otherCopy)
+                Text.shell(NativeSyncCareText.otherCopy).accessibilityIdentifier("native.sync.otherCopy")
                 LabeledContent {
                     Text(verbatim: copy.copyCheck.text).font(.body.monospaced())
                 } label: {
@@ -132,7 +132,6 @@
                 Text.shell("Another copy in iCloud")
             }
             .disabled(care.working)
-            .accessibilityIdentifier("native.sync.otherCopy")
         }
 
         private var joiningSection: some View {
@@ -152,7 +151,9 @@
             let shown = NativeSyncCareText.order.filter(notices.contains)
             if !shown.isEmpty {
                 Section {
-                    ForEach(shown, id: \.self) { Text.shell(NativeSyncCareText.notice($0)) }
+                    ForEach(shown, id: \.self) {
+                        Text.shell(NativeSyncCareText.notice($0)).accessibilityIdentifier("native.sync.notice")
+                    }
                     if shown.contains(where: NativeSyncCareText.writable.contains) {
                         Button {
                             Task { await care.writeKeyRecords() }
@@ -165,7 +166,6 @@
                 } footer: {
                     Text.shell(NativeSyncCareText.appleAccount)
                 }
-                .accessibilityIdentifier("native.sync.notice")
             }
         }
 
@@ -255,7 +255,7 @@
                     }
                     if let failure = care.failure { Text.shell(NativeSyncSettings.message(failure)) }
                 }
-                .navigationTitle(Text.shell("Enter a new kit or kit code"))
+                .navigationTitle(Text.shell("sync.entry.title"))
                 .onAppear { care.clearFailure() }
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
