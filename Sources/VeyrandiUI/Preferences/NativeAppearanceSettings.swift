@@ -43,7 +43,7 @@
                 }
             } label: {
                 HStack(spacing: 12) {
-                    Image(icon.preview, bundle: VeyrandiTypography.localizationBundle).accessibilityHidden(true)
+                    Image(icon.previewName, bundle: VeyrandiTypography.localizationBundle).accessibilityHidden(true)
                     Text.shell(icon.name).foregroundStyle(Color.primary)
                     Spacer()
                     if selected { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }
@@ -136,13 +136,7 @@
             switch self {
             case .dollarSign: "Dollar sign"
             case .noSign: "No sign"
-            }
-        }
-
-        var preview: String {
-            switch self {
-            case .dollarSign: "AppIconDollarSign"
-            case .noSign: "AppIconNoSign"
+            case .spindle: "Spindle"
             }
         }
     }
