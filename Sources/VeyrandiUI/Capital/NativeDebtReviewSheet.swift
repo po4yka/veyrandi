@@ -195,13 +195,15 @@
             LabeledContent {
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
-                } else if let money, let time = figures.text(money, on: day, as: meaning) {
-                    Text(verbatim: (approximate ? "≈\u{00A0}" : "") + time.shown)
+                } else if let money, let time = figures.text(money, on: day, as: meaning, estimated: approximate) {
+                    Text(verbatim: time.shown)
                         .monospacedDigit().foregroundStyle(Color.primary)
-                        .accessibilityLabel(Text(verbatim: (approximate ? "≈\u{00A0}" : "") + time.spoken))
+                        .accessibilityLabel(Text(verbatim: time.spoken))
                 } else if let money {
                     Text(verbatim: (approximate ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(money))
                         .monospacedDigit().foregroundStyle(Color.primary)
+                        .accessibilityLabel(
+                            Text(verbatim: OverviewPresentation.spoken(money, estimated: approximate, locale: locale)))
                 } else {
                     Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }

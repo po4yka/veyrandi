@@ -24,7 +24,7 @@
             expenseTitle = localizer("Expense")
             incomeTitle = localizer("Income")
             dateTitle = localizer("Date")
-            unit = time == nil ? currency.code : ""
+            unit = time.map { $0.axis.unitName(locale: locale) } ?? currency.code
             guard !hidden else {
                 dates = []; rows = []; summary = localizer("Amounts are hidden")
                 return

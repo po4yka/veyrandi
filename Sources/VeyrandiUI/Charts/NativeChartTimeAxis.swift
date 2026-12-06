@@ -7,7 +7,8 @@ struct NativeChartTimeAxis: Hashable {
 
     init(largest hours: [Double]) {
         let size = hours.map(abs).max() ?? 0
-        unit = size > 0 && (size * 60).rounded() < 60 ? .minutes : (size * 10).rounded() < 480 ? .hours : .days
+        let exact = Self.decimal(size).flatMap { ExactDecimal(exactly: "\($0)") }.map { ExactRational($0) }
+        unit = NativeLifeTimeValue.shown(exact)?.unit ?? .hours
     }
 
     func plotted(_ hours: Double) -> Double {
@@ -19,7 +20,23 @@ struct NativeChartTimeAxis: Hashable {
     }
 
     func label(_ plotted: Double, locale: Locale) -> String {
-        Localizer(locale: locale).lifeTime(Decimal(plotted), unit: unit)
+        var value = Self.decimal(plotted) ?? .zero
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &value, unit == .minutes ? 0 : 1, .bankers)
+        return Localizer(locale: locale).lifeTime(rounded, unit: unit)
+    }
+
+    func unitName(locale: Locale) -> String {
+        let text = Localizer(locale: locale)
+        switch unit {
+        case .minutes: return text("Minutes")
+        case .hours: return text("Hours")
+        case .days: return text("Days")
+        }
+    }
+
+    private static func decimal(_ value: Double) -> Decimal? {
+        value.isFinite ? Decimal(string: String(value), locale: Locale(identifier: "en_US_POSIX")) : nil
     }
 }
 

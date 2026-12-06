@@ -101,4 +101,27 @@ struct FigureRendererTests {
         #expect(try renderer().times([figure("1200", .level), figure("-480")])?.count == 2)
         #expect(try renderer().times([figure("1200", .level), foreign, figure("-480")]) == nil)
     }
+
+    @Test("An estimated figure keeps its mark in time, shown and spoken")
+    func estimatedFigure() throws {
+        let english = try #require(renderer().text(figure("60"), estimated: true))
+        #expect(english.shown == "\u{2248}\u{00A0}3 h")
+        #expect(english.spoken == "About 3 hours")
+        let russian = try #require(renderer(locale: Fixture.russian).text(figure("60"), estimated: true))
+        #expect(russian.shown == "\u{2248}\u{00A0}3 ч")
+        #expect(russian.spoken == "Примерно 3\u{00A0}часа")
+        #expect(try renderer().text(figure("60"))?.shown == "3 h")
+        let again = Localizer(locale: Fixture.english).estimate(english, if: true)
+        #expect(again.shown == english.shown && again.spoken == english.spoken)
+        #expect(try renderer(hidden: true).text(figure("60"), estimated: true) == nil)
+    }
+
+    @Test("A caption of a time figure names no currency code")
+    func timeCaption() throws {
+        let range = try FinancialDateRange(start: day, end: FinancialDate(year: 2026, month: 3, day: 24))
+        let time = OverviewPresentation.scope(range, currency: .eur, time: true, locale: Fixture.english)
+        let money = OverviewPresentation.scope(range, currency: .eur, time: false, locale: Fixture.english)
+        #expect(!time.contains("EUR"))
+        #expect(money == time + " · EUR")
+    }
 }

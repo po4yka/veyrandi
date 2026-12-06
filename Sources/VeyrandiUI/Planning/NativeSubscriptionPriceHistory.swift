@@ -108,7 +108,7 @@
         }
 
         @ViewBuilder private func annotation(_ mark: NativeSubscriptionPriceShape.Mark) -> some View {
-            let amount = time?.label(mark.step, locale: locale) ?? localizer.money(mark.step.amount)
+            let amount = time?.label(mark.step) ?? localizer.money(mark.step.amount)
             let shown = mark.step.isPlanned ? localizer("Planned \(amount)") : amount
             let day =
                 NativeFinancialDay.display(mark.step.start)?.formatted(.dateTime.day().month().locale(locale)) ?? ""
@@ -203,6 +203,7 @@
     struct NativeSubscriptionPriceTime {
         private struct Entry {
             let hours: Double
+            let shown: String
             let spoken: String
         }
 
@@ -217,7 +218,7 @@
                 guard let hours = figures.hours(step.amount, on: day),
                     let text = figures.text(step.amount, on: day, as: .cost)
                 else { return nil }
-                entries[step.start] = Entry(hours: hours, spoken: text.spoken)
+                entries[step.start] = Entry(hours: hours, shown: text.shown, spoken: text.spoken)
             }
             self.entries = entries
             axis = NativeChartTimeAxis(largest: entries.values.map(\.hours))
@@ -227,9 +228,7 @@
             entries[step.start].map { axis.plotted($0.hours) }
         }
 
-        func label(_ step: NativeSubscriptionPriceStep, locale: Locale) -> String? {
-            plotted(step).map { axis.label($0, locale: locale) }
-        }
+        func label(_ step: NativeSubscriptionPriceStep) -> String? { entries[step.start]?.shown }
 
         func spoken(_ step: NativeSubscriptionPriceStep) -> String? { entries[step.start]?.spoken }
     }
@@ -244,7 +243,7 @@
         }
 
         private func shown(_ step: NativeSubscriptionPriceStep, _ localizer: Localizer) -> String {
-            time?.label(step, locale: locale) ?? localizer.money(step.amount)
+            time?.label(step) ?? localizer.money(step.amount)
         }
 
         private func spoken(_ step: NativeSubscriptionPriceStep) -> String {
