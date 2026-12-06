@@ -48,11 +48,11 @@
             var spent = span(money.money(lead.spent.money), estimated: lead.spent.isEstimated)
             var limit = span(money.money(lead.limit.money), estimated: lead.limit.isEstimated)
             if let time = figures.basis.flatMap({ lead.pace.shownTime(in: $0, today: lead.through) }),
-                let spentTime = figures.text(NativeFigure(.hours(time.spent), as: .cost)),
-                let limitTime = figures.time(NativeFigure(.hours(time.limit), as: .cost))
+                let spentTime = figures.text(NativeFigure(.hours(time.spent), as: .level)),
+                let limitTime = figures.time(NativeFigure(.hours(time.limit), as: .level))
             {
-                spent = span(spentTime.spoken)
-                limit = span(money.lifeTimeLimit(limitTime))
+                spent = span(spentTime.spoken, estimated: lead.spent.isEstimated)
+                limit = span(money.lifeTimeLimit(limitTime), estimated: lead.limit.isEstimated)
             }
             return lead.daysLeft > 0
                 ? Text("You spent \(spent) of your \(limit) limit through \(date), with \(days) left.", bundle: bundle)

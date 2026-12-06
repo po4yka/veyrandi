@@ -40,8 +40,13 @@
         let snapshot: NativeOverviewSnapshot
         @Figures private var figures
         private var complete: Bool { snapshot.report.value?.flowTotalsComplete == true }
-        private var time: [(shown: String, spoken: String)]? {
-            complete ? NativeOverviewReadoutTime(snapshot, basis: figures.basis)?.month(figures) : nil
+        private var time: [(shown: String, spoken: String)]? { Self.time(snapshot, figures) }
+
+        static func time(_ snapshot: NativeOverviewSnapshot, _ figures: FigureRenderer) -> [(
+            shown: String, spoken: String
+        )]? {
+            guard snapshot.report.value?.flowTotalsComplete == true else { return nil }
+            return NativeOverviewReadoutTime(snapshot, basis: figures.basis)?.month(figures)
         }
         var body: some View {
             Group {

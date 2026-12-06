@@ -19,21 +19,19 @@
             return date.formatted(.dateTime.locale(locale).year().month().day())
         }
 
-        func money(_ value: Money, on day: FinancialDate? = nil) -> String {
+        func money(_ value: Money, on day: FinancialDate? = nil, estimated: Bool = false) -> String {
             if hidden { return String(HeroFigure.parts(for: .hidden(value.currency), locale: locale).characters) }
-            return figures?.text(value, on: day, as: .cost)?.shown ?? localizer.money(value)
+            return figures?.text(value, on: day, as: .cost, estimated: estimated)?.shown
+                ?? (estimated ? "≈\u{00A0}" : "") + localizer.money(value)
         }
 
         func amount(_ occurrence: NativeOccurrence) -> String {
-            occurrence.isEstimate ? estimate(occurrence.amount, on: today) : money(occurrence.amount, on: today)
+            money(occurrence.amount, on: today, estimated: occurrence.isEstimate)
         }
         func spoken(_ occurrence: NativeOccurrence) -> String {
-            guard let time = figures?.text(occurrence.amount, on: today, as: .cost) else { return amount(occurrence) }
-            return occurrence.isEstimate ? localizer("About \(time.spoken)") : time.spoken
-        }
-
-        func estimate(_ value: Money, on day: FinancialDate? = nil) -> String {
-            hidden ? money(value) : "≈\u{00A0}\(money(value, on: day))"
+            if hidden { return amount(occurrence) }
+            return figures?.text(occurrence.amount, on: today, as: .cost, estimated: occurrence.isEstimate)?.spoken
+                ?? OverviewPresentation.spoken(occurrence.amount, estimated: occurrence.isEstimate, locale: locale)
         }
 
         func status(_ status: NativeOccurrenceStatus) -> String {

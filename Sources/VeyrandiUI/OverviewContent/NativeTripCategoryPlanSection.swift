@@ -34,7 +34,7 @@
                         NativeLifeMoneyRow(
                             title: "Other categories", value: spending.other, missing: "Incomplete",
                             identifier: "native.overview.trip.category.other",
-                            time: spending.other == nil ? nil : figures.spending(spending.otherLife, estimated: false))
+                            time: spending.other == nil ? nil : figures.spending(spending.otherLife))
                     }
                 }
                 Button {

@@ -40,7 +40,7 @@
                     .font(.caption)
                     .foregroundStyle(OverviewColors.secondaryLabel)
                     if let lifeTime {
-                        LumenMoneyText(money: nil, size: size, time: lifeTime)
+                        LumenMoneyText(money: nil, size: size, estimated: true, time: lifeTime)
                     } else if let totals {
                         ForEach(Array(totals.enumerated()), id: \.offset) { _, amount in
                             LumenMoneyText(money: amount, size: size, estimated: true)

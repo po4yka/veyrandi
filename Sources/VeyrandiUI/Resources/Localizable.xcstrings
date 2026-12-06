@@ -24983,6 +24983,23 @@
         }
       }
     },
+    "Hours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hours"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы"
+          }
+        }
+      }
+    },
     "Hours for a purchase" : {
       "comment" : "Life tools: jobs, habits, and owned items.",
       "extractionState" : "manual",

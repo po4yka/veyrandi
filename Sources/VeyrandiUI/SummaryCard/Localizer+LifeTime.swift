@@ -72,6 +72,11 @@ extension Localizer {
         }
     }
 
+    func estimate(_ time: (shown: String, spoken: String), if estimated: Bool) -> (shown: String, spoken: String) {
+        guard estimated, !time.shown.hasPrefix("\u{2248}") else { return time }
+        return ("\u{2248}\u{00A0}" + time.shown, self("About \(time.spoken)"))
+    }
+
     func lifeOfYours(_ value: NativeLifeTimeValue) -> String {
         let magnitude = value.number.decimalValue.magnitude
         let count = NSDecimalNumber(decimal: magnitude).intValue
