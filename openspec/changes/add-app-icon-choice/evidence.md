@@ -21,6 +21,14 @@ The merge commit `f2e8dad47` joins commit `37a009a0e` with `origin/main` at `a44
 - `python3 -m unittest tools.tests.test_repository_rules`: 8 tests, OK. `python3 tools/screen_text_lint.py --check`: exit 0. `./tools/lint.sh`: exit 0 (`lint-merged.log`).
 - `swift test` with the flags of `tools/check.sh` (`-warnings-as-errors`, code coverage) and `--filter NativeAppIconSessionTests`: the package and each test target built ("Build complete!"), and 5 of 5 tests passed, exit 0 (`icon-tests-merged.log`). The four strings of this change have their English and Russian text in the merged String Catalog.
 
+## Checks on `main` after the merge of this change
+
+Pull request 86 merged this change as commit `5aff9622e`. Apple CI run 47549715451 ran the source job on that commit.
+
+- Each step before the coverage floor passed, the package tests included. The floor step failed: "production line coverage 95.53% (91504/95784 lines) is below the floor 95.75%".
+- The package coverage reports of run 47545531056 (`a44990ad7`, before the merge) and of run 47549715451 differ by file as follows. `VeyrandiUI/Preferences/NativeAppIcon.swift`: 30 lines, 30 covered. `NativeAppearanceSettings.swift` compiles for iOS only and is not in the package report. `VeyrandiIntegrations/Sync/CloudKitSyncTransport+Records.swift`: 285 lines, 18 covered; pull request 85 made this file from a part of `CloudKitSyncTransport.swift`, which the floor file excludes as a CloudKit adapter. The other changed files are sync files of pull request 85.
+- Commit `a24e4a760` (pull request 94) names the new file in `config/coverage-floor.json`. With that list the report of run 47549715451 gives 95.80% (91486/95499) and the report of run 47545531056 gives 95.84% (91046/94997).
+
 ## Simulator observation
 
 Simulator "iPhone 17 iOS 27.0 app-icon" (iOS 27.0), the build of the UI test run above, operated by hand through the Simulator controls.
