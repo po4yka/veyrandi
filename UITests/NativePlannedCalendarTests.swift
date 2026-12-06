@@ -195,8 +195,12 @@ extension NativePlannedCalendarTests {
         unit.tap()
         XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         shellTabButton(.planning, in: app).tap()
+        let rule = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.repeating.row."))
+            .firstMatch
+        XCTAssertTrue(revealLazyRow(rule, in: app), "The rule must be a Planning row.")
+        XCTAssertTrue(rule.label.contains("5 hours") && !rule.label.contains("€"), rule.label)
         let expand = app.buttons["native.planning.agenda.expand"]
-        XCTAssertTrue(expand.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(expand, in: app), "The agenda must scroll back into view.")
         expand.tap()
         XCTAssertTrue(app.shellElement("native.calendar.planned.grid").waitForExistence(timeout: shellTimeout))
         let total = app.shellElement("native.calendar.planned.total")

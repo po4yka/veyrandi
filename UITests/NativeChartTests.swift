@@ -495,12 +495,21 @@ extension NativeChartTests {
         let app = await openStoreInLifeTime()
         await createSubscription("Time probe", amount: "10", in: app)
         openCostsPage(in: app)
+        let total = app.shellElement("native.chart.subscriptionPlan.total")
+        XCTAssertTrue(total.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(total.label.hasSuffix(" hours") && !total.label.contains("€"), total.label)
+        let row = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.chart.subscriptionPlan.row.")
+        ).firstMatch
+        reveal(row, in: app)
+        XCTAssertTrue(row.label.contains(" hours") && !row.label.contains("€"), row.label)
         let whatIf = app.shellElement("native.chart.whatIf")
         reveal(whatIf, in: app)
         let toggle = app.switches.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.chart.whatIf.toggle.")
         ).firstMatch
         reveal(toggle, in: app)
+        XCTAssertTrue(toggle.label.contains("Planned ") && !toggle.label.contains("€"), toggle.label)
         setShellSwitch(toggle, to: "0")
         reveal(whatIf, in: app, upward: true)
         let saved = becomes { (whatIf.value as? String ?? "").hasPrefix("Save ") }
