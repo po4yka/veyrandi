@@ -68,7 +68,9 @@
 
         private func categoryTime(_ top: NativeOverviewCategory) -> (shown: String, spoken: String)? {
             life?.hours.flatMap { hours in
-                hours.categories[top.categoryID].flatMap { figures.text(NativeFigure(.hours($0), as: .cost)) }
+                NativeLifeTime.follows(hours.categories[top.categoryID], top.amount.value).flatMap {
+                    figures.text(NativeFigure(.hours($0), as: .cost))
+                }
             }
         }
 

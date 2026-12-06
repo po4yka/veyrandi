@@ -18,7 +18,7 @@
             VStack(alignment: .leading, spacing: 12) {
                 NativeBudgetLeadHeader(name: name) { action }
                 NativeBudgetLeadFigure(lead: lead, day: day)
-                NativePlanningLeadSentence(lead: lead)
+                NativePlanningLeadSentence(lead: lead, selected: day)
                 NativeBudgetReserve(pace: lead.pace, selection: $selection)
                 if let day {
                     NativeBudgetReserveReadout(pace: lead.pace, day: day, today: lead.through)
@@ -139,6 +139,7 @@
         private func evenText(_ amount: NativeBudgetFigure) -> some View {
             let localizer = Localizer(locale: locale)
             let time = times.flatMap { figures.text(NativeFigure(.hours($0.even), as: .level)) }
+                .map { localizer.estimate($0, if: amount.isEstimated, within: true) }
             let shown = time.map { localizer("Even pace: \($0.shown)") }
             let spoken = time.map { localizer("Even pace: \($0.spoken)") }
             return Text(verbatim: shown ?? NativeBudgetPaceText.evenPace(amount, locale: locale))
@@ -154,6 +155,7 @@
                         .accessibilityHidden(true)
                     let localizer = Localizer(locale: locale)
                     let excessTime = times?.ahead.flatMap { figures.text(NativeFigure(.hours($0), as: .level)) }
+                        .map { localizer.estimate($0, if: excess.isEstimated, within: true) }
                     Text(
                         verbatim: excessTime.map { localizer("Ahead of even pace by \($0.shown)") }
                             ?? NativeBudgetPaceText.ahead(excess, locale: locale)

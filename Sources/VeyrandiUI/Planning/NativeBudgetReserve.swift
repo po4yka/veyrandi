@@ -80,15 +80,11 @@
             if let today = NativeFinancialDay.current(referenceDate),
                 let time = figures.basis.flatMap({ pace.shownTime(in: $0, today: today, after: day) }),
                 let total = figures.text(NativeFigure(.hours(time.spent), as: .level)),
-                case let left = time.left,
-                let margin = figures.text(
-                    NativeFigure(.hours(left.isNegative ? NativeLifeTime.difference(.zero, left) : left), as: .level))
+                let margin = NativeBudgetPaceText.status(
+                    time.left, estimated: pace.margin(after: day)?.isEstimated == true, figures: figures)
             {
-                let localizer = Localizer(locale: locale)
-                return [
-                    date, total.spoken,
-                    left.isNegative ? localizer("Over \(margin.spoken)") : localizer("\(margin.spoken) left"),
-                ].joined(separator: ", ")
+                let spent = localizer.estimate(total, if: day.cumulativeFigure.isEstimated, within: true)
+                return [date, spent.spoken, margin.spoken].joined(separator: ", ")
             }
             var parts = [date, NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale)]
             if let margin = pace.margin(after: day) {

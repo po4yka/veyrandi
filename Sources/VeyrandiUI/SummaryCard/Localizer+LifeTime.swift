@@ -72,9 +72,14 @@ extension Localizer {
         }
     }
 
-    func estimate(_ time: (shown: String, spoken: String), if estimated: Bool) -> (shown: String, spoken: String) {
+    func estimate(
+        _ time: (shown: String, spoken: String), if estimated: Bool, within phrase: Bool = false
+    ) -> (shown: String, spoken: String) {
         guard estimated, !time.shown.hasPrefix("\u{2248}") else { return time }
-        return ("\u{2248}\u{00A0}" + time.shown, self("About \(time.spoken)"))
+        let equivalent = self("equivalent of \("")")
+        let value = time.spoken.hasPrefix(equivalent) ? String(time.spoken.dropFirst(equivalent.count)) : time.spoken
+        let spoken = phrase ? self("life.about \(value)") : self("About \(value)")
+        return ("\u{2248}\u{00A0}" + time.shown, spoken)
     }
 
     func lifeOfYours(_ value: NativeLifeTimeValue) -> String {

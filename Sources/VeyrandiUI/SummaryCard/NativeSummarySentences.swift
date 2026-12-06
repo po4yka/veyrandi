@@ -30,6 +30,7 @@
 
     struct NativePlanningLeadSentence: View {
         let lead: NativePlanningLead
+        var selected: NativeBudgetPace.Day?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Figures private var figures
@@ -39,8 +40,17 @@
                 .accessibilityLabel(text(spoken: true))
         }
 
+        static func time(_ lead: NativePlanningLead, day: NativeBudgetPace.Day?, in basis: NativeLifeTime?)
+            -> NativeBudgetTime?
+        {
+            guard let basis, let time = lead.pace.shownTime(in: basis, today: lead.through),
+                day.map({ lead.pace.shownTime(in: basis, today: lead.through, after: $0) != nil }) ?? true
+            else { return nil }
+            return time
+        }
+
         private func text(spoken: Bool) -> Text {
-            let date = span(day(lead.through, locale: locale, ends: lead.daysLeft <= 0))
+            let date = span(day(lead.through, locale: locale, ends: true))
             let days = Text("\(lead.daysLeft) days", bundle: bundle).foregroundStyle(Color.primary)
             if hidden {
                 return lead.daysLeft > 0
@@ -54,7 +64,7 @@
             }
             var spent = figure(money.money(lead.spent.money), lead.spent.isEstimated)
             var limit = figure(money.money(lead.limit.money), lead.limit.isEstimated)
-            if let time = figures.basis.flatMap({ lead.pace.shownTime(in: $0, today: lead.through) }),
+            if let time = Self.time(lead, day: selected, in: figures.basis),
                 let spentTime = figures.text(NativeFigure(.hours(time.spent), as: .level)),
                 let limitTime = figures.time(NativeFigure(.hours(time.limit), as: .level))
             {

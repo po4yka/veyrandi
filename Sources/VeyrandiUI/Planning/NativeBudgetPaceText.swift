@@ -29,7 +29,7 @@
             let magnitude = left.isNegative ? NativeLifeTime.difference(.zero, left) : left
             let localizer = Localizer(locale: figures.locale)
             guard let figure = figures.text(NativeFigure(.hours(magnitude), as: .level)) else { return nil }
-            let text = localizer.estimate(figure, if: estimated)
+            let text = localizer.estimate(figure, if: estimated, within: left.isNegative)
             return left.isNegative
                 ? (localizer("Over \(text.shown)"), localizer("Over \(text.spoken)"))
                 : (localizer("\(text.shown) left"), localizer("\(text.spoken) left"))
