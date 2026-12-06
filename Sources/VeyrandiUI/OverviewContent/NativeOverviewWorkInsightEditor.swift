@@ -110,8 +110,9 @@
         @ViewBuilder private var failureRows: some View {
             if failure == .validation {
                 Text.shell(
-                    "Check the name, currencies, nonnegative price, positive earnings and hours, and date order.")
-                    .accessibilityIdentifier("native.overview.insight.error")
+                    "Check the name, currencies, nonnegative price, positive earnings and hours, and date order."
+                )
+                .accessibilityIdentifier("native.overview.insight.error")
             }
             if failure == .save {
                 Text.shell("The insight could not be saved. Your inputs are kept.")
