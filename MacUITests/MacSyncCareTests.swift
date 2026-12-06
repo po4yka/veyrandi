@@ -29,6 +29,10 @@ final class MacSyncCareTests: XCTestCase {
 
     func testOtherCopyJoinsTheRemovalRussian() { otherCopy(Self.russian) }
 
+    func testRefusedCopyNoticeAndEarlierCopiesEnglish() { refusedCopy(Self.english) }
+
+    func testRefusedCopyNoticeAndEarlierCopiesRussian() { refusedCopy(Self.russian) }
+
     private func removal(_ language: Language) {
         let app = openSync("remover", language)
         let remove = app.buttons["mac.sync.remove"]
@@ -111,6 +115,24 @@ final class MacSyncCareTests: XCTestCase {
         capture(app, "\(language.name) Mac joining removal result")
         app.buttons["mac.sync.removal.done"].click()
         XCTAssertFalse(element("mac.sync.otherCopy", in: app).exists)
+    }
+
+    private func refusedCopy(_ language: Language) {
+        let app = openSync("twoCopies", language)
+        let code = NSPasteboard.general.string(forType: .string) ?? ""
+        answerYes(in: app, language)
+        let field = app.secureTextFields["mac.sync.entryText"]
+        XCTAssertTrue(field.waitForExistence(timeout: timeout))
+        paste(Substring(code), into: field, in: app, language)
+        app.buttons["mac.sync.entryConfirm"].click()
+        let refuse = app.buttons["mac.sync.otherCopy.no"]
+        XCTAssertTrue(refuse.waitForExistence(timeout: timeout))
+        refuse.click()
+        XCTAssertTrue(element("mac.sync.notice", in: app).waitForExistence(timeout: timeout))
+        capture(app, "\(language.name) Mac notice after a refused copy")
+        let write = app.buttons["mac.sync.writeKeyRecords"]
+        write.click()
+        XCTAssertTrue(write.waitForNonExistence(timeout: timeout))
         let delete = app.buttons["mac.sync.deleteEarlier"]
         XCTAssertTrue(delete.waitForExistence(timeout: timeout))
         capture(app, "\(language.name) Mac earlier copies")

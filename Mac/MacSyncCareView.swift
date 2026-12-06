@@ -103,7 +103,9 @@ struct MacSyncCareView: View {
                 Button("Yes") { care.join(copy) }.accessibilityLabel(Text("Yes, a device shows this copy check"))
                     .accessibilityIdentifier("mac.sync.otherCopy.yes")
                 Button("No") { Task { await care.refuse(copy) } }.accessibilityLabel(
-                    Text("No device shows this copy check"))
+                    Text("No device shows this copy check")
+                )
+                .accessibilityIdentifier("mac.sync.otherCopy.no")
             }
         }
     }
@@ -114,6 +116,7 @@ struct MacSyncCareView: View {
             ForEach(shown, id: \.self) { Text(MacSyncCareText.notice($0)) }
             if shown.contains(where: MacSyncCareText.writable.contains) {
                 Button("Write the key records of this copy") { Task { await care.writeKeyRecords() } }
+                    .accessibilityIdentifier("mac.sync.writeKeyRecords")
             }
             Text(MacSyncCareText.appleAccount).foregroundStyle(.secondary).accessibilityIdentifier("mac.sync.notice")
         }
