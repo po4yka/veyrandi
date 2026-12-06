@@ -79,3 +79,8 @@ public struct NativeSyncRemovalResult: Sendable {
     public let signalWritten: Bool
     public let unconfirmed: [NativeSyncDevice]
 }
+
+public struct NativeSyncKitCodes: Sendable {
+    public let kitCode: NativeSyncKitCode
+    public let copyCheck: NativeSyncCopyCheck
+}

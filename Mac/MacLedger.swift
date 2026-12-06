@@ -15,6 +15,7 @@ final class MacLedger {
     private var repository: SwiftDataLedgerRepository?
     private var store: MacBookStore?
     private var engine: NativeSyncEngine?
+    private(set) var care: NativeSyncCare?
     private(set) var books: [NativeLocalBook] = []
     private(set) var status = NativeSyncStatus.off
     private(set) var syncFailure: NativeSyncError?
@@ -48,6 +49,7 @@ final class MacLedger {
         proposalReadFailed = false
         repository = nil
         engine = nil
+        care = nil
         status = .off
         syncFailure = nil
         books = registry.books
@@ -56,6 +58,7 @@ final class MacLedger {
             let current = try await repository.read(spaceID: book.spaceID)
             self.repository = repository
             engine = try store.engine(for: book.spaceID, repository: repository)
+            care = engine.map { NativeSyncCare(engine: $0) { [weak self] in await self?.refresh() } }
             read = current
             await refreshProposals()
         } catch {
@@ -131,13 +134,6 @@ final class MacLedger {
         } catch { record(error); busy = false; return }
         busy = false
         await sync()
-    }
-
-    func kit() async -> NativeSyncRecoveryKit? {
-        guard !changingBook, let engine else { return nil }
-        busy = true
-        defer { busy = false }
-        do { return try await engine.recoveryKit() } catch { record(error); return nil }
     }
 
     func disable() async {
@@ -224,6 +220,18 @@ final class MacLedger {
 }
 
 extension MacLedger {
+    func kit() async -> NativeSyncRecoveryKit? {
+        guard !changingBook, let engine else { return nil }
+        busy = true
+        defer { busy = false }
+        do { return try await engine.recoveryKit() } catch { record(error); return nil }
+    }
+
+    func refresh() async {
+        await reloadStatus()
+        await sync()
+    }
+
     var cloudAvailable: Bool { engine != nil }
     var changingBook: Bool { busy || syncing }
     var reviewUnavailable: Bool { bookReadFailed || proposalReadFailed }

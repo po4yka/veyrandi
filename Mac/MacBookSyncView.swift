@@ -9,6 +9,7 @@ struct MacBookSyncView: View {
     @State private var input = ""
     @State private var revealed: NativeSyncRecoveryKit?
     @State private var code: CGImage?
+    @State private var codes: NativeSyncKitCodes?
     @State private var confirmation = ""
     @State private var confirmingOff = false
 
@@ -35,6 +36,9 @@ struct MacBookSyncView: View {
                     enrollment
                 }
                 if let failure = ledger.syncFailure { syncFailure(failure) }
+                if revealed == nil, ledger.cloudAvailable, let care = ledger.care {
+                    MacSyncCareView(care: care, status: ledger.status, message: message)
+                }
             } header: {
                 Label("iCloud sync", systemImage: "icloud").font(.title2.bold())
             }
@@ -45,7 +49,11 @@ struct MacBookSyncView: View {
             }
         }
         .formStyle(.grouped)
-        .task(id: revealed) { code = revealed?.qrCode }
+        .task(id: revealed) {
+            code = revealed?.qrCode
+            codes = nil
+            if let revealed { codes = await ledger.care?.codes(of: revealed) }
+        }
         .confirmationDialog("Turn off iCloud sync on this Mac?", isPresented: $confirmingOff) {
             Button("Turn off", role: .destructive) { Task { await ledger.disable() } }
         } message: {
@@ -97,6 +105,13 @@ struct MacBookSyncView: View {
         }
         Text("Scan this code in Veyrandi on your iPhone, in Join with a recovery kit.")
         Text(verbatim: kit.text).font(.body.monospaced())
+        if let codes {
+            LabeledContent("Kit code") { Text(verbatim: codes.kitCode.text).font(.body.monospaced()) }
+            LabeledContent("Copy check") { Text(verbatim: codes.copyCheck.text).font(.body.monospaced()) }
+        }
+        if ledger.care?.question != nil {
+            Text("This is the kit of the copy of this device. It is not the answer to the question on this device.")
+        }
         Button("Copy") { Self.copy(kit.text) }
             .accessibilityLabel(Text("Copy the recovery kit"))
             .accessibilityInputLabels([Text("Copy"), Text("Copy the recovery kit")])
@@ -172,7 +187,36 @@ struct MacBookSyncView: View {
         case .notRebuildable: "This book cannot be rebuilt from its command history."
         case .accessEnded: "This device no longer has access."
         case .storageFull: "Free some storage and try again."
+        default: removalMessage(error)
+        }
+    }
+}
+
+extension MacBookSyncView {
+    private func removalMessage(_ error: NativeSyncError) -> LocalizedStringKey {
+        switch error {
+        case .stopStored: "Sync is stopped on this device. Your records stay here."
+        case .removalNotDone: "The device was not removed. The recovery kit that was shown is not valid."
+        case .removalNotComplete: "The removal is not complete. Connect to the internet and try again."
+        case .keyRecordChanged: "Another device changes the iCloud key of this book. Try again later."
+        case .heldKit, .wrongKitCode, .wholeKitNeeded, .twoCopies, .copyNotOpen, .notContinued: kitMessage(error)
         default: "Could not sync. Check the connection and try again."
+        }
+    }
+
+    private func kitMessage(_ error: NativeSyncError) -> LocalizedStringKey {
+        switch error {
+        case .heldKit: "This device already used this recovery kit. Join with the new recovery kit."
+        case .wrongKitCode: "This kit code does not match. Check it on the device that shows it and try again."
+        case .wholeKitNeeded: "Enter the whole recovery kit. A kit code is not enough here."
+        case .twoCopies: "This kit opens more than one copy in iCloud. Enter the whole recovery kit."
+        case .copyNotOpen:
+            "A copy in iCloud is not open. A device of that copy must write its key records, then try again."
+        default:
+            """
+            This copy does not continue the copy of this device. Use Start again on this Mac, then join with the \
+            newest kit.
+            """
         }
     }
 }
