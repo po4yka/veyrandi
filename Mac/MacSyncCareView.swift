@@ -20,7 +20,7 @@ struct MacSyncCareView: View {
                 Text("A device removal is not complete.")
                 Button("Continue the removal") { owned { await care.continueRemoval() } }
                 if !pending.stepSixStarted {
-                    Button("Cancel the removal", role: .destructive) { Task { await care.cancelRemoval() } }
+                    Button("Cancel the removal", role: .destructive) { changing { await care.cancelRemoval() } }
                 }
             }
             ForEach(care.otherCopies, id: \.salt) { otherCopy($0) }
@@ -44,8 +44,6 @@ struct MacSyncCareView: View {
             if status.enabled { actions } else { startAgain }
         }
         .disabled(care.working)
-        .task(id: status) { await care.load(status) }
-        .sheet(isPresented: removalShown) { MacSyncRemovalSheet(care: care, message: message) }
     }
 
     @ViewBuilder private func questionContent(_ question: NativeSyncQuestion) -> some View {
@@ -66,7 +64,8 @@ struct MacSyncCareView: View {
         LabeledContent("Stops of this device", value: question.stops.formatted())
         HStack {
             Button("Yes") { answering = true }.accessibilityLabel(Text("Yes, I removed a device or replaced the copy"))
-            Button("No") { Task { await care.answerNo() } }.accessibilityLabel(Text("No, I did not remove a device"))
+            Button("No") { changing { await care.answerNo() } }
+                .accessibilityLabel(Text("No, I did not remove a device"))
         }
         Text(
             """
@@ -128,7 +127,7 @@ struct MacSyncCareView: View {
             LabeledContent("Earlier copies in iCloud", value: care.earlierCopies.formatted())
             Button("Delete the earlier copies", role: .destructive) { deletingEarlier = true }
                 .confirmationDialog(deleteTitle, isPresented: $deletingEarlier) {
-                    Button("Delete", role: .destructive) { Task { await care.deleteEarlierCopies() } }
+                    Button("Delete", role: .destructive) { changing { await care.deleteEarlierCopies() } }
                 } message: {
                     Text("A device that is still in such a copy stops, and then needs the kit code or the kit.")
                 }
@@ -138,7 +137,7 @@ struct MacSyncCareView: View {
     private var startAgain: some View {
         Button("Start again on this Mac", role: .destructive) { startingAgain = true }
             .confirmationDialog("Start again on this Mac", isPresented: $startingAgain) {
-                Button("Start again", role: .destructive) { Task { await care.startAgain() } }
+                Button("Start again", role: .destructive) { changing { await care.startAgain() } }
             } message: {
                 Text(MacSyncCareText.startAgain)
             }
@@ -151,11 +150,14 @@ struct MacSyncCareView: View {
         }
     }
 
-    private var deleteTitle: Text { Text("Delete \(care.earlierCopies) earlier copies in iCloud?") }
-
-    private var removalShown: Binding<Bool> {
-        Binding(get: { care.removal != nil }, set: { _ in })
+    private func changing(_ work: @escaping @MainActor () async -> Void) {
+        Task {
+            guard await MacOwnerCheck.passes(String(localized: "change the sync of this book")) else { return }
+            await work()
+        }
     }
+
+    private var deleteTitle: Text { Text("Delete \(care.earlierCopies) earlier copies in iCloud?") }
 }
 
 struct MacSyncDeviceLabel: View {

@@ -77,6 +77,25 @@ struct NativeSyncCareTests {
         #expect(shown.kit == made.kit)
     }
 
+    @Test func aLoadDuringAnActionRunsAfterTheAction() async throws {
+        let (all, _) = try await scene.devices(1)
+        defer { all.forEach { $0.remove() } }
+        let engine = all[0].engine
+        final class Box { var care: NativeSyncCare? }
+        let box = Box()
+        let care = NativeSyncCare(engine: engine) {
+            _ = try? await engine.sync(at: scene.at(300))
+            if let status = try? await engine.status() { await box.care?.load(status) }
+        }
+        box.care = care
+        await care.load(try await engine.status())
+        #expect(care.otherCopies.isEmpty)
+        _ = try await scene.makeCopy(grants: [all[0]])
+        await care.writeKeyRecords()
+        #expect(!care.working)
+        #expect(care.otherCopies.count == 1)
+    }
+
     @Test func startAgainAfterSyncOff() async throws {
         let (all, _) = try await scene.devices(1)
         defer { all.forEach { $0.remove() } }

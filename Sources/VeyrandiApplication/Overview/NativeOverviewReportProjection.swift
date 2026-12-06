@@ -59,6 +59,7 @@ extension NativeOverviewReportProjection {
                 return nil
             })
         let zero = ExactQuantity(value: .zero, unit: report.totals.expenses.unit)
+        let refunds = NativeLifeTimeRefunds(events: report.read.source.ledger.events)
         let imported: Set<EntityID<LedgerEvent>> =
             report.holdsImported
             ? Set(report.read.source.ledger.events.filter { $0.origin?.imported != nil }.map(\.id)) : []
@@ -74,7 +75,8 @@ extension NativeOverviewReportProjection {
                     relevant, currency: report.read.source.context.reportingCurrency)
                     || [group?.income, group?.expenses, group?.netSpending].compactMap { $0 }
                         .contains(where: NativeOverviewQualification.wasRounded),
-                holdsImported: relevant.contains { ($0.expense || $0.refund) && imported.contains($0.event.id) }
+                holdsImported: relevant.contains { ($0.expense || $0.refund) && imported.contains($0.event.id) },
+                life: NativeLifeTimeReportParts(rows: relevant, refunds: refunds)
             )
         }
     }

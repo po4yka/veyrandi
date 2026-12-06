@@ -8,11 +8,17 @@
         let day: FinancialDate?
         let meaning: NativeFigure.Meaning
         var signed: Bool = false
+        var parts: Result<[NativeLifeTimePart], any Error>?
         @Environment(\.locale) private var locale
         @Figures private var figures
 
+        private var time: (shown: String, spoken: String)? {
+            guard let parts else { return figures.text(money, on: day, as: meaning) }
+            return figures.text(NativeFigure(.parts(parts), as: meaning))
+        }
+
         var body: some View {
-            if let time = figures.text(money, on: day, as: meaning) {
+            if let time {
                 Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
             } else {
                 Text(verbatim: Localizer(locale: locale).money(money, signed: signed)).monospacedDigit()

@@ -67,7 +67,7 @@
             } value: {
                 OverviewAmount(
                     money: OverviewPresentation.money(place.total), estimated: place.isEstimated,
-                    time: renderer.spending(place.life, estimated: place.isEstimated)
+                    time: renderer.spending(place.life)
                 )
                 .accessibilityIdentifier("native.places.card.total")
             }
@@ -111,7 +111,7 @@
                 } else {
                     OverviewAmount(
                         money: OverviewPresentation.money(report.total), prominent: true, estimated: report.isEstimated,
-                        time: figures.spending(report.life, estimated: report.isEstimated)
+                        time: figures.spending(report.life)
                     )
                     .accessibilityIdentifier("native.places.total")
                     Text.shell("spent at \(report.places.count) places")
@@ -207,9 +207,7 @@
                     OverviewAmount(
                         money: OverviewPresentation.money(total),
                         estimated: report.noPlace.isEstimated || report.noMapPosition.isEstimated,
-                        time: figures.spending(
-                            report.noPlace.life, report.noMapPosition.life,
-                            estimated: report.noPlace.isEstimated || report.noMapPosition.isEstimated))
+                        time: figures.spending(report.noPlace.life, report.noMapPosition.life))
                 } label: {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {

@@ -11,6 +11,15 @@ struct NativeBudgetTimeTests {
     private func march(_ day: Int) throws -> FinancialDate { try FinancialDate(year: 2026, month: 3, day: day) }
     private func hours(_ value: ExactRational?) -> ExactDecimal? { NativeLifeTimeValue.shown(value)?.number }
 
+    private func spending(
+        _ entries: [(day: FinancialDate, amount: String)]
+    ) throws -> (days: [FinancialDate], parts: [NativeLifeTimePart]) {
+        let parts = try entries.map {
+            NativeLifeTimePart(kind: .expense, amount: try amount($0.amount), currency: .eur, date: $0.day)
+        }
+        return (entries.map(\.day), parts)
+    }
+
     private func raisedJob() throws -> NativeJob {
         let low = try PayDefinition(basis: .hourly(eur("16")), adjustments: PayAdjustments())
         let high = try PayDefinition(basis: .hourly(eur("20")), adjustments: PayAdjustments())
@@ -25,10 +34,11 @@ struct NativeBudgetTimeTests {
     @Test("Budget in the life-time unit")
     func budgetInTime() throws {
         let time = try #require(NativeLifeTime(settings: .init(payPerHour: eur("20")), jobs: [], rates: nil))
+        let spent = try spending([(march(3), "480")])
         let budget = try #require(
             NativeBudgetTime(
-                limit: amount("1200"), currency: .eur, spending: [(try march(3), try amount("480"))],
-                basis: try march(20), in: time))
+                limit: amount("1200"), currency: .eur, days: spent.days, parts: spent.parts, basis: try march(20),
+                in: time))
         #expect(NativeLifeTimeValue.shown(budget.limit)?.unit == .days)
         #expect(try hours(budget.limit) == ExactDecimal("2.5"))
         #expect(try hours(budget.spent) == ExactDecimal("24"))
@@ -39,11 +49,11 @@ struct NativeBudgetTimeTests {
     func payChange() throws {
         let job = try raisedJob()
         let time = try #require(NativeLifeTime(settings: .init(payJob: job.id), jobs: [job], rates: nil))
+        let spent = try spending([(march(5), "320"), (march(18), "200")])
         let budget = try #require(
             NativeBudgetTime(
-                limit: amount("1200"), currency: .eur,
-                spending: [(try march(5), try amount("320")), (try march(18), try amount("200"))],
-                basis: try march(20), in: time))
+                limit: amount("1200"), currency: .eur, days: spent.days, parts: spent.parts, basis: try march(20),
+                in: time))
         #expect(try hours(budget.limit) == ExactDecimal("2.5"))
         #expect(try hours(budget.spent) == ExactDecimal("30"))
         #expect(try hours(budget.left) == ExactDecimal("30"))
@@ -54,11 +64,11 @@ struct NativeBudgetTimeTests {
     @Test("Spending over the limit leaves a negative time after each day over it")
     func over() throws {
         let time = try #require(NativeLifeTime(settings: .init(payPerHour: eur("20")), jobs: [], rates: nil))
+        let spent = try spending([(march(1), "300"), (march(2), "200")])
         let budget = try #require(
             NativeBudgetTime(
-                limit: amount("400"), currency: .eur,
-                spending: [(try march(1), try amount("300")), (try march(2), try amount("200"))],
-                basis: try march(2), in: time))
+                limit: amount("400"), currency: .eur, days: spent.days, parts: spent.parts, basis: try march(2),
+                in: time))
         #expect(try hours(budget.left) == ExactDecimal("-5"))
         #expect(try hours(budget.left(after: 0)) == ExactDecimal("5"))
         #expect(try hours(budget.left(after: 1)) == ExactDecimal("-5"))
@@ -70,7 +80,7 @@ struct NativeBudgetTimeTests {
         let time = try #require(NativeLifeTime(settings: .init(payPerHour: eur("20")), jobs: [], rates: nil))
         #expect(
             NativeBudgetTime(
-                limit: try amount("1200"), currency: .usd, spending: [], basis: try march(2), in: time) == nil)
+                limit: try amount("1200"), currency: .usd, days: [], parts: [], basis: try march(2), in: time) == nil)
     }
 }
 

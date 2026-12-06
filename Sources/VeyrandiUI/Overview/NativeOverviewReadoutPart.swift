@@ -56,7 +56,7 @@
 
         var value: some View {
             Group {
-                if let time {
+                if let time = marked {
                     Text(verbatim: time.shown)
                 } else if let money {
                     Text(verbatim: (estimated ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(money))
@@ -68,8 +68,12 @@
             .accessibilityLabel(Text(verbatim: spoken))
         }
 
+        private var marked: (shown: String, spoken: String)? {
+            time.map { Localizer(locale: locale).estimate($0, if: estimated) }
+        }
+
         private var spoken: String {
-            if let time { return time.spoken }
+            if let time = marked { return time.spoken }
             guard let money else { return Localizer(locale: locale)("Unavailable") }
             return OverviewPresentation.spoken(money, estimated: estimated, locale: locale)
         }

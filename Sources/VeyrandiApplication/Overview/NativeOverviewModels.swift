@@ -35,6 +35,7 @@ public struct NativeOverviewDay: Hashable, Sendable {
     public let complete: Bool
     public let isEstimated: Bool
     public let holdsImported: Bool
+    public let life: NativeLifeTimeReportParts
 }
 
 public struct NativeOverviewCategory: Hashable, Sendable {

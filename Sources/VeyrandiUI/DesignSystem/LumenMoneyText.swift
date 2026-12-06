@@ -133,7 +133,7 @@ public enum LumenFigureParts {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
-            if let time, !hidden {
+            if let time = time.map({ Localizer(locale: locale).estimate($0, if: estimated) }), !hidden {
                 Text(verbatim: time.shown)
                     .font(wholeFont).tracking(size == .hero ? -1.6 : 0).foregroundStyle(Color.primary)
                     .fittedLumenFigure()

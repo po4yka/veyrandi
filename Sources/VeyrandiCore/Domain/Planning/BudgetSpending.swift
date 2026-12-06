@@ -152,8 +152,17 @@ struct BudgetSpender {
     let context: FinancialCalculationContext
 
     func accumulate(_ entry: BudgetSpendingIndex.Entry, total: inout ExactQuantity, gaps: inout [String]) throws {
+        try each(entry, gaps: &gaps) { slice, gaps in
+            try BudgetEngine.add(slice.money, refund: slice.refund, context: context, total: &total, gaps: &gaps)
+        }
+    }
+
+    func each(
+        _ entry: BudgetSpendingIndex.Entry, gaps: inout [String],
+        _ body: (BudgetSpendingSlice, inout [String]) throws -> Void
+    ) throws {
         let event = entry.event
-        guard entry.day != nil else {
+        guard let day = entry.day else {
             gaps.append("budget missing date \(event.id.rawValue)")
             return
         }
@@ -169,8 +178,7 @@ struct BudgetSpender {
                     categories: [], accounts: relatedAccounts, tags: index.links.tags(eventTargets),
                     contexts: contexts.full, sharedContexts: contexts.shared)
                 if try BudgetEngine.selected(input.selection.rules, slice: slice, gaps: &gaps) {
-                    try BudgetEngine.add(
-                        part.amount, refund: part.purpose == .refund, context: context, total: &total, gaps: &gaps)
+                    try body(BudgetSpendingSlice(day: day, component: part, split: nil), &gaps)
                 } else if part.purpose == .refund, index.restrictsByCategory {
                     gaps.append("budget unclassified refund \(part.id.rawValue)")
                 }
@@ -182,9 +190,7 @@ struct BudgetSpender {
                         accounts: relatedAccounts, tags: index.links.tags(eventTargets.union([target])),
                         contexts: contexts.full, sharedContexts: contexts.shared)
                     if try BudgetEngine.selected(input.selection.rules, slice: slice, gaps: &gaps) {
-                        try BudgetEngine.add(
-                            split.amount, refund: part.purpose == .refund,
-                            context: context, total: &total, gaps: &gaps)
+                        try body(BudgetSpendingSlice(day: day, component: part, split: split), &gaps)
                     }
                 }
             }

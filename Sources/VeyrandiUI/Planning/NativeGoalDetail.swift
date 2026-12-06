@@ -227,10 +227,10 @@
         @ViewBuilder private func moneyValue(_ value: Money?, rounded: Bool, time: FigureText?) -> some View {
             if hidden {
                 Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
-            } else if let time {
-                Text(verbatim: (rounded ? "≈\u{00A0}" : "") + time.shown).monospacedDigit()
+            } else if let time = time.map({ Localizer(locale: locale).estimate($0, if: rounded) }) {
+                Text(verbatim: time.shown).monospacedDigit()
                     .foregroundStyle(Color.primary)
-                    .accessibilityLabel(Text(verbatim: (rounded ? "≈\u{00A0}" : "") + time.spoken))
+                    .accessibilityLabel(Text(verbatim: time.spoken))
             } else if let value {
                 Text(verbatim: (rounded ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(value)).monospacedDigit()
                     .foregroundStyle(Color.primary)

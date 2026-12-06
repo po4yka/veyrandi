@@ -117,6 +117,20 @@ struct NativeSyncStopTests {
         #expect(try await all[0].engine.question()?.reason == .retired)
     }
 
+    @Test func copyDeletedAndTurnedOnAgain() async throws {
+        let (all, _) = try await scene.devices(2)
+        defer { all.forEach { $0.remove() } }
+        try await cloud.removeCurrentCopy(spaceID: space)
+        try await all[0].engine.disable()
+        _ = try await all[0].engine.enable()
+        _ = try await all[0].engine.sync(at: scene.at(200))
+        _ = try await all[1].commit([.event(try scene.records.expense("4.20"))], at: scene.at(250))
+        let change = await cloud.change
+        await #expect(throws: NativeSyncError.stopStored) { _ = try await all[1].engine.sync(at: scene.at(300)) }
+        #expect(await cloud.change == change)
+        #expect(try await all[1].engine.status().waitingCommands == 1)
+    }
+
     @Test func copyReplacedByARemovedDevice() async throws {
         let (all, _) = try await scene.devices(3)
         defer { all.forEach { $0.remove() } }

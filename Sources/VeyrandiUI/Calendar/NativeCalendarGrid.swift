@@ -33,7 +33,7 @@
         @Figures private var figures
 
         private var time: (shown: String, spoken: String)? {
-            money.flatMap { figures.text($0, on: day.date, as: .level) }
+            money == nil ? nil : figures.spending(day.life, estimated: false)
         }
 
         private var money: Money? {
@@ -97,7 +97,7 @@
                         Spacer()
                         let money = OverviewPresentation.money(day.spending)
                         OverviewAmount(
-                            money: money, time: money.flatMap { figures.text($0, on: day.date, as: .level) })
+                            money: money, time: money == nil ? nil : figures.spending(day.life, estimated: false))
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.calendar.total")
