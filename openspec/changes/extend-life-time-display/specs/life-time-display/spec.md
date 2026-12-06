@@ -33,7 +33,7 @@ The selected unit SHALL apply to each amount of the person's money on each scree
 
 ### Requirement: Values that keep money
 
-In the life-time unit a value that is not an amount of the person's money SHALL keep its money or number form: a unit price or quote, an exchange rate, an interest rate, a percent or share, a quantity, a duration, an amount entry field, the review of entered values before a save, and an amount in an original currency next to a converted amount. The purchase check and the converter keep their own rule. Notifications, exports, and the request to an AI provider SHALL use money in each unit. A share shown next to time figures SHALL be calculated from their time values.
+In the life-time unit a value that is not an amount of the person's money SHALL keep its money or number form: a unit price or quote, an exchange rate, an interest rate, a percent or share, a quantity, a duration, an amount entry field, the review of entered values before a save, and an amount in an original currency next to a converted amount. The purchase check and the converter keep their own rule. Notifications, exports, and the request to an AI provider SHALL use money in each unit.
 
 #### Scenario: Investment price
 
@@ -97,6 +97,15 @@ If the over or under state of a comparison block, or the sign or zero of its amo
 
 - **WHEN** the life-time unit is selected and a week has an expense of 100 at 20 an hour and a linked refund of 110 for a purchase made at 40 an hour
 - **THEN** the week total shows money, because the net is -10.00 in money and 2.25 hours of spending in time
+
+### Requirement: Share in time
+
+In the life-time unit a share shown next to time figures SHALL be calculated from their time values, and SHALL keep its percent form.
+
+#### Scenario: Category share after a pay change
+
+- **WHEN** the life-time unit is selected and a period has 3 days of Housing in a total of 4.3 days, while Housing is 52% of the money spending
+- **THEN** the Housing share shows 70%
 
 ### Requirement: Basis of a future amount
 
