@@ -57,7 +57,7 @@
             .navigationTitle(Text.shell("Work equivalent"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItem(placement: .primaryAction) {
                     Button {
                         editing = true
                     } label: {
@@ -167,12 +167,9 @@
         private func amount(_ basis: NativeWorkBasis, stated: Bool) -> String {
             let localizer = Localizer(locale: locale)
             guard stated else { return localizer.money(basis.earnings) }
-            guard let exact = try? basis.perHour(),
-                let rate = try? MoneyTimeRate(perHour: exact, currency: basis.earnings.currency),
-                let shown = rate.shownMoney(forHours: .one)
-            else { return "" }
-            let text = localizer.money(shown)
-            return localizer("\(ExactRational(shown.amount) == exact ? text : "≈\u{00A0}" + text) an hour")
+            guard let shown = basis.shownPerHour else { return "" }
+            let text = localizer.money(shown.money)
+            return localizer("\(shown.isRounded ? "≈\u{00A0}" + text : text) an hour")
         }
 
         private func hours(_ value: ExactRational) -> String {

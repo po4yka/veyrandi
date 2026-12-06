@@ -28,7 +28,7 @@
             NavigationLink(value: ledger.spaceID.overviewRoute(in: .planning, .workInsight)) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text.shell("Work-time comparison")
-                    detail.font(.caption).foregroundStyle(Lumen.secondaryInk)
+                    detail.font(.footnote).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("native.planning.workComparison.detail")
                 }
             }
@@ -43,11 +43,11 @@
                 Text.shell("Amounts are hidden")
             } else if let hours = state.hours {
                 let value = hours.value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
-                Text.shell(state.isApproximate ? "About \(value) work hours" : "\(value) work hours")
+                Text.shell("Work hours: \(state.isApproximate ? "≈\u{00A0}" + value : value)")
             } else if let gap = state.gap {
                 Text.shell(NativeWorkComparisonState.text(gap))
             } else {
-                Text.shell("Incomplete. Check the exchange rates.")
+                Text.shell("The work equivalent is incomplete. Check the inputs and exchange rates.")
             }
         }
     }

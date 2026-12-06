@@ -28,9 +28,12 @@
         @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
 
         @Environment(ShellState.self) private var shell
+        @Environment(\.nativePurchases) private var purchases
 
         private var isEmptySharedSpace: Bool {
             !shell.capturedSpace.isPersonal && budgets.isEmpty && ledger.book?.events.isEmpty == true
+                && purchases?.book.waits.isEmpty != false
+                && purchases?.book.captures.contains { $0.state == .pending } != true
         }
 
         private var budgets: [BudgetPlan] {

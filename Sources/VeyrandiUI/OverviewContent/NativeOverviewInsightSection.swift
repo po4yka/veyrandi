@@ -36,9 +36,6 @@
                     workCard(state)
                 } else {
                     LumenInsightSegments(fraction: nil)
-                    Text.shell("Compare a purchase price with your net earnings and paid hours.")
-                        .foregroundStyle(OverviewColors.secondaryLabel)
-                        .fixedSize(horizontal: false, vertical: true)
                     Button {
                         creating = true
                     } label: {

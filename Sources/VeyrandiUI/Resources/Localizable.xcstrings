@@ -35,23 +35,6 @@
         }
       }
     },
-    "%@ work hours" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ work hours"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ рабочих часов"
-          }
-        }
-      }
-    },
     "A newer table is now in use." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -65,23 +48,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Теперь используется новая таблица."
-          }
-        }
-      }
-    },
-    "About %@ work hours" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About %@ work hours"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Примерно %@ рабочих часов"
           }
         }
       }
@@ -422,23 +388,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Учитывать импортированную историю"
-          }
-        }
-      }
-    },
-    "Incomplete. Check the exchange rates." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Incomplete. Check the exchange rates."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Неполный расчёт. Проверьте курсы валют."
           }
         }
       }
@@ -1391,6 +1340,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Рабочие часы равны стоимости покупки, делённой на средний чистый доход в час по выбранным работам."
+          }
+        }
+      }
+    },
+    "Work hours: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work hours: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочих часов: %@"
           }
         }
       }
@@ -6685,7 +6651,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добавьте работу в «Инструментах», чтобы использовать её оплату и смены."
+            "value" : "Добавьте работу в «Жизненных задачах», чтобы использовать её оплату и смены."
           }
         }
       }
@@ -15936,23 +15902,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Популярные сервисы"
-          }
-        }
-      }
-    },
-    "Compare a purchase price with your net earnings and paid hours." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compare a purchase price with your net earnings and paid hours."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сравните стоимость покупки с чистым доходом и оплаченными часами работы."
           }
         }
       }

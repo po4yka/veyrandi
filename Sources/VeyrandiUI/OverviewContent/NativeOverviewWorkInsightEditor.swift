@@ -72,7 +72,7 @@
             .toolbarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .onAppear { initializeInputs() }
-            .interactiveDismissDisabled()
+            .interactiveDismissDisabled(writable)
         }
 
         @ToolbarContentBuilder private var toolbar: some ToolbarContent {
@@ -80,7 +80,7 @@
                 Button {
                     dismiss()
                 } label: {
-                    Text.shell("Cancel")
+                    Text.shell(writable ? "Cancel" : "Done")
                 }
                 .frame(minHeight: 44).contentShape(Rectangle())
             }

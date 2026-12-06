@@ -22,6 +22,18 @@ public struct NativeWorkBasis: Hashable, Sendable {
     public func perHour() throws -> ExactRational {
         try ExactRational(earnings.amount).multiplied(by: share).divided(by: hours)
     }
+
+    public var shownPerHour: (money: Money, isRounded: Bool)? {
+        do {
+            let exact = try perHour()
+            guard let shown = try MoneyTimeRate(perHour: exact, currency: earnings.currency).shownMoney(forHours: .one)
+            else { return nil }
+            return (shown, ExactRational(shown.amount) != exact)
+        } catch {
+            NativeFailureLog.record("work comparison rate", error)
+            return nil
+        }
+    }
 }
 
 public struct NativeWorkResult: Hashable, Sendable {
