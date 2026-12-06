@@ -18,7 +18,22 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
     private var stored: NativeShareDirectory?
     private(set) var directoryWrites = 0
 
+    private var shareSalt: Data?
+    private var copies = 0
+
     init(zone: NativeSyncTestCloud) { self.zone = zone }
+
+    private var zoneName: String { copies == 0 ? "synthetic-book" : "synthetic-book-\(copies)" }
+
+    private func follow() async {
+        guard let salt = await zone.key?.salt, salt != shareSalt else { return }
+        if shareSalt != nil {
+            people = [:]
+            stored = nil
+            copies += 1
+        }
+        shareSalt = salt
+    }
 
     func signIn(contact: String) { currentContact = contact }
     private func current() -> (id: String, person: Person)? {
@@ -28,14 +43,15 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
     private var failParticipants = false
     func failNextParticipantLookup() { failParticipants = true }
 
-    func participants(spaceID: SpaceID, sharedZone: NativeSharedZone?) throws -> [NativeShareParticipant] {
+    func participants(spaceID: SpaceID, sharedZone: NativeSharedZone?) async throws -> [NativeShareParticipant] {
+        await follow()
         if failParticipants {
             failParticipants = false
             throw NativeSharingError.transport
         }
         let currentID: String
         if let sharedZone {
-            guard sharedZone.owner == ownerAccount, sharedZone.name == "synthetic-book",
+            guard sharedZone.owner == ownerAccount, sharedZone.name == zoneName,
                 let person = current(), person.person.accepted
             else { return [] }
             currentID = person.id
@@ -55,7 +71,8 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
 
     func addParticipant(
         _ contact: NativeSharingContact, role: NativeSpaceRole, spaceID: SpaceID
-    ) throws -> (participantID: String, shareURL: URL) {
+    ) async throws -> (participantID: String, shareURL: URL) {
+        await follow()
         guard contact.value != "nobody@example.com" else { throw NativeSharingError.contactNotFound }
         guard !people.values.contains(where: { $0.contact == contact.value }) else {
             throw NativeSharingError.alreadyOnShare
@@ -68,11 +85,13 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
         return (id, url)
     }
 
-    func setRole(_ role: NativeSpaceRole, participantID: String, spaceID: SpaceID) throws {
+    func setRole(_ role: NativeSpaceRole, participantID: String, spaceID: SpaceID) async throws {
+        await follow()
         if !roleFailures.isEmpty { throw roleFailures.removeFirst() }
         people[participantID]?.role = role
     }
-    func removeParticipant(_ participantID: String, spaceID: SpaceID) throws {
+    func removeParticipant(_ participantID: String, spaceID: SpaceID) async throws {
+        await follow()
         if !removalFailures.isEmpty { throw removalFailures.removeFirst() }
         people[participantID] = nil
     }
@@ -81,15 +100,19 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
     func failRoleChanges(_ failures: [any Error]) { roleFailures = failures }
     func failRemovals(_ failures: [any Error]) { removalFailures = failures }
 
-    func directory(spaceID: SpaceID, sharedZone: NativeSharedZone?) throws -> NativeShareDirectory? {
-        if sharedZone != nil {
-            guard current()?.person.accepted == true else { throw NativeSyncError.cloudCopyRemoved }
+    func directory(spaceID: SpaceID, sharedZone: NativeSharedZone?) async throws -> NativeShareDirectory? {
+        await follow()
+        if let sharedZone {
+            guard current()?.person.accepted == true, sharedZone.name == zoneName else {
+                throw NativeSyncError.cloudCopyRemoved
+            }
         }
         guard var value = stored else { return nil }
         value.serverVersion = Data(String(version).utf8)
         return value
     }
     func saveDirectory(_ directory: NativeShareDirectory, spaceID: SpaceID) async throws {
+        await follow()
         let work = beforeSave
         beforeSave = nil
         await work?()
@@ -106,22 +129,26 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
     private var saveFailures: [any Error] = []
     func failSaves(_ failures: [any Error]) { saveFailures = failures }
 
-    func preview(shareURL: URL) throws -> NativeSharePreview {
+    func preview(shareURL: URL) async throws -> NativeSharePreview {
+        await follow()
         guard let person = people[shareURL.lastPathComponent], person.contact == currentContact else {
             throw NativeSharingError.revoked
         }
         return .init(role: person.role, accepted: person.accepted, ownerName: "Synthetic owner")
     }
-    func accept(shareURL: URL) throws -> NativeSharedZone {
+    func accept(shareURL: URL) async throws -> NativeSharedZone {
+        await follow()
         guard people[shareURL.lastPathComponent]?.contact == currentContact else { throw NativeSharingError.revoked }
         people[shareURL.lastPathComponent]?.accepted = true
-        return .init(owner: ownerAccount, name: "synthetic-book")
+        return .init(owner: ownerAccount, name: zoneName)
     }
-    func currentRole(spaceID: SpaceID, sharedZone: NativeSharedZone) -> NativeSpaceRole? {
-        guard let person = current()?.person, person.accepted else { return nil }
+    func currentRole(spaceID: SpaceID, sharedZone: NativeSharedZone) async -> NativeSpaceRole? {
+        await follow()
+        guard let person = current()?.person, person.accepted, sharedZone.name == zoneName else { return nil }
         return person.role
     }
-    func leave(spaceID: SpaceID, sharedZone: NativeSharedZone) {
+    func leave(spaceID: SpaceID, sharedZone: NativeSharedZone) async {
+        await follow()
         if let id = current()?.id { people[id] = nil }
     }
     func replaceDirectory(_ directory: NativeShareDirectory) {
@@ -130,9 +157,13 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
     }
     func storedDirectory() -> NativeShareDirectory? { stored }
     func roleOf(contact: String) -> NativeSpaceRole? { people.values.first { $0.contact == contact }?.role }
-    func hasAccess(contact: String) -> Bool { people.values.contains { $0.contact == contact && $0.accepted } }
-    func canWrite(contact: String) -> Bool {
-        people.values.contains { $0.contact == contact && $0.accepted && $0.role != .viewer }
+    func hasAccess(contact: String) async -> Bool {
+        await follow()
+        return people.values.contains { $0.contact == contact && $0.accepted }
+    }
+    func canWrite(contact: String) async -> Bool {
+        await follow()
+        return people.values.contains { $0.contact == contact && $0.accepted && $0.role != .viewer }
     }
 }
 

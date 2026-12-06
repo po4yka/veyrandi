@@ -24,7 +24,8 @@ extension NativeSharingService {
                     spaceID: link.spaceID, role: preview.role, issuedAt: instant, sharedZone: sharedZone,
                     invitationID: link.invitationID))
             do {
-                try await storeJoinedKeys(key, grant: grant, link: link)
+                try await storeJoinedKeys(
+                    key, grant: grant, link: link, previous: previous?.sharedZone, sharedZone: sharedZone)
             } catch {
                 await rollbackJoin(link, previous: previous, hasKey: hasKey)
                 throw error
@@ -49,7 +50,8 @@ extension NativeSharingService {
     }
 
     func storeJoinedKeys(
-        _ key: NativeSyncKey, grant: NativeShareGrant, link: NativeSharingInvitationLink
+        _ key: NativeSyncKey, grant: NativeShareGrant, link: NativeSharingInvitationLink,
+        previous: NativeSharedZone?, sharedZone: NativeSharedZone
     ) async throws {
         var epochs: [Int: NativeSyncKey] = [:]
         for (epoch, record) in grant.keys where epoch > 1 {
@@ -61,9 +63,9 @@ extension NativeSharingService {
         }
         vault.enterShared(key: key, secret: link.secret, epochs: epochs)
         try await services.keys.write(vault)
-        if try await services.state.read(spaceID: link.spaceID) == nil {
-            try await services.state.save(.init(), spaceID: link.spaceID)
-        }
+        let state = try await services.state.read(spaceID: link.spaceID)
+        if state != nil, previous == nil || previous == sharedZone { return }
+        try await services.state.save(state?.restarted(salt: nil) ?? .init(), spaceID: link.spaceID)
     }
 
     func rollbackJoin(

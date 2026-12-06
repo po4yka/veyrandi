@@ -56,6 +56,8 @@ public struct NativeSyncGrant: Hashable, Sendable, Codable {
         self.encapsulatedKey = encapsulatedKey
         self.sealed = sealed
     }
+
+    public var digest: Data { Data(SHA256.hash(data: encapsulatedKey + sealed)) }
 }
 
 public struct NativeSyncKitCode: Sendable {

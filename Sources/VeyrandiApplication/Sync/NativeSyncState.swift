@@ -72,15 +72,20 @@ public struct NativeSyncState: Hashable, Sendable {
     public var contested: Set<UUID>
     public var keyWaits: [Int: Int]
     public var salt: Data?
+    public var notices: Set<NativeSyncNotice>
+    public var zoneOffset: Int
 
     public init(
         uploaded: Set<UUID> = [], received: Set<UUID> = [], unreadable: Set<UUID> = [], token: Data? = nil,
         held: [NativeSyncCommand] = [], conflicts: [NativeSyncConflict] = [], dismissed: Set<UUID> = [],
         lastSync: Date? = nil, deviceID: UUID = UUID(), devices: [NativeSyncDevice] = [],
         awaiting: [NativeSyncDevice] = [],
-        contested: Set<UUID> = [], keyWaits: [Int: Int] = [:], salt: Data? = nil
+        contested: Set<UUID> = [], keyWaits: [Int: Int] = [:], salt: Data? = nil,
+        notices: Set<NativeSyncNotice> = [], zoneOffset: Int = 0
     ) {
         self.salt = salt
+        self.notices = notices
+        self.zoneOffset = zoneOffset
         self.keyWaits = keyWaits
         self.awaiting = awaiting
         self.contested = contested
@@ -95,6 +100,11 @@ public struct NativeSyncState: Hashable, Sendable {
         self.dismissed = dismissed
         self.lastSync = lastSync
     }
+}
+
+public enum NativeSyncNotice: String, Hashable, Sendable, Codable {
+    case leftKeyRecord, refusedKeyRecord, zoneKeyRecordMissing, otherZoneKeyRecord, otherCopy, keyRecordNotWritten
+    case manyCopies
 }
 
 public struct NativeCloudCopyTarget: Codable, Hashable, Sendable {
@@ -114,6 +124,7 @@ public struct NativeSyncStatus: Hashable, Sendable {
     public let devices: [NativeSyncDevice]
     public let deviceID: UUID?
     public let authors: [UUID: String]
+    public let notices: Set<NativeSyncNotice>
 
     public static let off = Self(
         enabled: false, waitingEvents: [], waitingCommands: 0, conflicts: [], lastSync: nil, damaged: 0)
@@ -121,8 +132,9 @@ public struct NativeSyncStatus: Hashable, Sendable {
     public init(
         enabled: Bool, waitingEvents: Set<UUID>, waitingCommands: Int, conflicts: [NativeSyncConflict],
         lastSync: Date?, damaged: Int, contested: Int = 0, devices: [NativeSyncDevice] = [], deviceID: UUID? = nil,
-        authors: [UUID: String] = [:]
+        authors: [UUID: String] = [:], notices: Set<NativeSyncNotice> = []
     ) {
+        self.notices = notices
         self.devices = devices
         self.deviceID = deviceID
         self.authors = authors
@@ -137,5 +149,16 @@ public struct NativeSyncStatus: Hashable, Sendable {
 
     public var ownParticipant: String? {
         devices.first { $0.id == deviceID }.flatMap { authors[$0.author] }
+    }
+}
+
+extension NativeSyncState {
+    public func restarted(salt: Data?) -> NativeSyncState {
+        var state = NativeSyncState(deviceID: deviceID, salt: salt)
+        state.held = held
+        state.conflicts = conflicts
+        state.dismissed = dismissed
+        state.received = received
+        return state
     }
 }

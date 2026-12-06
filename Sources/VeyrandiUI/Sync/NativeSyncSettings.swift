@@ -192,7 +192,8 @@
             case .accountUnavailable, .cloudRecoveryKeyUnavailable, .cloudCopyRemoved, .transport, .storageFull,
                 .keyReplaced, .keyRecordChanged, .operationConflict, .relatedConflict:
                 iCloudMessage(failure)
-            case .alreadyEnabled, .notEnabled, .wrongRecoveryKit, .otherBook, .missingKey, .bookOnThisDevice, .heldKit:
+            case .alreadyEnabled, .notEnabled, .wrongRecoveryKit, .otherBook, .missingKey, .bookOnThisDevice, .heldKit,
+                .wrongKitCode, .wholeKitNeeded, .twoCopies, .copyNotOpen, .notContinued:
                 joinMessage(failure)
             case .accessEnded: "You no longer have access to this space. This copy stays on this device."
             case .damaged: "Some iCloud records cannot be read. Your records on this device did not change."

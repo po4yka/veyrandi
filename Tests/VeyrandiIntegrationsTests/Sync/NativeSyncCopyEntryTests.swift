@@ -21,9 +21,13 @@ struct NativeSyncCopyEntryTests {
         return (device, kit)
     }
 
-    private func newCopy() async throws -> (NativeSyncTestDevice, NativeSyncRecoveryKit) {
-        try await cloud.removeCurrentCopy(spaceID: records.space)
+    private func newCopy(after oldKit: NativeSyncRecoveryKit) async throws -> (
+        NativeSyncTestDevice, NativeSyncRecoveryKit
+    ) {
         let maker = try NativeSyncTestDevice(space: records.space, cloud: cloud, name: "Synthetic Mac")
+        try await maker.engine.join(oldKit)
+        try await maker.engine.disable()
+        try await cloud.removeCurrentCopy(spaceID: records.space)
         let kit = try await maker.engine.enable()
         _ = try await maker.engine.sync(at: records.start.addingTimeInterval(30))
         return (maker, kit)
@@ -47,12 +51,12 @@ struct NativeSyncCopyEntryTests {
     }
 
     @Test func bookThatHadAMemberRemoval() async throws {
-        let (device, _) = try await enabled()
+        let (device, oldKit) = try await enabled()
         defer { device.remove() }
         for epoch in 2...3 {
             try await device.keys.saveEpochKey(try crypto.newKey(), epoch: epoch, spaceID: records.space)
         }
-        let (maker, kit) = try await newCopy()
+        let (maker, kit) = try await newCopy(after: oldKit)
         defer { maker.remove() }
         try await device.engine.join(kit)
         #expect(try await device.keys.epochKeys(spaceID: records.space).isEmpty)
@@ -65,10 +69,10 @@ struct NativeSyncCopyEntryTests {
     }
 
     @Test func deviceThatMovesKeepsItsSyncID() async throws {
-        let (device, _) = try await enabled()
+        let (device, oldKit) = try await enabled()
         defer { device.remove() }
         let before = try #require(await device.keys.grantKey(spaceID: records.space))
-        let (maker, kit) = try await newCopy()
+        let (maker, kit) = try await newCopy(after: oldKit)
         defer { maker.remove() }
         try await device.engine.join(kit)
         _ = try await device.engine.sync(at: records.start.addingTimeInterval(60))
@@ -87,7 +91,7 @@ struct NativeSyncCopyEntryTests {
         let (device, oldKit) = try await enabled()
         defer { device.remove() }
         let oldVault = try #require(await device.keys.vault(spaceID: records.space))
-        let (maker, kit) = try await newCopy()
+        let (maker, kit) = try await newCopy(after: oldKit)
         defer { maker.remove() }
         await device.keys.failNextEpochSave()
         await #expect(throws: NativeSyncError.transport) { try await device.engine.join(kit) }
@@ -102,12 +106,12 @@ struct NativeSyncCopyEntryTests {
     }
 
     @Test func syncStateOfAnotherCopy() async throws {
-        let (device, _) = try await enabled()
+        let (device, oldKit) = try await enabled()
         defer { device.remove() }
         try await device.commit([.event(records.expense("4.00"))], at: records.start.addingTimeInterval(10))
         _ = try await device.engine.sync(at: records.start.addingTimeInterval(20))
         let oldState = try #require(try await device.state.read(spaceID: records.space))
-        let (maker, kit) = try await newCopy()
+        let (maker, kit) = try await newCopy(after: oldKit)
         defer { maker.remove() }
         try await device.engine.join(kit)
         try await device.state.save(oldState, spaceID: records.space)
@@ -142,11 +146,11 @@ struct NativeSyncCopyEntryTests {
     }
 
     @Test func aTurnOnThatMeetsAnotherKeyRecordKeepsTheItem() async throws {
-        let (device, _) = try await enabled()
+        let (device, oldKit) = try await enabled()
         defer { device.remove() }
         let before = try #require(await device.keys.vault(spaceID: records.space))
         let grant = try #require(await device.keys.grantKey(spaceID: records.space))
-        let (maker, _) = try await newCopy()
+        let (maker, _) = try await newCopy(after: oldKit)
         defer { maker.remove() }
         await #expect(throws: NativeSyncError.alreadyEnabled) { _ = try await device.engine.enable() }
         let after = try #require(await device.keys.vault(spaceID: records.space))
@@ -170,7 +174,7 @@ struct NativeSyncCopyEntryTests {
     @Test func aHeldKitOpensOnlyTheOwnLastCopy() async throws {
         let (device, oldKit) = try await enabled()
         defer { device.remove() }
-        let (maker, kit) = try await newCopy()
+        let (maker, kit) = try await newCopy(after: oldKit)
         defer { maker.remove() }
         try await device.engine.join(kit)
         try await device.engine.disable()

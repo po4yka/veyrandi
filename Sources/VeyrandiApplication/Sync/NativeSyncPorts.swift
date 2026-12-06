@@ -17,6 +17,8 @@ public protocol NativeSyncCrypto: Sendable {
     func newKey() throws -> NativeSyncKey
     func newRecoveryKit(spaceID: SpaceID) throws -> NativeSyncRecoveryKit
     func seal(_ key: NativeSyncKey, epoch: Int, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKeyRecord
+    func seal(_ key: NativeSyncKey, epoch: Int, salt: Data, with kit: NativeSyncRecoveryKit) throws
+        -> NativeSyncKeyRecord
     func open(_ record: NativeSyncKeyRecord, epoch: Int, with kit: NativeSyncRecoveryKit) throws -> NativeSyncKey
     func seal(_ plaintext: Data, header: NativeSyncHeader, key: NativeSyncKey) throws -> NativeSyncEnvelope
     func open(_ envelope: NativeSyncEnvelope, key: NativeSyncKey) throws -> Data
