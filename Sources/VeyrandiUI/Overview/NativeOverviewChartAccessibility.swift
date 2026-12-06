@@ -128,8 +128,12 @@
                 let value = OverviewChartGeometry.value(quantity)
             else { return .init(value: nil, spoken: Localizer(locale: locale)("Unavailable")) }
             if let axis = context.axis {
-                guard let hours = figures.hours(money, on: day.date).map(axis.plotted),
-                    let time = figures.text(money, on: day.date, as: meaning)
+                let exact =
+                    meaning == .income
+                    ? figures.basis?.hours(ExactRational(money.amount), in: money.currency, on: day.date)
+                    : NativeLifeTime.follows(figures.basis?.expense(day.life)?.expense, quantity.value)
+                guard let exact, let hours = OverviewChartGeometry.number(exact).map(axis.plotted),
+                    let time = figures.text(NativeFigure(.hours(exact), as: meaning))
                 else { return .init(value: nil, spoken: Localizer(locale: locale)("Unavailable")) }
                 return .init(value: hours, spoken: time.spoken)
             }

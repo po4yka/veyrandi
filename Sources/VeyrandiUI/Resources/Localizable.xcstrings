@@ -64282,13 +64282,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld-minute"
+                  "value" : "%lld‑minute"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld-minute"
+                  "value" : "%lld‑minute"
                 }
               }
             }
@@ -64336,13 +64336,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld-hour"
+                  "value" : "%lld‑hour"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld-hour"
+                  "value" : "%lld‑hour"
                 }
               }
             }
@@ -64390,13 +64390,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld-day"
+                  "value" : "%lld‑day"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld-day"
+                  "value" : "%lld‑day"
                 }
               }
             }
@@ -64441,7 +64441,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@-hour"
+            "value" : "%@‑hour"
           }
         },
         "ru" : {
@@ -64459,7 +64459,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@-day"
+            "value" : "%@‑day"
           }
         },
         "ru" : {

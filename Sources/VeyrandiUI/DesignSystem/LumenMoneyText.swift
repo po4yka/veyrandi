@@ -134,8 +134,7 @@ public enum LumenFigureParts {
 
         var body: some View {
             if let time = time.map({ Localizer(locale: locale).estimate($0, if: estimated) }), !hidden {
-                Text(verbatim: time.shown)
-                    .font(wholeFont).tracking(size == .hero ? -1.6 : 0).foregroundStyle(Color.primary)
+                Text(styled(timeParts(time.shown)))
                     .fittedLumenFigure()
                     .accessibilityLabel(Text(verbatim: time.spoken))
             } else if let currency = money?.currency ?? currency, money != nil || hidden {
@@ -172,6 +171,13 @@ public enum LumenFigureParts {
         private var minorFont: Font {
             let (points, style, _) = pointSize
             return Lumen.figureFont((points * Lumen.minorScale).rounded(), weight: .medium, relativeTo: style)
+        }
+
+        private func timeParts(_ shown: String) -> AttributedString {
+            let mark = "\u{2248}\u{00A0}"
+            var figure = AttributedString(shown.hasPrefix(mark) ? String(shown.dropFirst(mark.count)) : shown)
+            figure[LumenFigureRoleAttribute.self] = .whole
+            return shown.hasPrefix(mark) ? LumenFigureParts.estimate(figure) : figure
         }
 
         private func styled(_ parts: AttributedString) -> AttributedString {
