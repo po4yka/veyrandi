@@ -5,4 +5,4 @@
 - [x] 1.5 Record the owner decision of 2026-12-06 in `docs/design/spec/03-information-architecture.md`, `docs/design/spec/12-setup-spaces-and-privacy.md`, and `docs/design/decision-log.md`; `git diff --check` reports nothing.
 - [x] 1.6 Export the six appearances at 1024, 180, 120, 87, 60, 40, and 29 px; compare them with the picture that the owner chose from and with the iOS 27 system icons; `evidence.md` records the sheet.
 - [x] 1.7 Observe on a Simulator that the spindle shows on the Home Screen in the default, dark, clear, and tinted appearances after a selection.
-- [x] 1.8 Format, lint, the comment and rule checks, and the package tests of the changed targets pass with warnings as errors.
+- [x] 1.8 Format, lint, the comment and rule checks pass; the package tests of the changed target `VeyrandiShellTests` pass with `-Xswiftc -warnings-as-errors`; the UI test target builds with `SWIFT_TREAT_WARNINGS_AS_ERRORS` of `project.yml`.
