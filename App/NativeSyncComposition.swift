@@ -42,8 +42,10 @@ enum NativeSyncComposition {
     ) throws -> NativeSyncEngine {
         try NativePersonalSyncComposition.engine(
             spaceID: spaceID, repository: repository, root: configuration.rootURL,
-            deviceID: configuration.deviceID, name: UIDevice.current.model)
+            deviceID: configuration.deviceID, name: deviceName)
     }
+
+    private static var deviceName: String { UIDevice.current.model }
 
     private static func sharing(_ configuration: NativeStoreConfiguration) -> NativeSharingService {
         NativePersonalSyncComposition.sharing(root: configuration.rootURL)
@@ -160,12 +162,14 @@ enum NativeSyncComposition {
         ) -> NativeSyncSession {
             let engine = NativeSyncSyntheticScene.engine(
                 spaceID: configuration.activeSpaceID, ledger: repository, root: configuration.rootURL,
-                deviceID: configuration.deviceID, name: UIDevice.current.model)
+                deviceID: configuration.deviceID, name: deviceName)
             let session = NativeSyncSession(engine: engine, ledger: ledger) { _ in .notContinued }
             Task {
                 do {
                     if let code = try await NativeSyncSyntheticScene.prepare(engine, stage: stage) {
-                        UIPasteboard.general.string = code
+                        UIPasteboard.general.setItems(
+                            [[UIPasteboard.typeAutomatic: code]],
+                            options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(600)])
                     }
                 } catch {
                     NativeFailureLog.record("synthetic sync scene", error)

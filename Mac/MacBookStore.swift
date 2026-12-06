@@ -1,3 +1,6 @@
+#if DEBUG
+    import AppKit
+#endif
 import Foundation
 import Security
 import VeyrandiApplication
@@ -77,6 +80,18 @@ struct MacBookStore: Sendable {
     #if DEBUG
         var syntheticSync: NativeSyncSyntheticScene.Stage? {
             ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] == nil ? nil : NativeSyncSyntheticScene.stage
+        }
+
+        func prepareSynthetic(_ engine: NativeSyncEngine?) async {
+            guard let engine, let stage = syntheticSync else { return }
+            do {
+                if let code = try await NativeSyncSyntheticScene.prepare(engine, stage: stage) {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(code, forType: .string)
+                }
+            } catch {
+                NativeFailureLog.record("synthetic sync scene", error)
+            }
         }
     #endif
 }

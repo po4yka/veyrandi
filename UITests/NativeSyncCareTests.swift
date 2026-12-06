@@ -117,7 +117,9 @@ final class NativeSyncCareTests: XCTestCase {
         XCTAssertTrue(app.staticTexts[language.wrongCode].waitForExistence(timeout: shellTimeout))
         capture(app, "\(language.name) wrong kit code")
         field.tap()
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 11))
+        let delete = app.keys["delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: shellTimeout))
+        for _ in 0..<11 { delete.tap() }
         paste(into: field, in: app, language)
         capture(app, "\(language.name) enter a new kit or kit code")
         app.buttons["native.sync.entryConfirm"].tap()

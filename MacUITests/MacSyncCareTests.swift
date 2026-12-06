@@ -53,8 +53,8 @@ final class MacSyncCareTests: XCTestCase {
         let kitCode = element("mac.sync.kitCode", in: app)
         XCTAssertTrue(kitCode.waitForExistence(timeout: timeout))
         capture(app, "\(language.name) Mac kit code in Show recovery kit")
-        paste(text(of: app.staticTexts["mac.sync.kit"]).suffix(6), into: app.secureTextFields["mac.sync.kitCheck"],
-            in: app, language)
+        let kitCheck = app.secureTextFields["mac.sync.kitCheck"]
+        paste(text(of: app.staticTexts["mac.sync.kit"]).suffix(6), into: kitCheck, in: app, language)
         app.buttons["mac.sync.kitDone"].click()
 
         app.buttons["mac.sync.disable"].click()
