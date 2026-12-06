@@ -122,7 +122,9 @@
         ) -> some View {
             let approximate = estimated || spent.quantization.wasRounded
             let localizer = Localizer(locale: locale)
-            let spentTime = time.flatMap { figures.text(NativeFigure(.hours($0.spent), as: .level)) }
+            let spentTime = time.flatMap {
+                figures.text(NativeFigure(.hours($0.spent), as: .level), estimated: approximate)
+            }
             let plannedTime = time.flatMap { figures.text(NativeFigure(.hours($0.limit), as: .cost)) }
             let planned = plannedTime?.shown ?? localizer.money(trip.definition.budget)
             let spokenSpent =

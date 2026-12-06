@@ -141,6 +141,16 @@
             #expect(hidden.days.isEmpty && hidden.runs.isEmpty)
         }
 
+        @Test("A caption of a time figure names no currency code")
+        func timeCaption() throws {
+            let range = try FinancialDateRange(
+                start: FinancialDate(year: 2026, month: 9, day: 1), end: FinancialDate(year: 2026, month: 9, day: 24))
+            let time = OverviewPresentation.scope(range, currency: .eur, time: true, locale: englishLocale)
+            let money = OverviewPresentation.scope(range, currency: .eur, time: false, locale: englishLocale)
+            #expect(!time.contains("EUR"))
+            #expect(money == time + " · EUR")
+        }
+
         private func model(
             _ days: [NativeOverviewDay], currency: Currency = .eur, locale: Locale = englishLocale,
             hidden: Bool = false,

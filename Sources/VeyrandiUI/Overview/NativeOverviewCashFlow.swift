@@ -181,7 +181,7 @@
                         LumenMoneyText(
                             money: day.complete ? OverviewPresentation.money(day.netSpending) : nil,
                             currency: snapshot.query.reportingCurrency, size: figureSize, estimated: day.isEstimated,
-                            time: day.complete ? readoutTime?.day(day.date, figures)?.first : nil)
+                            time: readoutFigureTime)
                     )
                     .accessibilityIdentifier("native.overview.day.amount")
                 } else {
@@ -193,8 +193,9 @@
                     .accessibilityElement(children: .combine)
                 }
                 Text(
-                    verbatim: OverviewPresentation.period(coveredPeriod, locale: locale) + " · "
-                        + snapshot.query.reportingCurrency.code
+                    verbatim: OverviewPresentation.scope(
+                        coveredPeriod, currency: snapshot.query.reportingCurrency, time: readoutFigureTime != nil,
+                        locale: locale)
                 )
                 .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 .accessibilityIdentifier("native.overview.scope")
@@ -241,6 +242,13 @@
         }
 
         private var readoutTime: NativeOverviewReadoutTime? { .init(snapshot, basis: figures.basis) }
+
+        private var readoutFigureTime: (shown: String, spoken: String)? {
+            guard let displayedDay, let day = snapshot.days.first(where: { $0.date == displayedDay }) else {
+                return monthTime?[2]
+            }
+            return day.complete ? readoutTime?.day(day.date, figures)?.first : nil
+        }
 
         private var monthTime: [(shown: String, spoken: String)]? {
             snapshot.report.value?.flowTotalsComplete == true ? readoutTime?.month(figures) : nil

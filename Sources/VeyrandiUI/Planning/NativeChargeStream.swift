@@ -70,6 +70,7 @@
     struct NativeChargeStreamTime {
         struct Entry {
             let hours: Double
+            let shown: String
             let spoken: String
         }
 
@@ -84,7 +85,7 @@
                 guard let hours = figures.hours(money, on: day),
                     let text = figures.text(money, on: day, as: .cost)
                 else { return nil }
-                return Entry(hours: hours, spoken: text.spoken)
+                return Entry(hours: hours, shown: text.shown, spoken: text.spoken)
             }
             var charges: [String: Entry] = [:]
             var changes: [EntityID<Subscription>: [FinancialDate: Entry]] = [:]
@@ -110,8 +111,6 @@
         }
 
         func plotted(_ entry: Entry) -> Double { axis.plotted(entry.hours) }
-
-        func label(_ entry: Entry, locale: Locale) -> String { axis.label(plotted(entry), locale: locale) }
     }
 
     private struct NativeChargeStreamRow: View {
@@ -198,7 +197,7 @@
 
         private func priceText(_ mark: NativeSubscriptionStreamMark) -> String {
             guard let time, let entry = time.change(mark, in: row) else { return text.amount(mark.price) }
-            return time.label(entry, locale: locale)
+            return entry.shown
         }
 
         private var spanDates: (Date, Date)? {
@@ -269,7 +268,7 @@
 
         private func shown(_ charge: NativeSubscriptionCharge, _ text: NativeSubscriptionCostText) -> String {
             guard let time, let entry = time.charge(charge) else { return text.amount(charge.amount) }
-            return time.label(entry, locale: locale)
+            return entry.shown
         }
 
         func makeChartDescriptor() -> AXChartDescriptor {
