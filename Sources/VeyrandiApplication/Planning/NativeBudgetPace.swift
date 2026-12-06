@@ -123,7 +123,7 @@ public struct NativeBudgetPace: Hashable, Sendable {
         return try ready(
             period: period, plan: plan, days: days, today: today,
             figures: (capacity, calculation.spending, remaining)
-        ).with(even: even, parts: lifeParts(plan: plan, period: period, read: read, today: today, rates: rates))
+        ).with(even: even, parts: lifeParts(plan: plan, period: period, at: (read, today, rates)))
     }
 
     private static func rows(
@@ -246,11 +246,13 @@ extension NativeBudgetPace {
     }
 
     static func lifeParts(
-        plan: BudgetPlan, period: BudgetPeriod, read: FinancialEngineRead, today: FinancialDate,
-        rates: [ExchangeRateBasis]
+        plan: BudgetPlan, period: BudgetPeriod,
+        at source: (read: FinancialEngineRead, today: FinancialDate, rates: [ExchangeRateBasis]),
+        rules: [BudgetRule]? = nil
     ) -> [NativeLifeTimePart]? {
+        let (read, today, rates) = source
         do {
-            let (input, context) = try engine(plan: plan, read: read, today: today, rates: rates)
+            let (input, context) = try engine(plan: plan, read: read, today: today, rates: rates, rules: rules)
             let slices = try BudgetEngine.dailySlices(input, period: period, context: context, current: read.basis)
             guard slices.gaps.isEmpty, let value = slices.value else { return nil }
             let refunds = NativeLifeTimeRefunds(events: read.ledger.events)
@@ -272,12 +274,13 @@ extension NativeBudgetPace {
     }
 
     private static func engine(
-        plan: BudgetPlan, read: FinancialEngineRead, today: FinancialDate, rates: [ExchangeRateBasis]
+        plan: BudgetPlan, read: FinancialEngineRead, today: FinancialDate, rates: [ExchangeRateBasis],
+        rules: [BudgetRule]? = nil
     ) throws -> (BudgetCalculationInput, FinancialCalculationContext) {
         let context = try FinancialCalculationContext(
             basis: read.basis, cutoff: today, reportingCurrency: plan.budget.definition.currency, rates: rates)
         var selection = BudgetCalculationSelection()
-        selection.rules = plan.rules
+        selection.rules = rules ?? plan.rules
         return (.init(budget: plan.budget, periods: plan.periods, ledger: read.ledger, selection: selection), context)
     }
 }

@@ -21,6 +21,15 @@ The merge commit `f2e8dad47` joins commit `37a009a0e` with `origin/main` at `a44
 - `python3 -m unittest tools.tests.test_repository_rules`: 8 tests, OK. `python3 tools/screen_text_lint.py --check`: exit 0. `./tools/lint.sh`: exit 0 (`lint-merged.log`).
 - `swift test` with the flags of `tools/check.sh` (`-warnings-as-errors`, code coverage) and `--filter NativeAppIconSessionTests`: the package and each test target built ("Build complete!"), and 5 of 5 tests passed, exit 0 (`icon-tests-merged.log`). The four strings of this change have their English and Russian text in the merged String Catalog.
 
+## Checks on `main` after the merge of this change
+
+Pull request 86 merged this change as commit `5aff9622e`. Apple CI run 47549715451 ran the source job on that commit.
+
+- Each step before the coverage floor passed, the package tests included. The floor step failed: "production line coverage 95.53% (91504/95784 lines) is below the floor 95.75%".
+- The package coverage reports of run 47545531056 (`a44990ad7`, before the merge) and of run 47549715451 differ by file as follows. `VeyrandiUI/Preferences/NativeAppIcon.swift`: 30 lines, 30 covered. `NativeAppearanceSettings.swift` compiles for iOS only and is not in the package report. `VeyrandiIntegrations/Sync/CloudKitSyncTransport+Records.swift`: 285 lines, 18 covered; pull request 85 made this file from a part of `CloudKitSyncTransport.swift`, which the floor file excludes as a CloudKit adapter. The other changed files are sync files of pull request 85.
+- Commit `a24e4a760` (pull request 94) names the new file in `config/coverage-floor.json`. With that list the report of run 47549715451 gives 95.80% (91486/95499) and the report of run 47545531056 gives 95.84% (91046/94997).
+- The source job of pull request 94, Apple CI run 47619497112 on commit `792358c7a` (this change on `main` at `b714f9260`, with the floor list and three more tests of the sync care session): passed. It runs the checks of `./tools/check.sh` on a hosted runner; each source check and each package test passed, and the floor step printed "Production line coverage 95.77% (92087/96152 lines) meets the floor 95.75%." This run is the evidence of task 1.8.
+
 ## Simulator observation
 
 Simulator "iPhone 17 iOS 27.0 app-icon" (iOS 27.0), the build of the UI test run above, operated by hand through the Simulator controls.
@@ -36,7 +45,7 @@ Simulator "iPhone 17 iOS 27.0 app-icon" (iOS 27.0), the build of the UI test run
 ## Scenarios
 
 - "Install the application", "Inspect the installed artwork", "Inspect the alternate artwork", "Inspect the installed icons": the `ictool` exports, the `Info.plist` and the asset list of the built bundle, and the first Home Screen capture.
-- "Customize the Home Screen": the twelve `ictool` exports, and the light and the dark Home Screen captures. See Gaps for the clear and the tinted appearance.
+- "Customize the Home Screen": the twelve `ictool` exports, and the light and the dark Home Screen captures. The Home Screen observation of the archived change `install-glass-coin-app-icon` shows the primary icon in one clear and one tinted appearance. See Gaps for the alternate icon.
 - "Select the alternate icon", "Return to the primary icon": the UI test with the real system API, and the Simulator observation.
 - "Start the application again": the UI test (terminate, launch, the mark is on "No sign"), the Simulator observation, and the unit test `startShowsTheIconOfTheSystem`.
 - "The system refuses the change": the unit test `refusedChangeKeepsTheIconOfTheSystem` (the mark stays, the failure state is set, a new selection clears it). No run showed the failure text on a screen; see Gaps.
@@ -59,11 +68,11 @@ These findings did not change the code:
 
 ## Gaps
 
-- Task 1.8 stays open. `./tools/check.sh` did not pass on this host, because of the Vision error in `VeyrandiCardTests`, and its coverage step did not run. No local run measured the coverage floor with the new lines of the view.
+- No complete `./tools/check.sh` passed on this host, because of the Vision error in `VeyrandiCardTests`. The hosted source job of pull request 94 is the evidence of task 1.8. The package report does not measure the icon rows of `NativeAppearanceSettings.swift`, which compiles for iOS only; the UI test and the Simulator observation cover them.
 - After the merge of `origin/main`, no iOS application build, no UI test, and no complete `./tools/check.sh` ran. The checks of the merged tree are in their list above.
-- The clear and the tinted Home Screen appearances have `ictool` exports only; no Home Screen capture.
+- The alternate icon has `ictool` exports only for the clear and the tinted appearance; no Home Screen capture.
 - No run on a physical device.
 - The failure text, the VoiceOver announcement, Russian text, and larger text sizes were not rendered or operated.
 - The state where the system allows no alternate icon has no test.
-- The `Purpose` line of `openspec/specs/application-icon/spec.md` says "the single installed Veyrandi app icon". A delta cannot change it; correct it when this change is archived.
-- The change `install-glass-coin-app-icon` on the same capability is not archived. Archive it before this change.
+- The files of `.local-output/app-icon-choice/` were in the worktree of the merged branch, which is removed.
+- The archive of this change corrects the `Purpose` line of `openspec/specs/application-icon/spec.md` by hand, because a delta cannot change it. The change `install-glass-coin-app-icon` on the same capability is archived first.

@@ -50,8 +50,7 @@ extension NativeLifeTime {
         for period in plan.periods {
             guard let calculation = calculations.first(where: { $0.period == period.id }), calculation.isComplete,
                 let capacity = calculation.capacity,
-                let parts = NativeBudgetPace.lifeParts(
-                    plan: plan, period: period, read: read, today: today, rates: rates)
+                let parts = NativeBudgetPace.lifeParts(plan: plan, period: period, at: (read, today, rates))
             else { continue }
             result[period.id] = NativeBudgetTime(
                 limit: capacity.value, currency: plan.budget.definition.currency,

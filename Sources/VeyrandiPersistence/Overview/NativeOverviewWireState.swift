@@ -89,20 +89,59 @@ struct NativeOverviewWireSettlement: Codable {
 }
 
 struct NativeOverviewWireWork: Codable {
-    let name: String
-    let cost: LedgerWireMoney
-    let pay: LedgerWireMoney
-    let hours: String
+    struct Cost: Codable {
+        let kind: String
+        let id: UUID?
+        let name: String?
+        let amount: LedgerWireMoney?
+    }
+    let cost: Cost?
+    let jobs: [UUID]?
+    let basis: String?
+    let source: String?
+    let pay: LedgerWireMoney?
+    let hours: String?
     let period: LedgerWireDateRange
     init(_ value: NativeOverviewWorkInsight) {
-        name = value.name; cost = .init(value.cost); pay = .init(value.netPay)
-        hours = value.paidHours.canonicalString; period = .init(value.period)
+        switch value.cost {
+        case nil: cost = nil
+        case .plan(let id): cost = .init(kind: "plan", id: id, name: nil, amount: nil)
+        case .record(let id): cost = .init(kind: "record", id: id.rawValue, name: nil, amount: nil)
+        case .price(let name, let amount): cost = .init(kind: "price", id: nil, name: name, amount: .init(amount))
+        }
+        switch value.earnings {
+        case .jobs(let ids, let pay, let hours):
+            jobs = ids.map(\.rawValue); basis = pay.rawValue; source = hours.rawValue; self.pay = nil; self.hours = nil
+        case .entered(let pay, let hours):
+            jobs = nil; basis = nil; source = nil; self.pay = .init(pay); self.hours = hours.canonicalString
+        }
+        period = .init(value.period)
     }
     func value() throws -> NativeOverviewWorkInsight {
-        let hours = try ExactDecimal(hours)
-        guard hours.canonicalString == self.hours else { throw LedgerPersistenceError.invalidArchive }
-        return try .init(
-            name: name, cost: cost.value(), netPay: pay.value(), paidHours: hours, period: period.value())
+        try .init(cost: cost.map(Self.cost), earnings: earnings(), period: period.value())
+    }
+    private static func cost(_ cost: Cost) throws -> NativeWorkCost {
+        switch (cost.kind, cost.id, cost.name, cost.amount) {
+        case ("plan", let id?, nil, nil): .plan(id)
+        case ("record", let id?, nil, nil): .record(.init(id))
+        case ("price", nil, let name?, let amount?): .price(name: name, amount: try amount.value())
+        default: throw LedgerPersistenceError.invalidArchive
+        }
+    }
+    private func earnings() throws -> NativeWorkEarnings {
+        let payBasis = basis.flatMap { NativeWorkPayBasis(rawValue: $0) }
+        let hoursSource = source.flatMap { NativeWorkHoursSource(rawValue: $0) }
+        switch (jobs, payBasis, hoursSource, pay, hours) {
+        case (let jobs?, let basis?, let source?, nil, nil):
+            return .jobs(jobs.map { .init($0) }, pay: basis, hours: source)
+        case (nil, nil, nil, let pay?, let text?):
+            let hours = try ExactDecimal(text)
+            guard hours.canonicalString == text, basis == nil, source == nil else {
+                throw LedgerPersistenceError.invalidArchive
+            }
+            return .entered(netPay: try pay.value(), paidHours: hours)
+        default: throw LedgerPersistenceError.invalidArchive
+        }
     }
 }
 

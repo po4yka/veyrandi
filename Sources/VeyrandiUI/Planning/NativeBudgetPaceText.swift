@@ -22,6 +22,16 @@
             return Localizer(locale: locale)("Over \(amount)")
         }
 
+        static func status(_ left: ExactRational?, figures: FigureRenderer) -> (shown: String, spoken: String)? {
+            guard let left else { return nil }
+            let magnitude = left.isNegative ? NativeLifeTime.difference(.zero, left) : left
+            guard let text = figures.text(NativeFigure(.hours(magnitude), as: .level)) else { return nil }
+            let localizer = Localizer(locale: figures.locale)
+            return left.isNegative
+                ? (localizer("Over \(text.shown)"), localizer("Over \(text.spoken)"))
+                : (localizer("\(text.shown) left"), localizer("\(text.spoken) left"))
+        }
+
         static func evenPace(_ figure: NativeBudgetFigure, locale: Locale, spoken isSpoken: Bool = false) -> String {
             let amount = isSpoken ? spoken(figure, locale: locale) : shown(figure, locale: locale)
             return Localizer(locale: locale)("Even pace: \(amount)")
