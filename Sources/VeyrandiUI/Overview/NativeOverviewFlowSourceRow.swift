@@ -5,6 +5,7 @@
     struct NativeOverviewFlowSourceRow: View {
         @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         let category: NativeOverviewCategory
+        var time: (shown: String, spoken: String)?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -23,7 +24,7 @@
                     Spacer(minLength: 4)
                     OverviewAmount(
                         money: category.complete ? OverviewPresentation.money(category.amount) : nil,
-                        estimated: category.isEstimated)
+                        estimated: category.isEstimated, time: time)
                 }
             }
         }

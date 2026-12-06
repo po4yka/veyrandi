@@ -7,24 +7,15 @@
     struct NativeOverviewTile: View {
         let kind: DashboardBlockKind
         let snapshot: NativeOverviewSnapshot
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) var hidden
+        @Environment(NativeLedgerSession.self) var ledger
+        @Environment(\.locale) var locale
         @Environment(\.dynamicTypeSize) var dynamicTypeSize
         @Environment(\.nativePalette) private var palette
         @Environment(\.accessibilityReduceMotion) var reduceMotion
         @Environment(\.layoutDirection) var layoutDirection
-        @Figures private var figures
+        @Figures var figures
         @State var pressed = false
-        private var goal: NativeOverviewGoal? {
-            snapshot.firstGoal
-        }
-
-        private var completeGoal: GoalProgress.Result? {
-            guard let result = goal?.progress, result.coverage == .complete else { return nil }
-            return result
-        }
-
         var body: some View {
             ZStack(alignment: .topLeading) {
                 NavigationLink(value: route) {
@@ -55,14 +46,14 @@
                     LumenMoneyText(
                         money: amount, currency: snapshot.query.reportingCurrency, size: .card,
                         signed: kind == .netWorth, estimated: estimated,
-                        time: kind == .week ? weekTime : topSpendingTime
+                        time: amountTime
                     )
                     .frostOnShow(hidden: hidden)
                     .animation(reduceMotion ? nil : Motion.settle(), value: amount)
                     .accessibilityIdentifier("native.overview.tile." + kind.overviewID + ".amount")
                 }
                 if kind == .goals, let goalTarget {
-                    targetReadout(goalTarget)
+                    targetReadout(goalTarget, time: goalTimes?[1])
                 }
                 if !hidden, emptySentence == nil {
                     summary
@@ -102,14 +93,7 @@
             return FinancialDateRange.ifValid(start: period.start, end: min(period.end, snapshot.query.today)) ?? period
         }
 
-        private var goalTarget: Money? {
-            guard let goal, let owner = ledger.book?.planning.goals.first(where: { $0.id == goal.goalID }) else {
-                return nil
-            }
-            return ledger.book?.planning.targets.first { $0.id == owner.target.id }?.definition.target
-        }
-
-        private var amount: Money? {
+        var amount: Money? {
             switch kind {
             case .week: OverviewPresentation.money(snapshot.week.total)
             case .topSpending:
@@ -140,7 +124,8 @@
                     liabilityChange(change)
                 }
                 if let next = nextDebtPayment, let date = NativeFinancialDay.display(next.date) {
-                    let amount = Localizer(locale: locale).money(next.amount)
+                    let time = figures.text(next.amount, on: snapshot.query.today, as: .level)
+                    let amount = time?.shown ?? Localizer(locale: locale).money(next.amount)
                     let day = date.formatted(.dateTime.locale(locale).day().month())
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Image(systemName: "calendar").foregroundStyle(Lumen.tint(palette))
@@ -148,6 +133,7 @@
                         Text.shell("Next payment \(amount) on \(day)")
                             .foregroundStyle(OverviewColors.secondaryLabel)
                             .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityLabel(Text.shell("Next payment \(time?.spoken ?? amount) on \(day)"))
                             .accessibilityIdentifier("native.overview.tile.liabilities.next")
                     }
                     .font(.caption)
@@ -176,25 +162,6 @@
                 if let date = NativeFinancialDay.display(snapshot.query.today) {
                     Text(date, format: .dateTime.day().month()).font(.caption).foregroundStyle(
                         OverviewColors.secondaryLabel)
-                }
-            }
-        }
-
-        @ViewBuilder private var goalCaption: some View {
-            if goalReached {
-                Label {
-                    Text.shell("Reached")
-                } icon: {
-                    Image(systemName: "checkmark").foregroundStyle(Lumen.income)
-                }
-                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-            } else {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text.shell("To go").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                        .fixedSize(horizontal: false, vertical: true)
-                    OverviewAmount(
-                        money: OverviewPresentation.money(completeGoal?.value?.needed),
-                        estimated: goal?.isEstimated == true)
                 }
             }
         }
@@ -233,6 +200,15 @@
             guard let change = weekHours?.change, let text = figures.text(NativeFigure(.hours(change), as: .change))
             else { return nil }
             return (change, text.shown, text.spoken)
+        }
+
+        private var amountTime: (shown: String, spoken: String)? {
+            switch kind {
+            case .week: weekTime
+            case .topSpending: topSpendingTime
+            case .goals: goalTimes?[0]
+            default: nil
+            }
         }
 
         var topSpendingTime: (shown: String, spoken: String)? {
@@ -297,11 +273,6 @@
             }
         }
 
-        private var goalReached: Bool {
-            guard let needed = completeGoal?.value?.needed else { return false }
-            return needed.value == .zero
-        }
-
         private var nextDebtPayment: NativeDebtPaymentStep? {
             guard let read = ledger.financialRead, let plans = ledger.book?.capital.debts else { return nil }
             return NativeDebtPaymentTimeline.nextIfAvailable(of: plans, read: read, cutoff: snapshot.query.today)
@@ -358,19 +329,6 @@
                 }
                 .font(.caption)
             }
-        }
-
-        func targetReadout(_ money: Money) -> some View {
-            let value = hidden ? "••••" : Localizer(locale: locale).money(money)
-            let sentence = Text.shell("of \(value)")
-            let spoken =
-                hidden
-                ? Localizer(locale: locale)("Amounts are hidden")
-                : Localizer(locale: locale)(
-                    "of \(OverviewPresentation.spoken(money, estimated: false, locale: locale))")
-            return sentence.fixedSize(horizontal: false, vertical: true)
-                .font(.body).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
-                .accessibilityLabel(Text(verbatim: spoken))
         }
     }
 #endif

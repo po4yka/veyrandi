@@ -5,12 +5,14 @@
 
     struct NativeOverviewReadoutTime {
         private let life: NativeLifeTimeReportParts
+        private let week: NativeLifeTimeReportParts
         private let basis: NativeLifeTime
         private let query: NativeOverviewQuery
 
         init?(_ snapshot: NativeOverviewSnapshot, basis: NativeLifeTime?) {
             guard let basis, let report = snapshot.report.value else { return nil }
             life = NativeLifeTimeReportParts(report: report)
+            week = snapshot.week.life
             self.basis = basis
             query = snapshot.query
         }
@@ -20,21 +22,35 @@
             return figures.texts([
                 NativeFigure(.hours(flow.expense), as: .cost), NativeFigure(.hours(flow.income), as: .income),
                 NativeFigure(.hours(average(flow.expense)), as: .cost),
+                NativeFigure(.hours(NativeLifeTime.difference(flow.income, flow.expense)), as: .change),
             ])
         }
 
         func day(_ date: FinancialDate, _ figures: FigureRenderer) -> [(shown: String, spoken: String)]? {
-            let flow = flow(from: date, to: date)
+            let flow = flow(from: date, to: date, in: report(on: date))
             return figures.texts([
                 NativeFigure(.hours(flow.expense), as: .level), NativeFigure(.hours(flow.income), as: .income),
             ])
         }
 
-        private func flow(from start: FinancialDate, to end: FinancialDate) -> (
-            expense: ExactRational?, income: ExactRational?
-        ) {
-            let flow = basis.flow(life.parts.filter { start <= $0.date && $0.date <= end })
-            return (life.expenseComplete ? flow.expense : nil, life.incomeComplete ? flow.income : nil)
+        func categories(on date: FinancialDate? = nil) -> [EntityID<VeyrandiCore.Category>?: ExactRational] {
+            let report = date.map(report(on:)) ?? life
+            guard report.expenseComplete else { return [:] }
+            let start = date ?? query.period.start
+            let end = date ?? query.period.end
+            return basis.flow(report.parts.filter { start <= $0.date && $0.date <= end }).categories
+        }
+
+        private func report(on date: FinancialDate) -> NativeLifeTimeReportParts {
+            query.period.contains(date) ? life : week
+        }
+
+        private func flow(
+            from start: FinancialDate, to end: FinancialDate, in report: NativeLifeTimeReportParts? = nil
+        ) -> (expense: ExactRational?, income: ExactRational?) {
+            let report = report ?? life
+            let flow = basis.flow(report.parts.filter { start <= $0.date && $0.date <= end })
+            return (report.expenseComplete ? flow.expense : nil, report.incomeComplete ? flow.income : nil)
         }
 
         private func average(_ expense: ExactRational?) -> ExactRational? {
