@@ -117,17 +117,16 @@ struct NativeOverviewContentAvailabilityTests {
         #expect(projection.spent?.money == (try eur("2")))
     }
 
-    private func work(cost: String, hours: String) throws -> NativeOverviewWorkInsight {
-        try NativeOverviewWorkInsight(
-            name: "Synthetic laptop", cost: eur(cost), netPay: eur("1000"), paidHours: ExactDecimal(hours),
-            period: .init(start: fixture.day, end: fixture.day))
-    }
-
-    @Test func workInsightCalculatesTheWorkHours() throws {
+    @Test func workComparisonCalculatesTheWorkHours() throws {
         let read = try fixture.read(LedgerBook(spaceID: fixture.space))
-        let result = try #require(
-            work(cost: "100", hours: "160").calculateIfAvailable(read: read, cutoff: fixture.day, rates: []))
-        #expect(result.value?.workHours == ExactRational(ExactDecimal(integer: 16)))
+        let inputs = try NativeOverviewWorkInsight(
+            cost: .price(name: "Synthetic laptop", amount: eur("100")),
+            earnings: .entered(netPay: eur("1000"), paidHours: ExactDecimal("160")),
+            period: .init(start: fixture.day, end: fixture.day))
+        let outcome = try #require(
+            NativeWorkComparison.resolveIfAvailable(inputs, jobs: [], plans: [], book: nil, read: read))
+        let result = try #require(try outcome.get().calculateIfAvailable(read: read, cutoff: fixture.day, rates: []))
+        #expect(result.workHours == ExactRational(ExactDecimal(integer: 16)))
     }
 
     private func job(rate: String) throws -> NativeJob {
@@ -148,13 +147,19 @@ struct NativeOverviewContentAvailabilityTests {
         return result
     }
 
-    @Test func earningsReturnTheValueOrNilWhenThePayOverflows() throws {
+    @Test func workComparisonReturnsTheBasisOrNilWhenThePayOverflows() throws {
         let read = try fixture.read(LedgerBook(spaceID: fixture.space))
-        let period = try FinancialDateRange(start: fixture.day, end: fixture.day)
-        let paid = try #require(
-            NativeWorkComparison.earningsIfAvailable(job: job(rate: "10"), period: period, read: read))
-        #expect(paid == .value(netPay: try eur("72"), paidHours: ExactDecimal(integer: 8), shifts: 1))
-        #expect(
-            try NativeWorkComparison.earningsIfAvailable(job: job(rate: overflow), period: period, read: read) == nil)
+        func outcome(_ rate: String) throws -> Result<NativeWorkResolved, NativeWorkGap>? {
+            let paid = try job(rate: rate)
+            let inputs = try NativeOverviewWorkInsight(
+                cost: .price(name: "Synthetic laptop", amount: eur("36")),
+                earnings: .jobs([paid.id], pay: .net, hours: .shifts),
+                period: .init(start: fixture.day, end: fixture.day))
+            return NativeWorkComparison.resolveIfAvailable(inputs, jobs: [paid], plans: [], book: nil, read: read)
+        }
+        let paid = try #require(try outcome("10")).get()
+        #expect(paid.bases.map(\.earnings) == [try eur("72")])
+        #expect(paid.paidHours == ExactRational(ExactDecimal(integer: 8)))
+        #expect(try outcome(overflow) == nil)
     }
 }

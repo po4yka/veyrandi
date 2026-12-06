@@ -124,7 +124,7 @@
                     liabilityChange(change)
                 }
                 if let next = nextDebtPayment, let date = NativeFinancialDay.display(next.date) {
-                    let time = figures.text(next.amount, on: snapshot.query.today, as: .level)
+                    let time = figures.text(next.amount, on: snapshot.query.today, as: .cost)
                     let amount = time?.shown ?? Localizer(locale: locale).money(next.amount)
                     let day = date.formatted(.dateTime.locale(locale).day().month())
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -182,25 +182,33 @@
     }
 
     extension NativeOverviewTile {
-        private var weekHours: (current: ExactRational, change: ExactRational?)? {
-            guard kind == .week, snapshot.week.total != nil, let basis = figures.basis,
-                let current = basis.expense(snapshot.week.life)?.expense
+        typealias WeekTimes = (
+            total: (shown: String, spoken: String), change: (hours: ExactRational, shown: String, spoken: String)?
+        )
+
+        static func weekTimes(
+            _ current: NativeLifeTimeFlow?, _ previous: NativeLifeTimeFlow?, change money: ExactRational?,
+            figures: FigureRenderer
+        ) -> WeekTimes? {
+            guard let hours = current?.expense, let total = figures.text(NativeFigure(.hours(hours), as: .level))
             else { return nil }
-            guard snapshot.week.change != nil else { return (current, nil) }
-            guard let change = NativeLifeTime.difference(current, basis.expense(snapshot.week.previousLife)?.expense)
+            guard let money else { return (total, nil) }
+            guard let change = NativeLifeTime.follows(NativeLifeTime.difference(hours, previous?.expense), money),
+                let text = figures.text(NativeFigure(.hours(change), as: .change))
             else { return nil }
-            return (current, change)
+            return (total, (change, text.shown, text.spoken))
         }
 
-        var weekTime: (shown: String, spoken: String)? {
-            weekHours.flatMap { figures.text(NativeFigure(.hours($0.current), as: .cost)) }
+        private var weekTimes: WeekTimes? {
+            guard kind == .week, snapshot.week.total != nil, let basis = figures.basis else { return nil }
+            return Self.weekTimes(
+                basis.expense(snapshot.week.life), basis.expense(snapshot.week.previousLife),
+                change: snapshot.week.change?.value, figures: figures)
         }
 
-        var weekChangeTime: (hours: ExactRational, shown: String, spoken: String)? {
-            guard let change = weekHours?.change, let text = figures.text(NativeFigure(.hours(change), as: .change))
-            else { return nil }
-            return (change, text.shown, text.spoken)
-        }
+        var weekTime: (shown: String, spoken: String)? { weekTimes?.total }
+
+        var weekChangeTime: (hours: ExactRational, shown: String, spoken: String)? { weekTimes?.change }
 
         private var amountTime: (shown: String, spoken: String)? {
             switch kind {

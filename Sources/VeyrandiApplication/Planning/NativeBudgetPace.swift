@@ -69,6 +69,7 @@ public struct NativeBudgetPace: Hashable, Sendable {
     public let overRuns: [[Vertex]]
     public let yDomain: ClosedRange<Double>
     public let even: NativeBudgetEvenPace?
+    let lifeParts: [NativeLifeTimePart]?
 
     public var isOver: Bool { overBy != nil }
 
@@ -122,20 +123,7 @@ public struct NativeBudgetPace: Hashable, Sendable {
         return try ready(
             period: period, plan: plan, days: days, today: today,
             figures: (capacity, calculation.spending, remaining)
-        ).with(even: even)
-    }
-
-    static func dailySpending(
-        plan: BudgetPlan, period: BudgetPeriod, read: FinancialEngineRead, today: FinancialDate,
-        rates: [ExchangeRateBasis]
-    ) throws -> FinancialCalculationResult<[FinancialDate: ExactQuantity]> {
-        let context = try FinancialCalculationContext(
-            basis: read.basis, cutoff: today, reportingCurrency: plan.budget.definition.currency, rates: rates)
-        var selection = BudgetCalculationSelection()
-        selection.rules = plan.rules
-        return try BudgetEngine.dailySpending(
-            .init(budget: plan.budget, periods: plan.periods, ledger: read.ledger, selection: selection),
-            period: period, context: context, current: read.basis)
+        ).with(even: even, parts: lifeParts(plan: plan, period: period, at: (read, today, rates)))
     }
 
     private static func rows(
@@ -177,23 +165,23 @@ public struct NativeBudgetPace: Hashable, Sendable {
             period: dates, currency: plan.budget.definition.currency, state: .ready,
             today: dates.contains(today) ? today : nil, days: days, limit: limit, spent: spent,
             remaining: remaining, overBy: overBy, overRuns: runs.runs,
-            yDomain: domain(plotted: days.map(\.plotted), limit: limit.plotted), even: nil)
+            yDomain: domain(plotted: days.map(\.plotted), limit: limit.plotted), even: nil, lifeParts: nil)
     }
 
-    private func with(even: NativeBudgetEvenPace?) -> NativeBudgetPace {
+    private func with(even: NativeBudgetEvenPace?, parts: [NativeLifeTimePart]?) -> NativeBudgetPace {
         NativeBudgetPace(
             period: period, currency: currency, state: state, today: today, days: days, limit: limit, spent: spent,
             remaining: remaining, overBy: overBy, overRuns: overRuns,
             yDomain: Self.domain(
                 plotted: days.map(\.plotted) + (even?.line.map(\.value) ?? []), limit: limit?.plotted ?? 0),
-            even: even)
+            even: even, lifeParts: parts)
     }
 
     private static func withoutChart(_ period: BudgetPeriod, plan: BudgetPlan, state: State) -> NativeBudgetPace {
         NativeBudgetPace(
             period: period.definition.dates, currency: plan.budget.definition.currency, state: state, today: nil,
             days: [], limit: nil, spent: nil, remaining: nil, overBy: nil, overRuns: [],
-            yDomain: 0...1, even: nil)
+            yDomain: 0...1, even: nil, lifeParts: nil)
     }
 
     private static func evenPace(
@@ -245,6 +233,55 @@ public struct NativeBudgetPace: Hashable, Sendable {
         let low = min(0, limit, plotted.min() ?? 0)
         let high = max(limit, plotted.max() ?? 0, low + 1)
         return low...(high + (high - low) / 10)
+    }
+}
+
+extension NativeBudgetPace {
+    static func dailySpending(
+        plan: BudgetPlan, period: BudgetPeriod, read: FinancialEngineRead, today: FinancialDate,
+        rates: [ExchangeRateBasis]
+    ) throws -> FinancialCalculationResult<[FinancialDate: ExactQuantity]> {
+        let (input, context) = try engine(plan: plan, read: read, today: today, rates: rates)
+        return try BudgetEngine.dailySpending(input, period: period, context: context, current: read.basis)
+    }
+
+    static func lifeParts(
+        plan: BudgetPlan, period: BudgetPeriod,
+        at source: (read: FinancialEngineRead, today: FinancialDate, rates: [ExchangeRateBasis]),
+        rules: [BudgetRule]? = nil
+    ) -> [NativeLifeTimePart]? {
+        let (read, today, rates) = source
+        do {
+            let (input, context) = try engine(plan: plan, read: read, today: today, rates: rates, rules: rules)
+            let slices = try BudgetEngine.dailySlices(input, period: period, context: context, current: read.basis)
+            guard slices.gaps.isEmpty, let value = slices.value else { return nil }
+            let refunds = NativeLifeTimeRefunds(events: read.ledger.events)
+            return try value.flatMap { slice -> [NativeLifeTimePart] in
+                if let split = slice.split, slice.refund { return try refunds.parts(split: split, date: slice.day) }
+                if slice.refund {
+                    return try refunds.parts(component: slice.component.id, original: slice.money, date: slice.day)
+                }
+                return [
+                    .init(
+                        kind: .expense, amount: ExactRational(slice.money.amount), currency: slice.money.currency,
+                        date: slice.day)
+                ]
+            }
+        } catch {
+            NativeFailureLog.record("budget life parts", error)
+            return nil
+        }
+    }
+
+    private static func engine(
+        plan: BudgetPlan, read: FinancialEngineRead, today: FinancialDate, rates: [ExchangeRateBasis],
+        rules: [BudgetRule]? = nil
+    ) throws -> (BudgetCalculationInput, FinancialCalculationContext) {
+        let context = try FinancialCalculationContext(
+            basis: read.basis, cutoff: today, reportingCurrency: plan.budget.definition.currency, rates: rates)
+        var selection = BudgetCalculationSelection()
+        selection.rules = rules ?? plan.rules
+        return (.init(budget: plan.budget, periods: plan.periods, ledger: read.ledger, selection: selection), context)
     }
 }
 

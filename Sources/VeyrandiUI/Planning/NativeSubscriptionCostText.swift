@@ -13,20 +13,17 @@
 
         func localized(_ value: String.LocalizationValue) -> String { phrases.localized(value) }
 
-        private func time(_ money: Money) -> (shown: String, spoken: String)? {
-            figures?.text(money, on: today, as: .cost)
+        private func time(_ money: Money, estimated: Bool = false) -> (shown: String, spoken: String)? {
+            figures?.text(money, on: today, as: .cost, estimated: estimated)
         }
 
         func amount(_ money: Money, estimated: Bool = false) -> String {
-            guard let time = time(money) else { return phrases.amount(money, estimated: estimated) }
-            return (estimated ? "≈\u{00A0}" : "") + time.shown
+            time(money, estimated: estimated)?.shown ?? phrases.amount(money, estimated: estimated)
         }
 
         func spoken(_ money: Money, estimated: Bool = false) -> String {
-            guard let time = time(money) else {
-                return OverviewPresentation.spoken(money, estimated: estimated, locale: locale)
-            }
-            return estimated ? localized("About \(time.spoken)") : time.spoken
+            time(money, estimated: estimated)?.spoken
+                ?? OverviewPresentation.spoken(money, estimated: estimated, locale: locale)
         }
 
         func quantized(_ quantity: ExactQuantity) -> String? {

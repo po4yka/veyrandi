@@ -12,6 +12,7 @@ public struct NativeFigure: Sendable {
         case dated(Money, FinancialDate)
         case hours(ExactRational?)
         case refund(EventComponent, FinancialDate, NativeLifeTimeRefunds)
+        case parts(Result<[NativeLifeTimePart], any Error>)
     }
 
     public let valuation: Valuation
@@ -37,6 +38,14 @@ public struct NativeFigure: Sendable {
                 return value
             } catch {
                 NativeFailureLog.record("life time refund figure", error)
+                return nil
+            }
+        case .parts(let parts):
+            do {
+                guard case .success(let value) = try lifeTime.value(of: parts.get()) else { return nil }
+                return value
+            } catch {
+                NativeFailureLog.record("life time parts figure", error)
                 return nil
             }
         }

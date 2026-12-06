@@ -55,11 +55,16 @@
         @Figures private var figures
 
         private var timeLeft: ExactRational? {
-            guard let time = figures.basis.flatMap({ lead.pace.time(in: $0, today: lead.through) }) else { return nil }
+            guard let time = figures.basis.flatMap({ lead.pace.shownTime(in: $0, today: lead.through) }) else {
+                return nil
+            }
             guard let day else { return time.left }
-            return lead.pace.days.firstIndex(of: day).flatMap { time.left(after: $0) }
+            guard let left = lead.pace.days.firstIndex(of: day).flatMap({ time.left(after: $0) }),
+                left.isNegative == day.isOver
+            else { return nil }
+            return left
         }
-        private var isOver: Bool { timeLeft.map(\.isNegative) ?? day?.isOver ?? (lead.remaining == nil) }
+        private var isOver: Bool { day?.isOver ?? (lead.remaining == nil) }
         private var figure: NativeBudgetFigure? {
             day.flatMap { lead.pace.margin(after: $0) } ?? lead.remaining ?? lead.pace.overBy
         }
@@ -132,7 +137,9 @@
         }
 
         private func time(_ amount: NativeBudgetFigure) -> (shown: String, spoken: String)? {
-            pace.today.flatMap { figures.text(NativeFigure(.dated(amount.money, $0), as: .level)) }
+            guard let today = pace.today, figures.basis.flatMap({ pace.shownTime(in: $0, today: today) }) != nil
+            else { return nil }
+            return figures.text(NativeFigure(.dated(amount.money, today), as: .level))
         }
 
         private func evenText(_ amount: NativeBudgetFigure) -> some View {

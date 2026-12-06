@@ -20,6 +20,7 @@ public final class NativeSyncCare {
     public private(set) var working = false
     public var selected: Set<UUID> = []
     public var withoutGrants = false
+    @ObservationIgnored private var skipped: NativeSyncStatus?
     private let engine: NativeSyncEngine
     private let changed: @MainActor () async -> Void
 
@@ -29,7 +30,10 @@ public final class NativeSyncCare {
     }
 
     public func load(_ status: NativeSyncStatus) async {
-        guard !working else { return }
+        guard !working else {
+            skipped = status
+            return
+        }
         await read()
         guard status.enabled else {
             earlierCopies = 0
@@ -149,9 +153,13 @@ public final class NativeSyncCare {
             failure = nil
         } catch is CancellationError {
         } catch { failure = error as? NativeSyncError ?? .transport }
-        working = false
         await read()
         await changed()
+        working = false
+        if let status = skipped {
+            skipped = nil
+            await load(status)
+        }
     }
 
     private func read() async {

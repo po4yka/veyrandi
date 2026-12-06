@@ -85,18 +85,22 @@ extension NativeOverviewTripProjection {
     }
 }
 
-extension NativeOverviewWorkInsight {
+extension NativeWorkResolved {
     public func calculateIfAvailable(
         read: FinancialEngineRead, cutoff: FinancialDate, rates: [ExchangeRateBasis]
-    ) -> FinancialCalculationResult<FinancialEquivalent>? {
+    ) -> NativeWorkResult? {
         do { return try calculate(read: read, cutoff: cutoff, rates: rates) } catch { return nil }
     }
 }
 
 extension NativeWorkComparison {
-    public static func earningsIfAvailable(
-        job: NativeJob, period: FinancialDateRange, read: FinancialEngineRead
-    ) -> Earnings? {
-        do { return try earnings(job: job, period: period, read: read) } catch { return nil }
+    public static func resolveIfAvailable(
+        _ inputs: NativeOverviewWorkInsight, jobs: [NativeJob], plans: [NativePlan], book: LedgerBook?,
+        read: FinancialEngineRead
+    ) -> Result<NativeWorkResolved, NativeWorkGap>? {
+        do { return try resolve(inputs, jobs: jobs, plans: plans, book: book, read: read) } catch {
+            NativeFailureLog.record("work comparison", error)
+            return nil
+        }
     }
 }

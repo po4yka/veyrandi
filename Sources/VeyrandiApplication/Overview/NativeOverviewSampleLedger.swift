@@ -79,8 +79,9 @@ struct NativeOverviewSampleLedger {
                 name: "Tbilisi trip", kind: .trip, dates: .init(start: date(10, 3), end: date(10, 9)),
                 budget: Money("900", currency: .eur)), linkedEventIDs: [id(100 + 18 * 4), id(100 + 19 * 4)])
         let work = try NativeOverviewWorkInsight(
-            name: "Laptop plan", cost: Money("1600", currency: .eur), netPay: Money("3200", currency: .eur),
-            paidHours: ExactDecimal("160"), period: .init(start: date(9, 1), end: date(9, 30)))
+            cost: .price(name: "Laptop plan", amount: Money("1600", currency: .eur)),
+            earnings: .entered(netPay: Money("3200", currency: .eur), paidHours: ExactDecimal("160")),
+            period: .init(start: date(9, 1), end: date(9, 30)))
         return try .init(scope: dataset.scope, trips: [trip], workInsight: work)
     }
 }

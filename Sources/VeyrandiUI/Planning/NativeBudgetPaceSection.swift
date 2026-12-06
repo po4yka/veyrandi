@@ -193,7 +193,8 @@
 
         private func row(_ day: NativeBudgetPace.Day) -> some View {
             let spending = NativeBudgetFigure(day.spending)
-            let time = times(day, in: figures.basis.flatMap { pace.time(in: $0, today: pace.today ?? pace.period.end) })
+            let shown = figures.basis.flatMap { pace.shownTime(in: $0, today: pace.today ?? pace.period.end) }
+            let time = times(day, in: shown)
             let wide = textSize.isAccessibilitySize
             let layout =
                 wide

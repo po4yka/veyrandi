@@ -314,6 +314,12 @@ extension NativeOverviewTests {
         ] {
             let input = app.textFields["native.overview.insight." + field]
             revealOverviewEditor(input, editor: editor, in: app)
+            let label = app.shellElement(editor).staticTexts[purpose]
+            let bar = app.navigationBars.firstMatch
+            for _ in 0..<4 where label.frame.minY < bar.frame.maxY {
+                let start = app.shellElement(editor).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+                start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 120)))
+            }
             XCTAssertEqual(input.value as? String, value, "Accepted work-equivalent inputs must survive relaunch.")
             verifyFilledWorkPurpose(purpose, field: input.identifier, editor: editor, in: app)
         }

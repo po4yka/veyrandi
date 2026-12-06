@@ -14,14 +14,15 @@ public struct NativeBudgetTime: Hashable, Sendable {
     }
 
     public init?(
-        limit: ExactRational, currency: Currency, spending: [(day: FinancialDate, amount: ExactRational)],
+        limit: ExactRational, currency: Currency, days: [FinancialDate], parts: [NativeLifeTimePart],
         basis: FinancialDate, in lifeTime: NativeLifeTime
     ) {
         guard let hours = lifeTime.hours(limit, in: currency, on: basis) else { return nil }
+        let byDay = Dictionary(grouping: parts, by: \.date)
         var total: ExactRational? = .zero
         var cumulative: [ExactRational] = []
-        for entry in spending {
-            total = NativeLifeTime.sum(total, lifeTime.hours(entry.amount, in: currency, on: entry.day))
+        for day in days {
+            total = NativeLifeTime.sum(total, lifeTime.flow(byDay[day] ?? []).expense)
             guard let total else { return nil }
             cumulative.append(total)
         }
@@ -32,10 +33,9 @@ public struct NativeBudgetTime: Hashable, Sendable {
 
 extension NativeBudgetPace {
     public func time(in lifeTime: NativeLifeTime, today: FinancialDate) -> NativeBudgetTime? {
-        guard state == .ready, let limit else { return nil }
+        guard state == .ready, let limit, let lifeParts else { return nil }
         return NativeBudgetTime(
-            limit: limit.exact.value, currency: currency,
-            spending: days.map { ($0.day, $0.spending.value) },
+            limit: limit.exact.value, currency: currency, days: days.map(\.day), parts: lifeParts,
             basis: min(today, period.end), in: lifeTime)
     }
 }
@@ -49,24 +49,13 @@ extension NativeLifeTime {
         var result: [EntityID<BudgetPeriod>: NativeBudgetTime] = [:]
         for period in plan.periods {
             guard let calculation = calculations.first(where: { $0.period == period.id }), calculation.isComplete,
-                let capacity = calculation.capacity
+                let capacity = calculation.capacity,
+                let parts = NativeBudgetPace.lifeParts(plan: plan, period: period, at: (read, today, rates))
             else { continue }
-            do {
-                let daily = try NativeBudgetPace.dailySpending(
-                    plan: plan, period: period, read: read, today: today, rates: rates)
-                guard daily.gaps.isEmpty, let spending = daily.value else { continue }
-                let entries = spending.sorted { $0.key < $1.key }
-                let total = try entries.reduce(ExactRational.zero) { try $0.adding($1.value.value) }
-                guard try total.compared(to: calculation.spending.value) == .orderedSame else {
-                    throw DomainValidationError.invalidValue("budget period daily spending total")
-                }
-                result[period.id] = NativeBudgetTime(
-                    limit: capacity.value, currency: plan.budget.definition.currency,
-                    spending: entries.map { ($0.key, $0.value.value) },
-                    basis: min(today, period.definition.dates.end), in: self)
-            } catch {
-                NativeFailureLog.record("budget period time", error)
-            }
+            result[period.id] = NativeBudgetTime(
+                limit: capacity.value, currency: plan.budget.definition.currency,
+                days: Set(parts.map(\.date)).sorted(), parts: parts,
+                basis: min(today, period.definition.dates.end), in: self)
         }
         return result
     }

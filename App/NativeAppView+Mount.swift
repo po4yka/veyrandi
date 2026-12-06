@@ -56,11 +56,11 @@ extension NativeAppView {
         purchases = await NativePurchaseComposition.session(
             repository.purchases, in: selected, locale: locale, isExample: demoAction != nil)
         life = await NativeLifeComposition.session(repository.life, locale: locale, isExample: demoAction != nil)
+        ownLife = await NativeLifeComposition.own(book, in: value.books, active: life, root: configuration.rootURL)
         ledger = mounted.ledger; sync = mounted.sync; sharing = mounted.sharing
         deviceServices.mount(configuration, isExample: demoAction != nil)
         otherSpaces = .init(registry: registry, configuration: configuration, mounted: book.spaceID)
-        let hidden = shell.amountsHidden
-        shell = ShellState(space: acceptedSpace); shell.setAmountsHidden(hidden)
+        let hidden = shell.amountsHidden; shell = ShellState(space: acceptedSpace); shell.setAmountsHidden(hidden)
         NativeDisplayUnitPreference.attach(to: shell, namespace: configuration.isolatedNamespace)
         emptyLocalRegistry = false
         await loadLocalBooks(registry: registry, ledger: ledger, configuration: configuration)
@@ -117,7 +117,7 @@ extension NativeAppView {
         defer { opening = false }
         ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
-        purchases = nil; sync = nil; sharing = nil; life = nil
+        purchases = nil; sync = nil; sharing = nil; life = nil; ownLife = nil
         overviewSnapshots.publish(nil)
         emptyLocalRegistry = false
         failed = false

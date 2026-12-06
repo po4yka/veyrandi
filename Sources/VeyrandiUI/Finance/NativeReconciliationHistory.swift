@@ -12,10 +12,10 @@
                     ForEach(records.reversed(), id: \.id) { record in
                         if let date = NativeFinancialDay.display(record.cutoff) {
                             DisclosureGroup {
-                                value(record.statement, on: record.cutoff, as: .level, label: "Statement balance")
+                                value(record.statement, on: nil, as: .level, label: "Statement balance")
                                 value(record.ledger, on: record.cutoff, as: .level, label: "Book balance")
                                 if let difference = record.differenceIfAvailable {
-                                    value(difference, on: record.cutoff, as: .level, label: "Difference")
+                                    value(difference, on: nil, as: .level, label: "Difference")
                                 }
                             } label: {
                                 Text(date, format: .dateTime.year().month().day())
@@ -30,7 +30,7 @@
         }
 
         private func value(
-            _ money: Money, on day: FinancialDate, as meaning: NativeFigure.Meaning, label: LocalizedStringKey
+            _ money: Money, on day: FinancialDate?, as meaning: NativeFigure.Meaning, label: LocalizedStringKey
         ) -> some View {
             LabeledContent {
                 NativeFigureAmount(money: money, day: day, meaning: meaning)

@@ -20,8 +20,9 @@ struct FigureRenderer {
         basis.flatMap { NativeFigure.block(figures, in: $0) }
     }
 
-    func text(_ figure: NativeFigure) -> (shown: String, spoken: String)? {
-        time(figure).map { Localizer(locale: locale).figure($0, as: figure.meaning) }
+    func text(_ figure: NativeFigure, estimated: Bool = false) -> (shown: String, spoken: String)? {
+        let text = Localizer(locale: locale)
+        return time(figure).map { text.estimate(text.figure($0, as: figure.meaning), if: estimated) }
     }
 
     func texts(_ figures: [NativeFigure]) -> [(shown: String, spoken: String)]? {
@@ -41,18 +42,18 @@ struct FigureRenderer {
         return (limit, spent)
     }
 
-    func text(_ money: Money, on day: FinancialDate?, as meaning: NativeFigure.Meaning) -> (
-        shown: String, spoken: String
-    )? {
-        day.flatMap { text(NativeFigure(.dated(money, $0), as: meaning)) }
+    func text(
+        _ money: Money, on day: FinancialDate?, as meaning: NativeFigure.Meaning, estimated: Bool = false
+    ) -> (shown: String, spoken: String)? {
+        day.flatMap { text(NativeFigure(.dated(money, $0), as: meaning), estimated: estimated) }
     }
 
-    func spending(_ reports: NativeLifeTimeReportParts..., estimated: Bool) -> (shown: String, spoken: String)? {
+    func spending(_ reports: NativeLifeTimeReportParts..., estimated: Bool = false) -> (
+        shown: String, spoken: String
+    )? {
         guard let basis else { return nil }
         let hours = reports.reduce(ExactRational?.some(.zero)) { NativeLifeTime.sum($0, basis.expense($1)?.expense) }
-        guard let time = hours.flatMap({ text(NativeFigure(.hours($0), as: .level)) }) else { return nil }
-        guard estimated else { return time }
-        return ("\u{2248}\u{00A0}" + time.shown, Localizer(locale: locale)("About \(time.spoken)"))
+        return hours.flatMap { text(NativeFigure(.hours($0), as: .level), estimated: estimated) }
     }
 }
 

@@ -92,7 +92,7 @@
                     Text(verbatim: text.state(row.state)).accessibilityIdentifier("native.repeating.state")
                 }
                 let amount = row.current.amount
-                let shown = row.current.isEstimate ? text.estimate(amount, on: today) : text.money(amount, on: today)
+                let shown = text.money(amount, on: today, estimated: row.current.isEstimate)
                 cell("Amount", shown)
                 if !row.isOnce { cell("Repeats", text.schedule(row.current.recurrence.terms.settings.schedule)) }
                 if let next = row.next { cell("Next payment", text.date(next.dueDate)) }

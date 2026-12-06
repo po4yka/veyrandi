@@ -49,6 +49,13 @@ struct MacBookSyncView: View {
             }
         }
         .formStyle(.grouped)
+        .task(id: ledger.status) {
+            guard revealed == nil, ledger.cloudAvailable, let care = ledger.care else { return }
+            await care.load(ledger.status)
+        }
+        .sheet(isPresented: removalShown) {
+            if let care = ledger.care { MacSyncRemovalSheet(care: care, message: message) }
+        }
         .task(id: revealed) {
             code = revealed?.qrCode
             codes = nil
@@ -60,6 +67,10 @@ struct MacBookSyncView: View {
         } message: {
             Text("Your book stays on this Mac and in iCloud. Keep your recovery kit to reconnect.")
         }
+    }
+
+    private var removalShown: Binding<Bool> {
+        Binding(get: { ledger.care?.removal != nil }, set: { _ in })
     }
 
     @ViewBuilder private var enrollment: some View {

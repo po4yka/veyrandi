@@ -5,4 +5,4 @@
 - [x] 1.5 Change the rule `one-app-icon` into `app-icon-set` with its test and its row in `docs/rules.md`; the rule tests pass.
 - [x] 1.6 Record the owner decision of 2026-12-05 in `docs/design/spec/03-information-architecture.md` and `docs/design/decision-log.md`, and correct section 12, feature F-080, and item SE-32; `git diff --check` reports nothing.
 - [x] 1.7 Observe on a Simulator that a selection changes the icon on the Home Screen and stays after a new start, in the light and the dark appearance.
-- [ ] 1.8 `./tools/check.sh` passes for the changed inputs.
+- [x] 1.8 `./tools/check.sh` passes for the changed inputs (the hosted source job; see `evidence.md`).

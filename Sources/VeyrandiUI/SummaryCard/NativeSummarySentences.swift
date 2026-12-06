@@ -47,12 +47,12 @@
             let money = Localizer(locale: locale)
             var spent = span(money.money(lead.spent.money), estimated: lead.spent.isEstimated)
             var limit = span(money.money(lead.limit.money), estimated: lead.limit.isEstimated)
-            if let time = figures.basis.flatMap({ lead.pace.time(in: $0, today: lead.through) }),
-                let spentTime = figures.text(NativeFigure(.hours(time.spent), as: .cost)),
-                let limitTime = figures.text(NativeFigure(.hours(time.limit), as: .cost))
+            if let time = figures.basis.flatMap({ lead.pace.shownTime(in: $0, today: lead.through) }),
+                let spentTime = figures.text(NativeFigure(.hours(time.spent), as: .level)),
+                let limitTime = figures.time(NativeFigure(.hours(time.limit), as: .level))
             {
-                spent = span(spentTime.spoken)
-                limit = span(limitTime.spoken)
+                spent = span(spentTime.spoken, estimated: lead.spent.isEstimated)
+                limit = span(money.lifeTimeLimit(limitTime), estimated: lead.limit.isEstimated)
             }
             return lead.daysLeft > 0
                 ? Text("You spent \(spent) of your \(limit) limit through \(date), with \(days) left.", bundle: bundle)
@@ -157,6 +157,7 @@
         let name: String
         let cost: Money
         let share: String?
+        var gross = false
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
@@ -168,7 +169,9 @@
             if hidden { return Text("Work equivalent: amounts are hidden.", bundle: bundle) }
             guard let share else { return nil }
             let price = span(Localizer(locale: locale).money(cost))
-            return Text("Buying \(span(name)) for \(price) takes \(span(share)) of your net pay.", bundle: bundle)
+            return gross
+                ? Text("Buying \(span(name)) for \(price) takes \(span(share)) of your gross pay.", bundle: bundle)
+                : Text("Buying \(span(name)) for \(price) takes \(span(share)) of your net pay.", bundle: bundle)
         }
     }
 #endif

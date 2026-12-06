@@ -99,7 +99,10 @@
         ) -> some View {
             let time = figures.trip(trip, projection, referenceDate: referenceDate)
             let plannedTime = time.flatMap { figures.text(NativeFigure(.hours($0.limit), as: .cost)) }
-            let spentTime = time.flatMap { figures.text(NativeFigure(.hours($0.spent), as: .level)) }
+            let approximate = projection.map { $0.isEstimated || $0.spent?.quantization.wasRounded == true } ?? false
+            let spentTime = time.flatMap {
+                figures.text(NativeFigure(.hours($0.spent), as: .level), estimated: approximate)
+            }
             return Section {
                 if !loading { NativeTripSentence(trip: trip, projection: projection) }
                 NativeOverviewDateRange(period: trip.definition.dates)

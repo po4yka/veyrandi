@@ -6,15 +6,17 @@
     struct NativeOverviewCashFlowDetail: View {
         let snapshot: NativeOverviewSnapshot
         @Environment(\.locale) private var locale
+        @Figures private var figures
         @State private var motion = NativeOverviewChartMotion()
 
         var body: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text(
-                        verbatim: OverviewPresentation.period(
-                            OverviewPresentation.coveredPeriod(snapshot.query), locale: locale)
-                            + " · " + snapshot.query.reportingCurrency.code
+                        verbatim: OverviewPresentation.scope(
+                            OverviewPresentation.coveredPeriod(snapshot.query),
+                            currency: snapshot.query.reportingCurrency,
+                            time: NativeOverviewCashFlowTotals.time(snapshot, figures) != nil, locale: locale)
                     )
                     .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                     VStack(spacing: 12) { NativeOverviewCashFlowTotals(snapshot: snapshot) }.lumenCard()

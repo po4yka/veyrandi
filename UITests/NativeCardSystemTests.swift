@@ -61,7 +61,7 @@ final class NativeCardSystemTests: XCTestCase {
         await createBudget(in: app)
         let lead = app.shellElement("native.planning.lead.sentence")
         lifeReveal(lead, in: app)
-        let inTime = NSPredicate(format: "label CONTAINS %@", " of your 20 hours limit through ")
+        let inTime = NSPredicate(format: "label CONTAINS %@", " of your 20-hour limit through ")
         await fulfillment(of: [expectation(for: inTime, evaluatedWith: lead)], timeout: shellTimeout)
         XCTAssertFalse(lead.label.contains("€"), lead.label)
         let figure = app.shellElement("native.planning.lead.remaining")

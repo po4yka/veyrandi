@@ -17,9 +17,7 @@
             categories = parts.expenseComplete ? flow.categories : [:]
             var weeks: [Int: ExactRational] = [:]
             for week in story.weeks where week.covered && parts.expenseComplete {
-                let inWeek = parts.parts.filter {
-                    $0.kind != .income && (week.firstDay...week.lastDay).contains($0.date.day)
-                }
+                let inWeek = parts.parts.filter { $0.kind != .income && week.dates.contains($0.date) }
                 weeks[week.firstDay] = lifeTime.flow(inWeek).expense
             }
             self.weeks = weeks
@@ -46,7 +44,7 @@
         private var flowTimes: [(shown: String, spoken: String)]? {
             life?.hours.flatMap {
                 figures.texts([
-                    NativeFigure(.hours($0.income), as: .income), NativeFigure(.hours($0.spending), as: .cost),
+                    NativeFigure(.hours($0.income), as: .income), NativeFigure(.hours($0.spending), as: .level),
                 ])
             }
         }
@@ -74,7 +72,7 @@
         private var weekTimes: [Int: (shown: String, spoken: String)]? {
             guard let weeks = life?.hours?.weeks, weeks.count == story.weeks.filter(\.covered).count else { return nil }
             let keys = weeks.keys.sorted()
-            return figures.texts(keys.map { NativeFigure(.hours(weeks[$0]), as: .cost) })
+            return figures.texts(keys.map { NativeFigure(.hours(weeks[$0]), as: .level) })
                 .map { Dictionary(uniqueKeysWithValues: zip(keys, $0)) }
         }
 

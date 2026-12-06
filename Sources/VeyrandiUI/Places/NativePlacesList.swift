@@ -38,7 +38,7 @@
             LabeledContent {
                 OverviewAmount(
                     money: OverviewPresentation.money(place.total), estimated: place.isEstimated,
-                    time: figures.spending(place.life, estimated: place.isEstimated))
+                    time: figures.spending(place.life))
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: place.name)
@@ -86,7 +86,7 @@
                     LabeledContent {
                         OverviewAmount(
                             money: OverviewPresentation.money(value.total), estimated: value.isEstimated,
-                            time: figures.spending(value.life, estimated: value.isEstimated))
+                            time: figures.spending(value.life))
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             title

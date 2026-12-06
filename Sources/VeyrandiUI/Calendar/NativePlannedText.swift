@@ -24,18 +24,18 @@
             }
         }
 
-        private func time(_ amount: Money, on date: FinancialDate) -> (shown: String, spoken: String)? {
-            today.flatMap { figures?.text(amount, on: min(date, $0), as: .cost) }
+        private func time(_ amount: Money, on date: FinancialDate, estimated: Bool = false) -> (
+            shown: String, spoken: String
+        )? {
+            today.flatMap { figures?.text(amount, on: min(date, $0), as: .cost, estimated: estimated) }
         }
 
         private func amountPair(_ item: NativePlannedItem) -> (shown: String, spoken: String) {
             guard let amount = item.amount else { return (localizer("No price"), localizer("No price")) }
-            if let time = time(amount, on: item.date) {
-                let mark = item.isEstimate ? "≈\u{00A0}" : ""
-                return (mark + time.shown, mark + time.spoken)
-            }
-            let money = item.isEstimate ? payment.estimate(amount) : payment.money(amount)
-            return (money, money)
+            if let time = time(amount, on: item.date, estimated: item.isEstimate) { return time }
+            let money = payment.money(amount, estimated: item.isEstimate)
+            guard !hidden else { return (money, money) }
+            return (money, OverviewPresentation.spoken(amount, estimated: item.isEstimate, locale: locale))
         }
 
         func amount(_ item: NativePlannedItem) -> String { amountPair(item).shown }
