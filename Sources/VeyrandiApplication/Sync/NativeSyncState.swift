@@ -104,7 +104,7 @@ public struct NativeSyncState: Hashable, Sendable {
 
 public enum NativeSyncNotice: String, Hashable, Sendable, Codable {
     case leftKeyRecord, refusedKeyRecord, zoneKeyRecordMissing, otherZoneKeyRecord, otherCopy, keyRecordNotWritten
-    case manyCopies
+    case manyCopies, listFull, manyDevices
 }
 
 public struct NativeCloudCopyTarget: Codable, Hashable, Sendable {
