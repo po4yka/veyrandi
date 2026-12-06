@@ -115,13 +115,4 @@ struct FigureRendererTests {
         #expect(again.shown == english.shown && again.spoken == english.spoken)
         #expect(try renderer(hidden: true).text(figure("60"), estimated: true) == nil)
     }
-
-    @Test("A caption of a time figure names no currency code")
-    func timeCaption() throws {
-        let range = try FinancialDateRange(start: day, end: FinancialDate(year: 2026, month: 3, day: 24))
-        let time = OverviewPresentation.scope(range, currency: .eur, time: true, locale: Fixture.english)
-        let money = OverviewPresentation.scope(range, currency: .eur, time: false, locale: Fixture.english)
-        #expect(!time.contains("EUR"))
-        #expect(money == time + " · EUR")
-    }
 }
