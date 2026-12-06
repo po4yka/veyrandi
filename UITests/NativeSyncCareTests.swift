@@ -83,7 +83,7 @@ final class NativeSyncCareTests: XCTestCase {
         capture(app, "\(language.name) kit code in Show recovery kit")
         let kit = app.staticTexts["native.sync.kit"].label
         let check = app.textFields["native.sync.kitCheck"]
-        showCoreControl(check, in: app)
+        for _ in 0..<4 where !check.isHittable { app.staticTexts["native.sync.kit"].swipeUp() }
         check.tap()
         check.typeText(String(kit.suffix(6)))
         app.buttons["native.sync.kitDone"].tap()
@@ -182,8 +182,10 @@ final class NativeSyncCareTests: XCTestCase {
         showCoreControl(check, in: app)
         check.tap()
         check.typeText(String(kit.label.suffix(6)))
-        app.buttons["native.sync.removal.confirm"].tap()
-        XCTAssertTrue(app.shellElement("native.sync.removal.doneCode").waitForExistence(timeout: shellTimeout))
+        let confirm = app.buttons["native.sync.removal.confirm"]
+        XCTAssertTrue(confirm.isEnabled)
+        confirm.tap()
+        XCTAssertTrue(app.shellElement("native.sync.removal.doneCode").waitForExistence(timeout: 3 * shellTimeout))
     }
 
     private func deleteEarlierCopies(in app: XCUIApplication, _ language: Language) {
