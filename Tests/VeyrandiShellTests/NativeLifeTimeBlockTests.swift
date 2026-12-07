@@ -207,9 +207,10 @@
                 limit: "1200", expenses: [], periodMonth: 10, today: (9, 24))
             #expect(october.today == nil)
             let time = try pay("20", then: "40", from: FinancialDate(year: 2026, month: 10, day: 15))
-            let plotted = try #require(NativeBudgetPaceHours(pace: october, basis: time, today: try september(24)))
+            let plotted = try #require(
+                NativeBudgetPaceHours(pace: october, figures: figures(time), today: try september(24)))
             #expect(plotted.time.limit == (try hours("60")))
-            #expect(NativeBudgetPaceHours(pace: october, basis: time, today: nil) == nil)
+            #expect(NativeBudgetPaceHours(pace: october, figures: figures(time), today: nil) == nil)
         }
 
         private func category(
@@ -262,12 +263,13 @@
 
         @Test("The budget sentence names a time limit as a whole phrase")
         func limitPhrase() throws {
-            let twenty = try NativeLifeTimeValue(hours: hours("20"))
-            let sixty = try NativeLifeTimeValue(hours: hours("60"))
-            #expect(Localizer(locale: english).lifeTimeLimit(twenty) == "20\u{2011}hour")
-            #expect(Localizer(locale: english).lifeTimeLimit(sixty) == "2.5\u{2011}day")
-            #expect(Localizer(locale: russian).lifeTimeLimit(twenty) == "20 часов")
-            #expect(Localizer(locale: russian).lifeTimeLimit(sixty) == "2,5 дня")
+            let entries = [
+                FigureEntry(hours: try hours("20"), money: try hours("20"), as: .level),
+                FigureEntry(hours: try hours("60"), money: try hours("60"), as: .level),
+            ]
+            let flat = try flat()
+            #expect(figures(flat).times(entries)?.map(\.limit.shown) == ["20\u{2011}hour", "2.5\u{2011}day"])
+            #expect(figures(flat, locale: russian).times(entries)?.map(\.limit.shown) == ["20 часов", "2,5 дня"])
         }
     }
 #endif

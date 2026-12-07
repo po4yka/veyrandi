@@ -1,4 +1,5 @@
 #if os(iOS)
+    import Foundation
     import Testing
     import VeyrandiApplication
     import VeyrandiCore
@@ -17,9 +18,19 @@
             var weights = Dictionary(
                 uniqueKeysWithValues: snapshot.categories.map { ($0.categoryID, ExactRational.zero) })
             weights[category.categoryID] = hours
-            let life = try DifferenceTotals.Life(
-                income: .init(hours: hours.adding(hours)), expense: .init(hours: hours),
-                difference: .init(hours: hours), categoryHours: weights)
+            let pay = try Money("20", currency: .eur)
+            let basis = try #require(NativeLifeTime(settings: .init(payPerHour: pay), jobs: [], rates: nil))
+            let figures = FigureRenderer(
+                selected: true, lifeTime: basis, hidden: false, locale: .init(identifier: "en_US"))
+            let twice = try hours.adding(hours)
+            let times = try #require(
+                figures.times([
+                    FigureEntry(hours: twice, money: twice, as: .level),
+                    FigureEntry(hours: hours, money: hours, as: .level),
+                    FigureEntry(hours: hours, money: hours, as: .change),
+                ]))
+            let life = DifferenceTotals.Life(
+                income: times[0], expense: times[1], difference: times[2], categoryHours: weights)
             let flow = try #require(NativeOverviewHero.flow(of: snapshot, hidden: false, life: life))
             #expect(flow.pace == 0.5)
             #expect(flow.litThreads == 12)
