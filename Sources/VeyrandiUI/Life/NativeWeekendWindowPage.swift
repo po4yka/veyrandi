@@ -103,7 +103,7 @@
             budget: (shown: String, spoken: String)?, recorded: (shown: String, spoken: String)?,
             remaining: (shown: String, spoken: String)?
         )? {
-            guard figures.basis != nil, let spending, let life = spending.life, life.expenseComplete else { return nil }
+            guard figures.showsTime, let spending, let life = spending.life, life.expenseComplete else { return nil }
             let spent = figures.hours(spent: life.parts).map { $0.isNegative ? ExactRational.zero : $0 }
             let recorded = FigureEntry(hours: spent, money: ExactRational(spending.recorded.amount), as: .cost)
             guard let budget = window.budget else { return (nil, figures.text(recorded), nil) }

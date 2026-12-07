@@ -22,7 +22,7 @@
                             Section {
                                 NativeOverviewCategoryBreakdown(
                                     categories: report.categories, fullList: true,
-                                    life: figures.basis.map { $0.expense(report.life)?.categories ?? [:] },
+                                    life: figures.measure { $0.expense(report.life)?.categories ?? [:] },
                                     figures: figures
                                 ) { .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: false)) }
                             }

@@ -12,8 +12,7 @@
         @Environment(\.nativeBookWritable) var writable
         @Environment(\.nativeAttachmentStore) private var attachmentStore
         @Environment(\.verticalSizeClass) var verticalSizeClass
-        @Environment(\.nativeLifeTime) private var lifeTime
-        @Environment(\.lifeTimeUnit) private var lifeTimeUnit
+        @Figures private var figures
         var besideRecordPane = false
         @Environment(\.dynamicTypeSize) var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -52,7 +51,7 @@
             return ResultsKey(
                 query: query.scoped(to: month, searching: isSearchPresented), spaceID: book.spaceID,
                 generation: book.generation, locale: locale, hidden: hidden,
-                today: today, lifeTime: lifeTimeUnit && !hidden ? lifeTime : nil)
+                today: today, lifeTime: figures.measure { $0 })
         }
 
         var recents: [String] {

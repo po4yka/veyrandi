@@ -64153,23 +64153,6 @@
         }
       }
     },
-    "You earned the equivalent of an estimated %@." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You earned the equivalent of an estimated %@."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доход в пересчёте на время — около %@."
-          }
-        }
-      }
-    },
     "You earned the equivalent of %@ and spent %@ of your life." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -64183,57 +64166,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Доход в пересчёте на время — %1$@, потрачено — %2$@ вашей жизни."
-          }
-        }
-      }
-    },
-    "You earned the equivalent of %@ and spent an estimated %@ of your life." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You earned the equivalent of %1$@ and spent an estimated %2$@ of your life."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доход в пересчёте на время — %1$@, потрачено — примерно %2$@ вашей жизни."
-          }
-        }
-      }
-    },
-    "You earned the equivalent of an estimated %@ and spent %@ of your life." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You earned the equivalent of an estimated %1$@ and spent %2$@ of your life."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доход в пересчёте на время — примерно %1$@, потрачено — %2$@ вашей жизни."
-          }
-        }
-      }
-    },
-    "You earned the equivalent of an estimated %@ and spent an estimated %@ of your life." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You earned the equivalent of an estimated %1$@ and spent an estimated %2$@ of your life."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доход в пересчёте на время — примерно %1$@, потрачено — примерно %2$@ вашей жизни."
           }
         }
       }
@@ -64255,23 +64187,6 @@
         }
       }
     },
-    "You earned the equivalent of an estimated %@ and recorded no expense." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You earned the equivalent of an estimated %@ and recorded no expense."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доход в пересчёте на время — примерно %@; расходов не учтено."
-          }
-        }
-      }
-    },
     "You recorded no income and spent %@ of your life." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -64285,23 +64200,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Доходов не учтено; потрачено — %@ вашей жизни."
-          }
-        }
-      }
-    },
-    "You recorded no income and spent an estimated %@ of your life." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You recorded no income and spent an estimated %@ of your life."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доходов не учтено; потрачено — примерно %@ вашей жизни."
           }
         }
       }

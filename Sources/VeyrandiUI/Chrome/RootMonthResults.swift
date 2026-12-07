@@ -11,13 +11,13 @@
             let today: FinancialDate
             let months: [NativeStoryMonth]
             let locale: Locale
-            var basis: NativeLifeTime?
+            var figures: FigureRenderer?
 
             static func == (lhs: Self, rhs: Self) -> Bool {
                 lhs.read.basis == rhs.read.basis && lhs.reportingCurrency == rhs.reportingCurrency
                     && lhs.rates == rhs.rates && lhs.today == rhs.today && lhs.months == rhs.months
                     && lhs.locale == rhs.locale
-                    && lhs.basis == rhs.basis
+                    && lhs.figures == rhs.figures
             }
 
             func hash(into hasher: inout Hasher) {
@@ -25,7 +25,7 @@
                 hasher.combine(reportingCurrency)
                 hasher.combine(today)
                 hasher.combine(months)
-                hasher.combine(basis)
+                hasher.combine(figures)
             }
 
             func captions() -> [NativeStoryMonth: String] {
@@ -51,13 +51,13 @@
                 }
             }
 
-            private func time(report: FinancialCalculationResult<FinancialReport>, localizer: Localizer) -> String? {
-                guard let basis, let value = report.value else { return nil }
+            private func time(report: FinancialCalculationResult<FinancialReport>, estimated: Bool) -> String? {
+                guard let figures, let value = report.value else { return nil }
                 let parts = NativeLifeTimeReportParts(report: value)
                 guard parts.incomeComplete, parts.expenseComplete else { return nil }
-                let figures = FigureRenderer(selected: true, lifeTime: basis, hidden: false, locale: localizer.locale)
                 let entry = FigureEntry(
-                    hours: basis.flow(parts.parts).difference, money: value.totals.savings.value, as: .change)
+                    hours: figures.measure { $0.flow(parts.parts).difference }, money: value.totals.savings.value,
+                    as: .change, estimated: estimated)
                 return figures.text(entry)?.shown
             }
 
@@ -85,9 +85,9 @@
                             || OverviewPresentation.wasRounded(report.value?.totals.netSpending)
                     } ?? false
                 let estimated = incomeEstimated || expenseEstimated
-                let shown =
-                    time(report: report, localizer: localizer) ?? localizer.money(totals.difference, signed: true)
-                let result = (estimated ? "\u{2248}\u{00A0}" : "") + shown
+                let result =
+                    time(report: report, estimated: estimated)
+                    ?? (estimated ? "\u{2248}\u{00A0}" : "") + localizer.money(totals.difference, signed: true)
                 return month == NativeStoryMonth(containing: today)
                     ? result + " · " + localizer("in progress") : result
             }

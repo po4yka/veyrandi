@@ -39,7 +39,7 @@
         private var summary: DifferenceSummary? {
             do {
                 return try snapshot.differenceSummary(
-                    hidden: hidden, locale: locale, lifeTime: figures.basis)
+                    hidden: hidden, locale: locale, figures: figures)
             } catch {
                 NativeFailureLog.record("overview difference summary", error)
                 return nil
@@ -241,13 +241,19 @@
                 time: monthTime?[1])
         }
 
-        private var readoutTime: NativeOverviewReadoutTime? { .init(snapshot, basis: figures.basis) }
+        private var readoutTime: NativeOverviewReadoutTime? {
+            figures.measure { NativeOverviewReadoutTime(snapshot, basis: $0) }
+        }
+
+        private var dayFigures: FigureRenderer {
+            NativeOverviewDailyTime(days: snapshot.days, figures: figures) == nil ? figures.inMoney : figures
+        }
 
         private var readoutFigureTime: (shown: String, spoken: String)? {
             guard let displayedDay, let day = snapshot.days.first(where: { $0.date == displayedDay }) else {
                 return monthTime?[2]
             }
-            return day.time(figures, parts: parts)?.spent
+            return day.time(dayFigures, parts: parts)?.spent
         }
 
         private var monthTime: [(shown: String, spoken: String)]? {
@@ -265,13 +271,13 @@
                         VStack(alignment: .leading, spacing: 6) {
                             if !parts.isEmpty {
                                 NativeOverviewDayLegend(
-                                    categories: parts, times: day.time(figures, parts: parts)?.parts)
+                                    categories: parts, times: day.time(dayFigures, parts: parts)?.parts)
                             }
                             if day.income.value.isPositive {
                                 NativeOverviewReadoutPart(
                                     label: "Income", money: OverviewPresentation.money(day.income),
                                     estimated: day.isEstimated, positive: true,
-                                    time: day.time(figures, parts: parts)?.income)
+                                    time: day.time(dayFigures, parts: parts)?.income)
                             }
                         }
                     }

@@ -41,7 +41,7 @@
             let estimated = NativeBudgetPaceText.status(
                 try hours("30"), money: try hours("600"), estimated: true, figures: renderer)
             #expect(estimated?.shown == "\u{2248}\u{00A0}30 h left")
-            #expect(estimated?.spoken.hasPrefix("about ") == true)
+            #expect(estimated?.spoken.hasPrefix("About ") == true)
             let russian = NativeBudgetPaceText.status(
                 try hours("30"), money: try hours("600"), estimated: true,
                 figures: figures(try flat(), locale: russian))
@@ -67,7 +67,7 @@
             let differing = FigureEntry(hours: try hours("-1"), money: try hours("10"), as: .change)
             #expect(gate.texts([agreeing]) != nil)
             #expect(gate.texts([agreeing, differing]) == nil)
-            #expect(gate.values([agreeing], states: [FigureState(time: try hours("1"), money: try hours("-1"))]) == nil)
+            #expect(gate.times([agreeing], states: [FigureState(time: try hours("1"), money: try hours("-1"))]) == nil)
             let start = try #require(
                 gate.text(FigureEntry(hours: try hours("2"), money: try hours("40"), as: .level, estimated: true)))
             #expect(start.shown == "\u{2248}\u{00A0}2 h")
@@ -193,12 +193,12 @@
                 .init(amount: "1300", month: 9, day: 5), .init(amount: "900", month: 9, day: 20),
             ]
             let lead = try NativeBudgetPreviewFixture.lead(limit: "1200", expenses: expenses).lead
-            let time = try pay("40", then: "10", from: september(10))
-            #expect(NativePlanningLeadSentence.time(lead, day: nil, in: time)?.left == (try hours("-2.5")))
+            let gate = figures(try pay("40", then: "10", from: september(10)))
+            #expect(NativePlanningLeadSentence.time(lead, day: nil, figures: gate)?.left == (try hours("-2.5")))
             let first = try #require(lead.pace.days.first { $0.day == (try? september(5)) })
-            #expect(NativePlanningLeadSentence.time(lead, day: first, in: time) == nil)
+            #expect(NativePlanningLeadSentence.time(lead, day: first, figures: gate) == nil)
             let last = try #require(lead.pace.days.first { $0.day == (try? september(20)) })
-            #expect(NativePlanningLeadSentence.time(lead, day: last, in: time)?.left == (try hours("-2.5")))
+            #expect(NativePlanningLeadSentence.time(lead, day: last, figures: gate)?.left == (try hours("-2.5")))
         }
 
         @Test("The pace views value a future period at the pay of the current day")

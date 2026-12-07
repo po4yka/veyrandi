@@ -78,7 +78,7 @@
             let date =
                 NativeFinancialDay.display(day.day)?.formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
             if let today = NativeFinancialDay.current(referenceDate),
-                let time = figures.basis.flatMap({ pace.shownTime(in: $0, today: today, after: day) }),
+                let time = figures.measure({ pace.shownTime(in: $0, today: today, after: day) }),
                 let spent = figures.text(
                     FigureEntry(
                         hours: time.spent, money: day.cumulative.value, as: .level,
@@ -202,7 +202,7 @@
                     Text.shell("Spent").foregroundStyle(Lumen.secondaryInk)
                     LumenMoneyText(
                         money: spending.money, size: .row, estimated: spending.isEstimated,
-                        time: figures.basis.flatMap { pace.shownTime(in: $0, today: today, after: day) }.flatMap {
+                        time: figures.measure { pace.shownTime(in: $0, today: today, after: day) }.flatMap {
                             figures.text(FigureEntry(hours: $0.spending, money: day.spending.value, as: .level))
                         })
                 }

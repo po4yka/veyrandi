@@ -102,8 +102,8 @@
         }
 
         private func capTime(_ status: NativeCapStatus) -> NativeCapTime? {
-            guard let basis = figures.basis, let today = NativeFinancialDay.current(referenceDate) else { return nil }
-            return status.time(in: basis, today: today)
+            guard let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            return figures.measure { status.time(in: $0, today: today) }
         }
 
         @ViewBuilder private func overRecords(_ commitment: NativeSpendingCommitment) -> some View {

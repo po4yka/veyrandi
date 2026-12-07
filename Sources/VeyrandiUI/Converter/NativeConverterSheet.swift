@@ -10,7 +10,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @Environment(\.nativeLifeTime) private var lifeTime
+        @Figures private var figures
         @State private var amount = ""
         @State private var source: String?
         @State private var target: String?
@@ -114,24 +114,24 @@
             return .value(value)
         }
 
-        private var lifeTimeValue: NativeLifeTimeValue? {
+        private var lifeHours: ExactRational? {
             guard !hidden, let source, let today = NativeFinancialDay.current(referenceDate) else { return nil }
             do {
                 let money = try LocalizedMoneyInput.parse(amount, currency: Currency(code: source), locale: locale)
-                return money.isNegative ? nil : lifeTime?.value(of: money, on: today)
+                return money.isNegative ? nil : figures.measureLife { $0.value(of: money, on: today)?.hours }
             } catch { return nil }
         }
 
         @ViewBuilder private var lifeTimeLine: some View {
-            if let value = lifeTimeValue {
+            if let hours = lifeHours, let text = figures.life(hours: hours) {
                 Section {
                     LabeledContent {
-                        Text(verbatim: Localizer(locale: locale).lifeOfYours(value)).monospacedDigit()
+                        Text(verbatim: text).monospacedDigit()
                     } label: {
                         Text.shell("Time")
                     }
                     .accessibilityIdentifier("native.converter.lifeTime")
-                    NativeLifeShareText(hours: value.hours)
+                    NativeLifeShareText(hours: hours)
                 }
             }
         }

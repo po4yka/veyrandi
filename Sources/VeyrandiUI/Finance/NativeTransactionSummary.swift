@@ -13,13 +13,13 @@
         @Environment(\.dynamicTypeSize) private var textSize
 
         private struct LifeLine {
-            let income: NativeLifeTimeValue
-            let expense: NativeLifeTimeValue
-            let difference: NativeLifeTimeValue
+            let income: FigureTime
+            let expense: FigureTime
+            let difference: FigureTime
         }
 
         private var life: LifeLine? {
-            guard figures.basis != nil, !days.isEmpty else { return nil }
+            guard figures.showsTime, !days.isEmpty else { return nil }
             var income: ExactRational? = .zero
             var expense: ExactRational? = .zero
             for day in days {
@@ -31,7 +31,7 @@
             let block = [
                 FigureEntry(
                     hours: income, money: FigureEntry.sign(of: lines.map { ExactRational($0.income.amount) }),
-                    as: .income),
+                    as: .level),
                 FigureEntry(
                     hours: expense, money: FigureEntry.sign(of: lines.map { ExactRational($0.expense.amount) }),
                     as: .cost),
@@ -39,8 +39,8 @@
                     hours: NativeLifeTime.difference(income, expense),
                     money: FigureEntry.sign(of: lines.map { ExactRational($0.difference.amount) }), as: .change),
             ]
-            guard let values = figures.values(block) else { return nil }
-            return LifeLine(income: values[0], expense: values[1], difference: values[2])
+            guard let times = figures.times(block) else { return nil }
+            return LifeLine(income: times[0], expense: times[1], difference: times[2])
         }
 
         var body: some View {
@@ -76,12 +76,11 @@
         }
 
         private func timeTile(_ time: LifeLine) -> some View {
-            let localizer = Localizer(locale: locale)
-            return VStack(alignment: .leading, spacing: 8) {
-                LumenTimeText(value: time.difference)
+            VStack(alignment: .leading, spacing: 8) {
+                LumenMoneyText(money: nil, time: time.difference.text)
                 VStack(alignment: .leading, spacing: 4) {
-                    part("Income", text: localizer.lifeTime(time.income), stacked: false)
-                    part("Expense", text: localizer.lifeTime(time.expense), stacked: false)
+                    part("Income", text: time.income.shown, stacked: false)
+                    part("Expense", text: time.expense.shown, stacked: false)
                 }
                 .font(.footnote).lineLimit(1)
             }
@@ -140,9 +139,9 @@
                 amounts = []
             } else if let time = life {
                 amounts = [
-                    localizer("Difference, \(localizer.lifeTimeLong(time.difference, signed: true))"),
-                    localizer("Income, equivalent of \(localizer.lifeTimeLong(time.income))"),
-                    localizer("Expense, \(localizer.lifeTimeLong(time.expense))"),
+                    localizer("Difference, \(time.difference.spoken)"),
+                    localizer("Income, equivalent of \(time.income.spoken)"),
+                    localizer("Expense, \(time.expense.spoken)"),
                 ]
             } else {
                 amounts = totals.lines.map { line in
@@ -199,7 +198,7 @@
         @Environment(\.locale) private var locale
 
         private var life: (income: (shown: String, spoken: String)?, expense: (shown: String, spoken: String)?)? {
-            guard figures.basis != nil, let flow = day.totals.life, let income = flow.income,
+            guard figures.showsTime, let flow = day.totals.life, let income = flow.income,
                 let expense = flow.expense
             else { return nil }
             let spent = NativeLifeTime.difference(.zero, expense)

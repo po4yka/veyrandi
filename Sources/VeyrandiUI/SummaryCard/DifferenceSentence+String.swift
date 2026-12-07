@@ -12,8 +12,8 @@ extension DifferenceSentence {
             text("\(first) and \(second) share the largest amount, \(text.money(amount)) each.")
         case .tieCount(let count, let amount):
             text("\(text("\(count) categories")) share the largest amount, \(text.money(amount)) each.")
-        case .lifeSide(let value, let income, let estimated):
-            lifeSide(text, value, income: income, estimated: estimated)
+        case .lifeSide(let value, let income):
+            lifeSide(text, value, income: income, words: \.spoken)
         case .earned(let side), .spent(let side):
             complete(text, side)
         case .incomplete(let missing):
@@ -38,15 +38,10 @@ extension DifferenceSentence {
         }
     }
 
-    func lifeSide(_ text: Localizer, _ value: NativeLifeTimeValue, income: Bool, estimated: Bool) -> String {
-        if income {
-            let hours = text.lifeTimeLong(value)
-            return estimated
-                ? text("You earned the equivalent of an estimated \(hours).")
-                : text("You earned the equivalent of \(hours).")
-        }
-        let spent = text.lifeOfYours(value)
-        return estimated ? text("You spent an estimated \(spent).") : text("You spent \(spent).")
+    func lifeSide(_ text: Localizer, _ value: FigureTime, income: Bool, words: KeyPath<FigureWords, String>) -> String {
+        income
+            ? text("You earned the equivalent of \(value.phrase[keyPath: words]).")
+            : text("You spent \(value.life[keyPath: words]).")
     }
 
     private func complete(_ text: Localizer, _ side: DifferenceTotals.Side) -> String {
@@ -74,38 +69,26 @@ extension DifferenceSentence {
 
     private func lifeString(_ text: Localizer) -> String {
         switch self {
-        case .lifeFlow(let income, let expense, let estimated):
-            lifeFlow(text, income: income, expense: expense, estimated: estimated)
+        case .lifeFlow(let income, let expense):
+            lifeFlow(text, income: income?.phrase.spoken, expense: expense?.phrase.spoken)
         case .lifeLargest(let chip, let value):
-            text("Most of the time went to \(chip.name): \(text.lifeTimeLong(value)).")
+            text("Most of the time went to \(chip.name): \(value.phrase.spoken).")
         case .lifeTie(let first, let second, let value):
-            text("\(first) and \(second) share the largest amount, \(text.lifeTimeLong(value)) each.")
+            text("\(first) and \(second) share the largest amount, \(value.phrase.spoken) each.")
         case .lifeTieCount(let count, let value):
-            text("\(text("\(count) categories")) share the largest amount, \(text.lifeTimeLong(value)) each.")
+            text("\(text("\(count) categories")) share the largest amount, \(value.phrase.spoken) each.")
         default:
             text("Was it worth the time?")
         }
     }
 
-    private func lifeFlow(
-        _ text: Localizer, income: NativeLifeTimeValue?, expense: NativeLifeTimeValue?, estimated: [Bool]
-    ) -> String {
-        let earned = income.map { text.lifeTimeLong($0) } ?? ""
-        let spent = expense.map { text.lifeTimeLong($0) } ?? ""
-        switch (income.map { _ in estimated[0] }, expense.map { _ in estimated[1] }) {
-        case (false, false): return text("You earned the equivalent of \(earned) and spent \(spent) of your life.")
-        case (false, true):
-            return text("You earned the equivalent of \(earned) and spent an estimated \(spent) of your life.")
-        case (true, false):
-            return text("You earned the equivalent of an estimated \(earned) and spent \(spent) of your life.")
-        case (true, true):
-            return text(
-                "You earned the equivalent of an estimated \(earned) and spent an estimated \(spent) of your life.")
-        case (false, nil): return text("You earned the equivalent of \(earned) and recorded no expense.")
-        case (true, nil): return text("You earned the equivalent of an estimated \(earned) and recorded no expense.")
-        case (nil, false): return text("You recorded no income and spent \(spent) of your life.")
-        case (nil, true): return text("You recorded no income and spent an estimated \(spent) of your life.")
-        case (nil, nil): return ""
+    private func lifeFlow(_ text: Localizer, income earned: String?, expense spent: String?) -> String {
+        switch (earned, spent) {
+        case (let earned?, let spent?):
+            text("You earned the equivalent of \(earned) and spent \(spent) of your life.")
+        case (let earned?, nil): text("You earned the equivalent of \(earned) and recorded no expense.")
+        case (nil, let spent?): text("You recorded no income and spent \(spent) of your life.")
+        case (nil, nil): ""
         }
     }
 

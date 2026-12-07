@@ -13,7 +13,7 @@
         @Environment(\.locale) private var locale
 
         private var selection: Int? { data.slot(of: query.day) }
-        private var quiet: Bool { hidden || figures.selected }
+        private var quiet: Bool { hidden || figures.showsTime }
 
         var body: some View {
             LumenDayLineMark(

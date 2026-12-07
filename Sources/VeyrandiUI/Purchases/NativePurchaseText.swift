@@ -27,10 +27,10 @@
         }
 
         func total(_ prices: [Money]) -> (shown: String, spoken: String)? {
-            guard !hidden, let today, let figures, let basis = figures.basis else { return nil }
+            guard !hidden, let today, let figures else { return nil }
             return figures.text(
                 FigureEntry(
-                    hours: basis.total(prices.map { ($0, today) })?.hours,
+                    hours: figures.measure { basis in basis.total(prices.map { ($0, today) })?.hours },
                     money: FigureEntry.sign(of: prices.map { ExactRational($0.amount) }), as: .cost))
         }
 

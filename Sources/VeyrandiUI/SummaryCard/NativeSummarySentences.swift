@@ -40,13 +40,15 @@
                 .accessibilityLabel(text(spoken: true))
         }
 
-        static func time(_ lead: NativePlanningLead, day: NativeBudgetPace.Day?, in basis: NativeLifeTime?)
+        static func time(_ lead: NativePlanningLead, day: NativeBudgetPace.Day?, figures: FigureRenderer)
             -> NativeBudgetTime?
         {
-            guard let basis, let time = lead.pace.shownTime(in: basis, today: lead.through),
-                day.map({ lead.pace.shownTime(in: basis, today: lead.through, after: $0) != nil }) ?? true
-            else { return nil }
-            return time
+            figures.measure { basis in
+                guard let time = lead.pace.shownTime(in: basis, today: lead.through),
+                    day.map({ lead.pace.shownTime(in: basis, today: lead.through, after: $0) != nil }) ?? true
+                else { return nil }
+                return time
+            }
         }
 
         private func text(spoken: Bool) -> Text {
@@ -64,15 +66,18 @@
             }
             var spent = figure(money.money(lead.spent.money), lead.spent.isEstimated)
             var limit = figure(money.money(lead.limit.money), lead.limit.isEstimated)
-            if let time = Self.time(lead, day: selected, in: figures.basis) {
-                let entries = [
-                    FigureEntry(hours: time.spent, money: lead.spent.exact.value, as: .level),
-                    FigureEntry(hours: time.limit, money: lead.limit.exact.value, as: .level),
-                ]
-                if let values = figures.values(entries), let texts = figures.texts(entries) {
-                    spent = figure(texts[0].spoken, lead.spent.isEstimated)
-                    limit = figure(money.lifeTimeLimit(values[1]), lead.limit.isEstimated)
-                }
+            if let time = Self.time(lead, day: selected, figures: figures),
+                let times = figures.times([
+                    FigureEntry(
+                        hours: time.spent, money: lead.spent.exact.value, as: .level,
+                        estimated: lead.spent.isEstimated),
+                    FigureEntry(
+                        hours: time.limit, money: lead.limit.exact.value, as: .level,
+                        estimated: lead.limit.isEstimated),
+                ])
+            {
+                spent = span(spoken ? times[0].phrase.spoken : times[0].phrase.shown)
+                limit = span(spoken ? times[1].limit.spoken : times[1].limit.shown)
             }
             return lead.daysLeft > 0
                 ? Text("You spent \(spent) of your \(limit) limit through \(date), with \(days) left.", bundle: bundle)

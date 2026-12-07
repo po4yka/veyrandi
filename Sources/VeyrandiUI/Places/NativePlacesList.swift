@@ -15,13 +15,14 @@
                 Group {
                     Section { NativePlacesSummary(report: report, access: access, session: session) }
                     if !report.places.isEmpty {
+                        let ranked = ranked
                         Section {
-                            ForEach(report.places) { place in
+                            ForEach(ranked.places) { place in
                                 Button {
                                     session.selection = place.id
                                     session.showsList = false
                                 } label: {
-                                    row(place)
+                                    row(place, time: ranked.times?[place.id])
                                 }
                                 .foregroundStyle(.primary)
                                 .accessibilityIdentifier("native.places.row.\(place.id.rawValue.uuidString)")
@@ -34,11 +35,26 @@
             .accessibilityIdentifier("native.places.list")
         }
 
-        private func row(_ place: NativePlaceRow) -> some View {
+        private var ranked: (places: [NativePlaceRow], times: [NativePlaceRow.ID: (shown: String, spoken: String)]?) {
+            let places = report.places
+            guard let times = figures.spending(places.map { ($0.life, $0.total) }) else { return (places, nil) }
+            let order: [Int]
+            do {
+                order = try FigureRenderer.order(times)
+            } catch {
+                NativeFailureLog.record("places time order", error)
+                return (places, nil)
+            }
+            return (
+                order.map { places[$0] },
+                Dictionary(zip(places.map(\.id), times.map(\.text))) { first, _ in first }
+            )
+        }
+
+        private func row(_ place: NativePlaceRow, time: (shown: String, spoken: String)?) -> some View {
             LabeledContent {
                 OverviewAmount(
-                    money: OverviewPresentation.money(place.total), estimated: place.isEstimated,
-                    time: figures.spending(place.life, money: place.total))
+                    money: OverviewPresentation.money(place.total), estimated: place.isEstimated, time: time)
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: place.name)

@@ -120,15 +120,12 @@
             }
         }
 
-        @ViewBuilder
         private func flowValue(_ side: LumenHeroSide, _ flow: NativeOverviewHeroTotals) -> some View {
             let estimated = side == .income ? flow.incomeEstimated : flow.spendingEstimated
-            if let time = side == .income ? flow.life?.income : flow.life?.expense, flow.life?.difference != nil {
-                LumenTimeText(value: time, size: .row, estimated: estimated, signed: false)
-            } else {
-                LumenMoneyText(
-                    money: side == .income ? flow.income : flow.spending, size: .row, estimated: estimated)
-            }
+            let time = side == .income ? flow.life?.income : flow.life?.expense
+            return LumenMoneyText(
+                money: side == .income ? flow.income : flow.spending, size: .row, estimated: estimated,
+                time: flow.life?.difference == nil ? nil : time?.text)
         }
 
         private func flowSide(_ side: LumenHeroSide, _ flow: NativeOverviewHeroTotals) -> some View {

@@ -81,7 +81,7 @@
                         Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                         if report.holdsImported { NativeImportedHistoryLine() }
-                        let block = NativeAnalyticsHours.of(report, figures.basis)?.texts(
+                        let block = NativeAnalyticsHours.of(report, figures)?.texts(
                             figures, money: (report.income, report.expense, report.difference),
                             estimated: report.estimate)
                         figure("Income", report.income, estimated: report.estimate.income, time: block?[0])
@@ -112,15 +112,13 @@
         }
 
         private func periods(_ report: NativeAnalyticsReport) -> some View {
-            Section {
-                ForEach(report.rows, id: \.period) { row in
+            let times = NativeAnalyticsHours.periods(report, figures)
+            return Section {
+                ForEach(Array(report.rows.enumerated()), id: \.element.period) { index, row in
                     NavigationLink(
                         value: ShellRoute.analytics(.periodRecords(start: row.period.start, end: row.period.end))
                     ) {
-                        periodRow(
-                            row,
-                            time: NativeAnalyticsHours.of(report, period: row.period, figures.basis)?.texts(
-                                figures, money: (row.income, row.expense, row.difference), estimated: row.estimate))
+                        periodRow(row, time: times?[index])
                     }
                 }
             } header: {
@@ -176,18 +174,17 @@
             LumenList {
                 if let comparison, !hidden {
                     let hours = NativeAnalyticsWeekHours.of(comparison, figures)
-                    let totals = hours?.totals(figures)
-                    let totalTexts = hours?.totalTexts(figures)
                     Section {
-                        let sentence = NativeAnalyticsText.sentence(comparison, change: totals?[2], locale: locale)
+                        let sentence = NativeAnalyticsText.sentence(
+                            comparison, change: hours?.totals[2], locale: locale)
                         Text(verbatim: sentence.shown).accessibilityLabel(Text(verbatim: sentence.spoken))
                         if comparison.holdsImported { NativeImportedHistoryLine() }
                         week(
                             comparison.first, comparison.firstTotal, estimated: comparison.isEstimated,
-                            time: totalTexts?[0])
+                            time: hours?.totals[0].text)
                         week(
                             comparison.second, comparison.secondTotal, estimated: comparison.isEstimated,
-                            time: totalTexts?[1])
+                            time: hours?.totals[1].text)
                         Text.shell("Net expense of two complete weeks, by financial date.")
                             .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     }
@@ -196,7 +193,7 @@
                             NavigationLink(
                                 value: ShellRoute.analytics(.comparisonCategory(categoryID: row.categoryID?.rawValue))
                             ) {
-                                contribution(row, time: hours?.contribution(row, figures))
+                                contribution(row, time: hours?.contribution(row)?.map(\.text))
                             }
                         }
                     } header: {

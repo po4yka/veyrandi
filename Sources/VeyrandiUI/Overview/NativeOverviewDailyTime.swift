@@ -6,7 +6,7 @@
     struct NativeOverviewDailyTime: Equatable {
         struct Input: Hashable {
             let days: [NativeOverviewDay]
-            let basis: NativeLifeTime?
+            let figures: FigureRenderer
         }
 
         let input: Input
@@ -15,13 +15,13 @@
         let hoursPerMoney: Double
 
         init?(days: [NativeOverviewDay], figures: FigureRenderer) {
-            guard let basis = figures.basis else { return nil }
-            input = Input(days: days, basis: basis)
+            guard figures.showsTime else { return nil }
+            input = Input(days: days, figures: figures)
             var hours: [FinancialDate: Double] = [:]
             var money = 0.0
             for day in days where day.canSelect && day.complete {
                 guard let amount = OverviewChartGeometry.value(day.netSpending),
-                    let value = basis.expense(day.life)?.expense.flatMap(OverviewChartGeometry.number)
+                    let value = day.time(figures).flatMap({ OverviewChartGeometry.number($0.hours.spent) })
                 else { return nil }
                 hours[day.date] = value
                 money += abs(amount)

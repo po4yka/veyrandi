@@ -30,7 +30,7 @@ struct NativeChartTimeAxisTests {
         let renderer = FigureRenderer(selected: true, lifeTime: time, hidden: false, locale: Fixture.english)
         #expect(NativeChartTimeAxis(largest: [72, 6]).unit == .days)
         let point = try Money("120", currency: .eur)
-        #expect(renderer.hours(point, on: day) == 6)
+        #expect(renderer.hours(point, on: day) == ExactRational(try ExactDecimal("6")))
         #expect(renderer.text(point, on: day, as: .cost)?.shown == "6 h")
         let hidden = FigureRenderer(selected: true, lifeTime: time, hidden: true, locale: Fixture.english)
         #expect(hidden.hours(point, on: day) == nil)

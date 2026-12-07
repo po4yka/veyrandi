@@ -11,8 +11,7 @@
 
     extension NativeOverviewDay {
         func time(_ figures: FigureRenderer, parts: [NativeOverviewCategory] = []) -> NativeOverviewDayTime? {
-            guard complete, let basis = figures.basis else { return nil }
-            let flow = basis.flow(life.parts)
+            guard complete, let flow = figures.measure({ $0.flow(life.parts) }) else { return nil }
             let shown = parts.indices.filter { parts[$0].complete }
             let entries =
                 [
@@ -28,11 +27,11 @@
                         hours: parts[$0].hours(in: flow.categories, among: parts), money: parts[$0].amount.value,
                         as: .level, estimated: parts[$0].isEstimated)
                 }
-            guard let values = figures.values(entries), let texts = figures.texts(entries) else { return nil }
+            guard let times = figures.times(entries) else { return nil }
             var partTexts = [(shown: String, spoken: String)?](repeating: nil, count: parts.count)
-            for (offset, index) in shown.enumerated() { partTexts[index] = texts[offset + 2] }
+            for (offset, index) in shown.enumerated() { partTexts[index] = times[offset + 2].text }
             return .init(
-                spent: texts[0], income: texts[1], parts: partTexts, hours: (values[0].hours, values[1].hours))
+                spent: times[0].text, income: times[1].text, parts: partTexts, hours: (times[0].hours, times[1].hours))
         }
     }
 #endif

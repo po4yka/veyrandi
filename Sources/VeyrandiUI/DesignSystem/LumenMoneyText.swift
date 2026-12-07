@@ -68,53 +68,6 @@ public enum LumenFigureParts {
         }
     }
 
-    struct LumenTimeText: View {
-        let value: NativeLifeTimeValue
-        var size: LumenMoneyText.Size = .card
-        var estimated = false
-        var signed = true
-        @Environment(\.locale) private var locale
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-        var body: some View {
-            if !hidden { figure }
-        }
-
-        private var figure: some View {
-            let text = Localizer(locale: locale)
-            return Text(styled(text.lifeTime(value, signed: signed)))
-                .fittedLumenFigure()
-                .contentTransition(reduceMotion ? .identity : .numericText())
-                .accessibilityLabel(Text(verbatim: spoken(text)))
-        }
-
-        private func spoken(_ text: Localizer) -> String {
-            let long = text.lifeTimeLong(value, signed: signed)
-            return estimated ? text("About \(long)") : long
-        }
-
-        private func styled(_ short: String) -> AttributedString {
-            let (points, style, weight): (CGFloat, Font.TextStyle, Font.Weight) =
-                switch size {
-                case .hero: (60, .largeTitle, .bold)
-                case .card: (28, .title2, .semibold)
-                case .row: (17, .body, .semibold)
-                }
-            let minor = Lumen.figureFont((points * Lumen.minorScale).rounded(), weight: .medium, relativeTo: style)
-            let cut = short.lastIndex { $0 == " " || $0 == "\u{00A0}" } ?? short.endIndex
-            var figure = AttributedString(String(short[..<cut]))
-            figure.font = Lumen.figureFont(points, weight: weight, relativeTo: style)
-            var unit = AttributedString("\u{00A0}" + short[cut...].trimmingCharacters(in: .whitespacesAndNewlines))
-            unit.font = minor
-            unit.foregroundColor = Lumen.secondaryInk
-            var lead = AttributedString(estimated ? "≈\u{00A0}" : "")
-            lead.font = minor
-            lead.foregroundColor = Lumen.secondaryInk
-            return lead + figure + unit
-        }
-    }
-
     struct LumenMoneyText: View {
         enum Size: Hashable {
             case hero
@@ -133,7 +86,7 @@ public enum LumenFigureParts {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
-            if let time = time.map({ Localizer(locale: locale).estimate($0, if: estimated) }), !hidden {
+            if let time = time, !hidden {
                 Text(styled(timeParts(time.shown)))
                     .fittedLumenFigure()
                     .accessibilityLabel(Text(verbatim: time.spoken))

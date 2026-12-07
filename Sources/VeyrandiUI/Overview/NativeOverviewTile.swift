@@ -199,9 +199,10 @@
         }
 
         private var weekTimes: WeekTimes? {
-            guard kind == .week, snapshot.week.total != nil, let basis = figures.basis else { return nil }
+            guard kind == .week, snapshot.week.total != nil, figures.showsTime else { return nil }
             return Self.weekTimes(
-                basis.expense(snapshot.week.life), basis.expense(snapshot.week.previousLife),
+                figures.measure { $0.expense(snapshot.week.life) },
+                figures.measure { $0.expense(snapshot.week.previousLife) },
                 total: snapshot.week.total?.value, change: snapshot.week.change?.value, figures: figures)
         }
 
@@ -220,9 +221,9 @@
             }
         }
 
-        var topSpending: (category: NativeOverviewCategory, time: NativeLifeTimeValue?)? {
+        var topSpending: (category: NativeOverviewCategory, time: FigureTime?)? {
             let money = snapshot.week.categories
-            if let flow = figures.basis?.expense(snapshot.week.life),
+            if let flow = figures.measure({ $0.expense(snapshot.week.life) }),
                 let top = figures.ranked(money, hours: money.map { $0.hours(in: flow.categories, among: money) })?.first
             {
                 return (top.category, top.time)
@@ -234,10 +235,7 @@
             guard kind == .topSpending, let top = topSpending, let time = top.time, !top.category.isOther else {
                 return nil
             }
-            return figures.text(
-                FigureEntry(
-                    hours: time.hours, money: top.category.amount.value, as: .cost,
-                    estimated: top.category.isEstimated))
+            return time.text
         }
 
         private var emptySentence: LocalizedStringKey? {

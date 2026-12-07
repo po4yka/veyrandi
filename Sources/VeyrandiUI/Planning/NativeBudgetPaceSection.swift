@@ -181,7 +181,7 @@
             _ day: NativeBudgetPace.Day
         ) -> (spent: (shown: String, spoken: String), total: (shown: String, spoken: String))? {
             guard let today = NativeFinancialDay.current(referenceDate),
-                let time = figures.basis.flatMap({ pace.shownTime(in: $0, today: today, after: day) }),
+                let time = figures.measure({ pace.shownTime(in: $0, today: today, after: day) }),
                 let texts = figures.texts([
                     FigureEntry(
                         hours: time.spending, money: day.spending.value, as: .level,

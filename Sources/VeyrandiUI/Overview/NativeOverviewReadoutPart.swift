@@ -69,7 +69,7 @@
         }
 
         private var marked: (shown: String, spoken: String)? {
-            time.map { Localizer(locale: locale).estimate($0, if: estimated) }
+            time
         }
 
         private var spoken: String {

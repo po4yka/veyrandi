@@ -268,7 +268,7 @@
         }
 
         var timeInput: NativeOverviewDailyTime.Input {
-            .init(days: snapshot.days, basis: figures.basis)
+            .init(days: snapshot.days, figures: figures)
         }
 
         var currentTime: NativeOverviewDailyTime? {
@@ -276,8 +276,7 @@
         }
 
         var chartFigures: FigureRenderer {
-            currentTime == nil
-                ? FigureRenderer(selected: false, lifeTime: nil, hidden: hidden, locale: locale) : figures
+            currentTime == nil ? figures.inMoney : figures
         }
 
         func plotted(_ day: NativeOverviewDay) -> Double {

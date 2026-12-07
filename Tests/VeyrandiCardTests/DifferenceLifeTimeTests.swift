@@ -5,8 +5,15 @@ import VeyrandiApplication
 import VeyrandiCore
 @testable import VeyrandiUI
 
-private func time(_ hours: String) throws -> NativeLifeTimeValue {
-    try NativeLifeTimeValue(hours: ExactRational(ExactDecimal(hours)))
+private func time(
+    _ hours: String, _ meaning: NativeFigure.Meaning = .level, estimated: Bool = false,
+    locale: Locale = Fixture.english
+) throws -> FigureTime {
+    let basis = try #require(NativeLifeTime(settings: .init(payPerHour: Fixture.eur("20")), jobs: [], rates: nil))
+    let value = try ExactRational(ExactDecimal(hours))
+    let figures = FigureRenderer(selected: true, lifeTime: basis, hidden: false, locale: locale)
+    let entry = FigureEntry(hours: value, money: value, as: meaning, estimated: estimated)
+    return try #require(figures.times([entry])?.first)
 }
 
 private func totals(
@@ -30,18 +37,19 @@ private func content(_ totals: DifferenceTotals, hidden: Bool = false, locale: L
 
 @Suite("Difference card in the life-time unit")
 struct DifferenceLifeTimeTests {
-    private func housing() throws -> DifferenceTotals {
+    private func housing(locale: Locale = Fixture.english) throws -> DifferenceTotals {
         try totals(
             income: "200.00", expense: "100.00",
             life: .init(
-                income: time("10"), expense: time("5"), difference: time("5"),
-                largest: [.init(chip: Fixture.housing, value: try time("4"))]))
+                income: time("10", locale: locale), expense: time("5", locale: locale),
+                difference: time("5", .change, locale: locale),
+                largest: [.init(chip: Fixture.housing, value: try time("4", locale: locale))]))
     }
 
     @Test("Income of 10 hours and expenses of 5 hours give a positive Difference of 5 hours")
     func difference() throws {
         let content = try content(housing())
-        #expect(try content.hero == .time(time("5")))
+        #expect(try content.hero == .time(time("5", .change)))
         #expect(content.accessibilityLabel.hasPrefix("Difference, +5 hours, "))
     }
 
@@ -73,14 +81,15 @@ struct DifferenceLifeTimeTests {
         #expect(content.chip == nil)
         #expect(!content.text.contains("hours"))
         #expect(!content.accessibilityLabel.contains("hours"))
-        #expect(content.sentences.allSatisfy { $0.form != "lifeFlow-true-true-[false, false]" })
+        #expect(content.sentences.allSatisfy { $0.form != "lifeFlow-true-true" })
     }
 
     @Test("Zero shows zero hours with no sign")
     func zero() throws {
-        let life = DifferenceTotals.Life(income: try time("5"), expense: try time("5"), difference: try time("0"))
+        let life = DifferenceTotals.Life(
+            income: try time("5"), expense: try time("5"), difference: try time("0", .change))
         let content = try content(totals(income: "100.00", expense: "100.00", life: life))
-        #expect(try content.hero == .time(time("0")))
+        #expect(try content.hero == .time(time("0", .change)))
         #expect(content.accessibilityLabel.hasPrefix("Difference, 0 hours, "))
     }
 
@@ -109,18 +118,21 @@ struct DifferenceLifeTimeTests {
         let estimated = try content(
             totals(
                 income: "200.00", expense: "100.00",
-                life: .init(income: time("10"), expense: time("5"), difference: time("5")), estimatedExpense: true))
-        let form = "You earned the equivalent of 10 hours and spent an estimated 5 hours of your life."
+                life: .init(
+                    income: time("10"), expense: time("5", estimated: true),
+                    difference: time("5", .change, estimated: true)),
+                estimatedExpense: true))
+        let form = "You earned the equivalent of 10 hours and spent about 5 hours of your life."
         #expect(estimated.text.hasPrefix(form))
         let incomeOnly = try content(
             totals(
                 income: "200.00", expense: nil,
-                life: .init(income: time("10"), expense: time("0"), difference: time("10"))))
+                life: .init(income: time("10"), expense: time("0"), difference: time("10", .change))))
         #expect(incomeOnly.text == "You earned the equivalent of 10 hours and recorded no expense.")
         let expenseOnly = try content(
             totals(
                 income: nil, expense: "1200.00",
-                life: .init(income: time("0"), expense: time("60"), difference: time("-60"))))
+                life: .init(income: time("0"), expense: time("60"), difference: time("-60", .change))))
         #expect(expenseOnly.text.hasPrefix("You recorded no income and spent 2.5 days of your life."))
         #expect(expenseOnly.accessibilityLabel.hasPrefix("Difference, \u{2212}2.5 days, "))
     }
@@ -139,7 +151,7 @@ struct DifferenceLifeTimeTests {
 
     @Test("The Russian summary keeps the value after a dash")
     func russian() throws {
-        let content = try content(housing(), locale: Fixture.russian)
+        let content = try content(housing(locale: Fixture.russian), locale: Fixture.russian)
         #expect(
             content.text.hasPrefix(
                 "Доход в пересчёте на время\u{00A0}— 10\u{00A0}часов, потрачено\u{00A0}— 5\u{00A0}часов вашей жизни."))
@@ -149,17 +161,22 @@ struct DifferenceLifeTimeTests {
 
     @Test("Russian shows zero with no sign, a negative Difference with a minus, and the hidden form")
     func russianStates() throws {
-        let zero = DifferenceTotals.Life(income: try time("5"), expense: try time("5"), difference: try time("0"))
+        let russian = Fixture.russian
+        let zero = DifferenceTotals.Life(
+            income: try time("5", locale: russian), expense: try time("5", locale: russian),
+            difference: try time("0", .change, locale: russian))
         let even = try content(totals(income: "100.00", expense: "100.00", life: zero), locale: Fixture.russian)
         #expect(even.accessibilityLabel.hasPrefix("Разница, 0\u{00A0}часов, "))
         let spent = try content(
             totals(
                 income: nil, expense: "1200.00",
-                life: .init(income: time("0"), expense: time("60"), difference: time("-60"))),
+                life: .init(
+                    income: time("0", locale: russian), expense: time("60", locale: russian),
+                    difference: time("-60", .change, locale: russian))),
             locale: Fixture.russian)
         #expect(spent.accessibilityLabel.hasPrefix("Разница, \u{2212}2,5\u{00A0}дня, "))
         #expect(spent.text.hasPrefix("Доходов не учтено; потрачено\u{00A0}— 2,5\u{00A0}дня вашей жизни."))
-        let masked = try content(housing(), hidden: true, locale: Fixture.russian)
+        let masked = try content(housing(locale: russian), hidden: true, locale: Fixture.russian)
         #expect(masked.hero == .hidden(Fixture.euro))
         for fragment in ["час", "дн", "Housing", "стоило"] {
             #expect(!masked.accessibilityLabel.contains(fragment))
@@ -168,14 +185,13 @@ struct DifferenceLifeTimeTests {
 
     @Test("Income, expenses and credits have the correct unit and sign on screen and in VoiceOver")
     func rowUnits() throws {
-        let local = Localizer(locale: Fixture.english)
-        let income = try local.figure(time("0.75"), as: .income)
+        let income = try time("0.75", .income)
         #expect(income.shown == "equivalent of +45 min")
         #expect(income.spoken == "equivalent of +45 minutes")
-        let cost = try local.figure(time("-30.5"), as: .cost)
+        let cost = try time("-30.5", .cost)
         #expect(cost.shown == "30.5 h")
         #expect(cost.spoken == "30.5 hours")
-        let credit = try local.figure(time("60"), as: .change)
+        let credit = try time("60", .change)
         #expect(credit.shown == "+2.5 d")
         #expect(credit.spoken == "+2.5 days")
     }
@@ -187,7 +203,9 @@ struct DifferenceLifeTimeTests {
             ("48", "2 дня вашей жизни"), ("60", "2,5 дня вашей жизни"),
         ])
     func russianCostDetail(hours: String, expected: String) throws {
-        let result = try Localizer(locale: Fixture.russian).lifeOfYours(time(hours))
+        let basis = try #require(NativeLifeTime(settings: .init(payPerHour: Fixture.eur("20")), jobs: [], rates: nil))
+        let figures = FigureRenderer(selected: true, lifeTime: basis, hidden: false, locale: Fixture.russian)
+        let result = try #require(figures.life(hours: ExactRational(ExactDecimal(hours))))
         #expect(result.replacingOccurrences(of: "\u{00a0}", with: " ") == expected)
     }
 
@@ -216,17 +234,24 @@ struct DifferenceLifeTimeTests {
         @MainActor @Test func estimateShowsOnlyThePresentSideInBothLanguages() throws {
             let income = try totals(
                 income: "15", expense: nil,
-                life: .init(income: time("0.75"), expense: time("0"), difference: time("0.75")), estimatedIncome: true)
+                life: .init(
+                    income: time("0.75", estimated: true), expense: time("0"),
+                    difference: time("0.75", .change)),
+                estimatedIncome: true)
             try checkRender(
                 income, name: "estimated-time-income", hero: "+45 min", spokenHero: "+45 minutes",
-                phrases: ["equivalent of an estimated 45 minutes", "recorded no expense"])
+                phrases: ["45 minutes", "recorded no expense"])
             let expense = try totals(
                 income: nil, expense: "1200",
-                life: .init(income: time("0"), expense: time("60"), difference: time("-60")), estimatedExpense: true)
+                life: .init(
+                    income: time("0", locale: Fixture.russian),
+                    expense: time("60", estimated: true, locale: Fixture.russian),
+                    difference: time("-60", .change, locale: Fixture.russian)),
+                estimatedExpense: true)
             try checkRender(
                 expense, name: "estimated-time-expense-ru", locale: Fixture.russian,
                 hero: "−2,5 дн.", spokenHero: "−2,5\u{00a0}дня",
-                phrases: ["Доходов не учтено", "примерно 2,5 дня вашей жизни"])
+                phrases: ["Доходов не учтено", "2,5 дня вашей жизни"])
         }
 
         @MainActor @Test func unavailableIncomeKeepsTheExpenseTimeAndCategoryVisibleAndSpoken() throws {
@@ -250,14 +275,15 @@ struct DifferenceLifeTimeTests {
                 let data = try totals(
                     income: "400", expense: String(expense * 20),
                     life: .init(
-                        income: time("20"), expense: time(String(expense)), difference: time(String(20 - expense)),
+                        income: time("20", estimated: true), expense: time(String(expense), estimated: count == 3),
+                        difference: time(String(20 - expense), .change, estimated: true),
                         largest: leaders.prefix(count).map { .init(chip: $0, value: fourHours) }),
                     estimatedIncome: true, estimatedExpense: count == 3)
                 let names = count == 2 ? "Housing and Groceries" : "3 categories"
-                let qualifier = count == 2 ? "spent 8 hours" : "spent an estimated 12 hours"
+                let qualifier = count == 2 ? "spent 8 hours" : "12 hours of your life"
                 try checkRender(
                     data, name: "time-tie-\(count)", hero: "+\(20 - expense) h", spokenHero: "+\(20 - expense) hours",
-                    phrases: ["equivalent of an estimated 20 hours", qualifier, names, "4 hours each"])
+                    phrases: ["equivalent of", "20 hours", qualifier, names, "4 hours each"])
             }
         }
     #endif

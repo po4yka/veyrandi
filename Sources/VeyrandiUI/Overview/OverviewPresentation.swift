@@ -131,7 +131,7 @@
 
     private extension OverviewAmount {
         var marked: (shown: String, spoken: String)? {
-            time.map { Localizer(locale: locale).estimate($0, if: estimated) }
+            time
         }
 
         var spoken: String {

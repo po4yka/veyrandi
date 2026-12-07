@@ -20,9 +20,8 @@
         let month: ExactRational?
         let handled: ExactRational?
         let stillToCome: ExactRational?
-        let costTotal: ExactRational?
         let forecast: ExactRational?
-        let costShares: [EntityID<Subscription>: Int]?
+        let costRows: [EntityID<Subscription>: ExactRational]
     }
 
     struct NativePlannedCalendarRequest: Sendable {
@@ -63,19 +62,10 @@
             hours(items.compactMap { item in item.amount.map { ($0, item.date) } })
         }
 
-        private func shares(_ rows: [NativeSubscriptionMonthCostRow]) -> [EntityID<Subscription>: Int]? {
-            let values = rows.compactMap { hours([($0.amount, $0.date)]) }
-            let allocated: [ExactDecimal]?
-            do {
-                allocated = values.count == rows.count ? try NativeOverviewShares.allocate(values, scale: 0) : nil
-            } catch {
-                NativeFailureLog.record("calendar cost shares", error)
-                return nil
+        private func rowHours(_ rows: [NativeSubscriptionMonthCostRow]) -> [EntityID<Subscription>: ExactRational] {
+            rows.reduce(into: [:]) { result, row in
+                result[row.id] = hours(row.charges.map { ($0.amount, $0.date) })
             }
-            guard let percents = allocated else { return nil }
-            let counts = percents.compactMap { Int($0.canonicalString) }
-            guard counts.count == rows.count else { return nil }
-            return Dictionary(zip(rows.map(\.id), counts)) { first, _ in first }
         }
 
         func calculate() throws -> NativePlannedCalendarData {
@@ -90,9 +80,8 @@
             let pending = items.filter { !$0.isHandled(asOf: today) }
             let summed = NativePlannedHours(
                 month: hours(items), handled: hours(handled), stillToCome: hours(pending),
-                costTotal: hours(cost.rows.map { ($0.amount, $0.date) }),
                 forecast: hours(plan.months.flatMap(\.charges).map { ($0.amount, $0.date) }),
-                costShares: shares(cost.rows))
+                costRows: rowHours(cost.rows + cost.otherCurrency))
             return .init(
                 today: today, items: items,
                 month: try NativePlannedCalendar.month(month, items: items, firstWeekday: firstWeekday),

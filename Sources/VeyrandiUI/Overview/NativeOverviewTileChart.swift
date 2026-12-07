@@ -60,12 +60,12 @@
 
         private var ranks: [LumenTileRank] {
             let money = snapshot.week.categories
-            let life = figures.basis.map { $0.expense(snapshot.week.life)?.categories ?? [:] }
+            let life = figures.measure { $0.expense(snapshot.week.life)?.categories ?? [:] }
             let ranked = life.flatMap { life in
                 figures.ranked(money, hours: money.map { $0.hours(in: life, among: money) })?.map(\.category)
             }
             let shown = ranked ?? money
-            let percents = life == nil || (ranked != nil && shown.allSatisfy { $0.compactPercent != nil })
+            let percents = ranked == nil || shown.allSatisfy { $0.compactPercent != nil }
             return shown.prefix(4).enumerated().map { index, category in
                 let percent = percents ? category.compactPercent : nil
                 return LumenTileRank(

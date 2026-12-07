@@ -15,15 +15,16 @@
             LumenList {
                 if !hidden { Section { filterBar } }
                 if let report = session.categoriesReport {
-                    let life = figures.basis?.expense(report.life)
+                    let life = figures.measure { $0.expense(report.life) }
+                    let total = totalTime(life, report: report)
                     Section {
                         Text(verbatim: OverviewPresentation.period(report.covered, locale: locale))
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                         if report.holdsImported { NativeImportedHistoryLine() }
-                        if figures.basis != nil { lifeTotal(life, report: report) }
+                        if figures.showsTime { lifeTotal(total, report: report) }
                         NativeOverviewCategoryBreakdown(
                             categories: report.categories, fullList: true,
-                            life: figures.basis == nil ? nil : life?.categories ?? [:], figures: figures
+                            life: total == nil ? nil : life?.categories ?? [:], figures: figures
                         ) {
                             .analytics(.categoryRecords(categoryID: $0.categoryID?.rawValue, filtered: true))
                         }
@@ -96,16 +97,21 @@
             }
         }
 
-        private func lifeTotal(_ life: NativeLifeTimeFlow?, report: NativeAnalyticsReport) -> some View {
-            let estimated = report.estimate.expense
-            let entry = FigureEntry(
-                hours: life?.expense, money: report.expense?.value, as: .level, estimated: estimated)
-            return LabeledContent {
-                if let value = figures.values([entry])?.first {
-                    LumenTimeText(value: value, size: .row, estimated: estimated, signed: false)
-                } else {
-                    LumenMoneyText(money: OverviewPresentation.money(report.expense), size: .row, estimated: estimated)
-                }
+        private func totalTime(
+            _ life: NativeLifeTimeFlow?, report: NativeAnalyticsReport
+        ) -> (shown: String, spoken: String)? {
+            guard let life, figures.breakdown(report.categories, life: life.categories) != nil else { return nil }
+            return figures.text(
+                FigureEntry(
+                    hours: life.expense, money: report.expense?.value, as: .level,
+                    estimated: report.estimate.expense))
+        }
+
+        private func lifeTotal(_ time: (shown: String, spoken: String)?, report: NativeAnalyticsReport) -> some View {
+            LabeledContent {
+                LumenMoneyText(
+                    money: OverviewPresentation.money(report.expense), size: .row, estimated: report.estimate.expense,
+                    time: time)
             } label: {
                 Text.shell("Expense")
             }

@@ -274,15 +274,15 @@
             _ trip: NativeOverviewTrip, _ projection: NativeOverviewTripProjection?, referenceDate: Date?
         ) -> (limit: ExactRational, spent: ExactRational)? {
             let budget = trip.definition.budget
-            guard let basis, let life = projection?.life, life.expenseComplete,
+            guard let life = projection?.life, life.expenseComplete,
                 let spent = projection?.spent?.money, let money = budget.subtractingIfAvailable(spent),
                 let today = NativeFinancialDay.current(referenceDate)
             else { return nil }
             let day = min(today, trip.definition.dates.end)
-            let hours = basis.flow(life.parts).expense
-            let left = NativeLifeTime.difference(basis.value(of: budget, on: day)?.hours, hours)
+            let hours = self.hours(spent: life.parts)
+            let left = NativeLifeTime.difference(self.hours(budget, on: day), hours)
             guard
-                let values = values(
+                let values = times(
                     [
                         FigureEntry(budget, on: day, as: .cost),
                         FigureEntry(hours: hours, money: ExactRational(spent.amount), as: .level),

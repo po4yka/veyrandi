@@ -70,13 +70,14 @@
         let addRate: (NativeMissingRate) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
 
         var body: some View {
             Section {
                 row("Envelope after") { envelope }
                 row("Daily allowance after") { allowance }
                 row("Time") { hours }
-                if case .value(let value) = check.workHours, NativeLifeTimeValue.shown(value) != nil {
+                if case .value(let value) = check.workHours, figures.life(hours: value) != nil {
                     NativeLifeShareText(hours: value)
                 }
                 row("Goal delay") { goalDelay }
@@ -223,8 +224,8 @@
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else {
-                    if let time = NativeLifeTimeValue.shown(value) {
-                        Text(verbatim: Localizer(locale: locale).lifeOfYours(time))
+                    if let time = figures.life(hours: value) {
+                        Text(verbatim: time)
                     }
                 }
             case .unavailable(let reason): gap(reason)

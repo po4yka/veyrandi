@@ -81,7 +81,7 @@
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
 
         private func time(over: Bool) -> (spent: ExactRational, left: ExactRational)? {
-            figures.basis.flatMap {
+            figures.measure {
                 NativeChallenges.time(challenge, ledger: read.ledger, today: today, over: over, in: $0)
             }
         }

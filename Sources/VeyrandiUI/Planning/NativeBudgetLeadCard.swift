@@ -55,9 +55,10 @@
         @Figures private var figures
 
         private var timeLeft: ExactRational? {
-            guard let basis = figures.basis else { return nil }
-            guard let day else { return lead.pace.shownTime(in: basis, today: lead.through)?.left }
-            return lead.pace.shownTime(in: basis, today: lead.through, after: day)?.left
+            figures.measure { basis in
+                guard let day else { return lead.pace.shownTime(in: basis, today: lead.through)?.left }
+                return lead.pace.shownTime(in: basis, today: lead.through, after: day)?.left
+            }
         }
         private var isOver: Bool { day?.isOver ?? (lead.remaining == nil) }
         private var figure: NativeBudgetFigure? {
@@ -133,7 +134,7 @@
 
         private var times: (even: ExactRational, ahead: ExactRational?)? {
             guard let today = pace.today else { return nil }
-            return figures.basis.flatMap { pace.evenTime(in: $0, today: today) }
+            return figures.measure { pace.evenTime(in: $0, today: today) }
         }
 
         private func evenText(_ amount: NativeBudgetFigure) -> some View {

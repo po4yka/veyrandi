@@ -20,7 +20,7 @@
                             Text.shell("Amounts are hidden")
                         } else {
                             let sentence = NativeAnalyticsText.sentence(
-                                comparison, change: hours?.totals(figures)?[2], locale: locale)
+                                comparison, change: hours?.totals[2], locale: locale)
                             Text(verbatim: sentence.shown).accessibilityLabel(Text(verbatim: sentence.spoken))
                             if let largest = comparison.contributions.first,
                                 let money = OverviewPresentation.money(largest.change)
@@ -28,7 +28,7 @@
                                 let name = largest.name ?? Localizer(locale: locale)("Uncategorized")
                                 let amount = NativeAnalyticsText.amount(
                                     money, estimated: largest.isEstimated, signed: true, locale: locale)
-                                let time = hours?.contribution(largest, figures)?[2]
+                                let time = hours?.contribution(largest)?[2].text
                                 let change = time ?? (shown: amount, spoken: amount)
                                 Text(verbatim: "\(name) \(change.shown)")
                                     .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
@@ -112,7 +112,7 @@
 
         private var difference: String? {
             guard !hidden, let report else { return nil }
-            if let time = NativeAnalyticsHours.of(report, figures.basis)?.texts(
+            if let time = NativeAnalyticsHours.of(report, figures)?.texts(
                 figures, money: (report.income, report.expense, report.difference), estimated: report.estimate)?[2]
             {
                 return time.shown
@@ -127,16 +127,12 @@
                 let money = OverviewPresentation.money(first.amount)
             else { return nil }
             let text = Localizer(locale: locale)
-            if let hours = NativeAnalyticsHours.of(report, figures.basis),
+            if let hours = NativeAnalyticsHours.of(report, figures),
                 let top = figures.ranked(
                     report.categories, hours: report.categories.map { $0.hours(in: hours.categories, among: []) }
-                )?.first,
-                let time = figures.text(
-                    FigureEntry(
-                        hours: top.time.hours, money: top.category.amount.value, as: .level,
-                        estimated: top.category.isEstimated))
+                )?.first
             {
-                return "\(top.category.name ?? text("Uncategorized")) \(time.shown)"
+                return "\(top.category.name ?? text("Uncategorized")) \(top.time.shown)"
             }
             let name = first.name ?? text("Uncategorized")
             return "\(name) \(NativeAnalyticsText.amount(money, estimated: first.isEstimated, locale: locale))"

@@ -10,19 +10,14 @@
         @Figures private var figures
 
         var body: some View {
-            if let lifeTime = figures.available,
-                let record = record(using: lifeTime),
-                !record.lines.isEmpty
-            {
+            if let record = figures.measureLife({ record(using: $0) }), !record.lines.isEmpty {
                 Section {
                     ForEach(record.lines) { line in
                         switch line.time {
                         case .success(let value):
-                            if figures.selected {
+                            if figures.showsTime {
                                 amountRow(line.amount, signed: true)
-                            } else if !line.expense {
-                                let text = Localizer(locale: locale).figure(
-                                    value, as: line.income ? .income : .change)
+                            } else if !line.expense, let text = lineTime(line, hours: value.hours) {
                                 LabeledContent {
                                     Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
                                 } label: {
@@ -35,9 +30,9 @@
                     }
                     switch record.cost {
                     case .success(let value)?:
-                        if !figures.selected {
+                        if !figures.showsTime, let text = figures.life(hours: value.hours) {
                             LabeledContent {
-                                Text(verbatim: Localizer(locale: locale).lifeOfYours(value)).monospacedDigit()
+                                Text(verbatim: text).monospacedDigit()
                             } label: {
                                 Text.shell("Time")
                             }
@@ -64,6 +59,14 @@
                 NativeFailureLog.record("transaction detail time", error)
                 return nil
             }
+        }
+
+        private func lineTime(_ line: NativeLifeTimeRecord.Line, hours: ExactRational) -> (
+            shown: String, spoken: String
+        )? {
+            let entry = FigureEntry(
+                hours: hours, money: ExactRational(line.amount.amount), as: line.income ? .income : .change)
+            return figures.lifeTimes([entry])?.first?.text
         }
 
         private func gapRow(_ gap: LifeTimeGap) -> some View {

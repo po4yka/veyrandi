@@ -182,8 +182,7 @@
                     money: money, size: surface == .lead ? .hero : .card, signed: true,
                     estimated: content.state == .estimate)
             case .time(let value):
-                LumenTimeText(
-                    value: value, size: surface == .lead ? .hero : .card, estimated: content.state == .estimate)
+                LumenMoneyText(money: nil, size: surface == .lead ? .hero : .card, time: value.text)
             case .hidden(let currency):
                 LumenMoneyText(money: nil, currency: currency, size: surface == .lead ? .hero : .card)
             case .word(let word):

@@ -41,7 +41,7 @@
 
         @ViewBuilder private func figures(_ scope: NativeAnalyticsScope, today: FinancialDate) -> some View {
             if let report = session.report {
-                let block = NativeAnalyticsHours.of(report, figures.basis)?
+                let block = NativeAnalyticsHours.of(report, figures)?
                     .spectrum(
                         report.categories, total: report.expense, estimated: report.estimate.expense, figures)
                 VStack(alignment: .leading, spacing: 4) {
@@ -99,9 +99,7 @@
         }
 
         private var groups: [NativeOverviewCategory] {
-            let groups = Self.groups(categories)
-            guard let order = block?.order, order.count == groups.count else { return groups }
-            return order.compactMap { key in groups.first { $0.selectionKey == key } }
+            block?.groups ?? Self.groups(categories)
         }
 
         private var state: LumenSpectrumState {
@@ -166,52 +164,46 @@
     }
 
     struct NativeAnalyticsWeekHours {
-        let comparison: NativeAnalyticsWeekComparison
-        let first: NativeLifeTimeFlow
-        let second: NativeLifeTimeFlow
+        let totals: [FigureTime]
+        private let rows: [NativeAnalyticsContribution: [FigureTime]]
 
         static func of(_ comparison: NativeAnalyticsWeekComparison, _ figures: FigureRenderer) -> Self? {
-            guard let first = figures.basis?.expense(comparison.firstLife),
-                let second = figures.basis?.expense(comparison.secondLife)
+            guard
+                let flows = figures.measure({ basis in
+                    basis.expense(comparison.firstLife).flatMap { first in
+                        basis.expense(comparison.secondLife).map { (first, $0) }
+                    }
+                })
             else { return nil }
-            return .init(comparison: comparison, first: first, second: second)
-        }
-
-        private var totalEntries: [FigureEntry] {
-            [
+            let (first, second) = flows
+            let estimated = comparison.isEstimated
+            var entries = [
+                FigureEntry(hours: first.expense, money: comparison.firstTotal.value, as: .level, estimated: estimated),
                 FigureEntry(
-                    hours: first.expense, money: comparison.firstTotal.value, as: .level,
-                    estimated: comparison.isEstimated),
-                FigureEntry(
-                    hours: second.expense, money: comparison.secondTotal.value, as: .level,
-                    estimated: comparison.isEstimated),
+                    hours: second.expense, money: comparison.secondTotal.value, as: .level, estimated: estimated),
                 FigureEntry(
                     hours: NativeLifeTime.difference(second.expense, first.expense), money: comparison.change.value,
-                    as: .cost, estimated: comparison.isEstimated),
+                    as: .cost, estimated: estimated, phrase: true),
             ]
+            for row in comparison.contributions {
+                let before = first.categories[row.categoryID] ?? .zero
+                let after = second.categories[row.categoryID] ?? .zero
+                entries += [
+                    FigureEntry(hours: before, money: row.first.value, as: .level, estimated: row.isEstimated),
+                    FigureEntry(hours: after, money: row.second.value, as: .level, estimated: row.isEstimated),
+                    FigureEntry(
+                        hours: NativeLifeTime.difference(after, before), money: row.change.value, as: .change,
+                        estimated: row.isEstimated),
+                ]
+            }
+            guard let times = figures.times(entries) else { return nil }
+            let rows = comparison.contributions.enumerated().map { index, row in
+                (row, Array(times[(3 + index * 3)..<(6 + index * 3)]))
+            }
+            return .init(totals: Array(times.prefix(3)), rows: Dictionary(rows) { first, _ in first })
         }
 
-        func totals(_ figures: FigureRenderer) -> [NativeLifeTimeValue]? {
-            figures.values(totalEntries)
-        }
-
-        func totalTexts(_ figures: FigureRenderer) -> [(shown: String, spoken: String)]? {
-            figures.texts(totalEntries)
-        }
-
-        func contribution(
-            _ row: NativeAnalyticsContribution, _ figures: FigureRenderer
-        ) -> [(shown: String, spoken: String)]? {
-            let before = first.categories[row.categoryID] ?? .zero
-            let after = second.categories[row.categoryID] ?? .zero
-            return figures.texts([
-                FigureEntry(hours: before, money: row.first.value, as: .level, estimated: row.isEstimated),
-                FigureEntry(hours: after, money: row.second.value, as: .level, estimated: row.isEstimated),
-                FigureEntry(
-                    hours: NativeLifeTime.difference(after, before), money: row.change.value, as: .change,
-                    estimated: row.isEstimated),
-            ])
-        }
+        func contribution(_ row: NativeAnalyticsContribution) -> [FigureTime]? { rows[row] }
     }
 
     enum NativeAnalyticsText {
@@ -243,7 +235,7 @@
         }
 
         static func sentence(
-            _ comparison: NativeAnalyticsWeekComparison, change time: NativeLifeTimeValue?, locale: Locale
+            _ comparison: NativeAnalyticsWeekComparison, change time: FigureTime?, locale: Locale
         ) -> (shown: String, spoken: String) {
             let localizer = Localizer(locale: locale)
             let first = OverviewPresentation.period(comparison.first, locale: locale)
@@ -257,14 +249,14 @@
             let money =
                 OverviewPresentation.money(rose ? comparison.change : magnitude)
                 .map { localizer.money($0, signed: false) } ?? ""
-            let value = time.map { localizer.figure($0, as: .cost) } ?? (shown: money, spoken: money)
             let text = { (amount: String) in
                 rose
                     ? localizer("Expense rose \(amount) from \(first) to \(second).")
                     : localizer("Expense fell \(amount) from \(first) to \(second).")
             }
-            guard comparison.isEstimated else { return (text(value.shown), text(value.spoken)) }
-            return (text("≈\u{00A0}" + value.shown), text(localizer("life.about \(value.spoken)")))
+            if let time { return (text(time.shown), text(time.spoken)) }
+            guard comparison.isEstimated else { return (text(money), text(money)) }
+            return (text("≈\u{00A0}" + money), text(localizer("life.about \(money)")))
         }
     }
 

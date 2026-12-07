@@ -45,6 +45,16 @@ struct FigureRendererTests {
         .init(amount: "960", meaning: .level, locale: Fixture.english, shown: "2 d", spoken: "2 days"),
         .init(amount: "9600", meaning: .level, locale: Fixture.english, shown: "20 d", spoken: "20 days"),
         .init(amount: "1440", meaning: .cost, locale: Fixture.english, shown: "3 d", spoken: "3 days"),
+        .init(
+            amount: "-60", meaning: .income, locale: Fixture.english, shown: "equivalent of \u{2212}3 h",
+            spoken: "equivalent of \u{2212}3 hours"),
+        .init(
+            amount: "-60", meaning: .level, locale: Fixture.english, shown: "\u{2212}3 h",
+            spoken: "\u{2212}3 hours"),
+        .init(
+            amount: "-60", meaning: .change, locale: Fixture.english, shown: "\u{2212}3 h",
+            spoken: "\u{2212}3 hours"),
+        .init(amount: "0", meaning: .income, locale: Fixture.english, shown: "0 h", spoken: "0 hours"),
     ]
 
     private let day: FinancialDate
@@ -80,9 +90,10 @@ struct FigureRendererTests {
         #expect(renderer(selected: false).text(cost) == nil)
         #expect(renderer(basis: false).text(cost) == nil)
         #expect(renderer(hidden: true).text(cost) == nil)
-        #expect(renderer(hidden: true).available == nil)
-        #expect(renderer(selected: false).available != nil)
-        #expect(renderer(selected: false).basis == nil)
+        #expect(renderer(hidden: true).measureLife { $0 } == nil)
+        #expect(renderer(selected: false).measureLife { $0 } != nil)
+        #expect(renderer(selected: false).measure { $0 } == nil)
+        #expect(!renderer(selected: false).showsTime)
     }
 
     @Test("A goal block shows its target and savings in time, and money when one figure has no equivalent")
@@ -98,8 +109,8 @@ struct FigureRendererTests {
     func blockFallback() throws {
         let foreign = try figure("-50", currency: .usd)
         #expect(renderer().text(foreign) == nil)
-        #expect(try renderer().values([figure("1200", .level), figure("-480")])?.count == 2)
-        #expect(try renderer().values([figure("1200", .level), foreign, figure("-480")]) == nil)
+        #expect(try renderer().times([figure("1200", .level), figure("-480")])?.count == 2)
+        #expect(try renderer().times([figure("1200", .level), foreign, figure("-480")]) == nil)
     }
 
     @Test("An estimated figure keeps its mark in time, shown and spoken")
@@ -111,8 +122,52 @@ struct FigureRendererTests {
         #expect(russian.shown == "\u{2248}\u{00A0}3 ч")
         #expect(russian.spoken == "Примерно 3\u{00A0}часа")
         #expect(try renderer().text(figure("60"))?.shown == "3 h")
-        let again = Localizer(locale: Fixture.english).estimate(english, if: true)
-        #expect(again.shown == english.shown && again.spoken == english.spoken)
         #expect(try renderer(hidden: true).text(figure("60", estimated: true)) == nil)
+    }
+
+    @Test("Inside a phrase the estimate is lowercase, an estimated income keeps its equivalent, and a zero has no mark")
+    func estimateWording() throws {
+        let entry = FigureEntry(try Money("60", currency: .eur), on: day, as: .cost, estimated: true, phrase: true)
+        let phrase = try #require(renderer().times([entry])?.first)
+        #expect(phrase.spoken == "about 3 hours")
+        #expect(phrase.phrase.spoken == "about 3 hours")
+        let income = try #require(renderer().text(figure("160", .income, estimated: true)))
+        #expect(income.shown == "\u{2248}\u{00A0}equivalent of +8 h")
+        #expect(income.spoken == "equivalent of about +8 hours")
+        let zero = try #require(renderer().text(figure("0", .level, estimated: true)))
+        #expect(zero.shown == "0 h")
+        #expect(zero.spoken == "0 hours")
+    }
+
+    @Test("A value that shows as zero time while its money is not zero sends the block to money")
+    func roundedZero() throws {
+        #expect(try renderer().text(figure("0.10", .change)) == nil)
+        #expect(try renderer().times([figure("60"), figure("0.10", .change)]) == nil)
+        #expect(try renderer().text(figure("0", .change)) != nil)
+    }
+
+    @Test("A chart falls back to money as a whole")
+    func chartAndListFallback() throws {
+        #expect(try renderer().plot([figure("60"), figure("120")])?.map(\.hours) == [3, 6])
+        #expect(try renderer().plot([figure("60"), figure("-50", currency: .usd)]) == nil)
+        #expect(renderer().plot([])?.isEmpty == true)
+        #expect(renderer(selected: false).plot([]) == nil)
+    }
+
+    @Test("Rows rank by time, and a tie keeps the order of the money ranking in either input order")
+    func timeOrder() throws {
+        let times = try #require(renderer().times([figure("60"), figure("120"), figure("60.00")]))
+        #expect(try FigureRenderer.order(times) == [1, 0, 2])
+        #expect(try FigureRenderer.order(times.reversed()) == [1, 0, 2])
+        #expect(try FigureRenderer.order([]) == [])
+    }
+
+    @Test("Of your life texts need no selected unit but stay hidden with Hide amounts")
+    func lifeTexts() throws {
+        let three = ExactRational(try ExactDecimal("3"))
+        #expect(renderer(selected: false).life(hours: three) == "3 hours of your life")
+        #expect(renderer(hidden: true).life(hours: three) == nil)
+        let entry = try figure("60", .level)
+        #expect(renderer(selected: false).life(entry)?.shown == "3 hours of your life")
     }
 }

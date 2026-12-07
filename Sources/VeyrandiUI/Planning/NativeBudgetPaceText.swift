@@ -30,9 +30,11 @@
                     FigureEntry(hours: left, money: money, as: .cost, estimated: estimated, phrase: true))
             else { return nil }
             let localizer = Localizer(locale: figures.locale)
-            return left.isNegative
-                ? (localizer("Over \(text.shown)"), localizer("Over \(text.spoken)"))
-                : (localizer("\(text.shown) left"), localizer("\(text.spoken) left"))
+            let spoken = left.isNegative ? localizer("Over \(text.spoken)") : localizer("\(text.spoken) left")
+            return (
+                left.isNegative ? localizer("Over \(text.shown)") : localizer("\(text.shown) left"),
+                spoken.prefix(1).uppercased(with: figures.locale) + spoken.dropFirst()
+            )
         }
 
         static func signed(_ figure: NativeBudgetFigure?, over: Bool) -> ExactRational? {

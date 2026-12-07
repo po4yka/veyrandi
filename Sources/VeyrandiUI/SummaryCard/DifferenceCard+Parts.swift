@@ -58,7 +58,7 @@ struct DifferenceCardHero: View {
             case .value(let money):
                 HeroFigure(.amount(money), size: large ? .lead : .card)
             case .time(let value):
-                Text(verbatim: Localizer(locale: content.locale).lifeTime(value, signed: true))
+                Text(verbatim: value.shown)
                     .font(VeyrandiTypography.font(large ? .heroLead : .hero)).monospacedDigit()
                     .foregroundStyle(Color.primary)
                     .lineLimit(1)
@@ -133,13 +133,12 @@ extension DifferenceSentence {
         case .largest: "largest"
         case .tie: "tie"
         case .tieCount: "tieCount"
-        case .lifeFlow(let income, let expense, let estimated):
-            "lifeFlow-\(income != nil)-\(expense != nil)-\(estimated)"
+        case .lifeFlow(let income, let expense): "lifeFlow-\(income != nil)-\(expense != nil)"
         case .lifeLargest: "lifeLargest"
         case .lifeTie: "lifeTie"
         case .lifeTieCount: "lifeTieCount"
         case .reflection: "reflection"
-        case .lifeSide(_, let income, let estimated): "lifeSide-\(income)-\(estimated)"
+        case .lifeSide(_, let income): "lifeSide-\(income)"
         case .earned(let side): "earned-\(side.isEstimated)"
         case .spent(let side): "spent-\(side.isEstimated)"
         case .incomplete(let missing): "incomplete-\(missing.side)"

@@ -5,7 +5,7 @@
 
     extension NativeOverviewSnapshot {
         func differenceSummary(
-            hidden: Bool, locale: Locale, lifeTime: NativeLifeTime? = nil
+            hidden: Bool, locale: Locale, figures: FigureRenderer? = nil
         ) throws -> DifferenceSummary {
             let base = try NativeDifferenceProjection.summary(report, hidden: hidden)
             guard case let .loaded(totals) = base.phase, let reportValue = report.value else { return base }
@@ -13,6 +13,22 @@
             let future = query.period.start > query.today
             let covered = future ? query.period.end : min(query.period.end, query.today)
             let end = NativeFinancialDay.display(max(query.period.start, covered)) ?? base.period.end
+            let income: DifferenceTotals.Side? = totals.income.map {
+                .init(
+                    amount: $0.amount,
+                    isEstimated: $0.isEstimated
+                        || reportValue.rows.contains {
+                            $0.income && $0.original.currency != query.reportingCurrency
+                        } || OverviewPresentation.wasRounded(reportValue.totals.income))
+            }
+            let expense: DifferenceTotals.Side? = totals.expense.map {
+                .init(
+                    amount: $0.amount,
+                    isEstimated: $0.isEstimated
+                        || reportValue.rows.contains {
+                            ($0.expense || $0.refund) && $0.original.currency != query.reportingCurrency
+                        } || OverviewPresentation.wasRounded(reportValue.totals.netSpending))
+            }
             return .init(
                 period: .init(
                     start: base.period.start, end: end, calendar: base.period.calendar,
@@ -21,71 +37,59 @@
                 currency: base.currency, isHidden: hidden,
                 phase: .loaded(
                     .init(
-                        difference: totals.difference,
-                        income: totals.income.map {
-                            .init(
-                                amount: $0.amount,
-                                isEstimated: $0.isEstimated
-                                    || report.value?.rows.contains {
-                                        $0.income && $0.original.currency != query.reportingCurrency
-                                    } == true || OverviewPresentation.wasRounded(report.value?.totals.income))
-                        },
-                        expense: totals.expense.map {
-                            .init(
-                                amount: $0.amount,
-                                isEstimated: $0.isEstimated
-                                    || report.value?.rows.contains {
-                                        ($0.expense || $0.refund) && $0.original.currency != query.reportingCurrency
-                                    } == true || OverviewPresentation.wasRounded(report.value?.totals.netSpending))
-                        },
+                        difference: totals.difference, income: income, expense: expense,
                         largest: largest, missingRates: totals.missingRates,
-                        life: hidden ? nil : lifeTime.map { lifeTotals($0, report: reportValue, locale: locale) }
+                        life: hidden
+                            ? nil
+                            : figures.flatMap {
+                                lifeTotals($0, report: reportValue, income: income, expense: expense)
+                            }
                     )
                 )
             )
         }
 
-        private func lifeTotals(_ time: NativeLifeTime, report: FinancialReport, locale: Locale)
-            -> DifferenceTotals.Life
-        {
+        private func lifeTotals(
+            _ figures: FigureRenderer, report: FinancialReport, income: DifferenceTotals.Side?,
+            expense: DifferenceTotals.Side?
+        ) -> DifferenceTotals.Life? {
             let life = NativeLifeTimeReportParts(report: report)
-            let completeIncome = life.incomeComplete
-            let completeExpense = life.expenseComplete
-            let flow = time.flow(life.parts)
-            let figures = FigureRenderer(selected: true, lifeTime: time, hidden: false, locale: locale)
-            let values = figures.values([
-                FigureEntry(hours: completeIncome ? flow.income : nil, money: report.totals.income.value, as: .income),
-                FigureEntry(
-                    hours: completeExpense ? flow.expense : nil, money: report.totals.netSpending.value, as: .level),
-                FigureEntry(
-                    hours: completeIncome && completeExpense ? flow.difference : nil,
-                    money: report.totals.savings.value, as: .change),
-            ])
-            return .init(
-                income: values?[0], expense: values?[1], difference: values?[2],
-                largest: values == nil ? [] : lifeShares(flow, figures: figures),
-                categoryHours: values == nil ? [:] : flow.categories)
-        }
-
-        private func lifeShares(_ flow: NativeLifeTimeFlow, figures: FigureRenderer) -> [DifferenceTotals.LifeShare] {
-            let locale = figures.locale
-            let top = flow.largest
-            let shares = top.compactMap { id -> DifferenceTotals.LifeShare? in
-                guard let category = categories.first(where: { $0.categoryID == id && !$0.isOther }),
-                    let value = figures.values([
-                        FigureEntry(hours: flow.categories[id], money: category.amount.value, as: .level)
-                    ])?.first
-                else { return nil }
+            guard let flow = figures.measure({ $0.flow(life.parts) }) else { return nil }
+            let top = flow.largest.compactMap { id in
+                categories.first { $0.categoryID == id && !$0.isOther }.map { (id, $0) }
+            }
+            guard top.count == flow.largest.count else { return nil }
+            let estimated = income?.isEstimated == true || expense?.isEstimated == true
+            let entries =
+                [
+                    FigureEntry(
+                        hours: life.incomeComplete ? flow.income : nil, money: report.totals.income.value,
+                        as: .level, estimated: income?.isEstimated == true),
+                    FigureEntry(
+                        hours: life.expenseComplete ? flow.expense : nil, money: report.totals.netSpending.value,
+                        as: .level, estimated: expense?.isEstimated == true),
+                    FigureEntry(
+                        hours: life.incomeComplete && life.expenseComplete ? flow.difference : nil,
+                        money: report.totals.savings.value, as: .change, estimated: estimated),
+                ]
+                + top.map { id, category in
+                    FigureEntry(
+                        hours: flow.categories[id], money: category.amount.value, as: .level,
+                        estimated: category.isEstimated, phrase: true)
+                }
+            guard let times = figures.times(entries) else { return nil }
+            let shares = zip(top, times.dropFirst(3)).map { item, time in
+                let (id, category) = item
                 let kind: SummaryChip.Kind =
                     id.map { .category($0, color: OverviewColors.category(category)) } ?? .uncategorized
-                return .init(
-                    chip: .init(
-                        kind: kind, name: category.name ?? Localizer(locale: locale)("Uncategorized"),
-                        glyph: category.icon?.rawValue),
-                    value: value)
+                let name = category.name ?? figures.localizer("Uncategorized")
+                return DifferenceTotals.LifeShare(
+                    chip: .init(kind: kind, name: name, glyph: category.icon?.rawValue), value: time)
             }
-            guard shares.count == top.count else { return [] }
-            return shares.sorted { $0.chip.name.localizedStandardCompare($1.chip.name) == .orderedAscending }
+            return .init(
+                income: times[0], expense: times[1], difference: times[2],
+                largest: shares.sorted { $0.chip.name.localizedStandardCompare($1.chip.name) == .orderedAscending },
+                categoryHours: flow.categories)
         }
 
         private func largestShares(locale: Locale) -> [DifferenceTotals.Share] {

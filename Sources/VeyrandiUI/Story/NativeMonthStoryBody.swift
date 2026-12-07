@@ -34,7 +34,6 @@
         let story: NativeMonthStory
         var life: NativeMonthStoryLife?
         @Environment(\.locale) private var locale
-        @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.nativeAnalytics) private var analytics
         @Figures private var figures
         @Environment(ShellState.self) private var shell: ShellState?
@@ -68,7 +67,7 @@
             life?.hours.flatMap { hours in
                 figures.text(
                     FigureEntry(
-                        hours: hours.categories[top.categoryID], money: top.amount.value, as: .cost,
+                        hours: hours.categories[top.categoryID], money: top.amount.value, as: .level,
                         estimated: top.isEstimated))
             }
         }
@@ -157,19 +156,19 @@
             .foregroundStyle(.primary)
         }
 
-        private var cost: NativeLifeTimeValue? {
-            guard let life, let hours = lifeTime?.expense(life.parts)?.expense, hours.isPositive else { return nil }
-            return NativeLifeTimeValue.shown(hours)
+        private var cost: FigureWords? {
+            guard let hours = life?.hours?.spending, hours.isPositive else { return nil }
+            return figures.life(
+                FigureEntry(
+                    hours: hours, money: story.spending.value, as: .level, estimated: life?.estimated == true))
         }
 
-        private func lifeSection(_ value: NativeLifeTimeValue) -> some View {
-            let spent = localizer.lifeOfYours(value)
-            let sentence =
-                life?.estimated == true
-                ? localizer("You spent an estimated \(spent).") : localizer("You spent \(spent).")
-            var styled = AttributedString(sentence + " " + localizer("Was it worth the time?"))
-            if let range = styled.range(of: spent) { styled[range].foregroundColor = Color.primary }
+        private func lifeSection(_ spent: FigureWords) -> some View {
+            let question = localizer("Was it worth the time?")
+            var styled = AttributedString(localizer("You spent \(spent.shown).") + " " + question)
+            if let range = styled.range(of: spent.shown) { styled[range].foregroundColor = Color.primary }
             return Text(styled).monospacedDigit().modifier(NativeStoryParagraph())
+                .accessibilityLabel(localizer("You spent \(spent.spoken).") + " " + question)
                 .accessibilityIdentifier("native.story.lifeTime")
         }
 

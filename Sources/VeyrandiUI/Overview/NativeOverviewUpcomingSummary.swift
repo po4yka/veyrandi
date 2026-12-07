@@ -14,14 +14,13 @@
         }
 
         private var lifeTime: (shown: String, spoken: String)? {
-            guard let totals, let basis = figures.basis, let today = NativeFinancialDay.current(referenceDate)
-            else { return nil }
+            guard let totals, let today = NativeFinancialDay.current(referenceDate) else { return nil }
             let parts = items.filter { $0.kind != .recorded }.compactMap { item in
                 item.amount.map { (amount: $0, date: min(item.date, today)) }
             }
             return figures.text(
                 FigureEntry(
-                    hours: basis.total(parts)?.hours,
+                    hours: figures.measure { $0.total(parts)?.hours },
                     money: FigureEntry.sign(of: totals.map { ExactRational($0.amount) }),
                     as: .cost))
         }

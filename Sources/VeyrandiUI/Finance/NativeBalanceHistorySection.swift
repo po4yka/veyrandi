@@ -84,14 +84,14 @@
                 .frame(height: max(100, plotHeight))
                 .accessibilityIdentifier("native.chart.balanceHistory.plot")
             }
-            .task(id: TimeInput(history: history, basis: figures.basis)) {
+            .task(id: TimeInput(history: history, figures: figures)) {
                 timePlot = NativeBalanceHistoryPlot.time(history, figures: figures)
             }
         }
 
         private struct TimeInput: Hashable {
             let history: NativeBalanceHistory
-            let basis: NativeLifeTime?
+            let figures: FigureRenderer
         }
     }
 
