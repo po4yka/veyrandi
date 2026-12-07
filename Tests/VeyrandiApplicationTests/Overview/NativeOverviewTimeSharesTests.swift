@@ -87,4 +87,19 @@ struct NativeOverviewTimeSharesTests {
         #expect(grouped.map(\.category.isOther) == [false, true])
         #expect(grouped.map(\.category.compactPercent) == [try ExactDecimal("10"), try ExactDecimal("90")])
     }
+
+    @Test("A tie in time ranks by money, then by input order, whatever the input order")
+    func reversedTie() throws {
+        let small = CategoryID()
+        let large = CategoryID()
+        let pair = [try category(small, "100", percent: "40"), try category(large, "150", percent: "60")]
+        let five = [try hours("5"), try hours("5")]
+        #expect(NativeOverviewCategory.inTime(pair, hours: five).map(\.category.categoryID) == [large, small])
+        #expect(
+            NativeOverviewCategory.inTime(pair.reversed(), hours: five).map(\.category.categoryID) == [large, small])
+        let even = [try category(small, "100", percent: "50"), try category(large, "100", percent: "50")]
+        #expect(NativeOverviewCategory.inTime(even, hours: five).map(\.category.categoryID) == [small, large])
+        #expect(
+            NativeOverviewCategory.inTime(even.reversed(), hours: five).map(\.category.categoryID) == [large, small])
+    }
 }

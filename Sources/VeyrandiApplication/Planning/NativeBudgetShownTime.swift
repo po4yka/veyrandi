@@ -57,7 +57,7 @@ extension NativeBudgetPace {
             }
         } catch {
             NativeFailureLog.record("budget even pace time", error)
-            return .differs
+            return .none
         }
     }
 }
@@ -78,7 +78,7 @@ extension NativeBudgetEnvelopeAnalysis {
                     days: Set(parts.map(\.date)).sorted(), parts: parts,
                     basis: min(source.today, period.definition.dates.end), in: lifeTime),
                 NativeLifeTime.follows(time.left, remaining.value) != nil
-            else { continue }
+            else { return [:] }
             result[row.ruleID] = time
         }
         return result

@@ -59,8 +59,11 @@ public struct SystemSurfaceLifeTime: Hashable, Sendable, Codable {
     ) -> SystemSurfaceLifeTime? {
         guard let source, source.isPublished, !withheld else { return nil }
         var total: Total?
+        let money = report?.totals.netSpending.value
         if let report, let period, let time = source.time,
-            let value = NativeLifeTimeValue.shown(time.expense(NativeLifeTimeReportParts(report: report))?.expense)
+            let value = NativeLifeTimeValue.shown(
+                NativeLifeTime.follows(time.expense(NativeLifeTimeReportParts(report: report))?.expense, money)),
+            !ExactRational(value.number).isZero || money?.isZero == true
         {
             let unit: SystemSurfaceLifeTimeUnit =
                 switch value.unit {
