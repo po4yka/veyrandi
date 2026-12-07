@@ -125,8 +125,10 @@ plan (F-104), and a trip summary (F-052).
   cost of the month has a time equivalent (`add-life-time-reports`).
 
 The category report follows the display unit. In the life-time unit, each category
-row and the expense total of the period show time. The bars and percents stay the
-share of the money expense, as the lengths of the day line do.
+row and the expense total of the period show time, the rows rank by time, and the
+bars and percents are the share of the time expense. The total and its rows are one
+block: when one row has no time equivalent that follows its money, the total and all
+rows show money, with the order, bars, and percents of the money expense.
 
 ### AI change preview
 
