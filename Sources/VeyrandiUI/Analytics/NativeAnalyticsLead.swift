@@ -90,7 +90,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
-        static func groups(_ categories: [NativeOverviewCategory]) -> [NativeOverviewCategory] {
+        nonisolated static func groups(_ categories: [NativeOverviewCategory]) -> [NativeOverviewCategory] {
             NativeOverviewProjection.chartCategoriesIfAvailable(categories) ?? Array(categories.prefix(5))
         }
 
