@@ -23,13 +23,11 @@ to each screen that a change adds or touches.
 
 ## Work and authority
 
-Before editing, check the directory, branch, and Git status; preserve other contributors' work.
-Use the language of the latest user message, the existing language in files,
+Preserve other contributors' work. Use the language of the latest user message, the existing language in files,
 and Simplified Technical English for new English technical text.
 
 For coding tasks, load `.agents/skills/ponytail/SKILL.md` when first needed.
-Reuse it while unchanged. Keep project rules here;
-do not copy Ponytail into another guide. A requested audit or review reports
+A requested audit or review reports
 findings; an explicit implementation request also authorizes scoped fixes.
 
 The owner explicitly authorizes all Git and GitHub CLI work. This includes
@@ -39,8 +37,9 @@ rules run them with no prompt. Subagents have the same authority. Stage
 explicit paths and inspect the staged diff. Before a destructive command such
 as `reset --hard`, `clean`, or a branch deletion, inspect its target and keep
 the work of other sessions in the checkout. Name branches, tags, and PR text by
-purpose and without `codex`; the Git hooks check commit messages. Other external writes, purchases, account changes, signing, and
-deployment need explicit authorization. Explain a new production dependency's
+purpose and without `codex`; the Git hooks check commit messages. Other external
+writes, purchases, account changes, signing, and deployment need explicit
+authorization. Explain a new production dependency's
 purpose and impact, then ask for approval.
 
 Commit each finished logical change. Finish a reviewable batch and its local
@@ -52,23 +51,11 @@ remote-only validation reason. Reuse current CI results; rerun only for changed 
 a concrete failure reason or a required gate. Keep final-revision checks;
 use no blanket CI-skip marker or shared-history rewrite to reduce runs.
 
-Delegate only authorized, independent, substantial work with distinct boundaries
-and file ownership; do small or dependent work directly. Tell workers they share
-the checkout. Use their findings without repeating the investigation unless
-inputs changed, evidence is missing, or findings conflict. The parent reviews
-the combined diff and selected checks. Model and permissions stay user-controlled.
+Delegate only authorized, independent, substantial work with distinct file
+ownership; tell workers they share the checkout. Model and permissions stay
+user-controlled.
 
 ## Read by task
-
-Start with the affected path, symbol, or behavior. Reuse loaded guidance and
-findings while their source inputs remain unchanged. Refresh missing context or
-suspected drift; check workspace identity after a handoff or directory change.
-Expand investigation only for a missing fact that can change the outcome.
-
-Save long logs in `.local-output/` and report focused
-results; narrow truncated queries instead of repeating wide dumps. Keep required
-diagnostics available. A small task needs no extra plan or review loop beyond
-its contract, material risks, and selected acceptance.
 
 Load only the sources relevant to that boundary:
 
@@ -104,9 +91,6 @@ candidates before comparison; normal CI never records or accepts images.
 
 ## Apple and data boundaries
 
-Use native Apple APIs, navigation, and controls. Keep shared business rules apart
-from views, persistence, networking, and platform services. Keep UI state on the
-main actor; honor cancellation. Add a module or interface only for a current use.
 `Package.swift` owns shared modules; `project.yml` owns the Xcode graph.
 
 The deployment targets are iOS 27.0 and macOS 26.0. Use the native Mac scheme
@@ -117,15 +101,13 @@ Liquid Glass for controls and each element that floats.
 The next stage, light optics (owner decision 2026-11-28), is built on the
 Overview root in a compact width: a curtain of light and a veil that refracts
 it, with responses to a tilt and to a touch. Each other screen keeps the
-current light and veil; build each other part only from its accepted stage. The veil stays a content surface that is not Liquid Glass.
-For UI edits, inspect affected layout, actions, and values; use
-`.agents/skills/ios-accessibility/SKILL.md` when labels, colors, input, privacy,
-or motion change.
+current light and veil; build each other part only from its accepted stage. The
+veil stays a content surface that is not Liquid Glass.
 
 Change unreleased schemas and stored formats directly, with no legacy decoder,
 adapter, or fallback. Use fresh development/test stores; this does not
-authorize local data deletion. Tags, builds, TestFlight, and planned launches do not end this policy.
-Only confirmed App Store publication permits its removal from all three guides.
+authorize local data deletion. Tags, builds, TestFlight, and planned launches do
+not end this policy. Only confirmed App Store publication permits its removal from all three guides.
 
 Keep user data and credentials out of test artifacts. Changes to
 protected resources, entitlements, collected data, or required-reason APIs need
@@ -139,19 +121,13 @@ session installs on the device at a time.
 
 ## Validation and handoff
 
-Batch related edits, then select checks and reuse passed results under
-`docs/testing.md`. `check.sh` already includes package tests.
-Targeted tests come first: `./tools/test-ios.sh ui VeyrandiUITests/Class[/method]`
-runs the classes that cover the changed behavior. The complete `ui` lane takes hours, so give `--full` only
-when the owner asks or for release validation; [testing](docs/testing.md#run-tests)
-owns the lanes. List Simulators before installation/tests and use a dedicated destination. The
-owner allows each Simulator action, including create, erase, and delete, with no
-question.
-
-Review the final diff. Report changes, exact checks and outcomes, and material
-gaps. A build proves compilation, not UI behavior, signing, or store readiness.
-Shared skills live in `.agents/skills`; `.claude/skills` links to that directory.
-Read matching skills on demand and retain one source for each instruction.
+Select checks and reuse passed results under `docs/testing.md`; `check.sh`
+includes package tests. Run targeted UI tests first
+(`./tools/test-ios.sh ui VeyrandiUITests/Class[/method]`). The complete `ui` lane
+takes hours: give `--full` only when the owner asks or for release validation
+([testing](docs/testing.md#run-tests)). Use a dedicated Simulator; the owner
+allows each Simulator action, including create, erase, and delete, with no
+question. Report changes, exact checks and outcomes, and material gaps.
 
 Lints, tests, Git hooks, and permission rules enforce the checkable rules;
 [Rules and their checks](docs/rules.md) maps them and lists the review-only rules.
