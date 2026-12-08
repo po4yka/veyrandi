@@ -362,7 +362,22 @@ class StopTests(HookTestCase):
         reason = self.reason(self.checkout.stop())
         self.assertIn("record: .all", reason)
         self.assertIn(f"{MARKER} fix the frame", reason)
-        self.assertNotIn("owned note", reason)
+        self.assertNotIn(f"such as TODO(name): // {MARKER}(po4yka)", reason)
+        self.assertIsNone(self.output(self.checkout.stop()))
+
+    def test_new_swift_comment_blocks_the_stop_and_a_committed_one_does_not(self):
+        self.checkout.write("Sources/Core/Total.swift", "// kept note\nlet total = 1\n")
+        self.checkout.commit()
+        self.checkout.edit("Sources/Core/Total.swift", "// kept note\n/// Adds one.\nlet total = 1 // inline note\n")
+        reason = self.reason(self.checkout.stop())
+        self.assertIn("Swift comment (docs/adr/0001-no-code-comments.md): /// Adds one.", reason)
+        self.assertIn("// inline note", reason)
+        self.assertNotIn("kept note", reason)
+
+    def test_swift_without_comments_passes_the_stop(self):
+        self.checkout.write("Sources/Core/Total.swift", "let total = 1\n")
+        self.checkout.commit()
+        self.checkout.edit("Sources/Core/Total.swift", 'let url = "https://example.com"\n')
         self.assertIsNone(self.output(self.checkout.stop()))
 
     def test_xcode_mcp_update_reaches_the_stop_review(self):
@@ -537,7 +552,7 @@ class CodexPatchEdgeTests(HookTestCase):
 
     def test_repeated_path_is_recorded_once(self):
         self.checkout.commit()
-        self.checkout.write("Sources/Core/Bad.swift", f"// {MARKER} fix the frame\n")
+        self.checkout.write("Sources/Core/Bad.swift", f'let note = "{MARKER} fix the frame"\n')
         section = "*** Update File: Sources/Core/Bad.swift\n@@\n-// old\n+// new\n"
         result = self.checkout.patch(f"*** Begin Patch\n{section}{section}*** End Patch\n")
         self.assertIsNone(self.output(result))

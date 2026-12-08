@@ -104,7 +104,7 @@ time and names only the findings that it did not report before.
 | --- | --- |
 | Session start | Active change count, changes whose tasks are all done, and on-demand progress command; merged session worktrees and low free space; Simulator, tool, and Swift index warnings |
 | Edit (Claude `Edit`, `Write`, `NotebookEdit`, and the Xcode MCP `XcodeWrite` and `XcodeUpdate`; Codex `apply_patch`) | Record session paths; add a pre-release reminder for new Swift migration APIs; report new Swift comment lines (ADR 0001, `tools/swift_comments.py`); on the first screen file of a session (`.swift` or `.xcstrings` under `Sources/VeyrandiUI/`, `App/`, `Widgets/`, `Share/`, `Mac/`), add one note to read the `DESIGN.md` sections, run `design-review`, and use `ios-accessibility`; report new String Catalog text that explains the layout (EN) or reads as generated copy (EN and RU) (`tools/screen_text_lint.py`) |
-| Stop | Added snapshot recording, skipped tests, unowned TODO/FIXME in applicable Swift files, and whitespace errors in edited files |
+| Stop | Added snapshot recording, skipped tests, unowned TODO/FIXME in applicable Swift files, new Swift comment lines (ADR 0001), and whitespace errors in edited files |
 
 Edit hooks do not format files, regenerate the project, or start validators.
 After related edits, run the selected commands once under

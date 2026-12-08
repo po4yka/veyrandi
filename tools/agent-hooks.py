@@ -327,6 +327,18 @@ def comment_lines(swift_comments, source):
     return list(dict.fromkeys(line for line in lines if line))
 
 
+def new_comments(root, relative):
+    """Return the Swift comment lines of a file that its committed version does not have."""
+    source = (root / relative).read_text(errors="replace")
+    if "//" not in source and "/*" not in source:
+        return []
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import swift_comments  # noqa: PLC0415 - load only when a file can have a comment.
+    status, committed = run(["git", "show", f"HEAD:{relative}"], root, limit=None)
+    kept = set(comment_lines(swift_comments, committed)) if status == 0 else set()
+    return [line for line in comment_lines(swift_comments, source) if line not in kept]
+
+
 def screen_text_notes(root, edits):
     """Report screen text that this edit adds and that breaks a screen text rule (DESIGN.md section 1)."""
     pages = [(relative, added) for relative, added, _ in edits if added and relative.endswith(".xcstrings")]
@@ -388,6 +400,10 @@ def stop(root, data):
                     for pattern, label in patterns:
                         if pattern.search(line):
                             findings.append(shorten(f"{relative}: {label}: {line.strip()}", LINE_LIMIT))
+            if linted_swift(relative):
+                for line in new_comments(root, relative):
+                    findings.append(shorten(f"{relative}: Swift comment (docs/adr/0001-no-code-comments.md): {line}",
+                                            LINE_LIMIT))
             if is_tracked:
                 tracked_paths.append(relative)
             else:
