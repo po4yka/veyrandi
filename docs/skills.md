@@ -15,11 +15,8 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | Skill | Use | Source and license |
 | --- | --- | --- |
 | `ponytail` | Smallest complete coding change; loaded by the shared guide | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/09c434ab73ca43761c5d8b0c5d341926c2fba710), MIT |
-| `ponytail-review`, `ponytail-audit` | On-demand change review and repository audit | Same pinned upstream, MIT |
 | `swiftui-expert-skill` | State, composition, navigation, layout, rendering, performance | [AvdLee/SwiftUI-Agent-Skill 5.2.1](https://github.com/AvdLee/SwiftUI-Agent-Skill/tree/9897311e3e42cc77e87603226e74bea711092fbd/skills/swiftui-expert-skill), MIT |
-| `swift-concurrency` | Swift 6 isolation, tasks, actors, Sendable, cancellation | [AvdLee/Swift-Concurrency-Agent-Skill](https://github.com/AvdLee/Swift-Concurrency-Agent-Skill/tree/d5770817d2622e1585b1f7eaebc791a9cb0959c8/skills/swift-concurrency), MIT |
 | `appllama-usage` | Appllama MCP tools, pagination, and research playbooks for app screens and flows | [appllama/appllama-skills](https://github.com/appllama/appllama-skills/tree/dd5caaec3d5d50ad7fc0324da238119c6b7c3707/skills/appllama-usage), MIT |
-| `swift-testing-expert` | Swift Testing, async tests, isolation, parameterized tests | [AvdLee/Swift-Testing-Agent-Skill 1.2.0](https://github.com/AvdLee/Swift-Testing-Agent-Skill/tree/798e9b1a2bcac164d4f0c781908199e754f0bab6/swift-testing-expert), MIT |
 | `swiftui-pro` | SwiftUI code review: deprecated API, data flow, navigation, accessibility, localization, performance | [twostraws/SwiftUI-Agent-Skill 2.0.0](https://github.com/twostraws/SwiftUI-Agent-Skill/tree/f9800713b24580bc444931949aad4519128605e8/swiftui-pro), MIT |
 | `swiftdata-pro` | SwiftData review: autosave, relationships, delete rules, predicates, CloudKit limits, indexes | [twostraws/SwiftData-Agent-Skill 1.0](https://github.com/twostraws/SwiftData-Agent-Skill/tree/922d989473a9914210b41529a1ac5636aff4b8c1/swiftdata-pro), MIT |
 | `core-data-expert` | Core Data stack, contexts, saving and rollback, fetching, persistent history, constraints | [AvdLee/Core-Data-Agent-Skill 1.0.0](https://github.com/AvdLee/Core-Data-Agent-Skill/tree/855ca7d0df50e82b00c12881dd9cd23c19ef5f49/core-data-expert), MIT |
@@ -360,11 +357,6 @@ result here.
   is available is replaced by the 27.1 SDK requirement; the toolbar `hidden()`
   note covers the 27.0 SDK; the iOS 27 `.bordered` text field style, the TabView
   visible-selection rule, and a guarded reorder helper are added.
-- `swift-concurrency` and `swift-testing-expert`: Swift 6 compile fixes
-  (`withTimeout`, Core Data `perform`, observable classes with streams, the
-  observation fallback); Swift 6.4 warnings for unstored throwing tasks and
-  unneeded effects; Xcode 27 template and build-setting facts; newer Task APIs;
-  `.timeLimit` in minutes; the `InlineArray` example; newer Swift Testing APIs.
 - `core-data-expert`, `swiftdata-pro`, `fitness-functions`: typed `NSMergePolicy`
   members; iOS 27 `BGTaskScheduler.submitTaskRequest` and typed notification
   messages; Swift 6 fixes for containers and delegates; SwiftData iOS 27 APIs
@@ -400,8 +392,6 @@ the result here.
   the MCP, not for each screen task while the MCP is connected.
 - `foundation-models`: the description limits the skill to the Apple on-device
   model and points other providers to the project note.
-- `ponytail-review`: the description sends a SwiftUI checklist review, a screen
-  design review, and a motion review to their skills.
 - `axe`: a project note states the installation, Simulator, `axe agent`,
   `axe remote`, and output rules; step 1 installs with `mise install`; step 2
   uses the dedicated Simulator; the description limits physical devices and
@@ -429,9 +419,9 @@ the result here.
 
 Local policy adaptations on 2026-10-25:
 
-- `ponytail`, `ponytail-review`, and `ponytail-audit` use the project's test-value
+- `ponytail` uses the project's test-value
   and acceptance policy. New syntax or a single implementation is not evidence
-  of a test gap or an unnecessary boundary. Core and review also route to the
+  of a test gap or an unnecessary boundary. It also routes to the
   shared guide for bounded investigation and reuse. Upstream MIT notices and pins remain.
 - Native privacy, performance and fitness skills use selected checks and
   coverage instead of blanket TDD, full matrices, or fixed critique rounds.
@@ -445,7 +435,7 @@ differ from their source by these corrections also. After an upstream update or 
 regeneration, apply a correction again only when the source has not fixed it.
 
 - Project block: `widget-generator`, `foundation-models`, `app-intents`,
-  `sf-symbols`, `typography`, `ux-writing`, and `swift-concurrency` state the
+  `sf-symbols`, `typography`, and `ux-writing` state the
   project route at the top of `SKILL.md`, as `core-data-expert` does;
   `swiftdata-pro` states it in its core rules. An
   agent that loads a skill does not load this document. Names of skills that are
@@ -467,7 +457,7 @@ regeneration, apply a correction again only when the source has not fixed it.
 - `swiftui-pro`: `phaseAnimator` or `keyframeAnimator` for a fixed sequence; String
   Catalog plural forms instead of `inflect: true`, which has no Russian support; a
   Liquid Glass review rule.
-- `swift-concurrency`, `core-data-expert`, `swift-testing-expert`: the project
+- `core-data-expert`: the project
   isolation settings (a nonisolated async function runs on the actor of its
   caller; `@concurrent` leaves it); snippets that did not compile in Swift 6 mode;
   package additions marked as not approved; the migration and CloudKit routes of
@@ -588,7 +578,7 @@ or run Instruments recording. It also checks these limits:
   "Use after", or "Use on" clause, and `SKILL.md` or a file that it reaches names
   each `references/*.md` file.
 - Neighbors: the confusable pairs in the verifier (the motion pair, the SwiftUI
-  pair, `design-review`, and `ponytail-review`) send the neighbor's
+  pair, and `design-review`) send the neighbor's
   task to the neighbor with "use <name>".
 - Routing: each skill folder is in the first column of a skill table in this
   file or in the OpenSpec list, each such entry names a folder, each link to

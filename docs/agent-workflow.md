@@ -61,11 +61,7 @@ guard tests (`test_ci_ios`); run the suite in a clean worktree.
 
 ## Ponytail
 
-The shared guide routes coding tasks to `ponytail`.
-`ponytail-review` and `ponytail-audit` provide optional review and audit;
-they do not add a mandatory review loop. Use `$ponytail-review` or
-`$ponytail-audit` in Codex, and `/ponytail-review` or `/ponytail-audit` in Claude
-Code. The core skill accepts lite, full, ultra, and off for the current session.
+The shared guide routes coding tasks to `ponytail`. The skill accepts lite, full, ultra, and off for the current session.
 
 These three prompts and MIT notices originate at commit
 `09c434ab73ca43761c5d8b0c5d341926c2fba710`. This follows upstream's

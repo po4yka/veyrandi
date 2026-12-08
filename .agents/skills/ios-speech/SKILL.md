@@ -89,7 +89,7 @@ recipient and needs its own consent and route; never send audio.
 - **Cancellation.** Capture and analysis run in one structured task. Cancel,
   dismiss, a scene change, or an audio interruption stops capture, ends the
   analyzer, and saves nothing. The transcript stays for editing when the person
-  stopped on purpose. Use [swift-concurrency](../swift-concurrency/SKILL.md).
+  stopped on purpose.
 
 ## References
 
@@ -108,8 +108,7 @@ recipient and needs its own consent and route; never send audio.
 - [ios-accessibility](../ios-accessibility/SKILL.md): the recording control,
   live text, and the review cards.
 - [ios-localization](../ios-localization/SKILL.md): EN and RU copy of the states.
-- [swift-testing-expert](../swift-testing-expert/SKILL.md) and
-  [ios-build-test](../ios-build-test/SKILL.md): test lanes.
+- [ios-build-test](../ios-build-test/SKILL.md): test lanes.
 
 ## Completion
 
