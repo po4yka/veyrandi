@@ -362,7 +362,8 @@ class StopTests(HookTestCase):
         reason = self.reason(self.checkout.stop())
         self.assertIn("record: .all", reason)
         self.assertIn(f"{MARKER} fix the frame", reason)
-        self.assertNotIn(f"such as TODO(name): // {MARKER}(po4yka)", reason)
+        self.assertNotIn(f"not in Swift code: // {MARKER}(po4yka)", reason)
+        self.assertIn(f"Swift comment (docs/adr/0001-no-code-comments.md): // {MARKER}(po4yka)", reason)
         self.assertIsNone(self.output(self.checkout.stop()))
 
     def test_new_swift_comment_blocks_the_stop_and_a_committed_one_does_not(self):
@@ -373,6 +374,18 @@ class StopTests(HookTestCase):
         self.assertIn("Swift comment (docs/adr/0001-no-code-comments.md): /// Adds one.", reason)
         self.assertIn("// inline note", reason)
         self.assertNotIn("kept note", reason)
+
+    def test_comment_of_another_session_does_not_block_this_session(self):
+        self.checkout.write("Sources/Core/Total.swift", "let total = 1\n")
+        self.checkout.commit()
+        self.checkout.edit("Sources/Core/Total.swift", "// other note\nlet total = 1\n", session="s2")
+        path = self.checkout.write("Sources/Core/Total.swift", "// other note\nlet total = 2\n")
+        self.checkout.run("post-edit", {
+            "session_id": "s1", "hook_event_name": "PostToolUse", "tool_name": "Edit",
+            "tool_input": {"file_path": str(path), "old_string": "let total = 1", "new_string": "let total = 2"},
+        })
+        self.assertIsNone(self.output(self.checkout.stop(session="s1")))
+        self.assertIn("// other note", self.reason(self.checkout.stop(session="s2")))
 
     def test_swift_without_comments_passes_the_stop(self):
         self.checkout.write("Sources/Core/Total.swift", "let total = 1\n")
@@ -620,7 +633,7 @@ class MacScopeTests(HookTestCase):
         self.checkout.write("Mac/MacLedger.swift", "struct MacLedger {\n}\n")
         self.checkout.commit()
         self.checkout.edit("Mac/MacLedger.swift", f"struct MacLedger {{\n    // {MARKER} sort rows\n}}\n")
-        self.assertIn("without an owner", self.reason(self.checkout.stop()))
+        self.assertIn("track the work in an issue", self.reason(self.checkout.stop()))
 
 
 class UsageTests(unittest.TestCase):

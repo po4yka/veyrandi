@@ -85,5 +85,8 @@ prefix_rule(pattern = ["npm", ["ci", "run"]], decision = "allow")
 # axe agent sends the accessibility tree to external model services; agent mode (--agent) stays local.
 prefix_rule(pattern = ["axe", "agent"], decision = "forbidden", justification = "axe agent sends screen data to external services")
 prefix_rule(pattern = ["openspec"], decision = "forbidden", justification = "Run OpenSpec through ./tools/openspec.sh")
-prefix_rule(pattern = ["npx", ["openspec", "@fission-ai/openspec"]], decision = "forbidden", justification = "Run OpenSpec through ./tools/openspec.sh")
+OPENSPEC = ["openspec", "@fission-ai/openspec", "@fission-ai/openspec@latest"]
+prefix_rule(pattern = ["npx", OPENSPEC], decision = "forbidden", justification = "Run OpenSpec through ./tools/openspec.sh")
+prefix_rule(pattern = ["npx", "-y", OPENSPEC], decision = "forbidden", justification = "Run OpenSpec through ./tools/openspec.sh")
+prefix_rule(pattern = ["node", "node_modules/@fission-ai/openspec/bin/openspec.js"], decision = "forbidden", justification = "Run OpenSpec through ./tools/openspec.sh")
 prefix_rule(pattern = ["git", "push", ["--force", "-f", "--force-with-lease"]], decision = "prompt", justification = "A force push needs an explicit request")

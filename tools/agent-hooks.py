@@ -42,7 +42,7 @@ TEST_PATTERNS = (
     (re.compile(r"record:\s*\.(all|missing)\b|isRecording\s*=\s*true"), "snapshot recording"),
     (re.compile(r"@(Test|Suite)\b.*\.disabled\(|\bXCTSkip\b"), "skipped test"),
 )
-OWNER_PATTERN = (re.compile(r"\b(TODO|FIXME)\b(?!\()"), "TODO or FIXME without an owner, such as TODO(name)")
+OWNER_PATTERN = (re.compile(r"\b(TODO|FIXME)\b(?!\()"), "TODO or FIXME; track the work in an issue, not in Swift code")
 STATE_DAYS = 7
 MIN_FREE_GB = 40
 OUTPUT_LIMIT = 3000
@@ -110,8 +110,10 @@ def locked_state(path):
         if not isinstance(saved, dict):
             saved = {}
         reported = saved.get("reported")
+        comments = saved.get("comments")
         state = {"paths": list(saved.get("paths", [])), "reported": list(reported) if isinstance(reported, list) else [],
-                 "screen_noted": saved.get("screen_noted") is True}
+                 "screen_noted": saved.get("screen_noted") is True,
+                 "comments": dict(comments) if isinstance(comments, dict) else {}}
         before = json.dumps(state)
         yield state
         if json.dumps(state) != before:
@@ -278,7 +280,13 @@ def post_edit(root, data):
                 "and compatibility paths until the first App Store publication. Change the schema directly unless "
                 "the user asked for this."
             )
-    notes.extend(comment_notes(root, sources))
+    comments = added_comments(root, sources)
+    if comments:
+        with locked_state(state_path(root, data.get("session_id"))) as state:
+            for relative, lines in comments.items():
+                known = state["comments"].setdefault(relative, [])
+                known.extend(line for line in lines if line not in known)
+    notes.extend(comment_notes(comments))
     notes.extend(screen_text_notes(root, edits))
     if screens:
         with locked_state(state_path(root, data.get("session_id"))) as state:
@@ -293,14 +301,13 @@ def linted_swift(relative):
     return relative.endswith(".swift") and (relative == "Package.swift" or relative.startswith(LINT_ROOTS))
 
 
-def comment_notes(root, sources):
-    """Report the Swift comment lines that this edit adds; ADR 0001 bans comments in Swift code."""
+def added_comments(root, sources):
+    """Return the Swift comment lines that this edit adds, by path; ADR 0001 bans comments in Swift code."""
     sources = [(relative, added, removed) for relative, added, removed in sources if "//" in added or "/*" in added]
     if not sources:
-        return []
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import swift_comments  # noqa: PLC0415 - load only when an edit can add a comment.
-    notes = []
+        return {}
+    swift_comments = load_swift_comments()
+    found = {}
     for relative, added, removed in sources:
         replaced = comment_lines(swift_comments, removed)
         lines = [line for line in comment_lines(swift_comments, (root / relative).read_text(errors="replace"))
@@ -309,6 +316,14 @@ def comment_notes(root, sources):
             status, committed = run(["git", "show", f"HEAD:{relative}"], root, limit=None)
             kept = comment_lines(swift_comments, committed) if status == 0 else []
             lines = [line for line in lines if line not in kept]
+        if lines:
+            found[relative] = lines
+    return found
+
+
+def comment_notes(found):
+    notes = []
+    for relative, lines in found.items():
         if lines:
             shown = "\n".join(shorten(line, LINE_LIMIT) for line in lines[:COMMENT_LIMIT])
             more = f"\n(and {len(lines) - COMMENT_LIMIT} more)" if len(lines) > COMMENT_LIMIT else ""
@@ -327,16 +342,21 @@ def comment_lines(swift_comments, source):
     return list(dict.fromkeys(line for line in lines if line))
 
 
-def new_comments(root, relative):
-    """Return the Swift comment lines of a file that its committed version does not have."""
-    source = (root / relative).read_text(errors="replace")
-    if "//" not in source and "/*" not in source:
-        return []
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+def load_swift_comments():
+    folder = str(Path(__file__).resolve().parent)
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
     import swift_comments  # noqa: PLC0415 - load only when a file can have a comment.
-    status, committed = run(["git", "show", f"HEAD:{relative}"], root, limit=None)
-    kept = set(comment_lines(swift_comments, committed)) if status == 0 else set()
-    return [line for line in comment_lines(swift_comments, source) if line not in kept]
+    return swift_comments
+
+
+def session_comments(root, relative, lines):
+    """Return the comment lines that this session added to a file and that the file still has."""
+    source = (root / relative).read_text(errors="replace")
+    if not lines or ("//" not in source and "/*" not in source):
+        return []
+    present = set(comment_lines(load_swift_comments(), source))
+    return [line for line in lines if line in present]
 
 
 def screen_text_notes(root, edits):
@@ -401,7 +421,7 @@ def stop(root, data):
                         if pattern.search(line):
                             findings.append(shorten(f"{relative}: {label}: {line.strip()}", LINE_LIMIT))
             if linted_swift(relative):
-                for line in new_comments(root, relative):
+                for line in session_comments(root, relative, state["comments"].get(relative, [])):
                     findings.append(shorten(f"{relative}: Swift comment (docs/adr/0001-no-code-comments.md): {line}",
                                             LINE_LIMIT))
             if is_tracked:

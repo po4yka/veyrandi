@@ -77,6 +77,10 @@ def claude_patterns(root):
 
 
 def codex_prefixes(root):
+    return [(line, prefix) for line, decision, prefix in codex_rules(root) if decision == "allow"]
+
+
+def codex_rules(root):
     tree = ast.parse((root / CODEX_RULES).read_text(), CODEX_RULES)
     names = {}
 
@@ -93,33 +97,21 @@ def codex_prefixes(root):
             names[node.targets[0].id] = value(node.value)
         elif isinstance(node, ast.Expr) and isinstance(node.value, ast.Call) and node.value.func.id == "prefix_rule":
             keywords = {keyword.arg: value(keyword.value) for keyword in node.value.keywords}
-            if keywords.get("decision") != "allow":
-                continue
             choices = [element if isinstance(element, list) else [element] for element in keywords["pattern"]]
-            prefixes.extend((node.lineno, prefix) for prefix in itertools.product(*choices))
+            prefixes.extend((node.lineno, keywords.get("decision"), prefix) for prefix in itertools.product(*choices))
     return prefixes
 
 
 REFUSED_COMMANDS = {
-    "deny": ("axe agent", "axe agent run", "openspec validate", "npx openspec list"),
+    "deny": ("axe agent", "axe agent run", "openspec validate", "npx openspec list", "npx -y openspec list",
+             "npx @fission-ai/openspec@latest init", "node node_modules/@fission-ai/openspec/bin/openspec.js list"),
     "ask": ("git push --force origin main", "git push -f origin main", "git push --force-with-lease"),
 }
 CODEX_DECISION = {"deny": "forbidden", "ask": "prompt"}
 
 
 def codex_refusals(root):
-    tree = ast.parse((root / CODEX_RULES).read_text(), CODEX_RULES)
-    rules = []
-    for node in tree.body:
-        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call) and node.value.func.id == "prefix_rule":
-            keywords = {keyword.arg: keyword.value for keyword in node.value.keywords}
-            decision = ast.literal_eval(keywords["decision"])
-            if decision == "allow":
-                continue
-            pattern = ast.literal_eval(keywords["pattern"])
-            choices = [element if isinstance(element, list) else [element] for element in pattern]
-            rules.extend((decision, list(prefix)) for prefix in itertools.product(*choices))
-    return rules
+    return [(decision, list(prefix)) for _, decision, prefix in codex_rules(root) if decision != "allow"]
 
 
 def codex_decision(rules, command):
