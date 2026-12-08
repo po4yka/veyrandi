@@ -1,5 +1,5 @@
-# Veyrandi Codex command rules. They allow routine commands without a prompt and forbid nothing.
-# AGENTS.md still decides when an agent may push, rewrite history, or delete work.
+# Veyrandi Codex command rules. They allow routine commands without a prompt and refuse or prompt for the commands at the end.
+# .claude/settings.json refuses the same commands; tools/tests/test_harness_consistency.py keeps the two equal.
 # Rules have no globs: add a new tools/ script here. Check with: codex execpolicy check --rules .codex/rules/veyrandi.rules -- <command>
 
 prefix_rule(pattern = ["git"], decision = "allow", justification = "Git work in the checkout")
@@ -81,3 +81,9 @@ prefix_rule(
 prefix_rule(pattern = ["plutil", "-lint"], decision = "allow")
 prefix_rule(pattern = ["mise", "install"], decision = "allow")
 prefix_rule(pattern = ["npm", ["ci", "run"]], decision = "allow")
+
+# axe agent sends the accessibility tree to external model services; agent mode (--agent) stays local.
+prefix_rule(pattern = ["axe", "agent"], decision = "forbidden", justification = "axe agent sends screen data to external services")
+prefix_rule(pattern = ["openspec"], decision = "forbidden", justification = "Run OpenSpec through ./tools/openspec.sh")
+prefix_rule(pattern = ["npx", ["openspec", "@fission-ai/openspec"]], decision = "forbidden", justification = "Run OpenSpec through ./tools/openspec.sh")
+prefix_rule(pattern = ["git", "push", ["--force", "-f", "--force-with-lease"]], decision = "prompt", justification = "A force push needs an explicit request")

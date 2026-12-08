@@ -200,6 +200,7 @@ English text and `emoji` for both languages
 | [tools/tests/test_ci_ios.py](../tools/tests/test_ci_ios.py), [test_ci_phase_budgets.py](../tools/tests/test_ci_phase_budgets.py), [test_test_lanes.py](../tools/tests/test_test_lanes.py) | Checkout keeps no credentials; CI phases keep their budgets; a lane refuses a missing filter | [CI](ci.md), [testing](testing.md) |
 | `gitleaks`, `zizmor`, `actionlint`, `ruff`, `shellcheck`, `plutil` | No secret in history; workflows are safe and valid; Python and shell tools are clean; the privacy manifests parse | [dependency security](dependency-security.md), [code quality](code-quality.md#python-and-shell-tools) |
 | [tools/git-hooks/commit_rules.py](../tools/git-hooks/commit_rules.py) | A Conventional subject; no `codex`; no `Co-Authored-By`; no CI-skip marker | [AGENTS](../AGENTS.md#work-and-authority) |
+| `permissions.deny` and `ask` in [.claude/settings.json](../.claude/settings.json), `forbidden` and `prompt` in [.codex/rules/veyrandi.rules](../.codex/rules/veyrandi.rules), [tools/tests/test_harness_consistency.py](../tools/tests/test_harness_consistency.py) | Both clients refuse `axe agent` and the direct OpenSpec CLI, and ask before a force push | [agent workflow](agent-workflow.md#shared-automation) |
 
 Product behavior that a person can see, such as what a sheet shows or how a total
 changes, is checked by the unit, UI and screenshot tests and by the OpenSpec

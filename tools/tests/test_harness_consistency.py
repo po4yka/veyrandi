@@ -100,6 +100,43 @@ def codex_prefixes(root):
     return prefixes
 
 
+REFUSED_COMMANDS = {
+    "deny": ("axe agent", "axe agent run", "openspec validate", "npx openspec list"),
+    "ask": ("git push --force origin main", "git push -f origin main", "git push --force-with-lease"),
+}
+CODEX_DECISION = {"deny": "forbidden", "ask": "prompt"}
+
+
+def codex_refusals(root):
+    tree = ast.parse((root / CODEX_RULES).read_text(), CODEX_RULES)
+    rules = []
+    for node in tree.body:
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call) and node.value.func.id == "prefix_rule":
+            keywords = {keyword.arg: keyword.value for keyword in node.value.keywords}
+            decision = ast.literal_eval(keywords["decision"])
+            if decision == "allow":
+                continue
+            pattern = ast.literal_eval(keywords["pattern"])
+            choices = [element if isinstance(element, list) else [element] for element in pattern]
+            rules.extend((decision, list(prefix)) for prefix in itertools.product(*choices))
+    return rules
+
+
+def codex_decision(rules, command):
+    words = command.split()
+    found = {decision for decision, prefix in rules if words[:len(prefix)] == prefix}
+    return "forbidden" if "forbidden" in found else ("prompt" if "prompt" in found else "allow")
+
+
+def claude_decision(root, command):
+    permissions = json.loads((root / CLAUDE_SETTINGS).read_text())["permissions"]
+    for kind in ("deny", "ask"):
+        for entry in permissions.get(kind, []):
+            if entry.startswith("Bash(") and fnmatch.fnmatchcase(command, entry[5:-1]):
+                return kind
+    return "allow"
+
+
 def python_entry_points(root):
     return sorted(
         path.name for path in (root / "tools").glob("*.py")
@@ -292,6 +329,20 @@ def link_failures(root, paths):
 class HarnessConsistencyTests(unittest.TestCase):
     def test_both_clients_allow_the_same_commands(self):
         failures = permission_drift(claude_patterns(ROOT), codex_prefixes(ROOT), lambda pattern: claude_probes(ROOT, pattern))
+        self.assertEqual([], failures, "\n" + "\n".join(failures))
+
+    def test_both_clients_refuse_and_prompt_for_the_same_commands(self):
+        rules = codex_refusals(ROOT)
+        failures = []
+        for kind, commands in REFUSED_COMMANDS.items():
+            for command in commands:
+                if claude_decision(ROOT, command) != kind:
+                    failures.append(f"{CLAUDE_SETTINGS}: `{command}` is not in permissions.{kind}.")
+                if codex_decision(rules, command) != CODEX_DECISION[kind]:
+                    failures.append(f"{CODEX_RULES}: `{command}` is not `{CODEX_DECISION[kind]}`.")
+        for command in ("axe describe-ui --agent", "./tools/openspec.sh list --json", "git push origin main"):
+            if claude_decision(ROOT, command) != "allow" or codex_decision(rules, command) != "allow":
+                failures.append(f"`{command}` must stay allowed in both clients.")
         self.assertEqual([], failures, "\n" + "\n".join(failures))
 
     def test_each_script_that_the_codex_rules_name_exists(self):

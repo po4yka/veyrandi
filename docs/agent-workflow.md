@@ -95,7 +95,9 @@ writes a duplicate skill into `.claude/commands`, which competes with the real o
 
 `tools/agent-hooks.py` serves both clients. Command tests live in
 `tools/tests/test_agent_hooks.py`. Hooks report feedback and never deny a tool
-call. When the stop hook has a new finding, it blocks the end of the turn one
+call. The permission rules refuse three commands in both clients: `axe agent`, which
+sends the accessibility tree to external model services; the direct OpenSpec CLI,
+which skips `tools/openspec.sh`; and they ask before a force push. When the stop hook has a new finding, it blocks the end of the turn one
 time and names only the findings that it did not report before.
 
 | Event | Feedback |

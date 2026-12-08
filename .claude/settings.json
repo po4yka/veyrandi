@@ -38,9 +38,24 @@
       "Bash(axe batch *)",
       "Bash(axe screenshot *)",
       "Bash(axe list-simulators*)"
+    ],
+    "deny": [
+      "Bash(axe agent)",
+      "Bash(axe agent *)",
+      "Bash(openspec *)",
+      "Bash(npx openspec *)",
+      "Bash(npx @fission-ai/openspec *)"
+    ],
+    "ask": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)"
     ]
   },
-  "enabledMcpjsonServers": ["xcode"],
+  "enabledMcpjsonServers": [
+    "xcode"
+  ],
   "enabledPlugins": {
     "swift-lsp@veyrandi-agent-tools": true,
     "veyrandi-automation@veyrandi-agent-tools": true
