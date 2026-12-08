@@ -29,8 +29,6 @@ footprint. Growth after each repetition is a defect to explain.
 - A custom `URLSession` keeps a strong reference to its delegate until the session
   is invalidated. See [Networking](networking.md).
 
-For isolation and cancellation rules, use `swift-concurrency`.
-
 ## Caches and data volume
 
 Every cache needs a bound, a key, and an eviction rule. `FXMemoryCache` is the

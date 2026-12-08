@@ -2,7 +2,7 @@
 
 - When SwiftData first launched, it autosaved model contexts aggressively. Since then, autosaving happens less frequently and is now hard to predict, so many developers prefer to add explicit calls to `save()` when correctness is important.
 - There is no need to check `modelContext.hasChanges` before saving; just call `save()` directly.
-- `ModelContext` and model instances must never cross actor boundaries. Model containers and persistent identifiers *are* sendable, so if you need a model instance to be transferred across actors you should send its identifier and re-fetch in the destination context. For more help with Swift concurrency, use the [swift-concurrency skill](../../swift-concurrency/SKILL.md).
+- `ModelContext` and model instances must never cross actor boundaries. Model containers and persistent identifiers *are* sendable, so if you need a model instance to be transferred across actors you should send its identifier and re-fetch in the destination context.
 - When using `@Relationship` to define a relationship from one model to another, place the macro on one side of the relationship only. Trying to use it on both sides causes a circular reference.
 - Persistent identifiers are temporary before they are saved for the first time, and a model will be given a new ID after it is saved for the first time. As a result, you must save an object before relying on its ID. On iOS 27 and later, check `persistentModelID.isTemporary` inside `if #available(iOS 27, *)`; do not parse the identifier’s string form to find out.
 - Do not attempt to use the property name `description` in any `@Model` class; it is explicitly disallowed.

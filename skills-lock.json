@@ -23,14 +23,14 @@
       "files_sha256": {
         "SKILL.md": "3c22b9ac6cb3081044e27af94b05fb788c8a3ab8256d84fdf86d159e55835f49",
         "references/native-ui-quality.md": "75101ad33509ff09b8ed06df8ed33f553c4e5f5fe05757d28a81ccc4b9f1bade",
-        "references/swift-boundaries.md": "d566c8a7cbed1f86252a64975ab3f14e5c6d7ca7574e1072a95c7b53e9b69b84"
+        "references/swift-boundaries.md": "97dea3778093afca7ed894a90d337a1e2535d59ffe85ba18d1b7e5c50cc385ad"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "42412f7f5c6490d240e65702439a780b12eec171a9509474cf4a1cfb19a7ea08"
+      "tree_sha256": "e5806709731013bb88df748650184b23013a166d0ba727b6405e6f8b6921ac82"
     },
     "ios-motion-design": {
       "files_sha256": {
@@ -199,63 +199,6 @@
       },
       "tree_sha256": "c44a46c2cd27975a9a9319aba88c4af021e89cf122863ccaa569509db1678012"
     },
-    "swift-concurrency": {
-      "files_sha256": {
-        "LICENSE": "8f5fd8e5cddb015b5627e45e68b256356586144288a4a0a3db87e38bcb0c9155",
-        "SKILL.md": "3ca69170ebb1d5d7223ff6159680324c4165caf5289364a612f42d6fe987cc5e",
-        "agents/openai.yaml": "ee6afe3f6c048fa77f73510f5536abc8f399bc48c8641dc308343ed37ee53cfc",
-        "assets/logo-small.png": "f1f69d278df362306d16809151486fad79fc08d6b3018aeabea4580507392f93",
-        "assets/logo.png": "7eeb6005c4ce9d1ab514418cc645c463fa6b84536527dfac715676ee878cf7b1",
-        "references/_index.md": "7e9e076d885ef05402a67aa8a84b83e63a3c29b3d005816f6acb4c30b6d76531",
-        "references/actors.md": "a880bd9a197ec253380c709913fd3ab460df6926ca4aeed55701b574c5f436fc",
-        "references/async-algorithms.md": "028fd30db695fa03a7dfa0555c2a9c694d9ffcdb98b16793c05a0d2a2358ae30",
-        "references/async-await-basics.md": "214bce281f5b77eb009d87b5851fadaa9dfe9a92fabc7160e305c2c8896bb1e8",
-        "references/async-sequences.md": "33d853118e37c1ac380c253200571efa44fe7127b9b6512ba95b43e670a5f453",
-        "references/core-data.md": "ac5a9f45e40a4fe63e35c48f7b986595857de7d1b55b70f452374ade7c29ee3e",
-        "references/glossary.md": "20dd1f05717810944af675db215d758efa5d1c7b487ee007faae1ec4e2a7c36f",
-        "references/linting.md": "ead994f6e254208acf298a588ad9a49bbd9779530f31e01c74c4d32d06a7bd4a",
-        "references/memory-management.md": "28dcb8a7ff7411390ca0b7f1b0db16d6b00c3705bd6ed1f9b649c476bf0a7554",
-        "references/migration.md": "7129732acf4083a1189be12ba9aec5cb683e4616bd44a3027884ad806f4ea285",
-        "references/observation.md": "4cb318668449c3cce53da58ac29dd4b4997ebba2744dfc331f6170b809b4eb98",
-        "references/performance.md": "9d3b7e807281e027720169ad1b4ecb2e7c3b0c02fdd53e259a87575615dd1b2b",
-        "references/sendable.md": "af8e026b3c205d3c3acb58bf9a59e456f063f564845f38020a91cac511a08ca8",
-        "references/tasks.md": "ae1cb804a15795b78ac085a81f58393cf34ee513267fe7e81959a385730bb05f",
-        "references/testing.md": "ee6e0b2f0c8ef98e20824c50f71f21f1b560b829081d2f6a97c7001cc7809aa9",
-        "references/threading.md": "cb81077455fe580dcb8b4a10406ca1ceafa61b99c71dfedc7ba983c51ec42dc0"
-      },
-      "license": "MIT",
-      "source": {
-        "path": "skills/swift-concurrency",
-        "repository": "https://github.com/AvdLee/Swift-Concurrency-Agent-Skill",
-        "revision": "d5770817d2622e1585b1f7eaebc791a9cb0959c8",
-        "type": "github"
-      },
-      "tree_sha256": "df1a14d751a889de8a8278a6e4b170d7416307ab1eac7fb0ebd21fbc27412d6b"
-    },
-    "swift-testing-expert": {
-      "files_sha256": {
-        "LICENSE": "8f5fd8e5cddb015b5627e45e68b256356586144288a4a0a3db87e38bcb0c9155",
-        "SKILL.md": "156991eb3ecaf163b5a77ee8a93c028e8927e6235e22a469d2302abbd8de8c97",
-        "references/_index.md": "623f23b0e14d363928bfc6b8ed54c89c6d420fde809ee79c0f6e37ed2c4aa965",
-        "references/async-testing-and-waiting.md": "e5f7d016a95d976774d7f26a80be07acf204306aa874f60d6f501aec141c6ceb",
-        "references/expectations.md": "70e7ea1944a7d7584ff47dba904df97b7ed9b79c3fea9b487d3a86e64eeb0fc8",
-        "references/fundamentals.md": "ad3af7d6ce9a31c2f8222a88baf9a5631de6443d2ad671764e2d183bba7019f3",
-        "references/migration-from-xctest.md": "454a4df5fa7d91c1e1c51a1952850014068d1fd99317f68a03b7c23e12d1cbfa",
-        "references/parallelization-and-isolation.md": "208853e4ab9ac1e40648e5f8514a6ac28ef1bf04017d76d5789201eba3f9d3e5",
-        "references/parameterized-testing.md": "98be693d21d3c42cbbaaae573946c3da0217b56f42bdbdd5c597dda100ed923c",
-        "references/performance-and-best-practices.md": "3ecd3da92d2676935863942894e5e9ef649a24b5e56f20f65fc81899297b49c2",
-        "references/traits-and-tags.md": "2c3bc62e45a573ffafe3185b748b1a490bf904c3ea98ccbf97a8578f9f92797f",
-        "references/xcode-workflows.md": "f43407527c30bc1e346d32e4f54a5105a9c61bd071abfbfaa7b91107b4451c94"
-      },
-      "license": "MIT",
-      "source": {
-        "path": "swift-testing-expert",
-        "repository": "https://github.com/AvdLee/Swift-Testing-Agent-Skill",
-        "revision": "798e9b1a2bcac164d4f0c781908199e754f0bab6",
-        "type": "github"
-      },
-      "tree_sha256": "ca39281857cd92a76a2ddd9c1cc511f32edecf65f0fe189370375500b360ad25"
-    },
     "swiftui-expert-skill": {
       "files_sha256": {
         "LICENSE": "8f5fd8e5cddb015b5627e45e68b256356586144288a4a0a3db87e38bcb0c9155",
@@ -338,8 +281,8 @@
         "references/performance-plus.md": "b7c77ac07548f9f8b6440daab607b0fa22796fc498ca644e3fa9890ee7912068",
         "references/performance.md": "82ee00cc74109dd7e6296dc872d410742a8584ad6d0bc4ae902fad0220392e38",
         "references/resizability.md": "bbb0c5aaaa05639ba214c6f7979b69dd3dfa68778fbe96aea001f628dc034371",
-        "references/swift.md": "3b7150d90ed967a901b2b5ac718f309ee33730c11b9d93fa8be2bd0199054e4d",
-        "references/views.md": "87ec41a4b9208e23269d8d2e468eed04c9da711d9ff0ae071d8fa9e6f10bce5f"
+        "references/swift.md": "f11f26828989c2b17c7cd1dc4ee3926ebdac34723233f69c76a8971ada82d25e",
+        "references/views.md": "fe3bd7e7de72185a22007d565913ee109d3dfb4382055bb51f235152e175a574"
       },
       "license": "MIT",
       "source": {
@@ -348,7 +291,7 @@
         "revision": "f9800713b24580bc444931949aad4519128605e8",
         "type": "github"
       },
-      "tree_sha256": "bb6fc14d483fdb9e9c8f4c83e4828ba80b384fa2d6d99d5e36ad7663a90b8045"
+      "tree_sha256": "b38b89cee6144108ee5cb4c4c6852dd74e4ae172b6abe58942a89906773f5004"
     },
     "ux-writing": {
       "files_sha256": {
@@ -469,7 +412,7 @@
         "assets/swiftdata-pro-icon.svg": "876f9b502c4565f51a9ef1e57c15fb0821e3272d28da32d2d42e13ecd9992425",
         "references/class-inheritance.md": "05b22c87e9864a47517ba095c9a870dc320f0e6f4cd85ff9f0b54c5ca356a41d",
         "references/cloudkit.md": "52a549b1713d55be183b79af595d37729426af0abea36ed05f932b718d8ee11f",
-        "references/core-rules.md": "1f8ab698dc9853150debd76e2b66ccbf0c2b5274b28cedb99ab8c948b5bf90f4",
+        "references/core-rules.md": "62ba59bf382737fa1d4004ddac4ba0deb05b194dba987805e3045c5ef45b06b3",
         "references/indexing.md": "909167e538461bf517f8fc6b00bfe70d1c8ea19b12a4749088823c275de52a82",
         "references/predicates.md": "92432a83f05af1eb1ad6485e35c235e3e34a9989444ec1dca73f5ffa9b15bb62"
       },
@@ -480,22 +423,22 @@
         "revision": "922d989473a9914210b41529a1ac5636aff4b8c1",
         "type": "github"
       },
-      "tree_sha256": "f9faa0deec37d20992c1988dd79e56acdaf87ccdfcd1387971e3f984184ca6a6"
+      "tree_sha256": "bdad2732132771b9ea16e3c32eba0a06f1214b7703cfc9cf365816e716144cbd"
     },
     "ios-performance": {
       "files_sha256": {
-        "SKILL.md": "1259b65e846f726c0082a5f5fc08485f941c92f82dc85ecd9585b16a6430c5a1",
+        "SKILL.md": "79d89c5e8f7537f90ea4f322d0179209d7add8605e427e6912a38edb7ad55930",
         "references/launch-and-field-metrics.md": "9a4f7aacf5f32400fe8d37cb15c086be3959d3a6fc4e21a23e9551c88eab94fb",
-        "references/memory.md": "d01d15d17c71f4069477b01c3a431db001b1de45d72b81db11de22cdc281eb09",
+        "references/memory.md": "b520aa958b019ea2a3ce81523994bb9ff68448177b72a46d4b0fd1e6973a0a23",
         "references/networking.md": "c5eab9fc842b3e020c075c6ff82bce9900736633f28c2ccda1708d3deb4435b8",
-        "references/swift-code.md": "b8403f520b43c9a386af717e7a59744518f95523fbcbcfd5a5b5d62a2d19f324"
+        "references/swift-code.md": "4970774f20ed50a0e7312c44ab96763c584530ed62f58c87d8ec8d7edd59d89b"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "c35836fd9fd6392609308ab5ca35107f362edd239c2fa8ea4a722af097c697d0"
+      "tree_sha256": "985df52006dd474d964c1ccf1b37b06e1422a6df14efe69238cd4b5a5e647aff"
     },
     "core-data-expert": {
       "files_sha256": {
@@ -602,7 +545,7 @@
     },
     "ios-speech": {
       "files_sha256": {
-        "SKILL.md": "b0a564faa1b871fee86f937c9df9f7f675fd548bf2d7acc25c75554c494375ca",
+        "SKILL.md": "ae448b2eb32ef2d4b3230d13a314ce75e4a657b587822a2af9d6871e82a8233f",
         "references/review-and-tests.md": "9d012635410a7987086260c0d8e2b04c043c8c7558e51785726c8d8e474bf4d3",
         "references/speech-api.md": "58c540d5253b8b3caf0937759aebe9a681ebaa41d8d5e47857cd78cc9c6da0c1"
       },
@@ -611,7 +554,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "ff735a37cb1ef9e1514320c713ac3b2757b2cd1e8af5a3344a0485f5c1f3f4d7"
+      "tree_sha256": "e1f9915282f1969bfec0d1823a912f652654bd4e4988bc17cc892a0983b1ff07"
     },
     "ios-visionkit": {
       "files_sha256": {
@@ -639,34 +582,6 @@
         "type": "github"
       },
       "tree_sha256": "1b2e4645cf764cfca92f46545a8c830d17b5646d56c80b972c1c398d57a5318a"
-    },
-    "ponytail-review": {
-      "files_sha256": {
-        "LICENSE": "fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab",
-        "SKILL.md": "679efdfd789627030ef82321e4afb9a1f0e893805b2feaf719cf52582e790212"
-      },
-      "license": "MIT",
-      "source": {
-        "path": "skills/ponytail-review",
-        "repository": "https://github.com/DietrichGebert/ponytail",
-        "revision": "09c434ab73ca43761c5d8b0c5d341926c2fba710",
-        "type": "github"
-      },
-      "tree_sha256": "3b39d1179a721ae7de2f5c802afa8ba109f27b9798730cbc46541d10e3d81997"
-    },
-    "ponytail-audit": {
-      "files_sha256": {
-        "LICENSE": "fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab",
-        "SKILL.md": "20010468a69b85ea485b4a3a5f1e23d48fa547445657f5387cd5fe9e1a1c8d70"
-      },
-      "license": "MIT",
-      "source": {
-        "path": "skills/ponytail-audit",
-        "repository": "https://github.com/DietrichGebert/ponytail",
-        "revision": "09c434ab73ca43761c5d8b0c5d341926c2fba710",
-        "type": "github"
-      },
-      "tree_sha256": "a533cd49c1c9a51e31e11702677efdc575a046ac4ca6927e2978bf18afcdcc21"
     },
     "design-review": {
       "license": "PolyForm-Noncommercial-1.0.0",

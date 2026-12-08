@@ -61,11 +61,7 @@ guard tests (`test_ci_ios`); run the suite in a clean worktree.
 
 ## Ponytail
 
-The shared guide routes coding tasks to `ponytail`.
-`ponytail-review` and `ponytail-audit` provide optional review and audit;
-they do not add a mandatory review loop. Use `$ponytail-review` or
-`$ponytail-audit` in Codex, and `/ponytail-review` or `/ponytail-audit` in Claude
-Code. The core skill accepts lite, full, ultra, and off for the current session.
+The shared guide routes coding tasks to `ponytail`. The skill accepts lite, full, ultra, and off for the current session.
 
 These three prompts and MIT notices originate at commit
 `09c434ab73ca43761c5d8b0c5d341926c2fba710`. This follows upstream's
@@ -95,14 +91,17 @@ writes a duplicate skill into `.claude/commands`, which competes with the real o
 
 `tools/agent-hooks.py` serves both clients. Command tests live in
 `tools/tests/test_agent_hooks.py`. Hooks report feedback and never deny a tool
-call. When the stop hook has a new finding, it blocks the end of the turn one
+call. In both clients, the permission rules refuse `axe agent`, which sends the
+accessibility tree to external model services, and the direct OpenSpec CLI, which
+skips `tools/openspec.sh`; they ask before a force push. A Codex prefix rule sees a
+flag only in the third word, so AGENTS.md still states the force-push rule. When the stop hook has a new finding, it blocks the end of the turn one
 time and names only the findings that it did not report before.
 
 | Event | Feedback |
 | --- | --- |
 | Session start | Active change count, changes whose tasks are all done, and on-demand progress command; merged session worktrees and low free space; Simulator, tool, and Swift index warnings |
 | Edit (Claude `Edit`, `Write`, `NotebookEdit`, and the Xcode MCP `XcodeWrite` and `XcodeUpdate`; Codex `apply_patch`) | Record session paths; add a pre-release reminder for new Swift migration APIs; report new Swift comment lines (ADR 0001, `tools/swift_comments.py`); on the first screen file of a session (`.swift` or `.xcstrings` under `Sources/VeyrandiUI/`, `App/`, `Widgets/`, `Share/`, `Mac/`), add one note to read the `DESIGN.md` sections, run `design-review`, and use `ios-accessibility`; report new String Catalog text that explains the layout (EN) or reads as generated copy (EN and RU) (`tools/screen_text_lint.py`) |
-| Stop | Added snapshot recording, skipped tests, unowned TODO/FIXME in applicable Swift files, and whitespace errors in edited files |
+| Stop | Added snapshot recording, skipped tests, unowned TODO/FIXME in applicable Swift files, new Swift comment lines (ADR 0001), and whitespace errors in edited files |
 
 Edit hooks do not format files, regenerate the project, or start validators.
 After related edits, run the selected commands once under

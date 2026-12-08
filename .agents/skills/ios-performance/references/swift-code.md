@@ -43,8 +43,7 @@ reuse it, instead of recomputing totals in each view.
 
 An actor hop and a task have a cost. Do not split small synchronous work into
 tasks. Keep UI state on the main actor and move only measured heavy work off it.
-Use `swift-concurrency` for isolation and the Swift Concurrency Instruments
-template to see task and actor activity.
+Use the Swift Concurrency Instruments template to see task and actor activity.
 
 ## Sources
 
