@@ -65,7 +65,7 @@ enum NativeAutomaticBackupComposition {
                     try await vault.save(code, id: codeID)
                     return code
                 }),
-            preferences: NativeDevicePreferenceComposition.shared.store)
+            preferences: NativeDevicePreferenceComposition.shared.store, now: Date.init)
     }
 
     private static func ownArchive(_ configuration: NativeStoreConfiguration, at instant: Date) async throws

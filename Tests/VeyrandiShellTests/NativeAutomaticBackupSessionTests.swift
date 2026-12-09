@@ -15,7 +15,7 @@ struct NativeAutomaticBackupSessionTests {
                 artifactID: UUID(), bytes: Data("sealed".utf8),
                 recoveryCode: NativeBackupRecoveryCode(keyMaterial: Data(repeating: 9, count: 32)))
         }
-        return (NativeAutomaticBackupSession(service: service), store)
+        return (NativeAutomaticBackupSession(service: service, now: Date.init), store)
     }
 
     @Test("A new session is off, has no backups and no failure")

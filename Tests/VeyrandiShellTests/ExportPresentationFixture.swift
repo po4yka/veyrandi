@@ -56,7 +56,7 @@ struct ExportPresentationFixture {
                 await captureCalls.increment()
                 if let captureFailure { throw captureFailure }
                 return archive
-            }, mayDisclose: mayDisclose)
+            }, now: Date.init, mayDisclose: mayDisclose)
     }
 }
 

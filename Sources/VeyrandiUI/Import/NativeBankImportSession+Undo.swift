@@ -10,14 +10,14 @@ extension NativeBankImportSession {
             let read = ledger.financialRead
         else { return }
         undoPrepareFailed = false
-        let instant = Date()
+        let instant = ledger.instant(nil)
         do {
             let command = try NativeImportCommand.undo(
                 importedCommand, book: read.ledger, deviceID: ledger.deviceID, operationID: UUID(), at: instant)
             let model = NativeCorrectionSubmission(ledger: ledger, origin: .importFile)
             undoSubmission = model
             guard await model.prepare(command, source: read, at: instant) else { return }
-            await model.submit(at: Date())
+            await model.submit(at: ledger.instant(nil))
             if model.saved { evaluate() }
         } catch {
             undoPrepareFailed = true
@@ -27,7 +27,7 @@ extension NativeBankImportSession {
     func retryUndo() async {
         guard let undoSubmission else { return }
         if !undoSubmission.isRetained, await !undoSubmission.retryRetention() { return }
-        await undoSubmission.submit(at: Date())
+        await undoSubmission.submit(at: ledger.instant(nil))
         if undoSubmission.saved { evaluate() }
     }
 }

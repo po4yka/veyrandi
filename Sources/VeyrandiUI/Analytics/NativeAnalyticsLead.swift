@@ -275,7 +275,7 @@
         @Environment(\.locale) private var locale
         @Environment(ShellState.self) private var shell: ShellState?
 
-        private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? shell?.now ?? Date()) }
+        private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? shell?.now ?? ledger.now()) }
 
         private var bounds: NativeAnalyticsBounds? {
             guard let read = ledger.financialRead, let today else { return nil }

@@ -11,6 +11,7 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeLifeTime) private var lifeTime
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @State private var amount = ""
         @State private var source: String?
         @State private var target: String?
@@ -107,7 +108,7 @@
             guard let rates = session?.value?.activeRates else {
                 return session?.isLoading == true ? .ratesLoading : .ratesUnreadable
             }
-            guard let today = NativeFinancialDay.current(referenceDate),
+            guard let today = ledger?.financialDay(referenceDate),
                 let value = NativeCurrencyConverter.conversionIfAvailable(
                     money, to: targetCurrency, rates: rates, today: today)
             else { return .unavailable }
@@ -115,7 +116,7 @@
         }
 
         private var lifeTimeValue: NativeLifeTimeValue? {
-            guard !hidden, let source, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            guard !hidden, let source, let today = ledger?.financialDay(referenceDate) else { return nil }
             do {
                 let money = try LocalizedMoneyInput.parse(amount, currency: Currency(code: source), locale: locale)
                 return money.isNegative ? nil : lifeTime?.value(of: money, on: today)

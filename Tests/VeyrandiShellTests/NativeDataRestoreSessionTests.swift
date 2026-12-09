@@ -71,7 +71,7 @@ private struct RestorePresentationFixture {
                     store: store, encoding: context, archives: encoder, backup: protection,
                     protection: RestorePresentationCipher()),
                 source: { id in try await source.repository.read(spaceID: id) }),
-            mayDisclose: mayDisclose, onAccepted: onAccepted)
+            now: Date.init, mayDisclose: mayDisclose, onAccepted: onAccepted)
     }
 }
 private struct RestorePresentationFile: NativeBackupFileReading {

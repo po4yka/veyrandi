@@ -122,7 +122,7 @@ final class NativeBankImportSession {
         prepareFailed = false
         await settle()
         guard let read = ledger.financialRead else { return }
-        let instant = Date()
+        let instant = ledger.instant(nil)
         let settings = settings, shown = preview
         let current: NativeImportPreview
         do {
@@ -181,7 +181,7 @@ final class NativeBankImportSession {
     }
 
     private func finish(_ model: NativeCorrectionSubmission) async {
-        await model.submit(at: Date())
+        await model.submit(at: ledger.instant(nil))
         if model.saved {
             imported = preview
             step = .done

@@ -7,7 +7,7 @@ import VeyrandiUI
 @MainActor
 enum NativeStatisticsComposition {
     static func session(_ store: any NativeStatisticsStore) async -> NativeStatisticsSession {
-        let session = NativeStatisticsSession(store: store, reader: reader())
+        let session = NativeStatisticsSession(store: store, reader: reader(), now: Date.init)
         await session.load()
         Task { await session.refreshIfOld() }
         return session

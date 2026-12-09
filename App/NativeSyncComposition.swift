@@ -71,7 +71,7 @@ enum NativeSyncComposition {
             #endif
         }
         let session = NativeSharingSession(
-            spaceID: selected.activeSpaceID, bookName: bookName, service: service
+            spaceID: selected.activeSpaceID, bookName: bookName, service: service, now: Date.init
         ) { link in
             await joinSharedBook(link, service: service, registry: registry, open: open)
         }

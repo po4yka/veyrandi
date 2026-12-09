@@ -86,7 +86,7 @@
                     VStack(alignment: .leading, spacing: 2) {
                         let shown = selected ?? points.last
                         Text(
-                            shown.flatMap { $0.day.chartDate } ?? .now,
+                            shown.flatMap { $0.day.chartDate } ?? Date(timeIntervalSinceReferenceDate: 0),
                             format: .dateTime.day().month().year()
                         )
                         .font(.subheadline).foregroundStyle(Lumen.secondaryInk)

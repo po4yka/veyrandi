@@ -37,11 +37,13 @@ enum NativeAIComposition {
         let metered = NativeAIMeteredService(service, store: preferences, now: Date.init)
         let router = NativeAIRouter(preferences: preferences, service: metered, onDevice: onDevice, now: Date.init)
         return Stack(
-            service: metered, router: router, settings: NativeAISettingsSession(store: preferences, service: service),
+            service: metered, router: router,
+            settings: NativeAISettingsSession(store: preferences, service: service, now: Date.init),
             capture: NativeCaptureComposition.services(cloud: router),
             analysis: NativeAnalysisSession(
                 service: NativeAnalysisService(
-                    repository: repository.ledger, model: router, history: repository.history, now: Date.init)))
+                    repository: repository.ledger, model: router, history: repository.history, now: Date.init),
+                now: Date.init))
     }
 }
 

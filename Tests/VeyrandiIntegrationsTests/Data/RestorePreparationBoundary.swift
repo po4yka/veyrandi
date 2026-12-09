@@ -28,7 +28,7 @@ extension NativeRestorePreparationAbandonmentTests {
                     store: store, encoding: NativeLocalRestoreIntentCodec(), archives: encoder,
                     backup: protection, protection: CryptoKitRestoreIntentProtection()),
                 source: { try await repository.read(spaceID: $0) }),
-            mayDisclose: { true }, onAccepted: onAccepted)
+            now: Date.init, mayDisclose: { true }, onAccepted: onAccepted)
     }
 }
 

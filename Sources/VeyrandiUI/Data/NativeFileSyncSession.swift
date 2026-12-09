@@ -26,10 +26,13 @@ public final class NativeFileSyncSession {
     private var loaded = false
     private let services: Services
     private let preferences: any NativeDevicePreferenceStore
+    private let now: @Sendable () -> Date
     private static let folderKey = "native.fileSync.folder", stateKey = "native.fileSync.state"
 
-    public init(services: Services, preferences: any NativeDevicePreferenceStore) {
-        self.services = services; self.preferences = preferences
+    public init(
+        services: Services, preferences: any NativeDevicePreferenceStore, now: @escaping @Sendable () -> Date
+    ) {
+        self.services = services; self.preferences = preferences; self.now = now
     }
 
     public var fileURL: URL? { folder?.appending(path: NativeFileSync.fileName) }
@@ -105,7 +108,7 @@ public final class NativeFileSyncSession {
             guard folderVersion == version else { return }
             writing = true
             defer { writing = false }
-            let next = try await Self.write(sealed, to: folder, previous: state, replacing: replacing)
+            let next = try await Self.write(sealed, to: folder, previous: state, replacing: replacing, now: now)
             state = next
             preferences.set(next, forKey: Self.stateKey)
             failed = false
@@ -143,12 +146,13 @@ public final class NativeFileSyncSession {
 
     @concurrent
     private static func write(
-        _ sealed: Data, to folder: URL, previous: NativeFileSyncState?, replacing: Bool
+        _ sealed: Data, to folder: URL, previous: NativeFileSyncState?, replacing: Bool,
+        now: @Sendable () -> Date
     ) async throws -> NativeFileSyncState {
         try Task.checkCancellation()
         let access = folder.startAccessingSecurityScopedResource()
         defer { if access { folder.stopAccessingSecurityScopedResource() } }
-        return try NativeFileSync.upload(sealed, to: folder, after: previous, at: Date(), replacing: replacing)
+        return try NativeFileSync.upload(sealed, to: folder, after: previous, at: now(), replacing: replacing)
     }
 
     public func code() async -> NativeBackupRecoveryCode? {

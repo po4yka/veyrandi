@@ -5,6 +5,7 @@
 
     struct NativePersonalAPIPage: View {
         let store: NativePersonalAPIStore
+        let now: @Sendable () -> Date
         @State private var grants: [NativePersonalAPIGrant] = []
         @State private var creating = false
         @State private var revoking: NativePersonalAPIGrant?
@@ -50,13 +51,13 @@
             }
             .navigationTitle(Text.shell("Personal data API")).toolbarTitleDisplayMode(.inline)
             .onAppear(perform: reload)
-            .sheet(isPresented: $creating, onDismiss: reload) { NativePersonalAPINewToken(store: store) }
+            .sheet(isPresented: $creating, onDismiss: reload) { NativePersonalAPINewToken(store: store, now: now) }
             .confirmationDialog(
                 Text.shell("Revoke this token?"), isPresented: revokingShown, titleVisibility: .visible,
                 presenting: revoking
             ) { grant in
                 Button(role: .destructive) {
-                    do { try store.revoke(grant.id, at: Date()); failed = false } catch { failed = true }
+                    do { try store.revoke(grant.id, at: now()); failed = false } catch { failed = true }
                     reload()
                 } label: {
                     Text.shell("Revoke")
@@ -74,7 +75,7 @@
 
         private func state(_ grant: NativePersonalAPIGrant) -> LocalizedStringKey {
             if grant.revokedAt != nil { return "Revoked" }
-            if grant.expiresAt <= Date() { return "Expired" }
+            if grant.expiresAt <= now() { return "Expired" }
             return grant.scope == .read
                 ? "Read · until \(grant.expiresAt, format: .dateTime.day().month().year())"
                 : "Read and add · until \(grant.expiresAt, format: .dateTime.day().month().year())"
@@ -83,6 +84,7 @@
 
     private struct NativePersonalAPINewToken: View {
         let store: NativePersonalAPIStore
+        let now: @Sendable () -> Date
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeLocalBooksSession) private var localBooks
         @State private var name = ""
@@ -133,7 +135,7 @@
                     return
                 }
                 issued = try store.issue(
-                    name: name, scope: scope, lifetime: .days(days), book: book.rawValue, at: Date())
+                    name: name, scope: scope, lifetime: .days(days), book: book.rawValue, at: now())
                 failed = false
             } catch { failed = true }
         }
@@ -146,7 +148,7 @@
                     Button {
                         UIPasteboard.general.setItems(
                             [[UIPasteboard.typeAutomatic: issued.token]],
-                            options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
+                            options: [.localOnly: true, .expirationDate: now().addingTimeInterval(120)])
                     } label: {
                         Text.shell("Copy")
                     }
