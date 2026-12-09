@@ -152,7 +152,7 @@ On 2026-12-02, npm audit reported three advisories for cross-spawn 7.0.6
 [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)) and
 21 advisories for tar 7.5.23 (High, for example
 [GHSA-7c32-79xj-j3jp](https://github.com/advisories/GHSA-7c32-79xj-j3jp)).
-OpenSpec 2.1.1 pins cross-spawn 7.0.6 and `skills` 1.8.1. Each `skills` release
+OpenSpec 2.2.0 pins cross-spawn 7.0.6 and `skills` 1.8.1. Each `skills` release
 requires tar `^7.5.22`, and tar 7 has no fixed release. Two npm overrides in
 `package.json` correct the lock:
 
