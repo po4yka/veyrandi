@@ -32,7 +32,7 @@ struct NativeLongevitySessionTests {
         let session = NativeLongevitySession(
             model: NativeLongevityModel(
                 store: store, tables: try NativeLifeTables.bundled(), timeUse: try NativeTimeUse.bundled()),
-            sleep: sleep)
+            sleep: sleep, now: { [now] in now })
         let profile = LongevityProfile(country: "DE", birthYear: birthYear, choice: .combined)
         #expect(session.save(profile, now: now, zone: zone) == nil)
         session.setBase(base)

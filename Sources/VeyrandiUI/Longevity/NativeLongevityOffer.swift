@@ -54,7 +54,7 @@
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
-                            invalid = fields.wrappedValue.save(in: session, now: Date())
+                            invalid = fields.wrappedValue.save(in: session, now: session.now())
                             if invalid == nil, !session.model.saveFailed { done() }
                         } label: {
                             Text.shell("Save")

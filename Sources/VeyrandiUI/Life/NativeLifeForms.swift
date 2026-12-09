@@ -51,6 +51,7 @@
     }
 
     struct NativeShoppingListForm: View {
+        @Environment(NativeLedgerSession.self) private var ledger
         let session: NativeLifeSession
         let existing: NativeShoppingList?
         @Environment(\.nativeCurrencySession) private var currencySession
@@ -90,7 +91,7 @@
                     book.shoppingLists[index].note = text
                 } else {
                     guard let currency else { throw DomainValidationError.missingReference("currency") }
-                    book.shoppingLists.append(.init(name: valid, note: text, currency: currency, createdAt: Date()))
+                    book.shoppingLists.append(.init(name: valid, note: text, currency: currency, createdAt: ledger.now()))
                 }
             }
             if saved { dismiss() } else { error = "Could not save" }

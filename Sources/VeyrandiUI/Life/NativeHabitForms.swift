@@ -17,6 +17,7 @@
     }
 
     struct NativeHabitForm: View {
+        @Environment(NativeLedgerSession.self) private var ledger
         let session: NativeLifeSession
         let existing: NativeHabit?
         @Environment(\.nativeCurrencySession) private var currencySession
@@ -28,12 +29,19 @@
         @State private var frequency = NativeHabitFrequency.daily
         @State private var weekdays: Set<Int> = [1]
         @State private var monthDay = 1
-        @State private var starts = Date()
+        @State private var starts: Date
         @State private var hasEnd = false
-        @State private var ends = Date()
+        @State private var ends: Date
         @State private var baseline = ""
         @State private var currency: Currency?
         @State private var error: LocalizedStringKey?
+
+        init(session: NativeLifeSession, existing: NativeHabit?, now: Date) {
+            self.session = session
+            self.existing = existing
+            _starts = State(initialValue: now)
+            _ends = State(initialValue: now)
+        }
 
         var body: some View {
             NativeLifeFormFrame(
@@ -85,7 +93,7 @@
 
         private func fill() {
             guard let existing else {
-                starts = NativeFinancialDay.current(referenceDate).flatMap(NativeFinancialDay.display) ?? starts
+                starts = ledger.financialDay(referenceDate).flatMap(NativeFinancialDay.display) ?? starts
                 ends = starts
                 return
             }
@@ -152,7 +160,7 @@
                     book.habits.append(
                         .init(
                             name: valid, schedule: schedule, starts: first, ends: last, currency: chosen,
-                            baseline: money, createdAt: Date()))
+                            baseline: money, createdAt: ledger.now()))
                 }
             }
             if saved { dismiss() } else { error = "Could not save" }
@@ -163,9 +171,16 @@
         let session: NativeLifeSession
         let habit: NativeHabit
         @Environment(\.dismiss) private var dismiss
-        @State private var from = Date()
-        @State private var through = Date()
+        @State private var from: Date
+        @State private var through: Date
         @State private var error: LocalizedStringKey?
+
+        init(session: NativeLifeSession, habit: NativeHabit, now: Date) {
+            self.session = session
+            self.habit = habit
+            _from = State(initialValue: now)
+            _through = State(initialValue: now)
+        }
 
         var body: some View {
             NativeLifeFormFrame(
@@ -224,7 +239,7 @@
         @State private var error: LocalizedStringKey?
 
         private var sources: [NativeSourceRecords.Source] {
-            guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return [] }
+            guard let book = ledger.book, let today = ledger.financialDay(referenceDate) else { return [] }
             return NativeHabitRecords.actualSources(for: habit, slot: slot, in: book, today: today)
         }
 

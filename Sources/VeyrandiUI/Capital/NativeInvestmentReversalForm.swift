@@ -191,7 +191,7 @@
         func prepare(
             _ reason: String, read: FinancialEngineRead, cutoff: FinancialDate
         ) throws -> NativeReversalPending {
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             let zone = TimeZone.current.identifier
             switch route.target {
             case .trade(let trade):
@@ -215,7 +215,7 @@
             if pending == nil {
                 let trimmed = reason.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !trimmed.isEmpty else { reasonMissing = true; reasonFocused = true; return }
-                guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) else {
+                guard let read = ledger.financialRead, let cutoff = ledger.financialDay(referenceDate) else {
                     refusal = .unavailable; return
                 }
                 do {
@@ -238,7 +238,7 @@
                 return
             }
             saved = await ledger.commit(
-                pending.command, expectedBasis: pending.expectedBasis, at: NativeFinancialDay.instant(referenceDate))
+                pending.command, expectedBasis: pending.expectedBasis, at: ledger.instant(referenceDate))
             failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
         }
 

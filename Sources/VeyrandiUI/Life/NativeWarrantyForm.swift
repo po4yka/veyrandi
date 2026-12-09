@@ -7,15 +7,23 @@
     struct NativeWarrantyForm: View {
         let session: NativeLifeSession
         let item: NativeOwnedItem
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.dismiss) var dismiss
-        @State var starts = Date()
+        @State var starts: Date
         @State private var hasEnd = true
-        @State var expires = Date()
+        @State var expires: Date
         @State var conditions = ""
         @State private var remind = false
         @State var days = 30
         @State var error: LocalizedStringKey?
+
+        init(session: NativeLifeSession, item: NativeOwnedItem, now: Date) {
+            self.session = session
+            self.item = item
+            _starts = State(initialValue: now)
+            _expires = State(initialValue: now)
+        }
 
         var body: some View {
             NativeLifeFormFrame(
@@ -51,7 +59,7 @@
             guard let warranty = item.warranty else {
                 starts =
                     item.acquired.flatMap(NativeFinancialDay.display)
-                    ?? NativeFinancialDay.current(referenceDate).flatMap(NativeFinancialDay.display) ?? starts
+                    ?? ledger.financialDay(referenceDate).flatMap(NativeFinancialDay.display) ?? starts
                 expires = Calendar.current.date(byAdding: .year, value: 1, to: starts) ?? starts
                 return
             }
@@ -107,7 +115,7 @@
         }
 
         private var sources: [NativeSourceRecords.Source] {
-            guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return [] }
+            guard let book = ledger.book, let today = ledger.financialDay(referenceDate) else { return [] }
             return NativeOwnedItems.purchaseSources(in: book, today: today)
         }
     }

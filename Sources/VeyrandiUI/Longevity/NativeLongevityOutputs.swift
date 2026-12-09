@@ -75,7 +75,7 @@
         private func time(_ schedule: SystemSurfaceLifeTimeSource.Schedule) -> Binding<Date> {
             Binding(
                 get: {
-                    calendar.date(from: DateComponents(hour: schedule.hour, minute: schedule.minute)) ?? .now
+                    calendar.date(from: DateComponents(hour: schedule.hour, minute: schedule.minute)) ?? session.now()
                 },
                 set: {
                     let parts = calendar.dateComponents([.hour, .minute], from: $0)

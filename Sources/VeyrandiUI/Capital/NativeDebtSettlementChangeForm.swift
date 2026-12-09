@@ -21,11 +21,11 @@
         @State private var date: Date
         @FocusState private var focused: String?
 
-        init(kind: Kind, debtID: EntityID<Debt>, today: FinancialDate) {
+        init(kind: Kind, debtID: EntityID<Debt>, today: FinancialDate, now: Date) {
             self.kind = kind
             self.debtID = debtID
             self.today = today
-            _date = State(initialValue: NativeFinancialDay.display(today) ?? Date())
+            _date = State(initialValue: NativeFinancialDay.display(today) ?? now)
         }
 
         private var source: DebtPlan? { ledger.book?.capital.debts.first { $0.debt.id == debtID } }
@@ -65,7 +65,7 @@
                         title: "Interest", text: $interestText, id: "\(identifier).interest", focused: $focused)
                     NativeDebtMoneyField(title: "Fee", text: $feesText, id: "\(identifier).fees", focused: $focused)
                     DatePicker(
-                        selection: $date, in: ...(NativeFinancialDay.display(today) ?? Date()),
+                        selection: $date, in: ...(NativeFinancialDay.display(today) ?? ledger.now()),
                         displayedComponents: .date
                     ) { Text.shell("Date") }
                     .accessibilityIdentifier("\(identifier).date")
@@ -115,7 +115,7 @@
             guard let read = ledger.financialRead else { throw DomainValidationError.conflict }
             let context = NativeDebtSettlementChangePreparation.Context(
                 read: read, deviceID: ledger.deviceID, operationID: operationID,
-                instant: NativeFinancialDay.instant(referenceDate), cutoff: today,
+                instant: ledger.instant(referenceDate), cutoff: today,
                 timeZoneIdentifier: TimeZone.current.identifier)
             switch kind {
             case .waiver:

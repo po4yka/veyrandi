@@ -252,7 +252,7 @@
                 do {
                     pending = try NativeInvestmentActionPreparation.prepare(
                         input, kind: kind, read: read, deviceID: ledger.deviceID,
-                        at: NativeFinancialDay.instant(referenceDate))
+                        at: ledger.instant(referenceDate))
                     focused = false
                 } catch let error as DomainValidationError {
                     refusal = Self.refusal(for: error)
@@ -270,7 +270,7 @@
                 return
             }
             saved = await ledger.commit(
-                pending.command, expectedBasis: pending.expectedBasis, at: NativeFinancialDay.instant(referenceDate))
+                pending.command, expectedBasis: pending.expectedBasis, at: ledger.instant(referenceDate))
             failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
         }
 
@@ -318,12 +318,12 @@
         }
         private var date: Binding<Date> {
             .init(
-                get: { NativeFinancialDay.display(input.date) ?? Date() },
+                get: { NativeFinancialDay.display(input.date) ?? ledger.now() },
                 set: { if let day = NativeFinancialDay.from($0) { input.date = day } })
         }
         private var dateRange: ClosedRange<Date> {
             let lower = input.earliestDate.flatMap(NativeFinancialDay.display)
-            let upper = NativeFinancialDay.display(input.cutoff) ?? Date()
+            let upper = NativeFinancialDay.display(input.cutoff) ?? ledger.now()
             return min(lower ?? upper, upper)...upper
         }
     }

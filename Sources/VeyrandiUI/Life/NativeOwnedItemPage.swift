@@ -17,7 +17,7 @@
 
         var item: NativeOwnedItem? { life?.book?.ownedItems.first { $0.id == itemID } }
         private var saving: Bool { life?.isSaving ?? true }
-        var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        var today: FinancialDate? { ledger.financialDay(referenceDate) }
 
         var body: some View {
             LumenList {
@@ -35,8 +35,8 @@
             .sheet(item: $sheet) { kind in
                 if let life, let item {
                     switch kind {
-                    case .edit: NativeOwnedItemForm(session: life, existing: item)
-                    case .warranty: NativeWarrantyForm(session: life, item: item)
+                    case .edit: NativeOwnedItemForm(session: life, existing: item, now: ledger.now())
+                    case .warranty: NativeWarrantyForm(session: life, item: item, now: ledger.now())
                     case .purchase: NativeOwnedPurchasePicker(session: life, item: item)
                     }
                 }
@@ -216,6 +216,7 @@
     }
 
     struct NativeOwnedItemForm: View {
+        @Environment(NativeLedgerSession.self) private var ledger
         let session: NativeLifeSession
         let existing: NativeOwnedItem?
         @Environment(\.locale) private var locale
@@ -223,9 +224,15 @@
         @State private var name = ""
         @State private var quantity = ""
         @State private var hasAcquired = false
-        @State var acquired = Date()
+        @State var acquired: Date
         @State private var job: EntityID<Job>?
         @State var error: LocalizedStringKey?
+
+        init(session: NativeLifeSession, existing: NativeOwnedItem?, now: Date) {
+            self.session = session
+            self.existing = existing
+            _acquired = State(initialValue: now)
+        }
 
         var body: some View {
             NativeLifeFormFrame(
@@ -280,7 +287,7 @@
                     book.ownedItems[index].hoursJob = job
                 } else {
                     book.ownedItems.append(
-                        .init(name: valid, quantity: count, acquired: day, hoursJob: job, createdAt: Date()))
+                        .init(name: valid, quantity: count, acquired: day, hoursJob: job, createdAt: ledger.now()))
                 }
             }
             if saved { dismiss() } else { error = "Could not save" }

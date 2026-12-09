@@ -18,7 +18,7 @@
 
         private var job: NativeJob? { life?.book?.jobs.first { $0.id == jobID } }
         private var saving: Bool { life?.isSaving ?? true }
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
 
         var body: some View {
             LumenList {
@@ -39,8 +39,8 @@
                 if let life, let job {
                     switch kind {
                     case .edit: NativeJobForm(session: life, existing: job)
-                    case .terms(let terms): NativeJobTermsForm(session: life, job: job, existing: terms)
-                    case .shift(let shift): NativeShiftForm(session: life, job: job, existing: shift)
+                    case .terms(let terms): NativeJobTermsForm(session: life, job: job, existing: terms, now: ledger.now())
+                    case .shift(let shift): NativeShiftForm(session: life, job: job, existing: shift, now: ledger.now())
                     case .receipt: NativeJobReceiptPicker(session: life, job: job)
                     }
                 }
@@ -128,7 +128,7 @@
                         Button(role: .destructive) {
                             Task {
                                 retry = await life?.write {
-                                    try $0.setShiftRemoved(shift.id, jobID: jobID, at: Date())
+                                    try $0.setShiftRemoved(shift.id, jobID: jobID, at: ledger.now())
                                 }
                             }
                         } label: {
