@@ -1,5 +1,6 @@
 #if os(iOS) && DEBUG
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     private enum ChartReadoutPreviewFixture {
