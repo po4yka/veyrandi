@@ -34,7 +34,7 @@
         @Figures private var figures
 
         private var visible: [NativeSpendingCommitment] {
-            session.book.commitments.filter { !$0.isDeleted(at: Date()) }
+            session.book.commitments.filter { !$0.isDeleted(at: ledger.now()) }
         }
 
         @ViewBuilder private func row(_ commitment: NativeSpendingCommitment) -> some View {
@@ -47,12 +47,12 @@
                 Button {
                     present(.commitment(commitment))
                 } label: {
-                    let rule = commitment.effectiveRule(at: Date()) ?? commitment.rule
+                    let rule = commitment.effectiveRule(at: ledger.now()) ?? commitment.rule
                     describe(rule).accessibilityLabel(describe(rule, spoken: true))
                 }
-                if commitment.effectiveRule(at: Date()) == nil { Text.shell("Paused").font(.footnote) }
+                if commitment.effectiveRule(at: ledger.now()) == nil { Text.shell("Paused").font(.footnote) }
                 capStatus(commitment)
-                if let pending = commitment.pending, pending.effectiveAt > Date() {
+                if let pending = commitment.pending, pending.effectiveAt > ledger.now() {
                     HStack {
                         Text.shell("Change on \(text.instant(pending.effectiveAt))").font(.footnote)
                         Spacer()
@@ -86,10 +86,10 @@
         }
 
         private func capProgress(_ commitment: NativeSpendingCommitment) -> NativeCapStatus? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate), !hidden
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate), !hidden
             else { return nil }
             return NativeCommitments.capStatusIfAvailable(
-                commitment, at: Date(), read: read, rates: currency?.value?.activeRates, today: today)
+                commitment, at: ledger.now(), read: read, rates: currency?.value?.activeRates, today: today)
         }
 
         private func capAmount(_ money: Money, hours: ExactRational?, as meaning: NativeFigure.Meaning) -> (
@@ -102,13 +102,13 @@
         }
 
         private func capTime(_ status: NativeCapStatus) -> NativeCapTime? {
-            guard let basis = figures.basis, let today = NativeFinancialDay.current(referenceDate) else { return nil }
+            guard let basis = figures.basis, let today = ledger.financialDay(referenceDate) else { return nil }
             return status.time(in: basis, today: today)
         }
 
         @ViewBuilder private func overRecords(_ commitment: NativeSpendingCommitment) -> some View {
             if let status = capProgress(commitment), let over = status.over,
-                case .cap(let category, _, let limit)? = commitment.effectiveRule(at: Date()), let book = ledger.book
+                case .cap(let category, _, let limit)? = commitment.effectiveRule(at: ledger.now()), let book = ledger.book
             {
                 let input = NativePurchaseCheckInput(price: limit, category: category)
                 NavigationLink {

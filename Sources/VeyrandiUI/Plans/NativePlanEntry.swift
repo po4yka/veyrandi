@@ -76,17 +76,17 @@
         func finishPlanLink(life: NativeLifeSession?, referenceDate: Date?) async -> Bool {
             guard saved, let value = draft, let payment = value.planPayment else { return true }
             guard let life, let plans = life.book?.plans, let read = ledger.financialRead,
-                let today = NativeFinancialDay.current(referenceDate), let prepared = value.prepared,
+                let today = ledger.financialDay(referenceDate), let prepared = value.prepared,
                 read.ledger.journal.contains(where: { $0.command == prepared.command })
             else { return false }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             let context = NativePlanFundingContext(
                 cutoff: today, timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID, at: instant)
             guard
                 let link = NativePlanRecords.newRecordLink(
                     value.eventID, payment: payment, plans: plans, read: read, context: context)
             else { return false }
-            guard await life.updatePlan(payment.plan, { $0.payments = link.plan.payments }) else { return false }
+            guard await life.updatePlan(payment.plan, at: ledger.now(), { $0.payments = link.plan.payments }) else { return false }
             if let command = link.command {
                 guard await ledger.commitOnce(command, expectedBasis: read.basis, at: instant) else { return false }
             }
@@ -102,7 +102,7 @@
                 let next = NativePlanRecords.planWithoutNewRecord(
                     value.eventID, payment: payment, plan: plan, read: read)
                 if next.payments != plan.payments {
-                    guard await life.updatePlan(plan.id, { $0.payments = next.payments }) else { return false }
+                    guard await life.updatePlan(plan.id, at: ledger.now(), { $0.payments = next.payments }) else { return false }
                 }
             }
             return await abandonOverviewLink()

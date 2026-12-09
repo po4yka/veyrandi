@@ -27,7 +27,7 @@
         }
 
         var result: NativePlanComparison? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate),
                 let reporting = current.options.lazy.flatMap(\.costs).compactMap(\.price).first?.currency
                     ?? current.currency ?? currencySession?.value?.reportingCurrency
             else { return nil }
@@ -85,7 +85,7 @@
                 ForEach(result.rows) { row in
                     LabeledContent {
                         if let total = row.total {
-                            NativePlanAmount(value: total, meaning: .cost)
+                            NativePlanAmount(value: total, meaning: .cost, today: ledger.financialDay(referenceDate))
                         } else {
                             Text.shell("Price not set")
                         }
@@ -97,7 +97,7 @@
                 }
                 if let difference = result.difference {
                     LabeledContent {
-                        NativePlanAmount(value: difference, meaning: .level)
+                        NativePlanAmount(value: difference, meaning: .level, today: ledger.financialDay(referenceDate))
                     } label: {
                         Text.shell("Difference")
                     }
@@ -130,7 +130,7 @@
         func close() async {
             if months != plan.horizonMonths, let life {
                 let value = months
-                _ = await life.updatePlan(plan.id) { $0.horizonMonths = value }
+                _ = await life.updatePlan(plan.id, at: ledger.now()) { $0.horizonMonths = value }
             }
             dismiss()
         }
@@ -139,7 +139,7 @@
             guard let life, let option = choosing else { return }
             let id = plan.id
             let value = months
-            let now = Date()
+            let now = ledger.now()
             retry = await life.write { book in
                 guard let index = book.plans.firstIndex(where: { $0.id == id }) else {
                     throw DomainValidationError.missingReference("plan")

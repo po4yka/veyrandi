@@ -120,14 +120,14 @@
 
         private var tier: NativeCheckLine<Int>? {
             guard let price, !price.isNegative, !price.isZero, let read = ledger.financialRead,
-                let today = NativeFinancialDay.current(referenceDate),
+                let today = ledger.financialDay(referenceDate),
                 let rates = NativeRatesToday.forPurchaseIfAvailable(
                     price: price, read: read, rates: currencySession?.value?.activeRates,
                     reportingCurrency: currencySession?.value?.reportingCurrency, today: today)
             else { return nil }
             return NativeCommitments.waitDaysIfAvailable(
                 for: price, commitments: session.book.commitments, tiers: session.book.settings.waitTiers, rates: rates,
-                at: Date())
+                at: ledger.now())
         }
 
         private var days: Int {
@@ -150,7 +150,7 @@
             var wait: NativePurchaseWait
             do {
                 wait = try NativePurchaseWait(
-                    id: id, plan: plan, name: name, price: price, category: category, payee: payee, startedAt: Date(),
+                    id: id, plan: plan, name: name, price: price, category: category, payee: payee, startedAt: ledger.now(),
                     tierDays: days, timeZoneIdentifier: TimeZone.current.identifier,
                     desireAtStart: desire == 0 ? nil : desire, note: note)
             } catch {

@@ -163,12 +163,12 @@
                     let prepared = NativeWalletConfirmation.prepareIfAvailable(
                         capture, unit: .init(spaceID: space, id: unit),
                         category: category.map { .init(spaceID: space, id: $0) },
-                        read: read, stamp: (ledger.deviceID, Date())),
+                        read: read, stamp: (ledger.deviceID, ledger.now())),
                     let event = prepared.command.operations.compactMap({ operation -> EntityID<LedgerEvent>? in
                         if case .event(let value) = operation { return value.id }
                         return nil
                     }).first,
-                    await ledger.commitOnce(prepared.command, expectedBasis: prepared.basis, at: Date())
+                    await ledger.commitOnce(prepared.command, expectedBasis: prepared.basis, at: ledger.now())
                 else {
                     failed = true
                     return

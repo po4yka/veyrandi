@@ -157,7 +157,7 @@
         }
 
         private func apply(rule: NativeCommitmentRule?, paused: Bool) async {
-            let now = Date()
+            let now = ledger.now()
             let saved = await session.update { book in
                 if let original {
                     book.change(original.id, to: rule, paused: paused, at: now)

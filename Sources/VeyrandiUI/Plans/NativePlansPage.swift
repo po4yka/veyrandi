@@ -218,7 +218,7 @@
 
     extension NativePlansPage {
         private func portfolio(_ plans: [NativePlan]) -> NativePlanPortfolio? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate),
                 let reporting = currencySession?.value?.reportingCurrency ?? plans.lazy.compactMap(\.currency).first
             else { return nil }
             return NativePlanAnalysis.portfolioResult(
@@ -232,7 +232,7 @@
                     Text.shell("You have \(summary.count) plans.")
                 } else {
                     LabeledContent {
-                        NativePlanAmount(value: summary.estimated, meaning: .cost)
+                        NativePlanAmount(value: summary.estimated, meaning: .cost, today: ledger.financialDay(referenceDate))
                     } label: {
                         Text.shell("Estimated total")
                     }
@@ -263,7 +263,7 @@
 
         private func summaryFigure(_ title: LocalizedStringKey, _ value: Money) -> some View {
             LabeledContent {
-                NativePlanAmount(value: value, meaning: .cost)
+                NativePlanAmount(value: value, meaning: .cost, today: ledger.financialDay(referenceDate))
             } label: {
                 Text.shell(title)
             }
@@ -275,11 +275,11 @@
                     HStack(alignment: .firstTextBaseline) {
                         Text(verbatim: plan.name)
                         Spacer()
-                        if let cash { NativePlanAmount(value: cash, meaning: .cost) }
+                        if let cash { NativePlanAmount(value: cash, meaning: .cost, today: ledger.financialDay(referenceDate)) }
                     }
                     Group {
                         if view == .waiting, let wait = waits[plan.id] {
-                            NativeWaitStatusText(wait: wait)
+                            NativeWaitStatusText(wait: wait, now: ledger.now())
                         } else {
                             details(plan)
                         }

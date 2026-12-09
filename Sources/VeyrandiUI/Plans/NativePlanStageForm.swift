@@ -9,6 +9,7 @@
         let stage: NativePlanStage?
         let deposit: Bool
         @Environment(\.nativeLifeSession) private var life
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
@@ -43,12 +44,12 @@
         private var dated: Binding<Bool> {
             Binding(
                 get: { due != nil },
-                set: { due = $0 ? NativeFinancialDay.current(referenceDate) : nil })
+                set: { due = $0 ? ledger.financialDay(referenceDate) : nil })
         }
 
         private var dueDay: Binding<Date> {
             Binding(
-                get: { due.flatMap(NativeFinancialDay.display) ?? Date() },
+                get: { due.flatMap(NativeFinancialDay.display) ?? ledger.now() },
                 set: { due = NativeFinancialDay.from($0) })
         }
 
@@ -147,7 +148,7 @@
             let next = NativePlanStage(
                 id: stage?.id ?? .init(), name: trimmed, kind: kind, amount: money, dueDate: due,
                 refundable: refundable, bookingNote: booked ? trimmedNote : nil)
-            return await life.updatePlan(plan.id) { plan in
+            return await life.updatePlan(plan.id, at: ledger.now()) { plan in
                 if let index = plan.stages.firstIndex(where: { $0.id == next.id }) {
                     plan.stages[index] = next
                 } else {
@@ -158,7 +159,7 @@
 
         private func remove() async {
             guard let life, let id = stage?.id else { return }
-            let removed = await life.updatePlan(plan.id) { plan in
+            let removed = await life.updatePlan(plan.id, at: ledger.now()) { plan in
                 plan.stages.removeAll { $0.id == id }
                 plan.waivedStages.remove(id)
                 for index in plan.scenarios.indices { plan.scenarios[index].stageDates[id] = nil }

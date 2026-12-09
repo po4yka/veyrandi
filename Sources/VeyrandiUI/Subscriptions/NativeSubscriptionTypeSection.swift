@@ -144,7 +144,7 @@
         }
 
         @ViewBuilder private func planned(_ value: Money) -> some View {
-            let today = NativeFinancialDay.current(referenceDate)
+            let today = ledger.financialDay(referenceDate)
             if let today, let time = figures.text(value, on: today, as: .cost) {
                 Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
             } else {
@@ -156,7 +156,7 @@
             _ comparison: NativeSubscriptionYearComparison
         ) -> (last: (shown: String, spoken: String), change: (shown: String, spoken: String))? {
             let last = figures.hours(spent: comparison.lastParts)
-            let next = figures.hours(comparison.next, on: NativeFinancialDay.current(referenceDate))
+            let next = figures.hours(comparison.next, on: ledger.financialDay(referenceDate))
             guard
                 let texts = figures.texts([
                     FigureEntry(hours: last, money: ExactRational(comparison.last.amount), as: .level),
@@ -169,7 +169,7 @@
         }
 
         private func refresh() {
-            guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return }
+            guard let book = ledger.book, let today = ledger.financialDay(referenceDate) else { return }
             let owners = book.planning.subscriptions
             types = NativeSubscriptionTypeCosts.typesIfAvailable(plan: plan, owners: owners) ?? []
             comparison = NativeSubscriptionTypeCosts.comparisonIfAvailable(

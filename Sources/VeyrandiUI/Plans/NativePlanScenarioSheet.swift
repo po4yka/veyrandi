@@ -51,7 +51,7 @@
 
         var result: NativePlanScenarioResult? {
             guard let draft, let reporting, let read = ledger.financialRead,
-                let today = NativeFinancialDay.current(referenceDate)
+                let today = ledger.financialDay(referenceDate)
             else { return nil }
             return NativePlanScenarioRun.result(
                 draft, plan: plan, plans: life?.book?.plans ?? [plan], read: read,
@@ -76,7 +76,7 @@
                 stageSection
                 optionSection
                 receiptSection
-                if let result { NativePlanScenarioResultSection(result: result, locale: locale) }
+                if let result { NativePlanScenarioResultSection(result: result, locale: locale, today: ledger.financialDay(referenceDate)) }
                 if scenario != nil {
                     NativePlanScenarioActions(
                         applying: $applying, removing: $removing, apply: { await apply() },
@@ -106,7 +106,7 @@
             Binding(
                 get: {
                     (dates[stage.id] ?? stage.dueDate).flatMap(NativeFinancialDay.display)
-                        ?? referenceDate ?? Date()
+                        ?? referenceDate ?? ledger.now()
                 },
                 set: { dates[stage.id] = NativeFinancialDay.from($0) })
         }
@@ -152,7 +152,7 @@
         }
 
         var receiptDate: Binding<Date> {
-            Binding(get: { receiptDay ?? referenceDate ?? Date() }, set: { receiptDay = $0 })
+            Binding(get: { receiptDay ?? referenceDate ?? ledger.now() }, set: { receiptDay = $0 })
         }
 
         func addReceipt() {
@@ -186,7 +186,7 @@
                 return false
             }
             message = nil
-            return await life.updatePlan(plan.id) { plan in
+            return await life.updatePlan(plan.id, at: ledger.now()) { plan in
                 if let index = plan.scenarios.firstIndex(where: { $0.id == draft.id }) {
                     plan.scenarios[index] = draft
                 } else {
@@ -197,15 +197,15 @@
 
         func apply() async {
             guard let life, let draft else { return }
-            let applied = await life.updatePlan(plan.id) { plan in
-                plan = try NativePlanScenarioRun.apply(draft, to: plan, at: Date())
+            let applied = await life.updatePlan(plan.id, at: ledger.now()) { plan in
+                plan = try NativePlanScenarioRun.apply(draft, to: plan, at: ledger.now())
             }
             if applied { dismiss() } else { message = "Could not save" }
         }
 
         func remove() async {
             guard let life, let id = scenario?.id else { return }
-            let removed = await life.updatePlan(plan.id) { $0.scenarios.removeAll { $0.id == id } }
+            let removed = await life.updatePlan(plan.id, at: ledger.now()) { $0.scenarios.removeAll { $0.id == id } }
             if removed { dismiss() } else { message = "Could not save" }
         }
     }

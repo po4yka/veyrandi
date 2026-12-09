@@ -67,7 +67,7 @@
             NavigationStack {
                 LumenForm {
                     inputSection
-                    NativePartsSection(enabled: $inParts, fields: $parts)
+                    NativePartsSection(enabled: $inParts, fields: $parts, now: ledger.now())
                     if let check {
                         NativePurchaseCheckLines(
                             check: check, similarRecords: similarRecords,
@@ -210,7 +210,7 @@
         }
 
         private var similarRecords: [EntityID<LedgerEvent>] {
-            guard let price, let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else {
+            guard let price, let book = ledger.book, let today = ledger.financialDay(referenceDate) else {
                 return []
             }
             let payees = NativePurchaseEnvelopes.payees(named: name.trimmingCharacters(in: .whitespaces), in: book)
@@ -220,11 +220,11 @@
 
         private var terms: NativePayInParts? {
             guard inParts, let price else { return nil }
-            return parts.terms(currency: price.currency, locale: locale)
+            return parts.terms(currency: price.currency, locale: locale, now: ledger.now())
         }
 
         private var check: NativePurchaseCheck? {
-            guard let price, let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate)
+            guard let price, let read = ledger.financialRead, let today = ledger.financialDay(referenceDate)
             else { return nil }
             let payees = NativePurchaseEnvelopes.payees(
                 named: name.trimmingCharacters(in: .whitespaces), in: read.ledger)
@@ -236,7 +236,7 @@
                 input,
                 context: .init(
                     read: read, rates: currencySession?.value?.activeRates, book: session.book, today: today,
-                    now: Date()))
+                    now: ledger.now()))
         }
     }
 
@@ -247,7 +247,7 @@
 
     extension NativePurchaseCheckForm {
         fileprivate func newBudget() -> NativeBudgetInputItem? {
-            guard let day = NativeFinancialDay.current(referenceDate), let end = day.addingDaysIfInRange(365) else {
+            guard let day = ledger.financialDay(referenceDate), let end = day.addingDaysIfInRange(365) else {
                 return nil
             }
             return .init(value: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
@@ -276,7 +276,7 @@
         private func wait(_ check: NativePurchaseCheck, outcome: NativeWaitOutcome?, days: Int) throws
             -> NativePurchaseWait
         {
-            let now = Date()
+            let now = ledger.now()
             var wait = try NativePurchaseWait(
                 id: waitID, plan: planID, name: name, price: check.price, category: category, startedAt: now,
                 tierDays: days, timeZoneIdentifier: TimeZone.current.identifier,
@@ -310,7 +310,7 @@
             let plan: NativePlan
             do {
                 wait = try self.wait(check, outcome: .bought(event: nil), days: 0)
-                plan = try NativePurchasePlans.installmentPlan(for: wait, terms: terms, names: names, at: Date())
+                plan = try NativePurchasePlans.installmentPlan(for: wait, terms: terms, names: names, at: ledger.now())
             } catch {
                 failed = true
                 return

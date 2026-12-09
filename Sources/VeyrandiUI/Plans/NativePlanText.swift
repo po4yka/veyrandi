@@ -131,18 +131,30 @@
 
     struct NativePlanAmount: View {
         let value: Money
-        var meaning: NativeFigure.Meaning?
+        private let meaning: NativeFigure.Meaning?
+        private let today: FinancialDate?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
+
+        init(value: Money) {
+            self.value = value
+            meaning = nil
+            today = nil
+        }
+
+        init(value: Money, meaning: NativeFigure.Meaning, today: FinancialDate?) {
+            self.value = value
+            self.meaning = meaning
+            self.today = today
+        }
 
         var body: some View {
             if hidden {
                 Text(HeroFigure.parts(for: .hidden(value.currency), locale: locale))
                     .accessibilityLabel(Text.shell("Amounts are hidden"))
             } else if let meaning,
-                let time = figures.text(value, on: NativeFinancialDay.current(referenceDate), as: meaning)
+                let time = figures.text(value, on: today, as: meaning)
             {
                 Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
             } else {
