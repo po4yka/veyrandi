@@ -33,7 +33,8 @@ struct NativeEncryptedRestoreTests {
         let destination = try #require(accepted.receipt.destinations.first?.book)
         #expect(destination.spaceID != source.basis.spaceID && destination.storeID != source.basis.storeID)
         let repository = try SwiftDataLedgerRepository(
-            storeURL: destination.ledgerURL(in: fixture.root), spaceID: destination.spaceID, localOwner: owner)
+            storeURL: destination.ledgerURL(in: fixture.root), spaceID: destination.spaceID, localOwner: owner,
+            clock: Date.init)
         let read = try await repository.read(spaceID: destination.spaceID)
         #expect(read.ledger.accounts.map(\.name) == source.ledger.accounts.map(\.name))
         #expect(read.ledger.openings.map(\.amount) == source.ledger.openings.map(\.amount))

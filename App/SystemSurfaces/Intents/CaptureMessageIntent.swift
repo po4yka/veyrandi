@@ -39,5 +39,5 @@ struct CaptureMessageIntent: AppIntent {
 }
 
 enum NativeMessageCaptureLocation {
-    static var store: NativeMessageCaptureStore? { NativeMessageCaptureStore.shared }
+    static var store: NativeMessageCaptureStore? { NativeMessageCaptureStore.shared(now: Date.init) }
 }

@@ -39,7 +39,7 @@ public struct NativeAIMeteredService: NativeAIService {
 
     public init(
         _ base: any NativeAIService, store: any NativeAIPreferencesStore,
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date
     ) {
         self.base = base; self.store = store; self.now = now
     }

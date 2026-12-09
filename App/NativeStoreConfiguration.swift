@@ -80,7 +80,7 @@ extension NativeStoreConfiguration {
                 spaceID: book.spaceID, repository: services.ledger,
                 connectors: try SwiftDataConnectorStore(
                     storeURL: book.storeURL(.connections, in: rootURL),
-                    ledger: services.ledger, spaceID: book.spaceID),
+                    ledger: services.ledger, spaceID: book.spaceID, options: .init(clock: Date.init)),
                 inputs: .init(
                     entry: services.drafts, planning: services.planningDrafts,
                     analysis: services.history, reviews: services.reviews,
@@ -240,7 +240,7 @@ extension NativeStoreConfiguration {
             let ledger = try SwiftDataLedgerRepository(
                 storeURL: activeURL, spaceID: activeSpaceID, localOwner: localOwner,
                 access: NativeSpaceAccessDisk(root: rootURL), attachmentsURL: book.storeURL(.attachments, in: rootURL),
-                syncRoot: rootURL)
+                syncRoot: rootURL, clock: Date.init)
             let source = try await ledger.read(spaceID: activeSpaceID)
             guard source.basis.storeID == book.storeID else { throw DomainValidationError.conflict }
             if case .restored = book.location, !source.ledger.execution.purgedEventIDs.isEmpty {

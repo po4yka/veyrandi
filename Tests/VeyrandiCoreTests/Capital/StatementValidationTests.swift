@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -40,7 +41,7 @@ struct StatementValidationTests {
     @Test func statementReferencesMustBelongToTheStatementSpace() throws {
         let space = SpaceID()
         let other = SpaceID()
-        let metadata = try RecordMetadata(spaceID: space)
+        let metadata = try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0))
         let statementBasis = try basis()
         let unit = ScopedReference<AccountUnit>(spaceID: space, id: EntityID())
         let statement = try CardStatement(metadata: metadata, accountUnit: unit, basis: statementBasis)

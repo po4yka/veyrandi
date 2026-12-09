@@ -51,7 +51,8 @@ private struct ProposalFixture {
     ) async throws -> (NativeAnalysisRecord, ProposalModel) {
         let model = ProposalModel(reply: reply)
         let service = NativeAnalysisService(
-            repository: ProposalRepository(try entry.read(book)), model: model, history: SpendingHistory())
+            repository: ProposalRepository(try entry.read(book)), model: model, history: SpendingHistory(),
+            now: Date.init)
         let prepared = try await service.prepare(try spending.request(units: units, conversation: "Tidy my records"))
         guard case .saved(let record, _) = try await service.perform(prepared) else {
             throw NativeAnalysisFailure.generationFailed
@@ -180,7 +181,7 @@ struct NativeConversationProposalTests {
         }
         let service = NativeAnalysisService(
             repository: ProposalRepository(try fixture.entry.read(fixture.book)), model: model,
-            history: SpendingHistory())
+            history: SpendingHistory(), now: Date.init)
         let rate = try ExchangeRateBasis(
             pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.5"),
             provenance: .init(

@@ -91,7 +91,7 @@ struct AnalysisRecordsTests {
 
     @Test("An all-history snapshot cannot enter bounded AI context through a claimed period")
     func resolvedSnapshotPeriod() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let period = try FinancialDateRange(
             start: .init(year: 2026, month: 10, day: 1),
             end: .init(year: 2026, month: 10, day: 31))
@@ -113,7 +113,7 @@ struct AnalysisRecordsTests {
 
     @Test("Resolved context checks identity, revision, lifecycle and declared field scope")
     func resolvedSnapshotIntegrity() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let period = try FinancialDateRange(
             start: .init(year: 2026, month: 10, day: 1),
             end: .init(year: 2026, month: 10, day: 31))
@@ -131,7 +131,8 @@ struct AnalysisRecordsTests {
         #expect(throws: DomainValidationError.self) {
             try manifest.validate(run: run, resolvedInputs: [.init(snapshot: wrongID, disclosure: scope)])
         }
-        let revised = try RecordMetadata(spaceID: metadata.spaceID, revision: Revision(1))
+        let revised = try RecordMetadata(
+            spaceID: metadata.spaceID, revision: Revision(1), createdAt: metadata.createdAt)
         let trashed = try RecordMetadata.fixture(
             spaceID: metadata.spaceID, createdAt: metadata.createdAt, state: .trashed(removedAt: metadata.createdAt))
         let evaluation = try CalculationEvaluator.execute(
@@ -170,7 +171,7 @@ struct AnalysisRecordsTests {
 
     @Test("A context cutoff cannot precede the snapshots it covers")
     func manifestCutoff() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let scope = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity])
         let run = try AnalysisRun(
             metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
@@ -192,7 +193,7 @@ struct AnalysisRecordsTests {
 
     @Test("A snapshot whose financial cutoff lies after the manifest cutoff is rejected")
     func manifestFinancialCutoff() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let scope = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity])
         let run = try AnalysisRun(
             metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
@@ -227,7 +228,7 @@ struct AnalysisRecordsTests {
 
     @Test("A manifest names every requested domain as an input or an omission")
     func manifestDomainCoverage() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let scope = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity, .budgets])
         let run = try AnalysisRun(
             metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
@@ -258,7 +259,7 @@ struct AnalysisRecordsTests {
 
     @Test("An input names every domain that its resolved snapshot discloses")
     func manifestInputDomains() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let pointer = EntityPointer(ScopedReference<VeyrandiCore.Attachment>(spaceID: metadata.spaceID, id: .init()))
         let snapshot = try contextSnapshot(
             metadata: metadata, period: nil,
@@ -290,7 +291,7 @@ struct AnalysisRecordsTests {
 
     @Test("Resolved attachment inputs require private-document scope")
     func resolvedPrivateAttachment() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let pointer = EntityPointer(ScopedReference<VeyrandiCore.Attachment>(spaceID: metadata.spaceID, id: .init()))
         let snapshot = try contextSnapshot(
             metadata: metadata, period: nil,
@@ -308,7 +309,7 @@ struct AnalysisRecordsTests {
 
     @Test("Disclosure covers all retained input fields, including unused ones")
     func snapshotDisclosureMatchesAllCapturedFields() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let reference = EntityPointer(ScopedReference<LedgerEvent>(spaceID: metadata.spaceID, id: .init()))
         let snapshot = try contextSnapshot(
             metadata: metadata, period: nil,
@@ -326,7 +327,7 @@ struct AnalysisRecordsTests {
 
     @Test("Private-document classification remains required without an attachment root")
     func capturedPrivateFieldsCannotBeReclassifiedAsPublic() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let reference = EntityPointer(ScopedReference<LedgerEvent>(spaceID: metadata.spaceID, id: .init()))
         let record = CalculationInputRevision(
             reference: reference, revision: .initial,
@@ -346,7 +347,7 @@ struct AnalysisRecordsTests {
 
     @Test("A disclosure that lists more spaces still accepts a snapshot from one space")
     func disclosureListingExtraSpaces() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let reference = EntityPointer(ScopedReference<LedgerEvent>(spaceID: metadata.spaceID, id: .init()))
         let snapshot = try contextSnapshot(
             metadata: metadata, period: nil,
@@ -358,7 +359,7 @@ struct AnalysisRecordsTests {
 
     @Test("Retained inputs must lie inside the disclosed period")
     func retainedInputDates() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let october = try FinancialDateRange(
             start: .init(year: 2026, month: 10, day: 1), end: .init(year: 2026, month: 10, day: 31))
         let scope = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity], period: october)
@@ -397,9 +398,12 @@ struct AnalysisRecordsTests {
         let inputs = try records.map { record in
             try ResolvedCalculationInput(
                 record: record,
-                metadata: RecordMetadata(spaceID: metadata.spaceID, revision: record.revision), readBasis: read,
+                metadata: RecordMetadata(
+                    spaceID: metadata.spaceID, revision: record.revision, createdAt: metadata.createdAt),
+                readBasis: read,
                 details: CalculationInputDetails(
-                    dates: dated ? DateRoles(financialDate: inputDay ?? day) : nil,
+                    dates: dated
+                        ? DateRoles(financialDate: inputDay ?? day, recordedAt: Date(timeIntervalSince1970: 0)) : nil,
                     disclosure: disclosure ?? CalculationDisclosure(domains: [.activity])))
         }
         let query = try CalculationQuery(

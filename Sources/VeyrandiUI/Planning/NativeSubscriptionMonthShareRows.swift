@@ -6,10 +6,11 @@
 
     struct NativeSubscriptionMonthShareRows: View {
         let share: NativeSubscriptionMonthShare
+        let today: FinancialDate?
 
         var body: some View {
             ForEach(share.rows) { row in
-                NativeSubscriptionMonthShareRow(row: row, month: share.month)
+                NativeSubscriptionMonthShareRow(row: row, month: share.month, today: today)
             }
         }
     }
@@ -17,12 +18,12 @@
     private struct NativeSubscriptionMonthShareRow: View {
         let row: NativeSubscriptionMonthShare.Row
         let month: FinancialDate
+        let today: FinancialDate?
         @Environment(\.locale) private var locale
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         private var text: NativeSubscriptionCostText {
-            .init(locale: locale, figures: figures, today: NativeFinancialDay.current(referenceDate))
+            .init(locale: locale, figures: figures, today: today)
         }
 
         var body: some View {

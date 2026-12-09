@@ -12,7 +12,9 @@ struct CalculationFailureTests {
             formula: "unused", instructions: [step],
             output: .literal(.quantity(ExactQuantity(value: .one, unit: .scalar))))
         #expect(throws: DomainValidationError.invalidValue("unreachable calculation step")) {
-            try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: fixture.readBasis)
+            try CalculationEvaluator.execute(
+                program: program, basis: basis, currentReadBasis: fixture.readBasis,
+                calculatedAt: Date(timeIntervalSince1970: 0))
         }
     }
 
@@ -26,7 +28,9 @@ struct CalculationFailureTests {
         let wrong = try CalculationFieldKey(reference: input.record.reference, name: "typo")
         let invalid = try CalculationProgram(formula: "typo", instructions: [], output: .input(wrong))
         #expect(throws: DomainValidationError.missingReference("calculation field typo")) {
-            try CalculationEvaluator.execute(program: invalid, basis: basis, currentReadBasis: fixture.readBasis)
+            try CalculationEvaluator.execute(
+                program: invalid, basis: basis, currentReadBasis: fixture.readBasis,
+                calculatedAt: Date(timeIntervalSince1970: 0))
         }
         let step = try CalculationStepID("sum")
         let values: [CalculationOperand] = [
@@ -39,7 +43,8 @@ struct CalculationFailureTests {
                 CalculationInstruction(id: step, operation: .sum(values, unit: .money(.eur), policy: .partial))
             ], output: .step(step))
         let result = try CalculationEvaluator.execute(
-            program: program, basis: basis, currentReadBasis: fixture.readBasis)
+            program: program, basis: basis, currentReadBasis: fixture.readBasis,
+            calculatedAt: Date(timeIntervalSince1970: 0))
         if case .partial(let missing) = result.result.coverage {
             #expect(missing.count == 1)
         } else {
@@ -72,7 +77,8 @@ struct CalculationFailureTests {
             formula: "partial fields",
             instructions: [CalculationInstruction(id: step, operation: operation)], output: .step(step))
         let evaluation = try CalculationEvaluator.execute(
-            program: program, basis: basis, currentReadBasis: fixture.readBasis)
+            program: program, basis: basis, currentReadBasis: fixture.readBasis,
+            calculatedAt: Date(timeIntervalSince1970: 0))
         #expect(
             evaluation.output
                 == .quantity(ExactQuantity(value: ExactRational(ExactDecimal(integer: 20)), unit: .money(.eur))))
@@ -89,7 +95,9 @@ struct CalculationFailureTests {
         let program = try CalculationProgram(
             formula: "operand check", instructions: [CalculationInstruction(id: step, operation: operation)],
             output: .step(step))
-        return try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: fixture.readBasis)
+        return try CalculationEvaluator.execute(
+            program: program, basis: basis, currentReadBasis: fixture.readBasis,
+            calculatedAt: Date(timeIntervalSince1970: 0))
     }
 
     @Test func invalidOperandsFailWhetherOrNotASiblingIsMissing() throws {
@@ -139,7 +147,8 @@ struct CalculationFailureTests {
                 CalculationInstruction(id: step, operation: .sum(operands, unit: .money(.eur), policy: policy))
             ], output: .step(step))
         let evaluation = try CalculationEvaluator.execute(
-            program: program, basis: basis, currentReadBasis: fixture.readBasis)
+            program: program, basis: basis, currentReadBasis: fixture.readBasis,
+            calculatedAt: Date(timeIntervalSince1970: 0))
         return (evaluation, absent.map { $0.rawValue.uuidString }.sorted())
     }
 
@@ -182,13 +191,17 @@ struct CalculationFailureTests {
             let program = try CalculationProgram(
                 formula: "dangling", instructions: instructions, output: .step(CalculationStepID("a")))
             #expect(throws: DomainValidationError.missingReference("calculation step z")) {
-                try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: fixture.readBasis)
+                try CalculationEvaluator.execute(
+                    program: program, basis: basis, currentReadBasis: fixture.readBasis,
+                    calculatedAt: Date(timeIntervalSince1970: 0))
             }
         }
         let clean = try CalculationProgram(
             formula: "unreachable", instructions: [spare, third], output: .step(CalculationStepID("b")))
         #expect(throws: DomainValidationError.invalidValue("unreachable calculation step")) {
-            try CalculationEvaluator.execute(program: clean, basis: basis, currentReadBasis: fixture.readBasis)
+            try CalculationEvaluator.execute(
+                program: clean, basis: basis, currentReadBasis: fixture.readBasis,
+                calculatedAt: Date(timeIntervalSince1970: 0))
         }
     }
 
@@ -205,13 +218,17 @@ struct CalculationFailureTests {
                 CalculationInstruction(id: second, operation: .add(.step(first), one)),
             ], output: .step(first))
         #expect(throws: DomainValidationError.invalidState("cyclic calculation")) {
-            try CalculationEvaluator.execute(program: cyclic, basis: basis, currentReadBasis: fixture.readBasis)
+            try CalculationEvaluator.execute(
+                program: cyclic, basis: basis, currentReadBasis: fixture.readBasis,
+                calculatedAt: Date(timeIntervalSince1970: 0))
         }
         let foreign = ExactQuantity(
             value: .one, unit: .asset(ScopedReference<AssetUnit>(spaceID: SpaceID(), id: EntityID())))
         let program = try CalculationProgram(formula: "foreign", instructions: [], output: .literal(.quantity(foreign)))
         #expect(throws: DomainValidationError.scopeMismatch) {
-            try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: fixture.readBasis)
+            try CalculationEvaluator.execute(
+                program: program, basis: basis, currentReadBasis: fixture.readBasis,
+                calculatedAt: Date(timeIntervalSince1970: 0))
         }
     }
 }

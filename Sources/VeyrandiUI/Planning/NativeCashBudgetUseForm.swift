@@ -283,7 +283,7 @@
         var rawContent: NativePlanningDraftContent? { .cashUse(input, amountText: amountText) }
 
         func reviewAgain() async {
-            guard let day = NativeFinancialDay.current(referenceDate) else { invalid = true; return }
+            guard let day = ledger.financialDay(referenceDate) else { invalid = true; return }
             guard let book = ledger.book,
                 let plan = book.planning.budgets.first(where: { $0.budget.id == input.budget.plan.budget.id }),
                 let targetRef = plan.fundingTarget,
@@ -308,7 +308,7 @@
                 await model.start(content: rawContent, locale: inputLocale)
             }
         }
-        var clock: Date { NativeFinancialDay.instant(referenceDate) }
+        var clock: Date { ledger.instant(referenceDate) }
 
         func save() {
             guard !busy else { return }

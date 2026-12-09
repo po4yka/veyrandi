@@ -17,7 +17,7 @@ struct NativeFundingUseTests {
         let receipt = try await fixture.store.commit(
             command, expectedBasis: spent.basis, at: fixture.base.instant)
         let reopened = try SwiftDataLedgerRepository(
-            storeURL: fixture.url, spaceID: fixture.base.space, localOwner: fixture.base.owner)
+            storeURL: fixture.url, spaceID: fixture.base.space, localOwner: fixture.base.owner, clock: Date.init)
         let current = try await reopened.read(spaceID: fixture.base.space)
         #expect(current == receipt.read)
         #expect(current.ledger.planning.uses == [use])
@@ -71,7 +71,7 @@ struct NativeFundingUseTests {
         #expect(recovered.ledger.events == shortage.ledger.events)
         #expect(recovered.ledger.planning.allocations == fixture.allocations)
         let reopened = try SwiftDataLedgerRepository(
-            storeURL: fixture.url, spaceID: fixture.base.space, localOwner: fixture.base.owner)
+            storeURL: fixture.url, spaceID: fixture.base.space, localOwner: fixture.base.owner, clock: Date.init)
         let retained = try await reopened.read(spaceID: fixture.base.space)
         #expect(retained == recovered)
         #expect(retained.ledger.planning.uses == [consumed, first, second])
@@ -133,7 +133,8 @@ private struct NativeFundingUseFixture {
         folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         url = folder.appendingPathComponent("funding-use.store")
-        store = try SwiftDataLedgerRepository(storeURL: url, spaceID: base.space, localOwner: base.owner)
+        store = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: base.space, localOwner: base.owner, clock: Date.init)
         let initialBasis = try await store.read(spaceID: base.space).basis
         let cash = try await store.commit(
             base.command("cash", [.account(base.source), .unit(base.sourceUnit), .opening(base.sourceOpening)]),

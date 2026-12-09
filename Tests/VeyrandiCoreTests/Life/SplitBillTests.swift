@@ -1,9 +1,10 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
 struct SplitBillTests {
     func fixture(amounts: [String]) throws -> (SplitBill, [BillShare]) {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let bill = try SplitBill(
             metadata: metadata, name: "Dinner", actual: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
             total: Money("100", currency: .eur))

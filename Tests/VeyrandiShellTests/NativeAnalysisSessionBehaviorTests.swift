@@ -398,7 +398,7 @@ private struct AnalysisBehaviorParts {
         model = AnalysisBehaviorModel(pauseGeneration: pauseGeneration)
         history = AnalysisBehaviorHistory()
         session = NativeAnalysisSession(
-            service: NativeAnalysisService(repository: repository, model: model, history: history))
+            service: NativeAnalysisService(repository: repository, model: model, history: history, now: Date.init))
     }
 
     func reviewed() async throws -> NativeAnalysisAccountDisclosure {

@@ -45,7 +45,7 @@ struct NativeRuleRepositoryTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("rules.store")
         let store = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
         let category = try VeyrandiCore.Category(metadata: metadata, name: "Food", color: .housing)
         let payee = try Counterparty(metadata: metadata, name: "Exact shop", roles: [.merchant])
@@ -76,7 +76,7 @@ struct NativeRuleRepositoryTests {
         let saved = try await store.commit(
             command, expectedBasis: accepted.read.basis, at: fixture.instant)
         let reopened = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let read = try await reopened.read(spaceID: fixture.space)
         #expect(read == saved.read)
         #expect(read.ledger.catalog.rules == [rule])
@@ -142,7 +142,7 @@ extension NativeRuleRepositoryTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("payees.store")
         let store = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let initial = try await store.read(spaceID: fixture.space)
         let seeded = try await store.commit(fixture.setup(), expectedBasis: initial.basis, at: fixture.instant)
         let payee = try Counterparty(
@@ -180,7 +180,7 @@ extension NativeRuleRepositoryTests {
         let disabled = try await store.commit(
             command(archived, read: changed.read), expectedBasis: changed.read.basis, at: fixture.instant)
         let reopened = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let read = try await reopened.read(spaceID: fixture.space)
         #expect(read == disabled.read)
         let retained = try #require(read.ledger.catalog.counterparties.first)

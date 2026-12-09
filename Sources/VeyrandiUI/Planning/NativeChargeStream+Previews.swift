@@ -1,6 +1,7 @@
 #if os(iOS) && DEBUG
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
 
     private struct ChargeStreamPreviewHost: View {
         let plan: () throws -> NativeSubscriptionPlan
@@ -14,7 +15,8 @@
                 if let stream {
                     List {
                         Section {
-                            NativeChargeStream(stream: stream)
+                            NativeChargeStream(
+                                stream: stream, today: FinancialDate.ifValid(year: 2026, month: 9, day: 24))
                         } header: {
                             Text.shell("Charge stream")
                         }

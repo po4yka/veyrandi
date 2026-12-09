@@ -16,6 +16,7 @@ public final class NativeLedgerSession {
     public let draftStore: any NativeEntryDraftStore
     private let planningDraftStore: any NativePlanningDraftStore
     public let entryDefaultsStore: any NativeEntryDefaultsStore
+    public let now: @Sendable () -> Date
     public private(set) var financialRead: FinancialEngineRead? {
         didSet { lifeTimeRefunds = NativeLifeTimeRefunds(events: financialRead?.ledger.events ?? []) }
     }
@@ -27,7 +28,7 @@ public final class NativeLedgerSession {
     public private(set) var storageFull = false
     public private(set) var lastChange: ChangeOrigin = .reload
     public private(set) var lastChangeAt = Date.distantPast
-    public var justSaved: Bool { lastChange == .save && Date().timeIntervalSince(lastChangeAt) < 5 }
+    public var justSaved: Bool { lastChange == .save && now().timeIntervalSince(lastChangeAt) < 5 }
     public private(set) var pendingReviews: [NativeReviewedLedgerCommand] = []
     public private(set) var foreignReviews: [NativeReviewedLedgerCommand] = []
     public private(set) var reviewStorageUnavailable = false
@@ -39,13 +40,16 @@ public final class NativeLedgerSession {
 
     public func setWaitingToSync(_ ids: Set<EntityID<LedgerEvent>>) { waitingToSync = ids }
 
+    func instant(_ reference: Date?) -> Date { reference ?? now() }
+
     public init(
         repository: any LedgerRepository, draftStore: any NativeEntryDraftStore,
         entryDefaultsStore: any NativeEntryDefaultsStore, reviewStore: any NativeLedgerCommandReviewStore,
         planningDraftStore: any NativePlanningDraftStore, executor: any NativeReviewedCommandExecutor,
-        spaceID: SpaceID, deviceID: UUID
+        spaceID: SpaceID, deviceID: UUID, now: @escaping @Sendable () -> Date
     ) {
         self.repository = repository
+        self.now = now
         self.executor = executor
         self.draftStore = draftStore
         self.planningDraftStore = planningDraftStore
@@ -57,7 +61,7 @@ public final class NativeLedgerSession {
 
     public func load() async {
         guard !isLoading, !isSaving else { return }
-        lastChange = .reload; lastChangeAt = Date()
+        lastChange = .reload; lastChangeAt = now()
         isLoading = true
         defer {
             isLoading = false
@@ -86,7 +90,7 @@ public final class NativeLedgerSession {
     ) async -> Bool {
         await waitForLoad()
         guard !isSaving else { failure = .save; return false }
-        lastChange = origin; lastChangeAt = Date()
+        lastChange = origin; lastChangeAt = now()
         isSaving = true
         storageFull = false
         defer { isSaving = false }
@@ -261,9 +265,9 @@ extension NativeLedgerSession {
             let accepted =
                 lostReview
                 ? try await executor.cancelLostReview(
-                    operationID: operationID, payloadDigest: payloadDigest, expectedBasis: expectedBasis, at: Date())
+                    operationID: operationID, payloadDigest: payloadDigest, expectedBasis: expectedBasis, at: now())
                 : try await executor.abandon(
-                    operationID: operationID, payloadDigest: payloadDigest, expectedBasis: expectedBasis, at: Date())
+                    operationID: operationID, payloadDigest: payloadDigest, expectedBasis: expectedBasis, at: now())
             financialRead = accepted.read
             await reconcileReviews(accepted.read)
             failure = nil

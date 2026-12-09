@@ -22,7 +22,7 @@
         }
 
         @Figures private var figures
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
         private var text: NativeRepeatingPaymentText {
             .init(locale: locale, hidden: hidden, figures: figures, today: today)
         }
@@ -49,7 +49,7 @@
                 if notPrepared { Text.shell("Could not prepare this change. Check the account and the date.") }
                 if let failure = submission?.failure {
                     NativeOccurrenceFailure(failure: failure) {
-                        Task { await submission?.retry(at: Date()) }
+                        Task { await submission?.retry(at: ledger.now()) }
                     } discard: {
                         Task { await submission?.clear() }
                     }
@@ -76,7 +76,7 @@
             .sheet(item: $level) { level in
                 if let submission {
                     NativeRepeatingPaymentDateSheet(
-                        level: level, submission: submission, earliest: earliest
+                        level: level, submission: submission, earliest: earliest, now: ledger.now()
                     ) { first, last in
                         await change(level, first: first, last: last)
                     }
@@ -182,7 +182,7 @@
         }
 
         private func stamp() -> NativeOccurrenceStamp {
-            .init(operationID: UUID(), deviceID: ledger.deviceID, instant: Date())
+            .init(operationID: UUID(), deviceID: ledger.deviceID, instant: ledger.now())
         }
 
         private func resume() async {
@@ -195,7 +195,7 @@
                 return
             }
             notPrepared = false
-            await submission.submit(prepared, at: Date())
+            await submission.submit(prepared, at: ledger.now())
         }
 
         private var earliest: FinancialDate? {
@@ -217,7 +217,7 @@
             } catch {
                 return false
             }
-            return await submission.submit(prepared, at: Date())
+            return await submission.submit(prepared, at: ledger.now())
         }
     }
 
@@ -227,18 +227,27 @@
         let earliest: FinancialDate?
         let apply: (FinancialDate, FinancialDate?) async -> Bool
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
-        @State private var first = Date()
-        @State private var last = Date()
+        @State private var first: Date
+        @State private var last: Date
         @State private var untilDate = false
         @State private var invalid = false
+
+        init(
+            level: NativeRepeatingPaymentSheet.Level, submission: NativeOccurrenceSubmission, earliest: FinancialDate?,
+            now: Date, apply: @escaping (FinancialDate, FinancialDate?) async -> Bool
+        ) {
+            self.level = level; self.submission = submission; self.earliest = earliest; self.apply = apply
+            _first = State(initialValue: now); _last = State(initialValue: now)
+        }
 
         var body: some View {
             NavigationStack {
                 stackContent
             }
             .task {
-                let today = referenceDate ?? Date()
+                let today = ledger.instant(referenceDate)
                 let start = earliest.flatMap(NativeFinancialDay.display) ?? today
                 first = max(today, start)
                 last = first
@@ -262,7 +271,7 @@
                 if invalid { Text.shell("Check the date.") }
                 if let failure = submission.failure {
                     NativeOccurrenceFailure(failure: failure) {
-                        Task { if await submission.retry(at: Date()) { dismiss() } }
+                        Task { if await submission.retry(at: ledger.now()) { dismiss() } }
                     } discard: {
                         Task { if await submission.clear() == .saved { dismiss() } }
                     }

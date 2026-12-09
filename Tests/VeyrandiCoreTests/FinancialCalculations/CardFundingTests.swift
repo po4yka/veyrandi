@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -8,7 +9,8 @@ import VeyrandiCore
         let read = fixture.read
         let request = fixture.request
         let reserve = fixture.reserve
-        let accepted = try CardFundingEngine.accept(request, read: read, currentReadBasis: base.basis)
+        let accepted = try CardFundingEngine.accept(
+            request, read: read, currentReadBasis: base.basis, at: Date(timeIntervalSince1970: 0))
         let run = try FundingEngine.evaluate(read: accepted.funding, currentReadBasis: accepted.funding.basis)
         #expect(accepted.links.count == 1)
         #expect(run.read.records.allocations.filter { $0.target.id == reserve.id }.count == 1)
@@ -21,7 +23,8 @@ extension CardFundingTests {
     @Test func repaymentConsumesReserveWithoutAnotherExpense() throws {
         let fixture = try CardFundingFixture()
         let base = fixture.base
-        let accepted = try CardFundingEngine.accept(fixture.request, read: fixture.read, currentReadBasis: base.basis)
+        let accepted = try CardFundingEngine.accept(
+            fixture.request, read: fixture.read, currentReadBasis: base.basis, at: Date(timeIntervalSince1970: 0))
         let allocation = try #require(accepted.funding.records.allocations.first { $0.target.id == fixture.reserve.id })
         let component = try EventComponent(
             metadata: base.metadata, purpose: .debtPrincipal, amount: Money("40", currency: .usd))
@@ -46,7 +49,8 @@ extension CardFundingTests {
             binding: fixture.request.binding,
             allocation: .init(spaceID: base.metadata.spaceID, id: allocation.id), actual: ref,
             adjustment: try .init(amount: Money("40", currency: .usd), action: .repayment))
-        let result = try CardFundingEngine.accept(request, read: read, currentReadBasis: read.funding.basis)
+        let result = try CardFundingEngine.accept(
+            request, read: read, currentReadBasis: read.funding.basis, at: Date(timeIntervalSince1970: 0))
         let run = try FundingEngine.evaluate(read: result.funding, currentReadBasis: result.funding.basis)
         #expect(run.outstanding[allocation.id]?.isZero == true)
         #expect(run.assigned == (try Money("60", currency: .usd)))
@@ -66,7 +70,7 @@ extension CardFundingTests {
         let cash = try AccountMovement(
             metadata: base.metadata, component: ref, unit: base.unit, amount: Money("-60", currency: .usd))
         let event = try LedgerEvent(
-            metadata: base.metadata, dates: .init(financialDate: base.day),
+            metadata: base.metadata, dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [card, cash]))
         var records = fixture.read.funding.records
         records.events = [event]
@@ -78,18 +82,24 @@ extension CardFundingTests {
             binding: fixture.request.binding, allocation: fixture.request.allocation,
             actual: ref, adjustment: try .init(amount: Money("60", currency: .usd), action: .purchase))
         #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
-            try CardFundingEngine.accept(request, read: read, currentReadBasis: base.basis)
+            try CardFundingEngine.accept(
+                request, read: read, currentReadBasis: base.basis, at: Date(timeIntervalSince1970: 0))
         }
     }
     @Test func staleAcceptanceAndRepeatedActualCoverageFail() throws {
         let fixture = try CardFundingFixture()
         let accepted = try CardFundingEngine.accept(
-            fixture.request, read: fixture.read, currentReadBasis: fixture.base.basis)
+            fixture.request, read: fixture.read, currentReadBasis: fixture.base.basis,
+            at: Date(timeIntervalSince1970: 0))
         #expect(throws: DomainValidationError.conflict) {
-            try CardFundingEngine.accept(fixture.request, read: accepted, currentReadBasis: fixture.base.basis)
+            try CardFundingEngine.accept(
+                fixture.request, read: accepted, currentReadBasis: fixture.base.basis,
+                at: Date(timeIntervalSince1970: 0))
         }
         #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
-            try CardFundingEngine.accept(fixture.request, read: accepted, currentReadBasis: accepted.funding.basis)
+            try CardFundingEngine.accept(
+                fixture.request, read: accepted, currentReadBasis: accepted.funding.basis,
+                at: Date(timeIntervalSince1970: 0))
         }
     }
 }
@@ -116,7 +126,7 @@ extension CardFundingTests {
             pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("1.25"),
             provenance: .init(source: "Accepted synthetic conversion", date: base.day))
         let event = try LedgerEvent(
-            metadata: base.metadata, dates: .init(financialDate: base.day),
+            metadata: base.metadata, dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [paid, received], movements: [outgoing, incoming],
                 annotations: .init(conversionRates: [rate])))
@@ -136,7 +146,8 @@ extension CardFundingTests {
             binding: fixture.request.binding,
             allocation: .init(spaceID: base.metadata.spaceID, id: allocation.id), actual: ref,
             adjustment: try .init(amount: Money("40", currency: .usd), action: .repayment))
-        let accepted = try CardFundingEngine.accept(request, read: read, currentReadBasis: base.basis)
+        let accepted = try CardFundingEngine.accept(
+            request, read: read, currentReadBasis: base.basis, at: Date(timeIntervalSince1970: 0))
         let run = try FundingEngine.evaluate(read: accepted.funding, currentReadBasis: accepted.funding.basis)
         #expect(run.outstanding[allocation.id]?.isZero == true)
         #expect(run.read.records.consumptionRates.count == 1)

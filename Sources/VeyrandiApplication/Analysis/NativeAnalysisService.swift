@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 import VeyrandiCore
 
 public actor NativeAnalysisService {
@@ -8,11 +8,13 @@ public actor NativeAnalysisService {
     var pending: Set<EntityID<AnalysisRun>> = []
     var cancelled: Set<EntityID<AnalysisRun>> = []
     var tasks: [EntityID<AnalysisRun>: Task<NativeAnalysisSelection, any Error>] = [:]
+    let now: @Sendable () -> Date
 
     public init(
-        repository: any LedgerRepository, model: any NativeAnalysisModel, history: any NativeAnalysisHistoryStore
+        repository: any LedgerRepository, model: any NativeAnalysisModel, history: any NativeAnalysisHistoryStore,
+        now: @escaping @Sendable () -> Date
     ) {
-        self.repository = repository; self.model = model; self.history = history
+        self.repository = repository; self.model = model; self.history = history; self.now = now
     }
 
     public func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
@@ -28,7 +30,7 @@ public actor NativeAnalysisService {
 
     public func prepare(_ request: NativeAccountAnalysisRequest) async throws -> NativeAnalysisPrepared {
         let read = try await repository.read(spaceID: request.run.metadata.spaceID)
-        try NativeAnalysisValidation.authorize(request, source: read.basis, at: Date())
+        try NativeAnalysisValidation.authorize(request, source: read.basis, at: now())
         let info: NativeAnalysisModelInfo
         switch await model.readiness(language: request.language) {
         case .available(let value): info = value
@@ -45,7 +47,7 @@ public actor NativeAnalysisService {
         guard !trimmed.isEmpty, trimmed.count <= NativeConversationRequest.longestQuestion else {
             throw NativeAnalysisFailure.invalidScope
         }
-        let capturedAt = Date()
+        let capturedAt = now()
         let draft = NativeAnalysisPrepared(
             request: request, source: read.basis, facts: facts, capturedAt: capturedAt, model: info,
             spending: spending, conversation: .init(thread: [], records: [], categories: []))

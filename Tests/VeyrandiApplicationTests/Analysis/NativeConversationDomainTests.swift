@@ -31,7 +31,7 @@ struct NativeConversationDomainTests {
     private func service(
         _ read: FinancialEngineRead, model: some NativeAnalysisModel, history: SpendingHistory = SpendingHistory()
     ) -> NativeAnalysisService {
-        NativeAnalysisService(repository: SpendingRepository(read), model: model, history: history)
+        NativeAnalysisService(repository: SpendingRepository(read), model: model, history: history, now: Date.init)
     }
 
     @Test func budgetsStayOutUntilTheDomainIsOn() async throws {

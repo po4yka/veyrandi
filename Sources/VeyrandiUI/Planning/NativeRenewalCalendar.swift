@@ -7,6 +7,7 @@
     struct NativeRenewalCalendar: View {
         let calendar: NativeSubscriptionCalendar
         let selected: String?
+        let today: FinancialDate?
         let select: (String) -> Void
         @Environment(\.dynamicTypeSize) private var textSize
 
@@ -17,7 +18,9 @@
         var body: some View {
             LazyVGrid(columns: columns, spacing: 8) {
                 ForEach(calendar.tiles) { tile in
-                    NativeRenewalCalendarTile(tile: tile, isSelected: tile.id == selected) { select(tile.id) }
+                    NativeRenewalCalendarTile(tile: tile, isSelected: tile.id == selected, today: today) {
+                        select(tile.id)
+                    }
                 }
             }
             .padding(.vertical, 4)
@@ -30,9 +33,9 @@
     private struct NativeRenewalCalendarTile: View {
         let tile: NativeSubscriptionCalendarTile
         let isSelected: Bool
+        let today: FinancialDate?
         let action: () -> Void
         @Environment(\.locale) private var locale
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var scheme
@@ -42,7 +45,7 @@
 
         private var colors: OverviewColors { .init(palette: palette) }
         private var text: NativeSubscriptionCostText {
-            .init(locale: locale, figures: figures, today: NativeFinancialDay.current(referenceDate))
+            .init(locale: locale, figures: figures, today: today)
         }
 
         var body: some View {

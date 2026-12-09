@@ -321,6 +321,15 @@ class RatchetTests(unittest.TestCase):
                 rules.command_list(argparse.Namespace(rule="try-optional", path=target))
             self.assertEqual(len(output.getvalue().splitlines()), expected, target)
 
+    def test_real_clock_counts_each_ui_folder_and_skips_the_roots(self):
+        paths = masked({"Sources/VeyrandiUI/Planning/A.swift": "let a = Date()\n",
+                        "Sources/VeyrandiUI/Planning/B.swift": "let b = Date.now\n",
+                        "Sources/VeyrandiUI/Capital/C.swift": "let c = Date()\n",
+                        "Sources/VeyrandiCLI/VeyrandiCLIClock.swift": "let d = Date()\n",
+                        "App/D.swift": "let e = Date()\n"})
+        self.assertEqual(rules.counts(paths)["real-clock"],
+                         {"Sources/VeyrandiUI/Capital": 1, "Sources/VeyrandiUI/Planning": 2})
+
     def test_update_needs_init_for_a_missing_baseline(self):
         status, output, stored = self.run_update(None, {"App/A.swift": "try? f()\n"})
         self.assertEqual((status, stored), (1, None))
@@ -380,6 +389,13 @@ SAMPLES: dict[str, tuple[str, str, str]] = {
                          "let f = try AVAudioFile(forReading: url)\n"),
     "core-device-clock": ("Sources/VeyrandiCore/A.swift", "let z = TimeZone.current\nlet c = Calendar.current\n",
                           "let z = zone\n"),
+    "real-clock": ("Sources/VeyrandiApplication/A.swift",
+                   "let a = Date()\nlet b = Date.now\nlet c = f(now: Date.init)\nlet d: Date = .now\n"
+                   "let e = NativeFinancialDay.current(reference)\nlet g = expiry.timeIntervalSinceNow\n"
+                   "let h = Date.init()\nlet i = Date.timeIntervalSinceReferenceDate\n",
+                   "let a = now()\nlet b = Date(timeIntervalSince1970: 0)\nlet c = clock.now\n"
+                   "let d = DispatchTime.now() + 1\nlet e = NativeFinancialDay.from(date)\nlet g = Date.init(t)\n"
+                   "let h = date.timeIntervalSinceReferenceDate\n"),
     "core-codable": ("Sources/VeyrandiCore/A.swift", "public struct Record: Hashable, Codable {}\n"
                      "extension Kind: Decodable {}\n    @frozen public indirect enum Tree: Codable {}\n",
                      "public struct Record: Hashable, Sendable {}\n"),
@@ -475,6 +491,7 @@ EXEMPT: dict[str, str] = {
     "system-text-style": "Sources/VeyrandiUI/DesignSystem/A.swift",
     "direct-haptic": "Sources/VeyrandiUI/Preferences/NativeHaptics.swift",
     "model-container-owner": "Sources/VeyrandiPersistence/A.swift",
+    "real-clock": "Sources/VeyrandiUI/DesignSystem/LumenClock.swift",
 }
 
 
@@ -492,7 +509,8 @@ class ProjectRuleTests(unittest.TestCase):
     def test_each_form_of_a_bad_sample_fires(self):
         for rule, lines in (("swiftdata-cloud-sync", [1, 2]), ("pasteboard-local-only", [1, 2]),
                             ("console-log", [1, 2, 3]), ("core-codable", [1, 2, 3]), ("ai-sparkle-symbol", [1, 2]),
-                            ("directional-symbol", [1, 2]), ("debug-only-file", [1])):
+                            ("directional-symbol", [1, 2]), ("debug-only-file", [1]),
+                            ("real-clock", [1, 2, 3, 4, 5, 6, 7, 8])):
             path, bad, _ = SAMPLES[rule]
             with self.subTest(rule=rule):
                 self.assertEqual([line for _, line in self.found(rule, path, bad)], lines)

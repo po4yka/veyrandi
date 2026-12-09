@@ -13,7 +13,8 @@ struct FundingAcceptanceBoundaryTests {
 
         var unrated = FundingMutation()
         let unratedAllocation = try FundingAllocation(
-            metadata: RecordMetadata(spaceID: basis.spaceID), target: reference,
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+            target: reference,
             assignment: FundingAssignment(money: Money("10", currency: .usd)))
         unrated.allocations = [unratedAllocation]
         #expect(throws: DomainValidationError.invalidState("incomplete funding backing")) {
@@ -22,7 +23,8 @@ struct FundingAcceptanceBoundaryTests {
 
         var oversized = FundingMutation()
         let oversizedAllocation = try FundingAllocation(
-            metadata: RecordMetadata(spaceID: basis.spaceID), target: reference,
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
+            target: reference,
             assignment: FundingAssignment(money: Money("250", currency: .eur)))
         oversized.allocations = [oversizedAllocation]
         #expect(throws: DomainValidationError.outOfRange("funding shortage")) {
@@ -33,7 +35,7 @@ struct FundingAcceptanceBoundaryTests {
     @Test func shortageRejectsReassignmentAndAllowsConfirmedRelease() throws {
         let basis = try executionBasis()
         var records = try fundedRecords(basis: basis, cash: "50", assigned: "100")
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let unit = try #require(records.units.first)
         let stored = try #require(records.allocations.first)
         let sourced = try FundingAllocation(
@@ -76,7 +78,7 @@ struct FundingAcceptanceBoundaryTests {
 extension FundingAcceptanceBoundaryTests {
     @Test func reserveCheckValuesAllocationsAtTheReadRate() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = try fundedRecords(basis: basis, cash: "500", assigned: "300")
         let reserve = try FundingTarget(
             metadata: metadata, name: "Reserve",
@@ -105,7 +107,7 @@ extension FundingAcceptanceBoundaryTests {
 
     @Test func retainedEstimateInAnotherCurrencyDoesNotBlockTheReserveCheck() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = try fundedRecords(basis: basis, cash: "500", assigned: "300")
         let reserve = try FundingTarget(
             metadata: metadata, name: "Reserve",
@@ -130,7 +132,7 @@ extension FundingAcceptanceBoundaryTests {
 
     @Test func untouchedReserveWithoutARateDoesNotBlockAnotherTarget() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = try fundedRecords(basis: basis, cash: "500", assigned: "300")
         let first = try #require(records.targets.first)
         let reserve = try FundingTarget(
@@ -168,7 +170,7 @@ extension FundingAcceptanceBoundaryTests {
 
     @Test func acceptanceRequiresAnActiveTargetForNewAllocationsAndReassignments() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let removed = LifecycleState.trashed(removedAt: Date(timeIntervalSince1970: 10))
         for state in [LifecycleState.archived, removed] {
             var records = try fundedRecords(basis: basis, cash: "500", assigned: "300")
@@ -211,7 +213,7 @@ extension FundingAcceptanceBoundaryTests {
         let run = try fundingRun(basis: basis, records: fundedRecords(basis: basis))
         var mutation = FundingMutation()
         let orphanAllocation = try FundingAllocation(
-            metadata: RecordMetadata(spaceID: basis.spaceID),
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
             target: ScopedReference(spaceID: basis.spaceID, id: EntityID()),
             assignment: FundingAssignment(money: Money("10", currency: .eur)))
         mutation.allocations = [orphanAllocation]

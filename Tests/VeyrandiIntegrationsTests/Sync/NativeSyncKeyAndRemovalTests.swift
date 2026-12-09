@@ -198,7 +198,7 @@ struct NativeSyncUploadCancellationTests {
             services: .init(
                 ledger: device.ledger, transport: CancelAfterFirstBatch(cloud), crypto: CryptoKitSyncCrypto(),
                 keys: device.keys, state: device.state,
-                device: .init(id: device.deviceID, name: "Synthetic device", participant: { nil })))
+                device: .init(id: device.deviceID, name: "Synthetic device", participant: { nil })), now: Date.init)
         let sync = Task { try await cancelling.sync(at: records.start.addingTimeInterval(200)) }
         await #expect(throws: CancellationError.self) { _ = try await sync.value }
         #expect(await cloud.count == 101, "The first batch is in iCloud")

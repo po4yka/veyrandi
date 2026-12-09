@@ -177,7 +177,7 @@
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                 } else if let money, valuedToday,
-                    let time = figures.text(money, on: NativeFinancialDay.current(referenceDate), as: .cost)
+                    let time = figures.text(money, on: ledger.financialDay(referenceDate), as: .cost)
                 {
                     Text(verbatim: time.shown).monospacedDigit().foregroundStyle(Color.primary)
                         .accessibilityLabel(Text(verbatim: time.spoken))
@@ -215,7 +215,7 @@
 
     extension NativeBudgetDetail {
         private func results(for plan: BudgetPlan) -> [BudgetPeriodCalculation]? {
-            guard let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let day = ledger.financialDay(referenceDate) else {
                 return nil
             }
             return NativeBudgetAnalysis.evaluateIfAvailable(
@@ -252,7 +252,7 @@
             _ plan: BudgetPlan, _ results: [BudgetPeriodCalculation]
         ) -> [EntityID<BudgetPeriod>: NativeBudgetTime] {
             guard let basis = figures.basis, let read = ledger.financialRead,
-                let day = NativeFinancialDay.current(referenceDate)
+                let day = ledger.financialDay(referenceDate)
             else { return [:] }
             return basis.budgetPeriods(
                 plan: plan, calculations: results, read: read, today: day, rates: currency?.value?.activeRates ?? [])

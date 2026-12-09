@@ -10,7 +10,7 @@ struct ObligationCalendarTests {
     }
 
     func fixture(schedule: RecurrenceSchedule, missing: MissingDayPolicy = .lastValidDay) throws -> Fixture {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let window = try FinancialDateRange(start: day(2024, 1, 1), end: day(2024, 3, 31))
         let settings = try RecurrenceSettings(
             schedule: schedule, clock: ScheduleClock(timeZoneIdentifier: "UTC"), missingDay: missing)
@@ -69,7 +69,7 @@ struct ObligationCalendarTests {
     }
 
     @Test func localClockResolvesGapAndEarlierFold() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         for (date, hour, minute, expectedHour, adjustment) in [
             (try day(2024, 3, 10), 2, 30, 3, CalendarClockAdjustment.missingTime),
             (try day(2024, 11, 3), 1, 30, 1, CalendarClockAdjustment.repeatedTime),
@@ -97,7 +97,7 @@ struct ObligationCalendarTests {
     }
 
     @Test func partialSettlementHasOverdueResidual() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let currency = try Currency(code: "USD", minorUnits: 2)
         let terms = try ObligationTerms(
             direction: .payable, due: Money(ExactDecimal("900"), currency: currency), dueDate: day(2024, 1, 1))
@@ -118,7 +118,7 @@ struct ObligationCalendarTests {
     }
 
     @Test func settlementsAndActualCapsAreChecked() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let obligation = try Obligation(
             metadata: metadata,
             terms: ObligationTerms(direction: .payable, due: Money("100", currency: .eur), dueDate: day(2024, 1, 1)))
@@ -160,7 +160,8 @@ struct ObligationCalendarTests {
         let due = try Money("60", currency: .eur)
         let terms = try ObligationTerms(direction: .payable, due: due, dueDate: slot.dueDate)
         let candidate = DraftCandidate(
-            purpose: .expense, amount: due, dates: try DateRoles(financialDate: slot.dueDate))
+            purpose: .expense, amount: due,
+            dates: try DateRoles(financialDate: slot.dueDate, recordedAt: Date(timeIntervalSince1970: 0)))
         let identities = CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID())
         let request = CalendarPreparationRequest(
             slot: slot, terms: terms, metadata: rule.metadata, candidate: candidate, identities: identities)
@@ -188,7 +189,8 @@ struct ObligationCalendarTests {
         let due = try Money("60", currency: .eur)
         let terms = try ObligationTerms(direction: .payable, due: due, dueDate: slot.dueDate)
         let candidate = DraftCandidate(
-            purpose: .expense, amount: due, dates: try DateRoles(financialDate: slot.dueDate))
+            purpose: .expense, amount: due,
+            dates: try DateRoles(financialDate: slot.dueDate, recordedAt: Date(timeIntervalSince1970: 0)))
         let ids = CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID())
         let pending = try Occurrence(metadata: rule.metadata, key: slot.key)
         let request = CalendarPreparationRequest(
@@ -212,7 +214,7 @@ struct ObligationCalendarTests {
     }
 
     @Test func summaryKeepsDirectionsAndCurrenciesSeparate() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let date = try day(2024, 1, 1)
         var items: [ObligationCalendarItem] = []
         for (direction, amount) in [(ObligationDirection.payable, "60"), (.receivable, "20")] {
@@ -272,7 +274,8 @@ struct ObligationCalendarTests {
         let due = try Money("60", currency: .eur)
         let terms = try ObligationTerms(direction: .payable, due: due, dueDate: slot.dueDate)
         let candidate = DraftCandidate(
-            purpose: .expense, amount: due, dates: try DateRoles(financialDate: slot.dueDate))
+            purpose: .expense, amount: due,
+            dates: try DateRoles(financialDate: slot.dueDate, recordedAt: Date(timeIntervalSince1970: 0)))
         let request = CalendarPreparationRequest(
             slot: slot, terms: terms, metadata: rule.metadata, candidate: candidate,
             identities: CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID()))
@@ -291,7 +294,7 @@ struct ObligationCalendarTests {
     }
 
     @Test func missingWholeLocalDayMovesToFirstValidInstant() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let date = try day(2011, 12, 30)
         let range = try FinancialDateRange(start: date, end: date)
         let settings = try RecurrenceSettings(

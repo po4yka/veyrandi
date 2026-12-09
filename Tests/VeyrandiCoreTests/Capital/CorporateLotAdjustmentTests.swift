@@ -10,7 +10,7 @@ struct LotAdjustmentScenario {
     let inventory: CostBasisInventory
 
     init() throws {
-        metadata = try RecordMetadata(spaceID: SpaceID())
+        metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         position = try CapitalCalculationFixture.position(metadata)
         reference = ScopedReference(spaceID: metadata.spaceID, id: position.id)
         lot = try CostLot(

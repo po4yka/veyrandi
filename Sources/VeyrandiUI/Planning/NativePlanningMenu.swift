@@ -66,7 +66,7 @@
         }
 
         private func openChosen() {
-            guard let chosen = start, let day = NativeFinancialDay.current(referenceDate) else { return }
+            guard let chosen = start, let day = ledger.financialDay(referenceDate) else { return }
             start = nil
             subscription = .init(original: nil, spaceID: ledger.spaceID, day: day, start: chosen)
         }

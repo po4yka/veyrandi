@@ -9,9 +9,10 @@ public struct NativeSpreadsheetDelivered: Hashable, Sendable, Codable {
 
 public enum NativeSpreadsheetDelivery {
     public static func exportRows(
-        in book: LedgerBook, from start: FinancialDate, through end: FinancialDate, access: any NativeSpaceAccessStore
+        in book: LedgerBook, from start: FinancialDate, through end: FinancialDate, access: any NativeSpaceAccessStore,
+        at instant: Date
     ) throws -> [NativePersonalAPIRecord] {
-        try access.require(.export, spaceID: book.spaceID, at: Date())
+        try access.require(.export, spaceID: book.spaceID, at: instant)
         return NativePersonalAPIRecords.rows(in: book, from: start, through: end)
     }
 

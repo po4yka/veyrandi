@@ -18,7 +18,7 @@ extension NativeRestorePreparationAbandonmentTests {
     ) throws -> NativeDataRestoreSession {
         let repository = try SwiftDataLedgerRepository(
             storeURL: fixture.disk.root.appending(path: "ledger.sqlite"),
-            spaceID: fixture.source.basis.spaceID, localOwner: fixture.owner)
+            spaceID: fixture.source.basis.spaceID, localOwner: fixture.owner, clock: Date.init)
         let encoder = NativeDataArchiveEncoder(), protection = CryptoKitNativeBackupProtection()
         return .init(
             services: .init(

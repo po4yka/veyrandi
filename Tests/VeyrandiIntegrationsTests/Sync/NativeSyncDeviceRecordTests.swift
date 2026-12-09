@@ -46,7 +46,8 @@ struct NativeSyncDeviceRecordTests {
             spaceID: records.space,
             services: .init(
                 ledger: other.ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: other.keys,
-                state: other.state, device: .init(id: second.deviceID, name: "Synthetic iPad", participant: { nil })))
+                state: other.state, device: .init(id: second.deviceID, name: "Synthetic iPad", participant: { nil })),
+            now: Date.init)
         try await impostor.join(kit)
         _ = try await impostor.sync(at: records.start.addingTimeInterval(300))
         let firstRead = Date()
@@ -72,7 +73,8 @@ struct NativeSyncDeviceRecordTests {
             services: .init(
                 ledger: other.ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: other.keys,
                 state: other.state,
-                device: .init(id: device.deviceID, name: "Synthetic editor", participant: { "spoofed-participant" })))
+                device: .init(id: device.deviceID, name: "Synthetic editor", participant: { "spoofed-participant" })),
+            now: Date.init)
         try await impostor.join(kit)
         _ = try await impostor.sync(at: records.start.addingTimeInterval(300))
         await cloud.signIn("account-a")

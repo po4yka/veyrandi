@@ -1,9 +1,10 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
 struct FundingContributionTests {
     @Test func byDateResidualSuggestionsConserveAllMinorUnits() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let target = try FundingTarget(
             metadata: metadata, name: "Trip",
             definition: FundingDefinition(
@@ -15,7 +16,7 @@ struct FundingContributionTests {
     }
 
     @Test func zeroMinimumReserveDoesNotHideAMissingTargetAmount() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let target = try FundingTarget(
             metadata: metadata, name: "Trip",
             definition: FundingDefinition(
@@ -28,7 +29,7 @@ struct FundingContributionTests {
     }
 
     @Test func fixedAndRecurringPoliciesSuggestNothingForAFundedTarget() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let slots = try [executionDay(5), executionDay(6)]
         let fifty = try Money("50", currency: .eur)
         let recurring = ContributionPolicy.recurring(ScopedReference(spaceID: metadata.spaceID, id: EntityID()))
@@ -52,7 +53,7 @@ struct FundingContributionTests {
     }
 
     @Test func fixedPolicyWithoutATargetAmountStillSuggestsTheStatedAmount() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let fifty = try Money("50", currency: .eur)
         let target = try FundingTarget(
             metadata: metadata, name: "Habit",

@@ -12,7 +12,7 @@ struct NativeLedgerReviewConcurrencyTests {
         let fixture = try NativeLedgerFixture()
         let ledger = try SwiftDataLedgerRepository(
             storeURL: folder.appendingPathComponent("ledger.sqlite"),
-            spaceID: fixture.space, localOwner: fixture.owner)
+            spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let source = try await ledger.read(spaceID: fixture.space)
         let command = try fixture.setup()
         let first = try NativeReviewedLedgerCommand(command: command, source: source, preparedAt: fixture.instant)

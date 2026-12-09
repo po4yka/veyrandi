@@ -274,7 +274,7 @@ struct NativeSyncSessionDevice {
             spaceID: space,
             services: .init(
                 ledger: device.ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: NativeSyncTestKeys(),
-                state: state ?? NativeSyncStateDisk(root: root.appending(path: "session"))))
+                state: state ?? NativeSyncStateDisk(root: root.appending(path: "session"))), now: Date.init)
         books = try Self.books(for: device)
         let opener = opener
         session = NativeSyncSession(engine: engine, ledger: books, joinOtherBook: { kit in opener.open(kit) })
@@ -292,7 +292,7 @@ struct NativeSyncSessionDevice {
             planningDraftStore: try SwiftDataPlanningDraftStore(
                 storeURL: root.appending(path: "planning.sqlite"), spaceID: space),
             executor: SwiftDataReviewedCommandExecutor(ledger: device.ledger, reviews: reviews),
-            spaceID: space, deviceID: device.deviceID)
+            spaceID: space, deviceID: device.deviceID, now: Date.init)
     }
 
     func remove() { device.remove() }

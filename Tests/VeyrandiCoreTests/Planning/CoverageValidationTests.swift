@@ -55,7 +55,7 @@ struct CoverageValidationTests {
                 for (offset, reference) in references.enumerated().shuffled() {
                     try state.include(reference: reference, value: ExactRational(ExactDecimal("20")), policy: nil)
                     if (offset % 2 == 0) == lowerExceedsLimit {
-                        let metadata = try RecordMetadata(spaceID: spaceID)
+                        let metadata = try RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0))
                         let limited = try EventComponent(
                             id: reference.id, metadata: metadata, purpose: .income, amount: Money("10", currency: .eur))
                         lookup[reference] = (limited, day, true)

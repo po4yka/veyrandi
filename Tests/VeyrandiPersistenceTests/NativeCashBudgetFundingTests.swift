@@ -12,7 +12,7 @@ struct NativeCashBudgetFundingTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let writer = try SwiftDataLedgerRepository(
             storeURL: folder.appendingPathComponent("cash-budget.store"),
-            spaceID: fixture.space, localOwner: fixture.owner)
+            spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let initialBasis = try await writer.read(spaceID: fixture.space).basis
         let cash = try await writer.commit(
             fixture.command(

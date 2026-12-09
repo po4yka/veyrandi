@@ -95,7 +95,9 @@
                         }
                         .accessibilityElement(children: .combine)
                     }
-                    if plan.hasPlottedCharges { NativeCalendarForecast(plan: plan, hours: data.hours.forecast) }
+                    if plan.hasPlottedCharges {
+                        NativeCalendarForecast(plan: plan, hours: data.hours.forecast, today: data.today)
+                    }
                 }
             }
         }
@@ -123,6 +125,7 @@
     private struct NativeCalendarForecast: View {
         let plan: NativeSubscriptionPlan
         let hours: ExactRational?
+        let today: FinancialDate
         @State private var month: String?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -148,7 +151,8 @@
                 if hidden {
                     Text.shell("Amounts are hidden").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                 } else if plan.isComplete {
-                    NativeSubscriptionPlanReadout(plan: plan, mode: .month, month: month, subscription: nil)
+                    NativeSubscriptionPlanReadout(
+                        plan: plan, mode: .month, month: month, subscription: nil, today: today)
                     NativeRadialPlanChart(
                         items: plan.radialMonthItems(text: text), selection: $month, smooth: true,
                         currency: plan.currency, title: text.localized("Planned cost by month"),

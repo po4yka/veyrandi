@@ -16,7 +16,7 @@ public struct NativeAgentBook: Sendable {
     public init(
         repository: any LedgerRepository, space: SpaceID, grant: UUID, agent: String, device: UUID,
         proposals: NativeAgentProposalStore, today: @escaping @Sendable () throws -> FinancialDate,
-        now: @escaping @Sendable () -> Date = { Date() }, changed: @escaping @Sendable () -> Void = {}
+        now: @escaping @Sendable () -> Date, changed: @escaping @Sendable () -> Void = {}
     ) {
         self.repository = repository
         self.space = space

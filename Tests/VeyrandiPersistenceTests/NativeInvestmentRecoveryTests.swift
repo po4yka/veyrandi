@@ -10,7 +10,8 @@ struct NativeInvestmentRecoveryTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("investment-ledger.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         _ = try await repository.commit(
             fixture.setup(), expectedBasis: try await repository.read(spaceID: fixture.space).basis, at: fixture.instant
         )
@@ -18,13 +19,13 @@ struct NativeInvestmentRecoveryTests {
         let command = try owner(fixture, knownCost: true)
         let failed = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner,
-            commitObserver: { if $0 == .beforeSave { throw DomainValidationError.conflict } })
+            commitObserver: { if $0 == .beforeSave { throw DomainValidationError.conflict } }, clock: Date.init)
         await #expect(throws: DomainValidationError.conflict) {
             try await failed.commit(command, expectedBasis: source.basis, at: fixture.instant)
         }
         #expect(try await repository.read(spaceID: fixture.space) == source)
         let readOnly = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, allowsWrites: false)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, allowsWrites: false, clock: Date.init)
         await #expect(throws: LedgerPersistenceError.readOnly) {
             try await readOnly.commit(command, expectedBasis: source.basis, at: fixture.instant)
         }
@@ -38,7 +39,8 @@ struct NativeInvestmentRecoveryTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("investment-ledger.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         _ = try await repository.commit(
             fixture.setup(), expectedBasis: try await repository.read(spaceID: fixture.space).basis, at: fixture.instant
         )
@@ -46,11 +48,13 @@ struct NativeInvestmentRecoveryTests {
         let command = try owner(fixture, knownCost: true)
         let interrupted = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner,
-            commitObserver: { if $0 == .afterSaveBeforeAcknowledgement { throw DomainValidationError.conflict } })
+            commitObserver: { if $0 == .afterSaveBeforeAcknowledgement { throw DomainValidationError.conflict } },
+            clock: Date.init)
         await #expect(throws: DomainValidationError.conflict) {
             try await interrupted.commit(command, expectedBasis: source.basis, at: fixture.instant)
         }
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let result = try await reopened.commit(command, expectedBasis: source.basis, at: fixture.instant)
         #expect(result.application.replayed)
         #expect(result.read.ledger.capital.holdings.count == 1)
@@ -69,11 +73,13 @@ struct NativeInvestmentRecoveryTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("investment-ledger.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let source = try await repository.read(spaceID: fixture.space)
         _ = try await repository.commit(
             owner(fixture, knownCost: false), expectedBasis: source.basis, at: fixture.instant)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let read = try await reopened.read(spaceID: fixture.space)
         let plan = try #require(read.ledger.capital.holdings.first)
         let evaluation = try InvestmentEngine.evaluate(plan, read: read, cutoff: fixture.day, at: fixture.instant)

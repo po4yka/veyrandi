@@ -288,7 +288,7 @@
         private var rawContent: NativePlanningDraftContent? { .goalAssignment(input, amountText: amountText) }
 
         private func reviewAgain() async {
-            guard let day = NativeFinancialDay.current(referenceDate) else { invalid = true; return }
+            guard let day = ledger.financialDay(referenceDate) else { invalid = true; return }
             guard let book = ledger.book,
                 let goal = book.planning.goals.first(where: { $0.id == input.goal.goal.id }),
                 let target = book.planning.targets.first(where: { $0.id == goal.target.id }),
@@ -308,7 +308,7 @@
                 await model.start(content: rawContent, locale: inputLocale)
             }
         }
-        private var clock: Date { NativeFinancialDay.instant(referenceDate) }
+        private var clock: Date { ledger.instant(referenceDate) }
 
         private func save() {
             guard !busy else { return }

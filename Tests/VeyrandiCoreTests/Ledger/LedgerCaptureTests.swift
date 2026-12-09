@@ -10,7 +10,9 @@ struct LedgerCaptureTests {
         DraftCandidate(
             purpose: purpose, accountUnit: .init(spaceID: fixture.metadata.spaceID, id: fixture.unit.id),
             amount: try Money(amount, currency: .eur),
-            dates: try DateRoles(financialDate: FinancialDate(year: 2026, month: 10, day: 3)))
+            dates: try DateRoles(
+                financialDate: FinancialDate(year: 2026, month: 10, day: 3), recordedAt: Date(timeIntervalSince1970: 0))
+        )
     }
 
     @Test(

@@ -221,7 +221,8 @@ struct NativeLocalBookCreationRecoveryTests {
         #expect(accepted.registry.books == fixture.before.books + [review.book])
         #expect(accepted.registry.selectedSpaceID == space)
         let joined = try SwiftDataLedgerRepository(
-            storeURL: review.book.ledgerURL(in: fixture.disk.directory), spaceID: space, localOwner: fixture.owner)
+            storeURL: review.book.ledgerURL(in: fixture.disk.directory), spaceID: space, localOwner: fixture.owner,
+            clock: Date.init)
         let read = try await joined.read(spaceID: space)
         #expect(read.ledger.accounts.isEmpty)
         #expect(read.ledger.journal.isEmpty)
@@ -278,7 +279,8 @@ struct NativeLocalBookCreationRecoveryTests {
         of book: NativeLocalBook, fixture: RegistryRecoveryFixture
     ) async throws -> CalculationReadBasis {
         let repository = try SwiftDataLedgerRepository(
-            storeURL: book.ledgerURL(in: fixture.disk.directory), spaceID: book.spaceID, localOwner: fixture.owner)
+            storeURL: book.ledgerURL(in: fixture.disk.directory), spaceID: book.spaceID, localOwner: fixture.owner,
+            clock: Date.init)
         return try await repository.read(spaceID: book.spaceID).basis
     }
 }

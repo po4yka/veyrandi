@@ -110,10 +110,10 @@
                 NativeBudgetForm(input: route.input, locale: locale, draft: nil)
             }
             .sheet(item: $goalEditor, onDismiss: refreshDrafts) { route in
-                NativeGoalForm(input: route.input, locale: locale, draft: nil)
+                NativeGoalForm(input: route.input, locale: locale, draft: nil, now: ledger.now())
             }
             .sheet(item: $cashEditor, onDismiss: refreshDrafts) { route in
-                NativeCashBudgetForm(input: route.input, locale: locale, draft: nil)
+                NativeCashBudgetForm(input: route.input, locale: locale, draft: nil, now: ledger.now())
             }
         }
         private func refreshDrafts() { Task { await reloadDrafts() } }

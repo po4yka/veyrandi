@@ -17,7 +17,7 @@
         @Binding var selected: NativeRepeatingPaymentRoute?
 
         private var rows: [NativeRepeatingPaymentRow] {
-            guard let book = ledger.book, let day = NativeFinancialDay.current(referenceDate) else { return [] }
+            guard let book = ledger.book, let day = ledger.financialDay(referenceDate) else { return [] }
             return NativeOccurrenceAgenda.rulesIfAvailable(in: book, asOf: day)
         }
 
@@ -33,7 +33,7 @@
                                 row: row,
                                 text: .init(
                                     locale: locale, hidden: hidden, figures: figures,
-                                    today: NativeFinancialDay.current(referenceDate)))
+                                    today: ledger.financialDay(referenceDate)))
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("native.repeating.row.\(row.id.rawValue.uuidString)")

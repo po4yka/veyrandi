@@ -8,7 +8,7 @@ struct DepositReceivedInterestTests {
         let unit: AccountUnit
 
         init() throws {
-            metadata = try RecordMetadata(spaceID: SpaceID())
+            metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
             let account = try Account(metadata: metadata, name: "Deposit", type: .bank)
             unit = try AccountUnit(
                 metadata: metadata, account: ScopedReference(spaceID: metadata.spaceID, id: account.id), currency: .usd)
@@ -30,7 +30,7 @@ struct DepositReceivedInterestTests {
                 metadata: record, component: ScopedReference(spaceID: metadata.spaceID, id: component.id), unit: unit,
                 amount: Money("10", currency: .usd))
             let event = try LedgerEvent(
-                metadata: record, dates: DateRoles(financialDate: day),
+                metadata: record, dates: DateRoles(financialDate: day, recordedAt: Date(timeIntervalSince1970: 0)),
                 content: LedgerEventContent(components: [component], movements: [movement]))
             return (event, ScopedReference(spaceID: metadata.spaceID, id: component.id))
         }

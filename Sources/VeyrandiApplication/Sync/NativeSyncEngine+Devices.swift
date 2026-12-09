@@ -17,7 +17,7 @@ extension NativeSyncEngine {
         do {
             guard let state = try await services.state.read(spaceID: spaceID) else { return }
             let ring = try await keyRing()
-            let announced = try await announce(state, ring: ring, at: Date())
+            let announced = try await announce(state, ring: ring, at: now())
             try await saveWhileEnabled(announced)
         } catch {
             NativeFailureLog.record("Device announcement", error)
@@ -72,7 +72,7 @@ extension NativeSyncEngine {
         ring: [Int: NativeSyncKey], identity: String?
     ) -> NativeSyncState {
         var state = current
-        let instant = Date()
+        let instant = now()
         for envelope in envelopes where envelope.header.format == NativeSyncHeader.deviceFormat {
             let id = envelope.header.objectID
             guard let record = open(DeviceRecord.self, envelope, ring: ring),

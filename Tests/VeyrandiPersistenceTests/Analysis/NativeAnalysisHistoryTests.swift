@@ -11,7 +11,7 @@ struct NativeAnalysisHistoryTests {
         let url = fixture.directory.appending(path: "analysis.sqlite")
         let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID)
         let service = NativeAnalysisService(
-            repository: fixture.repository, model: HistoryReadinessModel(), history: history)
+            repository: fixture.repository, model: HistoryReadinessModel(), history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         let original = NativeAnalysisRecord(prepared: prepared, state: .generating)
         _ = try await history.save(original, expectedRevision: nil)
@@ -31,7 +31,7 @@ struct NativeAnalysisHistoryTests {
         let url = fixture.directory.appending(path: "analysis.sqlite")
         let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
         let base = try await NativeAnalysisService(
-            repository: fixture.repository, model: HistoryReadinessModel(), history: history
+            repository: fixture.repository, model: HistoryReadinessModel(), history: history, now: Date.init
         ).prepare(fixture.request)
         let estimate = try #require(Decimal(string: "0.0412", locale: Locale(identifier: "en_US_POSIX")))
         let prepared = NativeAnalysisPrepared(
@@ -52,7 +52,7 @@ struct NativeAnalysisHistoryTests {
         let space = fixture.request.run.metadata.spaceID
         let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
         let service = NativeAnalysisService(
-            repository: fixture.repository, model: HistoryReadinessModel(), history: history)
+            repository: fixture.repository, model: HistoryReadinessModel(), history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
         let completed = try await history.save(
@@ -96,7 +96,7 @@ struct NativeAnalysisHistoryTests {
             storeURL: fixture.directory.appending(path: "analysis.sqlite"),
             spaceID: fixture.request.run.metadata.spaceID)
         let service = NativeAnalysisService(
-            repository: fixture.repository, model: HistoryReadinessModel(), history: history)
+            repository: fixture.repository, model: HistoryReadinessModel(), history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
         let selection = NativeAnalysisSelection(
@@ -124,11 +124,13 @@ struct NativeAnalysisHistoryTests {
         let url = fixture.directory.appending(path: "analysis.sqlite")
         let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID),
             model = HistoryReadinessModel()
-        let first = NativeAnalysisService(repository: fixture.repository, model: model, history: history)
+        let first = NativeAnalysisService(
+            repository: fixture.repository, model: model, history: history, now: Date.init)
         let prepared = try await first.prepare(fixture.request)
         _ = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
         let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID)
-        let resumed = NativeAnalysisService(repository: fixture.repository, model: model, history: reopened)
+        let resumed = NativeAnalysisService(
+            repository: fixture.repository, model: model, history: reopened, now: Date.init)
         #expect(try await resumed.perform(prepared) == .withheld(prepared.request.run.id, .unknownOutcome))
         #expect(await model.calls == 0)
         #expect(try await resumed.records(spaceID: prepared.source.spaceID).first?.state == .unknown)
@@ -140,7 +142,7 @@ struct NativeAnalysisHistoryTests {
         let url = fixture.directory.appending(path: "analysis.sqlite")
         let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID)
         let service = NativeAnalysisService(
-            repository: fixture.repository, model: HistoryReadinessModel(), history: history)
+            repository: fixture.repository, model: HistoryReadinessModel(), history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         _ = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
         let denied = try SwiftDataAnalysisHistoryStore(
@@ -164,7 +166,7 @@ struct NativeAnalysisSpendingHistoryTests {
         let spaceID = fixture.request.run.metadata.spaceID
         let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: spaceID)
         let service = NativeAnalysisService(
-            repository: fixture.repository, model: HistoryReadinessModel(), history: history)
+            repository: fixture.repository, model: HistoryReadinessModel(), history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         let value = try #require(prepared.conversationValues.first)
         let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
@@ -196,7 +198,7 @@ struct NativeAnalysisSpendingHistoryTests {
         let space = fixture.request.run.metadata.spaceID
         let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
         let service = NativeAnalysisService(
-            repository: fixture.repository, model: HistoryReadinessModel(), history: history)
+            repository: fixture.repository, model: HistoryReadinessModel(), history: history, now: Date.init)
         let base = try await service.prepare(fixture.request)
         let window = base.spending.window
         let groceries = NativeSpendingCategoryFact(
@@ -234,7 +236,7 @@ struct NativeAnalysisDiskFixture {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let space = SpaceID(), owner = try LocalIdentity(displayName: "Synthetic analysis owner")
         let repository = try SwiftDataLedgerRepository(
-            storeURL: directory.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner)
+            storeURL: directory.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner, clock: Date.init)
         let now = Date(), day = try FinancialDate(year: 2026, month: 9, day: 24)
         let metadata = try RecordMetadata(spaceID: space, createdAt: now)
         let account = try Account(metadata: metadata, name: "Synthetic analysis account", type: .bank)

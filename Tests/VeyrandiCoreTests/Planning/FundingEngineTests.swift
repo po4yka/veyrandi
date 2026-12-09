@@ -11,7 +11,7 @@ struct FundingEngineTests {
         let run = try FundingEngine.evaluate(read: read, currentReadBasis: basis)
         var mutation = FundingMutation()
         let allocation = try FundingAllocation(
-            metadata: RecordMetadata(spaceID: basis.spaceID),
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
             target: ScopedReference(spaceID: basis.spaceID, id: target.id),
             assignment: FundingAssignment(money: Money("200", currency: .eur)))
         mutation.allocations = [allocation]
@@ -40,7 +40,7 @@ struct FundingEngineTests {
         var records = try fundedRecords(basis: basis, cash: "70", assigned: "50")
         let allocation = try #require(records.allocations.first)
         let use = try FundingUse(
-            metadata: RecordMetadata(spaceID: basis.spaceID),
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
             allocation: ScopedReference(spaceID: basis.spaceID, id: allocation.id),
             money: Money("10", currency: .eur), kind: .released(confirmedProtectedRelease: true))
         records.uses = [use]
@@ -60,7 +60,7 @@ struct FundingEngineTests {
 
     @Test func signedEligibleBalancesAreNettedBeforeClamping() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let account = try Account(metadata: metadata, name: "Cash", type: .bank)
         let first = try AccountUnit(
             metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .eur)
@@ -85,7 +85,7 @@ struct FundingEngineTests {
 extension FundingEngineTests {
     @Test func manyAccountsAllocationsAndUsesKeepExactTotalsAndGaps() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = try fundedRecords(basis: basis, cash: "0", assigned: "1")
         records.allocations = []
         let target = ScopedReference(spaceID: basis.spaceID, id: try #require(records.targets.first).id)
@@ -134,7 +134,7 @@ func executionDay(_ day: Int = 4) throws -> FinancialDate { try FinancialDate(ye
 func fundedRecords(
     basis: CalculationReadBasis, cash: String = "500", assigned: String = "300"
 ) throws -> FundingRecords {
-    let metadata = try RecordMetadata(spaceID: basis.spaceID)
+    let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
     let account = try Account(metadata: metadata, name: "Bank", type: .bank)
     let unit = try AccountUnit(
         metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .eur)
@@ -195,7 +195,7 @@ extension FundingEngineTests {
 
     @Test func reserveSourceChecksKeepTheirOrder() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = try fundedRecords(basis: basis)
         let target = try #require(records.allocations.first).target
         let unit = ScopedReference(spaceID: basis.spaceID, id: try #require(records.units.first).id)

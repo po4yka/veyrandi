@@ -47,7 +47,7 @@
         var body: some View {
             Group {
                 switch phase {
-                case .loaded(let pace): NativeBudgetPaceDaysList(pace: pace)
+                case .loaded(let pace): NativeBudgetPaceDaysList(pace: pace, today: ledger.financialDay(referenceDate))
                 case .loading: ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                 case .unavailable:
                     List {
@@ -60,7 +60,7 @@
             .navigationTitle(Text.shell("Cumulative spending")).toolbarTitleDisplayMode(.inline)
             .task(
                 id: LoadKey(
-                    basis: ledger.financialRead?.basis, today: NativeFinancialDay.current(referenceDate),
+                    basis: ledger.financialRead?.basis, today: ledger.financialDay(referenceDate),
                     rates: currency?.value?.activeRates ?? [])
             ) {
                 await load()
@@ -68,7 +68,7 @@
         }
 
         private func load() async {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate) else {
                 phase = .unavailable
                 return
             }

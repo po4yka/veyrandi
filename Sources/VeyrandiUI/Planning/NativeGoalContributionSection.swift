@@ -16,7 +16,7 @@
 
         var body: some View {
             if let book = ledger.book {
-                if let today = NativeFinancialDay.current(referenceDate),
+                if let today = ledger.financialDay(referenceDate),
                     let suggestion = NativeGoalContributions.suggestion(for: source, in: book, today: today)
                 {
                     Section {
@@ -104,7 +104,7 @@
                 if entry.isReversed {
                     Text.shell("Reversed").font(.footnote).foregroundStyle(Lumen.secondaryInk)
                 } else if entry.remaining != entry.allocation.assignment.money {
-                    let left = time(entry.remaining, on: NativeFinancialDay.current(referenceDate))
+                    let left = time(entry.remaining, on: ledger.financialDay(referenceDate))
                     let shownLeft = left?.shown ?? shown(entry.remaining)
                     let spokenLeft = left?.spoken ?? shown(entry.remaining)
                     Text(verbatim: String(localized: "\(shownLeft) remains", locale: locale))
@@ -115,7 +115,7 @@
         }
 
         private func open(_ entry: NativeGoalContributions.Entry, reversal: Bool) {
-            guard let today = NativeFinancialDay.current(referenceDate) else { return }
+            guard let today = ledger.financialDay(referenceDate) else { return }
             release = .init(
                 input: .init(
                     goal: source, allocation: entry.id, cutoff: today,
@@ -226,7 +226,7 @@
 
         private func save() async {
             guard !busy, !ledger.isSaving else { return }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             if let unresolved {
                 busy = true
                 defer { busy = false }

@@ -16,7 +16,7 @@ struct NativeRecordCSVTests {
         let book = try await owner.book()
         func rows() throws -> [NativePersonalAPIRecord] {
             try NativeSpreadsheetDelivery.exportRows(
-                in: book, from: records.day, through: records.day, access: owner.access)
+                in: book, from: records.day, through: records.day, access: owner.access, at: Date())
         }
         #expect(try rows().map(\.amount) == ["-10"])
         for role in [NativeSpaceRole.owner, .editor, .viewer] {
@@ -44,7 +44,7 @@ struct NativeRecordCSVTests {
         let owner = try LocalIdentity(id: initial.basis.principal, displayName: "Synthetic delivery owner")
         let repository = try SwiftDataLedgerRepository(
             storeURL: fixture.root.appending(path: "ledger.sqlite"),
-            spaceID: initial.basis.spaceID, localOwner: owner)
+            spaceID: initial.basis.spaceID, localOwner: owner, clock: Date.init)
         let metadata = try RecordMetadata(spaceID: initial.basis.spaceID, createdAt: Date(timeIntervalSince1970: 200))
         let account = try Account(metadata: metadata, name: " \t=HYPERLINK(\"synthetic\")", type: .bank)
         let unit = try AccountUnit(
@@ -101,7 +101,7 @@ struct NativeRecordCSVTests {
         let space = SpaceID(), owner = try LocalIdentity(displayName: "Synthetic empty export")
         let repository = try SwiftDataLedgerRepository(
             storeURL: fixture.root.appending(path: "empty.sqlite"),
-            spaceID: space, localOwner: owner)
+            spaceID: space, localOwner: owner, clock: Date.init)
         let read = try await repository.read(spaceID: space)
         let book = try NativeDataBookSnapshot(
             source: read,

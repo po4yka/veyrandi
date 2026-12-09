@@ -11,7 +11,8 @@ struct NativeInvestmentOpeningTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("opening-correction.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let before = try await OpeningCorrectionFixture.install(fixture, repository: repository)
         let review = try OpeningCorrectionFixture.review(fixture, read: before)
         let projection = try InvestmentOpeningProjection.evaluate(review, read: before, at: fixture.instant)
@@ -29,7 +30,8 @@ struct NativeInvestmentOpeningTests {
         #expect(current.records.lots[0].metadata.revision != review.source.records.lots[0].metadata.revision)
         #expect(accepted.read.ledger.events == before.ledger.events)
         #expect(try accepted.read.ledger.balances(asOf: fixture.day) == before.ledger.balances(asOf: fixture.day))
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         #expect(try await reopened.read(spaceID: fixture.space) == accepted.read)
         let replay = try await reopened.commit(
             command, expectedBasis: before.basis, at: fixture.instant.addingTimeInterval(86400))

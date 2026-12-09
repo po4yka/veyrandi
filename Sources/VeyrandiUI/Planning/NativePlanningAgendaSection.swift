@@ -31,7 +31,7 @@
         @AccessibilityFocusState private var focusedDay: FinancialDate?
         @Namespace private var calendarSource
 
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
         private var firstWeekday: Int { NativeCalendarWeekStart.firstWeekday(locale) }
         private var text: NativePlannedText { .init(locale: locale, hidden: hidden) }
 

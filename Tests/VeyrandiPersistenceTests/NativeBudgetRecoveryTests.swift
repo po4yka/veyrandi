@@ -14,11 +14,12 @@ struct NativeBudgetRecoveryTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("ledger.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let writer = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let before = try await writer.read(spaceID: fixture.space)
         let readonlyStorage = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space,
-            localOwner: fixture.owner, storageAllowsSave: false)
+            localOwner: fixture.owner, storageAllowsSave: false, clock: Date.init)
         let command = try fixture.command("budget", [.budget(plan(fixture))], detailed: true)
         await #expect(throws: (any Error).self) {
             try await readonlyStorage.commit(command, expectedBasis: before.basis, at: fixture.instant)
@@ -33,7 +34,8 @@ struct NativeBudgetRecoveryTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("ledger.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let writer = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let before = try await writer.read(spaceID: fixture.space)
         let budget = try plan(fixture)
         let command = try fixture.command("budget", [.budget(budget)], detailed: true)
@@ -42,11 +44,12 @@ struct NativeBudgetRecoveryTests {
             localOwner: fixture.owner,
             commitObserver: { stage in
                 if stage == .afterSaveBeforeAcknowledgement { throw BudgetSaveInterruption.acknowledgement }
-            })
+            }, clock: Date.init)
         await #expect(throws: BudgetSaveInterruption.self) {
             try await interrupted.commit(command, expectedBasis: before.basis, at: fixture.instant)
         }
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let receipt = try await reopened.commit(
             command, expectedBasis: before.basis,
             at: fixture.instant.addingTimeInterval(1))
@@ -69,7 +72,7 @@ struct NativeBudgetRecoveryTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let writer = try SwiftDataLedgerRepository(
             storeURL: folder.appendingPathComponent("ledger.store"),
-            spaceID: fixture.space, localOwner: fixture.owner)
+            spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let budget = try plan(fixture)
         let command = try fixture.command("budget", [.budget(budget)])
         let initialBasis = try await writer.read(spaceID: fixture.space).basis

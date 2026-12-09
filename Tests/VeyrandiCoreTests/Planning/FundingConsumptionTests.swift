@@ -8,14 +8,15 @@ struct FundingConsumptionTests {
         var records = try fundedRecords(basis: basis, assigned: "300")
         let unit = try #require(records.units.first)
         let allocation = try #require(records.allocations.first)
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let component = try EventComponent(
             metadata: metadata, purpose: .expense, amount: Money("400", currency: .eur))
         let reference = ScopedReference(spaceID: basis.spaceID, id: component.id)
         let movement = try AccountMovement(
             metadata: metadata, component: reference, unit: unit, amount: Money("-400", currency: .eur))
         let event = try LedgerEvent(
-            metadata: metadata, dates: .init(financialDate: executionDay(6)),
+            metadata: metadata,
+            dates: .init(financialDate: executionDay(6), recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement]))
         records.events = [event]
         let use = try FundingUse(
@@ -36,7 +37,7 @@ struct FundingConsumptionTests {
         let reference = ScopedReference(spaceID: basis.spaceID, id: componentID)
         records.uses = [
             try FundingUse(
-                metadata: RecordMetadata(spaceID: basis.spaceID),
+                metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
                 allocation: .init(spaceID: basis.spaceID, id: allocation.id),
                 money: Money("200", currency: .eur), kind: .consumed(reference))
         ]
@@ -49,7 +50,8 @@ struct FundingConsumptionTests {
                 metadata: metadata, component: reference, unit: unit, amount: Money("-200", currency: .eur))
             records.events = [
                 try LedgerEvent(
-                    metadata: metadata, dates: .init(financialDate: executionDay(3)),
+                    metadata: metadata,
+                    dates: .init(financialDate: executionDay(3), recordedAt: Date(timeIntervalSince1970: 0)),
                     content: .init(components: [component], movements: [movement]))
             ]
             return try fundingRun(basis: basis, records: records)
@@ -63,7 +65,7 @@ struct FundingConsumptionTests {
         var mutation = FundingMutation()
         mutation.uses = [
             try FundingUse(
-                metadata: RecordMetadata(spaceID: basis.spaceID),
+                metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
                 allocation: .init(spaceID: basis.spaceID, id: allocation.id),
                 money: Money("50", currency: .eur), kind: .consumed(reference))
         ]
@@ -82,7 +84,7 @@ struct FundingConsumptionTests {
         var records = try fundedRecords(basis: basis, assigned: "300")
         let unit = try #require(records.units.first)
         let allocation = try #require(records.allocations.first)
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let componentID = EntityID<EventComponent>()
         let reference = ScopedReference(spaceID: basis.spaceID, id: componentID)
         func use(_ amount: String) throws -> FundingUse {
@@ -99,7 +101,8 @@ struct FundingConsumptionTests {
                 amount: Money(recordAmount, currency: .eur).negated())
             records.events = [
                 try LedgerEvent(
-                    metadata: metadata, dates: .init(financialDate: executionDay(3)),
+                    metadata: metadata,
+                    dates: .init(financialDate: executionDay(3), recordedAt: Date(timeIntervalSince1970: 0)),
                     content: .init(components: [component], movements: [movement]))
             ]
             return try fundingRun(basis: basis, records: records)
@@ -124,7 +127,7 @@ struct FundingConsumptionTests {
     @Test func transferPrincipalCannotConsumeReservedFunding() throws {
         let basis = try executionBasis()
         var records = try fundedRecords(basis: basis)
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let first = try #require(records.units.first)
         let account = try Account(metadata: metadata, name: "Savings", type: .savings)
         let second = try AccountUnit(
@@ -141,7 +144,8 @@ struct FundingConsumptionTests {
         let incoming = try AccountMovement(
             metadata: metadata, component: reference, unit: second, amount: Money("100", currency: .eur))
         let event = try LedgerEvent(
-            metadata: metadata, dates: DateRoles(financialDate: executionDay(3)),
+            metadata: metadata,
+            dates: DateRoles(financialDate: executionDay(3), recordedAt: Date(timeIntervalSince1970: 0)),
             content: LedgerEventContent(components: [component], movements: [outgoing, incoming]))
         records.events = [event]
         let allocation = try #require(records.allocations.first)
@@ -167,7 +171,7 @@ struct FundingConsumptionTests {
 
     private func consumptionRun(actualDay: Int, rateDay: Int) throws -> FundingRun {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let account = try Account(metadata: metadata, name: "Bank", type: .bank)
         let unit = try AccountUnit(
             metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .usd)
@@ -181,7 +185,8 @@ struct FundingConsumptionTests {
         let movement = try AccountMovement(
             metadata: metadata, component: reference, unit: unit, amount: Money("-120", currency: .usd))
         let event = try LedgerEvent(
-            metadata: metadata, dates: .init(financialDate: executionDay(actualDay)),
+            metadata: metadata,
+            dates: .init(financialDate: executionDay(actualDay), recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement]))
         let use = try FundingUse(
             metadata: metadata, allocation: ScopedReference(spaceID: basis.spaceID, id: allocation.id),
@@ -215,13 +220,14 @@ struct FundingDepositRetentionTests {
         var records = try fundedRecords(basis: basis, assigned: "300")
         let unit = try #require(records.units.first)
         let allocation = try #require(records.allocations.first)
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let component = try EventComponent(metadata: metadata, purpose: purpose, amount: Money("200", currency: .eur))
         let reference = ScopedReference(spaceID: basis.spaceID, id: component.id)
         let moved = try AccountMovement(
             metadata: metadata, component: reference, unit: unit, amount: Money(movement, currency: .eur))
         let event = try LedgerEvent(
-            metadata: metadata, dates: .init(financialDate: executionDay(3)),
+            metadata: metadata,
+            dates: .init(financialDate: executionDay(3), recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [moved]))
         let use = try FundingUse(
             metadata: metadata, allocation: .init(spaceID: basis.spaceID, id: allocation.id),

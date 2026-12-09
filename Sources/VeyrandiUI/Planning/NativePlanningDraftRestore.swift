@@ -76,7 +76,7 @@
                         Task {
                             if await ledger.commit(
                                 review.command, expectedBasis: review.basis,
-                                at: NativeFinancialDay.instant(referenceDate))
+                                at: ledger.instant(referenceDate))
                             {
                                 saveFailure = nil
                                 await model.finishAccepted()
@@ -127,8 +127,10 @@
             let locale = Locale(identifier: value.inputLocaleIdentifier)
             switch value.content {
             case .budget(let input, _, _, _): NativeBudgetForm(input: input, locale: locale, draft: value)
-            case .cashBudget(let input, _, _): NativeCashBudgetForm(input: input, locale: locale, draft: value)
-            case .goal(let input, _, _, _, _): NativeGoalForm(input: input, locale: locale, draft: value)
+            case .cashBudget(let input, _, _):
+                NativeCashBudgetForm(input: input, locale: locale, draft: value, now: ledger.now())
+            case .goal(let input, _, _, _, _):
+                NativeGoalForm(input: input, locale: locale, draft: value, now: ledger.now())
             case .goalAssignment(let input, _): NativeGoalAssignmentForm(input: input, locale: locale, draft: value)
             case .cashAssignment(let input, _):
                 NativeCashBudgetAssignmentForm(input: input, locale: locale, draft: value)

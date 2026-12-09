@@ -28,7 +28,7 @@
             return NativeCashBudgetSource.ifValid(plan: plan, target: target, category: category)
         }
         private var evaluation: NativeBudgetEvaluation? {
-            guard let source, let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate)
+            guard let source, let read = ledger.financialRead, let day = ledger.financialDay(referenceDate)
             else { return nil }
             return NativeBudgetAnalysis.evaluateIfAvailable(
                 source.plan, read: read, cutoff: day, rates: rateSession?.value?.activeRates ?? [])
@@ -64,7 +64,9 @@
                     }
                 }
             }
-            .sheet(item: $editor) { route in NativeCashBudgetForm(input: route.input, locale: locale, draft: nil) }
+            .sheet(item: $editor) { route in
+                NativeCashBudgetForm(input: route.input, locale: locale, draft: nil, now: ledger.now())
+            }
             .sheet(item: $assignment) { route in
                 NativeCashBudgetAssignmentForm(input: route.input, locale: locale, draft: nil)
             }
@@ -133,7 +135,7 @@
                             NativeCashBudgetFunding.inactiveUses(source, period: period, run: funding, book: book)
                         ) { NativeInactiveLinkRow(title: "Spending not counted", link: $0) }
                     }
-                    if let source, let day = NativeFinancialDay.current(referenceDate) {
+                    if let source, let day = ledger.financialDay(referenceDate) {
                         consumeActions(source: source, period: period, day: day)
                         Button {
                             assignment = .init(
@@ -294,7 +296,7 @@
             .accessibilityElement(children: .combine).accessibilityIdentifier(identifier)
         }
         @ViewBuilder private func figureText(_ value: Money, rounded: Bool = false) -> some View {
-            let today = NativeFinancialDay.current(referenceDate)
+            let today = ledger.financialDay(referenceDate)
             if let today, let time = figures.text(value, on: today, as: .level, estimated: rounded) {
                 Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
             } else {
@@ -304,7 +306,7 @@
     }
     extension NativeCashBudgetDetail {
         @ViewBuilder private var fundAction: some View {
-            if let source, let read = ledger.financialRead, let day = NativeFinancialDay.current(referenceDate),
+            if let source, let read = ledger.financialRead, let day = ledger.financialDay(referenceDate),
                 let input = NativeCashBudgetProposalInput.ifAvailable(
                     currency: source.plan.budget.definition.currency, read: read, cutoff: day,
                     timeZoneIdentifier: TimeZone.current.identifier), !input.lines.isEmpty

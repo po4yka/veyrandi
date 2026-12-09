@@ -1,7 +1,7 @@
 public import Foundation
 
 extension LedgerBook {
-    public func applying(_ command: LedgerCommand, at instant: Date = Date()) throws -> LedgerCommandApplication {
+    public func applying(_ command: LedgerCommand, at instant: Date) throws -> LedgerCommandApplication {
         try applying(command, at: instant, validateCompleteBook: false)
     }
 

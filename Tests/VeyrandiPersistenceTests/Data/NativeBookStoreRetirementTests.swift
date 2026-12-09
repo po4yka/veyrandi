@@ -98,7 +98,7 @@ extension NativeBookStoreRetirementTests {
 
         let retired = DomainValidationError.invalidState("retired local book")
         #expect(throws: retired) {
-            try SwiftDataLedgerRepository(storeURL: ledgerURL, spaceID: space, localOwner: identity)
+            try SwiftDataLedgerRepository(storeURL: ledgerURL, spaceID: space, localOwner: identity, clock: Date.init)
         }
         #expect(throws: retired) {
             try SwiftDataAttachmentStore(

@@ -84,10 +84,12 @@ struct ChatGPTPlanStoredCredentialTests {
         let network = FXScriptedTransport { _ in .init(status: 500, data: Data()) }
         let corrupt = ChatGPTPlanSession(transport: network, vault: ReadOnlyPlanStorage(session: Data([0xFF])))
         await #expect(throws: DecodingError.self) { try await corrupt.account() }
-        await #expect(throws: DecodingError.self) { try await corrupt.token(expected: nil) }
+        await #expect(throws: DecodingError.self) { try await corrupt.token(expected: nil, now: Date.init) }
         let locked = ChatGPTPlanSession(transport: network, vault: ReadOnlyPlanStorage(locked: true))
         await #expect(throws: NativeAIFailure.keyStoreUnavailable) { try await locked.account() }
-        await #expect(throws: NativeAIFailure.keyStoreUnavailable) { try await locked.token(expected: nil) }
+        await #expect(throws: NativeAIFailure.keyStoreUnavailable) {
+            try await locked.token(expected: nil, now: Date.init)
+        }
         #expect(await network.recorded().isEmpty)
     }
 
@@ -102,7 +104,7 @@ struct ChatGPTPlanStoredCredentialTests {
         await #expect(throws: NativeAIFailure.keyStoreUnavailable) { try await session.disconnect() }
         let stored = try #require(try await session.account())
         #expect(stored.handle == account.handle && stored.label == account.label && stored.permitsUsage)
-        let credential = try await session.token(expected: account.handle)
+        let credential = try await session.token(expected: account.handle, now: Date.init)
         #expect(credential.handle == account.handle && credential.secret == account.access)
         #expect(await network.recorded().isEmpty)
     }

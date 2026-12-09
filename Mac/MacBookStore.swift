@@ -62,7 +62,7 @@ struct MacBookStore: Sendable {
         try SwiftDataLedgerRepository(
             storeURL: book.ledgerURL(in: root), spaceID: book.spaceID, localOwner: owner,
             access: NativeSpaceAccessDisk(root: root), attachmentsURL: book.storeURL(.attachments, in: root),
-            syncRoot: root)
+            syncRoot: root, clock: Date.init)
     }
 
     func engine(for space: SpaceID, repository: SwiftDataLedgerRepository?) throws -> NativeSyncEngine? {

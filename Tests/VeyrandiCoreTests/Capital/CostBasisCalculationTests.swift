@@ -1,9 +1,10 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
 struct CostBasisCalculationTests {
     @Test func disposalCannotUseFutureAcquisition() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let position = try CapitalCalculationFixture.position(metadata)
         let ref = ScopedReference(spaceID: metadata.spaceID, id: position.id)
         let lot = try CostLot(
@@ -26,7 +27,7 @@ struct CostBasisCalculationTests {
 
 extension CostBasisCalculationTests {
     @Test func fifoAverageAndSpecificLotsConserveExactBasis() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let position = try CapitalCalculationFixture.position(metadata)
         let ref = ScopedReference(spaceID: metadata.spaceID, id: position.id)
         let first = try CostLot(
@@ -65,7 +66,7 @@ extension CostBasisCalculationTests {
             try selected.inventory.lots.reduce(ExactDecimal.zero) { try $0.adding($1.quantity) } == ExactDecimal("9"))
     }
     @Test func fractionalPartialDisposalAndSplitNeverRoundBasis() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let position = try CapitalCalculationFixture.position(metadata)
         let ref = ScopedReference(spaceID: metadata.spaceID, id: position.id)
         let lot = try CostLot(
@@ -102,7 +103,7 @@ extension CostBasisCalculationTests {
 
 extension CostBasisCalculationTests {
     @Test func theSameSellTradeCannotBeDisposedTwice() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let position = try CapitalCalculationFixture.position(metadata)
         let ref = ScopedReference(spaceID: metadata.spaceID, id: position.id)
         let lot = try CostLot(

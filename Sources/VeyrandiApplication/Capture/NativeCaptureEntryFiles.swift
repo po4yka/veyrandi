@@ -3,9 +3,10 @@ import Foundation
 struct NativeCaptureEntryFiles<Entry: Codable & Sendable>: Sendable {
     let directory: URL
     let stage: String
+    let now: @Sendable () -> Date
 
     func append(_ entry: Entry) throws {
-        let microseconds = Int64(Date().timeIntervalSince1970 * 1_000_000)
+        let microseconds = Int64(now().timeIntervalSince1970 * 1_000_000)
         try write(entry, to: directory.appending(path: "\(microseconds)-\(UUID().uuidString).json"))
     }
 

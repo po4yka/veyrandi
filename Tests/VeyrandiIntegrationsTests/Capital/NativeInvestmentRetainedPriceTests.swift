@@ -27,7 +27,7 @@ struct NativeInvestmentRetainedPriceTests {
         await #expect(throws: (any Error).self) { try await executor.execute(review, at: fixture.instant) }
         let reopened = try SwiftDataLedgerRepository(
             storeURL: fixture.root.appending(path: "ledger.sqlite"), spaceID: source.basis.spaceID,
-            localOwner: .init(id: source.basis.principal, displayName: "Synthetic submission owner"))
+            localOwner: .init(id: source.basis.principal, displayName: "Synthetic submission owner"), clock: Date.init)
         let reopenedReviews = try SwiftDataLedgerCommandReviewStore(
             storeURL: fixture.root.appending(path: "reviews.sqlite"), spaceID: source.basis.spaceID)
         let retained = try #require(

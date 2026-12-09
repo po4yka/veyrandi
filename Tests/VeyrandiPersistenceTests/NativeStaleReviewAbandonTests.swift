@@ -15,7 +15,8 @@ struct NativeStaleReviewAbandonTests {
             try? FileManager.default.removeItem(at: otherFolder)
         }
         let base = fixture.base, space = base.space
-        let ledger = try SwiftDataLedgerRepository(storeURL: fixture.ledgerURL, spaceID: space, localOwner: base.owner)
+        let ledger = try SwiftDataLedgerRepository(
+            storeURL: fixture.ledgerURL, spaceID: space, localOwner: base.owner, clock: Date.init)
         let local = try await ledger.commit(
             base.command("local", [.account(base.destination)]), expectedBasis: fixture.source.basis, at: base.instant)
         let unit = try await ledger.commit(
@@ -27,7 +28,8 @@ struct NativeStaleReviewAbandonTests {
 
         let earlierInstant = base.instant.addingTimeInterval(-100)
         let other = try SwiftDataLedgerRepository(
-            storeURL: otherFolder.appending(path: "ledger.sqlite"), spaceID: space, localOwner: base.owner)
+            storeURL: otherFolder.appending(path: "ledger.sqlite"), spaceID: space, localOwner: base.owner,
+            clock: Date.init)
         let earlier = try Account(
             metadata: RecordMetadata(spaceID: space, createdAt: earlierInstant), name: "Earlier", type: .cash)
         _ = try await other.commit(

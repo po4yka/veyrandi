@@ -24,7 +24,7 @@
         }
 
         @Figures private var figures
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
         private var text: NativeRepeatingPaymentText {
             .init(locale: locale, hidden: hidden, figures: figures, today: today)
         }
@@ -44,7 +44,7 @@
                 if notPrepared { Text.shell("Could not prepare this change. Check the account and the date.") }
                 if let failure = submission?.failure {
                     NativeOccurrenceFailure(failure: failure) {
-                        Task { if await submission?.retry(at: Date()) == true { postApproval() } }
+                        Task { if await submission?.retry(at: ledger.now()) == true { postApproval() } }
                     } discard: {
                         Task { if await submission?.clear() == .saved { postApproval() } }
                     }
@@ -59,7 +59,8 @@
             .task { if submission == nil { submission = NativeOccurrenceSubmission(ledger: ledger) } }
             .sheet(item: $level) { level in
                 if let occurrence, let submission {
-                    NativeOccurrenceLevel(level: level, occurrence: occurrence, submission: submission)
+                    NativeOccurrenceLevel(
+                        level: level, occurrence: occurrence, submission: submission, now: ledger.now())
                 }
             }
             .confirmationDialog(
@@ -245,7 +246,7 @@
         }
 
         private func stamp() -> NativeOccurrenceStamp {
-            .init(operationID: UUID(), deviceID: ledger.deviceID, instant: Date())
+            .init(operationID: UUID(), deviceID: ledger.deviceID, instant: ledger.now())
         }
 
         private func run(_ prepare: (FinancialEngineRead) throws -> NativeOccurrencePrepared) async {
@@ -258,7 +259,7 @@
                 return
             }
             notPrepared = false
-            await submission.submit(prepared, at: Date())
+            await submission.submit(prepared, at: ledger.now())
         }
 
         private func approve() async {
@@ -272,7 +273,7 @@
             }
             notPrepared = false
             approving = (prepared, read.ledger)
-            if await submission.submit(prepared, at: Date()) { postApproval() }
+            if await submission.submit(prepared, at: ledger.now()) { postApproval() }
         }
 
         private func postApproval() {

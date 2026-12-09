@@ -20,7 +20,7 @@ struct ManualConversionLedgerTests {
             metadata: fixture.metadata, component: .init(spaceID: fixture.metadata.spaceID, id: component.id),
             unit: unit, amount: converted.money.negated())
         let event = try LedgerEvent(
-            metadata: fixture.metadata, dates: .init(financialDate: day),
+            metadata: fixture.metadata, dates: .init(financialDate: day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [component], movements: [movement],
                 annotations: .init(conversionRates: [basis])))
@@ -93,7 +93,7 @@ extension ManualConversionLedgerTests {
             metadata: fixture.metadata, component: .init(spaceID: fixture.metadata.spaceID, id: component.id),
             unit: unit, amount: purpose == .expense ? result.money.negated() : result.money)
         let event = try LedgerEvent(
-            metadata: fixture.metadata, dates: .init(financialDate: day),
+            metadata: fixture.metadata, dates: .init(financialDate: day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement], annotations: .init(conversionRates: [basis]))
         )
         #expect(event.content.conversionRates == [basis])
@@ -117,7 +117,7 @@ extension ManualConversionLedgerTests {
             try AccountMovement(metadata: metadata, component: reference, unit: receiving, amount: converted.money),
         ]
         return try LedgerEvent(
-            metadata: metadata, dates: .init(financialDate: fixture.day),
+            metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: movements, annotations: .init(conversionRates: [basis])))
     }
 }

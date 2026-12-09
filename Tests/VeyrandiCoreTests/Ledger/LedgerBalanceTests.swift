@@ -137,7 +137,7 @@ extension LedgerFixture {
             unit: target ?? unit, amount: Money(value, currency: .eur).negated()
         )
         return try LedgerEvent(
-            metadata: eventMetadata, dates: DateRoles(financialDate: date),
+            metadata: eventMetadata, dates: DateRoles(financialDate: date, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement])
         )
     }

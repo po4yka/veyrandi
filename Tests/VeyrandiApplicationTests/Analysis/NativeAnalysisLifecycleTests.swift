@@ -7,7 +7,7 @@ struct NativeAnalysisLifecycleTests {
     @Test func changedGenerationAfterCompletionHidesTheAnswerAndKeepsTheHistoricalSource() async throws {
         let fixture = try AnalysisPreparationFixture()
         let repository = ExecutionRepository(fixture.read), model = PausedAnalysisModel(), history = ExecutionHistory()
-        let service = NativeAnalysisService(repository: repository, model: model, history: history)
+        let service = NativeAnalysisService(repository: repository, model: model, history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         let task = Task { try await service.perform(prepared) }
         await model.waitForStart()
@@ -28,7 +28,7 @@ struct NativeAnalysisLifecycleTests {
     func changedAccessWithholdsResultAndHistoryAfterActualCompletion(_ change: AuthorityChange) async throws {
         let fixture = try AnalysisPreparationFixture()
         let repository = ExecutionRepository(fixture.read), model = PausedAnalysisModel(), history = ExecutionHistory()
-        let service = NativeAnalysisService(repository: repository, model: model, history: history)
+        let service = NativeAnalysisService(repository: repository, model: model, history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         let task = Task { try await service.perform(prepared) }
         await model.waitForStart()
@@ -48,7 +48,7 @@ struct NativeAnalysisLifecycleTests {
         let fixture = try AnalysisPreparationFixture()
         let model = PausedAnalysisModel(), history = ExecutionHistory()
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: model, history: history)
+            repository: ExecutionRepository(fixture.read), model: model, history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         let task = Task { try await service.perform(prepared) }
         await model.waitForStart()
@@ -68,7 +68,7 @@ struct NativeAnalysisLifecycleTests {
         let fixture = try AnalysisPreparationFixture()
         let model = PausedAnalysisModel(), history = ExecutionHistory()
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: model, history: history)
+            repository: ExecutionRepository(fixture.read), model: model, history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         let task = Task { try await service.perform(prepared) }
         await model.waitForStart()
@@ -85,7 +85,7 @@ struct NativeAnalysisLifecycleTests {
         let fixture = try AnalysisPreparationFixture()
         let model = PausedAnalysisModel(), history = ExecutionHistory()
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: model, history: history)
+            repository: ExecutionRepository(fixture.read), model: model, history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         let task = Task { try await service.perform(prepared) }
         await model.waitForStart()

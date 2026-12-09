@@ -94,7 +94,7 @@ private struct AcceptedSpaceFixture {
     func read(_ registry: NativeLocalRegistryRead) async throws -> FinancialEngineRead {
         let descriptor = try #require(registry.books.first { $0.spaceID == registry.selectedSpaceID })
         return try await SwiftDataLedgerRepository(
-            storeURL: descriptor.ledgerURL(in: root), spaceID: descriptor.spaceID, localOwner: owner
+            storeURL: descriptor.ledgerURL(in: root), spaceID: descriptor.spaceID, localOwner: owner, clock: Date.init
         ).read(spaceID: descriptor.spaceID)
     }
     func restore() async throws -> NativeLocalRestoreAcceptance {
@@ -127,7 +127,7 @@ private struct AcceptedSpaceFixture {
         let opening = try AccountOpening(
             metadata: metadata, unit: unit, amount: Money("500", currency: .eur), date: day)
         let url = root.appending(path: "ledger.sqlite")
-        let store = try SwiftDataLedgerRepository(storeURL: url, spaceID: space, localOwner: owner)
+        let store = try SwiftDataLedgerRepository(storeURL: url, spaceID: space, localOwner: owner, clock: Date.init)
         let before = try await store.read(spaceID: space)
         let command = try LedgerCommand(
             identity: .init(payloadDigest: "synthetic space setup"),

@@ -22,7 +22,8 @@
         @ViewBuilder private var shownSections: some View {
             if let calendar = data.calendar {
                 Section {
-                    NativeRenewalCalendar(calendar: calendar, selected: selectedMonth, select: selectMonth)
+                    NativeRenewalCalendar(
+                        calendar: calendar, selected: selectedMonth, today: data.today, select: selectMonth)
                 } header: {
                     Text.shell("Renewal calendar").foregroundStyle(OverviewColors.secondaryLabel)
                 } footer: {
@@ -35,7 +36,7 @@
             }
             if let stream = data.stream {
                 Section {
-                    NativeChargeStream(stream: stream)
+                    NativeChargeStream(stream: stream, today: data.today)
                 } header: {
                     Text.shell("Charge stream").foregroundStyle(OverviewColors.secondaryLabel)
                 } footer: {
@@ -48,7 +49,7 @@
             }
             if let share = data.share {
                 Section {
-                    NativeSubscriptionMonthShareRows(share: share)
+                    NativeSubscriptionMonthShareRows(share: share, today: data.today)
                 } header: {
                     Text.shell("Share of the month").accessibilityIdentifier("native.chart.subscriptionShare")
                         .foregroundStyle(OverviewColors.secondaryLabel)
@@ -67,12 +68,12 @@
             switch Result(catching: { try NativeSubscriptionWhatIf.make(plan: plan, excluding: excluded) }) {
             case .success(let result?):
                 Section {
-                    NativeSubscriptionWhatIfResult(result: result)
+                    NativeSubscriptionWhatIfResult(result: result, today: data.today)
                 } header: {
                     Text.shell("What if").foregroundStyle(OverviewColors.secondaryLabel)
                 }
                 Section {
-                    NativeSubscriptionWhatIfToggles(rows: plan.rows, excluded: $excluded)
+                    NativeSubscriptionWhatIfToggles(rows: plan.rows, today: data.today, excluded: $excluded)
                 } header: {
                     Text.shell("Turn a subscription off to see the plan without it.").textCase(nil).foregroundStyle(
                         OverviewColors.secondaryLabel)

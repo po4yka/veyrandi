@@ -11,7 +11,8 @@ struct NativeInvestmentTradeTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("investment-trades.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         _ = try await repository.commit(
             fixture.setup(), expectedBasis: repository.read(spaceID: fixture.space).basis, at: fixture.instant)
         let original = try InvestmentTradeFixture.read(fixture)
@@ -33,7 +34,8 @@ struct NativeInvestmentTradeTests {
             bought.read.ledger.capital.holdings[0], read: bought.read, cutoff: fixture.day, at: fixture.instant)
         #expect(calculated.holding.value?.quantity == fifteen)
         #expect(calculated.holding.value?.currentBasis?.value == fullCost)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         #expect(try await reopened.read(spaceID: fixture.space) == bought.read)
         let replay = try await reopened.commit(
             buyCommand, expectedBasis: before.basis, at: fixture.instant.addingTimeInterval(86400))

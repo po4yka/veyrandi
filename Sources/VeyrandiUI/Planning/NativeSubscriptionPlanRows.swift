@@ -17,6 +17,7 @@
         let plan: NativeSubscriptionPlan
         let period: NativeSubscriptionRowPeriod
         let scope: NativeSubscriptionCostsScope
+        let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
 
         private var rows: [NativeSubscriptionPlanRow] {
@@ -27,7 +28,7 @@
         var body: some View {
             ForEach(rows) { row in
                 NavigationLink(value: scope.route(to: row.subscriptionID)) {
-                    NativeSubscriptionPlanRowView(row: row, complete: plan.isComplete, period: period)
+                    NativeSubscriptionPlanRowView(row: row, complete: plan.isComplete, period: period, today: today)
                 }
                 .accessibilityIdentifier("native.chart.subscriptionPlan.row.\(row.subscriptionID.rawValue.uuidString)")
             }
@@ -36,15 +37,15 @@
 
     struct NativeSubscriptionCostAmount: View {
         let money: Money?
+        let today: FinancialDate?
         var prominent = false
         var estimated = false
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         var body: some View {
             OverviewAmount(
                 money: money, prominent: prominent, estimated: estimated,
-                time: money.flatMap { figures.text($0, on: NativeFinancialDay.current(referenceDate), as: .cost) })
+                time: money.flatMap { figures.text($0, on: today, as: .cost) })
         }
     }
 
@@ -58,6 +59,7 @@
         let row: NativeSubscriptionPlanRow
         let complete: Bool
         let period: NativeSubscriptionRowPeriod
+        let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
@@ -106,11 +108,12 @@
         @ViewBuilder private var amount: some View {
             switch period {
             case .year:
-                NativeSubscriptionCostAmount(money: row.total)
+                NativeSubscriptionCostAmount(money: row.total, today: today)
             case .month:
                 let average = row.averageMonth
                 NativeSubscriptionCostAmount(
-                    money: OverviewPresentation.money(average), estimated: OverviewPresentation.wasRounded(average))
+                    money: OverviewPresentation.money(average), today: today,
+                    estimated: OverviewPresentation.wasRounded(average))
             }
         }
 
@@ -122,6 +125,7 @@
     struct NativeSubscriptionOtherCurrencyRows: View {
         let rows: [NativeSubscriptionOtherCurrencyRow]
         let scope: NativeSubscriptionCostsScope
+        let today: FinancialDate?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
@@ -137,7 +141,7 @@
                                 .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                         }
                         if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
-                        if !hidden { NativeSubscriptionCostAmount(money: row.total) }
+                        if !hidden { NativeSubscriptionCostAmount(money: row.total, today: today) }
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -150,6 +154,7 @@
     struct NativeSubscriptionMonthCharges: View {
         let month: NativeSubscriptionPlanMonth
         let scope: NativeSubscriptionCostsScope
+        let today: FinancialDate?
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
 
@@ -164,7 +169,7 @@
                                 .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                         }
                         if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
-                        NativeSubscriptionCostAmount(money: charge.amount)
+                        NativeSubscriptionCostAmount(money: charge.amount, today: today)
                     }
                     .accessibilityElement(children: .combine)
                 }

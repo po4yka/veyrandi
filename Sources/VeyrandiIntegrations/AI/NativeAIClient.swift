@@ -12,23 +12,25 @@ public actor NativeAIClient: NativeAIService {
     private let transport: any SecureHTTPTransport
     private let keys: any NativeAIKeyStore
     private let sleep: @Sendable (Duration) async throws -> Void
+    let now: @Sendable () -> Date
 
-    public init(transport: any SecureHTTPTransport, keys: any NativeAIKeyStore) {
-        self.init(transport: transport, keys: keys) { try await Task.sleep(for: $0) }
+    public init(transport: any SecureHTTPTransport, keys: any NativeAIKeyStore, now: @escaping @Sendable () -> Date) {
+        self.init(transport: transport, keys: keys, now: now) { try await Task.sleep(for: $0) }
     }
 
     init(
         transport: any SecureHTTPTransport, keys: any NativeAIKeyStore,
-        plan: ChatGPTPlanSession? = nil, sleep: @escaping @Sendable (Duration) async throws -> Void
+        plan: ChatGPTPlanSession? = nil, now: @escaping @Sendable () -> Date,
+        sleep: @escaping @Sendable (Duration) async throws -> Void
     ) {
         self.plan = plan ?? ChatGPTPlanSession(transport: transport)
-        self.transport = transport; self.keys = keys; self.sleep = sleep
+        self.transport = transport; self.keys = keys; self.now = now; self.sleep = sleep
     }
 
-    public static func live(keys: any NativeAIKeyStore) throws -> NativeAIClient {
+    public static func live(keys: any NativeAIKeyStore, now: @escaping @Sendable () -> Date) throws -> NativeAIClient {
         NativeAIClient(
             transport: SecureURLSessionTransport(limits: try SecureTransportLimits(timeout: 60)), keys: keys,
-            plan: try livePlan.get()
+            plan: try livePlan.get(), now: now
         ) { try await Task.sleep(for: $0) }
     }
 
@@ -190,7 +192,7 @@ public actor NativeAIClient: NativeAIService {
     private func storedKey(
         _ provider: NativeAIProvider, matching handle: UUID? = nil
     ) async throws -> NativeAIStoredKey {
-        if provider == .chatGPTPlan { return try await plan.token(expected: handle) }
+        if provider == .chatGPTPlan { return try await plan.token(expected: handle, now: now) }
         let stored: NativeAIStoredKey?
         do { stored = try await keys.key(for: provider, matching: handle) } catch let error as NativeAIFailure {
             throw error

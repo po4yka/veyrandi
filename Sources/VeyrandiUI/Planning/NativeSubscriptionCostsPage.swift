@@ -12,7 +12,7 @@
         @State private var state = NativeSubscriptionCostsState.loading
 
         private var request: NativeSubscriptionPlanRequest? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.from(referenceDate ?? Date()) else {
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate) else {
                 return nil
             }
             return .init(
@@ -73,9 +73,11 @@
         let share: NativeSubscriptionMonthShare?
         let calendar: NativeSubscriptionCalendar?
         let stream: NativeSubscriptionStream?
+        let today: FinancialDate
 
-        init(plan: NativeSubscriptionPlan, share: NativeSubscriptionMonthShare?) throws {
+        init(plan: NativeSubscriptionPlan, share: NativeSubscriptionMonthShare?, today: FinancialDate) throws {
             self.plan = plan
+            self.today = today
             self.share = share
             calendar = try NativeSubscriptionCalendar.make(plan: plan)
             stream = try NativeSubscriptionStream.make(plan: plan)
@@ -102,11 +104,11 @@
             let plan = try NativeSubscriptionPlan.make(
                 plans: read.ledger.planning.subscriptions, today: today, reportingCurrency: currency)
             guard plan.isComplete, let average = plan.averageMonth, let planCurrency = plan.currency else {
-                return try .init(plan: plan, share: nil)
+                return try .init(plan: plan, share: nil, today: today)
             }
             let share = NativeSubscriptionMonthShare.calculateIfAvailable(
                 read: read, today: today, currency: planCurrency, rates: rates, averageMonth: average)
-            return try .init(plan: plan, share: share)
+            return try .init(plan: plan, share: share, today: today)
         }
     }
 
@@ -145,7 +147,7 @@
                     }
                     if !hidden, mode == .month, let selected = month.flatMap(plan.month), !selected.charges.isEmpty {
                         Section {
-                            NativeSubscriptionMonthCharges(month: selected, scope: scope)
+                            NativeSubscriptionMonthCharges(month: selected, scope: scope, today: data.today)
                         } header: {
                             Text(verbatim: text.localized("Charges in \(text.monthName(selected.start))"))
                                 .foregroundStyle(OverviewColors.secondaryLabel)
@@ -165,7 +167,8 @@
                     NativeSubscriptionTypeSection(plan: plan)
                     if !plan.otherCurrency.isEmpty {
                         Section {
-                            NativeSubscriptionOtherCurrencyRows(rows: plan.otherCurrency, scope: scope)
+                            NativeSubscriptionOtherCurrencyRows(
+                                rows: plan.otherCurrency, scope: scope, today: data.today)
                         } header: {
                             Text.shell("In another currency").foregroundStyle(OverviewColors.secondaryLabel)
                         } footer: {
@@ -186,7 +189,7 @@
             if !plan.rows.isEmpty {
                 Section {
                     if !hidden { NativeSubscriptionRowPeriodControl(period: $period) }
-                    NativeSubscriptionPlanRows(plan: plan, period: period, scope: scope)
+                    NativeSubscriptionPlanRows(plan: plan, period: period, scope: scope, today: data.today)
                 } header: {
                     Text.shell("Planned by subscription").foregroundStyle(OverviewColors.secondaryLabel)
                         .accessibilityIdentifier("native.chart.subscriptionPlan.rows")
@@ -228,8 +231,10 @@
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("Next 12 months").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                    NativeSubscriptionCostAmount(money: plan.isComplete ? plan.total : nil, prominent: true)
-                        .accessibilityIdentifier("native.chart.subscriptionPlan.total")
+                    NativeSubscriptionCostAmount(
+                        money: plan.isComplete ? plan.total : nil, today: data.today, prominent: true
+                    )
+                    .accessibilityIdentifier("native.chart.subscriptionPlan.total")
                     Text(verbatim: text.caption(plan)).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     if let end = plan.endsOn {
                         Text(verbatim: text.planEnds(end))
@@ -255,8 +260,10 @@
                             .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                             .padding(.horizontal, Self.inset)
                     } else {
-                        NativeSubscriptionPlanReadout(plan: plan, mode: mode, month: month, subscription: subscription)
-                            .padding(.horizontal, Self.inset)
+                        NativeSubscriptionPlanReadout(
+                            plan: plan, mode: mode, month: month, subscription: subscription, today: data.today
+                        )
+                        .padding(.horizontal, Self.inset)
                         plot
                         if hasSelection {
                             Button {

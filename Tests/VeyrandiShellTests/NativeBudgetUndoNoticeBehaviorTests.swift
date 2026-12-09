@@ -212,7 +212,7 @@ private struct UndoNoticeFixture {
             entryDefaultsStore: EntryTestDefaultsStore(try .init()), reviewStore: reviews,
             planningDraftStore: NativeTestPlanningDraftStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
-            spaceID: space, deviceID: UUID())
+            spaceID: space, deviceID: UUID(), now: Date.init)
         if load { await ledger.load() }
         return .init(ledger: ledger, repository: repository)
     }

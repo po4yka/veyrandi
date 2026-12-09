@@ -116,7 +116,7 @@ struct NativeAIUsageMeterFailureTests {
 
     @Test func storedHandlesComeFromTheWrappedService() async throws {
         let handle = UUID()
-        let service = NativeAIMeteredService(ScriptedService(handles: [handle]), store: PlainStore())
+        let service = NativeAIMeteredService(ScriptedService(handles: [handle]), store: PlainStore(), now: Date.init)
         #expect(try await service.storedHandles(.openAI) == [handle])
     }
 }

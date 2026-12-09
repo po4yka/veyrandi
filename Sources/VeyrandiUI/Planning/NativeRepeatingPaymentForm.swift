@@ -66,13 +66,14 @@
         @State private var note = ""
         @State private var frequency = NativeRepeatFrequency.monthly
         @State private var missingDay = MissingDayPolicy.lastValidDay
-        @State private var start = Date()
+        @State private var chosenStart: Date?
         @State private var earliest: Date?
         @State private var invalid = false
         @State private var loaded = false
         @State private var typedFields: Set<String> = []
         @FocusState private var focus: String?
 
+        private var start: Date { chosenStart ?? ledger.now() }
         private var startDay: FinancialDate? { NativeFinancialDay.from(start) }
         private var units: [AccountUnit] {
             ledger.book?.units.filter { $0.metadata.state.isActive || $0.id == loadedUnit } ?? []
@@ -192,7 +193,7 @@
         private var startBinding: Binding<Date> {
             Binding(
                 get: { start },
-                set: { start = max($0, earliest ?? .distantPast) })
+                set: { chosenStart = max($0, earliest ?? .distantPast) })
         }
 
         private var accountBinding: Binding<EntityID<AccountUnit>?> {
@@ -266,7 +267,7 @@
             guard !loaded else { return }
             loaded = true
             submission = NativeOccurrenceSubmission(ledger: ledger)
-            start = referenceDate ?? Date()
+            chosenStart = ledger.instant(referenceDate)
             unitID = units.first?.id
             if let seed { apply(seed) }
             guard let original, let book = ledger.book,
@@ -285,13 +286,13 @@
             loadedZone = input.timeZoneIdentifier
             missingDay = input.missingDay
             earliest = first
-            start = input.repeats ? max(start, first) : first
+            chosenStart = input.repeats ? max(start, first) : first
         }
 
         private func apply(_ seed: NativePlannedPaymentSeed) {
             frequency = .never
             earliest = start
-            if let date = NativeFinancialDay.display(seed.date) { start = max(start, date) }
+            if let date = NativeFinancialDay.display(seed.date) { chosenStart = max(start, date) }
             if units.contains(where: { $0.id == seed.unit }) { unitID = seed.unit }
             if categories.contains(where: { $0.id == seed.category }) { categoryID = seed.category }
             guard !hidden else { return }
@@ -317,7 +318,7 @@
             let prepared: NativeOccurrencePrepared
             do { prepared = try prepare() } catch { invalid = true; return }
             invalid = false
-            if await submission.submit(prepared, at: Date()) {
+            if await submission.submit(prepared, at: ledger.now()) {
                 onSaved()
                 dismiss()
             }
@@ -337,7 +338,7 @@
                 timeZoneIdentifier: loadedZone ?? TimeZone.current.identifier)
             input.repeats = frequency != .never
             let stamp = NativeOccurrenceStamp(
-                operationID: UUID(), deviceID: ledger.deviceID, instant: Date())
+                operationID: UUID(), deviceID: ledger.deviceID, instant: ledger.now())
             if let original {
                 input.id = original
                 return try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: stamp)

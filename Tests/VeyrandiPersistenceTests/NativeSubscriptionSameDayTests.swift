@@ -15,7 +15,8 @@ struct NativeSubscriptionSameDayTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "same-day.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         _ = try await repository.commit(
             fixture.setup(), expectedBasis: repository.read(spaceID: fixture.space).basis, at: fixture.instant)
         let source = try await repository.read(spaceID: fixture.space)
@@ -45,7 +46,8 @@ struct NativeSubscriptionSameDayTests {
         #expect(correction.review.original == original)
         let accepted = try await repository.commit(
             correction.command, expectedBasis: correction.expectedBasis, at: acceptanceInstant)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let after = try await reopened.read(spaceID: fixture.space)
         #expect(after == accepted.read)
         let owner = try #require(after.ledger.planning.subscriptions.first)

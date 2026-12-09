@@ -19,7 +19,8 @@ struct NativeOnDeviceAnalysisTests {
         }
         let url = fixture.directory.appending(path: "analysis.sqlite")
         let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID)
-        let service = NativeAnalysisService(repository: fixture.repository, model: model, history: history)
+        let service = NativeAnalysisService(
+            repository: fixture.repository, model: model, history: history, now: Date.init)
         let before = try await fixture.repository.read(spaceID: fixture.request.run.metadata.spaceID)
         let prepared = try await service.prepare(fixture.request)
         let delivery = try await service.perform(prepared)
@@ -49,7 +50,7 @@ struct OnDeviceDiskFixture {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let space = SpaceID(), owner = try LocalIdentity(displayName: "Synthetic analysis owner")
         let repository = try SwiftDataLedgerRepository(
-            storeURL: directory.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner)
+            storeURL: directory.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner, clock: Date.init)
         let now = Date(), day = try FinancialDate(year: 2026, month: 9, day: 24)
         let metadata = try RecordMetadata(spaceID: space, createdAt: now)
         let account = try Account(metadata: metadata, name: "Synthetic analysis account", type: .bank)

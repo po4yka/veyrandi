@@ -59,7 +59,7 @@ struct FXContractTests {
     @Test func missingCredentialDoesNotRequest() async throws {
         let recorder = FXRequestRecorder(fixture: "")
         let client = FXProviderClient(
-            source: .currencyAPI, dependencies: FXDependencies(transport: recorder),
+            source: .currencyAPI, dependencies: FXDependencies(transport: recorder, now: Date.init),
             options: try FXProviderOptions())
         await #expect(throws: FXError.missingCredential) { try await client.fetch(FXQuery(source: .currencyAPI)) }
         #expect(await recorder.recorded().isEmpty)

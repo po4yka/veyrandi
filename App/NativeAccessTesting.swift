@@ -20,7 +20,7 @@
             }
             return NativeAccessSession(
                 store: NativeAccessFixtureStore(), catalog: .init(productIDs: products.map { "test.\($0)" }),
-                owner: owner)
+                owner: owner, now: Date.init)
         }
     }
 

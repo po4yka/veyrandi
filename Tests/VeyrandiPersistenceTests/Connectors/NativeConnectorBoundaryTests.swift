@@ -23,7 +23,7 @@ struct NativeConnectorBoundaryTests {
     @Test func wrongCallbackAndExecutionPermissionsNeverActivateReadGrant() async throws {
         let fixture = try await ConnectorFixture(); defer { fixture.dispose() }
         let adapter = try ConnectorTestAdapter(id: "one", permissions: ["withdrawal"])
-        let host = NativeConnectorHost(registry: try .init(adapters: [adapter]), store: fixture.store)
+        let host = NativeConnectorHost(registry: try .init(adapters: [adapter]), store: fixture.store, clock: Date.init)
         let pending = try await fixture.prepare(host: host)
         await #expect(throws: DomainValidationError.conflict) {
             try await host.finishAuthorization(
@@ -82,7 +82,7 @@ struct NativeConnectorBoundaryTests {
     @Test func competingPendingMutationCannotOvertakeCurrentRevision() async throws {
         let fixture = try await ConnectorFixture(); defer { fixture.dispose() }
         let host = NativeConnectorHost(
-            registry: try .init(adapters: [ConnectorTestAdapter(id: "one")]), store: fixture.store)
+            registry: try .init(adapters: [ConnectorTestAdapter(id: "one")]), store: fixture.store, clock: Date.init)
         let pending = try await fixture.prepare(host: host)
         let cancelled = try await host.cancel(pending: pending, source: fixture.source, operationID: UUID())
         #expect(cancelled.connection.phase == .cancelled)

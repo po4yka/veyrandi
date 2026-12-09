@@ -144,7 +144,7 @@ struct NativePairedTransferTests {
             amount: money, received: money, date: date, device: UUID(), at: Date())
         let oneBook = try SwiftDataLedgerRepository(
             storeURL: first.book.ledgerURL(in: fixture.disk.directory),
-            spaceID: first.book.spaceID, localOwner: fixture.owner)
+            spaceID: first.book.spaceID, localOwner: fixture.owner, clock: Date.init)
         await #expect(throws: DomainValidationError.invalidState("bilateral transfer requires both books")) {
             try await oneBook.commit(transfer.outgoing.command, expectedBasis: first.read.basis, at: Date())
         }
@@ -206,7 +206,7 @@ struct NativePairedTransferTests {
         for item in reopened {
             let repo = try SwiftDataLedgerRepository(
                 storeURL: item.book.ledgerURL(in: fixture.disk.directory),
-                spaceID: item.book.spaceID, localOwner: fixture.owner)
+                spaceID: item.book.spaceID, localOwner: fixture.owner, clock: Date.init)
             let materialized = try await repo.read(spaceID: item.book.spaceID)
             #expect(materialized == item.read)
             #expect(try await repo.read(spaceID: item.book.spaceID) == materialized)

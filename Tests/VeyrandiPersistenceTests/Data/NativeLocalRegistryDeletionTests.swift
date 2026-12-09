@@ -15,7 +15,7 @@ struct NativeLocalRegistryDeletionTests {
         let descriptor = try #require(restored.registry.books.first { $0.spaceID != fixture.source.basis.spaceID })
         let repository = try SwiftDataLedgerRepository(
             storeURL: descriptor.ledgerURL(in: fixture.disk.directory), spaceID: descriptor.spaceID,
-            localOwner: fixture.owner)
+            localOwner: fixture.owner, clock: Date.init)
         let source = try await repository.read(spaceID: descriptor.spaceID)
         let backup = fixture.disk.directory.appending(path: "separate-backup.veyrandi-backup")
         let preferences = fixture.disk.directory.appending(path: "person-preferences-sentinel")

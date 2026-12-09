@@ -359,7 +359,7 @@ struct NativeSyncTestDevice {
                 ledger: ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: keys,
                 state: NativeSyncStateDisk(root: directory),
                 related: relatedTransport.map { NativeRelatedSyncDisk(ledger: repository, transport: $0) },
-                device: .init(id: deviceID, name: name, participant: { participant })))
+                device: .init(id: deviceID, name: name, participant: { participant })), now: Date.init)
     }
 
     func book() async throws -> LedgerBook { try await ledger.read(spaceID: space).ledger }

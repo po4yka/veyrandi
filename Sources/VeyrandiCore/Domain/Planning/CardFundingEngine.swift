@@ -1,9 +1,9 @@
-import Foundation
+public import Foundation
 
 public enum CardFundingEngine {
     public static func accept(
         _ request: CardFundingRequest, read: CardFundingRead,
-        currentReadBasis: CalculationReadBasis
+        currentReadBasis: CalculationReadBasis, at instant: Date
     ) throws -> CardFundingRead {
         guard read.funding.basis == currentReadBasis else { throw DomainValidationError.conflict }
         let index = CardFundingIndex(read)
@@ -12,7 +12,8 @@ public enum CardFundingEngine {
         let actual = try CardFundingValidation.actual(request, binding: binding, read: read, index: index)
         try CardFundingValidation.coverage(request, actual: actual, read: read, index: index)
         let run = try FundingEngine.evaluate(read: read.funding, currentReadBasis: currentReadBasis)
-        let prepared = try CardFundingMutation.make(request, binding: binding, read: read, index: index)
+        let prepared = try CardFundingMutation.make(
+            request, binding: binding, read: read, index: index, at: instant)
         var mutation = prepared.0
         let use = prepared.1
         if let rate = try CardPaymentEvidence.reserveConversion(request, actual: actual, read: read) {
@@ -21,7 +22,7 @@ public enum CardFundingEngine {
         }
         let accepted = try FundingEngine.accept(run: run, mutation: mutation, currentReadBasis: currentReadBasis)
         let link = CardReserveLink(
-            metadata: try .init(spaceID: currentReadBasis.spaceID), request: request, use: use.id)
+            metadata: try .init(spaceID: currentReadBasis.spaceID, createdAt: instant), request: request, use: use.id)
         return .init(funding: accepted, bindings: read.bindings, links: read.links + [link])
     }
 
@@ -85,7 +86,8 @@ public enum CardFundingEngine {
 
 enum CardFundingMutation {
     static func make(
-        _ request: CardFundingRequest, binding: CardReserveBinding, read: CardFundingRead, index: CardFundingIndex
+        _ request: CardFundingRequest, binding: CardReserveBinding, read: CardFundingRead, index: CardFundingIndex,
+        at instant: Date
     ) throws -> (FundingMutation, FundingUse) {
         guard let source = index.allocations[request.allocation.id] else {
             throw DomainValidationError.missingReference("card source allocation")
@@ -111,7 +113,7 @@ enum CardFundingMutation {
             }
             destination = target; consume = false
         }
-        let metadata = try RecordMetadata(spaceID: read.funding.basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: read.funding.basis.spaceID, createdAt: instant)
         let use = try makeUse(request, destination: destination, consume: consume, metadata: metadata)
         var mutation = FundingMutation()
         mutation.uses = [use]

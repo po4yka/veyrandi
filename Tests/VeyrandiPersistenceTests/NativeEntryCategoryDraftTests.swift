@@ -15,7 +15,7 @@ struct NativeEntryCategoryDraftTests {
         let category = try VeyrandiCore.Category(metadata: fixture.source.metadata, name: "Groceries", color: .housing)
         let ledger = try SwiftDataLedgerRepository(
             storeURL: folder.appendingPathComponent("ledger.store"),
-            spaceID: fixture.space, localOwner: fixture.owner)
+            spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let initialBasis = try await ledger.read(spaceID: fixture.space).basis
         _ = try await ledger.commit(
             fixture.command(

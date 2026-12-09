@@ -8,17 +8,17 @@
 
     struct NativeChargeStream: View {
         let stream: NativeSubscriptionStream
+        let today: FinancialDate?
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var scheme
         @Environment(\.displayScale) private var displayScale
         @Environment(\.dynamicTypeSize) private var textSize
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
 
         private var colors: OverviewColors { .init(palette: palette) }
 
         var body: some View {
-            let time = NativeFinancialDay.current(referenceDate).flatMap {
+            let time = today.flatMap {
                 NativeChargeStreamTime(stream: stream, today: $0, figures: figures)
             }
             let shape = NativeChargeStreamShape(stream: stream)

@@ -13,19 +13,22 @@ struct NativeGoalAssignmentRecoveryTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("assignment.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let writer = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let before = try await seed(fixture, writer: writer)
         let goal = try #require(before.ledger.planning.goals.first)
         let command = try assignment(fixture, read: before, goal: goal, amount: "100")
         let failing = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner,
-            commitObserver: { stage in if stage == .beforeSave { throw AssignmentStorageFailure.save } })
+            commitObserver: { stage in if stage == .beforeSave { throw AssignmentStorageFailure.save } },
+            clock: Date.init)
         await #expect(throws: AssignmentStorageFailure.save) {
             try await failing.commit(command, expectedBasis: before.basis, at: fixture.instant)
         }
         #expect(try await writer.read(spaceID: fixture.space) == before)
         let readonly = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false, clock: Date.init
+        )
         await #expect(throws: (any Error).self) {
             try await readonly.commit(command, expectedBasis: before.basis, at: fixture.instant)
         }
@@ -34,11 +37,12 @@ struct NativeGoalAssignmentRecoveryTests {
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner,
             commitObserver: { stage in
                 if stage == .afterSaveBeforeAcknowledgement { throw AssignmentStorageFailure.acknowledgement }
-            })
+            }, clock: Date.init)
         await #expect(throws: AssignmentStorageFailure.acknowledgement) {
             try await interrupted.commit(command, expectedBasis: before.basis, at: fixture.instant)
         }
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let recovered = try await reopened.commit(
             command, expectedBasis: before.basis, at: fixture.instant.addingTimeInterval(86_400))
         #expect(recovered.application.replayed)
@@ -60,7 +64,7 @@ struct NativeGoalAssignmentRecoveryTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let writer = try SwiftDataLedgerRepository(
             storeURL: folder.appendingPathComponent("assignment.store"), spaceID: fixture.space,
-            localOwner: fixture.owner)
+            localOwner: fixture.owner, clock: Date.init)
         let before = try await seed(fixture, writer: writer)
         let goal = try #require(before.ledger.planning.goals.first)
         let over = try assignment(fixture, read: before, goal: goal, amount: "501")

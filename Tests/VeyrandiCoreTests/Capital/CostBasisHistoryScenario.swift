@@ -10,7 +10,7 @@ struct HistoryScenario {
         quantity: String = "0", cost: String? = nil, policy: CostBasisPolicy = .fifo,
         asset: EntityID<Asset> = EntityID()
     ) throws {
-        metadata = try RecordMetadata(spaceID: SpaceID())
+        metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         position = try AssetPosition(
             metadata: metadata, asset: ScopedReference(spaceID: metadata.spaceID, id: asset),
             basis: PositionBasis(

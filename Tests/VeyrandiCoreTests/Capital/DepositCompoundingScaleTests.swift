@@ -4,7 +4,7 @@ import VeyrandiCore
 
 struct DepositCompoundingScaleTests {
     @Test(.timeLimit(.minutes(1))) func threeYearsOfDailyCapitalizationStayBounded() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let agreement = try DepositAgreement(
             metadata: metadata, accountUnit: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
             principal: Money("1000", currency: .usd))

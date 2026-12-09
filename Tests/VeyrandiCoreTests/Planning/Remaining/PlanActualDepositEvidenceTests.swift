@@ -137,7 +137,8 @@ private struct TwoDefectScenario {
                 metadata: finance.metadata, component: .init(spaceID: space, id: part.id), unit: finance.unit,
                 amount: part.amount)
             let returned = try LedgerEvent(
-                metadata: finance.metadata, dates: .init(financialDate: finance.day),
+                metadata: finance.metadata,
+                dates: .init(financialDate: finance.day, recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(components: [part], movements: [movement]))
             built += [paid, returned]
             records.links.append(link)

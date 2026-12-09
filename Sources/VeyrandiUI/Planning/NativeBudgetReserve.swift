@@ -77,7 +77,7 @@
             guard let day else { return NativeBudgetPaceText.summary(pace, locale: locale) }
             let date =
                 NativeFinancialDay.display(day.day)?.formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
-            if let today = NativeFinancialDay.current(referenceDate),
+            if let today = ledger?.financialDay(referenceDate),
                 let time = figures.basis.flatMap({ pace.shownTime(in: $0, today: today, after: day) }),
                 let spent = figures.text(
                     FigureEntry(

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -86,7 +87,7 @@ import VeyrandiCore
         let rest = try AccountMovement(
             metadata: base.metadata, component: ref, unit: secondUnit, amount: Money("-40", currency: .usd))
         let event = try LedgerEvent(
-            metadata: base.metadata, dates: .init(financialDate: base.day),
+            metadata: base.metadata, dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [first, rest]))
         let ledger = try LedgerBook(
             spaceID: space, accounts: [base.account, second], units: [base.unit, secondUnit],

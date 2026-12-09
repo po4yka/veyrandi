@@ -104,7 +104,7 @@ struct NativeLocalBooksSelectionTests {
             entryDefaultsStore: EntryTestDefaultsStore(try .init()), reviewStore: reviews,
             planningDraftStore: EntryReadonlyPlanningStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
-            spaceID: space, deviceID: UUID())
+            spaceID: space, deviceID: UUID(), now: Date.init)
         await ledger.load()
         let basis = try #require(ledger.financialRead?.basis)
         return (ledger, try LocalBooksSelectionRegistry(source: basis))

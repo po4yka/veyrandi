@@ -30,7 +30,7 @@ private func stream(
     _ response: SecureHTTPResponse, provider: NativeAIProvider
 ) async throws -> (NativeAIStructuredResponse, [String], [String: Any]) {
     let transport = FXScriptedTransport { _ in response }
-    let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys(keys)) { _ in }
+    let client = NativeAIClient(transport: transport, keys: NativeAIMemoryKeys(keys), now: Date.init) { _ in }
     let log = TextLog()
     let request = NativeAIStructuredRequest(
         model: provider == .openAI ? "gpt-6.1-terra" : "model-1", instructions: "Answer.", input: #"{"facts":[]}"#,
@@ -155,7 +155,7 @@ private struct AuthorizedPlanSession: ChatGPTPlanStorage {
     func client(_ transport: FXScriptedTransport) -> NativeAIClient {
         NativeAIClient(
             transport: transport, keys: NativeAIMemoryKeys([.openAI: "example-api-key"]),
-            plan: ChatGPTPlanSession(transport: transport, vault: self)
+            plan: ChatGPTPlanSession(transport: transport, vault: self), now: Date.init
         ) { _ in }
     }
 }

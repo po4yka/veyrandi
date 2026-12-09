@@ -67,6 +67,7 @@ bad sample, a good sample and an exempt path.
 | `xml-external-entities` | An XML parser never resolves external entities | [0025-import](adr/0025-import.md) |
 | `audio-file-write` | Speech audio is never written to a file | [0012-capture](adr/0012-capture.md) |
 | `core-device-clock` | Core never reads the current calendar, time zone or locale | [business-models](business-models.md) |
+| `real-clock` | Only a composition root reads the system clock; other code gets the time through `now: @Sendable () -> Date`, a `Date` parameter or the ledger session. Counted per folder of each module in `Sources`; the five lower modules stay at zero | [0070-clock](adr/0070-clock.md) |
 | `core-codable` | Core domain records do not conform to `Codable` | [business-models](business-models.md) |
 | `core-sendable` | Each public Core type is `Sendable` | [numerical-contracts](numerical-contracts.md) |
 | `quantized-public-init` | `QuantizedDecimal` and `QuantizedMoney` have no public initializer | [numerical-contracts](numerical-contracts.md) |

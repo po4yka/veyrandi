@@ -29,7 +29,8 @@ struct NativeLocalRegistryBootstrapTests {
         #expect(registered.books.count == 1)
         #expect(registered.selectedSpaceID == space)
         #expect(descriptor.spaceID == space)
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: space, localOwner: owner)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: space, localOwner: owner, clock: Date.init)
         let source = try await repository.read(spaceID: space)
         let empty = try LedgerBook(spaceID: space)
         #expect(source.ledger == empty)
@@ -53,7 +54,8 @@ struct NativeLocalRegistryBootstrapTests {
         let url = root.appending(path: "ledger.sqlite")
         let originalSpace = SpaceID()
         let owner = try LocalIdentity(displayName: "Synthetic existing owner")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: originalSpace, localOwner: owner)
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: originalSpace, localOwner: owner, clock: Date.init)
         let original = try await repository.read(spaceID: originalSpace)
         let registry = try SwiftDataLocalDataRegistry(
             rootURL: root, currentLedgerURL: url, currentSpaceID: SpaceID(), owner: owner)

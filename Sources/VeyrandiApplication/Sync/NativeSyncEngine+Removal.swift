@@ -5,9 +5,9 @@ extension NativeSyncEngine {
     static let joinLimit = 8
 
     public func startRemoval(
-        at instant: Date = Date(), joining others: [NativeSyncOtherCopy] = []
+        at instant: Date? = nil, joining others: [NativeSyncOtherCopy] = []
     ) async throws -> NativeSyncRemovalList {
-        try await queue.run { try await self.startedRemoval(at: instant, joining: others) }
+        try await queue.run { try await self.startedRemoval(at: instant ?? self.now(), joining: others) }
     }
 
     public func makeRemoval(removing devices: Set<UUID>, grants: Bool) async throws -> NativeSyncRemovalKit {

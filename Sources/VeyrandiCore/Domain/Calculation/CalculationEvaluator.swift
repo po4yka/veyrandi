@@ -11,7 +11,7 @@ public struct CalculationTraceStep: Hashable, Sendable {
 public enum CalculationEvaluator {
     public static func execute(
         program: CalculationProgram, basis: CalculationBasis,
-        currentReadBasis: CalculationReadBasis, calculatedAt: Date = Date()
+        currentReadBasis: CalculationReadBasis, calculatedAt: Date
     ) throws -> CalculationEvaluation {
         try basis.requireCurrent(currentReadBasis)
         let definition = try CalculationDefinition(

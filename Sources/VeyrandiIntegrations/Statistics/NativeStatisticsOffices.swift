@@ -11,14 +11,14 @@ public struct NativeStatisticsOffices: NativeStatisticalSourceReader {
     private let transport: any SecureHTTPTransport
     private let now: @Sendable () -> Date
 
-    public init(transport: any SecureHTTPTransport, now: @escaping @Sendable () -> Date = Date.init) {
+    public init(transport: any SecureHTTPTransport, now: @escaping @Sendable () -> Date) {
         self.transport = transport; self.now = now
     }
 
-    public static func live() throws -> NativeStatisticsOffices {
+    public static func live(now: @escaping @Sendable () -> Date) throws -> NativeStatisticsOffices {
         .init(
             transport: SecureURLSessionTransport(
-                limits: try SecureTransportLimits(maximumBytes: maximumBytes, timeout: 25)))
+                limits: try SecureTransportLimits(maximumBytes: maximumBytes, timeout: 25)), now: now)
     }
 
     public func latest(

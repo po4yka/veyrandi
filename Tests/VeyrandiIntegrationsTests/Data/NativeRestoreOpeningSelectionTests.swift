@@ -30,7 +30,7 @@ extension NativeRestorePreparationAbandonmentTests {
         let destination = try #require(accepted.receipt.destinations.first).book
         let repository = try SwiftDataLedgerRepository(
             storeURL: destination.ledgerURL(in: fixture.disk.root), spaceID: destination.spaceID,
-            localOwner: fixture.owner)
+            localOwner: fixture.owner, clock: Date.init)
         let before = try await repository.read(spaceID: destination.spaceID)
         let selection = try await current.prepareSelection(spaceID: fixture.source.basis.spaceID, source: before.basis)
         let other = try await current.select(selection, at: Date())
@@ -56,7 +56,7 @@ extension NativeRestorePreparationAbandonmentTests {
         #expect(try await repository.read(spaceID: destination.spaceID) == before)
         let source = try SwiftDataLedgerRepository(
             storeURL: fixture.disk.root.appending(path: "ledger.sqlite"), spaceID: fixture.source.basis.spaceID,
-            localOwner: fixture.owner)
+            localOwner: fixture.owner, clock: Date.init)
         #expect(try await source.read(spaceID: fixture.source.basis.spaceID) == fixture.source)
         #expect(await store.retentions == 1)
     }

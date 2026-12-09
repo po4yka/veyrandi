@@ -13,7 +13,7 @@ extension NativeSyncEngine {
         var vault = try await services.keys.vault(spaceID: spaceID) ?? NativeSyncVault(spaceID: spaceID)
         let complete = vault.enter(
             .init(
-                salt: zone.salt, sealed: zone.sealed, parents: zone.parents, entered: Date(),
+                salt: zone.salt, sealed: zone.sealed, parents: zone.parents, entered: now(),
                 parentKey: try services.crypto.parentKey(of: kit, salt: zone.salt),
                 carried: carried,
                 sealedCarried: zone.carried),

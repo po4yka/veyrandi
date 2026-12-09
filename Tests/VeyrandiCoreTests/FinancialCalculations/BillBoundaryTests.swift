@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -64,7 +65,8 @@ import VeyrandiCore
             metadata: fixture.base.metadata,
             component: .init(spaceID: fixture.space, id: actual.id), unit: fixture.base.unit, amount: actual.amount)
         let event = try LedgerEvent(
-            metadata: fixture.base.metadata, dates: .init(financialDate: fixture.base.day),
+            metadata: fixture.base.metadata,
+            dates: .init(financialDate: fixture.base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [actual], movements: [movement]))
         let old = fixture.source.ledger
         let ledger = try LedgerBook(

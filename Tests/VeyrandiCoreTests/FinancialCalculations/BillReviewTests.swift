@@ -105,7 +105,8 @@ import VeyrandiCore
                 metadata: base.metadata, component: .init(spaceID: fixture.space, id: component.id), unit: base.unit,
                 amount: money)
             event = try LedgerEvent(
-                metadata: base.metadata, dates: .init(financialDate: base.day),
+                metadata: base.metadata,
+                dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(components: [component], movements: [movement]))
         } else {
             event = try base.expense("90")
@@ -134,7 +135,7 @@ import VeyrandiCore
             metadata: base.metadata, component: .init(spaceID: fixture.space, id: component.id), unit: eurUnit,
             amount: money.negated())
         let event = try LedgerEvent(
-            metadata: base.metadata, dates: .init(financialDate: base.day),
+            metadata: base.metadata, dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement]))
         let bill = try SplitBill(
             metadata: base.metadata, name: "Euro bill", actual: .init(spaceID: fixture.space, id: component.id),

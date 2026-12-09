@@ -115,20 +115,22 @@ enum LedgerWireRevisionSnapshot: Codable {
         case .account(let name, let type, let liquid, let inTotals, let expiry):
             guard let kind = AccountType(rawValue: type) else { throw LedgerPersistenceError.invalidArchive }
             let record = try Account(
-                metadata: RecordMetadata(spaceID: space), name: name, type: kind,
+                metadata: RecordMetadata(spaceID: space, createdAt: .distantPast), name: name, type: kind,
                 inclusion: .init(liquidFunding: liquid, inTotals: inTotals), expiry: expiry?.value())
             return .account(
                 name: record.name, type: record.type, inclusion: record.inclusion, expiry: record.expiry)
         case .unit(let account, let currency):
             let record = try AccountUnit(
-                metadata: RecordMetadata(spaceID: space), account: account.value(), currency: Currency(code: currency))
+                metadata: RecordMetadata(spaceID: space, createdAt: .distantPast), account: account.value(),
+                currency: Currency(code: currency))
             return .unit(account: record.account, currency: record.currency)
         case .category(let name, let parent, let applicability, let icon, let color):
             guard let kind = CategoryApplicability(rawValue: applicability),
                 let icon = CategoryIcon(rawValue: icon), let color = CategoryColor(rawValue: color)
             else { throw LedgerPersistenceError.invalidArchive }
             let record = try VeyrandiCore.Category(
-                metadata: RecordMetadata(spaceID: space), name: name, parent: parent?.value(), applicability: kind,
+                metadata: RecordMetadata(spaceID: space, createdAt: .distantPast), name: name, parent: parent?.value(),
+                applicability: kind,
                 icon: icon, color: color)
             return .category(
                 name: record.name, parent: record.parent, applicability: record.applicability, icon: record.icon,
@@ -155,7 +157,8 @@ enum LedgerWireRevisionSnapshot: Codable {
             return kind
         }
         guard Set(kinds).count == kinds.count else { throw LedgerPersistenceError.invalidArchive }
-        let record = try Counterparty(metadata: RecordMetadata(spaceID: space), name: name, roles: Set(kinds))
+        let record = try Counterparty(
+            metadata: RecordMetadata(spaceID: space, createdAt: .distantPast), name: name, roles: Set(kinds))
         return .counterparty(name: record.name, roles: record.roles)
     }
 

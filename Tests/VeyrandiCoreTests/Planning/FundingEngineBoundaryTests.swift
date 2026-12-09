@@ -11,7 +11,7 @@ struct FundingEngineBoundaryTests {
         let run = try fundingRun(basis: basis, records: records)
         var mutation = FundingMutation()
         let use = try FundingUse(
-            metadata: RecordMetadata(spaceID: basis.spaceID),
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
             allocation: ScopedReference(spaceID: basis.spaceID, id: allocation.id), money: Money("20", currency: .eur),
             kind: .released(confirmedProtectedRelease: true))
         mutation.uses = [use]
@@ -37,7 +37,7 @@ struct FundingEngineBoundaryTests {
     @Test func protectedReserveTargetDerivesProtectionAndRejectsUnprotectedAllocation() throws {
         let basis = try executionBasis()
         var records = try fundedRecords(basis: basis, cash: "500", assigned: "300")
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let reserve = try FundingTarget(
             metadata: metadata, name: "Emergency",
             definition: FundingDefinition(purpose: .protectedReserve, target: Money("600", currency: .eur)))
@@ -70,7 +70,7 @@ struct FundingEngineBoundaryTests {
         var records = try fundedRecords(basis: basis, cash: "30", assigned: "50")
         let original = try #require(records.allocations.first)
         let first = try #require(records.units.first)
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let firstAllocation = try FundingAllocation(
             id: original.id, metadata: metadata, target: original.target,
             assignment: FundingAssignment(
@@ -102,7 +102,7 @@ struct FundingEngineBoundaryTests {
         let run = try fundingRun(basis: basis, records: records)
         var mutation = FundingMutation()
         let use = try FundingUse(
-            metadata: RecordMetadata(spaceID: basis.spaceID),
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
             allocation: ScopedReference(spaceID: basis.spaceID, id: allocation.id), money: Money("20", currency: .eur),
             kind: .released(confirmedProtectedRelease: true))
         mutation.uses = [use]
@@ -123,7 +123,7 @@ struct FundingEngineBoundaryTests {
         let run = try FundingEngine.evaluate(read: read, currentReadBasis: basis)
         var mutation = FundingMutation()
         let allocation = try FundingAllocation(
-            metadata: RecordMetadata(spaceID: basis.spaceID),
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
             target: ScopedReference(spaceID: basis.spaceID, id: target.id),
             assignment: FundingAssignment(money: Money("0.01", currency: .eur)))
         mutation.allocations = [allocation]
@@ -138,7 +138,7 @@ struct FundingEngineBoundaryTests {
         let run = try fundingRun(basis: basis, records: records)
         var mutation = FundingMutation()
         let allocation = try FundingAllocation(
-            metadata: RecordMetadata(spaceID: basis.spaceID),
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
             target: ScopedReference(spaceID: basis.spaceID, id: target.id),
             assignment: FundingAssignment(money: Money("250", currency: .eur)))
         mutation.allocations = [allocation]
@@ -164,7 +164,7 @@ struct FundingEngineBoundaryTests {
 
     @Test func creditAndInvestmentCannotEnableLiquidFundingAndDepositOverrideSupplies() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         for type in [AccountType.credit, .investment] {
             #expect(throws: DomainValidationError.invalidValue("account liquid funding")) {
                 try Account(
@@ -189,8 +189,9 @@ struct FundingEngineBoundaryTests {
 
     @Test func archivedAccountsAndUnitsDoNotSupplyCash() throws {
         let basis = try executionBasis()
-        let active = try RecordMetadata(spaceID: basis.spaceID)
-        let archived = try RecordMetadata(spaceID: basis.spaceID, state: .archived)
+        let active = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
+        let archived = try RecordMetadata(
+            spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: .archived)
         var records = FundingRecords()
         var references: [String: ScopedReference<AccountUnit>] = [:]
         for (name, accountMetadata, unitMetadata) in [
@@ -229,7 +230,7 @@ struct FundingEngineBoundaryTests {
         let target = try #require(records.targets.first)
         let unit = try #require(records.units.first)
         let allocation = try FundingAllocation(
-            metadata: RecordMetadata(spaceID: basis.spaceID),
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
             target: ScopedReference(spaceID: basis.spaceID, id: target.id),
             assignment: FundingAssignment(
                 money: Money("50", currency: .eur),
@@ -245,7 +246,7 @@ struct FundingEngineBoundaryTests {
         var records = try fundedRecords(basis: basis, cash: "30", assigned: "20")
         let target = try #require(records.targets.first)
         let first = try #require(records.units.first)
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let secondAccount = try Account(metadata: metadata, name: "Other", type: .cash)
         let second = try AccountUnit(
             metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: secondAccount.id), currency: .eur)
@@ -278,7 +279,7 @@ struct FundingEngineBoundaryTests {
 extension FundingEngineBoundaryTests {
     @Test func inverseOnlyRateConvertsEveryFundingPath() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let records = try usdBackedRecords(basis: basis, rates: [eurToUsd("1.2")])
         let run = try fundingRun(basis: basis, records: records)
         #expect(run.isComplete)
@@ -328,7 +329,7 @@ extension FundingEngineBoundaryTests {
 
     @Test func zeroBalanceWithoutRateDoesNotBlockTheRun() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = try fundedRecords(basis: basis)
         let account = try Account(metadata: metadata, name: "Empty dollars", type: .cash)
         let unit = try AccountUnit(
@@ -350,7 +351,7 @@ extension FundingEngineBoundaryTests {
 
     @Test func fullyUsedAllocationsLeaveNoGaps() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = try fundedRecords(basis: basis)
         let target = try #require(records.targets.first)
         let targetReference = ScopedReference(spaceID: basis.spaceID, id: target.id)
@@ -358,7 +359,8 @@ extension FundingEngineBoundaryTests {
         let dollars = try FundingAllocation(
             metadata: metadata, target: targetReference,
             assignment: FundingAssignment(money: Money("40", currency: .usd)))
-        let archived = try RecordMetadata(spaceID: basis.spaceID, state: .archived)
+        let archived = try RecordMetadata(
+            spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: .archived)
         let account = try Account(metadata: archived, name: "Old bank", type: .bank)
         let unit = try AccountUnit(
             metadata: archived, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .eur)
@@ -383,11 +385,12 @@ extension FundingEngineBoundaryTests {
 
     @Test func outstandingMoneyOnAnIneligibleSourceIsNotReportedAsMissingBalance() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = try fundedRecords(basis: basis)
         let target = try #require(records.targets.first)
         let targetReference = ScopedReference(spaceID: basis.spaceID, id: target.id)
-        let archived = try RecordMetadata(spaceID: basis.spaceID, state: .archived)
+        let archived = try RecordMetadata(
+            spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: .archived)
         let oldAccount = try Account(metadata: archived, name: "Old bank", type: .bank)
         let oldUnit = try AccountUnit(
             metadata: archived, account: ScopedReference(spaceID: basis.spaceID, id: oldAccount.id), currency: .eur)
@@ -410,7 +413,7 @@ extension FundingEngineBoundaryTests {
 
     @Test func independentDisplaysKeepDocumentedRoundingAndExactValues() throws {
         let basis = try executionBasis()
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         var records = try fundedRecords(basis: basis, cash: "0.03", assigned: "0.01")
         let unit = try #require(records.units.first)
         let stored = try #require(records.allocations.first)
@@ -451,7 +454,7 @@ extension FundingEngineBoundaryTests {
         let run = try fundingRun(basis: basis, records: records)
         #expect(run.unassigned == (try Money("10.00", currency: .eur)))
         let reference = ScopedReference(spaceID: basis.spaceID, id: target.id)
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
 
         var shown = FundingMutation()
         let shownAllocation = try FundingAllocation(
@@ -491,7 +494,7 @@ extension FundingEngineBoundaryTests {
             id: stored.id, metadata: trashed, target: stored.target, assignment: stored.assignment)
         records.allocations = [removedAllocation]
         let releaseUse = try FundingUse(
-            metadata: RecordMetadata(spaceID: basis.spaceID),
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)),
             allocation: ScopedReference(spaceID: basis.spaceID, id: stored.id), money: Money("20", currency: .eur),
             kind: .released(confirmedProtectedRelease: true))
         records.uses = [releaseUse]
@@ -517,7 +520,7 @@ extension FundingEngineBoundaryTests {
     }
 
     private func usdBackedRecords(basis: CalculationReadBasis, rates: [ExchangeRateBasis]) throws -> FundingRecords {
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let account = try Account(metadata: metadata, name: "Dollars", type: .bank)
         let unit = try AccountUnit(
             metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .usd)

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -26,7 +27,7 @@ extension RemainingPlanTests {
             amount: Money("-600", currency: .usd))
         let event = try LedgerEvent(
             metadata: fixture.finance.metadata,
-            dates: .init(financialDate: fixture.finance.day),
+            dates: .init(financialDate: fixture.finance.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [actual], movements: [movement]))
         let ledger = try LedgerBook(
             spaceID: fixture.finance.metadata.spaceID, accounts: [fixture.finance.account],

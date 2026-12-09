@@ -1,6 +1,7 @@
 #if os(iOS) && DEBUG
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
 
     private struct RenewalCalendarPreviewHost: View {
         let plan: () throws -> NativeSubscriptionPlan
@@ -15,7 +16,10 @@
                 if let calendar {
                     List {
                         Section {
-                            NativeRenewalCalendar(calendar: calendar, selected: selected) { key in
+                            NativeRenewalCalendar(
+                                calendar: calendar, selected: selected,
+                                today: FinancialDate.ifValid(year: 2026, month: 9, day: 24)
+                            ) { key in
                                 selected = key == selected ? nil : key
                             }
                         } header: {

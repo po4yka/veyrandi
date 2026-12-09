@@ -33,7 +33,7 @@ struct NativeDataArchiveTests {
             storeURL: fixture.directory.appending(path: "analysis.sqlite"),
             spaceID: fixture.request.run.metadata.spaceID)
         let service = NativeAnalysisService(
-            repository: fixture.repository, model: ArchiveBoundaryModel(), history: history)
+            repository: fixture.repository, model: ArchiveBoundaryModel(), history: history, now: Date.init)
         let facts = try await service.prepare(fixture.request)
         let delivery = try await service.perform(facts)
         guard case .saved = delivery else {

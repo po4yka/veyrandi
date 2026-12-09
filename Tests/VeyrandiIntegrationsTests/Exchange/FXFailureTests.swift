@@ -19,7 +19,7 @@ struct FXFailedCredential: FXCredentialStore {
 struct FXFailureTests {
     @Test func foreignTransportErrorIsSanitized() async throws {
         let client = FXProviderClient(
-            source: .nbg, dependencies: FXDependencies(transport: FXFailedTransport()),
+            source: .nbg, dependencies: FXDependencies(transport: FXFailedTransport(), now: Date.init),
             options: try FXProviderOptions())
         await #expect(throws: FXError.transport) { try await client.fetch(FXQuery(source: .nbg)) }
     }
@@ -27,7 +27,8 @@ struct FXFailureTests {
     @Test func foreignCredentialErrorIsSanitized() async throws {
         let client = FXProviderClient(
             source: .currencyAPI,
-            dependencies: FXDependencies(transport: FXFailedTransport(), credentials: FXFailedCredential()),
+            dependencies: FXDependencies(
+                transport: FXFailedTransport(), credentials: FXFailedCredential(), now: Date.init),
             options: try FXProviderOptions())
         await #expect(throws: FXError.credentialStoreUnavailable) {
             try await client.fetch(FXQuery(source: .currencyAPI))
@@ -40,7 +41,7 @@ struct FXFailureTests {
             "meta":{"total-count":1,"total-pages":1}}
             """
         let client = FXProviderClient(
-            source: .treasury, dependencies: FXDependencies(transport: FXFixtureTransport(payload)),
+            source: .treasury, dependencies: FXDependencies(transport: FXFixtureTransport(payload), now: Date.init),
             options: try FXProviderOptions())
         await #expect(throws: FXError.invalidResponse) { try await client.fetch(FXQuery(source: .treasury)) }
     }

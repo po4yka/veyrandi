@@ -1,3 +1,4 @@
+import Foundation
 #if os(iOS)
     import Foundation
     import Testing
@@ -22,7 +23,7 @@
                 entryDefaultsStore: EntryTestDefaultsStore(try .init(defaultUnits: [])),
                 reviewStore: reviews, planningDraftStore: EntryReadonlyPlanningStore(),
                 executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
-                spaceID: space, deviceID: device)
+                spaceID: space, deviceID: device, now: Date.init)
             await ledger.load()
             return ledger
         }

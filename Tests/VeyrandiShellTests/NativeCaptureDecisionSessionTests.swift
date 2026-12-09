@@ -60,7 +60,7 @@ struct NativeCaptureDecisionSessionTests {
                 try .init(defaultUnits: [.init(spaceID: space, id: setup.unitID)])),
             reviewStore: reviews, planningDraftStore: EntryReadonlyPlanningStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
-            spaceID: space, deviceID: UUID())
+            spaceID: space, deviceID: UUID(), now: Date.init)
         await ledger.load()
         let services = NativeCaptureServices(
             onDevice: NativeCaptureRulesExtractor(), recognizer: NoRecognizer(),

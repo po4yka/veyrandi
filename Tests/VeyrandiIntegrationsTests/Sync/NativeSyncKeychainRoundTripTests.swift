@@ -167,7 +167,7 @@ struct CloudKitSyncTransportBoundaryTests {
             spaceID: space,
             services: .init(
                 ledger: nil, transport: CloudKitSyncTransport(containerIdentifier: "iCloud.dev.po4yka.veyrandi.tests"),
-                crypto: CryptoKitSyncCrypto(), keys: keys, state: NativeSyncStateDisk(root: directory)))
+                crypto: CryptoKitSyncCrypto(), keys: keys, state: NativeSyncStateDisk(root: directory)), now: Date.init)
         #expect(try await engine.status() == .off)
         #expect(try await engine.sync(at: Date(timeIntervalSince1970: 1_790_208_000)) == .off)
         #expect(try await engine.recoveryKit() == nil)

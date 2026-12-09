@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -127,7 +128,7 @@ struct HistoryCashLinkTests {
     }
 
     @Test func tradeCashOnAnotherAccountIsRejected() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let stated = try CapitalCalculationFixture.brokerUnit(metadata).account
         let otherUnit = try CapitalCalculationFixture.brokerUnit(metadata).unit
         let records = try records(metadata, accountUnit: otherUnit, statedAccount: stated)
@@ -137,14 +138,14 @@ struct HistoryCashLinkTests {
     }
 
     @Test func aPositionWithoutAnAccountSkipsTheCheck() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let unit = try CapitalCalculationFixture.brokerUnit(metadata).unit
         let records = try records(metadata, accountUnit: unit, statedAccount: nil, suppliedUnits: false)
         #expect(try evaluate(records, metadata)?.inventory.lots.first?.quantity == (try ExactDecimal("2")))
     }
 
     @Test func aMissingAccountUnitIsAMissingReference() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let broker = try CapitalCalculationFixture.brokerUnit(metadata)
         let records = try records(
             metadata, accountUnit: broker.unit, statedAccount: broker.account, suppliedUnits: false)
@@ -154,7 +155,7 @@ struct HistoryCashLinkTests {
     }
 
     @Test func tradeCashOnTheStatedAccountIsAccepted() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let broker = try CapitalCalculationFixture.brokerUnit(metadata)
         let records = try records(metadata, accountUnit: broker.unit, statedAccount: broker.account)
         #expect(try evaluate(records, metadata)?.inventory.lots.first?.quantity == (try ExactDecimal("2")))

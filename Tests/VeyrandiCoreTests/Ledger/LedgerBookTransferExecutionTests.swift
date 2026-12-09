@@ -66,7 +66,7 @@ struct LedgerBookTransferExecutionTests {
             pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("0.9"),
             provenance: .init(source: "Synthetic", date: fixture.day))
         return try LedgerEvent(
-            metadata: metadata, dates: .init(financialDate: fixture.day),
+            metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [principal, fee], movements: movements, annotations: .init(conversionRates: [rate])))
     }

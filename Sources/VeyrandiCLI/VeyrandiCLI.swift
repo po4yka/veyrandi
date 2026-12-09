@@ -57,7 +57,7 @@ struct VeyrandiCLI {
             let (repository, identity) = try Book.open(book)
             let before = try await repository.read(spaceID: identity.spaceID)
             let command = try NativeLedgerJSON.decodeCommand(input(), units: before.ledger.units)
-            let accepted = try await repository.commit(command, expectedBasis: before.basis, at: Date())
+            let accepted = try await repository.commit(command, expectedBasis: before.basis, at: VeyrandiCLIClock.now())
             guard case .committed = accepted.application.result.outcome else {
                 throw Failure(description: "\(accepted.application.result.outcome)")
             }
@@ -67,7 +67,7 @@ struct VeyrandiCLI {
         case "grant":
             return try grant(Array(rest.dropFirst()), book: book)
         case "capture":
-            let components = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+            let components = Calendar.current.dateComponents([.year, .month, .day], from: VeyrandiCLIClock.now())
             let today = try FinancialDate(
                 year: components.year ?? 0, month: components.month ?? 0, day: components.day ?? 0)
             let input = try NativeCaptureInput(
@@ -131,7 +131,7 @@ struct Book: Codable {
         let book = try identity.get()
         let repository = try SwiftDataLedgerRepository(
             storeURL: folder.appending(path: "ledger.sqlite"), spaceID: book.spaceID,
-            localOwner: LocalIdentity(id: .init(book.owner), displayName: "Local owner"))
+            localOwner: LocalIdentity(id: .init(book.owner), displayName: "Local owner"), clock: VeyrandiCLIClock.now)
         return (repository, book)
     }
 }

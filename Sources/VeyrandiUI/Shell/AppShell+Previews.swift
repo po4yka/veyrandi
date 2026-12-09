@@ -12,7 +12,7 @@
                 repository: SetupPreviewRepository(), draftStore: SetupPreviewRepository(),
                 entryDefaultsStore: SetupPreviewRepository(), reviewStore: SetupPreviewReviews(),
                 planningDraftStore: SetupPreviewPlanningDrafts(), executor: SetupPreviewExecutor(),
-                spaceID: spaceID, deviceID: UUID())
+                spaceID: spaceID, deviceID: UUID(), now: { Date(timeIntervalSince1970: 1_798_761_600) })
         )
         .privacyCover(state: state)
     }
@@ -28,7 +28,7 @@
                     repository: SetupPreviewRepository(), draftStore: SetupPreviewRepository(),
                     entryDefaultsStore: SetupPreviewRepository(), reviewStore: SetupPreviewReviews(),
                     planningDraftStore: SetupPreviewPlanningDrafts(), executor: SetupPreviewExecutor(),
-                    spaceID: spaceID, deviceID: UUID()))
+                    spaceID: spaceID, deviceID: UUID(), now: { Date(timeIntervalSince1970: 1_798_761_600) }))
     }
 
     #Preview("Privacy cover") {

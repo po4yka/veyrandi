@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -50,7 +51,7 @@ struct NativeConversationStreamTests {
         let fixture = try SpendingFixture()
         let model = StreamingModel()
         let service = NativeAnalysisService(
-            repository: SpendingRepository(try fixture.read), model: model, history: SpendingHistory())
+            repository: SpendingRepository(try fixture.read), model: model, history: SpendingHistory(), now: Date.init)
         let prepared = try await service.prepare(fixture.request())
         let steps = StepLog()
         guard case .saved(let record, _) = try await service.perform(prepared, partial: { await steps.add($0) })

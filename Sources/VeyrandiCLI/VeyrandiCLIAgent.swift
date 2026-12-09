@@ -39,7 +39,7 @@ extension VeyrandiCLI {
         guard let scope = scopes[level] else { throw Failure(description: usage) }
         let identity = try Book.open(book).1
         let issued = try grants(book).issue(
-            name: name, scope: scope, lifetime: .days(days), book: identity.space, at: Date())
+            name: name, scope: scope, lifetime: .days(days), book: identity.space, at: VeyrandiCLIClock.now())
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .prettyPrinted]
         encoder.dateEncodingStrategy = .iso8601
@@ -57,8 +57,8 @@ extension VeyrandiCLI {
             guard identity.spaceID == space else { return nil }
             return try await repository.read(spaceID: space).ledger
         }
-        try await proposals.cleanUp(at: Date())
-        let access = NativeAgentAccess(store: grants(book), token: token)
+        try await proposals.cleanUp(at: VeyrandiCLIClock.now())
+        let access = NativeAgentAccess(store: grants(book), token: token, now: VeyrandiCLIClock.now)
         let grant: NativePersonalAPIGrant?
         do { grant = try access.grant() } catch { grant = nil }
         let context = NativeAgentBook(
@@ -66,9 +66,9 @@ extension VeyrandiCLI {
             device: identity.owner,
             proposals: proposals,
             today: {
-                let parts = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+                let parts = Calendar.current.dateComponents([.year, .month, .day], from: VeyrandiCLIClock.now())
                 return try FinancialDate(year: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0)
-            })
+            }, now: VeyrandiCLIClock.now)
         return NativeAgentServer(
             version: "development", instructions: NativeAgentGuidance.instructions,
             skills: [NativeAgentGuidance.bookkeeping, NativeAgentGuidance.historyImport],

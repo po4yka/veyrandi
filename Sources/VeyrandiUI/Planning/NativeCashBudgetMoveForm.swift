@@ -267,7 +267,7 @@
         }
 
         func reviewAgain() async {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate),
                 let fresh = input.startingFreshReviewIfAvailable(
                     read: read, cutoff: today, timeZoneIdentifier: TimeZone.current.identifier)
             else { invalid = true; return }
@@ -279,7 +279,7 @@
             await model.start(content: .cashMove(fresh, amountText: amountText), locale: inputLocale)
         }
 
-        var clock: Date { NativeFinancialDay.instant(referenceDate) }
+        var clock: Date { ledger.instant(referenceDate) }
 
         func save() {
             guard !busy else { return }

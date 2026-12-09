@@ -16,7 +16,8 @@ extension NativeSyncEngine {
         return try await ledger().versions(of: command, spaceID: spaceID)
     }
 
-    public func keepRejected(_ conflict: NativeSyncConflict, at instant: Date = Date()) async throws {
+    public func keepRejected(_ conflict: NativeSyncConflict, at instant: Date? = nil) async throws {
+        let instant = instant ?? now()
         try await queue.run {
             guard let command = try await self.held(conflict),
                 try await self.services.state.read(spaceID: self.spaceID)?.dismissed.contains(conflict.operationID)
