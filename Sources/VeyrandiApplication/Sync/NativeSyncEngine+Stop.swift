@@ -1,5 +1,4 @@
 public import Foundation
-import VeyrandiCore
 
 public struct NativeSyncQuestion: Hashable, Sendable {
     public let reason: NativeSyncStop.Reason

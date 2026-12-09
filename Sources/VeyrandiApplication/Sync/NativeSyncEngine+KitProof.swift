@@ -1,5 +1,4 @@
 public import Foundation
-import VeyrandiCore
 
 public enum NativeSyncKitProof: Sendable {
     case kit(NativeSyncRecoveryKit)
