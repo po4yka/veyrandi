@@ -1,6 +1,6 @@
 # Continuous integration
 
-Ready same-repository pull requests and pushes to `main` run source validation. Changes confined to allowed OpenSpec proposal files take a shorter path. Mixed and unknown inputs take the full path. Nightly at 01:37 UTC and on manual request, Apple CI also checks the Release app, both semantic platforms and the native Simulator tests. Merge acceptance follows the [local test selection](testing.md#select-local-checks). A ready pull request that changes native Mac inputs also builds the Mac app and both test bundles, runs its logic tests, builds Release, and checks the store response of both packaged apps. The desktop window tests use a local interactive session.
+Ready same-repository pull requests and pushes to `main` run source validation. Changes confined to allowed OpenSpec proposal files take a shorter path. Mixed and unknown inputs take the full path. Nightly at 01:37 UTC and on manual request, Apple CI also checks the Release app, both semantic platforms and the native Simulator tests. Merge acceptance follows the [local test selection](testing.md#select-local-checks). A ready pull request that changes native Mac inputs also builds the Mac app and both test bundles, runs its logic tests, builds Release with no optimization, and checks the store response of both packaged apps. The store check needs only the Release compile conditions, and an unoptimized build takes about a quarter of the time. The nightly Release job builds the optimized Mac app. The desktop window tests use a local interactive session.
 
 Every job uses a fresh GitHub-hosted runner. Apple jobs run on `xcode-27`. Portable validation and result verification run on `ubuntu-latest`. Hosted runners exchange evidence through immutable artifacts. Caches are for build inputs and tools. A cached test result cannot satisfy a coverage or test requirement.
 
@@ -21,6 +21,12 @@ Job conditions select checks inside the workflow. Before enabling a merge queue,
 Source validation hydrates all tracked graphics for the LFS consistency check. Apple build jobs hydrate the resources their targets require. Snapshot comparison and recording also need the reference images in the checkout. A required graphic that remains a pointer fails validation. The Linux finalizer reads no graphics.
 
 Security jobs inspect source and Git history without downloading LFS media. History secret scanning remains enabled; it scans pointers after conversion, not the remote LFS payloads. A graphics review must explicitly hydrate its checkout. Do not put credentials in graphics. See [graphics storage](lfs-storage.md) for transfer and billing boundaries.
+
+## Host package cache
+
+Source validation keeps the host package build (`.build`) in the Actions cache. Only runs on `main` save it, and pull requests only restore it. The key has two parts: the toolchain and package graph, then the Git tree of the package inputs. If the full key is the same, the tests run with `--skip-build`. If only the second part is different, the job restores the newest build with the same first part. SwiftPM then compiles only the changed files and the modules that depend on them. If the restore or the save fails, the job continues and builds the package from the start.
+
+A checkout gives each file a new modification time, and SwiftPM then compiles all products again. So `tools/ci-source.py align-source-times` sets the modification time of each tracked file from its blob ID. The same bytes always get the same modification time.
 
 ## Hosted runners
 
