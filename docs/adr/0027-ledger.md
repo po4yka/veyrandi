@@ -194,7 +194,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiPersistence: Storage concurrency
 
-- The host app is the only cross-process writer. Instances in this process share one store critical section. (`Sources/VeyrandiPersistence/Ledger/LedgerStoreGate.swift`)
+- The host app is the only cross-process writer. Instances in this process share one store critical section. (`Sources/VeyrandiPersistence/Store/LedgerStoreGate.swift`)
 - The synchronous helpers are called only while the ordered ledger, review and cancellation gates are held. (`Sources/VeyrandiPersistence/Ledger/NativeCancelledCommandDisk.swift`)
 
 ### VeyrandiPersistence: Sync

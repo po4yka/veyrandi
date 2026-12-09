@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import VeyrandiApplication
 import VeyrandiCore
@@ -54,29 +53,6 @@ struct NativeLocalDestinationWire: Codable {
     }
     func value() throws -> NativeLocalRestoreDestination {
         try .init(sourceSpaceID: .init(sourceSpaceID), book: book.value())
-    }
-}
-
-struct NativeLocalRestoreReviewWire: Codable {
-    let operationID: UUID
-    let archive: NativeDataWireArchive
-    let registry: NativeLocalRegistryReadWire
-    let authority: NativeLocalRestoreAuthorityWire
-    let destinations: [NativeLocalDestinationWire]
-    init(_ value: NativeReviewedLocalRestore) throws {
-        operationID = value.operationID; archive = try .init(value.archive)
-        registry = .init(value.registry); authority = .init(value.authority)
-        destinations = value.destinations.map(NativeLocalDestinationWire.init)
-    }
-    func digest() throws -> Data {
-        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
-        return Data(SHA256.hash(data: try encoder.encode(self)))
-    }
-    func value() throws -> NativeReviewedLocalRestore {
-        try .init(
-            operationID: operationID, archive: archive.value(), registry: registry.value(),
-            authority: authority.value(),
-            destinations: destinations.map { try $0.value() })
     }
 }
 

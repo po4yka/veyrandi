@@ -37,7 +37,7 @@ final class LedgerStoreGate: Sendable {
             if code == ENOENT { return }
             throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
         }
-        let registry = try NativeDeferredDeliveryDisk.registryContents(root: registryRoot)
+        let registry = try NativeLocalRegistryDisk.contents(root: registryRoot)
         if registry.deletions.contains(where: { $0.receipt.deletedSpaceID == spaceID }) {
             retire(spaceID: spaceID)
             throw retired
