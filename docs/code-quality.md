@@ -28,6 +28,8 @@ These commands do not record images or execute UI tests.
 - **Imports:** import each module whose members a file uses. An import is
   internal unless a public declaration needs the module; then write
   `public import`.
+- **deslop-please:** the [structure](#structure) check. `.mise.toml` pins one
+  commit of the tool and the Rust that builds it.
 - **SwiftLint analyze:** type-checked `unused_import` checks from a fresh compiler
   log. Syntax lint alone does not execute analyzer rules.
 
@@ -160,6 +162,34 @@ occurrence, and `decimal-to-double` lists the chart conversions that remain. In
 number roll animation hint.
 When code moves to another
 area, edit the two counts by hand in the same change and keep the sum.
+
+## Structure
+
+`./tools/check.sh` runs [deslop-please](https://github.com/deterministic-machines/deslop-please)
+on the Swift code. The tool reads the types and their uses, not text patterns.
+It reports a circle of folders in one module (`module-cycle`), a circle of
+types (`tangle`), a stored property that other folders read or change
+(`field-leak`), a module whose callers use most of its functions
+(`shallow-module`), a folder with more than 15 entries (`wide-directory`), a
+long file (`long-file`), and a test that sleeps or reads the real clock
+(`time-in-test`).
+
+[config/deslop-please.allow](../config/deslop-please.allow) lists the findings
+that were present when the check started. A finding that is not in the list
+fails the check. A circle fails when it gets one more member. The list is not a
+count: an allowed field can get one more reader, and an allowed folder can get
+one more file, with no failure. A corrected finding that stays in the list does
+not fail.
+
+Correct the cause of a finding: decide which folder is the lower layer, or put
+the field behind one function of its type. Do not move code only to hide the
+finding, and do not add a line to the list for new code. After a correction, run
+`deslop-please --lang swift --update-allow config/deslop-please.allow` and make
+sure that the diff only removes lines.
+
+No release of the tool reads Swift at this time. `.mise.toml` pins one commit,
+and `mise install` builds it with the pinned Rust and the lock file of the tool.
+When a release reads Swift, pin that release and remove Rust.
 
 ## Python and shell tools
 

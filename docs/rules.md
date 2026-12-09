@@ -188,6 +188,7 @@ English text and `emoji` for both languages
 | Check | Rule | Home |
 | --- | --- | --- |
 | [config/module-imports.json](../config/module-imports.json) | Each `Sources` module imports only its allowed modules and frameworks | [module contracts](architecture/module-contracts.md) |
+| [config/deslop-please.allow](../config/deslop-please.allow) | No new folder cycle, type tangle, field leak, shallow module, wide directory or real clock in a test | [code quality](code-quality.md#structure) |
 | [.swiftlint.yml](../.swiftlint.yml) budgets | One file length for all production code; type, function and closure sizes, complexity, nesting, force operations | [code quality](code-quality.md#size-and-complexity-budgets) |
 | [tools/swift_comments.py](../tools/swift_comments.py) | Swift code has no comments; the comment count only goes down | [ADR 0001](adr/0001-no-code-comments.md) |
 | [tools/tests/test_swift_settings.py](../tools/tests/test_swift_settings.py) | `Package.swift` and `project.yml` use the same Swift version, upcoming features and `nonisolated` default isolation | [code quality](code-quality.md#tools-and-scope) |

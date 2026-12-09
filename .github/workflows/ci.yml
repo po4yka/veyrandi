@@ -121,7 +121,7 @@ jobs:
         timeout-minutes: 10
         uses: ./.github/actions/apple-setup
         with:
-          tools: xcodegen swiftlint python node git-lfs
+          tools: xcodegen swiftlint python node git-lfs rust deslop-please
       - name: Identify the hosted image and tools
         id: host
         if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !inputs.record_snapshots }}

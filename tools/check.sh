@@ -85,6 +85,7 @@ if [ "$mode" = all ] || [ "$mode" = host ]; then
   start project python3 tools/verify-project.py
   start privacy-manifests plutil -lint App/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy Share/PrivacyInfo.xcprivacy Mac/PrivacyInfo.xcprivacy
   start lint ./tools/lint.sh
+  start structure deslop-please --lang swift --allow config/deslop-please.allow
 fi
 failed=0
 for index in "${!pids[@]}"; do
