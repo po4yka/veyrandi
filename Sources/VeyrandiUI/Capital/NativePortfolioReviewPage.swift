@@ -24,7 +24,7 @@
         @State private var editing = false
 
         private var query: NativeOverviewQuery? {
-            let day = referenceDate ?? Date()
+            let day = ledger.instant(referenceDate)
             guard let currency = currency?.value?.reportingCurrency,
                 let period = OverviewPresentation.month(containing: day), let today = NativeFinancialDay.from(day),
                 let query = NativeOverviewQuery.value(
@@ -246,7 +246,7 @@
                 do {
                     let prepared = try NativePortfolioTargetsPreparation.prepare(
                         .init(targets: targets, operationID: operationID, query: query), read: read,
-                        deviceID: ledger.deviceID, at: Date())
+                        deviceID: ledger.deviceID, at: ledger.now())
                     guard
                         await ledger.retainReviewedCommand(
                             prepared.command, expectedBasis: prepared.expectedBasis, at: prepared.preparedAt) != nil
@@ -262,7 +262,7 @@
                 return
             }
             guard let pending else { return }
-            if await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date()) {
+            if await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: ledger.now()) {
                 dismiss()
             } else {
                 failed = true; unknown = ledger.failure == .unknownOutcome

@@ -68,7 +68,7 @@
             .navigationTitle(Text(verbatim: window?.name ?? ""))
             .accessibilityIdentifier("native.life.window")
             .sheet(isPresented: $editing) {
-                if let life, let window { NativeWeekendWindowForm(session: life, existing: window) }
+                if let life, let window { NativeWeekendWindowForm(session: life, existing: window, now: ledger.now()) }
             }
             .nativeLifeWriteFailure($retry, session: life)
         }
@@ -107,7 +107,7 @@
             let spent = figures.hours(spent: life.parts).map { $0.isNegative ? ExactRational.zero : $0 }
             let recorded = FigureEntry(hours: spent, money: ExactRational(spending.recorded.amount), as: .cost)
             guard let budget = window.budget else { return (nil, figures.text(recorded), nil) }
-            let day = NativeFinancialDay.current(referenceDate).map { min($0, window.dates.end) }
+            let day = ledger.financialDay(referenceDate).map { min($0, window.dates.end) }
             let limit = figures.hours(budget, on: day)
             guard
                 let texts = figures.texts([
@@ -121,7 +121,7 @@
         }
 
         private func read(_ window: NativeWeekendWindow) -> NativeWeekendSpending? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate),
                 let unit = window.budget?.currency ?? currency?.value?.reportingCurrency
             else { return nil }
             return NativeWeekendSpending.readIfAvailable(
@@ -159,13 +159,14 @@
     struct NativeWeekendWindowForm: View {
         let session: NativeLifeSession
         let existing: NativeWeekendWindow?
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
         @State private var name = ""
-        @State private var from = Date()
-        @State private var through = Date()
+        @State private var from: Date
+        @State private var through: Date
         @State private var budget = ""
         @State private var currency: Currency?
         @State private var category: EntityID<VeyrandiCore.Category>?
@@ -173,6 +174,13 @@
         @State private var habit: EntityID<HabitRule>?
         @State private var error: LocalizedStringKey?
         @State private var loaded = false
+
+        init(session: NativeLifeSession, existing: NativeWeekendWindow?, now: Date) {
+            self.session = session
+            self.existing = existing
+            _from = State(initialValue: now)
+            _through = State(initialValue: now)
+        }
 
         var body: some View {
             NativeLifeFormFrame(
@@ -213,7 +221,7 @@
                 habit = existing.habit
             } else {
                 let calendar = Calendar.current
-                let today = referenceDate ?? Date()
+                let today = ledger.instant(referenceDate)
                 let saturday =
                     calendar.nextDate(
                         after: calendar.startOfDay(for: today).addingTimeInterval(-1),

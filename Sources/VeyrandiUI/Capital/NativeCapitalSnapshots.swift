@@ -66,7 +66,7 @@
                 failed = true
                 return
             }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             do {
                 let prepared = try NativeCapitalSnapshotPreparation.save(
                     capital: snapshot.capital, today: snapshot.query.today,
@@ -80,7 +80,7 @@
 
         private func saveMonthEnds() async {
             guard let snapshot, let read = ledger.financialRead, read.basis == snapshot.basis else { return }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             guard
                 let prepared = NativeCapitalSnapshotPreparation.monthEndsIfPreparable(
                     query: snapshot.query, read: read, deviceID: ledger.deviceID, at: instant)

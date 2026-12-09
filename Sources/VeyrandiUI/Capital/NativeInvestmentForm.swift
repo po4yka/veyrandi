@@ -188,7 +188,7 @@
         }
         var anchored: Binding<Date> {
             .init(
-                get: { NativeFinancialDay.display(input.date) ?? Date() },
+                get: { NativeFinancialDay.display(input.date) ?? ledger.now() },
                 set: { if let date = NativeFinancialDay.from($0) { input.date = date } })
         }
         func field(_ title: LocalizedStringKey, text: Binding<String>, field: Field, id: String) -> some View {

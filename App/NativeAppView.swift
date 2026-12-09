@@ -131,7 +131,7 @@ struct NativeAppView: View {
         .nativeLife(life, own: ownLife)
         .nativeAccess(access).nativeDeviceServices(deviceServices, ledger: ledger, shell: shell)
         .nativePurchaseReminders(ledger: ledger, purchases: purchases)
-        .nativeWarrantyReminders(life)
+        .nativeWarrantyReminders(life, now: Date.init)
         .nativeOverviewSnapshots(overviewSnapshots)
         .systemSurfaces(
             .init(
