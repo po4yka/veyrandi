@@ -10,7 +10,7 @@ struct DebtFixture {
         principal: String = "1000", direction: DebtDirection = .owed, state: LifecycleState = .active,
         space: SpaceID = SpaceID()
     ) throws {
-        metadata = try RecordMetadata(spaceID: space)
+        metadata = try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0))
         debt = try Debt(
             metadata: RecordMetadata.fixture(spaceID: space, state: state),
             definition: DebtDefinition(name: "Loan", direction: direction, principal: Money(principal, currency: .usd)))
@@ -69,7 +69,7 @@ struct DebtFixture {
                 amount: $0.amount.negated())
         }
         let event = try LedgerEvent(
-            metadata: metadata, dates: DateRoles(financialDate: day(offset)),
+            metadata: metadata, dates: DateRoles(financialDate: day(offset), recordedAt: Date(timeIntervalSince1970: 0)),
             content: LedgerEventContent(components: components, movements: movements))
         let total = try components.reduce(Money("0", currency: .usd)) { try $0.adding($1.amount) }
         let settlement = try DebtSettlement(

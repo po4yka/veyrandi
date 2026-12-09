@@ -114,7 +114,7 @@ private struct LedgerActivityAccumulator {
 extension LedgerBook {
     public func reconcile(
         unit: ScopedReference<AccountUnit>, asOf cutoff: FinancialDate, statement: Money,
-        at instant: Date = Date()
+        at instant: Date
     ) throws -> Reconciliation {
         let balance = try balance(for: unit, asOf: cutoff)
         guard case .anchored(let ledger) = balance.basis,
@@ -126,7 +126,7 @@ extension LedgerBook {
     }
 
     public func reconciliationAdjustment(
-        _ reconciliation: Reconciliation, at instant: Date = Date()
+        _ reconciliation: Reconciliation, at instant: Date
     ) throws -> LedgerEvent? {
         try reconciliation.metadata.require(spaceID: spaceID)
         guard reconciliation.basis.ledgerGeneration == generation else { throw DomainValidationError.conflict }

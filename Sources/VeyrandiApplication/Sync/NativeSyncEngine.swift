@@ -38,9 +38,12 @@ public actor NativeSyncEngine {
 
     let queue: NativeSyncSpaceQueue
 
-    public init(spaceID: SpaceID, services: Services) {
+    let now: @Sendable () -> Date
+
+    public init(spaceID: SpaceID, services: Services, now: @escaping @Sendable () -> Date) {
         self.spaceID = spaceID
         self.services = services
+        self.now = now
         queue = .forSpace(spaceID, device: services.device.id)
     }
 
@@ -153,10 +156,10 @@ public actor NativeSyncEngine {
             }, notices: notices)
     }
 
-    public func sync(at instant: Date = Date(), relatedChoice: NativeRelatedChoice? = nil) async throws
+    public func sync(at instant: Date? = nil, relatedChoice: NativeRelatedChoice? = nil) async throws
         -> NativeSyncStatus
     {
-        try await queue.run { try await self.synced(at: instant, choice: relatedChoice) }
+        try await queue.run { try await self.synced(at: instant ?? self.now(), choice: relatedChoice) }
     }
 
     func synced(at instant: Date, choice: NativeRelatedChoice?) async throws -> NativeSyncStatus {
@@ -261,7 +264,7 @@ extension NativeSyncEngine {
 
     func storeStop(_ reason: NativeSyncStop.Reason) async throws {
         guard var vault = try await services.keys.vault(spaceID: spaceID) else { throw NativeSyncError.missingKey }
-        vault.storeStop(reason, at: Date())
+        vault.storeStop(reason, at: now())
         try await services.keys.write(vault)
     }
 

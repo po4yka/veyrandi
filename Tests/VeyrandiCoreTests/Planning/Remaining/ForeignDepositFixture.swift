@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -30,7 +31,7 @@ struct ForeignDepositFixture {
                 provenance: .init(source: "Accepted settlement", date: finance.day))
         }
         returned = try LedgerEvent(
-            metadata: finance.metadata, dates: .init(financialDate: finance.day.adding(days: returnDayOffset)),
+            metadata: finance.metadata, dates: .init(financialDate: finance.day.adding(days: returnDayOffset), recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [refund], movements: [movement],
                 annotations: .init(conversionRates: rates.map { [$0] } ?? [])))

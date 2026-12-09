@@ -28,7 +28,7 @@ final class ShareViewController: UIViewController {
         let text = texts.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
         let saved: Bool
         let request = NativeMessageCaptureRequest(spaceID: nil, text: text, receivedAt: Date())
-        if let store = NativeMessageCaptureStore.shared {
+        if let store = NativeMessageCaptureStore.shared(now: Date.init) {
             do {
                 saved = try store.add(request)
             } catch {

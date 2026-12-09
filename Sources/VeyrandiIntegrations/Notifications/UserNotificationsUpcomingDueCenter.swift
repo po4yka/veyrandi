@@ -7,7 +7,7 @@ public protocol NativeUpcomingDueCenter: Sendable {
     func replaceUpcomingDue(
         _ reminders: [SystemSurfaceDueReminder], locale: Locale, timeZone: TimeZone, now: Date
     ) async throws
-    func removeUpcomingDue() async throws
+    func removeUpcomingDue(now: Date) async throws
 }
 
 public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
@@ -124,8 +124,8 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
             trigger: UNCalendarNotificationTrigger(dateMatching: fire.components, repeats: false))
     }
 
-    public func removeUpcomingDue() async throws {
-        try await NativeNotificationGate.shared.run { try await self.removeOwned(now: Date()) }
+    public func removeUpcomingDue(now: Date) async throws {
+        try await NativeNotificationGate.shared.run { try await self.removeOwned(now: now) }
     }
 
     private func removeOwned(now: Date) async throws {

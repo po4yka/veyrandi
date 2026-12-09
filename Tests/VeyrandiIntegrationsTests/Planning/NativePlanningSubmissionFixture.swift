@@ -35,7 +35,7 @@ struct NativePlanningSubmissionFixture {
                 if case .beforeSave = stage, fault.enabled.withLock({ $0 }) {
                     throw NativeSubmissionFailure.storage
                 }
-            })
+            }, clock: Date.init)
         let setup = try NativeAccountSetup().command(
             .init(name: "Cash", type: .cash, opening: Money("500", currency: .eur), date: day),
             spaceID: space, deviceID: device, instant: instant)

@@ -223,7 +223,7 @@ struct FXTransportTests {
     }
 
     @Test func allProvidersShareOneTransportPerLimit() throws {
-        let clients = try FXLiveProviders.all(options: FXProviderOptions())
+        let clients = try FXLiveProviders.all(options: FXProviderOptions(), now: Date.init)
         let transports = clients.map { ObjectIdentifier($0.dependencies.transport as AnyObject) }
         #expect(Set(transports).count == 2)
         let ecb = try #require(clients.first { $0.source == .ecb })

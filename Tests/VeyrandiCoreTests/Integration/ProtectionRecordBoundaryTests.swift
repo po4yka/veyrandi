@@ -39,7 +39,7 @@ struct ProtectionRecordBoundaryTests {
 
     @Test("A device authorization cannot hold an access revision of another space")
     func deviceAccessRevisionScope() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         #expect(throws: DomainValidationError.scopeMismatch) {
             try DeviceAuthorization(
                 metadata: metadata, owner: .init(), accessRevision: .init(spaceID: SpaceID(), generation: .initial))
@@ -104,7 +104,7 @@ struct ProtectionRecordBoundaryTests {
     @Test("A replica checkpoint keeps its device and pending objects in one space")
     func replicaCheckpoint() throws {
         let space = SpaceID()
-        let metadata = try RecordMetadata(spaceID: space)
+        let metadata = try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0))
         let device = ScopedReference<DeviceAuthorization>(spaceID: space, id: .init())
         let pending: Set<UUID> = [UUID(), UUID()]
         let checkpoint = try ReplicaCheckpoint(
@@ -120,7 +120,7 @@ struct ProtectionRecordBoundaryTests {
 
     @Test("A sync conflict needs at least two competing revisions")
     func syncConflictRevisions() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let object = UUID()
         for revisions: Set<Revision> in [[], [.initial]] {
             #expect(throws: DomainValidationError.invalidValue("conflict revisions")) {

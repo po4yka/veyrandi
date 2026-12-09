@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -107,7 +108,7 @@ struct LedgerTransferShapeTests {
             pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("1.10"),
             provenance: .init(source: "Synthetic accepted rate", date: date))
         return try LedgerEvent(
-            metadata: fixture.metadata, dates: .init(financialDate: date),
+            metadata: fixture.metadata, dates: .init(financialDate: date, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: movements, annotations: .init(conversionRates: [rate])))
     }
 
@@ -145,7 +146,7 @@ struct LedgerTransferShapeTests {
                     provenance: .init(source: "Synthetic accepted rate", date: date)))
         }
         return try LedgerEvent(
-            metadata: fixture.metadata, dates: .init(financialDate: date),
+            metadata: fixture.metadata, dates: .init(financialDate: date, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: movements, annotations: .init(conversionRates: rates)))
     }
 }

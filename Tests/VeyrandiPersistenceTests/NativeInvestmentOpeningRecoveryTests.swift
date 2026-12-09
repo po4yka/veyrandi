@@ -9,26 +9,26 @@ struct NativeInvestmentOpeningRecoveryTests {
         let fixture = try NativeLedgerFixture(); let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("opening.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let before = try await OpeningCorrectionFixture.install(fixture, repository: repository)
         let review = try OpeningCorrectionFixture.review(fixture, read: before)
         let command = try OpeningCorrectionFixture.command(review, fixture: fixture)
         let failed = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner,
-            commitObserver: { if $0 == .beforeSave { throw DomainValidationError.conflict } })
+            commitObserver: { if $0 == .beforeSave { throw DomainValidationError.conflict } }, clock: Date.init)
         await #expect(throws: DomainValidationError.conflict) {
             try await failed.commit(command, expectedBasis: before.basis, at: fixture.instant)
         }
         #expect(try await repository.read(spaceID: fixture.space) == before)
         let readonly = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, allowsWrites: false)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, allowsWrites: false, clock: Date.init)
         await #expect(throws: LedgerPersistenceError.readOnly) {
             try await readonly.commit(command, expectedBasis: before.basis, at: fixture.instant)
         }
         #expect(try await repository.read(spaceID: fixture.space) == before)
         let lost = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner,
-            commitObserver: { if $0 == .afterSaveBeforeAcknowledgement { throw DomainValidationError.conflict } })
+            commitObserver: { if $0 == .afterSaveBeforeAcknowledgement { throw DomainValidationError.conflict } }, clock: Date.init)
         await #expect(throws: DomainValidationError.conflict) {
             try await lost.commit(command, expectedBasis: before.basis, at: fixture.instant)
         }
@@ -50,7 +50,7 @@ struct NativeInvestmentOpeningRecoveryTests {
         let fixture = try NativeLedgerFixture(); let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let repository = try SwiftDataLedgerRepository(
-            storeURL: folder.appendingPathComponent("zero.sqlite"), spaceID: fixture.space, localOwner: fixture.owner)
+            storeURL: folder.appendingPathComponent("zero.sqlite"), spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let before = try await OpeningCorrectionFixture.install(fixture, repository: repository)
         let zero = try OpeningCorrectionFixture.review(fixture, read: before, quantity: "0", cost: nil)
         let empty = try await repository.commit(
@@ -72,7 +72,7 @@ struct NativeInvestmentOpeningRecoveryTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let repository = try SwiftDataLedgerRepository(
             storeURL: folder.appendingPathComponent("authority.sqlite"), spaceID: fixture.space,
-            localOwner: fixture.owner)
+            localOwner: fixture.owner, clock: Date.init)
         let before = try await OpeningCorrectionFixture.install(fixture, repository: repository)
         let original = try OpeningCorrectionFixture.review(fixture, read: before)
         let basis = before.basis

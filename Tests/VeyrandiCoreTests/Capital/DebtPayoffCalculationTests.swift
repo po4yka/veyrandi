@@ -1,9 +1,10 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
 struct DebtPayoffCalculationTests {
     @Test func alreadyPaidDebtDoesNotRequireAnotherBudget() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let debt = try Debt(
             metadata: metadata,
             definition: DebtDefinition(name: "Closed", direction: .owed, principal: Money("0", currency: .usd)))
@@ -22,7 +23,7 @@ struct DebtPayoffCalculationTests {
 
 extension DebtPayoffCalculationTests {
     @Test func payoffUsesNamedSegmentDayCount() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let debt = try Debt(
             metadata: metadata,
             definition: DebtDefinition(
@@ -47,7 +48,7 @@ extension DebtPayoffCalculationTests {
 
 extension DebtPayoffCalculationTests {
     @Test func acceptedFutureWaiverReplacesPlannedPayment() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let debt = try Debt(
             metadata: metadata,
             definition: DebtDefinition(
@@ -77,7 +78,7 @@ extension DebtPayoffCalculationTests {
 
 extension DebtPayoffCalculationTests {
     @Test func subMinorDebtCannotBecomeCompletedThroughDisplayRounding() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let debt = try Debt(
             metadata: metadata,
             definition: DebtDefinition(
@@ -107,7 +108,7 @@ extension DebtPayoffCalculationTests {
 
 extension DebtPayoffCalculationTests {
     @Test func commonBudgetPaysMixedCurrencyLoansWithCapturedFX() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let start = try CapitalCalculationFixture.date()
         let date = try CapitalCalculationFixture.date(2)
         let first = try Debt(
@@ -145,7 +146,7 @@ extension DebtPayoffCalculationTests {
 
 extension DebtPayoffCalculationTests {
     @Test func strategiesMinimumsPausesAndFeesUseDatedBoundaries() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let start = try CapitalCalculationFixture.date()
         let date = try CapitalCalculationFixture.date(2)
         let first = try Debt(
@@ -205,7 +206,7 @@ extension DebtPayoffCalculationTests {
 
 extension DebtPayoffCalculationTests {
     @Test func zeroPrincipalDoesNotHideExplicitFutureFee() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let debt = try Debt(
             metadata: metadata,
             definition: DebtDefinition(
@@ -228,7 +229,7 @@ extension DebtPayoffCalculationTests {
 
 extension DebtPayoffCalculationTests {
     @Test func payoffAccrualRetainsSubMinorInterestAcrossPaymentDates() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let start = try CapitalCalculationFixture.date()
         let middle = try CapitalCalculationFixture.date(6)
         let end = try CapitalCalculationFixture.date(11)

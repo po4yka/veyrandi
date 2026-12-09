@@ -95,7 +95,7 @@ struct DataDeliveryFixture {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let space = SpaceID(), owner = try LocalIdentity(displayName: "Synthetic delivery owner")
         let repository = try SwiftDataLedgerRepository(
-            storeURL: root.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner)
+            storeURL: root.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner, clock: Date.init)
         let initial = try await repository.read(spaceID: space)
         let instant = Date(timeIntervalSince1970: 100)
         let metadata = try RecordMetadata(spaceID: space, createdAt: instant)

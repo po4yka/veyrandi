@@ -127,7 +127,7 @@ public extension NativeAnalysisPrepared {
             record: .init(reference: pointer, revision: unit.metadata.revision, values: values),
             metadata: unit.metadata, readBasis: source,
             details: .init(
-                dates: .init(financialDate: request.cutoff), provenance: [provenance],
+                dates: .init(financialDate: request.cutoff, recordedAt: capturedAt), provenance: [provenance],
                 disclosure: .init(domains: [.activity])))
         let query = try CalculationQuery(
             kind: .cashFlow, dates: .init(cutoff: request.cutoff, period: spending.window.scope),
@@ -158,7 +158,7 @@ public extension NativeAnalysisPrepared {
                 values: amounts.map { .money(name: $0.id, value: $0.money) }),
             metadata: unit.metadata, readBasis: source,
             details: .init(
-                dates: .init(financialDate: request.cutoff), provenance: [provenance],
+                dates: .init(financialDate: request.cutoff, recordedAt: capturedAt), provenance: [provenance],
                 disclosure: .init(domains: [domain.financial])))
         let query = try CalculationQuery(
             kind: domain == .budgets ? .budget : .forecast, dates: .init(cutoff: request.cutoff),
@@ -196,7 +196,7 @@ public extension NativeAnalysisPrepared {
             record: .init(reference: pointer, revision: fact.unit.metadata.revision, values: [value]),
             metadata: fact.unit.metadata, readBasis: source,
             details: .init(
-                dates: .init(financialDate: request.cutoff),
+                dates: .init(financialDate: request.cutoff, recordedAt: capturedAt),
                 provenance: [provenance],
                 disclosure: .init(domains: [.accounts])))
         let query = try CalculationQuery(

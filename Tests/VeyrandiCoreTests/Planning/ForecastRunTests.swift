@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -6,7 +7,7 @@ struct ForecastRunTests {
         let basis = try executionBasis()
         var records = ForecastRecords()
         let assumption = try ForecastAssumption(
-            metadata: RecordMetadata(spaceID: basis.spaceID), money: nil, date: nil)
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)), money: nil, date: nil)
         records.assumptions = [assumption]
         let read = try ForecastRead(
             basis: basis, cutoff: executionDay(),
@@ -39,13 +40,13 @@ func coveredForecastRead(paymentDay: Int = 5, end: Int = 7) throws -> ForecastRe
     let basis = try executionBasis()
     var funding = try fundedRecords(basis: basis, cash: "1000", assigned: "300")
     let unit = try #require(funding.units.first)
-    let metadata = try RecordMetadata(spaceID: basis.spaceID)
+    let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
     let component = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("300", currency: .eur))
     let actual = ScopedReference(spaceID: basis.spaceID, id: component.id)
     let movement = try AccountMovement(
         metadata: metadata, component: actual, unit: unit, amount: Money("-300", currency: .eur))
     let event = try LedgerEvent(
-        metadata: metadata, dates: DateRoles(financialDate: executionDay(paymentDay)),
+        metadata: metadata, dates: DateRoles(financialDate: executionDay(paymentDay), recordedAt: Date(timeIntervalSince1970: 0)),
         content: LedgerEventContent(components: [component], movements: [movement]))
     funding.events = [event]
     let obligation = try Obligation(

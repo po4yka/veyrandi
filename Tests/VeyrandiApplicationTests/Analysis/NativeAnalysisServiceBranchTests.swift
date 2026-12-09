@@ -8,7 +8,7 @@ struct NativeAnalysisServiceBranchTests {
         let fixture = try AnalysisPreparationFixture()
         let model = SwitchingRouteModel(), history = ExecutionHistory()
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: model, history: history)
+            repository: ExecutionRepository(fixture.read), model: model, history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         await model.switchRoute()
         await #expect(throws: NativeAnalysisFailure.routeChanged) { try await service.perform(prepared) }
@@ -19,7 +19,7 @@ struct NativeAnalysisServiceBranchTests {
         let fixture = try AnalysisPreparationFixture()
         let model = ExecutionModel(), history = HookedAnalysisHistory()
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: model, history: history)
+            repository: ExecutionRepository(fixture.read), model: model, history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         await history.onStart { await service.cancel(runID: prepared.request.run.id) }
         guard case .saved(let record, .current) = try await service.perform(prepared) else {
@@ -32,7 +32,7 @@ struct NativeAnalysisServiceBranchTests {
     @Test func accessChangedDuringTheStartReceiptFailsTheRunWithoutDispatch() async throws {
         let fixture = try AnalysisPreparationFixture()
         let repository = ExecutionRepository(fixture.read), model = ExecutionModel(), history = HookedAnalysisHistory()
-        let service = NativeAnalysisService(repository: repository, model: model, history: history)
+        let service = NativeAnalysisService(repository: repository, model: model, history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         let changed = try changedAnalysisRead(fixture.read, access: Revision(1))
         await history.onStart { await repository.replace(changed) }
@@ -44,7 +44,7 @@ struct NativeAnalysisServiceBranchTests {
     @Test func aSavedRunOpensCurrentAndAnUnknownRunIsWithheld() async throws {
         let fixture = try AnalysisPreparationFixture()
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: ExecutionModel(), history: HookedAnalysisHistory())
+            repository: ExecutionRepository(fixture.read), model: ExecutionModel(), history: HookedAnalysisHistory(), now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         guard case .saved(let record, .current) = try await service.perform(prepared) else {
             Issue.record("Run not saved"); return
@@ -60,7 +60,7 @@ struct NativeAnalysisServiceBranchTests {
         let fixture = try AnalysisPreparationFixture()
         let history = HookedAnalysisHistory()
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: ExecutionModel(), history: history)
+            repository: ExecutionRepository(fixture.read), model: ExecutionModel(), history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         _ = try await service.perform(prepared)
         let runID = prepared.request.run.id, spaceID = prepared.source.spaceID
@@ -80,7 +80,7 @@ struct NativeAnalysisServiceBranchTests {
     @Test func trashAndRestoreRefuseAnUnknownRun() async throws {
         let fixture = try AnalysisPreparationFixture()
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: ExecutionModel(), history: HookedAnalysisHistory())
+            repository: ExecutionRepository(fixture.read), model: ExecutionModel(), history: HookedAnalysisHistory(), now: Date.init)
         let spaceID = fixture.read.basis.spaceID, instant = Date(timeIntervalSince1970: 1_700_000_000)
         await #expect(throws: NativeAnalysisFailure.accessChanged) {
             try await service.trash(runID: EntityID(), spaceID: spaceID, at: instant)

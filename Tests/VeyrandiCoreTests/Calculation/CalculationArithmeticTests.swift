@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -19,7 +20,7 @@ struct CalculationArithmeticTests {
                     id: resultID, operation: .applyRatio(.step(ratioID), .literal(.quantity(twiceHours)))),
             ], output: .step(resultID))
         let evaluation = try CalculationEvaluator.execute(
-            program: program, basis: basis, currentReadBasis: fixture.readBasis)
+            program: program, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
         #expect(
             evaluation.output
                 == .quantity(ExactQuantity(value: ExactRational(ExactDecimal(integer: 48)), unit: .money(.eur))))
@@ -34,7 +35,7 @@ struct CalculationArithmeticTests {
         let conversion = try CalculationProgram(
             formula: "convert", instructions: [instruction], output: .step(resultID))
         let converted = try CalculationEvaluator.execute(
-            program: conversion, basis: basis, currentReadBasis: fixture.readBasis)
+            program: conversion, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
         #expect(
             converted.output
                 == .quantity(ExactQuantity(value: ExactRational(ExactDecimal(integer: 9)), unit: .money(.eur))))
@@ -51,18 +52,18 @@ struct CalculationArithmeticTests {
             formula: "mixed", instructions: [CalculationInstruction(id: step, operation: .add(euro, dollar))],
             output: .step(step))
         #expect(throws: DomainValidationError.currencyMismatch) {
-            try CalculationEvaluator.execute(program: mixed, basis: basis, currentReadBasis: fixture.readBasis)
+            try CalculationEvaluator.execute(program: mixed, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
         }
         let zero = CalculationOperand.literal(.quantity(ExactQuantity(value: .zero, unit: .scalar)))
         let divide = try CalculationProgram(
             formula: "zero", instructions: [CalculationInstruction(id: step, operation: .divideByScalar(euro, zero))],
             output: .step(step))
         #expect(throws: (any Error).self) {
-            try CalculationEvaluator.execute(program: divide, basis: basis, currentReadBasis: fixture.readBasis)
+            try CalculationEvaluator.execute(program: divide, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
         }
         let wrongOutput = try CalculationProgram(formula: "wrong currency", instructions: [], output: dollar)
         #expect(throws: DomainValidationError.currencyMismatch) {
-            try CalculationEvaluator.execute(program: wrongOutput, basis: basis, currentReadBasis: fixture.readBasis)
+            try CalculationEvaluator.execute(program: wrongOutput, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
         }
     }
 
@@ -81,7 +82,7 @@ struct CalculationArithmeticTests {
                 formula: "convert",
                 instructions: [CalculationInstruction(id: step, operation: .convertMoney(amount, rate: rateOperand))],
                 output: .step(step))
-            return try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: fixture.readBasis)
+            return try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
         }
         #expect(throws: DomainValidationError.invalidValue("money operand")) {
             try run(scalar, .literal(.rate(rate)))

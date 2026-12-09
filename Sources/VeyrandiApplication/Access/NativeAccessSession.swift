@@ -28,7 +28,7 @@ public final class NativeAccessSession {
 
     public init(
         store: any NativeAccessStore, catalog: NativeAccessCatalog, owner: EntityID<LocalIdentity>,
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date
     ) {
         self.store = store
         self.catalog = catalog

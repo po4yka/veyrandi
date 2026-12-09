@@ -27,7 +27,7 @@ struct NativeAgentFixture {
         ).grant.id
         repository = try SwiftDataLedgerRepository(
             storeURL: folder.appending(path: "ledger.sqlite"), spaceID: space,
-            localOwner: LocalIdentity(id: .init(UUID()), displayName: "Local owner"))
+            localOwner: LocalIdentity(id: .init(UUID()), displayName: "Local owner"), clock: Date.init)
         today = try FinancialDate(year: 2026, month: 11, day: 27)
     }
 

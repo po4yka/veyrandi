@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -15,7 +16,7 @@ import VeyrandiCore
         let received = try AccountMovement(
             metadata: base.metadata, component: reference, unit: unit, amount: Money("40", currency: .usd))
         let event = try LedgerEvent(
-            metadata: base.metadata, dates: .init(financialDate: base.day),
+            metadata: base.metadata, dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [part], movements: [paid, received]))
         let context = try FinancialCalculationContext(basis: base.basis, cutoff: base.day, reportingCurrency: .usd)
         let source = try FinancialLedgerRead(
@@ -53,7 +54,7 @@ import VeyrandiCore
                 metadata: base.metadata, component: .init(spaceID: space, id: part.id), unit: base.unit,
                 amount: Money(movement, currency: .usd))
             return try LedgerEvent(
-                metadata: base.metadata, dates: .init(financialDate: base.day),
+                metadata: base.metadata, dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(components: [part], movements: [move]))
         }
         let events = [
@@ -90,7 +91,7 @@ import VeyrandiCore
             metadata: base.metadata, component: .init(spaceID: space, id: part.id), unit: base.unit,
             amount: Money("0", currency: .usd))
         let event = try LedgerEvent(
-            metadata: base.metadata, dates: .init(financialDate: base.day),
+            metadata: base.metadata, dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [part], movements: [move]))
         let context = try FinancialCalculationContext(basis: base.basis, cutoff: base.day, reportingCurrency: .eur)
         let source = try FinancialLedgerRead(

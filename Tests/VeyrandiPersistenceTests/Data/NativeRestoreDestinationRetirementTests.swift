@@ -15,7 +15,7 @@ struct NativeRestoreDestinationRetirementTests {
         let original = try #require(accepted.receipt.destinations.first?.book)
         let repository = try SwiftDataLedgerRepository(
             storeURL: original.ledgerURL(in: fixture.disk.directory), spaceID: original.spaceID,
-            localOwner: fixture.owner)
+            localOwner: fixture.owner, clock: Date.init)
         let source = try await repository.read(spaceID: original.spaceID)
         let deletion = try await registry.prepareDeletion(
             source: source.basis, replacementSpaceID: fixture.source.basis.spaceID)

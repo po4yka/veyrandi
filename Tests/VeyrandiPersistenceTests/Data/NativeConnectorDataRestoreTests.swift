@@ -20,7 +20,7 @@ struct NativeConnectorDataRestoreTests {
             additional, expectedBasis: initial.basis, at: fixture.instant
         ).read
         let adapter = try ConnectorTestAdapter(id: "one")
-        let host = NativeConnectorHost(registry: try .init(adapters: [adapter]), store: fixture.connectors)
+        let host = NativeConnectorHost(registry: try .init(adapters: [adapter]), store: fixture.connectors, clock: Date.init)
         let pending = try await host.prepareAuthorization(
             selection: .init(connectorID: "one", region: "GE", scopes: [.accounts, .balances]), source: source,
             identity: .init(operationID: UUID(), connectionID: UUID(), attemptID: UUID()))
@@ -160,7 +160,7 @@ struct NativeConnectorDataRestoreTests {
             try await fixture.connectors.provenance(expectedBasis: source.basis)
         }
         #expect(throws: (any Error).self) {
-            try SwiftDataConnectorStore(storeURL: url, ledger: fixture.disk.repository, spaceID: fixture.space)
+            try SwiftDataConnectorStore(storeURL: url, ledger: fixture.disk.repository, spaceID: fixture.space, options: .init(clock: Date.init))
         }
     }
 }

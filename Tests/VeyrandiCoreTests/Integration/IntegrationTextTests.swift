@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -96,7 +97,7 @@ struct IntegrationTextTests {
     @Test("A provider reference rejects blank text and is stored trimmed", arguments: blank)
     func providerReference(_ text: String) throws {
         let spaceID = SpaceID()
-        let metadata = try RecordMetadata(spaceID: spaceID)
+        let metadata = try RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let intent = ScopedReference<ActionIntent>(spaceID: spaceID, id: .init())
         #expect(throws: DomainValidationError.self) {
             try AuthorizationResult(

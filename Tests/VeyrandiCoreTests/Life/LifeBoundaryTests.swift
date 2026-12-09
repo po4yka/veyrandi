@@ -4,7 +4,7 @@ import VeyrandiCore
 
 struct LifeBoundaryTests {
     @Test func billSettlementAmountNeedsEntryPrecision() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let share = ScopedReference<BillShare>(spaceID: metadata.spaceID, id: EntityID())
         let day = try FinancialDate(year: 2026, month: 10, day: 3)
         #expect(throws: DomainValidationError.precisionLoss) {
@@ -16,7 +16,7 @@ struct LifeBoundaryTests {
     }
 
     @Test func snapshotRetainsRevisionsValuesAndMissingCoverage() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let pointer = EntityPointer(ScopedReference<AccountUnit>(spaceID: metadata.spaceID, id: EntityID()))
         let input = CalculationInputRevision(
             reference: pointer, revision: Revision(2),
@@ -33,9 +33,9 @@ struct LifeBoundaryTests {
             storeGeneration: .initial, accessRevision: AccessRevision(spaceID: metadata.spaceID, generation: .initial))
         let resolved = try ResolvedCalculationInput(
             record: input,
-            metadata: RecordMetadata(spaceID: metadata.spaceID, revision: input.revision), readBasis: read,
+            metadata: RecordMetadata(spaceID: metadata.spaceID, revision: input.revision, createdAt: Date(timeIntervalSince1970: 0)), readBasis: read,
             details: CalculationInputDetails(
-                dates: DateRoles(financialDate: day),
+                dates: DateRoles(financialDate: day, recordedAt: Date(timeIntervalSince1970: 0)),
                 disclosure: CalculationDisclosure(domains: [.accounts])))
         let basis = try CalculationBasis(query: query, readBasis: read, inputs: [resolved])
         let sum = try CalculationStepID("sum")
@@ -75,7 +75,7 @@ struct LifeBoundaryTests {
     }
 
     @Test func contextSharesCannotDuplicateApportionedTotals() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let event = ScopedReference<LedgerEvent>(spaceID: metadata.spaceID, id: EntityID())
         let first = try ContextLink(
             metadata: metadata, context: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
@@ -108,7 +108,7 @@ struct LifeBoundaryTests {
     }
 
     @Test func habitSavingsAndWarrantyDoNotCreateActualMoney() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
         let avoided = try HabitOccurrence(
             metadata: metadata, rule: ScopedReference(spaceID: metadata.spaceID, id: EntityID()), slot: date,

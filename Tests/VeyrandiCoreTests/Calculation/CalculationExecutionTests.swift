@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import VeyrandiCore
@@ -22,18 +23,18 @@ struct CalculationExecutionTests {
                     id: divided, operation: .divideByScalar(.input(key), .literal(.quantity(scalar)))),
             ], output: .step(rounded))
         let evaluation = try CalculationEvaluator.execute(
-            program: program, basis: basis, currentReadBasis: fixture.readBasis)
+            program: program, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
         #expect(evaluation.trace.map(\.instruction.id) == [divided, rounded])
         let expected = try ExactDecimal("3.33")
         #expect(evaluation.trace[1].quantization?.value == expected)
         #expect(evaluation.trace[1].quantization?.basis.canonicalDenominator == "3")
         let snapshot = try evaluation.makeSnapshot(
-            metadata: RecordMetadata(spaceID: fixture.space), currentReadBasis: fixture.readBasis)
+            metadata: RecordMetadata(spaceID: fixture.space, createdAt: Date(timeIntervalSince1970: 0)), currentReadBasis: fixture.readBasis)
         #expect(snapshot.basis == basis)
         #expect(snapshot.output == evaluation.output)
         #expect(throws: DomainValidationError.conflict) {
             try evaluation.makeSnapshot(
-                metadata: RecordMetadata(spaceID: fixture.space),
+                metadata: RecordMetadata(spaceID: fixture.space, createdAt: Date(timeIntervalSince1970: 0)),
                 currentReadBasis: fixture.read(storeGeneration: Revision(1)))
         }
     }
@@ -47,7 +48,7 @@ struct CalculationExecutionTests {
             formula: "constant", instructions: [],
             output: .literal(.quantity(ExactQuantity(value: .one, unit: .scalar))))
         let evaluation = try CalculationEvaluator.execute(
-            program: program, basis: basis, currentReadBasis: fixture.readBasis)
+            program: program, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
         if case .unavailable = evaluation.result.coverage {
         } else {
             Issue.record("missing selection was marked complete")
@@ -94,7 +95,7 @@ struct CalculationExecutionTests {
                 CalculationInstruction(id: step, operation: .sum([.input(key)], unit: .money(.eur), policy: .strict))
             ], output: .step(step))
         let evaluation = try CalculationEvaluator.execute(
-            program: program, basis: basis, currentReadBasis: fixture.readBasis)
+            program: program, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
         #expect(evaluation.output == .missing([.missingField(key, reason: "not supplied")]))
         if case .unavailable = evaluation.result.coverage {} else { Issue.record("missing field was not unavailable") }
         for step in evaluation.trace {
@@ -145,7 +146,7 @@ struct CalculationExecutionTests {
                 CalculationInstruction(id: step, operation: .sum(operands, unit: .money(.eur), policy: policy))
             ], output: .step(step))
         let evaluation = try CalculationEvaluator.execute(
-            program: program, basis: basis, currentReadBasis: fixture.readBasis)
+            program: program, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
         switch policy {
         case .strict:
             #expect(evaluation.output.missing.count == 500)

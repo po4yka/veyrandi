@@ -22,7 +22,7 @@ struct CategoryColorTests {
 
     @Test func aRemovedCategoryDoesNotHoldItsColor() throws {
         let space = SpaceID()
-        let housing = try Category(metadata: RecordMetadata(spaceID: space), name: "Rent", color: .housing)
+        let housing = try Category(metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), name: "Rent", color: .housing)
         let instant = Date(timeIntervalSince1970: 0)
         let removed = try Category(
             metadata: RecordMetadata(spaceID: space, createdAt: instant, state: .trashed(removedAt: instant)),

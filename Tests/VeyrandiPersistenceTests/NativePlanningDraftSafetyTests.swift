@@ -80,7 +80,7 @@ private struct PlanningDraftFixture {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         url = folder.appending(path: "planning.store")
         ledger = try SwiftDataLedgerRepository(
-            storeURL: folder.appending(path: "ledger.store"), spaceID: base.space, localOwner: base.owner)
+            storeURL: folder.appending(path: "ledger.store"), spaceID: base.space, localOwner: base.owner, clock: Date.init)
         source = try await ledger.read(spaceID: base.space)
         let input = NativeBudgetInput(spaceID: base.space, anchor: base.day, horizonEnd: base.day)
         raw = try NativePlanningDraft(

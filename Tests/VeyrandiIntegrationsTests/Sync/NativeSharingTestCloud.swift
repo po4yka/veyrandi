@@ -253,7 +253,7 @@ struct SharingDevice {
                     id: deviceID, name: "Synthetic device",
                     participant: { [service] in
                         try await service.currentParticipantID(spaceID: space)
-                    })))
+                    })), now: Date.init)
     }
 
     func commit(_ operations: [LedgerCommandOperation], at instant: Date) async throws {

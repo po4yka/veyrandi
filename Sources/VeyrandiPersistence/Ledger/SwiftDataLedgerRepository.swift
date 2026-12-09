@@ -28,7 +28,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         storageAllowsSave: Bool = true,
         commitObserver: (@Sendable (LedgerCommitStage) throws -> Void)? = nil,
         access: (any NativeSpaceAccessStore)? = nil, attachmentsURL: URL? = nil, syncRoot: URL? = nil,
-        clock: @escaping @Sendable () -> Date = Date.init
+        clock: @escaping @Sendable () -> Date
     ) throws {
         self.spaceID = spaceID
         self.storeURL = storeURL.standardizedFileURL.resolvingSymlinksInPath()

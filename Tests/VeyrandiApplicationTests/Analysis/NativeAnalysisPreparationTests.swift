@@ -8,7 +8,7 @@ struct NativeAnalysisPreparationTests {
         let fixture = try AnalysisPreparationFixture()
         let model = PreparationModel()
         let service = NativeAnalysisService(
-            repository: PreparationRepository(fixture.read), model: model, history: PreparationHistory())
+            repository: PreparationRepository(fixture.read), model: model, history: PreparationHistory(), now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         #expect(prepared.source == fixture.read.basis)
         #expect(prepared.facts.count == 1)

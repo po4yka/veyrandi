@@ -63,7 +63,7 @@ struct FinancialCalculationContextTests {
 
     @Test func aCaptureRejectsMetadataFromAnotherSpace() throws {
         let reference = ScopedReference<LedgerEvent>(spaceID: fixture.space, id: EntityID())
-        let foreign = try RecordMetadata(spaceID: SpaceID())
+        let foreign = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         #expect(throws: DomainValidationError.scopeMismatch) {
             try FinancialInputCapture.record(reference, metadata: foreign)
         }
@@ -71,7 +71,7 @@ struct FinancialCalculationContextTests {
 
     @Test func aCaptureKeepsMatchingActiveAndTrashedRecords() throws {
         let reference = ScopedReference<LedgerEvent>(spaceID: fixture.space, id: EntityID())
-        let active = try RecordMetadata(spaceID: fixture.space)
+        let active = try RecordMetadata(spaceID: fixture.space, createdAt: Date(timeIntervalSince1970: 0))
         let trashed = try RecordMetadata.fixture(
             spaceID: fixture.space, createdAt: Date(timeIntervalSince1970: 0),
             state: .trashed(removedAt: Date(timeIntervalSince1970: 10)))

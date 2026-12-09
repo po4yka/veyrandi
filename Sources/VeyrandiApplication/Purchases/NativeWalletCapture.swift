@@ -90,7 +90,9 @@ public struct NativeWalletInboxEntry: Codable, Hashable, Sendable {
 public struct NativeWalletInbox: Sendable {
     private let files: NativeCaptureEntryFiles<NativeWalletInboxEntry>
 
-    public init(directory: URL) { files = .init(directory: directory, stage: "wallet inbox read") }
+    public init(directory: URL, now: @escaping @Sendable () -> Date) {
+        files = .init(directory: directory, stage: "wallet inbox read", now: now)
+    }
 
     public func append(_ entry: NativeWalletInboxEntry) throws { try files.append(entry) }
 

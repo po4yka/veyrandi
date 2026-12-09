@@ -7,7 +7,7 @@ struct AnalysisProposalTests {
     @Test("Proposal evidence cannot reference a different space")
     func proposalEvidenceScope() throws {
         let spaceID = SpaceID()
-        let metadata = try RecordMetadata(spaceID: spaceID)
+        let metadata = try RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0))
         #expect(throws: DomainValidationError.scopeMismatch) {
             try AnalysisProposal(
                 metadata: metadata, run: .init(spaceID: spaceID, id: .init()),
@@ -107,7 +107,7 @@ struct AnalysisProposalTests {
         evidence: [ScopedReference<SourceEvidence>]? = nil
     ) throws -> AnalysisProposal {
         try AnalysisProposal(
-            metadata: RecordMetadata(spaceID: spaceID), run: .init(spaceID: spaceID, id: run),
+            metadata: RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0)), run: .init(spaceID: spaceID, id: run),
             target: target ?? .event(.init(spaceID: spaceID, id: .init())),
             terms: .init(
                 expectedRevision: .initial, change: change,

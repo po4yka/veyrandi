@@ -60,7 +60,7 @@ import Testing
             let handle = UUID()
             let keys = NativeAIMemoryKeys()
             await keys.save(live.key, for: live.provider, handle: handle)
-            let client = try NativeAIClient.live(keys: keys)
+            let client = try NativeAIClient.live(keys: keys, now: Date.init)
             let selection = try await CloudAnalysisModel(service: client)
                 .converse(
                     NativeAILive.input(modelID: live.model, provider: live.provider, handle: handle),

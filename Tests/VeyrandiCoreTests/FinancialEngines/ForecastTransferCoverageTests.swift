@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -16,7 +17,7 @@ struct ForecastTransferCoverageTests {
         let credit = try AccountMovement(
             metadata: fixture.metadata, component: componentRef, unit: destination, amount: money)
         let event = try LedgerEvent(
-            metadata: fixture.metadata, dates: DateRoles(financialDate: tomorrow),
+            metadata: fixture.metadata, dates: DateRoles(financialDate: tomorrow, recordedAt: Date(timeIntervalSince1970: 0)),
             content: LedgerEventContent(components: [component], movements: [debit, credit]))
         let obligation = try Obligation(
             metadata: fixture.metadata, terms: ObligationTerms(direction: .payable, due: money, dueDate: tomorrow))
@@ -51,7 +52,7 @@ struct ForecastTransferCoverageTests {
                 records: records)
         }
         #expect(throws: DomainValidationError.missingReference("forecast unit account")) { try read(records) }
-        let foreign = try Account(metadata: RecordMetadata(spaceID: SpaceID()), name: "Foreign", type: .cash)
+        let foreign = try Account(metadata: RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0)), name: "Foreign", type: .cash)
         records.accounts = [fixture.account, foreign]
         #expect(throws: DomainValidationError.scopeMismatch) { try read(records) }
         records.accounts = [fixture.account, fixture.account]

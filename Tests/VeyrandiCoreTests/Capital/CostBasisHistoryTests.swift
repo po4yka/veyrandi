@@ -1,9 +1,10 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
 struct CostBasisHistoryTests {
     @Test func datedActualDisposalsDoNotApplyFutureRecords() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let position = try CapitalCalculationFixture.position(metadata)
         let ref = ScopedReference(spaceID: metadata.spaceID, id: position.id)
         let lot = try CostLot(
@@ -39,7 +40,7 @@ struct CostBasisHistoryTests {
         #expect(result.gaps.isEmpty)
     }
     @Test func reviewedConversionConservesExactLotBasis() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let position = try CapitalCalculationFixture.position(metadata)
         let ref = ScopedReference(spaceID: metadata.spaceID, id: position.id)
         let lot = try CostLot(
@@ -77,7 +78,7 @@ struct CostBasisHistoryTests {
 
 extension CostBasisHistoryTests {
     @Test func historicalDisposalBeforePositionAnchorRetainsExactOpeningRemainder() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let position = try AssetPosition(
             metadata: metadata,
             asset: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
@@ -106,7 +107,7 @@ extension CostBasisHistoryTests {
                 == (try ExactRational(numerator: ExactDecimal("100"), denominator: ExactDecimal("3"))))
     }
     @Test func emptyPositionHasKnownEmptyCostInventory() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let position = try CapitalCalculationFixture.position(metadata, quantity: "0", cost: nil)
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
@@ -120,7 +121,7 @@ extension CostBasisHistoryTests {
 
 extension CostBasisHistoryTests {
     @Test func quantityAdjustmentForAnotherPositionDoesNotChangeTheHistory() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let position = try CapitalCalculationFixture.position(metadata)
         let ref = ScopedReference(spaceID: metadata.spaceID, id: position.id)
         let lot = try CostLot(

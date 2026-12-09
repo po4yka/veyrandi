@@ -72,11 +72,11 @@ struct NativeAgentWriteReceiptTests {
         }
         let interrupted = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: owner,
-            commitObserver: { if $0 == .afterSaveBeforeAcknowledgement { throw CocoaError(.fileWriteUnknown) } })
+            commitObserver: { if $0 == .afterSaveBeforeAcknowledgement { throw CocoaError(.fileWriteUnknown) } }, clock: Date.init)
         let input = NativeAgentFixture.add(NativeAgentFixture.row("13", account: unit))
         let lost = try await NativeAgentFixture.call(server(interrupted), "add_records", input)
         #expect(lost.failure?["code"] == "unavailable")
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: owner)
+        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: owner, clock: Date.init)
         let recovered = try #require(try await NativeAgentFixture.call(server(reopened), "add_records", input).value)
         #expect(recovered["status"] == "replayed")
         let current = try await fixture.records(fixture.writer())

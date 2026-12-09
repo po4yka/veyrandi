@@ -27,7 +27,7 @@ struct ObligationCalendarLifecycleTests {
     }
 
     @Test func sharedAnchorKeepsPhaseAcrossTermsRevisions() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let first = try FinancialDateRange(start: day(2024, 1, 1), end: day(2024, 1, 31))
         let second = try FinancialDateRange(start: day(2024, 2, 1), end: day(2024, 2, 29))
         let (rule, terms) = try rule(metadata: metadata, schedule: .interval(days: 10), ranges: [first, second])
@@ -94,7 +94,7 @@ struct ObligationCalendarLifecycleTests {
             slot: slot, terms: try ObligationTerms(direction: .payable, due: due, dueDate: slot.dueDate),
             metadata: metadata ?? rule.metadata,
             candidate: DraftCandidate(
-                purpose: .expense, amount: due, dates: try DateRoles(financialDate: slot.dueDate)),
+                purpose: .expense, amount: due, dates: try DateRoles(financialDate: slot.dueDate, recordedAt: Date(timeIntervalSince1970: 0))),
             identities: CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID()),
             expectedOccurrenceRevision: expectedOccurrenceRevision)
     }

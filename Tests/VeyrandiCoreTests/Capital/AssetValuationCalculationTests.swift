@@ -4,7 +4,7 @@ import VeyrandiCore
 
 struct AssetValuationCalculationTests {
     @Test func unknownOpeningCostRetainsCoverageGap() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let position = try CapitalCalculationFixture.position(metadata, cost: nil)
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
@@ -16,7 +16,7 @@ struct AssetValuationCalculationTests {
         #expect(!result.gaps.isEmpty)
     }
     @Test func allocationRejectsDuplicatePositionValuation() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let position = try CapitalCalculationFixture.position(metadata)
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
@@ -49,7 +49,7 @@ struct AssetValuationCalculationTests {
 
 extension AssetValuationCalculationTests {
     @Test func splitAndOwnedValueKeepTheirSeparateMeaning() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let asset = ScopedReference<Asset>(spaceID: metadata.spaceID, id: EntityID())
         let position = try AssetPosition(
             metadata: metadata, asset: asset,
@@ -83,7 +83,7 @@ extension AssetValuationCalculationTests {
         #expect(value.value?.quote == quote)
     }
     @Test func staleProviderPriceIsUnavailable() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let position = try CapitalCalculationFixture.position(metadata)
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
@@ -110,7 +110,7 @@ extension AssetValuationCalculationTests {
 
 extension AssetValuationCalculationTests {
     @Test func knownAcquisitionIntoEmptyPositionDoesNotInventUnknownBasis() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let position = try CapitalCalculationFixture.position(metadata, quantity: "0", cost: nil)
         let movement = try AssetMovement(
             metadata: metadata,
@@ -132,7 +132,7 @@ extension AssetValuationCalculationTests {
 
 extension AssetValuationCalculationTests {
     @Test func allocationRetainsValuationInputsAndRequiresTheSameExchangePolicy() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let position = try CapitalCalculationFixture.position(metadata)
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))

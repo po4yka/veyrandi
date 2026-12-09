@@ -22,7 +22,7 @@ import VeyrandiCore
                 metadata: base.metadata, component: .init(spaceID: base.metadata.spaceID, id: component.id),
                 unit: base.unit, amount: purpose == .refund ? money : money.negated())
             return try LedgerEvent(
-                metadata: base.metadata, dates: .init(financialDate: base.day),
+                metadata: base.metadata, dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(
                     components: [component], movements: [movement],
                     annotations: .init(excludedFromReports: excluded, place: place)))

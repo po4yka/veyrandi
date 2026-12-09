@@ -43,7 +43,7 @@ struct NativeLocalDataRegistryTests {
         #expect(restoredDescriptor.spaceID != source.basis.spaceID)
         let restoredRepository = try SwiftDataLedgerRepository(
             storeURL: restoredDescriptor.ledgerURL(in: fixture.directory),
-            spaceID: restoredDescriptor.spaceID, localOwner: owner)
+            spaceID: restoredDescriptor.spaceID, localOwner: owner, clock: Date.init)
         let restoredRead = try await restoredRepository.read(spaceID: restoredDescriptor.spaceID)
         #expect(restoredRead.basis.storeID == restoredDescriptor.storeID)
         #expect(accepted.receipt.destinations == review.destinations)

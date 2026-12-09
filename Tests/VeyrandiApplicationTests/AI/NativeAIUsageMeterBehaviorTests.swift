@@ -91,7 +91,7 @@ struct NativeAIMeteredServiceBehaviorTests {
     @Test func planUsageDoesNotCreateAnAPICharge() async throws {
         let store = MeterStore()
         let base = BaseService(usage: .init(inputTokens: 10, outputTokens: 4))
-        let service = NativeAIMeteredService(base, store: store)
+        let service = NativeAIMeteredService(base, store: store, now: Date.init)
         let result = try await service.generate(request, provider: .chatGPTPlan)
         #expect(result.usage?.inputTokens == 10)
         #expect(result.usage?.chargeUSD == nil)

@@ -11,7 +11,7 @@ struct NativeConnectorDataCaptureBoundaryTests {
         defer { fixture.dispose() }
         let source = try await fixture.disk.repository.read(spaceID: fixture.space)
         let host = NativeConnectorHost(
-            registry: try .init(adapters: [ConnectorTestAdapter(id: "one")]), store: fixture.connectors)
+            registry: try .init(adapters: [ConnectorTestAdapter(id: "one")]), store: fixture.connectors, clock: Date.init)
         let pending = try await host.prepareAuthorization(
             selection: .init(connectorID: "one", region: "GE", scopes: [.accounts, .balances]), source: source,
             identity: .init(operationID: UUID(), connectionID: UUID(), attemptID: UUID()))

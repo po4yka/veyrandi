@@ -8,7 +8,7 @@ struct PortfolioAllocationTests {
     let context: FinancialCalculationContext
 
     init() throws {
-        metadata = try RecordMetadata(spaceID: SpaceID())
+        metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         context = try CapitalCalculationFixture.context(metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
     }
 

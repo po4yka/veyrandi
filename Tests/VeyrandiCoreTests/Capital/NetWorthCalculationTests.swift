@@ -1,9 +1,10 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
 struct NetWorthCalculationTests {
     @Test func excessiveEconomicInputFailsInsteadOfPartialTotal() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date())
         let positions = try (0..<4097).map { index in
@@ -19,7 +20,7 @@ struct NetWorthCalculationTests {
 
 extension NetWorthCalculationTests {
     @Test func linkedLiabilityCountsOnceAndMissingValueStaysUnknown() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date())
         let positions = try [
@@ -55,7 +56,7 @@ extension NetWorthCalculationTests {
 
 extension NetWorthCalculationTests {
     @Test func identityResolvedByOneRepresentationIsNotMissing() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date())
         let positions = try [

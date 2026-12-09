@@ -135,7 +135,7 @@ private struct AnsweringService: NativeAIService {
 struct NativeAIMeteredServiceTests {
     @Test func eachAnswerIsPricedAndRecorded() async throws {
         let store = UsageStore()
-        let service = NativeAIMeteredService(AnsweringService(), store: store)
+        let service = NativeAIMeteredService(AnsweringService(), store: store, now: Date.init)
         let response = try await service.generate(
             .init(
                 model: "gpt-6.1-terra", instructions: "", input: "", schemaName: "s",

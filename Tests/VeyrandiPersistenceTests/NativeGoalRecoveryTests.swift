@@ -25,12 +25,12 @@ struct NativeGoalRecoveryTests {
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner,
             commitObserver: { stage in
                 if stage == .afterSaveBeforeAcknowledgement { throw GoalAcknowledgement.lost }
-            })
+            }, clock: Date.init)
         let initialBasis = try await interrupted.read(spaceID: fixture.space).basis
         await #expect(throws: GoalAcknowledgement.self) {
             try await interrupted.commit(command, expectedBasis: initialBasis, at: fixture.instant)
         }
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let accepted = try await reopened.commit(
             command, expectedBasis: initialBasis, at: fixture.instant.addingTimeInterval(1))
         #expect(accepted.application.replayed)
@@ -52,7 +52,7 @@ struct NativeGoalRecoveryTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("goal.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let before = try await writer.read(spaceID: fixture.space)
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
         let target = try FundingTarget(
@@ -60,7 +60,7 @@ struct NativeGoalRecoveryTests {
         let goal = try SavingsGoal(metadata: metadata, target: .init(spaceID: fixture.space, id: target.id))
         let create = try fixture.command("create", [.fundingTarget(target), .goal(goal)])
         let blocked = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false, clock: Date.init)
         await #expect(throws: (any Error).self) {
             try await blocked.commit(create, expectedBasis: before.basis, at: fixture.instant)
         }

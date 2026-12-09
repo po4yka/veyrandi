@@ -1,10 +1,11 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
 struct FundingContributionEdgeTests {
     @Test func completedTargetNeedsNoContributionAfterItsDeadline() throws {
         let today = try FinancialDate(year: 2026, month: 10, day: 1)
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let money = try Money("100", currency: .usd)
         let definition = try FundingDefinition(
             purpose: .goal, target: money, policy: .amountByDate(today.adding(days: -1)))

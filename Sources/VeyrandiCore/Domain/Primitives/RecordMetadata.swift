@@ -26,7 +26,7 @@ public struct RecordMetadata: Hashable, Sendable {
     public let state: LifecycleState
 
     public init(
-        spaceID: SpaceID, revision: Revision = .initial, createdAt: Date = Date(),
+        spaceID: SpaceID, revision: Revision = .initial, createdAt: Date,
         updatedAt: Date? = nil, state: LifecycleState = .active
     ) throws {
         let update = updatedAt ?? createdAt

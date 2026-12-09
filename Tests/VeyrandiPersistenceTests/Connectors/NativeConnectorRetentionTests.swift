@@ -10,7 +10,7 @@ struct NativeConnectorRetentionTests {
         connectorID: "one", region: "GE", scopes: [.accounts, .balances])
 
     private func host(_ store: SwiftDataConnectorStore) throws -> NativeConnectorHost {
-        NativeConnectorHost(registry: try .init(adapters: [ConnectorTestAdapter(id: "one")]), store: store)
+        NativeConnectorHost(registry: try .init(adapters: [ConnectorTestAdapter(id: "one")]), store: store, clock: Date.init)
     }
 
     @Test("After a sync rebuild the connections stay readable as evidence, and a grant does not continue")
@@ -29,7 +29,7 @@ struct NativeConnectorRetentionTests {
 
         let other = try SwiftDataLedgerRepository(
             storeURL: fixture.folder.appending(path: "other-device.sqlite"), spaceID: base.space,
-            localOwner: base.owner)
+            localOwner: base.owner, clock: Date.init)
         let earlier = base.instant.addingTimeInterval(-10)
         let account = try Account(
             metadata: .init(spaceID: base.space, createdAt: earlier), name: "Earlier account", type: .cash)
@@ -85,7 +85,7 @@ struct NativeConnectorRetentionTests {
     func receiptsAboveTheLimitLeaveTheStore() async throws {
         let fixture = try await ConnectorFixture()
         defer { fixture.dispose() }
-        var options = NativeConnectorStoreOptions()
+        var options = NativeConnectorStoreOptions(clock: Date.init)
         options.receiptLimit = 3
         let store = try SwiftDataConnectorStore(
             storeURL: fixture.storeURL, ledger: fixture.ledger, spaceID: fixture.base.space, options: options)

@@ -14,13 +14,13 @@ struct NativeLedgerRecoveryTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("ledger.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         _ = try await writer.commit(
             fixture.setup(), expectedBasis: try await writer.read(spaceID: fixture.space).basis,
             at: fixture.instant)
         let before = try await writer.read(spaceID: fixture.space).ledger
         let failing = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false, clock: Date.init)
         let command = try fixture.command("transfer", [.event(fixture.transfer())])
         let reviewedBasis = try await writer.read(spaceID: fixture.space).basis
         await #expect(throws: (any Error).self) {
@@ -38,7 +38,7 @@ struct NativeLedgerRecoveryTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("ledger.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         _ = try await writer.commit(
             fixture.setup(), expectedBasis: try await writer.read(spaceID: fixture.space).basis,
             at: fixture.instant)
@@ -47,7 +47,7 @@ struct NativeLedgerRecoveryTests {
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner,
             commitObserver: { stage in
                 if stage == .beforeSave { throw InjectedLedgerFailure.beforeSave }
-            })
+            }, clock: Date.init)
         let command = try fixture.command("transfer", [.event(fixture.transfer())])
         let reviewedBasis = try await writer.read(spaceID: fixture.space).basis
         await #expect(throws: InjectedLedgerFailure.self) {
@@ -68,7 +68,7 @@ struct NativeLedgerRecoveryTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("ledger.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         _ = try await writer.commit(
             fixture.setup(), expectedBasis: try await writer.read(spaceID: fixture.space).basis,
             at: fixture.instant)
@@ -76,7 +76,7 @@ struct NativeLedgerRecoveryTests {
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner,
             commitObserver: { stage in
                 if stage == .afterSaveBeforeAcknowledgement { throw InjectedLedgerFailure.acknowledgement }
-            })
+            }, clock: Date.init)
         let command = try fixture.command("transfer", [.event(fixture.transfer())])
         let reviewedBasis = try await writer.read(spaceID: fixture.space).basis
         await #expect(throws: InjectedLedgerFailure.self) {
@@ -84,7 +84,7 @@ struct NativeLedgerRecoveryTests {
                 command, expectedBasis: reviewedBasis,
                 at: fixture.instant)
         }
-        let restarted = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let restarted = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let result = try await restarted.commit(
             command, expectedBasis: reviewedBasis,
             at: fixture.instant.addingTimeInterval(1))
@@ -103,7 +103,7 @@ struct NativeLedgerRecoveryTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let repository = try SwiftDataLedgerRepository(
             storeURL: folder.appendingPathComponent("ledger.store"), spaceID: fixture.space, localOwner: fixture.owner,
-            allowsWrites: false)
+            allowsWrites: false, clock: Date.init)
         await #expect(throws: LedgerPersistenceError.readOnly) {
             try await repository.commit(
                 fixture.setup(),
@@ -121,12 +121,12 @@ struct NativeLedgerRecoveryTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("ledger.store")
         let denied = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, allowsWrites: false)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, allowsWrites: false, clock: Date.init)
         let deniedStore = try await denied.read(spaceID: fixture.space).basis.storeID
         let unsaved = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false, clock: Date.init)
         let unsavedStore = try await unsaved.read(spaceID: fixture.space).basis.storeID
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let accepted = try await writer.read(spaceID: fixture.space).basis.storeID
         #expect(accepted != deniedStore)
         #expect(accepted != unsavedStore)

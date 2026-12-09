@@ -1,10 +1,11 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
 @Suite struct ResidualEntryPrecisionTests {
     private func records(_ amount: Money) throws -> [(name: String, make: @Sendable () throws -> Void)] {
         let day = try FinancialDate(year: 2026, month: 10, day: 3)
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let reference = ScopedReference<EventComponent>(spaceID: metadata.spaceID, id: EntityID())
         let participant = ScopedReference<BillParticipant>(spaceID: metadata.spaceID, id: EntityID())
         let exact = try Money("100.00", currency: amount.currency)

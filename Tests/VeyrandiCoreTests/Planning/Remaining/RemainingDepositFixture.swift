@@ -1,3 +1,4 @@
+import Foundation
 import VeyrandiCore
 
 struct RemainingDepositFixture {
@@ -11,7 +12,7 @@ struct RemainingDepositFixture {
             component: .init(spaceID: plan.finance.metadata.spaceID, id: part.id), unit: plan.finance.unit,
             amount: Self.movementAmount(purpose, money))
         return try LedgerEvent(
-            metadata: plan.finance.metadata, dates: .init(financialDate: day ?? plan.finance.day),
+            metadata: plan.finance.metadata, dates: .init(financialDate: day ?? plan.finance.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [part], movements: [movement]))
     }
     private static func movementAmount(_ purpose: ComponentPurpose, _ money: Money) throws -> Money {

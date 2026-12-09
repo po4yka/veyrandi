@@ -1,7 +1,7 @@
 public import Foundation
 public import VeyrandiApplication
 
-actor ChatGPTPlanSession: ChatGPTPlanConnecting {
+actor ChatGPTPlanSession {
     private let transport: any SecureHTTPTransport
     private let vault: any ChatGPTPlanStorage
     private var refreshTask: Task<ChatGPTPlanRecord, any Error>?
@@ -31,8 +31,9 @@ actor ChatGPTPlanSession: ChatGPTPlanConnecting {
         return host
     }
 
-    func authorize(switchAccount: Bool, open: @escaping @MainActor @Sendable (URL) -> Void) async throws
-        -> ChatGPTPlanAccount
+    func authorize(
+        switchAccount: Bool, now: @escaping @Sendable () -> Date, open: @escaping @MainActor @Sendable (URL) -> Void
+    ) async throws -> ChatGPTPlanAccount
     {
         let attempt = UUID()
         pending = attempt
@@ -61,12 +62,12 @@ actor ChatGPTPlanSession: ChatGPTPlanConnecting {
             url.queryItems = form.map { URLQueryItem(name: $0.key, value: $0.value) }
             if let url = url.url { await open(url) }
         }
-        return try await finish(callback, attempt: attempt, saved: saved, nonce: nonce, verifier: verifier)
+        return try await finish(callback, attempt: attempt, saved: saved, nonce: nonce, verifier: verifier, now: now)
     }
 
     private func finish(
         _ callback: URL, attempt: UUID, saved: ChatGPTPlanRecord?, nonce: String,
-        verifier: String
+        verifier: String, now: @Sendable () -> Date
     ) async throws -> ChatGPTPlanAccount {
         try Task.checkCancellation()
         guard var redirect = URLComponents(url: callback, resolvingAgainstBaseURL: false),
@@ -93,7 +94,7 @@ actor ChatGPTPlanSession: ChatGPTPlanConnecting {
         }
         let jwks = try await transport.send(.init(url: keysURL))
         guard jwks.status == 200 else { throw NativeAIFailure.signInFailed }
-        let claims = try ChatGPTPlanIdentity.verify(id, client: client, nonce: nonce, keys: jwks.data, now: Date())
+        let claims = try ChatGPTPlanIdentity.verify(id, client: client, nonce: nonce, keys: jwks.data, now: now())
         guard saved == nil || saved?.subject == claims.sub, attempt == pending else {
             throw NativeAIFailure.routeChanged
         }
@@ -102,20 +103,20 @@ actor ChatGPTPlanSession: ChatGPTPlanConnecting {
             handle: UUID(), client: client, subject: claims.sub,
             label: claims.email ?? "ChatGPT", access: reply.accessToken,
             refresh: reply.refreshToken ?? "", idToken: id, scopes: scopes.components(separatedBy: " "),
-            expiry: Date().addingTimeInterval(reply.expiresIn))
+            expiry: now().addingTimeInterval(reply.expiresIn))
         try vault.save(try JSONEncoder().encode(value), as: "session")
         return value.account
     }
 
-    func token(expected: UUID?) async throws -> NativeAIStoredKey {
+    func token(expected: UUID?, now: @escaping @Sendable () -> Date) async throws -> NativeAIStoredKey {
         guard let current = try record(), current.account.permitsUsage else { throw NativeAIFailure.permissionDenied }
         guard expected == nil || expected == current.handle else { throw NativeAIFailure.routeChanged }
-        if current.expiry.timeIntervalSinceNow > 90 { return (current.handle, current.access) }
+        if current.expiry.timeIntervalSince(now()) > 90 { return (current.handle, current.access) }
         let task: Task<ChatGPTPlanRecord, any Error>
         if let refreshTask {
             task = refreshTask
         } else {
-            task = Task { try await self.renew(current) }
+            task = Task { try await self.renew(current, now: now) }
             refreshTask = task
         }
         let renewed = try await task.value
@@ -125,7 +126,7 @@ actor ChatGPTPlanSession: ChatGPTPlanConnecting {
         return (renewed.handle, renewed.access)
     }
 
-    private func renew(_ current: ChatGPTPlanRecord) async throws -> ChatGPTPlanRecord {
+    private func renew(_ current: ChatGPTPlanRecord, now: @Sendable () -> Date) async throws -> ChatGPTPlanRecord {
         defer { refreshTask = nil }
         guard !current.refresh.isEmpty else { throw NativeAIFailure.keyRejected }
         let reply: TokenReply
@@ -141,7 +142,7 @@ actor ChatGPTPlanSession: ChatGPTPlanConnecting {
         guard try record()?.handle == current.handle else { throw NativeAIFailure.routeChanged }
         var value = current
         value.access = reply.accessToken; value.refresh = reply.refreshToken ?? current.refresh
-        value.expiry = Date().addingTimeInterval(reply.expiresIn)
+        value.expiry = now().addingTimeInterval(reply.expiresIn)
         if let scopes = reply.scope { value.scopes = scopes.components(separatedBy: " ") }
         try vault.save(try JSONEncoder().encode(value), as: "session")
         return value
@@ -227,7 +228,7 @@ extension NativeAIClient: ChatGPTPlanConnecting {
     public func authorize(switchAccount: Bool, open: @escaping @MainActor @Sendable (URL) -> Void) async throws
         -> ChatGPTPlanAccount
     {
-        try await plan.authorize(switchAccount: switchAccount, open: open)
+        try await plan.authorize(switchAccount: switchAccount, now: now, open: open)
     }
 
     public func account() async throws -> ChatGPTPlanAccount? { try await plan.account() }

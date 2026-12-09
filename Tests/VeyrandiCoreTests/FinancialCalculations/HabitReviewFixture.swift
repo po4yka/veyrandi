@@ -1,3 +1,4 @@
+import Foundation
 import VeyrandiCore
 
 struct HabitReviewFixture {
@@ -68,7 +69,7 @@ struct HabitReviewFixture {
             metadata: base.metadata, component: .init(spaceID: space, id: component.id), unit: base.unit,
             amount: positive ? money : money.negated())
         return try .init(
-            metadata: base.metadata, dates: .init(financialDate: base.day),
+            metadata: base.metadata, dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement]))
     }
 

@@ -12,7 +12,7 @@ struct NativeSubscriptionRecoveryTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("subscription-recovery.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         _ = try await repository.commit(
             fixture.setup(), expectedBasis: repository.read(spaceID: fixture.space).basis, at: fixture.instant)
         let before = try await repository.read(spaceID: fixture.space)
@@ -23,7 +23,7 @@ struct NativeSubscriptionRecoveryTests {
             at: fixture.instant)
         let failing = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner,
-            commitObserver: { current in if current == stage { throw LedgerPersistenceError.invalidArchive } })
+            commitObserver: { current in if current == stage { throw LedgerPersistenceError.invalidArchive } }, clock: Date.init)
         await #expect(throws: LedgerPersistenceError.invalidArchive) {
             try await failing.commit(prepared.command, expectedBasis: prepared.expectedBasis, at: fixture.instant)
         }
@@ -41,7 +41,7 @@ struct NativeSubscriptionRecoveryTests {
         #expect(retry.read.ledger.events.isEmpty)
         let readonly = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner,
-            storageAllowsSave: false)
+            storageAllowsSave: false, clock: Date.init)
         let original = try #require(retry.read.ledger.planning.subscriptions.first)
         let proposed = try NativeSubscriptionEditing.lifecycle(original, action: .archive, at: fixture.instant)
         let archive = try NativeSubscriptionPreparation.prepare(

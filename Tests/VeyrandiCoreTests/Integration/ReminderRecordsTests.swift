@@ -26,7 +26,7 @@ struct ReminderTopicTests {
         topic: ReminderTopic, target: EntityPointer, in space: SpaceID
     ) throws -> ReminderDefinition {
         try ReminderDefinition(
-            metadata: RecordMetadata(spaceID: space), topic: topic, target: target,
+            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), topic: topic, target: target,
             schedule: .day(
                 FinancialDate(year: 2026, month: 10, day: 3), time: ReminderTimeOfDay(hour: 9, minute: 0),
                 timeZoneID: "UTC"))
@@ -103,7 +103,7 @@ struct ReminderDeliveryTests {
 
     private func definition(in space: SpaceID, enabled: Bool = true) throws -> ReminderDefinition {
         try ReminderDefinition(
-            metadata: RecordMetadata(spaceID: space), topic: .obligation,
+            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), topic: .obligation,
             target: EntityPointer(ScopedReference<Obligation>(spaceID: space, id: .init())),
             schedule: .day(day, time: nine, timeZoneID: "UTC"), enabled: enabled)
     }
@@ -113,7 +113,7 @@ struct ReminderDeliveryTests {
     ) throws -> ReminderDelivery {
         let space = space ?? definition.metadata.spaceID
         return try ReminderDelivery(
-            metadata: RecordMetadata(spaceID: space),
+            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)),
             reminder: .init(spaceID: space, id: definition.id), occurrence: occurrence, state: state,
             deliveredAt: state == .notified ? instant : nil)
     }
@@ -135,7 +135,7 @@ struct ReminderDeliveryTests {
         }
         let otherSpace = SpaceID()
         let foreign = try ReminderDelivery(
-            metadata: RecordMetadata(spaceID: otherSpace),
+            metadata: RecordMetadata(spaceID: otherSpace, createdAt: Date(timeIntervalSince1970: 0)),
             reminder: .init(spaceID: otherSpace, id: reminder.id), occurrence: occurrence, state: .scheduled)
         #expect(throws: DomainValidationError.scopeMismatch) { try foreign.validate(definition: reminder) }
     }
@@ -213,12 +213,12 @@ struct ReminderOccurrenceTests {
         let space = SpaceID()
         let nine = try ReminderTimeOfDay(hour: 9, minute: 0)
         let reminder = try ReminderDefinition(
-            metadata: RecordMetadata(spaceID: space), topic: .subscription,
+            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), topic: .subscription,
             target: EntityPointer(ScopedReference<Subscription>(spaceID: space, id: .init())),
             schedule: .day(day, time: nine, timeZoneID: "Europe/Berlin"))
         func delivery(_ occurrence: ReminderOccurrence) throws -> ReminderDelivery {
             try ReminderDelivery(
-                metadata: RecordMetadata(spaceID: space), reminder: .init(spaceID: space, id: reminder.id),
+                metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), reminder: .init(spaceID: space, id: reminder.id),
                 occurrence: occurrence, state: .scheduled)
         }
         try delivery(.init(date: day, time: nine)).validate(definition: reminder)
@@ -240,7 +240,7 @@ struct ReminderOccurrenceTests {
             _ reminder: ScopedReference<ReminderDefinition>, _ date: FinancialDate
         ) throws -> ReminderDelivery {
             try ReminderDelivery(
-                metadata: RecordMetadata(spaceID: space), reminder: reminder,
+                metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), reminder: reminder,
                 occurrence: .init(date: date, time: nine), state: .scheduled)
         }
         let first = try delivery(definition, day)

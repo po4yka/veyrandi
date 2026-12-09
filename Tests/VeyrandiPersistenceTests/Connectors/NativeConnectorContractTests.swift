@@ -13,7 +13,7 @@ struct NativeConnectorContractTests {
         ])
         #expect(registry.discovery(region: "GE", scopes: [.accounts, .balances]).map(\.id) == ["one", "two"])
         #expect(try NativeConnectorRegistry().discovery(region: "GE", scopes: [.accounts]).isEmpty)
-        let host = NativeConnectorHost(registry: registry, store: fixture.store)
+        let host = NativeConnectorHost(registry: registry, store: fixture.store, clock: Date.init)
         let pending = try await host.prepareAuthorization(
             selection: .init(connectorID: "one", region: "GE", scopes: [.accounts, .balances]), source: fixture.source,
             identity: .init(operationID: UUID(), connectionID: UUID(), attemptID: UUID()))
@@ -78,13 +78,15 @@ struct ConnectorFixture {
         folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         ledger = try .init(
-            storeURL: folder.appending(path: "ledger.sqlite"), spaceID: base.space, localOwner: base.owner)
+            storeURL: folder.appending(path: "ledger.sqlite"), spaceID: base.space, localOwner: base.owner, clock: Date.init)
         let initial = try await ledger.read(spaceID: base.space)
         source = try await ledger.commit(
             base.command("setup", [.account(base.source), .unit(base.sourceUnit), .opening(base.sourceOpening)]),
             expectedBasis: initial.basis, at: base.instant
         ).read
-        store = try .init(storeURL: folder.appending(path: "connections.sqlite"), ledger: ledger, spaceID: base.space)
+        store = try .init(
+            storeURL: folder.appending(path: "connections.sqlite"), ledger: ledger, spaceID: base.space,
+            options: .init(clock: Date.init))
     }
     func reopen(
         storageAllowsSave: Bool = true, observer: (@Sendable (LedgerCommitStage) throws -> Void)? = nil,

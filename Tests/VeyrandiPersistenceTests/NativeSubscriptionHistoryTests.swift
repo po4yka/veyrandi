@@ -11,7 +11,7 @@ struct NativeSubscriptionHistoryTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("subscription-history.sqlite")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         _ = try await repository.commit(
             fixture.setup(), expectedBasis: repository.read(spaceID: fixture.space).basis, at: fixture.instant)
         var read = try await save(
@@ -38,7 +38,7 @@ struct NativeSubscriptionHistoryTests {
             let proposed = try NativeSubscriptionEditing.lifecycle(owner, action: action, at: fixture.instant)
             read = try await save(proposed, original: owner, repository: repository, fixture: fixture)
             let reopened = try SwiftDataLedgerRepository(
-                storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+                storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
             #expect(try await reopened.read(spaceID: fixture.space) == read)
             owner = try #require(read.ledger.planning.subscriptions.first)
             #expect(owner.subscription.id == first.subscription.id)

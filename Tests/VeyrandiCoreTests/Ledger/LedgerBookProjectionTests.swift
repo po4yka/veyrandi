@@ -25,7 +25,7 @@ struct LedgerBookProjectionTests {
             metadata: fixture.metadata, component: .init(spaceID: fixture.metadata.spaceID, id: refundPart.id),
             unit: fixture.unit, amount: Money("5", currency: .eur))
         let refund = try LedgerEvent(
-            metadata: fixture.metadata, dates: .init(financialDate: day, bank: .init(booking: day)),
+            metadata: fixture.metadata, dates: .init(financialDate: day, bank: .init(booking: day), recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [refundPart], movements: [refundMove]))
         let book = try LedgerBook(
             spaceID: fixture.metadata.spaceID, accounts: [account], units: [fixture.unit], events: [event, refund])
@@ -78,7 +78,7 @@ extension LedgerBookProjectionTests {
         let book = try LedgerBook(
             spaceID: fixture.metadata.spaceID, accounts: [account], units: [fixture.unit], openings: [opening])
         let comparison = try book.reconcile(
-            unit: opening.accountUnit, asOf: day, statement: Money("80", currency: .eur))
+            unit: opening.accountUnit, asOf: day, statement: Money("80", currency: .eur), at: Date(timeIntervalSince1970: 0))
         #expect(comparison.basis.ledgerGeneration == book.generation)
         #expect(comparison.metadata.revision == .initial)
         let expense = try fixture.expense("5", date: day)
@@ -86,6 +86,6 @@ extension LedgerBookProjectionTests {
             identity: CommandIdentity(payloadDigest: "expense"), operations: [.event(expense)],
             authorDeviceID: UUID())
         let changed = try book.applying(command, at: Date(timeIntervalSince1970: 100)).book
-        #expect(throws: DomainValidationError.conflict) { try changed.reconciliationAdjustment(comparison) }
+        #expect(throws: DomainValidationError.conflict) { try changed.reconciliationAdjustment(comparison, at: Date(timeIntervalSince1970: 100)) }
     }
 }

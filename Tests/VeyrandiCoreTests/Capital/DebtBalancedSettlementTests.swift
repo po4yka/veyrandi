@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -80,7 +81,7 @@ struct DebtBalancedSettlementTests {
         direction: DebtDirection = .owed, claim: String, linked: Bool = true,
         reversed: Bool = false, wrongAnchor: Bool = false
     ) throws -> DebtCalculationInput {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let liability = try unit(metadata, name: "Linked", type: .credit)
         let other = try unit(metadata, name: "Other", type: .credit)
         let cash = try unit(metadata, name: "Cash", type: .bank)
@@ -102,7 +103,7 @@ struct DebtBalancedSettlementTests {
                 amount: positive ? money : money.negated())
         }
         let event = try LedgerEvent(
-            metadata: metadata, dates: DateRoles(financialDate: CapitalCalculationFixture.date(2)),
+            metadata: metadata, dates: DateRoles(financialDate: CapitalCalculationFixture.date(2), recordedAt: Date(timeIntervalSince1970: 0)),
             content: LedgerEventContent(components: [component], movements: movements))
         let settlement = try DebtSettlement(
             metadata: metadata, debt: ScopedReference(spaceID: metadata.spaceID, id: debt.id),

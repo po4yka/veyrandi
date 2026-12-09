@@ -102,7 +102,7 @@ extension NativeInvestmentPriceSubmissionTests {
     ) throws -> SwiftDataLedgerRepository {
         try .init(
             storeURL: fixture.root.appending(path: "ledger.sqlite"), spaceID: basis.spaceID,
-            localOwner: .init(id: basis.principal, displayName: "Synthetic submission owner"))
+            localOwner: .init(id: basis.principal, displayName: "Synthetic submission owner"), clock: Date.init)
     }
     func session(
         _ fixture: NativePlanningSubmissionFixture, repository: SwiftDataLedgerRepository,

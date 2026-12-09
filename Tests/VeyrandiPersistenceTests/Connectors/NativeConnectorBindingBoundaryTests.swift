@@ -8,7 +8,7 @@ struct NativeConnectorBindingBoundaryTests {
     @Test func unselectedAccountForeignUnitAndExpiredGrantDoNotBind() async throws {
         let fixture = try await ConnectorFixture(); defer { fixture.dispose() }
         let adapter = try ConnectorTestAdapter(id: "one")
-        let host = NativeConnectorHost(registry: try .init(adapters: [adapter]), store: fixture.store)
+        let host = NativeConnectorHost(registry: try .init(adapters: [adapter]), store: fixture.store, clock: Date.init)
         let pending = try await fixture.prepare(host: host)
         let authorized = try await host.finishAuthorization(
             pending: pending,
@@ -41,7 +41,7 @@ struct NativeConnectorBindingBoundaryTests {
     @Test func sourceCurrencyMustMatchExplicitLocalUnit() async throws {
         let fixture = try await ConnectorFixture(); defer { fixture.dispose() }
         let adapter = try CurrencyMismatchTestAdapter()
-        let host = NativeConnectorHost(registry: try .init(adapters: [adapter]), store: fixture.store)
+        let host = NativeConnectorHost(registry: try .init(adapters: [adapter]), store: fixture.store, clock: Date.init)
         let pending = try await fixture.prepare(host: host)
         let authorized = try await host.finishAuthorization(
             pending: pending,

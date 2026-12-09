@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -90,7 +91,7 @@ struct BudgetSpendingTests {
         scenario.events = [
             try scenario.fixture.expense("40"),
             try LedgerEvent(
-                metadata: scenario.fixture.metadata, dates: .init(financialDate: scenario.fixture.day),
+                metadata: scenario.fixture.metadata, dates: .init(financialDate: scenario.fixture.day, recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(components: [retained], movements: [neutral])),
         ]
         var selection = BudgetCalculationSelection()

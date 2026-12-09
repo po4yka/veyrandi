@@ -11,7 +11,7 @@ struct NativeAccountCorrectionRepositoryTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let fixture = try NativeLedgerFixture()
         let url = folder.appendingPathComponent("capital.store")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let initialBasis = try await repository.read(spaceID: fixture.space).basis
         let setup = try await repository.commit(fixture.setup(), expectedBasis: initialBasis, at: fixture.instant)
         let source = try NativeAccountCorrectionSource(
@@ -24,7 +24,7 @@ struct NativeAccountCorrectionRepositoryTests {
         let command = try NativeAccountCorrection().prepare(
             source: source, terms: terms, deviceID: fixture.device, at: fixture.instant)
         let denied = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false, clock: Date.init)
         await #expect(throws: (any Error).self) {
             try await denied.commit(command, expectedBasis: setup.read.basis, at: fixture.instant)
         }
@@ -32,7 +32,7 @@ struct NativeAccountCorrectionRepositoryTests {
         #expect(unchanged == setup.read)
         let accepted = try await repository.commit(
             command, expectedBasis: setup.read.basis, at: fixture.instant)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let actual = try await reopened.read(spaceID: fixture.space)
         #expect(actual == accepted.read)
         #expect(actual.ledger.units == setup.read.ledger.units)

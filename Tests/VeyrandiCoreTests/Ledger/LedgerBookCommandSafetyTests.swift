@@ -301,7 +301,7 @@ extension LedgerBookCommandSafetyTests {
         let trashed = scenario.removed.events[0]
         let drifted = try LedgerEvent(
             id: trashed.id, metadata: trashed.metadata,
-            dates: DateRoles(financialDate: scenario.fixture.day.adding(days: 1)), content: trashed.content)
+            dates: DateRoles(financialDate: scenario.fixture.day.adding(days: 1), recordedAt: Date(timeIntervalSince1970: 0)), content: trashed.content)
         let rebuilt = try LedgerBook(
             spaceID: scenario.removed.spaceID, generation: scenario.removed.generation,
             accounts: scenario.removed.accounts, units: scenario.removed.units, openings: scenario.removed.openings,

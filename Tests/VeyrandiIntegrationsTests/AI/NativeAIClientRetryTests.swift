@@ -17,7 +17,7 @@ private func client(_ responses: [SecureHTTPResponse]) -> (NativeAIClient, FXScr
     let queue = ResponseQueue(responses)
     let transport = FXScriptedTransport { _ in queue.next() }
     return (
-        NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"])) { _ in }, transport
+        NativeAIClient(transport: transport, keys: NativeAIMemoryKeys([.anthropic: "sk-ant-5678"]), now: Date.init) { _ in }, transport
     )
 }
 
@@ -30,7 +30,7 @@ struct NativeAIClientRetryTests {
         let keys = NativeAIMemoryKeys([.anthropic: initial])
         let overloaded = answer(["error": ["type": "overloaded_error"]], status: 529)
         let transport = FXScriptedTransport { _ in overloaded }
-        let client = NativeAIClient(transport: transport, keys: keys) { _ in
+        let client = NativeAIClient(transport: transport, keys: keys, now: Date.init) { _ in
             if replace {
                 await keys.save(initial, for: .anthropic, handle: UUID())
             } else {

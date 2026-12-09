@@ -145,7 +145,7 @@ struct AnalysisScopeTests {
                 payload: .init(formatID: "synthetic", bytes: Data([1])), createdAt: invalid)
         }
         #expect(throws: DomainValidationError.self) {
-            let metadata = try RecordMetadata(spaceID: SpaceID())
+            let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
             return try ReminderDelivery(
                 metadata: metadata,
                 reminder: .init(spaceID: metadata.spaceID, id: .init()),

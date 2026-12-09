@@ -49,7 +49,7 @@ extension NativeInvestmentPriceSubmissionTests {
             localOwner: .init(id: source.basis.principal, displayName: "Synthetic submission owner"),
             commitObserver: { stage in
                 if stage == .afterSaveBeforeAcknowledgement { throw NativeSubmissionFailure.storage }
-            })
+            }, clock: Date.init)
         let reviews = try reviewStore(fixture), submitting = try session(fixture, repository: actual, reviews: reviews)
         await submitting.load()
         let dispatch = prepared.quote.basis.observedAt.addingTimeInterval(5)

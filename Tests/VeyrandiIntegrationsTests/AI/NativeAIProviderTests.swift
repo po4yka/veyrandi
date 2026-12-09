@@ -64,7 +64,7 @@ private func client(
     let queue = ResponseQueue(responses)
     let transport = FXScriptedTransport { _ in queue.next() }
     let store = NativeAIMemoryKeys(keys)
-    return (NativeAIClient(transport: transport, keys: store) { _ in }, transport, store)
+    return (NativeAIClient(transport: transport, keys: store, now: Date.init) { _ in }, transport, store)
 }
 
 private func openAIAnswer(_ text: String, status: String = "completed") -> [String: Any] {

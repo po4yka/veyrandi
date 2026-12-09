@@ -224,7 +224,7 @@ extension LedgerBookExecutionTests {
             metadata: fixture.ledger.metadata, component: .init(spaceID: space, id: component.id),
             unit: fixture.ledger.unit, amount: Money("-40", currency: .eur))
         let event = try LedgerEvent(
-            metadata: fixture.ledger.metadata, dates: .init(financialDate: fixture.day),
+            metadata: fixture.ledger.metadata, dates: .init(financialDate: fixture.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement]))
         let target = LedgerEntityReference.event(.init(spaceID: space, id: event.id))
         func cash(_ book: LedgerBook) throws -> BalanceBasis {

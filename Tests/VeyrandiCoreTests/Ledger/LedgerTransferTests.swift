@@ -86,7 +86,7 @@ struct LedgerTransferTests {
             provenance: .init(source: "Synthetic accepted rate", date: date)
         )
         let event = try LedgerEvent(
-            metadata: fixture.metadata, dates: .init(financialDate: date),
+            metadata: fixture.metadata, dates: .init(financialDate: date, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [principal, fee], movements: movements, annotations: .init(conversionRates: [rate]))
         )
@@ -333,7 +333,7 @@ struct LedgerTransferTests {
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
         #expect(throws: DomainValidationError.invalidValue("transfer sides")) {
             try LedgerEvent(
-                metadata: fixture.metadata, dates: .init(financialDate: date),
+                metadata: fixture.metadata, dates: .init(financialDate: date, recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(components: [principal], movements: [fixture.movement("-100")])
             )
         }
@@ -353,12 +353,12 @@ struct LedgerTransferTests {
         let content = LedgerEventContent(
             components: [principal], movements: [try fixture.movement("-100")], annotations: annotations
         )
-        let event = try LedgerEvent(metadata: fixture.metadata, dates: .init(financialDate: date), content: content)
+        let event = try LedgerEvent(metadata: fixture.metadata, dates: .init(financialDate: date, recordedAt: Date(timeIntervalSince1970: 0)), content: content)
         #expect(event.movements.count == 1)
         #expect(event.movements[0].accountUnit.spaceID == fixture.metadata.spaceID)
         #expect(throws: DomainValidationError.invalidValue("bilateral event direction")) {
             try LedgerEvent(
-                metadata: fixture.metadata, dates: .init(financialDate: date),
+                metadata: fixture.metadata, dates: .init(financialDate: date, recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(
                     components: [principal], movements: [fixture.movement("100")], annotations: annotations
                 )
@@ -381,7 +381,7 @@ struct LedgerTransferTests {
             metadata: metadata, component: fixture.componentReference, unit: fixture.unit, amount: value)
         return try LedgerEvent(
             id: id, metadata: metadata,
-            dates: .init(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
+            dates: .init(financialDate: FinancialDate(year: 2026, month: 10, day: 3), recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(
                 components: [principal], movements: [movement],
                 annotations: .init(transferTopology: .bilateralSide(correlation: correlation, direction: direction))))

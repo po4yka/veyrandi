@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -37,7 +38,7 @@ struct ObligationCalendarBoundaryTests {
     }
 
     @Test func emptyFinalDayAndOverlappingTerms() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let end = try fixture.day(9999, 12, 31)
         let window = try FinancialDateRange(start: end, end: end)
         let empty = try RecurrenceRule(metadata: metadata, name: "Empty", terms: [])
@@ -45,7 +46,7 @@ struct ObligationCalendarBoundaryTests {
         let settings = try RecurrenceSettings(
             schedule: .daily(every: 1), clock: ScheduleClock(timeZoneIdentifier: "UTC"))
         let term = try RecurrenceTerms(metadata: metadata, effective: window, settings: settings)
-        let secondMetadata = try RecordMetadata(spaceID: metadata.spaceID, revision: Revision(1))
+        let secondMetadata = try RecordMetadata(spaceID: metadata.spaceID, revision: Revision(1), createdAt: Date(timeIntervalSince1970: 0))
         let second = try RecurrenceTerms(metadata: secondMetadata, effective: window, settings: settings)
         let rule = try RecurrenceRule(
             metadata: metadata, name: "Last day", terms: [ScopedReference(spaceID: metadata.spaceID, id: term.id)])
@@ -72,7 +73,7 @@ struct ObligationCalendarBoundaryTests {
             try ObligationCalendar.expand(rule: rule, terms: [], within: window)
         }
         let foreign = try RecurrenceTerms(
-            id: term.id, metadata: RecordMetadata(spaceID: SpaceID()), effective: window, settings: settings)
+            id: term.id, metadata: RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0)), effective: window, settings: settings)
         #expect(throws: DomainValidationError.self) {
             try ObligationCalendar.expand(
                 rule: rule, terms: [AnchoredRecurrenceTerms(terms: foreign, anchor: foreign.effective.start)],
@@ -87,7 +88,7 @@ struct ObligationCalendarBoundaryTests {
         let due = try Money("60", currency: .eur)
         let terms = try ObligationTerms(direction: .payable, due: due, dueDate: slot.dueDate)
         let candidate = DraftCandidate(
-            purpose: .expense, amount: due, dates: try DateRoles(financialDate: slot.dueDate))
+            purpose: .expense, amount: due, dates: try DateRoles(financialDate: slot.dueDate, recordedAt: Date(timeIntervalSince1970: 0)))
         let request = CalendarPreparationRequest(
             slot: slot, terms: terms, metadata: rule.metadata, candidate: candidate,
             identities: CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID()),
@@ -108,13 +109,13 @@ struct ObligationCalendarBoundaryTests {
         }
         let wrong = CalendarPreparationRequest(
             slot: slot, terms: terms, metadata: rule.metadata,
-            candidate: DraftCandidate(purpose: .income, amount: due, dates: try DateRoles(financialDate: slot.dueDate)),
+            candidate: DraftCandidate(purpose: .income, amount: due, dates: try DateRoles(financialDate: slot.dueDate, recordedAt: Date(timeIntervalSince1970: 0))),
             identities: request.identities)
         #expect(throws: DomainValidationError.self) { try ObligationCalendar.prepare(wrong, existing: []) }
     }
 
     @Test func paidWaivedCancelledAndArchiveStates() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID(), state: .archived)
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0), state: .archived)
         let date = try fixture.day(2024, 1, 1)
         let due = try Money("60", currency: .eur)
         let obligation = try Obligation(
@@ -139,7 +140,7 @@ struct ObligationCalendarBoundaryTests {
     }
     @Test func archivedTermsStillCannotOverlapEffectiveRevisions() throws {
         let (rule, entry, window) = try fixture.fixture(schedule: .daily(every: 1))
-        let metadata = try RecordMetadata(spaceID: rule.metadata.spaceID, revision: Revision(1), state: .archived)
+        let metadata = try RecordMetadata(spaceID: rule.metadata.spaceID, revision: Revision(1), createdAt: Date(timeIntervalSince1970: 0), state: .archived)
         let historical = try RecurrenceTerms(metadata: metadata, effective: window, settings: entry.terms.settings)
         let complete = try RecurrenceRule(
             id: rule.id, metadata: rule.metadata, name: rule.name,
@@ -211,7 +212,7 @@ struct ObligationCalendarBoundaryTests {
     func entry(
         schedule: RecurrenceSchedule, anchor: FinancialDate, start: FinancialDate, end: FinancialDate
     ) throws -> (RecurrenceRule, AnchoredRecurrenceTerms) {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let settings = try RecurrenceSettings(schedule: schedule, clock: ScheduleClock(timeZoneIdentifier: "UTC"))
         let terms = try RecurrenceTerms(
             metadata: metadata, effective: FinancialDateRange(start: start, end: end), settings: settings)

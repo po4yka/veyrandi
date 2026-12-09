@@ -64,7 +64,7 @@ struct AnalysisWireRecordArchiveTests {
         let url = fixture.directory.appending(path: "analysis.sqlite")
         let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
         let prepared = try await NativeAnalysisService(
-            repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history
+            repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history, now: Date.init
         ).prepare(cloudRequest(fixture, owner: owner, model: model, credential: credential))
         let usage = NativeAIUsage(inputTokens: 2000, outputTokens: 1000)
             .priced(NativeAIPriceList.pricing(provider: .openAI, model: model))
@@ -100,7 +100,7 @@ struct AnalysisWireRecordArchiveTests {
         let url = fixture.directory.appending(path: "analysis.sqlite")
         let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: space)
         let prepared = try await NativeAnalysisService(
-            repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history
+            repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history, now: Date.init
         ).prepare(cloudRequest(fixture, owner: owner, model: model, credential: credential))
         let listed = try #require(
             NativeAIPricing(
@@ -135,7 +135,7 @@ struct AnalysisWireRecordArchiveTests {
         let history = try SwiftDataAnalysisHistoryStore(
             storeURL: fixture.directory.appending(path: "analysis.sqlite"), spaceID: space)
         let prepared = try await NativeAnalysisService(
-            repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history
+            repository: fixture.repository, model: ArchiveReadinessModel(info: info), history: history, now: Date.init
         ).prepare(cloudRequest(fixture, owner: owner, model: model, credential: credential))
         let selection = NativeAnalysisSelection(
             reply: .init(sentences: [.init(text: "The first value is {v1}.", evidence: ["v1"])]),
@@ -356,7 +356,7 @@ struct AnalysisWireRecordArchiveTests {
         _ fixture: NativeAnalysisDiskFixture, history: SwiftDataAnalysisHistoryStore
     ) async throws -> NativeAnalysisPrepared {
         let service = NativeAnalysisService(
-            repository: fixture.repository, model: ArchiveReadinessModel(), history: history)
+            repository: fixture.repository, model: ArchiveReadinessModel(), history: history, now: Date.init)
         return try await service.prepare(fixture.request)
     }
 }

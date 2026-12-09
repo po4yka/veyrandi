@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -5,7 +6,7 @@ struct FundingAcceptedUseTests {
     @Test func protectedReleaseNeedsConfirmationAndConfirmedReassignmentConservesBacking() throws {
         let basis = try executionBasis()
         var records = try fundedRecords(basis: basis)
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let existing = try #require(records.allocations.first)
         let original = try FundingAllocation(
             id: existing.id, metadata: metadata, target: existing.target,
@@ -45,13 +46,13 @@ struct FundingAcceptedUseTests {
         var records = try fundedRecords(basis: basis)
         let unit = try #require(records.units.first)
         let allocation = try #require(records.allocations.first)
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let component = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("100", currency: .eur))
         let reference = ScopedReference(spaceID: basis.spaceID, id: component.id)
         let movement = try AccountMovement(
             metadata: metadata, component: reference, unit: unit, amount: Money("-100", currency: .eur))
         let event = try LedgerEvent(
-            metadata: metadata, dates: DateRoles(financialDate: executionDay(6)),
+            metadata: metadata, dates: DateRoles(financialDate: executionDay(6), recordedAt: Date(timeIntervalSince1970: 0)),
             content: LedgerEventContent(components: [component], movements: [movement]))
         records.events = [event]
         let use = try FundingUse(
@@ -72,7 +73,7 @@ struct FundingAcceptedUseTests {
         var records = try fundedRecords(basis: basis, cash: "500", assigned: "400")
         let first = try #require(records.targets.first)
         let priority = try FundingTarget(
-            metadata: RecordMetadata(spaceID: basis.spaceID), name: "Priority",
+            metadata: RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0)), name: "Priority",
             definition: FundingDefinition(purpose: .protectedReserve, priority: 10))
         records.targets.append(priority)
         let firstRequest = try FundingRequest(

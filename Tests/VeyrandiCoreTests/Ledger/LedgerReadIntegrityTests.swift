@@ -73,7 +73,7 @@ struct LedgerReadIntegrityTests {
             metadata: metadata, component: .init(spaceID: spaceID, id: component.id), unit: fixture.ledger.unit,
             amount: Money("-10", currency: .eur))
         let event = try LedgerEvent(
-            metadata: metadata, dates: .init(financialDate: fixture.day),
+            metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement]))
         #expect(throws: DomainValidationError.invalidState("removed component counterparty")) {
             try book(events: [event], catalog: .init(counterparties: [counterparty]))
@@ -113,7 +113,7 @@ struct LedgerReadIntegrityTests {
                 metadata: metadata, component: reference, unit: otherUnit, amount: Money("100", currency: .eur)),
         ]
         let event = try LedgerEvent(
-            metadata: metadata, dates: .init(financialDate: fixture.day),
+            metadata: metadata, dates: .init(financialDate: fixture.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: movements))
         #expect(throws: DomainValidationError.invalidValue("balanced debt credit side")) {
             try book(

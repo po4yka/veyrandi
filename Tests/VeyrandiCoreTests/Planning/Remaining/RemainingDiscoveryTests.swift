@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -18,7 +19,7 @@ struct RemainingDiscoveryTests {
             events.append(
                 try LedgerEvent(
                     metadata: fixture.metadata,
-                    dates: .init(financialDate: FinancialDate(year: 2026, month: index + 1, day: 1)),
+                    dates: .init(financialDate: FinancialDate(year: 2026, month: index + 1, day: 1), recordedAt: Date(timeIntervalSince1970: 0)),
                     content: .init(components: [part], movements: [movement])))
         }
         let ledger = try LedgerBook(
@@ -51,7 +52,7 @@ struct RemainingDiscoveryTests {
                 component: .init(spaceID: fixture.metadata.spaceID, id: componentID), unit: fixture.unit,
                 amount: money.negated())
             let event = try LedgerEvent(
-                id: eventID, metadata: fixture.metadata, dates: .init(financialDate: fixture.day),
+                id: eventID, metadata: fixture.metadata, dates: .init(financialDate: fixture.day, recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(components: [component], movements: [movement]))
             return try LedgerBook(
                 spaceID: fixture.metadata.spaceID, accounts: [fixture.account], units: [fixture.unit],

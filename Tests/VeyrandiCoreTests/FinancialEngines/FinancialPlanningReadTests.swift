@@ -40,7 +40,7 @@ struct FinancialPlanningReadTests {
         let command = try LedgerCommand(
             identity: CommandIdentity(payloadDigest: "synthetic-trash", expectedRevisions: [expected]),
             operations: [.trashEvents([event.id])], authorDeviceID: UUID())
-        let removed = try ledger.applying(command).book
+        let removed = try ledger.applying(command, at: Date()).book
         let read = try fixture.read(ledger: removed)
         let obligation = try Obligation(
             metadata: fixture.metadata,

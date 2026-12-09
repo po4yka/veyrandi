@@ -4,7 +4,7 @@ import VeyrandiCore
 
 struct CapitalBoundaryTests {
     @Test func installmentsReconcilePurchaseCostOnce() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
         let agreementID = EntityID<InstallmentAgreement>()
         let owner = ObligationOwner.installment(ScopedReference(spaceID: metadata.spaceID, id: agreementID))
@@ -30,7 +30,7 @@ struct CapitalBoundaryTests {
 
     @Test(arguments: OwnerKind.allCases)
     func installmentPrincipalMustBeOwnedByTheAgreement(kind: OwnerKind) throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
         let agreementID = EntityID<InstallmentAgreement>()
         let own = ObligationOwner.installment(ScopedReference(spaceID: metadata.spaceID, id: agreementID))
@@ -59,7 +59,7 @@ struct CapitalBoundaryTests {
     enum OwnerKind: CaseIterable { case independent, debt, otherAgreement }
 
     @Test func lotsPreserveUnknownBasisAndRejectOverdisposal() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let lot = try CostLot(
             metadata: metadata, position: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
             basis: LotBasis(acquired: FinancialDate(year: 2026, month: 10, day: 3), quantity: ExactDecimal("2")))
@@ -94,7 +94,7 @@ struct CapitalBoundaryTests {
     }
 
     @Test func principalInterestAndNoncashSettlementStayDistinct() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let amounts = try DebtSettlementAmounts(
             principal: Money("100", currency: .eur), interest: Money("5", currency: .eur),
             fees: Money("2", currency: .eur))

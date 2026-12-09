@@ -13,7 +13,7 @@ struct NativeGoalRepositoryTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let fixture = try NativeLedgerFixture()
         let url = folder.appendingPathComponent("goal.store")
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let initialBasis = try await repository.read(spaceID: fixture.space).basis
         let setup = try await repository.commit(fixture.setup(), expectedBasis: initialBasis, at: fixture.instant)
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
@@ -23,7 +23,7 @@ struct NativeGoalRepositoryTests {
         let create = try fixture.command("goal-create", [.fundingTarget(target), .goal(goal)], detailed: true)
         let saved = try await repository.commit(
             create, expectedBasis: setup.read.basis, at: fixture.instant)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let read = try await reopened.read(spaceID: fixture.space)
         #expect(read == saved.read)
         #expect(read.ledger.planning.goals == [goal])

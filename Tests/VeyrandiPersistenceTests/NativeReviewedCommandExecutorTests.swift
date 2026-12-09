@@ -34,7 +34,7 @@ struct NativeReviewedCommandExecutorTests {
         #expect(discarded.read == fixture.source)
         await #expect(throws: (any Error).self) { try await fixture.reviews.retain(fixture.review) }
         let otherLedger = try SwiftDataLedgerRepository(
-            storeURL: fixture.ledgerURL, spaceID: fixture.base.space, localOwner: fixture.base.owner)
+            storeURL: fixture.ledgerURL, spaceID: fixture.base.space, localOwner: fixture.base.owner, clock: Date.init)
         let otherReviews = try SwiftDataLedgerCommandReviewStore(
             storeURL: fixture.reviewURL, spaceID: fixture.base.space)
         let otherExecutor = SwiftDataReviewedCommandExecutor(ledger: otherLedger, reviews: otherReviews)
@@ -61,7 +61,7 @@ struct ReviewedExecutorFixture {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         ledgerURL = folder.appending(path: "ledger.sqlite"); reviewURL = folder.appending(path: "reviews.sqlite")
         let ledger = try SwiftDataLedgerRepository(
-            storeURL: ledgerURL, spaceID: base.space, localOwner: base.owner)
+            storeURL: ledgerURL, spaceID: base.space, localOwner: base.owner, clock: Date.init)
         reviews = try .init(storeURL: reviewURL, spaceID: base.space)
         executor = .init(ledger: ledger, reviews: reviews)
         source = try await ledger.read(spaceID: base.space)

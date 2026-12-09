@@ -4,7 +4,7 @@ import VeyrandiCore
 
 struct CostHierarchyTests {
     @Test func validHierarchyRequiresAllParentsAndUniqueIdentities() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let variant = ScopedReference<PlanVariant>(spaceID: metadata.spaceID, id: EntityID())
         let root = try component(metadata: metadata, variant: variant, name: "Root")
         let child = try component(
@@ -16,7 +16,7 @@ struct CostHierarchyTests {
     }
 
     @Test func indirectCostCycleIsRejected() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let variant = ScopedReference<PlanVariant>(spaceID: metadata.spaceID, id: EntityID())
         let firstID = EntityID<CostComponent>()
         let secondID = EntityID<CostComponent>()
@@ -30,7 +30,7 @@ struct CostHierarchyTests {
     }
 
     @Test func costParentCannotCrossPlanVariants() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let root = try component(
             metadata: metadata, variant: ScopedReference(spaceID: metadata.spaceID, id: EntityID()), name: "Root")
         let child = try component(
@@ -40,8 +40,8 @@ struct CostHierarchyTests {
     }
 
     @Test func resolvedCostParentMustHaveMatchingScope() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
-        let foreign = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
+        let foreign = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let parent = try component(
             metadata: foreign, variant: ScopedReference(spaceID: foreign.spaceID, id: EntityID()), name: "Foreign")
         let child = try component(
@@ -57,7 +57,7 @@ struct CostHierarchyTests {
     }
 
     @Test func trashedComponentWithAMissingParentPasses() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let variant = ScopedReference<PlanVariant>(spaceID: metadata.spaceID, id: EntityID())
         let orphan = try component(
             metadata: trashedMetadata(like: metadata), variant: variant, name: "Trashed orphan",
@@ -67,7 +67,7 @@ struct CostHierarchyTests {
     }
 
     @Test func effectiveComponentWithAMissingParentStillThrows() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let variant = ScopedReference<PlanVariant>(spaceID: metadata.spaceID, id: EntityID())
         let orphan = try component(
             metadata: metadata, variant: variant, name: "Orphan",
@@ -78,7 +78,7 @@ struct CostHierarchyTests {
     }
 
     @Test func cycleThroughATrashedComponentIsFoundFromAnEffectiveRoot() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let variant = ScopedReference<PlanVariant>(spaceID: metadata.spaceID, id: EntityID())
         let activeID = EntityID<CostComponent>()
         let trashedID = EntityID<CostComponent>()
@@ -94,7 +94,7 @@ struct CostHierarchyTests {
     }
 
     @Test func largeHierarchiesValidateAndKeepTheirErrors() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let variant = ScopedReference<PlanVariant>(spaceID: metadata.spaceID, id: EntityID())
         let count = 10000
         let ids = (0..<count).map { _ in EntityID<CostComponent>() }

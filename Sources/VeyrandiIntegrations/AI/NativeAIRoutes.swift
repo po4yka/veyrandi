@@ -134,7 +134,7 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
 
     public init(
         preferences: any NativeAIPreferencesStore, service: any NativeAIService, onDevice: any NativeAnalysisModel,
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date
     ) {
         self.preferences = preferences; self.service = service; self.onDevice = onDevice; self.now = now
     }

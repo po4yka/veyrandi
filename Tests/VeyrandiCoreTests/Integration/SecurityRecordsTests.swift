@@ -51,7 +51,7 @@ struct SecurityRecordsTests {
 
     @Test("An encrypted envelope cannot carry an epoch from another space")
     func envelopeScope() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         #expect(throws: DomainValidationError.scopeMismatch) {
             try EncryptedEnvelope(
                 metadata: metadata,
@@ -169,7 +169,7 @@ struct SecurityRecordsTests {
         _ generation: UInt64, _ state: KeyEpochState, in space: SpaceID, id: EntityID<SpaceKeyEpoch> = .init()
     ) throws -> SpaceKeyEpoch {
         SpaceKeyEpoch(
-            id: id, metadata: try RecordMetadata(spaceID: space), generation: Revision(generation), epochState: state)
+            id: id, metadata: try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0)), generation: Revision(generation), epochState: state)
     }
 
     @Test("A valid set of epochs has one current, one pending above it and retired below it")
@@ -345,7 +345,7 @@ struct SecurityRecordsTests {
         #expect(throws: DomainValidationError.missingReference("key recipient")) {
             try check(roleGrant(for: stranger, access: access, metadata: metadata))
         }
-        let archived = try RecordMetadata(spaceID: space, state: .archived)
+        let archived = try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0), state: .archived)
         #expect(throws: KeyGrantValidationError.recipientInactive) {
             try check(roleGrant(for: member, access: access, metadata: archived))
         }

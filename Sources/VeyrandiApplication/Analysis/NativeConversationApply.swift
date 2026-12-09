@@ -118,7 +118,7 @@ public enum NativeConversationApply {
         do {
             _ = try NativeRecordEdit.prepare(
                 recordEdit(change.edit, category: nil), records: [change.record], book: book, deviceID: UUID(),
-                operationID: UUID(), at: Date())
+                operationID: UUID(), at: event.metadata.updatedAt)
             return nil
         } catch {
             return .notApplicable

@@ -6,7 +6,7 @@ import VeyrandiCore
     @Test(arguments: [("0", true), ("1", true), ("10", false), ("1.01", false), ("-0.1", false)])
     func manualTaxRateIsAFraction(_ rate: String, _ valid: Bool) throws {
         let day = try FinancialDate(year: 2026, month: 10, day: 3)
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let make = {
             try ManualTaxRule(
                 metadata: metadata, name: "User scenario", effective: FinancialDateRange(start: day, end: day),
@@ -78,14 +78,14 @@ import VeyrandiCore
             formula: "constant", instructions: [],
             output: .literal(.quantity(ExactQuantity(value: .one, unit: .scalar))))
         let evaluation = try CalculationEvaluator.execute(
-            program: program, basis: basis, currentReadBasis: fixture.readBasis)
-        let initial = try RecordMetadata(spaceID: fixture.space)
+            program: program, basis: basis, currentReadBasis: fixture.readBasis, calculatedAt: Date(timeIntervalSince1970: 0))
+        let initial = try RecordMetadata(spaceID: fixture.space, createdAt: Date(timeIntervalSince1970: 0))
         _ = try evaluation.makeSnapshot(metadata: initial, currentReadBasis: fixture.readBasis)
         let changed =
             try change == "trashed"
             ? RecordMetadata.fixture(
                 spaceID: fixture.space, createdAt: initial.createdAt, state: .trashed(removedAt: initial.createdAt))
-            : RecordMetadata(spaceID: fixture.space, revision: Revision(1))
+            : RecordMetadata(spaceID: fixture.space, revision: Revision(1), createdAt: Date(timeIntervalSince1970: 0))
         #expect(throws: DomainValidationError.invalidState("snapshot metadata")) {
             try evaluation.makeSnapshot(metadata: changed, currentReadBasis: fixture.readBasis)
         }
@@ -100,7 +100,7 @@ import VeyrandiCore
     }
 
     @Test func oneContextCannotHoldTwoEffectiveShares() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let target = ContextTarget.event(ScopedReference(spaceID: metadata.spaceID, id: EntityID()))
         let context = ScopedReference<Context>(spaceID: metadata.spaceID, id: EntityID())
         let first = try apportioned(context, "60", target: target, metadata: metadata)
@@ -111,7 +111,7 @@ import VeyrandiCore
     }
 
     @Test func removedDuplicateContextShareIsIgnored() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let removed = try RecordMetadata.fixture(
             spaceID: metadata.spaceID, createdAt: metadata.createdAt, state: .trashed(removedAt: metadata.createdAt))
         let target = ContextTarget.event(ScopedReference(spaceID: metadata.spaceID, id: EntityID()))
@@ -134,7 +134,7 @@ import VeyrandiCore
     }
 
     @Test func linksToAnotherSpaceAreRejectedOnCreation() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let foreign = SpaceID()
         let day = try FinancialDate(year: 2026, month: 10, day: 3)
         #expect(throws: DomainValidationError.scopeMismatch) {
@@ -157,7 +157,7 @@ import VeyrandiCore
     }
 
     @Test func linksInTheSameSpaceAreAcceptedWithoutAnExistenceCheck() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let day = try FinancialDate(year: 2026, month: 10, day: 3)
         let space = metadata.spaceID
         _ = try ShoppingList(metadata: metadata, name: "List", checkout: .init(spaceID: space, id: EntityID()))

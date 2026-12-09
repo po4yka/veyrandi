@@ -24,7 +24,7 @@ struct LedgerLifecycleTests {
         )
         try RefundLink.validateAllocations([active, deleted], refund: fixture.componentReference, received: received)
         let archived = try RefundLink(
-            metadata: RecordMetadata(spaceID: fixture.metadata.spaceID, state: .archived),
+            metadata: RecordMetadata(spaceID: fixture.metadata.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: .archived),
             allocation: deleted.allocation, received: received
         )
         #expect(throws: DomainValidationError.outOfRange("refund allocations")) {
@@ -49,8 +49,8 @@ struct LedgerLifecycleTests {
             purpose: .expense, amount: Money("10", currency: .eur)
         )
         let event = try LedgerEvent(
-            metadata: RecordMetadata(spaceID: fixture.metadata.spaceID, state: .archived),
-            dates: DateRoles(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
+            metadata: RecordMetadata(spaceID: fixture.metadata.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: .archived),
+            dates: DateRoles(financialDate: FinancialDate(year: 2026, month: 10, day: 3), recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [fixture.movement("-10")])
         )
         #expect(event.metadata.state == .archived)
@@ -79,7 +79,7 @@ struct LedgerLifecycleTests {
         #expect(throws: DomainValidationError.invalidState("partial financial deletion")) {
             try LedgerEvent(
                 metadata: deletedPart == 3 ? removed : fixture.metadata,
-                dates: DateRoles(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
+                dates: DateRoles(financialDate: FinancialDate(year: 2026, month: 10, day: 3), recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(components: [component], movements: [movement], classifications: [split])
             )
         }

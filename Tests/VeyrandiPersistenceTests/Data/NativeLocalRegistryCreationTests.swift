@@ -21,7 +21,7 @@ struct NativeLocalRegistryCreationTests {
         #expect(accepted.registry.selectedSpaceID == review.book.spaceID)
         let fresh = try SwiftDataLedgerRepository(
             storeURL: review.book.ledgerURL(in: fixture.disk.directory), spaceID: review.book.spaceID,
-            localOwner: fixture.owner)
+            localOwner: fixture.owner, clock: Date.init)
         let read = try await fresh.read(spaceID: review.book.spaceID)
         #expect(read.ledger.accounts.isEmpty)
         #expect(read.ledger.journal.isEmpty)

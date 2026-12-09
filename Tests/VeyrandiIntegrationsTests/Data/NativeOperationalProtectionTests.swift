@@ -313,7 +313,7 @@ import VeyrandiPersistence
             let other = try #require(restored.receipt.destinations.first?.book)
             let repository = try SwiftDataLedgerRepository(
                 storeURL: other.ledgerURL(in: fixture.actual.root),
-                spaceID: other.spaceID, localOwner: fixture.owner)
+                spaceID: other.spaceID, localOwner: fixture.owner, clock: Date.init)
             let second = try await repository.read(spaceID: other.spaceID)
             let selected = try await fixture.registry.select(
                 fixture.registry.prepareSelection(

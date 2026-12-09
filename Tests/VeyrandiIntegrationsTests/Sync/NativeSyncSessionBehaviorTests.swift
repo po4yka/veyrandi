@@ -274,7 +274,7 @@ struct NativeSyncSessionDevice {
             spaceID: space,
             services: .init(
                 ledger: device.ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: NativeSyncTestKeys(),
-                state: state ?? NativeSyncStateDisk(root: root.appending(path: "session"))))
+                state: state ?? NativeSyncStateDisk(root: root.appending(path: "session"))), now: Date.init)
         books = try Self.books(for: device)
         let opener = opener
         session = NativeSyncSession(engine: engine, ledger: books, joinOtherBook: { kit in opener.open(kit) })

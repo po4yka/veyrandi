@@ -28,13 +28,13 @@ struct NativeConnectorAuthorizationReplayTests {
         let fixture = try await ConnectorFixture(); defer { fixture.dispose() }
         let adapter = try CountingConnectorAdapter()
         let registry = try NativeConnectorRegistry(adapters: [adapter])
-        let initialHost = NativeConnectorHost(registry: registry, store: fixture.store)
+        let initialHost = NativeConnectorHost(registry: registry, store: fixture.store, clock: Date.init)
         let pending = try await fixture.prepare(host: initialHost)
         let operation = UUID()
         let failingStore = try fixture.reopen(observer: { stage in
             if stage == .afterSaveBeforeAcknowledgement { throw ConnectorTestError.acknowledgement }
         })
-        let failingHost = NativeConnectorHost(registry: registry, store: failingStore)
+        let failingHost = NativeConnectorHost(registry: registry, store: failingStore, clock: Date.init)
         let callback = NativeSourceAuthorizationCallback(
             attemptID: pending.connection.attemptID, callbackURL: adapter.manifest.callback)
         await #expect(throws: ConnectorTestError.acknowledgement) {
@@ -43,7 +43,7 @@ struct NativeConnectorAuthorizationReplayTests {
         }
         let sameHostReceipt = try await failingHost.finishAuthorization(
             pending: pending, callback: callback, operationID: operation)
-        let reopenedHost = NativeConnectorHost(registry: registry, store: try fixture.reopen())
+        let reopenedHost = NativeConnectorHost(registry: registry, store: try fixture.reopen(), clock: Date.init)
         let accepted = try await reopenedHost.finishAuthorization(
             pending: pending, callback: callback, operationID: operation)
         #expect(await adapter.calls == 1)
@@ -221,7 +221,7 @@ private struct ConcurrentAuthorizationRun {
         disk = try await ConnectorFixture()
         adapter = try ConcurrentCompletionAdapter(rejectDuplicateDispatch: rejectDuplicateDispatch)
         store = ConnectorAdmissionStore(base: disk.store, pauseSecondRead: pauseSecondRead)
-        host = NativeConnectorHost(registry: try .init(adapters: [adapter]), store: store)
+        host = NativeConnectorHost(registry: try .init(adapters: [adapter]), store: store, clock: Date.init)
         pending = try await disk.prepare(host: host)
         callback = .init(attemptID: pending.connection.attemptID, callbackURL: adapter.manifest.callback)
     }

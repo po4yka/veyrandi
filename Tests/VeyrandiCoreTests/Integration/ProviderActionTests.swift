@@ -7,7 +7,7 @@ struct ProviderActionTests {
     @Test("An unknown provider result cannot link a confirmed ledger event")
     func externalConfirmation() throws {
         let spaceID = SpaceID()
-        let metadata = try RecordMetadata(spaceID: spaceID)
+        let metadata = try RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let result = try AuthorizationResult(
             metadata: metadata, intent: .init(spaceID: spaceID, id: .init()), state: .unknown
         )
@@ -23,7 +23,7 @@ struct ProviderActionTests {
     @Test("A confirmed provider result accepts its evidence and ledger event")
     func confirmedOutcome() throws {
         let spaceID = SpaceID()
-        let metadata = try RecordMetadata(spaceID: spaceID)
+        let metadata = try RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let result = try AuthorizationResult(
             metadata: metadata, intent: .init(spaceID: spaceID, id: .init()), state: .confirmed,
             providerReference: "ref-1")
@@ -112,7 +112,7 @@ struct ProviderActionTests {
     @Test("An authorization result needs a provider reference once the provider has answered")
     func authorizationReference() throws {
         let spaceID = SpaceID()
-        let metadata = try RecordMetadata(spaceID: spaceID)
+        let metadata = try RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let intent = ScopedReference<ActionIntent>(spaceID: spaceID, id: .init())
         for state in [ExternalActionState.confirmed, .pending] {
             #expect(throws: DomainValidationError.missingReference("provider action reference")) {
@@ -139,7 +139,7 @@ struct ProviderActionTests {
     @Test("An accepted ledger event needs source evidence and an active confirmed result")
     func outcomeEvidence() throws {
         let spaceID = SpaceID()
-        let metadata = try RecordMetadata(spaceID: spaceID)
+        let metadata = try RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let result = try AuthorizationResult(
             metadata: metadata, intent: .init(spaceID: spaceID, id: .init()), state: .confirmed,
             providerReference: "ref-1")

@@ -23,7 +23,7 @@ struct NativeLedgerConcurrencyTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let fixture = try NativeLedgerFixture(), url = directory.appending(path: "ledger.store")
-        let setup = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let setup = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let initialBasis = try await setup.read(spaceID: fixture.space).basis
         let book = try await setup.commit(fixture.setup(), expectedBasis: initialBasis, at: fixture.instant)
             .read
@@ -32,9 +32,9 @@ struct NativeLedgerConcurrencyTests {
             if $0 == .beforeSave { barrier.waitForSecondWriter() }
         }
         let first = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, commitObserver: observe)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, commitObserver: observe, clock: Date.init)
         let second = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, commitObserver: observe)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, commitObserver: observe, clock: Date.init)
         let commandA = try fixture.command("A", [.event(fixture.transfer())])
         let commandB = try fixture.command("B", [.event(fixture.transfer())])
         async let outcomeA = outcome(first, command: commandA, basis: book.basis, instant: fixture.instant)
@@ -42,7 +42,7 @@ struct NativeLedgerConcurrencyTests {
         let outcomes = await [outcomeA, outcomeB]
         #expect(outcomes.filter { $0 == "accepted" }.count == 1)
         #expect(outcomes.filter { $0 == "conflict" }.count == 1)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let final = try await reopened.read(spaceID: fixture.space).ledger
         #expect(final.events.count == 1)
         #expect(final.journal.count == 2)

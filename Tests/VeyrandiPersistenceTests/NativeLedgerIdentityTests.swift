@@ -22,7 +22,7 @@ struct NativeLedgerIdentityTests {
         context.insert(header)
         try LedgerRows.write(book, replacing: LedgerBook(spaceID: fixture.space), header: header, in: context)
         try context.save()
-        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         await #expect(throws: LedgerPersistenceError.invalidArchive) {
             try await repository.read(spaceID: fixture.space)
         }
@@ -36,13 +36,13 @@ struct NativeLedgerIdentityTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "ledger.store")
-        let first = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let first = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let original = try await first.read(spaceID: fixture.space)
         #expect(original.ledger.accounts.isEmpty)
         #expect(original.ledger.events.isEmpty)
         #expect(original.basis.principal == fixture.owner.id)
         #expect(original.basis.principal.rawValue != fixture.device)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let restored = try await reopened.read(spaceID: fixture.space)
         #expect(restored == original)
     }
@@ -52,11 +52,11 @@ struct NativeLedgerIdentityTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "ledger.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let initialBasis = try await writer.read(spaceID: fixture.space).basis
         let accepted = try await writer.commit(fixture.setup(), expectedBasis: initialBasis, at: fixture.instant)
         let other = try LocalIdentity(displayName: "Another synthetic owner")
-        let denied = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: other)
+        let denied = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: other, clock: Date.init)
         await #expect(throws: DomainValidationError.invalidState("local ledger owner mismatch")) {
             try await denied.read(spaceID: fixture.space)
         }
@@ -73,13 +73,13 @@ struct NativeLedgerIdentityTests {
         let folder = try directory()
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "ledger.store")
-        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let command = try fixture.setup()
         let initialBasis = try await writer.read(spaceID: fixture.space).basis
         let accepted = try await writer.commit(command, expectedBasis: initialBasis, at: fixture.instant)
         #expect(accepted.read.ledger == accepted.application.book)
         #expect(accepted.read.basis.storeGeneration == accepted.application.book.generation)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let replay = try await reopened.commit(command, expectedBasis: initialBasis, at: fixture.instant)
         #expect(replay.application.replayed)
         #expect(replay.application.result == accepted.application.result)
@@ -101,7 +101,7 @@ struct NativeLedgerIdentityTests {
             let records = try ModelContext(container).fetch(FetchDescriptor<StoredLedgerRecord>())
             return Dictionary(uniqueKeysWithValues: records.map { ($0.persistentModelID, $0.payload) })
         }
-        let repo = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let repo = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let setup = try await repo.commit(
             fixture.setup(), expectedBasis: repo.read(spaceID: fixture.space).basis, at: fixture.instant)
         let before = try rows()
@@ -112,7 +112,7 @@ struct NativeLedgerIdentityTests {
         #expect(!before.isEmpty)
         #expect(after.count == before.count + 3)
         #expect(before.allSatisfy { after[$0.key] == $0.value })
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         #expect(try await reopened.read(spaceID: fixture.space) == result.read)
     }
 

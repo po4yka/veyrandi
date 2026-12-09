@@ -75,7 +75,9 @@ public struct NativeMessageCaptureRequest: Hashable, Sendable, Codable, Identifi
 public struct NativeMessageCaptureStore: Sendable {
     private let files: NativeCaptureEntryFiles<NativeMessageCaptureRequest>
 
-    public init(directory: URL) { files = .init(directory: directory, stage: "message capture queue read") }
+    public init(directory: URL, now: @escaping @Sendable () -> Date) {
+        files = .init(directory: directory, stage: "message capture queue read", now: now)
+    }
 
     public func pending() -> [NativeMessageCaptureRequest] {
         do {
@@ -111,9 +113,9 @@ public struct NativeMessageCaptureStore: Sendable {
 }
 
 extension NativeMessageCaptureStore {
-    public static var shared: NativeMessageCaptureStore? {
+    public static func shared(now: @escaping @Sendable () -> Date) -> NativeMessageCaptureStore? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.dev.po4yka.veyrandi").map {
-            NativeMessageCaptureStore(directory: $0.appending(path: "Capture").appending(path: "Messages"))
+            NativeMessageCaptureStore(directory: $0.appending(path: "Capture").appending(path: "Messages"), now: now)
         }
     }
 }

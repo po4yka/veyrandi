@@ -11,7 +11,7 @@ struct NativeEntryGenerationTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let repository = try SwiftDataLedgerRepository(
-            storeURL: directory.appending(path: "ledger.store"), spaceID: fixture.space, localOwner: fixture.owner)
+            storeURL: directory.appending(path: "ledger.store"), spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let setup = try fixture.setup()
         let initial = try await repository.read(spaceID: fixture.space)
         let accepted = try await repository.commit(setup, expectedBasis: initial.basis, at: fixture.instant)

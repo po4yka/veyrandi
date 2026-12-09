@@ -44,7 +44,7 @@ import VeyrandiCore
                     metadata: base.metadata, component: reference, amount: Money(cents(prime - 100), currency: .usd)),
             ]
             return try LedgerEvent(
-                metadata: base.metadata, dates: .init(financialDate: base.day),
+                metadata: base.metadata, dates: .init(financialDate: base.day, recordedAt: Date(timeIntervalSince1970: 0)),
                 content: .init(components: [component], movements: movements, classifications: splits))
         }
         let ledger = try LedgerBook(

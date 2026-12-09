@@ -38,7 +38,7 @@ extension CapitalCalculationFixture {
             component: ScopedReference(spaceID: metadata.spaceID, id: component.id), unit: unit,
             amount: outgoing ? money.negated() : money)
         return try LedgerEvent(
-            metadata: metadata, dates: DateRoles(financialDate: date),
+            metadata: metadata, dates: DateRoles(financialDate: date, recordedAt: Date(timeIntervalSince1970: 0)),
             content: LedgerEventContent(components: [component], movements: [movement]))
     }
     static func payment(
@@ -83,7 +83,7 @@ extension CapitalCalculationFixture {
                     amount: feeMoney.negated()))
         }
         return try LedgerEvent(
-            metadata: metadata, dates: DateRoles(financialDate: date),
+            metadata: metadata, dates: DateRoles(financialDate: date, recordedAt: Date(timeIntervalSince1970: 0)),
             content: LedgerEventContent(components: components, movements: movements))
     }
 }

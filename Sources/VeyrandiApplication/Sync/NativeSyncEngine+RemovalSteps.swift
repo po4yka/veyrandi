@@ -72,7 +72,7 @@ extension NativeSyncEngine {
         guard let deviceID = try await services.state.read(spaceID: spaceID)?.deviceID ?? services.device.id else {
             throw NativeSyncError.notEnabled
         }
-        let own = try await ownDevice(deviceID: deviceID, at: Date(), entered: Date())
+        let own = try await ownDevice(deviceID: deviceID, at: now(), entered: now())
         let records =
             try [deviceEnvelope(own.device, entered: own.device.entered, key: key, epoch: 1)]
             + made.remaining.map { try deviceEnvelope($0, entered: nil, key: key, epoch: 1) }

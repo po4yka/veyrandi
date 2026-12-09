@@ -65,7 +65,7 @@ private struct ConversationHarness {
             { @Sendable in await call(repository, changed) }
         }
         model = ConversationModel(onCall: wrapped, reply: reply)
-        service = NativeAnalysisService(repository: repository, model: model, history: history)
+        service = NativeAnalysisService(repository: repository, model: model, history: history, now: Date.init)
     }
 
     func ask(

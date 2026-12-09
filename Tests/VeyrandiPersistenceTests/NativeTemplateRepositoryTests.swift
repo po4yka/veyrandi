@@ -12,7 +12,7 @@ struct NativeTemplateRepositoryTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("templates.store")
         let store = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
         let category = try VeyrandiCore.Category(metadata: metadata, name: "Food", color: .housing)
         let tag = try VeyrandiCore.Tag(metadata: metadata, name: "Work")
@@ -35,7 +35,7 @@ struct NativeTemplateRepositoryTests {
         let saved = try await store.commit(
             command, expectedBasis: seeded.read.basis, at: fixture.instant)
         let reopened = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let read = try await reopened.read(spaceID: fixture.space)
         #expect(read == saved.read)
         #expect(read.ledger.catalog.templates == [template])
@@ -74,7 +74,7 @@ extension NativeTemplateRepositoryTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("currency.store")
-        let store = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let store = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
         let usd = try AccountUnit(
             metadata: metadata,
@@ -99,7 +99,7 @@ extension NativeTemplateRepositoryTests {
             NativeTemplatePreparation.prepare(
                 blank, read: first.read, deviceID: fixture.device,
                 at: fixture.instant, operationID: UUID()), expectedBasis: first.read.basis, at: fixture.instant)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         let read = try await reopened.read(spaceID: fixture.space)
         #expect(read.ledger.catalog.templates.last?.currency == .usd)
         var draft = try NativeTemplateUse.draft(

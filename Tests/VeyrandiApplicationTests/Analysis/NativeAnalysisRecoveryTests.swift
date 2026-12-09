@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -8,7 +9,7 @@ struct NativeAnalysisRecoveryTests {
         let model = ExecutionModel(), history = ExecutionHistory()
         await history.setFailures(completion: true)
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: model, history: history)
+            repository: ExecutionRepository(fixture.read), model: model, history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         let delivery = try await service.perform(prepared)
         guard case .historyUnsaved(let record, .current) = delivery else {
@@ -32,7 +33,7 @@ struct NativeAnalysisRecoveryTests {
         let model = ExecutionModel(), history = ExecutionHistory()
         await history.setFailures(begin: true)
         let service = NativeAnalysisService(
-            repository: ExecutionRepository(fixture.read), model: model, history: history)
+            repository: ExecutionRepository(fixture.read), model: model, history: history, now: Date.init)
         let prepared = try await service.prepare(fixture.request)
         await #expect(throws: (any Error).self) { try await service.perform(prepared) }
         #expect(await model.calls == 0)

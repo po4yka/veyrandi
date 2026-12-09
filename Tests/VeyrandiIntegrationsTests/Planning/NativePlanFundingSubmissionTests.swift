@@ -39,7 +39,7 @@ struct NativePlanFundingSubmissionTests {
         let space = SpaceID(), device = UUID()
         let owner = try LocalIdentity(id: .init(), displayName: "Synthetic owner")
         let repository = try SwiftDataLedgerRepository(
-            storeURL: root.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner)
+            storeURL: root.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner, clock: Date.init)
         let overview = try SwiftDataOverviewStore(storeURL: root.appending(path: "overview.sqlite"))
         let sample = try NativeOverviewSampleDataset(scope: .init(ownerID: owner.id, spaceID: space), deviceID: device)
         _ = try await sample.seed(repository: repository, overviewStore: overview)

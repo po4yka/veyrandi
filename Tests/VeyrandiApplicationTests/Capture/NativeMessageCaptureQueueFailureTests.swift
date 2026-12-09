@@ -4,7 +4,7 @@ import VeyrandiApplication
 
 struct NativeMessageCaptureQueueFailureTests {
     private let directory = FileManager.default.temporaryDirectory.appending(path: "queue-\(UUID().uuidString)")
-    private var store: NativeMessageCaptureStore { .init(directory: directory) }
+    private var store: NativeMessageCaptureStore { .init(directory: directory, now: Date.init) }
 
     private func request(_ text: String) -> NativeMessageCaptureRequest {
         .init(spaceID: nil, text: text, receivedAt: Date(timeIntervalSince1970: 1_790_208_000))

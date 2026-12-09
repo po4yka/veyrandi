@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -131,7 +132,7 @@ import VeyrandiCore
         let request = CardFundingRequest(
             binding: .init(spaceID: space, id: binding.id), allocation: .init(spaceID: space, id: source.id),
             actual: reference, adjustment: try .init(amount: ten, action: .purchase))
-        let accepted = try CardFundingEngine.accept(request, read: widened, currentReadBasis: widened.funding.basis)
+        let accepted = try CardFundingEngine.accept(request, read: widened, currentReadBasis: widened.funding.basis, at: Date(timeIntervalSince1970: 0))
         #expect(accepted.links.count == purchases + repayments + 1)
         #expect(accepted.funding.records.uses.count == purchases + repayments + 1)
     }

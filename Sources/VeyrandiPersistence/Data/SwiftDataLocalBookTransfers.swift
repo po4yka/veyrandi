@@ -35,8 +35,8 @@ extension SwiftDataLocalDataRegistry: NativeBookTransfers {
         let sides = [(source, review.outgoing), (destination, review.incoming)]
         let repositories = try sides.map { descriptor, _ in
             try SwiftDataLedgerRepository(
-                storeURL: descriptor.ledgerURL(in: root), spaceID: descriptor.spaceID, localOwner: owner, access: access
-            )
+                storeURL: descriptor.ledgerURL(in: root), spaceID: descriptor.spaceID, localOwner: owner, access: access,
+                clock: { now })
         }
         let gates = [registryURL] + repositories.map(\.storeURL) + sides.map { access.file($0.0.spaceID) }
         try LedgerStoreGate.withOrderedStores(gates) {

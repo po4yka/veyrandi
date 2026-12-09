@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -5,7 +6,7 @@ struct FundingTests {
     @Test func goalAndPlanReuseOneAssignment() throws {
         let basis = try executionBasis()
         let records = try fundedRecords(basis: basis, cash: "500", assigned: "300")
-        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         let reference = ScopedReference(spaceID: basis.spaceID, id: try #require(records.targets.first).id)
         let goal = try SavingsGoal(metadata: metadata, target: reference)
         let plan = try PlannedSpending(
@@ -20,7 +21,7 @@ struct FundingTests {
     }
 
     @Test func netNegativeCashShowsDeficitAndBlocksFunding() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let pool = try FundingAvailability(spaceID: metadata.spaceID, netEligibleCash: Money("-30", currency: .eur))
         #expect(pool.available.amount == .zero)
         #expect(pool.deficit == (try Money("30", currency: .eur)))
@@ -33,7 +34,7 @@ struct FundingTests {
     }
 
     @Test func protectedReleaseRequiresConfirmation() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let allocation = try FundingAllocation(
             metadata: metadata, target: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
             assignment: FundingAssignment(money: Money("300", currency: .eur), protected: true))
@@ -44,7 +45,7 @@ struct FundingTests {
     }
 
     @Test func overuseIsRejected() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let allocation = try FundingAllocation(
             metadata: metadata, target: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
             assignment: FundingAssignment(money: Money("300", currency: .eur)))
@@ -55,7 +56,7 @@ struct FundingTests {
     }
 
     @Test func protectedReassignmentRequiresConfirmation() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let allocation = try FundingAllocation(
             metadata: metadata, target: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
             assignment: FundingAssignment(money: Money("300", currency: .eur), protected: true))
@@ -77,7 +78,7 @@ extension FundingTests {
     @Test func fundingPoolCannotCombineAssignmentsAcrossSpaces() throws {
         let basis = try executionBasis()
         var records = try fundedRecords(basis: basis)
-        let foreign = try RecordMetadata(spaceID: SpaceID())
+        let foreign = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         records.allocations.append(
             try FundingAllocation(
                 metadata: foreign, target: ScopedReference(spaceID: foreign.spaceID, id: EntityID()),
@@ -90,7 +91,7 @@ extension FundingTests {
     @Test func entryPrecisionRejectsSubMinorUnitInput() throws {
         let precise = try Money("1000.005", currency: .usd)
         let whole = try Money("1000.00", currency: .usd)
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let allocation = ScopedReference<FundingAllocation>(spaceID: metadata.spaceID, id: EntityID())
         let released = FundingUseKind.released(confirmedProtectedRelease: true)
         let failures: [@Sendable () throws -> Void] = [
@@ -142,7 +143,7 @@ extension FundingTests {
     }
 
     @Test func topUpWithoutTargetStaysValidAndReportsMissingTarget() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: Date(timeIntervalSince1970: 0))
         let target = try FundingTarget(
             metadata: metadata, name: "Open", definition: FundingDefinition(purpose: .goal, policy: .topUp))
         let input = try FundingContributionInput(asOf: executionDay(), slots: [executionDay(5)])

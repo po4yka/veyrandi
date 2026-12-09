@@ -49,12 +49,12 @@ struct PersonalBookRoundTripTests {
             let read = try await device.ledger.read(spaceID: device.space)
             let store = try SwiftDataLedgerRepository(
                 storeURL: device.directory.appending(path: "ledger.sqlite"), spaceID: device.space,
-                localOwner: LocalIdentity(id: read.basis.principal, displayName: "Synthetic device owner"))
+                localOwner: LocalIdentity(id: read.basis.principal, displayName: "Synthetic device owner"), clock: Date.init)
             let reopened = NativeSyncEngine(
                 spaceID: device.space,
                 services: .init(
                     ledger: store, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: device.keys,
-                    state: device.state, device: .init(id: device.deviceID)))
+                    state: device.state, device: .init(id: device.deviceID)), now: Date.init)
             let status = try await reopened.sync()
             let book = try await store.read(spaceID: device.space).ledger
             #expect(status.waitingCommands == 0 && status.conflicts.isEmpty && status.damaged == 0)
@@ -98,7 +98,7 @@ struct PersonalBookRoundTripTests {
         let owner = try LocalIdentity(id: .init(identity.ownerID), displayName: "Local")
         let registry = try SwiftDataLocalDataRegistry(
             rootURL: root, currentLedgerURL: url, currentSpaceID: local, owner: owner)
-        let original = try SwiftDataLedgerRepository(storeURL: url, spaceID: local, localOwner: owner)
+        let original = try SwiftDataLedgerRepository(storeURL: url, spaceID: local, localOwner: owner, clock: Date.init)
         let empty = try await original.read(spaceID: local)
         let setup = try NativeAccountSetup().command(
             .init(name: "Separate account", type: .bank, opening: Money("80", currency: .eur), date: records.day),
@@ -112,19 +112,19 @@ struct PersonalBookRoundTripTests {
                 services: .init(
                     ledger: ledger, transport: cloud,
                     crypto: CryptoKitSyncCrypto(), keys: keys, state: NativeSyncStateDisk(root: root),
-                    device: .init(id: identity.deviceID, name: "Mac")))
+                    device: .init(id: identity.deviceID, name: "Mac")), now: Date.init)
         }
         let invalid = try CryptoKitSyncCrypto().newRecoveryKit(spaceID: records.space)
         await #expect(throws: NativeSyncError.wrongRecoveryKit) {
-            _ = try await registry.joinSyncedBook(invalid, using: engine(nil))
+            _ = try await registry.joinSyncedBook(invalid, using: engine(nil), at: Date())
         }
         #expect(try await registry.read() == before)
-        let joined = try await registry.joinSyncedBook(kit, using: engine(nil))
+        let joined = try await registry.joinSyncedBook(kit, using: engine(nil), at: Date())
         #expect(joined.selectedSpaceID == records.space)
         #expect(joined.books.count == 2)
         let restored = try #require(joined.books.first { $0.spaceID == records.space })
         let ledger = try SwiftDataLedgerRepository(
-            storeURL: restored.ledgerURL(in: root), spaceID: records.space, localOwner: owner)
+            storeURL: restored.ledgerURL(in: root), spaceID: records.space, localOwner: owner, clock: Date.init)
         _ = try await engine(ledger).sync()
         let copy = try await ledger.read(spaceID: records.space)
         #expect(copy.ledger.accounts == [records.account])

@@ -1,3 +1,4 @@
+import Foundation
 import VeyrandiCore
 
 struct LifeCalculationFixture {
@@ -12,7 +13,7 @@ struct LifeCalculationFixture {
             component: .init(spaceID: base.metadata.spaceID, id: component.id), unit: base.unit,
             amount: positive ? money : money.negated())
         return try .init(
-            metadata: base.metadata, dates: .init(financialDate: date ?? base.day),
+            metadata: base.metadata, dates: .init(financialDate: date ?? base.day, recordedAt: Date(timeIntervalSince1970: 0)),
             content: .init(components: [component], movements: [movement]))
     }
     func source(_ events: [LedgerEvent]) throws -> FinancialLedgerRead {

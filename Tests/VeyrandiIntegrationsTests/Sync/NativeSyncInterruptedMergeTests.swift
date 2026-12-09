@@ -65,7 +65,7 @@ struct NativeSyncInterruptedMergeTests {
             services: .init(
                 ledger: second.ledger, transport: DeviceRecordFailingCloud(cloud), crypto: CryptoKitSyncCrypto(),
                 keys: second.keys, state: second.state,
-                device: .init(id: second.deviceID, name: "Synthetic device", participant: { nil })))
+                device: .init(id: second.deviceID, name: "Synthetic device", participant: { nil })), now: Date.init)
         await #expect(throws: NativeSyncError.transport) { try await interrupted.sync() }
         #expect(try await second.book().events.first?.content.note == "First device")
 
@@ -186,7 +186,7 @@ extension NativeSyncInterruptedMergeTests {
             spaceID: records.space,
             services: .init(
                 ledger: second.ledger, transport: cloud, crypto: CryptoKitSyncCrypto(), keys: second.keys,
-                state: RefuseConflictState(second.state), device: .init(id: second.deviceID)))
+                state: RefuseConflictState(second.state), device: .init(id: second.deviceID)), now: Date.init)
         await #expect(throws: NativeSyncError.transport) { try await interrupted.sync() }
         #expect(try await second.book().events.first?.content.note == "First edit")
         let retry = try await second.engine.sync()

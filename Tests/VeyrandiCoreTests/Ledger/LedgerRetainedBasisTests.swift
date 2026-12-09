@@ -16,7 +16,7 @@ struct LedgerRetainedBasisTests {
         #expect(reconciliation.accountUnit.id == fixture.unit.id)
         #expect(try reconciliation.difference == Money("5", currency: .eur))
         #expect(throws: DomainValidationError.scopeMismatch) {
-            try Reconciliation(metadata: RecordMetadata(spaceID: .init()), basis: basis)
+            try Reconciliation(metadata: RecordMetadata(spaceID: .init(), createdAt: Date(timeIntervalSince1970: 0)), basis: basis)
         }
     }
 
@@ -52,7 +52,7 @@ struct LedgerRetainedBasisTests {
             unit: fixture.unit, cutoff: date, statement: Money("80", currency: .eur),
             ledger: Money("100", currency: .eur), ledgerGeneration: book.generation.advanced())
         let reconciliation = try Reconciliation(metadata: fixture.metadata, basis: basis)
-        #expect(throws: DomainValidationError.conflict) { try book.reconciliationAdjustment(reconciliation) }
+        #expect(throws: DomainValidationError.conflict) { try book.reconciliationAdjustment(reconciliation, at: Date(timeIntervalSince1970: 0)) }
     }
 
     @Test("Foreign refund preserves received cash and original currency coverage")
