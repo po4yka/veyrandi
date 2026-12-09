@@ -2,7 +2,6 @@ import AppKit
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPersistence
 
 struct MacHistoryImportView: View {
     let ledger: MacLedger

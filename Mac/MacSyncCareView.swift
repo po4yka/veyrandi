@@ -1,6 +1,5 @@
 import SwiftUI
 import VeyrandiApplication
-import VeyrandiCore
 
 struct MacSyncCareView: View {
     let care: NativeSyncCare

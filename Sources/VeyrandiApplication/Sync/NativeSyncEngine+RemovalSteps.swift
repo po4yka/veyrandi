@@ -1,5 +1,4 @@
 import Foundation
-import VeyrandiCore
 
 extension NativeSyncEngine {
     func continuedRemoval(_ start: NativeSyncPendingRemoval) async throws -> NativeSyncRemovalResult {

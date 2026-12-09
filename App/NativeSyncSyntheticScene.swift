@@ -119,10 +119,7 @@
 
         func vault(spaceID: SpaceID) -> NativeSyncVault? { vaults[spaceID] }
         func write(_ vault: NativeSyncVault) throws {
-            guard vault.counter == vaults[vault.spaceID]?.counter ?? 0 else { throw NativeSyncError.operationConflict }
-            var next = vault
-            next.counter = (vaults[vault.spaceID]?.counter ?? 0) + 1
-            vaults[vault.spaceID] = next
+            vaults[vault.spaceID] = try vault.written(over: vaults[vault.spaceID])
         }
         func removeVault(spaceID: SpaceID) { vaults[spaceID] = nil }
         func grantKey(spaceID: SpaceID) -> NativeSyncGrantKey? { grants[spaceID] }
