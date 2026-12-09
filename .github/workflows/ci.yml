@@ -146,14 +146,25 @@ jobs:
         run: |
           key=$(python3 tools/ci-source.py package-key)
           echo "key=$key" >> "$GITHUB_OUTPUT"
-      - name: Restore exact host test products
+          echo "prefix=${key%-*}-" >> "$GITHUB_OUTPUT"
+      - name: Restore host package build
         id: restore
         if: ${{ steps.package.outcome == 'success' && steps.package.outputs.key != 'disabled' }}
-        timeout-minutes: 5
+        continue-on-error: true
+        timeout-minutes: 10
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: ${{ steps.package.outputs.key }}
-          path: .build/out/Products/Debug
+          restore-keys: ${{ steps.package.outputs.prefix }}
+          path: .build
+      - name: Remove a partly restored package build
+        if: ${{ steps.restore.outcome == 'failure' }}
+        timeout-minutes: 2
+        run: rm -rf .build
+      - name: Give each source a time from its content
+        if: ${{ steps.package.outcome == 'success' && steps.package.outputs.key != 'disabled' }}
+        timeout-minutes: 2
+        run: python3 tools/ci-source.py align-source-times
       - name: Check source, specifications, and tests
         id: checks
         if: ${{ steps.reuse.outputs.hit != 'yes' }}
@@ -205,13 +216,14 @@ jobs:
         if: ${{ steps.checks.outcome == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.package.outputs.key != 'disabled' && steps.restore.outputs.cache-hit != 'true' }}
         timeout-minutes: 1
         run: rm -rf .build/out/Products/Debug/codecov
-      - name: Save verified host test products
+      - name: Save verified host package build
         if: ${{ steps.strip-coverage.outcome == 'success' }}
-        timeout-minutes: 5
+        continue-on-error: true
+        timeout-minutes: 10
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: ${{ steps.package.outputs.key }}
-          path: .build/out/Products/Debug
+          path: .build
       - name: Retain test results and diagnostics
         if: always()
         timeout-minutes: 10

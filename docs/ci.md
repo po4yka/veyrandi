@@ -22,6 +22,14 @@ Source validation hydrates all tracked graphics for the LFS consistency check. A
 
 Security jobs inspect source and Git history without downloading LFS media. History secret scanning remains enabled; it scans pointers after conversion, not the remote LFS payloads. A graphics review must explicitly hydrate its checkout. Do not put credentials in graphics. See [graphics storage](lfs-storage.md) for transfer and billing boundaries.
 
+## Host package cache
+
+Source validation keeps the host package build (`.build`) in the Actions cache. Only runs on `main` save it, and pull requests only restore it. The key has two parts: the toolchain and package graph, then the Git tree of the package inputs. If the full key is the same, the tests run with `--skip-build`. If only the second part is different, the job restores the newest build with the same first part. SwiftPM then compiles only the changed files and the modules that depend on them. If the restore or the save fails, the job continues and builds the package from the start.
+
+A checkout gives each file a new modification time, and SwiftPM then compiles all products again. So `tools/ci-source.py align-source-times` sets the modification time of each tracked file from its blob ID. The same bytes always get the same modification time.
+
+In `tools/check.sh` the package build runs at the same time as the source checks. Only the tests wait for these checks.
+
 ## Hosted runners
 
 The workflow sets `DEVELOPER_DIR` to the Xcode 27.2 path. Apple setup checks build `27B52`, SDK 27.2 and arm64. Native tests require the exact iOS runtime and device type. Jobs install only the pinned tools they use.

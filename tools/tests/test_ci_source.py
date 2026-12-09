@@ -141,7 +141,7 @@ class SourceRangeTests(unittest.TestCase):
 
         with patch.object(subprocess, "check_output", side_effect=output):
             cold = ci.package_key()
-            self.assertRegex(cold, "^swift-package-[0-9a-f]{64}$")
+            self.assertRegex(cold, "^swift-package-[0-9a-f]{64}-[0-9a-f]{64}$")
             self.assertEqual(ci.package_key(), cold)
             Path("temporary.log").write_text("outside the package")
             self.assertEqual(ci.package_key(), cold)
@@ -150,11 +150,32 @@ class SourceRangeTests(unittest.TestCase):
             self.commit("change source")
             edited = ci.package_key()
             self.assertNotEqual(edited, cold)
+            # A source edit keeps the toolchain prefix, so the older build is restored and updated.
+            self.assertEqual(edited.rsplit("-", 1)[0], cold.rsplit("-", 1)[0])
             test.unlink()
             self.commit("remove test")
             self.assertNotEqual(ci.package_key(), edited)
             graph["dependencies"] = ["external"]
             self.assertEqual(ci.package_key(), "disabled")
+
+    def test_source_times_follow_content(self):
+        first = Path("First.swift")
+        second = Path("Second.swift")
+        first.write_text("let value = 1")
+        second.write_text("let value = 1")
+        self.commit("sources")
+        ci.align_source_times()
+        same = first.stat().st_mtime
+        self.assertEqual(second.stat().st_mtime, same)
+        self.assertLess(same, 1e9 + 3e8)
+        first.write_text("let value = 1")
+        ci.align_source_times()
+        self.assertEqual(first.stat().st_mtime, same)
+        second.write_text("let value = 2")
+        self.commit("edit")
+        ci.align_source_times()
+        self.assertEqual(first.stat().st_mtime, same)
+        self.assertNotEqual(second.stat().st_mtime, same)
 
 
 class HostReuseTests(unittest.TestCase):
