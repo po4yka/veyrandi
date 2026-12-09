@@ -20,11 +20,11 @@ public struct FundingDefinition: Hashable, Sendable {
         priority: Int = 0, minimumReserve: Money? = nil
     ) throws {
         if let target {
-            try PlanningValidation.nonnegative(target)
+            try DomainValidation.nonnegative(target)
             try target.requireEntryPrecision()
         }
         if let minimumReserve {
-            try PlanningValidation.nonnegative(minimumReserve)
+            try DomainValidation.nonnegative(minimumReserve)
             try minimumReserve.requireEntryPrecision()
         }
         if case .fixed(let amount) = policy {
@@ -63,7 +63,7 @@ public struct FundingTarget: DomainEntity, Hashable, Sendable {
     public init(
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, name: String, definition: FundingDefinition
     ) throws {
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         if case .recurring(let reference) = definition.policy { try reference.require(spaceID: metadata.spaceID) }
         self.id = id
         self.metadata = metadata
@@ -91,8 +91,8 @@ public struct FundingAssignment: Hashable, Sendable {
         try money.requirePositive()
         try money.requireEntryPrecision()
         if let targetEstimate {
-            try PlanningValidation.nonnegative(targetEstimate)
-            try PlanningValidation.conversion(source: money, target: targetEstimate, rate: exchangeRate)
+            try DomainValidation.nonnegative(targetEstimate)
+            try DomainValidation.conversion(source: money, target: targetEstimate, rate: exchangeRate)
         } else if exchangeRate != nil {
             throw DomainValidationError.invalidValue("funding estimate exchange basis")
         }
@@ -126,7 +126,7 @@ public struct FundingAllocation: DomainEntity, Hashable, Sendable {
     }
 
     public func remaining(after uses: [FundingUse]) throws -> Money {
-        try PlanningValidation.unique(uses.map(\.id))
+        try DomainValidation.unique(uses.map(\.id))
         for use in uses {
             try use.metadata.require(spaceID: metadata.spaceID)
             guard use.allocation.id == id else { throw DomainValidationError.missingReference("funding allocation") }
@@ -140,7 +140,7 @@ public struct FundingAllocation: DomainEntity, Hashable, Sendable {
                 }
             }
         }
-        let consumed = try PlanningValidation.total(
+        let consumed = try DomainValidation.total(
             uses.filter { $0.metadata.state.hasFinancialEffect }.map(\.money), currency: assignment.money.currency)
         let remaining = consumed.isZero ? assignment.money : try assignment.money.subtracting(consumed)
         guard !remaining.amount.isNegative else { throw DomainValidationError.outOfRange("funding use") }

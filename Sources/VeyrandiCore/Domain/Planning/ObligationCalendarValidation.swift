@@ -4,7 +4,7 @@ extension ObligationCalendar {
         overrides: [CalendarOverride], limit: Int
     ) throws {
         guard (1...100000).contains(limit) else { throw DomainValidationError.outOfRange("calendar slot limit") }
-        try PlanningValidation.unique(terms.map { $0.terms.id })
+        try DomainValidation.unique(terms.map { $0.terms.id })
         guard Set(terms.map { $0.terms.id }) == Set(rule.terms.map(\.id)) else {
             throw DomainValidationError.missingReference("recurrence terms")
         }
@@ -42,7 +42,7 @@ extension ObligationCalendar {
             try override.amount?.requirePositive()
             try override.amount?.requireEntryPrecision()
         }
-        try PlanningValidation.unique(overrides.map(\.key.slot))
+        try DomainValidation.unique(overrides.map(\.key.slot))
         let generators = terms.filter { $0.terms.metadata.state.hasFinancialEffect }
         for override in overrides {
             let slotWindow = try FinancialDateRange(start: override.key.slot, end: override.key.slot)

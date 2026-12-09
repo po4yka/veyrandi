@@ -117,7 +117,7 @@ public enum PlanActualEngine {
             grouping: input.records.links.filter { $0.metadata.state.hasFinancialEffect }, by: \.actual)
         for (reference, links) in grouped {
             if let actual = actuals[reference.id] {
-                let sum = try PlanningValidation.total(links.map(\.share), currency: actual.amount.currency)
+                let sum = try DomainValidation.total(links.map(\.share), currency: actual.amount.currency)
                 guard sum.amount > actual.amount.amount else { continue }
                 for link in links { gaps[link.id] = "plan link above the record amount \(link.id.rawValue)" }
             } else if removed.contains(reference.id) {
@@ -139,7 +139,7 @@ public enum PlanActualEngine {
         guard sizes.allSatisfy({ $0 <= 10000 }) else { throw DomainValidationError.outOfRange("plan calculation size") }
     }
     static func includeCommitments(_ input: PlanActualInput, state: inout PlanActualState) throws {
-        try PlanningValidation.unique(input.records.commitments.map(\.obligation.id))
+        try DomainValidation.unique(input.records.commitments.map(\.obligation.id))
         for commitment in input.records.commitments {
             try commitment.obligation.metadata.require(spaceID: state.context.basis.spaceID)
             guard commitment.obligation.metadata.state.hasFinancialEffect else { continue }
@@ -161,15 +161,15 @@ public enum PlanActualEngine {
             event.metadata.state.hasFinancialEffect && (cutoff.map { event.dates.financialDate <= $0 } ?? true)
         }
         .flatMap(\.components)
-        try PlanningValidation.unique(parts.map(\.id))
+        try DomainValidation.unique(parts.map(\.id))
         return Dictionary(uniqueKeysWithValues: parts.map { ($0.id, $0) })
     }
     static func validateLinks(
         _ input: PlanActualInput, actuals: [EntityID<EventComponent>: EventComponent],
         space: SpaceID
     ) throws {
-        try PlanningValidation.unique(input.records.links.map(\.id))
-        try PlanningValidation.unique(input.records.costs.map(\.id))
+        try DomainValidation.unique(input.records.links.map(\.id))
+        try DomainValidation.unique(input.records.costs.map(\.id))
         let costs = Dictionary(uniqueKeysWithValues: input.records.costs.map { ($0.id, $0) })
         for cost in input.records.costs { try cost.metadata.require(spaceID: space) }
         for link in input.records.links {

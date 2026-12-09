@@ -106,7 +106,7 @@ public enum SubscriptionCostEngine {
         else {
             throw DomainValidationError.conflict
         }
-        try PlanningValidation.unique(input.records.terms.map(\.id))
+        try DomainValidation.unique(input.records.terms.map(\.id))
         let terms = input.records.terms.sorted { $0.effective.start < $1.effective.start }
         for term in terms {
             try term.metadata.require(spaceID: context.basis.spaceID)
@@ -123,7 +123,7 @@ public enum SubscriptionCostEngine {
         _ intervals: [ServiceInterval], subscription: Subscription,
         within: FinancialDateRange
     ) throws -> (active: Int, trial: Int) {
-        try PlanningValidation.unique(intervals.map(\.id))
+        try DomainValidation.unique(intervals.map(\.id))
         var active: Set<FinancialDate> = []
         var trial: Set<FinancialDate> = []
         guard within.start.days(to: within.end) < 36600 else {

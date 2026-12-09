@@ -40,7 +40,7 @@ public enum InstallmentEngine {
         guard !values.isEmpty else { return Money(.zero, currency: currency) }
         let value = values[index]
         try value.require(currency: currency)
-        try PlanningValidation.nonnegative(value)
+        try DomainValidation.nonnegative(value)
         try value.requireEntryPrecision()
         return value
     }

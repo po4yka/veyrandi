@@ -9,7 +9,7 @@ public struct ExchangeSelectionPolicy: Hashable, Sendable {
         guard maximumAgeDays.map({ $0 >= 0 }) ?? true else {
             throw DomainValidationError.outOfRange("exchange freshness")
         }
-        if let allowedSource { try PlanningValidation.name(allowedSource) }
+        if let allowedSource { try DomainValidation.name(allowedSource) }
         self.maximumAgeDays = maximumAgeDays
         self.allowedSource = allowedSource
         self.preferManual = preferManual
@@ -52,7 +52,7 @@ public enum ExchangeSelection {
         pair: CurrencyPair, asOf: FinancialDate, rates: [ExchangeRateBasis],
         policy: ExchangeSelectionPolicy? = nil
     ) throws -> SelectedExchangeRate? {
-        try PlanningValidation.unique(rates.map(\.id))
+        try DomainValidation.unique(rates.map(\.id))
         return try select(pair: pair, asOf: asOf, validatedRates: rates, policy: policy)
     }
 

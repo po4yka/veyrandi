@@ -88,8 +88,8 @@ the source is the full inventory. Small embedded values do not require separate 
 
 | Source | Public models and values |
 | --- | --- |
-| [FinancialEngineRead.swift](../Sources/VeyrandiCore/Domain/Calculation/FinancialEngineRead.swift) | `FinancialEngineRead` |
-| [FinancialPlanningRead.swift](../Sources/VeyrandiCore/Domain/Calculation/FinancialPlanningRead.swift) | `FinancialPlanningRecords`, `FinancialPlanningRead`, `FinancialPlanningEvaluation` |
+| [FinancialEngineRead.swift](../Sources/VeyrandiCore/Domain/Ledger/FinancialEngineRead.swift) | `FinancialEngineRead` |
+| [FinancialPlanningRead.swift](../Sources/VeyrandiCore/Domain/Planning/FinancialPlanningRead.swift) | `FinancialPlanningRecords`, `FinancialPlanningRead`, `FinancialPlanningEvaluation` |
 | [LedgerBook.swift](../Sources/VeyrandiCore/Domain/Ledger/LedgerBook.swift) | `LedgerBook`, `LedgerUnitBalance` |
 | [LedgerCommand.swift](../Sources/VeyrandiCore/Domain/Ledger/LedgerCommand.swift) | `LedgerCommandOperation`, `LedgerCommand`, `LedgerCommandRecord`, `LedgerTrashEntry`, `LedgerCommandApplication`, `LedgerExecutionState`, `LedgerCatalog` |
 | [LedgerProjection.swift](../Sources/VeyrandiCore/Domain/Ledger/LedgerProjection.swift) | `LedgerActivityTotal`, `LedgerActivity` |
@@ -141,8 +141,8 @@ the source is the full inventory. Small embedded values do not require separate 
 | [RefundModels.swift](../Sources/VeyrandiCore/Domain/Ledger/RefundModels.swift) | `RefundCoverageBasis`, `RefundAllocation`, `RefundLink` |
 | [BillSettlementCalculation.swift](../Sources/VeyrandiCore/Domain/Life/BillSettlementCalculation.swift) | `BillSettlementKind`, `BillSettlement`, `BillParties`, `BillCalculationRead`, `BillParticipantSummary`, `BillSummary` |
 | [ManualTaxRule.swift](../Sources/VeyrandiCore/Domain/Life/ManualTaxRule.swift) | `ManualTaxMethod`, `ManualTaxRule` |
-| [CalculationSnapshots.swift](../Sources/VeyrandiCore/Domain/Life/CalculationSnapshots.swift) | `CalculationKind`, `CalculationDateBasis`, `CalculationDateScope`, `CalculationQuery`, `CalculationDefinition`, `CalculationInputValue`, `CalculationInputRevision`, `CalculationCoverage`, `CalculationValue`, `CalculationResult`, `CalculationSnapshot` |
-| [Contexts.swift](../Sources/VeyrandiCore/Domain/Life/Contexts.swift) | `ContextKind`, `ContextDefinition`, `Context`, `ContextTarget`, `ContextAttribution`, `ContextLink`, `GeoLocation`, `Place` |
+| [CalculationSnapshots.swift](../Sources/VeyrandiCore/Domain/Calculation/CalculationSnapshots.swift) | `CalculationKind`, `CalculationDateBasis`, `CalculationDateScope`, `CalculationQuery`, `CalculationDefinition`, `CalculationInputValue`, `CalculationInputRevision`, `CalculationCoverage`, `CalculationValue`, `CalculationResult`, `CalculationSnapshot` |
+| [Contexts.swift](../Sources/VeyrandiCore/Domain/Ledger/Contexts.swift) | `ContextKind`, `ContextDefinition`, `Context`, `ContextTarget`, `ContextAttribution`, `ContextLink`, `GeoLocation`, `Place` |
 | [Habits.swift](../Sources/VeyrandiCore/Domain/Life/Habits.swift) | `HabitRule`, `HabitOutcome`, `HabitOccurrence` |
 | [Shopping.swift](../Sources/VeyrandiCore/Domain/Life/Shopping.swift) | `ShoppingList`, `ShoppingPricing`, `ShoppingItemDefinition`, `ShoppingItem` |
 | [SplitBills.swift](../Sources/VeyrandiCore/Domain/Life/SplitBills.swift) | `SplitBill`, `BillParticipant`, `BillShareDefinition`, `BillShare` |

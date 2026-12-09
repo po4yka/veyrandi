@@ -14,7 +14,7 @@ public struct CalculationBasis: Hashable, Sendable {
         query: CalculationQuery, readBasis: CalculationReadBasis, inputs: [ResolvedCalculationInput],
         dateEligibility: CalculationDateEligibility = .asOf
     ) throws {
-        try PlanningValidation.unique(inputs.map(\.record.reference))
+        try DomainValidation.unique(inputs.map(\.record.reference))
         try CalculationDateValidation.requirePolicy(query: query, eligibility: dateEligibility)
         try CalculationDependencies.requireMembership(query: query, inputs: inputs)
         for selected in query.selection { try selected.require(spaceID: readBasis.spaceID) }

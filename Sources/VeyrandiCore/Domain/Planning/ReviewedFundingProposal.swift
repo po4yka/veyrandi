@@ -12,7 +12,7 @@ public struct ReviewedFundingProposal: Hashable, Sendable {
         timeZoneIdentifier: String
     ) throws {
         guard !allocations.isEmpty else { throw DomainValidationError.missingReference("funding proposal amount") }
-        try PlanningValidation.unique(allocations.map(\.id))
+        try DomainValidation.unique(allocations.map(\.id))
         for allocation in allocations {
             try allocation.metadata.require(spaceID: basis.spaceID)
             try allocation.assignment.money.require(currency: currency)

@@ -78,7 +78,7 @@ extension CostBasisEngine {
         switch treatment {
         case .preserve: return previous
         case .fraction(let fraction):
-            try PlanningValidation.fraction(fraction)
+            try DomainValidation.fraction(fraction)
             return try previous.map { try $0.scaled(by: ExactRational(fraction)) }
         case .unknown: return nil
         case .replacement(let cost):

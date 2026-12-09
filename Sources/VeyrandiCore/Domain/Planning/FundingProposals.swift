@@ -40,7 +40,7 @@ extension FundingEngine {
     ) throws -> FundingPlan {
         try run.requireCurrent(currentReadBasis)
         guard run.isComplete else { throw DomainValidationError.invalidState("incomplete funding backing") }
-        try PlanningValidation.unique(requests.map(\.target))
+        try DomainValidation.unique(requests.map(\.target))
         var state = try FundingProposalState(run: run, reserve: minimumPoolReserve)
         let ordered = try state.ordered(requests)
         let proposals = try ordered.map { try state.proposal($0) }

@@ -1,7 +1,7 @@
 enum FundingReassignmentValidation {
     static func validate(_ records: FundingRecords) throws {
-        try PlanningValidation.unique(records.reassignments.map(\.use))
-        try PlanningValidation.unique(records.reassignments.map(\.destination))
+        try DomainValidation.unique(records.reassignments.map(\.use))
+        try DomainValidation.unique(records.reassignments.map(\.destination))
         let byUse = Dictionary(uniqueKeysWithValues: records.reassignments.map { ($0.use, $0.destination) })
         let allocations = Dictionary(records.allocations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let useIDs = Set(records.uses.map(\.id))

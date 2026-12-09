@@ -10,7 +10,7 @@ public struct BudgetSchedule: Hashable, Sendable {
         limit: Money?, rollover: BudgetRollover
     ) throws {
         guard horizon.start == anchor else { throw DomainValidationError.invalidValue("budget horizon anchor") }
-        if let limit { try PlanningValidation.nonnegative(limit); try limit.requireEntryPrecision() }
+        if let limit { try DomainValidation.nonnegative(limit); try limit.requireEntryPrecision() }
         if let cap = rollover.cap { try cap.requireEntryPrecision() }
         _ = try BudgetPeriodEngine.periods(anchor: anchor, cycle: cycle, within: horizon)
         self.anchor = anchor; self.cycle = cycle; self.horizon = horizon
@@ -35,8 +35,8 @@ public struct BudgetPlan: Hashable, Sendable {
         guard periods.map({ $0.definition.dates }) == dates else {
             throw DomainValidationError.invalidValue("budget scheduled periods")
         }
-        try PlanningValidation.unique(periods.map(\.id))
-        try PlanningValidation.unique(rules.map(\.id))
+        try DomainValidation.unique(periods.map(\.id))
+        try DomainValidation.unique(rules.map(\.id))
         let reference = ScopedReference<Budget>(spaceID: budget.metadata.spaceID, id: budget.id)
         for period in periods {
             try period.metadata.require(spaceID: reference.spaceID)
@@ -125,10 +125,10 @@ public struct PlanningCatalog: Hashable, Sendable {
         let accountIDs = Set(accounts.map(\.id))
         let categoryIDs = Set(categories.map(\.id))
         let categoryLookup = Dictionary(categories.map { ($0.id, $0) }) { first, _ in first }
-        try PlanningValidation.unique(budgets.map { $0.budget.id })
-        try PlanningValidation.unique(budgets.flatMap { $0.periods.map(\.id) })
-        try PlanningValidation.unique(budgets.flatMap { $0.rules.map(\.id) })
-        try PlanningValidation.unique(budgets.flatMap { $0.limitMoves.map(\.id) })
+        try DomainValidation.unique(budgets.map { $0.budget.id })
+        try DomainValidation.unique(budgets.flatMap { $0.periods.map(\.id) })
+        try DomainValidation.unique(budgets.flatMap { $0.rules.map(\.id) })
+        try DomainValidation.unique(budgets.flatMap { $0.limitMoves.map(\.id) })
         for plan in budgets {
             try plan.budget.metadata.require(spaceID: spaceID)
             if let reference = plan.fundingTarget {

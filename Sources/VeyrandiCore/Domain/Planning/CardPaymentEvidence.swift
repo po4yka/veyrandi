@@ -16,7 +16,7 @@ enum CardPaymentEvidence {
         guard let first = incoming.first, Set(incoming.map(\.component)).count == 1 else {
             throw DomainValidationError.invalidValue("card payment credit part")
         }
-        let total = try PlanningValidation.total(incoming.map(\.amount), currency: first.amount.currency)
+        let total = try DomainValidation.total(incoming.map(\.amount), currency: first.amount.currency)
         if total.currency == actual.component.amount.currency {
             guard total == actual.component.amount else {
                 throw DomainValidationError.invalidValue("card payment amount")

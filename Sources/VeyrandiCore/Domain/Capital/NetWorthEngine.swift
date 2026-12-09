@@ -7,7 +7,7 @@ public struct EconomicPosition: Hashable, Sendable {
     public let kind: NetWorthPositionKind
     public let value: ExactQuantity?
     public init(identity: String, spaceID: SpaceID, kind: NetWorthPositionKind, value: ExactQuantity?) throws {
-        try PlanningValidation.name(identity)
+        try DomainValidation.name(identity)
         if let value {
             guard case .money = value.unit else { throw DomainValidationError.currencyMismatch }
             if kind != .signedCash, value.value.isNegative {
