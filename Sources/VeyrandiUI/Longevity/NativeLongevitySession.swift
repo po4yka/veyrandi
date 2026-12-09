@@ -11,7 +11,7 @@ public final class NativeLongevitySession {
     public private(set) var sleepRequested = false
     private let retrieve: (@Sendable () async throws -> Data)?
     private let sleep: (any NativeSleepSource)?
-    public let now: @Sendable () -> Date
+    private let now: @Sendable () -> Date
 
     public init(
         model: NativeLongevityModel, retrieve: (@Sendable () async throws -> Data)? = nil,

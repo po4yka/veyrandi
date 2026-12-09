@@ -66,11 +66,11 @@ struct NativeLongevitySessionTests {
 
     @Test func sleepLoadsOnlyForTheWakingBase() async throws {
         let free = try session(base: .freeHours, sleep: NightsSource())
-        await free.loadSleep { now }
+        await free.loadSleep()
         #expect(free.personalSleepMinutes == nil)
         let waking = try session(base: .wakingHours, sleep: NightsSource())
         #expect(waking.canReadSleep)
-        await waking.loadSleep { now }
+        await waking.loadSleep()
         #expect(waking.sleepRequested)
         #expect(waking.personalSleepMinutes == 420)
         #expect(try waking.denominator(on: day).flatMap { try? $0.get() }?.personalSleepMinutes == 420)
@@ -80,12 +80,12 @@ struct NativeLongevitySessionTests {
 
     @Test func aRefusedRequestKeepsTheSurvey() async throws {
         let session = try session(base: .wakingHours, sleep: NightsSource(requested: false, refusal: true))
-        await session.requestSleep { now }
+        await session.requestSleep()
         #expect(!session.sleepRequested)
         #expect(session.personalSleepMinutes == nil)
         let none = try self.session(base: .wakingHours)
         #expect(!none.canReadSleep)
-        await none.requestSleep { now }
+        await none.requestSleep()
         #expect(none.personalSleepMinutes == nil)
     }
 }

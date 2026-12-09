@@ -87,7 +87,8 @@
         }
 
         private func prepare() throws -> NativeDebtPayoffPrepared {
-            guard let read = ledger.financialRead, let budget, let horizon, let first = NativeFinancialDay.from(start.wrappedValue)
+            guard let read = ledger.financialRead, let budget, let horizon,
+                let first = NativeFinancialDay.from(start.wrappedValue)
             else { throw DomainValidationError.conflict }
             return try NativeDebtPayoffPreparation.prepare(
                 .init(

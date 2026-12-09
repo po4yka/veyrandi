@@ -290,9 +290,11 @@
                         locale: locale)
                 case .fee: NativeDebtAdjustmentForm(kind: .fee, debtID: debtID, today: today, now: ledger.now())
                 case .rate: NativeDebtAdjustmentForm(kind: .rate, debtID: debtID, today: today, now: ledger.now())
-                case .waiver: NativeDebtSettlementChangeForm(kind: .waiver, debtID: debtID, today: today, now: ledger.now())
+                case .waiver:
+                    NativeDebtSettlementChangeForm(kind: .waiver, debtID: debtID, today: today, now: ledger.now())
                 case .reverse(let settlement):
-                    NativeDebtSettlementChangeForm(kind: .reversal(settlement), debtID: debtID, today: today, now: ledger.now())
+                    NativeDebtSettlementChangeForm(
+                        kind: .reversal(settlement), debtID: debtID, today: today, now: ledger.now())
                 case .scenario: NativeDebtPayoffForm(debtID: debtID, today: today)
                 }
             } else {

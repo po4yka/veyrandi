@@ -91,7 +91,8 @@
                     book.shoppingLists[index].note = text
                 } else {
                     guard let currency else { throw DomainValidationError.missingReference("currency") }
-                    book.shoppingLists.append(.init(name: valid, note: text, currency: currency, createdAt: ledger.now()))
+                    book.shoppingLists.append(
+                        .init(name: valid, note: text, currency: currency, createdAt: ledger.now()))
                 }
             }
             if saved { dismiss() } else { error = "Could not save" }
