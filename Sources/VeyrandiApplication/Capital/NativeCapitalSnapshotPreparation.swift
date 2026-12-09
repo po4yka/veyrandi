@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -62,7 +61,7 @@ public enum NativeCapitalSnapshotPreparation {
             [operationID.uuidString, read.basis.spaceID.rawValue.uuidString, read.basis.storeID.uuidString]
             + snapshots.map { "\($0.id.rawValue.uuidString) \($0.date) \($0.origin.rawValue)" }
             + [deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate)]
-        let digest = SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        let digest = try CommandFingerprint.digest(values)
         let command = try LedgerCommand(
             identity: .init(operationID: operationID, payloadDigest: digest),
             operations: snapshots.map { .capitalSnapshot($0) }, authorDeviceID: deviceID)

@@ -79,7 +79,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Chart axis labels
 
-- Compact notation shows exactly the fraction digits that the tick set needs, so no label is rounded and no two ticks share a label. A set that needs more than two digits uses whole units. Whole-unit notation keeps one precision per axis. (`Sources/VeyrandiUI/Overview/NativeAmountAxisLabels.swift`)
+- Compact notation shows exactly the fraction digits that the tick set needs, so no label is rounded and no two ticks share a label. A set that needs more than two digits uses whole units. Whole-unit notation keeps one precision per axis. (`Sources/VeyrandiUI/Charts/NativeAmountAxisLabels.swift`)
 
 ### VeyrandiUI: Motion
 

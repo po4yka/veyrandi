@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -89,6 +88,6 @@ extension NativeInvestmentReversalPreparation {
             String(basis.storeGeneration.rawValue), String(basis.accessRevision.generation.rawValue),
             deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
         ]
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
 }

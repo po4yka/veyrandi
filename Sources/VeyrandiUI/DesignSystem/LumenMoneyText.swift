@@ -196,8 +196,7 @@ public enum LumenFigureParts {
         private func accessibilityText(_ currency: Currency) -> Text {
             guard !hidden else { return Text.shell("Amounts are hidden") }
             guard let money else { return Text.shell("Unavailable") }
-            return Text(
-                verbatim: OverviewPresentation.spoken(money, estimated: estimated, locale: locale, signed: signed))
+            return Text(verbatim: Localizer(locale: locale).spokenMoney(money, estimated: estimated, signed: signed))
         }
     }
 #endif

@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -215,7 +214,7 @@ extension NativeEntryPreparation {
             String(draft.original?.metadata.revision.rawValue ?? 0),
             deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
         ]
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
 
     private static func placeDigest(_ choice: NativeRecordPlaceChoice) -> String {

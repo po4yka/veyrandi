@@ -128,3 +128,9 @@ struct Figures: DynamicProperty {
         FigureRenderer(selected: selected, lifeTime: lifeTime, hidden: hidden, locale: locale)
     }
 }
+
+extension FigureRenderer {
+    func hours(_ money: Money, on day: FinancialDate) -> Double? {
+        basis?.hours(ExactRational(money.amount), in: money.currency, on: day).flatMap(OverviewChartGeometry.number)
+    }
+}

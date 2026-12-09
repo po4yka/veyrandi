@@ -37,6 +37,11 @@ public struct CalculationProvenance: Hashable, Sendable {
     }
 }
 
+public enum FinancialDomain: Hashable, Sendable, CaseIterable {
+    case accounts, activity, budgets, obligations, subscriptions, goals, plans, debt
+    case investments, lifeTools, statistics, attachments
+}
+
 public struct CalculationDisclosure: Hashable, Sendable {
     public let domains: Set<FinancialDomain>
     public let includesPrivateDocuments: Bool

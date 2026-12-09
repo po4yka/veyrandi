@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -93,7 +92,7 @@ public enum NativeShoppingCheckoutFlow {
             checkout.unit.rawValue.uuidString, "\(day.year)-\(day.month)-\(day.day)",
             category?.rawValue.uuidString ?? "", deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
         ]
-        let digest = SHA256.hash(data: try JSONEncoder().encode(payload)).map { String(format: "%02x", $0) }.joined()
+        let digest = try CommandFingerprint.digest(payload)
         let command = try LedgerCommand(
             identity: .init(operationID: checkout.operationID, payloadDigest: digest), operations: [.event(event)],
             authorDeviceID: deviceID, detailedHistory: true)

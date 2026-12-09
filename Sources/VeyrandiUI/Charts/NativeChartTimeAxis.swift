@@ -39,9 +39,3 @@ struct NativeChartTimeAxis: Hashable {
         value.isFinite ? Decimal(string: String(value), locale: Locale(identifier: "en_US_POSIX")) : nil
     }
 }
-
-extension FigureRenderer {
-    func hours(_ money: Money, on day: FinancialDate) -> Double? {
-        basis?.hours(ExactRational(money.amount), in: money.currency, on: day).flatMap(OverviewChartGeometry.number)
-    }
-}
