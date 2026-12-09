@@ -31,7 +31,7 @@
         }
 
         @ViewBuilder private var allowance: some View {
-            if let line, let today = NativeFinancialDay.current(referenceDate),
+            if let line, let today = ledger.financialDay(referenceDate),
                 case .value(let value)? = NativePurchaseChecks.allowanceLineIfAvailable(line, today: today)
             {
                 if let short = value.shortBy {
@@ -45,7 +45,7 @@
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
 
         private var line: NativeCheckLine<NativeEnvelopeAfter>? {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate),
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate),
                 let category = NativePurchaseEnvelopes.category(forMerchant: capture.merchant, ledger: read.ledger),
                 let rates = NativeRatesToday.forPurchaseIfAvailable(
                     price: capture.amount, read: read, rates: currencySession?.value?.activeRates,

@@ -59,7 +59,7 @@
         }
 
         @ViewBuilder private func remindLine(_ reminder: NativeReturnReminder) -> some View {
-            let hour = Calendar.current.component(.hour, from: NativeFinancialDay.instant(referenceDate))
+            let hour = Calendar.current.component(.hour, from: ledger.instant(referenceDate))
             if let today, NativePurchaseReviews.reminderPassed(reminder, today: today, hour: hour) {
                 Text.shell("Reminder time passed")
             } else {
@@ -72,7 +72,7 @@
             NativePurchaseAmountInput.reviewMinimum(
                 reportingCurrency: currency?.value?.reportingCurrency, locale: locale)
         }
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
 
         private var due: [NativeReviewablePurchase] {
             guard let book = ledger.book, let today else { return [] }
@@ -107,7 +107,7 @@
         @Environment(\.locale) private var locale
         @State private var review: NativePurchaseReview?
         @State private var hasReturn = false
-        @State private var returnBy = Date()
+        @State private var chosenReturnBy: Date?
         @State private var failure: LocalizedStringKey?
 
         var body: some View {
@@ -125,7 +125,7 @@
                         TextField(text: binding.reason) { Text.shell("Reason").foregroundStyle(Lumen.secondaryInk) }
                         Toggle(isOn: $hasReturn) { Text.shell("Return window") }
                         if hasReturn {
-                            DatePicker(selection: $returnBy, displayedComponents: .date) { Text.shell("Return by") }
+                            DatePicker(selection: returnBy, displayedComponents: .date) { Text.shell("Return by") }
                         }
                         refundToggle(binding)
                     }
@@ -191,19 +191,23 @@
                 of: event, earlier: session.book.review(for: purchase.event).refunds, in: book)
         }
 
+        private var returnBy: Binding<Date> {
+            Binding(get: { chosenReturnBy ?? ledger.instant(referenceDate) }, set: { chosenReturnBy = $0 })
+        }
+
         private func load() {
             let stored = session.book.review(for: purchase.event)
             review = stored
             hasReturn = stored.returnBy != nil
-            returnBy = stored.returnBy.flatMap(NativeFinancialDay.display) ?? NativeFinancialDay.instant(referenceDate)
+            chosenReturnBy = stored.returnBy.flatMap(NativeFinancialDay.display)
         }
 
         private func save() async {
             guard var review, let event = ledger.book?.events.first(where: { $0.id == purchase.event }) else { return }
-            let today = NativeFinancialDay.current(referenceDate)
+            let today = ledger.financialDay(referenceDate)
             if review.answer != nil, review.answeredOn == nil { review.answeredOn = today }
             review.refunds = session.book.review(for: purchase.event).refunds
-            let day = hasReturn ? NativeFinancialDay.from(returnBy) : nil
+            let day = hasReturn ? NativeFinancialDay.from(returnBy.wrappedValue) : nil
             if let day, day < event.dates.financialDate {
                 failure = "A return date cannot be before the purchase."
                 return

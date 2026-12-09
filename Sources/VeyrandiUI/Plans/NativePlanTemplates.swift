@@ -48,6 +48,7 @@
         let use: (NativePlan) -> Void
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.dismiss) private var dismiss
+        @Environment(NativeLedgerSession.self) private var ledger
         @State private var deleting: NativePlanTemplate?
         @State private var retry: NativeLifeRetry?
 
@@ -143,7 +144,7 @@
         private func actions(_ template: NativePlanTemplate) -> some View {
             Section {
                 Button {
-                    if let plan = NativePlanTemplates.created(from: template, at: Date()) {
+                    if let plan = NativePlanTemplates.created(from: template, at: ledger.now()) {
                         dismiss()
                         use(plan)
                     }

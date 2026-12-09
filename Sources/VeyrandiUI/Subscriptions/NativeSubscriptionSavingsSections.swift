@@ -84,7 +84,7 @@
         }
 
         @ViewBuilder private func price(_ amount: Money) -> some View {
-            let today = NativeFinancialDay.current(referenceDate)
+            let today = ledger.financialDay(referenceDate)
             if let today, let time = figures.text(amount, on: today, as: .cost) {
                 Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
             } else {
@@ -118,7 +118,7 @@
 
         @ViewBuilder private func actions(_ id: EntityID<Subscription>) -> some View {
             if let plan = ledger.book?.planning.subscriptions.first(where: { $0.subscription.id == id }),
-                plan.subscription.metadata.state.isActive, let day = NativeFinancialDay.current(referenceDate)
+                plan.subscription.metadata.state.isActive, let day = ledger.financialDay(referenceDate)
             {
                 Button {
                     lifecycle = .init(original: plan, choice: .pause, day: day)

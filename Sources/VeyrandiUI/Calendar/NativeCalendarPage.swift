@@ -39,7 +39,7 @@
             self.leave = leave
         }
 
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
         private var shownMonth: NativeStoryMonth? { month ?? today.map(NativeStoryMonth.init(containing:)) }
         private var firstWeekday: Int { NativeCalendarWeekStart.firstWeekday(locale) }
 
@@ -109,7 +109,7 @@
                 Section {
                     NativeCalendarHeader(month: model.month, move: move)
                     modeControl
-                    NativeCalendarGrid(model: model, selected: $selected, firstWeekday: firstWeekday)
+                    NativeCalendarGrid(model: model, selected: $selected, firstWeekday: firstWeekday, now: ledger.now())
                 }
                 if let day = model.days.first(where: { $0.date == selected }) {
                     NativeCalendarDaySection(day: day, book: ledger.book, leave: leave)

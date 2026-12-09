@@ -181,7 +181,7 @@
                     .disabled(ledger.financialRead == nil)
                     .accessibilityIdentifier("native.subscriptions.add").nativeWriteControl()
                 }
-                if let today = NativeFinancialDay.current(referenceDate) { groups(today) }
+                if let today = ledger.financialDay(referenceDate) { groups(today) }
             }
             .navigationTitle(Text.shell("Subscriptions"))
             .searchable(text: $search, prompt: Text.shell("Search subscriptions"))
@@ -232,7 +232,7 @@
         }
 
         private func openChosen() {
-            guard let chosen = start, let day = NativeFinancialDay.current(referenceDate) else { return }
+            guard let chosen = start, let day = ledger.financialDay(referenceDate) else { return }
             start = nil
             editor = .init(original: nil, spaceID: ledger.spaceID, day: day, start: chosen)
         }
@@ -322,7 +322,7 @@
             guard !saving, let book = ledger.book, let original = plan(in: book) else { return }
             saving = true
             defer { saving = false }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             guard
                 let edited = original.changingChargeLinkIfAvailable(
                     component, linked: linked, book: book, on: today, at: instant)

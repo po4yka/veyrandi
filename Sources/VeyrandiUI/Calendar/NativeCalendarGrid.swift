@@ -8,6 +8,7 @@
         let model: NativeCalendarMonth
         @Binding var selected: FinancialDate?
         let firstWeekday: Int
+        let now: Date
 
         private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: 4), count: 7) }
 
@@ -16,7 +17,7 @@
                 NativeWeekdayHeader(firstWeekday: firstWeekday)
                 ForEach(0..<model.leadingBlanks, id: \.self) { _ in Color.clear.frame(height: 1) }
                 ForEach(model.days, id: \.date) { day in
-                    NativeCalendarCell(day: day, isSelected: day.date == selected) { selected = day.date }
+                    NativeCalendarCell(day: day, isSelected: day.date == selected, now: now) { selected = day.date }
                 }
             }
             .accessibilityElement(children: .contain)
@@ -27,6 +28,7 @@
     private struct NativeCalendarCell: View {
         let day: NativeCalendarDay
         let isSelected: Bool
+        let now: Date
         let select: () -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -68,7 +70,7 @@
         }
 
         private var label: Text {
-            let date = NativeFinancialDay.display(day.date) ?? Date()
+            let date = NativeFinancialDay.display(day.date) ?? now
             let name = Text(date, format: .dateTime.weekday(.wide).day().month(.wide))
             guard !hidden, let money else { return name }
             return Text("\(name), \(Text(verbatim: time?.spoken ?? Localizer(locale: locale).money(money)))")

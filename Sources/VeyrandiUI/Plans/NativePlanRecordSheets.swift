@@ -28,7 +28,7 @@
         }
 
         var candidates: [NativeWaitCandidate] {
-            guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate), let life = life?.book
+            guard let book = ledger.book, let today = ledger.financialDay(referenceDate), let life = life?.book
             else { return [] }
             return NativePlanRecords.candidates(
                 plan: plan, book: life, read: book, stage: selectedStage, role: role, today: today)
@@ -88,7 +88,7 @@
         }
 
         func save() async -> Bool {
-            guard let life, let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate)
+            guard let life, let read = ledger.financialRead, let today = ledger.financialDay(referenceDate)
             else { return false }
             if let pendingLink { return await write(pendingLink) }
             guard let chosen, let event = read.ledger.events.first(where: { $0.id == chosen }),
@@ -98,7 +98,7 @@
                 message = "Enter a valid amount."
                 return false
             }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             let context = NativePlanFundingContext(
                 cutoff: today, timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID, at: instant)
             do {
@@ -122,7 +122,7 @@
 
         func write(_ value: NativePlan) async -> Bool {
             guard let life else { return false }
-            return await life.updatePlan(plan.id) { $0.payments = value.payments }
+            return await life.updatePlan(plan.id, at: ledger.now()) { $0.payments = value.payments }
         }
     }
 
@@ -188,9 +188,9 @@
             }
             message = nil
             if status == .cancelled, release, !released, let held, let read = ledger.financialRead,
-                let today = NativeFinancialDay.current(referenceDate)
+                let today = ledger.financialDay(referenceDate)
             {
-                let instant = NativeFinancialDay.instant(referenceDate)
+                let instant = ledger.instant(referenceDate)
                 let context = NativePlanFundingContext(
                     cutoff: today, timeZoneIdentifier: TimeZone.current.identifier, deviceID: ledger.deviceID,
                     at: instant)
@@ -202,9 +202,9 @@
                 released = true
             }
             let status = status
-            return await life.updatePlan(plan.id) { value in
+            return await life.updatePlan(plan.id, at: ledger.now()) { value in
                 value = try NativePlanLifecycle.transition(
-                    value, to: status, reason: note.isEmpty ? nil : note, at: NativeFinancialDay.instant(referenceDate))
+                    value, to: status, reason: note.isEmpty ? nil : note, at: ledger.instant(referenceDate))
             }
         }
     }

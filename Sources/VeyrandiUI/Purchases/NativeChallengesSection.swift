@@ -39,7 +39,7 @@
                 Text(verbatim: challenge.name).font(.headline)
                 Text(verbatim: "\(text.day(challenge.period.start)) – \(text.day(challenge.period.end))")
                     .font(.footnote).foregroundStyle(Lumen.secondaryInk)
-                if let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) {
+                if let read = ledger.financialRead, let today = ledger.financialDay(referenceDate) {
                     NativeChallengeStatusText(session: session, challenge: challenge, read: read, today: today)
                     days(challenge, book: read.ledger, today: today)
                 }
@@ -129,20 +129,27 @@
 
     struct NativeChallengeForm: View {
         let session: NativePurchaseSession
-        var original: NativeSpendingChallenge?
+        let original: NativeSpendingChallenge?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var name = ""
-        @State private var start = Date()
-        @State private var end = Date().addingTimeInterval(29 * 86_400)
+        @State private var start: Date
+        @State private var end: Date
         @State private var categories: Set<EntityID<VeyrandiCore.Category>> = []
         @State private var payees: Set<EntityID<Counterparty>> = []
         @State private var tags: Set<EntityID<Tag>> = []
         @State private var allowance = "0"
         @State private var currency: Currency?
         @State private var failed = false
+
+        init(session: NativePurchaseSession, original: NativeSpendingChallenge? = nil, now: Date) {
+            self.session = session
+            self.original = original
+            _start = State(initialValue: now)
+            _end = State(initialValue: now.addingTimeInterval(29 * 86_400))
+        }
 
         var body: some View {
             NavigationStack {

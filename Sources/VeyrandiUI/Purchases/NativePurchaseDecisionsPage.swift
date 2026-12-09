@@ -64,7 +64,7 @@
 
         private func openFocus() {
             guard let focus, !focused, let purchases, purchases.loaded, let book = ledger.book,
-                let today = NativeFinancialDay.current(nil)
+                let today = ledger.financialDay(nil)
             else { return }
             focused = true
             switch focus {
@@ -86,7 +86,7 @@
             case .decide(let wait): NativeWaitDecisionSheet(session: session, wait: wait)
             case .review(let purchase): NativePurchaseReviewSheet(session: session, purchase: purchase)
             case .commitment(let commitment): NativeCommitmentForm(session: session, original: commitment)
-            case .addChallenge: NativeChallengeForm(session: session)
+            case .addChallenge: NativeChallengeForm(session: session, now: ledger.now())
             case .confirmWallet(let capture): NativeWalletConfirmSheet(session: session, capture: capture)
             }
         }

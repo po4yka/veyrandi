@@ -98,13 +98,13 @@
     }
 
     extension NativeLifeSession {
-        func updatePlan(_ id: UUID, _ edit: (inout NativePlan) throws -> Void) async -> Bool {
+        func updatePlan(_ id: UUID, at now: Date, _ edit: (inout NativePlan) throws -> Void) async -> Bool {
             await update { book in
                 guard let index = book.plans.firstIndex(where: { $0.id == id }) else {
                     throw DomainValidationError.missingReference("plan")
                 }
                 try edit(&book.plans[index])
-                book.plans[index].updatedAt = max(Date(), book.plans[index].createdAt)
+                book.plans[index].updatedAt = max(now, book.plans[index].createdAt)
             }
         }
     }
@@ -237,7 +237,7 @@
                 id: cost?.id ?? .init(), name: trimmed, kind: kind, required: !optional, quantity: quantity,
                 price: money, includedInPrice: included, frequency: frequency)
             let option = option
-            return await life.updatePlan(plan.id) { plan in
+            return await life.updatePlan(plan.id, at: ledger.now()) { plan in
                 if let option, let index = plan.options.firstIndex(where: { $0.id == option }) {
                     Self.put(next, in: &plan.options[index].costs)
                 } else {
@@ -256,7 +256,7 @@
 
         private func remove() async {
             guard let life, let id = cost?.id else { return }
-            let removed = await life.updatePlan(plan.id) { plan in
+            let removed = await life.updatePlan(plan.id, at: ledger.now()) { plan in
                 plan.costs.removeAll { $0.id == id }
                 plan.fulfilledCosts.remove(id)
                 for index in plan.options.indices { plan.options[index].costs.removeAll { $0.id == id } }

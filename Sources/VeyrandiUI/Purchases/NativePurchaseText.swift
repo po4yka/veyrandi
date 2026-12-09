@@ -64,12 +64,13 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(NativeLedgerSession.self) private var ledger
         @Figures private var figures
 
-        var wrappedValue: NativePurchaseText {
+        @MainActor var wrappedValue: NativePurchaseText {
             .init(
                 locale: locale, hidden: hidden, figures: figures,
-                today: NativeFinancialDay.current(referenceDate))
+                today: ledger.financialDay(referenceDate))
         }
     }
 
