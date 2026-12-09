@@ -164,6 +164,10 @@ jobs:
         if: ${{ steps.restore.outcome == 'failure' }}
         timeout-minutes: 2
         run: rm -rf .build
+      - name: Plan a partly restored package build for this runner
+        if: ${{ steps.restore.outcome == 'success' && steps.restore.outputs.cache-hit != 'true' }}
+        timeout-minutes: 1
+        run: rm -rf .build/out/Intermediates.noindex/XCBuildData/*.xcbuilddata .build/out/Intermediates.noindex/XCBuildData/prior-build-descriptions.txt
       - name: Give each source a time from its content
         if: ${{ steps.package.outcome == 'success' && steps.package.outputs.key != 'disabled' }}
         timeout-minutes: 2
