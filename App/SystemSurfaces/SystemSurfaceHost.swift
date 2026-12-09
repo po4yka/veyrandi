@@ -178,7 +178,7 @@ struct SystemSurfaceHost: ViewModifier {
             return
         }
         _ = inbox.take()
-        input.shell.open(link, mountedSpaceID: mounted, book: ledger.book)
+        input.shell.open(link, mountedSpaceID: mounted, book: ledger.book, at: ledger.now())
     }
 
     private func publish() {

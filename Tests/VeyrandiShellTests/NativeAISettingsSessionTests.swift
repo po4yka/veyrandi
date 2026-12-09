@@ -87,7 +87,7 @@ private actor ScriptedService: NativeAIService, ChatGPTPlanConnecting {
 struct NativeAISettingsSessionTests {
     private func session() -> (NativeAISettingsSession, ScriptedService) {
         let service = ScriptedService()
-        return (NativeAISettingsSession(store: MemoryPreferences(), service: service), service)
+        return (NativeAISettingsSession(store: MemoryPreferences(), service: service, now: Date.init), service)
     }
 
     @Test func acceptedKeyIsStoredWithTheDefaultModelAndCanBeUsed() async {

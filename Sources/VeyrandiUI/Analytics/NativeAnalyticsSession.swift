@@ -24,14 +24,14 @@
             filter.isEmpty ? report : (filteredBy == filter ? filtered : nil)
         }
 
-        func reload(_ input: NativeAnalyticsInput?, keeping: Bool) async {
+        func reload(_ input: NativeAnalyticsInput?, keeping: Bool, now: (@Sendable () -> Date)?) async {
             failed = false
             self.input = input
             if !keeping {
                 report = nil; filtered = nil; placesSummary = nil; holdsImportedHistory = false
                 snapshots.publish(nil)
             }
-            guard let input else { return }
+            guard let input, let now else { return }
             let filter = filter
             let filteredInput = NativeAnalyticsInput(
                 read: input.read, scope: input.scope, today: input.today, reportingCurrency: input.reportingCurrency,
@@ -44,7 +44,7 @@
                     let query = try NativeOverviewQuery(
                         period: input.scope.chartPeriod(today: input.today), today: input.today,
                         firstWeekday: input.scope.firstWeekday, reportingCurrency: input.reportingCurrency,
-                        rates: input.rates, valuationInstant: Date(), timeZone: .current,
+                        rates: input.rates, valuationInstant: now(), timeZone: .current,
                         includesImported: input.includesImported)
                     let snapshot = try NativeOverviewProjection.calculate(read: input.read, query: query)
                     let places = try NativePlacesProjection.calculate(input, places: input.read.ledger.catalog.places)
@@ -80,7 +80,9 @@
         @State private var session = NativeAnalyticsSession()
         @State private var loaded: NativeAnalyticsInput?
 
-        private var today: FinancialDate? { NativeFinancialDay.from(referenceDate ?? shell?.now ?? Date()) }
+        private var today: FinancialDate? {
+            ledger?.financialDay(referenceDate ?? shell?.now)
+        }
         private var firstWeekday: Int {
             NativeAnalyticsSession.firstWeekday(referenceDate: referenceDate, locale: locale)
         }
@@ -110,7 +112,7 @@
                     let keeping =
                         loaded?.scope == input?.scope && loaded?.reportingCurrency == input?.reportingCurrency
                     loaded = input
-                    await session.reload(input, keeping: keeping)
+                    await session.reload(input, keeping: keeping, now: ledger?.now)
                 }
         }
     }

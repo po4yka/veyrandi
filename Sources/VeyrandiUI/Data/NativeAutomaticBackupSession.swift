@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 public import Observation
 public import VeyrandiApplication
 
@@ -11,8 +11,12 @@ public final class NativeAutomaticBackupSession {
     public private(set) var backupFailed = false
     public private(set) var saveFailed = false
     private let service: NativeAutomaticBackupService
+    private let now: @Sendable () -> Date
 
-    public init(service: NativeAutomaticBackupService) { self.service = service }
+    public init(service: NativeAutomaticBackupService, now: @escaping @Sendable () -> Date) {
+        self.service = service
+        self.now = now
+    }
 
     public func load() async {
         do {
@@ -30,14 +34,14 @@ public final class NativeAutomaticBackupSession {
         guard !busy else { return }
         busy = true
         var worked = true
-        do { _ = try await service.runIfDue(at: Date(), calendar: .current) } catch { worked = false }
+        do { _ = try await service.runIfDue(at: now(), calendar: .current) } catch { worked = false }
         busy = false
         await load()
         if !worked { failed = true }
     }
 
     public func backUpNow() async {
-        if let worked = await run({ _ = try await service.backUpNow(at: Date()) }) { backupFailed = !worked }
+        if let worked = await run({ _ = try await service.backUpNow(at: now()) }) { backupFailed = !worked }
     }
 
     public func remove(_ backup: NativeAutomaticBackup) async -> Bool {

@@ -7,7 +7,7 @@ import VeyrandiUI
 @MainActor
 enum NativeRateFeedComposition {
     static func session(_ store: any NativeCurrencyStore) async -> NativeCurrencySession {
-        let session = NativeCurrencySession(store: store, feeds: reader())
+        let session = NativeCurrencySession(store: store, feeds: reader(), now: Date.init)
         await session.load()
         if let today = SystemSurfaceDisplay.financialDay(Date(), timeZone: .current) {
             Task { await session.refreshIfOld(today: today) }

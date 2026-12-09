@@ -4,6 +4,7 @@
 
     struct NativeConnectionsPage: View {
         @Environment(\.nativePurchases) private var purchases
+        @Environment(NativeLedgerSession.self) private var ledger
 
         var body: some View {
             LumenForm {
@@ -17,7 +18,7 @@
                     .accessibilityIdentifier("native.settings.shortcuts")
                     if let api = NativePersonalAPIStore.standard {
                         NavigationLink {
-                            NativePersonalAPIPage(store: api)
+                            NativePersonalAPIPage(store: api, now: ledger.now)
                         } label: {
                             Text.shell("Personal data API")
                         }

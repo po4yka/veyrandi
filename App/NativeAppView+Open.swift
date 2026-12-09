@@ -34,7 +34,7 @@ extension NativeAppView {
             services: NativeMountComposition.deletionServices(
                 registry: registry, configuration: configuration, deliveries: deliveries,
                 aiPreferences: aiPreferences, isExample: demoAction != nil),
-            mayDisclose: { mayDisclose },
+            now: Date.init, mayDisclose: { mayDisclose },
             onRetired: { _ in invalidateFinancialMount() },
             onContinue: { await select($0, registry: registry, configuration: configuration) })
     }
@@ -44,7 +44,7 @@ extension NativeAppView {
     ) throws {
         dataRestore = NativeDataRestoreSession(
             services: try NativeMountComposition.restoreServices(registry: registry, configuration: configuration),
-            mayDisclose: { mayDisclose },
+            now: Date.init, mayDisclose: { mayDisclose },
             onAccepted: { await select($0, registry: registry, configuration: configuration) })
     }
 }

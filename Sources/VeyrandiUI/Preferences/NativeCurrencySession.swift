@@ -13,10 +13,14 @@ public final class NativeCurrencySession {
     public private(set) var feedFailed = false
     private let store: any NativeCurrencyStore
     private let feeds: (any NativeRateFeedReader)?
+    private let clock: @Sendable () -> Date
 
-    public init(store: any NativeCurrencyStore, feeds: (any NativeRateFeedReader)? = nil) {
-        self.store = store; self.feeds = feeds
+    public init(
+        store: any NativeCurrencyStore, feeds: (any NativeRateFeedReader)? = nil, now: @escaping @Sendable () -> Date
+    ) {
+        self.store = store; self.feeds = feeds; self.clock = now
     }
+    func now() -> Date { clock() }
     public var hasLoaded: Bool { value != nil }
     public func load() async {
         guard !isLoading, !isSaving else { return }
@@ -77,7 +81,7 @@ public final class NativeCurrencySession {
         } catch {
             feedFailed = true
             do {
-                let checked = try state.checked(at: Date())
+                let checked = try state.checked(at: now())
                 value = try await store.saveFeed(checked, expectedRevision: current.revision)
             } catch {
                 failed = true
@@ -86,7 +90,7 @@ public final class NativeCurrencySession {
         }
         do {
             value = try await store.saveFeed(
-                try state.adding(read, at: Date()), expectedRevision: current.revision)
+                try state.adding(read, at: now()), expectedRevision: current.revision)
             feedFailed = false; failed = false
             return true
         } catch {

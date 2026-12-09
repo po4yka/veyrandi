@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
@@ -16,16 +16,20 @@ public final class NativeSharingSession {
     public let bookName: String
     private let service: NativeSharingService
     private let joinBook: @MainActor (NativeSharingInvitationLink) async -> NativeSharingError?
+    private let clock: @Sendable () -> Date
 
     public init(
-        spaceID: SpaceID, bookName: String, service: NativeSharingService,
+        spaceID: SpaceID, bookName: String, service: NativeSharingService, now: @escaping @Sendable () -> Date,
         joinBook: @escaping @MainActor (NativeSharingInvitationLink) async -> NativeSharingError?
     ) {
         self.spaceID = spaceID
         self.bookName = bookName
         self.service = service
+        self.clock = now
         self.joinBook = joinBook
     }
+
+    func now() -> Date { clock() }
 
     public func reloadAccess() async {
         do {
@@ -36,14 +40,14 @@ public final class NativeSharingSession {
     }
 
     public func load() async {
-        await run { overview = try await service.overview(spaceID: spaceID, at: Date()) }
+        await run { overview = try await service.overview(spaceID: spaceID, at: now()) }
         await reloadAccess()
     }
 
     public func invite(contact text: String, role: NativeSpaceRole) async {
         let invited = await run {
             createdLink = try await service.invite(
-                try NativeSharingContact(text), role: role, bookName: bookName, spaceID: spaceID, at: Date())
+                try NativeSharingContact(text), role: role, bookName: bookName, spaceID: spaceID, at: now())
         }
         if invited { await refreshOverview() }
         await reloadAccess()
@@ -53,14 +57,14 @@ public final class NativeSharingSession {
 
     public func revoke(_ invitation: NativeSharingOverview.Invitation) async {
         let revoked = await run {
-            try await service.revoke(invitationID: invitation.id, spaceID: spaceID, at: Date())
+            try await service.revoke(invitationID: invitation.id, spaceID: spaceID, at: now())
         }
         if revoked { await refreshOverview() }
     }
 
     public func setRole(_ role: NativeSpaceRole, member: NativeShareParticipant) async {
         let changed = await run {
-            try await service.setRole(role, participantID: member.id, spaceID: spaceID, at: Date())
+            try await service.setRole(role, participantID: member.id, spaceID: spaceID, at: now())
         }
         if changed { await refreshOverview() }
     }
@@ -68,18 +72,18 @@ public final class NativeSharingSession {
     @discardableResult
     public func remove(_ member: NativeShareParticipant) async -> Bool {
         let removed = await run {
-            try await service.remove(participantID: member.id, spaceID: spaceID, at: Date())
+            try await service.remove(participantID: member.id, spaceID: spaceID, at: now())
         }
         if removed { await refreshOverview() }
         return removed
     }
 
     private func refreshOverview() async {
-        if let current = await service.overviewIfReadable(spaceID: spaceID, at: Date()) { overview = current }
+        if let current = await service.overviewIfReadable(spaceID: spaceID, at: now()) { overview = current }
     }
 
     public func leave() async {
-        await run { try await service.leave(spaceID: spaceID, at: Date()) }
+        await run { try await service.leave(spaceID: spaceID, at: now()) }
         await reloadAccess()
     }
 
@@ -91,7 +95,7 @@ public final class NativeSharingSession {
     public func prepareJoin(text: String) async {
         await run {
             let link = try NativeSharingInvitationLink(text: text)
-            joining = (link, try await service.preview(link, at: Date()))
+            joining = (link, try await service.preview(link, at: now()))
         }
     }
 

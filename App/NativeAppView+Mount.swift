@@ -85,7 +85,7 @@ extension NativeAppView {
     private func loadLocalBooks(
         registry: SwiftDataLocalDataRegistry, ledger: NativeLedgerSession?, configuration: NativeStoreConfiguration
     ) async {
-        localBooks = NativeLocalBooksSession(registry: registry, ledger: ledger) {
+        localBooks = NativeLocalBooksSession(registry: registry, ledger: ledger, now: Date.init) {
             await select($0, registry: registry, configuration: configuration)
         }
         await localBooks?.load()
@@ -104,7 +104,7 @@ extension NativeAppView {
             registry: registry, source: { try await capture.resolver.source(spaceID: $0) },
             services: NativeLedgerComposition.exportServices(deliveries: deliveries),
             capture: { try await capture.service.capture(spaceIDs: $0, at: $1, format: $2) },
-            mayDisclose: { mayDisclose })
+            now: Date.init, mayDisclose: { mayDisclose })
     }
 
     func select(

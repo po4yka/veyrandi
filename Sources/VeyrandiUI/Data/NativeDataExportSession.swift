@@ -41,6 +41,7 @@ public final class NativeDataExportSession {
     let resolveSource: @Sendable (SpaceID) async throws -> NativeDataSnapshotBookSource
     let services: NativeDataExportServices
     private let capture: @Sendable ([SpaceID], Date, NativeDataDeliveryFormat) async throws -> NativeDataArchive
+    private let now: @Sendable () -> Date
     let mayDisclose: @MainActor () -> Bool
     var registryReview: NativeLocalRegistryRead?
     var job: NativeDataDeliveryJob?
@@ -55,10 +56,10 @@ public final class NativeDataExportSession {
         source: @escaping @Sendable (SpaceID) async throws -> NativeDataSnapshotBookSource,
         services: NativeDataExportServices,
         capture: @escaping @Sendable ([SpaceID], Date, NativeDataDeliveryFormat) async throws -> NativeDataArchive,
-        mayDisclose: @escaping @MainActor () -> Bool
+        now: @escaping @Sendable () -> Date, mayDisclose: @escaping @MainActor () -> Bool
     ) {
         self.registry = registry; resolveSource = source; self.services = services
-        self.capture = capture; self.mayDisclose = mayDisclose
+        self.capture = capture; self.now = now; self.mayDisclose = mayDisclose
     }
     public func load() async {
         guard !isBusy, mayDisclose() else { return }
@@ -78,7 +79,7 @@ public final class NativeDataExportSession {
         defer { isBusy = false; preparationTask = nil }
         do {
             let current = try await registry.read()
-            let archive = try await capture(spaceIDs, Date(), format)
+            let archive = try await capture(spaceIDs, now(), format)
             guard ticket == generation else { throw CancellationError() }
             guard archive.books.map({ $0.source.basis.spaceID }) == spaceIDs else {
                 throw DomainValidationError.conflict
