@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -136,7 +135,6 @@ extension NativeInvestmentTradePreparation {
         let selected = input.selectedLots.map { $0.lot.id.rawValue.uuidString + ":" + $0.quantity.canonicalString }
             .sorted()
         let ids = input.disposalIDs.map { $0.key.rawValue.uuidString + ":" + $0.value.rawValue.uuidString }.sorted()
-        return SHA256.hash(data: try JSONEncoder().encode(values + selected + ids)).map { String(format: "%02x", $0) }
-            .joined()
+        return try CommandFingerprint.digest(values + selected + ids)
     }
 }

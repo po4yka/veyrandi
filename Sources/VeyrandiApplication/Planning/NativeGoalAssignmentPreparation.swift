@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -138,6 +137,6 @@ public enum NativeGoalAssignmentPreparation {
             "\(review.cutoff.year)-\(review.cutoff.month)-\(review.cutoff.day)", review.timeZoneIdentifier,
             deviceID.uuidString, String(review.allocation.metadata.createdAt.timeIntervalSinceReferenceDate),
         ]
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
 }

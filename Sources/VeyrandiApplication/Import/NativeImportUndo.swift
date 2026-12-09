@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -22,7 +21,7 @@ extension NativeImportCommand {
                 "undo-import", book.spaceID.rawValue.uuidString, deviceID.uuidString, operationID.uuidString,
                 String(instant.timeIntervalSinceReferenceDate),
             ] + expected.map { String(reflecting: $0) }
-        let digest = SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        let digest = try CommandFingerprint.digest(values)
         let command = try LedgerCommand(
             identity: .init(operationID: operationID, payloadDigest: digest, expectedRevisions: expected),
             operations: operations, authorDeviceID: deviceID, reason: undoReason)
@@ -41,7 +40,7 @@ extension NativeImportCommand {
                 "remove-import", book.spaceID.rawValue.uuidString, id.uuidString, operationID.uuidString,
                 String(instant.timeIntervalSinceReferenceDate),
             ] + expected.map { String(reflecting: $0) }
-        let digest = SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        let digest = try CommandFingerprint.digest(values)
         let command = try LedgerCommand(
             identity: .init(operationID: operationID, payloadDigest: digest, expectedRevisions: expected),
             operations: operations, authorDeviceID: deviceID, reason: undoReason)

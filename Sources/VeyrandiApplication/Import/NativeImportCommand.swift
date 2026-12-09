@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -25,7 +24,7 @@ public struct NativeImportCommand {
         let payload =
             [book.spaceID.rawValue.uuidString, file.digest, deviceID.uuidString]
             + [String(instant.timeIntervalSinceReferenceDate), String(reflecting: operations)]
-        let digest = SHA256.hash(data: try JSONEncoder().encode(payload)).map { String(format: "%02x", $0) }.joined()
+        let digest = try CommandFingerprint.digest(payload)
         let operationID = NativeImportIdentity.uuid([
             book.spaceID.rawValue.uuidString, file.digest, "operation", digest,
         ])

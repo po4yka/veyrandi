@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -228,7 +227,7 @@ public enum NativeBudgetPreparation {
             input.envelopes.compactMap(\.newCategoryName).joined(separator: ";"),
             deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
         ]
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
 
     private static func cycleKey(_ cycle: BudgetCycle) -> String {

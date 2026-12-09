@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -195,6 +194,6 @@ public enum NativePurchaseRefund {
             stamp.deviceID.uuidString, String(stamp.instant.timeIntervalSinceReferenceDate),
         ]
         let payload = base + terms
-        return SHA256.hash(data: try JSONEncoder().encode(payload)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(payload)
     }
 }

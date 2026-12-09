@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -169,8 +168,7 @@ public enum NativeDebtPayoffPreparation {
         let command = try LedgerCommand(
             identity: .init(
                 operationID: input.operationID,
-                payloadDigest: SHA256.hash(data: try JSONEncoder().encode(values))
-                    .map { String(format: "%02x", $0) }.joined(),
+                payloadDigest: try CommandFingerprint.digest(values),
                 expectedRevisions: [.init(target: target, revision: source.debt.metadata.revision)]),
             operations: [.debt(plan)], authorDeviceID: deviceID, detailedHistory: true)
         _ = try read.ledger.applying(command, at: instant)
@@ -200,7 +198,7 @@ public enum NativeDebtPayoffPreparation {
             .joined(separator: "|")
         }
         .sorted()
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
 
     public static func isCurrent(

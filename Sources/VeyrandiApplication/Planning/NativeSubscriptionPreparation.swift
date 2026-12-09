@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -129,7 +128,7 @@ public enum NativeSubscriptionPreparation {
                 state(link.metadata.state), amount(link.share),
             ]
         }
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
     private static func amount(_ money: Money?) -> String {
         money.map { $0.currency.code + ":" + $0.amount.canonicalString } ?? "?"
