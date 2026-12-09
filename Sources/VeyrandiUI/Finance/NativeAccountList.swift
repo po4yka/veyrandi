@@ -173,14 +173,6 @@
     }
 
     enum NativeFinancialDay {
-        static func current(_ reference: Date? = nil) -> FinancialDate? {
-            from(reference ?? Date())
-        }
-
-        static func instant(_ reference: Date? = nil) -> Date {
-            reference ?? Date()
-        }
-
         static func from(_ date: Date) -> FinancialDate? {
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = .current

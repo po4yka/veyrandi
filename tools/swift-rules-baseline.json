@@ -88,8 +88,7 @@
   "pasteboard-local-only": {},
   "quantized-public-init": {},
   "real-clock": {
-    "Sources/VeyrandiUI/Capture": 2,
-    "Sources/VeyrandiUI/Finance": 2
+    "Sources/VeyrandiUI/Capture": 2
   },
   "runtime-type-name": {},
   "screen-blur": {
