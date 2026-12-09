@@ -64,7 +64,7 @@ extension NativeSyncEngine {
         if let notice = try await checkedZone(copy, vault: vault) { notices.insert(notice) }
         if let notice = try await checkedAccount(vault) { notices.insert(notice) }
         if vault.lostCopy, var fresh = try await services.keys.vault(spaceID: spaceID) {
-            fresh.lostCopy = false
+            fresh.noteCopyFound()
             try await services.keys.write(fresh)
         }
         let scan = try await scannedZones(vault: vault, offset: state.zoneOffset, limit: Self.zoneReadLimit)
@@ -92,7 +92,7 @@ extension NativeSyncEngine {
             throw NativeSyncError.stopStored
         }
         if vault.refusedDamaged, var fresh = try await services.keys.vault(spaceID: spaceID) {
-            fresh.refusedDamaged = false
+            fresh.noteAccountRecordRead()
             try await services.keys.write(fresh)
         }
         switch try accountRecordState(read, vault: vault) {
@@ -124,13 +124,13 @@ extension NativeSyncEngine {
         guard let read else { return .stop(.noKeyRecord) }
         if let record = read.key, vault.isRefused(record) { return .notice(.refusedKeyRecord) }
         switch read.phase {
-        case .preparing: return vault.turnOn?.marks(read.key) == true ? .own : .stop(.preparing)
+        case .preparing: return vault.marksTurnOn(read.key) ? .own : .stop(.preparing)
         case .retired: return .stop(.retired)
         case .active: break
         }
         guard let record = read.key else { return .stop(.undecodable) }
         if try isOwn(record, vault: vault) { return .own }
-        if vault.leftCopies.contains(where: { $0.salt == record.salt }) { return .notice(.leftKeyRecord) }
+        if vault.hasLeftCopy(salt: record.salt) { return .notice(.leftKeyRecord) }
         return .stop(.otherKeyRecord)
     }
 
@@ -161,7 +161,7 @@ extension NativeSyncEngine {
             if continues(candidate, vault: vault) {
                 scan.later.append(.init(zone: zone.generation, recordHash: zone.digest, grantHash: grant?.digest))
             } else if !copy.parents.contains(where: { $0.salt == salt }),
-                !vault.leftCopies.contains(where: { $0.salt == salt })
+                !vault.hasLeftCopy(salt: salt)
             {
                 scan.others.append(try otherCopy(candidate))
             }
@@ -175,16 +175,14 @@ extension NativeSyncEngine {
         else { return }
         let (read, damaged) = try await readForAnswer()
         if let record = read?.key { vault.refuse(recordHash: record.digest) }
-        if damaged { vault.refusedDamaged = true }
-        for zone in try await scannedZones(vault: vault, offset: 0, limit: nil).later { vault.refuse(zone: zone) }
-        vault.stop = nil
+        vault.answerNo(damaged: damaged, refusing: try await scannedZones(vault: vault, offset: 0, limit: nil).later)
         let state = try await services.state.read(spaceID: spaceID)
         guard let kit = try vault.kit(), let key = try vault.key(), let state else {
             return try await services.keys.write(vault)
         }
         switch try await zoneRead(salt: copy.salt) {
         case .noZone:
-            vault.lostCopy = true
+            vault.noteCopyLost()
             return try await services.keys.write(vault)
         case .noRecord: try await services.transport.writeZoneKeyRecord(copy.zoneRecord, spaceID: spaceID)
         case .record, nil: break

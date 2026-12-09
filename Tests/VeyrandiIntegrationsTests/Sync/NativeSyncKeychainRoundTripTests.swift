@@ -98,17 +98,18 @@ import VeyrandiPersistence
             #expect(try await store.slots(book).map(\.slot) == [0])
             let newKey = try crypto.newKey()
             var new = try entered(book, key: newKey, kit: try crypto.newRecoveryKit(spaceID: book), vault: old)
-            new.counter = old.counter + 1
+            new = try new.written(over: old)
             try await store.writeSlot(new, slot: 1)
             #expect(try await store.slots(book).count == 2)
             #expect(try await store.key(spaceID: book) == newKey)
             #expect(try await store.vault(spaceID: book)?.leftCopies.count == 1)
             var stale = old
-            stale.counter = new.counter + 1
+            stale.follow(new)
+            stale = try stale.written(over: new)
             try await store.writeSlot(stale, slot: 0)
             #expect(try await store.key(spaceID: book) == oldKey)
             await #expect(throws: NativeSyncError.operationConflict) { try await store.write(new) }
-            new.counter = stale.counter
+            new.follow(stale)
             try await store.write(new)
             #expect(try await store.slots(book).count == 1)
             #expect(try await store.key(spaceID: book) == newKey)

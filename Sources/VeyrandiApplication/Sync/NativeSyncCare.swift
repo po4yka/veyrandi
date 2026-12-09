@@ -131,6 +131,14 @@ public final class NativeSyncCare {
         }
     }
 
+    public func joins(_ copy: NativeSyncOtherCopy) -> Bool { joining.contains(copy) }
+
+    public func isSelected(_ id: UUID) -> Bool { selected.contains(id) }
+
+    public func select(_ id: UUID, _ isOn: Bool) {
+        if isOn { selected.insert(id) } else { selected.remove(id) }
+    }
+
     public func join(_ copy: NativeSyncOtherCopy) {
         guard !joining.contains(copy), joining.count < NativeSyncEngine.joinLimit else { return }
         joining.append(copy)

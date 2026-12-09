@@ -110,7 +110,7 @@
                 } label: {
                     Text.shell("Copy check")
                 }
-                if care.joining.contains(copy) {
+                if care.joins(copy) {
                     Text.shell("Selected for the removal")
                 } else {
                     Button {

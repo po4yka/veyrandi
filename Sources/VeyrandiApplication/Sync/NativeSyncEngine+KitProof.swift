@@ -197,7 +197,7 @@ extension NativeSyncEngine {
 
     private func countWrongCode() async throws {
         guard var vault = try await services.keys.vault(spaceID: spaceID) else { return }
-        vault.wrongCodes += 1
+        vault.countWrongCode()
         try await services.keys.write(vault)
     }
 
