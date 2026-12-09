@@ -12,8 +12,8 @@
             zip(days, amounts).map { day, amount in
                 let money = amount.flatMap { Money.ifValid($0, currency: .eur) }
                 return NativeTrendPoint(
-                    day: day, value: money.map { OverviewPresentation.geometry($0) }, isCurrent: day.month == 9,
-                    spoken: money.map { OverviewPresentation.spoken($0, estimated: false, locale: locale) } ?? "")
+                    day: day, value: money.map(NativeChartValue.plotted), isCurrent: day.month == 9,
+                    spoken: money.map { Localizer(locale: locale).spokenMoney($0, estimated: false) } ?? "")
             }
         }
 
@@ -86,7 +86,7 @@
                     VStack(alignment: .leading, spacing: 2) {
                         let shown = selected ?? points.last
                         Text(
-                            shown.flatMap { NativeFinancialDay.display($0.day) } ?? .now,
+                            shown.flatMap { $0.day.chartDate } ?? .now,
                             format: .dateTime.day().month().year()
                         )
                         .font(.subheadline).foregroundStyle(Lumen.secondaryInk)

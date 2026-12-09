@@ -7,10 +7,10 @@ struct LifeTimeUnitReadersTests {
         "Sources/VeyrandiUI/Chrome/NativeUnitSwitch.swift",
         "Sources/VeyrandiUI/Chrome/RootChrome.swift",
         "Sources/VeyrandiUI/Converter/NativeConverterSheet.swift",
-        "Sources/VeyrandiUI/DesignSystem/LumenUnitRing.swift",
         "Sources/VeyrandiUI/Destinations/TransactionsRoot.swift",
         "Sources/VeyrandiUI/Preferences/NativeLifeTimeRatePage.swift",
         "Sources/VeyrandiUI/Shell/AppShell.swift",
+        "Sources/VeyrandiUI/Shell/LumenUnitPhase.swift",
         "Sources/VeyrandiUI/Story/NativeMonthStoryBody.swift",
         "Sources/VeyrandiUI/SummaryCard/FigureRenderer.swift",
     ]
