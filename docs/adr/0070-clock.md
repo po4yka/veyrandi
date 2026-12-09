@@ -89,9 +89,12 @@ to `now`) when it converts the Overview folders.
 - The `real-clock` rule in `tools/swift_rules.py` counts real-clock reads in
   `Sources`. It skips the CLI clock file and the animation-time code:
   `Sources/VeyrandiUI/DesignSystem`, `Sources/VeyrandiUI/Shaders`,
-  `Sources/VeyrandiUI/ThinkingOrbs`, `Chrome/NativeUnitSwitch.swift` and
-  `Shell/LumenUnitPhase.swift`. The roots `App`, `Mac`, `Widgets` and `Share`
-  are outside `Sources`.
+  `Sources/VeyrandiUI/ThinkingOrbs`, `Capture/NativeCaptureVoiceInput.swift`,
+  `Chrome/NativeUnitSwitch.swift` and `Shell/LumenUnitPhase.swift`. The roots
+  `App`, `Mac`, `Widgets` and `Share` are outside `Sources`.
+- `Capture/NativeCaptureVoiceInput.swift` holds frame time only: the start of
+  the recording timer, which a `TimelineView` compares with its own date, and
+  the instant of the last heard word, which sets the voice level of the orb.
 - The baseline is per folder of each module in `Sources`. It can
   only shrink. Core, Application, Persistence, Integrations and CLI are at zero.
 - The rule counts calls to `NativeFinancialDay.current(` and

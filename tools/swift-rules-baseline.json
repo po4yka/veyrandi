@@ -87,9 +87,7 @@
   "overview-install-owner": {},
   "pasteboard-local-only": {},
   "quantized-public-init": {},
-  "real-clock": {
-    "Sources/VeyrandiUI/Capture": 2
-  },
+  "real-clock": {},
   "runtime-type-name": {},
   "screen-blur": {
     "Sources/VeyrandiUI": 1
