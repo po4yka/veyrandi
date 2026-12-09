@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -67,7 +68,7 @@ struct NativeStatisticsSessionBehaviorTests {
     func loadFailure() async throws {
         let store = BehaviorStatisticsStore()
         await store.setFailures(reads: true, saves: false)
-        let session = NativeStatisticsSession(store: store, reader: BehaviorReader())
+        let session = NativeStatisticsSession(store: store, reader: BehaviorReader(), now: Date.init)
         await session.load()
         #expect(session.failed)
         #expect(session.value == nil)
@@ -82,7 +83,7 @@ struct NativeStatisticsSessionBehaviorTests {
     @Test("Turning on the same area again sends no second read")
     func turnOnSameArea() async throws {
         let reader = BehaviorReader()
-        let session = NativeStatisticsSession(store: BehaviorStatisticsStore(), reader: reader)
+        let session = NativeStatisticsSession(store: BehaviorStatisticsStore(), reader: reader, now: Date.init)
         await session.load()
         #expect(await session.turnOn(.geostat, geography: "GE"))
         #expect(await session.turnOn(.geostat, geography: "GE"))
@@ -93,7 +94,7 @@ struct NativeStatisticsSessionBehaviorTests {
     func unknownArea() async throws {
         let store = BehaviorStatisticsStore()
         let reader = BehaviorReader()
-        let session = NativeStatisticsSession(store: store, reader: reader)
+        let session = NativeStatisticsSession(store: store, reader: reader, now: Date.init)
         await session.load()
         #expect(await session.turnOn(.geostat, geography: "ZZ") == false)
         #expect(session.failed)
@@ -103,7 +104,7 @@ struct NativeStatisticsSessionBehaviorTests {
 
     @Test("Without a reader a source can be turned on but is never read")
     func noReader() async throws {
-        let session = NativeStatisticsSession(store: BehaviorStatisticsStore())
+        let session = NativeStatisticsSession(store: BehaviorStatisticsStore(), now: Date.init)
         await session.load()
         #expect(await session.turnOn(.geostat, geography: "GE") == false)
         #expect(session.value?.state(.geostat)?.table == nil)
@@ -113,7 +114,7 @@ struct NativeStatisticsSessionBehaviorTests {
     @Test("A read of a source that is off sends nothing")
     func refreshOff() async throws {
         let reader = BehaviorReader()
-        let session = NativeStatisticsSession(store: BehaviorStatisticsStore(), reader: reader)
+        let session = NativeStatisticsSession(store: BehaviorStatisticsStore(), reader: reader, now: Date.init)
         await session.load()
         #expect(await session.refresh(.geostat) == false)
         #expect(await reader.reads == 0)
@@ -122,13 +123,15 @@ struct NativeStatisticsSessionBehaviorTests {
     @Test("A source read on an earlier day is read again, one read today is enough")
     func refreshIfOldNextDay() async throws {
         let reader = BehaviorReader()
-        let session = NativeStatisticsSession(store: BehaviorStatisticsStore(), reader: reader)
+        let clock = StatisticsTestClock(Date(timeIntervalSince1970: 1_780_000_000))
+        let session = NativeStatisticsSession(store: BehaviorStatisticsStore(), reader: reader, now: clock.read)
         await session.load()
         await session.turnOn(.geostat, geography: "GE")
         let checked = try #require(session.value?.state(.geostat)?.checkedAt)
-        await session.refreshIfOld(now: checked)
+        await session.refreshIfOld()
         #expect(await reader.reads == 1)
-        await session.refreshIfOld(now: checked.addingTimeInterval(2 * 24 * 60 * 60))
+        clock.advance(to: checked.addingTimeInterval(2 * 24 * 60 * 60))
+        await session.refreshIfOld()
         #expect(await reader.reads == 2)
         #expect(session.value?.state(.geostat)?.table?.release == "r2")
     }
@@ -136,7 +139,7 @@ struct NativeStatisticsSessionBehaviorTests {
     @Test("An area chosen while the first read waits gets its own table and no failure")
     func areaChangeDuringRead() async throws {
         let reader = AreaChangeReader()
-        let session = NativeStatisticsSession(store: BehaviorStatisticsStore(), reader: reader)
+        let session = NativeStatisticsSession(store: BehaviorStatisticsStore(), reader: reader, now: Date.init)
         await session.load()
         reader.during = { await session.turnOn(.eurostat, geography: "DE") }
         #expect(await session.turnOn(.eurostat, geography: "EU27_2020"))
@@ -149,7 +152,7 @@ struct NativeStatisticsSessionBehaviorTests {
     @Test("A second read of a source during its read is refused")
     func readInProgress() async throws {
         let reader = ReentrantReader()
-        let session = NativeStatisticsSession(store: BehaviorStatisticsStore(), reader: reader)
+        let session = NativeStatisticsSession(store: BehaviorStatisticsStore(), reader: reader, now: Date.init)
         await session.load()
         await session.turnOn(.geostat, geography: "GE")
         var nested: Bool?
@@ -168,7 +171,7 @@ struct NativeStatisticsSessionBehaviorTests {
     @Test("The income profile is saved, replaced, and cleared")
     func profile() async throws {
         let store = BehaviorStatisticsStore()
-        let session = NativeStatisticsSession(store: store)
+        let session = NativeStatisticsSession(store: store, now: Date.init)
         await session.load()
         let profile = try NativeIncomeProfile(
             monthlyHouseholdIncome: Money("3000", currency: .eur), adults: 2, children: 1)
@@ -184,7 +187,7 @@ struct NativeStatisticsSessionBehaviorTests {
     func retainAndRemove() async throws {
         let reader = BehaviorReader()
         let store = BehaviorStatisticsStore()
-        let session = NativeStatisticsSession(store: store, reader: reader)
+        let session = NativeStatisticsSession(store: store, reader: reader, now: Date.init)
         await session.load()
         await session.turnOn(.geostat, geography: "GE")
         let table = try #require(session.value?.state(.geostat)?.table)
@@ -203,7 +206,7 @@ struct NativeStatisticsSessionBehaviorTests {
     @Test("A failed save keeps the shown value and sets the failure until a save works")
     func saveFailure() async throws {
         let store = BehaviorStatisticsStore()
-        let session = NativeStatisticsSession(store: store)
+        let session = NativeStatisticsSession(store: store, now: Date.init)
         await session.load()
         let before = session.value
         await store.setFailures(reads: false, saves: true)
@@ -221,8 +224,8 @@ struct NativeStatisticsSessionBehaviorTests {
     @Test("A stale revision is refused: the person's value is not overwritten")
     func staleRevision() async throws {
         let store = BehaviorStatisticsStore()
-        let first = NativeStatisticsSession(store: store)
-        let second = NativeStatisticsSession(store: store)
+        let first = NativeStatisticsSession(store: store, now: Date.init)
+        let second = NativeStatisticsSession(store: store, now: Date.init)
         await first.load()
         await second.load()
         let profile = try NativeIncomeProfile(
@@ -232,4 +235,11 @@ struct NativeStatisticsSessionBehaviorTests {
         #expect(second.failed)
         #expect(await store.stored.profile == profile)
     }
+}
+
+final class StatisticsTestClock: Sendable {
+    private let value: Mutex<Date>
+    init(_ instant: Date) { value = Mutex(instant) }
+    func read() -> Date { value.withLock { $0 } }
+    func advance(to instant: Date) { value.withLock { $0 = instant } }
 }

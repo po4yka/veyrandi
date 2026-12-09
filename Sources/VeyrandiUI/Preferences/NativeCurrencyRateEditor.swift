@@ -17,7 +17,7 @@
         @State private var failed = false
         @State private var discard = false
         @State private var typedWhileFocused = false
-        @State private var observedAt = Date()
+        @State private var observedAt: Date
         @State private var basisID = EntityID<ExchangeRateBasis>()
         @FocusState private var focused: Bool
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -28,7 +28,9 @@
             self.inputLocale = inputLocale
             _sourceCode = State(initialValue: selection.source)
             _destinationCode = State(initialValue: selection.destination)
-            let initialDate = selection.day.flatMap { NativeFinancialDay.display($0) } ?? Date()
+            let now = session.now()
+            _observedAt = State(initialValue: now)
+            let initialDate = selection.day.flatMap { NativeFinancialDay.display($0) } ?? now
             _date = State(initialValue: initialDate)
             _originalDate = State(initialValue: initialDate)
         }
@@ -58,7 +60,7 @@
                 form
                     .onAppear {
                         guard selection.day == nil, date == originalDate, let referenceDate,
-                            let today = NativeFinancialDay.current(referenceDate).flatMap(NativeFinancialDay.display)
+                            let today = NativeFinancialDay.from(referenceDate).flatMap(NativeFinancialDay.display)
                         else { return }
                         date = today
                         originalDate = today

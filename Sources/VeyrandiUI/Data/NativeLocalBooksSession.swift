@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
@@ -16,12 +16,13 @@ public final class NativeLocalBooksSession {
     private let registry: any NativeLocalDataRegistry
     private let ledger: NativeLedgerSession?
     private let onSelected: @MainActor (NativeLocalRegistryRead) async -> Void
+    let now: @Sendable () -> Date
 
     public init(
-        registry: any NativeLocalDataRegistry, ledger: NativeLedgerSession?,
+        registry: any NativeLocalDataRegistry, ledger: NativeLedgerSession?, now: @escaping @Sendable () -> Date,
         onSelected: @escaping @MainActor (NativeLocalRegistryRead) async -> Void
     ) {
-        self.registry = registry; self.ledger = ledger; self.onSelected = onSelected
+        self.registry = registry; self.ledger = ledger; self.now = now; self.onSelected = onSelected
     }
 
     public func load() async {
@@ -48,7 +49,7 @@ public final class NativeLocalBooksSession {
         isBusy = true
         defer { isBusy = false }
         do {
-            let accepted = try await registry.select(review, at: Date())
+            let accepted = try await registry.select(review, at: now())
             value = accepted.registry
             self.review = nil
             failed = false
@@ -74,7 +75,7 @@ public final class NativeLocalBooksSession {
         isBusy = true
         defer { isBusy = false }
         do {
-            var accepted = try await registry.create(creationReview, at: Date()).registry
+            var accepted = try await registry.create(creationReview, at: now()).registry
             self.creationReview = nil
             failed = false
             if let name, name != creationReview.book.name {

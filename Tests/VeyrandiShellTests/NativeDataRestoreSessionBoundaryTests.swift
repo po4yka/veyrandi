@@ -368,7 +368,7 @@ private struct RestoreBoundaryFixture {
                     store: store, encoding: RestoreBoundaryContext(), archives: encoder, backup: protection,
                     protection: RestoreBoundaryCipher()),
                 source: { id in try await repository.read(spaceID: id) }),
-            mayDisclose: mayDisclose, onAccepted: onAccepted)
+            now: Date.init, mayDisclose: mayDisclose, onAccepted: onAccepted)
     }
 }
 

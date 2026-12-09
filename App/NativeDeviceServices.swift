@@ -23,7 +23,8 @@ final class NativeDeviceServices {
             automaticBackup = nil; fileSync = nil; readsMessages = false
             return
         }
-        automaticBackup = NativeAutomaticBackupSession(service: NativeAutomaticBackupComposition.service(configuration))
+        automaticBackup = NativeAutomaticBackupSession(
+            service: NativeAutomaticBackupComposition.service(configuration), now: Date.init)
         fileSync = NativeAutomaticBackupComposition.fileSync(configuration)
         readsMessages = configuration.isolatedNamespace == nil
         if readsMessages { Task { await automaticBackup?.runIfDue() } }

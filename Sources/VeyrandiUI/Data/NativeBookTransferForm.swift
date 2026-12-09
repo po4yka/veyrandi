@@ -7,6 +7,7 @@
     struct NativeBookTransferForm: View {
         let transfers: any NativeBookTransfers
         let device: UUID
+        let now: @Sendable () -> Date
         let refresh: () async -> Void
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
@@ -16,10 +17,21 @@
         @State private var destination: ScopedReference<AccountUnit>?
         @State private var amount = ""
         @State private var credited = ""
-        @State private var date = Date()
+        @State private var date: Date
         @State private var reviewed: NativeBookTransfer?
         @State private var busy = false
         @State private var failed = false
+
+        init(
+            transfers: any NativeBookTransfers, device: UUID, now: @escaping @Sendable () -> Date,
+            refresh: @escaping () async -> Void
+        ) {
+            self.transfers = transfers
+            self.device = device
+            self.now = now
+            self.refresh = refresh
+            _date = State(initialValue: now())
+        }
 
         private struct Choice: Identifiable {
             let account: NativeBookTransfer.Account
@@ -75,7 +87,7 @@
                 if source?.spaceID == destination?.spaceID { destination = nil }
             }
             .disabled(busy)
-            .task { do { books = try await transfers.transferBooks(at: Date()) } catch { failed = true } }
+            .task { do { books = try await transfers.transferBooks(at: now()) } catch { failed = true } }
             .navigationTitle(Text.shell("Transfer between books"))
         }
 
@@ -135,7 +147,7 @@
                     ? money : LocalizedMoneyInput.parse(credited, currency: target.unit.currency, locale: locale)
                 reviewed = try .init(
                     source: from, destination: target, amount: money, received: received, date: day,
-                    device: device, at: Date())
+                    device: device, at: now())
                 failed = false
             } catch { failed = true }
         }
@@ -145,12 +157,12 @@
             busy = true
             defer { busy = false }
             do {
-                try await transfers.commitTransfer(review, at: Date())
+                try await transfers.commitTransfer(review, at: now())
                 await refresh()
                 dismiss()
             } catch {
                 failed = true
-                do { books = try await transfers.transferBooks(at: Date()) } catch { failed = true }
+                do { books = try await transfers.transferBooks(at: now()) } catch { failed = true }
             }
         }
     }

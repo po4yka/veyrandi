@@ -33,13 +33,15 @@ public final class NativeDataRestoreSession {
     private var candidate: NativeRestoreCandidate?
     private var pendingOpening: NativeReviewedLocalBookSelection?
     private let services: NativeDataRestoreServices
+    private let now: @Sendable () -> Date
     private let mayDisclose: @MainActor () -> Bool
     private let onAccepted: @MainActor (NativeLocalRegistryRead) async -> Void
     public init(
-        services: NativeDataRestoreServices, mayDisclose: @escaping @MainActor () -> Bool,
+        services: NativeDataRestoreServices, now: @escaping @Sendable () -> Date,
+        mayDisclose: @escaping @MainActor () -> Bool,
         onAccepted: @escaping @MainActor (NativeLocalRegistryRead) async -> Void
     ) {
-        self.services = services; self.mayDisclose = mayDisclose; self.onAccepted = onAccepted
+        self.services = services; self.now = now; self.mayDisclose = mayDisclose; self.onAccepted = onAccepted
     }
     public var canDisclose: Bool { mayDisclose() }
     public var hasOriginalPreparation: Bool { candidate != nil }
@@ -99,7 +101,7 @@ public final class NativeDataRestoreSession {
         do {
             try await requireOriginalAccess(review)
             guard mayDisclose() else { throw CancellationError() }
-            let value = try await services.recovery.execute(review: review, intent: intent, at: Date())
+            let value = try await services.recovery.execute(review: review, intent: intent, at: now())
             guard mayDisclose() else { unknown = true; failed = true; return false }
             accepted = value; unknown = false; failed = false
             return true
@@ -179,7 +181,7 @@ extension NativeDataRestoreSession {
     ) async throws -> NativeLocalRegistryRead {
         if let opening = pendingOpening {
             try requireOpeningRetry(opening, current: current, destination: destination)
-            return try await services.registry.select(opening, at: Date()).registry
+            return try await services.registry.select(opening, at: now()).registry
         }
         guard current == accepted.registry else { throw DomainValidationError.conflict }
         guard current.selectedSpaceID != destination.spaceID else { return current }
@@ -191,7 +193,7 @@ extension NativeDataRestoreSession {
             selection.target.storeID == destination.storeID, mayDisclose()
         else { throw DomainValidationError.conflict }
         pendingOpening = selection
-        return try await services.registry.select(selection, at: Date()).registry
+        return try await services.registry.select(selection, at: now()).registry
     }
 
     private func requireOpeningRetry(

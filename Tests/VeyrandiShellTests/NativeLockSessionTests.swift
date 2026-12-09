@@ -9,7 +9,7 @@ struct NativeLockSessionTests {
     @Test("An explicitly enabled lock starts closed without disclosing a destination")
     func enabledLaunchIsLocked() {
         let authentication = ImmediateLockAuthenticator(result: .authenticated)
-        let session = AppLockSession(authenticator: authentication, preference: .immediate)
+        let session = AppLockSession(authenticator: authentication, preference: .immediate, now: { .now })
         #expect(session.isLocked)
         #expect(session.preference == .immediate)
         #expect(!session.isAuthenticating)
@@ -18,7 +18,7 @@ struct NativeLockSessionTests {
 
     @Test("Normal opening stays the default")
     func defaultOpeningIsUnlocked() {
-        let session = AppLockSession(authenticator: ImmediateLockAuthenticator(result: .unavailable))
+        let session = AppLockSession(authenticator: ImmediateLockAuthenticator(result: .unavailable), now: { .now })
         #expect(!session.isLocked)
         #expect(session.preference == .disabled)
     }
@@ -52,7 +52,7 @@ struct NativeLockLifecycleTests {
         ])
     func rejectedAuthenticationKeepsLock(result: DeviceAuthenticationResult) async {
         let session = AppLockSession(
-            authenticator: ImmediateLockAuthenticator(result: result), preference: .immediate)
+            authenticator: ImmediateLockAuthenticator(result: result), preference: .immediate, now: { .now })
         await session.unlock(reason: "Unlock test")
         #expect(session.isLocked)
         #expect(session.shouldCover)
@@ -66,7 +66,7 @@ struct NativeLockLifecycleTests {
         shell.open(.analytics(.askAI))
         shell.present(.add, from: "shell.toolbar.add")
         let session = AppLockSession(
-            authenticator: ImmediateLockAuthenticator(result: .authenticated), preference: .immediate)
+            authenticator: ImmediateLockAuthenticator(result: .authenticated), preference: .immediate, now: { .now })
         await session.unlock(reason: "Unlock test")
         #expect(!session.isLocked)
         #expect(!session.shouldCover)
@@ -79,7 +79,7 @@ struct NativeLockLifecycleTests {
     func gateMethodFollowsTheDevice() async {
         let authenticator = ImmediateLockAuthenticator(result: .authenticated)
         authenticator.method = .faceID
-        let session = AppLockSession(authenticator: authenticator, preference: .immediate)
+        let session = AppLockSession(authenticator: authenticator, preference: .immediate, now: { .now })
         #expect(session.authenticationMethod == .faceID)
         authenticator.method = .touchID
         session.sceneWillDeactivate()
@@ -88,7 +88,7 @@ struct NativeLockLifecycleTests {
 
         let disabled = ImmediateLockAuthenticator(result: .authenticated)
         disabled.method = .faceID
-        let enabling = AppLockSession(authenticator: disabled)
+        let enabling = AppLockSession(authenticator: disabled, now: { .now })
         #expect(enabling.authenticationMethod == .passcode)
         #expect(await enabling.setPreference(.immediate, reason: "Enable"))
         #expect(enabling.authenticationMethod == .faceID)
@@ -97,7 +97,7 @@ struct NativeLockLifecycleTests {
     @Test("The enabled lock covers immediately on scene deactivation")
     func deactivationCoversImmediately() async {
         let session = AppLockSession(
-            authenticator: ImmediateLockAuthenticator(result: .authenticated), preference: .immediate)
+            authenticator: ImmediateLockAuthenticator(result: .authenticated), preference: .immediate, now: { .now })
         await session.unlock(reason: "Unlock test")
         session.sceneWillDeactivate()
         #expect(session.isLocked)
@@ -109,7 +109,7 @@ struct NativeLockLifecycleTests {
     @Test("An own authentication prompt can deactivate without losing its completion")
     func authenticationPromptPreservesAttempt() async {
         let authentication = ControlledLockAuthenticator()
-        let session = AppLockSession(authenticator: authentication, preference: .immediate)
+        let session = AppLockSession(authenticator: authentication, preference: .immediate, now: { .now })
         let task = Task { await session.unlock(reason: "Unlock test") }
         await authentication.waitForRequests(1)
         session.sceneWillDeactivate()
@@ -126,7 +126,7 @@ struct NativeLockLifecycleTests {
     @Test("A late successful reply after background cannot unlock")
     func backgroundInvalidatesCompletion() async {
         let authentication = ControlledLockAuthenticator()
-        let session = AppLockSession(authenticator: authentication, preference: .immediate)
+        let session = AppLockSession(authenticator: authentication, preference: .immediate, now: { .now })
         let task = Task { await session.unlock(reason: "Unlock test") }
         await authentication.waitForRequests(1)
         session.sceneDidEnterBackground()
@@ -141,7 +141,7 @@ struct NativeLockLifecycleTests {
     @Test("A revoked generation cannot clear or finish a newer authentication")
     func oldCompletionKeepsNewAttempt() async {
         let authentication = ControlledLockAuthenticator()
-        let session = AppLockSession(authenticator: authentication, preference: .immediate)
+        let session = AppLockSession(authenticator: authentication, preference: .immediate, now: { .now })
         let old = Task { await session.unlock(reason: "Old test") }
         await authentication.waitForRequests(1)
         session.invalidateAccess()
@@ -160,7 +160,7 @@ struct NativeLockLifecycleTests {
     @Test("Repeat unlock requests do not launch a second system prompt")
     func duplicateTapHasOneRequest() async {
         let authentication = ControlledLockAuthenticator()
-        let session = AppLockSession(authenticator: authentication, preference: .immediate)
+        let session = AppLockSession(authenticator: authentication, preference: .immediate, now: { .now })
         let task = Task { await session.unlock(reason: "Unlock test") }
         await authentication.waitForRequests(1)
         await session.unlock(reason: "Repeated test")
@@ -173,7 +173,7 @@ struct NativeLockLifecycleTests {
     @Test("Cancelling the caller invalidates the request before a successful late reply")
     func cancellationStopsDelivery() async {
         let authentication = ControlledLockAuthenticator()
-        let session = AppLockSession(authenticator: authentication, preference: .immediate)
+        let session = AppLockSession(authenticator: authentication, preference: .immediate, now: { .now })
         let task = Task { await session.unlock(reason: "Unlock test") }
         await authentication.waitForRequests(1)
         task.cancel()
@@ -186,7 +186,8 @@ struct NativeLockLifecycleTests {
 
     @Test("Enable and disable commit only after fresh authentication")
     func preferenceChangesNeedAuthentication() async {
-        let authenticated = AppLockSession(authenticator: ImmediateLockAuthenticator(result: .authenticated))
+        let authenticated = AppLockSession(
+            authenticator: ImmediateLockAuthenticator(result: .authenticated), now: { .now })
         #expect(await authenticated.setPreference(.immediate, reason: "Enable test"))
         #expect(authenticated.preference == .immediate)
         #expect(!authenticated.isLocked)
@@ -196,7 +197,7 @@ struct NativeLockLifecycleTests {
         #expect(authenticated.preference == .disabled)
 
         let cancelled = AppLockSession(
-            authenticator: ImmediateLockAuthenticator(result: .cancelled), preference: .immediate)
+            authenticator: ImmediateLockAuthenticator(result: .cancelled), preference: .immediate, now: { .now })
         #expect(await !cancelled.setPreference(.disabled, reason: "Cancelled test"))
         #expect(cancelled.isLocked)
         #expect(cancelled.preference == .immediate)
@@ -205,7 +206,7 @@ struct NativeLockLifecycleTests {
     @Test("An enabling reply after actual background does not change the preference")
     func interruptedEnablingKeepsDefault() async {
         let authentication = ControlledLockAuthenticator()
-        let session = AppLockSession(authenticator: authentication)
+        let session = AppLockSession(authenticator: authentication, now: { .now })
         let task = Task { await session.setPreference(.immediate, reason: "Enable test") }
         await authentication.waitForRequests(1)
         session.sceneDidEnterBackground()

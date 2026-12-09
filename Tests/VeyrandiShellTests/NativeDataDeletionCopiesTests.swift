@@ -112,7 +112,7 @@ private struct CopiesHarness {
                 source: { space in try await repository.read(spaceID: space) },
                 copies: .init(
                     services: .init(transport: cloud, keys: CopiesKeys(), state: state, store: copies))),
-            mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+            now: Date.init, mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
     }
 
     func reviewed(syncOn: Bool = true) async throws -> NativeDataDeletionSession {
@@ -279,7 +279,7 @@ struct NativeDataDeletionCopiesTests {
             services: .init(
                 registry: store, cleanup: store,
                 source: { space in try await fixture.repository.read(spaceID: space) }),
-            mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
+            now: Date.init, mayDisclose: { true }, onRetired: { _ in }, onContinue: { _ in })
         await session.load(); await session.prepare(replacementSpaceID: nil)
         #expect(!session.canReachCloudCopy && !session.deletesCloudCopy)
         #expect(await session.accept())

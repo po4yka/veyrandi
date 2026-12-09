@@ -9,6 +9,7 @@
         let language: NativeAnalysisLanguage
         let model: NativeAnalysisModelInfo
         let spending: NativeSpendingRequest
+        let instant: Date
         var domains: Set<NativeConversationDomain> = []
     }
 
@@ -20,7 +21,8 @@
         ) throws -> NativeAccountAnalysisRequest {
             let units = choices.units, cutoff = choices.cutoff, language = choices.language
             let model = choices.model, spending = choices.spending, domains = choices.domains
-            let now = Date(), space = read.basis.spaceID, principal = read.basis.principal
+            let now = choices.instant
+            let space = read.basis.spaceID, principal = read.basis.principal
             let metadata = try RecordMetadata(spaceID: space, createdAt: now)
             let scope = try NativeAccountAnalysisRequest.scope(spaceID: space, domains: domains)
             let funding: ServicePayer = model.provider == nil ? .application : .userAccount(principal)

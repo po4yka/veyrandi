@@ -8,6 +8,7 @@
 
     struct NativeTransactionAttachments: View {
         let event: EntityID<LedgerEvent>
+        let now: @Sendable () -> Date
         let confirmRemoval: (NativeAttachmentRemoval) -> Void
         @Environment(\.nativeAttachmentStore) private var store
         @Environment(\.nativeAttachmentsUnavailable) private var unavailable
@@ -103,14 +104,14 @@
                     let content = await NativeAttachmentImage.photo(data)
                 else { throw NativeAttachmentFailure.unsupported }
                 _ = try await store.add(
-                    content, contentType: NativeAttachmentContent.jpeg, to: .event(event), at: Date())
+                    content, contentType: NativeAttachmentContent.jpeg, to: .event(event), at: now())
             }
         }
 
         private func add(_ url: URL, to store: any NativeAttachmentStore) {
             run(store) {
                 let (content, type) = try await NativeAttachmentImage.file(url)
-                _ = try await store.add(content, contentType: type, to: .event(event), at: Date())
+                _ = try await store.add(content, contentType: type, to: .event(event), at: now())
             }
         }
 

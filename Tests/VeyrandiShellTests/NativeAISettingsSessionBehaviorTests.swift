@@ -237,7 +237,7 @@ struct NativeAISettingsSessionBehaviorTests {
         #expect(session.preferences.cloud?.model == "gpt-6-astra")
         #expect(session.catalogs[.openAI]?.credentialHandle == active)
         #expect(session.failure == nil && session.blocker(.openAI) == nil)
-        let reopened = NativeAISettingsSession(store: store, service: service)
+        let reopened = NativeAISettingsSession(store: store, service: service, now: Date.init)
         await reopened.load()
         #expect(!reopened.storeUnavailable && reopened.blocker(.openAI) == nil)
         #expect(await service.storedHandles(.openAI) == [old, active])
@@ -259,7 +259,7 @@ struct NativeAISettingsSessionBehaviorTests {
     @Test func staleDeletionLeavesTheReplacementActive() async throws {
         let (session, store, service) = session()
         #expect(await session.connect(key: "sk-good-1234", provider: .openAI))
-        let stale = NativeAISettingsSession(store: store, service: service)
+        let stale = NativeAISettingsSession(store: store, service: service, now: Date.init)
         await stale.load()
         #expect(await session.connect(key: "sk-good-1234", provider: .openAI))
         let replacement = try #require(session.preferences.credentials[.openAI]?.handle)
