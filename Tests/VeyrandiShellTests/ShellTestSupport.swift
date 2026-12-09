@@ -7,5 +7,5 @@ let russianLocale = Locale(identifier: "ru_RU")
 
 @MainActor
 func makeShellState() -> ShellState {
-    ShellState(space: ShellSpace.personal(locale: .init(identifier: "en_US")))
+    ShellState(space: ShellSpace.personal(locale: .init(identifier: "en_US")), now: Date())
 }

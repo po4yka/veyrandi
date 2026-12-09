@@ -89,12 +89,12 @@ public final class NativeRecordUndoNotice {
         submission = nil
     }
 
-    public func runUndo(ledger: NativeLedgerSession, at instant: Date = Date()) async {
+    public func runUndo(ledger: NativeLedgerSession, at instant: Date? = nil) async {
         guard !isUndoing, canUndo || canRetry else { return }
         isUndoing = true
         defer { isUndoing = false }
         let approval = if case .approval = reversal { true } else { false }
-        guard let current = submission ?? prepare(ledger: ledger, at: instant) else {
+        guard let current = submission ?? prepare(ledger: ledger, at: ledger.instant(instant)) else {
             reversal = nil; message = approval ? .paymentChanged : .reviewChanged
             return
         }

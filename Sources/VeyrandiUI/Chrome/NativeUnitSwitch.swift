@@ -116,7 +116,7 @@
 
         private func apply(_ life: Bool, _ shell: ShellState) {
             guard shell.lifeTimeUnit != life else { return }
-            shell.startUnitRing(at: center, animated: animatesRing)
+            shell.startUnitRing(at: center, animated: animatesRing, now: Date())
             withAnimation(animatesRing ? Motion.select : Motion.fade) { shell.lifeTimeUnit = life }
         }
     }

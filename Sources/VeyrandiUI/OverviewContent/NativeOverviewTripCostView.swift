@@ -39,7 +39,7 @@
         private var input: NativeOverviewTripCostInput? {
             guard !hidden, let trip, let read = ledger.financialRead, let overview,
                 overview.scope.accepts(read),
-                let today = NativeFinancialDay.from(referenceDate ?? .now)
+                let today = ledger.financialDay(referenceDate)
             else { return nil }
             return .init(
                 key: .init(

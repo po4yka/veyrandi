@@ -13,8 +13,13 @@
         @Environment(\.dismiss) private var dismiss
         @State private var statementText = ""
         @State private var pending: (command: LedgerCommand, basis: CalculationReadBasis, at: Date)?
-        @State private var date = Date()
+        @State private var date: Date
         @State private var failed = false
+
+        init(unit: AccountUnit, now: Date) {
+            self.unit = unit
+            _date = State(initialValue: now)
+        }
 
         private var reference: ScopedReference<AccountUnit> { .init(spaceID: unit.metadata.spaceID, id: unit.id) }
 
@@ -23,7 +28,7 @@
                 let statement = LocalizedMoneyInput.money(statementText, currency: unit.currency, locale: locale)
             else { return nil }
             return book.reconcileIfAvailable(
-                unit: reference, asOf: day, statement: statement, at: NativeFinancialDay.instant(referenceDate))
+                unit: reference, asOf: day, statement: statement, at: ledger.instant(referenceDate))
         }
 
         var body: some View {
@@ -69,7 +74,7 @@
                     }
                 }
             }
-            .onAppear { date = NativeFinancialDay.instant(referenceDate) }
+            .onAppear { date = ledger.instant(referenceDate) }
         }
 
         private var inputSection: some View {
@@ -116,7 +121,7 @@
             guard !ledger.isSaving else { return }
             if pending == nil {
                 guard let check, let read = ledger.financialRead else { return }
-                let stamp = NativeFinancialDay.instant(referenceDate)
+                let stamp = ledger.instant(referenceDate)
                 do {
                     let review = try NativeAccountManagement.reconcile(
                         reference, asOf: check.cutoff, statement: check.statement, book: read.ledger,

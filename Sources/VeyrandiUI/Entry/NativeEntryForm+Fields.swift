@@ -88,9 +88,9 @@
         var dateBinding: Binding<Date> {
             Binding(
                 get: {
-                    guard let date = entry.draft?.date else { return Date() }
+                    guard let date = entry.draft?.date else { return entry.instant(nil) }
                     return Calendar(identifier: .gregorian).date(
-                        from: .init(year: date.year, month: date.month, day: date.day)) ?? Date()
+                        from: .init(year: date.year, month: date.month, day: date.day)) ?? entry.instant(nil)
                 },
                 set: { value in
                     let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: value)

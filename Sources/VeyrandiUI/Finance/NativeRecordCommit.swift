@@ -29,7 +29,7 @@
                 failure = .conflict
                 return false
             }
-            let instant = Date()
+            let instant = ledger.instant(nil)
             do {
                 guard let command = try prepare(read, instant, UUID()) else { return true }
                 pending = (command, read.basis, instant)

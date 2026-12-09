@@ -5,10 +5,10 @@
     import VeyrandiCore
 
     struct NativeStoryRows: View {
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        let today: FinancialDate?
 
         var body: some View {
-            if let today = NativeFinancialDay.current(referenceDate) {
+            if let today {
                 let current = NativeStoryMonth(containing: today)
                 if let previous = current.previousIfAvailable {
                     row(previous, key: "story", identifier: "last")

@@ -27,15 +27,15 @@
         @State private var editRevision: Revision?
         @FocusState private var focused: String?
 
-        init(original: NativeOverviewTrip?) {
+        init(original: NativeOverviewTrip?, now: Date) {
             self.original = original
             _tripID = State(initialValue: original?.id ?? UUID())
             _name = State(initialValue: original?.definition.name ?? "")
             _kind = State(initialValue: original?.definition.kind ?? .trip)
             _start = State(
-                initialValue: original.flatMap { NativeFinancialDay.display($0.definition.dates.start) } ?? Date())
+                initialValue: original.flatMap { NativeFinancialDay.display($0.definition.dates.start) } ?? now)
             _end = State(
-                initialValue: original.flatMap { NativeFinancialDay.display($0.definition.dates.end) } ?? Date())
+                initialValue: original.flatMap { NativeFinancialDay.display($0.definition.dates.end) } ?? now)
             _currencyCode = State(initialValue: original?.definition.budget.currency.code ?? "EUR")
             _budget = State(initialValue: original?.definition.budget.amount.canonicalString ?? "")
             _links = State(initialValue: original?.linkedEventIDs ?? [])

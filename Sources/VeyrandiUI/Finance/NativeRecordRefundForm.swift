@@ -20,7 +20,7 @@
                     NativeRecordRefundForm(
                         purchase: purchase, remaining: money,
                         creditCurrency: NativePurchaseRefund.creditCurrency(of: purchase, in: book), locale: locale,
-                        today: NativeFinancialDay.instant(referenceDate))
+                        today: ledger.instant(referenceDate))
                 }
             }
         }

@@ -125,7 +125,7 @@
             if returningToChooser { form = false; await entry?.loadDrafts() } else { close() }
         }
         var today: FinancialDate? {
-            shell.addDate ?? NativeFinancialDay.current(referenceDate)
+            shell.addDate ?? ledger.financialDay(referenceDate)
         }
         func openForm() {
             let draft = entry?.draft

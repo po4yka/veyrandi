@@ -128,7 +128,7 @@
             Binding(
                 get: { draft.start != nil },
                 set: { value in
-                    draft.start = value ? NativeFinancialDay.current(referenceDate) : nil
+                    draft.start = value ? ledger.financialDay(referenceDate) : nil
                     draft.end = draft.start
                 })
         }
@@ -140,7 +140,7 @@
 
         private func date(_ path: WritableKeyPath<NativeTransactionQuery, FinancialDate?>) -> Binding<Date> {
             Binding(
-                get: { draft[keyPath: path].flatMap(NativeFinancialDay.display) ?? Date() },
+                get: { draft[keyPath: path].flatMap(NativeFinancialDay.display) ?? ledger.now() },
                 set: { value in
                     let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: value)
                     guard let year = parts.year, let month = parts.month, let day = parts.day else { return }
@@ -183,8 +183,9 @@
                 Text.shell("Any value").tag(nil as NativeTransactionQuery.State?)
                 ForEach(NativeTransactionQuery.State.allCases, id: \.self) { state in
                     if let book = ledger.book {
-                        Text(verbatim: NativeTransactionTokenText(book: book, locale: locale).stateTitle(state))
-                            .tag(Optional(state))
+                        let text = NativeTransactionTokenText(
+                            book: book, locale: locale, today: ledger.financialDay(referenceDate))
+                        Text(verbatim: text.stateTitle(state)).tag(Optional(state))
                     }
                 }
             } label: {

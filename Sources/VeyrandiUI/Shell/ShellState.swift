@@ -53,7 +53,7 @@ public final class ShellState {
         pendingAIScope = .init(start: start)
         open(.analytics(.askAI))
     }
-    public private(set) var now = Date()
+    public private(set) var now: Date
 
     public func setClock(_ date: Date) {
         let followed = Calendar.current.isDate(overviewMonth, equalTo: now, toGranularity: .month)
@@ -76,9 +76,9 @@ public final class ShellState {
     private(set) var sheetFocusReturn: ShellSheetFocusReturn?
     private var pendingSheetFocusReturn: ShellSheetFocusReturn?
 
-    func startUnitRing(at origin: CGPoint, animated: Bool) {
+    func startUnitRing(at origin: CGPoint, animated: Bool, now: Date) {
         unitRingOrigin = origin
-        unitRingStarted = animated ? Date() : nil
+        unitRingStarted = animated ? now : nil
     }
 
     func endUnitRing(started: Date? = nil) {
@@ -105,7 +105,7 @@ public final class ShellState {
         return true
     }
 
-    public init(space: ShellSpace) {
+    public init(space: ShellSpace, now: Date) {
         #if DEBUG && os(iOS)
             self.selection =
                 LumenLaunchArgument.string("overview-probe-root").flatMap(RootDestination.init(rawValue:)) ?? .overview
@@ -116,7 +116,8 @@ public final class ShellState {
         self.sheet = nil
         self.amountsHidden = false
         self.originalSpace = space
-        self.overviewMonth = Date()
+        self.now = now
+        self.overviewMonth = now
         self.transactions = TransactionsPresentation()
     }
 

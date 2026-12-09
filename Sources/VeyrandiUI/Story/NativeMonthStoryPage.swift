@@ -17,7 +17,7 @@
         @State private var failed = false
 
         private var storyMonth: NativeStoryMonth? { NativeStoryMonth.ifValid(year: year, month: month) }
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
 
         private var input: NativeMonthReportInput? {
             guard let storyMonth else { return nil }

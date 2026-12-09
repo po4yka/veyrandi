@@ -34,6 +34,7 @@
     struct NativeTripTravelTotal: View {
         let spent: Money
         let travel: Currency?
+        let today: FinancialDate?
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.locale) private var locale
 
@@ -61,7 +62,7 @@
         }
 
         private func conversion(to target: Currency) -> NativeConversion? {
-            guard let today = NativeFinancialDay.from(Date()) else { return nil }
+            guard let today else { return nil }
             return NativeCurrencyConverter.conversionIfAvailable(
                 spent, to: target, rates: currency?.value?.activeRates ?? [], today: today)
         }

@@ -18,13 +18,16 @@
         @State private var noncashRoute: NativeNoncashRoute?
         @State private var snapshot: NativeOverviewSnapshot?
         @State private var failed = false
-        @State private var now = Date()
+        @State private var now: Date
         @State private var debtTimelines: [EntityID<Debt>: NativeDebtPaymentTimeline] = [:]
         @State private var growth = false
         @State private var addingAccount = false
         @State private var reordering = false
         @State private var snapshotRequest = 0
         @State private var snapshotFailed = false
+
+        init(now: Date) { _now = State(initialValue: now) }
+
         private struct InvestmentRoute: Identifiable {
             let id = UUID()
             let input: NativeInvestmentInput
@@ -76,18 +79,18 @@
                 }
             }
             .sheet(isPresented: $addingAccount) {
-                NativeSetupView(purpose: .additionalAccount, onAccepted: { addingAccount = false })
+                NativeSetupView(purpose: .additionalAccount, now: ledger.now(), onAccepted: { addingAccount = false })
             }
             .sheet(isPresented: $reordering) { NativeAccountOrderSheet() }
             .task(id: input) { await reload() }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { now = Date() }
+                if phase == .active { now = ledger.now() }
             }
-            .onChange(of: ledger.financialRead?.basis) { _, _ in now = Date() }
+            .onChange(of: ledger.financialRead?.basis) { _, _ in now = ledger.now() }
             .sheet(item: $investmentRoute) { route in NativeInvestmentForm(input: route.input, locale: locale) }
             .sheet(item: $noncashRoute) { route in NativeNoncashForm(route: route, locale: locale) }
             .sheet(isPresented: $creating) {
-                if let opened = NativeFinancialDay.current(referenceDate) {
+                if let opened = ledger.financialDay(referenceDate) {
                     NativeDebtForm(input: .init(spaceID: ledger.spaceID, opened: opened), locale: locale)
                 } else {
                     Text.shell("Unavailable")
@@ -169,11 +172,11 @@
         }
 
         private var debtTimelineKey: String {
-            let day = NativeFinancialDay.current(referenceDate)
+            let day = ledger.financialDay(referenceDate)
             return "\(String(describing: ledger.financialRead?.basis)) \(String(describing: day))"
         }
         private var currentDebtTimelines: [EntityID<Debt>: NativeDebtPaymentTimeline] {
-            guard let read = ledger.financialRead, let today = NativeFinancialDay.current(referenceDate) else {
+            guard let read = ledger.financialRead, let today = ledger.financialDay(referenceDate) else {
                 return [:]
             }
             var result: [EntityID<Debt>: NativeDebtPaymentTimeline] = [:]
@@ -193,7 +196,7 @@
             let text = Localizer(locale: locale)
             let count = timeline.steps.count
             let amount =
-                figures.text(step.amount, on: NativeFinancialDay.current(referenceDate), as: .cost)?.shown
+                figures.text(step.amount, on: ledger.financialDay(referenceDate), as: .cost)?.shown
                 ?? text.money(step.amount)
             switch (hidden, timeline.clears) {
             case (false, true): return text("Next \(amount) on \(date) · \(count) payments left")
@@ -247,12 +250,12 @@
                 canSaveSnapshot: snapshot != nil && !ledger.isSaving && !ledger.isLoading,
                 canReorder: (ledger.book?.accounts.count ?? 0) > 1,
                 investment: {
-                    if let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(referenceDate) {
+                    if let read = ledger.financialRead, let cutoff = ledger.financialDay(referenceDate) {
                         investmentRoute = .init(input: .init(spaceID: read.basis.spaceID, cutoff: cutoff))
                     }
                 },
                 noncash: { direction in
-                    guard let cutoff = NativeFinancialDay.current(referenceDate) else { return }
+                    guard let cutoff = ledger.financialDay(referenceDate) else { return }
                     noncashRoute = .init(
                         input: .init(spaceID: ledger.spaceID, cutoff: cutoff, direction: direction), addsValue: true)
                 },

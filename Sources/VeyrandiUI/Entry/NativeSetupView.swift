@@ -20,7 +20,7 @@
         @State private var accountStep = false
         @State private var name = ""
         @State private var opening = ""
-        @State private var date = Date()
+        @State private var date: Date
         @State private var accountType = AccountType.bank
         @FocusState private var focus: SetupField?
         @State private var identity = NativeAccountSetup()
@@ -29,9 +29,10 @@
         @State private var pendingBasis: CalculationReadBasis?
         @State private var lastAttempt: (command: LedgerCommand, basis: CalculationReadBasis)?
 
-        init(purpose: Purpose, onAccepted: @escaping () -> Void) {
+        init(purpose: Purpose, now: Date, onAccepted: @escaping () -> Void) {
             self.purpose = purpose
             self.onAccepted = onAccepted
+            _date = State(initialValue: now)
         }
 
         var body: some View {
@@ -286,7 +287,7 @@
                     lastAttempt = nil
                 }
                 guard let basis = ledger.financialRead?.basis else { return }
-                let instant = Date()
+                let instant = ledger.now()
                 var calendar = Calendar(identifier: .gregorian)
                 calendar.timeZone = .current
                 let parts = calendar.dateComponents([.year, .month, .day], from: date)

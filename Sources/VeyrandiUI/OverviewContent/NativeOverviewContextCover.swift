@@ -18,14 +18,14 @@
 
     struct NativeOverviewContextCover: View {
         let trip: NativeOverviewTrip
+        let today: FinancialDate?
         var framed = true
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         private var phase: SystemSurfaceDisplay.TripPhase {
-            Self.phase(trip.definition.dates, today: NativeFinancialDay.from(referenceDate ?? Date()))
+            Self.phase(trip.definition.dates, today: today)
         }
 
         static func phase(_ dates: FinancialDateRange, today: FinancialDate?) -> SystemSurfaceDisplay.TripPhase {

@@ -84,7 +84,7 @@
             .environment(\.overviewCustomizePresentation, $customize)
             .sheet(isPresented: $customize) { NativeOverviewCustomization() }
             .sheet(isPresented: $addingAccount) {
-                NativeSetupView(purpose: .additionalAccount, onAccepted: { addingAccount = false })
+                NativeSetupView(purpose: .additionalAccount, now: ledger.now(), onAccepted: { addingAccount = false })
             }
             .task(id: input) { await reload() }
             .onChange(of: current, initial: true) { _, value in snapshots?.publish(value) }
@@ -181,7 +181,7 @@
             case .categories: NativeOverviewCategories(snapshot: snapshot, weekly: false)
             case .context: NativeOverviewTripsSection()
             case .insights: NativeOverviewInsightSection()
-            case .dayCount: NativeOverviewDayCount()
+            case .dayCount: NativeOverviewDayCount(now: referenceDate ?? shell.now)
             default: NativeOverviewOptionalSection(kind: kind, snapshot: snapshot)
             }
         }

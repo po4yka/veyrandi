@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiUI
@@ -61,7 +62,7 @@ struct NativeLockLifecycleTests {
 
     @Test("Authenticated unlocking does not change navigation or an existing sheet")
     func authenticatedUnlockKeepsContext() async throws {
-        let shell = ShellState(space: try acceptedShellSpace(name: "Private book"))
+        let shell = ShellState(space: try acceptedShellSpace(name: "Private book"), now: Date())
         shell.open(.analytics(.askAI))
         shell.present(.add, from: "shell.toolbar.add")
         let session = AppLockSession(

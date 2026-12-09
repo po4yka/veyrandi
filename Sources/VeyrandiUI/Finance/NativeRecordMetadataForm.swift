@@ -246,7 +246,7 @@
                 input.payee = .existing(.init(spaceID: read.ledger.spaceID, id: .init(id)))
             }
             do {
-                let instant = Date()
+                let instant = ledger.now()
                 let command = try NativeRecordMetadataPreparation.prepare(
                     input, book: read.ledger, deviceID: ledger.deviceID, at: instant)
                 let model = submission ?? NativeCorrectionSubmission(ledger: ledger)

@@ -24,7 +24,7 @@
         }
 
         var body: some View {
-            let cutoff = referenceDay ?? NativeFinancialDay.current(referenceDate)
+            let cutoff = referenceDay ?? ledger.financialDay(referenceDate)
             List {
                 if root == .capital { NativeRootHeader() }
                 Group {
@@ -61,7 +61,7 @@
             }
             .accessibilityIdentifier("native.accounts")
             .sheet(isPresented: $addingAccount) {
-                NativeSetupView(purpose: .additionalAccount, onAccepted: { addingAccount = false })
+                NativeSetupView(purpose: .additionalAccount, now: ledger.now(), onAccepted: { addingAccount = false })
             }
         }
 

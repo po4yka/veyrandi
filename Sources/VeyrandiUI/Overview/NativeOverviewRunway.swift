@@ -17,7 +17,7 @@
         @State private var width: CGFloat = 0
 
         private var days: [NativePlannedDay] {
-            guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return [] }
+            guard let book = ledger.book, let today = ledger.financialDay(referenceDate) else { return [] }
             return NativePlannedCalendar.runwayIfAvailable(in: book, today: today) ?? []
         }
 
