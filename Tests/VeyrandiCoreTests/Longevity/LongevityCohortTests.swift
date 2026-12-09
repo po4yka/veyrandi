@@ -1,4 +1,4 @@
-import Foundation
+import Darwin
 import Testing
 import VeyrandiCore
 
@@ -32,7 +32,7 @@ struct LongevityCohortTests {
         #expect(table.probability(at: 50, year: 2026) == 0.04)
         #expect(table.probability(at: 50, year: 2140) == 0.01)
         #expect(table.openRate(year: 2140) == 0.20)
-        #expect(abs(table.probability(at: 120, year: 2140) - (1 - exp(-0.20))) < 1e-12)
+        #expect(abs(table.probability(at: 120, year: 2140) - (1 - Darwin.exp(-0.20))) < 1e-12)
     }
 
     @Test func cohortWithImprovementIsNotShorterThanThePeriodTable() throws {

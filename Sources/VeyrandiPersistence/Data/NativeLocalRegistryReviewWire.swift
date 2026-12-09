@@ -1,7 +1,6 @@
 import CryptoKit
 import Foundation
 import VeyrandiApplication
-import VeyrandiCore
 
 struct NativeLocalCreationReviewWire: Encodable {
     let operationID: UUID

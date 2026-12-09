@@ -1,4 +1,3 @@
-// swiftlint:disable:next unused_import
 import Foundation
 import Testing
 

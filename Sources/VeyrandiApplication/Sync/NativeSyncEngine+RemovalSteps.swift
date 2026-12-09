@@ -1,5 +1,3 @@
-import Foundation
-
 extension NativeSyncEngine {
     func continuedRemoval(_ start: NativeSyncPendingRemoval) async throws -> NativeSyncRemovalResult {
         var pending = start
