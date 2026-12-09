@@ -1,4 +1,3 @@
-import Darwin
 import Foundation
 import Testing
 import VeyrandiApplication
@@ -98,7 +97,7 @@ struct VeyrandiCLITests {
     }
 
     extension VeyrandiCLITests {
-        @Test func deletionStopsACommitFromAProcessThatAlreadyOpenedTheLedger() async throws {
+        @Test(.timeLimit(.minutes(1))) func deletionStopsACommitFromAProcessThatAlreadyOpenedTheLedger() async throws {
             let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
             defer { try? FileManager.default.removeItem(at: folder) }
             let (ledger, book) = try Book.open(folder)
@@ -121,19 +120,9 @@ struct VeyrandiCLITests {
             process.standardInput = input
             process.standardOutput = FileHandle.nullDevice
             process.standardError = errors
-            let probe = dup(input.fileHandleForReading.fileDescriptor)
-            try #require(probe >= 0)
-            defer { close(probe) }
-            try input.fileHandleForWriting.write(contentsOf: Data([0x20]))
             try process.run()
             defer { if process.isRunning { process.terminate() } }
-            var pending = pollfd(fd: probe, events: Int16(POLLIN), revents: 0)
-            let deadline = ContinuousClock.now + .seconds(15)
-            while poll(&pending, 1, 0) > 0 && ContinuousClock.now < deadline {
-                try await Task.sleep(for: .milliseconds(10))
-            }
-            try #require(
-                poll(&pending, 1, 0) == 0, "The writer reads stdin after it opens the book and reads its basis.")
+            try await writeBeyondThePipeBuffer(input.fileHandleForWriting, reader: process)
             #expect(try await registry.delete(review, at: Date()).cleanup == .deferred)
             try input.fileHandleForWriting.write(contentsOf: NativeLedgerJSON.encode(command))
             try input.fileHandleForWriting.close()
@@ -141,6 +130,20 @@ struct VeyrandiCLITests {
             let message = try #require(
                 String(bytes: errors.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8))
             #expect(process.terminationStatus != 0 && message.contains("retired local book"))
+        }
+
+        private func writeBeyondThePipeBuffer(_ handle: FileHandle, reader: Process) async throws {
+            let padding = Data(repeating: 0x20, count: 1 << 20)
+            try #require(fcntl(handle.fileDescriptor, F_SETNOSIGPIPE, 1) == 0)
+            try await withTaskCancellationHandler {
+                try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+                    DispatchQueue.global().async {
+                        continuation.resume(with: Result { try handle.write(contentsOf: padding) })
+                    }
+                }
+            } onCancel: {
+                reader.terminate()
+            }
         }
 
         @Test("Every commit acknowledged by concurrent CLI processes survives reopening")

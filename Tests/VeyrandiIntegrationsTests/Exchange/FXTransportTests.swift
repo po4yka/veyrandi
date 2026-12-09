@@ -4,6 +4,7 @@ import VeyrandiCore
 
 @testable import VeyrandiIntegrations
 
+@Suite(.timeLimit(.minutes(1)))
 struct FXTransportTests {
     private func transport(limit: Int = 1_000) throws -> SecureURLSessionTransport {
         SecureURLSessionTransport(
@@ -97,16 +98,17 @@ struct FXTransportTests {
         let host = FXStubProtocol.register { loader in
             loader.respond(status: 200)
             loader.send(Data(count: 10))
-            while !loader.isStopped { Thread.sleep(forTimeInterval: 0.005) }
+            loader.blockUntilStopped()
         }
         let url = try #require(URL(string: "https://\(host)/rates"))
         let transport = try transport()
         let operation = Task { try await transport.send(SecureHTTPRequest(url: url)) }
-        while FXStubProtocol.loaders(host: host).first?.chunksSent != 1 { try await Task.sleep(for: .milliseconds(5)) }
+        let loader = try #require(await FXStubProtocol.firstLoader(host: host))
+        await loader.waitForChunks(1)
         operation.cancel()
         await #expect(throws: CancellationError.self) { try await operation.value }
-        let loader = try #require(FXStubProtocol.loaders(host: host).first)
-        while !loader.isStopped { try await Task.sleep(for: .milliseconds(5)) }
+        await loader.waitUntilStopped()
+        #expect(loader.isStopped)
     }
 
     @Test func cancellationBeforeStartResumesTheContinuationAtStart() async throws {
@@ -142,7 +144,7 @@ struct FXTransportTests {
     @Test func immediateCancellationNeverHangs() async throws {
         let host = FXStubProtocol.register { loader in
             loader.respond(status: 200)
-            while !loader.isStopped { Thread.sleep(forTimeInterval: 0.005) }
+            loader.blockUntilStopped()
         }
         let url = try #require(URL(string: "https://\(host)/rates"))
         let transport = try transport()
@@ -216,8 +218,7 @@ struct FXTransportTests {
             onInvalidate: { invalidated.raise() })
         #expect(transport != nil)
         transport = nil
-        let deadline = ContinuousClock.now + .seconds(5)
-        while !invalidated.isRaised, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(5)) }
+        await invalidated.wait()
         #expect(invalidated.isRaised)
     }
 
@@ -238,10 +239,12 @@ struct FXTransportTests {
         let chunk = Data(count: 65_536)
         let host = FXStubProtocol.register { loader in
             loader.respond(status: 200)
-            for _ in 0..<200 {
+            for sent in 1...200 {
                 loader.send(chunk)
-                Thread.sleep(forTimeInterval: 0.002)
-                if loader.isStopped { return }
+                if sent * chunk.count > 200_000 {
+                    loader.blockUntilStopped()
+                    return
+                }
             }
             loader.finish()
         }
@@ -249,9 +252,9 @@ struct FXTransportTests {
         await #expect(throws: SecureHTTPError.responseTooLarge) {
             try await transport(limit: 200_000).send(SecureHTTPRequest(url: url))
         }
-        let loader = try #require(FXStubProtocol.loaders(host: host).first)
-        while !loader.isStopped { try await Task.sleep(for: .milliseconds(5)) }
-        #expect(loader.chunksSent < 100)
+        let loader = try #require(await FXStubProtocol.firstLoader(host: host))
+        await loader.waitUntilStopped()
+        #expect(loader.chunksSent == 4)
     }
 }
 
