@@ -44,7 +44,7 @@ private struct NoTranscriber: NativeCaptureTranscriber {
 }
 
 @MainActor
-@Suite("Entry and capture session logic")
+@Suite("Entry and capture session logic", .timeLimit(.minutes(1)))
 struct NativeEntryCaptureLogicTests {
     private let today: FinancialDate
     private let locale = Locale(identifier: "en_US")
@@ -108,7 +108,8 @@ struct NativeEntryCaptureLogicTests {
     func eachPageOfAScanIsRead() async throws {
         let session = await capture(try await book(), source: .receipt)
         session.readImages([Data([1]), Data([2])], today: today, locale: locale)
-        for _ in 0..<200 where session.phase != .review { try await Task.sleep(for: .milliseconds(10)) }
+        await until { session.phase != .reading && session.phase != .analyzing }
+        #expect(session.phase == .review)
         #expect(session.pageCount == 2)
         #expect(session.text == "Cafe Lumen\nTotal 16.50\nCafe Lumen\nTotal 16.50")
         #expect(session.image == Data([1]))
@@ -120,7 +121,8 @@ struct NativeEntryCaptureLogicTests {
         let session = await capture(book, source: .text)
         session.text = "Coffee 4.50, lunch 12.00"
         session.analyze(today: today, locale: locale)
-        for _ in 0..<200 where session.phase != .review { try await Task.sleep(for: .milliseconds(10)) }
+        await until { session.phase != .reading && session.phase != .analyzing }
+        #expect(session.phase == .review)
         #expect(session.cards.count == 2)
         await book.repository.rejectOriginalSave(true)
         await session.save(today: today, locale: locale)

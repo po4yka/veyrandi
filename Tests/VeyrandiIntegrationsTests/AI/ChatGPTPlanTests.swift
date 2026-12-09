@@ -322,7 +322,7 @@ extension ChatGPTPlanTests {
 }
 
 extension ChatGPTPlanTests {
-    @Test func authorizedAccountCanUseItsReviewedGrantAndDisconnect() async throws {
+    @Test(.timeLimit(.minutes(1))) func authorizedAccountCanUseItsReviewedGrantAndDisconnect() async throws {
         let signer = try PlanIdentityFixture()
         let keys = signer.keys
         let tokenReply = Mutex(Data())
@@ -339,12 +339,7 @@ extension ChatGPTPlanTests {
         let client = NativeAIClient(transport: network, keys: NativeAIMemoryKeys(), plan: plan) { _ in }
         let (pages, opened) = AsyncStream<URL>.makeStream()
         let attempt = Task { try await client.authorize(switchAccount: false) { opened.yield($0) } }
-        let timeout = Task {
-            try await Task.sleep(for: .seconds(30))
-            attempt.cancel()
-            opened.finish()
-        }
-        defer { timeout.cancel(); attempt.cancel(); opened.finish() }
+        defer { attempt.cancel(); opened.finish() }
         var iterator = pages.makeAsyncIterator()
         let url = try #require(await iterator.next())
         let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)

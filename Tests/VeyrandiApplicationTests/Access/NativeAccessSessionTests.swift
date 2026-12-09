@@ -1,11 +1,12 @@
 import Foundation
+import Observation
 import Testing
 import VeyrandiCore
 
 @testable import VeyrandiApplication
 
 @MainActor
-@Suite("Purchase access session")
+@Suite("Purchase access session", .timeLimit(.minutes(1)))
 struct NativeAccessSessionTests {
     private let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
     private static let id = "test.product"
@@ -134,7 +135,7 @@ struct NativeAccessSessionTests {
         let session = session(store)
         await store.holdNextTransactionRead()
         let older = Task { await session.reload() }
-        await eventually { await store.heldReads == 1 }
+        await store.waitForHeldRead()
         await store.set(transactions: [])
         await session.reload()
         #expect(!session.isGranted(productID: Self.id))
@@ -158,7 +159,7 @@ struct NativeAccessSessionTests {
         await store.changeDuringNextTransactionRead(to: [transaction(.verified)])
         let session = session(store)
         let running = Task { await session.run() }
-        await eventually { session.isGranted(productID: Self.id) }
+        await until { session.isGranted(productID: Self.id) }
         running.cancel()
         await running.value
         #expect(session.isGranted(productID: Self.id))
@@ -170,22 +171,24 @@ struct NativeAccessSessionTests {
         await store.set(purchase: .success(.pending), onPurchase: [])
         let session = session(store)
         let running = Task { await session.run() }
-        await eventually { await store.subscribers == 1 && session.phase == .ready }
+        await store.waitForSubscribers(1)
+        await until { session.phase == .ready }
         await session.purchase(offer)
         #expect(session.outcome == .pending)
         await store.set(transactions: [transaction(.verified)])
         store.signalChange()
-        await eventually { session.isGranted(productID: Self.id) }
+        await until { session.isGranted(productID: Self.id) }
         running.cancel()
         await running.value
         #expect(session.isGranted(productID: Self.id))
         #expect(session.outcome == nil)
     }
 
-    private func eventually(_ condition: () async -> Bool) async {
-        for _ in 0..<400 {
-            if await condition() { return }
-            try? await Task.sleep(for: .milliseconds(5))
+    private func until(_ condition: @escaping @MainActor @Sendable () -> Bool) async {
+        while !Task.isCancelled {
+            let (changed, continuation) = AsyncStream<Void>.makeStream()
+            if withObservationTracking(condition, onChange: { continuation.finish() }) { return }
+            for await _ in changed {}
         }
     }
 }
@@ -196,11 +199,28 @@ actor FakeAccessStore: NativeAccessStore {
     private final class Changes: @unchecked Sendable {
         private let lock = NSLock()
         private var continuations: [AsyncStream<Void>.Continuation] = []
-        var count: Int { lock.withLock { continuations.count } }
+        private var watchers: [(count: Int, continuation: AsyncStream<Void>.Continuation)] = []
         func stream() -> AsyncStream<Void> {
             let (stream, continuation) = AsyncStream<Void>.makeStream()
-            lock.withLock { continuations.append(continuation) }
+            let reached = lock.withLock {
+                continuations.append(continuation)
+                let reached = watchers.filter { $0.count <= continuations.count }
+                watchers.removeAll { $0.count <= continuations.count }
+                return reached
+            }
+            for watcher in reached { watcher.continuation.finish() }
             return stream
+        }
+        func waitForCount(_ count: Int) async {
+            let (reached, continuation) = AsyncStream<Void>.makeStream()
+            lock.withLock {
+                if continuations.count >= count {
+                    continuation.finish()
+                } else {
+                    watchers.append((count, continuation))
+                }
+            }
+            for await _ in reached {}
         }
         func signal() { lock.withLock { continuations.forEach { $0.yield() } } }
     }
@@ -214,11 +234,18 @@ actor FakeAccessStore: NativeAccessStore {
     private var transactionsFail = false
     private var holdsNextRead = false
     private var held: CheckedContinuation<Void, Never>?
+    private var heldReadWatchers: [AsyncStream<Void>.Continuation] = []
     private var changeDuringRead: [NativeAccessTransaction]?
     private(set) var reads = 0
-    private(set) var heldReads = 0
+    private var heldReads = 0
     private nonisolated let hub = Changes()
-    var subscribers: Int { hub.count }
+    func waitForSubscribers(_ count: Int) async { await hub.waitForCount(count) }
+    func waitForHeldRead() async {
+        if heldReads > 0 { return }
+        let (held, continuation) = AsyncStream<Void>.makeStream()
+        heldReadWatchers.append(continuation)
+        for await _ in held {}
+    }
 
     init(offers: [NativeAccessOffer] = [], transactions: [NativeAccessTransaction] = []) {
         storedOffers = offers
@@ -265,6 +292,9 @@ actor FakeAccessStore: NativeAccessStore {
         if holdsNextRead {
             holdsNextRead = false
             heldReads += 1
+            let watchers = heldReadWatchers
+            heldReadWatchers = []
+            for watcher in watchers { watcher.finish() }
             await withCheckedContinuation { held = $0 }
         }
         return snapshot
