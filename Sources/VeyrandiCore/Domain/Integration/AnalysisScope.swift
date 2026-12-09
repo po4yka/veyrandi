@@ -1,10 +1,5 @@
 public import Foundation
 
-public enum FinancialDomain: Hashable, Sendable, CaseIterable {
-    case accounts, activity, budgets, obligations, subscriptions, goals, plans, debt
-    case investments, lifeTools, statistics, attachments
-}
-
 public enum ServicePayer: Hashable, Sendable {
     case userAccount(EntityID<LocalIdentity>), application, consumerPlan
 }
