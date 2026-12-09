@@ -1,5 +1,4 @@
 import Foundation
-import VeyrandiCore
 
 extension NativeSyncEngine {
     func enter(

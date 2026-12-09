@@ -1,5 +1,4 @@
 import Foundation
-import VeyrandiCore
 
 extension NativeSyncEngine {
     func upload(_ current: NativeSyncState, ring: [Int: NativeSyncKey]) async throws -> NativeSyncState {

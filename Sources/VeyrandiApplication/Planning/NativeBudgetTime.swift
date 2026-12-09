@@ -1,4 +1,3 @@
-import Foundation
 public import VeyrandiCore
 
 public struct NativeBudgetTime: Hashable, Sendable {
