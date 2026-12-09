@@ -16,7 +16,7 @@ public struct DebtSettlementAmounts: Hashable, Sendable {
         exchangeRate: ExchangeRateBasis? = nil
     ) throws {
         for money in [principal, interest, fees] {
-            try PlanningValidation.nonnegative(money)
+            try DomainValidation.nonnegative(money)
             try money.requireEntryPrecision()
         }
         let total = try principal.adding(interest).adding(fees)
@@ -24,7 +24,7 @@ public struct DebtSettlementAmounts: Hashable, Sendable {
         if let actualMoney {
             try actualMoney.requirePositive()
             try actualMoney.requireEntryPrecision()
-            try PlanningValidation.conversion(source: actualMoney, target: total, rate: exchangeRate)
+            try DomainValidation.conversion(source: actualMoney, target: total, rate: exchangeRate)
         } else if exchangeRate != nil {
             throw DomainValidationError.invalidValue("noncash settlement exchange basis")
         }
@@ -72,7 +72,7 @@ public struct StatementBasis: Hashable, Sendable {
     public let minimumPayment: Money
 
     public init(period: FinancialDateRange, dueDate: FinancialDate, balance: Money, minimumPayment: Money) throws {
-        try PlanningValidation.nonnegative(minimumPayment)
+        try DomainValidation.nonnegative(minimumPayment)
         guard dueDate >= period.end else { throw DomainValidationError.outOfRange("statement due date") }
         guard balance.currency == minimumPayment.currency else { throw DomainValidationError.currencyMismatch }
         try balance.requireEntryPrecision()

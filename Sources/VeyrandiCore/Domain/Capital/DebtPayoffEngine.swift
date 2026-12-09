@@ -13,7 +13,7 @@ public enum DebtPayoffEngine {
         else {
             throw DomainValidationError.outOfRange("payoff dates or loans")
         }
-        try PlanningValidation.unique(request.loans.map { $0.input.debt.id })
+        try DomainValidation.unique(request.loans.map { $0.input.debt.id })
         try validateRequest(request, cutoff: context.cutoff)
         var captured = context
         for loan in request.loans {

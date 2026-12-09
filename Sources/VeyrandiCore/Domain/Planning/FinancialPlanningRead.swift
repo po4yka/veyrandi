@@ -42,7 +42,7 @@ extension FinancialEngineRead {
                 (ScopedReference(spaceID: basis.spaceID, id: $0.id), $0.amount)
             })
         try CoverageValidation.validateActualCoverage(records.coverage, available: available)
-        for amount in available.values { try PlanningValidation.nonnegative(amount) }
+        for amount in available.values { try DomainValidation.nonnegative(amount) }
         let coverageByObligation = Dictionary(grouping: records.coverage, by: { $0.obligation.id })
         for obligation in records.obligations where obligation.metadata.state.hasFinancialEffect {
             let reference = ScopedReference(spaceID: basis.spaceID, id: obligation.id)
@@ -108,8 +108,8 @@ enum PlanningReadValidation {
     }
 
     static func identities(_ records: FinancialPlanningRecords, spaceID: SpaceID) throws {
-        try PlanningValidation.unique(records.obligations.map(\.id))
-        try PlanningValidation.unique(records.coverage.map(\.id))
+        try DomainValidation.unique(records.obligations.map(\.id))
+        try DomainValidation.unique(records.coverage.map(\.id))
         for record in records.obligations { try record.metadata.require(spaceID: spaceID) }
         let obligationIDs = Set(records.obligations.map(\.id))
         for coverage in records.coverage {

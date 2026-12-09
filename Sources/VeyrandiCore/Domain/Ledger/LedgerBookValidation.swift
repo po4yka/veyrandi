@@ -122,7 +122,7 @@ extension LedgerBook {
             for component in event.components where component.purpose == .debtPrincipal {
                 let related = event.movements.filter { $0.component.id == component.id }
                 for group in Dictionary(grouping: related, by: { $0.amount.currency }).values {
-                    let total = try PlanningValidation.total(group.map(\.amount), currency: group[0].amount.currency)
+                    let total = try DomainValidation.total(group.map(\.amount), currency: group[0].amount.currency)
                     guard total.isZero else { continue }
                     let cards = group.filter { movement in
                         guard let unit = unitsByID[movement.accountUnit.id] else { return false }

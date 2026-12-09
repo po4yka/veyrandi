@@ -40,7 +40,7 @@ public struct DatedDebtFee: Hashable, Sendable {
     public let date: FinancialDate
     public let amount: Money
     public init(date: FinancialDate, amount: Money) throws {
-        try PlanningValidation.nonnegative(amount)
+        try DomainValidation.nonnegative(amount)
         try amount.requireEntryPrecision()
         self.date = date
         self.amount = amount
@@ -100,7 +100,7 @@ public struct DebtCalculationInput: Hashable, Sendable {
         accrualPolicy = policy.accrual
         initialFees = policy.initialFees ?? Money(.zero, currency: debt.definition.principal.currency)
         try initialFees.require(currency: debt.definition.principal.currency)
-        try PlanningValidation.nonnegative(initialFees)
+        try DomainValidation.nonnegative(initialFees)
         try initialFees.requireEntryPrecision()
     }
 }

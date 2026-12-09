@@ -83,8 +83,8 @@ extension LedgerCommandWorkingRead {
 extension LedgerBook {
     func validateReconciliations() throws {
         guard !reconciliations.isEmpty else { return }
-        try PlanningValidation.unique(reconciliations.map(\.id))
-        try PlanningValidation.unique(reconciliations.compactMap(\.adjustment))
+        try DomainValidation.unique(reconciliations.map(\.id))
+        try DomainValidation.unique(reconciliations.compactMap(\.adjustment))
         let unitIndex = Dictionary(uniqueKeysWithValues: units.map { ($0.id, $0) })
         let eventIDs = Set(events.map(\.id)).union(execution.purgedEventIDs)
         for record in reconciliations {

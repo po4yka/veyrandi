@@ -69,8 +69,8 @@ the decisions here. Each entry names the file that holds the code.
 - The spoken amount of a net worth snapshot comes from the exact Money. The plotted Double never reaches this text. (`Sources/VeyrandiUI/Overview/NativeNetWorthHistorySpeech.swift`)
 - Each amount in NativeNetWorthHistoryText comes from the amount formatter of the exact Money. The plotted Double never reaches a text. (`Sources/VeyrandiUI/Overview/NativeNetWorthHistoryText.swift`)
 - NativeOverviewCategory.fraction is a geometry hint for a strip or bar only. The shown text comes from percent. (`Sources/VeyrandiUI/Overview/NativeOverviewCategories.swift`)
-- OverviewChartGeometry holds renderer-only numbers. Financial labels keep their own exact money formatting. (`Sources/VeyrandiUI/Overview/OverviewChartGeometry.swift`)
-- The components of an ExactRational can each have 4096 digits. Convert only bounded leading significands and their relative exponent to Double. Never divide infinity by infinity. (`Sources/VeyrandiUI/Overview/OverviewChartGeometry.swift`)
+- OverviewChartGeometry holds renderer-only numbers. Financial labels keep their own exact money formatting. (`Sources/VeyrandiUI/Charts/OverviewChartGeometry.swift`)
+- The components of an ExactRational can each have 4096 digits. Convert only bounded leading significands and their relative exponent to Double. Never divide infinity by infinity. (`Sources/VeyrandiUI/Charts/OverviewChartGeometry.swift`)
 
 ### VeyrandiUI: Capital balance bar
 

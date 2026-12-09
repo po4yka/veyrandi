@@ -46,11 +46,11 @@ enum CardFundingValidation {
     static func validate(_ read: CardFundingRead, index: CardFundingIndex) throws {
         let bindings = read.bindings.filter { $0.metadata.state.hasFinancialEffect }
         let links = read.links.filter { $0.metadata.state.hasFinancialEffect }
-        try PlanningValidation.unique(read.bindings.map(\.id))
-        try PlanningValidation.unique(bindings.map(\.card))
-        try PlanningValidation.unique(bindings.map(\.target))
-        try PlanningValidation.unique(read.links.map(\.id))
-        try PlanningValidation.unique(links.map(\.use))
+        try DomainValidation.unique(read.bindings.map(\.id))
+        try DomainValidation.unique(bindings.map(\.card))
+        try DomainValidation.unique(bindings.map(\.target))
+        try DomainValidation.unique(read.links.map(\.id))
+        try DomainValidation.unique(links.map(\.use))
         guard read.links.count <= 100000 else { throw DomainValidationError.outOfRange("card links") }
         for binding in bindings {
             _ = try self.binding(.init(spaceID: read.funding.basis.spaceID, id: binding.id), read: read, index: index)
@@ -177,9 +177,9 @@ enum CardFundingValidation {
             return
         }
         let side = movements.filter { $0.accountUnit == binding.card }
-        let card = try PlanningValidation.total(side.map(\.amount), currency: nativeCurrency)
+        let card = try DomainValidation.total(side.map(\.amount), currency: nativeCurrency)
         let sameDirection = movements.filter { $0.amount.isNegative == card.isNegative }
-        let sideTotal = try PlanningValidation.total(sameDirection.map(\.amount), currency: nativeCurrency)
+        let sideTotal = try DomainValidation.total(sameDirection.map(\.amount), currency: nativeCurrency)
         let actualAmount = ExactRational(actual.component.amount.amount)
         let portion = try ExactRational(card.amount).divided(by: ExactRational(sideTotal.amount))
         let capacity = try actualAmount.multiplied(by: portion)

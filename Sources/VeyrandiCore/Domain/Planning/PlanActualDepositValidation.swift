@@ -23,7 +23,7 @@ extension PlanDepositState {
             guard let actual = actuals[reference.id] else {
                 throw DomainValidationError.missingReference("deposit settlement actual")
             }
-            let sum = try PlanningValidation.total(settlements.map(\.basis.share), currency: actual.amount.currency)
+            let sum = try DomainValidation.total(settlements.map(\.basis.share), currency: actual.amount.currency)
             guard sum.amount <= actual.amount.amount else {
                 throw DomainValidationError.outOfRange("deposit settlement cap")
             }
@@ -36,8 +36,8 @@ extension PlanDepositState {
             guard let actual = actuals[key.actual.id] else {
                 throw DomainValidationError.missingReference("deposit source")
             }
-            let settled = try PlanningValidation.total(shares, currency: actual.amount.currency)
-            let linked = try PlanningValidation.total(
+            let settled = try DomainValidation.total(shares, currency: actual.amount.currency)
+            let linked = try DomainValidation.total(
                 grouped[key]?.map(\.share) ?? [], currency: actual.amount.currency)
             guard settled == linked else { throw DomainValidationError.invalidValue("deposit settlement allocation") }
         }
@@ -46,8 +46,8 @@ extension PlanDepositState {
             guard let part = actuals[key.actual.id], [.depositReturn, .retainedDeposit].contains(part.purpose) else {
                 continue
             }
-            let linked = try PlanningValidation.total(links.map(\.share), currency: part.amount.currency)
-            let settled = try PlanningValidation.total(assigned[key] ?? [], currency: part.amount.currency)
+            let linked = try DomainValidation.total(links.map(\.share), currency: part.amount.currency)
+            let settled = try DomainValidation.total(assigned[key] ?? [], currency: part.amount.currency)
             guard linked == settled else {
                 throw DomainValidationError.invalidValue("missing deposit settlement allocation")
             }

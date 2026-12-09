@@ -10,8 +10,8 @@ public struct ShoppingList: DomainEntity, Hashable, Sendable {
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, name: String,
         items: [ScopedReference<ShoppingItem>] = [], checkout: ScopedReference<LedgerEvent>? = nil
     ) throws {
-        try PlanningValidation.name(name)
-        try PlanningValidation.unique(items)
+        try DomainValidation.name(name)
+        try DomainValidation.unique(items)
         for reference in items { try reference.require(spaceID: metadata.spaceID) }
         try checkout?.require(spaceID: metadata.spaceID)
         self.id = id
@@ -34,15 +34,15 @@ public struct ShoppingPricing: Hashable, Sendable {
         userTaxRate: ExactDecimal? = nil
     ) throws {
         guard quantity.isPositive else { throw DomainValidationError.outOfRange("shopping quantity") }
-        try PlanningValidation.name(unitName)
-        if let unitPrice { try PlanningValidation.nonnegative(unitPrice) }
-        if let discount { try PlanningValidation.nonnegative(discount) }
+        try DomainValidation.name(unitName)
+        if let unitPrice { try DomainValidation.nonnegative(unitPrice) }
+        if let discount { try DomainValidation.nonnegative(discount) }
         if let unitPrice, let discount {
             guard unitPrice.currency == discount.currency else { throw DomainValidationError.currencyMismatch }
             let gross = try unitPrice.multiplied(by: quantity)
             guard discount.amount <= gross.amount else { throw DomainValidationError.outOfRange("shopping discount") }
         }
-        if let userTaxRate { try PlanningValidation.fraction(userTaxRate) }
+        if let userTaxRate { try DomainValidation.fraction(userTaxRate) }
         self.quantity = quantity
         self.unitName = unitName
         self.unitPrice = unitPrice
@@ -57,7 +57,7 @@ public struct ShoppingItemDefinition: Hashable, Sendable {
     public let checked: Bool
 
     public init(name: String, pricing: ShoppingPricing, checked: Bool = false) throws {
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         self.name = name
         self.pricing = pricing
         self.checked = checked

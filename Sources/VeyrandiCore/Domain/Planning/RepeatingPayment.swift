@@ -92,8 +92,8 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
     private static func requireRecords(
         obligations: [Obligation], coverage: [PaidCoverage], occurrences: [Occurrence], space: SpaceID
     ) throws {
-        try PlanningValidation.unique(obligations.map(\.id))
-        try PlanningValidation.unique(coverage.map(\.id))
+        try DomainValidation.unique(obligations.map(\.id))
+        try DomainValidation.unique(coverage.map(\.id))
         let obligationIDs = Set(obligations.map(\.id))
         for value in obligations {
             try value.metadata.require(spaceID: space)
@@ -181,12 +181,12 @@ public struct RepeatingPaymentPlan: Hashable, Sendable {
 extension LedgerBook {
     func validateRepeatingPayments() throws {
         let owners = planning.repeatingPayments
-        try PlanningValidation.unique(owners.map(\.payment.id))
-        try PlanningValidation.unique(owners.map(\.rule.id))
-        try PlanningValidation.unique(owners.flatMap { $0.terms.map(\.recurrence.terms.id) })
-        try PlanningValidation.unique(owners.flatMap { $0.occurrences.map(\.id) })
-        try PlanningValidation.unique(owners.flatMap { $0.obligations.map(\.id) })
-        try PlanningValidation.unique(owners.flatMap { $0.coverage.map(\.id) })
+        try DomainValidation.unique(owners.map(\.payment.id))
+        try DomainValidation.unique(owners.map(\.rule.id))
+        try DomainValidation.unique(owners.flatMap { $0.terms.map(\.recurrence.terms.id) })
+        try DomainValidation.unique(owners.flatMap { $0.occurrences.map(\.id) })
+        try DomainValidation.unique(owners.flatMap { $0.obligations.map(\.id) })
+        try DomainValidation.unique(owners.flatMap { $0.coverage.map(\.id) })
         let unitCurrencies = Dictionary(units.map { ($0.id, $0.currency) }, uniquingKeysWith: { first, _ in first })
         let categoryIDs = Set(catalog.categories.map(\.id))
         for owner in owners {

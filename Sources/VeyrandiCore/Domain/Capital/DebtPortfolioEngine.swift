@@ -5,7 +5,7 @@ extension DebtEngine {
     ) throws -> FinancialCalculationResult<[ScopedReference<Debt>: DebtPosition]> {
         try context.requireCurrent(currentBasis)
         guard inputs.count <= 4096 else { throw DomainValidationError.outOfRange("debt portfolio") }
-        try PlanningValidation.unique(inputs.map { $0.debt.id })
+        try DomainValidation.unique(inputs.map { $0.debt.id })
         try DebtPortfolioValidation.validateActualCaps(inputs)
         var positions: [ScopedReference<Debt>: DebtPosition] = [:]
         var captured = context
@@ -25,7 +25,7 @@ extension DebtEngine {
 
 enum DebtPortfolioValidation {
     static func validateActualCaps(_ inputs: [DebtCalculationInput]) throws {
-        try PlanningValidation.unique(inputs.flatMap { $0.settlements.map { $0.settlement.id } })
+        try DomainValidation.unique(inputs.flatMap { $0.settlements.map { $0.settlement.id } })
         var used: [ScopedReference<EventComponent>: Money] = [:]
         var linkedUses: [DebtActualSide: Money] = [:]
         for input in inputs where input.debt.metadata.state.hasFinancialEffect {

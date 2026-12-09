@@ -59,9 +59,9 @@ public enum PlanCompletionEngine {
                 records.stages.count, records.obligations.count, records.milestones.count,
             ].allSatisfy({ $0 <= 10000 })
         else { throw DomainValidationError.outOfRange("plan calculation size") }
-        try PlanningValidation.unique(input.records.costs.map(\.id))
-        try PlanningValidation.unique(input.records.stages.map(\.id))
-        try PlanningValidation.unique(input.records.obligations.map(\.item.obligation))
+        try DomainValidation.unique(input.records.costs.map(\.id))
+        try DomainValidation.unique(input.records.stages.map(\.id))
+        try DomainValidation.unique(input.records.obligations.map(\.item.obligation))
         try validate(input, space: current.spaceID)
         guard input.plan.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
@@ -178,11 +178,11 @@ extension PlanCompletionEngine {
     }
     static func validate(_ input: PlanCompletionInput, space: SpaceID) throws {
         let records = input.records
-        try PlanningValidation.unique(records.variants.map(\.id))
-        try PlanningValidation.unique(records.fulfilment.map(\.id))
-        try PlanningValidation.unique(
+        try DomainValidation.unique(records.variants.map(\.id))
+        try DomainValidation.unique(records.fulfilment.map(\.id))
+        try DomainValidation.unique(
             records.fulfilment.filter { $0.metadata.state.hasFinancialEffect }.map(\.component))
-        try PlanningValidation.unique(records.milestones.map(\.id))
+        try DomainValidation.unique(records.milestones.map(\.id))
         let plans = try PlanCostEngine.planScope(root: input.plan, descendants: records.descendants)
         let variants = Set(records.variants.map(\.id))
         let costs = Set(records.costs.map(\.id))

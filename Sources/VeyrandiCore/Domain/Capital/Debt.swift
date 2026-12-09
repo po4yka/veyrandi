@@ -11,8 +11,8 @@ public struct DebtDefinition: Hashable, Sendable {
         name: String, direction: DebtDirection, principal: Money,
         liabilityAccount: ScopedReference<AccountUnit>? = nil, repaymentTarget: ScopedReference<FundingTarget>? = nil
     ) throws {
-        try PlanningValidation.name(name)
-        try PlanningValidation.nonnegative(principal)
+        try DomainValidation.name(name)
+        try DomainValidation.nonnegative(principal)
         try principal.requireEntryPrecision()
         self.name = name
         self.direction = direction

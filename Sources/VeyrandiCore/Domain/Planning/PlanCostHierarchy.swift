@@ -2,7 +2,7 @@ extension PlanCostEngine {
     static func planScope(root: PlannedSpending, descendants: [PlannedSpending]) throws -> Set<
         EntityID<PlannedSpending>
     > {
-        try PlanningValidation.unique([root.id] + descendants.map(\.id))
+        try DomainValidation.unique([root.id] + descendants.map(\.id))
         let plans = Dictionary(uniqueKeysWithValues: ([root] + descendants).map { ($0.id, $0) })
         if let parent = root.definition.parent, plans[parent.id] != nil {
             throw DomainValidationError.invalidValue("plan hierarchy cycle")

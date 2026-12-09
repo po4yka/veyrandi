@@ -13,7 +13,7 @@ public struct FinancialCalculationContext: Hashable, Sendable {
         basis: CalculationReadBasis, cutoff: FinancialDate, reportingCurrency: Currency,
         rates: [ExchangeRateBasis] = [], inputs: [CalculationInputRevision] = []
     ) throws {
-        try PlanningValidation.unique(rates.map(\.id))
+        try DomainValidation.unique(rates.map(\.id))
         self.basis = basis
         self.cutoff = cutoff
         self.reportingCurrency = reportingCurrency
@@ -22,10 +22,10 @@ public struct FinancialCalculationContext: Hashable, Sendable {
         rateIndex = ExchangeRateIndex(orderedRates)
         exchangePolicy = nil
         guard inputs.count <= 100000 else { throw DomainValidationError.outOfRange("financial inputs") }
-        try PlanningValidation.unique(inputs.map(\.reference))
+        try DomainValidation.unique(inputs.map(\.reference))
         for input in inputs {
             try input.reference.require(spaceID: basis.spaceID)
-            try PlanningValidation.unique(input.values.map(\.fieldName))
+            try DomainValidation.unique(input.values.map(\.fieldName))
             for field in input.values { try field.datum?.requireScope(basis.spaceID) }
         }
         self.inputs = inputs.map { (key: $0.reference.calculationOrder, input: $0) }.sorted { $0.key < $1.key }.map {
@@ -38,7 +38,7 @@ public struct FinancialCalculationContext: Hashable, Sendable {
     public func capturing(_ records: [CalculationInputRevision]) throws -> Self {
         var merged = Dictionary(uniqueKeysWithValues: inputs.map { ($0.reference, $0) })
         for record in records {
-            try PlanningValidation.unique(record.values.map(\.fieldName))
+            try DomainValidation.unique(record.values.map(\.fieldName))
             if let retained = merged[record.reference] {
                 guard retained.revision == record.revision else { throw DomainValidationError.conflict }
                 var fields = Dictionary(uniqueKeysWithValues: retained.values.map { ($0.fieldName, $0) })
@@ -100,7 +100,7 @@ public struct FinancialCalculationResult<Value: Hashable & Sendable>: Hashable, 
         context: FinancialCalculationContext, formula: String, version: Revision = .initial,
         value: Value?, gaps: [String] = []
     ) throws {
-        try PlanningValidation.name(formula)
+        try DomainValidation.name(formula)
         self.context = context
         self.formula = formula
         self.version = version

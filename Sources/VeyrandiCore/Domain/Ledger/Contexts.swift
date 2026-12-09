@@ -11,7 +11,7 @@ public struct ContextDefinition: Hashable, Sendable {
         name: String, kind: ContextKind, dates: FinancialDateRange? = nil, cover: ScopedReference<Attachment>? = nil,
         note: String? = nil
     ) throws {
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         self.name = name
         self.kind = kind
         self.dates = dates
@@ -66,7 +66,7 @@ public struct ContextLink: DomainEntity, Hashable, Sendable {
     ) throws {
         try context.require(spaceID: metadata.spaceID)
         try target.require(spaceID: metadata.spaceID)
-        if case .apportioned(let amount) = attribution { try PlanningValidation.nonnegative(amount) }
+        if case .apportioned(let amount) = attribution { try DomainValidation.nonnegative(amount) }
         self.id = id
         self.metadata = metadata
         self.context = context
@@ -75,7 +75,7 @@ public struct ContextLink: DomainEntity, Hashable, Sendable {
     }
 
     public static func validateFullyApportioned(_ links: [Self], available: Money) throws {
-        try PlanningValidation.unique(links.map(\.id))
+        try DomainValidation.unique(links.map(\.id))
         let target = links.first?.target
         var amounts: [Money] = []
         var contexts: [ScopedReference<Context>] = []
@@ -88,8 +88,8 @@ public struct ContextLink: DomainEntity, Hashable, Sendable {
                 contexts.append(link.context)
             }
         }
-        try PlanningValidation.unique(contexts)
-        let total = try PlanningValidation.total(amounts, currency: available.currency)
+        try DomainValidation.unique(contexts)
+        let total = try DomainValidation.total(amounts, currency: available.currency)
         guard total == available else { throw DomainValidationError.invalidValue("context shares total") }
     }
 }
@@ -123,7 +123,7 @@ public struct Place: DomainEntity, Hashable, Sendable {
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, name: String, location: GeoLocation? = nil,
         address: String? = nil
     ) throws {
-        try PlanningValidation.name(name)
+        try DomainValidation.name(name)
         self.id = id
         self.metadata = metadata
         self.name = name

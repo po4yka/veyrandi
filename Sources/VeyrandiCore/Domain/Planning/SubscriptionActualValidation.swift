@@ -1,8 +1,8 @@
 extension SubscriptionCostEngine {
     static func validateActualLinks(_ input: SubscriptionCostInput, context: FinancialCalculationContext) throws {
         let links = input.records.actualLinks
-        try PlanningValidation.unique(links.map(\.id))
-        try PlanningValidation.unique(input.records.subscriptions.map(\.id))
+        try DomainValidation.unique(links.map(\.id))
+        try DomainValidation.unique(input.records.subscriptions.map(\.id))
         var subscriptions = Dictionary(uniqueKeysWithValues: input.records.subscriptions.map { ($0.id, $0) })
         if let retained = subscriptions[input.subscription.id], retained != input.subscription {
             throw DomainValidationError.conflict
@@ -35,7 +35,7 @@ extension SubscriptionCostEngine {
             guard let actual = actuals[reference.id] else {
                 throw DomainValidationError.missingReference("subscription charge")
             }
-            let sum = try PlanningValidation.total(selected.map(\.share), currency: actual.amount.currency)
+            let sum = try DomainValidation.total(selected.map(\.share), currency: actual.amount.currency)
             guard sum.amount <= actual.amount.amount else {
                 throw DomainValidationError.outOfRange("subscription charge allocation")
             }
@@ -56,7 +56,7 @@ extension SubscriptionCostEngine {
             }
             for part in event.components {
                 guard let links = amounts[part.id] else { continue }
-                let money = try PlanningValidation.total(links.map(\.share), currency: part.amount.currency)
+                let money = try DomainValidation.total(links.map(\.share), currency: part.amount.currency)
                 try state.actual(money, refund: part.purpose == .refund)
             }
         }

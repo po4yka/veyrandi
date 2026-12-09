@@ -12,7 +12,7 @@ public struct InstallmentAgreement: DomainEntity, Hashable, Sendable {
     ) throws {
         try purchase.require(spaceID: metadata.spaceID)
         try purchaseCost.requirePositive()
-        try PlanningValidation.unique(principalObligations)
+        try DomainValidation.unique(principalObligations)
         for reference in principalObligations { try reference.require(spaceID: metadata.spaceID) }
         self.id = id
         self.metadata = metadata
@@ -22,7 +22,7 @@ public struct InstallmentAgreement: DomainEntity, Hashable, Sendable {
     }
 
     public func validatePrincipal(_ obligations: [Obligation]) throws {
-        try PlanningValidation.unique(obligations.map(\.id))
+        try DomainValidation.unique(obligations.map(\.id))
         let selected = obligations.filter {
             principalObligations.contains(ScopedReference(spaceID: $0.metadata.spaceID, id: $0.id))
         }
@@ -38,7 +38,7 @@ public struct InstallmentAgreement: DomainEntity, Hashable, Sendable {
                 throw DomainValidationError.invalidValue("installment principal owner")
             }
         }
-        let sum = try PlanningValidation.total(selected.map(\.terms.due), currency: purchaseCost.currency)
+        let sum = try DomainValidation.total(selected.map(\.terms.due), currency: purchaseCost.currency)
         guard sum == purchaseCost else { throw DomainValidationError.invalidValue("installment principal total") }
     }
 }
