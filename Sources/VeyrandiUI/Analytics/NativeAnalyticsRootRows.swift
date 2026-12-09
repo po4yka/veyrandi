@@ -169,7 +169,7 @@
 
         private var due: Int? {
             guard let purchases, purchases.loaded, let book = ledger.book,
-                let today = NativeFinancialDay.from(referenceDate ?? Date())
+                let today = ledger.financialDay(referenceDate)
             else { return nil }
             let due = NativePurchaseReviews.dueIfAvailable(
                 ledger: book, book: purchases.book, reportingCurrency: currency?.value?.reportingCurrency,

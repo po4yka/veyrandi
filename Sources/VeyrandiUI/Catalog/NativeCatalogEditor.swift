@@ -86,6 +86,7 @@
                 NativeReviewedCommandContent(review: review)
                 NativeCatalogReviewActions(
                     submission: submission,
+                    now: ledger.now,
                     onEdit: {
                         operationID = UUID(); source = ledger.financialRead
                     })
@@ -230,7 +231,7 @@
             focused = nil
             guard let source, let submission else { return }
             do {
-                let instant = Date()
+                let instant = ledger.now()
                 let command = try input.command(
                     route: route, source: source, deviceID: ledger.deviceID, at: instant, operationID: operationID)
                 invalid = false

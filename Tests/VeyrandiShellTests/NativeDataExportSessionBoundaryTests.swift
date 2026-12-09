@@ -266,7 +266,7 @@ extension NativeDataExportSessionBoundaryTests {
                 verification: verification, deliveryStore: deliveries),
             capture: { _, _, _ in
                 await calls.increment(); return archive
-            }, mayDisclose: mayDisclose)
+            }, now: Date.init, mayDisclose: mayDisclose)
     }
 }
 

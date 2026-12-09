@@ -11,7 +11,7 @@ struct NativeAnalysisSessionTests {
         let session = NativeAnalysisSession(
             service: NativeAnalysisService(
                 repository: AnalysisSessionRepository(fixture.read), model: model, history: AnalysisSessionHistory(),
-                now: Date.init))
+                now: Date.init), now: Date.init)
         #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
         #expect(session.readiness != nil)
         #expect(await model.calls == 0)
@@ -38,7 +38,7 @@ struct NativeAnalysisNextRequestTests {
         let session = NativeAnalysisSession(
             service: NativeAnalysisService(
                 repository: AnalysisSessionRepository(fixture.read), model: model, history: AnalysisSessionHistory(),
-                now: Date.init))
+                now: Date.init), now: Date.init)
         #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
         #expect(await session.review(fixture.request, disclosure: .init(read: fixture.read, hidden: false)))
         #expect(await session.performReviewed(disclosure: .init(read: fixture.read, hidden: false)))
@@ -57,7 +57,7 @@ struct NativeAnalysisNextRequestTests {
         let session = NativeAnalysisSession(
             service: NativeAnalysisService(
                 repository: AnalysisSessionRepository(fixture.read), model: model, history: AnalysisSessionHistory(),
-                now: Date.init))
+                now: Date.init), now: Date.init)
         #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
         #expect(await session.review(fixture.request, disclosure: .init(read: fixture.read, hidden: false)))
         let prepared = session.prepared
@@ -76,7 +76,7 @@ struct NativeAnalysisNextRequestTests {
         let session = NativeAnalysisSession(
             service: NativeAnalysisService(
                 repository: AnalysisSessionRepository(fixture.read), model: model, history: AnalysisSessionHistory(),
-                now: Date.init))
+                now: Date.init), now: Date.init)
         #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
         #expect(await session.review(fixture.request, disclosure: .init(read: fixture.read, hidden: false)))
         #expect(await session.performReviewed(disclosure: .init(read: fixture.read, hidden: false)))
@@ -100,7 +100,7 @@ struct NativeAnalysisNextRequestTests {
         let session = NativeAnalysisSession(
             service: NativeAnalysisService(
                 repository: AnalysisSessionRepository(fixture.read), model: model,
-                history: AnalysisSessionHistory(rejectValidated: true), now: Date.init))
+                history: AnalysisSessionHistory(rejectValidated: true), now: Date.init), now: Date.init)
         #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
         #expect(await session.review(fixture.request, disclosure: .init(read: fixture.read, hidden: false)))
         #expect(await session.performReviewed(disclosure: .init(read: fixture.read, hidden: false)))
@@ -236,7 +236,8 @@ struct NativeAnalysisAmbiguousAccountTests {
         let model = AnalysisSessionModel(), history = AnalysisSessionHistory()
         let session = NativeAnalysisSession(
             service: NativeAnalysisService(
-                repository: AnalysisSessionRepository(fixture.read), model: model, history: history, now: Date.init))
+                repository: AnalysisSessionRepository(fixture.read), model: model, history: history, now: Date.init),
+            now: Date.init)
         let shell = ShellState(space: .personal(locale: .init(identifier: "en_US")))
         shell.setAmountsHidden(true)
         let hidden = NativeAnalysisAccountDisclosure(read: fixture.read, hidden: shell.amountsHidden)
@@ -275,7 +276,7 @@ struct NativeAnalysisAmbiguousAccountTests {
         let session = NativeAnalysisSession(
             service: NativeAnalysisService(
                 repository: AnalysisSessionRepository(fixture.read), model: model, history: AnalysisSessionHistory(),
-                now: Date.init))
+                now: Date.init), now: Date.init)
         let hidden = NativeAnalysisAccountDisclosure(read: fixture.read, hidden: true)
         #expect(!hidden.requiresReveal(fixture.request.selectedUnits))
         #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
@@ -293,7 +294,8 @@ struct NativeAnalysisStaleDisclosureTests {
         let repository = AnalysisSessionRepository(fixture.read)
         let session = NativeAnalysisSession(
             service: NativeAnalysisService(
-                repository: repository, model: model, history: AnalysisSessionHistory(), now: Date.init))
+                repository: repository, model: model, history: AnalysisSessionHistory(), now: Date.init), now: Date.init
+        )
         let originalDisclosure = NativeAnalysisAccountDisclosure(read: fixture.read, hidden: false)
         #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
         #expect(await session.review(fixture.request, disclosure: originalDisclosure))
@@ -321,7 +323,8 @@ struct NativeAnalysisStaleDisclosureTests {
         let repository = AnalysisSessionRepository(fixture.read)
         let session = NativeAnalysisSession(
             service: NativeAnalysisService(
-                repository: repository, model: model, history: AnalysisSessionHistory(), now: Date.init))
+                repository: repository, model: model, history: AnalysisSessionHistory(), now: Date.init), now: Date.init
+        )
         #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
         let captured = NativeAnalysisAccountDisclosure(read: fixture.read, hidden: false)
         let changed = try fixture.advancedRead()
@@ -339,7 +342,8 @@ struct NativeAnalysisStaleDisclosureTests {
         let repository = AnalysisSessionRepository(fixture.read)
         let session = NativeAnalysisSession(
             service: NativeAnalysisService(
-                repository: repository, model: model, history: AnalysisSessionHistory(), now: Date.init))
+                repository: repository, model: model, history: AnalysisSessionHistory(), now: Date.init), now: Date.init
+        )
         #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
         #expect(await session.review(fixture.request, disclosure: .init(read: fixture.read, hidden: false)))
         let original = try #require(session.prepared), history = session.history

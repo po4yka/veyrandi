@@ -85,7 +85,7 @@ extension ShellState {
 
     func clearEntryReview() { reviewDraftID = nil }
 
-    public func open(_ link: SystemSurfaceLink, mountedSpaceID: UUID, book: LedgerBook? = nil) {
+    public func open(_ link: SystemSurfaceLink, mountedSpaceID: UUID, book: LedgerBook? = nil, at instant: Date) {
         switch SystemSurfaceLinkTarget.resolve(link, mountedSpaceID: mountedSpaceID) {
         case .root(let destination): selection = destination
         case .planningAgenda:
@@ -94,7 +94,7 @@ extension ShellState {
         case .overviewMonth(let month):
             selection = .overview
             setPath([], for: .overview)
-            if Self.canShow(month, book: book), let date = Self.date(of: month) { overviewMonth = date }
+            if Self.canShow(month, book: book, at: instant), let date = Self.date(of: month) { overviewMonth = date }
         case .route(let route):
             if let book, !Self.exists(link, in: book) {
                 selection = Self.root(of: route)
@@ -124,8 +124,8 @@ extension ShellState {
         }
     }
 
-    private static func canShow(_ month: FinancialDate, book: LedgerBook?) -> Bool {
-        let now = Calendar.current.dateComponents([.year, .month], from: Date())
+    private static func canShow(_ month: FinancialDate, book: LedgerBook?, at instant: Date) -> Bool {
+        let now = Calendar.current.dateComponents([.year, .month], from: instant)
         let today = (now.year ?? 0) * 12 + (now.month ?? 0)
         let dates = (book?.events.map(\.dates.financialDate) ?? []) + (book?.openings.map(\.date) ?? [])
         let months = dates.map { $0.year * 12 + $0.month } + [today]

@@ -10,7 +10,7 @@ struct NativeLocalBooksSelectionTests {
     @Test func aFailedReadIsReportedUntilARetryReadsTheRegistry() async throws {
         let (ledger, registry) = try await selectionHarness()
         await registry.failReads(true)
-        let session = NativeLocalBooksSession(registry: registry, ledger: ledger) { _ in }
+        let session = NativeLocalBooksSession(registry: registry, ledger: ledger, now: Date.init) { _ in }
         await session.load()
         #expect(session.failed && session.value == nil)
         await registry.failReads(false)
@@ -22,7 +22,9 @@ struct NativeLocalBooksSelectionTests {
     @Test func selectionIsReviewedFirstAndPublishedOnlyAfterAcceptance() async throws {
         let (ledger, registry) = try await selectionHarness()
         let observer = LocalBooksSelectionObserver()
-        let session = NativeLocalBooksSession(registry: registry, ledger: ledger) { observer.values.append($0) }
+        let session = NativeLocalBooksSession(registry: registry, ledger: ledger, now: Date.init) {
+            observer.values.append($0)
+        }
         await session.load()
         let before = try #require(session.value)
         await session.prepare(spaceID: registry.target.spaceID)
@@ -41,7 +43,9 @@ struct NativeLocalBooksSelectionTests {
     @Test func aFailedAcceptanceKeepsTheOriginalReviewForItsRetry() async throws {
         let (ledger, registry) = try await selectionHarness()
         let observer = LocalBooksSelectionObserver()
-        let session = NativeLocalBooksSession(registry: registry, ledger: ledger) { observer.values.append($0) }
+        let session = NativeLocalBooksSession(registry: registry, ledger: ledger, now: Date.init) {
+            observer.values.append($0)
+        }
         await session.load()
         await session.prepare(spaceID: registry.target.spaceID)
         let review = try #require(session.review)
@@ -56,7 +60,7 @@ struct NativeLocalBooksSelectionTests {
 
     @Test func anUnknownBookOrAPausedReviewCannotSwitchBooks() async throws {
         let (ledger, registry) = try await selectionHarness()
-        let session = NativeLocalBooksSession(registry: registry, ledger: ledger) { _ in }
+        let session = NativeLocalBooksSession(registry: registry, ledger: ledger, now: Date.init) { _ in }
         await session.load()
         await session.prepare(spaceID: SpaceID())
         #expect(session.failed && session.review == nil)
@@ -71,7 +75,7 @@ struct NativeLocalBooksSelectionTests {
 
     @Test func withoutAnAcceptedLedgerNoSelectionIsReviewed() async throws {
         let (_, registry) = try await selectionHarness()
-        let session = NativeLocalBooksSession(registry: registry, ledger: nil) { _ in }
+        let session = NativeLocalBooksSession(registry: registry, ledger: nil, now: Date.init) { _ in }
         await session.load()
         await session.prepare(spaceID: registry.target.spaceID)
         #expect(session.review == nil && !session.failed)
@@ -81,7 +85,7 @@ struct NativeLocalBooksSelectionTests {
 
     @Test func aSecondCreationRequestCannotReplaceTheOpenReview() async throws {
         let (ledger, registry) = try await selectionHarness()
-        let session = NativeLocalBooksSession(registry: registry, ledger: ledger) { _ in }
+        let session = NativeLocalBooksSession(registry: registry, ledger: ledger, now: Date.init) { _ in }
         await session.prepareCreation(name: "First copy")
         let original = try #require(session.creationReview)
         await session.prepareCreation(name: "Second copy")
