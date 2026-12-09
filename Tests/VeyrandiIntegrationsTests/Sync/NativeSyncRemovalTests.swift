@@ -281,7 +281,7 @@ struct NativeSyncRemovalTests {
         let (all, _) = try await devices(2)
         defer { all.forEach { $0.remove() } }
         var vault = try #require(await all[0].keys.vault(spaceID: records.space))
-        vault.stop = .init(reason: .otherKeyRecord, storedAt: at(150))
+        vault.storeStop(.otherKeyRecord, at: at(150))
         try await all[0].keys.write(vault)
         let change = await cloud.change
         let list = try await all[0].engine.startRemoval(at: at(200))

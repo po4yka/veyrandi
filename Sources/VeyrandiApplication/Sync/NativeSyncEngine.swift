@@ -202,7 +202,7 @@ extension NativeSyncEngine {
     private func settledBeforeSync() async throws -> NativeSyncStatus? {
         if try await services.state.read(spaceID: spaceID) == nil {
             try await settleRemoval()
-            if try await services.keys.vault(spaceID: spaceID)?.turnOn != nil {
+            if try await services.keys.vault(spaceID: spaceID)?.turningOn == true {
                 _ = try await completedTurnOn(account: try await ownerAccount())
             }
         }
@@ -228,7 +228,7 @@ extension NativeSyncEngine {
     fileprivate func restore(_ previous: NativeSyncVault?, grantMade: Bool) async {
         do {
             if var previous {
-                previous.counter = try await services.keys.vault(spaceID: spaceID)?.counter ?? 0
+                previous.follow(try await services.keys.vault(spaceID: spaceID))
                 try await services.keys.write(previous)
             } else {
                 try await services.keys.removeVault(spaceID: spaceID)
@@ -261,8 +261,7 @@ extension NativeSyncEngine {
 
     func storeStop(_ reason: NativeSyncStop.Reason) async throws {
         guard var vault = try await services.keys.vault(spaceID: spaceID) else { throw NativeSyncError.missingKey }
-        vault.stop = .init(reason: reason, storedAt: Date())
-        vault.stops += 1
+        vault.storeStop(reason, at: Date())
         try await services.keys.write(vault)
     }
 

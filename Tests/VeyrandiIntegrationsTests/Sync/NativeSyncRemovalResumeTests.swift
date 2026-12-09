@@ -115,7 +115,7 @@ struct NativeSyncRemovalResumeTests {
         let (all, _, pending) = try await interrupted()
         defer { all.forEach { $0.remove() } }
         var vault = try #require(await all[0].keys.vault(spaceID: space))
-        vault.stop = .init(reason: .otherKeyRecord, storedAt: base.at(250))
+        vault.storeStop(.otherKeyRecord, at: base.at(250))
         try await all[0].keys.write(vault)
         _ = try await all[0].engine.sync(at: base.at(300))
         #expect(try await all[0].engine.pendingRemoval() == nil)

@@ -18,8 +18,7 @@ extension NativeSyncEngine {
                 parentKey: try services.crypto.parentKey(of: kit, salt: zone.salt),
                 carried: carried,
                 sealedCarried: zone.carried),
-            key: key, kit: kit, kitMark: services.crypto.kitMark(of: kit))
-        vault.turnOn = turnOn.map(NativeSyncTurnOnMark.init)
+            key: key, kit: kit, kitMark: services.crypto.kitMark(of: kit), turnOn: turnOn)
         if !complete { NativeFailureLog.record("Sync item", NativeSyncError.storageFull) }
         try await services.keys.write(vault)
     }
@@ -28,10 +27,8 @@ extension NativeSyncEngine {
         key: NativeSyncKey, kit: NativeSyncRecoveryKit, salt: Data, vault: NativeSyncVault?,
         joined: [NativeSyncPendingRemoval.Joined] = []
     ) throws -> NativeSyncZoneKeyRecord {
-        let parents = NativeSyncParentKey.parentList(
-            others: joined.map(\.parentKey), last: vault?.lastCopy?.parentKey,
-            left: vault?.leftCopies.compactMap(\.parentKey) ?? [],
-            carriedOfLast: vault?.lastCopy?.carried ?? [], carriedOfOthers: joined.flatMap(\.carried))
+        let parents = NativeSyncVault.parentList(
+            of: vault, others: joined.map(\.parentKey), carriedOfOthers: joined.flatMap(\.carried))
         let mark = services.crypto.kitMark(of: kit)
         let proofs = try parents.map {
             try services.crypto.parentProof($0, copySalt: salt, kitMark: mark, spaceID: spaceID)
@@ -55,17 +52,17 @@ extension NativeSyncEngine {
             try await services.transport.saveAccountKeyRecord(record, phase: .active, over: read, spaceID: spaceID)
         }
         guard var vault = try await services.keys.vault(spaceID: spaceID) else { throw NativeSyncError.missingKey }
-        vault.turnOn = nil
+        vault.endTurnOn()
         try await services.keys.write(vault)
     }
 
     func completedTurnOn(account: String) async throws -> NativeSyncRecoveryKit? {
-        guard var vault = try await services.keys.vault(spaceID: spaceID), let mark = vault.turnOn else { return nil }
+        guard var vault = try await services.keys.vault(spaceID: spaceID), vault.turningOn else { return nil }
         let read = try await services.transport.accountKeyRecord(spaceID: spaceID)
         guard let copy = vault.lastCopy, let kit = try vault.kit(), try vault.key() != nil, let read,
-            read.phase != .retired, let record = read.key, mark.marks(record)
+            read.phase != .retired, let record = read.key, vault.marksTurnOn(record)
         else {
-            vault.turnOn = nil
+            vault.endTurnOn()
             try await services.keys.write(vault)
             return nil
         }

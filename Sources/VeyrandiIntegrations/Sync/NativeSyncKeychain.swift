@@ -20,14 +20,12 @@ public actor NativeSyncKeychain: NativeSyncKeyStore {
     #endif
 
     public func vault(spaceID: SpaceID) throws -> NativeSyncVault? {
-        try slots(spaceID).max { $0.vault.counter < $1.vault.counter }?.vault
+        try slots(spaceID).max { $0.vault.isOlder(than: $1.vault) }?.vault
     }
 
     public func write(_ vault: NativeSyncVault) throws {
-        let current = try slots(vault.spaceID).max { $0.vault.counter < $1.vault.counter }
-        guard vault.counter == current?.vault.counter ?? 0 else { throw NativeSyncError.operationConflict }
-        var next = vault
-        next.counter = (current?.vault.counter ?? 0) + 1
+        let current = try slots(vault.spaceID).max { $0.vault.isOlder(than: $1.vault) }
+        let next = try vault.written(over: current?.vault)
         let target = current?.slot == 0 ? 1 : 0
         try write(try JSONEncoder().encode(next), account: account(vault.spaceID, "item.\(target)"))
         try delete(account(vault.spaceID, "item.\(1 - target)"))

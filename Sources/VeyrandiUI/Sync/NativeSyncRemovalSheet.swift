@@ -190,8 +190,8 @@
 
         private func selection(_ id: UUID) -> Binding<Bool> {
             Binding(
-                get: { care.selected.contains(id) },
-                set: { if $0 { care.selected.insert(id) } else { care.selected.remove(id) } })
+                get: { care.isSelected(id) },
+                set: { care.select(id, $0) })
         }
     }
 
