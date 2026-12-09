@@ -52,7 +52,9 @@
         }
 
         @ViewBuilder private func facts(_ wait: NativePurchaseWait) -> some View {
-            row("Plan status", value: NativeWaitStatusText(wait: wait, now: ledger.now()), id: "native.plan.decision.status")
+            row(
+                "Plan status", value: NativeWaitStatusText(wait: wait, now: ledger.now()),
+                id: "native.plan.decision.status")
             row("Last price", value: Text(verbatim: text.money(wait.price)).monospacedDigit(), id: nil)
             if wait.tierDays > 0 {
                 row("Wait started", value: Text(verbatim: text.instant(wait.startedAt)), id: nil)

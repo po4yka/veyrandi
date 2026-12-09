@@ -76,7 +76,10 @@
                 stageSection
                 optionSection
                 receiptSection
-                if let result { NativePlanScenarioResultSection(result: result, locale: locale, today: ledger.financialDay(referenceDate)) }
+                if let result {
+                    NativePlanScenarioResultSection(
+                        result: result, locale: locale, today: ledger.financialDay(referenceDate))
+                }
                 if scenario != nil {
                     NativePlanScenarioActions(
                         applying: $applying, removing: $removing, apply: { await apply() },

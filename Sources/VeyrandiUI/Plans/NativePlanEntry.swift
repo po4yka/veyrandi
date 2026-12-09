@@ -86,7 +86,8 @@
                 let link = NativePlanRecords.newRecordLink(
                     value.eventID, payment: payment, plans: plans, read: read, context: context)
             else { return false }
-            guard await life.updatePlan(payment.plan, at: ledger.now(), { $0.payments = link.plan.payments }) else { return false }
+            guard await life.updatePlan(payment.plan, at: ledger.instant(nil), { $0.payments = link.plan.payments })
+            else { return false }
             if let command = link.command {
                 guard await ledger.commitOnce(command, expectedBasis: read.basis, at: instant) else { return false }
             }
@@ -102,7 +103,8 @@
                 let next = NativePlanRecords.planWithoutNewRecord(
                     value.eventID, payment: payment, plan: plan, read: read)
                 if next.payments != plan.payments {
-                    guard await life.updatePlan(plan.id, at: ledger.now(), { $0.payments = next.payments }) else { return false }
+                    guard await life.updatePlan(plan.id, at: ledger.instant(nil), { $0.payments = next.payments })
+                    else { return false }
                 }
             }
             return await abandonOverviewLink()

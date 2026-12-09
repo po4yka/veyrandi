@@ -108,7 +108,8 @@
 
         @ViewBuilder private func overRecords(_ commitment: NativeSpendingCommitment) -> some View {
             if let status = capProgress(commitment), let over = status.over,
-                case .cap(let category, _, let limit)? = commitment.effectiveRule(at: ledger.now()), let book = ledger.book
+                case .cap(let category, _, let limit)? = commitment.effectiveRule(at: ledger.now()),
+                let book = ledger.book
             {
                 let input = NativePurchaseCheckInput(price: limit, category: category)
                 NavigationLink {

@@ -150,7 +150,8 @@
             var wait: NativePurchaseWait
             do {
                 wait = try NativePurchaseWait(
-                    id: id, plan: plan, name: name, price: price, category: category, payee: payee, startedAt: ledger.now(),
+                    id: id, plan: plan, name: name, price: price, category: category, payee: payee,
+                    startedAt: ledger.now(),
                     tierDays: days, timeZoneIdentifier: TimeZone.current.identifier,
                     desireAtStart: desire == 0 ? nil : desire, note: note)
             } catch {

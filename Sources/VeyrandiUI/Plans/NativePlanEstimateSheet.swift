@@ -168,7 +168,8 @@
             message = nil
             let reason = reason
             return await life.updatePlan(plan.id, at: ledger.now()) {
-                $0 = try NativePlanEstimates.revise($0, estimate: estimate, quote: quote, reason: reason, at: ledger.now())
+                $0 = try NativePlanEstimates.revise(
+                    $0, estimate: estimate, quote: quote, reason: reason, at: ledger.now())
             }
         }
     }

@@ -232,7 +232,8 @@
                     Text.shell("You have \(summary.count) plans.")
                 } else {
                     LabeledContent {
-                        NativePlanAmount(value: summary.estimated, meaning: .cost, today: ledger.financialDay(referenceDate))
+                        NativePlanAmount(
+                            value: summary.estimated, meaning: .cost, today: ledger.financialDay(referenceDate))
                     } label: {
                         Text.shell("Estimated total")
                     }
@@ -275,7 +276,9 @@
                     HStack(alignment: .firstTextBaseline) {
                         Text(verbatim: plan.name)
                         Spacer()
-                        if let cash { NativePlanAmount(value: cash, meaning: .cost, today: ledger.financialDay(referenceDate)) }
+                        if let cash {
+                            NativePlanAmount(value: cash, meaning: .cost, today: ledger.financialDay(referenceDate))
+                        }
                     }
                     Group {
                         if view == .waiting, let wait = waits[plan.id] {

@@ -45,7 +45,8 @@
                     .accessibilityIdentifier("native.purchases.check.partsEvery")
                     DatePicker(
                         selection: Binding(get: { fields.first ?? now }, set: { fields.first = $0 }),
-                        displayedComponents: .date) { Text.shell("First payment") }
+                        displayedComponents: .date
+                    ) { Text.shell("First payment") }
                     TextField(text: $fields.fees) { Text.shell("Fees in total").foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("native.purchases.check.fees")

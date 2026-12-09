@@ -188,12 +188,18 @@
         }
 
         @ViewBuilder private func totals(_ cost: NativePlanCostFigures) -> some View {
-            if let value = cost.required { NativePlanFigureRow(title: "Required", value: value, id: "required", today: today) }
-            if let value = cost.optional { NativePlanFigureRow(title: "Optional", value: value, id: "optional", today: today) }
+            if let value = cost.required {
+                NativePlanFigureRow(title: "Required", value: value, id: "required", today: today)
+            }
+            if let value = cost.optional {
+                NativePlanFigureRow(title: "Optional", value: value, id: "optional", today: today)
+            }
             if let value = cost.refundable {
                 NativePlanFigureRow(title: "Refundable deposits", value: value, id: "refundable", today: today)
             }
-            if let value = cost.cash { NativePlanFigureRow(title: "Estimated", value: value, id: "estimated", today: today) }
+            if let value = cost.cash {
+                NativePlanFigureRow(title: "Estimated", value: value, id: "estimated", today: today)
+            }
             if !cost.complete {
                 Text.shell("Partial: a price or a rate is missing.")
                     .foregroundStyle(Lumen.secondaryInk)

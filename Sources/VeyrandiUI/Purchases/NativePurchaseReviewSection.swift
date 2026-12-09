@@ -125,9 +125,7 @@
                         TextField(text: binding.reason) { Text.shell("Reason").foregroundStyle(Lumen.secondaryInk) }
                         Toggle(isOn: $hasReturn) { Text.shell("Return window") }
                         if hasReturn {
-                            DatePicker(
-                                selection: Binding(get: { returnBy }, set: { chosenReturnBy = $0 }),
-                                displayedComponents: .date) { Text.shell("Return by") }
+                            DatePicker(selection: returnBy, displayedComponents: .date) { Text.shell("Return by") }
                         }
                         refundToggle(binding)
                     }
@@ -193,7 +191,9 @@
                 of: event, earlier: session.book.review(for: purchase.event).refunds, in: book)
         }
 
-        private var returnBy: Date { chosenReturnBy ?? ledger.instant(referenceDate) }
+        private var returnBy: Binding<Date> {
+            Binding(get: { chosenReturnBy ?? ledger.instant(referenceDate) }, set: { chosenReturnBy = $0 })
+        }
 
         private func load() {
             let stored = session.book.review(for: purchase.event)
@@ -207,7 +207,7 @@
             let today = ledger.financialDay(referenceDate)
             if review.answer != nil, review.answeredOn == nil { review.answeredOn = today }
             review.refunds = session.book.review(for: purchase.event).refunds
-            let day = hasReturn ? NativeFinancialDay.from(returnBy) : nil
+            let day = hasReturn ? NativeFinancialDay.from(returnBy.wrappedValue) : nil
             if let day, day < event.dates.financialDate {
                 failure = "A return date cannot be before the purchase."
                 return
