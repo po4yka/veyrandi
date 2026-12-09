@@ -33,6 +33,7 @@ CLOCK_OWNERS = (
     "Sources/VeyrandiUI/DesignSystem",
     "Sources/VeyrandiUI/Shaders",
     "Sources/VeyrandiUI/ThinkingOrbs",
+    "Sources/VeyrandiUI/Capture/NativeCaptureVoiceInput.swift",
     "Sources/VeyrandiUI/Chrome/NativeUnitSwitch.swift",
     "Sources/VeyrandiUI/Shell/LumenUnitPhase.swift",
 )
