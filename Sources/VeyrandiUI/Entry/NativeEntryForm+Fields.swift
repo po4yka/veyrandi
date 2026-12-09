@@ -12,15 +12,15 @@
         }
 
         private var units: [AccountUnit] {
-            entry.ledger.book?.units.filter { unit in
+            entry.book?.units.filter { unit in
                 (planCurrency == nil || unit.currency == planCurrency) && unit.metadata.state.isActive
-                    && entry.ledger.book?.accounts.contains(where: {
+                    && entry.book?.accounts.contains(where: {
                         $0.id == unit.account.id && $0.metadata.state.isActive
                     }) == true
             } ?? []
         }
         func unit(_ ref: ScopedReference<AccountUnit>?) -> AccountUnit? {
-            entry.ledger.book?.units.first { $0.id == ref?.id && $0.metadata.spaceID == ref?.spaceID }
+            entry.book?.units.first { $0.id == ref?.id && $0.metadata.spaceID == ref?.spaceID }
         }
         var crossCurrency: Bool {
             guard let source = unit(entry.draft?.source), let destination = unit(entry.draft?.destination) else {
@@ -112,7 +112,7 @@
         }
 
         private func accountUnitLabel(_ unit: AccountUnit) -> String {
-            guard let book = entry.ledger.book else { return Localizer(locale: locale)("Unavailable") }
+            guard let book = entry.book else { return Localizer(locale: locale)("Unavailable") }
             return
                 (NativeAccountUnitLabel.textIfInBook(
                     for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))

@@ -9,7 +9,7 @@
         private var entryCategories: [VeyrandiCore.Category] {
             let kind = entry.draft?.kind ?? .expense
             let purpose: ComponentPurpose = kind == .transfer ? .expense : kind.purpose
-            return entry.ledger.book?.catalog.categories.filter {
+            return entry.book?.catalog.categories.filter {
                 $0.metadata.state.isActive
                     && $0.applicability.permits(
                         purpose, direction: kind.isIncoming ? .incoming : .outgoing)
@@ -22,7 +22,7 @@
             return retained
         }
         private var retainedArchivedCategory: VeyrandiCore.Category? {
-            guard let draft = entry.draft, let book = entry.ledger.book, let original = draft.original,
+            guard let draft = entry.draft, let book = entry.book, let original = draft.original,
                 book.events.contains(original), let reference = draft.category,
                 reference.spaceID == book.spaceID,
                 let split = original.content.classifications.first, split.category == reference,
@@ -68,7 +68,7 @@
                             Text(verbatim: category.name).tag(
                                 Optional(
                                     ScopedReference<VeyrandiCore.Category>(
-                                        spaceID: entry.ledger.spaceID, id: category.id)))
+                                        spaceID: entry.spaceID, id: category.id)))
                         }
                     } label: {
                         Text.shell("All categories")

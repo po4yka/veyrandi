@@ -67,14 +67,26 @@ public final class ShellState {
         didSet { if lifeTimeUnit != oldValue { lifeTimeUnitDidChange?(lifeTimeUnit) } }
     }
     @ObservationIgnored public var lifeTimeUnitDidChange: (@MainActor (Bool) -> Void)?
-    @ObservationIgnored public var unitRingOrigin: CGPoint?
-    var unitRingStarted: Date?
+    @ObservationIgnored public private(set) var unitRingOrigin: CGPoint?
+    private(set) var unitRingStarted: Date?
     @ObservationIgnored public var unitRingFrame = CGRect.zero
     private var originalSpace: ShellSpace
     public var space: ShellSpace { originalSpace.projected(hidden: amountsHidden) }
     public var capturedSpace: ShellSpace { originalSpace }
     private(set) var sheetFocusReturn: ShellSheetFocusReturn?
     private var pendingSheetFocusReturn: ShellSheetFocusReturn?
+
+    func startUnitRing(at origin: CGPoint, animated: Bool) {
+        unitRingOrigin = origin
+        unitRingStarted = animated ? Date() : nil
+    }
+
+    func endUnitRing(started: Date? = nil) {
+        guard started == nil || unitRingStarted == started else { return }
+        unitRingStarted = nil
+    }
+
+    func dismiss(_ shown: ShellSheet) { if sheet == shown { sheet = nil } }
 
     func sheetDidDismiss() {
         guard sheet == nil, let target = pendingSheetFocusReturn else { return }

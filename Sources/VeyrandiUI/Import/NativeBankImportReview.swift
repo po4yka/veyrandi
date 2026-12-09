@@ -30,7 +30,7 @@
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        Task { if await session.reviewAgain() { session.step = .map } }
+                        Task { await session.backToMap() }
                     } label: {
                         Text.shell("Back")
                     }

@@ -111,7 +111,7 @@
             .onChange(of: recorder.state) { _, state in
                 if state == .stopped, !recorder.transcript.isEmpty {
                     cut = recorder.transcript.count > NativeCaptureInput.textLimit
-                    session.text = String(recorder.transcript.prefix(NativeCaptureInput.textLimit))
+                    session.enter(recorder.transcript)
                 }
             }
         }
@@ -164,9 +164,7 @@
         private var transcriptSection: some View {
             Section {
                 TextField(
-                    text: Binding(
-                        get: { session.text },
-                        set: { session.text = String($0.prefix(NativeCaptureInput.textLimit)) }),
+                    text: Binding(get: { session.text }, set: { session.enter($0) }),
                     axis: .vertical
                 ) {
                     Text.shell("Transcript").foregroundStyle(Lumen.secondaryInk)
@@ -207,7 +205,7 @@
         }
 
         private var savesTo: String? {
-            guard let unit = session.unit, let book = session.ledger.book else { return nil }
+            guard let unit = session.unit, let book = session.book else { return nil }
             return NativeAccountUnitLabel.textIfInBook(
                 for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale)
         }

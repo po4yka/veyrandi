@@ -14,7 +14,7 @@
             LumenForm {
                 Section {
                     TextField(
-                        text: limited($session.text),
+                        text: Binding(get: { session.text }, set: { session.enter($0) }),
                         prompt: Text.shell("Coffee 4.50, lunch 12 yesterday").foregroundStyle(Lumen.secondaryInk),
                         axis: .vertical
                     ) {
@@ -26,7 +26,7 @@
                     .accessibilityIdentifier("native.capture.text")
                     if session.text.isEmpty {
                         Button {
-                            session.text = Localizer(locale: locale)("Coffee 4.50, lunch 12.00")
+                            session.enter(Localizer(locale: locale)("Coffee 4.50, lunch 12.00"))
                         } label: {
                             Text.shell("Try an example")
                         }
@@ -55,12 +55,6 @@
                 }
             }
             .onAppear { if session.text.isEmpty { focused = true } }
-        }
-
-        private func limited(_ binding: Binding<String>) -> Binding<String> {
-            .init(
-                get: { binding.wrappedValue },
-                set: { binding.wrappedValue = String($0.prefix(NativeCaptureInput.textLimit)) })
         }
     }
 #endif

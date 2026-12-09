@@ -42,7 +42,7 @@ extension NativeCaptureSession {
 
     private func removeSavedDraft(_ draft: NativeEntryDraft) async {
         do {
-            try await ledger.draftStore.remove(id: draft.id, spaceID: draft.spaceID)
+            try await ledger.removeDraft(draft)
         } catch {
             NativeFailureLog.record("capture draft cleanup", error)
         }
@@ -88,7 +88,7 @@ extension NativeCaptureSession {
             draft.overviewTripID = tripID
             draft.prepared = try NativeEntryPreparation.prepare(
                 draft, amounts: amounts, read: read, deviceID: ledger.deviceID, instant: Date())
-            try await ledger.draftStore.save(draft)
+            try await ledger.saveDraft(draft)
             reviewed[card.id] = draft
             return draft
         } catch {
@@ -120,7 +120,7 @@ extension NativeCaptureSession {
             let amounts = try NativeCaptureReview.draft(card, unit: unit, today: today, locale: locale).1
             fresh.prepared = try NativeEntryPreparation.prepare(
                 fresh, amounts: amounts, read: read, deviceID: ledger.deviceID, instant: Date())
-            try await ledger.draftStore.save(fresh)
+            try await ledger.saveDraft(fresh)
             reviewed[card.id] = fresh
         } catch {
             NativeFailureLog.record("capture review again", error)

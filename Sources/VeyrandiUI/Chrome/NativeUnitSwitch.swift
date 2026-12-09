@@ -116,8 +116,7 @@
 
         private func apply(_ life: Bool, _ shell: ShellState) {
             guard shell.lifeTimeUnit != life else { return }
-            shell.unitRingOrigin = center
-            shell.unitRingStarted = animatesRing ? Date() : nil
+            shell.startUnitRing(at: center, animated: animatesRing)
             withAnimation(animatesRing ? Motion.select : Motion.fade) { shell.lifeTimeUnit = life }
         }
     }
@@ -151,7 +150,7 @@
             .accessibilityHidden(true)
             .nativeChangeHaptic(.impact(weight: .medium), on: state.lifeTimeUnit)
             .onChange(of: animatesRing) { _, enabled in
-                if !enabled { state.unitRingStarted = nil }
+                if !enabled { state.endUnitRing() }
             }
             .task(id: started) {
                 guard let started else { return }
@@ -161,7 +160,7 @@
                 } catch {
                     return
                 }
-                if !Task.isCancelled, state.unitRingStarted == started { state.unitRingStarted = nil }
+                if !Task.isCancelled { state.endUnitRing(started: started) }
             }
         }
     }

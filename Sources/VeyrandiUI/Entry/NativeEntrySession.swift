@@ -26,6 +26,9 @@ public final class NativeEntrySession {
     @ObservationIgnored private var inputWriter: Task<Void, Never>?
     public let ledger: NativeLedgerSession
     private let attachments: (any NativeAttachmentStore)?
+    public var book: LedgerBook? { ledger.book }
+    public var spaceID: SpaceID { ledger.spaceID }
+    var lifeTimeRefunds: NativeLifeTimeRefunds { ledger.lifeTimeRefunds }
     public init(ledger: NativeLedgerSession, attachments: (any NativeAttachmentStore)? = nil) {
         self.ledger = ledger
         self.attachments = attachments
@@ -34,7 +37,7 @@ public final class NativeEntrySession {
     @discardableResult
     public func loadDefaults() async -> Bool {
         do {
-            defaults = try await ledger.entryDefaultsStore.read()
+            defaults = try await ledger.entryDefaults()
             defaultsUnavailable = false
             return true
         } catch {
@@ -169,7 +172,7 @@ public final class NativeEntrySession {
                 guard let amounts else { failure = .invalidInput; return }
                 value.prepared = try NativeEntryPreparation.prepare(
                     value, amounts: amounts, read: read, deviceID: ledger.deviceID, instant: Date())
-                try await ledger.draftStore.save(value)
+                try await ledger.saveDraft(value)
                 draft = value
             }
             guard let prepared = value.prepared else { return }
@@ -187,7 +190,7 @@ public final class NativeEntrySession {
         saved = true
         failure = nil
         guard value.overviewTripID == nil, value.planPayment == nil else { return }
-        do { try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID) } catch {
+        do { try await ledger.removeDraft(value) } catch {
             failure = .draftStorage
         }
     }
@@ -216,7 +219,7 @@ extension NativeEntrySession {
         case .discarded:
             do {
                 value = try value.startingFreshReview()
-                try await ledger.draftStore.save(value)
+                try await ledger.saveDraft(value)
                 draft = value; failure = nil
             } catch { failure = .draftStorage }
         }
@@ -230,7 +233,7 @@ extension NativeEntrySession {
         busy = true
         defer { busy = false }
         await flushInput()
-        do { try await ledger.draftStore.save(value); draft = nil; return true } catch {
+        do { try await ledger.saveDraft(value); draft = nil; return true } catch {
             failure = .draftStorage; return false
         }
     }
@@ -251,7 +254,7 @@ extension NativeEntrySession {
             }
         }
         do {
-            try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID)
+            try await ledger.removeDraft(value)
             draft = nil
             if !saved, value.original == nil { await removeAttachments(of: value.eventID) }
             return true
@@ -279,7 +282,7 @@ extension NativeEntrySession {
     public func loadDrafts() async {
         draftReadState = .notLoaded
         do {
-            retained = try await ledger.draftStore.read(spaceID: ledger.spaceID)
+            retained = try await ledger.entryDrafts()
             draftReadState = .ready; failure = nil
         } catch {
             draftReadState = .failed; failure = .draftStorage
@@ -287,14 +290,14 @@ extension NativeEntrySession {
     }
 
     func persist(_ value: NativeEntryDraft) async {
-        do { try await ledger.draftStore.save(value); failure = nil } catch { failure = .draftStorage }
+        do { try await ledger.saveDraft(value); failure = nil } catch { failure = .draftStorage }
     }
 
     private func writePendingInput() async {
         while let value = pendingInput {
             pendingInput = nil
             do {
-                try await ledger.draftStore.save(value)
+                try await ledger.saveDraft(value)
                 if draft?.id == value.id { failure = nil }
             } catch {
                 if draft?.id == value.id { failure = .draftStorage }
@@ -323,7 +326,7 @@ extension NativeEntrySession {
         busy = true
         defer { busy = false }
         do {
-            try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID)
+            try await ledger.removeDraft(value)
             value.overviewTripID = nil; value.planPayment = nil; draft = value; failure = nil; return true
         } catch { failure = .draftStorage; return false }
     }
