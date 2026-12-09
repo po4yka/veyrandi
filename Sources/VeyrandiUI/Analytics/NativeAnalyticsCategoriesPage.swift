@@ -37,7 +37,7 @@
             }
             .accessibilityIdentifier("native.analytics.categories")
             .navigationTitle(Text.shell("Categories")).toolbarTitleDisplayMode(.inline)
-            .sheet(isPresented: $filtering) { NativeAnalyticsFilterSheet(session: session) }
+            .sheet(isPresented: $filtering) { NativeAnalyticsFilterSheet(session: session, now: ledger.now()) }
         }
 
         private func accounts(_ report: NativeAnalyticsReport) -> some View {
@@ -139,8 +139,14 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @State private var start = Date()
-        @State private var end = Date()
+        @State private var start: Date
+        @State private var end: Date
+
+        init(session: NativeAnalyticsSession, now: Date) {
+            self.session = session
+            _start = State(initialValue: now)
+            _end = State(initialValue: now)
+        }
 
         private var custom: Binding<Bool> {
             Binding(
@@ -216,7 +222,7 @@
         }
 
         private func adoptDates() {
-            let now = referenceDate ?? Date()
+            let now = ledger.instant(referenceDate)
             if let period = session.filter.period ?? session.report?.covered,
                 let first = NativeFinancialDay.display(period.start), let last = NativeFinancialDay.display(period.end)
             {

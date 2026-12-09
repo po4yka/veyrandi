@@ -112,7 +112,7 @@
 
         private func deliver() async {
             guard let folder, let book = ledger.book,
-                let today = SystemSurfaceDisplay.financialDay(Date(), timeZone: .current)
+                let today = SystemSurfaceDisplay.financialDay(ledger.now(), timeZone: .current)
             else { failure = .file; return }
             let start: FinancialDate
             do {
@@ -131,7 +131,7 @@
                     in: book, from: start, through: today, access: spreadsheetAccess, at: ledger.now())
                 let delivered = try NativeSpreadsheetDelivery.deliver(
                     rows, book: (state.space.name, book.spaceID.rawValue), period: String(period), to: folder,
-                    at: Date())
+                    at: ledger.now())
                 preferences.set(
                     NativeSpreadsheetLastDelivery(
                         fileName: delivered.fileName, deliveredAt: delivered.deliveredAt, spaceID: book.spaceID.rawValue

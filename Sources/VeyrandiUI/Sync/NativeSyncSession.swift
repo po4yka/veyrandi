@@ -1,3 +1,4 @@
+import Foundation
 public import Observation
 public import VeyrandiApplication
 public import VeyrandiCore
@@ -20,6 +21,7 @@ public final class NativeSyncSession {
         await self?.sync()
     }
     private let ledger: NativeLedgerSession
+    var now: @Sendable () -> Date { ledger.now }
     private let joinOtherBook: @MainActor (NativeSyncRecoveryKit) async -> NativeSyncError?
 
     public init(

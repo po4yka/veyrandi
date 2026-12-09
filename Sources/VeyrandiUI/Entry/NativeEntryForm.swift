@@ -110,7 +110,7 @@
             }
             .disabled(entry.busy || entry.draft?.prepared != nil)
             if let draft = entry.draft, draft.original == nil {
-                NativeTransactionAttachments(event: draft.eventID) { attachmentRemoval = $0 }
+                NativeTransactionAttachments(event: draft.eventID, now: entry.ledger.now) { attachmentRemoval = $0 }
             }
         }
 

@@ -121,7 +121,7 @@
                 units: units, cutoff: cutoff, language: language, model: model,
                 spending: .init(
                     period: chosen, currency: preferences?.reportingCurrency, rates: preferences?.activeRates ?? []),
-                domains: domains)
+                instant: ledger.now(), domains: domains)
             return try NativeAnalysisConsent.request(
                 read: read, choices: choices, conversation: .init(question: question), thread: thread,
                 review: review)

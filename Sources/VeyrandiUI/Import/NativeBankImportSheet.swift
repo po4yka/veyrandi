@@ -44,7 +44,7 @@
                 guard session == nil else { return }
                 let model = NativeBankImportSession(ledger: ledger)
                 let parts = Calendar(identifier: .gregorian).dateComponents(
-                    [.year, .month, .day], from: referenceDate ?? Date())
+                    [.year, .month, .day], from: ledger.instant(referenceDate))
                 if let year = parts.year, let month = parts.month, let day = parts.day {
                     do {
                         model.balanceDate = try FinancialDate(year: year, month: month, day: day)

@@ -107,7 +107,7 @@
             }
         }
 
-        private var today: FinancialDate? { NativeAnalysisConsent.day(Date()) }
+        private var today: FinancialDate? { session.flatMap { NativeAnalysisConsent.day($0.now()) } }
 
         private func bankName(_ feed: NativeRateFeed) -> String {
             String(

@@ -21,7 +21,7 @@
             NavigationStack {
                 LumenForm {
                     Section {
-                        NativeSpendingPeriodPicker(choice: $period, start: $start, cutoff: Date())
+                        NativeSpendingPeriodPicker(choice: $period, start: $start, cutoff: ledger.now())
                     }
                     spaceSection
                     accountsSection
@@ -88,7 +88,7 @@
                     Toggle(isOn: domainBinding(domain)) {
                         VStack(alignment: .leading) {
                             Text.shell(domain.titleKey)
-                            if let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(Date()) {
+                            if let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(ledger.now()) {
                                 Text.shell(domain.countKey(domain.count(read: read, cutoff: cutoff, rates: rates)))
                                     .font(.caption).foregroundStyle(Lumen.secondaryInk)
                             }
