@@ -34,9 +34,9 @@ public final class NativeEntrySession {
         self.attachments = attachments
     }
 
-    @discardableResult
     func instant(_ reference: Date?) -> Date { ledger.instant(reference) }
 
+    @discardableResult
     public func loadDefaults() async -> Bool {
         do {
             defaults = try await ledger.entryDefaults()
