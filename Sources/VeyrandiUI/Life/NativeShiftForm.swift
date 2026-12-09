@@ -5,14 +5,15 @@
     import VeyrandiCore
 
     struct NativeShiftForm: View {
+        @Environment(NativeLedgerSession.self) private var ledger
         let session: NativeLifeSession
         let job: NativeJob
         let existing: NativeShift?
         @Environment(\.locale) var locale
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.dismiss) var dismiss
-        @State private var start = Date()
-        @State private var end = Date()
+        @State private var start: Date
+        @State private var end: Date
         @State private var breakMinutes = ""
         @State private var overtimeHours = ""
         @State private var quantity = ""
@@ -20,6 +21,14 @@
 
         var basis: PayBasis? {
             NativeFinancialDay.from(start).flatMap { job.terms(on: $0) }?.definition.basis
+        }
+
+        init(session: NativeLifeSession, job: NativeJob, existing: NativeShift?, now: Date) {
+            self.session = session
+            self.job = job
+            self.existing = existing
+            _start = State(initialValue: now)
+            _end = State(initialValue: now)
         }
 
         var body: some View {
@@ -114,7 +123,7 @@
             }
             let saved = await session.update { book in
                 if let existing {
-                    try book.correctShift(existing.id, details: details, jobID: job.id, at: Date())
+                    try book.correctShift(existing.id, details: details, jobID: job.id, at: ledger.now())
                 } else {
                     try book.recordShift(details, jobID: job.id)
                 }
@@ -203,7 +212,7 @@
         }
 
         private var sources: [NativeSourceRecords.Source] {
-            guard let book = ledger.book, let today = NativeFinancialDay.current(referenceDate) else { return [] }
+            guard let book = ledger.book, let today = ledger.financialDay(referenceDate) else { return [] }
             return NativeWorkRecords.receiptSources(for: job, in: book, today: today)
         }
     }

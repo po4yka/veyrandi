@@ -108,10 +108,10 @@
                 if pending == nil {
                     guard let opening else { return }
                     pending = try NativeInvestmentPreparation.prepare(
-                        input, opening: opening, read: read, deviceID: ledger.deviceID, at: Date())
+                        input, opening: opening, read: read, deviceID: ledger.deviceID, at: ledger.now())
                 }
                 guard let pending else { return }
-                saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
+                saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: ledger.now())
                 failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
                 focused = nil
             } catch { failed = true }

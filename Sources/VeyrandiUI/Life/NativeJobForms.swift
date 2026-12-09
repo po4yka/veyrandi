@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeJobForm: View {
+        @Environment(NativeLedgerSession.self) private var ledger
         let session: NativeLifeSession
         let existing: NativeJob?
         @Environment(\.nativeCurrencySession) private var currencySession
@@ -37,7 +38,7 @@
                     book.jobs[index].name = valid
                 } else {
                     guard let currency else { throw DomainValidationError.missingReference("currency") }
-                    book.jobs.append(.init(name: valid, currency: currency, createdAt: Date()))
+                    book.jobs.append(.init(name: valid, currency: currency, createdAt: ledger.now()))
                 }
             }
             if saved { dismiss() } else { error = "Could not save" }
@@ -57,6 +58,7 @@
     }
 
     struct NativeJobTermsForm: View {
+        @Environment(NativeLedgerSession.self) private var ledger
         let session: NativeLifeSession
         let job: NativeJob
         let existing: NativeJobTerms?
@@ -66,11 +68,18 @@
         @State private var kind = NativePayKind.hourly
         @State private var amount = ""
         @State private var unitName = ""
-        @State private var starts = Date()
+        @State private var starts: Date
         @State var overtime = ""
         @State private var deduction = ""
         @State private var referenceHours = ""
         @State var error: LocalizedStringKey?
+
+        init(session: NativeLifeSession, job: NativeJob, existing: NativeJobTerms?, now: Date) {
+            self.session = session
+            self.job = job
+            self.existing = existing
+            _starts = State(initialValue: now)
+        }
 
         var body: some View {
             NativeLifeFormFrame(
@@ -111,7 +120,7 @@
 
         func fill() {
             guard let existing else {
-                starts = NativeFinancialDay.current(referenceDate).flatMap(NativeFinancialDay.display) ?? starts
+                starts = ledger.financialDay(referenceDate).flatMap(NativeFinancialDay.display) ?? starts
                 return
             }
             starts = NativeFinancialDay.display(existing.starts) ?? starts

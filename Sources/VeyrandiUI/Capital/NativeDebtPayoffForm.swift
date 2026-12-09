@@ -13,7 +13,7 @@
         @State private var operationID = UUID()
         @State private var budgetText = ""
         @State private var horizonText = "120"
-        @State private var start = Date()
+        @State private var chosenStart: Date?
         @State private var strategy = RetainedDebtPayoffStrategy.avalanche
         @FocusState private var focused: String?
 
@@ -22,6 +22,9 @@
         private var budget: Money? {
             guard let currency = source?.debt.definition.principal.currency else { return nil }
             return LocalizedMoneyInput.money(budgetText, currency: currency, locale: locale)
+        }
+        private var start: Binding<Date> {
+            Binding(get: { chosenStart ?? ledger.now() }, set: { chosenStart = $0 })
         }
         private var horizon: Int? { Int(horizonText.trimmingCharacters(in: .whitespaces)) }
 
@@ -36,7 +39,7 @@
                 if let date = NativeDebtPayoffDates.firstMonthly(onDayOf: today, after: today),
                     let shown = NativeFinancialDay.display(date)
                 {
-                    start = shown
+                    chosenStart = shown
                 }
             }
         }
@@ -48,7 +51,7 @@
                     focused: $focused)
                 NativeDebtMoneyField(
                     title: "Horizon · months", text: $horizonText, id: "\(identifier).horizon", focused: $focused)
-                DatePicker(selection: $start, displayedComponents: .date) { Text.shell("First payment date") }
+                DatePicker(selection: start, displayedComponents: .date) { Text.shell("First payment date") }
                     .accessibilityIdentifier("\(identifier).start")
                 Picker(selection: $strategy) {
                     Text.shell("Highest interest first").tag(RetainedDebtPayoffStrategy.avalanche)
@@ -84,13 +87,14 @@
         }
 
         private func prepare() throws -> NativeDebtPayoffPrepared {
-            guard let read = ledger.financialRead, let budget, let horizon, let first = NativeFinancialDay.from(start)
+            guard let read = ledger.financialRead, let budget, let horizon,
+                let first = NativeFinancialDay.from(start.wrappedValue)
             else { throw DomainValidationError.conflict }
             return try NativeDebtPayoffPreparation.prepare(
                 .init(
                     debt: debtID, budget: budget, start: first, horizonMonths: horizon, strategy: strategy,
                     operationID: operationID),
-                read: read, cutoff: today, deviceID: ledger.deviceID, at: Date())
+                read: read, cutoff: today, deviceID: ledger.deviceID, at: ledger.now())
         }
 
         private func refusal(_ error: any Error) -> LocalizedStringKey? {
@@ -117,7 +121,7 @@
                 ForEach(Array(payoff.rows.enumerated()), id: \.offset) { _, row in
                     let time =
                         keepsMoney
-                        ? nil : figures.text(row.total, on: NativeFinancialDay.current(referenceDate), as: .cost)
+                        ? nil : figures.text(row.total, on: ledger.financialDay(referenceDate), as: .cost)
                     LabeledContent {
                         Text(verbatim: time?.shown ?? Localizer(locale: locale).money(row.total)).monospacedDigit()
                             .foregroundStyle(Color.primary)

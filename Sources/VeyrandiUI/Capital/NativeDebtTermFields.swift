@@ -13,8 +13,8 @@
         var pauseFrom: Date
         var pauseThrough: Date
 
-        init(input: NativeDebtInput, locale: Locale) {
-            let today = NativeFinancialDay.display(input.opened) ?? Date()
+        init(input: NativeDebtInput, locale: Locale, now: Date) {
+            let today = NativeFinancialDay.display(input.opened) ?? now
             pauseFrom = input.repayment.pause.flatMap { NativeFinancialDay.display($0.start) } ?? today
             pauseThrough = input.repayment.pause.flatMap { NativeFinancialDay.display($0.end) } ?? today
             pauses = input.repayment.pause != nil

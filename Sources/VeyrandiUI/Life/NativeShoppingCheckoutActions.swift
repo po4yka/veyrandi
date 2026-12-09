@@ -24,7 +24,7 @@
                         prepared.command, expectedBasis: prepared.basis, at: prepared.checkout.createdAt) != nil
                 guard retained else { return failed() }
             }
-            guard await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date()) else {
+            guard await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: ledger.now()) else {
                 return failed()
             }
             unknown = false

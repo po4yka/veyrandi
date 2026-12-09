@@ -189,7 +189,7 @@
         }
         var date: Binding<Date> {
             .init(
-                get: { NativeFinancialDay.display(input.date) ?? Date() },
+                get: { NativeFinancialDay.display(input.date) ?? ledger.now() },
                 set: {
                     if let day = NativeFinancialDay.from($0) { input.date = day }
                 })

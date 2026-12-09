@@ -89,13 +89,10 @@
   "quantized-public-init": {},
   "real-clock": {
     "Sources/VeyrandiUI/Calendar": 2,
-    "Sources/VeyrandiUI/Capital": 71,
     "Sources/VeyrandiUI/Capture": 2,
     "Sources/VeyrandiUI/Destinations": 25,
     "Sources/VeyrandiUI/Entry": 9,
     "Sources/VeyrandiUI/Finance": 35,
-    "Sources/VeyrandiUI/Life": 42,
-    "Sources/VeyrandiUI/Longevity": 12,
     "Sources/VeyrandiUI/Overview": 5,
     "Sources/VeyrandiUI/OverviewContent": 18,
     "Sources/VeyrandiUI/Plans": 50,

@@ -17,7 +17,7 @@
 
         private var habit: NativeHabit? { life?.book?.habits.first { $0.id == habitID } }
         private var saving: Bool { life?.isSaving ?? true }
-        private var today: FinancialDate? { NativeFinancialDay.current(referenceDate) }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
 
         var body: some View {
             LumenList {
@@ -38,8 +38,8 @@
             .sheet(item: $sheet) { kind in
                 if let life, let habit {
                     switch kind {
-                    case .edit: NativeHabitForm(session: life, existing: habit)
-                    case .pause: NativeHabitPauseForm(session: life, habit: habit)
+                    case .edit: NativeHabitForm(session: life, existing: habit, now: ledger.now())
+                    case .pause: NativeHabitPauseForm(session: life, habit: habit, now: ledger.now())
                     case .slot(let slot): NativeHabitOutcomeForm(session: life, habit: habit, slot: slot)
                     }
                 }

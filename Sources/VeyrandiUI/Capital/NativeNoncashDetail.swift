@@ -18,7 +18,7 @@
 
         var body: some View {
             LumenList {
-                if let position, let day = NativeFinancialDay.current(referenceDate) {
+                if let position, let day = ledger.financialDay(referenceDate) {
                     content(position, day: day)
                 } else {
                     Text.shell("Unavailable").lumenOpenRows()
@@ -77,7 +77,7 @@
         }
 
         private func correct(_ value: NoncashValuation, of position: NoncashPosition) {
-            guard let day = NativeFinancialDay.current(referenceDate) else { return }
+            guard let day = ledger.financialDay(referenceDate) else { return }
             var input = NativeNoncashInput(spaceID: ledger.spaceID, cutoff: day, direction: .asset, source: position)
             input.corrects = value
             route = .init(input: input, addsValue: true)

@@ -8,6 +8,7 @@
         let listID: UUID
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeLifeSession) private var life
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(ShellState.self) private var shell
         @State private var itemEditor: NativeShoppingItemRoute?
         @State private var checkingOut = false
@@ -22,7 +23,7 @@
         var body: some View {
             LumenList {
                 if let list {
-                    NativeShoppingEstimateSection(list: list)
+                    NativeShoppingEstimateSection(list: list, today: ledger.financialDay(referenceDate))
                     if let pending = list.pendingCheckout { pendingSection(pending) }
                     itemsSection(list)
                     actionsSection(list)
@@ -44,7 +45,7 @@
                 }
             }
             .sheet(isPresented: $checkingOut) {
-                if let life, let list { NativeShoppingCheckoutSheet(session: life, list: list) }
+                if let life, let list { NativeShoppingCheckoutSheet(session: life, list: list, now: ledger.now()) }
             }
             .sheet(item: $reversing) { checkout in
                 if let life, let list { NativeShoppingReverseSheet(session: life, list: list, checkout: checkout) }
@@ -165,7 +166,7 @@
             }
             guard retry else { return }
             if let review = ledger.pendingReviews.first(where: { $0.operationID == pending.operationID }) {
-                if await ledger.commit(review.command, expectedBasis: review.basis, at: Date()) {
+                if await ledger.commit(review.command, expectedBasis: review.basis, at: ledger.now()) {
                     _ = await life.update { try $0.completeCheckout(listID: listID) }
                 } else {
                     pendingFocused = true

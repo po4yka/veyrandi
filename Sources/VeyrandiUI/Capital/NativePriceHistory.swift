@@ -60,7 +60,7 @@
                 if quote.id == asset.selectedQuote?.id {
                     Text.shell("Selected unit price").font(.footnote.weight(.semibold))
                 }
-                if let day = NativeFinancialDay.current(referenceDate), asset.isStale(quote, asOf: day) {
+                if let day = ledger.financialDay(referenceDate), asset.isStale(quote, asOf: day) {
                     Text.shell("This price is older than its freshness limit.").font(.footnote)
                 }
             }
@@ -70,7 +70,7 @@
 
         private func select(_ quote: PriceObservation) async {
             guard let read = ledger.financialRead else { failed = true; return }
-            let instant = NativeFinancialDay.instant(referenceDate)
+            let instant = ledger.instant(referenceDate)
             do {
                 let prepared = try NativeQuoteSelectionPreparation.prepare(
                     asset: asset.asset.id, quote: quote.id, read: read, deviceID: ledger.deviceID,

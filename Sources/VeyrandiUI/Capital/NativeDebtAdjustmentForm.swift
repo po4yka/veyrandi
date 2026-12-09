@@ -18,11 +18,11 @@
         @State private var date: Date
         @FocusState private var focused: String?
 
-        init(kind: Kind, debtID: EntityID<Debt>, today: FinancialDate) {
+        init(kind: Kind, debtID: EntityID<Debt>, today: FinancialDate, now: Date) {
             self.kind = kind
             self.debtID = debtID
             self.today = today
-            _date = State(initialValue: NativeFinancialDay.display(today) ?? Date())
+            _date = State(initialValue: NativeFinancialDay.display(today) ?? now)
         }
 
         private var source: DebtPlan? { ledger.book?.capital.debts.first { $0.debt.id == debtID } }
@@ -104,11 +104,11 @@
             if kind == .fee, let amount {
                 prepared = try NativeDebtAdjustmentPreparation.fee(
                     amount, date: chosen, source: source, operationID: operationID, read: read,
-                    deviceID: ledger.deviceID, at: Date())
+                    deviceID: ledger.deviceID, at: ledger.now())
             } else if let rate {
                 prepared = try NativeDebtAdjustmentPreparation.rate(
                     rate, effective: chosen, termID: termID, source: source, operationID: operationID, read: read,
-                    deviceID: ledger.deviceID, at: Date())
+                    deviceID: ledger.deviceID, at: ledger.now())
             } else {
                 throw DomainValidationError.conflict
             }
