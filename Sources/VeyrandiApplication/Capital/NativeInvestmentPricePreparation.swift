@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -81,6 +80,6 @@ extension NativeInvestmentPricePreparation {
             read.basis.principal.rawValue.uuidString, String(read.basis.storeGeneration.rawValue),
             String(read.basis.accessRevision.generation.rawValue),
         ]
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
 }

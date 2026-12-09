@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -96,11 +95,10 @@ public struct NativeBookTransfer: Hashable, Sendable {
             content: .init(
                 components: [component], movements: [movement],
                 annotations: .init(transferTopology: .bilateralSide(correlation: correlation, direction: direction))))
-        let bytes = try JSONEncoder().encode([
+        let digest = try CommandFingerprint.digest([
             correlation.rawValue.uuidString, event.id.rawValue.uuidString,
             account.unit.id.rawValue.uuidString, amount.amount.canonicalString,
         ])
-        let digest = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
         let command = try LedgerCommand(
             identity: .init(payloadDigest: digest), operations: [.event(event)],
             authorDeviceID: stamp.1, detailedHistory: true)

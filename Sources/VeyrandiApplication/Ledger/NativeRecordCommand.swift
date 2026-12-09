@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import VeyrandiCore
 
@@ -21,15 +20,12 @@ enum NativeRecordCommand {
             ]
             + zip(sorted, expected).flatMap { [$0.id.rawValue.uuidString, String($1.revision.rawValue)] }
         let command = try LedgerCommand(
-            identity: .init(operationID: operationID, payloadDigest: digest(values), expectedRevisions: expected),
+            identity: .init(
+                operationID: operationID, payloadDigest: try CommandFingerprint.digest(values),
+                expectedRevisions: expected),
             operations: added + sorted.map { .event($0) }, authorDeviceID: deviceID, detailedHistory: true)
         _ = try book.applying(command, at: instant)
         return command
-    }
-
-    static func digest(_ values: [String]) throws -> String {
-        let data = try JSONEncoder().encode(values)
-        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
     static func event(_ event: LedgerEvent, _ edit: (LedgerEventContent) throws -> LedgerEventContent) throws

@@ -117,7 +117,7 @@ public enum NativeDeposit {
         _ kind: NativeDepositSettlementKind, of deposit: LedgerEvent, amount: Money, day: FinancialDate,
         event: LedgerEvent, stamp: (deviceID: UUID, instant: Date)
     ) throws -> String {
-        try NativeRecordCommand.digest([
+        try CommandFingerprint.digest([
             kind == .returned ? "return" : "retain", deposit.id.rawValue.uuidString, event.id.rawValue.uuidString,
             amount.amount.canonicalString, amount.currency.code, "\(day.year)-\(day.month)-\(day.day)",
             stamp.deviceID.uuidString, String(stamp.instant.timeIntervalSinceReferenceDate),

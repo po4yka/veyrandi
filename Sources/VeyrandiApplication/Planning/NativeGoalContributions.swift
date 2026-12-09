@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -143,6 +142,6 @@ public enum NativeGoalReleasePreparation {
             review.timeZoneIdentifier, deviceID.uuidString,
             String(review.use.metadata.createdAt.timeIntervalSinceReferenceDate),
         ]
-        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+        return try CommandFingerprint.digest(values)
     }
 }

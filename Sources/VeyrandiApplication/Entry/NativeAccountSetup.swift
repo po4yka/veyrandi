@@ -1,4 +1,3 @@
-import CryptoKit
 public import Foundation
 public import VeyrandiCore
 
@@ -54,7 +53,7 @@ public struct NativeAccountSetup: Hashable, Sendable {
             String(instant.timeIntervalSinceReferenceDate), deviceID.uuidString,
             terms.expiry.map { "\($0.year)-\($0.month)-\($0.day)" } ?? "",
         ]
-        let digest = SHA256.hash(data: try JSONEncoder().encode(payload)).map { String(format: "%02x", $0) }.joined()
+        let digest = try CommandFingerprint.digest(payload)
         return try LedgerCommand(
             identity: CommandIdentity(operationID: operationID, payloadDigest: digest),
             operations: [.account(account), .unit(unit), .opening(anchor)], authorDeviceID: deviceID)
