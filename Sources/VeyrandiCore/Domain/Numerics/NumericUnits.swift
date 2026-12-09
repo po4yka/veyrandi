@@ -12,12 +12,14 @@ public struct CountUnit: Hashable, Sendable {
     }
 }
 
+public enum AssetUnit: Sendable {}
+
 public enum NumericUnit: Hashable, Sendable {
     case scalar
     case money(Currency)
     case duration(DurationUnit)
     case count(CountUnit)
-    case asset(ScopedReference<Asset>)
+    case asset(ScopedReference<AssetUnit>)
 
     func requireMatching(_ other: Self) throws {
         guard self == other else {

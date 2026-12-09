@@ -32,9 +32,9 @@ struct NumericUnitTests {
         #expect(throws: DomainValidationError.invalidValue("numeric unit mismatch")) {
             try ExactQuantity(value: .one, unit: item).adding(ExactQuantity(value: .one, unit: serving))
         }
-        let assetID = EntityID<Asset>()
-        let first = NumericUnit.asset(ScopedReference<Asset>(spaceID: SpaceID(), id: assetID))
-        let other = NumericUnit.asset(ScopedReference<Asset>(spaceID: SpaceID(), id: assetID))
+        let assetID = EntityID<AssetUnit>()
+        let first = NumericUnit.asset(ScopedReference<AssetUnit>(spaceID: SpaceID(), id: assetID))
+        let other = NumericUnit.asset(ScopedReference<AssetUnit>(spaceID: SpaceID(), id: assetID))
         #expect(throws: DomainValidationError.invalidValue("numeric unit mismatch")) {
             try ExactQuantity(value: .one, unit: first).adding(ExactQuantity(value: .one, unit: other))
         }

@@ -8,7 +8,7 @@ struct CalculationScopeTests {
         let basis = try CalculationBasis(
             query: fixture.query(selection: [missing]), readBasis: fixture.readBasis, inputs: [])
         let step = try CalculationStepID("sum")
-        let foreign = NumericUnit.asset(ScopedReference<Asset>(spaceID: SpaceID(), id: EntityID()))
+        let foreign = NumericUnit.asset(ScopedReference<AssetUnit>(spaceID: SpaceID(), id: EntityID()))
         let operation = try CalculationOperation.sum(
             [.input(CalculationFieldKey(reference: missing, name: "amount"))], unit: foreign, policy: .strict)
         let program = try CalculationProgram(
