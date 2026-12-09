@@ -105,12 +105,12 @@
       "license": "MIT",
       "source": {
         "generator": "@fission-ai/openspec",
-        "package_integrity": "sha512-GQv1xU4uLrTVJ6MfOKNIxo/BgEk+e8C/XBmjTfzd/W3LNh4v2UMAsfTdn8mjHdjDA/KjfGstwUhZedQW4hdcZQ==",
+        "package_integrity": "sha512-tSLMp9NhjF8zqNI53lZcaeVOFxE25pmMA7WZDsHZbK1Rds4R6nXeCm3mSxvBN1DdiDbKPBHuEkoJrBzF3PVacA==",
         "profile": "core",
         "repository": "https://github.com/Fission-AI/OpenSpec",
-        "revision": "0c737dc1b543249b38b0f4716816fcf493d894dd",
+        "revision": "f1cd852f4edce22b8df9548a4df889172ca8ff25",
         "type": "generated",
-        "version": "2.1.1"
+        "version": "2.2.0"
       },
       "tree_sha256": "c943768f411bee01cc37e58ad9ce76710b83232abaa564d831e2114c8f9cd5d9"
     },
@@ -122,12 +122,12 @@
       "license": "MIT",
       "source": {
         "generator": "@fission-ai/openspec",
-        "package_integrity": "sha512-GQv1xU4uLrTVJ6MfOKNIxo/BgEk+e8C/XBmjTfzd/W3LNh4v2UMAsfTdn8mjHdjDA/KjfGstwUhZedQW4hdcZQ==",
+        "package_integrity": "sha512-tSLMp9NhjF8zqNI53lZcaeVOFxE25pmMA7WZDsHZbK1Rds4R6nXeCm3mSxvBN1DdiDbKPBHuEkoJrBzF3PVacA==",
         "profile": "core",
         "repository": "https://github.com/Fission-AI/OpenSpec",
-        "revision": "0c737dc1b543249b38b0f4716816fcf493d894dd",
+        "revision": "f1cd852f4edce22b8df9548a4df889172ca8ff25",
         "type": "generated",
-        "version": "2.1.1"
+        "version": "2.2.0"
       },
       "tree_sha256": "675326eeef8172ad51b69e538baf631fab08b653b20bc46ceae0086db1bc9eef"
     },
@@ -139,12 +139,12 @@
       "license": "MIT",
       "source": {
         "generator": "@fission-ai/openspec",
-        "package_integrity": "sha512-GQv1xU4uLrTVJ6MfOKNIxo/BgEk+e8C/XBmjTfzd/W3LNh4v2UMAsfTdn8mjHdjDA/KjfGstwUhZedQW4hdcZQ==",
+        "package_integrity": "sha512-tSLMp9NhjF8zqNI53lZcaeVOFxE25pmMA7WZDsHZbK1Rds4R6nXeCm3mSxvBN1DdiDbKPBHuEkoJrBzF3PVacA==",
         "profile": "core",
         "repository": "https://github.com/Fission-AI/OpenSpec",
-        "revision": "0c737dc1b543249b38b0f4716816fcf493d894dd",
+        "revision": "f1cd852f4edce22b8df9548a4df889172ca8ff25",
         "type": "generated",
-        "version": "2.1.1"
+        "version": "2.2.0"
       },
       "tree_sha256": "cb4d1593a352686926aacafe490aa95cf3164afb61d1174e179dd58c23bf816e"
     },
@@ -156,12 +156,12 @@
       "license": "MIT",
       "source": {
         "generator": "@fission-ai/openspec",
-        "package_integrity": "sha512-GQv1xU4uLrTVJ6MfOKNIxo/BgEk+e8C/XBmjTfzd/W3LNh4v2UMAsfTdn8mjHdjDA/KjfGstwUhZedQW4hdcZQ==",
+        "package_integrity": "sha512-tSLMp9NhjF8zqNI53lZcaeVOFxE25pmMA7WZDsHZbK1Rds4R6nXeCm3mSxvBN1DdiDbKPBHuEkoJrBzF3PVacA==",
         "profile": "core",
         "repository": "https://github.com/Fission-AI/OpenSpec",
-        "revision": "0c737dc1b543249b38b0f4716816fcf493d894dd",
+        "revision": "f1cd852f4edce22b8df9548a4df889172ca8ff25",
         "type": "generated",
-        "version": "2.1.1"
+        "version": "2.2.0"
       },
       "tree_sha256": "0d70f2d1ff3dfe1af6a3ae89acbfda4d8d2cd2158dd353cf2e991d82cb686d91"
     },
@@ -173,12 +173,12 @@
       "license": "MIT",
       "source": {
         "generator": "@fission-ai/openspec",
-        "package_integrity": "sha512-GQv1xU4uLrTVJ6MfOKNIxo/BgEk+e8C/XBmjTfzd/W3LNh4v2UMAsfTdn8mjHdjDA/KjfGstwUhZedQW4hdcZQ==",
+        "package_integrity": "sha512-tSLMp9NhjF8zqNI53lZcaeVOFxE25pmMA7WZDsHZbK1Rds4R6nXeCm3mSxvBN1DdiDbKPBHuEkoJrBzF3PVacA==",
         "profile": "core",
         "repository": "https://github.com/Fission-AI/OpenSpec",
-        "revision": "0c737dc1b543249b38b0f4716816fcf493d894dd",
+        "revision": "f1cd852f4edce22b8df9548a4df889172ca8ff25",
         "type": "generated",
-        "version": "2.1.1"
+        "version": "2.2.0"
       },
       "tree_sha256": "6972e25ad04cb8598217ae12b1c264db73faf53b113fae181a45cd61812eec6b"
     },
@@ -190,12 +190,12 @@
       "license": "MIT",
       "source": {
         "generator": "@fission-ai/openspec",
-        "package_integrity": "sha512-GQv1xU4uLrTVJ6MfOKNIxo/BgEk+e8C/XBmjTfzd/W3LNh4v2UMAsfTdn8mjHdjDA/KjfGstwUhZedQW4hdcZQ==",
+        "package_integrity": "sha512-tSLMp9NhjF8zqNI53lZcaeVOFxE25pmMA7WZDsHZbK1Rds4R6nXeCm3mSxvBN1DdiDbKPBHuEkoJrBzF3PVacA==",
         "profile": "core",
         "repository": "https://github.com/Fission-AI/OpenSpec",
-        "revision": "0c737dc1b543249b38b0f4716816fcf493d894dd",
+        "revision": "f1cd852f4edce22b8df9548a4df889172ca8ff25",
         "type": "generated",
-        "version": "2.1.1"
+        "version": "2.2.0"
       },
       "tree_sha256": "c44a46c2cd27975a9a9319aba88c4af021e89cf122863ccaa569509db1678012"
     },
